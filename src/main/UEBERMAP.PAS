@@ -1760,6 +1760,13 @@ end;
 { ADDRESS: MAIN 0x0017216e }
 procedure TUebersichtsmap2.NSScrolltimerTimer(Sender: TObject);
 begin
+  case POuter(Self)^.Inner^.Sel of
+    0: ;
+    1: Proc23_20F2(-5, POver23(Self)^);
+    2: Proc23_20F2(-30, POver23(Self)^);
+    3: Proc23_20F2(30, POver23(Self)^);
+    4: Proc23_20F2(5, POver23(Self)^);
+  end;
 end;
 
 { ADDRESS: MAIN 0x001728e5 }
