@@ -10224,13 +10224,13 @@ updated_at = "2026-11-05T09:56:42+00:00"
 
 ["MAIN.0x00140d1c"]
 size = 192
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_0D1C"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_0D1C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:47:21+00:00"
 
 ["MAIN.0x00140ddc"]
 size = 59

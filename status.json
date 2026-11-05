@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "8b41076c1de3e6d9b06db82b99302eb529f0390f76b7fde5b805aee811d483cd",
+  "source_sha256": "d75601a50d1552cca2e6d3c3f633d36c171ae5feeacf7341c0f139368074bc6d",
   "source_files": 28,
   "procedures": {
-    "candidate": 361,
-    "empty_stub": 919,
+    "candidate": 362,
+    "empty_stub": 918,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -116,8 +116,8 @@
     },
     {
       "file": "src/main/SOUND.PAS",
-      "candidate": 11,
-      "empty_stub": 26
+      "candidate": 12,
+      "empty_stub": 25
     },
     {
       "file": "src/main/BAUEN.PAS",
