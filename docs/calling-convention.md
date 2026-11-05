@@ -54,3 +54,17 @@ LongInt multiplication through the runtime helper is numeric arithmetic, not evi
 ## Near and far declarations
 
 Delphi 1 interface declarations are far in the measured families; a nearby `{$F-}` alone does not turn that public declaration into the required private near routine. The generator's near marker and implementation placement are therefore part of the source contract. Caller stack slots and return cleanup must be checked together.
+
+## Inherited-object VMT probes (language mechanism only)
+
+A nonvirtual ancestor holding 9 data bytes places the VMT word at receiver+9; a compiled DCC1 probe (`mov di,es:[di+9]`) reproduces the native byte form at `4:0x32C0` exactly. Each preceding virtual method adds 4 bytes to the dispatch slot: first virtual `lcall [di+8]`, sixth virtual `lcall [di+0x1c]` = 8 + 5x4. Measured DCC1 slot step is 4. A minimal illustrative shape (scratch-only, not a native type claim) is:
+
+```pascal
+TBase = object F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte; procedure InitBase; end;
+TDerived = object(TBase)
+  procedure Virt0; virtual;
+  function Hit(Second, First: Word; P: Pointer): Boolean; virtual;
+end;
+```
+
+That probe's packed record placed the derived object at +0x1DD (421+2+2+52=477) against target +0x1DB, and its push/field forms still differ; both remain open. Native type identity, ancestor, and method names stay unknown. Proof method: single DCC1 compiles of minimal probe units with capstone/NE disassembly, described in `docs/measurement.md`; no raw game bytes cited.

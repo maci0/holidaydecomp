@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "532777a94e32dfe8a384686206266ad46aee3e66460c30bf0e6dd52521106a94",
+  "source_sha256": "187e9a312756e737a1d90968d3e19e9cb2cde208ea0d8443fb1e9f9fcd7bfac9",
   "source_files": 28,
   "procedures": {
-    "candidate": 378,
-    "empty_stub": 902,
+    "candidate": 379,
+    "empty_stub": 901,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -131,8 +131,8 @@
     },
     {
       "file": "src/main/UEBERMAP.PAS",
-      "candidate": 66,
-      "empty_stub": 36
+      "candidate": 67,
+      "empty_stub": 35
     },
     {
       "file": "src/main/SEG24.PAS",
@@ -143,13 +143,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 284893,
+    "covered_bytes": 285032,
     "reference_bytes": 672992,
-    "same_offset_bytes": 14277,
-    "rebuilt_bytes": 619008,
+    "same_offset_bytes": 14452,
+    "rebuilt_bytes": 619264,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "7c663b0c28b1e62546b97989631a22391119115786ae4bcbe041109b7f207fa1",
+    "rebuilt_sha256": "a4d1c4c867170dd370b91c224c2caf117b4d0ee1ac4c11cd1d61646c8c314b62",
     "segments": [
       {
         "index": 0,
@@ -269,12 +269,12 @@
       {
         "index": 23,
         "bytes": 21383,
-        "covered_bytes": 11953
+        "covered_bytes": 12091
       },
       {
         "index": 24,
         "bytes": 7430,
-        "covered_bytes": 729
+        "covered_bytes": 730
       },
       {
         "index": 25,

@@ -157,7 +157,7 @@ type
     F1BC: Integer;
     F1BE: Word;
     F1C0, F1C2: Integer;
-    F1C4: Word;
+    F1C4: Integer;
     F1C6: Integer;
     F1C8: Integer;
     F1CA: Integer;
@@ -192,7 +192,6 @@ type
 function Const38(P: Pointer): Word;
 function Const3A(P: Pointer): Word;
 function Const3C(P: Pointer): Word;
-procedure Arm216E(X: Integer; var O: TOuter);
 function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;
 procedure Proc23_038D(X, Y: Integer; var MapY, MapX, DX, DY: Integer; var Obj: TOver23);
 function Proc23_0422(A0, A1: Word; A2: Pointer): Word;
@@ -250,9 +249,9 @@ procedure Proc23_1E4A(A0, A1, A2: Word; A3: Pointer);
 procedure Proc23_1E73(A0, A1, A2: Word);
 procedure Proc23_1E96(A0, A1: Word);
 procedure Proc23_1F52(A0, A1, A2, A3: Word);
-procedure Proc23_200E(A0, A1: Word);
+procedure Proc23_200E(var Obj: TOver23);
 procedure Proc23_20A5(var Obj: TOver23);
-procedure Proc23_20F2(A0, A1, A2: Word);
+procedure Proc23_20F2(A0: Integer; var Obj: TOver23);
 procedure Proc23_216E(A, B: Word; R: POuter);
 procedure Proc23_21C7(A0, A1, A2: Word);
 procedure Proc23_21FA(A0: Pointer);
@@ -387,10 +386,6 @@ var
 begin
   R := $3C;
   Const3C := R;
-end;
-
-procedure Arm216E(X: Integer; var O: TOuter);
-begin
 end;
 
 { ADDRESS: MAIN 0x001702e9 }
@@ -1029,17 +1024,27 @@ end;
 
 { ADDRESS: MAIN 0x001720f2 }
 procedure Proc23_20F2;
+var T: Integer;
 begin
+  T := Integer(Obj.F1C4) + A0;
+  if T < Obj.F1C2 then
+    T := Obj.F1C2
+  else if T > Obj.F1C0 then
+    T := Obj.F1C0;
+  Proc23_20A5(Obj);
+  Obj.F1C4 := T;
+  Proc23_200E(Obj);
+  Proc23_1A6E(0, Integer(Obj.F1C4) - Integer(Obj.F1B2), Obj);
 end;
 
 procedure Proc23_216E(A, B: Word; R: POuter);
 begin
   case R^.Inner^.Sel of
     0: ;
-    1: Arm216E(-5, R^);
-    2: Arm216E(-30, R^);
-    3: Arm216E(30, R^);
-    4: Arm216E(5, R^);
+    1: Proc23_20F2(-5, POver23(R)^);
+    2: Proc23_20F2(-30, POver23(R)^);
+    3: Proc23_20F2(30, POver23(R)^);
+    4: Proc23_20F2(5, POver23(R)^);
   end;
 end;
 
