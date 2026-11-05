@@ -97,6 +97,37 @@ type
     Pad40C: array[0..270] of Byte;    { 0x40c .. 0x51a }
     B51B: Byte;                       { 0x51b }
   end;
+  { Reconstruction-only opaque view for 4:0x32C0 KleinbildMouseDown,
+    never allocated in our build: prefix 420B to the stored far
+    pointer at +0x1A4, pointer 4B, gap 51B (0x1DB-0x1A8) to the
+    receiver at +0x1DB. Total before Disp = 420+4+51 = 475
+    = 0x1DB. Receiver is a synthetic nine-byte nonvirtual
+    ancestor (Virt0 to Virt4 plus Hit as the sixth virtual) so
+    the call emits VMT+9 and slot 0x1C; original class/ancestor/
+    VMT slot identity is unknown, and extent beyond receiver
+    plus Hit read is unestablished. No VMT install, constructor
+    or storage is created. Tail 29:22C6 proven as Controls Refresh
+    (19 bytes, 9 instructions, VMT slot 48, retf4); the actual
+    declaring base is TControl, the lowest VCL base checked. }
+  TBase32C0 = object
+    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;
+    procedure InitBase32C0;
+  end;
+  TDerived32C0 = object(TBase32C0)
+    procedure Virt0; virtual;
+    procedure Virt1; virtual;
+    procedure Virt2; virtual;
+    procedure Virt3; virtual;
+    procedure Virt4; virtual;
+    function Hit32C0(X, Y: Word; S: Pointer): Boolean; virtual;
+  end;
+  TView32C0 = packed record
+    Pad0: array[0..419] of Byte;      { 0x000 .. 0x1A3 }
+    StoredFarPtr32C0: Pointer;        { 0x1A4 .. 0x1A7 }
+    Pad1A8: array[0..50] of Byte;     { 0x1A8 .. 0x1DA }
+    Disp32C0: TDerived32C0;           { 0x1DB }
+  end;
+  PView32C0 = ^TView32C0;
 procedure Proc4_0456(var A0: TState4);
 procedure Proc4_0480(A0, A1: Word);
 procedure Proc4_049E(A0, A1: Word);
@@ -618,6 +649,36 @@ procedure Proc4_1E9B;
 begin
 end;
 
+procedure TBase32C0.InitBase32C0;
+begin
+  F0 := 0;
+end;
+
+procedure TDerived32C0.Virt0;
+begin
+end;
+
+procedure TDerived32C0.Virt1;
+begin
+end;
+
+procedure TDerived32C0.Virt2;
+begin
+end;
+
+procedure TDerived32C0.Virt3;
+begin
+end;
+
+procedure TDerived32C0.Virt4;
+begin
+end;
+
+function TDerived32C0.Hit32C0(X, Y: Word; S: Pointer): Boolean;
+begin
+  Hit32C0 := False;
+end;
+
 procedure Far123D(A0: Word; var A1);
 begin
 end;
@@ -1031,6 +1092,8 @@ end;
 { ADDRESS: MAIN 0x000432c0 }
 procedure THauptschirm.KleinbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if PView32C0(Self)^.Disp32C0.Hit32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then
+    TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000432fa }
