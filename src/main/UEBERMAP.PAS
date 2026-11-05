@@ -157,7 +157,7 @@ type
     F1BC: Integer;
     F1BE: Word;
     F1C0, F1C2: Integer;
-    F1C4: Word;
+    F1C4: Integer;
     F1C6: Integer;
     F1C8: Integer;
     F1CA: Integer;
@@ -249,9 +249,9 @@ procedure Proc23_1E4A(A0, A1, A2: Word; A3: Pointer);
 procedure Proc23_1E73(A0, A1, A2: Word);
 procedure Proc23_1E96(A0, A1: Word);
 procedure Proc23_1F52(A0, A1, A2, A3: Word);
-procedure Proc23_200E(A0, A1: Word);
+procedure Proc23_200E(var Obj: TOver23);
 procedure Proc23_20A5(var Obj: TOver23);
-procedure Proc23_20F2(A0, A1, A2: Word);
+procedure Proc23_20F2(A0: Integer; var Obj: TOver23);
 procedure Proc23_216E(A, B: Word; R: POuter);
 procedure Proc23_21C7(A0, A1, A2: Word);
 procedure Proc23_21FA(A0: Pointer);
@@ -1024,7 +1024,17 @@ end;
 
 { ADDRESS: MAIN 0x001720f2 }
 procedure Proc23_20F2;
+var T: Integer;
 begin
+  T := Integer(Obj.F1C4) + A0;
+  if T < Obj.F1C2 then
+    T := Obj.F1C2
+  else if T > Obj.F1C0 then
+    T := Obj.F1C0;
+  Proc23_20A5(Obj);
+  Obj.F1C4 := T;
+  Proc23_200E(Obj);
+  Proc23_1A6E(0, Integer(Obj.F1C4) - Integer(Obj.F1B2), Obj);
 end;
 
 procedure Proc23_216E(A, B: Word; R: POuter);
