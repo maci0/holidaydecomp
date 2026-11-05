@@ -8957,7 +8957,7 @@ end;""",
 begin
   Proc3_35F0(A0.L2C);
 end;""",
-            'hand-written: shape F1 1.00 8/8 retf4 15/23 prefix per byte_match probe 04e2-t1 (push es:[di+0x2e] then push es:[di+0x2c], lcall 0x35f0, leave, retf 4); NE fixup at segment 12 site 0x4f3 target segment 4 one-based = zero-based 3 BAUFEN, offset 0x35f0 is Proc3_35F0(A0: LongInt) already recovered (enter 2, MAP.P6330 := A0, then 0x28F long multiplies and waveOutSetVolume at 0x6f00); pushes are the LongInt high then low word, so the call passes A0.L2C as a LongInt, zero raw-exact claim (far-call segment word FFFF placeholder in probe) — no new storage, OPTION already uses BAUFEN so Proc3_35F0 is visible'
+            'hand-written: shape F1 1.00 8/8 retf4 15/23 prefix per byte_match probe 04e2-t1 (push es:[di+0x2e] then push es:[di+0x2c], lcall 0x35f0, leave, retf 4); chain proof BAUFEN not a direct fixup at 04F3: seg12 (D index12, OPTION) atype2 rtype0 rec at 0x01ED site 0x01EA 9A 5038 F401 target 4 one-based = D index3 BAUFEN word 0x01F4 -> next site 0x01F1 9A C538 F304 -> next site 0x04F0 9A F035 FFFF terminal, so 0x04F3 is 04F0 seg field (01F1 word), not a fixup site, and 01F1 is middle node not head; all offsets 3850/38C5/35F0 unique entry candidates in BAUFEN only, 35F0=Proc3_35F0; pushes high then low word = A0.L2C LongInt, zero raw-exact claim (FFFF placeholder in probe) — no new storage, OPTION already uses BAUFEN so Proc3_35F0 visible'
         ),
         (
             'procedure Proc12_04F9(var A0: TRecP);',
