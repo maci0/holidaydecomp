@@ -92,7 +92,9 @@ type
     Pad1DB: array[0..277] of Byte;    { 0x1db .. 0x2f0 }
     Pad2F1: array[0..277] of Byte;    { 0x2f1 .. 0x406 }
     B407: Byte;                       { 0x407 }
-    L408: LongInt;                    { 0x408 .. 0x40b }
+    W408: Integer;                    { 0x408 .. 0x409 }
+    W40A: Integer;                    { 0x40a .. 0x40b }
+    L408: LongInt absolute W408;      { 0x408 .. 0x40b }
     Pad40C: array[0..270] of Byte;    { 0x40c .. 0x51a }
     B51B: Byte;                       { 0x51b }
   end;
@@ -113,7 +115,7 @@ procedure Proc4_0577(A0, A1, A2, A3: Word);
 procedure Proc4_0595(A0, A1, A2, A3: Word);
 procedure Proc4_05A7(A0: Pointer);
 procedure Proc4_067C(A0: Pointer);
-procedure Proc4_0697(A0, A1: Word);
+procedure Proc4_0697(var A0: TState4);
 procedure Proc4_06F1(A0, A1: Word);
 procedure Proc4_074D(A0, A1: Word);
 procedure Proc4_0787(A0, A1, A2, A3: Word);
@@ -345,8 +347,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00040697 }
-procedure Proc4_0697;
+procedure Proc4_0697(var A0: TState4);
 begin
+  MAP.W5532 := ((A0.W40A + $3E8 - A0.W408) div 2) + $7D - $1F4;
+  MAP.W5530 := ((A0.W408 + $3E8 + A0.W40A + 1) div 2) + (-$7E) - $1F4;
+  MAP.W5534 := (A0.W408 + $FA + A0.W40A) mod 2;
 end;
 
 { ADDRESS: MAIN 0x000406f1 }
