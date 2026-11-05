@@ -2492,11 +2492,11 @@ end;""",
             'shape only: 160 instructions, 13 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc3_35F0(A0, A1: Word);',
+            'procedure Proc3_35F0(A0: LongInt);',
             """procedure Proc3_35F0;
 begin
 end;""",
-            'shape only: 44 instructions, 5 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'shape only: 44 instructions, 5 call(s), absolute address means it is not expressible, LongInt ABI per native enter 2 mov ax,dx from bp+6/bp+8 to MAP.P6330 and 0x28F long multiplies, callers seg12:0x04f0 and seg2:0x282c push high then low word'
         ),
         (
             'procedure Proc3_367E;',
@@ -8952,11 +8952,12 @@ end;""",
             'shape only: 10 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc12_04E2(A0, A1: Word);',
-            """procedure Proc12_04E2;
+            'procedure Proc12_04E2(var A0: TRecP);',
+            """procedure Proc12_04E2(var A0: TRecP);
 begin
+  Proc3_35F0(A0.L2C);
 end;""",
-            'shape only: 8 instructions, 1 call(s), pops 2 word(s)',
+            'hand-written: shape F1 1.00 8/8 retf4 15/23 prefix per byte_match probe 04e2-t1 (push es:[di+0x2e] then push es:[di+0x2c], lcall 0x35f0, leave, retf 4); NE fixup at segment 12 site 0x4f3 target segment 4 one-based = zero-based 3 BAUFEN, offset 0x35f0 is Proc3_35F0(A0: LongInt) already recovered (enter 2, MAP.P6330 := A0, then 0x28F long multiplies and waveOutSetVolume at 0x6f00); pushes are the LongInt high then low word, so the call passes A0.L2C as a LongInt, zero raw-exact claim (far-call segment word FFFF placeholder in probe) — no new storage, OPTION already uses BAUFEN so Proc3_35F0 is visible'
         ),
         (
             'procedure Proc12_04F9(var A0: TRecP);',

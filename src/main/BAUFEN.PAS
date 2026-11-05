@@ -57,7 +57,7 @@ procedure Proc3_3203(A0, A1: Word);
 procedure Proc3_3290(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_3350(A0, A1, A2, A3: Word);
 procedure Proc3_34A0(A0, A1, A2, A3: Word);
-procedure Proc3_35F0(A0, A1: Word);
+procedure Proc3_35F0(A0: LongInt);
 procedure Proc3_367E;
 procedure Proc3_37DE;
 procedure Proc3_3814;
