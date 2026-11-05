@@ -688,13 +688,11 @@ end;
 
 { ADDRESS: MAIN 0x0009288f }
 procedure TFernseher.tvleiimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Pt: PPoint9;
 begin
   PChar(Self)[$190] := #0;
-  if (X < $10) and (X <= Integer(PWord9(PChar(Self) + $22)^)) and (Y >= 0) and (Y < $10) then begin
+  if (X >= $10) and (X <= Integer(PWord9(PChar(Self) + $22)^)) and (Y >= 0) and (Y < $10) then begin
     PChar(Self)[$190] := #1;
-    Pt := PPoint9(PChar(Self) + $191);
-    WinProcs.GetCursorPos(Pt^);
+    WinProcs.GetCursorPos(PPoint9(PChar(Self) + $191)^);
     PWord9(PChar(Self) + $191)^ := PWord9(PChar(Self) + $191)^ - PWord9(PChar(Self) + $1E)^;
     PWord9(PChar(Self) + $193)^ := PWord9(PChar(Self) + $193)^ - PWord9(PChar(Self) + $20)^;
     if PChar(Self)[$19B] = #0 then begin

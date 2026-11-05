@@ -19892,7 +19892,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
-    ("TFernseher", "tvleiimageMouseDown"): "var Pt: PPoint9;\n",
+    ("TFernseher", "tvleiimageMouseDown_retired_local"): "",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
     ("TUebersichtsmap2", "MenubildMouseDown"): "var T1, T2: Word;\n",
@@ -19943,7 +19943,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TFernseher", "FormHide"): "  if MAP.B662C <> 0 then Proc9_034F;\n  Proc20_254F;\n  Proc20_2453(MAP.P6334);",
     ("TFernseher", "tvimageMouseDown"): "  Proc9_15E6(X, Y);",
     ("TFernseher", "tvimageMouseUp"): "  Proc9_1794(X, Y);",
-    ("TFernseher", "tvleiimageMouseDown"): '  PChar(Self)[$190] := #0;\n  if (X < $10) and (X <= Integer(PWord9(PChar(Self) + $22)^)) and (Y >= 0) and (Y < $10) then begin\n    PChar(Self)[$190] := #1;\n    Pt := PPoint9(PChar(Self) + $191);\n    WinProcs.GetCursorPos(Pt^);\n    PWord9(PChar(Self) + $191)^ := PWord9(PChar(Self) + $191)^ - PWord9(PChar(Self) + $1E)^;\n    PWord9(PChar(Self) + $193)^ := PWord9(PChar(Self) + $193)^ - PWord9(PChar(Self) + $20)^;\n    if PChar(Self)[$19B] = #0 then begin\n      PWord9(PChar(Self) + $199)^ := PWord9(PChar(Self) + $24)^;\n      Height := 16;\n    end;\n    if ssDouble in Shift then PChar(Self)[$19B] := #1 else PChar(Self)[$19B] := #0;\n  end\n  else\n    Proc9_1939(Y, X);',
+    ("TFernseher", "tvleiimageMouseDown"): '  PChar(Self)[$190] := #0;\n  if (X >= $10) and (X <= Integer(PWord9(PChar(Self) + $22)^)) and (Y >= 0) and (Y < $10) then begin\n    PChar(Self)[$190] := #1;\n    WinProcs.GetCursorPos(PPoint9(PChar(Self) + $191)^);\n    PWord9(PChar(Self) + $191)^ := PWord9(PChar(Self) + $191)^ - PWord9(PChar(Self) + $1E)^;\n    PWord9(PChar(Self) + $193)^ := PWord9(PChar(Self) + $193)^ - PWord9(PChar(Self) + $20)^;\n    if PChar(Self)[$19B] = #0 then begin\n      PWord9(PChar(Self) + $199)^ := PWord9(PChar(Self) + $24)^;\n      Height := 16;\n    end;\n    if ssDouble in Shift then PChar(Self)[$19B] := #1 else PChar(Self)[$19B] := #0;\n  end\n  else\n    Proc9_1939(Y, X);',
     ("TFernseher", "tvleiimageMouseUp"): "  if PChar(Self)[$190] <> #0 then begin\n    if PChar(Self)[$19B] = #0 then\n      Height := Integer(PWord9(PChar(Self) + $199)^);\n  end\n  else\n    Proc9_1A4B(X, Y);",
     ("TFernseher", "FormShow"): "",
     ("TStartform", "SprachButtonClick"): "",
