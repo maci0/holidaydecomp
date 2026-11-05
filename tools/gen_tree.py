@@ -2655,8 +2655,9 @@ end;""",
             'procedure Proc4_050B(A0: Pointer);',
             """procedure Proc4_050B;
 begin
+  KOMPASS.Proc7_1EE0(MAP.P65FC);
 end;""",
-            'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s); retyped to the single Pointer parameter for the recovered forwarders 051D and 052E push into, four stack bytes unchanged',
+            'hand-written: far-pointer forwarder (8 instructions, retf 4, A0@bp+6 unread): les di,[0x65fc]; push es; push di; lcall 7:0x1EE0 (fixup-resolved), so the stored MAP.P65FC far pointer is the sole argument; KOMPASS.Proc7_1EE0 retyped to (A0: Pointer) on its own body evidence (les di,[bp+6], retf 4, no callers) so the argument pushes as the far-pointer pair',
         ),
         (
             'procedure Proc4_051D(A0, A1: Pointer);',
@@ -5476,11 +5477,11 @@ end;""",
             'shape only: 18 instructions, 2 call(s), indexed absolute means it is not expressible, pops 6 word(s)',
         ),
         (
-            'procedure Proc7_1EE0(A0, A1: Word);',
+            'procedure Proc7_1EE0(A0: Pointer);',
             """procedure Proc7_1EE0;
 begin
 end;""",
-            'shape only: 18 instructions, 3 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'shape only: 18 instructions, 3 call(s), indexed absolute means it is not expressible, pops 2 word(s); retyped to the single Pointer parameter on body evidence: les di,[bp+6] far-pointer read, retf 4, forwards the pointer to Far17E1(0, ptr); no in-repo callers, stack bytes unchanged',
         ),
         (
             'procedure Proc7_1F69(A0, A1: Word);',
@@ -20091,6 +20092,9 @@ end;""",
   Far22C6(Obj^);""",
     ("TOptionenform", "FormHide"): "",
     ("THauptschirm", "InfoboxGlobalbuttonClick"): "  GlobalInfo;",
+    ("THauptschirm", "InfoboxOKButtonClick"): "  Proc4_050B(Self);",
+    ("THauptschirm", "InfoboxInselbuttonClick"): "  Proc4_050B(Self);\n  Proc4_0550(Self);",
+    ("THauptschirm", "CloseButtonDblClick"): "  if PRec6612(MAP.P6612)^.B180 = 0 then\n    UEBERMAP.Far56E1(MAP.P6612);",
     ("THauptschirm", "MinimizeButtonClick"): "  Application.Minimize;",
     ("THintergrund", "FormCreate"): "  Application.OnActivate := AppOnActivate;",
     ("THintergrund", "FormActivate"): "  AppOnActivate(Sender);",

@@ -152,7 +152,7 @@ procedure Proc7_1A75(A0, A1: Word);
 procedure Proc7_1B92(A0, A1: Word);
 procedure Proc7_1CCF(A0, A1: Word; A2: LongInt; A3: TObj7);
 procedure Proc7_1EAC(A0, A1, A2, A3, A4, A5: Word);
-procedure Proc7_1EE0(A0, A1: Word);
+procedure Proc7_1EE0(A0: Pointer);
 procedure Proc7_1F69(A0, A1: Word);
 procedure Proc7_2302(A0, A1: Word);
 procedure Proc7_24D6(A0, A1, A2: Word);
