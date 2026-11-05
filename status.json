@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "a9d1bddf2b500a2f6ea4d65fef8303fa86eafeac15f40ab1888eb968b57e676a",
+  "source_sha256": "8b41076c1de3e6d9b06db82b99302eb529f0390f76b7fde5b805aee811d483cd",
   "source_files": 28,
   "procedures": {
-    "candidate": 358,
-    "empty_stub": 922,
+    "candidate": 361,
+    "empty_stub": 919,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -116,8 +116,8 @@
     },
     {
       "file": "src/main/SOUND.PAS",
-      "candidate": 8,
-      "empty_stub": 29
+      "candidate": 11,
+      "empty_stub": 26
     },
     {
       "file": "src/main/BAUEN.PAS",
@@ -145,11 +145,11 @@
     "window": 16,
     "covered_bytes": 284809,
     "reference_bytes": 672992,
-    "same_offset_bytes": 14282,
+    "same_offset_bytes": 14289,
     "rebuilt_bytes": 618496,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "6ff3717dc582d80bdb966c242fcccff3f70a2716883320b5e56321ee9ce38b67",
+    "rebuilt_sha256": "fcf211721278d244af012cc4efb124574d9595228bc55af9ce2fa7eeb7fafb63",
     "segments": [
       {
         "index": 0,

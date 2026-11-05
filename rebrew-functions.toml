@@ -10214,13 +10214,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00140d09"]
 size = 19
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_0D09"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_0D09"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:56:42+00:00"
 
 ["MAIN.0x00140d1c"]
 size = 192
@@ -10384,23 +10384,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001424bc"]
 size = 92
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_24BC"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_24BC"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:56:42+00:00"
 
 ["MAIN.0x00142518"]
 size = 55
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_2518"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_2518"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:56:42+00:00"
 
 ["MAIN.0x0014254f"]
 size = 40
