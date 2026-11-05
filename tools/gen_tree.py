@@ -18068,8 +18068,9 @@ end;""",
             'procedure Arm28E5(X: Integer; var O: TOuter2);',
             """procedure Arm28E5(X: Integer; var O: TOuter2);
 begin
+  Proc23_2869(X, POver23(@O)^);
 end;""",
-            "far stand-in for 28E5's loader-class lcall targets, twin of Arm216E; round 653",
+            "far stand-in for 28E5 lcall targets 0x291c/0x292a/0x2938/0x29bf = Proc23_2869 wrappers; TOver23 matches lcall object (hex dump 23:0x28e5 round 653)",
         ),
                 (
             'function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;',

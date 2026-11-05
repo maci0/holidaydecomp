@@ -396,6 +396,7 @@ end;
 
 procedure Arm28E5(X: Integer; var O: TOuter2);
 begin
+  Proc23_2869(X, POver23(@O)^);
 end;
 
 { ADDRESS: MAIN 0x001702e9 }
