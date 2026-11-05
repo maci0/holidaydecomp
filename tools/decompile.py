@@ -296,24 +296,39 @@ def resolved_targets(image: Image | None = None, census: dict | None = None) -> 
 
 
 def chained_head_call_site(data: bytes, offset: int) -> int | None:
-    """Follow one raw segment word from an atype-2 record to a far call, or None.
+    """Follow the typed segment-word chain from an atype-2 record to a far call.
 
     A chain can start on a segment word that is not a far call itself
     (a far-pointer immediate in a MOV/PUSH or a data word): the linker
     still recorded the chain head there, and the word stored at the
-    record's offset points at the first call's own segment word. The
-    9A test is therefore applied to the landing site, after walking
-    the raw stored word, never to the head. Bounds are checked before
-    either read; a single step cannot cycle. Import records
-    (rtype != 0, addend an ordinal) are excluded by the caller.
+    record's offset points at the next link the loader patches. Per the
+    NE chain semantics the loader follows those stored words until the
+    terminal 0xFFFF, so every hop reads a word typed as a segment word
+    and the 9A test is applied to each landing site, never to the head.
+    A direct landing is the common case; a longer walk through a data
+    table whose segment word then links to a call (e.g. 5:0x1c -> 0x18
+    -> 0x2b2, the segment field of the call at 0x2af) is the same walk
+    and is trusted for the same reason: reachable-from-head *is* chain
+    by definition. Bounds and cycles are checked before every read; a
+    repeated word ends the walk with no target. Import/OS-fixup records
+    (rtype & 3 != 0, addend an ordinal or OS-fixup id) are excluded by
+    the caller; atype-5 records in this image are OS fixups (rtype 7),
+    never internal call chains, so only atype-2 heads are walked here.
     """
-    if offset < 0 or offset + 1 >= len(data):
-        return None
-    following = data[offset] | data[offset + 1] << 8
-    site = following - 3
-    if site < 0 or site >= len(data) or data[site] != 0x9A:
-        return None
-    return site
+    seen: set[int] = set()
+    current = offset
+    while current not in seen:
+        if current < 0 or current + 1 >= len(data):
+            return None
+        seen.add(current)
+        following = data[current] | data[current + 1] << 8
+        if following == 0xFFFF:
+            return None
+        site = following - 3
+        if 0 <= site < len(data) and data[site] == 0x9A:
+            return site
+        current = following
+    return None
 
 
 def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
@@ -328,13 +343,13 @@ def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
     needs the callee segment should prefer this map where it applies.
 
     A chain head whose own byte is not 9A still heads a call chain:
-    `chained_head_call_site` walks its raw stored word to the first call
-    and that call inherits the record's target. Multi-step walks through
-    non-call words are not followed: a far-pointer table entry can land
-    on an unrelated call several words later with a target that segment
-    never entered, so only the direct landing is trusted (on the original
-    every direct landing names a segment that does hold an entry point at
-    the call offset).
+    `chained_head_call_site` walks its typed segment words to the first
+    call and that call inherits the record's target. The walk is the
+    loader's chain: every stored word is a segment word, so multi-hop
+    reaches through data tables to a call. It stops on the terminal
+    0xFFFF, on out-of-bounds, and on a repeated word. The callee at
+    33:0x1899 (target of 5:0x2af) is frameless (no prologue at its
+    entry bytes 8a e8...), so no prologue test is applied here either.
     """
     data = {segment.index: segment.data for segment in image.segments}
     out: dict[tuple[int, int], int] = {}

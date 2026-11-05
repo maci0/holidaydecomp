@@ -60,6 +60,20 @@ class ChainedHeadTest(unittest.TestCase):
         out = _image([bytes(data)], [(0, 2, 0, 23, 6, 0)])
         self.assertEqual(out, {(0, 20): 5})
 
+    def test_multi_hop_through_data_table(self) -> None:
+        # Original shape 5:0x1c -> 0x18 -> 0x2b2 (call at 0x2af): the head
+        # word points at a data word, which points at the call's segment
+        # field. The loader's chain walk follows typed words, so the call
+        # inherits the head target even though the first landing is not 9A.
+        data = bytearray(80)
+        data[20] = 0x9A
+        data[21:23] = (0x1899).to_bytes(2, "little")
+        data[23:25] = (0xFFFF).to_bytes(2, "little")
+        data[30:32] = (23).to_bytes(2, "little")  # data word: next link
+        data[40:42] = (30).to_bytes(2, "little")  # head word: into data word
+        out = _image([bytes(data)], [(0, 2, 0, 40, 6, 0)])
+        self.assertEqual(out, {(0, 20): 5})
+
 
 if __name__ == "__main__":
     unittest.main()
