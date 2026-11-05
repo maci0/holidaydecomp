@@ -16,7 +16,7 @@ Far-call segment words can be placeholders. Resolve fixups before naming a calle
 
 ## Counting and matching
 
-A non-empty body is not a completed body. Rebrew's source coverage includes stubs. A shape score or masked match is not raw byte identity, and matching-window content overlap includes libraries/data/resources.
+A non-empty body is not a completed body. Rebrew's source coverage includes stubs. Source candidate coverage is not actual emitted linkage; report unverified bodies as unlinked. A shape score or masked match is not raw byte identity, and matching-window content overlap (including libraries/data/resources) is not percent decompiled.
 
 Archived headline scores and old assertion strings do not define the current metric. [Measurement](measurement.md) owns the definition and [status](../STATUS.md) owns current numbers.
 

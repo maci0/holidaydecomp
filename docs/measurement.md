@@ -16,7 +16,7 @@ Choose the artifact that decides the claim. Keep source/input hashes and exact c
 
 [gen_status.py](../tools/gen_status.py) uses Rebrew's `ne_analysis.comparison_content` with 16-byte windows. Each reference byte covered by any matching window is counted once. The comparison searches the whole rebuilt image, so matches may be at different offsets or in library/data/resource regions.
 
-The receipt also records same-offset bytes and complete-file equality. These are separate from content overlap. A source candidate is not an EXACT verdict, and Rebrew source coverage includes empty stubs.
+The receipt also records same-offset bytes and complete-file equality. These are separate from content overlap. Window overlap is content overlap only, not percent decompiled, and source candidate coverage is not actual emitted linkage. A source candidate is not an EXACT verdict, and Rebrew source coverage includes empty stubs.
 
 ## Freshness
 

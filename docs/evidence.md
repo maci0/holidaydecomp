@@ -15,6 +15,8 @@ State the claim, its inputs and its scope. A label is a reading aid, not a subst
 
 Native offsets, field widths and form wiring can be observations while names and original source ownership remain inferred. Never collapse those into one claim.
 
+Source existence or candidate coverage is not actual emitted linkage. Report a body as unlinked when linkage is unverified, and state window overlap separately from percent decompiled.
+
 ## A useful receipt
 
 Record target/reference hash, native identity and extent, source revision/fingerprint, toolchain and switches, exact command, result and remaining differences. For a masked comparison, identify every excluded operand and the evidence for its binding. For a semantic claim, state the modeled inputs, bounds and unmodeled calls.
