@@ -609,7 +609,7 @@ end;
 { ADDRESS: MAIN 0x000c0534 }
 procedure Proc12_0534(var A0: TRecP);
 begin
-  MAP.P6338 := Pointer(A0.L2C);
+  MAP.P6338 := A0.L2C;
 end;
 
 { ADDRESS: MAIN 0x000c054d }

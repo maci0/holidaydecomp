@@ -419,7 +419,7 @@ begin
   if DataVal.Pair0060[2] <> 0 then
   begin
     PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
-      LongInt(MAP.P6338) * $28F + (LongInt(MAP.P6338) * $28F) * $10000;
+      MAP.P6338 * $28F + (MAP.P6338 * $28F) * $10000;
     R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
