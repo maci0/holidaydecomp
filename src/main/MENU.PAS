@@ -544,15 +544,8 @@ end;
 procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
 end;
-
-begin
-  if Proc16_29D8(1, 2) then;
-  if Proc16_2A82(1, 2) then;
-  if Proc16_22BE(1, 2) <> 0 then;
-  if Proc16_261A(1, 2) <> 0 then;
-  if Proc16_232A(1, 2) <> 0 then;
-  Proc16_2E6A(1, 2);
-  Proc16_302A(1, 2);
-  Proc16_2B0C(1, 2);
-  Proc16_1F18(1, 2, 3, 4, 5, 6, nil);
+{ Synthetic CallersInit16 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

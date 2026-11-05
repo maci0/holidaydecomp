@@ -20159,34 +20159,28 @@ def _impl_header(cls: str, method: str, params: str | None) -> str:
 
 
 def wrap_callers(index: int, fragment: str) -> str:
-    """A callers fragment whose declarations belong to a procedure, not the unit.
+    """Synthetic reachability fragments are never executed at unit init.
 
-    The fragment lands at the end of the implementation section, so its `var`
-    block used to declare unit-level storage: data-globals' accounting puts key4's
-    block (1749 bytes plus the `file`) at a +1884 shift of MAP, and that is DGROUP
-    the original does not spend. Inside a procedure the same declarations are
-    stack frames, and the unit's trailing `begin ... end.` becomes one call to it,
-    so the sequence of `ProcN_...` calls is unchanged and the data segment is not.
-
-    A fragment with nothing to declare keeps its old shape: an init section with
-    no variables has nothing to move, and a procedure around it would only add a
-    call.
+    Every `_MEASURED_CALLERS` entry is synthetic: it lists procedures worth
+    keeping from linker drop, with dummy arguments (including nil derefs such as
+    `Proc23_4079(nil)`). Executing it at startup would crash (e.g. segment 23's
+    `CallersInit23` calls `Proc23_4079(nil)` / `Proc23_4538(nil)` / `Proc23_346A` /
+    `Proc23_39B1`, whose recovered bodies dereference nil). Neither the wrapped
+    `CallersInitN` form nor the raw `begin..end` form for no-declaration
+    fragments (segments 5/15/16/19) is genuine initialisation, so neither is
+    emitted. The procedures themselves remain in the unit as recovered bodies;
+    only this synthetic init tail is dropped. Genuine program startup
+    (`HOLIDAY.DPR`: LoadPools/LoadTables/LoadData/CreateForm/Run) is untouched.
     """
     text = fragment.lstrip("\n")
     if not text:
         return ""
-    if text.startswith("begin\n"):
-        declarations, statements = "", text[len("begin\n"):]
-    else:
-        head, separator, statements = text.partition("\nbegin\n")
-        if not separator:
-            raise ValueError(f"segment {index}: callers fragment has no `begin`")
-        declarations = head
-    if not declarations:
-        return fragment
-    name = f"CallersInit{index}"
-    return (f"procedure {name};\n{declarations}\nbegin\n"
-            f"{statements.rstrip()}\nend;\n\nbegin\n  {name};\n")
+    if not (text.startswith("begin\n") or "\nbegin\n" in text):
+        raise ValueError(f"segment {index}: callers fragment has no `begin`")
+    return (f"{{ Synthetic CallersInit{index} reachability fragment omitted:\n"
+            "  not executed at unit init. Recovered procedure bodies are kept;\n"
+            "  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/\n"
+            "  CreateForm/Run. Dummy nil arguments must never run. }\n")
 
 
 # Native published-field order and spelling can differ from DFM object metadata.

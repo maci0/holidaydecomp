@@ -1151,13 +1151,8 @@ end;
 procedure TOptionenform.M179D(A0: Word);
 begin
 end;
-procedure CallersInit12;
-var
-  Rec14: TRecP;
-begin
-  Proc12_14F1(Rec14);
-end;
-
-begin
-  CallersInit12;
+{ Synthetic CallersInit12 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

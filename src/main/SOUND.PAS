@@ -486,23 +486,8 @@ end;
 procedure SoundTarget20(A, B, C: Word);
 begin
 end;
-procedure CallersInit20;
-const
-  PairA20: TFar4_20 = (Lo: 1; Hi: 2);
-  PairB20: TFar4_20 = (Lo: 1; Hi: 2);
-begin
-  CallSound20;
-  if Equal20(PairA20, PairB20) then CallSound20;
-  if EqualPair20(1, 1, 2, 2) then CallSound20;
-  Proc20_0D09;
-  Proc20_0CCE;
-  Proc20_0DDC;
-  Proc20_0FEC;
-  Proc20_0915;
-  Proc20_02AD(0, 1, 2);
-  if Proc20_0002(1, 2, 1, 2) then CallSound20;
-end;
-
-begin
-  CallersInit20;
+{ Synthetic CallersInit20 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

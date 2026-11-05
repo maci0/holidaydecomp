@@ -712,24 +712,8 @@ begin
   Proc20_254F;
   Proc20_2453(MAP.P6334);
 end;
-procedure CallersInit9;
-var
-  Buf9: TFar9;
-  LookupTable: PChar;
-  LookupAt: PChar;
-  Bucket9: PArr9;
-begin
-  Buf9.Len := 0;
-  if FieldAddr9(@Buf9) = nil then Buf9.Len := 1;
-
-  LookupTable := nil;
-  LookupAt := nil;
-  if Proc9_39C2('A', LookupTable) <> 0 then Buf9.Len := 1;
-
-  Proc9_3A30(@Bucket9, LookupAt);
-  LookupAt := Proc9_3942(LookupAt, 1);
-end;
-
-begin
-  CallersInit9;
+{ Synthetic CallersInit9 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

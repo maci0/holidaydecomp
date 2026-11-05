@@ -510,18 +510,8 @@ end;
 procedure TSabowin.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
 end;
-begin
-  Proc5_3D25;
-  Proc5_3D2F;
-  Proc5_3D39;
-  Proc5_3D43;
-  Proc5_3D4D;
-  Proc5_3D57;
-  Proc5_3D61;
-  Proc5_3D6B;
-  Proc5_3D75;
-  Proc5_3D7F;
-  Proc5_3D89;
-  Proc5_3E3A(0, 0);
-  Proc5_3E41(0, 0);
+{ Synthetic CallersInit5 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

@@ -670,19 +670,8 @@ begin
   Proc21_0582 := Ok;
 end;
 {$F+}
-procedure CallersInit21;
-var
-  ClampRec: TFit21;
-begin
-  ClampRec.Lo := 0;
-  ClampRec.Hi := 0;
-  if Proc21_0582(@ClampRec, 1, 0) then
-    ClampRec.Lo := 1;
-  if Proc21_0CB6(1, 1, 0, 0, 0) then
-    ClampRec.Hi := 1;
-  Proc21_2D5A(1);
-end;
-
-begin
-  CallersInit21;
+{ Synthetic CallersInit21 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

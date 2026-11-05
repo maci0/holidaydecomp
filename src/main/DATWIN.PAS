@@ -1041,39 +1041,8 @@ end;
 procedure THauptschirm.GlobalInfo;
 begin
 end;
-procedure CallersInit4;
-var
-  SaveFile4: file;
-  SaveB4: Byte;
-  SaveState4: TState4;
-  SaveObj4: TObj4;
-  R0B38, R12C0: LongInt;
-begin
-  Proc4_2909(SaveFile4, SaveState4);
-  Proc4_2B1D(SaveFile4, SaveState4);
-  Proc4_0B0F(0, 0, 0, SaveState4);
-  Proc4_1297(0, 0, 0, SaveState4);
-  Proc4_28BF(SaveObj4, SaveB4, SaveB4);
-  Proc4_04B0(nil);
-  Proc4_051D(nil, nil);
-  Proc4_052E(nil, nil);
-  Proc4_0566(nil, nil);
-  Proc4_067C(nil);
-  Proc4_1946(0, 0, 0, 0);
-  Proc4_0549(0, 0, 0, 0);
-  Proc4_0558(0, 0, 0, 0);
-  Proc4_3F47(0, 0);
-  Proc4_3F4E(0, 0);
-  R0B38 := Proc4_0B38(SaveState4);
-  R12C0 := Proc4_12C0(SaveState4);
-  Proc4_0FA2(0, 0, [], 0, 0, SaveState4);
-  Proc4_172A(0, 0, [], 0, 0, SaveState4);
-  Proc4_3214(0, 0, 0, 0, 0, 0, SaveState4);
-  Proc4_0456(SaveState4);
-  Proc4_24A0;
-  Proc4_24B7;
-end;
-
-begin
-  CallersInit4;
+{ Synthetic CallersInit4 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

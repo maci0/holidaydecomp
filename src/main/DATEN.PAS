@@ -741,30 +741,8 @@ end;
 procedure StubFFFF74;
 begin
 end;
-procedure CallersInit2;
-var
-  ProbeBoard: TBoard2;
-  ProbeFee: LongInt;
-  ProbePrice: LongInt;
-  ProbeWalk: Word;
-begin
-  Proc2_23D6(@ProbeBoard);
-
-  ProbeFee := Proc2_1E05(500);
-
-  ProbePrice := Proc2_1D62(100);
-
-  ProbePrice := Proc2_1C86(1);
-
-  ProbeWalk := Proc2_20E0(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));
-
-  if Proc2_1EFA(1, 2, 3) then;
-
-  ProbeWalk := Proc2_1F8F(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));
-
-  if ProbeWalk = $FFFF then Proc2_1838(nil, ProbeBoard);
-end;
-
-begin
-  CallersInit2;
+{ Synthetic CallersInit2 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

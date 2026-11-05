@@ -1931,41 +1931,8 @@ end;
 procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
 end;
-procedure CallersInit23;
-var
-  N: Word;
-  F: file;
-  R: TOver23;
-begin
-  N := Const3A(nil);
-  N := Const38(nil);
-  N := Const3C(nil);
-  Proc23_216E(0, 0, POuter(nil));
-  Proc23_28E5(0, 0, POuter2(nil));
-  Proc23_1504(0, 0, 0, 0, nil);
-  Proc23_1534(0, 0, 0, 0, nil);
-  Proc23_1564(0, 0, 0, 0, nil);
-  Proc23_1594(0, 0, 0, 0, nil);
-  Proc23_15C4(0, 0, 0, 0, nil);
-  Proc23_15F4(0, 0, 0, 0, nil);
-  Proc23_1624(0, 0, 0, 0, nil);
-  Proc23_1654(0, 0, 0, 0, nil);
-  Proc23_2E99(0, 0, 0, 0, 0, 0, nil);
-  Proc23_1D21(0, 0, 0, 0, 0, 0, nil);
-  Proc23_24A1(0, 0, 0, 0, 0, 0, nil);
-  if Proc23_25CB(nil) = 0 then Proc23_26A8(nil, 0);
-  Proc23_3FAB(R);
-  Proc23_346A(nil, 0, nil, nil);
-  Proc23_4E34(F, R);
-  Proc23_4079(nil);
-  Proc23_4538(nil);
-  Proc23_39B1(nil, 0, 0, 0, nil);
-  Proc23_17CF([], 0, 0, 0, 0, 0, R);
-  Proc23_0C10(0, 0);
-  Proc23_0DD2(0, 0);
-  Proc23_0A0A(0, 0);
-end;
-
-begin
-  CallersInit23;
+{ Synthetic CallersInit23 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

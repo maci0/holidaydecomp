@@ -3566,42 +3566,8 @@ begin
   Q^ := P^;
   P^ := T;
 end;
-procedure CallersInit22;
-var
-  SwapA22: LongInt;
-  SwapB22: LongInt;
-  Nudge22: TCell22;
-  CallerThree22: TThree22;
-  CallerFour22: TFar4;
-begin
-  if Div4_22(1) = 2 then Loop22(1);
-  if Lookup22(1, 2) = 3 then Loop22(1);
-  if Init22(@CallerFour22) then Loop22(1);
-  Proc22_4560(@Nudge22, 0);
-  Proc22_371E(SwapP22A, SwapP22B);
-  Proc22_424F(0, 0, 0, 0);
-  Proc22_3030;
-  if Proc22_4786(0, 0) then;
-  Proc22_4DAE;
-  Proc22_29C0;
-  if Proc22_2B9B(1, 1, 1, 0, @SwapA22) = 0 then;
-  if Proc22_53FE(1, 1, 1, 0) = 0 then;
-  if Proc22_2C83(1, 1, 1, 0, @SwapA22) = 0 then;
-  if Proc22_2D70(1, 1, 1) = 0 then;
-  if Proc22_2E03(1, 1, 1) = 0 then;
-  if Proc22_470C(1, 1) = 0 then;
-  if Proc22_47FF(1, 1) = 0 then;
-  if Proc22_4618(PCell22(@SwapA22), PByte22(@SwapB22)) = 0 then;
-  Proc22_41B5(1);
-  if Proc22_4506(PCell22(@SwapA22)) then;
-  Proc22_4D79(1);
-  if Proc22_4BEA(0) = 0 then;
-  if Proc22_48D7(1, 1, 0) = 0 then;
-  Proc22_3199(0, 0);
-  Proc22_52A4;
-  Proc22_52D4;
-end;
-
-begin
-  CallersInit22;
+{ Synthetic CallersInit22 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

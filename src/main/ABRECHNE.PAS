@@ -360,18 +360,8 @@ begin
   end;
 end;
 {$F+}
-procedure CallersInit1;
-var
-  RowsBoard: TBoard1;
-  ProbeClampB: Byte;
-begin
-  Proc1_09C8(@RowsBoard);
-
-  ProbeClampB := Proc1_06B6(1, 1);
-  ProbeClampB := Proc1_0776(1, 1, 1);
-  ProbeClampB := Proc1_0863(1, 1);
-end;
-
-begin
-  CallersInit1;
+{ Synthetic CallersInit1 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

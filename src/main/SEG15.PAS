@@ -301,7 +301,8 @@ end;
 procedure Stub124E(A, B, C: Byte);
 begin
 end;
-begin
-  Proc15_1684(0, 0, 0);
-  Proc15_33C6;
+{ Synthetic CallersInit15 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

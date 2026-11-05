@@ -798,36 +798,8 @@ end;
 procedure Thighscoreform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
 end;
-procedure CallersInit8;
-var
-  CheckName: string;
-  State8: TObj8;
-  Obs31BC: TObs31BC;
-begin
-  CheckName := 'A';
-  if Proc8_0D0F(CheckName) then
-    CheckName := 'B';
-  Proc8_1564(0, 0);
-  Proc8_156B(0, 0);
-  Proc8_310A(nil);
-  Proc8_372C(nil);
-  Proc8_390F(nil);
-  Proc8_3BF4(0, 0, nil);
-  Proc8_3C05(0, 0, 0, 0, 0, nil);
-  Proc8_3C16(0, 0, nil, 0, 0);
-  State8.Probe;
-  Proc8_31BC(0, 0, 0, 0, 0, 0, Obs31BC);
-  Proc8_3347(0, 0, 0, 0, 0, 0, nil);
-  Proc8_3748(0, nil);
-  Proc8_1F38(0, 0);
-  Proc8_1FFD(0, 0);
-  Proc8_20C2(0, 0);
-  Proc8_2187(0, 0);
-  Proc8_224C(0, 0);
-  Proc8_2311(0, 0);
-  Proc8_23D6(0, 0);
-end;
-
-begin
-  CallersInit8;
+{ Synthetic CallersInit8 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

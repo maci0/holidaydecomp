@@ -1249,62 +1249,8 @@ procedure TGeldmenuform.MenuImageMouseMove(Sender: TObject; Shift: TShiftState; 
 var Reserved: Integer;
 begin
 end;
-procedure CallersInit14;
-var
-  Cells14L: TFar14L;
-  Cells14: TFar14;
-  Rec14: TFar14;
-  Item14: TFour14;
-  RecPick14: TRec14;
-  PtrPick14: PRec14;
-  Res14: LongInt;
-  ResW14: Word;
-  ResW14b: Word;
-  Obj14: TObj14;
-  ObjRes14: Pointer;
-  Str14: String;
-  Box14: TRec0DEA;
-  Box300: TRec300;
-  Ptr300: Pointer;
-  Box38: TRec38D2;
-  Box3Ba: TRec3B27;
-  Box3Bb: TRec3B27;
-  Box3Fa: TRec3B27;
-  Box3Fb: TRec3B27;
-  Box1345: TRec1345;
-  ResL1345: LongInt;
-  Box14B4: TRec14B4;
-  Box1452: TAcc1452;
-  Box2AB8: TRec2AB8;
-begin
-  Item14 := ItemAt14(@Rec14, 0);
-  Proc14_2653(@Cells14);
-  Proc14_1419(0, 0, @Cells14L);
-  Proc14_0AD5(0, 0, 0, 0);
-  PtrPick14 := Proc14_0B76(0, @RecPick14);
-  Res14 := Proc14_13F1(0, @Cells14L);
-  ResW14 := Proc14_0C8B(0, Box14);
-  ResW14 := Proc14_0294(0, 0, 0, Box14);
-  ResW14b := Proc14_0CBD(0, Box14);
-  Obj14.kind := 0;
-  ObjRes14 := Obj14.Pick(0);
-  Proc14_269D(@Cells14);
-  Proc14_2630(Cells14L);
-  Proc14_151B(0, 2, 0, 1, 0, Cells14);
-  Proc14_0DEA(0, 10, Str14, Box14);
-  Proc14_0300(Ptr300, 0, 0, Ptr300, Box300);
-  Proc14_38D2(Box38);
-  Proc14_3B27(Box3Ba, Box3Bb);
-  Proc14_3BF8(Box3Fa, Box3Fb);
-  ResL1345 := Proc14_1345(0, Box1345);
-  Proc14_1100(0, Box14);
-  Proc14_14B4(0, 0, 0, Box14B4);
-  Proc14_1452(@Box1452);
-  Proc14_1EEB(Box300);
-  Proc14_2B11(0, Box300);
-  Proc14_2AB8(Box2AB8);
-end;
-
-begin
-  CallersInit14;
+{ Synthetic CallersInit14 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

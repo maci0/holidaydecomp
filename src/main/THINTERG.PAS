@@ -563,22 +563,8 @@ begin
   ShutdownObjects[8].Free;
   Action := caFree;
 end;
-procedure CallersInit0;
-var
-  Rec3C: array[0..$1FF] of Byte;
-  F32E: file;
-  Rec27: START.TRecP;
-begin
-  if Map0 = nil then;
-  Proc0_21A0;
-  Proc0_3C01(Rec3C);
-  Proc0_032E(F32E);
-  Proc11_02CF(0, 0);
-  Proc11_27E6(Rec27);
-  Proc0_1EA0;
-  Proc0_17BC;
-end;
-
-begin
-  CallersInit0;
+{ Synthetic CallersInit0 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

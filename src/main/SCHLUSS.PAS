@@ -653,36 +653,8 @@ procedure TSchlussform.Panel1Click(Sender: TObject);
 begin
   Proc13_17AD(Self);
 end;
-procedure CallersInit13;
-var
-  Slot13: PNode13;
-  Item13: Pointer;
-  Head13: PNode13;
-  Ptr13: PSlot13;
-  Box13E: TRec0E1A;
-begin
-  Slot13 := nil;
-  Item13 := nil;
-  Proc13_1DA5(Slot13, Item13);
-  Proc13_1E09(Slot13, Item13);
-  Head13 := nil;
-  Ptr13 := @Head13;
-  Proc13_19E2(Ptr13);
-  Proc13_19F5(Ptr13);
-  Proc13_1D05(Slot13, Item13);
-  Proc13_1D55(Slot13, Item13);
-  Proc13_2501(Slot13);
-  Proc13_2549(Slot13);
-  Proc13_2243(Slot13, Item13);
-  Proc13_233C(Slot13, Item13);
-  Proc13_023A(0, Item13, 1);
-  Proc13_32B5(Item13);
-  Proc13_32DF(Item13);
-  Proc13_199B(0, 0, Item13);
-  Proc13_198A(0, 0, 0, 0, 0, Item13);
-  Proc13_0E1A(Box13E);
-end;
-
-begin
-  CallersInit13;
+{ Synthetic CallersInit13 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

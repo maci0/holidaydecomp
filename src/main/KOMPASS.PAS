@@ -677,29 +677,8 @@ end;
 procedure TInfobox2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
 end;
-procedure CallersInit7;
-var
-  State7: TObj7;
-  Obs3329: TObs3329;
-  Obs34FC: TObs3329;
-begin
-  Proc7_30B7(nil);
-  State7.SetFlag;
-  Proc7_3243(State7);
-  Proc7_36D5(nil);
-  Proc7_3776(nil);
-  Proc7_2B5B(nil);
-  Proc7_3329(0, 0, 0, 0, 0, 0, Obs3329);
-  Proc7_34FC(0, 0, 0, 0, 0, 0, Obs34FC);
-  Proc7_3E24(0, 0, 0, 0, 0, 0, nil);
-  Proc7_3F9B(0, 0, nil, 0, 0);
-  Proc7_3EF5(0, 0, 0, 0, 0, 0, nil);
-  Proc7_29E3(0, 0);
-  Proc7_2A41(0, 0);
-  Proc7_2A9F(0, 0);
-  Proc7_2AFD(0, 0);
-end;
-
-begin
-  CallersInit7;
+{ Synthetic CallersInit7 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

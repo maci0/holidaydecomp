@@ -467,15 +467,8 @@ end;
 procedure Proc19_109F;
 begin
 end;
-begin
-  if InMap19(1, 2) then Wrap19(3);
-  if Proc19_0497(9) = 1 then Wrap19(3);
-  if Proc19_04CA(1, 1, 2) then Wrap19(3);
-  if Proc19_01C0(1, 2, 3) then Wrap19(3);
-  if Proc19_0002(1) = 0 then Wrap19(3);
-  Proc19_0745(1);
-  Proc19_0A14(1);
-  Proc19_0CE3(1);
-  Proc19_0E6D(1);
-  Proc19_109F(1);
+{ Synthetic CallersInit19 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

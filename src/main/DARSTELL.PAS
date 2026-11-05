@@ -483,20 +483,8 @@ end;
 procedure StubE68(A, B, C: Word);
 begin
 end;
-procedure CallersInit10;
-var
-  SplitAt: PChar;
-  SplitCursor: PPChar10;
-begin
-  if Hit10(1, 2, 3, 4, 5, 6) then Hit10(0, 0, 0, 0, 0, 0);
-  CallE68Const;
-  SplitAt := nil;
-  SplitCursor := @SplitAt;
-  if Proc10_341C(SplitCursor) = nil then SplitAt := nil;
-  if Proc10_21B7(1, 0, 0, 0, 0, 0) then SplitAt := SplitAt;
-  Proc10_0997(@Map0, 0);
-end;
-
-begin
-  CallersInit10;
+{ Synthetic CallersInit10 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

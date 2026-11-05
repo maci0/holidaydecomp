@@ -692,29 +692,8 @@ begin
         Proc17_4AE2 := True;
   end;
 end;
-procedure CallersInit17;
-var
-  Tick17: Word;
-begin
-  Tick17 := 0;
-  Proc17_571E(0);
-  Proc17_5E73(0);
-  Proc17_5841(0);
-  Proc17_0025(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-  Proc17_3727;
-  Proc17_385D;
-  Proc17_7EE3;
-  Proc17_7F4A;
-  if Proc17_4B93(0, 0) then;
-  Proc17_6BAC(0, 0, 0);
-  if Proc17_4C27(0, 0) = 0 then;
-  if Proc17_4AE2(0, 0, 0, 0) then;
-  Proc17_6769(0, 0, 0);
-  Proc17_7FB1;
-  if Proc17_2C3B(0, 0) then;
-  if Proc17_2D2A(0, 0) then;
-end;
-
-begin
-  CallersInit17;
+{ Synthetic CallersInit17 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

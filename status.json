@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "3f15a9a4072ba6f25fb71128029fad157e41d60dfbe79fec066f6535a029ed97",
+  "source_sha256": "c0c8458626a1e087bc2368a2b7b89cd4bc87b6f550b1316b4f6414e555676a33",
   "source_files": 28,
   "procedures": {
     "candidate": 391,
@@ -143,138 +143,138 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 285066,
+    "covered_bytes": 213642,
     "reference_bytes": 672992,
-    "same_offset_bytes": 14623,
-    "rebuilt_bytes": 619264,
+    "same_offset_bytes": 12441,
+    "rebuilt_bytes": 497664,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "cf604058ba74357640634a229e39398f046380a0dd8ee5688ac0aa357c693436",
+    "rebuilt_sha256": "250d3af4f0e60231c0dbf6027e28593acfd4db66d453504b1f2cfcc632615376",
     "segments": [
       {
         "index": 0,
         "bytes": 16333,
-        "covered_bytes": 4278
+        "covered_bytes": 1396
       },
       {
         "index": 1,
         "bytes": 22644,
-        "covered_bytes": 2077
+        "covered_bytes": 179
       },
       {
         "index": 2,
         "bytes": 16195,
-        "covered_bytes": 2284
+        "covered_bytes": 350
       },
       {
         "index": 3,
         "bytes": 16053,
-        "covered_bytes": 897
+        "covered_bytes": 477
       },
       {
         "index": 4,
         "bytes": 16212,
-        "covered_bytes": 3839
+        "covered_bytes": 1675
       },
       {
         "index": 5,
         "bytes": 15943,
-        "covered_bytes": 579
+        "covered_bytes": 471
       },
       {
         "index": 6,
         "bytes": 16269,
-        "covered_bytes": 6776
+        "covered_bytes": 1289
       },
       {
         "index": 7,
         "bytes": 16296,
-        "covered_bytes": 2612
+        "covered_bytes": 993
       },
       {
         "index": 8,
         "bytes": 16070,
-        "covered_bytes": 3381
+        "covered_bytes": 1025
       },
       {
         "index": 9,
         "bytes": 16016,
-        "covered_bytes": 1840
+        "covered_bytes": 1728
       },
       {
         "index": 10,
         "bytes": 16036,
-        "covered_bytes": 3489
+        "covered_bytes": 2022
       },
       {
         "index": 11,
         "bytes": 17387,
-        "covered_bytes": 7562
+        "covered_bytes": 4077
       },
       {
         "index": 12,
         "bytes": 13272,
-        "covered_bytes": 6794
+        "covered_bytes": 4943
       },
       {
         "index": 13,
         "bytes": 13061,
-        "covered_bytes": 2101
+        "covered_bytes": 941
       },
       {
         "index": 14,
         "bytes": 15560,
-        "covered_bytes": 3889
+        "covered_bytes": 634
       },
       {
         "index": 15,
         "bytes": 13684,
-        "covered_bytes": 1652
+        "covered_bytes": 66
       },
       {
         "index": 16,
         "bytes": 15517,
-        "covered_bytes": 3727
+        "covered_bytes": 941
       },
       {
         "index": 17,
         "bytes": 35517,
-        "covered_bytes": 7118
+        "covered_bytes": 104
       },
       {
         "index": 18,
         "bytes": 24990,
-        "covered_bytes": 3630
+        "covered_bytes": 0
       },
       {
         "index": 19,
         "bytes": 14811,
-        "covered_bytes": 3295
+        "covered_bytes": 36
       },
       {
         "index": 20,
         "bytes": 12626,
-        "covered_bytes": 2205
+        "covered_bytes": 613
       },
       {
         "index": 21,
         "bytes": 15314,
-        "covered_bytes": 3290
+        "covered_bytes": 450
       },
       {
         "index": 22,
         "bytes": 22740,
-        "covered_bytes": 14638
+        "covered_bytes": 405
       },
       {
         "index": 23,
         "bytes": 21383,
-        "covered_bytes": 12091
+        "covered_bytes": 8246
       },
       {
         "index": 24,
         "bytes": 7430,
-        "covered_bytes": 730
+        "covered_bytes": 290
       },
       {
         "index": 25,

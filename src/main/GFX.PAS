@@ -1583,56 +1583,8 @@ procedure TCreditform.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
   Action := caFree;
 end;
-procedure CallersInit6;
-var
-  Three6: TThree6;
-  CallerFlag6: TFlag6;
-  AppendBuf: PChar;
-  Coord6: TCoord6;
-  Cur6: TCur6;
-  Obj6: TCell6;
-  Ptr108: Pointer;
-begin
-
-  AppendBuf := nil;
-  if Proc6_0AF2(AppendBuf, 'A') = $FF then AppendBuf := nil;
-  if Proc6_0F53(0, 1) = 0 then AppendBuf := nil;
-  if Proc6_0F19(0, 1) = 0 then AppendBuf := nil;
-  if Proc6_1517(0, 0, 0, 0, 0, 0) then AppendBuf := AppendBuf;
-  if Proc6_0EE7(1) = 0 then AppendBuf := nil;
-  if Proc6_1F93(0, 0) then AppendBuf := AppendBuf;
-  if Proc6_0FB2(0, 1) = 0 then AppendBuf := nil;
-  if Proc6_0CAF(@Three6, 1, 2, 3) = $FF then AppendBuf := AppendBuf;
-  if Proc6_1E62(0, 0) > 0 then AppendBuf := nil;
-  if Proc6_0382(nil) = 0 then AppendBuf := nil;
-  if Proc6_0397(nil) = 0 then AppendBuf := nil;
-  if Proc6_03AC(nil) = 0 then AppendBuf := nil;
-  if Proc6_0C01(nil) = 0 then AppendBuf := nil;
-  Proc6_0C18(nil);
-  if Proc6_16A2(0, 0, 0) <> 0 then AppendBuf := AppendBuf;
-  if Proc6_180D(0, 0) = 0 then AppendBuf := nil;
-  if Proc6_0B3D(nil, 1) = 0 then AppendBuf := nil;
-  if Proc6_0DCB(nil) = 0 then AppendBuf := nil;
-  Proc6_0E15(nil);
-  Proc6_154C(0, 0, Coord6);
-  Proc6_00EB(Cur6);
-  if Proc6_1706(0, 0, 0, 0) = 0 then AppendBuf := nil;
-  Proc6_0263(nil, 0, Obj6);
-  Proc6_03EC4(0, 0, 0, 0, 0, 0, nil);
-  Proc6_03F22(0, 0, 0, 0, 0, 0, nil);
-  Proc6_0108B(Ptr108, 'x');
-  Proc6_0FDD(Ptr108, 'y');
-  Proc6_0148(Ptr108, Obj6);
-  Proc6_3F80(nil, nil, nil);
-  Proc6_38A3;
-  Proc6_38DA;
-  if Proc6_1FDB(1, 1) = 0 then AppendBuf := nil;
-  if Proc6_208D(1, 1) = 0 then AppendBuf := nil;
-  Proc6_1DC6(0, 0, 0, 0);
-  Proc6_1D10(0, 0, 0, 0);
-  if Proc6_04E3(1, 1, 1, 0, L64F2) = 0 then AppendBuf := nil;
-end;
-
-begin
-  CallersInit6;
+{ Synthetic CallersInit6 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.

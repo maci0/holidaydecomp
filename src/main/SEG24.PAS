@@ -613,25 +613,8 @@ end;
 procedure Far1716B(A0: string; A1, A2: Word);
 begin
 end;
-procedure CallersInit24;
-var
-  HitRect24: TRectState24;
-  PredRec409: TRec409;
-  CallerRecord: TRecord24;
-begin
-  if Past1(@CallerRecord) then CallerRecord.Flag := 0;
-  if HitTest(@CallerRecord, 1, 2) then CallerRecord.Flag := 0;
-  if SpanAtLeast(@CallerRecord) then CallerRecord.Flag := 0;
-  if HasRoom(@CallerRecord) then CallerRecord.Flag := 0;
-  HitRect24.Valid := 0;
-  if Proc24_006B(0, 0, HitRect24) then HitRect24.Valid := 1;
-  if Proc24_0409(PredRec409) then HitRect24.Valid := 1;
-  GuardedCall(0, 0, CallerRecord);
-  GuardedCallEx(0, 0, CallerRecord);
-  ResetAndCall(0, 0, CallerRecord);
-  Proc24_1CC1(0, CallerRecord);
-end;
-
-begin
-  CallersInit24;
+{ Synthetic CallersInit24 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
+  CreateForm/Run. Dummy nil arguments must never run. }
 end.
