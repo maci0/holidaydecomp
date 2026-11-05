@@ -285,6 +285,7 @@ end;
 { ADDRESS: MAIN 0x0004050b }
 procedure Proc4_050B;
 begin
+  KOMPASS.Proc7_1EE0(MAP.P65FC);
 end;
 
 procedure Proc4_051D;
@@ -867,11 +868,14 @@ end;
 { ADDRESS: MAIN 0x0004051d }
 procedure THauptschirm.InfoboxOKButtonClick;
 begin
+  Proc4_050B(Self);
 end;
 
 { ADDRESS: MAIN 0x0004052e }
 procedure THauptschirm.InfoboxInselbuttonClick;
 begin
+  Proc4_050B(Self);
+  Proc4_0550(Self);
 end;
 
 { ADDRESS: MAIN 0x00040549 }
@@ -893,6 +897,8 @@ end;
 { ADDRESS: MAIN 0x00040577 }
 procedure THauptschirm.CloseButtonDblClick;
 begin
+  if PRec6612(MAP.P6612)^.B180 = 0 then
+    UEBERMAP.Far56E1(MAP.P6612);
 end;
 
 { ADDRESS: MAIN 0x00040595 }
