@@ -13981,20 +13981,8 @@ end;""",
             'shape only: 69 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         ('procedure Proc20_2453(A0: LongInt);', 'procedure Proc20_2453;\nvar R: Word;\nbegin\n  if DataVal.Pair0060[2] <> 0 then\n  begin\n    MAP.P6334 := A0;\n    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=\n      MAP.P6334 * $28F + (MAP.P6334 * $28F) * $10000;\n    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);\n  end;\nend;', 'hand-written:105 native bytes; three LongInt multiplies and MMSYSTEM ordinal416 verified; all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
-        (
-            'procedure Proc20_24BC(A0, A1: Word);',
-            """procedure Proc20_24BC;
-begin
-end;""",
-            'shape only: 31 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
-        (
-            'procedure Proc20_2518;',
-            """procedure Proc20_2518;
-begin
-end;""",
-            'shape only: 21 instructions, 2 call(s), absolute address means it is not expressible',
-        ),
+        ('procedure Proc20_24BC(A0, A1: Word);', 'procedure Proc20_24BC;\nvar R: Word;\n    X: LongInt;\nbegin\n  if DataVal.Pair0060[2] <> 0 then\n  begin\n    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=\n      LongInt(MAP.P6338) * $28F + (LongInt(MAP.P6338) * $28F) * $10000;\n    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);\n  end;\nend;', 'hand-written:92 native bytes; same three LongInt multiplies and MMSYSTEM ordinal416 as 2453 but source is numeric LongInt at 6338, frame is enter 6 (unused LongInt local), all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
+        ('procedure Proc20_2518;', 'procedure Proc20_2518;\nbegin\n  if (DataVal.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then\n  begin\n    WaveMix8(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);\n    PWaveState20(@MAP.TileAnchorB)^.Active :=\n      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) <> 0;\n  end;\nend;', 'hand-written:55 native bytes; WAVEMIX ordinal8 (session,0,0,1) result discarded then ordinal4 (session,0) zero-result Boolean deactivation, all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
         ('procedure Proc20_254F;', 'procedure Proc20_254F;\nbegin\n  if (DataVal.Pair0060[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then\n    PWaveState20(@MAP.TileAnchorB)^.Active :=\n      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 1) = 0;\nend;', 'hand-written:40 native bytes; original WAVEMIX ordinal4, zero-result Boolean activation state, all non-address bytes match; DataVal flag placement remains +206'),
         (
             'procedure Proc20_2577;',
@@ -20555,9 +20543,11 @@ def unit_source(
         ("\n{$F-}\n" + body + "\n{$F+}\n") if _near(note) else f"\n{body}\n"
         for _decl, body, note in free)
     if index == 20:
-        free_bodies = ("\n{ Native import is WAVEMIX#4; the function name is descriptive. }\n"
+        free_bodies = ("\n{ Native imports are WAVEMIX#4 and #8; the function names are descriptive. }\n"
                        "function WaveMixActivate(Session, Active: Word): Word; far;\n"
-                       "  external 'WAVEMIX' index 4;\n" + free_bodies)
+                       "  external 'WAVEMIX' index 4;\n"
+                       "function WaveMix8(A, B, C, D: Word): Word; far;\n"
+                       "  external 'WAVEMIX' index 8;\n" + free_bodies)
     measured_vars = _MEASURED_VARS.get(index, "")
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
     # the header is wrapped: Delphi 1 stops at 126 characters a line, and a unit
