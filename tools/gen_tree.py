@@ -18064,14 +18064,7 @@ begin
 end;""",
             'far stand-in for the four loader-assigned lcall targets (round 418 class); bytes not measured, kept for linkage and shape, round 651',
         ),
-        (
-            'procedure Arm28E5(X: Integer; var O: TOuter2);',
-            """procedure Arm28E5(X: Integer; var O: TOuter2);
-begin
-  Proc23_2869(X, POver23(@O)^);
-end;""",
-            "far stand-in for 28E5 lcall targets 0x291c/0x292a/0x2938/0x29bf = Proc23_2869 wrappers; TOver23 matches lcall object (hex dump 23:0x28e5 round 653)",
-        ),
+# Arm28E5 removed: native 23:0x28e5 calls Proc23_2869 directly
                 (
             'function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;',
             """function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;
@@ -18794,13 +18787,13 @@ end;""",
 begin
   case R^.Inner^.Sel of
     0: ;
-    1: Arm28E5(-5, R^);
-    2: Arm28E5(-30, R^);
-    3: Arm28E5(30, R^);
-    4: Arm28E5(5, R^);
+    1: Proc23_2869(-5, POver23(R)^);
+    2: Proc23_2869(-30, POver23(R)^);
+    3: Proc23_2869(30, POver23(R)^);
+    4: Proc23_2869(5, POver23(R)^);
   end;
 end;""",
-            'hand-written: structural twin of 23:0x216E (round 653: field at +0x194 vs +0x190, own table at 0x28db, arms reuse Arm216E - loader-class lcall operands; far retf 8, round 653)',
+            'hand-written: native 23:0x28e5 = WOScrolltimerTimer (36 instr, 89 bytes, far retf 8): case on R^.Inner^.Sel at +0x194/+0x0c, four DIRECT lcalls to Proc23_2869 (0x2869) with -5/-30/30/5 and R as TOver23 var-arg (push -5; les di,[bp+6]; push es; push di; lcall); byte_match minimal probe scores 36/36 shape F1 1.00, 89-byte extent, 27-byte common prefix (lcall operand divergence only); no Arm28E5 helper frame in native; published binding TUebersichtsmap2.WOScrolltimerTimer -> 23:0x28E5 preserved',
         ),
         (
             'procedure Proc23_293E(A0: Integer; A1: Pointer);',
