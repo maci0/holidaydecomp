@@ -78,6 +78,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("  Proc9_15E6(X, Y);", bodies)
         self.assertIn("  Proc9_1794(X, Y);", bodies)
 
+    def test_tvleiimage_mouse_up_outer_else_truth_table(self) -> None:
+        # Native 9:2922: cmp Self+0x190, je XY; cmp Self+0x19B, jne done; SetHeight(saved word); jmp done; XY. OUTER false => XY, OUTER true + INNER false => Height restore, OUTER true + INNER true => nothing. else must bind outer, so generator emits outer begin/end. Height:= is TControl.SetHeight proven lane03 (34B13, virtual, retf 6), replacing old Far17E1 proxy.
+        _, bodies = gen_tree.class_block(("TFernseher",), {}, {"TFernseher": ("tvleiimageMouseUp",)}, {})
+        self.assertIn("if PChar(Self)[$190] <> #0 then begin", bodies)
+        self.assertIn("if PChar(Self)[$19B] = #0 then", bodies)
+        self.assertIn("Height := Integer(PWord9(PChar(Self) + $199)^);", bodies)
+        self.assertNotIn("Far17E1", bodies)
+        self.assertIn("end\n  else\n    Proc9_1A4B(X, Y);", bodies)
+
     def test_global_info_click_calls_private_far_noop(self) -> None:
         declarations, bodies = gen_tree.class_block(("THauptschirm",), {},
                                                    {"THauptschirm": ("InfoboxGlobalbuttonClick",)}, {})
