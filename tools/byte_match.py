@@ -424,7 +424,23 @@ def main() -> int:
         # Physical slice only (function.size); the zero-fill byte completing a
         # segment-final retf imm16 lives in virtual allocation, not the file.
         original = image.segments[segment].data[offset : offset + function.size]
-        wanted = shape(decompile.procedure_body(image.segments[segment], function))
+        _body = decompile.procedure_body(image.segments[segment], function)
+        wanted = shape(_body)
+        # Semantic byte identity needs the complete virtual instruction
+        # extent: procedure_body decodes that zero-filled tail byte, but
+        # `original` does not, so a candidate ending retf $FF04 (full bytes
+        # 5589e5c9ca04ff) shares all 6 physical bytes yet is a different retf
+        # immediate. Without appending exactly the bytes the last decoded
+        # instruction extends past function.size, `identical`/exact-count
+        # and byte_differences would call it byte-exact/native-equal.
+        # Physical coverage accounting is untouched: only this comparison
+        # slice is extended, to the instruction's own end, not the whole
+        # alloc tail.
+        if _body:
+            _last = _body[-1]
+            _extent = _last.address - function.offset + _last.size
+            if _extent > len(original):
+                original = bytes(original) + bytes(_extent - len(original))
         print(f"target {segment}:{offset:#06x}  {function.size} bytes, {len(wanted)} instructions")
         # Which return the target uses decides whether the probe routine must be near (implementation
         # private, under the F-minus directive) or far (declared in the interface): `c2` is `ret imm16`,

@@ -170,6 +170,43 @@ class SegmentTailExtentTest(unittest.TestCase):
             common += 1
         self.assertEqual(common, 6)
 
+    def test_nonzero_virtual_byte_is_not_byte_exact(self) -> None:
+        """A candidate sharing only the 6 physical bytes but ending retf $FF04
+        (7th byte FF) must not be byte-exact/native-equal to the retf 4 target
+        whose 7th byte is the declared virtual zero."""
+        phys = bytes.fromhex("5589e5c9ca04")
+        virt00 = bytes.fromhex("5589e5c9ca0400")
+        virtff = bytes.fromhex("5589e5c9ca04ff")
+        seg = decompile.Segment(5, phys, alloc=len(phys) + 1)
+        func = decompile.Function(0, 0, end=len(phys))
+        body = decompile.procedure_body(seg, func)
+        wanted = byte_match.shape(body)
+        # complete virtual instruction extent: retf ends at offset 7
+        last = body[-1]
+        extent = last.address - func.offset + last.size
+        self.assertEqual(extent, 7)
+        original_ext = phys + bytes(extent - len(phys))
+        self.assertEqual(original_ext, virt00)
+        for cand, exact in ((virt00, 1), (virtff, 0)):
+            count = sum(
+                1
+                for i in range(len(cand) - len(original_ext) + 1)
+                if cand[i : i + len(original_ext)] == original_ext
+            )
+            self.assertEqual(count, exact)
+            diffs = [
+                i
+                for i, (a, b) in enumerate(zip(original_ext, cand))
+                if a != b
+            ]
+            self.assertEqual(diffs, [] if exact else [6])
+        # shape also distinguishes (retf 4 vs the $FF04 immediate)
+        got_ff = byte_match.shape(list(decompile.engine().disasm(virtff, 0)))
+        self.assertNotEqual(wanted, got_ff)
+        self.assertLess(byte_match._shape_f1(wanted, got_ff), 1.0)
+        # physical coverage accounting unchanged: still 6 common bytes
+        self.assertEqual(phys, virtff[:6])
+
 
 class ShapeScoreTest(unittest.TestCase):
     """The `4:0x0fa2` ranking failure, as the probe builds measured it.
