@@ -19910,6 +19910,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ) + "\n  Action := caFree;",
     ("TCreditform", "FormClose"): "  Action := caFree;",
     ("TLadenForm", "FormClose"): "  Action := caFree;",
+    ("TPauseform", "PausebildClick"): "  Proc8_3BAC(Self);",
     ("TPauseform", "FormClose"): "  Action := caFree;",
     ("TOptionenform", "FormClose"): "  Action := caFree;",
     ("TGeldmenuform", "MenuImageMouseMove"): "",
