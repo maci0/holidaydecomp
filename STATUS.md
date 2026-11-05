@@ -8,8 +8,8 @@ The repository tracks **28 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 358 |
-| Empty scaffold stubs | 922 |
+| Non-empty source candidates | 359 |
+| Empty scaffold stubs | 921 |
 | No source definition bound | 24 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
@@ -20,8 +20,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 ## Current build measurement
 
-**284,808/672,992 bytes (42.32%)** overlap in exact 16-byte windows.
-Same-offset bytes: 14,321/672,992. Rebuild size: 618,496 bytes. Complete-file equality: **no**.
+**284,947/672,992 bytes (42.34%)** overlap in exact 16-byte windows.
+Same-offset bytes: 14,407/672,992. Rebuild size: 618,752 bytes. Complete-file equality: **no**.
 
 This includes library code, data and resources; it is **not a percentage decompiled**.
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
@@ -54,7 +54,7 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [SOUND.PAS](src/main/SOUND.PAS) | 8 | 29 |
 | [BAUEN.PAS](src/main/BAUEN.PAS) | 14 | 27 |
 | [MAP.PAS](src/main/MAP.PAS) | 44 | 0 |
-| [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 66 | 36 |
+| [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 67 | 35 |
 | [SEG24.PAS](src/main/SEG24.PAS) | 4 | 45 |
 
 ## Remaining work
