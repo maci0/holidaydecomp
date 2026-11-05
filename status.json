@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "000014e57fa996e3a0b6ecdfa655f24c71beaf462188b553a5b0201f84721919",
+  "source_sha256": "e8af937b70573bcfc0976a561cfe271dd81d468026534d3bb5567295e1c7d269",
   "source_files": 28,
   "procedures": {
-    "candidate": 365,
-    "empty_stub": 915,
+    "candidate": 368,
+    "empty_stub": 912,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -36,8 +36,8 @@
     },
     {
       "file": "src/main/DATWIN.PAS",
-      "candidate": 20,
-      "empty_stub": 68
+      "candidate": 22,
+      "empty_stub": 66
     },
     {
       "file": "src/main/AUKTION.PAS",
@@ -56,8 +56,8 @@
     },
     {
       "file": "src/main/HIGHSCOR.PAS",
-      "candidate": 14,
-      "empty_stub": 57
+      "candidate": 15,
+      "empty_stub": 56
     },
     {
       "file": "src/main/HAUS.PAS",

@@ -2262,23 +2262,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00040697"]
 size = 90
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc4_0697"
 file = "src/main/DATWIN.PAS"
 symbol = "Proc4_0697"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:28:51+00:00"
 
 ["MAIN.0x000406f1"]
 size = 92
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc4_06F1"
 file = "src/main/DATWIN.PAS"
 symbol = "Proc4_06F1"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:28:51+00:00"
 
 ["MAIN.0x0004074d"]
 size = 58
@@ -5630,13 +5630,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00083bf4"]
 size = 17
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TPauseform.PausebildClick"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "TPauseform.PausebildClick"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:28:51+00:00"
 
 ["MAIN.0x00083c05"]
 size = 17

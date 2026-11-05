@@ -409,7 +409,7 @@ begin
   begin
     WaveMix8(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
     PWaveState20(@MAP.TileAnchorB)^.Active :=
-      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) = 0;
+      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) <> 0;
   end;
 end;
 

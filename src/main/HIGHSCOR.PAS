@@ -774,6 +774,7 @@ end;
 { ADDRESS: MAIN 0x00083bf4 }
 procedure TPauseform.PausebildClick(Sender: TObject);
 begin
+  Proc8_3BAC(Self);
 end;
 
 { ADDRESS: MAIN 0x00083c05 }

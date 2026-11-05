@@ -8,8 +8,8 @@ The repository tracks **28 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 365 |
-| Empty scaffold stubs | 915 |
+| Non-empty source candidates | 368 |
+| Empty scaffold stubs | 912 |
 | No source definition bound | 24 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
@@ -35,11 +35,11 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [ABRECHNE.PAS](src/main/ABRECHNE.PAS) | 6 | 37 |
 | [DATEN.PAS](src/main/DATEN.PAS) | 14 | 59 |
 | [BAUFEN.PAS](src/main/BAUFEN.PAS) | 1 | 59 |
-| [DATWIN.PAS](src/main/DATWIN.PAS) | 20 | 68 |
+| [DATWIN.PAS](src/main/DATWIN.PAS) | 22 | 66 |
 | [AUKTION.PAS](src/main/AUKTION.PAS) | 11 | 45 |
 | [GFX.PAS](src/main/GFX.PAS) | 37 | 54 |
 | [KOMPASS.PAS](src/main/KOMPASS.PAS) | 11 | 42 |
-| [HIGHSCOR.PAS](src/main/HIGHSCOR.PAS) | 14 | 57 |
+| [HIGHSCOR.PAS](src/main/HIGHSCOR.PAS) | 15 | 56 |
 | [HAUS.PAS](src/main/HAUS.PAS) | 6 | 51 |
 | [DARSTELL.PAS](src/main/DARSTELL.PAS) | 3 | 35 |
 | [START.PAS](src/main/START.PAS) | 8 | 30 |

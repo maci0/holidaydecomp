@@ -13991,7 +13991,7 @@ end;""",
         ),
         ('procedure Proc20_2453(A0: LongInt);', 'procedure Proc20_2453;\nvar R: Word;\nbegin\n  if DataVal.Pair0060[2] <> 0 then\n  begin\n    MAP.P6334 := A0;\n    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=\n      MAP.P6334 * $28F + (MAP.P6334 * $28F) * $10000;\n    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);\n  end;\nend;', 'hand-written:105 native bytes; three LongInt multiplies and MMSYSTEM ordinal416 verified; all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
         ('procedure Proc20_24BC(A0, A1: Word);', 'procedure Proc20_24BC;\nvar R: Word;\n    X: LongInt;\nbegin\n  if DataVal.Pair0060[2] <> 0 then\n  begin\n    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=\n      LongInt(MAP.P6338) * $28F + (LongInt(MAP.P6338) * $28F) * $10000;\n    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);\n  end;\nend;', 'hand-written:92 native bytes; same three LongInt multiplies and MMSYSTEM ordinal416 as 2453 but source is numeric LongInt at 6338, frame is enter 6 (unused LongInt local), all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
-        ('procedure Proc20_2518;', 'procedure Proc20_2518;\nbegin\n  if (DataVal.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then\n  begin\n    WaveMix8(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);\n    PWaveState20(@MAP.TileAnchorB)^.Active :=\n      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) = 0;\n  end;\nend;', 'hand-written:55 native bytes; WAVEMIX ordinal8 (session,0,0,1) result discarded then ordinal4 (session,0) zero-result Boolean deactivation, all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
+        ('procedure Proc20_2518;', 'procedure Proc20_2518;\nbegin\n  if (DataVal.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then\n  begin\n    WaveMix8(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);\n    PWaveState20(@MAP.TileAnchorB)^.Active :=\n      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) <> 0;\n  end;\nend;', 'hand-written:55 native bytes; WAVEMIX ordinal8 (session,0,0,1) result discarded then ordinal4 (session,0) zero-result Boolean deactivation, all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
         ('procedure Proc20_254F;', 'procedure Proc20_254F;\nbegin\n  if (DataVal.Pair0060[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then\n    PWaveState20(@MAP.TileAnchorB)^.Active :=\n      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 1) = 0;\nend;', 'hand-written:40 native bytes; original WAVEMIX ordinal4, zero-result Boolean activation state, all non-address bytes match; DataVal flag placement remains +206'),
         (
             'procedure Proc20_2577;',
@@ -19907,6 +19907,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ) + "\n  Action := caFree;",
     ("TCreditform", "FormClose"): "  Action := caFree;",
     ("TLadenForm", "FormClose"): "  Action := caFree;",
+    ("TPauseform", "PausebildClick"): "  Proc8_3BAC(Self);",
     ("TPauseform", "FormClose"): "  Action := caFree;",
     ("TOptionenform", "FormClose"): "  Action := caFree;",
     ("TGeldmenuform", "MenuImageMouseMove"): "",
@@ -20669,7 +20670,16 @@ def annotate_addresses(text: str, file: str, metadata: dict) -> str:
             continue
         pattern = r"(?mi)^[ \t]*(?:procedure|function|constructor|destructor)\s+" + re.escape(row["symbol"]) + r"\b"
         comment = f"{{ ADDRESS: {module} 0x{va:08x} }}\n"
-        implementation, count = re.subn(pattern, lambda match: comment + match[0], implementation, count=1)
+
+        def _annotate(match, comment=comment):
+            prev = match.string[:match.start()].splitlines()
+            if prev and prev[-1].strip() == comment.strip():
+                return match[0]
+            if prev and re.fullmatch(r"\{ ADDRESS: [^\n]* \}", prev[-1].strip()):
+                raise ValueError(f"Conflicting ADDRESS binding for {row['symbol']} in {file}; refresh metadata")
+            return comment + match[0]
+
+        implementation, count = re.subn(pattern, _annotate, implementation, count=1)
         if count != 1:
             raise ValueError(f"Native binding {module}.{va:#x} has no definition in {file}; refresh metadata")
     return interface + separator + implementation
