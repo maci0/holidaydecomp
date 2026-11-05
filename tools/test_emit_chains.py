@@ -43,7 +43,9 @@ class EmitTest(unittest.TestCase):
         """Rules 3 and 4, plus the split pairs, checked against the reference.
 
         `reference_chains` must reproduce `.scratch/chain_split.py`: 1973
-        chains, 296 covered, 31 strict pairs, 192 sibling chains. Every offset
+        chains, 323 covered, 38 strict pairs, 243 sibling chains. The 27
+        chained heads (non-9A segment words pointing at a call) raise
+        covered from 296 to 323 and the strict pairs from 31 to 38. Every offset
         word carries its record's addend (rule 4); every segment word holds the
         next node's field, where the reference puts that node (the next member
         of its own chain for a split pair, the next offset of the
@@ -51,14 +53,14 @@ class EmitTest(unittest.TestCase):
         with no reference counterpart keeps the placeholder the image had.
         """
         membership, split_pairs, structure = emit_chains.reference_chains(D.Image(ORIGINAL))
-        self.assertEqual(structure, {"pairs": 31, "siblings": 192,
-                                     "chains": 1973, "covered": 296})
-        self.assertEqual(len(split_pairs), 31)
+        self.assertEqual(structure, {"pairs": 38, "siblings": 243,
+                                     "chains": 1973, "covered": 323})
+        self.assertEqual(len(split_pairs), 38)
 
         image = D.Image(REBUILD)
         starts = emit_chains.segment_starts(image, bytearray(image.data))
         data, stats = emit_chains.chain(image)
-        self.assertEqual((stats["split_pairs"], stats["sibling_chains"]), (31, 192))
+        self.assertEqual((stats["split_pairs"], stats["sibling_chains"]), (38, 243))
         self.assertEqual(stats["links"],
                          stats["offsets"] - stats["split_unmatched"] - stats["chains"])
 
