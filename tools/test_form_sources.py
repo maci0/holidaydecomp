@@ -85,6 +85,17 @@ class AddressCommentTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             gen_tree.annotate_addresses(source.replace("implementation\nprocedure P;", "implementation\nprocedure Q;"), "src/main/U.PAS", rows)
 
+    def test_annotations_are_idempotent_and_reject_conflicts(self):
+        source = "unit U;\ninterface\nprocedure P;\nimplementation\nprocedure P;\nbegin end;\nend.\n"
+        rows = {("MAIN", 0x40010): {"file": "src/main/U.PAS", "symbol": "P"}}
+        once = gen_tree.annotate_addresses(source, "src/main/U.PAS", rows)
+        twice = gen_tree.annotate_addresses(once, "src/main/U.PAS", rows)
+        self.assertEqual(once, twice)
+        self.assertEqual(twice.count("{ ADDRESS: MAIN 0x00040010 }"), 1)
+        conflicting = {("MAIN", 0x40011): {"file": "src/main/U.PAS", "symbol": "P"}}
+        with self.assertRaises(ValueError):
+            gen_tree.annotate_addresses(once, "src/main/U.PAS", conflicting)
+
 
 if __name__ == "__main__":
     unittest.main()

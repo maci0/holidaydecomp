@@ -20667,7 +20667,16 @@ def annotate_addresses(text: str, file: str, metadata: dict) -> str:
             continue
         pattern = r"(?mi)^[ \t]*(?:procedure|function|constructor|destructor)\s+" + re.escape(row["symbol"]) + r"\b"
         comment = f"{{ ADDRESS: {module} 0x{va:08x} }}\n"
-        implementation, count = re.subn(pattern, lambda match: comment + match[0], implementation, count=1)
+
+        def _annotate(match, comment=comment):
+            prev = match.string[:match.start()].splitlines()
+            if prev and prev[-1].strip() == comment.strip():
+                return match[0]
+            if prev and re.fullmatch(r"\{ ADDRESS: [^\n]* \}", prev[-1].strip()):
+                raise ValueError(f"Conflicting ADDRESS binding for {row['symbol']} in {file}; refresh metadata")
+            return comment + match[0]
+
+        implementation, count = re.subn(pattern, _annotate, implementation, count=1)
         if count != 1:
             raise ValueError(f"Native binding {module}.{va:#x} has no definition in {file}; refresh metadata")
     return interface + separator + implementation
