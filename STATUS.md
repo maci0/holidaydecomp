@@ -8,8 +8,8 @@ The repository tracks **28 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 372 |
-| Empty scaffold stubs | 908 |
+| Non-empty source candidates | 373 |
+| Empty scaffold stubs | 907 |
 | No source definition bound | 24 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
@@ -20,8 +20,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 ## Current build measurement
 
-**284,840/672,992 bytes (42.32%)** overlap in exact 16-byte windows.
-Same-offset bytes: 14,232/672,992. Rebuild size: 619,008 bytes. Complete-file equality: **no**.
+**284,893/672,992 bytes (42.33%)** overlap in exact 16-byte windows.
+Same-offset bytes: 14,261/672,992. Rebuild size: 619,008 bytes. Complete-file equality: **no**.
 
 This includes library code, data and resources; it is **not a percentage decompiled**.
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
@@ -39,7 +39,7 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [AUKTION.PAS](src/main/AUKTION.PAS) | 11 | 45 |
 | [GFX.PAS](src/main/GFX.PAS) | 37 | 54 |
 | [KOMPASS.PAS](src/main/KOMPASS.PAS) | 11 | 42 |
-| [HIGHSCOR.PAS](src/main/HIGHSCOR.PAS) | 15 | 56 |
+| [HIGHSCOR.PAS](src/main/HIGHSCOR.PAS) | 16 | 55 |
 | [HAUS.PAS](src/main/HAUS.PAS) | 8 | 49 |
 | [DARSTELL.PAS](src/main/DARSTELL.PAS) | 3 | 35 |
 | [START.PAS](src/main/START.PAS) | 8 | 30 |

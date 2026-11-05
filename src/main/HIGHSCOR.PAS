@@ -780,6 +780,7 @@ end;
 { ADDRESS: MAIN 0x00083c05 }
 procedure TPauseform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
+  Proc8_3BAC(Self);
 end;
 
 { ADDRESS: MAIN 0x00083c16 }

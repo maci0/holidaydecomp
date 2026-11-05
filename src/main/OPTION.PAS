@@ -65,7 +65,7 @@ type
     F22: Word;
     P24: array[0..7] of Byte;
     L2C: LongInt;
-    P30: array[0..335] of Byte;
+    P30: array[0..331] of Byte;
     F17C: Pointer;
     P180: array[0..11] of Byte;
     F18C: TThing23;

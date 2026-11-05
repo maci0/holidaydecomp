@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "3ace6b6c1be7372d405bdfd277e08178706e93736b4c47d801a64ab7c8152e5f",
+  "source_sha256": "c25e14b66e5b1612921082b6e163037ccfa7be03ef5e1eb12bee284226db9b8b",
   "source_files": 28,
   "procedures": {
-    "candidate": 372,
-    "empty_stub": 908,
+    "candidate": 373,
+    "empty_stub": 907,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -56,8 +56,8 @@
     },
     {
       "file": "src/main/HIGHSCOR.PAS",
-      "candidate": 15,
-      "empty_stub": 56
+      "candidate": 16,
+      "empty_stub": 55
     },
     {
       "file": "src/main/HAUS.PAS",
@@ -143,13 +143,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 284840,
+    "covered_bytes": 284893,
     "reference_bytes": 672992,
-    "same_offset_bytes": 14232,
+    "same_offset_bytes": 14261,
     "rebuilt_bytes": 619008,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "cda9f7666013c6971c634d29ac60201ad039d47758917963bd019d6f55828249",
+    "rebuilt_sha256": "b471eb0e4d30145c922482856cff721ba7b8c78fa376f9fe96639909bfd3f13a",
     "segments": [
       {
         "index": 0,
@@ -174,7 +174,7 @@
       {
         "index": 4,
         "bytes": 16212,
-        "covered_bytes": 3820
+        "covered_bytes": 3839
       },
       {
         "index": 5,
@@ -189,7 +189,7 @@
       {
         "index": 7,
         "bytes": 16296,
-        "covered_bytes": 2650
+        "covered_bytes": 2612
       },
       {
         "index": 8,
@@ -214,12 +214,12 @@
       {
         "index": 12,
         "bytes": 13272,
-        "covered_bytes": 6664
+        "covered_bytes": 6794
       },
       {
         "index": 13,
         "bytes": 13061,
-        "covered_bytes": 2177
+        "covered_bytes": 2101
       },
       {
         "index": 14,
@@ -234,7 +234,7 @@
       {
         "index": 16,
         "bytes": 15517,
-        "covered_bytes": 3708
+        "covered_bytes": 3727
       },
       {
         "index": 17,
@@ -269,7 +269,7 @@
       {
         "index": 23,
         "bytes": 21383,
-        "covered_bytes": 11954
+        "covered_bytes": 11953
       },
       {
         "index": 24,

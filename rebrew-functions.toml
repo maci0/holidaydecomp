@@ -5640,13 +5640,13 @@ updated_at = "2026-11-05T09:28:51+00:00"
 
 ["MAIN.0x00083c05"]
 size = 17
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TPauseform.FormKeyDown"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "TPauseform.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:55:29+00:00"
 
 ["MAIN.0x00083c16"]
 size = 14

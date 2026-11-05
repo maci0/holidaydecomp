@@ -193,7 +193,6 @@ function Const38(P: Pointer): Word;
 function Const3A(P: Pointer): Word;
 function Const3C(P: Pointer): Word;
 procedure Arm216E(X: Integer; var O: TOuter);
-procedure Arm28E5(X: Integer; var O: TOuter2);
 function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;
 procedure Proc23_038D(X, Y: Integer; var MapY, MapX, DX, DY: Integer; var Obj: TOver23);
 function Proc23_0422(A0, A1: Word; A2: Pointer): Word;
@@ -391,10 +390,6 @@ begin
 end;
 
 procedure Arm216E(X: Integer; var O: TOuter);
-begin
-end;
-
-procedure Arm28E5(X: Integer; var O: TOuter2);
 begin
 end;
 
@@ -1169,10 +1164,10 @@ procedure Proc23_28E5(A, B: Word; R: POuter2);
 begin
   case R^.Inner^.Sel of
     0: ;
-    1: Arm28E5(-5, R^);
-    2: Arm28E5(-30, R^);
-    3: Arm28E5(30, R^);
-    4: Arm28E5(5, R^);
+    1: Proc23_2869(-5, POver23(R)^);
+    2: Proc23_2869(-30, POver23(R)^);
+    3: Proc23_2869(30, POver23(R)^);
+    4: Proc23_2869(5, POver23(R)^);
   end;
 end;
 
