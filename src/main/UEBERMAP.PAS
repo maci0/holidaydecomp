@@ -1772,6 +1772,12 @@ end;
 { ADDRESS: MAIN 0x001728e5 }
 procedure TUebersichtsmap2.WOScrolltimerTimer(Sender: TObject);
 begin
+  case POuter2(Self)^.Inner^.Sel of
+    1: Proc23_2869(-5, POver23(Self)^);
+    2: Proc23_2869(-30, POver23(Self)^);
+    3: Proc23_2869(30, POver23(Self)^);
+    4: Proc23_2869(5, POver23(Self)^);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00171c74 }
