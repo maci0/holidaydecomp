@@ -68,3 +68,7 @@ end;
 ```
 
 That probe's packed record placed the derived object at +0x1DD (421+2+2+52=477) against target +0x1DB, and its push/field forms still differ; both remain open. Native type identity, ancestor, and method names stay unknown. Proof method: single DCC1 compiles of minimal probe units with capstone/NE disassembly, described in `docs/measurement.md`; no raw game bytes cited.
+
+The reconstruction-only opaque view in the committed 4:0x32C0 source (receiver +0x1DB, VMT+9, slot +0x1C) was separately footprint-tested in standalone private Forms probes, not in the committed HOLIDAY link: no-view FOOTKP totals 125234 bytes code / 3376 bytes data versus with-view PROBEKP at 125292 / 3376, so the view adds +58 bytes of code and 0 bytes of data; DGROUP is byte-identical in both (2402 bytes on disk, 3376 bytes minalloc, 88 fixups). The named receiver offsets (+0x1DB, VMT+9, slot +0x1C) are unchanged by this run. Private proof receipt text: `.scratch/micro-10/probes/vmtfootprint/RECEIPT.txt`; compiler profile delphi-1.0, `-B -$S- -GS`.
+
+This zero-DGROUP result is scoped to this non-allocating instance-view spelling in standalone probes only; it does not generalize to all virtual types (Forms/TForm VMT lives in library data), and it claims no original VMT identity or extent. The Far22C6 operand stays unresolved (`lcall 0,0xFFFF`) in the standalone probe, so this is not committed HOLIDAY link proof.
