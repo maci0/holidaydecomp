@@ -295,6 +295,27 @@ def resolved_targets(image: Image | None = None, census: dict | None = None) -> 
     return out
 
 
+def chained_head_call_site(data: bytes, offset: int) -> int | None:
+    """Follow one raw segment word from an atype-2 record to a far call, or None.
+
+    A chain can start on a segment word that is not a far call itself
+    (a far-pointer immediate in a MOV/PUSH or a data word): the linker
+    still recorded the chain head there, and the word stored at the
+    record's offset points at the first call's own segment word. The
+    9A test is therefore applied to the landing site, after walking
+    the raw stored word, never to the head. Bounds are checked before
+    either read; a single step cannot cycle. Import records
+    (rtype != 0, addend an ordinal) are excluded by the caller.
+    """
+    if offset < 0 or offset + 1 >= len(data):
+        return None
+    following = data[offset] | data[offset + 1] << 8
+    site = following - 3
+    if site < 0 or site >= len(data) or data[site] != 0x9A:
+        return None
+    return site
+
+
 def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
     """(caller segment, call site) -> callee segment, from the NE fixups.
 
@@ -305,19 +326,31 @@ def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
     right on 252 of 257 comparable sites, with all five errors being calls into
     frame-less `System` routines the prologue test cannot see — so a caller that
     needs the callee segment should prefer this map where it applies.
+
+    A chain head whose own byte is not 9A still heads a call chain:
+    `chained_head_call_site` walks its raw stored word to the first call
+    and that call inherits the record's target. Multi-step walks through
+    non-call words are not followed: a far-pointer table entry can land
+    on an unrelated call several words later with a target that segment
+    never entered, so only the direct landing is trusted (on the original
+    every direct landing names a segment that does hold an entry point at
+    the call offset).
     """
     data = {segment.index: segment.data for segment in image.segments}
     out: dict[tuple[int, int], int] = {}
-    for source, atype, _rtype, offset, target, _addend in relocation_records(image):
-        if atype != 2:
+    for source, atype, rtype, offset, target, _addend in relocation_records(image):
+        if atype != 2 or rtype != 0:
+            continue
+        if source not in data or not (1 <= target <= len(image.segments)):
             continue
         site = offset - 3
-        if site < 0 or source not in data or site >= len(data[source]):
-            continue
-        if data[source][site] != 0x9A:
-            continue                      # a segment word that is not a far call
-        if 1 <= target <= len(image.segments):
+        buf = data[source]
+        if 0 <= site < len(buf) and buf[site] == 0x9A:
             out[(source, site)] = target - 1
+            continue
+        chained = chained_head_call_site(buf, offset)
+        if chained is not None and (source, chained) not in out:
+            out[(source, chained)] = target - 1
     return out
 
 

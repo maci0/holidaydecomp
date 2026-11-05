@@ -93,14 +93,12 @@ def reference_chains(image: D.Image) -> tuple[dict[tuple[int, int], tuple[int, i
     Only those pairs come back with membership, so the caller splits exactly
     where `target` is provable and leaves every other pair alone.
     """
-    rec: dict[tuple[int, int], int] = {}
-    for segment, atype, _rtype, offset, target, _addend in D.relocation_records(image):
-        if atype != 2:
-            continue
-        site = offset - 3
-        data = image.segments[segment].data
-        if 0 <= site < len(data) and data[site] == 0x9A:
-            rec[(segment, site)] = target
+    # Head records, including chains whose head segment word is not a
+    # far call itself (see decompile.chained_head_call_site): without
+    # them those chains start at their first call with no record and
+    # read as uncovered. Targets are stored 1-based here, as recorded.
+    rec = {(segment, site): target + 1
+           for (segment, site), target in D.fixup_call_targets(image).items()}
 
     sites: dict[tuple[int, int], tuple[int, int]] = {}
     for segment in range(len(image.segments)):
