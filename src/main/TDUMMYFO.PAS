@@ -88,7 +88,7 @@ begin
   BlockWrite(A0, G009E, 2);
   BlockWrite(A0, P6330, 4);
   BlockWrite(A0, P6334, 4);
-  BlockWrite(A0, P6338, 4);
+  BlockWrite(A0, P6338view, 4);
   BlockWrite(A0, Data0000_004E[6], 1);
   BlockWrite(A0, Data0000_004E[7], 1);
   BlockWrite(A0, Pair0056[1], 1);
