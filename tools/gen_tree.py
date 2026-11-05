@@ -13857,9 +13857,13 @@ end;""",
         (
             'procedure Proc20_0D09;',
             """procedure Proc20_0D09;
+var
+  L7050: LongInt absolute G7050;
 begin
+  L7050 := 0;
+  G7054 := DataVal.Pair0070[2];
 end;""",
-            'shape only: 9 instructions, 0 call(s), absolute address means it is not expressible. Round 714 decode of the 19-byte body: xor ax,ax; mov [0x7050],ax; mov [0x7052],ax; mov al,[0x72]; mov [0x7054],al; leave; retf, so the initialiser zeroes the two Word cells and copies the byte at DS:0x7054 from the byte at DS:0x72. The first two stores are addressable through MAP cells that carry 0x7050 and 0x7052 in their names, but no block declares anything at 0x72 (the bytes are a0 72 00, not a0 55 70), so the third store cannot be spelled and every one of the four windows covers it; the body that stood here read G7055 instead, at 0x7055, which is not what the target reads. 0x72 joins 0x61 in the low-cell class parked with the file-part census. The same three-store shape also sits in the ResetGlobals20 row, which is not mine',
+            'hand-written: 19-byte far body, no parameters, no locals (leave; retf 0). Round 714 decode: xor ax,ax; mov [0x7050],ax; mov [0x7052],ax; mov al,[0x72]; mov [0x7054],al; leave; retf, so it zeroes the two Word cells and copies the byte at DS:0x7054 from DS:0x72. The zero goes through a non-allocating LongInt absolute over G7050 covering G7050/G7052 (probe0d09b proved the shape: one XOR, two Word stores, far retf, no storage), and DS:0x72 is DataVal.Pair0070[2] (SPLITS 0x70,12; 0x70+2), so the copy spells against the existing cell. ResetGlobals20 carries the same corrected body; it previously read G7055 at 0x7055, which the native a0 72 00 operand does not',
         ),
         (
             'procedure Proc20_0D1C;',
@@ -14029,12 +14033,13 @@ end;""",
         (
             'procedure ResetGlobals20;',
             """procedure ResetGlobals20;
+var
+  L7050: LongInt absolute G7050;
 begin
-  G7050 := 0;
-  G7052 := 0;
-  G7054 := G7055;
+  L7050 := 0;
+  G7054 := DataVal.Pair0070[2];
 end;""",
-            'hand-written: recovered from build-8w7mf6fx/SOUND.PAS, 5 lines',
+            'hand-written: same three-store body as native 20:0x0d09; the recovered build read G7055 (0x7055) but the native reads DS:0x72 = DataVal.Pair0070[2] (SPLITS 0x70,12), so the source now spells that cell through the non-allocating LongInt absolute over G7050',
         ),
         (
             'procedure SoundTarget20(A, B, C: Word);',
