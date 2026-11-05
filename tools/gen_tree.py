@@ -19941,6 +19941,7 @@ end;""",
       Host622.Slot7(X, Y, Obj)
   then
     Far22C6(Obj^);""",
+    ('TSchlussform', 'Panel1Click'): '  Proc13_17AD(Self);',
     ("TStartform", "BildMouseDown"): """  if ssLeft in Shift then
   if
     FarFE3(X, Y, Obj, Item226) or FarFE3(X, Y, Obj, Item1E8) or FarFE3(X, Y, Obj, Item264) or

@@ -4,8 +4,8 @@ unit SCHLUSS;
   (docs/tree.md).
   Evidence: form TSchlussform, 6 components.
   `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+  from RTTI and form streams. Known close-handler bodies are recovered;
+  other method bodies remain stubs. }
 {$F+}
 interface
 
@@ -651,6 +651,7 @@ end;
 { ADDRESS: MAIN 0x000d199b }
 procedure TSchlussform.Panel1Click(Sender: TObject);
 begin
+  Proc13_17AD(Self);
 end;
 procedure CallersInit13;
 var
