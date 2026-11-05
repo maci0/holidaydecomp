@@ -402,7 +402,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00053e41 }
-procedure Proc5_3E41;
+procedure Proc5_3E41(A0, A1: Word);
 begin
 end;
 

@@ -3795,10 +3795,10 @@ end;""",
         ),
         (
             'procedure Proc5_3E41(A0, A1: Word);',
-            """procedure Proc5_3E41;
+            """procedure Proc5_3E41(A0, A1: Word);
 begin
 end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'hand-written: 6 bytes at segment tail, push bp / mov bp,sp / leave / retf 4 (55 89e5 c9 ca0400, last byte is the segment end at 0x3e4f, alloc 0x3e50), empty far procedure popping two Words, probe .scratch/micro-08/cand_3e41.pas to build/bmatch-micro08-3e41v2-s1.exe (minimal _$S- build at 0x220: 5589e5c9ca0400, 6 common byte prefix)',
         ),
     ],
     6: [        (
