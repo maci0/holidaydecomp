@@ -692,9 +692,10 @@ end;
 { ADDRESS: MAIN 0x00092922 }
 procedure TFernseher.tvleiimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PChar(Self)[$190] <> #0 then
+  if PChar(Self)[$190] <> #0 then begin
     if PChar(Self)[$19B] = #0 then
-      Far17E1(PWord9(PChar(Self) + $199)^, Self)
+      Far17E1(PWord9(PChar(Self) + $199)^, Self);
+  end
   else
     Proc9_1A4B(X, Y);
 end;
