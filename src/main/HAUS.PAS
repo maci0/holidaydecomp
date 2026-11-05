@@ -675,11 +675,13 @@ end;
 { ADDRESS: MAIN 0x0009286b }
 procedure TFernseher.tvimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  Proc9_15E6(X, Y);
 end;
 
 { ADDRESS: MAIN 0x0009287d }
 procedure TFernseher.tvimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  Proc9_1794(X, Y);
 end;
 
 { ADDRESS: MAIN 0x0009288f }

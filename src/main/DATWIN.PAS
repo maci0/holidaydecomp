@@ -94,7 +94,6 @@ type
     B407: Byte;                       { 0x407 }
     W408: Integer;                    { 0x408 .. 0x409 }
     W40A: Integer;                    { 0x40a .. 0x40b }
-    L408: LongInt;                    { 0x408 .. 0x40b }
     Pad40C: array[0..270] of Byte;    { 0x40c .. 0x51a }
     B51B: Byte;                       { 0x51b }
   end;
@@ -659,7 +658,7 @@ end;
 { ADDRESS: MAIN 0x00042909 }
 procedure Proc4_2909;
 begin
-  BlockWrite(A0, A1.L408, 4);
+  BlockWrite(A0, A1.W408, 4);
   BlockWrite(A0, A1.W1B8, 2);
   BlockWrite(A0, A1.W1BA, 2);
   BlockWrite(A0, A1.W1BC, 2);
@@ -685,7 +684,7 @@ end;
 { ADDRESS: MAIN 0x00042b1d }
 procedure Proc4_2B1D;
 begin
-  BlockRead(A0, A1.L408, 4);
+  BlockRead(A0, A1.W408, 4);
   BlockRead(A0, A1.W1B8, 2);
   BlockRead(A0, A1.W1BA, 2);
   BlockRead(A0, A1.W1BC, 2);

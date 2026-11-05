@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "731b34cefbcbaf8ae33d55bc8a72ca4220bb72668fcf7dae23157c68de706ebc",
+  "source_sha256": "3ace6b6c1be7372d405bdfd277e08178706e93736b4c47d801a64ab7c8152e5f",
   "source_files": 28,
   "procedures": {
-    "candidate": 370,
-    "empty_stub": 910,
+    "candidate": 372,
+    "empty_stub": 908,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -61,8 +61,8 @@
     },
     {
       "file": "src/main/HAUS.PAS",
-      "candidate": 6,
-      "empty_stub": 51
+      "candidate": 8,
+      "empty_stub": 49
     },
     {
       "file": "src/main/DARSTELL.PAS",
@@ -143,13 +143,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 284752,
+    "covered_bytes": 284840,
     "reference_bytes": 672992,
-    "same_offset_bytes": 14199,
-    "rebuilt_bytes": 618752,
+    "same_offset_bytes": 14232,
+    "rebuilt_bytes": 619008,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "1f105c8c7916374445bf03059c55a394844d1f1e9769c397c505fb288576d0e5",
+    "rebuilt_sha256": "cda9f7666013c6971c634d29ac60201ad039d47758917963bd019d6f55828249",
     "segments": [
       {
         "index": 0,
@@ -174,7 +174,7 @@
       {
         "index": 4,
         "bytes": 16212,
-        "covered_bytes": 3732
+        "covered_bytes": 3820
       },
       {
         "index": 5,

@@ -71,6 +71,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                 self.assertIn(f"procedure {method}(Sender: TObject);", declarations)
                 self.assertNotIn("  Action :=", bodies)
 
+    def test_fernseher_mouse_forwards_xy_to_callees(self) -> None:
+        self.assertEqual(gen_tree._RECOVERED_METHOD_BODIES[("TFernseher", "tvimageMouseDown")], "  Proc9_15E6(X, Y);")
+        self.assertEqual(gen_tree._RECOVERED_METHOD_BODIES[("TFernseher", "tvimageMouseUp")], "  Proc9_1794(X, Y);")
+        _, bodies = gen_tree.class_block(("TFernseher",), {}, {"TFernseher": ("tvimageMouseDown", "tvimageMouseUp")}, {})
+        self.assertIn("  Proc9_15E6(X, Y);", bodies)
+        self.assertIn("  Proc9_1794(X, Y);", bodies)
+
     def test_global_info_click_calls_private_far_noop(self) -> None:
         declarations, bodies = gen_tree.class_block(("THauptschirm",), {},
                                                    {"THauptschirm": ("InfoboxGlobalbuttonClick",)}, {})

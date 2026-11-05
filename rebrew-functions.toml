@@ -5898,23 +5898,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0009286b"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFernseher.tvimageMouseDown"
 file = "src/main/HAUS.PAS"
 symbol = "TFernseher.tvimageMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:44:54+00:00"
 
 ["MAIN.0x0009287d"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFernseher.tvimageMouseUp"
 file = "src/main/HAUS.PAS"
 symbol = "TFernseher.tvimageMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:44:54+00:00"
 
 ["MAIN.0x0009288f"]
 size = 147
