@@ -8,8 +8,8 @@ The repository tracks **28 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 363 |
-| Empty scaffold stubs | 917 |
+| Non-empty source candidates | 365 |
+| Empty scaffold stubs | 915 |
 | No source definition bound | 24 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
@@ -51,7 +51,7 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [ANIM.PAS](src/main/ANIM.PAS) | 19 | 28 |
 | [EREIGN.PAS](src/main/EREIGN.PAS) | 4 | 6 |
 | [OBJEKT.PAS](src/main/OBJEKT.PAS) | 8 | 7 |
-| [SOUND.PAS](src/main/SOUND.PAS) | 8 | 29 |
+| [SOUND.PAS](src/main/SOUND.PAS) | 10 | 27 |
 | [BAUEN.PAS](src/main/BAUEN.PAS) | 14 | 27 |
 | [MAP.PAS](src/main/MAP.PAS) | 44 | 0 |
 | [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 66 | 36 |

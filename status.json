@@ -3,8 +3,8 @@
   "source_sha256": "9b8569b36e6b54752262499faf2e523bd8c048ed916ea2504100b815ab9879f3",
   "source_files": 28,
   "procedures": {
-    "candidate": 363,
-    "empty_stub": 917,
+    "candidate": 365,
+    "empty_stub": 915,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -116,8 +116,8 @@
     },
     {
       "file": "src/main/SOUND.PAS",
-      "candidate": 8,
-      "empty_stub": 29
+      "candidate": 10,
+      "empty_stub": 27
     },
     {
       "file": "src/main/BAUEN.PAS",
