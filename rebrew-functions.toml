@@ -7256,13 +7256,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000c04f9"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_04F9"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_04F9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:15:32+00:00"
 
 ["MAIN.0x000c050b"]
 size = 23
@@ -7286,43 +7286,43 @@ updated_at = "2026-11-05T09:54:51+00:00"
 
 ["MAIN.0x000c0534"]
 size = 25
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0534"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0534"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:15:32+00:00"
 
 ["MAIN.0x000c054d"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_054D"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_054D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:15:32+00:00"
 
 ["MAIN.0x000c055f"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_055F"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_055F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:15:32+00:00"
 
 ["MAIN.0x000c0571"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0571"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0571"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:15:32+00:00"
 
 ["MAIN.0x000c0583"]
 size = 18
@@ -7336,33 +7336,33 @@ updated_at = "2026-11-05T09:54:51+00:00"
 
 ["MAIN.0x000c0595"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0595"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0595"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:15:32+00:00"
 
 ["MAIN.0x000c05a7"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_05A7"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_05A7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:15:32+00:00"
 
 ["MAIN.0x000c05b9"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_05B9"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_05B9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:15:32+00:00"
 
 ["MAIN.0x000c05cb"]
 size = 78

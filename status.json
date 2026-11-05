@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "7e42ec2ca404846b2c2adb4ecfd03d80f78574cb6a702ce516c031f289245f9c",
+  "source_sha256": "30baea69e51c2fd55c5f497edd94d21524054e7cc866677ff020a010be75c9e7",
   "source_files": 28,
   "procedures": {
-    "candidate": 361,
-    "empty_stub": 919,
+    "candidate": 369,
+    "empty_stub": 911,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -76,8 +76,8 @@
     },
     {
       "file": "src/main/OPTION.PAS",
-      "candidate": 9,
-      "empty_stub": 42
+      "candidate": 17,
+      "empty_stub": 34
     },
     {
       "file": "src/main/SCHLUSS.PAS",
@@ -143,13 +143,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 284755,
+    "covered_bytes": 284809,
     "reference_bytes": 672992,
-    "same_offset_bytes": 14280,
+    "same_offset_bytes": 14282,
     "rebuilt_bytes": 618496,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "c6e5de8b158cb55319ce781f73ea9d37f5defd98b7d2c583f72788c275af24ce",
+    "rebuilt_sha256": "6ff3717dc582d80bdb966c242fcccff3f70a2716883320b5e56321ee9ce38b67",
     "segments": [
       {
         "index": 0,
@@ -174,7 +174,7 @@
       {
         "index": 4,
         "bytes": 16212,
-        "covered_bytes": 3802
+        "covered_bytes": 3821
       },
       {
         "index": 5,
@@ -189,7 +189,7 @@
       {
         "index": 7,
         "bytes": 16296,
-        "covered_bytes": 2650
+        "covered_bytes": 2612
       },
       {
         "index": 8,
@@ -214,12 +214,12 @@
       {
         "index": 12,
         "bytes": 13272,
-        "covered_bytes": 6664
+        "covered_bytes": 6794
       },
       {
         "index": 13,
         "bytes": 13061,
-        "covered_bytes": 2177
+        "covered_bytes": 2101
       },
       {
         "index": 14,
@@ -234,7 +234,7 @@
       {
         "index": 16,
         "bytes": 15517,
-        "covered_bytes": 3708
+        "covered_bytes": 3727
       },
       {
         "index": 17,
