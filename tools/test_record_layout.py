@@ -7,8 +7,9 @@ compiles a tiny DCC probe that retains SizeOf and field accesses, and asserts
 the measured layout through `decompile.Image`:
 
 * SizeOf(TRecP) = 0x2E34, SizeOf(TState4) = 0x51C
-* TRecP.L2C at +0x2C (LongInt, so +0x2E too), P30[331] at +0x17B,
-  F17C at +0x17C
+* TRecP.L2C at +0x2C (LongInt, so +0x2E too), P112[107] at +0x17B,
+  F17C at +0x17C, B10F byte store at +0x10F (guard: padding +1 before
+  B10F / -1 after would preserve SizeOf/F17C yet move B10F)
 * TState4.L1C8 at +0x1C8, W408 at +0x408, W40A at +0x40A, B51B at +0x51B
 
 Run: python3 tools/run_tests.py RecordLayout
@@ -77,12 +78,13 @@ def probe_source(root: Path) -> str:
         "program ProbeFull;\n{$F+}\ntype\n  " + cls + "\n  " + rec + "\n"
         + inners + aliases + state + "\nvar\n  R: TRecP;\n  S: TState4;\n  Pair0096: array[0..1] of Byte;\n  N: Word;\n  M: Word;\n"
         "procedure Proc12_0619(var A0: TRecP);\ntype\n  PLong12 = ^LongInt;\nbegin\n  PLong12(@Pair0096)^ := 100 - A0.L2C;\nend;\n"
+        "procedure Proc12_B10F(var A0: TRecP);\nbegin\n  A0.B10F := $EE;\nend;\n"
         "procedure Proc4_Check(var A0: TState4);\nbegin\n  A0.W408 := $1234;\n  A0.W40A := $5678;\nend;\n"
         + impl + "\nbegin\n"
         "  N := SizeOf(TRecP);\n  M := SizeOf(TState4);\n"
         "  R.F22 := $1234;\n  R.P24[0] := $AA;\n  R.L2C := 7;\n  R.P30[0] := $BB;\n  R.P112[107] := $CC;\n  R.F17C := nil;\n"
         "  S.B51B := $DD;\n  S.W408 := $1234;\n  S.L1C8 := 9;\n"
-        "  Proc12_0619(R);\n  Proc4_Check(S);\nend.\n"
+        "  Proc12_0619(R);\n  Proc12_B10F(R);\n  Proc4_Check(S);\nend.\n"
     )
 
 
@@ -119,11 +121,16 @@ def _hex_operands(op_str: str) -> set[int]:
     return values
 
 
-def measured_layout(exe: Path) -> tuple[set[int], set[str]]:
-    """(displacements, operand strings) over every discovered procedure."""
+def measured_layout(exe: Path) -> tuple[set[int], set[str], list[tuple[int, str, int, int]]]:
+    """(displacements, operand strings, records) over every discovered procedure.
+
+    records: (offset, mnemonic, size, disp) per instruction, for byte-width
+    checks (a byte store is 1 wide at its displacement; a word store is 2).
+    """
     image = decompile.Image(exe)
     displacements: set[int] = set()
     operands: set[str] = set()
+    records: list[tuple[int, str, int, int]] = []
     for segment in image.segments:
         for function in decompile.discover(segment):
             for ins in decompile.procedure_body(segment, function):
@@ -131,7 +138,8 @@ def measured_layout(exe: Path) -> tuple[set[int], set[str]]:
                 if ins.disp:
                     displacements.add(ins.disp)
                 displacements |= _hex_operands(ins.op_str)
-    return displacements, operands
+                records.append((function.offset, ins.mnemonic, ins.size, ins.disp or 0))
+    return displacements, operands, records
 
 
 def check(root: Path) -> None:
@@ -145,22 +153,31 @@ def check(root: Path) -> None:
     S.L1C8 at 0x30a4 => +0x1C8, S.B51B at 0x33f7 => +0x51B.
     Proc12_0619 reads A0.L2C through [di+disp] directly (+0x2C/+0x2E),
     and Proc4_Check writes W408/W40A at +0x408/+0x40A.
+    Proc12_B10F writes A0.B10F through es:[di+disp] directly (+0x10F,
+    one byte): this guards B10F's own offset, which SizeOf/F17C alone
+    cannot — padding +1 before B10F and -1 after would keep total size
+    and F17C while moving B10F, and must fail here.
     """
-    displacements, operands = measured_layout(build_probe(root))
-    _assert_bases(root, displacements, operands)
+    displacements, operands, records = measured_layout(build_probe(root))
+    _assert_bases(root, displacements, operands, records)
 
 
-def _assert_bases(root: Path, displacements: set[int], operands: set[str]) -> None:
+def _assert_bases(root: Path, displacements: set[int], operands: set[str], records: list) -> None:
     # SizeOf immediates.
     for size in EXPECTED_SIZES:
         assert any(size in op_str for op_str in operands), f"SizeOf {size} not observed"
     # Direct [di+disp] offsets: L2C/L2C+2 and W408/W40A.
     for offset in (0x2C, 0x2E, 0x408, 0x40A):
         assert offset in displacements, f"field offset {hex(offset)} not observed"
+    # B10F byte store: a 1-byte-wide write at disp +0x10F. A word-wide or
+    # shifted access (e.g. +0x110 after compensating padding) fails.
+    b10f = [r for r in records if r[3] == 0x10F and r[1] == "mov"]
+    assert b10f, "B10F byte access at +0x10F not observed"
+    assert all(r[2] == 6 for r in b10f), f"B10F access not byte-wide (instr sizes {[r[2] for r in b10f]})"
     # Absolute main-body addresses; base = address - expected offset.
     observed = displacements
     expected = {
-        0x223: 0x17B,  # R.P30[331] => R base 0xa8
+        0x223: 0x17B,  # R.P112[107] => R base 0xa8
         0x224: 0x17C,  # R.F17C
         0x30A4: 0x1C8,  # S.L1C8 => S base 0x31cc
         0x33F7: 0x51B,  # S.B51B
