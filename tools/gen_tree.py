@@ -2037,8 +2037,10 @@ end;""",
             'procedure Proc2_2B3B;',
             """procedure Proc2_2B3B;
 begin
+  Proc2_2ADE($17);
+  Proc2_2AF5;
 end;""",
-            'shape only: 7 instructions, 2 call(s)',
+            'hand-written: 17 bytes, 7 instructions, push bp frame retf no immediate = zero parameters, push $17 lcall 2ADE lcall 2AF5; probe shape F1 1.00 with 7 of 17 byte prefix (lcall operand bytes gated until layout)',
         ),
         (
             'procedure Proc2_2B4C(A0: Word);',

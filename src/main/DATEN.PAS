@@ -632,6 +632,8 @@ end;
 { ADDRESS: MAIN 0x00022b3b }
 procedure Proc2_2B3B;
 begin
+  Proc2_2ADE($17);
+  Proc2_2AF5;
 end;
 
 {$F-}
