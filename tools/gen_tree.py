@@ -18057,13 +18057,7 @@ begin
 end;""",
             'hand-written: recovered from build-8w7mf6fx/UEBERMAP.PAS, 6 lines',
         ),
-        (
-            'procedure Arm216E(X: Integer; var O: TOuter);',
-            """procedure Arm216E(X: Integer; var O: TOuter);
-begin
-end;""",
-            'far stand-in for the four loader-assigned lcall targets (round 418 class); bytes not measured, kept for linkage and shape, round 651',
-        ),
+# Arm216E removed: native 23:0x216e calls Proc23_20F2 directly
 # Arm28E5 removed: native 23:0x28e5 calls Proc23_2869 directly
                 (
             'function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;',
@@ -18679,13 +18673,13 @@ end;""",
 begin
   case R^.Inner^.Sel of
     0: ;
-    1: Arm216E(-5, R^);
-    2: Arm216E(-30, R^);
-    3: Arm216E(30, R^);
-    4: Arm216E(5, R^);
+    1: Proc23_20F2(-5, POver23(R)^);
+    2: Proc23_20F2(-30, POver23(R)^);
+    3: Proc23_20F2(30, POver23(R)^);
+    4: Proc23_20F2(5, POver23(R)^);
   end;
 end;""",
-            'hand-written: dispatch owner, 36/36 shape from build/cand/cand216e.pas (round 650: chained deref R^.Inner^.Sel, var-forwarding arms R^, interface-far Arm216E stand-in for the loader-assigned lcall class; far retf 8, round 651)',
+            'hand-written: native 23:0x216e = NSScrolltimerTimer (36 instr, 89 bytes, far retf 8): case on R^.Inner^.Sel at +0x190/+0x0c, four DIRECT lcalls to Proc23_20F2 (0x20f2) with -5/-30/30/5 and R as TOver23 var-arg (push -5; les di,[bp+6]; push es; push di; lcall); byte_match minimal probe scores 36/36 shape F1 1.00, 89-byte extent, 27-byte common prefix (lcall operand divergence only); no Arm216E helper frame in native; published binding TUebersichtsmap2.NSScrolltimerTimer -> 23:0x216E preserved',
         ),
         (
             'procedure Proc23_21C7(A0, A1, A2: Word);',
