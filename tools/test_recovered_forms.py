@@ -87,6 +87,16 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertNotIn("Far17E1", bodies)
         self.assertIn("end\n  else\n    Proc9_1A4B(X, Y);", bodies)
 
+    def test_tvleiimage_mouse_down_getcursorpos_and_bounds(self) -> None:
+        # Native 9:288F: Self+190:=0; signed X<$10, X<=Self+22, Y>=0, Y<$10 then Self+190:=1, GetCursorPos(Self+191), subtract Self+1E/+20, guarded Height restore, Shift 0x40 (ssDouble) sets Self+19B; else Proc9_1939(Y,X). USER ordinal 17 proven GetCursorPos via Wine user.exe16.spec + winuser.h.
+        _, bodies = gen_tree.class_block(("TFernseher",), {}, {"TFernseher": ("tvleiimageMouseDown",)}, {})
+        self.assertIn("if (X < $10) and (X <= Integer(PWord9(PChar(Self) + $22)^)) and (Y >= 0) and (Y < $10) then begin", bodies)
+        self.assertIn("WinProcs.GetCursorPos(Pt);", bodies)
+        self.assertIn("Pt := PPoint9(PChar(Self) + $191)^;", bodies)
+        self.assertIn("if ssDouble in Shift then", bodies)
+        self.assertIn("end\n  else\n    Proc9_1939(Y, X);", bodies)
+        self.assertIn("Height := Integer(PWord9(PChar(Self) + $199)^);", bodies)
+
     def test_global_info_click_calls_private_far_noop(self) -> None:
         declarations, bodies = gen_tree.class_block(("THauptschirm",), {},
                                                    {"THauptschirm": ("InfoboxGlobalbuttonClick",)}, {})
