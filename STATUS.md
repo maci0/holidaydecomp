@@ -21,7 +21,7 @@ Historical probe results have not been promoted into per-function verified verdi
 ## Current build measurement
 
 **284,893/672,992 bytes (42.33%)** overlap in exact 16-byte windows.
-Same-offset bytes: 14,261/672,992. Rebuild size: 619,008 bytes. Complete-file equality: **no**.
+Same-offset bytes: 14,277/672,992. Rebuild size: 619,008 bytes. Complete-file equality: **no**.
 
 This includes library code, data and resources; it is **not a percentage decompiled**.
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
