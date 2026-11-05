@@ -20,7 +20,7 @@ Historical probe results have not been promoted into per-function verified verdi
 
 ## Current build measurement
 
-**284,894/672,992 bytes (42.33%)** overlap in exact 16-byte windows.
+**284,806/672,992 bytes (42.32%)** overlap in exact 16-byte windows.
 Same-offset bytes: 14,254/672,992. Rebuild size: 618,752 bytes. Complete-file equality: **no**.
 
 This includes library code, data and resources; it is **not a percentage decompiled**.

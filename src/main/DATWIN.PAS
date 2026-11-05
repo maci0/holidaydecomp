@@ -94,7 +94,7 @@ type
     B407: Byte;                       { 0x407 }
     W408: Integer;                    { 0x408 .. 0x409 }
     W40A: Integer;                    { 0x40a .. 0x40b }
-    L408: LongInt absolute W408;      { 0x408 .. 0x40b }
+    L408: LongInt;                    { 0x408 .. 0x40b }
     Pad40C: array[0..270] of Byte;    { 0x40c .. 0x51a }
     B51B: Byte;                       { 0x51b }
   end;
