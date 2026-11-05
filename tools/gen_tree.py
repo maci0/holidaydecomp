@@ -2755,11 +2755,14 @@ end;""",
             'hand-written: probe .scratch/micro-02/probe-0697.pas scores shape F1 1.00 with 32 of 32 instructions agreeing and 90 bytes equal to the 90-byte target (var formal keeps single les di,[bp+6]; + (-$7E) emits add ax,0FF82 then sub, matching the native second statement). W408/W40A are the Integer pair at 408/40A, L408 LongInt absolute over the pair preserves the 4-byte BlockWrite/BlockRead; W5534 stores the idiv remainder via xchg dx,ax; retf 4',
         ),
         (
-            'procedure Proc4_06F1(A0, A1: Word);',
-            """procedure Proc4_06F1;
+            'procedure Proc4_06F1(var A0: TState4);',
+            """procedure Proc4_06F1(var A0: TState4);
 begin
+  MAP.W5532 := ((A0.W40A + $3E8 - A0.W408 + 1) div 2) + $7D - $1F4;
+  MAP.W5530 := ((A0.W408 + $3E8 + A0.W40A + 2) div 2) + (-$7E) - $1F4;
+  MAP.W5534 := (A0.W408 + $FA + A0.W40A) mod 2;
 end;""",
-            'shape only: 34 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: probe .scratch/micro-02/probe-06f1.pas scores shape F1 1.00 with 34 of 34 instructions agreeing and 92 bytes equal to the 92-byte target, 33-byte common prefix (diverges only at address bytes; vs 0697 adds inc ax after first sub and a second inc ax in second statement). Same Integer pair views as 0697; retf 4',
         ),
         (
             'procedure Proc4_074D(A0, A1: Word);',
