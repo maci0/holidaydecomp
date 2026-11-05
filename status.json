@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "a9d1bddf2b500a2f6ea4d65fef8303fa86eafeac15f40ab1888eb968b57e676a",
+  "source_sha256": "300100c79a5cd4a2c9f7a9e4a2604af3ba56935598cbde826a49418b7737e5f7",
   "source_files": 28,
   "procedures": {
-    "candidate": 358,
-    "empty_stub": 922,
+    "candidate": 363,
+    "empty_stub": 917,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -26,8 +26,8 @@
     },
     {
       "file": "src/main/DATEN.PAS",
-      "candidate": 13,
-      "empty_stub": 60
+      "candidate": 14,
+      "empty_stub": 59
     },
     {
       "file": "src/main/BAUFEN.PAS",
@@ -36,8 +36,8 @@
     },
     {
       "file": "src/main/DATWIN.PAS",
-      "candidate": 16,
-      "empty_stub": 72
+      "candidate": 20,
+      "empty_stub": 68
     },
     {
       "file": "src/main/AUKTION.PAS",
@@ -143,13 +143,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 284809,
+    "covered_bytes": 284894,
     "reference_bytes": 672992,
-    "same_offset_bytes": 14282,
-    "rebuilt_bytes": 618496,
+    "same_offset_bytes": 14254,
+    "rebuilt_bytes": 618752,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "6ff3717dc582d80bdb966c242fcccff3f70a2716883320b5e56321ee9ce38b67",
+    "rebuilt_sha256": "f42a6fbab6575bd2c9a7931a5d3fda22cbeb386f9a3197584a3fcda766fe6366",
     "segments": [
       {
         "index": 0,
@@ -174,7 +174,7 @@
       {
         "index": 4,
         "bytes": 16212,
-        "covered_bytes": 3821
+        "covered_bytes": 3839
       },
       {
         "index": 5,
@@ -279,7 +279,7 @@
       {
         "index": 25,
         "bytes": 12533,
-        "covered_bytes": 10379
+        "covered_bytes": 10446
       },
       {
         "index": 26,

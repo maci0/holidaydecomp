@@ -8,8 +8,8 @@ The repository tracks **28 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 358 |
-| Empty scaffold stubs | 922 |
+| Non-empty source candidates | 363 |
+| Empty scaffold stubs | 917 |
 | No source definition bound | 24 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
@@ -20,8 +20,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 ## Current build measurement
 
-**284,809/672,992 bytes (42.32%)** overlap in exact 16-byte windows.
-Same-offset bytes: 14,282/672,992. Rebuild size: 618,496 bytes. Complete-file equality: **no**.
+**284,894/672,992 bytes (42.33%)** overlap in exact 16-byte windows.
+Same-offset bytes: 14,254/672,992. Rebuild size: 618,752 bytes. Complete-file equality: **no**.
 
 This includes library code, data and resources; it is **not a percentage decompiled**.
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
@@ -33,9 +33,9 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [THINTERG.PAS](src/main/THINTERG.PAS) | 11 | 21 |
 | [TDUMMYFO.PAS](src/main/TDUMMYFO.PAS) | 0 | 1 |
 | [ABRECHNE.PAS](src/main/ABRECHNE.PAS) | 6 | 37 |
-| [DATEN.PAS](src/main/DATEN.PAS) | 13 | 60 |
+| [DATEN.PAS](src/main/DATEN.PAS) | 14 | 59 |
 | [BAUFEN.PAS](src/main/BAUFEN.PAS) | 1 | 59 |
-| [DATWIN.PAS](src/main/DATWIN.PAS) | 16 | 72 |
+| [DATWIN.PAS](src/main/DATWIN.PAS) | 20 | 68 |
 | [AUKTION.PAS](src/main/AUKTION.PAS) | 11 | 45 |
 | [GFX.PAS](src/main/GFX.PAS) | 37 | 54 |
 | [KOMPASS.PAS](src/main/KOMPASS.PAS) | 11 | 42 |
