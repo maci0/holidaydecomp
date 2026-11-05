@@ -286,7 +286,25 @@ end;
 
 { ADDRESS: MAIN 0x00140d1c }
 procedure Proc20_0D1C;
+var
+  I: Word;
+  V2: Word;
+  V1: Word;
+  L7050: LongInt absolute G7050;
+  P: Pointer absolute V1;
 begin
+  for I := 1 to 100 do
+  begin
+    V1 := Random(250);
+    V2 := Random(250);
+    if not (MapTileMid^[V1, V2] in Set1358) then
+    begin
+      if G5514^[V1, V2] = 1 then
+        L7050 := L7050 + PRecE16(G736E)^[MapTileMid^[V1, V2]].A div 2;
+      Proc17_6975(V2, V1);
+      Proc15_280B(P, 0);
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00140ddc }
