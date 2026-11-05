@@ -693,13 +693,13 @@ begin
   PChar(Self)[$190] := #0;
   if (X < $10) and (X <= Integer(PWord9(PChar(Self) + $22)^)) and (Y >= 0) and (Y < $10) then begin
     PChar(Self)[$190] := #1;
-    Pt := PPoint9(PChar(Self) + $191)^;
-    WinProcs.GetCursorPos(Pt);
+    Pt := PPoint9(PChar(Self) + $191);
+    WinProcs.GetCursorPos(Pt^);
     PWord9(PChar(Self) + $191)^ := PWord9(PChar(Self) + $191)^ - PWord9(PChar(Self) + $1E)^;
     PWord9(PChar(Self) + $193)^ := PWord9(PChar(Self) + $193)^ - PWord9(PChar(Self) + $20)^;
     if PChar(Self)[$19B] = #0 then begin
       PWord9(PChar(Self) + $199)^ := PWord9(PChar(Self) + $24)^;
-      Height := Integer(PWord9(PChar(Self) + $199)^);
+      Height := 16;
     end;
     if ssDouble in Shift then PChar(Self)[$19B] := #1 else PChar(Self)[$19B] := #0;
   end
