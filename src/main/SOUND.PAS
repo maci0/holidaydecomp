@@ -95,9 +95,11 @@ implementation
 uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, SCHLUSS, GELD,
   SEG15, ANIM, BAUEN, UEBERMAP, MAP, DataVal;
 
-{ Native import is WAVEMIX#4; the function name is descriptive. }
+{ Native imports are WAVEMIX#4 and #8; the function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
   external 'WAVEMIX' index 4;
+function WaveMix8(A, B, C, D: Word): Word; far;
+  external 'WAVEMIX' index 8;
 
 function Equal20(A, B: TFar4_20): Boolean;
 begin
@@ -389,12 +391,26 @@ end;
 
 { ADDRESS: MAIN 0x001424bc }
 procedure Proc20_24BC;
+var R: Word;
+    X: LongInt;
 begin
+  if DataVal.Pair0060[2] <> 0 then
+  begin
+    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
+      LongInt(MAP.P6338) * $28F + (LongInt(MAP.P6338) * $28F) * $10000;
+    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00142518 }
 procedure Proc20_2518;
 begin
+  if (DataVal.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
+  begin
+    WaveMix8(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+    PWaveState20(@MAP.TileAnchorB)^.Active :=
+      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) = 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x0014254f }
