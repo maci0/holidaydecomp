@@ -116,7 +116,7 @@ procedure Proc4_05A7(A0: Pointer);
 procedure Proc4_067C(A0: Pointer);
 procedure Proc4_0697(var A0: TState4);
 procedure Proc4_06F1(var A0: TState4);
-procedure Proc4_074D(A0, A1: Word);
+procedure Proc4_074D(var A0: TState4);
 procedure Proc4_0787(A0, A1, A2, A3: Word);
 procedure Proc4_07DC(A0, A1: Word; A2: Pointer);
 procedure Proc4_0A55(A0, A1, A2, A3, A4, A5: Word);
@@ -362,8 +362,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004074d }
-procedure Proc4_074D;
+procedure Proc4_074D(var A0: TState4);
 begin
+  A0.W408 := LongInt(MAP.I5530) + $FA - LongInt(MAP.I5532);
+  A0.W40A := LongInt(MAP.I5530) + LongInt(MAP.I5532);
 end;
 
 { ADDRESS: MAIN 0x00040787 }

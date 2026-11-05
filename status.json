@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "71d352e8657b7ceda795b7361b4b7f6d78969b381b029d11000ddeefecb1356d",
+  "source_sha256": "542cabddf177b2abd824fbb73e00ee5f67582d8bb8d921198a1beaaf3419ad4c",
   "source_files": 28,
   "procedures": {
-    "candidate": 364,
-    "empty_stub": 916,
+    "candidate": 365,
+    "empty_stub": 915,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -36,8 +36,8 @@
     },
     {
       "file": "src/main/DATWIN.PAS",
-      "candidate": 22,
-      "empty_stub": 66
+      "candidate": 23,
+      "empty_stub": 65
     },
     {
       "file": "src/main/AUKTION.PAS",
