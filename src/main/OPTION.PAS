@@ -63,7 +63,9 @@ type
   TRecP = packed record
     P0: array[0..33] of Byte;
     F22: Word;
-    P24: array[0..343] of Byte;
+    P24: array[0..7] of Byte;
+    L2C: LongInt;
+    P30: array[0..335] of Byte;
     F17C: Pointer;
     P180: array[0..11] of Byte;
     F18C: TThing23;
@@ -218,7 +220,7 @@ procedure Proc12_0595(A0, A1: Word);
 procedure Proc12_05A7(A0, A1: Word);
 procedure Proc12_05B9(A0, A1: Word);
 procedure Proc12_05CB(A0, A1: Word);
-procedure Proc12_0619(A0, A1: Word);
+procedure Proc12_0619(var A0: TRecP);
 procedure Proc12_0637(A0, A1: Word);
 procedure Proc12_0656(A0, A1: Word);
 procedure Proc12_06BA(A0, A1: Word);
@@ -645,8 +647,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0619 }
-procedure Proc12_0619;
+procedure Proc12_0619(var A0: TRecP);
+type
+  PLong12 = ^LongInt;
 begin
+  PLong12(@Pair0096)^ := 100 - A0.L2C;
 end;
 
 { ADDRESS: MAIN 0x000c0637 }
