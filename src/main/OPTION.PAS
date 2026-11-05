@@ -210,17 +210,17 @@ procedure Proc12_04A3(A0, A1: Word);
 procedure Proc12_04B8(A0, A1: Word);
 procedure Proc12_04CD(A0, A1: Word);
 procedure Proc12_04E2(A0, A1: Word);
-procedure Proc12_04F9(A0, A1: Word);
-procedure Proc12_050B(A0, A1: Word);
+procedure Proc12_04F9(var A0: TRecP);
+procedure Proc12_050B(var A0: TRecP);
 procedure Proc12_0522(var A0: TRecP);
-procedure Proc12_0534(A0, A1: Word);
+procedure Proc12_0534(var A0: TRecP);
 procedure Proc12_054D(var A0: TRecP);
-procedure Proc12_055F(A0, A1: Word);
-procedure Proc12_0571(A0, A1: Word);
+procedure Proc12_055F(var A0: TRecP);
+procedure Proc12_0571(var A0: TRecP);
 procedure Proc12_0583(var A0: TRecP);
-procedure Proc12_0595(A0, A1: Word);
-procedure Proc12_05A7(A0, A1: Word);
-procedure Proc12_05B9(A0, A1: Word);
+procedure Proc12_0595(var A0: TRecP);
+procedure Proc12_05A7(var A0: TRecP);
+procedure Proc12_05B9(var A0: TRecP);
 procedure Proc12_05CB(A0, A1: Word);
 procedure Proc12_0619(var A0: TRecP);
 procedure Proc12_0637(A0, A1: Word);
@@ -589,13 +589,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c04f9 }
-procedure Proc12_04F9;
+procedure Proc12_04F9(var A0: TRecP);
 begin
+  Pair0060[1] := A0.B10F;
 end;
 
 { ADDRESS: MAIN 0x000c050b }
-procedure Proc12_050B;
+procedure Proc12_050B(var A0: TRecP);
 begin
+  Proc20_2453(A0.L2C);
 end;
 
 { ADDRESS: MAIN 0x000c0522 }
@@ -605,8 +607,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0534 }
-procedure Proc12_0534;
+procedure Proc12_0534(var A0: TRecP);
 begin
+  MAP.P6338 := Pointer(A0.L2C);
 end;
 
 { ADDRESS: MAIN 0x000c054d }
@@ -616,13 +619,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c055f }
-procedure Proc12_055F;
+procedure Proc12_055F(var A0: TRecP);
 begin
+  Pair005C[1] := A0.B10F;
 end;
 
 { ADDRESS: MAIN 0x000c0571 }
-procedure Proc12_0571;
+procedure Proc12_0571(var A0: TRecP);
 begin
+  Pair005E[0] := A0.B10F;
 end;
 
 { ADDRESS: MAIN 0x000c0583 }
@@ -632,18 +637,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0595 }
-procedure Proc12_0595;
+procedure Proc12_0595(var A0: TRecP);
 begin
+  Pair0060[4] := A0.B10F;
 end;
 
 { ADDRESS: MAIN 0x000c05a7 }
-procedure Proc12_05A7;
+procedure Proc12_05A7(var A0: TRecP);
 begin
+  Pair0060[3] := A0.B10F;
 end;
 
 { ADDRESS: MAIN 0x000c05b9 }
-procedure Proc12_05B9;
+procedure Proc12_05B9(var A0: TRecP);
 begin
+  Pair0060[0] := A0.B10F;
 end;
 
 { ADDRESS: MAIN 0x000c05cb }

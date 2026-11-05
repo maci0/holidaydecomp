@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "187e9a312756e737a1d90968d3e19e9cb2cde208ea0d8443fb1e9f9fcd7bfac9",
+  "source_sha256": "b510a1bf61437234b5a96ad36d85d43c1d64c8d1c0a8725202cfa75b1efa67b1",
   "source_files": 28,
   "procedures": {
-    "candidate": 379,
-    "empty_stub": 901,
+    "candidate": 387,
+    "empty_stub": 893,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -76,8 +76,8 @@
     },
     {
       "file": "src/main/OPTION.PAS",
-      "candidate": 10,
-      "empty_stub": 41
+      "candidate": 18,
+      "empty_stub": 33
     },
     {
       "file": "src/main/SCHLUSS.PAS",
