@@ -203,7 +203,6 @@ DPR_TEMPLATE = """program HOLIDAY;
   LoadPools;
   LoadTables;
   LoadData;
-  ReachMore;
   Application.Title := 'Holiday Island';
 {formcreates}
   Application.Run;

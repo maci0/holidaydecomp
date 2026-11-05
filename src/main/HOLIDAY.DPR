@@ -47,7 +47,6 @@ begin
   LoadPools;
   LoadTables;
   LoadData;
-  ReachMore;
   Application.Title := 'Holiday Island';
   Application.CreateForm(THintergrund, FHintergrund);
   Application.CreateForm(TDummyForm, FDummyForm);
