@@ -421,6 +421,8 @@ def main() -> int:
         if function is None:
                 print(f"no procedure at {args.target}")
                 return 1
+        # Physical slice only (function.size); the zero-fill byte completing a
+        # segment-final retf imm16 lives in virtual allocation, not the file.
         original = image.segments[segment].data[offset : offset + function.size]
         wanted = shape(decompile.procedure_body(image.segments[segment], function))
         print(f"target {segment}:{offset:#06x}  {function.size} bytes, {len(wanted)} instructions")
