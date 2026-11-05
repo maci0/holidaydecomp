@@ -19918,7 +19918,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TFernseher", "FormHide"): "  if MAP.B662C <> 0 then Proc9_034F;\n  Proc20_254F;\n  Proc20_2453(MAP.P6334);",
     ("TFernseher", "tvimageMouseDown"): "  Proc9_15E6(X, Y);",
     ("TFernseher", "tvimageMouseUp"): "  Proc9_1794(X, Y);",
-    ("TFernseher", "tvleiimageMouseUp"): "  if PChar(Self)[$190] <> #0 then begin\n    if PChar(Self)[$19B] = #0 then\n      Far17E1(PWord9(PChar(Self) + $199)^, Self);\n  end\n  else\n    Proc9_1A4B(X, Y);",
+    ("TFernseher", "tvleiimageMouseUp"): "  if PChar(Self)[$190] <> #0 then begin\n    if PChar(Self)[$19B] = #0 then\n      UEBERMAP.Far17E1(PWord9(PChar(Self) + $199)^, Pointer(Self));\n  end\n  else\n    Proc9_1A4B(X, Y);",
     ("TFernseher", "FormShow"): "",
     ("TStartform", "SprachButtonClick"): "",
     ("TStartform", "FormKeyDown"): """begin

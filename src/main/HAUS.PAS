@@ -694,7 +694,7 @@ procedure TFernseher.tvleiimageMouseUp(Sender: TObject; Button: TMouseButton; Sh
 begin
   if PChar(Self)[$190] <> #0 then begin
     if PChar(Self)[$19B] = #0 then
-      Far17E1(PWord9(PChar(Self) + $199)^, Self);
+      UEBERMAP.Far17E1(PWord9(PChar(Self) + $199)^, Pointer(Self));
   end
   else
     Proc9_1A4B(X, Y);
