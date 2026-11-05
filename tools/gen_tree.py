@@ -8959,11 +8959,12 @@ end;""",
             'shape only: 8 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc12_04F9(A0, A1: Word);',
-            """procedure Proc12_04F9;
+            'procedure Proc12_04F9(var A0: TRecP);',
+            """procedure Proc12_04F9(var A0: TRecP);
 begin
+  Pair0060[1] := A0.B10F;
 end;""",
-            'shape only: 7 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: shape 7/7 retf4 per native, byte at 0x61 is Pair0060[1] by containing range+index, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
             'procedure Proc12_050B(A0, A1: Word);',
@@ -8981,11 +8982,12 @@ end;""",
             'hand-written: shape 7/7 retf4 per native, byte at 0x66 is Pair0066[0] by containing range+index, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
-            'procedure Proc12_0534(A0, A1: Word);',
-            """procedure Proc12_0534;
+            'procedure Proc12_0534(var A0: TRecP);',
+            """procedure Proc12_0534(var A0: TRecP);
 begin
+  MAP.P6338 := Pointer(A0.L2C);
 end;""",
-            'shape only: 9 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: shape 9/9 retf4 per native, LongInt at +0x2C copied to MAP.P6338 Pointer at 0x6338, receiver LongInt at +0x2C carved from P24, zero raw-exact claim'
         ),
         (
             'procedure Proc12_054D(var A0: TRecP);',
@@ -8996,18 +8998,20 @@ end;""",
             'hand-written: shape 7/7 retf4 per native, byte at 0x5c is Pair005C[0] by containing range+index not split start G005C, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
-            'procedure Proc12_055F(A0, A1: Word);',
-            """procedure Proc12_055F;
+            'procedure Proc12_055F(var A0: TRecP);',
+            """procedure Proc12_055F(var A0: TRecP);
 begin
+  Pair005C[1] := A0.B10F;
 end;""",
-            'shape only: 7 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: shape 7/7 retf4 per native, byte at 0x5d is Pair005C[1] by containing range+index, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
-            'procedure Proc12_0571(A0, A1: Word);',
-            """procedure Proc12_0571;
+            'procedure Proc12_0571(var A0: TRecP);',
+            """procedure Proc12_0571(var A0: TRecP);
 begin
+  Pair005E[0] := A0.B10F;
 end;""",
-            'shape only: 7 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: shape 7/7 retf4 per native, byte at 0x5e is Pair005E[0] by containing range+index, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
             'procedure Proc12_0583(var A0: TRecP);',
@@ -9018,25 +9022,28 @@ end;""",
             'hand-written: shape 7/7 retf4 per native, byte at 0x5f is Pair005E[1] by containing range+index not split start G005E, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
-            'procedure Proc12_0595(A0, A1: Word);',
-            """procedure Proc12_0595;
+            'procedure Proc12_0595(var A0: TRecP);',
+            """procedure Proc12_0595(var A0: TRecP);
 begin
+  Pair0060[4] := A0.B10F;
 end;""",
-            'shape only: 7 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: shape 7/7 retf4 per native, byte at 0x64 is Pair0060[4] by containing range+index, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
-            'procedure Proc12_05A7(A0, A1: Word);',
-            """procedure Proc12_05A7;
+            'procedure Proc12_05A7(var A0: TRecP);',
+            """procedure Proc12_05A7(var A0: TRecP);
 begin
+  Pair0060[3] := A0.B10F;
 end;""",
-            'shape only: 7 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: shape 7/7 retf4 per native, byte at 0x63 is Pair0060[3] by containing range+index, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
-            'procedure Proc12_05B9(A0, A1: Word);',
-            """procedure Proc12_05B9;
+            'procedure Proc12_05B9(var A0: TRecP);',
+            """procedure Proc12_05B9(var A0: TRecP);
 begin
+  Pair0060[0] := A0.B10F;
 end;""",
-            'shape only: 7 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: shape 7/7 retf4 per native, byte at 0x60 is Pair0060[0] by containing range+index, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
             'procedure Proc12_05CB(A0, A1: Word);',
