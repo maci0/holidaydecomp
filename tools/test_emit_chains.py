@@ -43,10 +43,13 @@ class EmitTest(unittest.TestCase):
         """Rules 3 and 4, plus the split pairs, checked against the reference.
 
         `reference_chains` must reproduce `.scratch/chain_split.py`: 1973
-        chains, 412 covered, 74 strict pairs, 511 sibling chains. The 116
+        chains, 773 covered, 40 strict pairs, 203 sibling chains. The 116
         chained heads (non-9A segment words whose typed walk reaches a
-        call, direct or multi-hop through a data table) raise
-        covered from 296 to 412 and the strict pairs from 31 to 74. Every offset
+        call) each map every call on their loader chain, raising covered
+        from 296 (direct heads only) to 773; the 308 newly covered chains
+        all agree with their strict-predicate target, so 34 of the 74
+        first-landing split pairs dissolve as artifacts of first-only
+        mapping. Every offset
         word carries its record's addend (rule 4); every segment word holds the
         next node's field, where the reference puts that node (the next member
         of its own chain for a split pair, the next offset of the
@@ -54,14 +57,14 @@ class EmitTest(unittest.TestCase):
         with no reference counterpart keeps the placeholder the image had.
         """
         membership, split_pairs, structure = emit_chains.reference_chains(D.Image(ORIGINAL))
-        self.assertEqual(structure, {"pairs": 74, "siblings": 511,
-                                     "chains": 1973, "covered": 412})
-        self.assertEqual(len(split_pairs), 74)
+        self.assertEqual(structure, {"pairs": 40, "siblings": 203,
+                                     "chains": 1973, "covered": 773})
+        self.assertEqual(len(split_pairs), 40)
 
         image = D.Image(REBUILD)
         starts = emit_chains.segment_starts(image, bytearray(image.data))
         data, stats = emit_chains.chain(image)
-        self.assertEqual((stats["split_pairs"], stats["sibling_chains"]), (74, 511))
+        self.assertEqual((stats["split_pairs"], stats["sibling_chains"]), (40, 203))
         self.assertEqual(stats["links"],
                          stats["offsets"] - stats["split_unmatched"] - stats["chains"])
 

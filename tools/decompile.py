@@ -295,40 +295,47 @@ def resolved_targets(image: Image | None = None, census: dict | None = None) -> 
     return out
 
 
-def chained_head_call_site(data: bytes, offset: int) -> int | None:
-    """Follow the typed segment-word chain from an atype-2 record to a far call.
+def chained_head_call_sites(data: bytes, offset: int) -> list[int]:
+    """Every far-call site on the typed segment-word chain from an atype-2 record.
 
     A chain can start on a segment word that is not a far call itself
     (a far-pointer immediate in a MOV/PUSH or a data word): the linker
     still recorded the chain head there, and the word stored at the
     record's offset points at the next link the loader patches. Per the
     NE chain semantics the loader follows those stored words until the
-    terminal 0xFFFF, so every hop reads a word typed as a segment word
-    and the 9A test is applied to each landing site, never to the head.
-    A direct landing is the common case; a longer walk through a data
-    table whose segment word then links to a call (e.g. 5:0x1c -> 0x18
-    -> 0x2b2, the segment field of the call at 0x2af) is the same walk
-    and is trusted for the same reason: reachable-from-head *is* chain
-    by definition. Bounds and cycles are checked before every read; a
-    repeated word ends the walk with no target. Import/OS-fixup records
-    (rtype & 3 != 0, addend an ordinal or OS-fixup id) are excluded by
+    terminal 0xFFFF, patching every word in the chain with the head
+    target, so every hop reads a word typed as a segment word and the
+    9A test is applied to each landing site, never to the head. The
+    walk passes through later calls the same way (e.g. a data word
+    between two calls), not just the first landing. The documented
+    terminal is 0xFFFF; a 0x0000 word is a valid offset (link to offset
+    zero) and is followed, not assumed terminal. Bounds and cycles are
+    checked before every read; a repeated word ends the walk.
+    Import/OS-fixup records (rtype & 3 != 0, addend an ordinal or OS-fixup
     the caller; atype-5 records in this image are OS fixups (rtype 7),
     never internal call chains, so only atype-2 heads are walked here.
     """
+    sites: list[int] = []
     seen: set[int] = set()
     current = offset
     while current not in seen:
         if current < 0 or current + 1 >= len(data):
-            return None
+            break
         seen.add(current)
         following = data[current] | data[current + 1] << 8
         if following == 0xFFFF:
-            return None
+            break
         site = following - 3
         if 0 <= site < len(data) and data[site] == 0x9A:
-            return site
+            sites.append(site)
         current = following
-    return None
+    return sites
+
+
+def chained_head_call_site(data: bytes, offset: int) -> int | None:
+    """The first far-call site on the chain, or None (see `chained_head_call_sites`)."""
+    sites = chained_head_call_sites(data, offset)
+    return sites[0] if sites else None
 
 
 def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
@@ -343,29 +350,43 @@ def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
     needs the callee segment should prefer this map where it applies.
 
     A chain head whose own byte is not 9A still heads a call chain:
-    `chained_head_call_site` walks its typed segment words to the first
-    call and that call inherits the record's target. The walk is the
-    loader's chain: every stored word is a segment word, so multi-hop
-    reaches through data tables to a call. It stops on the terminal
-    0xFFFF, on out-of-bounds, and on a repeated word. The callee at
-    33:0x1899 (target of 5:0x2af) is frameless (no prologue at its
-    entry bytes 8a e8...), so no prologue test is applied here either.
+    `chained_head_call_sites` walks its typed segment words and every
+    far call on that loader chain inherits the record's target, not
+    just the first landing. The walk stops on the documented 0xFFFF
+    terminal, on out-of-bounds, and on a repeated word. A direct 9A
+    head is a record in its own right and keeps its own target: a
+    chained walk never overwrites an entry a direct record claimed.
+    The callee at 33:0x1899 (target of 5:0x2af) is frameless (no
+    prologue at its entry bytes 8a e8...), so no prologue test is
+    applied here either.
     """
     data = {segment.index: segment.data for segment in image.segments}
+    # rtype & 3 == 0 includes additive (bit 2): such records exist, but
+    # their payload is an addend-adjusted value, not a loader chain head
+    # proven to walk to calls. Only non-additive records are trusted for
+    # both direct and chained mapping; additive records must not be
+    # followed as chains without primary loader proof.
+    records = [
+        (source, offset, target)
+        for source, atype, rtype, offset, target, _addend in relocation_records(image)
+        if atype == 2 and not rtype & 3 and not rtype & 4 and source in data
+        and 1 <= target <= len(image.segments)
+    ]
+    # Direct 9A heads first: a direct record is that call's own fixup, so a
+    # chained walk reaching the same call must not claim it for another target.
     out: dict[tuple[int, int], int] = {}
-    for source, atype, rtype, offset, target, _addend in relocation_records(image):
-        if atype != 2 or rtype != 0:
-            continue
-        if source not in data or not (1 <= target <= len(image.segments)):
-            continue
+    for source, offset, target in records:
         site = offset - 3
         buf = data[source]
         if 0 <= site < len(buf) and buf[site] == 0x9A:
-            out[(source, site)] = target - 1
+            out.setdefault((source, site), target - 1)
+    for source, offset, target in records:
+        site = offset - 3
+        buf = data[source]
+        if 0 <= site < len(buf) and buf[site] == 0x9A:
             continue
-        chained = chained_head_call_site(buf, offset)
-        if chained is not None and (source, chained) not in out:
-            out[(source, chained)] = target - 1
+        for chained in chained_head_call_sites(buf, offset):
+            out.setdefault((source, chained), target - 1)
     return out
 
 
