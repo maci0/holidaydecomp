@@ -8967,11 +8967,12 @@ end;""",
             'hand-written: shape 7/7 retf4 per native, byte at 0x61 is Pair0060[1] by containing range+index, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
-            'procedure Proc12_050B(A0, A1: Word);',
-            """procedure Proc12_050B;
+            'procedure Proc12_050B(var A0: TRecP);',
+            """procedure Proc12_050B(var A0: TRecP);
 begin
+  Proc20_2453(A0.L2C);
 end;""",
-            'shape only: 8 instructions, 1 call(s), pops 2 word(s)',
+            'hand-written: shape F1 1.00 8/8 retf4 15/23 prefix per byte_match probe 050b-t1 (push es:[di+0x2e] then push es:[di+0x2c], lcall 0x2453, leave, retf 4); NE fixup at segment 12 site 0x51c atype 2 names segment 21 one-based = zero-based 20 SOUND, offset 0x2453 is Proc20_2453(A0: LongInt) already recovered (enter 2, gate on DataVal.Pair0060[2], MAP.P6334 := A0, StereoVolume := A0*0x28F + (A0*0x28F)*0x10000 via waveOutSetVolume); pushes are the LongInt high then low word, so the call passes A0.L2C as a LongInt, zero raw-exact claim (far-call segment word FFFF placeholder in probe) — no new storage, OPTION already uses SOUND so Proc20_2453 is visible'
         ),
         (
             'procedure Proc12_0522(var A0: TRecP);',
