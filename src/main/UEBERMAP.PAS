@@ -259,7 +259,7 @@ procedure Proc23_222B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_2421(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_257F(A0, A1, A2: Integer; var Obj: TOver23);
-procedure Proc23_25A8(A0, A1, A2: Word);
+procedure Proc23_25A8(Value: Integer; var Obj: TOver23);
 function Proc23_25CB(A0: POver23): LongInt;
 function Proc23_26A8(A0: POver23; A1: LongInt): LongInt;
 procedure Proc23_2785(var Obj: TOver23);
@@ -1102,8 +1102,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001725a8 }
-procedure Proc23_25A8;
+procedure Proc23_25A8(Value: Integer; var Obj: TOver23);
 begin
+  Proc23_281C(Obj);
+  Obj.F1CA := Value;
+  Proc23_2785(Obj);
 end;
 
 { ADDRESS: MAIN 0x001725cb }
