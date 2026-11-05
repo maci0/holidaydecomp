@@ -250,6 +250,11 @@ def fixup_offset_targets(image: Image) -> dict[int, int]:
     A fixup names the callee segment for the call site it covers, and one offset
     can be called from several sites, so an offset is reported only when every
     covered site agrees. See `fixup_call_targets` for what the fixups are.
+    The offset comes from the shared `internal_call_address_targets` map — for
+    type-3 records that is the record addend, not the stored `FFFF` word — so
+    a bare instruction-operand read (which would see `FFFF`) is never used
+    for a fixup-covered site. Uncovered sites still fall back to the
+    instruction operand only when the map has no entry for them.
     """
     classes = form_classes_by_segment(image)
     offset_of: dict[tuple[int, int], int] = {}
@@ -259,8 +264,10 @@ def fixup_offset_targets(image: Image) -> dict[int, int]:
                 if ins.mnemonic in ("lcall", "ljmp") and len(ins.operands) >= 2:
                     offset_of[(segment.index, ins.address)] = ins.operands[1].imm
     found: dict[int, set[int]] = {}
-    for site, callee in fixup_call_targets(image).items():
-        offset = offset_of.get(site)
+    for site, (callee, resolved_offset) in internal_call_address_targets(image).items():
+        # Resolved offset wins; instruction operand is the fallback only
+        # when the map somehow lacked one (it never does for covered sites).
+        offset = resolved_offset if resolved_offset is not None else offset_of.get(site)
         if offset is not None:
             found.setdefault(offset, set()).add(callee)
     return {offset: next(iter(segments)) for offset, segments in found.items()
@@ -296,7 +303,7 @@ def resolved_targets(image: Image | None = None, census: dict | None = None) -> 
 
 
 def chained_head_call_sites(data: bytes, offset: int) -> list[int]:
-    """Every far-call site on the typed segment-word chain from an atype-2 record.
+    """Every far-call site on the typed segment-word chain from an internal record.
 
     A chain can start on a segment word that is not a far call itself
     (a far-pointer immediate in a MOV/PUSH or a data word): the linker
@@ -313,7 +320,10 @@ def chained_head_call_sites(data: bytes, offset: int) -> list[int]:
     checked before every read; a repeated word ends the walk.
     Import/OS-fixup records (rtype & 3 != 0, addend an ordinal or OS-fixup
     the caller; atype-5 records in this image are OS fixups (rtype 7),
-    never internal call chains, so only atype-2 heads are walked here.
+    never internal call chains, so only atype-2/3 heads are walked here.
+    A walked word is a segment word only if its own field is a 9A's
+    field 3, so an atype-3 head must be checked the same way: its
+    stored word is the offset placeholder, never a chain link.
     """
     sites: list[int] = []
     seen: set[int] = set()
@@ -338,6 +348,67 @@ def chained_head_call_site(data: bytes, offset: int) -> int | None:
     return sites[0] if sites else None
 
 
+def internal_call_address_targets(
+    image: Image,
+) -> dict[tuple[int, int], tuple[int, int]]:
+    """(caller segment, call site) -> (callee segment, callee offset), from the NE fixups.
+
+    One shared map for every supported non-additive internal record, reusing
+    `chained_head_call_sites` for both atypes. At an atype-2 patch the CALL's
+    field 3 is the segment word and the stored offset word (field 1) is already
+    the callee offset; at an atype-3 patch the CALL's field 1 is the offset
+    word and the record's addend is the true callee offset — the stored
+    offset is `FFFF` in the unresolved form and must never be projected as
+    `seg:FFFF`. The source low word is the next field, not that target.
+    Direct records win over chained walks via `setdefault`, walks pass through
+    non-call heads to `FFFF`, allow zero offsets, and keep bounds/cycle checks.
+    Imports (`rtype & 3`) and additive records (`rtype & 4`) stay excluded.
+    """
+    data = {segment.index: segment.data for segment in image.segments}
+    records = [
+        (source, atype, offset, target, addend)
+        for source, atype, rtype, offset, target, addend in relocation_records(image)
+        if atype in (2, 3) and not rtype & 3 and not rtype & 4 and source in data
+        and 1 <= target <= len(image.segments)
+    ]
+
+    def resolved(source: int, atype: int, offset: int, target: int, addend: int):
+        buf = data[source]
+        # Patch fields: type2 -> CALL field-3, type3 -> CALL field-1.
+        field = offset - 3 if atype == 2 else offset - 1
+        if not (0 <= field < len(buf) and buf[field] == 0x9A):
+            return None
+        # True callee offset: for type2 the stored word at the patch is the
+        # segment word, so the offset lives at field+1; for type3 the addend
+        # is the offset. The source low word is the next field, not target.
+        if atype == 3:
+            callee_offset = addend
+        else:
+            callee_offset = buf[field + 1] | buf[field + 2] << 8 if field + 2 < len(buf) else None
+        if callee_offset is None:
+            return None
+        return (source, field), (target - 1, callee_offset)
+
+    out: dict[tuple[int, int], tuple[int, int]] = {}
+    for source, atype, offset, target, addend in records:
+        got = resolved(source, atype, offset, target, addend)
+        if got is not None:
+            out.setdefault(got[0], got[1])
+    for source, atype, offset, target, addend in records:
+        if resolved(source, atype, offset, target, addend) is not None:
+            continue
+        for chained in chained_head_call_sites(data[source], offset):
+            buf = data[source]
+            site = chained
+            if site + 4 >= len(buf):
+                continue
+            # Chained landing: type3 inherits addend; type2 reads this
+            # landing's own stored offset word (field 1), not the head's.
+            callee_offset = addend if atype == 3 else buf[site + 1] | buf[site + 2] << 8
+            out.setdefault((source, site), (target - 1, callee_offset))
+    return out
+
+
 def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
     """(caller segment, call site) -> callee segment, from the NE fixups.
 
@@ -358,36 +429,11 @@ def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
     chained walk never overwrites an entry a direct record claimed.
     The callee at 33:0x1899 (target of 5:0x2af) is frameless (no
     prologue at its entry bytes 8a e8...), so no prologue test is
-    applied here either.
+    applied here either. Type-3 records are projected to their segment only
+    via the shared `internal_call_address_targets` map, so their addend
+    offset is kept for offset consumers and never becomes `seg:FFFF`.
     """
-    data = {segment.index: segment.data for segment in image.segments}
-    # rtype & 3 == 0 includes additive (bit 2): such records exist, but
-    # their payload is an addend-adjusted value, not a loader chain head
-    # proven to walk to calls. Only non-additive records are trusted for
-    # both direct and chained mapping; additive records must not be
-    # followed as chains without primary loader proof.
-    records = [
-        (source, offset, target)
-        for source, atype, rtype, offset, target, _addend in relocation_records(image)
-        if atype == 2 and not rtype & 3 and not rtype & 4 and source in data
-        and 1 <= target <= len(image.segments)
-    ]
-    # Direct 9A heads first: a direct record is that call's own fixup, so a
-    # chained walk reaching the same call must not claim it for another target.
-    out: dict[tuple[int, int], int] = {}
-    for source, offset, target in records:
-        site = offset - 3
-        buf = data[source]
-        if 0 <= site < len(buf) and buf[site] == 0x9A:
-            out.setdefault((source, site), target - 1)
-    for source, offset, target in records:
-        site = offset - 3
-        buf = data[source]
-        if 0 <= site < len(buf) and buf[site] == 0x9A:
-            continue
-        for chained in chained_head_call_sites(buf, offset):
-            out.setdefault((source, chained), target - 1)
-    return out
+    return {site: seg for site, (seg, _off) in internal_call_address_targets(image).items()}
 
 
 def call_targets(image: Image) -> dict[tuple[int, int], int]:
@@ -396,9 +442,12 @@ def call_targets(image: Image) -> dict[tuple[int, int], int]:
     The fixup map is exact for the calls it covers; the rest are named by the
     prologue rule, and only when exactly one segment has a credible entry point at
     the call's offset. A call whose offset several segments could claim is left
-    out rather than guessed.
+    out rather than guessed. For a fixup-covered type-3 site the prologue
+    fallback must use the shared map's addend offset, not the stored `FFFF`
+    operand — that read would project a bogus `seg:FFFF` edge.
     """
-    out = fixup_call_targets(image)
+    address_map = internal_call_address_targets(image)
+    out = {site: seg for site, (seg, _off) in address_map.items()}
     classes = form_classes_by_segment(image)
     for segment in image.program_segments():
         for function in discover(segment, classes.get(segment.index, [])):
