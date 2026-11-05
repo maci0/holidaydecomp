@@ -2494,11 +2494,11 @@ end;""",
             'shape only: 160 instructions, 13 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc3_35F0(A0, A1: Word);',
+            'procedure Proc3_35F0(A0: LongInt);',
             """procedure Proc3_35F0;
 begin
 end;""",
-            'shape only: 44 instructions, 5 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'shape only: 44 instructions, 5 call(s), absolute address means it is not expressible, LongInt ABI per native enter 2 mov ax,dx from bp+6/bp+8 to MAP.P6330 and 0x28F long multiplies, callers seg12:0x04f0 and seg2:0x282c push high then low word'
         ),
         (
             'procedure Proc3_367E;',
@@ -8963,11 +8963,12 @@ end;""",
             'shape only: 10 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc12_04E2(A0, A1: Word);',
-            """procedure Proc12_04E2;
+            'procedure Proc12_04E2(var A0: TRecP);',
+            """procedure Proc12_04E2(var A0: TRecP);
 begin
+  Proc3_35F0(A0.L2C);
 end;""",
-            'shape only: 8 instructions, 1 call(s), pops 2 word(s)',
+            'hand-written: shape F1 1.00 8/8 retf4 15/23 prefix per byte_match probe 04e2-t1 (push es:[di+0x2e] then push es:[di+0x2c], lcall 0x35f0, leave, retf 4); chain proof BAUFEN not a direct fixup at 04F3: seg12 (D index12, OPTION) atype2 rtype0 rec at 0x01ED site 0x01EA 9A 5038 F401 target 4 one-based = D index3 BAUFEN word 0x01F4 -> next site 0x01F1 9A C538 F304 -> next site 0x04F0 9A F035 FFFF terminal, so 0x04F3 is 04F0 seg field (01F1 word), not a fixup site, and 01F1 is middle node not head; all offsets 3850/38C5/35F0 unique entry candidates in BAUFEN only, 35F0=Proc3_35F0; pushes high then low word = A0.L2C LongInt, zero raw-exact claim (FFFF placeholder in probe) — no new storage, OPTION already uses BAUFEN so Proc3_35F0 visible'
         ),
         (
             'procedure Proc12_04F9(var A0: TRecP);',
@@ -18756,11 +18757,14 @@ end;""",
             "shape only: 14 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s); retyped from five Words by Proc23_4079's caller, which pushes 0, a computed word, a field word, then es:di - a value pointer pushed from a live di, not a var address (finding B: our compiler re-loads where the original reuses)",
         ),
         (
-            'procedure Proc23_25A8(A0, A1, A2: Word);',
-            """procedure Proc23_25A8;
+            'procedure Proc23_25A8(Value: Integer; var Obj: TOver23);',
+            """procedure Proc23_25A8(Value: Integer; var Obj: TOver23);
 begin
+  Proc23_281C(Obj);
+  Obj.F1CA := Value;
+  Proc23_2785(Obj);
 end;""",
-            'shape only: 14 instructions, 2 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
+            'hand-written: native 23:0x25a8 (13 instr, 35 bytes, far retf 6 = Integer Value at bp+a + var TOver23 far ptr at bp+6): les di,[bp+6], call Proc23_281C(ptr), store bp+a word to es:[di+1ca], call Proc23_2785(ptr); DCC1 Integer is 16-bit so F1CA stride 2, offsets match current TOver23 (F1C6/8/A at 1c6/1c8/1ca)'
         ),
         (
             "function Proc23_25CB(A0: POver23): LongInt;",
@@ -19942,6 +19946,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TFernseher", "FormHide"): "  if MAP.B662C <> 0 then Proc9_034F;\n  Proc20_254F;\n  Proc20_2453(MAP.P6334);",
     ("TFernseher", "tvimageMouseDown"): "  Proc9_15E6(X, Y);",
     ("TFernseher", "tvimageMouseUp"): "  Proc9_1794(X, Y);",
+    ("TFernseher", "tvleiimageMouseUp"): "  if PChar(Self)[$190] <> #0 then begin\n    if PChar(Self)[$19B] = #0 then\n      Height := Integer(PWord9(PChar(Self) + $199)^);\n  end\n  else\n    Proc9_1A4B(X, Y);",
     ("TFernseher", "FormShow"): "",
     ("TStartform", "SprachButtonClick"): "",
     ("TStartform", "FormKeyDown"): """begin

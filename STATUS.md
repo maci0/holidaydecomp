@@ -8,8 +8,8 @@ The repository tracks **28 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 388 |
-| Empty scaffold stubs | 892 |
+| Non-empty source candidates | 391 |
+| Empty scaffold stubs | 889 |
 | No source definition bound | 24 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
@@ -20,8 +20,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 ## Current build measurement
 
-**285,032/672,992 bytes (42.35%)** overlap in exact 16-byte windows.
-Same-offset bytes: 14,452/672,992. Rebuild size: 619,264 bytes. Complete-file equality: **no**.
+**285,066/672,992 bytes (42.36%)** overlap in exact 16-byte windows.
+Same-offset bytes: 14,623/672,992. Rebuild size: 619,264 bytes. Complete-file equality: **no**.
 
 This includes library code, data and resources; it is **not a percentage decompiled**.
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
@@ -40,10 +40,10 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [GFX.PAS](src/main/GFX.PAS) | 37 | 54 |
 | [KOMPASS.PAS](src/main/KOMPASS.PAS) | 11 | 42 |
 | [HIGHSCOR.PAS](src/main/HIGHSCOR.PAS) | 16 | 55 |
-| [HAUS.PAS](src/main/HAUS.PAS) | 8 | 49 |
+| [HAUS.PAS](src/main/HAUS.PAS) | 9 | 48 |
 | [DARSTELL.PAS](src/main/DARSTELL.PAS) | 3 | 35 |
 | [START.PAS](src/main/START.PAS) | 8 | 30 |
-| [OPTION.PAS](src/main/OPTION.PAS) | 18 | 33 |
+| [OPTION.PAS](src/main/OPTION.PAS) | 19 | 32 |
 | [SCHLUSS.PAS](src/main/SCHLUSS.PAS) | 15 | 45 |
 | [GELD.PAS](src/main/GELD.PAS) | 23 | 25 |
 | [SEG15.PAS](src/main/SEG15.PAS) | 2 | 40 |
@@ -54,7 +54,7 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [SOUND.PAS](src/main/SOUND.PAS) | 12 | 25 |
 | [BAUEN.PAS](src/main/BAUEN.PAS) | 14 | 27 |
 | [MAP.PAS](src/main/MAP.PAS) | 44 | 0 |
-| [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 67 | 35 |
+| [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 68 | 34 |
 | [SEG24.PAS](src/main/SEG24.PAS) | 4 | 45 |
 
 ## Remaining work

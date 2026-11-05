@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "1b62742f3f714c2d4b061aab4ef3671dd2d84ea5f5d4249e8adbd0f686259c5f",
+  "source_sha256": "3f15a9a4072ba6f25fb71128029fad157e41d60dfbe79fec066f6535a029ed97",
   "source_files": 28,
   "procedures": {
-    "candidate": 388,
-    "empty_stub": 892,
+    "candidate": 391,
+    "empty_stub": 889,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -61,8 +61,8 @@
     },
     {
       "file": "src/main/HAUS.PAS",
-      "candidate": 8,
-      "empty_stub": 49
+      "candidate": 9,
+      "empty_stub": 48
     },
     {
       "file": "src/main/DARSTELL.PAS",
@@ -76,8 +76,8 @@
     },
     {
       "file": "src/main/OPTION.PAS",
-      "candidate": 18,
-      "empty_stub": 33
+      "candidate": 19,
+      "empty_stub": 32
     },
     {
       "file": "src/main/SCHLUSS.PAS",
@@ -131,8 +131,8 @@
     },
     {
       "file": "src/main/UEBERMAP.PAS",
-      "candidate": 67,
-      "empty_stub": 35
+      "candidate": 68,
+      "empty_stub": 34
     },
     {
       "file": "src/main/SEG24.PAS",
@@ -143,13 +143,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 285032,
+    "covered_bytes": 285066,
     "reference_bytes": 672992,
-    "same_offset_bytes": 14452,
+    "same_offset_bytes": 14623,
     "rebuilt_bytes": 619264,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "a4d1c4c867170dd370b91c224c2caf117b4d0ee1ac4c11cd1d61646c8c314b62",
+    "rebuilt_sha256": "cf604058ba74357640634a229e39398f046380a0dd8ee5688ac0aa357c693436",
     "segments": [
       {
         "index": 0,
@@ -199,7 +199,7 @@
       {
         "index": 9,
         "bytes": 16016,
-        "covered_bytes": 1806
+        "covered_bytes": 1840
       },
       {
         "index": 10,

@@ -5928,13 +5928,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00092922"]
 size = 51
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFernseher.tvleiimageMouseUp"
 file = "src/main/HAUS.PAS"
 symbol = "TFernseher.tvleiimageMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T12:41:21+00:00"
 
 ["MAIN.0x00092955"]
 size = 141
@@ -7246,13 +7246,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000c04e2"]
 size = 23
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_04E2"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_04E2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T12:31:17+00:00"
 
 ["MAIN.0x000c04f9"]
 size = 18
@@ -12154,13 +12154,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001725a8"]
 size = 35
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc23_25A8"
 file = "src/main/UEBERMAP.PAS"
 symbol = "Proc23_25A8"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T12:31:17+00:00"
 
 ["MAIN.0x001725cb"]
 size = 221
