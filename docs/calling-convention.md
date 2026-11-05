@@ -14,6 +14,33 @@ Delphi's Pascal argument order places earlier explicit formals higher in the arg
 
 A method's implicit Self is also a far pointer. In the reviewed event families it occupies `[bp+6]`, with explicit arguments above it. Thus `retf 8` can consume Self plus Sender even when Sender is unread. Forwarding `[bp+6]` in a published method often forwards Self; do not relabel it as an explicit parameter.
 
+## Mouse event frames
+
+The Delphi 1 mouse callbacks have distinct layouts, and a body that forwards two words does not by that act forward Sender. The measurements below come from a compiled DCC1 probe whose body references every formal distinctly, so each formal emits a load at its true frame offset; the probe was compiled in minimal and Forms builds, and the native `9:0x2955` MouseMove body corroborates the offsets by testing `byte [bp+0xE],8` (Shift) and `les di,[bp+6]` (Self). Offsets are measured from the probe, not inferred from `retf` sizes.
+
+For `MouseDown`/`MouseUp` (`retf 0x10`):
+
+| Argument | Slot |
+| --- | --- |
+| Self | `[bp+6]` offset / `[bp+8]` segment |
+| Y | `[bp+0xA]` |
+| X | `[bp+0xC]` |
+| Shift | `[bp+0xE]`, byte (`test 8`) |
+| Button | `[bp+0x10]`, byte |
+| Sender | `[bp+0x12]` offset / `[bp+0x14]` segment |
+
+For `MouseMove` (`retf 0xE`):
+
+| Argument | Slot |
+| --- | --- |
+| Self | `[bp+6]` |
+| Y | `[bp+0xA]` |
+| X | `[bp+0xC]` |
+| Shift | `[bp+0xE]`, byte |
+| Sender | `[bp+0x10]` offset / `[bp+0x12]` segment |
+
+The native `9:0x286B`/`9:0x287D` bodies push `[bp+0xC]` then `[bp+0xA]` — that is X then Y, not Sender, whose slots are never read there. The forwarded pair is a two-word value whose callee-side kind (two Words, LongInt, or pointer-shaped) is not settled by the push order; the callee contract is a separate question from the event frame layout.
+
 A VCL close notification has `Sender: TObject; var Action: TCloseAction`. Together with Self, the two far arguments explain the reviewed `retf 12` close-handler frame. The Action reference and enum width matter; a Sender-only declaration changes the ABI.
 
 Integer, LongInt and Boolean results can reserve hidden local slots and be reloaded into AX, DX:AX or AL. `enter K,0` includes compiler-created temporaries/results; do not choose source locals from K alone.
