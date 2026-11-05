@@ -55,10 +55,18 @@ class SyntheticCallersNotExecutedTest(unittest.TestCase):
 
     def test_genuine_program_startup_preserved(self) -> None:
         dpr = (gen_tree.REPO / "src" / "main" / "HOLIDAY.DPR").read_text(encoding="utf-8")
-        for step in ("LoadPools;", "LoadTables;", "LoadData;", "ReachMore;",
+        for step in ("LoadPools;", "LoadTables;", "LoadData;",
                      "Application.CreateForm(THintergrund, FHintergrund);",
                      "Application.Run;"):
             self.assertIn(step, dpr)
+        # ReachMore is synthetic: it rewrites x.txt, touches nil VCL objects,
+        # calls Randomize/Halt and a nested Application.Run, so it must never
+        # execute at program startup.  The helper itself stays in REACH.PAS.
+        self.assertNotIn("ReachMore;", dpr)
+        reach = (gen_tree.REPO / "src" / "main" / "REACH.PAS").read_text(encoding="utf-8")
+        self.assertIn("procedure ReachMore;", reach)
+        # DPR template must not re-emit the call either
+        self.assertNotIn("ReachMore;\n", gen_tree.DPR_TEMPLATE)
 
 
 if __name__ == "__main__":
