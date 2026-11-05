@@ -277,7 +277,11 @@ end;
 
 { ADDRESS: MAIN 0x00140d09 }
 procedure Proc20_0D09;
+var
+  L7050: LongInt absolute G7050;
 begin
+  L7050 := 0;
+  G7054 := DataVal.Pair0070[2];
 end;
 
 { ADDRESS: MAIN 0x00140d1c }
@@ -454,10 +458,11 @@ begin
 end;
 
 procedure ResetGlobals20;
+var
+  L7050: LongInt absolute G7050;
 begin
-  G7050 := 0;
-  G7052 := 0;
-  G7054 := G7055;
+  L7050 := 0;
+  G7054 := DataVal.Pair0070[2];
 end;
 
 procedure SoundTarget20(A, B, C: Word);

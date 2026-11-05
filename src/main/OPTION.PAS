@@ -65,7 +65,9 @@ type
     F22: Word;
     P24: array[0..7] of Byte;
     L2C: LongInt;
-    P30: array[0..331] of Byte;
+    P30: array[0..222] of Byte;
+    B10F: Byte;
+    P112: array[0..107] of Byte;
     F17C: Pointer;
     P180: array[0..11] of Byte;
     F18C: TThing23;
@@ -210,12 +212,12 @@ procedure Proc12_04CD(A0, A1: Word);
 procedure Proc12_04E2(A0, A1: Word);
 procedure Proc12_04F9(A0, A1: Word);
 procedure Proc12_050B(A0, A1: Word);
-procedure Proc12_0522(A0, A1: Word);
+procedure Proc12_0522(var A0: TRecP);
 procedure Proc12_0534(A0, A1: Word);
 procedure Proc12_054D(A0, A1: Word);
 procedure Proc12_055F(A0, A1: Word);
 procedure Proc12_0571(A0, A1: Word);
-procedure Proc12_0583(A0, A1: Word);
+procedure Proc12_0583(var A0: TRecP);
 procedure Proc12_0595(A0, A1: Word);
 procedure Proc12_05A7(A0, A1: Word);
 procedure Proc12_05B9(A0, A1: Word);
@@ -597,8 +599,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0522 }
-procedure Proc12_0522;
+procedure Proc12_0522(var A0: TRecP);
 begin
+  Pair0066[0] := A0.B10F;
 end;
 
 { ADDRESS: MAIN 0x000c0534 }
@@ -622,8 +625,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0583 }
-procedure Proc12_0583;
+procedure Proc12_0583(var A0: TRecP);
 begin
+  Pair005E[1] := A0.B10F;
 end;
 
 { ADDRESS: MAIN 0x000c0595 }

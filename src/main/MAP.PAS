@@ -361,7 +361,9 @@ var
   W552C: Word;
   Pad552E: array[0..1] of Byte;
   W5530: Word;
+  I5530: Integer absolute W5530;
   W5532: Word;
+  I5532: Integer absolute W5532;
   W5534: Word;
   Pad5536: array[0..609] of Byte;
   Pad723E: array[0..2073] of Byte;
