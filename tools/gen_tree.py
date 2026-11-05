@@ -8999,11 +8999,12 @@ end;""",
             'shape only: 9 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc12_054D(A0, A1: Word);',
-            """procedure Proc12_054D;
+            'procedure Proc12_054D(var A0: TRecP);',
+            """procedure Proc12_054D(var A0: TRecP);
 begin
+  Pair005C[0] := A0.B10F;
 end;""",
-            'shape only: 7 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: shape 7/7 retf4 per native, byte at 0x5c is Pair005C[0] by containing range+index not split start G005C, receiver Byte at +0x10F carved from P30, zero raw-exact claim',
         ),
         (
             'procedure Proc12_055F(A0, A1: Word);',

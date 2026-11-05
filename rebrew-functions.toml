@@ -2282,13 +2282,13 @@ updated_at = "2026-11-05T09:28:51+00:00"
 
 ["MAIN.0x0004074d"]
 size = 58
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc4_074D"
 file = "src/main/DATWIN.PAS"
 symbol = "Proc4_074D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:14:16+00:00"
 
 ["MAIN.0x00040787"]
 size = 85
@@ -7276,13 +7276,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000c0522"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0522"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0522"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:14:16+00:00"
 
 ["MAIN.0x000c0534"]
 size = 25
@@ -7296,13 +7296,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000c054d"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_054D"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_054D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:14:16+00:00"
 
 ["MAIN.0x000c055f"]
 size = 18
@@ -7326,13 +7326,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000c0583"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0583"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0583"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:14:16+00:00"
 
 ["MAIN.0x000c0595"]
 size = 18
@@ -10214,13 +10214,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00140d09"]
 size = 19
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_0D09"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_0D09"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T10:14:16+00:00"
 
 ["MAIN.0x00140d1c"]
 size = 192

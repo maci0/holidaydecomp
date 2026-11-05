@@ -8,8 +8,8 @@ The repository tracks **28 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 373 |
-| Empty scaffold stubs | 907 |
+| Non-empty source candidates | 378 |
+| Empty scaffold stubs | 902 |
 | No source definition bound | 24 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
@@ -35,7 +35,7 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [ABRECHNE.PAS](src/main/ABRECHNE.PAS) | 6 | 37 |
 | [DATEN.PAS](src/main/DATEN.PAS) | 14 | 59 |
 | [BAUFEN.PAS](src/main/BAUFEN.PAS) | 1 | 59 |
-| [DATWIN.PAS](src/main/DATWIN.PAS) | 22 | 66 |
+| [DATWIN.PAS](src/main/DATWIN.PAS) | 23 | 65 |
 | [AUKTION.PAS](src/main/AUKTION.PAS) | 11 | 45 |
 | [GFX.PAS](src/main/GFX.PAS) | 37 | 54 |
 | [KOMPASS.PAS](src/main/KOMPASS.PAS) | 11 | 42 |
@@ -43,7 +43,7 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [HAUS.PAS](src/main/HAUS.PAS) | 8 | 49 |
 | [DARSTELL.PAS](src/main/DARSTELL.PAS) | 3 | 35 |
 | [START.PAS](src/main/START.PAS) | 8 | 30 |
-| [OPTION.PAS](src/main/OPTION.PAS) | 7 | 44 |
+| [OPTION.PAS](src/main/OPTION.PAS) | 10 | 41 |
 | [SCHLUSS.PAS](src/main/SCHLUSS.PAS) | 15 | 45 |
 | [GELD.PAS](src/main/GELD.PAS) | 23 | 25 |
 | [SEG15.PAS](src/main/SEG15.PAS) | 2 | 40 |
@@ -51,7 +51,7 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 | [ANIM.PAS](src/main/ANIM.PAS) | 19 | 28 |
 | [EREIGN.PAS](src/main/EREIGN.PAS) | 4 | 6 |
 | [OBJEKT.PAS](src/main/OBJEKT.PAS) | 8 | 7 |
-| [SOUND.PAS](src/main/SOUND.PAS) | 10 | 27 |
+| [SOUND.PAS](src/main/SOUND.PAS) | 11 | 26 |
 | [BAUEN.PAS](src/main/BAUEN.PAS) | 14 | 27 |
 | [MAP.PAS](src/main/MAP.PAS) | 44 | 0 |
 | [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 66 | 36 |

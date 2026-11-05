@@ -1,10 +1,10 @@
 {
   "target": "main",
-  "source_sha256": "e61c1a53e5d1c0ef6d63829c6b77643936f452774cce5222d3356b3b6cba2ee6",
+  "source_sha256": "532777a94e32dfe8a384686206266ad46aee3e66460c30bf0e6dd52521106a94",
   "source_files": 28,
   "procedures": {
-    "candidate": 373,
-    "empty_stub": 907,
+    "candidate": 378,
+    "empty_stub": 902,
     "unbound": 24
   },
   "form_layouts": 23,
@@ -36,8 +36,8 @@
     },
     {
       "file": "src/main/DATWIN.PAS",
-      "candidate": 22,
-      "empty_stub": 66
+      "candidate": 23,
+      "empty_stub": 65
     },
     {
       "file": "src/main/AUKTION.PAS",
@@ -76,8 +76,8 @@
     },
     {
       "file": "src/main/OPTION.PAS",
-      "candidate": 7,
-      "empty_stub": 44
+      "candidate": 10,
+      "empty_stub": 41
     },
     {
       "file": "src/main/SCHLUSS.PAS",
@@ -116,8 +116,8 @@
     },
     {
       "file": "src/main/SOUND.PAS",
-      "candidate": 10,
-      "empty_stub": 27
+      "candidate": 11,
+      "empty_stub": 26
     },
     {
       "file": "src/main/BAUEN.PAS",

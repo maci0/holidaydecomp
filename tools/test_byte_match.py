@@ -145,6 +145,59 @@ class CandidateWindowTest(unittest.TestCase):
         self.assertGreater(byte_match._shape_f1(wanted, best[2]), 0.97)
 
 
+class SegmentTailExtentTest(unittest.TestCase):
+    def test_segment_final_retf_zero_byte_extent(self) -> None:
+        phys = bytes.fromhex("5589e5c9ca04")
+        virt = bytes.fromhex("5589e5c9ca0400")
+        seg = decompile.Segment(5, phys, alloc=len(phys) + 1)
+        func = decompile.Function(0, 0, end=len(phys))
+        body = decompile.procedure_body(seg, func)
+        self.assertEqual([x.mnemonic for x in body], ["push", "mov", "leave", "retf"])
+        self.assertEqual(body[-1].op_str, "4")
+        self.assertEqual(func.size, 6)
+        self.assertEqual(seg.alloc, 7)
+        self.assertNotEqual(phys, virt)
+        self.assertEqual(phys, virt[:6])
+        self.assertEqual(virt[6], 0)
+        wanted = byte_match.shape(body)
+        got = byte_match.shape(list(decompile.engine().disasm(virt, 0)))
+        self.assertEqual(wanted, got)
+        self.assertEqual(byte_match._shape_f1(wanted, got), 1.0)
+        common = 0
+        for a, b in zip(phys, virt):
+            if a != b:
+                break
+            common += 1
+        self.assertEqual(common, 6)
+
+    def test_nonzero_virtual_byte_is_not_byte_exact(self) -> None:
+        phys = bytes.fromhex("5589e5c9ca04")
+        virt00 = bytes.fromhex("5589e5c9ca0400")
+        virtff = bytes.fromhex("5589e5c9ca04ff")
+        seg = decompile.Segment(5, phys, alloc=len(phys) + 1)
+        func = decompile.Function(0, 0, end=len(phys))
+        body = decompile.procedure_body(seg, func)
+        wanted = byte_match.shape(body)
+        last = body[-1]
+        extent = last.address - func.offset + last.size
+        self.assertEqual(extent, 7)
+        original_ext = phys + bytes(extent - len(phys))
+        self.assertEqual(original_ext, virt00)
+        for cand, exact in ((virt00, 1), (virtff, 0)):
+            count = sum(
+                1
+                for i in range(len(cand) - len(original_ext) + 1)
+                if cand[i : i + len(original_ext)] == original_ext
+            )
+            self.assertEqual(count, exact)
+            diffs = [i for i, (a, b) in enumerate(zip(original_ext, cand)) if a != b]
+            self.assertEqual(diffs, [] if exact else [6])
+        got_ff = byte_match.shape(list(decompile.engine().disasm(virtff, 0)))
+        self.assertNotEqual(wanted, got_ff)
+        self.assertLess(byte_match._shape_f1(wanted, got_ff), 1.0)
+        self.assertEqual(phys, virtff[:6])
+
+
 class ShapeScoreTest(unittest.TestCase):
     """The `4:0x0fa2` ranking failure, as the probe builds measured it.
 
