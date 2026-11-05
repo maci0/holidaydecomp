@@ -19916,6 +19916,8 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("THauptschirm", "InselboxOkbuttonClick"): "",
     ("THauptschirm", "GlobalboxOkbuttonClick"): "",
     ("TFernseher", "FormHide"): "  if MAP.B662C <> 0 then Proc9_034F;\n  Proc20_254F;\n  Proc20_2453(MAP.P6334);",
+    ("TFernseher", "tvimageMouseDown"): "  Proc9_15E6(X, Y);",
+    ("TFernseher", "tvimageMouseUp"): "  Proc9_1794(X, Y);", 
     ("TFernseher", "FormShow"): "",
     ("TStartform", "SprachButtonClick"): "",
     ("TStartform", "FormKeyDown"): """begin
