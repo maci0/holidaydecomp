@@ -2142,33 +2142,33 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0004050b"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc4_050B"
 file = "src/main/DATWIN.PAS"
 symbol = "Proc4_050B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:33:51+00:00"
 
 ["MAIN.0x0004051d"]
 size = 17
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THauptschirm.InfoboxOKButtonClick"
 file = "src/main/DATWIN.PAS"
 symbol = "THauptschirm.InfoboxOKButtonClick"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:33:51+00:00"
 
 ["MAIN.0x0004052e"]
 size = 27
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THauptschirm.InfoboxInselbuttonClick"
 file = "src/main/DATWIN.PAS"
 symbol = "THauptschirm.InfoboxInselbuttonClick"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:33:51+00:00"
 
 ["MAIN.0x00040549"]
 size = 7
@@ -2222,13 +2222,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00040577"]
 size = 30
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THauptschirm.CloseButtonDblClick"
 file = "src/main/DATWIN.PAS"
 symbol = "THauptschirm.CloseButtonDblClick"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:33:51+00:00"
 
 ["MAIN.0x00040595"]
 size = 18
@@ -2262,23 +2262,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00040697"]
 size = 90
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc4_0697"
 file = "src/main/DATWIN.PAS"
 symbol = "Proc4_0697"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:33:51+00:00"
 
 ["MAIN.0x000406f1"]
 size = 92
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc4_06F1"
 file = "src/main/DATWIN.PAS"
 symbol = "Proc4_06F1"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-05T09:33:51+00:00"
 
 ["MAIN.0x0004074d"]
 size = 58
