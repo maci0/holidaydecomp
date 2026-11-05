@@ -18738,11 +18738,14 @@ end;""",
             "shape only: 14 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s); retyped from five Words by Proc23_4079's caller, which pushes 0, a computed word, a field word, then es:di - a value pointer pushed from a live di, not a var address (finding B: our compiler re-loads where the original reuses)",
         ),
         (
-            'procedure Proc23_25A8(A0, A1, A2: Word);',
-            """procedure Proc23_25A8;
+            'procedure Proc23_25A8(Value: Integer; var Obj: TOver23);',
+            """procedure Proc23_25A8(Value: Integer; var Obj: TOver23);
 begin
+  Proc23_281C(Obj);
+  Obj.F1CA := Value;
+  Proc23_2785(Obj);
 end;""",
-            'shape only: 14 instructions, 2 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
+            'hand-written: native 23:0x25a8 (13 instr, 35 bytes, far retf 6 = Integer Value at bp+a + var TOver23 far ptr at bp+6): les di,[bp+6], call Proc23_281C(ptr), store bp+a word to es:[di+1ca], call Proc23_2785(ptr); DCC1 Integer is 16-bit so F1CA stride 2, offsets match current TOver23 (F1C6/8/A at 1c6/1c8/1ca)',
         ),
         (
             "function Proc23_25CB(A0: POver23): LongInt;",
