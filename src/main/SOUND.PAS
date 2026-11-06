@@ -48,7 +48,7 @@ procedure CallSound20;
 procedure Empty20A;
 procedure Empty20B;
 procedure Proc20_02AD(A0: Byte; A1, A2: Word);
-procedure Proc20_0346(A0, A1: Word);
+procedure Proc20_0346(A0, A1: Byte);
 procedure Proc20_03CA(A0, A1, A2: Word);
 procedure Proc20_0691(A0, A1: Word);
 procedure Proc20_074D(A0, A1: Word);
@@ -184,8 +184,16 @@ Done:
 end;
 
 { ADDRESS: MAIN 0x00140346 }
-procedure Proc20_0346;
+procedure Proc20_0346(A0, A1: Byte);
+var
+  I, J: Byte;
 begin
+  for I := 0 to $FA do
+    for J := 0 to $FA do
+      if MAP.G5514^[I, J] = A0 then
+        MAP.G5514^[I, J] := A1;
+  DATWIN.Proc4_04B0(MAP.P6532);
+  UEBERMAP.Proc23_1624(1, 1, $F9, $F9, MAP.G723A);
 end;
 
 { ADDRESS: MAIN 0x001403ca }

@@ -13757,11 +13757,19 @@ end;""",
             'hand-written: round 714 decode of the 153-byte 02AD, far retf 6 so three parameters (A0 as a Byte at bp+6 read by sub al,$6f, A1 and A2 as Words at bp+8 and bp+0a which get stored into the slot), enter 8 for three locals including the pointer saved at bp-8, and no calls. The slot array is the eight-byte records indexed I*8-8, so a one-based three-element array, reached through P705E which is absolute to MAP G705E at gen_tree 542, the cell whose four bytes with G7060 first word are the offset half of the far value the original loads with les di,[0x705e] and the store pair mov [0x705e],ax / mov [0x7060],dx elsewhere. byte_match on .scratch/seg1620-absprobe.pas compiled that absolute with a deref body, so the alias is a measured acceptance and the cross-uses half decides whether the dimension is unit visibility; the record fields follow the original stores, kind at +0, words at +1 +3 +5, occupied at +7. The case labels are the byte values the target itself carries, $6f, then $71 through $74, then $79 and $7a, measured by probe .scratch/seg1620-02adprobe.pas at shape F1 0.71 against 0.65 for the shifted-index spelling; D1 subtracts the lowest label itself, compares the span $7a-$6f = $b, zero-extends and indexes the twelve-word table at cs:0x295 (entries 11 03 3c 03 20 03 20 03 20 03 20 03 3c 03 3c 03 3c 03 3c 03 2f 03 2f 03), which is where mov al, sub al,$6f, cmp al,$b, xor ah,ah and the table jump come from; $6f writes kind 0 and $3c, $71 through $74 share kind 1 and $3c, $79 and $7a share kind 2 and $1e, and the unlisted bytes land on the ja default. Unverified in build: enter 8 wants the pointer local at bp-8 while a first-come-highest order would put it at bp-4, and the cross-uses absolute',
         ),
         (
-            'procedure Proc20_0346(A0, A1: Word);',
-            """procedure Proc20_0346;
+            'procedure Proc20_0346(A0, A1: Byte);',
+            """procedure Proc20_0346(A0, A1: Byte);
+var
+  I, J: Byte;
 begin
+  for I := 0 to $FA do
+    for J := 0 to $FA do
+      if MAP.G5514^[I, J] = A0 then
+        MAP.G5514^[I, J] := A1;
+  DATWIN.Proc4_04B0(MAP.P6532);
+  UEBERMAP.Proc23_1624(1, 1, $F9, $F9, MAP.G723A);
 end;""",
-            'shape only: 48 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: nuclear-sound grid scan: 48 instructions, enter 2, retf 4 (two Byte formals at bp+6/bp+8). Outer I at bp-1 and inner J at bp-2 both 0..$FA inclusive via cmp $FA / jne loop tails; index is imul 251 (0xfb) times outer plus inner into MAP.G5514 (0x5514) via les di; if equal to bp+8 then assign bp+6, byte-matches instructions 0-33 of the 132-byte target in byte_match probe shape F1 (longest common prefix 40 bytes, only address operands differ). Tail: DATWIN.Proc4_04B0(MAP.P6532) then UEBERMAP.Proc23_1624(1, 1, $F9, $F9, MAP.G723A) pushes 1,1,$F9,$F9 (push 1 / push 1 / push $f9 / push $f9) with G723A value form, matching the four Word formals plus Pointer shape. Decl order puts A0 at bp+8 and A1 at bp+6 (first-declared-highest), so cmp uses A0 and assign uses A1. Pointer value form uses bare MAP.P6532 / MAP.G723A as in UEBERMAP call sites; address-push form @P6532^ measured different in probe and is not used here.',
         ),
         (
             'procedure Proc20_03CA(A0, A1, A2: Word);',
