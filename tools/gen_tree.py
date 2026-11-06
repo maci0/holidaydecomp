@@ -2248,14 +2248,14 @@ end;""",
             'shape only: 97 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc3_11CE(A0, A1, A2: Word);',
+            'procedure Proc3_11CE(A0: Word; A1: Pointer);',
             """procedure Proc3_11CE;
 begin
 end;""",
             'shape only: 149 instructions, 7 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc3_1374(A0, A1: Word);',
+            'procedure Proc3_1374(A0: Pointer);',
             """procedure Proc3_1374;
 begin
 end;""",
@@ -2311,18 +2311,20 @@ end;""",
             'shape only: 168 instructions, 14 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc3_1CFF(A0, A1: Word);',
+            'procedure Proc3_1CFF(A0: Pointer);',
             """procedure Proc3_1CFF;
 begin
+  Proc3_11CE(1, A0);
 end;""",
-            'shape only: 9 instructions, 1 call(s), pops 2 word(s)',
+            'hand-written: forwarder (9 instructions, push bp frame, retf 4 = one far pointer A0@bp+6, byte_match probe .scratch/probe_1cff.pas tag 1cff-r1 shape F1 1.00 9/9 prefix 11/19): push 1, les di,[bp+6], push es, push di, lcall 3:0x11ce = Proc3_11CE(1, A0), leave, retf 4; declaration retyped to the single far-pointer parameter on this body evidence (les di,[bp+6], retf 4), 1CFF counted as two Words before, stack bytes unchanged',
         ),
         (
-            'procedure Proc3_1D12(A0, A1: Word);',
+            'procedure Proc3_1D12(A0: Pointer);',
             """procedure Proc3_1D12;
 begin
+  Proc3_1374(A0);
 end;""",
-            'shape only: 8 instructions, 1 call(s), pops 2 word(s)',
+            'hand-written: forwarder (8 instructions, push bp frame, retf 4 = one far pointer A0@bp+6, byte_match probe .scratch/probe_1d12.pas tag 1d12-r1 shape F1 1.00 8/8 prefix 9/17): les di,[bp+6], push es, push di, lcall 3:0x1374 = Proc3_1374(A0), leave, retf 4; declaration retyped to the single far-pointer parameter on this body evidence (les di,[bp+6], retf 4), 1D12 counted as two Words before, stack bytes unchanged',
         ),
         (
             'procedure Proc3_1D23(A0, A1: Word);',

@@ -22,8 +22,8 @@ procedure Proc3_04E7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc3_080F(A0, A1: Word);
 procedure Proc3_0E4D(A0, A1: Word);
 procedure Proc3_10A9(A0, A1: Word);
-procedure Proc3_11CE(A0, A1, A2: Word);
-procedure Proc3_1374(A0, A1: Word);
+procedure Proc3_11CE(A0: Word; A1: Pointer);
+procedure Proc3_1374(A0: Pointer);
 procedure Proc3_1468(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc3_1502(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_15E1(A0, A1, A2, A3, A4: Word);
@@ -31,8 +31,8 @@ procedure Proc3_16C8(A0, A1: Word);
 procedure Proc3_1917(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc3_1A43(A0, A1: Word);
 procedure Proc3_1B5E(A0, A1: Word);
-procedure Proc3_1CFF(A0, A1: Word);
-procedure Proc3_1D12(A0, A1: Word);
+procedure Proc3_1CFF(A0: Pointer);
+procedure Proc3_1D12(A0: Pointer);
 procedure Proc3_1D23(A0, A1: Word);
 procedure Proc3_1D50(A0, A1: Word);
 procedure Proc3_1D7D(A0, A1: Word);
@@ -184,11 +184,13 @@ end;
 { ADDRESS: MAIN 0x00031cff }
 procedure Proc3_1CFF;
 begin
+  Proc3_11CE(1, A0);
 end;
 
 { ADDRESS: MAIN 0x00031d12 }
 procedure Proc3_1D12;
 begin
+  Proc3_1374(A0);
 end;
 
 { ADDRESS: MAIN 0x00031d23 }
