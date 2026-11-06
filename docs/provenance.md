@@ -33,3 +33,7 @@ Probed native 5:0x3d25 (and twins 0x3d2f..0x3d89): 10-byte near thunks, push bp 
 ## 2026-11-06 — AUKTION 5:0x3e41 empty far frame landed
 
 Probed native 5:0x3e41 (6 bytes, push bp / mov bp,sp / leave / retf 4): empty far frame with two unused Word parameters. Byte_match probe .scratch/probe-3e41.pas tag seg5-3e41final: shape F1 1.00, 4 of 4 instructions, 7-byte prefix. Generator note promoted from shape only to hand-written; Pascal body unchanged (already the correct empty far frame). Validation: build.sh clean, ne-compare segment 5, run_tests byte_match/synthetic/form_sources/project (32 tests).
+
+## 2026-11-06 — AUKTION 5:0x3e3a empty far frame landed
+
+Twin of 5:0x3e41, 7 bytes, same empty far frame. Probe .scratch/probe-3e3a.pas tag seg5-3e3afinal: shape F1 1.00, 4 of 4, 7-byte prefix. Same promotion. Validation: build.sh clean, run_tests (32 tests).
