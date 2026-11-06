@@ -52,8 +52,8 @@ procedure Far08EF;
 procedure Far070B(A0: Pointer);
 procedure Proc0_3E51(A0, A1: Word);
 function Proc0_3E8D(A0, A1: Integer): Integer;
-function Proc0_3ED1(A0, A1: Word): Word;
-function Proc0_3F15(A0, A1: Word): Word;
+function Proc0_3ED1(A0, A1: Integer): Integer;
+function Proc0_3F15(A0, A1: Integer): Integer;
 procedure Proc0_3F59(A0, A1, A2: Word);
 procedure Proc0_3F7B(A0, A1, A2, A3, A4: Word);
 procedure Proc0_3FAC(A0, A1: Word);
@@ -448,12 +448,18 @@ begin
   else Proc0_3E8D := 16;
 end;
 
-function Proc0_3ED1(A0, A1: Word): Word;
+function Proc0_3ED1(A0, A1: Integer): Integer;
 begin
+  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3ED1 := G5510^[A0, A1]
+  else Proc0_3ED1 := 0;
 end;
 
-function Proc0_3F15(A0, A1: Word): Word;
+function Proc0_3F15(A0, A1: Integer): Integer;
 begin
+  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3F15 := G5514^[A0, A1]
+  else Proc0_3F15 := 0;
 end;
 
 procedure Proc0_3F59;
