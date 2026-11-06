@@ -447,13 +447,29 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116c5a }
-procedure Proc17_6C5A;
+procedure Proc17_6C5A(A0, A1: Word);
+type
+  PWord6C = ^Word;
+var
+  I: Word;
 begin
+  for I := 0 to $23 do
+    PSlotArr22B(Slots)^[I].B18 := 0;
+  PWord6C(@Pad6FCE[0])^ := 0;
+  PWord6C(@Pad6FF2[0])^ := 0;
 end;
 
 { ADDRESS: MAIN 0x00116c8b }
 procedure Proc17_6C8B;
+type
+  PWord6C = ^Word;
+var
+  I: Word;
 begin
+  for I := 0 to $23 do
+    PSlotArr22B(Slots)^[I].B18 := 0;
+  PWord6C(@Pad6FCE[0])^ := 0;
+  PWord6C(@Pad6FF2[0])^ := 0;
 end;
 
 { ADDRESS: MAIN 0x00116cba }
