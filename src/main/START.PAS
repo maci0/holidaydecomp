@@ -367,7 +367,7 @@ procedure Proc11_014D(var A0: TS1E8);
 procedure Proc11_015E(var A0: TS226);
 procedure Proc11_016F(A0, A1: Word);
 procedure Proc11_01F8(var A0: TS2A2);
-procedure Proc11_0209(A0, A1: Word);
+procedure Proc11_0209(var A0: TS3577);
 procedure Proc11_021A(A0, A1: Word);
 procedure Proc11_02B0(A0, A1: Word);
 procedure Proc11_02CF(A0, A1: Word);
@@ -535,6 +535,7 @@ end;
 { ADDRESS: MAIN 0x000b0209 }
 procedure Proc11_0209;
 begin
+  PWord11(@DataVal.Data0000_008C)^ := Word(A0.W2C);
 end;
 
 { ADDRESS: MAIN 0x000b021a }

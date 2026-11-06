@@ -7810,11 +7810,12 @@ end;""",
             'native 11:0x01f8: read low Word at +0x2c into owned G0092; complete 17-byte probe differs only at the DGROUP operand; placement unresolved',
         ),
         (
-            'procedure Proc11_0209(A0, A1: Word);',
+            'procedure Proc11_0209(var A0: TS3577);',
             """procedure Proc11_0209;
 begin
+  PWord11(@DataVal.Data0000_008C)^ := Word(A0.W2C);
 end;""",
-            'shape only: 7 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 11:0x0209: read low Word at +0x2c into owned 0x8c cell via the PWord11 view over Data0000_008C (same view 27e6 reads); same 17-byte shape as 01f8/G0092; complete probe differs only at DGROUP operand; placement unresolved',
         ),
         (
             'procedure Proc11_021A(A0, A1: Word);',
