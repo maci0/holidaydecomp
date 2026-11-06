@@ -363,8 +363,8 @@ type
   PBuf02 = ^TBuf02;
   PPtr02 = ^Pointer;
   PWord11 = ^Word;
-procedure Proc11_014D(A0, A1: Word);
-procedure Proc11_015E(A0, A1: Word);
+procedure Proc11_014D(var A0: TS1E8);
+procedure Proc11_015E(var A0: TS226);
 procedure Proc11_016F(A0, A1: Word);
 procedure Proc11_01F8(var A0: TS2A2);
 procedure Proc11_0209(A0, A1: Word);
@@ -512,11 +512,13 @@ uses GFX, KOMPASS, SEG24, MAP, DataVal;
 { ADDRESS: MAIN 0x000b014d }
 procedure Proc11_014D;
 begin
+  DataVal.G008E := Word(A0.W2C);
 end;
 
 { ADDRESS: MAIN 0x000b015e }
 procedure Proc11_015E;
 begin
+  DataVal.G0090 := Word(A0.W2C);
 end;
 
 { ADDRESS: MAIN 0x000b016f }

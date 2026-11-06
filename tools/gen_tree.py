@@ -7779,18 +7779,20 @@ end;""",
         ),
     ],
     11: [        (
-            'procedure Proc11_014D(A0, A1: Word);',
+            'procedure Proc11_014D(var A0: TS1E8);',
             """procedure Proc11_014D;
 begin
+  DataVal.G008E := Word(A0.W2C);
 end;""",
-            'shape only: 7 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 11:0x014d: read low Word at +0x2c into owned G008E; same 17-byte shape as 01f8/G0092; complete probe differs only at DGROUP operand; placement unresolved',
         ),
         (
-            'procedure Proc11_015E(A0, A1: Word);',
+            'procedure Proc11_015E(var A0: TS226);',
             """procedure Proc11_015E;
 begin
+  DataVal.G0090 := Word(A0.W2C);
 end;""",
-            'shape only: 7 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 11:0x015e: read low Word at +0x2c into owned G0090; same 17-byte shape as 01f8/G0092; complete probe differs only at DGROUP operand; placement unresolved',
         ),
         (
             'procedure Proc11_016F(A0, A1: Word);',
