@@ -476,7 +476,14 @@ end;
 
 { ADDRESS: MAIN 0x000c0151 }
 procedure Proc12_0151;
+type
+  TP2 = packed record
+    P0, P1: Word;
+  end;
+var
+  T: TP2 absolute MAP.Pad66CA;
 begin
+  Proc12_0E80(T.P0, 0);
 end;
 
 { ADDRESS: MAIN 0x000c0163 }
