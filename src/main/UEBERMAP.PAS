@@ -192,7 +192,7 @@ type
 function Const38(P: Pointer): Word;
 function Const3A(P: Pointer): Word;
 function Const3C(P: Pointer): Word;
-function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;
+function Proc23_02E9(A0, A1: Word; A2: ShortInt; A3: Pointer): Byte;
 procedure Proc23_038D(X, Y: Integer; var MapY, MapX, DX, DY: Integer; var Obj: TOver23);
 function Proc23_0422(A0, A1: Word; A2: Pointer): Word;
 function Proc23_0443(A0, A1: Word; A2: Pointer): Word;
@@ -389,8 +389,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001702e9 }
-function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;
+function Proc23_02E9(A0, A1: Word; A2: ShortInt; A3: Pointer): Byte;
 begin
+  Proc23_02E9 := Far1517(A0, A1,
+    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W0,
+    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W1,
+    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W2,
+    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W3);
 end;
 
 { ADDRESS: MAIN 0x0017038d }
