@@ -356,8 +356,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a26c8 }
-procedure Proc10_26C8;
+procedure Proc10_26C8(A0, A1: Word);
 begin
+  if (A0 >= 0) and (A1 <= $13) then
+    StubE68(0, StubF19(A1), StubF53(A0));
 end;
 
 { ADDRESS: MAIN 0x000a2700 }
