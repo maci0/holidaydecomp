@@ -1020,18 +1020,24 @@ end;""",
             'hand-written: body landed with the Integer retype under round-713 lead approval: 0:0x3e8d guards are signed (cmp word ptr [bp + 8], 0 / jle; cmp word ptr [bp + 8], 0xfa / jge; same pair on [bp + 6]) and a Word decl cannot emit jle/jge, so params and result are Integer following tools/probes/grid_readers.pas which reproduces this body byte-exact; A0 is Row at bp+8, A1 is Col at bp+6, access MapTileC^[A0, A1] at 0x550c, else sentinel 16, result slot [bp-2]; round-712 history: function because the body ends mov ax,[bp-2]; leave; retf 4; pops 2 words',
         ),
         (
-            'function Proc0_3ED1(A0, A1: Word): Word;',
-            """function Proc0_3ED1(A0, A1: Word): Word;
+            'function Proc0_3ED1(A0, A1: Integer): Integer;',
+            """function Proc0_3ED1(A0, A1: Integer): Integer;
 begin
+  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3ED1 := G5510^[A0, A1]
+  else Proc0_3ED1 := 0;
 end;""",
-            'hand-written: retyped to a function per round-712 lead order (seg16-20-ms evidence, same shape as 0x3e0d) - 0:0x3ed1 is `enter 2` with one 2-byte slot at [bp-2] both arms store into and `mov ax,[bp-2]` before `leave; retf 4` (profile_proc: params at bp+6/8, uses {8:3, 6:3}, zero calls), so callers read the result in AX; body still empty, pops 2 word(s)',
+            'hand-written: body landed following grid_readers pattern: 0:0x3ed1 guards signed jle/jge, params and result Integer, access G5510 else sentinel 0, result slot [bp-2]; probe byte_match F1 1.00 23/23 instructions, 40 byte prefix, forms build -$S-',
         ),
         (
-            'function Proc0_3F15(A0, A1: Word): Word;',
-            """function Proc0_3F15(A0, A1: Word): Word;
+            'function Proc0_3F15(A0, A1: Integer): Integer;',
+            """function Proc0_3F15(A0, A1: Integer): Integer;
 begin
+  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3F15 := G5514^[A0, A1]
+  else Proc0_3F15 := 0;
 end;""",
-            'hand-written: retyped to a function per round-712 lead order (seg16-20-ms evidence, same shape as 0x3e0d) - 0:0x3f15 is `enter 2` with one 2-byte slot at [bp-2] both arms store into and `mov ax,[bp-2]` before `leave; retf 4` (profile_proc: params at bp+6/8, uses {8:3, 6:3}, zero calls), so callers read the result in AX; body still empty, pops 2 word(s)',
+            'hand-written: body landed following grid_readers pattern: 0:0x3f15 guards signed jle/jge, params and result Integer, access G5514 else sentinel 0, result slot [bp-2]; probe byte_match F1 1.00 23/23 instructions, 40 byte prefix, forms build -$S-',
         ),
         (
             'procedure Proc0_3F59(A0, A1, A2: Word);',

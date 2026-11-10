@@ -125,6 +125,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("Button: TMouseButton; Shift: TShiftState; X, Y: Integer);", declarations)
         self.assertEqual(bodies, "\nprocedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);\nbegin\nend;\n")
 
+    def test_grid_readers_emit_integer_guards(self) -> None:
+        source = gen_tree.unit_source("THINTERG", 0, 16333, ("THintergrund",), "verified methods", ["Forms", "Classes"], ["MAP"],
+                                      fields={}, methods={"THintergrund": ("FormCreate",)},
+                                      handlers={"THintergrund": {"FormCreate": "OnCreate"}})
+        self.assertIn("function Proc0_3ED1(A0, A1: Integer): Integer;", source)
+        self.assertIn("Proc0_3ED1 := G5510^[A0, A1]", source)
+        self.assertIn("function Proc0_3F15(A0, A1: Integer): Integer;", source)
+        self.assertIn("Proc0_3F15 := G5514^[A0, A1]", source)
 
     def test_unrecovered_body_stays_a_stub(self) -> None:
         _, bodies = gen_tree.class_block(("TOther",), {}, {"TOther": ("FormCreate",)}, {})
