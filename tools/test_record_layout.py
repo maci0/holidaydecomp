@@ -149,7 +149,7 @@ def check(root: Path) -> None:
     so they prove the field offset only once the record base is known. The
     bases are fixed by the probe's own layout (R and S land at 0xa8 and
     0x31cc in the data segment; verified against `disasm.py` output):
-    R.P30[331] at 0x223 => +0x17B, R.F17C at 0x224 => +0x17C,
+    R.P112[107] at 0x223 => +0x17B, R.F17C at 0x224 => +0x17C,
     S.L1C8 at 0x30a4 => +0x1C8, S.B51B at 0x33f7 => +0x51B.
     Proc12_0619 reads A0.L2C through [di+disp] directly (+0x2C/+0x2E),
     and Proc4_Check writes W408/W40A at +0x408/+0x40A.
