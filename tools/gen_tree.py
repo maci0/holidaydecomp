@@ -3809,14 +3809,16 @@ end;""",
             """procedure Proc5_3E3A;
 begin
 end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'hand-written: 5:0x3e3a, 7 bytes, 4 instructions, retf 4, two unused words of parameters; '
+            'push bp / mov bp, sp / leave / retf 4 and nothing between, the empty far frame; probe .scratch/probe-3e3a.pas tag seg5-3e3afinal, shape F1 1.00, 4 of 4 instructions, 7-byte prefix',
         ),
         (
             'procedure Proc5_3E41(A0, A1: Word);',
             """procedure Proc5_3E41(A0, A1: Word);
 begin
-end;""", 
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+end;""",
+            'hand-written: 5:0x3e41, 6 bytes, 4 instructions, retf 4, two unused words of parameters; '
+            'push bp / mov bp, sp / leave / retf 4 and nothing between, the empty far frame; probe .scratch/probe-3e41.pas tag seg5-3e41final, shape F1 1.00, 4 of 4 instructions, 7-byte prefix',
         ),
     ],
     6: [        (
