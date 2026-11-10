@@ -28,7 +28,7 @@ Original game executables, media, extracted strings/data, form resources and com
 
 ## Setup and checks
 
-Use Python **3.15.2**, uv **0.13.6** and the pinned Rebrew **6.30.0**.
+Use Python **3.15.2**, uv **0.13.6** and the pinned Rebrew **6.31.0**.
 This project is independent of the Python/web clones in [openholiday](https://github.com/maci0/openholiday).
 
 ```sh
