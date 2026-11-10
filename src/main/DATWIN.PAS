@@ -106,7 +106,9 @@ type
     the call emits VMT+9 and slot 0x1C; original class/ancestor/
     VMT slot identity is unknown, and extent beyond receiver
     plus Hit read is unestablished. No VMT install, constructor
-    or storage is created. }
+    or storage is created. Tail 29:22C6 proven as Controls Refresh
+    (19 bytes, 9 instructions, VMT slot 48, retf4); the actual
+    declaring base is TControl, the lowest VCL base checked. }
   TBase32C0 = object
     F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;
     procedure InitBase32C0;
@@ -1091,7 +1093,7 @@ end;
 procedure THauptschirm.KleinbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if PView32C0(Self)^.Disp32C0.Hit32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then
-    Far22C6(PView32C0(Self)^.StoredFarPtr32C0^);
+    TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000432fa }
