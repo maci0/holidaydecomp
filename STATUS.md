@@ -8,8 +8,8 @@ The repository tracks **28 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 391 |
-| Empty scaffold stubs | 889 |
+| Non-empty source candidates | 412 |
+| Empty scaffold stubs | 868 |
 | No source definition bound | 24 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
@@ -20,8 +20,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 ## Current build measurement
 
-**197,998/672,992 bytes (29.42%)** overlap in exact 16-byte windows.
-Same-offset bytes: 9,147/672,992. Rebuild size: 320,512 bytes. Complete-file equality: **no**.
+**198,465/672,992 bytes (29.49%)** overlap in exact 16-byte windows.
+Same-offset bytes: 9,125/672,992. Rebuild size: 321,536 bytes. Complete-file equality: **no**.
 
 This includes library code, data and resources; it is **not a percentage decompiled**.
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
@@ -30,31 +30,31 @@ Matches can occur at different offsets. Source/input hashes and segment overlap 
 
 | Unit | Non-empty candidates | Empty stubs |
 | --- | ---: | ---: |
-| [THINTERG.PAS](src/main/THINTERG.PAS) | 11 | 21 |
+| [THINTERG.PAS](src/main/THINTERG.PAS) | 13 | 19 |
 | [TDUMMYFO.PAS](src/main/TDUMMYFO.PAS) | 0 | 1 |
 | [ABRECHNE.PAS](src/main/ABRECHNE.PAS) | 6 | 37 |
 | [DATEN.PAS](src/main/DATEN.PAS) | 14 | 59 |
-| [BAUFEN.PAS](src/main/BAUFEN.PAS) | 1 | 59 |
-| [DATWIN.PAS](src/main/DATWIN.PAS) | 23 | 65 |
+| [BAUFEN.PAS](src/main/BAUFEN.PAS) | 3 | 57 |
+| [DATWIN.PAS](src/main/DATWIN.PAS) | 24 | 64 |
 | [AUKTION.PAS](src/main/AUKTION.PAS) | 11 | 45 |
 | [GFX.PAS](src/main/GFX.PAS) | 37 | 54 |
 | [KOMPASS.PAS](src/main/KOMPASS.PAS) | 11 | 42 |
 | [HIGHSCOR.PAS](src/main/HIGHSCOR.PAS) | 16 | 55 |
-| [HAUS.PAS](src/main/HAUS.PAS) | 9 | 48 |
-| [DARSTELL.PAS](src/main/DARSTELL.PAS) | 3 | 35 |
-| [START.PAS](src/main/START.PAS) | 8 | 30 |
-| [OPTION.PAS](src/main/OPTION.PAS) | 19 | 32 |
+| [HAUS.PAS](src/main/HAUS.PAS) | 10 | 47 |
+| [DARSTELL.PAS](src/main/DARSTELL.PAS) | 7 | 31 |
+| [START.PAS](src/main/START.PAS) | 11 | 27 |
+| [OPTION.PAS](src/main/OPTION.PAS) | 20 | 31 |
 | [SCHLUSS.PAS](src/main/SCHLUSS.PAS) | 15 | 45 |
 | [GELD.PAS](src/main/GELD.PAS) | 23 | 25 |
 | [SEG15.PAS](src/main/SEG15.PAS) | 2 | 40 |
 | [MENU.PAS](src/main/MENU.PAS) | 9 | 24 |
-| [ANIM.PAS](src/main/ANIM.PAS) | 19 | 28 |
+| [ANIM.PAS](src/main/ANIM.PAS) | 21 | 26 |
 | [EREIGN.PAS](src/main/EREIGN.PAS) | 4 | 6 |
 | [OBJEKT.PAS](src/main/OBJEKT.PAS) | 8 | 7 |
-| [SOUND.PAS](src/main/SOUND.PAS) | 12 | 25 |
+| [SOUND.PAS](src/main/SOUND.PAS) | 13 | 24 |
 | [BAUEN.PAS](src/main/BAUEN.PAS) | 14 | 27 |
 | [MAP.PAS](src/main/MAP.PAS) | 44 | 0 |
-| [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 68 | 34 |
+| [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 72 | 30 |
 | [SEG24.PAS](src/main/SEG24.PAS) | 4 | 45 |
 
 ## Remaining work
