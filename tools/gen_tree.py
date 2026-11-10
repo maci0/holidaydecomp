@@ -7589,31 +7589,38 @@ end;""",
         ),
         (
             'procedure Proc10_2697(A0: Word);',
-            """procedure Proc10_2697;
+            """procedure Proc10_2697(A0: Word);
 begin
+  if A0 > 0 then
+    StubE68(0, $13, A0);
 end;""",
-            'shape only: 10 instructions, 1 call(s), pops 1 word(s)',
+            'native 10:0x2697: cmp bp+6,0 jle skip; push 0, $13, [bp+6]; call 0xE68; retf 2',
         ),
         (
             'procedure Proc10_26AE(A0: Word);',
-            """procedure Proc10_26AE;
+            """procedure Proc10_26AE(A0: Word);
 begin
+  if A0 > 0 then
+    StubE68(0, $13, -A0);
 end;""",
-            'shape only: 12 instructions, 1 call(s), pops 1 word(s)',
+            'native 10:0x26ae: cmp bp+6,0 jle skip; push 0, $13, neg word [bp+6]; call 0xE68; retf 2',
         ),
         (
             'procedure Proc10_26C8(A0, A1: Word);',
-            """procedure Proc10_26C8;
+            """procedure Proc10_26C8(A0, A1: Word);
 begin
+  if (A0 >= 0) and (A1 <= $13) then
+    StubE68(0, StubF19(A1), StubF53(A0));
 end;""",
-            'shape only: 26 instructions, 3 call(s), pops 2 word(s)',
+            'native 10:0x26c8: cmp bp+6,0 jl skip; cmp bp+8,$13 jg skip; push F19(bp+8), F53(bp+6), 0; call 0xE68; retf 4',
         ),
         (
             'procedure Proc10_2700;',
             """procedure Proc10_2700;
 begin
+  StubE68(0, $13, 0);
 end;""",
-            'shape only: 8 instructions, 1 call(s)',
+            'native 10:0x2700: push 0, $13, 0; call 0xE68; retf',
         ),
         (
             'procedure Proc10_271B;',
