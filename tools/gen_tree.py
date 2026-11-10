@@ -18147,11 +18147,16 @@ end;""",
 # Arm216E removed: native 23:0x216e calls Proc23_20F2 directly
 # Arm28E5 removed: native 23:0x28e5 calls Proc23_2869 directly
                 (
-            'function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;',
-            """function Proc23_02E9(A0, A1: Word; A2: Byte; A3: Pointer): Byte;
+            'function Proc23_02E9(A0, A1: Word; A2: ShortInt; A3: Pointer): Byte;',
+            """function Proc23_02E9(A0, A1: Word; A2: ShortInt; A3: Pointer): Byte;
 begin
+  Proc23_02E9 := Far1517(A0, A1,
+    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W0,
+    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W1,
+    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W2,
+    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W3);
 end;""",
-            'shape only: 56 instructions, 1 call(s), enter 2 = the one-byte result slot, far retf 0xa = Word, Word, Byte, Pointer (retyping only: the call sites in 2E99 push A4, A5, Kind, Self; round seg23)',
+            'hand-written: probe .scratch/cand-02e9.pas tag cand02e9c scores shape F1 0.97 with 60 instructions against the target 56 and 176 bytes against 164, enter 2 and retf 0xa exact; the 4 extra instructions are one les di, ptr [bp + 6] reload per grid access (the original les di, ptr es:[di + 0x20e] reuses the A3 base in es:di), the open les-reload class; A2 is ShortInt because the original sign-extends it with cwde before shl ax, 3 (Byte emits xor ah, ah), the same cwde the F213 byte takes; call order is source order in DCC, so Far1517(A0, A1, W0, W1, W2, W3) reproduces the original push run push [bp + 0xe], push [bp + 0xc], W0, W1, W2, W3 with the 32-byte common prefix; F20E index is [F213, A2] giving the 0xb0 row stride and 8-byte cell stride the imul and shl show; Far1517 is the segment-6 stub already declared in this unit, Byte result stored through [bp - 1] exactly as the original',
         ),
         (
             'procedure Proc23_038D(X, Y: Integer; var MapY, MapX, DX, DY: Integer; var Obj: TOver23);',
