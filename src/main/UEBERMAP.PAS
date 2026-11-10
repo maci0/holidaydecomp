@@ -258,7 +258,7 @@ procedure Proc23_21FA(A0: Pointer);
 procedure Proc23_222B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_2421(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
-procedure Proc23_257F(A0, A1, A2: Word; A3: Pointer);
+procedure Proc23_257F(A0, A1, A2: Integer; var Obj: TOver23);
 procedure Proc23_25A8(Value: Integer; var Obj: TOver23);
 function Proc23_25CB(A0: POver23): LongInt;
 function Proc23_26A8(A0: POver23; A1: LongInt): LongInt;
@@ -1098,8 +1098,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017257f }
-procedure Proc23_257F;
+procedure Proc23_257F(A0, A1, A2: Integer; var Obj: TOver23);
 begin
+  Obj.F1C8 := A2;
+  Obj.F1C6 := A1;
+  Obj.F1CA := A0;
+  Proc23_2785(Obj);
 end;
 
 { ADDRESS: MAIN 0x001725a8 }
@@ -1427,7 +1431,7 @@ begin
   A0^.F1B0 := Proc6_0F19(Proc6_0F53((PRec6532(P6532)^.W408 + 10) * 2 - A0^.F19B div 2, $3EA - A0^.F19B), 0);
   A0^.F1B2 := Proc6_0F19(Proc6_0F53(PRec6532(P6532)^.W40A + $D - A0^.F19D div 2, $1F6 - A0^.F19D), 0);
   Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0);
-  Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0);
+  Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
   Proc23_303E($A, A0);
   Far201C(A0);
   Proc23_1E25(A0);
@@ -1531,7 +1535,7 @@ begin
   A0^.F1B0 := Proc6_0F19(Proc6_0F53((PRec6532(P6532)^.W408 + 10) * 2 - A0^.F19B div 2, $3EA - A0^.F19B), 0);
   A0^.F1B2 := Proc6_0F19(Proc6_0F53(PRec6532(P6532)^.W40A + $D - A0^.F19D div 2, $1F6 - A0^.F19D), 0);
   Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0);
-  Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0);
+  Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
   Far56E1(A0);
 end;
 
@@ -1773,6 +1777,12 @@ end;
 { ADDRESS: MAIN 0x001728e5 }
 procedure TUebersichtsmap2.WOScrolltimerTimer(Sender: TObject);
 begin
+  case POuter2(Self)^.Inner^.Sel of
+    1: Proc23_2869(-5, POver23(Self)^);
+    2: Proc23_2869(-30, POver23(Self)^);
+    3: Proc23_2869(30, POver23(Self)^);
+    4: Proc23_2869(5, POver23(Self)^);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00171c74 }
