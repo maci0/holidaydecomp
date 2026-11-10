@@ -426,7 +426,8 @@ var
   B632F: Byte;
   P6330: Pointer;
   P6334: LongInt;
-  P6338: Pointer;
+  L6338: LongInt;
+  P6338view: Pointer absolute L6338;
   Pad633C: array[0..7] of Byte;
   G6344: Word;
   G6346: Word;
