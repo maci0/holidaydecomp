@@ -18800,7 +18800,7 @@ end;""",
             """procedure Proc23_200E;
 begin
 end;""",
-            'shape only: 59 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'shape only: 59 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s); retyped from two Words by native 23:0x200E retf 4 with les di, ptr [bp+6] receiver (20F2 caller pushes es:di), signature-only, body remains stub',
         ),
         ('procedure Proc23_20A5(var Obj: TOver23);', 'procedure Proc23_20A5;\nbegin\n  if Obj.F213 = 0 then\n    Proc23_31F8(Obj.F184, 7, Obj.F206, Obj)\n  else\n    Proc23_31F8(Obj.F184, 7, Obj.F20A, Obj);\nend;', 'native Proc23_20A5: frame, field offsets and complete-body codegen require private verification'),
         (
@@ -18935,7 +18935,7 @@ begin
     4: Proc23_2869(5, POver23(R)^);
   end;
 end;""",
-            'hand-written: structural twin of 23:0x216E (round 653: field at +0x194 vs +0x190, own table at 0x28db, arms reuse Arm216E - loader-class lcall operands; far retf 8, round 653)',
+            'hand-written: native 23:0x28e5 = WOScrolltimerTimer (36 instr, 89 bytes, far retf 8): case on R^.Inner^.Sel at +0x194/+0x0c, four DIRECT lcalls to Proc23_2869 (0x2869) with -5/-30/30/5 and R as TOver23 var-arg (push -5; les di,[bp+6]; push es; push di; lcall); byte_match minimal probe scores 36/36 shape F1 1.00, 89-byte extent, 27-byte common prefix (lcall operand divergence only); no Arm28E5 helper frame in native; published binding TUebersichtsmap2.WOScrolltimerTimer -> 23:0x28E5 preserved',
         ),
         (
             'procedure Proc23_293E(A0: Integer; A1: Pointer);',
