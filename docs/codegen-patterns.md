@@ -28,6 +28,6 @@ Never append zeros to a physical function merely to complete a desired `retf` op
 
 ## Reachability and data placement
 
-DCC's linker can discard unreferenced bodies. The reconstruction has synthetic force-keep callers and [REACH](../src/main/REACH.PAS) to retain code for measurement. Their presence is not evidence for native startup behavior.
+DCC's linker can discard unreferenced bodies. Synthetic retention fragments (`_MEASURED_CALLERS` in [gen_tree.py](../tools/gen_tree.py) and the stand-in bodies in [REACH](../src/main/REACH.PAS)) are generator data and private compile-only probe artifacts only: they are omitted at unit initialization and never called from program startup, so their dummy or nil arguments cannot run against recovered bodies. Never reintroduce them into a game unit or startup to keep code alive; use a private probe artifact instead. Their presence is not evidence for native startup behavior. Recovered procedure bodies stay in the units as candidates; until linked and verified they are unlinked, not emitted linkage. Genuine data and form initialization (`HOLIDAY.DPR` LoadPools/LoadTables/LoadData/CreateForm/Run) remains separate.
 
 Aliases, array elements, unit order and generated data blocks can move DGROUP displacements. Equal instruction shape with a changed data address is not raw equality. Verify the backing object and operands rather than masking every displacement.

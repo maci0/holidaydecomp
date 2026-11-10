@@ -12,7 +12,7 @@ Current numerical results belong in [status.json](../status.json), and per-funct
 
 ## Priorities
 
-1. Separate synthetic compiler-reach/force-keep startup from real program initialization before treating a build as runnable.
+1. Keep synthetic retention fragments out of executed startup (they are omitted at unit initialization and not called at program startup); validate genuine `HOLIDAY.DPR` initialization before treating a build as runnable.
 2. Recover empty and unbound routines in the [unit map](units.md); review existing non-empty candidates before claiming them complete.
 3. Resolve callee identities, stack contracts and near/far pointer distinctions for the [blocked codegen families](codegen-walls.md).
 4. Establish global storage ownership and alias extents, then migrate reviewed identities into the [data registry](../rebrew-data.toml).

@@ -59,7 +59,7 @@ The tracked form model excludes binary artwork. `make forms` refreshes its reada
 
 The generator adds `{ ADDRESS: MAIN 0x... }` comments from managed bindings. The pinned Delphi 1 compiler rejects `//`; the [compiler control](docs/evidence/comment-syntax.json) records the compatible syntax.
 
-The current build contains synthetic reach/initialization calls and is not a validated playable game. See the [build and runtime scope](docs/build.md#runtime-scope), [evidence rules](docs/evidence.md) and [current work](docs/TODO.md).
+The current build does not execute synthetic reach/initialization fragments and is not a validated playable game. See the [build and runtime scope](docs/build.md#runtime-scope), [evidence rules](docs/evidence.md) and [current work](docs/TODO.md).
 
 `make status` refreshes source counts without building. A stored measurement is retained only while its source/input fingerprint matches; it is content overlap, including libraries/data/resources, **not a percentage decompiled**. Per-function EXACT/RELOC verdicts remain unset until verified through the matching workflow.
 

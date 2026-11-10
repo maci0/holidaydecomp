@@ -56,9 +56,7 @@ The wrapper treats a differing image as a comparison result; read its output. A 
 
 ## Runtime scope
 
-The tree is a research build, not a validated playable game. It contains empty callbacks and synthetic compiler-reach/force-keep calls. For example, DATWIN's initialization calls helpers with placeholder inputs, and REACH contains file and API exercises. These are not established original startup behavior. Review and replace synthetic roots before attempting runtime validation.
-
-[REACH.PAS](../src/main/REACH.PAS) and [DATWIN.PAS](../src/main/DATWIN.PAS) show those mechanisms; [remaining work](TODO.md) owns the follow-up.
+The tree is a research build, not a validated playable game. It contains empty callbacks. Synthetic retention fragments are not executed: `CallersInit` fragments are omitted at unit initialization (only a comment remains) and `ReachMore` is not called at program startup. Do not reintroduce them into game units or startup; measurement probes belong in private compile-only test artifacts, not the tracked program. [REACH.PAS](../src/main/REACH.PAS) bodies remain unexecuted candidates, not established original startup behavior. Validate the genuine `HOLIDAY.DPR` initialization before attempting runtime validation; [remaining work](TODO.md) owns the follow-up.
 
 ## Cleanup
 
