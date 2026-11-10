@@ -12629,17 +12629,33 @@ end;""",
         ),
         (
             'procedure Proc17_6C5A(A0, A1: Word);',
-            """procedure Proc17_6C5A;
+            """procedure Proc17_6C5A(A0, A1: Word);
+type
+  PWord6C = ^Word;
+var
+  I: Word;
 begin
+  for I := 0 to $23 do
+    PSlotArr22B(Slots)^[I].B18 := 0;
+  PWord6C(@Pad6FCE[0])^ := 0;
+  PWord6C(@Pad6FF2[0])^ := 0;
 end;""",
-            'shape only: 17 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: 17:0x6c5a (49 bytes, FAR retf 4, 17 instructions) from probe .scratch/probe6c5a (byte_match shape F1 1.00, 17 of 17 agreeing, 20-byte common prefix; absolute addresses wildcarded): enter 2 with I: Word at bp-2, for I := 0 to $23 clearing the slot byte at +0x17 (TSlot22B Pad[19], spelled B18 via PSlotArr22B(Slots)), then xor ax zero stores to 0x6fce and 0x6ff2 (Pad6FCE[0] and Pad6FF2[0] via PWord6C cast, the START:915 precedent for word cells inside byte pads); two Word params unused, retf 4; reference dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07',
         ),
         (
             'procedure Proc17_6C8B;',
             """procedure Proc17_6C8B;
+type
+  PWord6C = ^Word;
+var
+  I: Word;
 begin
+  for I := 0 to $23 do
+    PSlotArr22B(Slots)^[I].B18 := 0;
+  PWord6C(@Pad6FCE[0])^ := 0;
+  PWord6C(@Pad6FF2[0])^ := 0;
 end;""",
-            'shape only: 17 instructions, 0 call(s), absolute address means it is not expressible',
+            'hand-written: 17:0x6c8b (47 bytes, FAR retf, 17 instructions) from probe .scratch/probe6c8b (byte_match shape F1 1.00, 17 of 17 agreeing, 20-byte common prefix; absolute addresses wildcarded): twin of 6c5a with no parameters, same for I := 0 to $23 clearing slot byte +0x17 and the same two xor-zero stores to 0x6fce/0x6ff2; reference dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07',
         ),
         (
             'procedure Proc17_6CBA(A0: Word);',
