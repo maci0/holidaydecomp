@@ -1644,6 +1644,8 @@ end;""",
             'procedure Proc2_1808(A0, A1: Word);',
             """procedure Proc2_1808;
 begin
+  SEG24.Proc24_1922(A0, A1);
+  SOUND.Proc20_30B6(10);
 end;""",
             'shape only: 10 instructions, 2 call(s), pops 2 word(s)',
         ),
