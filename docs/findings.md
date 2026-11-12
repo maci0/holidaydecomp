@@ -1822,3 +1822,21 @@ without masking (`6c8b-identity.json`). This is a field-identity repair,
 not a shape-only score improvement. Locked build/NE comparison and 51
 recovered-form checks pass before commit. No raw verdict or live reserved
 sprite reset claimed.
+
+## 2026-11-13 - ANIM 17:7FB1 redraw refresh bindings
+
+Replaced the two empty Far8062/StubFFFF22C6 calls with the inherited
+TControl.Refresh method on the actual main TImage at $184. All other
+redraw gates and game calls stay native. Source-wide caller review found
+no other users of these two local placeholders, so remove their unused
+exports/definitions. No shim or new object is introduced.
+
+The complete 181B/53-instruction native body was read. Both encoded call
+sites resolve through complete NE chains to 29:22C6. Both probe calls
+resolve to one compiled Refresh whose entire 19 bytes equal the native
+body without masking (`7fb1-refresh-identity.json`). Probe
+`.scratch/7fb1/PROGRAM.DPR`: 181B, 53/53 shapes, 111/181 raw bytes;
+strict comparison permits DS and proven direct near/far call operands
+only (`7fb1-identity.json`). Locked build/NE comparison and 51 recovered-
+form checks pass before commit. No raw caller verdict or live redraw
+claimed; the larger 17:7A14 population body still needs reconstruction.

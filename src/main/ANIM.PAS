@@ -74,8 +74,6 @@ procedure Proc17_75DE(A0: Word);
 procedure Proc17_7EE3;
 procedure Proc17_7F4A;
 procedure Proc17_7FB1;
-procedure Far8062(var A0: THold17);
-procedure StubFFFF22C6(var A0: THold17);
 procedure Proc17_868C;
 procedure Proc17_88BB;
 procedure Proc17_8950(A0, A1: Word);
@@ -734,22 +732,14 @@ begin
       Proc17_38C4;
       if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
         Proc18_155B;
-      Far8062(PRec6532(P6532)^.P184^);
+      TImage(PRec6532(P6532)^.P184).Refresh;
       if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
         Proc18_1836;
       Proc18_1919;
     end;
   end
   else
-    StubFFFF22C6(PRec6532(P6532)^.P184^);
-end;
-
-procedure Far8062(var A0: THold17);
-begin
-end;
-
-procedure StubFFFF22C6(var A0: THold17);
-begin
+    TImage(PRec6532(P6532)^.P184).Refresh;
 end;
 
 {$F-}

@@ -402,3 +402,7 @@ Recovered WOScrollBildMouseDown with its actual bitmaps, eighteen-pixel page ste
 ## 2026-11-13 - reserved animation kind reset
 
 Corrected Proc17_6C8B from byte18 to the evidenced kind byte17, reusing the existing forty-byte slot view. Probe: 47B, 17/17 shapes, 41/47 raw bytes, DS displacements only; field offsets remain unmasked. Locked build and 51 recovered-form checks pass. Live reserved-slot behavior remains unverified.
+
+## 2026-11-13 - animation redraw refreshes
+
+Bound both Proc17_7FB1 refreshes to the actual inherited VCL method and removed the unused empty placeholders. Probe: 181B, 53/53 shapes, 111/181 raw bytes, DS/call operands only; both complete 19-byte Refresh providers are raw-identical. Locked build and 51 recovered-form checks pass. Live redraw and remaining population logic remain unverified.

@@ -13167,47 +13167,7 @@ begin
 end;""",
             "hand-written: 17:0x7f4a (103 bytes, FAR, 41 instructions) from probe .scratch/seg17-w (W3 shape): the twin of 7ee3 with the else arm storing 1 instead of 0 (mov byte ptr es:[di+0x16], 1); same nine-label case over B17, same for I := $2F to HighMark17 with the signed jg guard and the [bp-4] bound slot; round 712",
         ),
-        (
-            'procedure Proc17_7FB1;',
-            """procedure Proc17_7FB1;
-begin
-  Proc17_7A14;
-  if Data0000_004E[$6] <> 0 then
-  begin
-    if G0056 = 1 then
-    begin
-      Proc18_2373;
-      Proc17_385D;
-      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
-        Proc18_124F;
-      Proc17_38C4;
-      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
-        Proc18_155B;
-      Far8062(PRec6532(P6532)^.P184^);
-      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
-        Proc18_1836;
-      Proc18_1919;
-    end;
-  end
-  else
-    StubFFFF22C6(PRec6532(P6532)^.P184^);
-end;""",
-            'hand-written: 181 bytes, 53/53 instruction agreement with only the two-immediate far-call operands differing, probe .scratch/seg17-7fb1e/s17v.pas; the two far-pointer arguments use the var-formal deref spelling Far8062(PRec6532(P6532)^.P184^) which lowers to les di,[base] / les di,es:[di+$184] / push es / push di (a Pointer-by-value formal pushes the raw pair instead); the three gates are (W6056 <= $15) and (W6056 >= 8) or (W6056 = 6) or (W6056 = 7) written with SmallInt() casts because the original compares signed (jg/jge) while MAP declares W6056 Word; guard 1 false path jumps to guard 2, guard 2 false path to the epilogue, twelve mov [bp-1],1 sites; original callers 2:0x254d, 4:0x07dc, 12:0x05cb are all unrecovered units, so the init block keeps the procedure alive (linker drop, patch8 rationale)',
-        ),
-        (
-            'procedure Far8062(var A0: THold17);',
-            """procedure Far8062(var A0: THold17);
-begin
-end;""",
-            'shape only: callee 29:0x13 by offset-unique entry, one far argument pushed es/di at 17:0x8027 with real segword 0x8062; var formal so the caller lowers to the les/push-es/push-di pair',
-        ),
-        (
-            'procedure StubFFFF22C6(var A0: THold17);',
-            """procedure StubFFFF22C6(var A0: THold17);
-begin
-end;""",
-            'shape only: same callee 29:0x13 at the second site 17:0x805f, original bytes 9a c6 22 ff ff (offset 0x22c6, segment word 0xFFFF); FFFF-stub naming follows StubFFFF75E',
-        ),
+        ('procedure Proc17_7FB1;', 'procedure Proc17_7FB1;\nbegin\n  Proc17_7A14;\n  if Data0000_004E[$6] <> 0 then\n  begin\n    if G0056 = 1 then\n    begin\n      Proc18_2373;\n      Proc17_385D;\n      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then\n        Proc18_124F;\n      Proc17_38C4;\n      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then\n        Proc18_155B;\n      TImage(PRec6532(P6532)^.P184).Refresh;\n      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then\n        Proc18_1836;\n      Proc18_1919;\n    end;\n  end\n  else\n    TImage(PRec6532(P6532)^.P184).Refresh;\nend;', 'hand-written: replace both empty refresh placeholders with inherited TControl.Refresh on actual TImage component184; isolated 181B, 53/53 shapes, 111/181 raw bytes; both complete nineteen-byte Refresh bodies raw-identical; no raw caller match claimed'),
         (
             'procedure Proc17_80A7;',
             """procedure Proc17_80A7;
