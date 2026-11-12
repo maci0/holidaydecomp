@@ -371,3 +371,14 @@ F1 1.00, 46/72 raw prefix, zero raw matches. A strict assertion excludes
 only the four-byte far-call operand: all remaining 68 bytes agree. The
 actual whole program builds and all six focused tests pass. The native
 allocator contract test now includes this call site and its Next-at-4 view.
+
+### Second nested-list runtime binding
+
+`13:$2549..$2591` has the same 72-byte teardown as `$2501`, except for
+its encoded far-call chain word. The call at `$2576` is independently
+bound to `33:$019C`. Its `Far26A6` placeholder is replaced by direct
+`FreeMem(Head, 8)`, so both embedded-list paths in `$2CE9` now reach the
+runtime deallocator. The shared complete-loop probe matches all 23
+instructions and all 68 bytes outside the single call operand; native
+fixup/size/Next-field assertions cover both call sites. Whole build and
+six focused tests pass. No copied runtime implementation is introduced.
