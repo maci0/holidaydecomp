@@ -1001,3 +1001,25 @@ succeeds with the expected NE mismatch. Delta 43 is recorded through
 Rebrew, with no raw equality or byte verdict. Next: the owning Boolean
 function declaration can remove the bridge and restore the native with
 spelling without moving any native locals.
+
+## 2026-11-13: second board-copy handler at 1:16BE
+
+**Candidate 268 bytes versus native 225.** This sibling uses DATEN
+20E0 rather than 1F8F; its complete native 325-byte body establishes
+the same five-signed-word/two-output-pointer ABI with Word AX result
+and far cleanup eighteen. Keep the distinct search call and the same
+level normalization, signed threshold, copy Boolean and removal gates
+as 15DD. The native X/Y/level/receiver slots stay BP-2/-4/-6/-10.
+
+The candidate has the same explicit 43-byte bridge/capture/reload gap
+and four-byte additional callback slot documented for 15DD. The complete
+268-byte regression starts from this procedure's own 225 native bytes,
+recomputes each branch to its original instruction target after the
+known edits, verifies the existing ANIM provider through the selector
+fixup, and checks three distinct global cells relative to G4C8E. Only
+four DS operands and the two remaining direct far calls are excluded.
+The indirect call is explicitly far under the near caller mode.
+
+Second-handler and generated-interface tests pass. Locked full build
+succeeds with the expected NE mismatch. Rebrew records delta 43; no
+225-byte match, raw equality or managed byte verdict is claimed.

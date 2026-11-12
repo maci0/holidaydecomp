@@ -574,8 +574,41 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000116be }
-procedure Proc1_16BE;
+procedure Proc1_16BE(A0: Word);
+{ shortcut: preserve native locals while bridging ANIM return typing, revisit the owning function API. }
+type
+  TState1 = packed record
+    Pad0: array[0..2]of Byte;
+    X3, Y5: Integer;
+    Pad7: array[$7..$14]of Byte;
+    B15: Byte;
+  end;
+  PState1 = ^TState1;
+  TCopy1 = function(A0,A1,A2,A3,A4:Word):Boolean;
+  TBridge1 = packed record
+    case Boolean of
+      False: (Address: Pointer);
+      True: (Read: TCopy1);
+  end;
+var
+  X, Y, Level: Integer;
+  Saved: PState1;
+  Bridge: TBridge1;
+  Root: PState1 absolute G4C8E;
 begin
+  Bridge.Address := @Proc17_2C04;
+  Saved := Root;
+  Level := MapTile1^[Saved^.X3, Saved^.Y5];
+  if Level = $FF then
+    Level := 0;
+  if (Integer(Saved^.B15) - 1) div 20 >= Level then
+  begin
+    if Proc2_20E0(10, Saved^.X3, Saved^.Y5, Saved^.X3 + 1, Saved^.Y5 + 1, @Y, @X) <> $FFFF then
+      if Bridge.Read(Saved^.Y5, Saved^.X3, X, Y, A0) then
+        MapTile1^[Saved^.X3, Saved^.Y5] := Level + 1;
+  end
+  else if ((Integer(Saved^.B15) - 1) div 20 < Level - 1) and (Level <> 0) then
+    Proc17_2C3B(Saved^.Y5, Saved^.X3);
 end;
 {$F+}
 

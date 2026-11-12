@@ -596,13 +596,15 @@ blocker_delta = 43
 
 ["MAIN.0x000116be"]
 size = 225
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_16BE"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_16BE"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:13:09+00:00"
+blocker = "candidate268/native225: same verified ANIM2C04 return bridge, explicit receiver capture and ten LES reloads as15DD; all native used locals retained, callback adds4 stack bytes; distinct DATEN20E0 search preserved"
+blocker_delta = 43
 
 ["MAIN.0x0001179f"]
 size = 169
