@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """`src/main/DATAVAL.PAS`: the data segment's initialised bytes, written back.
 
-The original's DGROUP has a file image of 11641 bytes — its *initialised* data,
-which the units' own typed constants and variable initialisers put there. The
-tool can read those bytes exactly, and this unit writes them back as constants so
+The original's DGROUP stores 11,641 bytes of iterated records, expanding to
+19,074 initialized bytes. The shared logical image reader expands those records
+before this tool applies DS offsets, and this unit writes them back as constants so
 the compiler emits the same byte sequences again. Nothing is invented: every byte
 is what the original image contains, and the file describes the method as the
 same one `tools/gen_pools.py` and `tools/gen_tables.py` use for the code

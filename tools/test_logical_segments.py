@@ -1,0 +1,39 @@
+"""Logical NE data must be expanded before applying DS offsets."""
+
+from pathlib import Path
+from types import SimpleNamespace
+import struct
+import unittest
+
+import decompile
+from rebrew.formats.ne_analysis import NeImage
+from rebrew.formats.ne_loader import NeParseError
+
+
+ORIGINAL = Path(__file__).resolve().parent.parent / "original/holiday.exe"
+
+
+class LogicalSegmentsTest(unittest.TestCase):
+    @unittest.skipUnless(ORIGINAL.is_file(), "local reference required")
+    def test_real_loader_expands_dgroup_before_vmt_lookup(self):
+        physical = NeImage(ORIGINAL)
+        self.assertTrue(physical.segment_records[34].is_iterated)
+        self.assertEqual(len(physical.seg_bytes(34)), 11641)
+        image = decompile.Image(ORIGINAL)
+        logical = image.data_segment().data
+        self.assertEqual(len(logical), 19074)
+        self.assertEqual(logical[0x1492:0x1496], struct.pack("<HH", 0x10F, 0xFEF1))
+        self.assertEqual(logical[0x149A:0x149C], struct.pack("<H", 0x00B3))
+        self.assertNotEqual(physical.seg_bytes(34)[0x149A:0x149C], logical[0x149A:0x149C])
+        self.assertEqual(image.segments[24].data, physical.seg_bytes(24))
+
+    def test_invalid_iteration_records_are_rejected(self):
+        for stored in (b"\x01", struct.pack("<HH", 1, 2) + b"x",
+                       struct.pack("<HH", 0, 1) + b"x",
+                       struct.pack("<HH", 1, 0),
+                       struct.pack("<HH", 0xFFFF, 2) + b"xx"):
+            with self.subTest(stored=stored):
+                image = SimpleNamespace(seg_bytes=lambda _: stored,
+                                        segment_records=[SimpleNamespace(is_iterated=True)])
+                with self.assertRaises(NeParseError):
+                    decompile.logical_segment_bytes(image, 0)
