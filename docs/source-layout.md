@@ -13,7 +13,7 @@ Program segment zero is split into THINTERG and TDUMMYFO in this reconstruction.
 
 ## Generator and snapshots
 
-Change [gen_tree.py](../tools/gen_tree.py), regenerate, then commit both it and the changed `.PAS`/`.DPR` files. Near declarations, uses order, packed fields and initialization calls can affect code generation. Preserve their measured contracts when reorganizing code.
+Change [gen_tree.py](../tools/gen_tree.py) through anchored edits with [patch_gen_tree.py](../tools/patch_gen_tree.py), regenerate (requires `original/holiday.exe`), then commit both the generator and the changed `.PAS`/`.DPR` files. Near declarations, uses order, packed fields and initialization calls can affect code generation. Preserve their measured contracts when reorganizing code.
 
 The generator emits `{ ADDRESS: MAIN 0x... }` above bound implementations ([comment syntax](codegen-patterns.md#comments-and-source-syntax)). Interface declarations and synthetic helpers do not receive duplicate or invented bindings.
 

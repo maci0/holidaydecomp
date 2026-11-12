@@ -4,7 +4,7 @@ The former research repository and worker notebooks were preserved privately bef
 
 ## Historical notebook owners
 
-| Old notebook | Current owner |
+| Old notebook (path in the private archive) | Current owner |
 | --- | --- |
 | `docs/segment-map.md`, `docs/units.md`, `docs/tree.md` | [Native format](native-format.md), [source layout](source-layout.md), [unit map](units.md) |
 | `docs/codegen-patterns.md`, `docs/signature-recovery-codegen.md` | [Codegen patterns](codegen-patterns.md), [calling convention](calling-convention.md) |

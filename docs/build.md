@@ -19,7 +19,7 @@ Existing toolchain installations can be reused: skip the pull when `uv run --fro
 
 Supply your own German reference at `original/holiday.exe`. The reference SHA-256 and rebuilt SHA-256 for the last measurement are recorded in [status.json](../status.json); [native format](native-format.md) covers other editions.
 
-The reference is needed to regenerate native declarations and the local data-only units. Original executables, media, compiler files, raw reference extracts and compiled resources stay ignored. The [tracked form model](forms.md) contains no binary artwork.
+The reference is needed to regenerate the inventory, the tracked Pascal units (`tools/gen_tree.py` reads it) and the local data-only units. Original executables, media, compiler files, raw reference extracts and compiled resources stay ignored. The [tracked form model](forms.md) contains no binary artwork.
 
 ## Source checks
 

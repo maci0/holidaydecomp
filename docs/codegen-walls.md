@@ -5,7 +5,7 @@ A failed spelling rejects that spelling under those inputs. It does not prove th
 | Family | Observed obstacle | Required next evidence |
 | --- | --- | --- |
 | Word-sized dispatch receiver | Native `mov di,es:[di+9]` followed by an indirect call differs from a far-pointer `les` spelling | Exact receiver/layout and source type without inventing an allocation; probe results in [calling convention](calling-convention.md#inherited-object-vmt-probes-language-mechanism-only) |
-| Borrowed stack destination | Older probes for `2:0x2225`, `6:0x0263`, `17:0x3A19` could not preserve both borrowed argument use and cleanup | Complete caller chain and stack ownership; receipts are historical |
+| Borrowed stack destination | Older probes for `2:0x2225`, `6:0x0263` and `17:0x3A19` (an interior address of the inventoried procedure `17:0x39B1`) could not preserve both borrowed argument use and cleanup | Complete caller chain and stack ownership; receipts are historical |
 | Pointer forwarding | Word pushes and `les`/register pushes use the same four-byte value but differ in code | A tested parameter/source view with the same ABI |
 | Frame temporaries | Boolean/result/local choices produce different `enter` sizes or spill offsets | A complete local/result-slot map and one controlled declaration change |
 | Empty callback frame | An empty event body can lose the native reserved local | Retain the known local and prove the compiled callback extent |

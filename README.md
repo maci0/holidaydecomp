@@ -53,7 +53,7 @@ make status-measure # save the current build measurement and refresh the tracker
 make check
 ```
 
-`tools/gen_tree.py` owns reconstructed code generation ([edit flow](docs/source-layout.md#generator-and-snapshots)); `tools/patch_gen_tree.py` makes anchored generator edits and `tools/regen_build_compare.py` serializes generation, build and comparison under the project lock.
+`tools/gen_tree.py` owns reconstructed code generation; the [edit flow](docs/source-layout.md#generator-and-snapshots) covers anchored edits with `tools/patch_gen_tree.py`, and `tools/regen_build_compare.py` serializes generation, build and comparison under the project lock.
 
 The tracked form model excludes binary artwork; `make forms` refreshes its DFM snapshots and the resource build encodes the same model. Extracted `DATAVAL.PAS`, `POOLS.PAS`, `TABLES.PAS`, raw reference form streams, `HOLIDAY.RES` and compiled executables stay local and ignored; [cleanup](docs/build.md#cleanup) lists what `make clean` keeps.
 
