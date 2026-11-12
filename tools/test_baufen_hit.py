@@ -28,6 +28,8 @@ class BaufenHitTest(unittest.TestCase):
         state_reset = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_237F", source.index("\nimplementation\n"))
         selection = source[start:source.index("\nend;", start) + 5]
+        start = source.index("procedure Proc3_3203", source.index("\nimplementation\n"))
+        release = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure TBaumenue.BaumenuebildMouseMove", source.index("\nimplementation\n"))
         drag = source[start:source.index("\nend;", start) + 5]
         file_bodies = []
@@ -71,6 +73,7 @@ class BaufenHitTest(unittest.TestCase):
             "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,ExtCtrls,Classes;\n" + types + form + body.splitlines()[0]
             + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\nprocedure Proc3_38C5;\nprocedure Proc3_3814;\n" + refresh.splitlines()[0]
             + "\n" + selection.splitlines()[0]
+            + "\n" + release.splitlines()[0]
             + "\n" + "\n".join(body.splitlines()[0] for body in file_bodies)
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
             + "\n" + text_draw.splitlines()[0]
@@ -81,7 +84,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
-            + "\n".join(music_bodies + text_forwards + cursors + file_bodies + [text_draw, selection, drag]) + "\nend.\n")
+            + "\n".join(music_bodies + text_forwards + cursors + file_bodies + [text_draw, selection, drag, release]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad7044", "Pad1751", "P6456",
@@ -112,9 +115,11 @@ class BaufenHitTest(unittest.TestCase):
                            "FreeMem(P,SizeOf(TBuildStrings3));\n"
                            "GetMem(P,SizeOf(TModeWords3));\nProbeObj.F1ED:=P;\nProbeObj.F1AC:=9;\n"
                            "Proc3_237F(0,ProbeObj);\nFreeMem(P,SizeOf(TModeWords3));\n"
+                           "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
-                           "Proc3_3DD6(F);\nProc3_3E46(F);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\nend.\n")
+                           "Proc3_3DD6(F);\nProc3_3E46(F);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\n"
+                           "Proc3_3203(ProbeObj);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -143,7 +148,7 @@ class BaufenHitTest(unittest.TestCase):
             if segment_index != 0 or site >= matches[0].offset:
                 continue
             preceding = predecessors.get(site)
-            if preceding is None or preceding.mnemonic != "push" or preceding.op_str not in ("0x200", "0xa00", "0x18"):
+            if preceding is None or preceding.mnemonic != "push" or preceding.op_str not in ("0x200", "0xa00", "0x18", "0xc"):
                 continue
             for offset, size in ((0x182, 26), (0x19C, 32)):
                 native_heap = original.segments[33].data[offset:offset + size]
@@ -153,7 +158,7 @@ class BaufenHitTest(unittest.TestCase):
                 self.assertEqual(len(relative), 4)
                 if all(a == b for j, (a, b) in enumerate(zip(native_heap, actual_heap)) if j not in relative):
                     heap.add((offset, preceding.op_str))
-        self.assertEqual(heap, {(offset, size) for offset in (0x182, 0x19C) for size in ("0x200", "0xa00", "0x18")})
+        self.assertEqual(heap, {(offset, size) for offset in (0x182, 0x19C) for size in ("0x200", "0xa00", "0x18", "0xc")})
         native_reset = original.segments[3].data[0x399A:0x39B3]
         globals_ = [i for i in decompile.engine().disasm(native_reset, 0) if i.disp_size]
         excluded = {j for i in globals_ for j in range(i.address + i.disp_offset,
@@ -388,3 +393,38 @@ class BaufenHitTest(unittest.TestCase):
                     imports.append((modules[module - 1].module, ordinal))
                 site = int.from_bytes(segment.data[site:site + 2], "little")
         self.assertEqual(imports, [("USER", 17)])
+        native_release = original.segments[3].data[0x3203:0x3290]
+        calls = [i for i in decompile.engine().disasm(native_release, 0) if i.mnemonic == "lcall"]
+        excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+        self.assertEqual(len(excluded), 28)
+        release_matches = []
+        for function in decompile.discover(segment, []):
+            if function.size != len(native_release):
+                continue
+            actual = segment.data[function.offset:function.offset + function.size]
+            if all(a == b for i, (a, b) in enumerate(zip(actual, native_release)) if i not in excluded):
+                release_matches.append(function)
+        self.assertEqual(len(release_matches), 1)
+        function = release_matches[0]
+        self.assertEqual([native_targets[(3, 0x3203 + call.address)] for call in calls],
+                         [(33, 0x19C)] * 6 + [(30, 0x56CE)])
+        free_targets = {targets[(0, function.offset + call.address)] for call in calls[:6]}
+        self.assertEqual(len(free_targets), 1)
+        target = free_targets.pop()
+        native_free = original.segments[33].data[0x19C:0x1BC]
+        actual_free = image.segments[target[0]].data[target[1]:target[1] + len(native_free)]
+        relative = {j for i in decompile.engine().disasm(native_free, 0) if i.mnemonic in ("call", "jmp")
+                    for j in range(i.address + 1, i.address + i.size)}
+        self.assertEqual(len(relative), 4)
+        self.assertEqual(len(actual_free), 32)
+        self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_free, native_free)) if j not in relative))
+        hide = targets[(0, function.offset + calls[-1].address)]
+        native_hide = original.segments[30].data[0x56CE:0x56E1]
+        actual_hide = image.segments[hide[0]].data[hide[1]:hide[1] + 19]
+        self.assertEqual(len(actual_hide), 19)
+        self.assertEqual(actual_hide[:11] + actual_hide[15:], native_hide[:11] + native_hide[15:])
+        setter = targets[(hide[0], hide[1] + 10)]
+        native_setter = original.segments[30].data[0x2E80:0x2EB9]
+        actual_setter = image.segments[setter[0]].data[setter[1]:setter[1] + 57]
+        self.assertEqual(len(actual_setter), 57)
+        self.assertEqual(actual_setter[:49] + actual_setter[53:], native_setter[:49] + native_setter[53:])

@@ -1013,3 +1013,32 @@ The combined generated-body regression passes (4.753s); full build passes.
 Receipts: `.scratch/baufen-drag-generated-test.log`,
 `.scratch/baufen-drag-build.log`. Reference hash is unchanged. Final placement,
 dynamic SetBounds providers and the unrecovered mouse-down setup remain open.
+
+## Build-menu buffer release and hide, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x3203`, 141 bytes,
+releases F1ED/F180/F184/F1F1/F1F5/F1FA with sizes 24, 12, 1920, 2560,
+3072 and 512, then calls Hide. Native relocation chains bind the first six
+calls to System33:019c and the final call to Forms30:56ce. The final Hide
+call is part of the body, rather than another heap operation. The sole
+native direct caller is GFX6:3997; no generated caller currently uses the
+old two-word declaration. The new typed-var receiver retains four-byte cleanup.
+
+The receiver view names F180 as the initializer-owned twelve-byte mode table,
+and F184/F1F5 as opaque pointer owners with the complete observed extents.
+The remaining private regions stay opaque. This preserves all prior fields
+and the prefix extent without allocating storage or guessing buffer contents.
+
+All 113 bytes outside seven far-call operands agree. All compiled free calls
+share the same actual System entry, whose 28/32 non-relative bytes agree.
+The actual 19-byte Hide body agrees outside its one call, and its nested
+57-byte visibility setter agrees on all 53 bytes outside its delegate call.
+That setter's loading/visibility flag operations distinguish the API from
+unrelated Boolean wrappers. The 12-byte mode extent is also verified through
+compiled allocation/free calls, alongside 24/512/2560-byte typed views.
+
+The combined actual-body regression passes (36.145s); full build passes.
+Receipts: `.scratch/3203-generated-test.log`, `.scratch/3203-build.log`,
+`.scratch/form-hide-native.asm`, `.scratch/hide-set-visible-native.asm`.
+Reference hash is unchanged. Final placement and the heap/visibility setters'
+nested providers remain independently unverified.

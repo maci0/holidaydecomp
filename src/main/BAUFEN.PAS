@@ -22,11 +22,16 @@ type
   PHitTable3 = ^THitTable3;
   TBuildStrings3 = array[0..19] of string[127];
   PBuildStrings3 = ^TBuildStrings3;
+  TModeBytes3 = array[9..20] of Byte;
+  PModeBytes3 = ^TModeBytes3;
   TModeWords3 = array[9..20] of Integer;
   PModeWords3 = ^TModeWords3;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildHit3 = packed record
-    Pad000: array[0..$1AB] of Byte;
+    Pad000: array[0..$17F] of Byte;
+    F180: PModeBytes3;
+    F184: Pointer;
+    Pad188: array[0..$23] of Byte;
     F1AC: Byte;
     Pad1AD: Byte;
     F1AE: TModeWords3;
@@ -36,7 +41,8 @@ type
     F1EC: Byte;
     F1ED: PModeWords3;
     F1F1: PBuildStrings3;
-    Pad1F5: array[0..4] of Byte;
+    F1F5: Pointer;
+    Pad1F9: Byte;
     F1FA: PHitTable3;
   end;
   PBuildHit3 = ^TBuildHit3;
@@ -79,7 +85,7 @@ procedure Proc3_2C71(A0, A1: Word);
 procedure Proc3_2D12(A0, A1, A2, A3: Word);
 procedure Proc3_2FA2(A0, A1: Word);
 procedure Proc3_3175(A0, A1, A2, A3: Word);
-procedure Proc3_3203(A0, A1: Word);
+procedure Proc3_3203(var Obj: TBuildHit3);
 procedure Proc3_3290(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_3350(A0, A1, A2, A3: Word);
 procedure Proc3_34A0(A0, A1, A2, A3: Word);
@@ -340,8 +346,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00033203 }
-procedure Proc3_3203;
+procedure Proc3_3203(var Obj: TBuildHit3);
 begin
+  FreeMem(Obj.F1ED, SizeOf(TModeWords3));
+  FreeMem(Obj.F180, SizeOf(TModeBytes3));
+  FreeMem(Obj.F184, $0780);
+  FreeMem(Obj.F1F1, SizeOf(TBuildStrings3));
+  FreeMem(Obj.F1F5, $0C00);
+  FreeMem(Obj.F1FA, SizeOf(THitTable3));
+  TBaumenue(@Obj).Hide;
 end;
 
 procedure Proc3_3290;
