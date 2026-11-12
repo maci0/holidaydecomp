@@ -41,7 +41,7 @@ type
 procedure Proc17_0002;
 function Proc17_000C(A0, A1: Word): Byte;
 function Far412B(A1, A0: Word): Byte;
-procedure Proc17_0153(A0, A1, A2, A3: Word);
+procedure Proc17_0153(Position, Value: LongInt);
 procedure Proc17_0324(A0, A1, A2: Word);
 procedure Proc17_2C04(A0, A1, A2, A3, A4: Word);
 function Proc17_2C3B(A0, A1: Word): Boolean;
@@ -112,8 +112,36 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00110153 }
-procedure Proc17_0153;
+procedure Proc17_0153(Position, Value: LongInt);
+type
+  TEntry0153 = packed record
+    Position: LongInt;
+    W4, W6, W8, WA: Word;
+    PadC: array[0..7] of Byte;
+    B14, B15, B16, B17: Byte;
+    W18: Word;
+    Value: LongInt;
+    Tail: array[0..9] of Byte;
+  end;
+  TEntries0153 = array[0..0] of TEntry0153;
+  PEntries0153 = ^TEntries0153;
+var
+  I: Integer;
 begin
+  for I := $24 to $2E do
+    if PEntries0153(Slots)^[I].B17 = 0 then
+    begin
+      PEntries0153(Slots)^[I].B17 := 1;
+      PEntries0153(Slots)^[I].Position := Position;
+      PEntries0153(Slots)^[I].W6 := $F;
+      PEntries0153(Slots)^[I].B14 := 1;
+      PEntries0153(Slots)^[I].B15 := 1;
+      PEntries0153(Slots)^[I].B16 := 1;
+      PEntries0153(Slots)^[I].W18 := 0;
+      PEntries0153(Slots)^[I].Value := Value;
+      PEntries0153(Slots)^[I].WA := 0;
+      I := $2E;
+    end;
 end;
 
 { ADDRESS: MAIN 0x00110324 }

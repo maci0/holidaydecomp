@@ -138,3 +138,7 @@ Recovered THauptschirm.ButtonImageClick at 4:0x1946 from the original segment fi
 ## 2026-11-12 - animation sort-entry writer
 
 Recovered near Proc17_3083 using the existing SortSlots17 table and Pad7004 backing span at +$38. Isolated near probe: 55 bytes, 22/22 instruction shapes, F1 1.00, 7/55 raw byte prefix; the exported control has the wrong far return. Full build and 18 recovered-form tests pass. Production retention remains unverified while 30BA is empty; no stored byte verdict or startup root added.
+
+## 2026-11-12 - bounded animation slot initializer
+
+Recovered Proc17_0153's first-free slot initialization over $24..$2E, with two LongInt arguments replacing four Word placeholders at the same stack width. Isolated Delphi probe: 207 bytes, 60/60 instruction shapes, F1 1.00, raw prefix 20/207. The 19 recovered-form tests pass. Absolute operand placement and production retention still need verification; no match verdict assigned.

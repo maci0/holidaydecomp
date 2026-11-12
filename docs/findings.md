@@ -102,3 +102,27 @@ is still an empty stub, so production retention of this private writer is
 unverified. No synthetic startup root was added. Receipts:
 `.scratch/3083-near-probe.log`, `.scratch/3083-build.log`. Next: recover
 30BA's sort-key calculation and its native call to this private writer.
+
+## 2026-11-12: bounded animation slot initialization
+
+**Reproduced candidate:** `ANIM.Proc17_0153`, native `17:0x0153`,
+207 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Native scans the 40-byte Slots entries $24 through $2E, initializes the
+first entry whose byte $17 is zero, and forces the loop to its upper bound.
+Two paired loads at `[bp+$a/c]` and `[bp+6/8]` feed double-word stores at
+entry offsets 0 and $1A; declaration now takes two LongInts, preserving
+eight argument bytes. There are no current Pascal callers to update.
+The local packed view is 40 bytes and shares existing Slots storage.
+The names Position and Value describe store locations, not established
+animation semantics.
+
+`uv run --frozen python tools/byte_match.py --target 17:0x0153
+--source .scratch/0153.pas --tag g03-0153 --call 'Proc17_0153(0,0)'
+--dcc-args='-$S-'`: 207-byte candidate, all 60 instruction shapes agree,
+F1 1.00, raw prefix 20/207, zero raw exact occurrences. The probe masks
+absolute operands, so there is no raw EXACT or stored RELOC claim.
+Build: `uv run --frozen python tools/regen_build_compare.py`; source
+regression suite: 19 recovered-form tests pass. Local receipts:
+`.scratch/0153-probe.log`, `.scratch/0153-build.log`. Next action: recover
+the native caller in 0324 and verify production retention and Slots placement.

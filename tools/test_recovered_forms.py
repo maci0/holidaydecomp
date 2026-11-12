@@ -60,6 +60,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_animation_initializer_has_native_extent_and_exit(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_0153(Position, Value: LongInt);")
+        self.assertIn("for I := $24 to $2E do", body)
+        self.assertIn("if PEntries0153(Slots)^[I].B17 = 0 then", body)
+        self.assertIn("PEntries0153(Slots)^[I].Position := Position;", body)
+        self.assertIn("PEntries0153(Slots)^[I].Value := Value;", body)
+        self.assertIn("I := $2E;", body)
+
     def test_animation_sort_writer_preserves_key_span(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure Proc17_3083(A0: Word);")
