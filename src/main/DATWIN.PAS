@@ -1105,7 +1105,11 @@ end;
 
 { ADDRESS: MAIN 0x00043214 }
 procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PEck3214 = ^TState4;
 begin
+  if Proc24_0797(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0 then
+    TControl(PEck3214(Self)^.Ptr19C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x0004324c }

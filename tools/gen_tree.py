@@ -20140,6 +20140,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("THauptschirm", "eckimageMouseDown"): "type\n  PEck3214 = ^TState4;\n",
     ("THauptschirm", "UeberschriftbildMouseUp"): "type\n  PState1C58 = ^TState4;\n  PHeight1C58 = ^Integer;\n",
     ("TEndeform", "FormHide"): "type\n  PObject3D05 = ^TObject;\n",
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
@@ -20149,6 +20150,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("THauptschirm", "eckimageMouseDown"): "  if Proc24_0797(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0 then\n    TControl(PEck3214(Self)^.Ptr19C).Refresh;",
     ("THauptschirm", "CloseBildMouseUp"): "  if PCloseView324C(Self)^.Disp324C.Release32C0(X, Y, PCloseView324C(Self)^.Stored324C) then\n    TControl(PCloseView324C(Self)^.Stored324C).Refresh;",
     ("THauptschirm", "CloseBildMouseDown"): "  if PCloseView324C(Self)^.Disp324C.Hit32C0(X, Y, PCloseView324C(Self)^.Stored324C) then\n    TControl(PCloseView324C(Self)^.Stored324C).Refresh;",
     ("THauptschirm", "KleinbildMouseUp"): "  if PView32C0(Self)^.Disp32C0.Release32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then\n    TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;",

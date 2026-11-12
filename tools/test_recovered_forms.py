@@ -60,6 +60,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_corner_press_borrows_existing_inline_record(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("eckimageMouseDown",)}, {})
+        self.assertIn("Proc24_0797(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0", body)
+        self.assertIn("TControl(PEck3214(Self)^.Ptr19C).Refresh;", body)
+
     def test_close_button_release_reuses_press_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("CloseBildMouseUp",)}, {})

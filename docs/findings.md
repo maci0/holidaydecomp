@@ -438,3 +438,26 @@ bytes, with only the Refresh operand differing. Locked full build and
 31 recovered-form tests pass. Receipts: `.scratch/3286-identity.json`,
 `.scratch/3286-probe.log`, `.scratch/3286-build.log`. No stored verdict
 claimed. Next: resolve actual slot-$20 target after the data loader correction.
+
+## 2026-11-12: corner-image press borrows the inline record
+
+**Reproduced candidate:** `THauptschirm.eckimageMouseDown`, native
+`4:0x3214`, 56 bytes; reference/profile as in the adjacent mouse records.
+The first native call resolves to SEG24.Proc24_0797 at `24:0x0797`.
+Reviewed all 99 callee bytes: two coordinate Words, a stored Pointer,
+and an untyped borrowed record, returning a low-byte flag with twelve
+argument bytes of cleanup. Reused that canonical declaration. The
+existing TState4 view supplies the pointer at $19C and borrowed inline
+record at $40C; no replacement allocation or helper is introduced.
+A nonzero result refreshes the stored control through the independently
+verified TControl.Refresh helper. SEG24's actual helper body remains
+a separately unrecovered dependency.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x3214
+--source .scratch/3214.pas --tag g03-3214
+--call 'TProbe(nil).Candidate(nil,0,0,0,0)' --dcc-args='-$S-'`:
+20/20 shapes, F1 1.00, raw prefix 29/56; positional audit 48/56 raw
+bytes, only the two direct call operands differing. Locked full build
+and 32 recovered-form tests pass. Receipts: `.scratch/3214-identity.json`,
+`.scratch/3214-probe.log`, `.scratch/3214-build.log`. No stored verdict
+claimed. Next: recover SEG24.Proc24_0797 before asserting live hit behavior.
