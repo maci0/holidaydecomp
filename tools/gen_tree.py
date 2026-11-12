@@ -12229,11 +12229,40 @@ end;""",
             'shape only: 665 instructions, 82 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc16_1B24(A0, A1: Word);',
-            """procedure Proc16_1B24;
+            'procedure Proc16_1B24(A0: Pointer);',
+            """procedure Proc16_1B24(A0: Pointer);
+type
+  TMenu16 = packed record
+    Pad0: array[0..$17F] of Byte;
+    Components: array[0..14] of TObject;
+    Pad1BC: array[$1BC..$735] of Byte;
+    F736: TObject;
+  end;
+  PMenu16 = ^TMenu16;
+var
+  Blocks: Pointer absolute Pad1826;
+  Entries: Pointer absolute G6FC0;
 begin
+  FreeMem(Blocks, $B00);
+  FreeMem(Entries, $7D4);
+  PMenu16(A0)^.Components[0].Free;
+  PMenu16(A0)^.Components[1].Free;
+  PMenu16(A0)^.Components[2].Free;
+  PMenu16(A0)^.Components[3].Free;
+  PMenu16(A0)^.Components[4].Free;
+  PMenu16(A0)^.Components[5].Free;
+  PMenu16(A0)^.Components[6].Free;
+  PMenu16(A0)^.Components[7].Free;
+  PMenu16(A0)^.Components[8].Free;
+  PMenu16(A0)^.Components[9].Free;
+  PMenu16(A0)^.Components[10].Free;
+  PMenu16(A0)^.Components[11].Free;
+  PMenu16(A0)^.Components[12].Free;
+  PMenu16(A0)^.Components[13].Free;
+  PMenu16(A0)^.Components[14].Free;
+  PMenu16(A0)^.F736.Free;
 end;""",
-            'shape only: 92 instructions, 18 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 16:1b24: two FreeMem blocks b00/7d4 followed by fifteen TObject.Free component fields180..1b8 and field736, explicit unrolled order, pointer receiver and far ret4; complete279-byte applied-source probe agrees outside four DS operands and eighteen direct far calls; four global words checked relative to G6FBA; native27-byte TObject.Free literally present in probes; generated far binding checked',
         ),
         (
             'procedure Proc16_1C3B(A0, A1, A2, A3, A4, A5, A6, A7: Word);',

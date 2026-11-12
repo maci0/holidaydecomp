@@ -545,3 +545,25 @@ in both freshly compiled S- probe contexts, with no operand exclusions.
 This is probe equality, not a raw linked placement claim or managed verdict.
 The no-op and generated-interface tests pass; locked full build succeeds
 with the expected whole-image NE mismatch.
+
+## 2026-11-12: menu release at 16:1B24
+
+**Candidate, complete 279 bytes.** Two dynamic blocks at $6FBA/$6FC0 are
+freed with sizes $B00/$7D4, followed by fifteen object fields $180..$1B8
+and field $736 in their original order. The native receiver is a four-byte
+pointer at BP+6. No existing caller referenced the old two-Word source
+prototype, so it is now correctly typed as Pointer before recovering 02BC.
+
+All eighteen relocation-chain calls resolve to System: two $019C FreeMem
+wrappers and sixteen $20C4 TObject.Free wrappers. The former's complete
+32-byte wrapper was reviewed through its allocator call and error branch.
+The latter's complete 27 bytes perform a nil gate and destructor dispatch
+at VMT-4; all 27 bytes also occur literally in the freshly compiled stock
+TObject.Free probes. These are API/provider evidence for the source calls.
+
+The applied-source retained-probe check agrees across all 279 bytes except
+four DS operands and eighteen direct far calls, and verifies each global
+word relative to G6FBA. All sizes, component offsets, unrolled order and
+far cleanup remain literal. Tests `-k menu_release -k generated_interfaces`
+pass; the locked full build succeeds with the expected NE mismatch.
+No raw placement claim or managed verdict was assigned.

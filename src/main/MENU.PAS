@@ -55,7 +55,7 @@ procedure Proc16_0E92(A0: Pointer);
 procedure Proc16_0EA8(A0, A1: Word);
 procedure Proc16_1141(A0, A1: Word);
 procedure Proc16_145F(A0, A1: Word);
-procedure Proc16_1B24(A0, A1: Word);
+procedure Proc16_1B24(A0: Pointer);
 procedure Proc16_1C3B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc16_1E54(A0, A1, A2, A3, A4, A5, A6: Word);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
@@ -230,8 +230,37 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00101b24 }
-procedure Proc16_1B24;
+procedure Proc16_1B24(A0: Pointer);
+type
+  TMenu16 = packed record
+    Pad0: array[0..$17F] of Byte;
+    Components: array[0..14] of TObject;
+    Pad1BC: array[$1BC..$735] of Byte;
+    F736: TObject;
+  end;
+  PMenu16 = ^TMenu16;
+var
+  Blocks: Pointer absolute Pad1826;
+  Entries: Pointer absolute G6FC0;
 begin
+  FreeMem(Blocks, $B00);
+  FreeMem(Entries, $7D4);
+  PMenu16(A0)^.Components[0].Free;
+  PMenu16(A0)^.Components[1].Free;
+  PMenu16(A0)^.Components[2].Free;
+  PMenu16(A0)^.Components[3].Free;
+  PMenu16(A0)^.Components[4].Free;
+  PMenu16(A0)^.Components[5].Free;
+  PMenu16(A0)^.Components[6].Free;
+  PMenu16(A0)^.Components[7].Free;
+  PMenu16(A0)^.Components[8].Free;
+  PMenu16(A0)^.Components[9].Free;
+  PMenu16(A0)^.Components[10].Free;
+  PMenu16(A0)^.Components[11].Free;
+  PMenu16(A0)^.Components[12].Free;
+  PMenu16(A0)^.Components[13].Free;
+  PMenu16(A0)^.Components[14].Free;
+  PMenu16(A0)^.F736.Free;
 end;
 
 procedure Proc16_1C3B;
