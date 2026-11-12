@@ -7218,8 +7218,35 @@ end;
         (
             'procedure Proc9_2ED8;',
             """procedure Proc9_2ED8;
+{$I-}
+type
+  PString9 = ^string;
+  TRows9 = array[0..126, 0..7] of Word;
+  PRows9 = ^TRows9;
+var
+  I: Integer;
+  J: ShortInt;
+  F: Text;
+  S: string;
+  Rows: PRows9 absolute MAP.Sel10Board;
 begin
-end;""",
+  Assign(F, PString9(@MAP.G4DE2)^ + 'HausNr.dat');
+  Reset(F);
+  for I := 0 to 126 do
+  begin
+    if not Eof(F) then
+      ReadLn(F, S)
+    else
+      Halt(0);
+    for J := 0 to 7 do
+    begin
+      Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
+end;
+{$I+}""",
             'shape only: 83 instructions, 12 call(s), absolute address means it is not expressible',
         ),
         (

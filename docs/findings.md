@@ -396,3 +396,16 @@ raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
 below for semantics and the operand limits. This does not establish main-image
 linkage or a managed byte-match verdict.
+
+### 2026-11-12: HAUS 2ed8
+
+Recovered the HausNr.dat loader at `9:2ed8` (216 bytes), including its
+fatal EOF path. The first probe incorrectly reused Hauspos's nonfatal EOF
+handling and was rejected at 42/83 positional instruction agreement. The
+native branch at `9:2f40` calls System Halt with AX=0. The corrected source
+and probe preserve it. `tools/byte_match.py --target 9:0x2ed8 --source
+.scratch/g08-2ed8.pas --tag g08-2ed8-fixed` measured 83/83 instruction
+shapes, 17/216 raw prefix bytes and zero raw exact occurrences. Locked
+whole-project build and house regressions passed. The same native review
+established fatal EOF for gfxpos, straspos and Flusspos; grounpos and groundNr
+retain the last line on EOF. No main-image linkage or stored verdict is claimed.

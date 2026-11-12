@@ -31,7 +31,9 @@ class NativeRecoveryTest(unittest.TestCase):
                           if op.startswith(('byte ptr [bp - 3],', 'word ptr [bp - 4],')))
             self.assertIn(f'for I := 0 to {row} do', body)
             self.assertIn(f'for J := 0 to {column} do', body)
-            self.assertIn('if not Eof(F) then\n      ReadLn(F, S);', body)
+            self.assertIn('if not Eof(F) then\n      ReadLn(F, S)', body)
+            native_halt = any(ins.mnemonic == 'lcall' and ins.op_str.endswith(', 0x93') for ins in instructions)
+            self.assertEqual('Halt(0);' in body, native_halt)
             self.assertIn('StrToInt(Copy(S, 1, 5))', body)
             self.assertIn('Delete(S, 1, 5);', body)
 
