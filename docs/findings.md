@@ -1067,3 +1067,21 @@ seven calls plus complete MinLong/MaxLong (58 bytes each) and position setter
 regression resolves the published callback and repeats those checks against
 the actual linked helpers. Whole build succeeds and differs; all 56 focused
 checks and lint pass. No linked or stored EXACT claim.
+
+## 2026-11-13: nearby sound-event placement 20:10C6
+
+Native 20:0x10C6 (168 bytes, same reference hash/profile) makes five attempts
+to find nearby coordinates through 2:20E0, chooses event 32/33 using Random(2),
+and increments the DS:551C byte grid on successful placement. Complete callee
+2:20E0 (325 bytes) establishes its five signed words, two far output references
+and FFFF failure result. Complete 17:2C04 (55 bytes) returns Boolean in AL,
+consumes five words and tests its 7040 result against FFFF; its current shared
+procedure declaration discards AL. Two short bridges save AL in an already-dead
+coordinate output, without changing the six-byte frame or adding roots/storage.
+The outputs are overwritten by the next successful search before reuse.
+`.scratch/10c6-probe` measures 178 versus 168 bytes, 64/62 instructions,
+F1 0.9524, no raw occurrence. `.scratch/check10c6.py` verifies all 62 native
+instructions and branch targets after the two five-byte spill/test bridges.
+Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+repair the shared Boolean declaration at integration to remove the ten bytes.
+No linked or stored EXACT claim.

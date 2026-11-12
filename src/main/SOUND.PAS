@@ -469,8 +469,33 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001410c6 }
-procedure Proc20_10C6;
+procedure Proc20_10C6(Y, X: Integer);
+var
+  TargetY, TargetX, I: Integer;
 begin
+  for I := 1 to 5 do
+    if Proc2_20E0(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then
+      case Random(2) of
+        0:
+          begin
+            Proc17_2C04(Y, X, TargetY, TargetX, $20);
+            { shortcut: capture the shared Boolean result in a dead output until its owner returns Boolean. }
+            asm
+              mov byte ptr TargetX, al
+            end;
+            if Byte(TargetX) <> 0 then
+              Inc(MapTile1^[X, Y]);
+          end;
+        1:
+          begin
+            Proc17_2C04(Y, X, TargetY, TargetX, $21);
+            asm
+              mov byte ptr TargetX, al
+            end;
+            if Byte(TargetX) <> 0 then
+              Inc(MapTile1^[X, Y]);
+          end;
+      end;
 end;
 {$F+}
 
