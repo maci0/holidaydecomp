@@ -382,3 +382,7 @@ Recovered NSScrollBildMouseUp's two arrow restores, drag state clears and timer 
 ## 2026-11-13 - horizontal scrollbar release
 
 Recovered WOScrollBildMouseUp's independent arrow restoration, flag clears and repeat Tag reset through established storage and VCL/GDI bindings. Probe: 295B, 101/101 shapes, 245/295 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; live interaction remains unverified.
+
+## 2026-11-13 - vertical scrollbar press
+
+Recovered NSScrollBildMouseDown's arrow/page/thumb branches, exact Shift gate, typed grab offset and repeat tags through established bitmap owners and movement callees. Probe: 528B, 182/182 shapes, 444/528 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; live dragging and remaining movement dependencies remain unverified.

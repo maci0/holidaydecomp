@@ -1566,7 +1566,52 @@ end;
 
 { ADDRESS: MAIN 0x00040d92 }
 procedure THauptschirm.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PState0D92 = ^TState4;
+  PInteger0D92 = ^Integer;
+  PLongInt0D92 = ^LongInt;
+  PPointer0D92 = ^Pointer;
+var Src, Dest: Word;
 begin
+  if Shift = [ssLeft] then
+  begin
+    if Y <= 16 then
+    begin
+      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
+      Dest := NSScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      UnrecoveredState[$18] := 1;
+      NSScrollbild.Refresh;
+      Proc4_0CF7(-1, PState0D92(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 1;
+    end
+    else if NSScrollbild.Height - 16 <= Y then
+    begin
+      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$42])^).Canvas.Handle;
+      Dest := NSScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
+      UnrecoveredState[$19] := 1;
+      NSScrollbild.Refresh;
+      Proc4_0CF7(1, PState0D92(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 4;
+    end
+    else if LongInt(Y) < Proc4_0B38(PState0D92(Self)^) then
+    begin
+      Proc4_0CF7(-16, PState0D92(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 2;
+    end
+    else if LongInt(Y) > Proc4_0B38(PState0D92(Self)^) + 15 then
+    begin
+      Proc4_0CF7(16, PState0D92(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 3;
+    end
+    else
+    begin
+      PInteger0D92(@UnrecoveredState[2])^ := LongInt(Y) - Proc4_0B38(PState0D92(Self)^);
+      UnrecoveredState[$15] := 1;
+      PLongInt0D92(@UnrecoveredState[$10])^ := Y - PInteger0D92(@UnrecoveredState[2])^;
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00040fa2 }

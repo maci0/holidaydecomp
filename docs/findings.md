@@ -1727,3 +1727,24 @@ Probe `.scratch/181f/PROGRAM.DPR`: 295B, 101/101 shapes, 245/295 raw
 bytes; strict DS/call-only comparison passes (`181f-identity.json`).
 Locked whole-program build/NE comparison and 51 recovered-form checks
 pass before commit. No raw verdict or live mouse interaction claimed.
+
+## 2026-11-13 - DATWIN 4:0D92 vertical scrollbar press
+
+Recovered exact Shift=[ssLeft] gate, upper/lower arrow drawing and flags,
+unit/page movement, repeat Tags 1/4/2/3 and thumb grab state. Page steps
+are sixteen; comparisons against the LongInt position retain signed
+promotion. The grab offset truncates the LongInt difference to Integer,
+then the previous drag coordinate stores an Integer subtraction widened
+to LongInt. Private-array views preserve fields $1BA/$1C8 and $1CD.
+
+Up/down bitmap cells $6022/$6026 borrow existing Pad5FE4[$3E]/[$42].
+The position getter 4:0B38 (188B) and delta wrapper 4:0CF7 were read in
+full; direct Canvas/Handle/GDI/Refresh calls reuse their complete audits.
+All physical mouse-event parameters and the two-Word HDC frame remain.
+
+Probe `.scratch/0d92/PROGRAM.DPR`: 528B, 182/182 shapes, 444/528 raw
+bytes; strict comparison leaves only DS/call operands different
+(`0d92-identity.json`). All flags, arithmetic, field offsets and branch
+bytes are checked without masking. Locked build/NE comparison and 51
+recovered-form checks pass before commit. No raw verdict or live dragging
+claimed; existing delta-wrapper dependencies still limit live behavior.

@@ -2372,13 +2372,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00040d92"]
 size = 528
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THauptschirm.NSScrollBildMouseDown"
 file = "src/main/DATWIN.PAS"
 symbol = "THauptschirm.NSScrollBildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:11:06+00:00"
 
 ["MAIN.0x00040fa2"]
 size = 276
