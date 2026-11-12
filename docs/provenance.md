@@ -208,3 +208,7 @@ Recovered actual Tumenuform.BildMouseMove/BildMouseUp bindings as207/354-byte ca
 ## 2026-11-13 - recover selector repaint and published press behavior
 
 Recovered MENU0BFB as666 versus native656 with its actual Byte-to-String label contract, all five globals, underscore prefix, near cleanup and ten-byte callback gap checked. Recovered actual BildMouseDown as616 versus native537, preserving selection, DS press dispatch, dragging and double-click height behavior. Full rebuilt-entry checks bind its actual666-byte repaint target; all three mouse handlers, repaint, conventions and sixteen form checks pass together. Whole builds succeed with expected NE inequality; no raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover menu keyboard and real hide provider
+
+Bound MENU0E92 to actual TForm.Hide, checking its17-byte wrapper and19-byte stock provider. Recovered published FormKeyDown as730 versus native647 with the full83-byte dispatch/branch gap, four globals, actual near repaint and58-byte minimum provider checked. Fresh full-body probes and rebuilt published entries pass; all three mouse handlers and sixteen form checks remain passing. No raw linked equality or new byte verdict is claimed.

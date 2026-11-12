@@ -1530,3 +1530,27 @@ actual relocation resolves to the reviewed19-byte Forms30:56CE provider,
 including its literal false visibility argument. This distinguishes Hide
 from the similar Show wrapper without inventing a provider. Whole build
 succeeds with expected NE inequality. No raw linked match is claimed.
+
+## 2026-11-13: published menu keyboard handler at 16:202B
+
+Recovered the actual FormKeyDown binding and removed its unused free
+alias. Preserve shift gating, Escape/Space hide, reset and +/- actions,
+skipping mode7 during left/right cycling, up/down selection and scroll
+updates, Return dispatch and Alt-F4's Key=$FF write. Up/down redraw takes
+the selected index, as native bytes require. The global menu scroll
+receiver remains distinct from Self. Index-minus11 and limit-minus11
+subtract at sixteen bits before LongInt conversion.
+
+Dispatch views add the evidenced action+$8 and update+$14 slots while
+preserving36-byte view and278-byte item stride. Four item views add52
+code bytes, two global descriptor views add28 and a widened branch adds3:
+the retained730-byte body versus native647 is checked completely outside
+four global cells and fourteen direct far-call operands. All six near
+calls bind the real repaint provider; every DS operand is anchored and
+all BP/ES fields, shift flags, key constants and branch targets stay
+literal. The rebuilt published entry also checks the actual17-byte Hide
+wrapper and literal58-byte signed LongInt minimum provider. Both fresh
+probe contexts and rebuilt entry pass. The three mouse handlers still
+pass after the shared view change; sixteen form checks and23 snapshots
+pass. Whole build succeeds with expected NE inequality; no raw linked
+match or managed verdict is claimed.

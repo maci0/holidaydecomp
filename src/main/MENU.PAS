@@ -13,7 +13,11 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
   TDisp16 = packed record
-    Pad: array[0..$1B] of Byte;
+    Pad0: array[0..7] of Byte;
+    Action: procedure(Data:Pointer);
+    PadC: array[0..7]of Byte;
+    Update: procedure(Control,Data:Pointer);
+    Pad18: array[0..3]of Byte;
     Press: function(A0, A1: Word; A2, A3: Pointer): Boolean;
     Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;
   end;
@@ -60,7 +64,6 @@ procedure Proc16_1B24(A0: Pointer);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Far22C6(var A0);
 procedure Far17E1(A0: Word; A1: Pointer);
-procedure Proc16_202B(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Far3199(A0, A1: Byte);
 procedure Proc16_2831(A0, A1: Word);
 function Proc16_29D8(A0, A1: Word): Boolean;
@@ -398,10 +401,6 @@ begin
 end;
 
 procedure Far17E1(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Proc16_202B;
 begin
 end;
 
@@ -898,7 +897,86 @@ end;
 
 { ADDRESS: MAIN 0x0010202b }
 procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+type
+  TScroll16 = packed record
+    Pad: array[0..$765]of Byte;
+    Value:LongInt;
+  end;
+  PScroll16 = ^TScroll16;
+  TDispatchOffset16 = packed record
+    Pad:array[0..8]of Byte;
+    Value:Word;
+  end;
+  PDispatchOffset16 = ^TDispatchOffset16;
+var
+  Menu:Pointer absolute G6FB4;
+  Mode:Integer absolute G6FB8;
+  Index:Integer absolute G6FBE;
+  Limit:Integer absolute G6FC4;
 begin
+  if (Shift = []) or (Shift = [ssShift]) then
+    case Key of
+      $1B,$20: Proc16_0E92(@POuter16(Self)^);
+      $52: begin
+        PDisp16(Ptr(DSeg,POuter16(Self)^.Items[0].Disp))^.Action(@POuter16(Self)^.Items[0]);
+        TControl(POuter16(Self)^.F17C).Refresh;
+      end;
+      $25: begin
+        if Mode=0 then Mode:=11 else Dec(Mode);
+        if Mode=7 then Mode:=6;
+        Proc16_0BFB(Mode);
+        TControl(POuter16(Self)^.F17C).Refresh;
+      end;
+      $27: begin
+        if Mode=11 then Mode:=0 else Inc(Mode);
+        if Mode=7 then Mode:=8;
+        Proc16_0BFB(Mode);
+        TControl(POuter16(Self)^.F17C).Refresh;
+      end;
+      $26: begin
+        if Index>0 then Dec(Index);
+        Proc16_0BFB(Mode);
+        if LongInt(Index)>PScroll16(Menu)^.Value then
+        begin
+          PScroll16(Menu)^.Value:=Proc6_0F53(LongInt(Index),LongInt(Limit-11));
+          PDisp16(Ptr(DSeg,PDispatchOffset16(@POuter16(Menu)^.Obj73A)^.Value))^.Update(
+            POuter16(Menu)^.F17C,@POuter16(Menu)^.Obj73A);
+        end;
+        Proc16_02D9(Index);
+        TControl(POuter16(Self)^.F17C).Refresh;
+      end;
+      $28: begin
+        if Index<Limit then Inc(Index);
+        Proc16_0BFB(Mode);
+        if Index>=11 then
+        begin
+          PScroll16(Menu)^.Value:=Proc6_0F53(LongInt(Index-11),LongInt(Limit));
+          PDisp16(Ptr(DSeg,PDispatchOffset16(@POuter16(Menu)^.Obj73A)^.Value))^.Update(
+            POuter16(Menu)^.F17C,@POuter16(Menu)^.Obj73A);
+        end;
+        Proc16_02D9(Index);
+        TControl(POuter16(Self)^.F17C).Refresh;
+      end;
+      $BB,$6B: begin
+        PDisp16(Ptr(DSeg,POuter16(Self)^.Items[3].Disp))^.Action(@POuter16(Self)^.Items[3]);
+        Proc16_0BFB(Mode);
+        TControl(POuter16(Self)^.F17C).Refresh;
+      end;
+      $BD,$6D: begin
+        PDisp16(Ptr(DSeg,POuter16(Self)^.Items[2].Disp))^.Action(@POuter16(Self)^.Items[2]);
+        Proc16_0BFB(Mode);
+        TControl(POuter16(Self)^.F17C).Refresh;
+      end;
+      $0D: begin
+        PDisp16(Ptr(DSeg,POuter16(Self)^.Items[1].Disp))^.Action(@POuter16(Self)^.Items[1]);
+        TControl(POuter16(Self)^.F17C).Refresh;
+      end;
+    end
+  else if (Shift=[ssAlt]) and (Key=$73) then
+  begin
+    Key:=$FF;
+    Proc16_0E92(@POuter16(Self)^);
+  end;
 end;
 { Synthetic CallersInit16 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
