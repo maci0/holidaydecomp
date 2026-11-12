@@ -10,6 +10,8 @@ interface
 
 uses Classes;
 
+type
+  TLinePoint15 = packed record X,Y:SmallInt;end;
 procedure Forward15(A, B, C: Byte);
 procedure Proc15_0002(Day: SmallInt);
 function Proc15_014C(A0: Byte): LongInt;
@@ -31,7 +33,7 @@ procedure Proc15_17A0(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var Cou
 function Proc15_1995(A0, A1: SmallInt): Pointer;
 procedure Proc15_1D21(X, Y: Integer; Kind, Actor, Code: Byte; Amount: LongInt);
 procedure Proc15_203D(P: Pointer);
-procedure Proc15_2396(A0, A1, A2, A3, A4, A5, A6: Word);
+function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TLinePoint15;Actor:Byte):Boolean;
 procedure Proc15_280B(A0: Pointer; A1: Byte);
 procedure Proc15_3271;
 procedure Proc15_33C6;
@@ -1028,8 +1030,64 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f2396 }
-procedure Proc15_2396;
+function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TLinePoint15;Actor:Byte):Boolean;
+type
+ PByte=^Byte;
+ TWords=packed record Lo,Hi:Word;end;
+ TDraw=function(Actor,R1,C1,R2,C2:Byte;var R,C:Byte;var Count:LongInt):Boolean;
+ TSlot=packed record case Byte of 0:(Call:TDraw);1:(Code:Pointer);end;
+ TQuota=packed record Pad:array[0..3]of Byte;Rate:LongInt;end;
+ TKindSet=packed record Pad:array[0..$6D]of Byte;Values:DataVal.TByteSet;end;
+var R,C:Byte;Cost,Count:LongInt;Slot:TSlot;Words:TWords absolute Cost;
+ Quota:TQuota absolute MAP.Pad64EA;
+ SetKinds:TKindSet absolute DataVal.PadData1200_018A;
 begin
+ Proc15_2396:=False;
+ Slot.Code:=@MENU.Proc16_3216;
+ if GFX.Proc6_1FC2(C1,R1) and GFX.Proc6_1FC2(C2,R2) then
+ begin
+  if (Actor=1) and
+   (Quota.Rate*GFX.Proc6_0F19(GFX.Proc6_0F19(C1,
+     C2)-GFX.Proc6_0F53(C1,
+     C2)+1,
+     GFX.Proc6_0F19(R1,
+     R2)-GFX.Proc6_0F53(R1,
+     R2)+1)>Proc15_0191(1)) then
+  begin GFX.Proc6_232D($E);MAP.G634C:=0;end
+  else
+   if Slot.Call(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
+   begin
+    Proc15_2396:=True;
+    Proc15_2178(R1,C1,R,C);
+    UEBERMAP.Proc23_15F4(R1,C1,R,C,@PByte(MAP.G723A)^);
+    DARSTELL.Proc10_264D(SmallInt(GFX.Proc6_0F53(R1,
+     R)-1),
+     SmallInt(GFX.Proc6_0F53(C1,
+     C)-1),
+     SmallInt(GFX.Proc6_0F19(R1,
+     R)+1),
+     SmallInt(GFX.Proc6_0F19(C1,
+     C)+1));
+    Cost:=Quota.Rate*Count;
+    Proc15_01E7(-Cost,Actor);
+    if Actor=1 then
+    begin
+     GELD.Proc14_1419($6A,-Cost,GELD.PFar14L(@PByte(MAP.G6F04)^));
+     GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+     ANIM.Proc17_0153(C2,R2,Words.Hi,Words.Lo);
+    end;
+   end
+   else if Actor=1 then
+    if (MAP.MapTileMid^[R1,C1]<>$FF) and (MAP.MapTileMid^[R1,C1]<>$B) and (MAP.MapTileMid^[R1,C1]<>$34) then
+     GFX.Proc6_235A(C1,R1)
+    else if (MAP.MapTileA^[R1,
+     C1]>=$37) and (MAP.MapTileA^[R1,
+     C1]<=$5E) and not(MAP.MapTileA^[R1,
+     C1] in SetKinds.Values) then
+     GFX.Proc6_232D($1F);
+  Point.X:=R;Point.Y:=C;
+ end
+ else MAP.G634C:=0;
 end;
 
 {$F-}

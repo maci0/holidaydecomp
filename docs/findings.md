@@ -1844,3 +1844,34 @@ bytes unchanged. It preserves the 14-byte frame, all output-reference stack
 slots, signed multiply/divide sequence and native branch boundaries. Whole
 build/NE comparison and fourteen focused tests completed; images differ.
 No raw equality, initial-data agreement or complete execution is claimed.
+
+### SEG15 line placement and budget caller
+
+`15:$2396` returns Boolean and takes four signed coordinate words, one
+four-byte coordinate output reference, and one actor Byte (RETF $E). It
+retains both coordinate guards, the actor-one budget check, signed maximum
+extent pricing, drawing, clipped line refresh, overview/redraw order and
+negative balance/finance notifications. Native failure diagnostics and the
+set at $13F8 remain in their original branches. The output coordinate bytes
+remain uninitialized on native paths where drawing never produces them;
+this reconstruction does not silently change that behavior.
+
+The complete `16:$3216` entry reads five Byte values at BP+$1A/$18/$16/$14/
+$12, two byte-output pointers at +$E/+$A, and a LongInt output pointer at +6;
+it returns AL Boolean and RETF $16. A four-byte local function slot invokes
+that existing entry despite its current eleven-Word procedure declaration.
+Money and redraw receivers use the existing canonical declarations. Rate
+is Pad64EA+4. The set view starts at PadData1200_018A+$6E and spans into the
+first 24 Data1400 bytes, within the existing combined storage. No allocation
+or replacement callee is added.
+
+A direct control is 744 bytes/299 instructions with all 610 non-call/global
+bytes unchanged. A focused full-source build emits 754 bytes/303 instructions
+and a 16-byte rather than 12-byte frame. Assert-based mapping accounts for
+all differences: four code-pointer assignments and one indirect call add ten
+code bytes, while every original stack slot, field and branch is unchanged.
+Whole build and fourteen focused tests pass. Broader `make check` ran 144
+tests: the same seven previously reproduced out-of-lane native failures,
+expected generated-status freshness failure and one skip remain; Ruff passes.
+There is no raw match or complete execution claim. The foreign drawing body,
+initial data and placement remain incomplete.
