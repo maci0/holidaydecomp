@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 
 import gen_rebrew_functions
 import gen_status
@@ -17,6 +18,18 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestProject(unittest.TestCase):
+    def test_metadata_refresh_preserves_library_origin(self):
+        original = mock.Mock()
+        original.is_file.return_value = False
+        inventory = [{"va": va, "size": 5, "name": f"func_{va}"} for va in (1, 2)]
+        with mock.patch.object(gen_rebrew_functions, "load_metadata", return_value={
+            ("MAIN", 1): {"kind": "LIBRARY"}
+        }), mock.patch.object(gen_rebrew_functions.gen_tree, "generated_units", return_value=[]), \
+                mock.patch.object(gen_rebrew_functions.gen_tree, "ORIGINAL", original), \
+                mock.patch.object(Path, "read_text", return_value=json.dumps(inventory)):
+            rows = gen_rebrew_functions.rows()
+        self.assertEqual([row["identity"]["kind"] for row in rows], ["LIBRARY", "FUNCTION"])
+
     def test_cleanup_preserves_reconstructed_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
