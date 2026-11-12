@@ -44,6 +44,10 @@ class QualifiedBindingsTests(unittest.TestCase):
         self.assertEqual(row['identity']['symbol'], 'TControl24.Proc24_0002')
         self.assertEqual(row['identity']['name'], 'Proc24_0002')
 
+    def test_empty_destructor_has_implicit_compiler_body(self):
+        self.assertEqual(bindings.body_state("destructor TControl24.Proc24_003E; begin end;"), "candidate")
+        self.assertEqual(bindings.body_state("procedure TControl24.Notify; begin end;"), "empty stub")
+
     def test_duplicate_qualified_owner_is_rejected(self):
         self.definitions.append(self.definitions[0])
         with self.assertRaisesRegex(ValueError, 'duplicate Pascal definition: TList24.Mouse'):

@@ -34,6 +34,9 @@ def layout() -> dict:
 
 def body_state(body: str) -> str:
     text = re.sub(r"\{.*?\}|\(\*.*?\*\)|//[^\n]*", "", body, flags=re.S)
+    # An empty old-object destructor still emits the compiler lifecycle protocol.
+    if re.match(r"\s*destructor\b", text, re.I):
+        return "candidate"
     return "empty stub" if re.search(r"\bbegin\s*end\s*;\s*$", text, re.I) else "candidate"
 
 

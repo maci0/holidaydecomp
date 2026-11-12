@@ -1615,3 +1615,20 @@ stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
 verdict is claimed. Reference SHA-256 remains unchanged.
+
+### Empty destructor source still has lifecycle code
+
+**Source classification only.** The measured root destructor at 24:003E is
+`destructor TControl24.Proc24_003E; begin end;`: Delphi supplies its lifecycle
+protocol. Its complete native and isolated bodies are both15 bytes / six
+instructions, agreeing outside the direct runtime-call operand. The retained
+33-body constructor probe and `validate.py` verify this body and its six-byte
+cleanup; it is not an ordinary empty procedure.
+
+The Pascal metadata reader now treats destructor definitions as candidates,
+while an ordinary empty Notify remains an empty stub. Four focused binding
+regressions pass, and `gen_rebrew_functions.py --check` confirms all1304 current
+rows remain unchanged before ownership migration. A reviewed binding change
+and full source/compiler evidence are still required for the root destructor;
+this reader grants no byte verdict. Probe inputs and complete bytes are in
+`.scratch/g04-ctors-six/results.json` and `CTORS.PAS`.
