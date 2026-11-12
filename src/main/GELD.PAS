@@ -248,7 +248,7 @@ function Far317B(A0: Word): LongInt;
 procedure Proc14_2B11(A0: Byte; var P: TRec300);
 procedure Proc14_2B3A(var P: TRec300);
 procedure Proc14_2BB4(P: Pointer);
-procedure Proc14_2BFA(A0, A1: Word);
+procedure Proc14_2BFA(var P: TRec0DEA);
 procedure Proc14_2E6C(A0, A1: Word);
 procedure Proc14_38D2(var P: TRec38D2);
 procedure FarFFFF(var A0: TRec38D2);
@@ -1069,8 +1069,42 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e2bfa }
-procedure Proc14_2BFA;
+procedure Proc14_2BFA(var P: TRec0DEA);
+type
+  PString14 = ^String;
+  TMenuText14 = array[$1C..$34] of String;
+  PMenuText14 = ^TMenuText14;
+  TCoords14 = array[0..$75, 0..3] of Word;
+  PCoords14 = ^TCoords14;
+var
+  I, J: ShortInt;
+  F: Text;
+  S: String;
 begin
+  {$I-}
+  Assign(F, PString14(@MAP.AuktionTxt)^ + 'Geldmenu.txt');
+  Reset(F);
+  if not Eof(F) then ReadLn(F, S) else Halt(0);
+  for I := $1C to $34 do
+  begin
+    if not Eof(F) then ReadLn(F, S) else Halt(0);
+    PMenuText14(P.F189)^[I] := S;
+  end;
+  ReadLn(F, S);
+  P.F18D^.Str0 := S;
+  Close(F);
+  Assign(F, PString14(@MAP.G4DE2)^ + 'Geldmenu.dat');
+  Reset(F);
+  for I := 0 to $75 do
+  begin
+    if not Eof(F) then ReadLn(F) else Halt(0);
+    for J := 0 to 3 do
+    begin
+      ReadLn(F, PCoords14(P.Items)^[I, J]);
+    end;
+  end;
+  Close(F);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x000e2e6c }

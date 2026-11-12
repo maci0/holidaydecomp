@@ -118,7 +118,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:210A` | 1293 | No strict NE callee identity for call at 14:2138 (`0x2146, 0x57a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:270F` | 440 | No strict NE callee identity for call at 14:2750 (`0xffff, 0x5d9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:28D3` | 485 | The switch uses receiver byte +$188 and pointers at +$189; TRec300 currently pads over +$189. Recover a compatible view of all nine 0DEA arms and the switch table before changing the shared record. |
-| `14:2BFA` | 438 | Fixups resolve runtime calls to segment 33, but receiver pointers at +$189/+$18D and +$692 lack a formal record in this two-Word declaration. Recover the allocation extent and record views before constructor/initialization calls. |
 | `14:2E6C` | 2662 | No strict NE callee identity for call at 14:3178 (`0x318f, 0x191`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:39BF` | 360 | Native dispatch reads receiver +$188 and calls 20E7 with that receiver; current seven-Word signature does not identify which words are pointer/var arguments. Reconcile native pushes with all callers before a dispatch implementation. |
 | `18:0014` | 4667 | No strict NE callee identity for call at 18:00BB (`0x1d9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1172,4 +1171,16 @@ instruction shapes, F1 1.00, 376/376 common prefix and 1 exact
 occurrence(s) in the isolated probe. The strict assertion checks all 376 bytes without exclusions, including every indirect call and branch. Receipt: `.scratch/1ba5-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1ba5-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `c2ed11f7bc41854d118d08c101efb18b1a1138b031b38f3eb024f1202e6777a9`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore finance text and coordinate input (2026-11-13)
+
+**Candidate:** GELD `14:2BFA`, complete 438-byte / 163-instruction
+body. Native unchecked Text I/O reads one header, 25 Strings at signed indices 28..52, one final String, and 118 coordinate records with four Words. Standard ReadLn preserves the integer-reader hidden file-pointer protocol; its full 95-byte reader/scanner is separately checked. Canonical root storage and pointer fields are reused, and both filenames are checked against native literals. The sole pointer argument is now typed as a var finance record, retaining RETF 4.
+`uv run --frozen python tools/byte_match.py --target 14:0x2bfa
+--source .scratch/g05-2bfa.pas --tag g05-2bfa` measures 163/163
+instruction shapes, F1 1.00, 17/438 common prefix and 0 exact
+occurrence(s) in the isolated probe. The strict assertion checks every byte except direct call operands, the two mapped root addresses and two separately content-checked filename addresses. It also checks the 83 non-address bytes of the actual stock integer reader and scanner. Receipt: `.scratch/2bfa-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2bfa-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `feb2ce6baf8a98b722c5602261cca640994784938fd476fe34a6780dab69df12`.
 This is a candidate body, not raw linked equality.

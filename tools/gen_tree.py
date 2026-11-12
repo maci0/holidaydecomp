@@ -11444,11 +11444,45 @@ end;""",
             'hand-written: native call order and operand identities verified; measurements in docs/findings.md',
         ),
         (
-            'procedure Proc14_2BFA(A0, A1: Word);',
-            """procedure Proc14_2BFA;
+            'procedure Proc14_2BFA(var P: TRec0DEA);',
+            """procedure Proc14_2BFA(var P: TRec0DEA);
+type
+  PString14 = ^String;
+  TMenuText14 = array[$1C..$34] of String;
+  PMenuText14 = ^TMenuText14;
+  TCoords14 = array[0..$75, 0..3] of Word;
+  PCoords14 = ^TCoords14;
+var
+  I, J: ShortInt;
+  F: Text;
+  S: String;
 begin
+  {$I-}
+  Assign(F, PString14(@MAP.AuktionTxt)^ + 'Geldmenu.txt');
+  Reset(F);
+  if not Eof(F) then ReadLn(F, S) else Halt(0);
+  for I := $1C to $34 do
+  begin
+    if not Eof(F) then ReadLn(F, S) else Halt(0);
+    PMenuText14(P.F189)^[I] := S;
+  end;
+  ReadLn(F, S);
+  P.F18D^.Str0 := S;
+  Close(F);
+  Assign(F, PString14(@MAP.G4DE2)^ + 'Geldmenu.dat');
+  Reset(F);
+  for I := 0 to $75 do
+  begin
+    if not Eof(F) then ReadLn(F) else Halt(0);
+    for J := 0 to 3 do
+    begin
+      ReadLn(F, PCoords14(P.Items)^[I, J]);
+    end;
+  end;
+  Close(F);
+  {$I+}
 end;""",
-            'shape only: 163 instructions, 27 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: native finance text and coordinate file loading, unchecked I/O and signed byte loop indices; full measurement in docs/findings.md',
         ),
         (
             'procedure Proc14_2E6C(A0, A1: Word);',
