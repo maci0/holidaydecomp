@@ -370,8 +370,7 @@ end;
 { ADDRESS: MAIN 0x00080fb0 }
 procedure Proc8_0FB0;
 begin
-  PWord8(@MAP.Pad6600[10])^ := 0;
-  PWord8(@MAP.Pad6600[12])^ := 0;
+  PHead8(@MAP.Pad6600[10])^ := nil;
 end;
 {$F+}
 

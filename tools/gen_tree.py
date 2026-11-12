@@ -6157,8 +6157,7 @@ end;""",
             'procedure Proc8_0FB0;',
             """procedure Proc8_0FB0;
 begin
-  PWord8(@MAP.Pad6600[10])^ := 0;
-  PWord8(@MAP.Pad6600[12])^ := 0;
+  PHead8(@MAP.Pad6600[10])^ := nil;
 end;""",
             'shape only: 7 instructions, 0 call(s), absolute address means it is not expressible, near',
         ),
