@@ -1517,3 +1517,35 @@ blocked body, not a measured mismatch.
 repair, verify that the owning unit exports both complete 256-byte ranges,
 then implement Assign/Rewrite/BlockWrite/THINTERG/BlockWrite/Close with the
 native I/O checking setting and measure the complete 129-byte procedure.
+
+## 2026-11-13: track selector 12:02b7 blocked by absent name table
+
+**Claim and confidence:** native extent 12:$02b7..$044f (408 bytes), same
+reference SHA-256 as the map-writer receipt. Source remains the empty
+Proc12_02B7(N: Word; var Flag: Byte) in tools/gen_tree.py/src/main/OPTION.PAS
+at 98935f3; the near ret6 prototype and seven wrappers are already verified.
+Compiler remains the pinned Delphi 1 Win16 profile. No body match is claimed.
+
+**Evidence:** cached `tools/show_body.py 12:0x02b7` and the complete own
+bodies of SEG24 24:$06fe (39 bytes, retf8) and MPlayer 25:$1ee2, $28b5,
+$1b18, $1810, $1c10 establish deselection and media contracts. The first
+three media calls issue MCI_STOP ($808), MCI_SEEK ($80d, start flag $100)
+and MCI_CLOSE ($804), respectively; all take one receiver and retf4.
+The native builds FileName from logical $4f06 plus a string at
+$31d6 + (N - 1) * 13, then opens/plays when logical $5b is nonzero.
+The selector's seven native callers pass N=1..7. The enabled bytes
+$6ef2..$6ef8 and selected Word $6efa are already bound to MAP.Pad1751.
+When disabled it writes zero to the caller's flag; that path is resolved.
+Receipts: .scratch/12-2b7-native.asm and remaining-callee-bodies.json.
+
+**Interpretation:** the seven string[12] rows occupy exactly 91 bytes at
+logical $31d6..$3231. This lies outside the current encoded-data DATAVAL
+extent $2d79 and has no existing MAP allocation. A fabricated filename
+list or absolute address in the rebuilt DS would conceal the missing owner.
+The control and player signatures are not blockers. The logical-DGROUP
+loader/data repair is separately owned; no out-of-lane unit is modified.
+
+**Next action:** after that repair, verify/export the complete 91-byte
+initialized table from its owner, implement the seven deselections and
+stop/seek/close/filename/open/play path, then compare this complete near
+procedure with its native 408 bytes. No executable candidate was retained.
