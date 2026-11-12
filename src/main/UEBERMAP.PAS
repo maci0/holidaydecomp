@@ -272,7 +272,7 @@ procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_303E(A0: ShortInt; var A1: TOver23);
 procedure Proc23_31F8(var A0; A1: ShortInt; var A2; var A3: TOver23);
 procedure Proc23_3363(Image: TImage; Mode: ShortInt; var Obj: TOver23);
-procedure Proc23_346A(A0: PPtr23; A1: ShortInt; A2: PPtr23; A3: POver23);
+procedure Proc23_346A(var Image; Mode: ShortInt; var Bitmap; var Obj: TOver23);
 procedure Proc23_3553(A0: Pointer);
 procedure Proc23_37F5(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_39B1(Sender: TObject; A1: Byte; A2, A3: Integer; A4: POver23);
@@ -1368,16 +1368,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017346a }
-procedure Proc23_346A(A0: PPtr23; A1: ShortInt; A2: PPtr23; A3: POver23);
+procedure Proc23_346A;
 var
-  T1, T2: Word;
+  Dest, Src: Word;
 begin
-  T1 := Far1F2E(FarE60(A0^));
-  T2 := Far1F2E(Far56AC(A2^));
-  Far3B41(T1, 0, 0,
-          A3^.F20E^[A3^.F213, A1].W2 - A3^.F20E^[A3^.F213, A1].W0 + 1,
-          A3^.F20E^[A3^.F213, A1].W3 - A3^.F20E^[A3^.F213, A1].W1 + 1,
-          T2, 0, 0, $CC, $20);
+  Dest := TImage(PPtr23(@Image)^).Canvas.Handle;
+  Src := TBitmap(PPtr23(@Bitmap)^).Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, 0,
+    Integer(Obj.F20E^[Obj.F213, Mode].W2) - Integer(Obj.F20E^[Obj.F213, Mode].W0) + 1,
+    Integer(Obj.F20E^[Obj.F213, Mode].W3) - Integer(Obj.F20E^[Obj.F213, Mode].W1) + 1,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00173553 }

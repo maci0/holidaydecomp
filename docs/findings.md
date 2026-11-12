@@ -1753,3 +1753,22 @@ Receipts: `.scratch/3-1B5E.asm`, `.scratch/3-2FA2.asm`,
 unverified.
 Independent `byte_match.py` reports 168/168 agreeing instruction shapes,
 shape F1 1.00 and zero raw occurrences (`.scratch/1b5e-byte-match.log`).
+
+## Overview origin copy providers, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `23:0x346a`,
+233 bytes, dereferences var image and bitmap slots, obtains their stock
+Canvas handles, and copies the inclusive grid-cell extent from (0,0) to
+(0,0). Replaced empty SDK wrappers and retyped the receiver and slot aliases
+without changing their fourteen stack bytes. Updated the sole generated
+initialization root; no other generated callers exist yet.
+
+The actual-body regression preserves all 213 non-call bytes and checks
+all four native Canvas/Handle destinations. Both native and compiled final
+imports resolve to GDI ordinal 34. The shared grid views retain the
+allocator-proven bounds. Full build and targeted regression pass (1.795s).
+Receipts: `.scratch/346a-native.asm`, `.scratch/346a-build.log`,
+`.scratch/346a-test.log`. Whole-image equality and runtime drawing remain
+unverified.
+Independent `byte_match.py` reports 88/88 agreeing instruction shapes,
+shape F1 1.00 and zero raw occurrences (`.scratch/346a-byte-match.log`).
