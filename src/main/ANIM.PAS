@@ -44,6 +44,22 @@ type
     Deltas: array[0..4] of TDirectionDelta17;
     Flag42: Byte;
   end;
+  { Typed span of the existing contiguous logical initialized copy, 3200..361F. }
+  TAnimationMaps17 = packed record
+    Prefix: array[0..$1EF] of Byte;
+    Direction8: array[0..3, 0..7] of Integer;
+    Direction16: array[0..3, 0..15] of Integer;
+    Coordinate3: array[0..3, 0..2] of TDirectionDelta17;
+    Frame40: array[0..3, 0..39] of Integer;
+  end;
+  TSpriteDimensions17 = packed record
+    Height, Width: Integer;
+    Rest: array[0..17] of Byte;
+  end;
+  TSpriteDimensionsArray17 = array[0..682] of TSpriteDimensions17;
+  PSpriteDimensions17 = ^TSpriteDimensionsArray17;
+  TByteFrameGrid17 = packed array[0..39, 0..46, 0..3] of Byte;
+  PByteFrameGrid17 = ^TByteFrameGrid17;
 
 procedure Proc17_0002;
 function Proc17_000C(A0, A1: Word): Byte;
@@ -518,8 +534,24 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114c55 }
-procedure Proc17_4C55;
+procedure Proc17_4C55(A0: Word);
+var
+  Terrain: Integer;
+  Maps: TAnimationMaps17 absolute DataVal.Data3200;
+  HalfHeight: Integer absolute MAP.Pad6FE8;
 begin
+  PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+    PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[A0].W18, Word(PSlotWArr17(Slots)^[A0].L1A), 2]] +
+    $9B + (Integer(PSlotWArr17(Slots)^[A0].B17) - $11) * 8;
+  G6FE6 := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Width div 2;
+  HalfHeight := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Height div 2;
+  PSlotWArr17(Slots)^[A0].W2 := Integer(PByteFrameGrid17(Table)^[Maps.Frame40[DataVal.Pred7c,
+    PSlotWArr17(Slots)^[A0].W18], Word(PSlotWArr17(Slots)^[A0].L1A), 0]) - Integer(G6FE6);
+  PSlotWArr17(Slots)^[A0].W3 := Integer(PByteFrameGrid17(Table)^[Maps.Frame40[DataVal.Pred7c,
+    PSlotWArr17(Slots)^[A0].W18], Word(PSlotWArr17(Slots)^[A0].L1A), 1]) - HalfHeight;
+  Terrain := Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1);
+  if (Terrain = $60) or (Terrain = $61) or (Terrain = $63) or (Terrain = $64) then
+    PSlotWArr17(Slots)^[A0].W3 := PSlotWArr17(Slots)^[A0].W3 - 9;
 end;
 
 { ADDRESS: MAIN 0x00114e18 }

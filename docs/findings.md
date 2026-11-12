@@ -399,3 +399,23 @@ stores182 bytes; its last return-immediate high byte is the evidenced
 zero-filled allocation tail. This is not a182B truncated-function match.
 Locked full build and59 focused checks pass; live file round trips remain
 unverified. Next implement the451B orientation projection.
+
+## 2026-11-13 - ANIM 4C55 logical orientation projection
+
+Added a1056B non-owning typed span over DataVal's existing contiguous
+3200..361F initializer: four8-Word direction banks33F0, four16-Word
+banks3430, four three-pair banks34B0, and four40-Word frame maps34E0.
+Read every logical Word. The full19074B native initializer occurs uniquely
+and raw-identically at offset64 in the rebuilt data segment; all four
+map payloads and cross-chunk continuity are asserted in
+`.scratch/animation-map-owner-identity.json`. Thus the span crosses only
+artificial512B generator chunks, not another storage allocation. No copied
+or zero-filled table was added. Existing loader40x47x4 byte frames and
+683x22B sprite dimensions establish the heap extents.
+
+Recovered4C55's sprite selection, signed dimension halves, remapped frame
+coordinates and four terrain exceptions. Complete68B THINTERG3E0D is its
+only game callee. Probe451B,147/147 shapes,385/451 raw bytes; every byte
+outside proven DS absolute/indexed addresses and its direct call agrees
+(`4c55-probe-identity.json`). Locked full build and59 checks pass.
+No raw linked function or live projection claim. Next recover6EE7.
