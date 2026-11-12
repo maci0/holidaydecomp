@@ -31,7 +31,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0xF37, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x4F64, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x144, 0x75E, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26AE, 0x26C8, 0x2700, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
-                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0x2D9, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0xEA8, 0x1141, 0x145F, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
+                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0x2D9, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0xEA8, 0x1141, 0x145F, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3216, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -456,6 +456,65 @@ class LaneBodiesTest(unittest.TestCase):
                 self.assert_anchor_fields(adapted,[path],0x5307,153,(0x4A84,0x4A86,0x4A88,0x65D6),0x3E9A)
                 checked += 1
         self.assertGreaterEqual(checked,2)
+
+    def test_owner_line_preserves_boolean_outputs_directions_and_callee_bindings(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        raw = native.segments[16].data[0x3216:0x3C3C]
+        instructions = list(decompile.engine().disasm(raw,0))
+        native_records = read_segment_fixups(native.data,native.native.segment_records[16],native.segments[16].data)
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[16] if d.startswith('function Proc16_3216('))
+        source = ROOT/'.scratch/g10-owner-line-test.pas'
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar Pair0056:array[0..1]of Byte;Gap0058:array[0..$54BB]of Byte;G5514:PGrid22;\n Gap5518:array[0..$E2B]of Byte;G6344,G6346:Word;Pad6348:array[0..3]of Byte;\n Pair634C:array[0..1]of Byte;Gap634E:array[0..$CF5]of Byte;Pad7044:array[0..11]of Byte;\n Anchor,Marker:Word;G0056:ShortInt absolute Pair0056;G634C:Byte absolute Pair634C;\nfunction Proc16_2831(A,B:Word):Boolean;begin Marker:=$2831;Proc16_2831:=False;end;\nfunction Proc16_2A82(A,B:Word):Boolean;begin Marker:=$2A82;Proc16_2A82:=False;end;\nprocedure Proc16_2B0C(A,B:Word);begin Marker:=$2B0C;end;\nfunction Proc0_3E0D(A,B:Integer):Integer;begin Marker:=$3E0D;Proc0_3E0D:=0;end;\nfunction Proc0_3E8D(A,B:Integer):Integer;begin Marker:=$3E8D;Proc0_3E8D:=0;end;\nfunction Proc0_3F15(A,B:Integer):Integer;begin Marker:=$3F15;Proc0_3F15:=0;end;\nprocedure Proc20_30B6(A:Word);begin Marker:=$30B6;end;\n{$F-}\nprocedure Proc16_2E6A(A,B:Word);begin Marker:=$2E6A;end;\n{$F+}\n'+body.replace('DataVal.','').replace('SOUND.','')+
+                          '\nprocedure Run;var X,Y:Byte;N:LongInt;B:Boolean;begin B:=Proc16_3216(1,2,3,4,5,X,Y,N);Anchor:=Ofs(G5514);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-owner-line-test','Run;','-$S-')
+        self.assertTrue(probes)
+        identities = {0x2831:(16,4),0x2A82:(16,4),0x2B0C:(16,4),
+                      0x3E0D:(0,4),0x3E8D:(0,4),0x3F15:(0,4),0x30B6:(20,2)}
+        checked = 0
+        for path in probes:
+            built = decompile.Image(path)
+            code = built.segments[0]
+            records = read_segment_fixups(built.data,built.native.segment_records[0],code.data)
+            functions = list(decompile.discover(code))
+            for function in functions:
+                if function.size!=2598:
+                    continue
+                entry = function.offset
+                actual = code.data[entry:entry+2598]
+                others = {i.address:i for i in decompile.engine().disasm(actual,entry)}
+                expected = bytearray(raw)
+                near_count,far_count = 0,0
+                for ins in instructions:
+                    if ins.mnemonic=='call':
+                        self.assertEqual((0x3216+ins.operands[0].imm)&0xFFFF,0x2E6A)
+                        other = others[entry+ins.address]
+                        target = other.operands[0].imm&0xFFFF
+                        helper, = [f for f in functions if f.offset==target]
+                        code_ins = decompile.procedure_body(code,helper)
+                        self.assertTrue(any(i.mnemonic=='mov' and i.operands[-1].type==decompile.capstone.CS_OP_IMM
+                                            and i.operands[-1].imm==0x2E6A for i in code_ins))
+                        self.assertEqual((code_ins[-1].mnemonic,code_ins[-1].operands[0].imm),('ret',4))
+                        expected[ins.address+1:ins.address+3] = other.bytes[1:3]
+                        near_count += 1
+                    elif ins.mnemonic=='lcall':
+                        callee = ins.operands[-1].imm
+                        record = native_records[0x3216+ins.address+3]
+                        self.assertEqual((record.source,record.flags&3,record.target1-1),(2,0,identities[callee][0]))
+                        target = self.ne_pointer_target(code.data,records,entry+ins.address+1)
+                        self.assert_marker_target(built,target,callee,identities[callee][1])
+                        far_count += 1
+                self.assertEqual((near_count,far_count),(4,53))
+                adapted = copy(native)
+                adapted.segments = list(native.segments)
+                adapted.segments[16] = copy(native.segments[16])
+                adapted.segments[16].data = native.segments[16].data[:0x3216]+expected+native.segments[16].data[0x3C3C:]
+                self.assertIn((0,entry),self.body_matches(adapted,built,16,0x3216,2598))
+                self.assert_anchor_fields(adapted,[path],0x3216,2598,(0x56,0x5514,0x6344,0x6346,0x634C,0x704E),0x5514,16)
+                self.assertEqual(actual[-3:],bytes.fromhex('ca1600'))
+                self.assertEqual(actual[:4],bytes.fromhex('c8080000'))
+                checked += 1
+        self.assertEqual(checked,2)
 
     def test_menu_rows_preserve_filters_colors_bars_and_selected_cost(self):
         from rebrew.formats.ne_relocations import read_segment_fixups

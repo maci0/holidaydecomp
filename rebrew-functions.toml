@@ -9388,13 +9388,13 @@ blocker_delta = 0
 
 ["MAIN.0x00103216"]
 size = 2598
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_3216"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_3216"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:52:34+00:00"
 
 ["MAIN.0x00103c3c"]
 size = 49

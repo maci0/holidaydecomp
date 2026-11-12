@@ -1985,3 +1985,29 @@ this routine remains unlinked. No raw linked equality or new verdict is
 claimed. Seventy-seven of78 parallel lane tests passed directly; the one
 error was a shared old fixture name. After splitting its names, both
 related checks pass. The source checks themselves found no new failure.
+
+## 2026-11-13 - ownership line editing returns its native Boolean
+
+MENU16:3216..3C3C emits2598 bytes and1004 instructions, equal to native
+with shape F1 1.00. The former eleven-Word procedure declaration becomes
+its evidenced Boolean function: five Byte values, two var Byte endpoint
+outputs and one var LongInt newly-owned count. The eight-byte frame holds
+the result, Byte X/Y, changed flag and two signed direction Words; far
+ret22 preserves the physical argument extent. No existing source callers
+required a rewrite.
+
+The normal path walks the dominant axis through2831 and updates cells
+through far2B0C; modes2/3 first find a compatible endpoint direction, then
+walk through2A82 and use near2E6A. Each path keeps native terrain/ownership
+guards, endpoint outputs even for skipped cells, Byte wrap behavior and
+counting only previously unowned cells. Owner1 changes trigger sound17;
+G634C and the existing DataVal UI flag are reset in native order.
+
+Own-body receipts establish2A82138/ret4,2B0C862/ret4,2E6A448/near ret4,
+program3F1568/ret4 and SOUND20:30B6143/ret2. Prior2831 and program getter
+receipts are reused. Both probe bodies agree completely outside six
+verified global cells,53 selector-bound direct far calls and four checked
+near-call rebases. All physical callee cleanups and literal branches,
+field widths and result stores are checked. Generated far exposure and
+whole build pass after adding DataVal only to MENU's implementation uses.
+No raw linked equality or new byte verdict is claimed.

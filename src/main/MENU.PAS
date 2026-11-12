@@ -94,7 +94,7 @@ procedure Proc16_2B0C(A0, A1: Word);
 procedure Proc16_302A(A0, A1: Word);
 procedure Proc16_3195;
 procedure Proc16_31ED;
-procedure Proc16_3216(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
+function Proc16_3216(Owner,SX,SY,EX,EY:Byte; var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
 procedure Proc16_3C3C(var A0: File);
 procedure Proc16_3C6D(var A0: File);
 
@@ -114,7 +114,8 @@ type
 
 implementation
 
-uses THINTERG, TDUMMYFO, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs;
+uses THINTERG, TDUMMYFO, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs,
+  DataVal;
 
 procedure TWidgetCalls16.Slot1;
 begin
@@ -1150,9 +1151,225 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00103216 }
-procedure Proc16_3216;
+function Proc16_3216(Owner,SX,SY,EX,EY:Byte;
+  var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
+type
+  TMode16=packed record
+    Pad0:array[0..9]of Byte;
+    Value:Byte;
+  end;
+var
+  X,Y:Byte;
+  Changed:Boolean;
+  StartDirection,EndDirection:Integer;
+  Mode:TMode16 absolute Pad7044;
 begin
+  NewCount:=0;
+  DataVal.G0056:=0;
+  Changed:=False;
+  G6344:=SX;
+  G6346:=SY;
+  if (Mode.Value<>2) and (Mode.Value<>3) then
+  begin
+    if Proc16_2831(SX,SY) then
+    begin
+      X:=SX;
+      Y:=SY;
+      if Abs(EX-SX)>Abs(EY-SY) then
+      begin
+        LastY:=SY;
+        if SX<EX then
+        begin
+          while Proc16_2831(X,Y) and (X<=EX) do
+          begin
+            if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
+              ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+            begin
+              if G5514^[X,Y]=0 then Inc(NewCount);
+              Proc16_2B0C(X,Y);
+              G5514^[X,Y]:=Owner;
+              Changed:=True;
+            end;
+            LastX:=X;
+            Inc(X);
+          end;
+        end
+        else
+        begin
+          while Proc16_2831(X,Y) and (X>=EX) do
+          begin
+            if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
+              ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+            begin
+              if G5514^[X,Y]=0 then Inc(NewCount);
+              Proc16_2B0C(X,Y);
+              G5514^[X,Y]:=Owner;
+              Changed:=True;
+            end;
+            LastX:=X;
+            Dec(X);
+          end;
+        end;
+      end
+      else
+      begin
+        LastX:=SX;
+        if SY<EY then
+        begin
+          while Proc16_2831(X,Y) and (Y<=EY) do
+          begin
+            if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
+              ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+            begin
+              if G5514^[X,Y]=0 then Inc(NewCount);
+              Proc16_2B0C(X,Y);
+              G5514^[X,Y]:=Owner;
+              Changed:=True;
+            end;
+            LastY:=Y;
+            Inc(Y);
+          end;
+        end
+        else
+        begin
+          while Proc16_2831(X,Y) and (Y>=EY) do
+          begin
+            if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
+              ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+            begin
+              if G5514^[X,Y]=0 then Inc(NewCount);
+              Proc16_2B0C(X,Y);
+              G5514^[X,Y]:=Owner;
+              Changed:=True;
+            end;
+            LastY:=Y;
+            Dec(Y);
+          end;
+        end;
+      end;
+    end;
+  end
+  else
+  begin
+    X:=SX;
+    Y:=SY;
+    if Abs(EX-SX)>Abs(EY-SY) then
+    begin
+      if SX<EX then
+      begin
+        while Proc16_2A82(X,Y) and (X<=EX) do Inc(X);
+        Dec(X);
+      end
+      else
+      begin
+        while Proc16_2A82(X,Y) and (X>=EX) do Dec(X);
+        Inc(X);
+      end;
+    end
+    else
+    begin
+      if SY<EY then
+      begin
+        while Proc16_2A82(X,Y) and (Y<=EY) do Inc(Y);
+        Dec(Y);
+      end
+      else
+      begin
+        while Proc16_2A82(X,Y) and (Y>=EY) do Dec(Y);
+        Inc(Y);
+      end;
+    end;
+    StartDirection:=Proc0_3E8D(SX,SY);
+    EndDirection:=Proc0_3E8D(X,Y);
+    Changed:=False;
+    if ((StartDirection=0) and (EndDirection=2)) or
+      ((StartDirection=2) and (EndDirection=0)) or
+      ((StartDirection=1) and (EndDirection=3)) or
+      ((StartDirection=3) and (EndDirection=1)) then
+      if Proc16_2A82(SX,SY) then
+      begin
+        X:=SX;
+        Y:=SY;
+        if Abs(EX-SX)>Abs(EY-SY) then
+        begin
+          LastY:=SY;
+          if SX<EX then
+          begin
+            while Proc16_2A82(X,Y) and (X<=EX) do
+            begin
+              if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
+                ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+              begin
+                if G5514^[X,Y]=0 then Inc(NewCount);
+                Proc16_2E6A(X,Y);
+                G5514^[X,Y]:=Owner;
+                Changed:=True;
+              end;
+              LastX:=X;
+              Inc(X);
+            end;
+          end
+          else
+          begin
+            while Proc16_2A82(X,Y) and (X>=EX) do
+            begin
+              if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
+                ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+              begin
+                if G5514^[X,Y]=0 then Inc(NewCount);
+                Proc16_2E6A(X,Y);
+                G5514^[X,Y]:=Owner;
+                Changed:=True;
+              end;
+              LastX:=X;
+              Dec(X);
+            end;
+          end;
+        end
+        else
+        begin
+          LastX:=SX;
+          if SY<EY then
+          begin
+            while Proc16_2A82(X,Y) and (Y<=EY) do
+            begin
+              if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
+                ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+              begin
+                if G5514^[X,Y]=0 then Inc(NewCount);
+                Proc16_2E6A(X,Y);
+                G5514^[X,Y]:=Owner;
+                Changed:=True;
+              end;
+              LastY:=Y;
+              Inc(Y);
+            end;
+          end
+          else
+          begin
+            while Proc16_2A82(X,Y) and (Y>=EY) do
+            begin
+              if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
+                ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+              begin
+                if G5514^[X,Y]=0 then Inc(NewCount);
+                Proc16_2E6A(X,Y);
+                G5514^[X,Y]:=Owner;
+                Changed:=True;
+              end;
+              LastY:=Y;
+              Dec(Y);
+            end;
+          end;
+        end;
+      end;
+  end;
+  if (Owner=1) and Changed then SOUND.Proc20_30B6(17);
+  G634C:=0;
+  DataVal.G0056:=1;
+  Proc16_3216:=Changed;
 end;
+
 
 { ADDRESS: MAIN 0x00103c3c }
 procedure Proc16_3C3C(var A0: File);
