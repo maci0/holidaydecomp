@@ -931,7 +931,34 @@ end;
 
 { ADDRESS: MAIN 0x00052d67 }
 procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+C: TSaboState5 absolute MAP.Pad65C0;
+A:TAuctionState5 absolute MAP.Pad653E;
+DragOrigin:TPoint absolute MAP.P6046;
 begin
+C.Pressed := 0;
+if Button <> mbLeft then Exit;
+if Proc5_2AD7(X,Y,2) then begin
+ C.Pressed := 2; Malbuttonpressed(2); Saboimage.Refresh; SOUND.Proc20_30B6(8);
+end else if Proc5_2AD7(X,Y,4) then begin
+ C.Pressed := 4; Malbuttonpressed(4); Saboimage.Refresh; SOUND.Proc20_30B6(8);
+end else if Proc5_2AD7(X,Y,6) then begin
+ C.Pressed := 6; Malbuttonpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(8);
+end else if Proc5_2AD7(X,Y,1) then begin
+ C.Pressed := 1;
+ GetCursorPos(DragOrigin);
+ DragOrigin.X := DragOrigin.X - TSabowin(C.Form).Left;
+ DragOrigin.Y := DragOrigin.Y - TSabowin(C.Form).Top;
+ TSabowin(C.Form).ClientHeight := 16;
+end else if Proc5_2AD7(X,Y,12) then begin
+ C.Pressed := 12;
+ if (Y - Tables.R16B8[12].Top) div 14 <= 8 then begin
+  A.B65BA := Tables.Order173A[(Y - Tables.R16B8[12].Top) div 14];
+  Textefestlegen;
+  Saboimage.Refresh;
+ end;
+ SOUND.Proc20_30B6(9);
+end;
 end;
 
 { ADDRESS: MAIN 0x00052ecc }

@@ -3242,13 +3242,13 @@ updated_at = "2026-11-12T13:52:49+00:00"
 
 ["MAIN.0x00052d67"]
 size = 357
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.SaboimageMouseDown"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.SaboimageMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:53:32+00:00"
 
 ["MAIN.0x00052ecc"]
 size = 130

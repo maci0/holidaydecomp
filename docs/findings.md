@@ -1534,3 +1534,30 @@ stock VCL/RTL signatures come from the preceding reader/writer and callee
 receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
 tests and docs checks pass. No runtime, raw-link equality or stored byte
 verdict is claimed. Reference SHA-256 remains unchanged.
+
+### Sabotage mouse press, 5:2d67
+
+**Candidate, measured:** complete native code body and isolated DCC
+candidate are both 357 bytes / 126
+instructions, with exact agreement after excluding call operands and DS/CS
+addresses. No stack, field, branch, literal value, instruction width or
+return cleanup is excluded. The same-invocation Detailed MAP source
+begin/end lines 1312..1336 bound the
+candidate at 0:2FC2..0:3127; this is not a best-window
+search. Complete masks and byte differences are frozen in
+`.scratch/auction-follow/evidence.json`; the shared probe SHA-256 is
+`0528fcca6804431de51cdbfc162f65844cfa4eb13e1526cc86316075545d357d` and its map SHA-256 is
+`aa00469e4c4f050a354e9867c15b95d11ba602f0c0481cadba7fccc3c746f622`.
+
+Native storage views reuse MAP.Pad653E (126 bytes), Pad65C0 (22 bytes),
+Pad734E (20 bytes), and the existing DATAVAL chunks/buffer heads. They
+allocate no bytes. Full auction state covers all nine LongInt amounts,
+bitmap references/handles, timer counters, flags and the string-pool
+pointer. Heap string/record views retain evidenced strides; their existing
+allocation owners remain unchanged. The seven/fifteen-row coordinate views
+are rooted at Data1600; names at Buf0902 and actor mapping at Pair0070.
+No other unit's callee declaration is changed. Actual native targets and
+stock VCL/RTL signatures come from the preceding reader/writer and callee
+receipts. Whole regeneration/build/NE comparison, fifteen patch-generator
+tests and docs checks pass. No runtime, raw-link equality or stored byte
+verdict is claimed. Reference SHA-256 remains unchanged.
