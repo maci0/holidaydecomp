@@ -1394,3 +1394,26 @@ succeeds and differs; all 56 focused/native checks pass. Import audit via the
 public NE readers finds 225 ordinal imports versus native 241, no extras and
 16 missing; the exact missing set is in `.scratch/import-audit3a95.json`.
 No linked or stored EXACT claim.
+
+## 2026-11-13: actor coordinate and state initialization 21:0002
+
+Native 21:0x0002 (357 bytes, same reference hash/profile) clears three actor
+state arrays for actors 2 through byte 1479, locates each actor's first owned
+cell in a 1..250 scan, and stores its coordinate pair through 70A2. The second
+scan samples owned ground 10..58 using Random(3), then calls 6:0CAF with its
+70E6 row, original Y/X ordering and Random(4). Complete callee 0CAF (113 bytes)
+passes offsets 0/4/8 by reference to 0AF2, proving its row contains three mutable
+far PChar cursors. Existing GFX.TThree6 is the canonical 12-byte type; no byte
+triple or new allocation is invented. Pointer cells reuse MAP padding views.
+
+A TFit21 absolute view of X covers adjacent native X/Y words. It supports both
+the four-byte coordinate copy and the two native 250 stores that terminate
+both for loops, without assigning protected control variables or adding locals.
+One-row unchecked table views retain native lower bound two and strides four
+and twelve until allocation extents are recorded. `.scratch/210002-probe`
+measures 116/116 instructions, F1 1.00 and 357 bytes, no raw occurrence. Its
+check verifies every non-address byte, eight consistent/distinct globals,
+three call bindings, frame eight and all scan/counter/record widths. Whole
+build succeeds and differs; all 56 focused/native checks pass. Full check
+after 7:3A95 ran 132 tests with the same eight baseline failures and one skip.
+No linked or stored EXACT claim.

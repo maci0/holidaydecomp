@@ -14878,7 +14878,41 @@ end;""",
     21: [        (
             'procedure Proc21_0002;',
             """procedure Proc21_0002;
+type
+  PPointer21 = ^Pointer;
+  TCoords21 = array[2..2] of TFit21;
+  PCoords21 = ^TCoords21;
+  TStreams21 = array[2..2] of GFX.TThree6;
+  PStreams21 = ^TStreams21;
+var
+  Player: Byte;
+  Y, X: Integer;
+  Coord: TFit21 absolute X;
 begin
+  for Player := 2 to DataVal.Data1400[$79] do
+  begin
+    PByte21(G70D6)^[Player] := 0;
+    PByte21(G70C6)^[Player] := 0;
+    PByte21(G70D2)^[Player] := 0;
+    for X := 1 to 250 do
+      for Y := 1 to 250 do
+        if G5514^[X, Y] = Player then
+        begin
+          { shortcut: one-row views retain native strides until allocation extents are recorded. }
+          PCoords21(PPointer21(@MAP.Pad7080[$22])^)^[Player] := Coord;
+          { Aliased stores preserve the native early exit from both for loops. }
+          Coord.Lo := 250;
+          Coord.Hi := 250;
+        end;
+  end;
+  for X := 1 to 250 do
+    for Y := 1 to 250 do
+    begin
+      Player := G5514^[X, Y];
+      if (Player >= 2) and (Player <= DataVal.Data1400[$79]) and
+        (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) and (Random(3) = 1) then
+        Proc6_0CAF(@PStreams21(PPointer21(@MAP.Pad70E2[4])^)^[Player], Y, X, Random(4));
+    end;
 end;""",
             'shape only: 116 instructions, 3 call(s), absolute address means it is not expressible',
         ),
