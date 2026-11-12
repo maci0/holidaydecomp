@@ -410,3 +410,7 @@ Bound both Proc17_7FB1 refreshes to the actual inherited VCL method and removed 
 ## 2026-11-13 - oriented map movement
 
 Recovered Proc4_07DC's four signed transforms, clamping, origin update and actual animation/map dispatch. Native var-record ABI preserves eight argument bytes; all three owned callers were updated and checked, two in the linked image and the currently unlinked keyboard helper in an isolated probe. Body: 633B, 234/234 shapes, 527/633 raw bytes, mode/call operands only. Locked build and 51 recovered-form checks pass; external map shift, population and live scrolling remain unverified.
+
+## 2026-11-13 - native no-op and regression checkpoint
+
+Verified five DATWIN empty bodies as genuine native no-ops and retained their already-correct Pascal. Four match all seven stored bytes in isolated compiler bodies; the final body matches six stored bytes plus its evidenced zero-filled return immediate. No loader/catalog edits. The completed 168a21b checkpoint runs 165 tests with exactly the prior eight failure identities and one skip; Ruff passes and all 224 baseline import pairs remain unchanged. Live gameplay and whole-file identity remain unverified.

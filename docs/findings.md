@@ -1869,3 +1869,35 @@ bytes; only the mode DS displacement and direct-call operands differ
 and 51 recovered-form tests pass before commit. No raw verdict or live
 scrolling claimed; map shift and population implementations still limit
 end-to-end behavior.
+
+## 2026-11-13 - DATWIN genuine empty bodies and code tails
+
+Five remaining empty declarations are native no-ops; retain their empty
+Pascal bodies rather than adding statements to change source counts:
+
+- 4:0549 (0x00040549), InselboxOkbuttonClick: seven stored bytes, retf8.
+- 4:0558 (0x00040558), GlobalboxOkbuttonClick: seven stored bytes, retf8.
+- 4:055F (0x0004055F): seven stored bytes, retf4.
+- 4:3F47 (0x00043F47): seven stored bytes, retf4.
+- 4:3F4E (0x00043F4E): six stored bytes plus one zero-filled byte,
+  retf4. Its existing two-Word Pascal declaration already matches.
+
+The complete raw no-op compiler bodies from the existing caller probe
+match all seven logical bytes at each address without operand masking.
+Four have 7/7 stored bytes equal; the final routine has 6/6 stored bytes
+plus the evidenced zero-filled high immediate byte. DATWIN's segment has
+length16212 and min-allocation16213. The raw decoder stops at LEAVE when
+it cannot decode the partial RETF immediate, so the shorter catalog span
+is not evidence of a missing return. ANIM similarly stores length35517
+with min-allocation35518; its final read wrapper's logical RETF4 completes
+at the zero-filled tail. No loader or inventory is patched in this lane.
+Receipt: `.scratch/noop-identity.json`. No linked-function verdict is
+claimed for these already-correct no-ops.
+
+The full checkpoint at 168a21b completed: Ruff passes, 165 tests ran in
+33.644s, eight failure identities exactly equal the prior completed
+checkpoint, one skip. The eight are the seven independently established
+native baseline failures plus frozen-status freshness. Import audit has
+the same twelve module entries/224 ordinal pairs, no additions; seventeen
+reference imports remain absent. Receipts: `.scratch/g03-check-69.log`,
+`.scratch/g03-check-69-identity.json`, `.scratch/g03-import-69.json`.
