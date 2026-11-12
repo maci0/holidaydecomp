@@ -241,6 +241,8 @@ end;
 { ADDRESS: MAIN 0x000215d2 }
 procedure Proc2_15D2;
 begin
+  SEG24.Proc24_0725(A0, A1);
+  SOUND.Proc20_30B6(9);
 end;
 
 { ADDRESS: MAIN 0x000215ea }
