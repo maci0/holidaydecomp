@@ -10307,9 +10307,32 @@ end;
         (
             'procedure Proc13_2EBC(P: Pointer);',
             """procedure Proc13_2EBC(P: Pointer);
+type
+  PBinaryFile = ^File;
+var
+  Head: PChain8_13 absolute MAP.W6F14;
+  I: Word;
+  Node, Current: PChain8_13;
+{$I-}
 begin
-end;""",
-            'shape only: 71 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+  Proc13_2479;
+  BlockRead(PBinaryFile(P)^, MAP.W6F1C, 2);
+  if MAP.W6F1C > 0 then
+  begin
+    GetMem(Head, $1B);
+    BlockRead(PBinaryFile(P)^, Head^, $1B);
+  end;
+  Current := Head;
+  for I := 2 to MAP.W6F1C do
+  begin
+    GetMem(Node, $1B);
+    BlockRead(PBinaryFile(P)^, Node^, $1B);
+    Current^.Next := Node;
+    Current := Node;
+  end;
+end;
+{$I+}""",
+            'candidate: clear, BlockRead the Word count and complete allocations, restore native links and nested head resets without adding I/O checks, near',
         ),
         (
             'procedure Proc13_2F73(P: Pointer);',

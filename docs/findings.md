@@ -688,3 +688,12 @@ F1 1.00, 5-byte raw prefix and zero raw matches. All 143 bytes outside
 observed calls/global addresses agree, including count-address immediate,
 allocation sizes, frame slots and traversal order. Whole build and nine
 focused tests pass; complete execution and raw layout remain unverified.
+
+### SCHLUSS second binary list reader
+
+`13:$2EBC` uses the same reviewed BlockRead contract for 27-byte nodes and
+W6F1C, preserving file order and the native terminal-link behavior. The
+complete near control emits 183 bytes/71 instructions, shape F1 1.00,
+5-byte raw prefix and zero raw matches; all 143 non-call/global-address
+bytes agree. Whole build and nine focused tests pass. This is a source
+candidate, without raw-layout or complete-execution claims.
