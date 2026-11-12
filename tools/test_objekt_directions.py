@@ -22,6 +22,8 @@ class ObjektDirectionsTest(unittest.TestCase):
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("function Proc19_02C3(", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
+        start = source.index("function Proc19_0217(", source.index("\nimplementation\n"))
+        body += "\n" + source[start:source.index("\nend;", start) + 5]
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TSlotF17 = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
@@ -33,17 +35,19 @@ class ObjektDirectionsTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\ntype\n" + record
             + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\n"
-            "function Invoke(A0,A1:Word):Byte;function InvokeOther(A0:Integer;A1:Word):Byte;\nprocedure Inspect(var A,B);\nvar Slots:Pointer;\n"
+            "function Invoke(A0,A1:Word):Byte;function InvokeOther(A0:Integer;A1:Word):Byte;function InvokeFull(A0:Integer;A1:Word):Byte;\nprocedure Inspect(var A,B);\nvar Slots:Pointer;\n"
             "implementation\nuses DataVal;\nfunction Proc19_01C0(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
             "function Proc0_3E0D(A0,A1:Word):Word;begin Result:=2;end;\n"
             "function Proc0_3E8D(A0,A1:Word):Word;begin Result:=16;end;\n"
             "function Proc0_3DC9(A0,A1:Word):Word;begin Result:=255;end;\n"
+            "function Proc0_3D54(A0,A1,A2:Word):Word;begin Result:=255;end;\n"
             "procedure Proc17_2DF2(A0:Word);begin end;\n"
             "procedure Inspect(var A,B);begin end;\n{$F-}\n" + body + "\n{$F+}\n"
             "function Invoke;begin Result:=Proc19_0357(A0,A1);end;\n"
-            "function InvokeOther;begin Result:=Proc19_02C3(A0,A1);end;\nend.\n")
+            "function InvokeOther;begin Result:=Proc19_02C3(A0,A1);end;\n"
+            "function InvokeFull;begin Result:=Proc19_0217(A0,A1);end;\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE;uses BMATCHU,DataVal;begin Inspect(DataVal.Data3600,Slots);Invoke(0,0);InvokeOther(-1,0);end.\n")
+        program.write_text("program PROBE;uses BMATCHU,DataVal;begin Inspect(DataVal.Data3600,Slots);Invoke(0,0);InvokeOther(-1,0);InvokeFull(-1,0);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -58,7 +62,8 @@ class ObjektDirectionsTest(unittest.TestCase):
         self.assertEqual(len(addresses), 2)
         for native_entry, size, mask_size, expected_calls in (
                 (0x357, 92, 12, [(19, 0x1C0)]),
-                (0x2C3, 148, 24, [(0, 0x3E0D), (0, 0x3E8D), (0, 0x3DC9), (17, 0x2DF2)])):
+                (0x2C3, 148, 24, [(0, 0x3E0D), (0, 0x3E8D), (0, 0x3DC9), (17, 0x2DF2)]),
+                (0x217, 172, 28, [(0, 0x3E0D), (0, 0x3E8D), (0, 0x3DC9), (0, 0x3D54), (17, 0x2DF2)])):
             with self.subTest(offset=hex(native_entry)):
                 native = original.segments[19].data[native_entry:native_entry + size]
                 instructions = list(decompile.engine().disasm(native, 0))
@@ -91,6 +96,10 @@ class ObjektDirectionsTest(unittest.TestCase):
                     for (seg, offset), value in zip(destinations[:3], (2, 16, 255), strict=True):
                         expected = bytes.fromhex("c8020000c746fe") + value.to_bytes(2, "little") + bytes.fromhex("8b46fec9ca0400")
                         self.assertEqual(image.segments[seg].data[offset:offset + len(expected)], expected)
-                    seg, offset = destinations[3]
+                    if native_entry == 0x217:
+                        seg, offset = destinations[3]
+                        expected = bytes.fromhex("c8020000c746feff008b46fec9ca0600")
+                        self.assertEqual(image.segments[seg].data[offset:offset + len(expected)], expected)
+                    seg, offset = destinations[-1]
                     self.assertEqual(image.segments[seg].data[offset:offset + 7], bytes.fromhex("5589e5c9ca0200"))
         self.assertEqual(image.segments[-1].data[addresses[0]:addresses[0] + 512], original.segments[34].data[0x3600:0x3800])

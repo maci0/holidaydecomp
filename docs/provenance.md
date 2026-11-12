@@ -287,3 +287,12 @@ reusing non-owning views over the existing DataVal chunks. Recovered
 BAUFEN 3904 (62/74 non-binding bytes), 394e (68/76) and OBJEKT 0357
 (80/92), each with full build and complete-body/operand regression. No
 second initialized storage owner, raw equality verdict or runtime claim.
+
+## 2026-11-13: music start and direction collisions
+
+Recovered BAUFEN 3850 using the existing logical song/path/state owners
+(77/117 bytes outside documented bindings). Recovered OBJEKT near 02c3
+(124/148) and 0217 (144/172), retaining signed bounds, byte results,
+query order and invalid-direction deletion. Full builds and dedicated
+complete-body/operand regressions pass. These reuse DataVal initialized
+storage and remain candidates without raw linked or runtime claims.

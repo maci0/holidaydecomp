@@ -2701,3 +2701,21 @@ shape receipt: `.scratch/02c3-recovery-byte-match.log`; build/test receipts:
 `.scratch/02c3-recovery-build.log`, `.scratch/02c3-recovery-test.log`.
 This supersedes the 02c3 logical-owner blocker; no raw linked equality or
 runtime collision claim is made.
+
+## Direction collision with occupancy check, 2026-11-13
+
+**Reproduced:** native `19:0x0217`, 172 bytes, extends the same signed
+0..7 direction query with native occupancy read 3d54(0,X,Y). Argument
+order, zero/one result, invalid-direction deletion and the longer
+conditional branches are retained. It shares the existing Data3600
+non-owning delta view and six-byte frame; no initialized owner is added.
+
+All 144 bytes outside five call operands and four data operands agree.
+The regression checks all three near helper bodies, every data address,
+the complete chunk and each native callee identity. The compiled fixture
+occupancy query separately checks its three-Word/Word-return ABI, while
+release keeps its one-Word ABI. Full build and regression (1.182s) pass.
+Independent shape receipt: `.scratch/0217-recovery-byte-match.log`;
+other receipts: `.scratch/0217-recovery-build.log`,
+`.scratch/0217-recovery-test.log`. This supersedes the 0217 owner blocker;
+raw linked identity and runtime collision checks remain unverified.

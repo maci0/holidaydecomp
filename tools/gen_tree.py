@@ -13293,11 +13293,9 @@ end;""",
             'hand-written: the map gate (28 instructions, FAR retf 6 = three Word params, enter 2 leaving the Boolean result at bp-1): one short-circuit and-chain in call order 3E0D (=2), 3E8D (=$10), 3D54(0, A1, A2) (=$FF), 3DC9 (=$FF), every failed test branching to the single set-0 block at 0x20C; the result is assigned inside each branch, because a single assignment of the chain makes DCC compute into AL and store once, which the original does not do. Slot rule measured with byte_match on three probes: the first formal sits at the HIGHEST slot (A1@bp+0xa, A2@bp+8, A3@bp+6) and arguments are pushed LEFT to RIGHT, so the unused formal is the third, at [bp+6], and the body passes the first two; with that order the probe agrees with the original 28 of 28 at shape F1 1.00 (`.scratch/seg19-bm-01c0s.log`). All four callees read ax and are declared functions; the row names no data address at all.',
         ),
         (
-            'procedure Proc19_0217(A0, A1: Word);',
-            """procedure Proc19_0217;
-begin
-end;""",
-            'shape only: 54 instructions, 5 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+            'function Proc19_0217(A0: Integer; A1: Word): Byte;',
+            'function Proc19_0217(A0: Integer; A1: Word): Byte;\ntype\n  TDirectionView19 = packed record\n    Prefix: array[0..$5F] of Byte;\n    Steps: array[0..7, 0..1] of Integer;\n  end;\nvar\n  X, Y: Integer;\n  Directions: TDirectionView19 absolute DataVal.Data3600;\nbegin\n  if (A0 >= 0) and (A0 <= 7) then\n  begin\n    Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];\n    X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];\n    if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = $10) and\n       (Proc0_3DC9(Y, X) = $FF) and (Proc0_3D54(0, X, Y) = $FF) then\n      Proc19_0217 := 0\n    else\n      Proc19_0217 := 1;\n  end\n  else\n  begin\n    Proc17_2DF2(A1);\n    Proc19_0217 := 0;\n  end;\nend;',
+            'candidate: native19:0217full172 bytes; signed direction and slot Word, byte result, same delta-backed three map checks as02C3 plus occupancy3D54(0,X,Y); invalid-direction deletion preserved; no new owner, near',
         ),
         (
             'function Proc19_02C3(A0: Integer; A1: Word): Byte;',

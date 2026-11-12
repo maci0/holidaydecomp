@@ -135,8 +135,31 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00130217 }
-procedure Proc19_0217;
+function Proc19_0217(A0: Integer; A1: Word): Byte;
+type
+  TDirectionView19 = packed record
+    Prefix: array[0..$5F] of Byte;
+    Steps: array[0..7, 0..1] of Integer;
+  end;
+var
+  X, Y: Integer;
+  Directions: TDirectionView19 absolute DataVal.Data3600;
 begin
+  if (A0 >= 0) and (A0 <= 7) then
+  begin
+    Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];
+    X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
+    if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = $10) and
+       (Proc0_3DC9(Y, X) = $FF) and (Proc0_3D54(0, X, Y) = $FF) then
+      Proc19_0217 := 0
+    else
+      Proc19_0217 := 1;
+  end
+  else
+  begin
+    Proc17_2DF2(A1);
+    Proc19_0217 := 0;
+  end;
 end;
 {$F+}
 
