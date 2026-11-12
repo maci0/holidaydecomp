@@ -754,8 +754,39 @@ end;
 
 { ADDRESS: MAIN 0x00093339 }
 procedure Proc9_3339;
+{$I-}
+type
+  PString9 = ^string;
+  TRows9 = array[0..39, 0..5] of Word;
+  PRows9 = ^TRows9;
+  TSlots9 = packed record
+    Pad: array[0..3] of Byte;
+    Rows: PRows9;
+  end;
+var
+  I: Integer;
+  J: Integer;
+  F: Text;
+  S: string;
+  Slots: TSlots9 absolute MAP.Pad54EA;
 begin
+  Assign(F, PString9(@MAP.G4DE2)^ + 'Flusspos.dat');
+  Reset(F);
+  for I := 0 to 39 do
+  begin
+    if not Eof(F) then
+      ReadLn(F, S)
+    else
+      Halt(0);
+    for J := 0 to 5 do
+    begin
+      Slots.Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x0009341c }
 procedure Proc9_341C;
