@@ -105,10 +105,11 @@ inconclusive attribution evidence.
 ## 2026-11-12: HAUS and OPTION remaining native dependencies
 
 The preliminary offset-only dependency table is superseded by the completed
-2026-11-13 lane audit. Of the 78 initially empty native identities (including
-the two wired mouse/key callbacks), 63 now have recovered game bodies,
-10 stock Delphi TypInfo claims were retired, three native no-ops need no
-behavior added, and two retain concrete data-owner blockers. Synthetic
+2026-11-13 lane audit and logical-data integration. Of the 78 initially
+empty native identities (including the two wired mouse/key callbacks),
+65 now have recovered game bodies, 10 stock Delphi TypInfo claims were
+retired, and three native no-ops need no behavior added. No empty game
+procedure remains in the lane. Synthetic
 Far/Stub methods and unbound duplicate callback scaffolds are excluded.
 Per-procedure receipts below distinguish instruction shapes from raw bytes.
 No isolated shape result earns an EXACT or RELOC verdict.
@@ -118,18 +119,17 @@ TOptionenform.FormShow/FormHide at 12:0782/0e79. Their complete bodies are
 `push bp; mov bp,sp; leave; retf 8`. Published-method lookup in the final
 rebuilt image locates one of each; all seven bytes equal their references.
 
-Remaining work is bounded to the initialized owner, after the callees and
-storage extents have been resolved:
+The two former storage blockers are resolved by the authorized G04 commits
+and the following separately measured implementations:
 
-| Native extent | Concrete blocker |
+| Native extent | Resolved dependency |
 | --- | --- |
-| `9:2d72..2df3` (129 B) | [Two missing 256-byte header blocks](#2026-11-13-map-writer-92d72-blocked-by-absent-data-owner) at logical DS $2fd6 and $30d6; all file/map callee contracts are resolved. |
-| `12:02b7..044f` (408 B) | [Missing seven-row filename table](#2026-11-13-track-selector-1202b7-blocked-by-absent-name-table) at logical DS $31d6..$3231; deselection and media contracts are resolved. |
+| `9:2d72..2df3` (129 B) | [Two 256-byte header blocks](#2026-11-13-resolved-map-writer-header-blocks-at-92d72) at logical DS $2fd6 and $30d6. |
+| `12:02b7..044f` (408 B) | [Seven-row filename table](#2026-11-13-resolved-seven-row-track-selector-at-1202b7) at logical DS $31d6..$3231. |
 
-The current DATAVAL generator emits encoded DGROUP bytes only through
-$2d79, so neither range has a backing declaration in this checkout. The
-separate logical-DGROUP/data-owner repair must provide complete exports;
-this lane does not modify its loader or create substitute allocations.
+The old blocker receipts below describe the earlier encoded-only checkout.
+DATAVAL now emits all 19,074 logical bytes; HAUS/OPTION use typed views
+over its contiguous chunks, without introducing another storage owner.
 
 ## 2026-11-12: OPTION shared track flag helper
 
@@ -1610,3 +1610,27 @@ instructions without changing size or arguments. Full locked build, NE
 comparison and header-span/file-order regression pass. The historical
 map-header storage blocker is resolved; live file writes and raw linked
 operand identity remain unverified.
+
+## 2026-11-13: resolved seven-row track selector at 12:02b7
+
+The seven string[12] rows at logical $31d6..$3231 are now present in the
+expanded DATAVAL owner. A packed, nonallocating view over Data3000 has a
+470-byte prefix and seven 13-byte elements, continuing into Data3200.
+The complete 561-byte backing span occurs exactly once in the rebuilt
+DGROUP; every native length byte is at most 12. The music path is a
+string[144] view at MAP.Pad4E8C+$7a, logical $4f06. No copied filename
+initializer or duplicate storage was introduced.
+
+Recovered all seven deselections in native order, preserving the selected
+radio, the enabled-byte gate, stop/rewind/close sequence, zero-based selected
+Word, filename concatenation and conditional open/play. The disabled path
+only clears the caller Byte. The established N:Word/var Byte near ABI and
+all seven callback wrappers remain unchanged. Native callee bodies and MCI
+command identities were verified in the earlier blocker receipt.
+
+`byte_match.py --target 12:0x02b7 --source .scratch/g08-02b7-logical.pas
+--tag g08-02b7-logical` measures 408 bytes/130 instructions, all 130 shapes
+agreeing, 12-byte raw prefix and no exact occurrence. The $100 frame and
+ret6 match. Full locked build, NE comparison and selection/order/complete
+name-span regression pass. The historical track-name owner blocker is
+resolved. Live media execution and raw linked operands remain unverified.

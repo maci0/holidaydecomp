@@ -20,6 +20,26 @@ def _rebuilt_data():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_track_selection_keeps_deselection_media_order_and_name_extent(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_02B7('))
+        choices = re.findall(r'if N <> ([1-7]) then SEG24.Proc24_06FE\(Canvas, @Radios\[([0-6])\]\);', body)
+        self.assertEqual(choices, [(str(i), str(i - 1)) for i in range(1, 8)])
+        self.assertIn('TTrackName12 = string[12];', body)
+        self.assertIn('TTrackNames12 = array[0..6] of TTrackName12;', body)
+        self.assertIn('TrackData: TTrackData12 absolute DataVal.Data3000;', body)
+        self.assertTrue(body.endswith('  else\n    Flag := 0;\nend;'))
+        operations = ['Music^.Player.Stop;', 'Music^.Player.Rewind;', 'Music^.Player.Close;',
+                      'Tracks.Selected := N - 1;', 'Music^.Player.FileName :=',
+                      'Music^.Player.Open;', 'Music^.Player.Play;']
+        self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
+        original = _image().data_segment().data
+        table = original[0x31D6:0x3231]
+        self.assertEqual(len(table), 7 * 13)
+        self.assertTrue(all(table[i * 13] <= 12 for i in range(7)))
+        self.assertEqual(_rebuilt_data().count(original[0x3000:0x3231]), 1)
+        self.assertTrue(all(len(line) <= 126 for line in body.splitlines()))
+
     def test_house_map_writer_keeps_header_extents_and_file_order(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2D72('))

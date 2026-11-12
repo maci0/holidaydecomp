@@ -308,3 +308,17 @@ the prior eight baseline/expected failures and one skip; no new failure
 remains. Metadata, forms, lint and docs checks pass. Some bodies are
 smart-linked out of the current program, so isolated shape measurements
 remain separate from linked identity and live execution.
+
+### 2026-11-13: logical data integration and last two empty bodies
+
+Cherry-picked only G04 7060484 and 1e435ed as authorized. The first pick
+had an append conflict in findings; its evidence text was kept intact
+alongside the G08 receipts. Code applied without conflict. Logical-segment
+tests pass and DATAVAL covers both 256-byte map headers and all seven
+13-byte track-name rows. Landed 9:2d72 (129 bytes, 55/57 positional shapes,
+F1 .98) and 12:02b7 (408 bytes, 130/130 shapes) separately. Their complete
+backing spans equal the logical native bytes in the rebuilt DGROUP. Both
+locked builds, NE comparisons and focused regressions pass; no raw linked
+byte identity or live I/O/media execution is claimed. All 78 starting
+identities now reconcile to 65 bodies, ten retired stock helpers and three
+native no-ops. See [findings](findings.md) for the exact receipts.

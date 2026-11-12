@@ -611,7 +611,63 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000c02b7 }
 procedure Proc12_02B7(N: Word; var Flag: Byte);
+type
+  TTrackFlags12 = packed record
+    Pad: array[0..8] of Byte;
+    Enabled: array[0..6] of Byte;
+    Gap: Byte;
+    Selected: Word;
+  end;
+  POptions12 = ^TOptions12;
+  TOptions12 = packed record
+    Pad0: array[0..$17B] of Byte;
+    Canvas: LongInt;
+    Pad180: array[0..$D5F] of Byte;
+    Radios: array[0..6] of packed array[0..$117] of Byte;
+  end;
+  TOptionsCell12 = packed record Pad: array[0..7] of Byte; Value: POptions12; end;
+  PMusic12 = ^TMusic12;
+  TMusic12 = packed record Pad: array[0..$187] of Byte; Player: TMediaPlayer; end;
+  TTrackName12 = string[12];
+  TTrackNames12 = array[0..6] of TTrackName12;
+  TTrackData12 = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackNames12; end;
+  TMusicPath12 = string[144];
+  PMusicPath12 = ^TMusicPath12;
+var
+  Tracks: TTrackFlags12 absolute MAP.Pad1751;
+  Options: TOptionsCell12 absolute MAP.Pad6ED4;
+  Music: PMusic12 absolute MAP.P6456;
+  { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
+  TrackData: TTrackData12 absolute DataVal.Data3000;
 begin
+  if Tracks.Enabled[N - 1] <> 0 then
+  begin
+    with Options.Value^ do
+    begin
+      if N <> 1 then SEG24.Proc24_06FE(Canvas, @Radios[0]);
+      if N <> 2 then SEG24.Proc24_06FE(Canvas, @Radios[1]);
+      if N <> 3 then SEG24.Proc24_06FE(Canvas, @Radios[2]);
+      if N <> 4 then SEG24.Proc24_06FE(Canvas, @Radios[3]);
+      if N <> 5 then SEG24.Proc24_06FE(Canvas, @Radios[4]);
+      if N <> 6 then SEG24.Proc24_06FE(Canvas, @Radios[5]);
+      if N <> 7 then SEG24.Proc24_06FE(Canvas, @Radios[6]);
+    end;
+    if DataVal.Pair005A[1] <> 0 then
+    begin
+      Music^.Player.Stop;
+      Music^.Player.Rewind;
+      Music^.Player.Close;
+    end;
+    Tracks.Selected := N - 1;
+    Music^.Player.FileName := PMusicPath12(@MAP.Pad4E8C[$7A])^ + TrackData.Names[N - 1];
+    if DataVal.Pair005A[1] <> 0 then
+    begin
+      Music^.Player.Open;
+      Music^.Player.Play;
+    end;
+  end
+  else
+    Flag := 0;
 end;
 {$F+}
 
