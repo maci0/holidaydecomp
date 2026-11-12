@@ -251,6 +251,41 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: MAIN 0x00150582 }
+function Proc21_0582(P: PFitting21; Amount, Code: Byte): Boolean;
+var
+  Ok: Boolean;
+begin
+  Ok := True;
+  case Code of
+    0:
+      if (250 - Amount) >= P^.Hi then
+        P^.Hi := Amount + P^.Hi
+      else
+        Ok := False;
+    1:
+      if (250 - Amount) >= P^.Lo then
+        P^.Lo := Amount + P^.Lo
+      else
+        Ok := False;
+    2:
+      if Amount <= P^.Hi then
+        P^.Hi := P^.Hi - Amount
+      else
+        Ok := False;
+    3:
+      if Amount <= P^.Lo then
+        P^.Lo := P^.Lo - Amount
+      else
+        Ok := False;
+  else
+    Ok := False;
+  end;
+  Proc21_0582 := Ok;
+end;
+{$F+}
+
+{$F-}
 { ADDRESS: MAIN 0x0015064b }
 function Proc21_064B(Y, X: Word): Byte;
 type
@@ -749,8 +784,48 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151f44 }
-procedure Proc21_1F44;
+function Proc21_1F44(Actor: Byte): Boolean;
+type
+  TCoords21 = array[2..2] of TFit21;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+  PPByte21 = ^PByte21;
+var
+  Found, Empty: Boolean;
+  Attempts: LongInt;
+  Coord: TFit21;
+  Direction, Code: Byte;
 begin
+  Found := False;
+  Empty := False;
+  Attempts := 1;
+  while (Attempts <= 10) and not Found and not Empty do
+  begin
+    if Proc21_1DED(Actor) then
+    begin
+      Coord := PPCoords21(@MAP.Pad7080[$2A])^^[Actor];
+      Direction := PPByte21(@MAP.Pad7080[$2E])^^[Actor];
+      if PByte21(G70D6)^[Actor] <> 0 then
+        MAP.Proc22_53FE(Coord.Hi, Coord.Lo, Direction, Actor);
+      if Proc21_0582(@Coord, 1, Direction) then
+      begin
+        Code := Proc21_064B(Coord.Hi, Coord.Lo);
+        if Code = 0 then
+          Found := True
+        else if Code <> 5 then
+          Inc(Attempts)
+        else if MAP.Proc22_53FE(Coord.Hi, Coord.Lo, Direction, Actor) <> 0 then
+          Found := True
+        else
+          Inc(Attempts);
+      end
+      else
+        Inc(Attempts);
+    end
+    else
+      Empty := True;
+  end;
+  Proc21_1F44 := Found;
 end;
 {$F+}
 
@@ -1161,41 +1236,6 @@ end;
 procedure Proc21_3A6C;
 begin
 end;
-
-{$F-}
-{ ADDRESS: MAIN 0x00150582 }
-function Proc21_0582(P: PFitting21; Amount, Code: Byte): Boolean;
-var
-  Ok: Boolean;
-begin
-  Ok := True;
-  case Code of
-    0:
-      if (250 - Amount) >= P^.Hi then
-        P^.Hi := Amount + P^.Hi
-      else
-        Ok := False;
-    1:
-      if (250 - Amount) >= P^.Lo then
-        P^.Lo := Amount + P^.Lo
-      else
-        Ok := False;
-    2:
-      if Amount <= P^.Hi then
-        P^.Hi := P^.Hi - Amount
-      else
-        Ok := False;
-    3:
-      if Amount <= P^.Lo then
-        P^.Lo := P^.Lo - Amount
-      else
-        Ok := False;
-  else
-    Ok := False;
-  end;
-  Proc21_0582 := Ok;
-end;
-{$F+}
 { Synthetic CallersInit21 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
   genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/

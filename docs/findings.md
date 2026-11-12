@@ -1586,3 +1586,28 @@ the count provider outside its calls, and current shared stub pop counts.
 Whole build succeeds and differs; all 57 focused checks pass. This is not a
 complete byte match. Runtime integration also requires the GFX owner to
 recover 0D20/0D71, currently empty providers. No linked or stored EXACT claim.
+
+## 2026-11-13: bounded queued placement loop 21:1F44
+
+Native 21:0x1F44 (284 bytes, same reference hash/profile) tries at most ten
+queued candidates, stopping on success or exhaustion. It copies the coordinate
+from 70AA and direction from 70AE, optionally invokes MAP 53FE for active
+actors, advances one tile with 0582, classifies it with 064B and retries or
+calls 53FE for classifier code five. Attempts is LongInt; the two flags, two
+byte temporaries, coordinate record and Boolean result preserve frame fourteen.
+Fixup chains at 1FDC/2029 prove the far callee is 22:53FE, not a same-offset
+candidate in another segment. Its complete 597 bytes establish Y/X Integers,
+direction/actor Bytes, AL result and retf8, matching the existing MAP contract.
+The already recovered 0582 definition is moved before its new caller without
+changing its body, to satisfy private Pascal declaration order.
+
+The isolated control measures 98/98 instructions, F1 1.00 and 284 bytes,
+no raw occurrence. `.scratch/check1f44.py` verifies all non-address bytes,
+three consistent roots, coordinate/direction separation four and both far
+calls sharing a provider. The relative call to the real preceding 343-byte
+queue reader agrees raw. The separate existing 0582 pointer-form provider
+measures 225 versus native 201 bytes, with eight extra LES instructions; no
+provider match is claimed. The scratch MAP provider is a signature-only stub,
+not behavioral evidence. Whole build succeeds and differs; all 57 focused
+checks pass. Shared cursor helpers and initialized data still need integration;
+no linked or stored EXACT claim.
