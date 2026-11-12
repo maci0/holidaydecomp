@@ -2028,3 +2028,25 @@ body blockers in this lane. These are source-body counts, not byte-match
 counts. The shared value-return declarations, DATWIN737A pointer export and
 MAP visible-grid backing extent remain integration dependencies documented
 above; other lanes' units were not edited.
+
+## G05 final call-chain regression audit (2026-11-13)
+
+The authorized1e435ed direct-head-tail correction changes the reference
+chain census independently of every Pascal body. Replaying just its previous
+internal-call mapper against the same native image reproduces the old
+40 pairs/203 siblings/1973 chains/773 covered; the corrected map gives
+20/23/1973/969 (`.scratch/chain-tail-comparison.txt`). More explicitly resolved
+chain targets remove formerly inferred siblings. The emitter's fixed-count
+regression now expects the corrected census while retaining every independent
+operand, next-link, terminal and skipped-node check. No loader or emission
+algorithm was changed. All11 chain/call-map/logical-segment tests pass
+(`.scratch/g05-chain-tests.txt`).
+
+Final `make check` runs148 tests with the same seven independently reproduced
+native baseline failure records, the expected STATUS freshness failure and
+one skipped test (`.scratch/g05-complete-check2.txt`). No additional failures
+remain. Ruff passes. The later checks skipped by Make's fail-fast behavior
+were run separately:1304 native metadata rows current,23 form layouts current,
+and27 documentation pages/link anchors current. STATUS.md/status.json stay
+uncommitted for coordinator regeneration. The latest full build succeeds;
+the raw image still differs and gameplay/resources remain unvalidated.
