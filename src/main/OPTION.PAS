@@ -757,8 +757,36 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0656 }
-procedure Proc12_0656;
+procedure Proc12_0656(A0, A1: Word);
+type
+  PMain12 = ^TMain12;
+  TMain12 = packed record
+    Pad: array[0..$183] of Byte;
+    Image: TControl;
+  end;
+  POptions12 = ^TOptions12;
+  TOptions12 = packed record
+    Pad0: array[0..$17B] of Byte;
+    Canvas: LongInt;
+    Pad180: array[0..$2A7F] of Byte;
+    Buttons: array[0..2] of packed array[0..$117] of Byte;
+  end;
+  TOptionsCell12 = packed record
+    Pad: array[0..7] of Byte;
+    Value: POptions12;
+  end;
+var
+  Cell: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
+  DataVal.Pair0058[0] := 1;
+  DataVal.Pair0058[1] := 0;
+  with Cell.Value^ do
+  begin
+    SEG24.Proc24_06FE(Canvas, @Buttons[1]);
+    SEG24.Proc24_06FE(Canvas, @Buttons[2]);
+  end;
+  DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
+  PMain12(MAP.P6532)^.Image.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c06ba }
