@@ -14370,6 +14370,7 @@ end;""",
             'procedure Proc20_314C(A0, A1: Word);',
             """procedure Proc20_314C;
 begin
+  { Native callback intentionally has no operations. }
 end;""",
             'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
         ),

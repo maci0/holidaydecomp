@@ -589,6 +589,7 @@ end;
 { ADDRESS: MAIN 0x0014314c }
 procedure Proc20_314C;
 begin
+  { Native callback intentionally has no operations. }
 end;
 
 procedure ResetGlobals20;

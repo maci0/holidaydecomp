@@ -556,3 +556,20 @@ removes exactly those four unobserved adapter instructions and compares all
 constants, field widths and retf 4 stay checked. Whole build succeeds and
 differs; 54 focused checks pass. Next: replace the adapter when the selector's
 owner fixes its prototype; no raw or managed EXACT claim is made.
+
+## 2026-11-12: native empty callback 20:314C
+
+**Verified native no-op:** native 20:0x314C contains push bp, mov bp/sp,
+leave, retf 4. The initialized segment ends at 3152; allocation ends at 3153,
+so the high zero byte of the cleanup immediate is in the loader's zero-filled
+tail. The current six-byte inventory extent is not a complete instruction
+extent. No parser or inventory patch is made in this lane. This routine
+needs no invented operation; its Pascal body stays empty with an explanatory
+comment. Its generic pointer-sized payload contract remains uninterpreted.
+
+`.scratch/hint-abi/MAIN.EXE` empty four-byte-cleanup procedure at SEG0:0072
+has bytes 55 89 E5 C9 CA 04 00: all six initialized reference bytes agree,
+and appending the single allocation-zero byte gives all seven logical bytes.
+This is not a seven-initialized-byte or whole-linked match, and earns no
+managed EXACT verdict. Whole build succeeds and differs; 54 focused tests
+pass. Next: record the adjacent initialized seven-byte no-op separately.
