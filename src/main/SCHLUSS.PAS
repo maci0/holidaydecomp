@@ -88,7 +88,7 @@ procedure Proc13_09A5(P: Pointer);
 procedure Proc13_0E1A(var P: TRec0E1A);
 procedure Proc13_0E68(var R: TMovieState13);
 procedure Proc13_0F52(P: Pointer);
-procedure Proc13_1016(A0, A1: Word);
+procedure Proc13_1016(var R: TMovieState13);
 procedure Proc13_1340(var R: TMovieState13);
 procedure Proc13_1593(P: Pointer);
 procedure Proc13_17AD(var R: TMovieState13);
@@ -303,7 +303,48 @@ end;
 
 { ADDRESS: MAIN 0x000d1016 }
 procedure Proc13_1016;
+type
+ TPath144=string[144];PPath144=^TPath144;
+ TObj8=HIGHSCOR.TObj8;PObj8=^TObj8;
 begin
+ R.Image1.Show;
+ R.Active:=0;R.Mode:=0;
+ DATWIN.Proc4_24A0;
+ R.FlagF8A:=DataVal.Pair005A[1];
+ BAUFEN.Proc3_38C5;
+ PObj8(PSlot13(@MAP.TileAnchorB[$FC])^)^.Probe;
+ HAUS.Proc9_077A;
+ DATEN.Proc2_2970(14);
+ Proc13_09A5(@R);
+ TSchlussform(@R).Show;
+ Application.ProcessMessages;
+ TForm(MAP.G6624).SetFocus;
+ TControl(MAP.G6624).Enabled:=True;
+ if (DataVal.Pair0070[1]<>0) and (DataVal.Pair006E[1]=0) then
+ begin
+  R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'gewonn.mid';
+  case ShortInt(DataVal.Pair006E[0]) of
+   0:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABrente.avi';
+   1:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABgeld.avi';
+   3:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABking.avi';
+   2:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABleute.avi';
+   6:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABoeko.avi';
+   5:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABsurfer.avi';
+   4:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABluxus.avi';
+  end;
+ end
+ else
+ begin
+  R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'pleite.mid';
+  R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABPleite.avi';
+ end;
+ SOUND.Proc20_2518;
+ R.MusikPlayer.Open;R.MusikPlayer.Play;
+ R.MusicActive:=1;
+ R.Filmplayer.Open;R.Filmplayer.Play;
+ R.Active:=1;
+ Application.ProcessMessages;
+ R.Panel1.Show;R.Panel1.BringToFront;
 end;
 
 { ADDRESS: MAIN 0x000d1340 }

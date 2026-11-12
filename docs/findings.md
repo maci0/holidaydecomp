@@ -1773,3 +1773,31 @@ the capture/result temporary move down four stack bytes. Whole-program
 build/NE comparison and fourteen focused tests completed; images differ.
 No raw match is claimed. The external summing implementation, initial data,
 raw placement and complete game execution remain outside this proof.
+
+### SCHLUSS ending playback selection
+
+`13:$1016` now names its single far receiver, shows the overlay, saves the
+prior music flag, closes the active building playback/help display, prepares
+and shows the ending form, then chooses the native music/movie pair. The
+winning branch uses `gewonn.mid` and maps seven signed byte values to
+ABrente, ABgeld, ABleute, ABking, ABluxus, ABsurfer and ABoeko AVI files.
+The other branch uses `pleite.mid` and `ABPleite.avi`. Both streams open/play,
+with music and movie flags set in native order around message processing.
+The existing pause and panel methods retain their receivers and order.
+
+The help pointer at $7342 is a view at TileAnchorB+$FC: that allocation
+starts at $7246 after two four-byte coordinate records and spans 260 bytes,
+so the four-byte pointer is within its last eight bytes. Complete callee
+`8:$3EAD` only zeros receiver Height when nonzero; the existing legacy object
+method retains its four-byte Self ABI. `3:$38C5` was independently decoded
+and consumes no arguments. Path views remain within existing storage.
+
+A focused build forcing this otherwise unused entry to link emits exactly
+798 bytes and 284 instructions with every boundary and all 546 non-address
+bytes equal. An assert-based check compares all ten length-prefixed literal
+contents and all seven body-relative case targets; indexed VMT operands,
+field offsets, flag writes and branch edges remain identical. Signed byte
+extension is retained explicitly. Whole build/NE comparison and fourteen
+focused tests completed; images differ. This does not claim raw equality
+or execution: foreign setup bodies, initial data and placement still limit
+the complete ending sequence.
