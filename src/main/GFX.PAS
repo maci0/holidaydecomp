@@ -26,6 +26,8 @@ type
   TSlot15_6 = String[15];
   TStrings15_6 = array[1..12] of TSlot15_6;
   PStrings15_6 = ^TStrings15_6;
+  TMessageSlots6 = array[1..31] of String;
+  PMessageSlots6 = ^TMessageSlots6;
   { The cursor record the three field getters 0382/0397/03AC read: +4 and +5
     are the two Byte counters 0x00EB advances, +6 the Word page they report. }
   TCur6 = packed record
@@ -1185,6 +1187,9 @@ end;
 { ADDRESS: MAIN 0x0006232d }
 procedure Proc6_232D;
 begin
+  DataVal.G009A := $14;
+  Proc6_22DE(PMessageSlots6(MAP.G734A)^[A0]);
+  SOUND.Proc20_30B6($C);
 end;
 
 { ADDRESS: MAIN 0x0006235a }

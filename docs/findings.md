@@ -107,7 +107,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:232D` | 43 | No strict NE callee identity for call at 6:2348 (`0x23bd, 0x22de`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:235A` | 121 | No strict NE callee identity for call at 6:239C (`0x23a9, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
@@ -885,4 +884,16 @@ instruction shapes, F1 1.00, 33/124 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2211-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2211-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `03e22a62a1dc9130875009682ae0e94d2ae0b757b396497e8d679a17fb3e1f42`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore indexed status messages (2026-11-12)
+
+**Candidate:** GFX `6:232D`, complete 43-byte / 15-instruction
+body. The native setup allocation at 734A is 1F00 bytes, exactly thirty-one 256-byte String slots. The one-based view preserves the native FF00 bias, and the native Word state update and sound call remain in order.
+`uv run --frozen python tools/byte_match.py --target 6:0x232d
+--source .scratch/g05-232d.pas --tag g05-232d` measures 15/15
+instruction shapes, F1 1.00, 5/43 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/232d-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/232d-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `04e0afeaf37b9eab5abc813cdb697b97fec672f27bcd53dd9d368c21e7cf7771`.
 This is a candidate body, not raw linked equality.
