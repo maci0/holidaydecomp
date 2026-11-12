@@ -929,7 +929,11 @@ end;
 
 { ADDRESS: MAIN 0x0005190d }
 procedure TAuktionsform.Timer1Timer(Sender: TObject);
+var S5:TState5 absolute MAP.Pad653E;
 begin
+ TAuktionsform(S5.Form).Timer1.Enabled:=False;
+ if Timer1.Tag=0 then Proc5_0476;
+ Proc5_08E7;
 end;
 
 { ADDRESS: MAIN 0x00051940 }
