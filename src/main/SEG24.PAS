@@ -217,6 +217,7 @@ type
    Selected,Count,First:Integer;
     procedure Slot14(C:Pointer); virtual;
     procedure Slot1C; virtual;
+    function Slot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean; virtual;
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -254,6 +255,7 @@ type
   TList24StaticBridge = object(TList24)
     procedure CallBaseSlot14(C:Pointer);
     procedure CallBaseSlot1C;
+    function CallBaseSlot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
   end;
   PTList24StaticBridge = ^TList24StaticBridge;
   T74CA = class
@@ -326,6 +328,39 @@ var
 implementation
 
 uses WinProcs;
+
+function TList24StaticBridge.CallBaseSlot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+begin
+  CallBaseSlot20 := inherited Slot20(A0,A1,A2,A3,A4);
+end;
+
+{ ADDRESS: MAIN 0x00180431 }
+function TList24.Slot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+var R: TList24 absolute Self;
+    N: Integer;
+    Rect: TRectState24 absolute Self;
+    C: Pointer absolute A4;
+begin
+  Slot20 := False;
+  if Proc24_006B(A0, A1, Rect) then
+    if A2 = $48 then
+    begin
+      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
+      if N = R.Selected then begin R.Slot1C; R.Slot08 end;
+    end
+    else if A2 = $08 then
+    begin
+      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
+      if N > R.Count then N := 0;
+      if N <> R.Selected then
+      begin
+        Slot20 := True;
+        R.Selected := N;
+        R.Slot14(C);
+        R.Slot1C;
+      end;
+    end;
+end;
 
 procedure TList24StaticBridge.CallBaseSlot1C;
 begin
@@ -884,31 +919,10 @@ begin
     Proc24_03E7 := (Field1D - Field15) >= Field1F;
 end;
 
-{ ADDRESS: MAIN 0x00180431 }
 function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;
-var R: TList24View absolute A5;
-    N: Integer;
-    C: Pointer absolute A4;
+var Receiver: TList24StaticBridge absolute A5;
 begin
-  Proc24_0431 := False;
-  if Proc24_006B(A0, A1, A5) then
-    if A2 = $48 then
-    begin
-      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
-      if N = R.Selected then begin R.Slot1C; R.Slot08 end;
-    end
-    else if A2 = $08 then
-    begin
-      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
-      if N > R.Count then N := 0;
-      if N <> R.Selected then
-      begin
-        Proc24_0431 := True;
-        R.Selected := N;
-        R.Slot14(C);
-        R.Slot1C;
-      end;
-    end;
+  Proc24_0431 := Receiver.CallBaseSlot20(A0,A1,A2,A3,A4);
 end;
 
 procedure Proc24_04ED(A0: Pointer; var A1);
