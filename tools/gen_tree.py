@@ -1571,9 +1571,29 @@ end;""",
             'shape only: 133 instructions, 9 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc2_1432(A0, A1, A2, A3: Word);',
+            'procedure Proc2_1432(A0: Pointer; var A1);',
             """procedure Proc2_1432;
+type
+ TPointerWords2=packed record Lo,Hi:Word;end;
+ TItem=packed record
+  X,Y,W,H:Integer;
+  Pad:array[0..2]of Byte;
+  B0B:Byte;
+  P0C,P10:Pointer;
+  Text:string;
+  W114:Word;
+ end;
+ PItem=^TItem;
 begin
+ SEG24.Proc24_08CB(TPointerWords2(A0).Hi,TPointerWords2(A0).Lo,Seg(A1),Ofs(A1));
+ if PItem(@A1)^.B0B<>0 then
+  GFX.Proc6_23D3(A0,PItem(@A1)^.W114,PItem(@A1)^.Y+1,
+       (PItem(@A1)^.H-$E) div 2+PItem(@A1)^.X+1,
+       PItem(@A1)^.W,0,1,PItem(@A1)^.Text)
+ else
+  GFX.Proc6_23D3(A0,PItem(@A1)^.W114,PItem(@A1)^.Y,
+       (PItem(@A1)^.H-$E) div 2+PItem(@A1)^.X,
+       PItem(@A1)^.W,0,1,PItem(@A1)^.Text);
 end;""",
             'shape only: 54 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),

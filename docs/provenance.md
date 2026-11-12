@@ -194,3 +194,7 @@ Recovered source through the generator after complete native review; latest iden
 ## 2026-11-12 — restore the application and control group and related procedures
 
 Recovered source through the generator after complete native review; latest identity `2:2A5A`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — draw the pressed control caption and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:1432`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
