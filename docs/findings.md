@@ -1943,3 +1943,25 @@ receiver. Receipts: `.scratch/3-16C8.asm`,
 `.scratch/detail-format-callees.asm`, `.scratch/preview-call-bindings.txt`,
 `.scratch/3-0E4D.asm`. The empty body remains explicit and no byte verdict
 is claimed.
+
+## Overview hit gate receiver and provider, 2026-11-13
+
+**Reproduced (complete body outside its call):** native `23:0x02e9`,
+164 bytes, sign-extends its column and row bytes, accesses the existing
+176-byte grid row, and returns the rectangle predicate as a byte using
+the native two-byte result frame. Replaced the empty Far1517 wrapper
+with the actual GFX predicate. Kept the byte result and coordinate stack
+widths; updated the receiver to a var record and all thirteen generated
+calls across the free release helper and two callbacks.
+
+Independent receiver probes establish why the contract matters: a typed
+pointer retains twelve extra reload bytes (176 total); a var receiver
+reproduces the complete 164-byte body outside its single call operand.
+The actual-body regression preserves all 160 non-call bytes and compares
+the real compiled predicate against all 53 native bytes. Full build and
+targeted regression pass (1.909s). Independent `byte_match.py` reports
+56/56 agreeing shapes, shape F1 1.00 and zero raw occurrences. Receipts:
+`.scratch/02e9-native.asm`, `.scratch/02e9-receiver-probes.log`,
+`.scratch/02e9-build.log`, `.scratch/02e9-test.log`,
+`.scratch/02e9-byte-match.log`. Raw linked equality and runtime hit testing
+remain unverified.

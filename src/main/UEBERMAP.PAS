@@ -190,7 +190,7 @@ type
 function Const38(P: Pointer): Word;
 function Const3A(P: Pointer): Word;
 function Const3C(P: Pointer): Word;
-function Proc23_02E9(A0, A1: Word; A2: ShortInt; A3: Pointer): Byte;
+function Proc23_02E9(A0, A1: Word; A2: ShortInt; var A3: TOver23): Byte;
 procedure Proc23_038D(X, Y: Integer; var MapY, MapX, DX, DY: Integer; var Obj: TOver23);
 function Proc23_0422(A0, A1: Word; A2: Pointer): Word;
 function Proc23_0443(A0, A1: Word; A2: Pointer): Word;
@@ -387,13 +387,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001702e9 }
-function Proc23_02E9(A0, A1: Word; A2: ShortInt; A3: Pointer): Byte;
+function Proc23_02E9(A0, A1: Word; A2: ShortInt; var A3: TOver23): Byte;
 begin
-  Proc23_02E9 := Far1517(A0, A1,
-    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W0,
-    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W1,
-    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W2,
-    POver23(A3)^.F20E^[POver23(A3)^.F213, A2].W3);
+  Proc23_02E9 := Byte(GFX.Proc6_1517(A0, A1,
+    A3.F20E^[A3.F213, A2].W0,
+    A3.F20E^[A3.F213, A2].W1,
+    A3.F20E^[A3.F213, A2].W2,
+    A3.F20E^[A3.F213, A2].W3));
 end;
 
 { ADDRESS: MAIN 0x0017038d }
@@ -1277,7 +1277,7 @@ begin
   end
   else if (A6^.F19A >= $10) and (A6^.F19A <= $14) then
   begin
-    if Proc23_02E9(A4, A5, A6^.F19A, A6) <> 0 then
+    if Proc23_02E9(A4, A5, A6^.F19A, A6^) <> 0 then
       Proc23_303E(A6^.F19A, A6^);
   end
   else if A6^.F19A = $15 then
@@ -1289,7 +1289,7 @@ begin
     Proc23_3EEE(A6^);
     Far22C6(A6^.F188^);
     Proc20_30B6($A);
-    if Proc23_02E9(A4, A5, A6^.F19A, A6) <> 0 then
+    if Proc23_02E9(A4, A5, A6^.F19A, A6^) <> 0 then
       Proc23_3F7F(A6^);
   end;
   A6^.F19A := 0;
@@ -1983,7 +1983,7 @@ procedure TUebersichtsmap2.MenubildMouseDown(Sender: TObject; Button: TMouseButt
 var T1, T2: Word;
 begin
   if Button <> mbLeft then Exit;
-  if Proc23_02E9(X, Y, $0C, Self) <> 0 then
+  if Proc23_02E9(X, Y, $0C, POver23(Self)^) <> 0 then
   begin
     T1 := Far1F2E(Far56AC(G602A));
     T2 := Far1F2E(FarE60(POver23(Self)^.F188));
@@ -1994,7 +1994,7 @@ begin
     Proc23_2869(-5, POver23(Self)^);
     Proc23_293E(1, Self);
   end
-  else if Proc23_02E9(X, Y, $0E, Self) <> 0 then
+  else if Proc23_02E9(X, Y, $0E, POver23(Self)^) <> 0 then
   begin
     T1 := Far1F2E(Far56AC(G602E));
     T2 := Far1F2E(FarE60(POver23(Self)^.F188));
@@ -2005,7 +2005,7 @@ begin
     Proc23_2869(5, POver23(Self)^);
     Proc23_293E(4, Self);
   end
-  else if Proc23_02E9(X, Y, $0D, Self) <> 0 then
+  else if Proc23_02E9(X, Y, $0D, POver23(Self)^) <> 0 then
   begin
     if X < Proc23_25CB(POver23(Self)^) then
     begin
@@ -2026,32 +2026,32 @@ begin
       POver23(Self)^.F19A := $0D;
     end;
   end
-  else if Proc23_02E9(X, Y, $10, Self) <> 0 then
+  else if Proc23_02E9(X, Y, $10, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $10;
     Proc20_30B6(9);
   end
-  else if Proc23_02E9(X, Y, $11, Self) <> 0 then
+  else if Proc23_02E9(X, Y, $11, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $11;
     Proc20_30B6(9);
   end
-  else if Proc23_02E9(X, Y, $12, Self) <> 0 then
+  else if Proc23_02E9(X, Y, $12, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $12;
     Proc20_30B6(9);
   end
-  else if Proc23_02E9(X, Y, $13, Self) <> 0 then
+  else if Proc23_02E9(X, Y, $13, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $13;
     Proc20_30B6(9);
   end
-  else if Proc23_02E9(X, Y, $14, Self) <> 0 then
+  else if Proc23_02E9(X, Y, $14, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $14;
     Proc20_30B6(9);
   end
-  else if Proc23_02E9(X, Y, $15, Self) <> 0 then
+  else if Proc23_02E9(X, Y, $15, POver23(Self)^) <> 0 then
   begin
     T1 := Far1F2E(Far56AC(POver23(Self)^.F202));
     T2 := Far1F2E(FarE60(POver23(Self)^.F188));
@@ -2127,7 +2127,7 @@ begin
     Proc23_31F8(Ueberschriftbild, 2, State.F1DE, POver23(Self)^);
     Ueberschriftbild.Refresh;
     Proc20_30B6($A);
-    if Proc23_02E9(X, Y, 2, @POver23(Self)^) <> 0 then
+    if Proc23_02E9(X, Y, 2, POver23(Self)^) <> 0 then
       Proc23_3F7F(POver23(Self)^);
   end
   else if State.F19A = 3 then
@@ -2138,7 +2138,7 @@ begin
       Proc23_31F8(Ueberschriftbild, 3, State.F1DE, POver23(Self)^);
     Ueberschriftbild.Refresh;
     Proc20_30B6($A);
-    if Proc23_02E9(X, Y, 3, @POver23(Self)^) <> 0 then
+    if Proc23_02E9(X, Y, 3, POver23(Self)^) <> 0 then
     begin
       if State.F213 = 0 then State.F213 := 1 else State.F213 := 0;
       Proc23_3E73(POver23(Self)^);

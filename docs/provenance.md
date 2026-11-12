@@ -230,3 +230,7 @@ Recovered the 293-byte record-selected bitmap body with all 261 non-binding byte
 ## 2026-11-13 - build-menu display and state files
 
 Recovered the 234-byte mode reset and 368-byte display sequence with all 198 and 306 non-binding bytes preserved, canonical global owners, measured VCL setters, signed minimum and drawing callees. Recovered the paired 336-byte state writer/reader, each preserving all 284 non-call bytes and binding all thirteen calls to the separately checked stock I/O provider. Native block sizes, order and unchecked I/O policy remain unchanged. Whole builds and targeted regressions pass; raw linked equality, interactive UI/audio and runtime file round trips remain unverified.
+
+## 2026-11-13 - range arguments, layout refresh and hit gate
+
+Corrected the horizontal range setter's first/third argument swap and preserved all 37 non-call bytes. Recovered the 674-byte overview layout refresh with all 598 non-call bytes and nineteen checked destinations, updating all four callers. The full 135-test suite retains the same eight baseline failures and one skip. Replaced the hit gate's empty predicate wrapper and used the compiler-proven var receiver, preserving all 160 non-call bytes and all 53 bytes of its predicate; updated thirteen calls. Recorded the dynamic-label export blocker only after reading the currency formatter's complete body and establishing its actual string-return contract. Whole builds and targeted regressions pass; no raw linked equality or runtime interaction claim is made.

@@ -18,7 +18,7 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 class OverviewInterpolationTest(unittest.TestCase):
     def test_complete_vertical_scroll_bodies(self):
         source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
-        cases = (("Proc23_1E96", 0x1E96, 188), ("Proc23_1F52", 0x1F52, 188),
+        cases = (("Proc23_02E9", 0x02E9, 164), ("Proc23_1E96", 0x1E96, 188), ("Proc23_1F52", 0x1F52, 188),
                  ("Proc23_26A8", 0x26A8, 221),
                  ("Proc23_25CB", 0x25CB, 221),
                  ("TUebersichtsmap2.NSScrollbildMouseMove", 0x2421, 128),
@@ -93,7 +93,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                            "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
                            "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProc23_26A8(0,ProbeObj);\n"
                            "Proc23_25CB(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
-                           "Proc23_3EEE(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProc23_303E(16,ProbeObj);\nProc23_3363(nil,0,ProbeObj);\nProc23_4B29(ProbeObj);\nProc23_346A(ProbeObj.F180,0,ProbeObj.F1D2,ProbeObj);\nProc23_257F(-4,123,7,ProbeObj);\nProc23_3553(ProbeObj);\nend.\n")
+                           "Proc23_3EEE(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProc23_303E(16,ProbeObj);\nProc23_3363(nil,0,ProbeObj);\nProc23_4B29(ProbeObj);\nProc23_346A(ProbeObj.F180,0,ProbeObj.F1D2,ProbeObj);\nProc23_257F(-4,123,7,ProbeObj);\nProc23_3553(ProbeObj);\nif Proc23_02E9(0,0,1,ProbeObj)<>0 then ProbeObj.F19A:=1;\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]
@@ -104,7 +104,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             with self.subTest(name=name):
                 native = original.segments[23].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic in ("lcall", "call")]
-                self.assertEqual(len(calls), {0x1E96: 3, 0x1F52: 3, 0x26A8: 3, 0x25CB: 3,
+                self.assertEqual(len(calls), {0x02E9: 1, 0x1E96: 3, 0x1F52: 3, 0x26A8: 3, 0x25CB: 3,
                                              0x2421: 2, 0x3C9B: 7, 0x2E01: 2, 0x2869: 3, 0x3EEE: 1, 0x31F8: 5, 0x24A1: 7, 0x4C59: 3, 0x1A6E: 16, 0x1E25: 2, 0x303E: 10, 0x3F7F: 4, 0x4C95: 17, 0x1C74: 9, 0x1D21: 12, 0x3363: 4, 0x4B29: 19, 0x346A: 5, 0x257F: 1, 0x1E4A: 1, 0x3553: 19}[offset])
                 excluded = {j for i in calls for j in range(i.address + 1, i.address + i.size)}
                 globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54FC, 0x54FE, 0x734E, 0x6532)]
@@ -122,6 +122,14 @@ class OverviewInterpolationTest(unittest.TestCase):
                         matches.append(function)
                 self.assertEqual(len(matches), 1)
                 matched_offsets[offset] = matches[0].offset
+                if offset == 0x02E9:
+                    self.assertEqual(len(excluded), 4)
+                    native_targets = decompile.internal_call_address_targets(original)
+                    self.assertEqual(native_targets[(23, offset + calls[0].address)], (6, 0x1517))
+                    targets = decompile.internal_call_address_targets(image)
+                    target = targets[(0, matches[0].offset + calls[0].address)]
+                    self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + 53],
+                                     original.segments[6].data[0x1517:0x1517 + 53])
                 if offset == 0x3553:
                     self.assertEqual(len(excluded), 76)
                     native_targets = decompile.internal_call_address_targets(original)
