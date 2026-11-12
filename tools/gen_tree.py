@@ -5857,7 +5857,11 @@ end;""",
         (
             'procedure Proc7_3817(A0, A1: Word);',
             """procedure Proc7_3817;
+type
+  PControl7 = ^TControl;
 begin
+  PControl7(@MAP.Pad66CA)^.Enabled := True;
+  Proc7_3DFA(PObs7(G6ED0)^);
 end;""",
             'shape only: 13 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

@@ -558,7 +558,11 @@ end;
 
 { ADDRESS: MAIN 0x00073817 }
 procedure Proc7_3817;
+type
+  PControl7 = ^TControl;
 begin
+  PControl7(@MAP.Pad66CA)^.Enabled := True;
+  Proc7_3DFA(PObs7(G6ED0)^);
 end;
 
 { ADDRESS: MAIN 0x00073836 }

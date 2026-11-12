@@ -172,3 +172,10 @@ SOUND 20:30B6 request construction with a measured 142/143-byte zero-store
 codegen gap; normalized instruction/branch assertions and the WAVEMIX ordinal
 check pass. Existing storage is reused; no initial-data content claim is made
 while the iterated-DGROUP correction is pending.
+
+## 2026-11-12 - recover compass form closure
+
+Recovered 7:3DFA (42 bytes) and 7:3817 (31 bytes), including complete stock
+callee controls for Hide, TObject.Free, Close and SetEnabled. Both isolated
+wrappers agree outside their explicit address operands, and focused checks
+pass. These are source/body and provider comparisons, not whole-link matches.

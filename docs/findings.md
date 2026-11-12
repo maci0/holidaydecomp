@@ -270,3 +270,20 @@ has the same helper body but gives its caller a different pointer-push form;
 the reference spelling agrees with both native receiver contracts.
 Whole build succeeds and differs; 54 focused checks pass. Next: recover the
 close callback 7:3817 and verify retained linkage; no raw/EXACT claim is made.
+
+## 2026-11-12: compass close callback 7:3817
+
+**Reproduced with callee control:** 7:0x3817, complete 31 bytes, same
+reference hash/profile. The callback sets Enabled on the existing object
+pointer at logical DS:66CA, then forwards the far object reference at 6ED0
+to recovered 7:3DFA. Native fixup chains identify setter 29:1CB8 and 7:3DFA.
+The setter's own 42-byte body compares/stores the Boolean at +2A and sends
+its enabled-change notification; the compiled TControl.Enabled setter agrees.
+`uv run --frozen python tools/byte_match.py --target 7:0x3817 --source .scratch/3817-var.pas --tag g06-3817-var --call 'Run(0,0);'`
+measures 13/13 shapes, F1 1.00, 31 bytes, prefix 7/31, no raw occurrence.
+`.scratch/check3817.py` compares every non-address callback byte and the
+complete setter provider outside its internal call/global operands. The
+class-value forwarding control gives 33 bytes/F1 0.80; the evidenced far
+record reference preserves les/push es/di. Existing MAP storage supplies
+both receivers without new allocation. Whole build succeeds and differs;
+54 focused checks pass. Next: establish callback linkage; no raw verdict.
