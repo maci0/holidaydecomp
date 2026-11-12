@@ -3585,11 +3585,9 @@ end;""",
             'hand-written: native 5:0x24f1; isolated DCC probe .scratch/auction-24f1.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md',
         ),
         (
-            'procedure Proc5_2506(A0, A1: Word);',
-            """procedure Proc5_2506;
-begin
-end;""",
-            'shape only: 125 instructions, 11 call(s), pops 2 word(s)',
+            'procedure Proc5_2506(var F: file);',
+            '{$I-}\nprocedure Proc5_2506(var F: file);\nvar A: TAuctionState5 absolute MAP.Pad653E;\nbegin\nBlockRead(F, A.Bidder, 2);\nBlockRead(F, A.Amounts[0], 4);\nBlockRead(F, A.W6596, 2);\nBlockRead(F, A.Selector, 2);\nBlockRead(F, A.B6598, 1);\nBlockRead(F, A.B6599, 1);\nBlockRead(F, A.B659A, 1);\nBlockRead(F, A.Snapshot, 4);\nBlockRead(F, A.Phase, 2);\nBlockRead(F, A.Ticks, 4);\nBlockRead(F, A.Limit, 4);\nend;\n{$I+}',
+            'hand-written: native 5:2506; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_25F4(A0, A1: Word);',

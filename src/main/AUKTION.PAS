@@ -138,7 +138,7 @@ procedure Proc5_1E23(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc5_2208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc5_2449;
 procedure Proc5_24F1;
-procedure Proc5_2506(A0, A1: Word);
+procedure Proc5_2506(var F: file);
 procedure Proc5_25F4(A0, A1: Word);
 procedure Proc5_26E4(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc5_2B24(A0, A1, A2, A3, A4: Word);
@@ -458,10 +458,24 @@ begin
  FreeMem(S5.Texts, $174);
 end;
 
+{$I-}
 { ADDRESS: MAIN 0x00052506 }
-procedure Proc5_2506;
+procedure Proc5_2506(var F: file);
+var A: TAuctionState5 absolute MAP.Pad653E;
 begin
+BlockRead(F, A.Bidder, 2);
+BlockRead(F, A.Amounts[0], 4);
+BlockRead(F, A.W6596, 2);
+BlockRead(F, A.Selector, 2);
+BlockRead(F, A.B6598, 1);
+BlockRead(F, A.B6599, 1);
+BlockRead(F, A.B659A, 1);
+BlockRead(F, A.Snapshot, 4);
+BlockRead(F, A.Phase, 2);
+BlockRead(F, A.Ticks, 4);
+BlockRead(F, A.Limit, 4);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x000525f4 }
 procedure Proc5_25F4;
