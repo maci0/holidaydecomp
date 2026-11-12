@@ -4950,13 +4950,13 @@ updated_at = "2026-11-12T12:15:21+00:00"
 
 ["MAIN.0x00073e24"]
 size = 209
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TLadenForm.BildMouseDown"
 file = "src/main/KOMPASS.PAS"
 symbol = "TLadenForm.BildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:25:32+00:00"
 
 ["MAIN.0x00073ef5"]
 size = 166

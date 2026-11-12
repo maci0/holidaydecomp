@@ -1476,3 +1476,22 @@ callbacks, leaving all indirect dispatch bytes unmasked and checking Refresh's
 complete 19-byte provider. Whole build succeeds and differs; all 57 focused
 checks pass. Embedded-object initialization still depends on unrecovered
 constructors. No linked or stored EXACT claim.
+
+## 2026-11-13: canonical load-window press callback 7:3E24
+
+Native 7:0x3E24 (209 bytes, same reference hash/profile) first probes the +180
+selector at virtual slot +20 with X, Y, Shift, image and receiver (14 bytes).
+Then buttons +4E3, +3CD, +2B7, +1A1 use slot +1C with the 12-byte coordinate
+ABI, stopping on first true and refreshing once. Constructor 3C01 supplies
+selector VMT 1E52; its logical +20 fixup resolves to native 7:36A2. The complete
+51-byte wrapper and its complete 188-byte 24:0431 callee return Boolean AL
+with retf14 and read only the low Shift byte. The four button VMT +1C entries
+resolve to fully read 2:14C1, which delegates to fully read 24:0958 and returns
+Boolean AL with retf12. All bindings use the scratch expanded DGROUP, never
+raw encoded logical offsets.
+
+The isolated control measures 72/72 instructions, F1 1.00 and 209 bytes, no
+raw occurrence. The native callback regression now also checks this retained
+published body, keeping its five indirect calls and Shift width unmasked.
+Whole build succeeds and differs; all 57 focused checks pass. Reconstructed
+constructor integration remains incomplete; no linked or stored EXACT claim.

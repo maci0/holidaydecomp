@@ -1238,7 +1238,79 @@ end;
 
 { ADDRESS: MAIN 0x00073e24 }
 procedure TLadenForm.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+label Done;
 begin
+  { The selector accepts Shift; the four button probes use X/Y only. }
+  asm
+    push X
+    push Y
+    mov al, byte ptr Shift
+    push ax
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $180
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$20]
+    or al, al
+    jz @Next
+    jmp @Refresh
+@Next:
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $4E3
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$1C]
+    or al, al
+    jne @Refresh
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $3CD
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$1C]
+    or al, al
+    jne @Refresh
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $2B7
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$1C]
+    or al, al
+    jne @Refresh
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $1A1
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$1C]
+    or al, al
+    jz Done
+@Refresh:
+  end;
+  Bild.Refresh;
+Done:
+
 end;
 
 { ADDRESS: MAIN 0x00073ef5 }

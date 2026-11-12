@@ -47,16 +47,17 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(bytes(v for at, v in enumerate(left) if at not in operands),
                              bytes(v for at, v in enumerate(right) if at not in operands))
 
-    def test_release_callbacks_preserve_near_vmt_dispatch(self) -> None:
+    def test_mouse_callbacks_preserve_near_vmt_dispatch(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
-        for form, offset, size, providers in (
-            ('TKompassform', 0x34FC, 91, ((0x22C6, 19), (0x17E1, 34))),
-            ('TLadenForm', 0x3EF5, 166, ((0x22C6, 19),)),
+        for form, method, offset, size, providers in (
+            ('TKompassform', 'BildMouseUp', 0x34FC, 91, ((0x22C6, 19), (0x17E1, 34))),
+            ('TLadenForm', 'BildMouseUp', 0x3EF5, 166, ((0x22C6, 19),)),
+            ('TLadenForm', 'BildMouseDown', 0x3E24, 209, ((0x22C6, 19),)),
         ):
             matches = [(section, entry) for section in rebuilt.segments
                        for name, entry in decompile.published_methods(section, form)
-                       if name == 'BildMouseUp']
+                       if name == method]
             self.assertEqual(len(matches), 1, form)
             section, start = matches[0]
             reference = native.segments[7].at(offset, size)
