@@ -55,7 +55,7 @@ procedure Proc3_04E7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc3_080F(A0, A1: Word);
 procedure Proc3_0E4D(A0, A1: Word);
 procedure Proc3_10A9(A0, A1: Word);
-procedure Proc3_11CE(A0: Word; A1: Pointer);
+procedure Proc3_11CE(A0: ShortInt; var Obj: TBuildHit3);
 procedure Proc3_1374(A0: Pointer);
 procedure Proc3_1468(X0, Y0, X1, Y1: Integer; var Obj: TBuildHit3);
 procedure Proc3_1502(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -174,7 +174,21 @@ end;
 
 { ADDRESS: MAIN 0x000311ce }
 procedure Proc3_11CE;
+var
+  Src, Dest: Word;
 begin
+  case Obj.F1EC of
+    1: Src := Graphics.TBitmap(Obj.F188[2]).Canvas.Handle;
+    2: Src := Graphics.TBitmap(Obj.F188[3]).Canvas.Handle;
+  end;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, A0].W0,
+    Obj.F1FA^[Obj.F1EC, A0].W2,
+    Obj.F1FA^[Obj.F1EC, A0].W4 - Obj.F1FA^[Obj.F1EC, A0].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, A0].W6 - Obj.F1FA^[Obj.F1EC, A0].W2 + 1,
+    Src, Obj.F1FA^[Obj.F1EC, A0].W0,
+    Obj.F1FA^[Obj.F1EC, A0].W2, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00031374 }
@@ -233,7 +247,7 @@ end;
 { ADDRESS: MAIN 0x00031cff }
 procedure Proc3_1CFF;
 begin
-  Proc3_11CE(1, A0);
+  Proc3_11CE(1, PBuildHit3(A0)^);
 end;
 
 { ADDRESS: MAIN 0x00031d12 }
@@ -245,14 +259,14 @@ end;
 { ADDRESS: MAIN 0x00031d23 }
 procedure Proc3_1D23(var Obj: TBuildHit3);
 begin
-  Proc3_11CE($1E, @Obj);
+  Proc3_11CE($1E, Obj);
   Proc3_15E1($1E, Obj.F1F1^[18], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d50 }
 procedure Proc3_1D50(var Obj: TBuildHit3);
 begin
-  Proc3_11CE($1C, @Obj);
+  Proc3_11CE($1C, Obj);
   Proc3_15E1($1C, Obj.F1F1^[16], Obj);
 end;
 
@@ -284,7 +298,7 @@ end;
 { ADDRESS: MAIN 0x00032265 }
 procedure Proc3_2265;
 begin
-  Proc3_11CE(4, @A0);
+  Proc3_11CE(4, PBuildHit3(@A0)^);
 end;
 
 { ADDRESS: MAIN 0x00032278 }
@@ -295,7 +309,7 @@ end;
 { ADDRESS: MAIN 0x0003236c }
 procedure Proc3_236C;
 begin
-  Proc3_11CE(6, @A0);
+  Proc3_11CE(6, PBuildHit3(@A0)^);
 end;
 
 { ADDRESS: MAIN 0x0003237f }

@@ -1324,3 +1324,25 @@ actual-body check passes (8.358s). Receipts: `.scratch/1c74-native.asm`,
 `.scratch/1c74-test.log`, `.scratch/1c74-necompare.log`. The earlier overall
 comparison was interrupted after the successful build and is rerun separately.
 Final layout, raw equality and interactive drawing/audio remain unverified.
+
+## Build-menu mode rectangle, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x11ce`, 422
+bytes, selects bitmap 190/194 using row byte 1ec and restores the signed
+mode's inclusive hit-table rectangle to image 17c. Reuses the full measured
+512-byte hit table and existing bitmap owners. Both native word locals and
+the undefined source handle for rows other than 1/2 are preserved.
+The signed-byte argument is established by its own repeated byte loads and
+sign extensions, and by the variable-mode caller at 1502. A var record
+receiver preserves native base reuse. Updated all five local callers;
+there are no callers in other units.
+
+All 394 bytes outside seven calls agree. The expanded regression also
+checks all 15 non-call bytes of each 19-byte forwarder at 1cff, 2265 and
+236c, their native identities and their compiled destinations at the full
+measured helper. Existing text-forwarder checks continue to pass. Native
+SDK targets are asserted against the already read Canvas/Handle bodies.
+Full build and actual-body regression pass (6.027s). Receipts:
+`.scratch/3-11CE.asm`, `.scratch/1502-native.asm`,
+`.scratch/11ce-build.log`, `.scratch/11ce-test.log`. Final placement and
+runtime rendering behavior remain unverified.

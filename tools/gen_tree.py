@@ -2252,11 +2252,9 @@ end;""",
             'shape only: 97 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc3_11CE(A0: Word; A1: Pointer);',
-            """procedure Proc3_11CE;
-begin
-end;""",
-            'shape only: 149 instructions, 7 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
+            'procedure Proc3_11CE(A0: ShortInt; var Obj: TBuildHit3);',
+            'procedure Proc3_11CE;\nvar\n  Src, Dest: Word;\nbegin\n  case Obj.F1EC of\n    1: Src := Graphics.TBitmap(Obj.F188[2]).Canvas.Handle;\n    2: Src := Graphics.TBitmap(Obj.F188[3]).Canvas.Handle;\n  end;\n  Dest := Obj.F17C.Canvas.Handle;\n  WinProcs.BitBlt(Dest,\n    Obj.F1FA^[Obj.F1EC, A0].W0,\n    Obj.F1FA^[Obj.F1EC, A0].W2,\n    Obj.F1FA^[Obj.F1EC, A0].W4 - Obj.F1FA^[Obj.F1EC, A0].W0 + 1,\n    Obj.F1FA^[Obj.F1EC, A0].W6 - Obj.F1FA^[Obj.F1EC, A0].W2 + 1,\n    Src, Obj.F1FA^[Obj.F1EC, A0].W0,\n    Obj.F1FA^[Obj.F1EC, A0].W2, $00CC0020);\nend;',
+            'native 3:11ce: signed-byte mode and var receiver, select bitmap190/194, image17c destination, inclusive rectangle from full512-byte hit table; preserve frame4 and unspecified source outside mode1/2; complete422-byte extent',
         ),
         (
             'procedure Proc3_1374(A0: Pointer);',
@@ -2312,10 +2310,7 @@ end;""",
         ),
         (
             'procedure Proc3_1CFF(A0: Pointer);',
-            """procedure Proc3_1CFF;
-begin
-  Proc3_11CE(1, A0);
-end;""",
+            'procedure Proc3_1CFF;\nbegin\n  Proc3_11CE(1, PBuildHit3(A0)^);\nend;',
             'hand-written: forwarder (9 instructions, push bp frame, retf 4 = one far pointer A0@bp+6, byte_match probe .scratch/probe_1cff.pas tag 1cff-r1 shape F1 1.00 9/9 prefix 11/19): push 1, les di,[bp+6], push es, push di, lcall 3:0x11ce = Proc3_11CE(1, A0), leave, retf 4; declaration retyped to the single far-pointer parameter on this body evidence (les di,[bp+6], retf 4), 1CFF counted as two Words before, stack bytes unchanged',
         ),
         (
@@ -2328,12 +2323,12 @@ end;""",
         ),
         (
             'procedure Proc3_1D23(var Obj: TBuildHit3);',
-            'procedure Proc3_1D23(var Obj: TBuildHit3);\nbegin\n  Proc3_11CE($1E, @Obj);\n  Proc3_15E1($1E, Obj.F1F1^[18], Obj);\nend;',
+            'procedure Proc3_1D23(var Obj: TBuildHit3);\nbegin\n  Proc3_11CE($1E, Obj);\n  Proc3_15E1($1E, Obj.F1F1^[18], Obj);\nend;',
             'native 3:1d23: mode30 initialization then text from F1F1+900 (20x128-byte string table allocated/freed A00); signed byte/string/var receiver ABI from complete15e1; complete45-byte extent',
         ),
         (
             'procedure Proc3_1D50(var Obj: TBuildHit3);',
-            'procedure Proc3_1D50(var Obj: TBuildHit3);\nbegin\n  Proc3_11CE($1C, @Obj);\n  Proc3_15E1($1C, Obj.F1F1^[16], Obj);\nend;',
+            'procedure Proc3_1D50(var Obj: TBuildHit3);\nbegin\n  Proc3_11CE($1C, Obj);\n  Proc3_15E1($1C, Obj.F1F1^[16], Obj);\nend;',
             'native 3:1d50: mode28 initialization and F1F1+800 short string (element16 of20); complete45-byte extent, typed var receiver; both callee ABIs and A00-byte table extent established',
         ),
         (
@@ -2373,10 +2368,7 @@ end;""",
         ),
         (
             'procedure Proc3_2265(var A0);',
-            """procedure Proc3_2265;
-begin
-  Proc3_11CE(4, @A0);
-end;""",
+            'procedure Proc3_2265;\nbegin\n  Proc3_11CE(4, PBuildHit3(@A0)^);\nend;',
             'native 3:2265: push 4, les parameter at bp+6, far call 3:11ce, retf 4; complete 19-byte forwarder; linked operands remain unverified',
         ),
         (
@@ -2388,10 +2380,7 @@ end;""",
         ),
         (
             'procedure Proc3_236C(var A0);',
-            """procedure Proc3_236C;
-begin
-  Proc3_11CE(6, @A0);
-end;""",
+            'procedure Proc3_236C;\nbegin\n  Proc3_11CE(6, PBuildHit3(@A0)^);\nend;',
             'native 3:236c: push 6, les parameter at bp+6, far call 3:11ce, retf 4; complete 19-byte forwarder; linked operands remain unverified',
         ),
         (
