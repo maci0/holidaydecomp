@@ -13,6 +13,23 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_release_keeps_native_sizes_and_object_order(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        instructions = decompile.procedure_body(image.segments[9], functions[0x249d])
+        sizes = [int(ins.op_str, 0) for ins in instructions
+                 if ins.mnemonic == 'push' and ins.op_str.startswith('0x')]
+        self.assertEqual(sizes, [0x5a00, 0xdb6, 0x1cd8, 0x1f])
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+                    if decl == 'procedure Proc9_249D;')
+        self.assertIn('for I := 0 to 2 do', body)
+        self.assertEqual([int(n, 16) for n in re.findall(r'FreeMem\([^;]+, \$([0-9A-F]+)\)', body)], sizes)
+        self.assertEqual(re.findall(r'TObject\(MAP\.(G[0-9A-F]+)\)\.Free', body),
+                         ['G6650', 'G6658', 'G6666', 'G666C'])
+
+
     def test_option_track_wrappers_preserve_native_ordinal_and_flag(self) -> None:
         import decompile
         import gen_tree

@@ -453,7 +453,18 @@ end;
 
 { ADDRESS: MAIN 0x0009249d }
 procedure Proc9_249D;
+var
+  I: Word;
 begin
+  for I := 0 to 2 do
+    FreeMem(MAP.G663E[I], $5A00);
+  FreeMem(MAP.G6630, $DB6);
+  FreeMem(MAP.G663A, $1CD8);
+  FreeMem(MAP.G6634, $1F);
+  TObject(MAP.G6650).Free;
+  TObject(MAP.G6658).Free;
+  TObject(MAP.G6666).Free;
+  TObject(MAP.G666C).Free;
 end;
 
 { ADDRESS: MAIN 0x00092524 }

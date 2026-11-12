@@ -7041,7 +7041,18 @@ end;""",
         (
             'procedure Proc9_249D;',
             """procedure Proc9_249D;
+var
+  I: Word;
 begin
+  for I := 0 to 2 do
+    FreeMem(MAP.G663E[I], $5A00);
+  FreeMem(MAP.G6630, $DB6);
+  FreeMem(MAP.G663A, $1CD8);
+  FreeMem(MAP.G6634, $1F);
+  TObject(MAP.G6650).Free;
+  TObject(MAP.G6658).Free;
+  TObject(MAP.G6666).Free;
+  TObject(MAP.G666C).Free;
 end;""",
             'shape only: 43 instructions, 8 call(s), indexed absolute means it is not expressible',
         ),

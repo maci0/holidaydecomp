@@ -304,3 +304,14 @@ is 21 bytes. The locked build and option-track regression passed.
 prefix, and 0 raw exact occurrences. Probe contains the same helper and
 wrapper with local storage in a unit called by Run; its near-call placement
 differs. No stored verdict or actual main-image linkage is claimed.
+
+### 2026-11-12: HAUS 249d
+
+Recovered `release house allocations` at `9:249d` (135 native bytes). The full
+locked project build and house native-contract regressions passed.
+`tools/byte_match.py --target 9:0x249d --source .scratch/g08-249d.pas
+--tag g08-249d` measured 43/43 instruction shapes, a 22/135-byte
+raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
+with local storage replacing MAP addresses; see the shared callee evidence
+below for semantics and the operand limits. This does not establish main-image
+linkage or a managed byte-match verdict.
