@@ -63,6 +63,8 @@ type
   TAnimationFrame17 = packed record X, Y, Direction: Integer; end;
   TAnimationFrames17 = array[0..7, 0..15] of TAnimationFrame17;
   PAnimationFrames17 = ^TAnimationFrames17;
+  TCoordinateFrameBanks17 = array[0..15, 0..30] of TAnimationFrame17;
+  PCoordinateFrameBanks17 = ^TCoordinateFrameBanks17;
 
 procedure Proc17_0002;
 function Proc17_000C(A0, A1: Word): Byte;
@@ -865,8 +867,40 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x001175de }
-procedure Proc17_75DE;
+procedure Proc17_75DE(A0: Word);
+var
+  Maps: TAnimationMaps17 absolute DataVal.Data3200;
+  HalfHeight: Integer absolute MAP.Pad6FE8;
 begin
+  PSlotWArr17(Slots)^[A0].W5 :=
+    Maps.Direction8[DataVal.Pred7c, PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,
+      Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] +
+    $198 + ((PSlotWArr17(Slots)^[A0].L1A + LongInt(Integer(PSlotWArr17(Slots)^[A0].W26))) and 1) * 8;
+  G6FE6 := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Width div 2;
+  HalfHeight := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Height div 2;
+  PSlotWArr17(Slots)^[A0].W2 :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
+    Word(PSlotWArr17(Slots)^[A0].L1A)].X - Integer(G6FE6);
+  { Both identical arms retain the native branch layout. }
+  if PSlotWArr17(Slots)^[A0].W1E = 1 then
+    PSlotWArr17(Slots)^[A0].W3 :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
+    Word(PSlotWArr17(Slots)^[A0].L1A)].Y - Integer(PSlotWArr17(Slots)^[A0].W26) - 5 +
+      Integer(GFX.Proc6_1FDB(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1)) - HalfHeight
+  else
+    PSlotWArr17(Slots)^[A0].W3 :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
+    Word(PSlotWArr17(Slots)^[A0].L1A)].Y - Integer(PSlotWArr17(Slots)^[A0].W26) - 5 +
+      Integer(GFX.Proc6_1FDB(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1)) - HalfHeight;
+  PSlotWArr17(Slots)^[A0 + 100].W5 :=
+    Maps.Direction8[DataVal.Pred7c, PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,
+      Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $198 + $10;
+  PSlotWArr17(Slots)^[A0 + 100].W2 :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
+    Word(PSlotWArr17(Slots)^[A0].L1A)].X - Integer(G6FE6);
+  PSlotWArr17(Slots)^[A0 + 100].W3 :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
+    Word(PSlotWArr17(Slots)^[A0].L1A)].Y - HalfHeight + 5;
 end;
 
 {$F-}

@@ -489,3 +489,17 @@ jump-table entries reach the corresponding native instruction. Every
 other byte outside proven addresses/direct calls agrees
 (`5386-probe-identity.json`, `5386-table-identity.json`). Locked full
 build and59 focused checks pass. No live neighbor-routing claim.
+
+## 2026-11-13 - ANIM 75DE paired-frame projection
+
+Recovered signed LongInt parity, primary/paired sprite selection,
+dimension halves and terrain-height placement, retaining both identical
+native branch arms. Added only a typed16x31x6B view of existing2976B
+coordinate frame banks6FE2; allocation, loader and serializers establish
+that full extent. Reused initialized directions33F0/3430 and8x16x6B
+frames6FC6. Complete System multiply and178B GFX height providers already
+reviewed. Probe930B,320/320 shapes,794/930 raw bytes; all other bytes
+outside proven data addresses and calls agree (`75de-probe-identity.json`).
+Corrected a generated line over Delphi's126-character limit and rebuilt
+before amending the commit. Locked full build and59 focused checks pass.
+Live paired sprites remain unchecked.
