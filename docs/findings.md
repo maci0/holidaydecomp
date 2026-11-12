@@ -571,3 +571,20 @@ regression passes (1.790s), and the full build passes. Receipts:
 `.scratch/3d8d-private-test.log`, `.scratch/3d8d-final-build.log`.
 Reference hash is unchanged. The near helper body, final application placement
 and actual output semantics beyond this forwarding remain open.
+
+## Offset cursor-to-map forwarding, 2026-11-12
+
+**Reproduced (complete body outside calls):** native `3:0x3dad`, 41 bytes,
+uses GetCursorPos, subtracts signed 16 from the local Y word, then forwards
+Y, X and the far output address to the same private near helper 3:39c2.
+All 35 bytes outside its far-call operand and near relative operand agree;
+no local, subtraction, coordinate-order or cleanup bytes were excluded.
+The compiled import is USER ordinal 17, matching the native import chain.
+Both immediate callees and the output helper's eight-byte near ABI were
+resolved in the preceding entry. Its body is still unrecovered.
+
+The combined actual generated-body regression passes (1.653s), including
+both cursor wrappers, hit gate, reset, refresh and the predicate/heap checks.
+Full build passes. Receipts: `.scratch/3dad-generated-test.log`,
+`.scratch/3dad-build.log`. Reference hash is unchanged. Final placement,
+provider identities and the shared near helper implementation remain open.

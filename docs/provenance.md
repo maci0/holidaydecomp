@@ -162,3 +162,7 @@ Recovered 3:39b3's existing-global address forwarding (all nine non-binding byte
 ## 2026-11-12 - vertical drag and build-menu hit testing
 
 Recovered the bound overview vertical drag callback, preserving all 120 bytes outside its two calls. Recovered the 169-byte build-menu rectangle hit gate, preserving all 165 bytes outside its graphics call; the actual predicate agrees on all 53 bytes. Read the owning initializer/destructor and checked their 512-byte heap calls before declaring the two-row rectangle table view. Actual generated-body regressions and full builds pass. The C-only type binder cannot register the Pascal table; no managed type store was edited. Raw application placement and final providers remain unverified.
+
+## 2026-11-12 - build-menu reset, refresh and cursor wrappers
+
+Recovered 3:399a with all 19 non-global bytes preserved, 3:29f7 with all 24 non-call bytes preserved, and cursor wrappers 3:3d8d/3dad with all 26/35 non-call bytes preserved. Read their complete immediate callees, resolved USER ordinal 17 through import chains, and corrected the private near helper's eight-byte ABI. The cursor fixture initially exported that helper and produced a far call; keeping it private makes the strict regression pass. All combined checks and full builds pass. The complete 134-test suite after hit/reset retains exactly eight baseline failures and one skip; separate lint, metadata, forms and docs checks pass. Raw application equality and shared helper bodies remain unverified.

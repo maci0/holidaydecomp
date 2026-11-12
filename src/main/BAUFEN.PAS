@@ -418,7 +418,11 @@ end;
 
 { ADDRESS: MAIN 0x00033dad }
 procedure Proc3_3DAD(var A0);
+var P: TPoint;
 begin
+  WinProcs.GetCursorPos(P);
+  P.Y := P.Y - $10;
+  Proc3_39C2(P.Y, P.X, A0);
 end;
 
 { ADDRESS: MAIN 0x00033dd6 }

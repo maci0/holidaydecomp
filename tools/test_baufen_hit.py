@@ -26,8 +26,10 @@ class BaufenHitTest(unittest.TestCase):
         reset = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_29F7", source.index("\nimplementation\n"))
         refresh = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_3D8D", source.index("\nimplementation\n"))
-        cursor = source[start:source.index("\nend;", start) + 5]
+        cursors = []
+        for name in ("Proc3_3D8D", "Proc3_3DAD"):
+            start = source.index("procedure " + name, source.index("\nimplementation\n"))
+            cursors.append(source[start:source.index("\nend;", start) + 5])
         near_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_39C2("))
         start = source.index("  TBaumenue = class(TForm)")
         form = source[start:source.index("\n  private", start)] + "\n  end;\n"
@@ -38,11 +40,12 @@ class BaufenHitTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,ExtCtrls;\n" + types + form + body.splitlines()[0]
-            + "\nprocedure Proc3_399A;\n" + refresh.splitlines()[0] + "\n" + cursor.splitlines()[0]
+            + "\nprocedure Proc3_399A;\n" + refresh.splitlines()[0]
+            + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure Proc3_16C8(var A0);\nvar ProbeObj:TBuildHit3;\n"
             + "implementation\nuses GFX,MAP,WinProcs,WinTypes;\nprocedure Proc3_16C8(var A0);begin end;\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
-            + body + "\n" + reset + "\n" + refresh + "\n" + cursor + "\nend.\n")
+            + body + "\n" + reset + "\n" + refresh + "\n" + "\n".join(cursors) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad7044")]
@@ -55,7 +58,8 @@ class BaufenHitTest(unittest.TestCase):
         program.write_text("program PROBE;uses BMATCHU;var P:Pointer;begin\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
                            "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
-                           "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\nend.\n")
+                           "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
+                           "Proc3_3DAD(ProbeObj);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -122,28 +126,30 @@ class BaufenHitTest(unittest.TestCase):
         target = targets[(0, refresh_matches[0].offset + calls[-1].address)]
         self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + 19],
                          original.segments[29].data[0x22C6:0x22D9])
-        native_cursor = original.segments[3].data[0x3D8D:0x3DAD]
-        calls = [i for i in decompile.engine().disasm(native_cursor, 0) if i.mnemonic in ("lcall", "call")]
-        excluded = {j for i in calls for j in range(i.address + 1, i.address + i.size)}
-        self.assertEqual(len(excluded), 6)
-        cursor_matches = []
-        for function in decompile.discover(segment, []):
-            if function.size != len(native_cursor):
-                continue
-            actual = segment.data[function.offset:function.offset + function.size]
-            if all(a == b for i, (a, b) in enumerate(zip(actual, native_cursor)) if i not in excluded):
-                cursor_matches.append(function)
-        self.assertEqual(len(cursor_matches), 1)
         ne_offset, header = ne_loader.read_ne_header(image.data)
         modules = ne_loader.parse_imports(image.data, ne_offset, header)
-        imports = []
-        for seg, address_type, relocation_type, site, module, ordinal in decompile.relocation_records(image):
-            if seg != 0 or (address_type, relocation_type) != (3, 1):
-                continue
-            seen = set()
-            while site != 0xFFFF and site not in seen:
-                seen.add(site)
-                if site == cursor_matches[0].offset + calls[0].address + 1:
-                    imports.append((modules[module - 1].module, ordinal))
-                site = int.from_bytes(segment.data[site:site + 2], "little")
-        self.assertEqual(imports, [("USER", 17)])
+        for offset, size in ((0x3D8D, 32), (0x3DAD, 41)):
+            with self.subTest(offset=hex(offset)):
+                native_cursor = original.segments[3].data[offset:offset + size]
+                calls = [i for i in decompile.engine().disasm(native_cursor, 0) if i.mnemonic in ("lcall", "call")]
+                excluded = {j for i in calls for j in range(i.address + 1, i.address + i.size)}
+                self.assertEqual(len(excluded), 6)
+                cursor_matches = []
+                for function in decompile.discover(segment, []):
+                    if function.size != len(native_cursor):
+                        continue
+                    actual = segment.data[function.offset:function.offset + function.size]
+                    if all(a == b for i, (a, b) in enumerate(zip(actual, native_cursor)) if i not in excluded):
+                        cursor_matches.append(function)
+                self.assertEqual(len(cursor_matches), 1)
+                imports = []
+                for seg, address_type, relocation_type, site, module, ordinal in decompile.relocation_records(image):
+                    if seg != 0 or (address_type, relocation_type) != (3, 1):
+                        continue
+                    seen = set()
+                    while site != 0xFFFF and site not in seen:
+                        seen.add(site)
+                        if site == cursor_matches[0].offset + calls[0].address + 1:
+                            imports.append((modules[module - 1].module, ordinal))
+                        site = int.from_bytes(segment.data[site:site + 2], "little")
+                self.assertEqual(imports, [("USER", 17)])

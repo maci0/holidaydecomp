@@ -2592,10 +2592,8 @@ end;""",
         ),
         (
             'procedure Proc3_3DAD(var A0);',
-            """procedure Proc3_3DAD(var A0);
-begin
-end;""",
-            'shape only: 16 instructions, 2 call(s), pops 2 word(s), regrouped from two Words to one untyped var at seg18-ereign request for 24:0x124F, same evidence as Proc3_3D8D: enter 4 with les di,[bp+6], the call site push mov di,$605a / push ds / push di, retf 4 unchanged, no call sites in the tree',
+            'procedure Proc3_3DAD(var A0);\nvar P: TPoint;\nbegin\n  WinProcs.GetCursorPos(P);\n  P.Y := P.Y - $10;\n  Proc3_39C2(P.Y, P.X, A0);\nend;',
+            'native 3:3dad: USER17 cursor point, signed Y minus16, Y/X/var output to near3:39c2; complete41-byte extent; four-byte local and near helper ABI retained',
         ),
         (
             'procedure Proc3_3DD6(A0, A1: Word);',
