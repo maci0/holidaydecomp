@@ -5434,8 +5434,9 @@ end;""",
             'procedure Proc6_3C0F(A0, A1: Word);',
             """procedure Proc6_3C0F;
 begin
+  Proc6_3E6F(@PByte6(MAP.G71F2[16])^);
 end;""",
-            'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native credit close path and field offsets; measured in docs/findings.md',
         ),
         (
             'procedure Proc6_3C42(A0, A1: Word);',

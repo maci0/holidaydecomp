@@ -119,7 +119,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3974` | 398 | No strict NE callee identity for call at 6:397C (`0xffff, 0x24a0`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:3C0F` | 18 | No strict NE callee identity for call at 6:3C18 (`0xffff, 0x3e6f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3C42` | 557 | No strict NE callee identity for call at 6:3C51 (`0x3c6a, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3EC4` | 94 | No strict NE callee identity for call at 6:3EE4 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -820,4 +819,16 @@ instruction shapes, F1 1.00, 9/85 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3e6f-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/3e6f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `b16d9d877d37a0608899eda4c423853b08a116cf88bdf87c5aa8ccac37eb30d0`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore credit close forwarding (2026-11-12)
+
+**Candidate:** GFX `6:3C0F`, complete 18-byte / 8-instruction
+body. The native 7232 pointer cell is MAP.G71F2 element 16. The unused four incoming bytes retain their cleanup. Address-of-dereference passes the existing pointer to the measured 3E6F body with the native LES push form.
+`uv run --frozen python tools/byte_match.py --target 6:0x3c0f
+--source .scratch/g05-3c0f.pas --tag g05-3c0f` measures 8/8
+instruction shapes, F1 1.00, 5/18 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3c0f-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/3c0f-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `f0b415dd350d9a2b05ec00e784e213e99ece9111bf1fa23f50b528909024264e`.
 This is a candidate body, not raw linked equality.

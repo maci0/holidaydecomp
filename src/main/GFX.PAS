@@ -1620,6 +1620,7 @@ end;
 { ADDRESS: MAIN 0x00063c0f }
 procedure Proc6_3C0F;
 begin
+  Proc6_3E6F(@PByte6(MAP.G71F2[16])^);
 end;
 
 { ADDRESS: MAIN 0x00063c42 }
