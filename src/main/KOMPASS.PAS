@@ -170,13 +170,13 @@ procedure Far22C6(var A0);
 procedure Far56CE(A0: Pointer);
 procedure Far20C4(A0: Pointer);
 procedure Far17E1(A0: Word; var A1);
-procedure Proc7_014B(A0, A1, A2: Word);
+procedure Proc7_014B(A0: ShortInt; var A1: TObj7);
 procedure Proc7_098D(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0B40(A0, A1, A2: Word);
 procedure Proc7_0C00(A0, A1, A2: Word);
-procedure Proc7_0D3A(A0, A1, A2: Word);
+procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0E13(A0, A1: Word);
 procedure Proc7_17F3(A0, A1: Word);
 procedure Proc7_1899(var A0: TObj7);
@@ -350,8 +350,46 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071a75 }
-procedure Proc7_1A75;
+procedure Proc7_1A75(var A0: TObj7);
+type
+  { shortcut: mask row counts are unresolved, size these views when their initializer is recovered. }
+  TLabels7 = array[0..0, 0..16] of Byte;
+  PLabels7 = ^TLabels7;
+  TButtons7 = array[0..0, 0..7] of Byte;
+  PButtons7 = ^TButtons7;
+  TEnableView7 = packed record
+    Pad0: array[0..$180] of Byte;
+    Labels: PLabels7;
+    Pad185: array[0..30] of Byte;
+    Mode: ShortInt;
+    Pad1A5: array[0..60] of Byte;
+    X, Y: Integer;
+  end;
+var
+  I, J, K: ShortInt;
+  View: TEnableView7 absolute A0;
 begin
+  for K := 0 to 8 do
+    PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[K].B27 := 0;
+  for I := 0 to 16 do
+    if View.Labels^[View.Mode, I] <> 0 then
+      Proc7_014B(I, A0);
+  if MAP.Pad645A[$5E] <> 0 then
+  begin
+    if Proc6_1FC2(View.Y, View.X) then
+    begin
+      if (G5514^[View.X, View.Y] <= 1) and (MapTileA^[View.X, View.Y] <> 2) then
+      begin
+        for J := 0 to 7 do
+          if PButtons7(PPointer7(@MAP.Pad65E8[12])^)^[View.Mode, J] <> 0 then
+            Proc7_0D3A(J, A0);
+      end
+      else
+        Proc7_0D3A(7, A0);
+    end
+    else
+      Proc7_0D3A(7, A0);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00071b92 }

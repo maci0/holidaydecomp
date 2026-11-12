@@ -889,3 +889,27 @@ the final call to all 19 raw native Refresh bytes. Explicit qualifications
 avoid adding a with temporary. Whole build succeeds and differs; all 55
 focused/native checks pass. Next: recover descriptor selection 1899 and
 entry enabling 1A75. No linked or stored EXACT verdict is claimed.
+
+## 2026-11-13: infobox entry enabling 7:1A75
+
+**Reproduced (isolated masked body):** native 7:0x1A75, complete 285 bytes,
+same reference hash/profile. Clear enabled bytes for entries 0..8, then
+visit 17 label-mask columns and call 014B for nonzero cells. With flag 64B8
+set, bounded tiles owned by at most player 1 and not tile 2 select button-mask
+columns 0..7; other tiles select button group 7. The receiver overlay is an
+absolute packed view of the existing object, exposing pointer +181, signed
+mode +1A4 and coordinate words +1E2/+1E4 without allocating storage.
+
+The three signed local bytes retain slots -1/-2/-3 and frame 4. Mask row
+counts remain unresolved: zero-based unchecked views state only a row's
+17/8-byte width, with a shortcut comment pending initializer recovery.
+014B's entry, parameter accesses, sign extension and retf 6, and 0D3A's
+complete 181-byte body, confirm their refined ShortInt/mutable-receiver
+contracts. No other source caller used those three-Word declarations.
+
+`.scratch/1a75-probe` measures 98/98 shapes, F1 1.00, 285 bytes, no raw
+occurrence. `.scratch/check1a75.py` compares all bytes outside five logical
+globals and five calls, including the absolute receiver alias, all index
+strides and signedness, loop endpoints, branches and cleanup. Whole build
+succeeds and differs; all 55 focused/native checks pass. Next: recover 0D3A's
+layout groups and remaining descriptor helpers. No EXACT claim.
