@@ -2051,3 +2051,34 @@ Locked build/NE comparison and 51 recovered-form checks pass. Native
 callee bodies remaining stubs and live occupancy behavior are unverified.
 Next recover independent routines or resolve their exact initialized
 owner dependencies before retaining blockers.
+
+## 2026-11-13 - four further ANIM initialized-table blockers
+
+Complete cached native bodies establish additional direct dependencies on
+the absent logical initialized DGROUP owners recorded above. These remain
+empty until the canonical data unit is regenerated after the iterated-data
+loader fix; creating zero-filled replacement owners would change behavior.
+
+- 5386: 920B/313 instructions, Boolean result in AL, retf4; reads the
+  paired Word deltas at 3C2E/3C30, stride4. Both actual callees are resolved
+  and fully reviewed: THINTERG 3E0D (68B/Integer/retf4) and ANIM 4F4F
+  (1031B/Boolean/retf16). Its current procedure declaration also needs
+  conversion to Boolean when the body and callers can be implemented.
+- 5F3E: 2091B/663 instructions, retf4; reads the same paired deltas and
+  transfers per-direction four-byte rows from heap root6FDE into occupancy
+  grids. Its sole distinct direct callee is the reviewed THINTERG 3E0D.
+- 70AB: 1331B/463 instructions, near ret2, no calls; every sprite-selection
+  branch requires the Word orientation map at 33F0 with stride16. The
+  special 1B/23 arms read frame records at heap6FE2+748/976; other arms use
+  the same six-byte frame layout already established by the loader uses.
+- 75DE: 930B/320 instructions, retf2; requires orientation maps33F0 and3430
+  (Word elements, row strides16/32), plus existing heap roots6FC6/6FE2/6FEA.
+  Both actual callees were fully reviewed: System 14A4 (61B LongInt
+  multiply) and GFX 1FDB (178B Byte height result, retf4).
+
+Inputs are `.scratch/17-5386.asm`, `17-5f3e.asm`, `17-70ab.asm`,
+`17-75de.asm`; callee bindings are in `calls-17-*.json`, and the complete
+height callee is `3496-callee-6-1fdb.asm`. No byte score or implementation
+verdict is claimed. The blocker is an out-of-lane initialized storage
+owner, not an unresolved callee signature. Next inspect the remaining
+callers and recover the independent main timer.
