@@ -1230,3 +1230,22 @@ the first kind read, the signed/unsigned comparison, byte dimensions and
 short-circuit call order. Frame size remains two. Whole build succeeds and
 differs; all 56 focused/native checks pass. Next: recover the enclosing search
 and restore lexical nesting to remove these frame bridges. No EXACT claim.
+
+## 2026-11-13: randomized construction position search 21:1309
+
+Native 21:0x1309 (237 bytes, same reference hash/profile) saves the requested
+kind, original coordinates and region, then tries at most 51 randomized
+positions. Each axis adds Random(17) to the signed 16-bit original-minus-eight
+and shape-extent adjustment. A successful placement updates both output
+coordinates; failure preserves them. Its actor byte plus far var coordinate
+contract is confirmed by caller 21:1454. Local declarations preserve every
+native slot through -12 and the 18-byte frame. A short inline ABI bridge
+passes X/Y/current BP to recovered 1269 and branches on AL without adding a
+result temporary, fabricated root or callee. The Pascal skip label produces
+the original conditional branch exactly; it disappears when nesting returns.
+`.scratch/1309-probe` measures 85/85 instructions, F1 1.00, 237 bytes, no raw
+occurrence. `.scratch/check1309.py` checks every byte outside two globals and
+four call operands, repeated shape-pointer identity, signed arithmetic and
+attempt limits. Whole build succeeds and differs; all 56 focused/native checks
+pass. Next: restore lexical nesting, one predicate at a time, and remove the
+measured SS-view gaps. No linked or stored EXACT claim.

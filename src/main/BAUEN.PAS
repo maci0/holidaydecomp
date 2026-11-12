@@ -521,8 +521,50 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151309 }
-procedure Proc21_1309;
+function Proc21_1309(Actor: Byte; var Coord: TFit21): Boolean;
+label Next;
+type
+  TShape21 = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Integer;
+    PadA: array[0..5] of Byte;
+  end;
+  TShapes21 = array[0..255] of TShape21;
+  PShapes21 = ^TShapes21;
+var
+  TileId: Word;
+  Kind: Byte;
+  Attempts: Word;
+  Found: Boolean;
+  X0, Y0, X, Y: Integer;
 begin
+  Kind := PByte21(G70DA)^[Actor];
+  Attempts := 0;
+  Found := False;
+  X0 := Coord.Lo;
+  Y0 := Coord.Hi;
+  TileId := Proc6_1E62(X0, Y0);
+  if TileId <> 0 then
+    while not Found and (Attempts <= 50) do
+    begin
+      X := Random(17) + (X0 - 8 - PShapes21(Sel10Board)^[Kind].Width + 1);
+      Y := Random(17) + (Y0 - 8 - PShapes21(Sel10Board)^[Kind].Height + 1);
+      { shortcut: forward the static link until the predicate regains this enclosing lexical scope. }
+      asm
+        push X
+        push Y
+        push bp
+        call Proc21_1269
+        or al, al
+        jz Next
+      end;
+      Found := True;
+      Coord.Lo := X;
+      Coord.Hi := Y;
+Next:
+      Inc(Attempts);
+    end;
+  Proc21_1309 := Found;
 end;
 {$F+}
 

@@ -279,3 +279,14 @@ checks account for shared-result, pure-getter and static-frame gaps. Existing
 MAP storage is reused for pointer, charge and flag views. Builds and all 56
 focused/native checks pass; the neighborhood scan body remains pending and
 whole images still differ.
+
+## 2026-11-13 - recover construction placement search
+
+Recovered neighborhood conflict (527 versus 351 bytes), footprint validity
+(435 versus 305), placement predicate (228 versus 160) and enclosing randomized
+search (237 bytes). Complete normalized instruction/control-flow checks account
+for explicit static-frame views, return bridges and evaluation order. The
+search has complete isolated non-address agreement. A caller-specific signed
+cast preserves region IDs above 7FFF despite the shared Word-return declaration.
+All 56 focused/native checks pass and builds succeed; native lexical nesting
+and raw placement remain open.
