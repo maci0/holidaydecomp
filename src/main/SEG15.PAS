@@ -20,7 +20,7 @@ procedure Proc15_0466(Amount: LongInt; Actor: Byte);
 function Proc15_057A(A0: Byte): LongInt;
 function Proc15_05A0(A0: Byte): LongInt;
 procedure Proc15_05C6(Amount: LongInt; Actor: Byte);
-procedure Proc15_061B(A0, A1, A2: Word);
+procedure Proc15_061B(Amount: LongInt; Actor: Byte);
 function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_0780(A0: Pointer);
 procedure Proc15_09F6(A0, A1: Word);
@@ -189,8 +189,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f061b }
-procedure Proc15_061B;
+procedure Proc15_061B(Amount: LongInt; Actor: Byte);
+var
+  Flags: array[1..8] of Byte absolute MAP.G6F28;
 begin
+  if (Proc15_0191(Actor) >= Amount) and (Proc15_057A(Actor) > 0) then
+  begin
+    Proc15_01E7(-Amount, Actor);
+    Proc15_04CE(-Amount, Actor);
+    Flags[Actor] := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000f0692 }

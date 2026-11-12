@@ -733,3 +733,15 @@ The complete far control emits 85 bytes/33 instructions, shape F1 1.00,
 and global-address operands agree. Whole build and nine focused tests pass.
 The money body remains a stub; this result concerns the caller candidate,
 not complete game behavior or raw layout.
+
+### SEG15 guarded debt repayment
+
+`15:$061B` checks signed available funds against Amount and positive debt,
+passes the negated LongInt to money and debt adjustment in native order,
+then clears the existing actor flag. The Byte actor, short-circuit guards,
+32-bit negation and near/far call choices are preserved.
+
+The complete far control emits 107 bytes/44 instructions, shape F1 1.00,
+8-byte raw prefix and zero raw matches; all 91 non-call/global-address bytes
+agree. Whole build and nine focused tests pass. Funds/money implementations
+remain stubs, so complete execution and raw equality are not claimed.

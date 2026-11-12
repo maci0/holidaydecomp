@@ -11901,11 +11901,19 @@ end;""",
             'candidate: preserve native signed guards, money/debt call order and indexed flag update; all storage reuses bounded MAP owners',
         ),
         (
-            'procedure Proc15_061B(A0, A1, A2: Word);',
-            """procedure Proc15_061B;
+            'procedure Proc15_061B(Amount: LongInt; Actor: Byte);',
+            """procedure Proc15_061B(Amount: LongInt; Actor: Byte);
+var
+  Flags: array[1..8] of Byte absolute MAP.G6F28;
 begin
+  if (Proc15_0191(Actor) >= Amount) and (Proc15_057A(Actor) > 0) then
+  begin
+    Proc15_01E7(-Amount, Actor);
+    Proc15_04CE(-Amount, Actor);
+    Flags[Actor] := 0;
+  end;
 end;""",
-            'shape only: 44 instructions, 4 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
+            'candidate: preserve native signed guards, money/debt call order and indexed flag update; all storage reuses bounded MAP owners',
         ),
         (
             'function Proc15_0692(A0: LongInt): Byte;',
