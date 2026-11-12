@@ -144,3 +144,5 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 - 2026-11-12: Recovered both date-menu pointer forwarders and START's 27-object release, preserving F3460-first ordering. A temporary root against the actual generated source checks all 304 non-call release bytes and all 27 Free callees; it is not added to the game. Main-tree build and 49 focused tests pass; data/call placement remains separate.
 
 - 2026-11-12: Recovered the 777-byte score sorter and its complete 4690-byte packed heap layout from allocation, strides and field accesses. The actual-source probe checks 699 non-operand bytes and all nine string-copy callees. Individual string swaps preserve clipping and untouched tails; no original DATA interpretation or new storage is used.
+
+- 2026-11-12: Recovered score insertion, pause close sequence, and score-form hide. Actual-source controls check stack/field/virtual-slot bytes; score hide retains one documented extra pointer reload. Main-tree builds and 49 focused tests pass per body; whole images continue to differ.

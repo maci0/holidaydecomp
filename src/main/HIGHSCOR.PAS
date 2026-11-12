@@ -21,6 +21,7 @@ type
     F18C: Pointer;
     Pad190: array[0..$AF7] of Byte;
     FC88: Pointer;
+    BC8C: Byte;
   end;
   PBlk8 = ^TBlk8;
   TBlob8 = packed record
@@ -165,7 +166,7 @@ procedure Proc8_1564(A0, A1: Word);
 procedure Proc8_156B(A0, A1: Word);
 procedure Proc8_1572(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_1853(P: Pointer);
-procedure Proc8_1B5C(A0, A1: Word);
+procedure Proc8_1B5C(P: PBlk8);
 procedure Proc8_1BA5(A0, A1: Word);
 procedure Proc8_1BC2(A0, A1: Word);
 procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);
@@ -537,8 +538,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081b5c }
-procedure Proc8_1B5C;
+procedure Proc8_1B5C(P: PBlk8);
 begin
+  TControl(PPointer8(@MAP.Pad1751[5])^).Enabled := True;
+  if P^.BC8C <> 0 then begin
+    P^.BC8C := 0;
+    TControl(PPointer8(@MAP.Pad6ED4[8])^).Enabled := True;
+  end;
+  TControl(G6EE0).Enabled := False;
+  TForm(Pointer(P)).Hide;
 end;
 
 { ADDRESS: MAIN 0x00081ba5 }
