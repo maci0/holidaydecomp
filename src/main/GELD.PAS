@@ -230,7 +230,7 @@ procedure Proc14_1D1F(var A0: TRec300);
 procedure Proc14_1EEB(var P: TRec300);
 procedure Far1F73(var A0: TThing300);
 procedure Proc14_1F3F(var P: TRec300);
-procedure Proc14_1F79(P: PFar14L);
+procedure Proc14_1F79(var P: TRec0DEA);
 procedure Proc14_20E7(A0: Byte; var P: TRec300);
 procedure Proc14_210A(A0: Pointer);
 procedure Proc14_2617(var P: TFar14L);
@@ -921,8 +921,39 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1f79 }
-procedure Proc14_1F79(P: PFar14L);
+procedure Proc14_1F79(var P: TRec0DEA);
+type
+  PSelectionPaint14 = ^TSelectionPaint14;
+  TSelectionPaint14 = packed record
+    Pad0: array[0..$183] of Byte;
+    MenuImage: TImage;
+    Mode: ShortInt;
+    Pad189: array[0..$9D] of Byte;
+    Bitmap227: Graphics.TBitmap;
+    Pad22B: array[0..$23] of Byte;
+    Dispatch: OPTION.TDispatch;
+    Pad25A: array[0..$437] of Byte;
+    Items: PTItems0DEA;
+  end;
+  TSelectedItems14 = array[0..5] of ShortInt;
+const
+  PaintViewSize14 = 1 div Ord(SizeOf(TSelectionPaint14) = $696);
+  SelectedItem14: TSelectedItems14 = (9, 10, 11, 12, 13, 14);
+var Src, Dst: Word; N: ShortInt;
 begin
+  Proc14_0CEF(8, PRec0DEA(@PSelectionPaint14(@P)^));
+  Src := PSelectionPaint14(@P)^.Bitmap227.Canvas.Handle;
+  Dst := PSelectionPaint14(@P)^.MenuImage.Canvas.Handle;
+  N := SelectedItem14[PSelectionPaint14(@P)^.Mode];
+  WinProcs.BitBlt(Dst,
+    PSelectionPaint14(@P)^.Items^[N].W0, PSelectionPaint14(@P)^.Items^[N].W2,
+    PSelectionPaint14(@P)^.Items^[N].W4 - PSelectionPaint14(@P)^.Items^[N].W0 + 1,
+    PSelectionPaint14(@P)^.Items^[N].W6 - PSelectionPaint14(@P)^.Items^[N].W2 + 1,
+    Src, PSelectionPaint14(@P)^.Items^[N].W0 - PSelectionPaint14(@P)^.Items^[9].W0,
+    PSelectionPaint14(@P)^.Items^[N].W2 - PSelectionPaint14(@P)^.Items^[9].W2, SRCCOPY);
+  Proc14_1100($F, P);
+  OPTION.PDispatch(@PSelectionPaint14(@P)^.Dispatch)^.Slot4(PSelectionPaint14(@P)^.MenuImage);
+  PSelectionPaint14(@P)^.MenuImage.Repaint;
 end;
 
 { ADDRESS: MAIN 0x000e20e7 }
@@ -930,7 +961,7 @@ procedure Proc14_20E7(A0: Byte; var P: TRec300);
 begin
   P.F188 := A0;
   Proc14_1EEB(P);
-  Proc14_1F79(PFar14L(@P));
+  Proc14_1F79(PRec0DEA(@P)^);
 end;
 
 { ADDRESS: MAIN 0x000e210a }
@@ -954,7 +985,7 @@ var
 begin
   if P.W24 > 0 then
     Proc14_1452(@P);
-  Proc14_1F79(@P);
+  Proc14_1F79(PRec0DEA(@P)^);
 end;
 
 { ADDRESS: MAIN 0x000e2653 }

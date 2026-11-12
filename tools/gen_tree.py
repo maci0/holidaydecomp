@@ -11418,11 +11418,42 @@ end;""",
             'hand-written: native operand identities and parameter cleanup; measured in docs/findings.md',
         ),
         (
-            'procedure Proc14_1F79(P: PFar14L);',
-            """procedure Proc14_1F79(P: PFar14L);
+            'procedure Proc14_1F79(var P: TRec0DEA);',
+            """procedure Proc14_1F79(var P: TRec0DEA);
+type
+  PSelectionPaint14 = ^TSelectionPaint14;
+  TSelectionPaint14 = packed record
+    Pad0: array[0..$183] of Byte;
+    MenuImage: TImage;
+    Mode: ShortInt;
+    Pad189: array[0..$9D] of Byte;
+    Bitmap227: Graphics.TBitmap;
+    Pad22B: array[0..$23] of Byte;
+    Dispatch: OPTION.TDispatch;
+    Pad25A: array[0..$437] of Byte;
+    Items: PTItems0DEA;
+  end;
+  TSelectedItems14 = array[0..5] of ShortInt;
+const
+  PaintViewSize14 = 1 div Ord(SizeOf(TSelectionPaint14) = $696);
+  SelectedItem14: TSelectedItems14 = (9, 10, 11, 12, 13, 14);
+var Src, Dst: Word; N: ShortInt;
 begin
+  Proc14_0CEF(8, PRec0DEA(@PSelectionPaint14(@P)^));
+  Src := PSelectionPaint14(@P)^.Bitmap227.Canvas.Handle;
+  Dst := PSelectionPaint14(@P)^.MenuImage.Canvas.Handle;
+  N := SelectedItem14[PSelectionPaint14(@P)^.Mode];
+  WinProcs.BitBlt(Dst,
+    PSelectionPaint14(@P)^.Items^[N].W0, PSelectionPaint14(@P)^.Items^[N].W2,
+    PSelectionPaint14(@P)^.Items^[N].W4 - PSelectionPaint14(@P)^.Items^[N].W0 + 1,
+    PSelectionPaint14(@P)^.Items^[N].W6 - PSelectionPaint14(@P)^.Items^[N].W2 + 1,
+    Src, PSelectionPaint14(@P)^.Items^[N].W0 - PSelectionPaint14(@P)^.Items^[9].W0,
+    PSelectionPaint14(@P)^.Items^[N].W2 - PSelectionPaint14(@P)^.Items^[9].W2, SRCCOPY);
+  Proc14_1100($F, P);
+  OPTION.PDispatch(@PSelectionPaint14(@P)^.Dispatch)^.Slot4(PSelectionPaint14(@P)^.MenuImage);
+  PSelectionPaint14(@P)^.MenuImage.Repaint;
 end;""",
-            'shape only: 130 instructions, 9 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: native selection literal, inclusive bitmap rectangle, slot-14 callback and virtual repaint; complete comparison in docs/findings.md',
         ),
         (
             'procedure Proc14_20E7(A0: Byte; var P: TRec300);',
@@ -11430,7 +11461,7 @@ end;""",
 begin
   P.F188 := A0;
   Proc14_1EEB(P);
-  Proc14_1F79(PFar14L(@P));
+  Proc14_1F79(PRec0DEA(@P)^);
 end;""",
             'hand-written: native 14:20E7, 35 bytes and 14 instructions; stores the byte at +$188 and calls same-unit 1EEB then 1F79, both call identities proven by NE fixups; 1F79 remains scaffold; retype receipt: declared Byte plus var of TRec300 for the Proc14_2B11 forward whose probe tag p2b11 matched 41 of 41 bytes and 17 of 17 instructions, keeping the three stack words the shape note already recorded, sweep before the retype found no other caller',
         ),
@@ -11460,7 +11491,7 @@ var
 begin
   if P.W24 > 0 then
     Proc14_1452(@P);
-  Proc14_1F79(@P);
+  Proc14_1F79(PRec0DEA(@P)^);
 end;""",
             'hand-written: the 35-byte twin of Proc14_2617 (13 instructions, enter 2, retf 4, round-770 decode): the same signed test at +$24 and the same unused Word frame, then a second load of the parameter address before the tail call, because the first call has already clobbered es:di; both callees keep their own bodies until they are transported',
         ),

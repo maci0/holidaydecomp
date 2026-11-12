@@ -35,3 +35,15 @@ kind = "DATA"
 note = "Function-local typed literal in TGeldmenuform.FormKeyDown. Expanded native DGROUP bytes 010203040500; direct indexed loads verified against disassembly and all-section xrefs find only GELD reads. Canonical owner is this literal; no placement or byte verdict claimed while the loader exposes encoded data."
 updated_by = "data"
 updated_at = "2026-11-12T20:05:20+00:00"
+
+["MAIN.0x00223244"]
+storage_kind = "literal"
+type = "TSelectedItems14"
+name = "SelectedItem14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Function-local typed literal in Proc14_1F79, complete expanded native bytes 090a0b0c0d0e. Mode 0..5 selects item 9..14; all-section xrefs find only GELD reads. This is the canonical literal owner, not a second allocation in generated DATAVAL. Placement and byte verdict remain unverified."
+updated_by = "data"
+updated_at = "2026-11-12T20:08:17+00:00"

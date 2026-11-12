@@ -93,6 +93,37 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual([(i, b) for i, b in enumerate(expected) if i not in excluded],
                                      [(i, b) for i, b in enumerate(pressed) if i not in excluded])
 
+    def test_finance_selection_preserves_native_painting(self) -> None:
+        import decompile
+        from rebrew.formats import ne_loader
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        methods = [(section, address) for section in rebuilt.segments
+                   for method, address in decompile.published_methods(section, 'TGeldmenuform')
+                   if method == 'FormKeyDown']
+        self.assertEqual(len(methods), 1)
+        section, start = methods[0]
+        targets = decompile.internal_call_address_targets(rebuilt)
+        mode_seg, mode_off = targets[section.index, start + 92]
+        mode_code = list(decompile.engine().disasm(rebuilt.segments[mode_seg].at(mode_off, 35), mode_off))
+        calls = [i for i in mode_code if i.mnemonic == 'lcall']
+        self.assertEqual(len(calls), 2)
+        seg, off = targets[mode_seg, calls[-1].address]
+        actual = rebuilt.segments[seg].at(off, 366)
+        expected = native.segments[14].at(0x1F79, 366)
+        code = list(decompile.engine().disasm(expected, 0))
+        excluded = {b for i in code if i.mnemonic == 'lcall' and i.bytes[0] == 0x9A
+                    for b in range(i.address + 1, i.address + 5)}
+        _, header = ne_loader.read_ne_header(rebuilt.data)
+        data = rebuilt.segments[header.autodata_segment - 1].data
+        lookup = [i for i in code if i.disp == 0x3244 and i.disp_size == 2]
+        self.assertEqual(len(lookup), 1)
+        pos = lookup[0].address + lookup[0].disp_offset
+        address = int.from_bytes(actual[pos:pos + 2], 'little')
+        self.assertEqual(data[address:address + 6], bytes(range(9, 15)))
+        excluded.update((pos, pos + 1))
+        self.assertEqual([(i, b) for i, b in enumerate(expected) if i not in excluded],
+                         [(i, b) for i, b in enumerate(actual) if i not in excluded])
+
     def test_bitmap_handle_cache_preserves_native_far_return(self) -> None:
         import decompile
         native = _image()

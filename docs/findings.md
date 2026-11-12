@@ -110,7 +110,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1D1F` | 460 | No strict NE callee identity for call at 14:1D4E (`[di + 0xc]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:1F79` | 366 | No strict NE callee identity for call at 14:1F93 (`0x1fa1, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:210A` | 1293 | No strict NE callee identity for call at 14:2138 (`0x2146, 0x57a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:270F` | 440 | No strict NE callee identity for call at 14:2750 (`0xffff, 0x5d9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:28D3` | 485 | The switch uses receiver byte +$188 and pointers at +$189; TRec300 currently pads over +$189. Recover a compatible view of all nine 0DEA arms and the switch table before changing the shared record. |
@@ -1265,4 +1264,16 @@ instruction shapes, F1 1.00, 40/360 common prefix and 0 exact
 occurrence(s) in the isolated probe. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/39bf2-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/39bf-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `066226b1056794dd62c188cdcc3ddf184be5aa384792f33aed1eae0b821c30f3`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore finance selection painting (2026-11-13)
+
+**Candidate:** GELD `14:1F79`, complete 366-byte / 130-instruction
+body. A typed reference preserves the native four-byte formal and avoids the redundant LES produced by the pointer scaffold. Both existing callers retain the same reference ABI. The 6-byte SelectedItem14 literal maps modes to items 9..14. Inclusive BitBlt extents, bitmap and image Canvas.Handle getters, slot 14 callback and direct virtual Repaint remain in native order. The linked regression follows published FormKeyDown through SetMode to this body and checks 336/366 bytes plus all six literal bytes.
+`uv run --frozen python tools/byte_match.py --target 14:0x1f79
+--source .scratch/g05-1f79.pas --tag g05-1f79c` measures 130/130
+instruction shapes, F1 1.00, 12/366 common prefix and 0 exact
+occurrence(s) in the isolated probe. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1f79c-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/1f79-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `4efd8d3e2791ecea6658a0ed9f9da162342fd4d896b81bdac412866a4b28de94`.
 This is a candidate body, not raw linked equality.
