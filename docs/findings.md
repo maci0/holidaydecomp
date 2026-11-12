@@ -432,3 +432,12 @@ operands differ (`6ee7-probe-identity.json`), with no calls to mask.
 Locked full build and59 focused checks pass. Live frame placement remains
 unchecked. The earlier4C55 commit was amended after correcting its MAP
 Table declaration mismatch with a non-owning40x47x4 byte-grid view.
+
+## 2026-11-13 - ANIM 6CBA three-kind frame projection
+
+Recovered kinds22/23/24 with sprite-base133 and successive8/16 offsets,
+then shared signed dimension halves and remapped frame coordinates.
+Reused the exact initialized direction banks and existing768B frame heap.
+Probe557B,195/195 shapes,479/557 raw bytes; every non-address byte agrees,
+with no call operands to exclude (`6cba-probe-identity.json`). Locked
+full build and59 focused checks pass. Live sprite movement is unchecked.

@@ -743,8 +743,30 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116cba }
-procedure Proc17_6CBA;
+procedure Proc17_6CBA(A0: Word);
+var
+  Maps: TAnimationMaps17 absolute DataVal.Data3200;
+  HalfHeight: Integer absolute MAP.Pad6FE8;
 begin
+  case PSlotWArr17(Slots)^[A0].B17 of
+    $22: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,
+        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $133;
+    $23: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,
+        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $133 + 8;
+    $24: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,
+        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $133 + $10;
+  end;
+  G6FE6 := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Width div 2;
+  HalfHeight := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Height div 2;
+  PSlotWArr17(Slots)^[A0].W2 := PAnimationFrames17(G6FC6)^[
+    Maps.Direction8[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
+    Word(PSlotWArr17(Slots)^[A0].L1A)].X - Integer(G6FE6);
+  PSlotWArr17(Slots)^[A0].W3 := PAnimationFrames17(G6FC6)^[
+    Maps.Direction8[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
+    Word(PSlotWArr17(Slots)^[A0].L1A)].Y - HalfHeight;
 end;
 
 { ADDRESS: MAIN 0x00116ee7 }
