@@ -52,6 +52,8 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         for form, method, offset, size, providers in (
             ('TKompassform', 'BildMouseUp', 0x34FC, 91, ((0x22C6, 19), (0x17E1, 34))),
+            ('TKompassform', 'BildMouseDown', 0x3329, 326,
+             ((None, None),) * 4 + ((0x22C6, 19), (None, None), (0x17E1, 34))),
             ('TLadenForm', 'BildMouseUp', 0x3EF5, 166, ((0x22C6, 19),)),
             ('TLadenForm', 'BildMouseDown', 0x3E24, 209, ((0x22C6, 19),)),
         ):
@@ -70,7 +72,12 @@ class NativeRecoveryTest(unittest.TestCase):
                              bytes(v for at, v in enumerate(actual) if at not in addresses))
             # Keep the indirect call's DS addressing, VMT word load and slot bytes unmasked.
             targets = decompile.internal_call_address_targets(rebuilt)
+            if form == 'TKompassform' and method == 'BildMouseDown':
+                button_targets = {targets[section.index, start + call.address] for call in direct[:4]}
+                self.assertEqual(len(button_targets), 1)
             for call, (offset, size) in zip(direct, providers):
+                if offset is None:
+                    continue
                 segment, entry = targets[section.index, start + call.address]
                 left = native.segments[29].at(offset, size)
                 right = rebuilt.segments[segment].at(entry, size)

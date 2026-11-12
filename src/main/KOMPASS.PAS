@@ -13,6 +13,12 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
+  TCompassDrag7 = packed record
+    Active: Byte;
+    OriginX, OriginY, CurrentX, CurrentY: Integer;
+    SavedHeight: Integer;
+    Latched: Byte;
+  end;
   TModeButton7 = packed record
     Pad: array[0..$10E] of Byte;
     Selected: Byte;
@@ -247,8 +253,10 @@ type
   TKompassform = class(TForm)
     Bild: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..1445] of Byte;
+    Pad180: array[0..$23] of Byte;
+    ModeButtons: array[0..3] of TModeButton7;
+    MouseWidget: array[0..$115] of Byte;
+    Drag: TCompassDrag7;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -1280,7 +1288,66 @@ end;
 
 { ADDRESS: MAIN 0x00073329 }
 procedure TKompassform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+label RefreshImage, Unhandled, Done;
+type
+  PDragPoint7 = ^TPoint;
 begin
+  Drag.Active := 0;
+  SEG24.Proc24_0666(X, Y, Pointer(Bild), @ModeButtons[0]);
+  asm
+    or al, al
+    jz @Next
+    jmp RefreshImage
+@Next:
+  end;
+  SEG24.Proc24_0666(X, Y, Pointer(Bild), @ModeButtons[1]);
+  asm
+    or al, al
+    jnz RefreshImage
+  end;
+  SEG24.Proc24_0666(X, Y, Pointer(Bild), @ModeButtons[2]);
+  asm
+    or al, al
+    jnz RefreshImage
+  end;
+  SEG24.Proc24_0666(X, Y, Pointer(Bild), @ModeButtons[3]);
+  asm
+    or al, al
+    jnz RefreshImage
+  end;
+  asm
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $604
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$1C]
+    or al, al
+    jz Unhandled
+  end;
+RefreshImage:
+  Bild.Refresh;
+  goto Done;
+Unhandled:
+  if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
+  begin
+    Drag.Active := 1;
+    GetCursorPos(PDragPoint7(@Drag.OriginX)^);
+    Drag.OriginX := Drag.OriginX - Left;
+    Drag.OriginY := Drag.OriginY - Top;
+    if Drag.Latched = 0 then
+    begin
+      Drag.SavedHeight := Height;
+      Height := 16;
+    end;
+    Drag.Latched := Ord(ssDouble in Shift);
+  end;
+Done:
+
 end;
 
 { ADDRESS: MAIN 0x000734fc }

@@ -341,3 +341,15 @@ reader retains twenty bytes of equivalent inline-assembly register encoding
 differences. Complete callee reads establish cursor and placement ABIs;
 shared GFX cursor providers remain unrecovered in this checkout. Whole builds
 and all 57 focused checks pass. No linked or stored EXACT verdict is claimed.
+
+## 2026-11-13 - recover actor evaluation and remaining compass callback
+
+Recovered actor construction evaluation (256 bytes, six alternate-encoding
+bytes), candidate queue rebuild (393 bytes), local event dispatch (333 bytes)
+and canonical compass mouse-down (326 bytes). The latter three isolated bodies
+agree outside addresses, including the dispatch table's rebased targets and
+native private-field offsets. Named compass storage preserves all form sizes
+and published offsets. Builds, all 58 focused/native checks and ruff pass.
+The most recent complete check has the same eight baseline failures across
+133 tests and one skip. Shared stubs still limit runtime integration; no
+raw-link verdict is claimed.

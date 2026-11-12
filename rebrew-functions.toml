@@ -4770,13 +4770,13 @@ updated_at = "2026-11-12T20:29:01+00:00"
 
 ["MAIN.0x00073329"]
 size = 326
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TKompassform.BildMouseDown"
 file = "src/main/KOMPASS.PAS"
 symbol = "TKompassform.BildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T21:05:20+00:00"
 
 ["MAIN.0x0007346f"]
 size = 141

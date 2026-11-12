@@ -1697,3 +1697,34 @@ uses, all nine rebased CS targets, both near calls to the actual recovered
 It also checks the complete clear body outside calls and its globals. External
 scratch stubs establish signatures only. Whole build succeeds and differs;
 all 57 focused checks pass. No linked or stored EXACT claim.
+
+## 2026-11-13: canonical compass press and drag callback 7:3329
+
+Native 7:0x3329 (326 bytes, same reference hash/profile) clears the drag flag,
+probes the four mode buttons with 24:0666, then probes +604 through near VMT
+slot +1C. A handled press refreshes the image. Otherwise a press in the top
+strip captures the cursor, subtracts Left/Top, saves/restores the roll-up height
+and records the ssDouble bit. The complete 97-byte 24:0666 callee establishes
+its two coordinate words/image/receiver ABI, Boolean AL and retf12; its provider
+in SEG24 remains empty here. The +604 VMT binding and full press-handler
+contracts were already established while recovering 34FC.
+
+TKompassform's opaque 1446-byte tail is replaced with observed fields:
+36 bytes of padding, four 280-byte buttons, the 278-byte +604 widget and a
+packed twelve-byte drag record. This retains size 0726, image +17C, active
++71A, origin +71B/+71D, current +71F/+721, saved height +723 and latch +725.
+No form model or other class layout changes. Typed native button calls and
+small AL-branch/VMT blocks preserve the original sequence; no replacement
+VMT or method bodies are invented. A scratch abstract Turbo-object declaration
+was rejected by Delphi 1, so that unsupported alternative was not applied.
+
+The isolated control measures 104/104 instructions, F1 1.00 and 326 bytes,
+no raw occurrence. `.scratch/check3329.py` verifies every byte outside seven
+direct addresses, all indirect dispatch/branch/field bytes, four equal button
+bindings, full Refresh19 and height34 controls outside calls, and the cursor
+import's actual fixup-chain identity USER ordinal17. The permanent native
+callback regression now includes the retained published press callback. Whole
+build succeeds and differs; all 58 focused/native checks, including every form
+instance size/published offset, and ruff pass. Runtime initialization still
+requires the +604 constructor and SEG24 handlers; no linked or stored EXACT
+claim is made.
