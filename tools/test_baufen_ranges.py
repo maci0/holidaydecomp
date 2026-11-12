@@ -1,0 +1,69 @@
+"""Verify signed range scans against logical initialized storage and compiled operands."""
+
+import re
+import shutil
+import tomllib
+import unittest
+from pathlib import Path
+
+import decompile
+from rebrew.compiler.delphi16 import compile_ne
+
+ROOT = Path(__file__).resolve().parent.parent
+ORIGINAL = ROOT / "original/holiday.exe"
+TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"]["timeout"]
+
+
+@unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
+class BaufenRangesTest(unittest.TestCase):
+    def test_signed_selector_and_existing_backing(self):
+        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        start = source.index("procedure Proc3_3904;", source.index("\nimplementation\n"))
+        body = source[start:source.index("\nend;", start) + 5]
+        work = ROOT / ".scratch/baufen-ranges-test"
+        work.mkdir(parents=True, exist_ok=True)
+        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        pieces = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0]
+                  for name in ("Pair12AA", "PadData1200_00CA")]
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces) + "\nimplementation\nend.\n")
+        (work / "MAP.PAS").write_text("unit MAP;interface\nvar W5FBE:Word;B5FBE:Byte absolute W5FBE;\n"
+                                     "Pad7044:array[0..11]of Byte;\nimplementation\nend.\n")
+        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure Proc3_3904;\n"
+                                          "procedure Inspect(var A,B,C,D);\nimplementation\nuses DataVal,MAP;\n"
+                                          "procedure Inspect(var A,B,C,D);begin end;\n" + body + "\nend.\n")
+        program = work / "PROBE.DPR"
+        program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
+                           "Inspect(DataVal.Pair12AA,DataVal.PadData1200_00CA,MAP.B5FBE,MAP.Pad7044);\n"
+                           "Proc3_3904;end.\n")
+        result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
+        image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
+        segment = image.segments[0]
+        functions = decompile.discover(segment, [])
+        targets = decompile.internal_call_address_targets(image)
+        sites = [site for (seg, site), target in targets.items() if seg == 0
+                 and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1000")]
+        self.assertEqual(len(sites), 1)
+        caller = next(f for f in functions if f.offset <= sites[0] < f.offset + f.size)
+        instructions = list(decompile.engine().disasm(segment.data[caller.offset:sites[0]], caller.offset))
+        addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-4:]
+        self.assertEqual(len(addresses), 4)
+        self.assertEqual(addresses[1] - addresses[0], 32)
+        native = original.segments[3].data[0x3904:0x394E]
+        references = [i for i in decompile.engine().disasm(native, 0)
+                      if i.disp in (0x5FBE, 0x7044, 0x12C0, 0x12C2)]
+        excluded = {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        self.assertEqual(len(excluded), 12)
+        matches = []
+        for function in functions:
+            if function.size == 74:
+                actual = segment.data[function.offset:function.offset + 74]
+                if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded):
+                    matches.append(actual)
+        self.assertEqual(len(matches), 1)
+        expected = {0x5FBE: addresses[2], 0x7044: addresses[3],
+                    0x12C0: addresses[0] + 22, 0x12C2: addresses[0] + 24}
+        for i in references:
+            position = i.address + i.disp_offset
+            self.assertEqual(int.from_bytes(matches[0][position:position + 2], "little"), expected[i.disp])
+        built_data = image.segments[-1].data
+        self.assertEqual(built_data[addresses[0]:addresses[0] + 160], original.segments[34].data[0x12AA:0x134A])

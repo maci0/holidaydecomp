@@ -2480,10 +2480,8 @@ end;""",
         ),
         (
             'procedure Proc3_3904;',
-            """procedure Proc3_3904;
-begin
-end;""",
-            'shape only: 26 instructions, 0 call(s), absolute address means it is not expressible',
+            'procedure Proc3_3904;\ntype\n  TRangeView3 = packed record\n    Prefix: array[0..21] of Byte;\n    Rows: array[0..22, 0..1] of Integer;\n  end;\nvar\n  Index: ShortInt;\n  Ranges: TRangeView3 absolute DataVal.Pair12AA;\n  Position: Integer absolute MAP.Pad7044;\nbegin\n  MAP.B5FBE := 23;\n  for Index := 0 to 22 do\n    if (Ranges.Rows[Index, 0] <= Position) and\n       (Ranges.Rows[Index, 1] >= Position) then\n    begin\n      MAP.B5FBE := Index;\n      Index := 22;\n    end;\nend;',
+            'candidate: native3:3904 complete74 bytes; signed23-pair range scan and signed7044 through non-owning views of existing logical DataVal.Pair12AA+22 and MAP.Pad7044; default23, inclusive bounds and native loop termination; no new storage; test_baufen_ranges verifies complete operand-excluded body and backing',
         ),
         (
             'procedure Proc3_394E;',

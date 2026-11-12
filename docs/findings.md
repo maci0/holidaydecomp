@@ -2589,3 +2589,32 @@ suite green. Final source scope against main is exactly BAUFEN, OBJEKT
 and UEBERMAP. Twenty metadata rows remain empty: seventeen documented
 integration dependencies, two previously measured intentional no-ops and
 the duplicate private close binding. No unexplored lane stub remains.
+
+## Logical loader integration and recovered range selector, 2026-11-13
+
+Authorized commits 7060484 and 1e435ed were cherry-picked as da2ca28 and
+ef94959. Findings append conflicts retain both lanes; the overlapping
+call-chain condition takes G04 verbatim (`atype == 3`). Both logical
+segment tests pass; DataVal now covers 19074 logical bytes and the full
+build succeeds. Internal-call-map tests pass. Read G03 ANIM and generator
+before adding views: its maps, counts, spawn lookup and control records
+use non-owning aliases of DataVal.Data3200/Data3600/Data3A00/Data3C00.
+Those chunks remain the storage owners; no second initialized owner is
+introduced here. Earlier encoded-data blockers are historical and are
+being superseded procedure by procedure.
+
+**Reproduced:** native `3:0x3904`, 74 bytes, defaults B5FBE to 23 and
+scans 23 signed inclusive ranges against the signed word at 7044. The
+ShortInt loop counter is explicitly set to 22 on a hit, retaining the
+native loop-exit code. A packed non-owning view of Pair12AA +22 reaches
+logical 12c0, crossing the existing contiguous 32-byte Pair12AA into
+128-byte PadData1200_00CA. This table is absent from G03 references.
+The independent compiler probe verifies contiguity, all six operands and
+the complete 160-byte backing contents. All 62 bytes outside twelve
+data-displacement bytes agree. No calls are masked and no storage is
+added. Full build and regression (1.443s) pass; independent shape receipt:
+`.scratch/3904-recovery-byte-match.log`. Other receipts:
+`.scratch/logical-integration-test.log`,
+`.scratch/logical-integration-call-test.log`,
+`.scratch/logical-integration-build.log`, `.scratch/3904-recovery-test.log`.
+No raw linked equality or runtime range-selection claim is made.

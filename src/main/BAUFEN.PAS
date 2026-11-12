@@ -865,7 +865,24 @@ end;
 
 { ADDRESS: MAIN 0x00033904 }
 procedure Proc3_3904;
+type
+  TRangeView3 = packed record
+    Prefix: array[0..21] of Byte;
+    Rows: array[0..22, 0..1] of Integer;
+  end;
+var
+  Index: ShortInt;
+  Ranges: TRangeView3 absolute DataVal.Pair12AA;
+  Position: Integer absolute MAP.Pad7044;
 begin
+  MAP.B5FBE := 23;
+  for Index := 0 to 22 do
+    if (Ranges.Rows[Index, 0] <= Position) and
+       (Ranges.Rows[Index, 1] >= Position) then
+    begin
+      MAP.B5FBE := Index;
+      Index := 22;
+    end;
 end;
 
 { ADDRESS: MAIN 0x0003394e }
