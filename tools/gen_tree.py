@@ -8169,6 +8169,14 @@ end;""",
             'procedure Proc11_13CE(A0, A1: Word);',
             """procedure Proc11_13CE;
 begin
+  Proc11_0DB1(8);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F);
 end;""",
             'shape only: 62 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
