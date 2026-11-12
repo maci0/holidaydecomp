@@ -5804,19 +5804,17 @@ end;""",
             'shape only: 14 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc7_36A2(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc7_36A2;
+            'function Proc7_36A2(A0, A1: Word; A2: Byte; A3, A4: Word; A5: Pointer): Boolean;',
+            """function Proc7_36A2(A0, A1: Word; A2: Byte; A3, A4: Word; A5: Pointer): Boolean;
+type
+  PRectState7 = ^TRectState24;
 begin
+  if Proc24_0431(A0, A1, A2, A3, A4, PRectState7(A5)^) then
+    Proc7_36A2 := True
+  else
+    Proc7_36A2 := False;
 end;""",
-            'shape only: 19 instructions, 1 call(s), pops 7 word(s); the callee formal blocks it: '
-            '24:0x0431 takes var A5: TRectState24, typed, and Delphi 1 will not pass an untyped var '
-            'to a typed var, Error 26 on the argument itself (probe .scratch/seg78-cand-36a2.pas), so '
-            'this body would have to name TRectState24, which lives in SEG24 interface while KOMPASS '
-            'interface carries only library units; the lead declined that interface edge for one row, '
-            'and at most 16 of its 36 windows are reachable past the call at offset 25 anyway. Stack '
-            'shape is settled: A0 at bp+0x12, A1 at bp+0x10, the byte at bp+0xe, A3 at bp+0xc, A4 at '
-            'bp+0xa, the far reference at bp+6, 14 bytes and retf 0xe, with the 0/1 result local at '
-            'bp-1',
+            'hand-written: native 7:36A2 Boolean dispatch wrapper; local typed pointer avoids adding SEG24 to the interface, frame/cleanup and exact call argument widths preserved',
         ),
         (
             'procedure Proc7_36D5(A0: PSub7);',

@@ -183,3 +183,21 @@ Likewise isolated masked-body results above establish code shape and explicit
 relative layouts, not present whole-build DGROUP binding. The copied baseline's
 seven native failures remain the control until the loader/data regeneration
 is integrated. No loader changes were made here.
+
+## 2026-11-12: compass Boolean wrapper 7:36A2
+
+**Reproduced (isolated masked body):** native 7:0x36A2, all 51 bytes, same
+reference hash/profile. The seven-word stack contract is two Words, a Byte,
+two Words and a far reference; the wrapper returns a normalized Boolean.
+The callee's own 24:0431 body and retf E establish the same argument slots and
+AL result. An implementation-local pointer to the existing TRectState24 view
+allows the typed var argument without introducing an interface uses edge.
+The old source note claiming that this interface edge was required is retired.
+
+`uv run --frozen python tools/byte_match.py --target 7:0x36a2 --source .scratch/36a2.pas --tag g06-36a2 --call 'Run(0,0,0,0,0,nil);'`
+measures 19/19 shapes, F1 1.00, 51 bytes, prefix 26/51, no raw occurrence.
+`.scratch/check36a2.py` asserts all bytes except the single far-call operand,
+including the two-byte frame, byte argument and result, branches and retf E.
+Whole build succeeds and differs; 54 focused checks pass. Next: recover the
+callee's dispatch behavior separately; its current stub does not establish a
+working event path, and this measurement does not claim linked/raw equality.

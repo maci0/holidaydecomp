@@ -180,7 +180,7 @@ procedure Proc7_346F(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc7_34FC(A0, A1, A2, A3, A4, A5: Word; var A6: TObs3329);
 procedure Proc7_3557(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc7_3682(A0: Pointer);
-procedure Proc7_36A2(A0, A1, A2, A3, A4, A5, A6: Word);
+function Proc7_36A2(A0, A1: Word; A2: Byte; A3, A4: Word; A5: Pointer): Boolean;
 procedure Proc7_36D5(A0: PSub7);
 procedure Proc7_3776(A0: PSub7);
 procedure Proc7_3817(A0, A1: Word);
@@ -512,8 +512,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
-procedure Proc7_36A2;
+function Proc7_36A2(A0, A1: Word; A2: Byte; A3, A4: Word; A5: Pointer): Boolean;
+type
+  PRectState7 = ^TRectState24;
 begin
+  if Proc24_0431(A0, A1, A2, A3, A4, PRectState7(A5)^) then
+    Proc7_36A2 := True
+  else
+    Proc7_36A2 := False;
 end;
 
 { ADDRESS: MAIN 0x000736d5 }
