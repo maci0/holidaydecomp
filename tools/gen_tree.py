@@ -7736,13 +7736,8 @@ end;""",
 
 
 
-        (
-            'procedure Proc9_3C4B(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc9_3C4B;
-begin
-end;""",
-            'shape only: 43 instructions, 2 call(s), pops 6 word(s)',
-        ),
+
+
         (
             'procedure Proc9_3CBA(A0, A1, A2, A3: Word);',
             """procedure Proc9_3CBA;
