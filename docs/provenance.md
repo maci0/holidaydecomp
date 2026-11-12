@@ -221,3 +221,14 @@ parameter control removes that gap. Recovered the line-skip runtime binding and
 the cell-clear helper's true lexical-parent context while keeping its parent
 main classified as empty. [Findings](findings.md) separate controls from raw
 matches and preserve all current limitations.
+
+## 2026-11-13 — form receivers and map removal
+
+Recovered highscore activation with a measured two-byte receiver-interface
+gap, form display setup with 35/65 non-address bytes equal, and map removal
+bookkeeping with 444/474 equal. Recovered published mouse press using the
+existing dispatch type after checking expanded VMT relocation chains and
+both callees. Its 201/205 comparison preserves every indirect operand;
+the remaining four bytes are the direct Refresh call. No raw procedure
+match is claimed. [Findings](findings.md) record the controls, private-field
+geometry and outstanding initialization/layout limitations.

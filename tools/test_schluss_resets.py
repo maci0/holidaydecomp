@@ -95,3 +95,28 @@ class SchlussResetTest(unittest.TestCase):
         self.assertEqual(callee[3].operands[-1].imm, 251)
         self.assertEqual(callee[-1].mnemonic, "retf")
         self.assertEqual(callee[-1].operands[0].imm, 4)
+
+    @unittest.skipUnless((ROOT / "original/holiday.exe").is_file()
+                         and (ROOT / "bin/main/HOLIDAY.EXE").is_file(),
+                         "local native images required")
+    def test_mouse_dispatch_complete_operands(self):
+        import decompile
+        native = decompile.Image(ROOT / "original/holiday.exe")
+        built = decompile.Image(ROOT / "bin/main/HOLIDAY.EXE")
+        targets = decompile.internal_call_address_targets(built)
+        for method, start in (("BildMouseDown", 0x1613),):
+            with self.subTest(method=method):
+                matches = [(seg, off) for seg in built.segments
+                           for name, off in decompile.published_methods(seg, "TSchlussform")
+                           if name == method]
+                self.assertEqual(len(matches), 1)
+                seg, off = matches[0]
+                expected = native.segments[13].at(start, 205)
+                actual = seg.at(off, 205)
+                mask = set(range(197, 201))
+                self.assertEqual(bytes(v for k, v in enumerate(expected) if k not in mask),
+                                 bytes(v for k, v in enumerate(actual) if k not in mask))
+                # Keep virtual slot/field operands exact; resolve the one direct call too.
+                target_seg, target_off = targets[(seg.index, off + 196)]
+                self.assertEqual(built.segments[target_seg].at(target_off, 19),
+                                 native.segments[29].at(0x22C6, 19))

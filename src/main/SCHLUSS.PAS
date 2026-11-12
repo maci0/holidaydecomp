@@ -9,7 +9,7 @@ unit SCHLUSS;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTION;
 
 type
   PNode13 = ^TNode13;
@@ -53,6 +53,10 @@ type
     F1A0: TObject;
   end;
   PRec0E1A = ^TRec0E1A;
+  TDispatchBlock13 = packed record
+    Dispatch: OPTION.TDispatch;
+    Opaque: array[0..266] of Byte;
+  end;
 procedure Proc13_0180(A0, A1: Word);
 procedure Proc13_01B3(A0, A1: Word);
 procedure Proc13_01DF(A0, A1: Word);
@@ -66,7 +70,6 @@ procedure Proc13_0F52(P: Pointer);
 procedure Proc13_1016(A0, A1: Word);
 procedure Proc13_1340(A0, A1: Word);
 procedure Proc13_1593(P: Pointer);
-procedure Proc13_1613(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc13_16E0(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc13_17AD(P: Pointer);
 procedure Proc13_187F(A0, A1, A2, A3: Word);
@@ -115,8 +118,9 @@ type
     MusikPlayer: TMediaPlayer;
     Image1: TImage;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..3577] of Byte;
+    DispatchPrefix: array[0..15] of Byte;
+    DispatchItems: array[1..5] of TDispatchBlock13;
+    UnrecoveredState: array[0..2171] of Byte;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -142,7 +146,7 @@ begin
   Proc13_1593(@PSlot13(State.Form)^);
   TControl(MAP.P6532).BringToFront;
   DATWIN.Proc4_24B7;
-  if State.Form.UnrecoveredState[$DF6] <> 0 then
+  if State.Form.UnrecoveredState[$878] <> 0 then
     BAUFEN.Proc3_3850;
 end;
 
@@ -281,20 +285,16 @@ var
 begin
   TSchlussform(P).Hide;
   TSchlussform(P).Timer1.Enabled := False;
-  if TSchlussform(P).UnrecoveredState[$DF9] <> 0 then
+  if TSchlussform(P).UnrecoveredState[$87B] <> 0 then
   begin
     TSchlussform(P).MusikPlayer.Stop;
     TSchlussform(P).MusikPlayer.Eject;
     TSchlussform(P).MusikPlayer.Close;
-    TSchlussform(P).UnrecoveredState[$DF9] := 0;
+    TSchlussform(P).UnrecoveredState[$87B] := 0;
   end;
   DATEN.Proc2_29CC;
   State.Form.Bild.Hide;
   Proc13_0E1A(PRec0E1A(State.Form)^);
-end;
-
-procedure Proc13_1613;
-begin
 end;
 
 procedure Proc13_16E0;
@@ -1310,6 +1310,12 @@ end;
 { ADDRESS: MAIN 0x000d1613 }
 procedure TSchlussform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if DispatchItems[1].Dispatch.Slot6(X, Y, Bild) or
+     DispatchItems[2].Dispatch.Slot6(X, Y, Bild) or
+     DispatchItems[3].Dispatch.Slot6(X, Y, Bild) or
+     DispatchItems[4].Dispatch.Slot6(X, Y, Bild) or
+     DispatchItems[5].Dispatch.Slot6(X, Y, Bild) then
+    Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000d16e0 }

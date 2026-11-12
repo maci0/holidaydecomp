@@ -1227,3 +1227,40 @@ All 444 bytes outside direct calls/global-address operands agree, including
 branch displacements, local slots and field offsets. Whole build and twelve
 focused tests pass. Raw layout, initial data and complete execution remain
 unverified.
+
+### SCHLUSS mouse press dispatch and private geometry
+
+`13:$1613` is the published BildMouseDown method. It calls Slot6 on five
+embedded 278-byte objects in short-circuit order, refreshing Bild only after
+a successful Boolean result. The existing OPTION dispatch type supplies its
+nine field bytes, near VMT pointer at +9 and Boolean slot at VMT+$1C.
+The unused numeric alias is removed; the published method owns the body.
+
+The constructor at `24:$083B` was decoded, and five native constructor sites
+pass VMTs `$2522/$2546/$256A/$258E/$25B2` for fields `$1A4/$2BA/$3D0/$4E6/$5FC`.
+Scratch expansion of iterated DGROUP gives 278-byte VMT extents. Walking its
+logical segment-word relocation chains resolves all five Slot6 entries to
+DATEN `2:$14C1` and Slot7 entries to `2:$14F7`. Both callee bodies read the
+same coordinate/pointer payload, return Boolean and pop twelve bytes.
+Encoded segment-34 offsets were not used as logical data.
+
+Private form storage now names the first five dispatch blocks after the
+16-byte reference prefix. The opaque tail starts at `$712`; its old flag
+indices are adjusted by `$57E`, preserving `$F8A/$F8D` and the original
+3578-byte private extent. OPTION is visible in SCHLUSS's interface for that
+shared type. No constructor, allocation or extra call is introduced.
+Record/cast views emitted five redundant LES reloads; direct class fields
+remove them without a helper frame.
+
+The complete method control emits 205 bytes/70 instructions, shape agreement
+1.00, 197-byte raw prefix and zero raw matches. All 201 bytes except the one
+direct call's operands agree, including every indirect slot, field, branch
+and argument offset. The complete stock Refresh callee at `29:$22C6` matches
+all nineteen bytes. Whole build and thirteen focused tests pass; the new
+linked-method regression checks those operands and the resolved stock callee.
+Raw placement, initial data and complete execution remain unverified.
+
+The generated layout inventory currently labels all 35 segments code=false,
+including code segments whose native flags have bit 0 clear. The bounded
+scratch scans used native flags, not that label; the shared loader remains
+untouched in this lane.
