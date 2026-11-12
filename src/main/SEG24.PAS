@@ -168,6 +168,11 @@ type
     procedure Slot14(C:Pointer); virtual;
     constructor Proc24_0181(B,O:POwnedBitmap24;T,L,H,W:Integer);
   end;
+  TToggle24 = object(TLabel24)
+   State:Byte;
+   Normal,Selected:POwnedBitmap24;
+    procedure Slot14(C:Pointer); virtual;
+  end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
@@ -180,6 +185,10 @@ type
     procedure CallBaseSlot14(C:Pointer);
   end;
   PTPercent24StaticBridge = ^TPercent24StaticBridge;
+  TToggle24StaticBridge = object(TToggle24)
+    procedure CallBaseSlot14(C:Pointer);
+  end;
+  PTToggle24StaticBridge = ^TToggle24StaticBridge;
   T74CA = class
     function M6F58: Byte;
   end;
@@ -256,6 +265,35 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TToggle24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;
+
+{ ADDRESS: MAIN 0x001805d6 }
+procedure TToggle24.Slot14(C:Pointer);
+type
+  POwnedBitmap24 = ^TBitmap;
+  TBlitState = packed record
+    Left, Top, Height, Width: SmallInt;
+    Flag: Byte;
+    Table: Word;
+    Pad: array[0..$103] of Byte;
+    Flag10F: Byte;
+    Normal, Pressed: POwnedBitmap24;
+  end;
+var Dest, Src: Word;
+  R: TBlitState absolute Self;
+begin
+  Dest := TImage(C).Canvas.Handle;
+  if R.Flag10F <> 0 then
+    Src := R.Pressed^.Canvas.Handle
+  else
+    Src := R.Normal^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Width, R.Width,
+    Src, 0, 0, $00CC0020);
+end;
 
 { ADDRESS: MAIN 0x00180181 }
 constructor TPercent24.Proc24_0181(B,O:POwnedBitmap24;T,L,H,W:Integer);
@@ -621,28 +659,10 @@ procedure Proc24_0559;
 begin
 end;
 
-{ ADDRESS: MAIN 0x001805d6 }
 procedure Proc24_05D6(A0: Pointer; var A1);
-type
-  PBitmapRef = ^TBitmap;
-  TBlitState = packed record
-    Left, Top, Height, Width: SmallInt;
-    Flag: Byte;
-    Table: Word;
-    Pad: array[0..$103] of Byte;
-    Flag10F: Byte;
-    Normal, Pressed: PBitmapRef;
-  end;
-var Dest, Src: Word;
-  R: TBlitState absolute A1;
+var Receiver: TToggle24StaticBridge absolute A1;
 begin
-  Dest := TImage(A0).Canvas.Handle;
-  if R.Flag10F <> 0 then
-    Src := R.Pressed^.Canvas.Handle
-  else
-    Src := R.Normal^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Width, R.Width,
-    Src, 0, 0, $00CC0020);
+  Receiver.CallBaseSlot14(A0);
 end;
 
 { ADDRESS: MAIN 0x00180666 }
