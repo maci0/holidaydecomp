@@ -41,13 +41,34 @@ def rows() -> list[dict]:
     inventory = json.loads((ROOT / "src/main/function_structure.json").read_text())
     current = load_metadata(ROOT)
     bindings = {}
+    names = {}
     for segment, unit, classes, _ in gen_tree.generated_units():
         file = f"src/main/{unit}.PAS"
+        definitions = {}
         for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES.get(segment, []):
-            match = re.search(r"\b(Proc(\d+)_([0-9A-F]+))\b", declaration, re.I)
-            if match and int(match[2]) == segment:
-                va = segment * 0x10000 + int(match[3], 16)
-                bindings.setdefault(va, (file, match[1], body_state(body)))
+            match = re.match(r"(?:procedure|function|constructor|destructor)\s+([\w.]+)", declaration, re.I)
+            if match:
+                symbol = match[1]
+                if symbol in definitions:
+                    raise ValueError(f"duplicate Pascal definition: {symbol}")
+                definitions[symbol] = body
+        # Reviewed metadata owns overrides whose Pascal names do not encode a VA.
+        for (module, va), stored in current.items():
+            symbol = stored.get("symbol", "")
+            if module == "MAIN" and stored.get("file") == file and symbol in definitions:
+                bindings[va] = (file, symbol, body_state(definitions[symbol]))
+                names[va] = stored.get("name", symbol)
+        for symbol, body in definitions.items():
+            match = re.fullmatch(r"(?:\w+\.)?(Proc(\d+)_([0-9A-F]+))", symbol, re.I)
+            if not match or int(match[2]) != segment:
+                continue
+            va = segment * 0x10000 + int(match[3], 16)
+            stored = current.get(("MAIN", va), {})
+            # An old free wrapper cannot reactivate a retired or replaced claim.
+            if stored.get("binding_history") or (stored.get("file") and stored.get("symbol") != symbol):
+                continue
+            bindings.setdefault(va, (file, symbol, body_state(body)))
+            names.setdefault(va, match[1])
     if gen_tree.ORIGINAL.is_file():
         import decompile
         image = decompile.Image(gen_tree.ORIGINAL)
@@ -73,7 +94,7 @@ def rows() -> list[dict]:
         fields = {"size": int(native["size"]), "note": "No reconstructed definition bound."}
         if va in bindings:
             file, symbol, state = bindings[va]
-            identity.update(file=file, name=symbol, symbol=symbol)
+            identity.update(file=file, name=names.get(va, symbol), symbol=symbol)
             fields["note"] = f"Source body: {state}; not a byte-match verdict."
         result.append({"module": "MAIN", "va": va, "identity": identity, "fields": fields})
     return result

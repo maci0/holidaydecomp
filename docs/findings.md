@@ -942,3 +942,28 @@ GFX.Proc6_1517 or stock TTimer.Enabled; aliases refer to existing MAP pads.
 Whole build, fifteen patch-generator tests and docs checks pass.
 No runtime execution, linked byte equality or managed match verdict
 is claimed. Reference SHA-256 remains unchanged.
+
+### Qualified Pascal native source bindings
+
+**Tooling repair; no function byte verdict.** The previous metadata planner
+searched only for a Proc suffix, dropping old-object owners and allowing an
+addressless compatibility wrapper to reclaim a canonical method's VA. The
+planner now preserves complete qualified declarations, keeps the existing
+Proc display labels, and uses reviewed metadata Symbol as the sole authority
+for semantic override names. Binding history prevents retired or replaced
+free claims from being rediscovered by their suffix. Duplicate qualified
+definitions are rejected. No second native-to-method store is introduced.
+
+`uv run --frozen python -m unittest discover -s tools
+-p test_qualified_bindings.py` passes three focused regressions, each shown
+to fail with the old reader in the isolated pre-edit check. They exercise
+qualified constructors, metadata-owned overrides, legacy free wrappers,
+retired claims and duplicate definitions without writing managed metadata.
+`gen_rebrew_functions.py --check` preserves all1304 current native rows;
+the existing full-symbol project binding assertion passes unchanged.
+
+Actual ownership transitions still require individual reviewed
+`rebrew.metadata.binding_history.change_source_binding` previews, input
+hashes and expected digests. This reader changes no claim by itself and
+copies no verdict across a changed claim. Constructor/virtual body proof is
+recorded separately, with compatibility support kept addressless.
