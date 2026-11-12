@@ -13,6 +13,27 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_event_signature_preserves_native_twenty_byte_frame(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        instructions = decompile.procedure_body(image.segments[9], functions[0xa54])
+        reads = set()
+        for ins in instructions:
+            match = re.search(r'(byte|word) ptr \[bp \+ (0x[0-9a-f]+|[0-9]+)\]', ins.op_str)
+            if match:
+                reads.add((int(match[2], 0), match[1]))
+        self.assertEqual(reads, {(24, 'word'), (22, 'word'), (20, 'word'),
+                                (16, 'word'), (18, 'word'), (12, 'word'),
+                                (14, 'word'), (8, 'word'), (10, 'word'), (6, 'byte')})
+        self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0x14'))
+        decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[9]
+                            if row[0].startswith('procedure Proc9_0A54('))
+        self.assertIn('A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean', decl)
+        self.assertRegex(body, r'begin\s*end;')
+
+
     def test_house_drag_keeps_cursor_fields_and_longint_clamps(self) -> None:
         import decompile
         import gen_tree

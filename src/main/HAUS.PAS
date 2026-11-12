@@ -56,7 +56,7 @@ function Proc9_3942(Root: PChar; N: Word): PChar;
 function Proc9_396E(Key: string; Root: PChar): LongInt;
 function Proc9_39C2(Key: string; Root: PChar): LongInt;
 procedure Proc9_077A;
-procedure Proc9_0A54(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
+procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
 procedure Proc9_12E9(A0: Word);
 procedure Proc9_15E6(A0, A1: Word);
 procedure Proc9_1794(A0, A1: Word);

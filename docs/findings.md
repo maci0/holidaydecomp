@@ -697,3 +697,41 @@ standalone function entries: GDI ordinal 34 and USER ordinals 13/17 account for
 the misleading 0981/16ea/0fb8/10dd/etc. apparent targets. No shared resolver or
 loader was patched in this lane. This corrects the preliminary missing-callee
 classifications; absent entries at those link words are not concrete blockers.
+
+## 2026-11-12: checked event ABI at 9:0a54
+
+An external typed-signature hint was independently checked against the callee,
+its call chains and a fresh DCC capture probe. The declaration now groups the
+same 20 argument bytes as three Words, three LongInt-sized value carriers and
+a Boolean flag. Generic A0..A5 names retain uncertainty about value roles;
+Amount/Date labels were not adopted. This is an ABI regroup only: the 2,197-byte,
+667-instruction body remains an empty scaffold with no source-progress or byte
+verdict. Four-byte record copies alone do not establish pointer field types.
+
+Native reads: Word BP+$18/$16/$14, Word pairs BP+$10/$12, BP+$0c/$0e,
+BP+$08/$0a, and Byte BP+$06; RETF $14. Native 5:0964 pushes event $25,
+actor [$6548], zero, [$654c:$654a], zero/zero, the saved [$5532:$5530]
+pair and zero. Native 20:122e zero-extends its actor Byte before the Word push
+and passes the final value from receiver+5/+3 before a zero flag. The flag is
+read/copied as a Byte and truth-tested against zero; no historical spelling,
+value-role signedness proof or broader Boolean input domain is claimed.
+Walking both the direct heads and their complete typed segment-word chains
+finds all 46 references to 9:0a54, rather than the strict map's two heads.
+
+`uv run --frozen rebrew build delphi .scratch/abi0a54/PROBE.DPR --output
+.scratch/abi0a54/PROBE.EXE --map .scratch/abi0a54/PROBE.MAP --dcc-args='-$S-'`
+compiled the grouped declaration with a capture body and False/True callers.
+The decoded capture at SEG0:$0002 reads exactly the native cells above and
+returns 20 bytes. The same-invocation map and output remain local. The whole
+project build and native frame-contract regression passed. No source callers
+currently reference this entry, so no other unit was edited.
+
+The old generator dossier's terminal names $0fb8/$10dd/$1202/$12da/$1581 were
+import-chain words, not independent callees, and that false blocker statement
+has been removed. Retained native facts for later body work: 26 records with
+stride $11c; the search uses the paired $ffff markers; I=$19 triggers a shift,
+including the slot-25-only-empty boundary case; the local frame is $106 bytes;
+the event-kind dispatch uses logical table $199e and five code-table branches.
+Earlier far-pointer spelling/probe claims in the discarded dossier are historical,
+not fresh measurements. Actual constructor/class bindings and initialized data
+must still be reviewed with the logical data image before body reconstruction.
