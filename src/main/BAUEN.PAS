@@ -469,60 +469,12 @@ end;
 {$F+}
 
 {$F-}
-{ ADDRESS: MAIN 0x00151269 }
-function Proc21_1269(X, Y: Integer; ParentFrame: Word): Boolean;
-type
-  PWord21 = ^Word;
-  PKind21 = ^Byte;
-  TActor21 = packed record
-    Pad0: array[0..7] of Byte;
-    Actor: Byte;
-  end;
-  PActor21 = ^TActor21;
-  TShape21 = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Integer;
-    PadA: array[0..5] of Byte;
-  end;
-  TShapes21 = array[0..255] of TShape21;
-  PShapes21 = ^TShapes21;
-var
-  Fits: Boolean;
-begin
-  Proc21_1269 := False;
-  if LongInt(SmallInt(Proc6_1E62(X, Y))) = LongInt(PWord21(Ptr(SSeg, ParentFrame - 4))^) then
-  begin
-    { shortcut: forward this frame until the placement helpers regain their enclosing lexical scope. }
-    asm
-      push bp
-      call Proc21_0F67
-      mov Fits, al
-    end;
-    if Fits then
-    begin
-      if PByte21(G70D2)^[PActor21(Ptr(SSeg, ParentFrame))^.Actor] <> 0 then
-        Proc21_1269 := True
-      else if Proc21_0CB6(PActor21(Ptr(SSeg, ParentFrame))^.Actor, X, Y,
-        Byte(PShapes21(Sel10Board)^[PKind21(Ptr(SSeg, ParentFrame - 5))^].Width),
-        Byte(PShapes21(Sel10Board)^[PKind21(Ptr(SSeg, ParentFrame - 5))^].Height)) then
-      begin
-        asm
-          push bp
-          call Proc21_11F7
-          mov Fits, al
-        end;
-        if Fits then
-          Proc21_1269 := True;
-      end;
-    end;
-  end;
-end;
+
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00151309 }
 function Proc21_1309(Actor: Byte; var Coord: TFit21): Boolean;
-label Next;
 type
   TShape21 = packed record
     Pad0: array[0..5] of Byte;
@@ -537,6 +489,41 @@ var
   Attempts: Word;
   Found: Boolean;
   X0, Y0, X, Y: Integer;
+
+{ ADDRESS: MAIN 0x00151269 }
+function Proc21_1269(X, Y: Integer): Boolean;
+var
+  Fits: Boolean;
+begin
+  Proc21_1269 := False;
+  if LongInt(SmallInt(Proc6_1E62(X, Y))) = LongInt(TileId) then
+  begin
+    { shortcut: forward this frame until the remaining predicates regain lexical scope. }
+    asm
+      push bp
+      call Proc21_0F67
+      mov Fits, al
+    end;
+    if Fits then
+    begin
+      if PByte21(G70D2)^[Actor] <> 0 then
+        Proc21_1269 := True
+      else if Proc21_0CB6(Actor, X, Y,
+        Byte(PShapes21(Sel10Board)^[Kind].Width),
+        Byte(PShapes21(Sel10Board)^[Kind].Height)) then
+      begin
+        asm
+          push bp
+          call Proc21_11F7
+          mov Fits, al
+        end;
+        if Fits then
+          Proc21_1269 := True;
+      end;
+    end;
+  end;
+end;
+
 begin
   Kind := PByte21(G70DA)^[Actor];
   Attempts := 0;
@@ -549,19 +536,12 @@ begin
     begin
       X := Random(17) + (X0 - 8 - PShapes21(Sel10Board)^[Kind].Width + 1);
       Y := Random(17) + (Y0 - 8 - PShapes21(Sel10Board)^[Kind].Height + 1);
-      { shortcut: forward the static link until the predicate regains this enclosing lexical scope. }
-      asm
-        push X
-        push Y
-        push bp
-        call Proc21_1269
-        or al, al
-        jz Next
+      if Proc21_1269(X, Y) then
+      begin
+        Found := True;
+        Coord.Lo := X;
+        Coord.Hi := Y;
       end;
-      Found := True;
-      Coord.Lo := X;
-      Coord.Hi := Y;
-Next:
       Inc(Attempts);
     end;
   Proc21_1309 := Found;

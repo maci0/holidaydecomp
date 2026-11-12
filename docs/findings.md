@@ -1249,3 +1249,18 @@ four call operands, repeated shape-pointer identity, signed arithmetic and
 attempt limits. Whole build succeeds and differs; all 56 focused/native checks
 pass. Next: restore lexical nesting, one predicate at a time, and remove the
 measured SS-view gaps. No linked or stored EXACT claim.
+
+## 2026-11-13: restore placement predicate lexical scope 21:1269
+
+Moved recovered 1269 into its native 1309 search scope. Actor, kind and region
+now use compiler-generated static links; the search calls its nested predicate
+normally, removing its explicit BP/branch bridge. The two lower predicate
+return bridges remain until those functions move into their native scopes.
+`.scratch/nest1269-probe` measures 173 versus 160 bytes, 62/59 instructions,
+F1 0.9256. `.scratch/check-nest1269.py` checks all native operations and branch
+targets outside the two five-byte result bridges and one three-byte expanded
+branch. This removes 55 of the previous 68 extra bytes. Independently,
+`.scratch/nest1269-parent` and its check retain complete 237-byte non-address
+agreement for 1309. Both native frame sizes and parameter layouts remain.
+Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+nest 0F67 and 11F7, then 1098, and measure each changed caller. No EXACT claim.
