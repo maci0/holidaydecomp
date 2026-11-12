@@ -978,6 +978,9 @@ end;
 { ADDRESS: MAIN 0x00081525 }
 procedure TDateimenue.FormHide;
 begin
+  SEG24.Proc24_039D(0, Seg(PDate8(Self)^.Scroll), Ofs(PDate8(Self)^.Scroll));
+  TObject(PPointer8(@MAP.Pad6600[4])^).Free;
+  DATEN.Proc2_29CC;
 end;
 
 { ADDRESS: MAIN 0x0008073c }

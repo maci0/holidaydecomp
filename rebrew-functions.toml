@@ -5240,13 +5240,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00081525"]
 size = 40
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.FormHide"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "TDateimenue.FormHide"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:58:23+00:00"
 
 ["MAIN.0x0008154d"]
 size = 23

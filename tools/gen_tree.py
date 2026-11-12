@@ -20528,6 +20528,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TCreditform", "FormClose"): "  Action := caFree;",
     ("TLadenForm", "FormClose"): "  Action := caFree;",
     ("TPauseform", "PausebildClick"): "  Proc8_3BAC(Self);",
+    ("TDateimenue", "FormHide"): '  SEG24.Proc24_039D(0, Seg(PDate8(Self)^.Scroll), Ofs(PDate8(Self)^.Scroll));\n  TObject(PPointer8(@MAP.Pad6600[4])^).Free;\n  DATEN.Proc2_29CC;',
     ("TDateimenue", "EditierfensterKeyDown"): '  if Key = $0D then begin\n    if MAP.Pad6600[8] = 1 then\n      Proc8_0E03(@PByte8(Pointer(Self))^)\n    else if MAP.Pad6600[8] = 0 then\n      Proc8_0F27(@PByte8(Pointer(Self))^);\n    Key := $FF;\n  end;',
     ("TPauseform", "FormKeyDown"): "  Proc8_3BAC(Self);",
     ("TPauseform", "FormClose"): "  Action := caFree;",
