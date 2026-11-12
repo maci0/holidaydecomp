@@ -13116,11 +13116,46 @@ end;""",
             'shape only: 226 instructions, 31 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc16_1141(A0, A1: Word);',
-            """procedure Proc16_1141;
+            'procedure Proc16_1141(A0:Pointer);',
+            """procedure Proc16_1141(A0:Pointer);
+type
+  TTexts16=array[0..10]of String[255];
+  PTexts16=^TTexts16;
+var
+  F:Text;
+  S:String[255];
+  FilePath:String[22] absolute AuktionTxt;
+  Texts:PTexts16 absolute Pad1826;
+{$I-}
 begin
-end;""",
-            'shape only: 223 instructions, 38 call(s), absolute address means it is not expressible, pops 2 word(s)',
+  Assign(F,FilePath+'umenu.txt');
+  Reset(F);
+  ReadLn(F,S);
+  Texts^[0]:=S;
+  ReadLn(F,S);
+  Texts^[1]:=S;
+  ReadLn(F,S);
+  Texts^[2]:=S;
+  ReadLn(F,S);
+  Texts^[3]:=S;
+  ReadLn(F,S);
+  Texts^[4]:=S;
+  ReadLn(F,S);
+  Texts^[5]:=S;
+  ReadLn(F,S);
+  Texts^[6]:=S;
+  ReadLn(F,S);
+  Texts^[7]:=S;
+  ReadLn(F,S);
+  Texts^[8]:=S;
+  ReadLn(F,S);
+  Texts^[9]:=S;
+  ReadLn(F,S);
+  Texts^[10]:=S;
+  Close(F);
+end;
+{$I+}""",
+            'native 16:1141: load eleven ShortStrings from mutable path plus umenu.txt using stock Text routines and native I-; existing AuktionTxt23-byte and menu text-pointer views, no storage or loader changes; unused four-byte receiver preserved',
         ),
         (
             'procedure Proc16_145F(A0, A1: Word);',

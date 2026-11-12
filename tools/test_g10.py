@@ -31,7 +31,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
-                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
+                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1141, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -48,6 +48,41 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_menu_text_loader_preserves_lines_filename_slots_and_addresses(self):
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        declaration = 'procedure Proc16_1141(A0:Pointer);'
+        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
+        source = ROOT/'.scratch/g10-menu-text-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
+                          'var AuktionTxt:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;Pad1826:array[0..3]of Byte;Anchor:Word;\n'+body+
+                          '\nprocedure Run;begin Proc16_1141(nil);Anchor:=Ofs(AuktionTxt);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-menu-text-test','Run;','-$S-')
+        self.assertTrue(probes)
+        literal = native.segments[16].data[0x1137:0x1141]
+        self.assertEqual(literal,b'\x09umenu.txt')
+        checked = 0
+        for path in probes:
+            built = decompile.Image(path)
+            for segment in built.segments:
+                if segment.index!=0:
+                    continue
+                for function in decompile.discover(segment):
+                    if function.size!=602:
+                        continue
+                    entry = function.offset
+                    self.assertEqual(segment.data[entry-10:entry],literal)
+                    expected = bytearray(native.segments[16].data[0x1141:0x139B])
+                    self.assertEqual(expected[26:29],bytes.fromhex('bf3711'))
+                    expected[27:29] = (entry-10).to_bytes(2,'little')
+                    adapted = copy(native)
+                    adapted.segments = list(native.segments)
+                    adapted.segments[16] = copy(native.segments[16])
+                    adapted.segments[16].data = native.segments[16].data[:0x1141]+expected+native.segments[16].data[0x139B:]
+                    self.assertIn((segment.index,entry),self.body_matches(adapted,built,16,0x1141,602,(16,)))
+                    self.assert_anchor_fields(adapted,[path],0x1141,602,(0x6FBA,),0x4E74,16,(16,))
+                    checked += 1
+        self.assertGreaterEqual(checked,2)
 
     def test_calendar_dispatch_preserves_tick_gates_and_actual_near_providers(self):
         native = decompile.Image(ROOT/'original/holiday.exe')

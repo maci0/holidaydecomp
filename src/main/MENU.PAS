@@ -58,7 +58,7 @@ procedure Proc16_0E8B(A0, A1: Word);
 procedure Far56CE(A0: Pointer);
 procedure Proc16_0E92(A0: Pointer);
 procedure Proc16_0EA8(A0, A1: Word);
-procedure Proc16_1141(A0, A1: Word);
+procedure Proc16_1141(A0:Pointer);
 procedure Proc16_145F(A0, A1: Word);
 procedure Proc16_1B24(A0: Pointer);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
@@ -348,9 +348,44 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00101141 }
-procedure Proc16_1141;
+procedure Proc16_1141(A0:Pointer);
+type
+  TTexts16=array[0..10]of String[255];
+  PTexts16=^TTexts16;
+var
+  F:Text;
+  S:String[255];
+  FilePath:String[22] absolute AuktionTxt;
+  Texts:PTexts16 absolute Pad1826;
+{$I-}
 begin
+  Assign(F,FilePath+'umenu.txt');
+  Reset(F);
+  ReadLn(F,S);
+  Texts^[0]:=S;
+  ReadLn(F,S);
+  Texts^[1]:=S;
+  ReadLn(F,S);
+  Texts^[2]:=S;
+  ReadLn(F,S);
+  Texts^[3]:=S;
+  ReadLn(F,S);
+  Texts^[4]:=S;
+  ReadLn(F,S);
+  Texts^[5]:=S;
+  ReadLn(F,S);
+  Texts^[6]:=S;
+  ReadLn(F,S);
+  Texts^[7]:=S;
+  ReadLn(F,S);
+  Texts^[8]:=S;
+  ReadLn(F,S);
+  Texts^[9]:=S;
+  ReadLn(F,S);
+  Texts^[10]:=S;
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x0010145f }
 procedure Proc16_145F;

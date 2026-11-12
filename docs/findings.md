@@ -1656,3 +1656,23 @@ not established by a byte-sized index. No candidate is retained against
 that false owner. After the coordinator integrates G04's loader repair,
 regenerate DataVal and bind an unallocated point-table view to its logical
 backing, then rerun complete208-byte probes and the real build.
+
+## 2026-11-13: menu text loader at 16:1141
+
+Recovered eleven line reads from the mutable path view over the existing
+23-byte AuktionTxt owner plus the native nine-character umenu.txt name.
+The four-byte receiver argument is unused but its cleanup is preserved.
+Each ReadLn fills a local255-character ShortString before copying it into
+the pointed menu text table. A direct read into each far table element
+was rejected because it omitted the native temporary and copy sequence.
+Native I- mode, line-finalization order and Close are retained.
+
+Both fresh contexts check the complete602-byte body outside eleven text
+root displacements, one path-address immediate and38 direct stock runtime
+call operands. The ten-byte filename prefix is literal and its CS pointer
+is separately rebased and coupled. Every DS reference is anchored to4E74;
+all Text, read-buffer and concat-buffer BP offsets in frame768 are literal.
+The stock string-read entry33:0A31 was read through its retf6; it fills the
+passed string buffer, leaving the file argument for line finalization.
+CLI measures223/223 instructions at F1 1.00. Return conventions and whole
+build pass; no raw linked match or managed byte verdict is claimed.
