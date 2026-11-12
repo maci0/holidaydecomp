@@ -2839,3 +2839,33 @@ drag/provider comparisons, pass. Independent shape receipt:
 `.scratch/mapdown-recovery-prior-test.log`. This supersedes the map-down
 geometry-owner blocker. Raw linked identity and cursor interaction are
 unverified.
+
+## Randomized object direction search, 2026-11-13
+
+**Reproduced:** native `19:0x04f9`, 588 bytes, retains both randomized
+six-candidate searches, ten-step first pass, five repeated base-coordinate
+checks in the fallback, the unconditional second random draw and possible
+second release from Random(50). The fallback intentionally does not
+advance its coordinates. Word products explicitly truncate after unsigned
+MUL; a four-byte coordinate overlay preserves the paired AX/DX load in
+the second pass. Word counters, signed direction, two Boolean bytes and
+random Word preserve the entire fourteen-byte frame.
+
+The eight-by-six signed permutation view at logical 3c74..3cd3 is
+non-owning DataVal.Data3C00 storage, as confirmed by full chunk comparison.
+Removed the old unused ninety-six-byte zero allocation G3C74. The signed
+delta view reuses Data3600. Existing 0497/04ca helpers are placed directly
+before 04f9 in native order; neither body changed. The complete isolated
+98-byte helper pair agrees raw, and every one of the six relative-call
+operands stays unmasked and agrees. All 518 parent bytes outside seventy
+far-call/data bytes agree. The regression independently binds every data
+operand, checks all nine native far identities and repeated compiled
+bindings, and checks the real Random provider after its near-call field.
+
+Full build, expanded object-direction regression (1.655s), prior object
+regression and independent shape measurement pass. Receipts:
+`.scratch/04f9-recovery-build.log`, `.scratch/04f9-recovery-test.log`,
+`.scratch/04f9-recovery-prior-test.log`,
+`.scratch/04f9-recovery-byte-match.log`. This supersedes the last small
+object-stub logical-owner blocker. No raw linked identity or runtime
+search verdict is claimed.

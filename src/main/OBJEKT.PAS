@@ -23,7 +23,6 @@ procedure Proc19_0E6D(A0: Word);
 procedure Proc19_109F(A0: Word);
 var
   Pad3C6C: array[0..7] of Byte;
-  G3C74: array[0..95] of Byte;
   G3CD4: array[0..15] of Byte;
   W3CE4: Word;
   W3CE6: Word;
@@ -43,32 +42,6 @@ function InMap19(Y, X: Word): Boolean;
 begin
   InMap19 := (Y > 0) and (Y < 250) and (X > 0) and (X < 250);
 end;
-
-{$F-}
-{ ADDRESS: MAIN 0x00130497 }
-function Proc19_0497(P: Integer): Integer;
-var
-  R: Integer;
-begin
-  if P > 7 then
-    Proc19_0497 := P - 8
-  else if P < 0 then
-    Proc19_0497 := P + 8
-  else
-    Proc19_0497 := P;
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x001304ca }
-function Proc19_04CA(X, A, B: Integer): Boolean;
-begin
-  if (A > 0) and (A < $FA) and (B > 0) and (B < $FA) then
-    Proc19_04CA := False
-  else
-    Proc19_04CA := True;
-end;
-{$F+}
 
 function Wrap19(N: Word): Word;
 var
@@ -235,9 +208,113 @@ begin
 end;
 
 {$F-}
-{ ADDRESS: MAIN 0x001304f9 }
-procedure Proc19_04F9;
+{ ADDRESS: MAIN 0x00130497 }
+function Proc19_0497(P: Integer): Integer;
+var
+  R: Integer;
 begin
+  if P > 7 then
+    Proc19_0497 := P - 8
+  else if P < 0 then
+    Proc19_0497 := P + 8
+  else
+    Proc19_0497 := P;
+end;
+{$F+}
+
+{$F-}
+{ ADDRESS: MAIN 0x001304ca }
+function Proc19_04CA(X, A, B: Integer): Boolean;
+begin
+  if (A > 0) and (A < $FA) and (B > 0) and (B < $FA) then
+    Proc19_04CA := False
+  else
+    Proc19_04CA := True;
+end;
+{$F+}
+
+{$F-}
+{ ADDRESS: MAIN 0x001304f9 }
+procedure Proc19_04F9(A0: Word);
+type
+  TCoords19 = packed record
+    case Byte of
+      0: (A, B: Word);
+      1: (Value: LongInt);
+  end;
+  PLong19 = ^LongInt;
+  TDirectionView19 = packed record
+    Prefix: array[0..$5F] of Byte;
+    Steps: array[0..7, 0..1] of Integer;
+  end;
+  TPermutationView19 = packed record
+    Prefix: array[0..$73] of Byte;
+    Rows: array[0..7, 0..5] of Integer;
+  end;
+var
+  I, J: Word;
+  Coords: TCoords19;
+  Direction: Integer;
+  Clear, Found: Boolean;
+  RandomRow: Word;
+  Directions: TDirectionView19 absolute DataVal.Data3600;
+  Permutations: TPermutationView19 absolute DataVal.Data3C00;
+begin
+  Found := False;
+  RandomRow := Random(8);
+  for J := 0 to 5 do
+  begin
+    Clear := True;
+    Direction := Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+    for I := 0 to 9 do
+    begin
+      Coords.A := PSlotArrF17(Slots)^[A0].W0 + Word(Word(Directions.Steps[Direction, 0]) * I);
+      Coords.B := PSlotArrF17(Slots)^[A0].W1 + Word(Word(Directions.Steps[Direction, 1]) * I);
+      if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or
+         Proc19_04CA(A0, Coords.A, Coords.B) then
+      begin
+        Clear := False;
+        Break;
+      end;
+    end;
+    if Clear then
+    begin
+      PSlotArrF17(Slots)^[A0].W26 := 9;
+      PSlotArrF17(Slots)^[A0].W4 :=
+        Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+      Found := True;
+      Break;
+    end;
+  end;
+  RandomRow := Random(8);
+  if not Found then
+  begin
+    for J := 0 to 5 do
+    begin
+      Coords.Value := PLong19(@PSlotArrF17(Slots)^[A0].W0)^;
+      Clear := True;
+      Direction := Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+      for I := 0 to 4 do
+      begin
+        if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or
+           Proc19_04CA(A0, Coords.A, Coords.B) then
+        begin
+          Clear := False;
+          Break;
+        end;
+      end;
+      if Clear then
+      begin
+        PSlotArrF17(Slots)^[A0].W26 := 4;
+        PSlotArrF17(Slots)^[A0].W4 :=
+          Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+        Found := True;
+        Break;
+      end;
+    end;
+    if not Found then Proc17_2DF2(A0);
+  end;
+  if Random(50) = 1 then Proc17_2DF2(A0);
 end;
 {$F+}
 

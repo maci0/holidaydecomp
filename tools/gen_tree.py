@@ -518,7 +518,7 @@ _MEASURED_CALLERS: dict[int, str] = {
 
 _MEASURED_VARS: dict[int, str] = {
     24: "var\n  Pad73AE: array[0..283] of Byte;\n  G74CA: T74CA;\n  P74CA: Pointer absolute G74CA;",
-    19: "var\n  Pad3C6C: array[0..7] of Byte;\n  G3C74: array[0..95] of Byte;\n  G3CD4: array[0..15] of Byte;\n  W3CE4: Word;\n  W3CE6: Word;\n  W3CE8: Word;\n  W3CEA: Word;\n  W3CEC: Word;\n  W3CEE: Word;\n  W3CF0: Word;\n  W3CF2: Word;\n  G3CF4: array[0..12, 0..3] of Integer;{ row 12 covers 0x3d54..0x3d5a; 0:0x3d54 is the grid reader in code space }",
+    19: 'var\n  Pad3C6C: array[0..7] of Byte;\n  G3CD4: array[0..15] of Byte;\n  W3CE4: Word;\n  W3CE6: Word;\n  W3CE8: Word;\n  W3CEA: Word;\n  W3CEC: Word;\n  W3CEE: Word;\n  W3CF0: Word;\n  W3CF2: Word;\n  G3CF4: array[0..12, 0..3] of Integer;{ row 12 covers 0x3d54..0x3d5a; 0:0x3d54 is the grid reader in code space }',
     23: '',
     9: "var\n  W3D94: Word;\n  Pad3D96: array[0..5] of Byte;\n  W3D9C: Word;",
     5: "var\n  Pad3D9E: array[0..17] of Byte;\n  W3DB0: Word;\n  Pad3DB2: array[0..27] of Byte;",
@@ -13211,32 +13211,10 @@ begin
 end;""",
             'hand-written: recovered from build-8w7mf6fx/OBJEKT.PAS, 3 lines',
         ),
-        (
-            'function Proc19_0497(P: Integer): Integer;',
-            """function Proc19_0497(P: Integer): Integer;
-var
-  R: Integer;
-begin
-  if P > 7 then
-    Proc19_0497 := P - 8
-  else if P < 0 then
-    Proc19_0497 := P + 8
-  else
-    Proc19_0497 := P;
-end;""",
-            'hand-written: one-step wrap into 0..7 -- if above seven subtract, if below zero add, else keep; near (ret 2); round 578, near',
-        ),
-        (
-            'function Proc19_04CA(X, A, B: Integer): Boolean;',
-            """function Proc19_04CA(X, A, B: Integer): Boolean;
-begin
-  if (A > 0) and (A < $FA) and (B > 0) and (B < $FA) then
-    Proc19_04CA := False
-  else
-    Proc19_04CA := True;
-end;""",
-            'hand-written: out-of-range flag -- either axis outside 1..249 reports True; or-chain with per-clause jumps to the set-1 block; near (ret 6); round 580, near',
-        ),
+
+
+
+
         (
             'function Wrap19(N: Word): Word;',
             """function Wrap19(N: Word): Word;
@@ -13309,11 +13287,35 @@ end;""",
             'native 19:03b3: inclusive signed attempt loop, two unsigned Word Random calls around signed slot coordinates, candidate gate and target stores; complete228-byte body'
         ),
         (
-            'procedure Proc19_04F9(A0: Word);',
-            """procedure Proc19_04F9;
+            'function Proc19_0497(P: Integer): Integer;',
+            """function Proc19_0497(P: Integer): Integer;
+var
+  R: Integer;
 begin
+  if P > 7 then
+    Proc19_0497 := P - 8
+  else if P < 0 then
+    Proc19_0497 := P + 8
+  else
+    Proc19_0497 := P;
 end;""",
-            'shape only: 193 instructions, 15 call(s), indexed absolute means it is not expressible, pops 1 word(s), near',
+            'hand-written: one-step wrap into 0..7 -- if above seven subtract, if below zero add, else keep; near (ret 2); round 578, near',
+        ),
+        (
+            'function Proc19_04CA(X, A, B: Integer): Boolean;',
+            """function Proc19_04CA(X, A, B: Integer): Boolean;
+begin
+  if (A > 0) and (A < $FA) and (B > 0) and (B < $FA) then
+    Proc19_04CA := False
+  else
+    Proc19_04CA := True;
+end;""",
+            'hand-written: out-of-range flag -- either axis outside 1..249 reports True; or-chain with per-clause jumps to the set-1 block; near (ret 6); round 580, near',
+        ),
+        (
+            'procedure Proc19_04F9(A0: Word);',
+            'procedure Proc19_04F9(A0: Word);\ntype\n  TCoords19 = packed record\n    case Byte of\n      0: (A, B: Word);\n      1: (Value: LongInt);\n  end;\n  PLong19 = ^LongInt;\n  TDirectionView19 = packed record\n    Prefix: array[0..$5F] of Byte;\n    Steps: array[0..7, 0..1] of Integer;\n  end;\n  TPermutationView19 = packed record\n    Prefix: array[0..$73] of Byte;\n    Rows: array[0..7, 0..5] of Integer;\n  end;\nvar\n  I, J: Word;\n  Coords: TCoords19;\n  Direction: Integer;\n  Clear, Found: Boolean;\n  RandomRow: Word;\n  Directions: TDirectionView19 absolute DataVal.Data3600;\n  Permutations: TPermutationView19 absolute DataVal.Data3C00;\nbegin\n  Found := False;\n  RandomRow := Random(8);\n  for J := 0 to 5 do\n  begin\n    Clear := True;\n    Direction := Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);\n    for I := 0 to 9 do\n    begin\n      Coords.A := PSlotArrF17(Slots)^[A0].W0 + Word(Word(Directions.Steps[Direction, 0]) * I);\n      Coords.B := PSlotArrF17(Slots)^[A0].W1 + Word(Word(Directions.Steps[Direction, 1]) * I);\n      if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or\n         Proc19_04CA(A0, Coords.A, Coords.B) then\n      begin\n        Clear := False;\n        Break;\n      end;\n    end;\n    if Clear then\n    begin\n      PSlotArrF17(Slots)^[A0].W26 := 9;\n      PSlotArrF17(Slots)^[A0].W4 :=\n        Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);\n      Found := True;\n      Break;\n    end;\n  end;\n  RandomRow := Random(8);\n  if not Found then\n  begin\n    for J := 0 to 5 do\n    begin\n      Coords.Value := PLong19(@PSlotArrF17(Slots)^[A0].W0)^;\n      Clear := True;\n      Direction := Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);\n      for I := 0 to 4 do\n      begin\n        if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or\n           Proc19_04CA(A0, Coords.A, Coords.B) then\n        begin\n          Clear := False;\n          Break;\n        end;\n      end;\n      if Clear then\n      begin\n        PSlotArrF17(Slots)^[A0].W26 := 4;\n        PSlotArrF17(Slots)^[A0].W4 :=\n          Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);\n        Found := True;\n        Break;\n      end;\n    end;\n    if not Found then Proc17_2DF2(A0);\n  end;\n  if Random(50) = 1 then Proc17_2DF2(A0);\nend;',
+            'candidate: native19:04F9 full588 bytes; two phased randomized direction search, native repeated-coordinate fallback and unconditional second random draw, unsigned word products, near helpers and possible repeated release; non-owning Data3600 deltas and Data3C00+74 permutations, no new initialized owner, near',
         ),
         (
             'procedure Proc19_0745(A0: Word);',
