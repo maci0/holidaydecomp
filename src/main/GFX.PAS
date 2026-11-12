@@ -233,7 +233,7 @@ procedure Proc6_0C18(P: PPByte6);
 procedure Proc6_0C29(var P: PByte6);
 procedure Proc6_0C42(var F: File; var P: PByte6);
 procedure Proc6_0C62(var F: File; var P: PByte6);
-procedure Proc6_0C82(A0, A1: Word);
+procedure Proc6_0C82(var P: TThree6);
 procedure Proc6_0D20(A0, A1, A2, A3, A4: Word);
 procedure Proc6_0D71(A0, A1, A2: Word);
 function Proc6_0DCB(R: PThree6Ptr): Byte;
@@ -926,6 +926,9 @@ end;
 { ADDRESS: MAIN 0x00060c82 }
 procedure Proc6_0C82;
 begin
+  Proc6_0AD2(PPByte6(@P.B0)^);
+  Proc6_0AD2(PPByte6(@P.B1)^);
+  Proc6_0AD2(PPByte6(@P.B2)^);
 end;
 
 { ADDRESS: MAIN 0x00060d20 }

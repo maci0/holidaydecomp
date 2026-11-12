@@ -4605,11 +4605,14 @@ end;""",
             'shape only: 16 instructions, 1 call(s), pops 4 word(s)',
         ),
         (
-            'procedure Proc6_0C82(A0, A1: Word);',
+            'procedure Proc6_0C82(var P: TThree6);',
             """procedure Proc6_0C82;
 begin
+  Proc6_0AD2(PPByte6(@P.B0)^);
+  Proc6_0AD2(PPByte6(@P.B1)^);
+  Proc6_0AD2(PPByte6(@P.B2)^);
 end;""",
-            'shape only: 18 instructions, 3 call(s), pops 2 word(s)',
+            'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
             'procedure Proc6_0D20(A0, A1, A2, A3, A4: Word);',

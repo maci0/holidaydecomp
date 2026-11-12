@@ -109,7 +109,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:0413` | 82 | No strict NE callee identity for call at 6:042A (`0x446, 0xcb7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0465` | 92 | No strict NE callee identity for call at 6:049F (`0x4bb, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0B76` | 139 | No strict NE callee identity for call at 6:0B7F (`0xbaa, 0xc01`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:0C82` | 45 | No strict NE callee identity for call at 6:0C8A (`0xc9b, 0xad2`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D20` | 81 | No strict NE callee identity for call at 6:0D31 (`0xd4e, 0xb3d`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D71` | 90 | No strict NE callee identity for call at 6:0D7E (`0xd9c, 0xb76`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0E42` | 45 | No strict NE callee identity for call at 6:0E4A (`0xe5b, 0xc29`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -181,7 +180,7 @@ no independently bound native body and must not acquire an invented identity.
 | `18:2CE5` | 9498 | No strict NE callee identity for call at 18:355E (`0x3975, 0xef`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:5293` | 3851 | No strict NE callee identity for call at 18:52C9 (`0xffff, 0x109f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 
-79 native-named empty definitions need further callee/layout investigation above. `14:0AD5` is already
+78 native-named empty definitions need further callee/layout investigation above. `14:0AD5` is already
 an empty native body (8-byte inventory extent), so adding behavior would invent work.
 It is retained unchanged without a new byte verdict. Empty `Far*` declarations
 are existing synthetic call placeholders: their generator notes identify the
@@ -279,4 +278,37 @@ native call operand bytes; no constants, fields, frame slots or cleanup bytes
 are excluded. Receipt: `.scratch/0c62-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0c62-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `2107e138dfe40be45ac84b6165693ad7905643a60e7f188c25d401029055bf0b`.
+This is a candidate body, not raw linked equality.
+
+### G05 data-loader dependency and callback aliases
+
+The coordinator reports an iterated-NE DGROUP decoding issue under investigation
+in the owning lane. Heap/file wrapper evidence above comes from native code,
+stack frames and runtime instructions, not raw segment-34 data offsets. Do not
+use raw segment-34 bytes to infer VMTs or initial global values until that fix
+is validated. The $5536/$5538 coordinate-grid observation is from instructions;
+its complete initialized data view remains triage.
+
+The empty published callback aliases share the identities already listed for
+6:3EC4/3F22 and 14:04D3/0820/08E0/096D/09F7/0ADD/39BF. Their method receiver
+frames still need reconciliation with the free-procedure candidates; they do
+not represent additional native progress. GELD's empty BildimageMouseDown at
+14:0300 shares an identity with the existing nonempty Proc14_0300 candidate;
+its generic pointer/byte/word/record formals do not yet establish a safe method
+forwarder. Inspect the original receiver's dispatch fields and VMT with the
+correct logical data before connecting those definitions. MenuImageMouseMove
+14:0AD5 already preserves its empty native body and reserved two-byte frame.
+
+## G05 recover three buffer allocation (2026-11-12)
+
+**Candidate:** GFX `6:0C82`, complete 45-byte / 18-instruction
+body. The receiver is the existing TThree6 pointer record. Three allocation calls receive its fields at offsets 0, 4 and 8 in native order; PPByte6 views preserve their addresses without adding storage or changing field widths. The allocation callee body was inspected and recovered first.
+`uv run --frozen python tools/byte_match.py --target 6:0x0c82
+--source .scratch/g05-0c82.pas --tag g05-0c82` measures 18/18
+instruction shapes, F1 1.00, 9/45 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks every byte except the
+native call operand bytes; no constants, fields, frame slots or cleanup bytes
+are excluded. Receipt: `.scratch/0c82-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/0c82-build.txt`). Targeted byte_match and
+record_layout tests pass. Generator SHA-256: `8cbdceab168b54f4233b4f6e5a549d4d4d01b89c8ada839ab6bf7938595f16fe`.
 This is a candidate body, not raw linked equality.
