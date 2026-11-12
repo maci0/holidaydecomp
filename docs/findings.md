@@ -812,3 +812,28 @@ The header now names X/Y, Kind/Actor/Code and Amount. There are no existing
 reconstructed callers using the old seven-Word declaration. The body is still
 a stub and earns no match. Whole build and ten focused contract tests pass.
 This independently confirms the other lane's prototype hint.
+
+### SEG15 packed actor-state initialization
+
+`15:$0918` allocates 136 bytes through the existing G6F24 pointer and
+initializes the eight-element packed arrays in native order. The LongInt
+arrays begin at 8, `$40` and `$60`; Byte arrays occupy `$28/$30/$38`, and
+Boolean flags occupy `$80..$87`. Each flag compares the code-typed actor
+count with the signed Integer loop index. The final zero overwrites Kinds[1]
+at offset zero, matching native rather than adding a separate field.
+
+The complete near control emits 201 bytes/65 instructions, shape F1 1.00,
+8-byte raw prefix and zero raw matches. All 189 non-call/global-address
+bytes agree, including frame slots, field biases and Boolean conversion.
+Whole build and ten focused tests pass; the generated near-scope check covers
+this helper. Initial DataVal contents and complete execution remain unverified.
+
+### Read-only iterated data cross-check
+
+A scratch-only expansion consumed all 11,641 encoded bytes as 257 records
+and produced 19,074 logical bytes, SHA-256
+`ae8ff2e0ca5d2ad616c367e096586f98b3f774f9b8aeb86010444f66dc50f423`.
+Logical `$70` is zero and `$1479` is eight, consistent with the code-typed
+mode/count accesses. No loader or generated data unit was patched. The
+canonical loader fix remains in its owner's lane; encoded bytes still do
+not establish logical VMTs, rectangles or initial values in current DataVal.

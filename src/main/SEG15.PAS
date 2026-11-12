@@ -302,7 +302,35 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f0918 }
 procedure Proc15_0918;
+type
+  PState = ^TState;
+  TState = packed record
+    Kinds: array[1..8] of Byte;
+    A: array[1..8] of LongInt;
+    B, C, D: array[1..8] of Byte;
+    E, F: array[1..8] of LongInt;
+    G: array[1..8] of Boolean;
+  end;
+var
+  State: PState absolute MAP.G6F24;
+  I: Integer;
 begin
+  GetMem(State, $88);
+  with State^ do
+  begin
+    for I := 1 to 8 do
+    begin
+      D[I] := 50;
+      C[I] := 50;
+      Kinds[I] := 7;
+      B[I] := 50;
+      A[I] := 50;
+      E[I] := 0;
+      F[I] := 0;
+      G[I] := DataVal.Data1400[$79] < I;
+    end;
+    Kinds[1] := 0;
+  end;
 end;
 {$F+}
 
