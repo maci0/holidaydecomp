@@ -375,3 +375,23 @@ logical global pointer identities; every field offset, sentinel, branch,
 signed/unsigned extension and cleanup agrees. Whole build succeeds and differs;
 54 focused checks pass. Next: recover 21:0523's eligibility-bucket caller,
 then establish linked global placement; no raw/EXACT verdict is claimed.
+
+## 2026-11-12: eligibility bucket insertion 21:0523
+
+**Reproduced (isolated masked body):** native 21:0x0523, complete 95 bytes,
+same reference hash/profile. The building parameter is a Byte. A signed-byte
+local visits rule kinds 0..10 and calls recovered 21:03A6. Each accepted row
+increments its byte count and appends the building at that count. Native
+stride 41 gives a count byte plus 40 item bytes; the existing pointer at
+logical 70EA is viewed inside MAP.Pad70E2 at +8, without allocating storage.
+Unsigned count wrap and unchecked indexing retain the native behavior.
+
+`uv run --frozen python tools/byte_match.py --target 21:0x0523 --source .scratch/0523.pas --tag g06-0523 --call 'Run(0);'`
+measures 37/37 shapes, F1 1.00, 95 bytes, prefix 22/95, no raw occurrence.
+`.scratch/check0523.py` checks every byte outside the 70EA pointer operands
+and near-call operand, including loop endpoints, byte extension, row stride,
+count update, append offset and far ret 2. The eligibility callee's complete
+381-byte body was independently recovered before this caller. The initial whole build timed out during Docker startup; a serialized retry
+with a temporary 900-second runtime budget succeeds and reports differing
+images. The configuration is restored to 300 seconds; 54 focused checks pass. Next:
+recover the building-selection dispatcher and verify linked placement.

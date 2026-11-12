@@ -55,7 +55,7 @@ type
   PSel21 = ^TSel21Tab;
 procedure Proc21_0002;
 procedure Proc21_0373(A0, A1: Word);
-procedure Proc21_0523(A0: Word);
+procedure Proc21_0523(Building: Byte);
 procedure Proc21_2CC1(A0, A1: Byte);
 procedure Proc21_302E;
 procedure Proc21_3080(A0, A1: Word);
@@ -125,8 +125,25 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00150523 }
-procedure Proc21_0523;
+procedure Proc21_0523(Building: Byte);
+type
+  TBucket21 = packed record
+    Count: Byte;
+    Items: array[1..40] of Byte;
+  end;
+  TBuckets21 = array[0..10] of TBucket21;
+  PBuckets21 = ^TBuckets21;
+  PBucketPointer21 = ^PBuckets21;
+var
+  Kind: ShortInt;
 begin
+  for Kind := 0 to 10 do
+    if Proc21_03A6(Building, Kind) then
+    begin
+      Inc(PBucketPointer21(@MAP.Pad70E2[8])^^[Kind].Count);
+      PBucketPointer21(@MAP.Pad70E2[8])^^[Kind].Items[
+        PBucketPointer21(@MAP.Pad70E2[8])^^[Kind].Count] := Building;
+    end;
 end;
 
 {$F-}

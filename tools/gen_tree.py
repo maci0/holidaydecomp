@@ -14385,9 +14385,26 @@ end;""",
             'shape only: 138 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
         (
-            'procedure Proc21_0523(A0: Word);',
-            """procedure Proc21_0523;
+            'procedure Proc21_0523(Building: Byte);',
+            """procedure Proc21_0523(Building: Byte);
+type
+  TBucket21 = packed record
+    Count: Byte;
+    Items: array[1..40] of Byte;
+  end;
+  TBuckets21 = array[0..10] of TBucket21;
+  PBuckets21 = ^TBuckets21;
+  PBucketPointer21 = ^PBuckets21;
+var
+  Kind: ShortInt;
 begin
+  for Kind := 0 to 10 do
+    if Proc21_03A6(Building, Kind) then
+    begin
+      Inc(PBucketPointer21(@MAP.Pad70E2[8])^^[Kind].Count);
+      PBucketPointer21(@MAP.Pad70E2[8])^^[Kind].Items[
+        PBucketPointer21(@MAP.Pad70E2[8])^^[Kind].Count] := Building;
+    end;
 end;""",
             'shape only: 37 instructions, 1 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
