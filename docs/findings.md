@@ -81,3 +81,9 @@ Reference hash/profile as above. `uv run --frozen python tools/byte_match.py --t
 **Candidate:** `MAIN.0x00022C20`, complete 15 bytes, calls `BAUFEN.Proc3_3904` then `Proc2_2C8B`, with no arguments. Both complete callee bodies were inspected: segment 3's `3904` has no parameters and returns far; segment 22's same-offset candidate reads three parameters and returns near popping six bytes, so it is rejected. `2:2C8B` returns far without cleanup and reads no parameter slots.
 
 `uv run --frozen python tools/byte_match.py --target 2:0x2c20 --source .scratch/REFRESH.PAS --tag g01refresh`: 6/6 instructions, F1 1.00, prefix 4/15. Complete bytes agree outside far-call operands 4–7 and 9–12. Same reference/profile as above; whole build succeeds. Next: verify linked callees and reachability; no raw byte verdict.
+
+## DATEN three-byte reset (2026-11-12)
+
+**Candidate:** `MAIN.0x00020F96`, complete 20 bytes, writes zero to native bytes `1334`, `133C`, `133E`. `gen_data.py` owns the initialized-data slicing: these addresses lie in the existing `PadData1200_00CA` span at offsets `$6A`, `$72`, `$74`. No new allocation or semantic flag names are introduced. The DataVal implementation-use edge is added only to DATEN.
+
+`uv run --frozen python tools/byte_match.py --target 2:0x0f96 --source .scratch/ZERO.PAS --tag g01zero`: 7/7 instructions, F1 1.00, prefix 5/20. Complete probe agrees except the three global displacements (5–6, 10–11, 15–16); relative offsets +8 and +10 are checked. Whole build succeeds. The existing initialized-data placement shift remains; no raw byte verdict. Next: verify linked storage placement and a native caller. Reference/profile as above.
