@@ -458,3 +458,12 @@ Recovered4C55,6EE7 and6CBA in separate measured commits using typed views of the
 ## 2026-11-13 - animation routing and paired projection
 
 Recovered5386,75DE and4F4F in separate commits. Probes920/930/1031B with313/320/325 matching instruction shapes, including all24 route dispatch targets and exact Byte/result ABI. All non-address bytes agree; paired projection retains its native LongInt parity and duplicate branch arms. Corrected the generated line limit before amending75DE. Each locked build and59 focused checks pass. Live routing and external dependencies remain unchecked.
+
+## 2026-11-13 - animation dispatch, frames and text inputs
+
+Recovered7A14,70AB and80A7 in separate commits. Dispatch has1233B vs1231,
+with the entire2B typed coordinate-call bridge gap accounted and all74
+jump targets verified. Frame/text probes1331/1509B match463/571 instruction
+shapes outside proven address operands. Initialized row/count views reuse
+the verified19074-byte logical copy; no duplicate storage. Each locked
+build and59 focused checks pass. Live rendering/loading remains unchecked.

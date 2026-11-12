@@ -548,3 +548,14 @@ callee added. The private Word argument retains native near ret2.
 Probe1331B,463/463 shapes,1155/1331 aligned raw bytes; every byte outside
 proven DS absolute/indexed addresses agrees (`70ab-probe-identity.json`).
 Locked full build and59 focused checks pass. Live sprite mapping unchecked.
+
+## 2026-11-13 - ANIM 80A7 text data loader
+
+Recovered all five text passes, EOF Halt guards, fixed-width conversions,
+frame terminators and ordered closes with scoped I-. Added non-owning typed
+views for the existing683x11 Integer sprite heap,101x4 Byte rows and signed
+initialized frame counts at3620/3622. Audited all five filename literals,
+72 actual call operands and every heap extent against their existing owners.
+Probe1509B,571/571 shapes,1177/1509 aligned raw bytes; every byte outside
+proven addresses agrees (`80a7-probe-identity.json`). Locked full build and
+59 focused checks pass. Live text loading and external providers unchecked.

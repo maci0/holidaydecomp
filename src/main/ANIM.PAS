@@ -77,6 +77,15 @@ type
     Cells: array[-128..127, 0..1] of TDirectionDelta17;
     Overflow: array[0..1015] of Byte;
   end;
+  TAnimationSpriteWords17 = array[0..682, 0..10] of Integer;
+  PAnimationSpriteWords17 = ^TAnimationSpriteWords17;
+  TAnimationByteRows17 = array[0..100, 0..3] of Byte;
+  PAnimationByteRows17 = ^TAnimationByteRows17;
+  TAnimationCount17 = packed record LastFrame, W2: Integer; end;
+  TAnimationCountData17 = packed record
+    Prefix: array[0..$1F] of Byte;
+    Rows: array[0..15] of TAnimationCount17;
+  end;
 
 procedure Proc17_0002;
 function Proc17_000C(A0, A1: Word): Byte;
@@ -116,6 +125,7 @@ procedure Proc17_7A14;
 procedure Proc17_7EE3;
 procedure Proc17_7F4A;
 procedure Proc17_7FB1;
+procedure Proc17_80A7;
 procedure Proc17_868C;
 procedure Proc17_88BB;
 procedure Proc17_8950(var A0: file);
@@ -1183,12 +1193,94 @@ begin
     TImage(PRec6532(P6532)^.P184).Refresh;
 end;
 
-{$F-}
+{$I-}
 { ADDRESS: MAIN 0x001180a7 }
 procedure Proc17_80A7;
+type TRoot80A7 = string;
+var
+  I: Integer;
+  J, K: ShortInt;
+  L: Integer;
+  F: Text;
+  Line: string;
+  Counts: TAnimationCountData17 absolute DataVal.Data3600;
+  ByteRows: PAnimationByteRows17 absolute MAP.Pad717E;
+  FileRoot: TRoot80A7 absolute MAP.G4DE2;
 begin
+  Assign(F, FileRoot + 'animdat1.dat');
+  Reset(F);
+  for I := 0 to $2AA do
+  begin
+    if not Eof(F) then Readln(F, Line) else Halt(0);
+    for J := 0 to 10 do
+    begin
+      PAnimationSpriteWords17(G6FEA)^[I, J] := StrToInt(Copy(Line, 1, 5));
+      Delete(Line, 1, 5);
+    end;
+  end;
+  Close(F);
+  for I := 0 to 39 do
+    for L := 0 to 46 do
+      for K := 0 to 3 do
+        PByteFrameGrid17(Table)^[I, L, K] := 0;
+  Assign(F, FileRoot + 'animdat2.dat');
+  Reset(F);
+  for I := 0 to 39 do
+  begin
+    L := 0;
+    repeat
+      if not Eof(F) then Readln(F, Line) else Halt(0);
+      for K := 0 to 3 do
+      begin
+        PByteFrameGrid17(Table)^[I, L, K] := StrToInt(Copy(Line, 1, 5));
+        Delete(Line, 1, 5);
+      end;
+      Inc(L);
+    until PByteFrameGrid17(Table)^[I, L - 1, 3] = $FF;
+  end;
+  Close(F);
+  Assign(F, FileRoot + 'neintrag.dat');
+  Reset(F);
+  for I := 0 to 100 do
+  begin
+    if not Eof(F) then Readln(F, Line) else Halt(0);
+    for L := 0 to 3 do
+    begin
+      ByteRows^[I, L] := StrToInt(Copy(Line, 1, 3));
+      Delete(Line, 1, 3);
+    end;
+  end;
+  Close(F);
+  Assign(F, FileRoot + 'animdat3.dat');
+  Reset(F);
+  for I := 0 to 15 do
+    for L := 0 to Counts.Rows[I].LastFrame do
+    begin
+      if not Eof(F) then Readln(F, Line) else Halt(0);
+      PCoordinateFrameBanks17(G6FE2)^[I, L].X := StrToInt(Copy(Line, 1, 5));
+      Delete(Line, 1, 5);
+      PCoordinateFrameBanks17(G6FE2)^[I, L].Y := StrToInt(Copy(Line, 1, 5));
+      Delete(Line, 1, 5);
+      PCoordinateFrameBanks17(G6FE2)^[I, L].Direction := StrToInt(Copy(Line, 1, 5));
+      Delete(Line, 1, 5);
+    end;
+  Close(F);
+  Assign(F, FileRoot + 'animdat4.dat');
+  Reset(F);
+  for I := 0 to 7 do
+    for L := 0 to 15 do
+    begin
+      if not Eof(F) then Readln(F, Line) else Halt(0);
+      PAnimationFrames17(G6FC6)^[I, L].X := StrToInt(Copy(Line, 1, 5));
+      Delete(Line, 1, 5);
+      PAnimationFrames17(G6FC6)^[I, L].Y := StrToInt(Copy(Line, 1, 5));
+      Delete(Line, 1, 5);
+      PAnimationFrames17(G6FC6)^[I, L].Direction := StrToInt(Copy(Line, 1, 5));
+      Delete(Line, 1, 5);
+    end;
+  Close(F);
 end;
-{$F+}
+{$I+}
 
 { ADDRESS: MAIN 0x0011868c }
 procedure Proc17_868C;
