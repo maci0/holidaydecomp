@@ -440,3 +440,19 @@ outside the 64B8 flag and two direct call operands; all constants, fields,
 branches and retf 12 agree. Whole build succeeds and differs; 54 focused tests
 pass. Next: recover the collapse entry and establish retained linkage. No
 raw or stored EXACT claim.
+
+## 2026-11-12: form collapse entry 7:1EE0
+
+**Reproduced (isolated masked body):** native 7:0x1EE0, complete 51 bytes,
+same reference hash/profile. Set Height to zero, clear receiver byte +1E6,
+conditionally call 2:29CC using logical flag 64B8, then raise the main form
+at 6532. The 64-byte control-restoration callee was read independently and
+has no arguments. Existing TObj7 supplies the receiver view; no allocation
+or VMT claim is added.
+
+The same `.scratch/position-entries` compiler probe measures 18/18 shapes,
+F1 1.00, 51 bytes, no raw occurrence. `.scratch/check-position.py` compares
+all body bytes except those two globals and three direct calls. Stock
+SetHeight (34 bytes) and BringToFront (22) were independently checked in the
+1CCF provider controls. Whole build succeeds and differs; 54 focused tests
+pass. Next: recover the shared drawing helper; linked placement remains open.

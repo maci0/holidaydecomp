@@ -373,8 +373,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071ee0 }
-procedure Proc7_1EE0;
+procedure Proc7_1EE0(A0: Pointer);
+type
+  PObject7 = ^TObj7;
 begin
+  TForm(A0).Height := 0;
+  PObject7(A0)^.B1E6 := 0;
+  if MAP.Pad645A[$5E] <> 0 then
+    Proc2_29CC;
+  TForm(P6532).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00071f69 }

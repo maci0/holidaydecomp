@@ -5581,8 +5581,15 @@ end;""",
         ),
         (
             'procedure Proc7_1EE0(A0: Pointer);',
-            """procedure Proc7_1EE0;
+            """procedure Proc7_1EE0(A0: Pointer);
+type
+  PObject7 = ^TObj7;
 begin
+  TForm(A0).Height := 0;
+  PObject7(A0)^.B1E6 := 0;
+  if MAP.Pad645A[$5E] <> 0 then
+    Proc2_29CC;
+  TForm(P6532).BringToFront;
 end;""",
             'shape only: 18 instructions, 3 call(s), indexed absolute means it is not expressible, pops 2 word(s); retyped to the single Pointer parameter on body evidence: les di,[bp+6] far-pointer read, retf 4, forwards the pointer to Far17E1(0, ptr); no in-repo callers, stack bytes unchanged',
         ),
