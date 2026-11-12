@@ -30,7 +30,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                  ("Proc23_31F8", 0x31F8, 363), ("Proc23_346A", 0x346A, 233),
                  ("Proc23_303E", 0x303E, 442), ("Proc23_3363", 0x3363, 263), ("Proc23_4B29", 0x4B29, 304), ("Proc23_3F7F", 0x3F7F, 44),
                  ("Proc23_1A6E", 0x1A6E, 518), ("Proc23_257F", 0x257F, 41), ("Proc23_1E4A", 0x1E4A, 41), ("Proc23_1E25", 0x1E25, 37),
-                 ("TUebersichtsmap2.NSScrollBildMouseUp", 0x24A1, 222), ("Proc23_3553", 0x3553, 674), ("TUebersichtsmap2.MenubildMouseUp", 0x2E99, 411))
+                 ("TUebersichtsmap2.NSScrollBildMouseUp", 0x24A1, 222), ("Proc23_3553", 0x3553, 674), ("TUebersichtsmap2.MenubildMouseUp", 0x2E99, 411), ("TUebersichtsmap2.UeberschriftbildMouseDown", 0x3AC3, 472))
         bodies = []
         for name, _, _ in cases:
             prefix = "procedure " if "procedure " + name in source else "function "
@@ -64,8 +64,8 @@ class OverviewInterpolationTest(unittest.TestCase):
             + "\n".join(body.splitlines()[0] for body in bodies if body.startswith("function "))
             + "\n" + "\n".join(free_decls + helper_decls)
             + "\nprocedure Proc23_20F2(A0:Integer;var Obj:TOver23);\n"
-            + "var ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,DATWIN,DATEN,SOUND;\n"
-            + "procedure Proc23_20F2;begin end;\n"
+            + "procedure InspectOwners(var A,B,C,D);\nvar ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,DATWIN,DATEN,SOUND;\n"
+            + "procedure Proc23_20F2;begin end;\nprocedure InspectOwners(var A,B,C,D);begin end;\n"
             + "\n".join(header + "begin end;" for header in helper_decls) + "\n"
             + "\n".join(bodies) + "\nend.\n")
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
@@ -80,7 +80,10 @@ class OverviewInterpolationTest(unittest.TestCase):
                                       + "\n" + draw_decl + "\nbegin end;\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("W54FC", "W54FE", "Pad734E", "P6532")]
+                    for name in ("W54FC", "W54FE", "Pad734E", "P6532", "G723A")]
+        start = map_source.index("  TileAnchorA:")
+        end = map_source.index("\n", map_source.index("  Pad54DC:", start))
+        globals_.append(map_source[start:end])
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_)
                                       + "\nimplementation\nend.\n")
         for unit, name in (("DATWIN", "Proc4_2E09"), ("DATEN", "Proc2_2ADE"), ("SOUND", "Proc20_30B6")):
@@ -89,25 +92,35 @@ class OverviewInterpolationTest(unittest.TestCase):
             (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls;\n"
                                                  + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE; uses BMATCHU,Controls; var Key:Word; begin\nProc23_1E96(ProbeObj);\n"
+        program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nProc23_1E96(ProbeObj);\n"
                            "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
                            "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProc23_26A8(0,ProbeObj);\n"
                            "Proc23_25CB(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
-                           "Proc23_3EEE(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProc23_303E(16,ProbeObj);\nProc23_3363(nil,0,ProbeObj);\nProc23_4B29(ProbeObj);\nProc23_346A(ProbeObj.F180,0,ProbeObj.F1D2,ProbeObj);\nProc23_257F(-4,123,7,ProbeObj);\nProc23_3553(ProbeObj);\nif Proc23_02E9(0,0,1,ProbeObj)<>0 then ProbeObj.F19A:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nend.\n")
+                           "Proc23_3EEE(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProc23_303E(16,ProbeObj);\nProc23_3363(nil,0,ProbeObj);\nProc23_4B29(ProbeObj);\nProc23_346A(ProbeObj.F180,0,ProbeObj.F1D2,ProbeObj);\nProc23_257F(-4,123,7,ProbeObj);\nProc23_3553(ProbeObj);\nif Proc23_02E9(0,0,1,ProbeObj)<>0 then ProbeObj.F19A:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.TileAnchorA,MAP.ShutdownObjects[1],MAP.G723A,MAP.W54FC);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]
         functions = decompile.discover(built, [])
         original = decompile.Image(ORIGINAL)
+        targets = decompile.internal_call_address_targets(image)
+        probe_sites = [site for (seg, site), target in targets.items() if seg == 0
+                       and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1000")]
+        self.assertEqual(len(probe_sites), 1)
+        site = probe_sites[0]
+        caller = next(f for f in functions if f.offset <= site < f.offset + f.size)
+        instructions = list(decompile.engine().disasm(built.data[caller.offset:site], caller.offset))
+        owner_addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-4:]
+        self.assertEqual(len(owner_addresses), 4)
+        self.assertEqual(owner_addresses[1] - owner_addresses[0], 1068)
         matched_offsets = {}
         for name, offset, size in cases:
             with self.subTest(name=name):
                 native = original.segments[23].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic in ("lcall", "call")]
                 self.assertEqual(len(calls), {0x02E9: 1, 0x1E96: 3, 0x1F52: 3, 0x26A8: 3, 0x25CB: 3,
-                                             0x2421: 2, 0x3C9B: 7, 0x2E01: 2, 0x2869: 3, 0x3EEE: 1, 0x31F8: 5, 0x24A1: 7, 0x4C59: 3, 0x1A6E: 16, 0x1E25: 2, 0x303E: 10, 0x3F7F: 4, 0x4C95: 17, 0x1C74: 9, 0x1D21: 12, 0x3363: 4, 0x4B29: 19, 0x346A: 5, 0x257F: 1, 0x1E4A: 1, 0x3553: 19, 0x2E99: 16}[offset])
+                                             0x2421: 2, 0x3C9B: 7, 0x2E01: 2, 0x2869: 3, 0x3EEE: 1, 0x31F8: 5, 0x24A1: 7, 0x4C59: 3, 0x1A6E: 16, 0x1E25: 2, 0x303E: 10, 0x3F7F: 4, 0x4C95: 17, 0x1C74: 9, 0x1D21: 12, 0x3363: 4, 0x4B29: 19, 0x346A: 5, 0x257F: 1, 0x1E4A: 1, 0x3553: 19, 0x2E99: 16, 0x3AC3: 18}[offset])
                 excluded = {j for i in calls for j in range(i.address + 1, i.address + i.size)}
-                globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54FC, 0x54FE, 0x734E, 0x6532)]
+                globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54FC, 0x54FE, 0x734E, 0x6532, 0x54BC, 0x723A)]
                 excluded |= {j for i in globals_ for j in range(i.address + i.disp_offset,
                                                                i.address + i.disp_offset + i.disp_size)}
                 dispatches = [i for i in decompile.engine().disasm(native, 0) if "cs:[" in i.op_str]
@@ -122,6 +135,55 @@ class OverviewInterpolationTest(unittest.TestCase):
                         matches.append(function)
                 self.assertEqual(len(matches), 1)
                 matched_offsets[offset] = matches[0].offset
+                if offset == 0x3AC3:
+                    self.assertEqual(len(excluded), 80)
+                    native_targets = decompile.internal_call_address_targets(original)
+                    targets = decompile.internal_call_address_targets(image)
+                    expected = [(28, 0x56AC), (28, 0x1F2E), (27, 0xE60), (28, 0x1F2E), None,
+                                (29, 0x22C6), (20, 0x30B6), (28, 0x56AC), (28, 0x1F2E),
+                                (28, 0x56AC), (28, 0x1F2E), (27, 0xE60), (28, 0x1F2E), None,
+                                (29, 0x22C6), (20, 0x30B6), None, (30, 0x2E58)]
+                    for call, target in zip(calls, expected, strict=True):
+                        if target:
+                            self.assertEqual(native_targets[(23, offset + call.address)], target)
+                        if target == (29, 0x22C6):
+                            actual_target = targets[(0, matches[0].offset + call.address)]
+                            self.assertEqual(image.segments[actual_target[0]].data[actual_target[1]:actual_target[1] + 19],
+                                             original.segments[29].data[0x22C6:0x22C6 + 19])
+                    for instruction in globals_:
+                        site = matches[0].offset + instruction.address + instruction.disp_offset
+                        self.assertEqual(int.from_bytes(built.data[site:site + 2], "little"),
+                                         owner_addresses[1 if instruction.disp == 0x54BC else 2])
+                    client = targets[(0, matches[0].offset + calls[-1].address)]
+                    native_client = original.segments[30].data[0x2E58:0x2E58 + 40]
+                    actual_client = image.segments[client[0]].data[client[1]:client[1] + 40]
+                    client_calls = [i for i in decompile.engine().disasm(native_client, 0) if i.mnemonic == "lcall"]
+                    self.assertEqual(len(client_calls), 1)
+                    masked = set(range(client_calls[0].address + 1, client_calls[0].address + 5))
+                    self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_client, native_client)) if j not in masked))
+                    for candidate, seg, base in ((image, 0, matches[0].offset), (original, 23, offset)):
+                        ne_offset, header = ne_loader.read_ne_header(candidate.data)
+                        modules = ne_loader.parse_imports(candidate.data, ne_offset, header)
+                        wanted = {base + calls[n].address + 1: expected_import
+                                  for n, expected_import in ((4, ("GDI", 34)), (13, ("GDI", 34)), (16, ("USER", 17)))}
+                        imports = {}
+                        for segment_index, address_type, relocation_type, site, module, ordinal in decompile.relocation_records(candidate):
+                            if segment_index != seg or (address_type, relocation_type) != (3, 1):
+                                continue
+                            seen = set()
+                            while site != 0xFFFF and site not in seen:
+                                seen.add(site)
+                                if site in wanted:
+                                    imports[site] = (modules[module - 1].module, ordinal)
+                                site = int.from_bytes(candidate.segments[seg].data[site:site + 2], "little")
+                        self.assertEqual(imports, wanted)
+                    base_client = targets[(client[0], client[1] + client_calls[0].address)]
+                    native_base = original.segments[29].data[0x1919:0x1919 + 38]
+                    actual_base = image.segments[base_client[0]].data[base_client[1]:base_client[1] + 38]
+                    masked = {j for i in decompile.engine().disasm(native_base, 0) if i.mnemonic == "lcall"
+                              for j in range(i.address + 1, i.address + 5)}
+                    self.assertEqual(len(masked), 12)
+                    self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_base, native_base)) if j not in masked))
                 if offset == 0x2E99:
                     self.assertEqual(len(excluded), 64)
                     native_targets = decompile.internal_call_address_targets(original)

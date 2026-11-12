@@ -2132,7 +2132,44 @@ end;
 { ADDRESS: MAIN 0x00173ac3 }
 procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
+var Dest, Src: Word;
 begin
+  if Integer(State.F20E^[State.F213, 2].W2) >= X then
+  begin
+    if ssLeft in Shift then
+    begin
+      State.F19A := 2;
+      Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+      Dest := Ueberschriftbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      Ueberschriftbild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end;
+  end
+  else if Integer(State.F20E^[State.F213, 3].W0) <= X then
+  begin
+    if ssLeft in Shift then
+    begin
+      State.F19A := 3;
+      if State.F213 = 0 then
+        Src := Graphics.TBitmap(State.F1E6).Canvas.Handle
+      else
+        Src := Graphics.TBitmap(State.F1E2).Canvas.Handle;
+      Dest := Ueberschriftbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, State.F20E^[State.F213, 3].W0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      Ueberschriftbild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end;
+  end
+  else
+  begin
+    State.F19A := 1;
+    WinProcs.GetCursorPos(PPoint(@State.Pad1B4)^);
+    PPoint(@State.Pad1B4)^.X := PPoint(@State.Pad1B4)^.X - TUebersichtsmap2(MAP.G723A).Left;
+    PPoint(@State.Pad1B4)^.Y := PPoint(@State.Pad1B4)^.Y - TUebersichtsmap2(MAP.G723A).Top;
+    TUebersichtsmap2(MAP.G723A).ClientHeight := 16;
+    State.Pad212 := Byte(ssDouble in Shift);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00173c9b }

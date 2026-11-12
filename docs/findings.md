@@ -2018,3 +2018,30 @@ or partial right-only callback was added.
 Receipts: `.scratch/23-37F5.asm`, `.scratch/39b1-callees.asm`,
 `.scratch/heading-cursor-evidence.txt`, `.scratch/map-geometry-records.txt`.
 The bound callback remains empty with no byte verdict.
+
+## Bound heading press and drag preparation, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `23:0x3ac3`,
+472 bytes, tests signed X against the existing grid's two heading-button
+edges. The button branches require ssLeft in Shift, select the existing
+bitmap owners, draw sixteen-pixel icons, refresh and play sound 8. The
+central branch starts dragging, captures a TPoint in the existing 1b4
+state bytes, subtracts the global form origin, sets ClientHeight to 16,
+and records ssDouble (bit 64) in byte 212. The double-click store belongs
+only to that central branch, as the two native button paths jump over it.
+Sender, Button and event Y are unused. Preserved the two Word locals and
+sixteen-byte event cleanup.
+
+The actual-body regression preserves all 392 non-binding bytes and checks
+all eighteen call destinations, both exact 19-byte Refresh providers,
+both GDI ordinal-34 imports and USER ordinal 17. The ClientHeight setter
+matches 36/40 bytes outside its call, and its real base setter matches
+26/38 bytes outside three calls. Independent canonical declaration probes
+bind the shared bitmap at TileAnchorA+1068 and the existing global form
+pointer; no storage was added. Full build and targeted regression pass
+(1.652s). Independent `byte_match.py` reports 159/159 agreeing shapes,
+shape F1 1.00 and zero raw occurrences. Receipts:
+`.scratch/23-3AC3.asm`, `.scratch/heading-cursor-evidence.txt`,
+`.scratch/3ac3-build.log`, `.scratch/3ac3-test.log`,
+`.scratch/3ac3-byte-match.log`. Raw linked equality and runtime dragging
+remain unverified.
