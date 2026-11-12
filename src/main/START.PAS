@@ -81,6 +81,8 @@ type
     B2C: Byte;
   end;
   PSelectionInput11 = ^TSelectionInput11;
+  TStartBytes11=array[0..$3581]of Byte;
+  PStartBytes11=^TStartBytes11;
   TThing412F = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -467,7 +469,7 @@ procedure Proc11_1821(A0, A1: Word);
 procedure Proc11_1900(A0, A1: Word);
 procedure Proc11_19DF(A0, A1, A2, A3: Word);
 procedure Proc11_1A29(A0, A1, A2, A3: Word);
-procedure Proc11_1A30(A0, A1: Word);
+procedure Proc11_1A30(P: Pointer);
 procedure Proc11_1ED0(P: PStartText11);
 procedure Proc11_27E6(var A0: TRecP);
 procedure Proc11_3B61(P: PRecP);
@@ -1005,8 +1007,53 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1a30 }
-procedure Proc11_1A30;
+procedure Proc11_1A30(P: Pointer);
 begin
+ TForm(P).Top:=(Integer(MAP.W54FE)-TForm(P).Height) div 2;
+ TForm(P).Left:=(Integer(MAP.W54FC)-TForm(P).Width) div 2;
+ TImage(PRecP(P)^.F17C).Canvas.Draw(0,0,TBitmap(PRecP(P)^.F3460));
+ PDispatch(@PStartBytes11(P)^[$1E8])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$226])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$264])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$2A2])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$2E0])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$3577])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$1C64])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$1D73])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$1E82])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$3F6])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$50C])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$622])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$738])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$847])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$1A46])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$1B55])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$D92])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$EA1])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$FB0])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$10BF])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$11CE])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$12DD])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$13EC])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$14FB])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$160A])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$1719])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$1828])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$1937])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$1F91])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$20AB])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$21C5])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$3464])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$22DF])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$23F7])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$250F])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$2627])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$273F])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$2857])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$296F])^.Slot2(PRecP(P)^.F17C);
+ PDispatch(@PStartBytes11(P)^[$2A87])^.Slot2(PRecP(P)^.F17C);
+ TImage(PRecP(P)^.F17C).Refresh;
+ TForm(PPtr02(@MAP.Pad66CA)^).Show;
 end;
 
 { ADDRESS: MAIN 0x000b1ed0 }
