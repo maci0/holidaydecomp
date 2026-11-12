@@ -184,7 +184,6 @@ procedure Far4CB(A0: Byte);
 procedure Far54D(A0: Byte);
 procedure Proc14_04D3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_0820(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc14_08E0(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc14_09F7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
 function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;
@@ -310,7 +309,8 @@ type
 
 implementation
 
-uses ABRECHNE, DATEN, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, SEG24, OPTION, MAP;
+uses ABRECHNE, DATEN, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, SEG24, OPTION, WinProcs, WinTypes,
+  MAP;
 
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 begin
@@ -509,10 +509,6 @@ begin
 end;
 
 procedure Proc14_0820;
-begin
-end;
-
-procedure Proc14_08E0;
 begin
 end;
 
@@ -1234,7 +1230,22 @@ end;
 
 { ADDRESS: MAIN 0x000e08e0 }
 procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  TDrag14 = packed record
+    Pad0: array[0..$205] of Byte;
+    X0, Y0, X1, Y1: Integer;
+  end;
+  PDrag14 = ^TDrag14;
+  PPoint = ^TPoint;
 begin
+  if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then
+  begin
+    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);
+    Left := GFX.Proc6_0F53(Integer(MAP.W54FC) - Width,
+      GFX.Proc6_0F19(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));
+    Top := GFX.Proc6_0F53(Integer(MAP.W54FE) - Height,
+      GFX.Proc6_0F19(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e096d }

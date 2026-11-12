@@ -114,7 +114,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:01FC` | 152 | No strict NE callee identity for call at 14:026E (`[di + 0x18]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:0820` | 192 | No strict NE callee identity for call at 14:0862 (`0x99e, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:08E0` | 141 | No strict NE callee identity for call at 14:08FA (`0, 0xffff`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:09F7` | 222 | No strict NE callee identity for call at 14:0A21 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1178` | 461 | No strict NE callee identity for call at 14:119A (`0x11a8, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1091,3 +1090,15 @@ indirect slot and its receiver, and both complete stock Refresh callees.
 It preserves the left-button gate, successful dispatch path, fallback item
 selection and state reset. The full build succeeds; NE comparison still
 reports differing files. This is a candidate, not raw byte equality.
+
+## G05 finance heading drag (2026-11-13)
+
+Recovered published `TGeldmenuform.UeberschriftImageMouseMove` at `14:08E0`,
+removing its unused numeric alias. The complete 141-byte / 57-instruction
+probe measures 57/57 shapes, F1 1.00, 32-byte prefix and zero exact occurrences
+(`.scratch/08e0-measure.txt`). Signed coordinates at 206..20C retain the native
+subtractions and long min/max clamps. The standard cursor query resolves to
+USER ordinal 17. The linked-method test verifies all 109 non-address bytes,
+the actual import ordinal and complete stock Left and Top setter bodies.
+No bitmap or pointer storage was added. Full locked build and 22 selected
+checks pass; the NE files still differ. This is a candidate, not raw equality.

@@ -8224,13 +8224,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000e08e0"]
 size = 141
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.UeberschriftImageMouseMove"
 file = "src/main/GELD.PAS"
 symbol = "TGeldmenuform.UeberschriftImageMouseMove"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:41:42+00:00"
 
 ["MAIN.0x000e096d"]
 size = 138

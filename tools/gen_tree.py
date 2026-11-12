@@ -10685,13 +10685,8 @@ begin
 end;""",
             'shape only: 65 instructions, 7 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
         ),
-        (
-            'procedure Proc14_08E0(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc14_08E0;
-begin
-end;""",
-            'shape only: 57 instructions, 7 call(s), indexed absolute means it is not expressible, pops 7 word(s)',
-        ),
+
+
 
 
         (
@@ -20236,6 +20231,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("TGeldmenuform", "UeberschriftImageMouseMove"): 'type\n  TDrag14 = packed record\n    Pad0: array[0..$205] of Byte;\n    X0, Y0, X1, Y1: Integer;\n  end;\n  PDrag14 = ^TDrag14;\n  PPoint = ^TPoint;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
@@ -20243,6 +20239,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("TGeldmenuform", "UeberschriftImageMouseMove"): '  if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then\n  begin\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);\n    Left := GFX.Proc6_0F53(Integer(MAP.W54FC) - Width,\n      GFX.Proc6_0F19(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));\n    Top := GFX.Proc6_0F53(Integer(MAP.W54FE) - Height,\n      GFX.Proc6_0F19(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));\n  end;',
     ("TGeldmenuform", "MenuImageMouseUp"): '  if Button = mbLeft then\n  begin\n    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot7(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if PRec300(Self)^.F205 = $F then\n    begin\n      Proc14_1100($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n        Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n    end;\n    PRec300(Self)^.F205 := 0;\n  end;',
     ("TGeldmenuform", "UeberschriftImageMouseUp"): '  if (Button = mbLeft) and (PRec300(Self)^.F205 = 5) then\n  begin\n    Proc14_1100(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.Proc20_30B6($A);\n    if Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then\n      Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n  end;\n  if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then\n    TControl(@GFX.PByte6(MAP.G6F04)^).Height :=\n      GFX.PCur6(PRec0DEA(Self)^.Items)^.W6 + 1;\n  PRec300(Self)^.F205 := 0;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
@@ -21204,6 +21201,10 @@ def main() -> int:
             sibling.append("OPTION")
         if index == 14 and "OPTION" not in sibling:
             sibling.append("OPTION")
+        if index == 14:
+            for dependency in ("WinProcs", "WinTypes"):
+                if dependency not in sibling:
+                    sibling.append(dependency)
         if index == 6:
             for win_unit in ("WinProcs", "WinTypes"):
                 if win_unit not in sibling:

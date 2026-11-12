@@ -13,11 +13,12 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
-    def test_finance_mouse_release_preserves_native_bytes(self) -> None:
+    def test_finance_mouse_handlers_preserve_native_bytes(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         for name, offset, size in (('UeberschriftImageMouseUp', 0x096D, 138),
-                                   ('MenuImageMouseUp', 0x0ADD, 153)):
+                                   ('MenuImageMouseUp', 0x0ADD, 153),
+                                   ('UeberschriftImageMouseMove', 0x08E0, 141)):
             with self.subTest(method=name):
                 matches = [(section, address) for section in rebuilt.segments
                            for method, address in decompile.published_methods(section, 'TGeldmenuform')
@@ -31,7 +32,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 excluded = {b for i in calls for b in range(i.address + 1, i.address + 5)}
                 actual = section.at(start, size)
                 for i in instructions:
-                    if i.disp == 0x6F04 and i.disp_size == 2:
+                    if i.disp in (0x6F04, 0x54FC, 0x54FE) and i.disp_size == 2:
                         pos = i.address + i.disp_offset
                         excluded.update((pos, pos + 1))
                 self.assertEqual([(i, b) for i, b in enumerate(reference) if i not in excluded],
@@ -40,12 +41,19 @@ class NativeRecoveryTest(unittest.TestCase):
                            if r[0] == section.index}
                 for i in calls:
                     target = int.from_bytes(i.bytes[1:3], 'little')
-                    if target in (0x22C6, 0x17E1):
+                    if target in (0x22C6, 0x17E1, 0x177B, 0x179D):
                         row = records[start + i.address + 1]
                         extent = 19 if target == 0x22C6 else 34
                         expected = native.segments[29].at(target, extent)
                         built = rebuilt.segments[row[4] - 1].at(row[5], extent)
                         self.assertEqual(built, expected)
+                if offset == 0x08E0:
+                    from rebrew.formats import ne_loader
+                    ne_offset, header = ne_loader.read_ne_header(rebuilt.data)
+                    modules = ne_loader.parse_imports(rebuilt.data, ne_offset, header)
+                    imported = records[start + 27]
+                    self.assertEqual(imported[1:3], (3, 1))
+                    self.assertEqual((modules[imported[4] - 1].module, imported[5]), ('USER', 17))
 
     def test_bitmap_handle_cache_preserves_native_far_return(self) -> None:
         import decompile
