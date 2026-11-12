@@ -330,3 +330,7 @@ Recovered Proc17_3496's canvas capture, sprite extents, terrain branches, projec
 ## 2026-11-13 - main origin refresh wrapper
 
 Recovered DATWIN Proc4_0787 with evidenced signed origin arguments, existing overview/state receivers and six established callees. The 85B probe has 31/31 shapes and 51/85 raw bytes, with only DS/call operands differing. Locked build and 51 recovered-form checks pass. Live redraw and remaining dependent game bodies remain unverified.
+
+## 2026-11-13 - vertical scrollbar background
+
+Recovered DATWIN Proc4_0C8B using the existing bitmap owner and image canvas, preserving two low-word position evaluations and SRCCOPY. Complete position getter and library evidence establish the operands. Probe: 108B, 43/43 shapes, 80/108 raw bytes; only DS/call addresses differ. Locked build and 51 recovered-form checks pass. Live drawing remains unverified.

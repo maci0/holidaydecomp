@@ -1484,3 +1484,19 @@ resolved direct-call operands; no other differences. Receipt:
 `.scratch/0787-identity.json`. Locked whole-program build, NE comparison
 and 51 recovered-form checks run before committing. No raw match or live
 redraw behavior claimed; dependent game bodies still need reconstruction.
+
+## 2026-11-13 - DATWIN 4:0C8B vertical background restore
+
+Recovered two canvas handles and SRCCOPY of a 16 by 20 rectangle at the
+current vertical scrollbar position. DS $601A is a borrowed Pointer in
+MAP.Pad5FE4[$36]; destination is the existing state image at $188.
+No new storage or API declaration. The public Pointer signature and all
+three source callers remain unchanged. Complete 4:0B38 (186B) confirms
+LongInt result; explicit Integer casts reproduce the native low-word
+arguments. The bitmap/image Canvas and Handle bodies and BitBlt import
+were established in the 4:34CA audit; that evidence is reused.
+
+Isolated probe `.scratch/0c8b/PROGRAM.DPR`: 108B, 43/43 shapes,
+80/108 raw bytes, only DS and direct-call operands differ. Strict receipt:
+`.scratch/0c8b-identity.json`. Locked full build/NE compare and 51 existing
+recovered-form tests pass. No raw verdict or live scrollbar check claimed.
