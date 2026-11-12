@@ -362,6 +362,7 @@ type
   end;
   PBuf02 = ^TBuf02;
   PPtr02 = ^Pointer;
+  PRecP = ^TRecP;
   PWord11 = ^Word;
   TOrder11 = array[0..8] of Byte;
   POrder11 = ^TOrder11;
@@ -696,6 +697,14 @@ end;
 { ADDRESS: MAIN 0x000b0ded }
 procedure Proc11_0DED;
 begin
+  Proc11_0DB1(1);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87);
 end;
 
 { ADDRESS: MAIN 0x000b0ec4 }
