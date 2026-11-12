@@ -1282,3 +1282,30 @@ are zero raw matches; raw prefix is 197 bytes. The linked-method regression
 now checks both callbacks and the complete nineteen-byte stock Refresh
 callee. Whole build and thirteen focused tests pass. Initial data, raw
 placement and complete execution remain unverified.
+
+### SEG15 ten-category matrix projection
+
+`15:$0780` projects ten signed LongInt inputs through a 10-by-10 signed
+16-bit matrix at `$6502`, dividing by signed LongInt `$64FE`. A single
+LongInt carry persists across all one hundred products. Each quotient
+updates its output category; each signed remainder updates the carry,
+with one-unit correction when carry reaches the divisor. A total precedes
+the ten output values, and the completed 44-byte record replaces the input.
+All 56 local-frame bytes, loop widths and native arithmetic ordering are
+preserved. The sixteen-byte parameter view stays within MAP.Pad64F6;
+no new global is allocated.
+
+The named LongInt arithmetic controls bind the existing stock multiply and
+divide routines. Multiplication has 59/61 non-call bytes equal. Division
+has 162/166 equal outside one call and its external error-branch operand;
+both error paths dispatch code 3 through the same error-handler structure
+(27/37 prefix bytes equal outside global/code-table addresses). The target
+of its indexed error table moves with the handler. Explicit Move was
+rejected: it selects an overlap-aware library routine. Record assignment
+selects the native forward-copy helper, whose complete 24-byte body is
+raw-byte identical in the control. This helper is library evidence only.
+
+The complete caller control emits 306 bytes/105 instructions, shape F1 1.00,
+67-byte raw prefix and zero raw matches. All 272 non-call/global-operand
+bytes agree. Whole build and thirteen focused tests pass. Raw layout,
+initial data and complete execution remain unverified.

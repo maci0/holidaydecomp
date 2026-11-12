@@ -12311,9 +12311,44 @@ end;""",
         (
             'procedure Proc15_0780(A0: Pointer);',
             """procedure Proc15_0780;
+type
+  TMatrix = array[0..9, 0..9] of SmallInt;
+  PMatrix = ^TMatrix;
+  TInput = packed record
+    Total: LongInt;
+    Values: array[0..9] of LongInt;
+  end;
+  PInput = ^TInput;
+  TParams = packed record
+    Opaque: array[0..7] of Byte;
+    Divisor: LongInt;
+    Matrix: PMatrix;
+  end;
+var
+  Params: TParams absolute MAP.Pad64F6;
+  Output:TInput;I,J:Word;Carry,Product:LongInt;
 begin
+ Carry:=0;
+ Output.Total:=0;
+ for I:=0 to 9 do
+ begin
+  Output.Values[I]:=0;
+  for J:=0 to 9 do
+  begin
+   Product:=PInput(A0)^.Values[J]*LongInt(Params.Matrix^[I,J]);
+   Output.Values[I]:=Output.Values[I]+Product div Params.Divisor;
+   Carry:=Carry+Product mod Params.Divisor;
+   if Carry>=Params.Divisor then
+   begin
+    Inc(Output.Values[I]);
+    Carry:=Carry-Params.Divisor;
+   end;
+  end;
+  Output.Total:=Output.Total+Output.Values[I];
+ end;
+ PInput(A0)^:=Output;
 end;""",
-            'shape only: 105 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s). One value Pointer parameter: the two reference callers, 2:0xf37 with a stack slot and 2:0x1bf7 with a global plus 0x1ba, each push a single far pair, retf 4 unchanged',
+            'candidate: ten-category signed matrix projection with one carry across all cells, then one 44-byte record assignment through the verified forward-copy runtime; existing MAP storage only',
         ),
         (
             'procedure Proc15_08B2;',

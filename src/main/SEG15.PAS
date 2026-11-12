@@ -252,7 +252,42 @@ end;
 
 { ADDRESS: MAIN 0x000f0780 }
 procedure Proc15_0780;
+type
+  TMatrix = array[0..9, 0..9] of SmallInt;
+  PMatrix = ^TMatrix;
+  TInput = packed record
+    Total: LongInt;
+    Values: array[0..9] of LongInt;
+  end;
+  PInput = ^TInput;
+  TParams = packed record
+    Opaque: array[0..7] of Byte;
+    Divisor: LongInt;
+    Matrix: PMatrix;
+  end;
+var
+  Params: TParams absolute MAP.Pad64F6;
+  Output:TInput;I,J:Word;Carry,Product:LongInt;
 begin
+ Carry:=0;
+ Output.Total:=0;
+ for I:=0 to 9 do
+ begin
+  Output.Values[I]:=0;
+  for J:=0 to 9 do
+  begin
+   Product:=PInput(A0)^.Values[J]*LongInt(Params.Matrix^[I,J]);
+   Output.Values[I]:=Output.Values[I]+Product div Params.Divisor;
+   Carry:=Carry+Product mod Params.Divisor;
+   if Carry>=Params.Divisor then
+   begin
+    Inc(Output.Values[I]);
+    Carry:=Carry-Params.Divisor;
+   end;
+  end;
+  Output.Total:=Output.Total+Output.Values[I];
+ end;
+ PInput(A0)^:=Output;
 end;
 
 {$F-}
