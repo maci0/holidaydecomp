@@ -380,7 +380,17 @@ end;
 
 { ADDRESS: MAIN 0x0003399a }
 procedure Proc3_399A;
+type
+  TFlags3 = set of 0..7;
+  TFlagBytes3 = array[0..11] of TFlags3;
+var
+  Flags: TFlagBytes3 absolute MAP.Pad7044;
 begin
+  MAP.B6054 := 0;
+  if 3 in Flags[8] then
+    case MAP.W6056 of
+      $10: ;
+    end;
 end;
 
 { ADDRESS: MAIN 0x000339b3 }

@@ -21,6 +21,8 @@ class BaufenHitTest(unittest.TestCase):
         types = source[source.index("\ntype\n") + 1:start]
         start = source.index("function Proc3_015F(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
+        start = source.index("procedure Proc3_399A;", source.index("\nimplementation\n"))
+        reset = source[start:source.index("\nend;", start) + 5]
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
         start = graphics.index("function Proc6_1517(", graphics.index("\nimplementation\n"))
         predicate = graphics[start:graphics.index("\nend;", start) + 5]
@@ -28,14 +30,21 @@ class BaufenHitTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\n" + types + body.splitlines()[0]
-            + "\nvar ProbeObj:TBuildHit3;\nimplementation\nuses GFX;\n" + body + "\nend.\n")
+            + "\nprocedure Proc3_399A;\nvar ProbeObj:TBuildHit3;\nimplementation\nuses GFX,MAP;\n"
+            + body + "\n" + reset + "\nend.\n")
+        map_source = (ROOT / "src/main/MAP.PAS").read_text()
+        declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
+                        for name in ("B6054", "B6055", "W6056", "Pad7044")]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations)
+                                      + "\nimplementation\nend.\n")
         (work / "GFX.PAS").write_text(
             "unit GFX;\n{$F+}\ninterface\n" + predicate.splitlines()[0]
             + "\nimplementation\n" + predicate + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU;var P:Pointer;begin\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
-                           "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\nend.\n")
+                           "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
+                           "Proc3_399A;\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -70,3 +79,20 @@ class BaufenHitTest(unittest.TestCase):
                 if all(a == b for j, (a, b) in enumerate(zip(native_heap, actual_heap)) if j not in relative):
                     heap.add(offset)
         self.assertEqual(heap, {0x182, 0x19C})
+        native_reset = original.segments[3].data[0x399A:0x39B3]
+        globals_ = [i for i in decompile.engine().disasm(native_reset, 0) if i.disp_size]
+        excluded = {j for i in globals_ for j in range(i.address + i.disp_offset,
+                                                      i.address + i.disp_offset + i.disp_size)}
+        self.assertEqual(len(excluded), 6)
+        reset_matches = []
+        for function in decompile.discover(segment, []):
+            if function.size != len(native_reset):
+                continue
+            actual = segment.data[function.offset:function.offset + function.size]
+            if all(a == b for i, (a, b) in enumerate(zip(actual, native_reset)) if i not in excluded):
+                reset_matches.append(actual)
+        self.assertEqual(len(reset_matches), 1)
+        bindings = [int.from_bytes(reset_matches[0][i.address + i.disp_offset:
+                                                   i.address + i.disp_offset + i.disp_size], "little")
+                    for i in globals_]
+        self.assertEqual((bindings[2] - bindings[0]) & 0xFFFF, 2)

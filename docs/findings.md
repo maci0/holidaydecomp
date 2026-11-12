@@ -501,3 +501,22 @@ complete gate, actual predicate and both 512-byte heap calls; it passes
 (1.235s). Full build passes. Receipts: `.scratch/015f-final-proof.log`,
 `.scratch/015f-generated-test.log`, `.scratch/015f-build.log`. Reference hash
 is unchanged. Final application linkage and table provider remain open.
+
+## Build-menu flag reset, 2026-11-12
+
+**Reproduced (complete body outside globals):** native `3:0x399a`, 25
+bytes, clears existing MAP.B6054 and retains empty checks of bit three in
+MAP.Pad7044[8] and W6056 equal to 16. A local absolute set view preserves
+the native TEST instruction without allocating storage. An empty case
+preserves the native AX load; an empty if produces a shorter direct-memory
+comparison. All 19 bytes outside the three two-byte global displacements
+agree. The byte and word bindings preserve their native two-byte separation.
+There are no callees. No initializer contents were inferred from DGROUP.
+
+The first scratch assertion incorrectly masked the immediate after a memory
+operand; correcting it to use Capstone's displacement offsets verifies the
+25-byte body. Receipts: `.scratch/399a-case-proof-corrected.log`,
+`.scratch/399a-generated-test.log`, `.scratch/399a-build.log`. The regression
+compiles the actual generated body with canonical declarations from MAP and
+also retains the hit-gate/heap comparisons. Final application placement and
+global addresses remain unverified.

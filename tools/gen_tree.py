@@ -2572,10 +2572,8 @@ end;""",
         ),
         (
             'procedure Proc3_399A;',
-            """procedure Proc3_399A;
-begin
-end;""",
-            'shape only: 10 instructions, 0 call(s), absolute address means it is not expressible',
+            'procedure Proc3_399A;\ntype\n  TFlags3 = set of 0..7;\n  TFlagBytes3 = array[0..11] of TFlags3;\nvar\n  Flags: TFlagBytes3 absolute MAP.Pad7044;\nbegin\n  MAP.B6054 := 0;\n  if 3 in Flags[8] then\n    case MAP.W6056 of\n      $10: ;\n    end;\nend;',
+            'native 3:399a: reset B6054, retain bit3 of existing Pad7044[8] and W6056 case16 checks; complete25-byte extent; local absolute set view allocates no storage',
         ),
         (
             'procedure Proc3_39B3;',
