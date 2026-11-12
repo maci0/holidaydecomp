@@ -573,3 +573,18 @@ and appending the single allocation-zero byte gives all seven logical bytes.
 This is not a seven-initialized-byte or whole-linked match, and earns no
 managed EXACT verdict. Whole build succeeds and differs; 54 focused tests
 pass. Next: record the adjacent initialized seven-byte no-op separately.
+
+## 2026-11-12: native empty callback 20:3145
+
+**Verified native no-op:** native 20:0x3145, complete seven initialized
+bytes, same reference hash/profile. The body is push bp, mov bp/sp, leave,
+retf 4, with no field access, global or callee. Its existing two-Word
+signature preserves four-byte cleanup; the payload's semantic grouping is
+unknown and irrelevant to its empty behavior. The body gets an explanatory
+comment, with no invented statement or metadata verdict upgrade.
+
+The compiled empty four-byte-cleanup control at SEG0:0072 of
+`.scratch/hint-abi/MAIN.EXE` equals all seven native bytes (55 89 E5 C9 CA
+04 00) without masking. This isolated raw control does not establish a native
+identity at the rebuilt whole-program address. Whole build succeeds and
+differs; 54 focused tests pass. Next: recover the state-buffer initializer.

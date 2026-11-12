@@ -584,6 +584,7 @@ end;
 { ADDRESS: MAIN 0x00143145 }
 procedure Proc20_3145;
 begin
+  { Native callback intentionally has no operations. }
 end;
 
 { ADDRESS: MAIN 0x0014314c }
