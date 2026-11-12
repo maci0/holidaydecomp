@@ -441,3 +441,37 @@ Reused the exact initialized direction banks and existing768B frame heap.
 Probe557B,195/195 shapes,479/557 raw bytes; every non-address byte agrees,
 with no call operands to exclude (`6cba-probe-identity.json`). Locked
 full build and59 focused checks pass. Live sprite movement is unchecked.
+
+## 2026-11-13 - DATWIN 2501 initialized mouse VMTs and setup
+
+Read logical VMT150A (32B,280B instance) and152A/154E (36B each,
+278B instances), their selector fixups and all virtual providers. The
+six/seven slot maps resolve to actual DATWIN, DATEN and SEG24 functions.
+Emitted typed VMT constants with those procedure addresses; copied native
+selector-chain Words are not used as executable pointers. The actual
+constructor helper's near-VMT store at instance+9 is preserved. Retyped
+the existing addressless Virt1 view to its proven Pointer argument, so
+all three component attachments retain native virtual slot+C dispatch.
+No synthetic VMT is installed. P7376/P737A remain unchanged.
+
+Recovered all initializer operations, bitmap names, mouse object creation,
+geometry, scrollbar ranges and final paints. The receiver is var TState4
+(four physical bytes); the unused heading helper now has its corresponding
+Pointer argument, with its one source fixture updated. Constructor
+argument groups are proven from complete125B/144B callee bodies, with
+local typed views of the actual SEG24 symbols until those external
+all-Word headers converge. Their four/eight-byte arguments retain native
+cleanup30/28. Other native game/provider bodies remain unrecovered.
+
+The full-source isolated program improves883B to844B vs native826B,
+316 vs308 instructions, shape F1 .9262821,238/826 aligned raw bytes.
+The complete18B gap is two12B actual-symbol bindings less6B saved by three
+indirect call encodings; the frame grows8B. After these explicit changes,
+local-slot adjustment, three equivalent VMT push-register choices and
+proven address operands, every remaining byte agrees. The audit verifies
+all seven caption/filename literals and all three relocated VMT headers,
+slot counts and actual callback cleanup sizes:
+`.scratch/2501-accounted-identity.json`. This is accounted source agreement,
+not raw function equality. Full locked build and59 focused checks pass.
+No live initialization is claimed; SEG24 constructor stubs must be
+recovered before runtime use of their freshly installed mouse objects.

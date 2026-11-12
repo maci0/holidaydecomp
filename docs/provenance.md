@@ -450,3 +450,7 @@ Cherry-picked authorized7060484/1e435ed as b417ce0/4e8df64; the findings conflic
 ## 2026-11-13 - animation binary serialization
 
 Recovered8950 save and8A07 load in separate commits, eight ordered blocks each, shared existing owners and var-file ABI. Scoped I- preserves the native unchecked-I/O sequence. Both probes have183 logical bytes/92 matching shapes/135 raw bytes equal outside proven address operands;8A07 uses its verified zero-filled return tail. Each locked build and59 focused checks pass. Live save/load remains unchecked.
+
+## 2026-11-13 - orientation maps and main initialization
+
+Recovered4C55,6EE7 and6CBA in separate measured commits using typed views of the verified contiguous logical initializer and existing frame heaps. Probes451/452/557B with147/160/195 matching instruction shapes; only proven data/call operands differ. Recovered2501's real mouse VMTs and complete initialization; var receiver removes39B of redundant loads, leaving844B vs826 with an entirely accounted18B typed-constructor bridge gap. VMT fixups, filenames and all other bytes audited. Each locked build and59 focused checks pass; external constructor bodies and live gameplay remain unfinished. P7376/P737A unchanged.

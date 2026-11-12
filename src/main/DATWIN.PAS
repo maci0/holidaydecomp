@@ -114,7 +114,7 @@ type
   end;
   TDerived32C0 = object(TBase32C0)
     procedure Virt0; virtual;
-    procedure Virt1; virtual;
+    procedure Virt1(Component: Pointer); virtual;
     procedure Virt2; virtual;
     procedure Virt3; virtual;
     procedure Virt4; virtual;
@@ -194,11 +194,11 @@ procedure Proc4_1C58(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_1C79(A0: Pointer; A1: Integer);
 procedure Proc4_1CE9(A0: Pointer);
 procedure Proc4_1DF3(A0: Pointer);
-procedure Proc4_1E4F(A0, A1: Word);
+procedure Proc4_1E4F(A0: Pointer);
 procedure Proc4_1E9B(A0, A1, A2, A3: Word);
 procedure Proc4_24A0;
 procedure Proc4_24B7;
-procedure Proc4_2501(A0, A1: Word);
+procedure Proc4_2501(var A0: TState4);
 procedure Proc4_283B(A0: Pointer);
 procedure Proc4_2866(A0, A1, A2, A3: Word);
 procedure Proc4_28BF(var A0: TObj4; var A1: Byte; var A2: Byte);
@@ -870,7 +870,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00041e4f }
-procedure Proc4_1E4F(A0, A1: Word);
+procedure Proc4_1E4F(A0: Pointer);
 type
   TView1E4F = packed record
     Pad: array[0..$17B] of Byte;
@@ -899,7 +899,7 @@ procedure TDerived32C0.Virt0;
 begin
 end;
 
-procedure TDerived32C0.Virt1;
+procedure TDerived32C0.Virt1(Component: Pointer);
 begin
 end;
 
@@ -938,8 +938,92 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00042501 }
-procedure Proc4_2501;
+procedure Proc4_2501(var A0: TState4);
+type
+  PState2501 = ^TState4;
+  PObjects2501 = ^TObj4;
+  PInline2501 = ^TDerived32C0;
+  TRoot2501 = string;
+  PRoot2501 = ^TRoot2501;
+  TVMT6 = packed record
+    Size, NegativeSize: Word;
+    Parent: LongInt;
+    Slots: array[0..5] of Pointer;
+  end;
+  TVMT7 = packed record
+    Size, NegativeSize: Word;
+    Parent: LongInt;
+    Slots: array[0..6] of Pointer;
+  end;
+  TButtonInit2501 = procedure(var Normal, Pressed: TObject; Caption: string;
+    Flag: Byte; Font, X, Y, W, H, VMT: Word; var Obj);
+  TIconInit2501 = procedure(var Normal, Pressed: TObject; Caption: string;
+    Font, X, Y, W, H, VMT: Word; var Obj);
+const
+  CompassVMT: TVMT6 = (Size:280; NegativeSize:$FEE8; Parent:0;
+    Slots:(@Proc4_0456, @SEG24.Proc24_00BA, @SEG24.Proc24_00E4,
+      @DATEN.Proc2_16B5, @SEG24.Proc24_011D, @DATEN.Proc2_1715));
+  CloseVMT: TVMT7 = (Size:278; NegativeSize:$FEEA; Parent:0;
+    Slots:(@Proc4_0480, @SEG24.Proc24_00BA, @SEG24.Proc24_00E4,
+      @DATEN.Proc2_1432, @SEG24.Proc24_011D, @DATEN.Proc2_14C1, @DATEN.Proc2_14F7));
+  MiniVMT: TVMT7 = (Size:278; NegativeSize:$FEEA; Parent:0;
+    Slots:(@Proc4_049E, @SEG24.Proc24_00BA, @SEG24.Proc24_00E4,
+      @DATEN.Proc2_1432, @SEG24.Proc24_011D, @DATEN.Proc2_14C1, @DATEN.Proc2_14F7));
+var ButtonInit: TButtonInit2501; IconInit: TIconInit2501;
 begin
+  A0.B1CC := 0;
+  A0.B1CD := 0;
+  A0.B1CE := 0;
+  A0.B1CF := 0;
+  A0.B1D0 := 0;
+  A0.B1D1 := 0;
+  TControl(@A0).Height := 0;
+  Proc4_1CE9(@A0);
+  Proc4_1DF3(@A0);
+  Proc4_1E4F(@A0);
+  A0.W408 := $F0;
+  A0.W40A := $ED;
+  Proc4_0697(A0);
+  Proc4_0B0F(0, $1DC, A0.W40A, A0);
+  Proc4_1297(0, $1E1, A0.W408, A0);
+  DATEN.Proc2_2B3B;
+  PObjects2501(@A0)^.Obj1A8 := Graphics.TBitmap.Create;
+  PObjects2501(@A0)^.Obj1AC := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PObjects2501(@A0)^.Obj1A8).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'kompkn.bmp');
+  Graphics.TBitmap(PObjects2501(@A0)^.Obj1AC).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'kompknpr.bmp');
+  { shortcut: typed views until SEG24 exposes the proven constructor argument groups. }
+  @ButtonInit := @SEG24.Proc24_0559;
+  ButtonInit(PObjects2501(@A0)^.Obj1A8, PObjects2501(@A0)^.Obj1AC, '', 0,
+    9, 0, 0, 16, 16, Ofs(CompassVMT), A0.Pad40C[0]);
+  PInline2501(@A0.Pad40C[0])^.Virt1(A0.Ptr19C);
+  with TControl(A0.Ptr1A0) do
+  begin
+    Height := 16;
+    Width := 16;
+    Left := 0;
+    Top := 0;
+  end;
+  with TControl(A0.Ptr1A4) do
+  begin
+    Height := 16;
+    Width := 16;
+    Left := $270;
+    Top := 0;
+  end;
+  PObjects2501(@A0)^.Obj1B0 := Graphics.TBitmap.Create;
+  PObjects2501(@A0)^.Obj1B4 := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PObjects2501(@A0)^.Obj1B0).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'minimize.bmp');
+  Graphics.TBitmap(PObjects2501(@A0)^.Obj1B4).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'minimizp.bmp');
+  @IconInit := @SEG24.Proc24_083B;
+  IconInit(MAP.ShutdownObjects[0], MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16,
+    Ofs(CloseVMT), A0.Pad2F1[0]);
+  PInline2501(@A0.Pad2F1[0])^.Virt1(A0.Ptr1A0);
+  IconInit(PObjects2501(@A0)^.Obj1B0, PObjects2501(@A0)^.Obj1B4, '', 9, 0, 0, 16, 16,
+    Ofs(MiniVMT), A0.Pad1DB[0]);
+  PInline2501(@A0.Pad1DB[0])^.Virt1(A0.Ptr1A4);
+  TForm(@A0).Show;
+  TControl(@A0).Repaint;
+  THauptschirm(@A0).Hauptbild.Repaint;
 end;
 
 { ADDRESS: MAIN 0x0004283b }
