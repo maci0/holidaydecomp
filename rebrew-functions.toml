@@ -2762,13 +2762,13 @@ updated_at = "2026-11-12T12:19:29+00:00"
 
 ["MAIN.0x00043286"]
 size = 58
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THauptschirm.CloseBildMouseUp"
 file = "src/main/DATWIN.PAS"
 symbol = "THauptschirm.CloseBildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:20:34+00:00"
 
 ["MAIN.0x000432c0"]
 size = 58

@@ -420,3 +420,21 @@ tests pass. Receipts: `.scratch/324c-identity.json`,
 `.scratch/324c-probe.log`, `.scratch/324c-build.log`. No stored verdict
 claimed. Next: recover the paired release through slot $20 and trace
 the real receiver initialization once decoded VMT data is available.
+
+## 2026-11-12: close-button release dispatch
+
+**Reproduced candidate:** `THauptschirm.CloseBildMouseUp`, native
+`4:0x3286`, 58 bytes; reference/profile as in the paired press record.
+Reuses the same stored pointer at $1A0 and inline receiver at $2F1,
+calling the observed slot $20 instead of $1C. Low-byte success gates
+the same control Refresh. No new view, allocation or guessed virtual
+callee is introduced. Receiver initialization remains separate work.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x3286
+--source .scratch/3286.pas --tag g03-3286
+--call 'TProbe(nil).Candidate(nil,0,0,0,0)' --dcc-args='-$S-'`:
+21/21 shapes, F1 1.00, raw prefix 50/58; positional audit 54/58 raw
+bytes, with only the Refresh operand differing. Locked full build and
+31 recovered-form tests pass. Receipts: `.scratch/3286-identity.json`,
+`.scratch/3286-probe.log`, `.scratch/3286-build.log`. No stored verdict
+claimed. Next: resolve actual slot-$20 target after the data loader correction.

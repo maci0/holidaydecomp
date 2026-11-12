@@ -186,3 +186,7 @@ Recovered THauptschirm.KleinbildMouseUp through the existing non-owning receiver
 ## 2026-11-12 - close-button press dispatch
 
 Recovered THauptschirm.CloseBildMouseDown with a non-owning view of receiver $2F1 and stored pointer $1A0, reusing the evidenced slot-$1C contract. Probe: 21/21 shapes, 54/58 raw bytes, only Refresh operand differs. Locked build and 30 recovered-form tests pass. Actual receiver initialization and virtual callee identity remain unresolved.
+
+## 2026-11-12 - close-button release dispatch
+
+Recovered THauptschirm.CloseBildMouseUp with the press handler's existing non-owning view and the observed slot $20. Probe: 21/21 shapes, 54/58 raw bytes, only Refresh operand differs. Locked build and 31 recovered-form tests pass. No actual virtual callee identity is claimed.

@@ -1118,6 +1118,8 @@ end;
 { ADDRESS: MAIN 0x00043286 }
 procedure THauptschirm.CloseBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if PCloseView324C(Self)^.Disp324C.Release32C0(X, Y, PCloseView324C(Self)^.Stored324C) then
+    TControl(PCloseView324C(Self)^.Stored324C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000432c0 }
