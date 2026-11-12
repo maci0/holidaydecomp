@@ -101,3 +101,22 @@ A fresh whole-program build/NE comparison succeeds with differing images;
 the same seven baseline native test failures remain. The 130-test suite
 reported those seven plus stale lane status, one skipped. Next: establish
 retained linkage and final DGROUP placement; no raw or managed EXACT claim.
+
+## 2026-11-12: compass gate 7:3682
+
+**Reproduced (isolated masked body):** 7:0x3682, all 32 bytes, reference hash
+as above. Generator and KOMPASS snapshot now pass the far record at BP+6 to
+SEG24.Proc24_0409 and, on true, pass the existing MAP.G6ED0 object by reference
+to Proc7_3A95. The latter declaration takes var TObs7, preserving retf 4;
+its body remains unrecovered. Following native internal segment-fixup chains
+at 368D and 369C identifies providers 24:0409 and 7:3A95 respectively.
+The former's own body reads signed words +1B/+1D, matching TRec409; the latter's
+body dereferences BP+6 as a far object pointer, not two scalar arguments.
+
+`uv run --frozen python tools/byte_match.py --target 7:0x3682 --source .scratch/3682.pas --tag g06-3682-var --call 'Run(nil);'`
+with Delphi 1 and `-$S-` measures 14/14 shapes, F1 1.00, 32 candidate bytes,
+prefix 9/32, no raw occurrence. `.scratch/check3682.py` asserts the entire body
+outside the one G6ED0 operand and two direct call operands. A scalar Pointer
+forwarding control measured F1 0.85; the typed reference retains les/push es/di.
+Whole build succeeds, files differ. Next: recover 7:3A95 and establish linked
+placement; this gate's probe result does not establish that callee's behavior.

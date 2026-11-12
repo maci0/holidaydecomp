@@ -174,14 +174,14 @@ procedure Far348A(A0: Pointer);
 procedure Proc7_346F(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc7_34FC(A0, A1, A2, A3, A4, A5: Word; var A6: TObs3329);
 procedure Proc7_3557(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc7_3682(A0, A1: Word);
+procedure Proc7_3682(A0: Pointer);
 procedure Proc7_36A2(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc7_36D5(A0: PSub7);
 procedure Proc7_3776(A0: PSub7);
 procedure Proc7_3817(A0, A1: Word);
 procedure Proc7_3836(A0, A1: Word);
 procedure Proc7_3A13(A0, A1: Word);
-procedure Proc7_3A95(A0, A1: Word);
+procedure Proc7_3A95(var A0: TObs7);
 procedure Proc7_3B46(A0, A1: Word);
 procedure Proc7_3DFA(A0, A1: Word);
 procedure Proc7_3E24(A0, A1, A2: Word; A3: Byte; A4, A5: Word; A6: PObs7);
@@ -498,8 +498,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073682 }
-procedure Proc7_3682;
+procedure Proc7_3682(A0: Pointer);
+type
+  PCheck7 = ^TRec409;
 begin
+  if Proc24_0409(PCheck7(A0)^) then
+    Proc7_3A95(PObs7(G6ED0)^);
 end;
 
 { ADDRESS: MAIN 0x000736a2 }

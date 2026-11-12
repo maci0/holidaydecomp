@@ -5793,9 +5793,13 @@ end;""",
             'shape only: 15 instructions, 1 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
-            'procedure Proc7_3682(A0, A1: Word);',
-            """procedure Proc7_3682;
+            'procedure Proc7_3682(A0: Pointer);',
+            """procedure Proc7_3682(A0: Pointer);
+type
+  PCheck7 = ^TRec409;
 begin
+  if Proc24_0409(PCheck7(A0)^) then
+    Proc7_3A95(PObs7(G6ED0)^);
 end;""",
             'shape only: 14 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -5902,7 +5906,7 @@ end;""",
             'shape only: 43 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc7_3A95(A0, A1: Word);',
+            'procedure Proc7_3A95(var A0: TObs7);',
             """procedure Proc7_3A95;
 begin
 end;""",
