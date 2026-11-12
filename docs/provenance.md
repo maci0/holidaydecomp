@@ -426,3 +426,7 @@ Replaced Proc4_2D4C's explicit SS-frame workaround with a compiler-nested proced
 ## 2026-11-13 - keyboard direction static link
 
 Nested Proc4_2D31 with its Byte argument and implicit BP Word, retaining one generator/metadata owner and actual callees. Best body remains33B vs native27, F1 .9166667; the two accounted external-header adaptations explain all remaining non-address differences. Locked build and 51 recovered-form checks pass. External header convergence and the parent keyboard body remain unfinished.
+
+## 2026-11-13 - keyboard mode static link
+
+Nested Proc4_2DAA with a Byte mode and implicit BP Word, preserving its callback save/pump/restore behavior and actual redraw binding. Probe: 95B, 27/27 shapes, 77/95 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass. The parent keyboard body and live mode changes remain unfinished.

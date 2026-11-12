@@ -1016,31 +1016,6 @@ begin
   BlockRead(A0, A1.B51B, 1);
 end;
 
-{$F-}
-{ ADDRESS: MAIN 0x00042daa }
-procedure Proc4_2DAA(A0, A1: Word);
-type
-  TOuter2DAA = packed record
-    Pad0: array[0..$183] of Byte;
-    F184: Pointer;
-  end;
-  POuter2DAA = ^TOuter2DAA;
-  TInner2DAA = packed record
-    Pad0: array[0..$B] of Byte;
-    F0C: Pointer;
-  end;
-  PInner2DAA = ^TInner2DAA;
-var Saved: Pointer;
-begin
-  MAP.B5FBE := Byte(A0);
-  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;
-  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;
-  Application.ProcessMessages;
-  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;
-  DATEN.Proc2_2C8B;
-end;
-{$F+}
-
 procedure Proc4_2E09;
 begin
 end;
@@ -1975,6 +1950,31 @@ begin
     TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
     Proc4_05A7(@PState2D4C(Self)^);
   end;
+end;
+{$F+}
+
+{$F-}
+{ ADDRESS: MAIN 0x00042daa }
+procedure Proc4_2DAA(A0: Byte);
+type
+  TOuter2DAA = packed record
+    Pad0: array[0..$183] of Byte;
+    F184: Pointer;
+  end;
+  POuter2DAA = ^TOuter2DAA;
+  TInner2DAA = packed record
+    Pad0: array[0..$B] of Byte;
+    F0C: Pointer;
+  end;
+  PInner2DAA = ^TInner2DAA;
+var Saved: Pointer;
+begin
+  MAP.B5FBE := Byte(A0);
+  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;
+  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;
+  Application.ProcessMessages;
+  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;
+  DATEN.Proc2_2C8B;
 end;
 {$F+}
 begin

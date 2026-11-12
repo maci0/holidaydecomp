@@ -1981,3 +1981,20 @@ Locked full build/NE comparison and 51 recovered-form checks pass before
 commit. No raw match or live rotation claimed. Restore the canonical
 external Byte/Pointer declarations at integration to remove the gap;
 the keyboard parent remains unfinished in this commit.
+
+## 2026-11-13 - DATWIN 4:2DAA nested mode helper
+
+Moved the existing mode wrapper under the keyboard method with one Byte
+argument and the implicit BP Word, preserving native near ret4. The Byte
+store, saved callback pointer, nil/message-pump/restore sequence and
+actual DATEN redraw call remain unchanged. The helper retains one source
+row/managed identity; the generator emits all three keyboard helpers in
+native order only inside their owner. The parent body is still a stub.
+
+Nested probe `.scratch/2daa-nested/PROGRAM.DPR`: 95B, 27/27 shapes,
+77/95 raw bytes; strict DS/direct-call comparison passes
+(`2daa-nested-identity.json`, `.scratch/nested-key-measure.py`). Complete
+Application.ProcessMessages and DATEN 2:2C8B bodies were already reviewed.
+Locked full build/NE comparison and 51 recovered-form checks pass before
+commit. No raw verdict or live mode change claimed. Next implement the
+parent against these now-correct static-link contracts.

@@ -3235,31 +3235,7 @@ end;""",
         ),
         ('procedure Proc4_2D31(A0: Byte);', 'procedure Proc4_2D31(A0: Byte);\nbegin\n  DATEN.Proc2_254D(Byte(A0));\n  { shortcut: compass has two Word formals; replace this pair when its Pointer declaration is restored. }\n  KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));\nend;', 'near; hand-written: compiler-nested direction helper with Byte argument and hidden BP Word; 33B vs native27, thirteen vs eleven instructions, F1 .9166667; only accounted Word-argument extension and repeated compass-pointer load remain; no raw match claimed'),
         ('procedure Proc4_2D4C(A0, A1: Integer);', 'procedure Proc4_2D4C(A0, A1: Integer);\ntype\n  PState2D4C = ^TState4;\nbegin\n  if Self.UnrecoveredState[$24F] = 0 then\n  begin\n    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n    Proc4_07DC(A0, A1, PState2D4C(Self)^);\n    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n    Proc4_05A7(@PState2D4C(Self)^);\n  end;\nend;', 'near; hand-written: nested keyboard movement helper uses compiler static BP link and captured actual Self; removes explicit SS-frame cache; isolated native94B, 33/33 shapes, 68/94 raw bytes, DS/call operands only; no raw match claimed'),
-        (
-            'procedure Proc4_2DAA(A0, A1: Word);',
-            """procedure Proc4_2DAA(A0, A1: Word);
-type
-  TOuter2DAA = packed record
-    Pad0: array[0..$183] of Byte;
-    F184: Pointer;
-  end;
-  POuter2DAA = ^TOuter2DAA;
-  TInner2DAA = packed record
-    Pad0: array[0..$B] of Byte;
-    F0C: Pointer;
-  end;
-  PInner2DAA = ^TInner2DAA;
-var Saved: Pointer;
-begin
-  MAP.B5FBE := Byte(A0);
-  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;
-  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;
-  Application.ProcessMessages;
-  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;
-  DATEN.Proc2_2C8B;
-end;""",
-            'shape only: 27 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
-        ),
+        ('procedure Proc4_2DAA(A0: Byte);', 'procedure Proc4_2DAA(A0: Byte);\ntype\n  TOuter2DAA = packed record\n    Pad0: array[0..$183] of Byte;\n    F184: Pointer;\n  end;\n  POuter2DAA = ^TOuter2DAA;\n  TInner2DAA = packed record\n    Pad0: array[0..$B] of Byte;\n    F0C: Pointer;\n  end;\n  PInner2DAA = ^TInner2DAA;\nvar Saved: Pointer;\nbegin\n  MAP.B5FBE := Byte(A0);\n  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;\n  Application.ProcessMessages;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;\n  DATEN.Proc2_2C8B;\nend;', 'near; hand-written: compiler-nested mode helper with Byte argument and hidden BP Word; 95B, 27/27 instruction shapes, 77/95 raw bytes, only DS/direct-call operands differ; no raw match claimed'),
         (
             'procedure Proc4_2E09(A0: Pointer; A1: Pointer; A2: TShiftState; A3: Pointer);',
             """procedure Proc4_2E09;
@@ -20356,6 +20332,7 @@ _NESTED_FREE_DECLARATIONS: dict[tuple[str, str], tuple[str, ...]] = {
     ("THauptschirm", "FormKeyDown"): (
         'procedure Proc4_2D31(A0: Byte);',
         'procedure Proc4_2D4C(A0, A1: Integer);',
+        'procedure Proc4_2DAA(A0: Byte);',
     ),
 }
 

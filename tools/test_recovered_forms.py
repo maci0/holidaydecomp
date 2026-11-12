@@ -177,7 +177,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_message_helper_restores_only_the_saved_pointer_field(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_2DAA(A0, A1: Word);")
+                    if decl == "procedure Proc4_2DAA(A0: Byte);")
         self.assertIn("MAP.B5FBE := Byte(A0);", body)
         self.assertIn("var Saved: Pointer;", body)
         self.assertLess(body.index("^.F0C := nil;"), body.index("Application.ProcessMessages;"))
