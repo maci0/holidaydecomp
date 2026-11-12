@@ -7075,10 +7075,21 @@ end;
             'shape only: 103 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc9_25EA(A0, A1: Word);',
-            """procedure Proc9_25EA;
+            'procedure Proc9_25EA(var F: file);',
+            """procedure Proc9_25EA(var F: file);
+{$I-}
 begin
-end;""",
+  BlockRead(F, MAP.W6664, $2);
+  BlockRead(F, MAP.B667C, $1);
+  BlockRead(F, MAP.W6638, $2);
+  BlockRead(F, PRecArr9(MAP.G663A)^, $1CD8);
+  BlockRead(F, MAP.W664A, $4);
+  BlockRead(F, MAP.B662E, $1);
+  BlockRead(F, MAP.Pad664E[0], $1);
+  BlockRead(F, MAP.B6662, $1);
+  BlockRead(F, MAP.B6663, $1);
+end;
+{$I+}""",
             'shape only: 103 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (

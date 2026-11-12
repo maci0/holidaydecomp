@@ -160,3 +160,10 @@ Recovered the shared near flag helper and the first 7 far callbacks through
 12:02a2, preserving the receiver Byte reference and literal ordinal.
 Each wrapper built and measured 10/10 probe instruction shapes; native call
 placement remains distinct from raw equality. See [findings](findings.md#2026-11-12-option-shared-track-flag-helper).
+
+### 2026-11-12: HAUS recovery through 25ea
+
+Recovered the HAUS allocation/file operations through 9:25ea, each in
+a separate build/measurement commit. Native schema/loop regressions check
+the source against reference operands. Probe instruction agreement remains
+separate from raw operand and whole-image equality; see [findings](findings.md).

@@ -72,7 +72,7 @@ procedure Stub8EF;
 procedure Proc9_1FFD;
 procedure Proc9_249D;
 procedure Proc9_2524(var F: file);
-procedure Proc9_25EA(A0, A1: Word);
+procedure Proc9_25EA(var F: file);
 procedure Proc9_26B0(A0, A1, A2, A3: Word);
 procedure Proc9_26F6(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc9_286B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -484,9 +484,20 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000925ea }
-procedure Proc9_25EA;
+procedure Proc9_25EA(var F: file);
+{$I-}
 begin
+  BlockRead(F, MAP.W6664, $2);
+  BlockRead(F, MAP.B667C, $1);
+  BlockRead(F, MAP.W6638, $2);
+  BlockRead(F, PRecArr9(MAP.G663A)^, $1CD8);
+  BlockRead(F, MAP.W664A, $4);
+  BlockRead(F, MAP.B662E, $1);
+  BlockRead(F, MAP.Pad664E[0], $1);
+  BlockRead(F, MAP.B6662, $1);
+  BlockRead(F, MAP.B6663, $1);
 end;
+{$I+}
 
 procedure Proc9_26B0;
 begin
