@@ -12970,11 +12970,31 @@ end;""",
             'hand-written: the 31-byte six-call forwarder (10 instructions, push bp frame, retf with no parameters, round-770 decode): two argument-less near calls into this unit, then four argument-less far calls into SCHLUSS, whose rows are 2CE9, 24BD, 2435 and 2479; SEG15 already lists SCHLUSS in its implementation uses, so no uses edge is added, and every callee keeps its own empty body',
         ),
         (
-            'procedure Proc15_33E5(A0, A1: Word);',
+            'procedure Proc15_33E5(P: Pointer);',
             """procedure Proc15_33E5;
+type
+  PBinaryFile = ^File;
+  PByte = ^Byte;
+  TSlot = packed record
+    Opaque: Word;
+    Data: Pointer;
+  end;
+var
+  Slot: TSlot absolute MAP.Pad1786;
+{$I-}
 begin
-end;""",
-            'shape only: 103 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)',
+ BlockWrite(PBinaryFile(P)^,PByte(Slot.Data)^,411);
+ BlockWrite(PBinaryFile(P)^,PByte(MAP.G6F24)^,136);
+ BlockWrite(PBinaryFile(P)^,MAP.G6F28,8);
+ BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[0],32);
+ BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$20],32);
+ BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$40],32);
+ BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$60],32);
+ BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$80],2);
+ BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$82],2);
+end;
+{$I+}""",
+            'candidate: nine native BlockWrite transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native',
         ),
         (
             'procedure Proc15_34AD(A0, A1: Word);',
