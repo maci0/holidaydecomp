@@ -300,6 +300,7 @@ end;
 { ADDRESS: MAIN 0x00080180 }
 procedure Proc8_0180;
 begin
+  Proc8_0F27(@PByte8(PPointer8(@MAP.Pad6600)^)^);
 end;
 
 { ADDRESS: MAIN 0x00080192 }
