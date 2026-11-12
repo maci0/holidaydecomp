@@ -475,3 +475,88 @@ The latest whole build produced bin/main/HOLIDAY.EXE through the locked regenera
 With STATUS artifacts regenerated locally, `make check` runs **133 tests**, with **seven failures and one skip**. An exact comparison of failure identifiers against the unchanged baseline receipt confirms all seven are pre-existing: the build-menu keyboard helper; TKompassform.FormKeyDown; TFernseher.FormHide; flag refresh 2:2ADE and 2:2AF5; and sound 20:2453 and 20:254F. No new failure remains. Receipt `.scratch/g01-final-check-verified.log` is compared with `.scratch/baseline-native.log`. The status regression also exposed a missing scope label when no build measurement exists; that label now renders in both branches and its regression passes.
 
 Ruff, all six project tests, metadata freshness (1304 identities), form freshness (23 layouts), documentation checks (27 pages) and whitespace checks pass. The procedure-specific byte-match tool tests and assertion receipts are recorded per body above. STATUS.md/status.json are restored before the final commit as requested; their integration regeneration remains deliberate. Gameplay and raw linked per-function equality were not verified.
+
+`uv run --frozen python tools/byte_match.py --target 24:0x04ed --source
+.scratch/probe04ed.pas --tag g04-04ed --call 'Run(nil,B);'`: complete candidate
+101 bytes, 37/37 normalized instructions, shape F1 1.00, raw prefix 10/101.
+Call operands differ; no raw-equality claim. Whole build and fifteen
+patch-generator tests pass. Metadata refreshed through its writer. Same
+reference SHA-256 as preceding receipts.
+
+### State-dependent square transfer, 24:05d6
+
+**Candidate, measured:** complete 144-byte extent, 52/52 normalized instructions
+(shape F1 1.00), raw prefix 10/144 in the Forms -$S- probe. Command:
+`uv run --frozen python tools/byte_match.py --target 24:0x05d6 --source
+.scratch/probe05D6.pas --tag g04-05d6 --call 'Run(nil,B);'`.
+The byte at +10f selects bitmap-reference pointers at +114 or +110, then the
+same VCL accessors and GDI BitBlt established for 011d/04ed are used.
+The native pushes +6 twice for width and height; source retains this square
+extent rather than substituting the +4 field. A packed local absolute view
+keeps its offsets, no storage allocation, and the far retf8 ABI. Whole build
+succeeds; fifteen patch-generator tests pass; metadata refreshed. Call operands
+remain different, so this is not raw equality. Same reference hash as above.
+
+### State-dependent rectangular transfer, 24:08cb
+
+**Candidate, measured:** same stock VCL/GDI call family as 05d6, but byte +0b
+selects bitmap-reference pointers +10/+0c, and transfer dimensions are +4/+6.
+The packed local absolute view keeps those distinct layouts separate. Native
+and candidate complete extents are 141 bytes / 52 normalized instructions;
+shape F1 1.00, raw prefix 10/141, Forms -$S-. Command: `uv run --frozen python
+tools/byte_match.py --target 24:0x08cb --source .scratch/probe08CB.pas --tag
+g04-08cb --call 'Run(nil,B);'`. Call operand differences remain; not raw equality.
+Whole build and fifteen patch-generator tests pass; metadata refreshed. Same
+reference SHA-256 as prior receipts.
+
+### Two-layer percentage transfer, 24:01dc
+
+**Candidate, measured:** complete native/candidate extents 198 bytes, 70/70
+normalized instructions, shape F1 1.00, raw prefix 10/198; Forms -$S- probe.
+Command: `uv run --frozen python tools/byte_match.py --target 24:0x01dc
+--source .scratch/probe01dc.pas --tag g04-01dc --call 'Run(nil,B);'`.
+The first layer is the 04ed rectangle transfer. The second bitmap-reference
+pointer at +0f supplies the overlay. Its width is the low signed word of
+`(LongInt(field+4) * LongInt(field+13)) div 100`. Native RTL 33:14a4 is the
+32-bit product and 33:14e1 is signed division; both CPU branches and the 8086
+fallback were read through their returns. The local absolute packed view keeps
++0b/+0f pointer-to-bitmap references and +13 LongInt; no new allocation.
+Stock VCL/GDI providers are the same established family. Whole build and fifteen
+patch-generator tests pass; metadata refreshed. Call operand differences
+remain; no raw equality is claimed. Same reference hash as preceding receipts.
+
+## 2026-11-12 - logical iterated NE segment bytes
+
+**Reproduced:** the native DGROUP (zero-based segment 34, flags $0D59) stores
+11,641 encoded bytes. Its repeated `(count:Word, size:Word, payload[size])`
+records expand to **19,074 logical initialized bytes**. Reading DS offsets
+against the encoded stream was wrong. `decompile.Image` now expands iterated
+segments once using the existing NeImage segment inventory. The pinned Rebrew
+`NeImage.seg_bytes` API explicitly returns physical bytes and is unchanged;
+file comparison and relocation-block positions retain physical file scope.
+The adapter rejects incomplete records and expansions beyond 64 KiB.
+
+`uv run --frozen python -m unittest discover -s tools -p
+'test_logical_segments.py'` passes both tests. The real-loader regression
+asserts physical 11641 versus logical 19074, the VMT header at DS:1492
+`0f 01 f1 fe 00 00 00 00`, and slot +8 at DS:149A, method offset $00B3.
+Before expansion DS:149A contains `0d 44`; after expansion it contains `b3 00`.
+A noniterated code segment is asserted unchanged; malformed payload/size tests
+exercise the validation. Reference SHA-256 is
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+
+Reran `tools/gen_data.py`, `tools/gen_pools.py`, `tools/gen_tables.py` with
+`uv run --frozen python`. Data changes from 23 chunks / 11641 bytes to 38 chunks /
+19074 bytes (the existing console chunk counter prints zero; counted through
+`gen_data.chunks`). Pools stay 113 chains / 5074 bytes; tables stay 0 / 0.
+Those generated asset-bearing outputs remain ignored. `./build.sh` succeeds:
+329216-byte EXE, 193696 bytes code, 36978 bytes data. Loader receipt is local
+`.scratch/logical-receipt.txt`; native test receipt `.scratch/native-logical-final.log`.
+
+Reran all five native test methods after the fresh build. Their seven failing
+subtests are exactly the unchanged baseline set: menu keyboard binding,
+Kompass key handler, Fernseher hide handler, flag refresh 2ade/2af5,
+volume/activation 2453/254f. **None now passes**, and none newly fails.
+The change fixes logical data interpretation; it does not fix those separate
+native reconstruction assertions. Existing allocation-policy interpretation
+is retained; no claim about the complete runtime heap/stack extent is added.
