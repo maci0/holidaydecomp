@@ -2203,3 +2203,33 @@ three complete price-ladder providers, multiply61/division46 controls and
 callee pop counts. Whole build succeeds and differs; all 58 focused checks
 pass. Import audit remains 225/241, no extras and the same sixteen missing.
 Shared action/UI providers remain incomplete; no linked/stored EXACT claim.
+
+## 2026-11-13: tile-kind replacement and capacity recalculation 20:0026
+
+Native 20:0x0026 (623 bytes, same reference hash/profile) removes animation
+kinds 77..80 for tile kind 111, or kind 65 for tile kinds 122/121, scanning
+slots 47 through signed HighMark17. It obtains the existing node pointer,
+fills the requested footprint's middle layer, changes the node kind, and
+recalculates capacity fields according to canonical Set1418/Set1438. For the
+first set, node amount +C is the signed minimum of rule capacity +6 and region
+LongInt +EE, then percent +15 becomes amount*100/capacity. The second set
+zeros those fields. Both display rectangles are refreshed afterward.
+
+The footprint counters and upper bounds are Bytes, including native truncation
+and wrap behavior; no coordinate or zero-capacity guard is added. Existing
+slot40 and set declarations are reused. Local packed views preserve node
+coordinates +3/+5, amount +C, percent +15, rule stride20, shape stride16 and
+the sixteen-byte frame. SEG15:169A's complete262-byte body establishes the
+AX:DX pointer result despite its procedure declaration; a local register
+bridge captures it without extra instructions. Region getter ABI was already
+read, and complete DARSTELL610/UEBERMAP48 bodies establish rectangle arguments
+and the final far receiver. No encoded DGROUP contents are interpreted.
+
+The isolated control measures 219/219 instructions, F1 1.00 and 623 bytes,
+no raw occurrence. `.scratch/check0026.py` verifies all non-address bytes,
+eight consistent roots, twelve call bindings, set32/minimum58 raw controls,
+animation657 outside addresses, multiply61/division46 and all getter/draw
+pop counts. Whole build succeeds and differs; all 58 focused checks pass.
+The preceding full133 run retains eight baseline failures and one skip.
+Node/region lookup and display providers remain incomplete; no linked or
+stored EXACT claim is made.

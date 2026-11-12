@@ -170,8 +170,87 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00140026 }
-procedure Proc20_0026;
+procedure Proc20_0026(Y, X: Word; Kind: Byte);
+type
+  TNode20 = packed record
+    Kind: Byte;
+    Pad1: array[0..1] of Byte;
+    X, Y: Word;
+    Pad7: array[0..4] of Byte;
+    Amount: LongInt;
+    Pad10: array[0..4] of Byte;
+    Percent: Byte;
+  end;
+  PNode20 = ^TNode20;
+  TRegion20 = packed record
+    Pad0: array[0..$ED] of Byte;
+    Available: LongInt;
+  end;
+  PRegion20 = ^TRegion20;
+  TRule20 = packed record
+    Pad0: array[0..5] of Byte;
+    Capacity: Integer;
+    Pad8: array[0..11] of Byte;
+  end;
+  TRules20 = array[0..255] of TRule20;
+  PRules20 = ^TRules20;
+  TShape20 = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Word;
+    PadA: array[0..5] of Byte;
+  end;
+  TShapes20 = array[0..255] of TShape20;
+  PShapes20 = ^TShapes20;
+var
+  Node: PNode20;
+  I, J: Byte;
+  Region: PRegion20;
+  K: Integer;
 begin
+  case Kind of
+    111:
+      for K := 47 to Integer(HighMark17) do
+        if MAP.PSlotArrF17(Slots)^[K].B17 in [77..80] then
+          ANIM.Proc17_2DF2(K);
+    122, 121:
+      for K := 47 to Integer(HighMark17) do
+        if MAP.PSlotArrF17(Slots)^[K].B17 in [65] then
+          ANIM.Proc17_2DF2(K);
+  end;
+  SEG15.Proc15_169A(Y, X);
+  asm
+    mov word ptr Node, ax
+    mov word ptr Node+2, dx
+  end;
+  for I := Byte(X) to Byte(PShapes20(Sel10Board)^[Kind].Width + X - 1) do
+    for J := Byte(Y) to Byte(PShapes20(Sel10Board)^[Kind].Height + Y - 1) do
+      MapTileMid^[I, J] := Kind;
+  Node^.Kind := Kind;
+  if Kind in DataVal.Set1418 then
+  begin
+    with Node^ do
+    begin
+      SCHLUSS.Proc13_2591(GFX.Proc6_1E62(X, Y));
+      asm
+        mov word ptr Region, ax
+        mov word ptr Region+2, dx
+      end;
+      Amount := GFX.Proc6_0F53(PRules20(G7372)^[Kind].Capacity, Region^.Available);
+      Percent := Amount * 100 div PRules20(G7372)^[Kind].Capacity;
+    end;
+  end
+  else if Kind in DataVal.Set1438 then
+  begin
+    with Node^ do
+    begin
+      Amount := 0;
+      Percent := 0;
+    end;
+  end;
+  DARSTELL.Proc10_21F9(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
+    PShapes20(Sel10Board)^[Kind].Height + Y - 1);
+  UEBERMAP.Proc23_1624(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
+    PShapes20(Sel10Board)^[Kind].Height + Y - 1, @PChar(G723A)^);
 end;
 {$F+}
 
