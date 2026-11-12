@@ -4,7 +4,7 @@
 
 ## Validation scope
 
-The source restoration was checked with the stock Delphi build (receipt in [status.json](../status.json)) and with an asset-free source checkout. Native tests cover selected keyboard/helper bindings, key/hide callback arguments, published field layouts, volume/import behavior and flag-refresh code. They do not establish complete gameplay.
+The source restoration was checked with the stock Delphi build (receipt in [status.json](../status.json)) and with an asset-free source checkout. Native tests cover selected keyboard/helper bindings, key/hide callback arguments, published field layouts, volume/import behavior and flag-refresh code; the [provenance ledger](provenance.md) records which of them currently fail. They do not establish complete gameplay.
 
 Form-source changes and address annotations must pass the current build and [form tests](../tools/test_form_sources.py). The standard Delphi scaffold is checked separately with `rebrew init --check`.
 

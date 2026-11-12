@@ -57,8 +57,6 @@ make check
 
 The tracked form model excludes binary artwork; `make forms` refreshes its DFM snapshots and the resource build encodes the same model. Extracted `DATAVAL.PAS`, `POOLS.PAS`, `TABLES.PAS`, raw reference form streams, `HOLIDAY.RES` and compiled executables stay local and ignored; [cleanup](docs/build.md#cleanup) lists what `make clean` keeps.
 
-The generator adds `{ ADDRESS: MAIN 0x... }` comments from managed bindings in [Delphi 1-compatible syntax](docs/codegen-patterns.md#comments-and-source-syntax).
-
 The current build does not execute synthetic reach/initialization fragments and is not a validated playable game. See the [build and runtime scope](docs/build.md#runtime-scope), [evidence rules](docs/evidence.md) and [current work](docs/TODO.md).
 
 `make status` refreshes source counts without building. The stored measurement is content overlap, **not a percentage decompiled**; [freshness](docs/measurement.md#freshness) says when it is retained. Per-function EXACT/RELOC verdicts remain unset until verified through the matching workflow.

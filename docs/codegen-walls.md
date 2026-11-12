@@ -11,6 +11,6 @@ A failed spelling rejects that spelling under those inputs. It does not prove th
 | Empty callback frame | An empty event body can lose the native reserved local | Retain the known local and prove the compiled callback extent |
 | Symbol retention | A correct-looking body disappears when unreachable | A documented reachability control, kept distinct from native roots |
 
-The old signature notebook explains why cleanup-size arity guesses and far-pointer guesses failed. Its current lessons are in [calling convention](calling-convention.md); its entire historical count table is not a present-day verdict.
+The old signature notebook (`docs/signature-recovery-codegen.md` in the [private archive](research-history.md#private-archive-lookup)) explains why cleanup-size arity guesses and far-pointer guesses failed. Its current lessons are in [calling convention](calling-convention.md); its entire historical count table is not a present-day verdict.
 
 Before broad sweeps, fix one compiler input at a time and preserve a successful control. Do not introduce assembly, postlink rewriting, copied function bytes, guessed types or changed masks to turn an unresolved candidate into an exact claim.
