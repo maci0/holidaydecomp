@@ -1044,7 +1044,13 @@ end;
 
 { ADDRESS: MAIN 0x0017200e }
 procedure Proc23_200E;
+var Src, Dest: Word;
 begin
+  Src := TBitmap(PPtr23(@MAP.Pad5FE4[$32])^).Canvas.Handle;
+  Dest := TImage(Obj.F184).Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, Word(Proc23_1E96(Obj)), $10, $13, Src, 0, $10, $008800C6);
+  WinProcs.BitBlt(Dest, 0, Word(Proc23_1E96(Obj)), $10, $13, Src, $10, $10, $00660046);
+  TImage(Obj.F184).Refresh;
 end;
 
 { ADDRESS: MAIN 0x001720a5 }

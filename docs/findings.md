@@ -233,3 +233,24 @@ actual generated mapper bodies and actual TOver23 layout. Both complete
 bytes each). Full build succeeds. Receipts: `.scratch/1f52-var-match.log`,
 `.scratch/1f52-test.log`, `.scratch/1f52-var-build.log`. No raw placement or
 runtime-provider verdict is claimed. Next: verify the runtime call bindings.
+
+## Overview vertical thumb renderer, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `23:0x200e`, complete
+151 bytes, draws the vertical thumb with two 16x19 BitBlt calls using ROPs
+`$008800c6/$00660046`, source y=16 and x=0/16. It obtains the destination
+from F184's canvas, uses 1e96 for y, and refreshes F184. The source reuses
+the existing bitmap-pointer view at `MAP.Pad5FE4[$32]` (code operand DS:6016)
+and the horizontal renderer's real VCL/GDI APIs; no storage is introduced.
+Reference hash matches the four-mode receipt above. No raw DGROUP contents
+were used to infer the bitmap object.
+
+`uv run --frozen python tools/byte_match.py --target 23:0x200e --source
+.scratch/RENDER.PAS --tag g02-200e --call 'Proc23_200E(ProbeObj);'` gives
+59/59 shapes, F1 1.00, prefix 6/151 and zero exact occurrences (`-$S-`).
+A complete assert-based comparison checks all 113 bytes outside exactly nine
+far-call operands and the one DS:6016 displacement. It passes; full build
+and source tests pass. Receipts: `.scratch/200e-match.log`,
+`.scratch/200e-assert.txt`, `.scratch/200e-build.log`. Excluded bindings and
+final placement still require raw-link proof. Next: verify bitmap ownership
+and all nine call targets against the linked image.

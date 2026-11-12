@@ -18800,10 +18800,8 @@ end;""",
         ),
         (
             'procedure Proc23_200E(var Obj: TOver23);',
-            """procedure Proc23_200E;
-begin
-end;""",
-            'shape only: 59 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s); retyped from two Words by native 23:0x200E retf 4 with les di, ptr [bp+6] receiver (20F2 caller pushes es:di), signature-only, body remains stub',
+            'procedure Proc23_200E;\nvar Src, Dest: Word;\nbegin\n  Src := TBitmap(PPtr23(@MAP.Pad5FE4[$32])^).Canvas.Handle;\n  Dest := TImage(Obj.F184).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, Word(Proc23_1E96(Obj)), $10, $13, Src, 0, $10, $008800C6);\n  WinProcs.BitBlt(Dest, 0, Word(Proc23_1E96(Obj)), $10, $13, Src, $10, $10, $00660046);\n  TImage(Obj.F184).Refresh;\nend;',
+            'native 23:200e: two 16x19 masked thumb blits from DS6016 at source y16; destination F184 canvas and vertical position 1e96; final Refresh; full 151-byte extent'
         ),
         ('procedure Proc23_20A5(var Obj: TOver23);', 'procedure Proc23_20A5;\nbegin\n  if Obj.F213 = 0 then\n    Proc23_31F8(Obj.F184, 7, Obj.F206, Obj)\n  else\n    Proc23_31F8(Obj.F184, 7, Obj.F20A, Obj);\nend;', 'native Proc23_20A5: frame, field offsets and complete-body codegen require private verification'),
         (
