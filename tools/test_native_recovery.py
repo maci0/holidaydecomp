@@ -155,7 +155,7 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
         interface, implementation = source.split('implementation', 1)
-        for offset in (0x108B, 0x1AE9, 0x2972, 0x2BDC, 0x2C5F, 0x2CEB, 0x2D80, 0x2E48, 0x2E89):
+        for offset in (0x108B, 0x1AE9, 0x2972, 0x2BDC, 0x2C5F, 0x2CEB, 0x2D80, 0x2E48, 0x2E89, 0x307A):
             with self.subTest(offset=hex(offset)):
                 tail = decompile.procedure_body(native.segments[6], functions[offset])[-1]
                 self.assertEqual((tail.mnemonic, tail.op_str), ('ret', {0x108B: '4', 0x1AE9: '0xe'}.get(offset, '')))

@@ -103,7 +103,6 @@ no independently bound native body and must not acquire an invented identity.
 | --- | ---: | --- |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
-| `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3974` | 398 | No strict NE callee identity for call at 6:397C (`0xffff, 0x24a0`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3C42` | 557 | No strict NE callee identity for call at 6:3C51 (`0x3c6a, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1183,4 +1182,16 @@ instruction shapes, F1 1.00, 17/438 common prefix and 0 exact
 occurrence(s) in the isolated probe. The strict assertion checks every byte except direct call operands, the two mapped root addresses and two separately content-checked filename addresses. It also checks the 83 non-address bytes of the actual stock integer reader and scanner. Receipt: `.scratch/2bfa-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2bfa-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `feb2ce6baf8a98b722c5602261cca640994784938fd476fe34a6780dab69df12`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore bitmap loading stages (2026-11-13)
+
+**Candidate:** GFX `6:307A`, complete 1643-byte / 658-instruction
+body. All 22 allocations, 22 filename literals and 21 progress updates retain native order, including the deliberate missing progress update before scronosu.BMP. Each compiled bitmap VMT is checked by class name and 22-byte instance size, all pointer high/low addresses remain paired, and every literal is content-checked. Standard TBitmap.Create also preserves all native MOV AL,1 allocation flags. The private near return is covered by the native calling-convention regression.
+`uv run --frozen python tools/byte_match.py --target 6:0x307a
+--source .scratch/g05-307a.pas --tag g05-307a` measures 658/658
+instruction shapes, F1 1.00, 11/1643 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/307a-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/307a-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `8e45bf33e1a5b1ad06143935873a5855e64d7a1c8fe38f03ec6496b96659b09b`.
 This is a candidate body, not raw linked equality.

@@ -5446,9 +5446,75 @@ end;""",
         (
             'procedure Proc6_307A;',
             """procedure Proc6_307A;
+type PString6 = ^String;
 begin
+  PPtr6(@MAP.Pad5FE4[$1E])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad6032[$C])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$2A])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$2E])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$26])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$22])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$36])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$3A])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$32])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$3E])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$42])^ := Pointer(Graphics.TBitmap.Create);
+  MAP.G602A := Pointer(Graphics.TBitmap.Create);
+  MAP.G602E := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad6032[$4])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad6032[$8])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$2])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$6])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$A])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$E])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$12])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$16])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$1A])^ := Pointer(Graphics.TBitmap.Create);
+  HIGHSCOR.Proc8_376E(9, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'second.bmp');
+  HIGHSCOR.Proc8_376E(11, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'auto.bmp');
+  HIGHSCOR.Proc8_376E(13, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'statusle.bmp');
+  HIGHSCOR.Proc8_376E(15, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'infolei.bmp');
+  HIGHSCOR.Proc8_376E(16, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$26])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'buttoff.bmp');
+  HIGHSCOR.Proc8_376E(18, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$22])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'button.bmp');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$36])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scronosu.BMP');
+  HIGHSCOR.Proc8_376E(20, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scroweos.BMP');
+  HIGHSCOR.Proc8_376E(22, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$32])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scroll1.BMP');
+  HIGHSCOR.Proc8_376E(24, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutno.BMP');
+  HIGHSCOR.Proc8_376E(25, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$42])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutsu.BMP');
+  HIGHSCOR.Proc8_376E(26, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(MAP.G602A).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutwe.BMP');
+  HIGHSCOR.Proc8_376E(27, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(MAP.G602E).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutos.BMP');
+  HIGHSCOR.Proc8_376E(28, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'groundan.BMP');
+  HIGHSCOR.Proc8_376E(30, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'granim2.BMP');
+  HIGHSCOR.Proc8_376E(33, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxPalm2.BMP');
+  HIGHSCOR.Proc8_376E(35, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxflug.BMP');
+  HIGHSCOR.Proc8_376E(37, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxgroun.BMP');
+  HIGHSCOR.Proc8_376E(40, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus1.BMP');
+  HIGHSCOR.Proc8_376E(42, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus6.BMP');
+  HIGHSCOR.Proc8_376E(45, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus5.BMP');
+  HIGHSCOR.Proc8_376E(47, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus9.BMP');
 end;""",
-            'shape only: 658 instructions, 109 call(s), absolute address means it is not expressible, near',
+            'hand-written: 22 native bitmap allocations, filenames and loading progress in original order; complete comparison in docs/findings.md, near',
         ),
         (
             'procedure Proc6_36E5;',
