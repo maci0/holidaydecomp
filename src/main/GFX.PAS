@@ -221,7 +221,7 @@ procedure Proc6_0357(A0, A1: Word);
 function Proc6_0382(P: PCur6): Byte;
 function Proc6_0397(P: PCur6): Byte;
 function Proc6_03AC(P: PCur6): Word;
-procedure Proc6_03C1(A0, A1, A2, A3: Word);
+procedure Proc6_03C1(var F: File; var P: TCur6);
 procedure Proc6_0413(A0, A1, A2, A3: Word);
 procedure Proc6_0465(A0: Word);
 function Proc6_04E3(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;
@@ -722,6 +722,11 @@ end;
 { ADDRESS: MAIN 0x000603c1 }
 procedure Proc6_03C1;
 begin
+  {$I-}
+  BlockWrite(F, P.B4, 1);
+  BlockWrite(F, P.B5, 1);
+  BlockWrite(F, P.W6, 2);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00060413 }

@@ -4377,11 +4377,16 @@ end;""",
             'hand-written: the +6 field getter (21 bytes, far retf 4, enter 2) -- the Word result moves through bp-2..bp-1 as `mov ax, es:[di+6]`, `mov [bp-2], ax`, `mov ax, [bp-2]`, the two-byte form of the spill the Byte pair keeps at bp-1; hand-written this round',
         ),
         (
-            'procedure Proc6_03C1(A0, A1, A2, A3: Word);',
+            'procedure Proc6_03C1(var F: File; var P: TCur6);',
             """procedure Proc6_03C1;
 begin
+  {$I-}
+  BlockWrite(F, P.B4, 1);
+  BlockWrite(F, P.B5, 1);
+  BlockWrite(F, P.W6, 2);
+  {$I+}
 end;""",
-            'shape only: 40 instructions, 3 call(s), pops 4 word(s)',
+            'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
             'procedure Proc6_0413(A0, A1, A2, A3: Word);',
