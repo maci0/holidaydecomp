@@ -6,7 +6,7 @@ The [form source index](../src/main/forms/README.md) is the canonical list of la
 
 `src/main/forms/layouts.json` is the editable model. It preserves component order, Delphi property wire types, geometry, short labels, font settings and event names. The `.DFM` files are generated readable Delphi text. Rebrew's codec encodes the same model into the local `HOLIDAY.RES` used by the build.
 
-All known form classes must occur exactly once. The model omits binary properties: the observed main-window `Icon.Data` payload was removed. The resource build also does not copy the original standalone application icon. External game bitmaps, movies and sound files are not part of these layouts.
+All known form classes must occur exactly once. The model omits binary properties: the observed main-window `Icon.Data` payload was removed. The resource build also does not copy the original standalone application icon ([freshness](measurement.md#freshness) covers the effect on overlap). External game bitmaps, movies and sound files are not part of these layouts.
 
 ## Edit and rebuild
 
@@ -31,4 +31,4 @@ The form index derives callback addresses from managed identities. Addresses ann
 
 ## Runtime appearance
 
-The deliberate icon omission changes resource bytes; [freshness](measurement.md#freshness) covers its effect on overlap. Layouts can be inspected without the game media, but a visually faithful, functioning UI still requires reconstructed behavior and appropriate local inputs.
+Layouts can be inspected without the game media, but a visually faithful, functioning UI still requires reconstructed behavior and appropriate local inputs.

@@ -4,7 +4,7 @@ These are project-specific mistakes to avoid. Tool behavior and durable state be
 
 ## Source and cleanup
 
-Generated reconstructed Pascal is tracked source: `.gitignore` and `make clean` must not touch it. [The regression test](../tools/test_project.py) checks that cleanup preserves Pascal, forms, metadata and the knowledge base.
+Generated reconstructed Pascal is tracked source: `.gitignore` and `make clean` must not touch it ([cleanup](build.md#cleanup) and its regression test).
 
 Do not confuse generated authored code with extracted media/resource bytes. The tracked form model is asset-free and used by the resource build; raw reference extraction goes to ignored build output.
 
@@ -12,7 +12,7 @@ Do not confuse generated authored code with extracted media/resource bytes. The 
 
 Test syntax on the actual toolchain; modern Delphi conventions cannot be assumed ([comment syntax](codegen-patterns.md#comments-and-source-syntax)). One-based NE segment numbers, zero-based analytical indices, file offsets and live selectors are different values ([native addresses](native-format.md#native-addresses)).
 
-Far-call segment words can be placeholders. Resolve fixups before naming a callee. A `retf 4` cleanup can describe one pointer, two words or a scalar; read the uses and callers.
+A `retf 4` cleanup can describe one pointer, two words or a scalar, and far-call segment words can be placeholders; see [calls and relocations](native-format.md#calls-and-relocations) and [frames and arguments](calling-convention.md#frames-and-arguments).
 
 ## Counting and matching
 

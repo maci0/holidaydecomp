@@ -57,7 +57,7 @@ Delphi 1 interface declarations are far in the measured families; a nearby `{$F-
 
 ## Inherited-object VMT probes (language mechanism only)
 
-A nonvirtual ancestor holding 9 data bytes places the VMT word at receiver+9; a compiled DCC1 probe (`mov di,es:[di+9]`) reproduces the native byte form at `4:0x32C0` exactly. Each preceding virtual method adds 4 bytes to the dispatch slot: first virtual `lcall [di+8]`, sixth virtual `lcall [di+0x1c]` = 8 + 5x4. Measured DCC1 slot step is 4. A minimal illustrative shape (scratch-only, not a native type claim) is:
+A nonvirtual ancestor holding 9 data bytes places the VMT word at receiver+9; a compiled DCC1 probe (`mov di,es:[di+9]`) reproduces the native byte form at `4:0x32C0` exactly. Each preceding virtual method adds 4 bytes to the dispatch slot: first virtual `lcall [di+8]`, sixth virtual `lcall [di+0x1c]` = 8 + 5x4. A minimal illustrative shape (scratch-only, not a native type claim) is:
 
 ```pascal
 TBase = object F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte; procedure InitBase; end;
@@ -69,6 +69,6 @@ end;
 
 That probe's packed record placed the derived object at +0x1DD (421+2+2+52=477) against target +0x1DB, and its push/field forms still differ; both remain open. Native type identity, ancestor and method names stay unknown. Method: single DCC1 compiles of minimal probe units, disassembled with capstone and Rebrew's NE loader; no raw game bytes cited.
 
-The reconstruction-only opaque view in the committed 4:0x32C0 source (receiver +0x1DB, VMT+9, slot +0x1C) was footprint-tested in standalone private Forms probes (compiler profile delphi-1.0, `-B -$S- -GS`), not in the committed HOLIDAY link. Without the view (FOOTKP) the probe totals 125234 bytes code / 3376 bytes data; with it (PROBEKP), 125292 / 3376, so the view adds 58 bytes of code and no data. DGROUP is byte-identical in both (2402 bytes on disk, 3376 bytes minalloc, 88 fixups), and the named receiver offsets are unchanged. The receipt was ignored scratch output (`.scratch/micro-10/probes/vmtfootprint/RECEIPT.txt`) that `make clean` deletes; treat these figures as a historical observation until the probe is rerun.
+The reconstruction-only opaque view in the committed 4:0x32C0 source (receiver +0x1DB, VMT+9, slot +0x1C) was footprint-tested in standalone private Forms probes (compiler profile delphi-1.0, `-B -$S- -GS`), not in the committed HOLIDAY link. Without the view the probe totals 125234 bytes code / 3376 bytes data; with it, 125292 / 3376, so the view adds 58 bytes of code and no data. DGROUP is byte-identical in both (2402 bytes on disk, 3376 bytes minalloc, 88 fixups), and the named receiver offsets are unchanged. The receipt was ignored scratch output (`.scratch/micro-10/probes/vmtfootprint/RECEIPT.txt`) that `make clean` deletes; treat these figures as a historical observation until the probe is rerun.
 
-The zero-DGROUP result covers only this non-allocating instance-view spelling in standalone probes. It does not generalize to all virtual types (Forms/TForm VMT lives in library data), claims no original VMT identity or extent, and is not committed HOLIDAY link proof: the Far22C6 operand stays unresolved (`lcall 0,0xFFFF`) in the probe.
+The unchanged-DGROUP result covers only this non-allocating instance-view spelling in standalone probes. It does not generalize to all virtual types (Forms/TForm VMT lives in library data), claims no original VMT identity or extent, and is not committed HOLIDAY link proof: the Far22C6 operand stays unresolved (`lcall 0,0xFFFF`) in the probe.

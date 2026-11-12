@@ -28,7 +28,7 @@ make check
 uv run --frozen rebrew init --check
 ```
 
-`make check` includes the knowledge-base check. These run on an asset-free checkout. Native integration checks skip if their reference/build inputs are absent. A green source-only run does not establish native execution or byte equality.
+These run on an asset-free checkout. Native integration checks skip if their reference/build inputs are absent. A green source-only run does not establish native execution or byte equality.
 
 ## Whole-program reconstruction
 
@@ -55,8 +55,8 @@ The wrapper treats a differing image as a comparison result; read its output. A 
 
 ## Runtime scope
 
-The tree is a research build, not a validated playable game. It contains empty callbacks. Synthetic retention fragments are not executed: `CallersInit` fragments are omitted at unit initialization (only a comment remains) and `ReachMore` is not called at program startup. Do not reintroduce them into game units or startup; measurement probes belong in private compile-only test artifacts, not the tracked program. [REACH.PAS](../src/main/REACH.PAS) bodies remain unexecuted candidates, not established original startup behavior. Validate the genuine `HOLIDAY.DPR` initialization before attempting runtime validation; [remaining work](TODO.md) owns the follow-up.
+The tree is a research build, not a validated playable game. It contains empty callbacks. Synthetic retention fragments are not executed: `CallersInit` fragments are omitted at unit initialization (only a comment remains) and `ReachMore` is not called at program startup. Do not reintroduce them into game units or startup; measurement probes belong in private compile-only test artifacts, not the tracked program. [REACH.PAS](../src/main/REACH.PAS) bodies remain unexecuted candidates, not established original startup behavior. [Remaining work](TODO.md) owns validating the genuine `HOLIDAY.DPR` initialization before runtime validation.
 
 ## Cleanup
 
-`make clean` removes compiled output (`build`, `bin`, `output`, `dist`), caches (`.rebrew`, ruff, pytest, `__pycache__`), ignored `.scratch/` experiments, extracted data units and `HOLIDAY.RES`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. Source cleanup has a regression check in [test_project.py](../tools/test_project.py).
+`make clean` removes compiled output (`build`, `bin`, `output`, `dist`), caches (`.rebrew`, ruff, pytest, `__pycache__`), ignored `.scratch/` experiments, extracted data units, `HOLIDAY.RES` and the generator manifest `src/main/.gen_tree_files`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. [test_project.py](../tools/test_project.py) checks that it keeps Pascal, form sources, `rebrew-functions.toml` and `STATUS.md` and removes extracted data units, `build/` and `.scratch/`.

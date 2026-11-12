@@ -20,9 +20,9 @@ The receipt also records same-offset bytes and complete-file equality. These are
 
 ## Freshness
 
-`make status-measure` reads the local original and rebuilt images and records their hashes plus the source/build-input fingerprint. `make status` retains that receipt only if the fingerprint still agrees. Native inputs are absent in an asset-free clone, so `make status` there can check the recorded source fingerprint and document consistency, not rerun the binary measurement.
+`make status-measure` reads the local original and rebuilt images and records their hashes plus the current source/build-input fingerprint. It does not check that the executable was built from those sources; run `make build` successfully before measuring. `make status` retains that receipt only if the fingerprint still agrees. Native inputs are absent in an asset-free clone, so `make status` there can check the recorded source fingerprint and document consistency, not rerun the binary measurement.
 
-Resource-source changes, including removal of the original icon, legitimately change overlap. Never restore excluded image bytes or alter comparison masks just to recover an old headline.
+Resource-source changes, including removal of the original icon, change overlap. Never restore excluded image bytes or alter comparison masks just to recover an old headline.
 
 ## Native scope
 

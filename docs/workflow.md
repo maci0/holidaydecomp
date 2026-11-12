@@ -30,7 +30,7 @@ make docs-check
 
 Read the installed command's `--help` before combining flags. The [packaged workflow skill](../.agents/skills/rebrew-workflow/SKILL.md) and [tool selection](../.agents/skills/rebrew-workflow/references/tool-selection.md) describe public CLI/API ownership.
 
-This target compiles a complete Delphi project. Do not assume the C/COFF per-function skeleton and linking recipes apply to it. `rebrew build layout` is currently PE-only and reports no PE signature for this executable; the [NE layout notes](../layout/main/README.md) record the appropriate convention.
+[Build](build.md#whole-program-reconstruction) owns the whole-program convention; the C/COFF per-function skeleton and linking recipes do not apply. `rebrew build layout` is PE-only and rejects this NE executable; the [NE layout notes](../layout/main/README.md) record the convention.
 
 ## Edits and locking
 

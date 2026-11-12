@@ -1,6 +1,6 @@
 # Data ownership and record views
 
-The [data registry](../rebrew-data.toml) currently has no verified global ownership rows. [Current work](TODO.md) owns that migration. Names in Pascal and old notebooks are working identities, not automatically reviewed storage contracts.
+The [data registry](../rebrew-data.toml) has no rows. [Current work](TODO.md) owns that migration. Names in Pascal and old notebooks are working identities, not automatically reviewed storage contracts.
 
 ## Storage versus views
 
