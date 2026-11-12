@@ -1238,8 +1238,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00172971 }
-procedure Proc23_2971(A0: Pointer);
+procedure Proc23_2971;
 begin
+  TUebersichtsmap2(G723A).WOScrolltimer.Tag := 0;
+  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := False;
+  G0056 := 1;
 end;
 
 procedure Proc23_29A2;

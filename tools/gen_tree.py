@@ -18941,10 +18941,8 @@ end;""",
         ),
                 (
             'procedure Proc23_2971(A0: Pointer);',
-            """procedure Proc23_2971(A0: Pointer);
-begin
-end;""",
-            'shape only: 16 instructions, 1 call(s), far retf 4 with no parameter read - an unused Pointer, round 605 signature reading (retyping only; 2E99 pushes Self; round seg23)',
+            'procedure Proc23_2971;\nbegin\n  TUebersichtsmap2(G723A).WOScrolltimer.Tag := 0;\n  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := False;\n  G0056 := 1;\nend;',
+            'native 23:2971: global G723A receiver +194, LongInt Tag at +0c, Boolean setter 27:123d, G0056 store; unused receiver parameter retained'
         ),
         (
             'procedure Proc23_29A2;',

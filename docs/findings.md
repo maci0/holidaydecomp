@@ -352,3 +352,54 @@ consistent. The Enabled setter proof above applies. Full build/source
 checks pass. Receipts: `.scratch/293e-match.log`, `.scratch/293e-assert.txt`,
 `.scratch/293e-build.log`. Reference hash is unchanged. Next: raw-link
 verification of the two named globals and the Enabled provider.
+
+## Object direction table and iterated data, 2026-11-12
+
+**Observation:** native near helpers `19:0217` (172 bytes) and `19:02c3`
+(148 bytes) both take a signed direction at `[bp+6]` and slot index at
+`[bp+4]`, return a Boolean through local byte -1/AL, and clean up four bytes.
+For directions 0..7, they add the two words from DS:`3660/3662 + 4*direction`
+to the slot's first two coordinates. Invalid directions invoke 17:2df2 and
+return False. The first helper additionally consults 0:3d54.
+
+All immediate callees were read completely: 0:3e0d, 0:3e8d and 0:3dc9 are
+68-byte bounded byte-grid readers; 0:3d54 is the 74-byte indexed grid reader;
+17:2df2 is the 657-byte slot-removal procedure with a two-byte argument.
+Their signatures are resolved. Receipts: `.scratch/19-0217.asm`,
+`.scratch/19-02C3.asm`, `.scratch/0-3E0D-callee.asm`,
+`.scratch/0-3E8D-callee.asm`, `.scratch/0-3DC9-callee.asm`,
+`.scratch/0-3D54-callee.asm`, `.scratch/17-2DF2-callee.asm`.
+
+The outstanding integration dependency is the table's initialized storage:
+the current loader exposes only 11,641 encoded bytes for segment 34, below
+the table's logical end 13,952. Neither the generated Pascal nor
+`rebrew data list --json` has a Data3600/3660 backing declaration. The
+coordinator reported that segment 34 is iterated data and assigned its
+expansion fix to G04. No direction values or VMT identities were inferred
+from the unexpanded bytes; no replacement storage or copied data was added.
+Reference SHA-256 remains the four-mode receipt's value. Next: after that
+fix is integrated, generate the local logical data model, bind the complete
+32-byte table view, then compile the two near Boolean helpers. This is an
+external data-model dependency, not an unresolved callee-signature claim.
+
+## Overview horizontal timer stop, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `23:0x2971`, complete
+49 bytes, clears WOScrolltimer.Tag, disables that timer and sets G0056 to 1.
+Its unused Pointer parameter and four-byte cleanup are retained. Command:
+`uv run --frozen python tools/byte_match.py --target 23:0x2971 --source
+.scratch/WTIMSTOP.PAS --tag g02-2971 --call 'Proc23_2971(nil);'`.
+It measures 16/16 shapes, F1 1.00, prefix 5/49 and zero raw occurrences
+(`-$S-`). All 39 bytes outside the call operand and three named global
+displacements agree, with a consistent repeated G723A binding.
+
+`test_overview_timers.py` compiles all four actual generated bodies with the
+actual form's timer-field declarations. It checks every non-binding byte,
+consistent global rebasing, and traces each Enabled call to the actual
+33-byte setter, comparing its 29 non-call bytes with native 27:123d. All
+four subtests pass. Full build and source checks pass. Receipts:
+`.scratch/2971-match.log`, `.scratch/2971-assert.txt`,
+`.scratch/2971-build.log`, `.scratch/timer-tests.log`. Reference hash is
+unchanged. Final global placement, nested UpdateTimer binding and raw-link
+equality remain open. Next: verify these bindings after expanded DGROUP
+integration. Isolated probes establish no application linkage by themselves.
