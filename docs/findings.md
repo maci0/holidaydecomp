@@ -1119,3 +1119,31 @@ immutable compiled function inventory once per fixture. Receipts:
 This supersedes the earlier Pad1751 offset interpretation; its old masked
 comparison alone did not establish correct storage identity. Final linked
 placement and the separate early-data gate binding remain unverified.
+
+## MIDI volume scaling, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x35f0`, 142
+bytes, stores its LongInt input at 6330, evaluates the three native multiply
+operations for `value*655 + (value*655)*65536`, stores the result at 6f00,
+and calls MIDI output volume for the player's DeviceID and DeviceID+1.
+Both status results go to the native unused word local. Input is not clamped;
+32-bit wrapping, evaluation order and four-byte cleanup are preserved.
+The existing OPTION caller and LongInt ABI remain unchanged.
+
+Local views reuse the four-byte P6330 owner and the complete 26-byte
+Pad1751 owner. The scaled value occupies its final four bytes (+22), ending
+exactly at G6F04, as independently checked by the boundary probe. All repeated
+low/high/global references must retain consistent bindings. No storage or MAP
+declaration changed.
+
+An initial waveOut spelling matched masked instruction bytes but imported
+MMSYSTEM ordinal 416. The native chains specify ordinal 212; midiOutSetVolume
+produces the required two imports. The persistent regression checks both
+native and compiled import chains. All 94 bytes outside five call operands
+and fourteen global displacements agree. All three compiled multiply targets
+share one entry matching 59/61 bytes outside its CPU-cell displacement.
+
+The actual generated-body regression passes (3.430s), and full build passes.
+Receipts: `.scratch/35f0-midi-proof.log`, `.scratch/35f0-generated-test.log`,
+`.scratch/35f0-build.log`. Reference hash is unchanged. Final placement, player
+setup and actual audio-device behavior remain unverified.

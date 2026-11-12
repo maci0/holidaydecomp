@@ -2489,11 +2489,9 @@ end;""",
             'shape only: 160 instructions, 13 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc3_35F0(A0: LongInt);',
-            """procedure Proc3_35F0;
-begin
-end;""",
-            'shape only: 44 instructions, 5 call(s), absolute address means it is not expressible, LongInt ABI per native enter 2 mov ax,dx from bp+6/bp+8 to MAP.P6330 and 0x28F long multiplies, callers seg12:0x04f0 and seg2:0x282c push high then low word'
+            'procedure Proc3_35F0(Value: LongInt);',
+            'procedure Proc3_35F0(Value: LongInt);\ntype\n  TScaleView3 = packed record\n    Pad00: array[0..21] of Byte;\n    Value: LongInt;\n  end;\nvar\n  Status: Word;\n  Volume: LongInt absolute MAP.P6330;\n  Scale: TScaleView3 absolute MAP.Pad1751;\nbegin\n  Volume := Value;\n  Scale.Value := Volume * $028F + (Volume * $028F) * $10000;\n  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.P6456).MusikMediaPlayer.DeviceID, Scale.Value);\n  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.P6456).MusikMediaPlayer.DeviceID + 1, Scale.Value);\nend;',
+            'native 3:35f0: store LongInt input6330, scale655 stereo expression with three multiplies, store6f00 in aligned Pad1751 final4bytes, MIDI volume212 for player DeviceID andID+1; complete142-byte extent'
         ),
         (
             'procedure Proc3_367E;',
@@ -20938,7 +20936,7 @@ def main() -> int:
         if index == 23 and "DataVal" not in sibling:
             sibling.append("DataVal")
         if index == 3:
-            sibling.extend(["WinProcs", "WinTypes", "THINTERG"])
+            sibling.extend(["WinProcs", "WinTypes", "THINTERG", "MMSystem"])
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
 

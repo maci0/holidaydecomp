@@ -89,7 +89,7 @@ procedure Proc3_3203(var Obj: TBuildHit3);
 procedure Proc3_3290(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_3350(A0, A1, A2, A3: Word);
 procedure Proc3_34A0(A0, A1, A2, A3: Word);
-procedure Proc3_35F0(A0: LongInt);
+procedure Proc3_35F0(Value: LongInt);
 procedure Proc3_367E;
 procedure Proc3_37DE;
 procedure Proc3_3814;
@@ -127,7 +127,7 @@ type
 
 implementation
 
-uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, THINTERG;
+uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, THINTERG, MMSystem;
 
 { ADDRESS: MAIN 0x0003015f }
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
@@ -372,8 +372,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000335f0 }
-procedure Proc3_35F0;
+procedure Proc3_35F0(Value: LongInt);
+type
+  TScaleView3 = packed record
+    Pad00: array[0..21] of Byte;
+    Value: LongInt;
+  end;
+var
+  Status: Word;
+  Volume: LongInt absolute MAP.P6330;
+  Scale: TScaleView3 absolute MAP.Pad1751;
 begin
+  Volume := Value;
+  Scale.Value := Volume * $028F + (Volume * $028F) * $10000;
+  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.P6456).MusikMediaPlayer.DeviceID, Scale.Value);
+  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.P6456).MusikMediaPlayer.DeviceID + 1, Scale.Value);
 end;
 
 { ADDRESS: MAIN 0x0003367e }
