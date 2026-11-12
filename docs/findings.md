@@ -531,3 +531,17 @@ observed data operands and calls agree. An earlier control exposed Recount
 in its interface and emitted a far call (305 bytes); it was rejected.
 Whole build and nine focused tests pass. No raw match or startup execution
 is claimed.
+
+### SCHLUSS parent removal and map renumbering
+
+`13:$2A2B` removes the last parent directly, handles the second-last parent
+by splicing its node, and otherwise moves the old head into the removed ID's
+position. It rewrites the 126-by-251 Word map from the old maximum ID to the
+removed ID, then decrements W552C. Four pointer locals and two Word indices
+preserve the native frame. No nested list cleanup is added to the native frees.
+
+The complete control emits 399 bytes/118 instructions, shape F1 1.00,
+5/399 raw prefix, zero raw matches. All 343 bytes outside observed call and
+absolute-data operands agree, including branch directions, node offsets,
+map stride and loop bounds. Whole build and nine focused tests pass.
+This is a candidate, with normal execution and raw layout still unverified.

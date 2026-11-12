@@ -10165,10 +10165,47 @@ end;""",
         ),
         (
             'procedure Proc13_2A2B(A0: Word);',
-            """procedure Proc13_2A2B;
+            """procedure Proc13_2A2B(A0: Word);
+var
+  Head: PChain364_13 absolute MAP.W6F0C;
+  Node, Prev, Next, Held: PChain364_13;
+  I, J: Word;
 begin
+  if MAP.W552C = A0 then
+  begin
+    Node := Head^.Next;
+    FreeMem(Head, $364);
+    Head := Node;
+  end
+  else
+  begin
+    if A0 + 1 = MAP.W552C then
+    begin
+      Node := Head^.Next;
+      Head^.Next := Node^.Next;
+      FreeMem(Node, $364);
+      Head^.F0 := A0;
+    end
+    else
+    begin
+      Prev := Proc13_2591(A0 + 1);
+      Node := Prev^.Next;
+      Next := Node^.Next;
+      Held := Head^.Next;
+      Prev^.Next := Head;
+      Head^.Next := Next;
+      Head := Held;
+      FreeMem(Node, $364);
+      Prev^.Next^.F0 := A0;
+    end;
+    for I := 0 to 125 do
+      for J := 0 to 250 do
+        if MAP.HalfMap^[I, J] = MAP.W552C then
+          MAP.HalfMap^[I, J] := A0;
+  end;
+  Dec(MAP.W552C);
 end;""",
-            'shape only: 118 instructions, 4 call(s), absolute address means it is not expressible, pops 1 word(s)',
+            'candidate: remove one parent node, splice the old head into the vacated ID when needed, relabel the 126-by-251 Word map, decrement count',
         ),
         (
             'procedure Proc13_2BBA;',

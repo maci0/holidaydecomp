@@ -659,8 +659,45 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2a2b }
-procedure Proc13_2A2B;
+procedure Proc13_2A2B(A0: Word);
+var
+  Head: PChain364_13 absolute MAP.W6F0C;
+  Node, Prev, Next, Held: PChain364_13;
+  I, J: Word;
 begin
+  if MAP.W552C = A0 then
+  begin
+    Node := Head^.Next;
+    FreeMem(Head, $364);
+    Head := Node;
+  end
+  else
+  begin
+    if A0 + 1 = MAP.W552C then
+    begin
+      Node := Head^.Next;
+      Head^.Next := Node^.Next;
+      FreeMem(Node, $364);
+      Head^.F0 := A0;
+    end
+    else
+    begin
+      Prev := Proc13_2591(A0 + 1);
+      Node := Prev^.Next;
+      Next := Node^.Next;
+      Held := Head^.Next;
+      Prev^.Next := Head;
+      Head^.Next := Next;
+      Head := Held;
+      FreeMem(Node, $364);
+      Prev^.Next^.F0 := A0;
+    end;
+    for I := 0 to 125 do
+      for J := 0 to 250 do
+        if MAP.HalfMap^[I, J] = MAP.W552C then
+          MAP.HalfMap^[I, J] := A0;
+  end;
+  Dec(MAP.W552C);
 end;
 
 { ADDRESS: MAIN 0x000d2bba }
