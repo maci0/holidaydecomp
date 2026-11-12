@@ -10575,13 +10575,8 @@ end;""",
         ),
 
 
-        (
-            'procedure Far26A6(A0: Pointer; A1: Word);',
-            """procedure Far26A6(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x26a6 (round 770, word1 is the offset)',
-        ),
+
+
         (
             'function Proc13_2591(A0: Word): PChain364_13;',
             """function Proc13_2591(A0: Word): PChain364_13;

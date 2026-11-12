@@ -120,7 +120,6 @@ procedure Proc13_2479;
 procedure Proc13_24BD;
 procedure Proc13_2501(var Head: PNode13);
 procedure Proc13_2549(var Head: PNode13);
-procedure Far26A6(A0: Pointer; A1: Word);
 function Proc13_2591(A0: Word): PChain364_13;
 function Proc13_2698: Word;
 function Proc13_27A5(Target, Source: Word): Word;
@@ -1106,10 +1105,6 @@ begin
     FreeMem(Head, 8);
     Head := Next;
   end;
-end;
-
-procedure Far26A6(A0: Pointer; A1: Word);
-begin
 end;
 
 { ADDRESS: MAIN 0x000d2591 }
