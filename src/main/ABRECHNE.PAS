@@ -928,8 +928,91 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00014f64 }
 procedure Proc1_4F64;
+type
+  TAccount1=packed record
+    Data:GELD.TRec300;
+  end;
+  PAccount1=^TAccount1;
+  PExpiry1=^TExpiry1;
+  TExpiry1=packed record
+    Kind:Byte;
+    Pad1:array[0..1]of Byte;
+    X,Y:Integer;
+    State:Byte;
+    Next:PExpiry1;
+  end;
+  TPeriods1=packed record
+    Pad0:array[0..$68]of Byte;
+    Values:array[0..0]of Byte;
+  end;
+  TBalance1=packed record
+    Pad0:array[0..$B]of Byte;
+    Value:LongInt;
+  end;
+{$F+}
+  TApply1=procedure(Amount:LongInt;Owner:Byte);
+{$F-}
+  TApplyView1=record
+    case Boolean of
+      False:(Address:Pointer);
+      True:(Invoke:TApply1);
+  end;
+const
+  Apply:TApplyView1=(Address:@SEG15.Proc15_01E7);
+var
+  Reserved:Word;
+  Periods:TPeriods1 absolute DataVal.PadData1200_00CA;
+  Option:Word absolute DataVal.Data0000_008C;
+  Balance:TBalance1 absolute Pad64C2;
+  CursorA:PExpiry1 absolute G4C8A;
+  CursorB:PExpiry1 absolute G4C8E;
+  RootA:PExpiry1 absolute W6F10;
+  RootB:PExpiry1 absolute W6F14;
 begin
+  with PAccount1(G6F04)^ do
+  begin
+    GELD.Proc14_269D(GELD.PFar14L(@Data));
+    if DataVal.Pair0060[4]<>0 then GELD.Proc14_2B11(1,Data);
+  end;
+  CursorA:=RootA;
+  while CursorA<>nil do
+  begin
+    with CursorA^ do
+      if (Periods.Values[G5514^[X,Y]]>0) and
+        (Integer(Proc6_03AC(@PCur6(G65D6)^)) mod Periods.Values[G5514^[X,Y]]=0) then
+      begin
+        if G5514^[X,Y]=1 then
+        begin
+          Apply.Invoke(-Proc1_0660(Kind,State),G5514^[X,Y]);
+          GELD.Proc14_1419($6A,-Proc1_0660(Kind,State),@GELD.PFar14L(G6F04)^);
+        end;
+        State:=$7F;
+      end;
+    CursorA:=CursorA^.Next;
+  end;
+  CursorB:=RootB;
+  while CursorB<>nil do
+  begin
+    with CursorB^ do
+      if (Periods.Values[G5514^[X,Y]]>0) and
+        (Integer(Proc6_03AC(@PCur6(G65D6)^)) mod Periods.Values[G5514^[X,Y]]=0) then
+      begin
+        if G5514^[X,Y]=1 then
+        begin
+          Apply.Invoke(-Proc1_0660(Kind,State),G5514^[X,Y]);
+          GELD.Proc14_1419($6A,-Proc1_0660(Kind,State),@GELD.PFar14L(G6F04)^);
+        end;
+        State:=$7F;
+      end;
+    CursorB:=CursorB^.Next;
+  end;
+  case Option of
+    0:Balance.Value:=Balance.Value+100000;
+    1:Balance.Value:=Balance.Value+50000;
+    2:Balance.Value:=Balance.Value+10000;
+  end;
 end;
+
 {$F+}
 
 {$F-}

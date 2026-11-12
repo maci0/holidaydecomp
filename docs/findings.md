@@ -1850,3 +1850,31 @@ The checker now distinguishes register-based virtual calls from absolute
 DS references: their slot displacements are never masked as globals.
 A negative control changes native slot0C to14 and must reject the body.
 All71 lane checks pass in four independent groups (68.824 seconds).
+
+## 2026-11-13 - accounting owner-period expiry
+
+ABRECHNE1:4F64 now emits684 versus native686 bytes, preserving frame6,
+two global cursor loops, signed year modulo, owner1 negative cost transfers,
+state127 updates and option0/1/2 reserve additions100000/50000/10000.
+The node fields are Kind0, signed coordinates3/5, State7 and next pointer8.
+Cursor advancement reloads the global after callbacks as the native does.
+
+Own-body evidence resolves GELD14:269D112/ret4,2B1141/ret6,141957/ret10
+and SEG15:01E7639/ret6; expanded selector fixups bind all twelve calls.
+The existing SEG15 declaration is viewed as LongInt amount plus Byte owner
+through a static typed constant. Its two four-byte indirect calls replace
+five-byte direct calls, explaining the entire two-byte code reduction;
+the pointer contributes four support-data bytes. No new native global is
+allocated for any data view. Full checks bind all callees and51 native DS
+operand sites in both contexts, and compare the complete body with the
+explicit call/branch rebases. CLI agrees235/237 shapes, F1 .99. Calling
+conventions and the calendar caller checks pass; whole build succeeds.
+No raw linked equality or new byte verdict is claimed.
+
+The period Byte table at logical DS1333 is a view at offset69 in existing
+DataVal.PadData1200_00CA. Logical owners0..8 contain0,0,1,1,1,1,1,1,1;
+the current encoded-source owner instead contains29,1,176,36,157,22,184,36,26.
+This is the shared iterated-DGROUP initialization gap, not an unknown type
+or missing allocation. The procedure reads the canonical owner faithfully;
+it does not replace the data or force assumed constants. Whole-game initial
+period behavior remains dependent on the loader/data fix owned elsewhere.
