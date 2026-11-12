@@ -165,6 +165,14 @@ type
   TCurrentStats14 = packed record Pad: array[0..$190] of Byte; Values: TAccountValues14; end;
   PCurrentStats14 = ^TCurrentStats14;
 
+  TFinanceHistory14 = packed record
+    Rows: array[0..119, 1..8] of LongInt;
+    MaxValue, MinValue: LongInt;
+    Count, First: Byte;
+  end;
+  TFinanceHistories14 = array[2..5] of TFinanceHistory14;
+  PFinanceHistories14 = ^TFinanceHistories14;
+
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 procedure Proc14_01E8(A0, A1: Word);
 procedure Proc14_01FC(P: Pointer);
@@ -849,7 +857,64 @@ end;
 
 { ADDRESS: MAIN 0x000e16b7 }
 procedure Proc14_16B7(var A0: TRec300);
+type
+  PRec1345 = ^TRec1345;
+  TGraphColors14 = array[-3..8] of Byte;
+  TCalendar14 = GFX.TCell6;
+  PCalendar14 = ^TCalendar14;
+  TGraphLabels14 = array[0..5] of String; PGraphLabels14 = ^TGraphLabels14;
+const
+  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory14) = $F0A);
+  HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistories14) = $3C28);
+var
+  Scale, Origin, Span, Bottom, Top: Double;
+  Width, Series, Sample: LongInt;
+  Colors: TGraphColors14 absolute DataVal.Pair0070;
 begin
+  case A0.F188 of
+    2..5:
+      with PFinanceHistories14(PRec1345(@A0)^.Ptr24B)^[ShortInt(A0.F188)] do
+      begin
+        Span := MaxValue div 2 - MinValue div 2;
+        if Span <> 0 then
+        begin
+          Bottom := Integer(PRec0DEA(@A0)^.Items^[111].W6) - 1;
+          Top := Integer(PRec0DEA(@A0)^.Items^[111].W2);
+          Scale := (Top - Bottom) / Span / 2;
+          Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
+          Width := Integer(PRec0DEA(@A0)^.Items^[111].W4) - 1 - Integer(PRec0DEA(@A0)^.Items^[111].W0);
+          for Series := DataVal.Data1400[$79] downto 1 do
+            for Sample := 1 to Count - 1 do
+              Proc14_151B(Colors[Series],
+                Integer(PRec0DEA(@A0)^.Items^[111].W0) + (Sample - 1) * Width div (Count - 1),
+                Round(Rows[(First + Sample - 1) mod 120, Series] * Scale + Origin),
+                Integer(PRec0DEA(@A0)^.Items^[111].W0) + Sample * Width div (Count - 1),
+                Round(Rows[(First + Sample) mod 120, Series] * Scale + Origin),
+                PFar14(@A0)^);
+        end;
+        Proc14_0DEA($74, 2, GFX.Proc6_0263(120, PCalendar14(MAP.G65D6)^) + ' ' +
+          GFX.Proc6_02EF(10, GFX.PCur6(MAP.G65D6)^), PRec0DEA(@A0)^);
+        Proc14_0DEA($75, 0, GFX.Proc6_032C(PCalendar14(MAP.G65D6)^) + ' ' +
+          GFX.Proc6_0357(GFX.PCur6(MAP.G65D6)^), PRec0DEA(@A0)^);
+        case A0.F188 of
+          2, 3:
+          begin
+            Proc14_0DEA($71, 2, GFX.Proc6_11A0(MaxValue) + '_' +
+              PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+            Proc14_0DEA($72, 2, GFX.Proc6_11A0((MaxValue + MinValue) div 2) + '_' +
+              PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+            Proc14_0DEA($73, 2, GFX.Proc6_11A0(MinValue) + '_' +
+              PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+          end;
+          4, 5:
+          begin
+            Proc14_0DEA($71, 0, IntToStr(MaxValue), PRec0DEA(@A0)^);
+            Proc14_0DEA($72, 0, IntToStr((MaxValue + MinValue) div 2), PRec0DEA(@A0)^);
+            Proc14_0DEA($73, 0, IntToStr(MinValue), PRec0DEA(@A0)^);
+          end;
+        end;
+      end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e1ba5 }

@@ -1767,3 +1767,30 @@ Native and candidate140 bytes/55 instructions;55 shapes agree, F1 1.00,
 (`.scratch/0263-build.txt`, `.scratch/0263-tests.txt`). The corrected hidden
 result and RETF8 remove a real caller stack mismatch; no raw-link match is
 claimed.
+
+## G05 finance history graph and complete heap layout (2026-11-13)
+
+GELD14:16B7 now draws modes2..5 using four F0A-byte history blocks. Each
+contains120 rows of eight LongInts, Max/Min atF00/F04 and Count/First atF08/F09.
+Initializer14:2E6C explicitly allocates3C28 bytes into24B, exactly four blocks;
+size assertions guard both extents. Mode indexing uses the signed2..5 lower
+bound, retaining the native E1EC address adjustment without new storage.
+The12-byte color view aliases DataVal.Pair0070 with lower bound minus3,
+so series1..8 reads the native74..7B cells without extra arithmetic. The
+live company-count byte1479 is8 in the complete logical image.
+
+Five Doubles, three LongInt counters and the compiler's with-pointer preserve
+the238-byte frame. The source retains halved signed extrema, zero-span
+handling, two divisions by2.0, Round, descending series and ascending sample
+loops. Calendar lookback uses the separately corrected hidden-result export;
+all other calendar/string routines keep existing verified signatures. The
+native CS constants are Single0.0 and2.0, space and underscore suffixes.
+
+Native and candidate1262 bytes/471 instructions;471 shapes agree, F1 1.00,
+69-byte prefix and no exact occurrence (`.scratch/16b7e-measure.txt`).
+`.scratch/check-finance-graph.py` checks1048 actual bytes outside direct
+calls and mapped addresses, including every floating instruction, branch
+operand, frame and RETF4; both floating literals and both String suffixes
+are independently compared. Full build and35 focused tests pass
+(`.scratch/16b7-build3.txt`, `.scratch/16b7-tests.txt`). This is a complete
+operand-separated candidate, not a raw linked match.
