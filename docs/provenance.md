@@ -139,3 +139,11 @@ equality. The whole-program build does not retain this helper, so the probe resu
 claims neither linkage nor whole-program operand placement. Unchanged-main
 control reproduces seven native test failures with this local build, recorded
 in findings; status freshness is also expected while lane status files are withheld.
+
+## 2026-11-12 - recover wave session cleanup
+
+Recovered SOUND 20:2577 with WAVEMIX ordinals 8/10/11, 42 handle slots and
+existing-storage views. The isolated Delphi probe has all 34 native instruction
+shapes and 114 bytes; assertions verify all non-address bytes, relative wave
+layout and imported ordinal identities. Native integration failures remain the
+seven reproduced on unchanged main. Whole-file equality remains false.

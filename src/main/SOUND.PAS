@@ -34,8 +34,10 @@ type
   end;
   TMapArr21 = array[0..0] of TMap21;
   PMap21 = ^TMapArr21;
+  PLong20 = ^LongInt;
   TWaveState20 = packed record
-    Pad: array[0..243] of Byte;
+    Pad: array[0..71] of Byte;
+    Waves: array[0..42] of LongInt;
     MixSession: Word;
     Active: Boolean;
     Pad733D: Byte;
@@ -98,6 +100,10 @@ uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, S
 { Native imports are WAVEMIX#4 and #8; the function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
   external 'WAVEMIX' index 4;
+function WaveMixFree(Session: Word; Wave: LongInt): Word; far;
+  external 'WAVEMIX' index 10;
+function WaveMixClose(Session: Word): Word; far;
+  external 'WAVEMIX' index 11;
 function WaveMix8(A, B, C, D: Word): Word; far;
   external 'WAVEMIX' index 8;
 
@@ -453,7 +459,23 @@ end;
 
 { ADDRESS: MAIN 0x00142577 }
 procedure Proc20_2577;
+label Done;
+var
+  I: Integer;
+  { Saved volume is the LongInt at native 6340, inside MAP.Pad633C. }
 begin
+  if DataVal.Pair0060[2] <> 0 then
+  begin
+    Proc20_2453(PLong20(@MAP.Pad633C[4])^);
+    if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
+      WaveMix8(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+      for I := 1 to 42 do
+        if PWaveState20(@MAP.TileAnchorB)^.Waves[I] <> 0 then
+          WaveMixFree(PWaveState20(@MAP.TileAnchorB)^.MixSession,
+            PWaveState20(@MAP.TileAnchorB)^.Waves[I]);
+      WaveMixClose(PWaveState20(@MAP.TileAnchorB)^.MixSession);
+Done:
+  end;
 end;
 
 {$F-}

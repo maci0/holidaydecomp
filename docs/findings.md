@@ -76,3 +76,28 @@ reference reproduces seven native test failures (menu keyboard, both key/hide
 subtests, both flag-refresh subtests, both volume/activation subtests), rather
 than only the one previously documented. The 2CC1 edit produces the same seven. An added whole-program assertion
 found no retained copy of 2CC1 and was removed; it is not a linked match.
+
+## 2026-11-12: wave cleanup 20:2577
+
+**Reproduced (isolated masked body):** native 20:0x2577, complete 114 bytes,
+reference SHA-256 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+`SOUND.Proc20_2577` restores the saved LongInt volume at native 6340, flushes
+WAVEMIX ordinal 8 when the session is nonzero, releases nonzero handles 1..42
+through ordinal 10, then closes the session through ordinal 11. The existing
+MAP.TileAnchorB allocation backs the wave-state view: handles start at +72,
+the session remains +244, active +246, volume +248. MAP.Pad633C[4] backs 6340;
+no storage was added. Import ordinals were read from NE fixups, not names.
+
+Generator/source: `tools/gen_tree.py`, `src/main/SOUND.PAS`; Delphi 1, `-$S-`.
+`uv run --frozen python tools/byte_match.py --target 20:0x2577 --source .scratch/2577.pas --tag g06-2577-guard`
+measures 34/34 instruction shapes, F1 1.00, 114 emitted bytes, prefix 7/114,
+zero exact occurrences. `.scratch/check2577.py` asserts complete equality
+outside global displacement and far-call operand bytes, preserves every
+wave/session-relative offset, and verifies the emitted WAVEMIX 8/10/11 fixups.
+This also checks the exact loop bound and both native session-guard branches.
+The initial plain-if control emitted 112 bytes and F1 0.96; the two-label
+control emitted 116 bytes. The zero-session goto emits the native 114 bytes.
+A fresh whole-program build/NE comparison succeeds with differing images;
+the same seven baseline native test failures remain. The 130-test suite
+reported those seven plus stale lane status, one skipped. Next: establish
+retained linkage and final DGROUP placement; no raw or managed EXACT claim.
