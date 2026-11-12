@@ -20,7 +20,7 @@ Look up the source without a decompiler:
 git grep -n -F '{ ADDRESS: MAIN 0x00142453 }' -- src/main
 ```
 
-[Function metadata](../rebrew-functions.toml) carries the source binding and native size. [The inventory](../src/main/function_structure.json) carries reviewed discovery extents. Unknown bodies stay unbound rather than acquiring an invented definition.
+[Function metadata](../rebrew-functions.toml) carries the source binding and native size. [The inventory](../src/main/function_structure.json) carries reviewed discovery extents. An identity without a reconstructed definition stays unbound rather than acquiring an invented one; a bound empty scaffold does not establish recovered behavior.
 
 ## Calls and relocations
 
