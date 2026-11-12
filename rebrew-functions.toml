@@ -12903,13 +12903,31 @@ kind = "FUNCTION"
 ["MAIN.0x00180552"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:14:55+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0552"
+symbol = "TList24.Slot1C"
+kind = "FUNCTION"
+
+[["MAIN.0x00180552".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:14:55.524497+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180552".binding_history.previous]
+size = 7
 kind = "FUNCTION"
 name = "Proc24_0552"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0552"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180552".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0552"
+symbol = "TList24.Slot1C"
+kind = "FUNCTION"
 ["MAIN.0x00180559"]
 size = 125
 note = "Source body: candidate; not a byte-match verdict."
