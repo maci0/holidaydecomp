@@ -440,3 +440,15 @@ show the current rebuild has the same 224 ordinal API imports as the unchanged
 baseline: none added or removed. The reference has 241, so 17 pre-existing
 missing imports remain. There are no name-based import records. This is an
 import-set check, not equality of the NE import table or the executable.
+
+### SEG15 tile binding and near scope correction
+
+The `$273A` gate reads DS:`$5508`, which is `MapTileMid`, not `MapTileA`.
+The GFX `$1ED7` load at `$550C` anchors `MapTileC`; the four contiguous
+PGrid22 declarations place the preceding slots at `$5508/$5504/$5500`.
+The earlier probe excluded data operands and therefore did not establish
+this symbol binding. The corrected source has a native-slot regression check.
+The generator's near marker requires `, near`; restoring it keeps this
+helper private with a near return. The existing 53-byte control still
+matches all 21 instructions and 47 bytes outside observed data/call operands;
+it is not raw equality. Whole build and eight focused tests pass.

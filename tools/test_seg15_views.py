@@ -33,3 +33,35 @@ class Seg15ViewTest(unittest.TestCase):
         instruction = next(decompile.engine().disasm(native.segments[1].at(0x2E6D, 5), 0x2E6D))
         self.assertEqual(instruction.mnemonic, "cmp")
         self.assertEqual(instruction.operands[-1].imm, 8)
+
+    @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "local reference required")
+    def test_tile_gate_uses_the_native_map_slot(self):
+        import decompile
+        source = (ROOT / "src/main/SEG15.PAS").read_text()
+        start = source.index("procedure Proc15_273A(")
+        used = re.search(r"case MAP\.(\w+)\^\[A1, A0\]", source[start:])[1]
+        owner = (ROOT / "src/main/MAP.PAS").read_text()
+        block = owner[owner.index("  Map0: PGrid22;"):owner.index("  G5510: PGrid22;")]
+        names = re.findall(r"(\w+): PGrid22;", block)
+        self.assertIn(used, names)
+        native = decompile.Image(ROOT / "original/holiday.exe")
+        anchor = next(decompile.engine().disasm(native.segments[6].at(0x1ED7, 4), 0x1ED7))
+        self.assertEqual(anchor.mnemonic, "les")
+        self.assertEqual(anchor.disp, 0x550C)
+        self.assertIn("case MapTileC^[Row, Col]", (ROOT / "src/main/GFX.PAS").read_text())
+        gate = list(decompile.engine().disasm(native.segments[15].at(0x273A, 53), 0x273A))
+        slot = next(i.disp for i in gate if i.mnemonic == "les")
+        self.assertEqual(anchor.disp - 4 * (names.index("MapTileC") - names.index(used)), slot)
+
+    def test_generated_helpers_keep_the_native_near_scope(self):
+        import gen_tree
+        source = (ROOT / "src/main/SEG15.PAS").read_text()
+        interface, implementation = source.split("\nimplementation\n", 1)
+        for offset in (0x273A,):
+            symbol = f"Proc15_{offset:04X}"
+            row = next(r for r in gen_tree._RECOVERED_FREE_BODIES[15] if symbol + "(" in r[0] or symbol + ";" in r[0])
+            with self.subTest(symbol=symbol):
+                self.assertTrue(gen_tree._near(row[2]))
+                self.assertNotRegex(interface, rf"\bprocedure {symbol}\b")
+                prefix = implementation[:implementation.index("procedure " + symbol)]
+                self.assertEqual(re.findall(r"\{\$F([+-])\}", prefix)[-1], "-")
