@@ -534,3 +534,14 @@ one DS operand and two far calls, checks flag displacement +2 against a
 compiled Pair0070 anchor and verifies generated far exposure. Test
 `-k gated_total -k generated_interfaces` passes. Locked full build succeeds
 with the expected NE mismatch. No new verdict or raw linked match.
+
+## 2026-11-12: intentional no-op at 16:0E8B
+
+The complete native body is `55 89 E5 C9 CA 04 00`: push/mov frame,
+leave, far return cleaning four argument bytes. The empty behavior is
+intentional. Kept both unused Word formals and marked the generated body
+as a native no-op. The retained-source test finds all seven literal bytes
+in both freshly compiled S- probe contexts, with no operand exclusions.
+This is probe equality, not a raw linked placement claim or managed verdict.
+The no-op and generated-interface tests pass; locked full build succeeds
+with the expected whole-image NE mismatch.

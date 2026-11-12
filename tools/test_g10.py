@@ -28,7 +28,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1848, 0x1A52),
-                 16: (0x123, 0x14C, 0x1B2, 0xBE9)}
+                 16: (0x123, 0x14C, 0x1B2, 0xBE9, 0xE8B)}
         for segment, offsets in cases.items():
             unit = 'ABRECHNE' if segment == 1 else 'MENU'
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -218,6 +218,21 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_native_noop_keeps_literal_body_and_far_cleanup(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc16_0E8B(A0, A1: Word);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-noop-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nimplementation\n' + body +
+                          '\nprocedure Run; begin Proc16_0E8B(0,0); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-noop-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        raw = native.segments[16].data[0xE8B:0xE92]
+        self.assertEqual(raw, bytes.fromhex('5589e5c9ca0400'))
+        self.assertTrue(any(raw in s.data for p in probes for s in decompile.Image(p).segments))
 
     def test_gated_total_preserves_flag_and_signed_division(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

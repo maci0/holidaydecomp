@@ -12186,10 +12186,11 @@ end;""",
         ),
         (
             'procedure Proc16_0E8B(A0, A1: Word);',
-            """procedure Proc16_0E8B;
+            """procedure Proc16_0E8B(A0, A1: Word);
 begin
+  { Native no-op; retain the four-byte argument cleanup. }
 end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'native 16:0e8b: deliberate no-op, unused two Words, seven-byte FAR body; all seven bytes literally present in retained minimal and Forms probes with S-; no excluded operands; generated far contract checked',
         ),
         (
             'procedure Far56CE(A0: Pointer);',

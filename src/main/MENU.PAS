@@ -199,8 +199,9 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00100e8b }
-procedure Proc16_0E8B;
+procedure Proc16_0E8B(A0, A1: Word);
 begin
+  { Native no-op; retain the four-byte argument cleanup. }
 end;
 
 procedure Far56CE(A0: Pointer);
