@@ -1194,11 +1194,37 @@ end;""",
             'shape only: 142 instructions, 9 call(s), absolute address means it is not expressible, near',
         ),
         (
-            'procedure Proc1_042B;',
-            """procedure Proc1_042B;
+            'function Proc1_042B: Boolean;',
+            """function Proc1_042B: Boolean;
+type
+  TState1 = packed record
+    Pad: array[0..$7F]of Byte;
+    Done: Byte;
+  end;
+  PState1 = ^TState1;
+var
+  B: Boolean;
+  State: PState1 absolute G6F24;
 begin
+  case ShortInt(DataVal.Pair006E[0]) of
+    0: begin
+         B := Proc1_0002(1);
+         if B then State^.Done := 1;
+       end;
+    1: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
+    2: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
+    3: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
+    4: B := Proc6_03AC(@PCur6(G65D6)^) = 2027;
+    5: B := Proc6_03AC(@PCur6(G65D6)^) = 2007;
+    6: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
+    7: begin
+         B := Proc1_0002(1);
+         if B then State^.Done := 1;
+       end;
+  end;
+  Proc1_042B := B;
 end;""",
-            'shape only: 89 instructions, 8 call(s), absolute address means it is not expressible, near',
+            'native 1:042b: eight mode branches; modes0/7 reuse0002 and mark state80, other modes test calendar year2017/2027/2007 via GFX03ac Word getter; outside0..7 retains native undefined local result; complete231-byte probe; all bytes outside nine DS operands and six far calls agree after checked near-target and CS-table rebases; three global cells anchoredG6f24, full eight-entry prefix table checked; both near calls bind verified160-byte0002, all six calendar targets match native21-byte getter, near',
         ),
         (
             'procedure Proc1_0512;',

@@ -1252,3 +1252,26 @@ The shared encoded/expanded initializer error at DS:$004C remains:
 serializing the initial state before a load writes2 instead of native80.
 This is an upstream data limitation, not grounds to replace a mutable
 byte with a constant. G04 owns that loader/storage repair.
+
+## 2026-11-13: cancellation predicate at 1:042B
+
+Recovered the eight mode arms, preserving separate year tests and
+separate balance/mark arms for modes0 and7. GFX6:03AC is the reviewed
+21-byte Word getter at receiver+6, not a THINTERG entry. The two near
+calls bind the previously recovered160-byte0002 predicate; a true
+result marks receiver byte$80. Years are2017,2027 or2007 by native
+mode. The mode byte is existing Pair006E[0], raw/logical initializer0.
+Out-of-range modes preserve the native uninitialized local result.
+
+The complete231-byte probe check covers every byte outside nine DS
+operands and six direct far-call operands, after explicitly rebasing
+and checking the two near-call targets and the CS jump-table address.
+All eight prefix table words retain their native body-relative targets;
+no code/table address is masked. All three global cells are anchored to
+G6F24, and every far-call target's full21 bytes equal the reviewed native
+getter. Fresh full-body/provider checks and generated-interface checks
+pass in both contexts; whole build succeeds with expected NE inequality.
+Independent byte_match reports87/89 agreeing shapes, F1 .98, because
+the two calls to native address2 have differently formatted relocated
+targets; the stricter coupled-target checks resolve those explicitly.
+No raw linked match or managed verdict is claimed.

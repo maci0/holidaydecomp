@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
+        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x264D, 0x271B, 0x2D4C, 0x2DF8),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -48,6 +48,65 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_cancellation_predicate_preserves_dispatch_table_and_callees(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'function Proc1_042B: Boolean;')
+        helper = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                      if decl == 'function Proc1_0002(A0: Byte): Boolean;')
+        getter = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[14]
+                      if decl.startswith('function Proc14_13F1('))
+        source = ROOT / '.scratch/g10-cancellation-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TFar14L=packed record Head:array[0..$23]of Byte;\n W24:SmallInt;Tail:array[0..34]of Byte;Items:array[0..255]of LongInt;end;\n PFar14L=^TFar14L;\n TCur6=packed record Pad:array[0..5]of Byte;W6:Word;end;PCur6=^TCur6;\nfunction Proc1_0C6E(A0:Byte):LongInt;\nfunction Proc14_13F1(X:ShortInt;P:PFar14L):LongInt;\nfunction Proc6_03AC(P:PCur6):Word;\nimplementation\nvar Pair006E:array[0..1]of Byte;Gap0070:array[0..$6451]of Byte;\n Pad64C2:array[0..23]of Byte;Gap64DA:array[0..$FB]of Byte;G65D6:Pointer;\n Gap65DA:array[0..$929]of Byte;G6F04:PFar14L;\n Gap6F08:array[0..$1B]of Byte;G6F24:Pointer;Anchor:Word;\nfunction Proc1_0C6E(A0:Byte):LongInt;begin Proc1_0C6E:=0;end;\nfunction Proc6_03AC(P:PCur6):Word;begin Proc6_03AC:=P^.W6;end;\n' + getter + '\n{$F-}\n' + helper + '\n' +
+                          body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
+                          'begin B:=Proc1_042B;Anchor:=Ofs(G6F24);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-cancellation-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for probe in probes:
+            built = decompile.Image(probe)
+            helpers = self.body_matches(native, built, 1, 2, 160)
+            self.assertEqual(len(helpers), 1)
+            helper_segment, helper_entry = helpers[0]
+            for function in decompile.discover(built.segments[helper_segment]):
+                if function.size != 231:
+                    continue
+                entry = function.offset
+                segment = built.segments[helper_segment]
+                reference = bytearray(native.segments[1].data[0x42B:0x512])
+                calls = 0
+                for ins in decompile.engine().disasm(bytes(reference), 0):
+                    if ins.mnemonic == 'call':
+                        self.assertEqual((0x42B+ins.operands[0].imm)&0xFFFF, 2)
+                        delta = helper_entry - entry - ins.address - ins.size
+                        reference[ins.address+ins.imm_offset:ins.address+ins.imm_offset+ins.imm_size] = delta.to_bytes(2,'little',signed=True)
+                        calls += 1
+                    if ins.mnemonic == 'jmp' and 'cs:' in ins.op_str:
+                        self.assertEqual(ins.disp, 0x41B)
+                        reference[ins.address+ins.disp_offset:ins.address+ins.disp_offset+ins.disp_size] = (entry-16).to_bytes(2,'little')
+                self.assertEqual(calls, 2)
+                records = {r[3]:r for r in decompile.relocation_records(built) if r[0] == helper_segment}
+                far_calls = [i for i in decompile.engine().disasm(bytes(reference),0)
+                             if i.mnemonic == 'lcall']
+                self.assertEqual(len(far_calls), 6)
+                for ins in far_calls:
+                    target = records[entry+ins.address+1]
+                    self.assertEqual(built.segments[target[4]-1].data[target[5]:target[5]+21],
+                                     native.segments[6].data[0x3AC:0x3C1])
+                table = native.segments[1].data[0x41B:0x42B]
+                expected = b''.join((int.from_bytes(table[i:i+2],'little')-0x42B+entry).to_bytes(2,'little')
+                                    for i in range(0,16,2))
+                self.assertEqual(segment.data[entry-16:entry], expected)
+                adapted = copy(native)
+                adapted.segments = list(native.segments)
+                adapted.segments[1] = copy(native.segments[1])
+                adapted.segments[1].data = (native.segments[1].data[:0x42B] + reference +
+                                            native.segments[1].data[0x512:])
+                self.assert_anchor_fields(adapted, [probe], 0x42B, 231,
+                                          (0x6E,0x65D6,0x6F24), 0x6F24)
+                checked += 1
+        self.assertGreaterEqual(checked, 1)
 
     def test_accounting_stream_write_preserves_payload_and_all_addresses(self):
         self.accounting_stream_probe(0x54C0)

@@ -175,8 +175,34 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0001042b }
-procedure Proc1_042B;
+function Proc1_042B: Boolean;
+type
+  TState1 = packed record
+    Pad: array[0..$7F]of Byte;
+    Done: Byte;
+  end;
+  PState1 = ^TState1;
+var
+  B: Boolean;
+  State: PState1 absolute G6F24;
 begin
+  case ShortInt(DataVal.Pair006E[0]) of
+    0: begin
+         B := Proc1_0002(1);
+         if B then State^.Done := 1;
+       end;
+    1: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
+    2: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
+    3: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
+    4: B := Proc6_03AC(@PCur6(G65D6)^) = 2027;
+    5: B := Proc6_03AC(@PCur6(G65D6)^) = 2007;
+    6: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
+    7: begin
+         B := Proc1_0002(1);
+         if B then State^.Done := 1;
+       end;
+  end;
+  Proc1_042B := B;
 end;
 {$F+}
 
