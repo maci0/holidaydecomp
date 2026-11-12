@@ -1017,3 +1017,16 @@ through the reviewed digest API. The generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
+
+### Stock TypInfo.SetOrdProp at 9:3b71
+
+Stock Delphi 1 TypInfo.SetOrdProp: complete 128-byte SDK body equals native raw bytes. Probe source calls the named public TypInfo routine, using
+SysUtils.TMethod for the method pair; SDK bodies come from the unmodified
+rebrew/delphi:1.0-win16 toolchain. Match at SDK SEG0:$0e9c;
+0 intra-body address words adjusted, no other masking. The full
+128-byte extent, including inline float tables where present, was checked.
+Removed the duplicate HAUS definition and retired its incorrect binding
+through the reviewed digest API. The generator preserves reviewed retirements.
+The original native row/history remains; no source byte verdict or raw-link
+provider claim was assigned. Stock TypInfo stays linked normally. The project
+build and retirement-preservation regression passed.
