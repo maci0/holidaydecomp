@@ -13473,34 +13473,191 @@ end;""",
             'candidate: binding marker for the recovered nested definition inside Proc15_280B, near',
         ),
         (
-            'procedure Proc15_280B(A0: Pointer; A1: Byte);',
-            """procedure Proc15_280B(A0: Pointer; A1: Byte);
+            'procedure Proc15_280B(PackedPoint:Pointer;Actor:Byte);',
+            """procedure Proc15_280B(PackedPoint:Pointer;Actor:Byte);
 type
-  TCapturedFrame = packed record
-    Below: array[0..7] of Byte;
-    Accum: LongInt;
-    Above: array[0..23] of Byte;
-  end;
+ TPoint=TLinePoint15;
+ TNativeCoord=GFX.TCoord6;PNativeCoord=^TNativeCoord;
+ TWords=packed record Lo,Hi:Word;end;
+ TMeta=packed record Count:SmallInt;Rest:array[0..17]of Byte;end;
+ TMetas=array[0..0]of TMeta;PMetas=^TMetas;
+ TNode=packed record B0:Byte;X,Y,Remaining:SmallInt;Kind,Code:Byte;Next:Pointer;end;
+ PNode=^TNode;PByte=^Byte;
+ TKindA=packed record Pad:array[0..$D]of Byte;Values:DataVal.TByteSet;end;
+ TKindB=packed record Pad:array[0..$17]of Byte;Values:DataVal.TByteSet;end;
 var
-  Frame: TCapturedFrame;
-  Rate: LongInt absolute MAP.Pad64EA;
+ Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
+ Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
+ CostWords:TWords absolute Cost;
+ Rate:LongInt absolute MAP.Pad64EA;
+ RateWords:TWords absolute Rate;
+ SetA:TKindA absolute DataVal.Pair136A;
+ SetB:TKindB absolute DataVal.Data1400;
 {$F-}
-procedure Proc15_276F(A0, A1: Word);
+{ ADDRESS: MAIN 0x000f276f }
+procedure Proc15_276F(C,R:Word);
 begin
-  ANIM.Proc17_6975(A0, A1);
-  Frame.Accum := Frame.Accum + Rate;
-  MAP.MapTileMid^[A1, A0] := $FF;
-  MAP.G5510^[A1, A0] := 0;
-  MAP.MapTileA^[A1, A0] := 2;
-  MAP.G5514^[A1, A0] := 0;
-  MAP.G5518^[A1, A0] := 0;
-  ANIM.Proc17_6C5A(A0, A1);
+ ANIM.Proc17_6975(C,R);Accum:=Accum+Rate;
+ MAP.MapTileMid^[R,C]:=$FF;MAP.G5510^[R,C]:=0;MAP.MapTileA^[R,C]:=2;MAP.G5514^[R,C]:=0;MAP.G5518^[R,C]:=0;
+ ANIM.Proc17_6C5A(C,R);
 end;
 {$F+}
 begin
-  { Main body remains a stub; the frame view hosts the recovered nested helper. }
+ if not GFX.Proc6_1FC2(Pos.Y,Pos.X) then
+ begin if Actor=1 then GFX.Proc6_232D($18);end
+ else
+ begin
+  Kind:=MAP.MapTileMid^[Pos.X,Pos.Y];
+  if not(Kind in SetA.Values) then
+  begin
+   if (Actor<>0) and (MAP.G5514^[Pos.X,Pos.Y]<>Actor) then
+   begin if Actor=1 then GFX.Proc6_232D($17);end
+   else
+    if Kind<>$1F then
+    begin
+     if Kind in SetB.Values then
+     begin if Actor=1 then GFX.Proc6_232D($1D);end
+     else
+     begin
+      Cost:=GFX.PRecE16(MAP.G736E)^[Kind].A div 20;
+      if (Proc15_0191(Actor)<Cost) and (Actor=1) then
+      begin GFX.Proc6_232D($E);end
+      else
+      begin
+       Proc15_01E7(-Cost,Actor);
+       if Actor=1 then
+       begin GELD.Proc14_1419($6A,-Cost,GELD.PFar14L(@PByte(MAP.G6F04)^));
+       GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+       end;
+       
+       GFX.Proc6_154C(Pos.Y,Pos.X,PNativeCoord(@At)^);
+       if Actor=1 then ANIM.Proc17_0153(At.Y,At.X,CostWords.Hi,CostWords.Lo);
+       Proc15_267E(At.Y,At.X);Proc15_273A(At.Y,At.X);ANIM.Proc17_6975(At.Y,At.X);
+       Proc15_1684(Byte(At.X),Byte(At.Y),Kind);
+       for I:=Byte(At.X) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+At.X-1) do
+        for J:=Byte(At.Y) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+At.Y-1) do
+        begin
+         MAP.MapTileMid^[I,J]:=$FF;MAP.G5510^[I,J]:=0;MAP.Proc22_3199(I,J);MAP.G5514^[I,J]:=0;MAP.G5518^[I,J]:=0;
+        end;
+       DARSTELL.Proc10_21F9(At.X,At.Y,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8);
+       UEBERMAP.Proc23_1564(At.X,
+       At.Y,
+       GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+At.X-1,
+       GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+At.Y-1,
+       @PByte(MAP.G723A)^);
+       
+       ANIM.Proc17_6C5A(At.Y,At.X);
+      end;
+     end;
+    end
+    else
+    begin
+     Node:=PNode(Proc15_1995(Pos.Y,Pos.X));
+     with Node^ do
+     begin
+      for R0:=X to GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1 do
+       for C0:=Y to GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+Y-1 do
+       begin
+        ANIM.Proc17_6975(C0,R0);MAP.MapTileMid^[R0,C0]:=$FF;MAP.G5510^[R0,C0]:=0;
+        MAP.Proc22_3199(Byte(R0),Byte(C0));MAP.G5514^[R0,C0]:=0;MAP.G5518^[R0,C0]:=0;ANIM.Proc17_6C5A(C0,R0);
+       end;
+      Cost:=(-GFX.PRecE16(MAP.G736E)^[Kind].A*LongInt(Remaining)) div LongInt(PMetas(MAP.G7372)^[Kind].Count);
+      Proc15_01E7(-Cost,Actor);
+      if Actor=1 then
+      begin
+       GELD.Proc14_1419($6A,-Cost,GELD.PFar14L(@PByte(MAP.G6F04)^));GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+       ANIM.Proc17_0153(Y,X,CostWords.Hi,CostWords.Lo);
+      end;
+      DARSTELL.Proc10_264D(X,Y,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+Y-1);
+      UEBERMAP.Proc23_1564(X,
+       Y,
+       GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1,
+       GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+Y-1,
+       @PByte(MAP.G723A)^);
+       
+     end;
+     SCHLUSS.Proc13_2153(Node);
+    end;
+  end
+  else
+   if (MAP.MapTileA^[Pos.X,Pos.Y]>=$A) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$3A) then
+   begin
+    if (Actor<>0) and (MAP.G5514^[Pos.X,Pos.Y]<>Actor) then
+    begin if Actor=1 then GFX.Proc6_232D($17);end
+    else
+     if (Proc15_0191(Actor)<Rate) and (Actor=1) then
+     begin GFX.Proc6_232D($E);end
+     else
+     begin
+      Proc15_01E7(-Rate,Actor);ANIM.Proc17_6975(Pos.Y,Pos.X);
+      if Actor=1 then
+      begin
+       GELD.Proc14_1419($6A,-Rate,GELD.PFar14L(@PByte(MAP.G6F04)^));GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+       ANIM.Proc17_0153(Pos.Y,Pos.X,RateWords.Hi,RateWords.Lo);
+      end;
+      MAP.G5514^[Pos.X,Pos.Y]:=0;
+      if (MAP.MapTileA^[Pos.X,Pos.Y]>=$37) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$3A) then
+      begin
+       MAP.MapTileMid^[Pos.X,Pos.Y]:=$FF;
+       case MAP.MapTileA^[Pos.X,Pos.Y]-$37 of
+        0:MAP.MapTileA^[Pos.X,Pos.Y]:=$3B;
+        1:MAP.MapTileA^[Pos.X,Pos.Y]:=$3D;
+        2:MAP.MapTileA^[Pos.X,Pos.Y]:=$3C;
+        3:MAP.MapTileA^[Pos.X,Pos.Y]:=$3E;
+       end;
+      end
+      else MAP.Proc22_3199(Byte(Pos.X),Byte(Pos.Y));
+      MENU.Proc16_302A(Pos.X,Pos.Y);
+      DARSTELL.Proc10_264D(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1);
+      UEBERMAP.Proc23_1594(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1,@PByte(MAP.G723A)^);
+      ANIM.Proc17_6C5A(Pos.Y,Pos.X);
+     end;
+   end
+   else if (MAP.MapTileA^[Pos.X,Pos.Y]>=$5F) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$64) then
+   begin
+    if (Actor<>0) and (MAP.G5514^[Pos.X,Pos.Y]<>Actor) then
+    begin if Actor=1 then GFX.Proc6_232D($17);end
+    else
+    begin
+     Accum:=0;Here:=Pos;First:=Pos;
+     case MAP.G5510^[Pos.X,Pos.Y] of
+      2,4:begin
+       Dec(R0);
+       while (MAP.MapTileA^[R0,C0]>=$5F) and (MAP.MapTileA^[R0,C0]<=$64) do
+       begin Proc15_276F(C0,R0);First:=Here;Dec(R0);end;
+      end;
+      3,5:begin
+       Inc(C0);
+       while (MAP.MapTileA^[R0,C0]>=$5F) and (MAP.MapTileA^[R0,C0]<=$64) do
+       begin Proc15_276F(C0,R0);First:=Here;Inc(C0);end;
+      end;
+     end;
+     Here:=Pos;
+     case MAP.G5510^[Pos.X,Pos.Y] of
+      0,4:begin
+       Inc(R0);
+       while (MAP.MapTileA^[R0,C0]>=$5F) and (MAP.MapTileA^[R0,C0]<=$64) do
+       begin Proc15_276F(C0,R0);Inc(R0);end;
+       Dec(R0);
+      end;
+      1,5:begin
+       Dec(C0);
+       while (MAP.MapTileA^[R0,C0]>=$5F) and (MAP.MapTileA^[R0,C0]<=$64) do
+       begin Proc15_276F(C0,R0);Dec(C0);end;
+       Inc(C0);
+      end;
+     end;
+     Proc15_276F(Pos.Y,Pos.X);MENU.Proc16_302A(First.X,First.Y);MENU.Proc16_302A(R0,C0);
+     DARSTELL.Proc10_264D(SmallInt(GFX.Proc6_0F53(First.X,R0)-1),SmallInt(GFX.Proc6_0F53(First.Y,C0)-1),
+      SmallInt(GFX.Proc6_0F19(First.X,R0)+1),SmallInt(GFX.Proc6_0F19(First.Y,C0)+1));
+     UEBERMAP.Proc23_1594(SmallInt(GFX.Proc6_0F53(First.X,R0)-1),SmallInt(GFX.Proc6_0F53(First.Y,C0)-1),
+      SmallInt(GFX.Proc6_0F19(First.X,R0)+1),SmallInt(GFX.Proc6_0F19(First.Y,C0)+1),@PByte(MAP.G723A)^);
+    end;
+   end
+   else if Actor=1 then GFX.Proc6_232D($18);
+ end;
 end;""",
-            'shape only: main body remains a stub; native 36-byte frame view hosts the separately recovered nested Proc15_276F',
+            'candidate: demolish completed or pending footprints, ordinary road cells and linked strips with native owner/budget checks, notifications, map layers and lexical running total; retain the public packed coordinate pointer ABI',
         ),
         (
             'procedure Proc15_3271;',

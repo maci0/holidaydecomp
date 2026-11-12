@@ -279,3 +279,5 @@ operand/edge checks and outstanding initialization/layout limits.
 - 2026-11-13: Recovered SCHLUSS static ending renderer 13:$1340 from native code and expanded VMT evidence; measured 595-byte/200-instruction agreement and 533 unchanged non-address bytes.
 
 - 2026-11-13: Recovered SCHLUSS parent merge and ending playback selection, plus SEG15 line refresh and typed placement inspection. Direct controls reproduce 646/798/542/501 native bytes respectively; the parent merge retains a measured four-byte code/frame gap for the existing external record-return entry. Literal contents, case targets, native output semantics and focused checks were verified.
+
+- 2026-11-13: Recovered SEG15 line-placement caller, removal statistics, map-cell registration and complete demolition dispatcher. Measured direct native sizes 744/907/778/2662 bytes; demolition and its 156-byte nested helper also agree in the retained full-source probe. Corrected the existing 22-byte removal forwarder's near annotation and reran the focused checks; the broader 144-test run retains seven known native failures, expected generated-status freshness failure and one skip.

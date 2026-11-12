@@ -1926,3 +1926,36 @@ three byte slots BP+8/+6/+4 with RET 6, as the native requires. A standalone
 near control reproduces all 22 bytes except the two call-displacement bytes:
 20 unchanged bytes and eleven identical instructions. Whole build and
 fourteen focused tests pass; absolute placement remains unverified.
+
+### SEG15 complete demolition dispatcher
+
+`15:$280B` now implements all native branches: completed footprints,
+pending 13-byte placements, ordinary road cells and linked strips. The
+existing Pointer formal is retained for callers in SOUND/BAUEN, but a local
+four-byte signed coordinate view reads its low/high words without pointer
+dereference, exactly as the native does. Owner and actor-one budget checks,
+messages, signed demolition costs/refunds, finance/animation calls, map
+layer writes and redraw receivers remain in their original order.
+
+The 36-byte frame names the native local bytes, cost, signed origin,
+coordinate cursor/start records, placement pointer and running total.
+The nested `$276F` helper now captures that named total at BP-$1C; its body
+and static-link ABI are unchanged. Linked strips retain the native two case
+walks, endpoint corrections, unchecked neighbor accesses and unused running
+total. They receive no invented budget/balance update. Completed origins
+use a signed local view through the existing GFX coordinate ABI, avoiding
+incorrect widening caused by the public unsigned coordinate fields.
+
+Set views fit existing combined storage: $1378 is Pair136A+$E and its next
+14 bytes, while $1418 is Data1400+$18. Metadata count is signed word zero,
+prices retain the canonical 16-byte record, and pending placements retain
+signed coordinates/count at +1/+3/+5 within 13 bytes. Complete new direct
+callee bodies `16:$302A` and `22:$3199` were decoded along with the existing
+helpers; no replacement entry or storage is introduced.
+
+The direct and retained full-source controls both emit 2662 bytes/952
+instructions with all 2270 non-call/global bytes equal. The nested helper
+independently matches 156 bytes/47 instructions and all 134 non-address
+bytes, including its captured stack offset. Whole build/NE comparison and
+fourteen focused tests pass; images differ. There is no raw byte or execution
+claim: foreign implementations and initial data/placement remain incomplete.
