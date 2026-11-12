@@ -14,11 +14,6 @@ ROOT = Path(__file__).resolve().parent.parent
                      (ROOT / 'bin/main/HOLIDAY.EXE').is_file(),
                      'local reference and rebuilt images required')
 class LaneBodiesTest(unittest.TestCase):
-    def test_bitmap_blit_preserves_complete_instruction_body(self):
-        native = decompile.Image(ROOT / 'original/holiday.exe')
-        rebuilt = decompile.Image(ROOT / 'bin/main/HOLIDAY.EXE')
-        self.assertTrue(self.body_matches(native, rebuilt, 10, 2, 114))
-
     def test_menu_gate_preserves_complete_body(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]

@@ -138,3 +138,8 @@ Recovered 10:0002 through local views of existing storage and stock canvas/BitBl
 ## 2026-11-12 - recover menu forwards and accounting arithmetic
 
 Recovered MENU 0BE9 (16 bytes) and 0123 (41 bytes), plus ABRECHNE 0829 (58 bytes), with complete retained-probe checks distinguishing excluded DS/call operands from literal constants, fields and stack cleanup. Both menu entry points remain unlinked in the ordinary build. Added no synthetic startup roots. Detailed scopes and commands are in findings.md.
+
+
+## 2026-11-12 - withdraw the encoded coordinate binding
+
+The iterated-data report was cross-checked: native DS:$12C0 has coordinate pairs in the logical expansion and unrelated values in the encoded stream. Withdrew 10:0002's DataVal.Pair12AA alias and restored its stub pending G04's loader fix and regeneration of logical storage. Its complete-body code-generation receipt remains evidence, but it does not establish a valid data operand. Other retained procedures do not read the encoded coordinate table.

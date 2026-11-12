@@ -50,9 +50,10 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
 
-## 2026-11-12: DARSTELL bitmap blit at 10:0002
+## 2026-11-12: DARSTELL bitmap blit at 10:0002 (binding withdrawn)
 
-**Candidate, complete native extent 114 bytes.** `Proc10_0002(A0: ShortInt)`
+**Code-generation candidate; source binding withdrawn pending logical data.**
+Complete native extent: 114 bytes. `Proc10_0002(A0: ShortInt)`
 gets the bitmap Canvas.Handle at DGROUP $6006, gets the image Canvas.Handle
 through the pointer at $6532 and field $180, and calls BitBlt with the signed
 index's four-byte coordinate row at $12C0, width/height 25 and SRCCOPY
@@ -145,3 +146,24 @@ than accepting arbitrary masked addresses. This caught the array-bound count:
 The full build succeeds.
 Next: verify linked storage placement and the emitted caller before a raw
 byte claim. No managed verdict is assigned by these comparisons.
+
+
+## 2026-11-12: logical coordinate storage blocks 10:0002
+
+**Reproduced blocker.** Native segment 34 flags are $0D59 (ITERATED set).
+A bounded scratch expansion of all 257 (count, size, payload) records consumes
+all 11,641 encoded bytes and produces 19,074 logical initialized bytes.
+The first six coordinate words at logical DS:$12C0 are 0, 24, 25, 49, 50, 74.
+Reading offset $12C0 in the encoded stream yields unrelated words. This
+confirms the disassembly's four-byte coordinate row stride independently of
+its stock canvas callees, whose own complete bodies were also reviewed.
+
+The current DataVal.Pair12AA owner comes from the encoded stream, so the
+previous local view does not bind the logical coordinate rows. The 114-byte
+probe establishes code generation only. The procedure has been restored to
+an empty stub rather than keeping that invalid operand binding. The canvas
+getter and BitBlt interpretation survives; the logical table owner does not
+yet exist in this checkout. G04 owns the loader correction. Next: after that
+fix is integrated, regenerate DataVal, identify the logical $12C0 backing,
+reapply the candidate through gen_tree and remeasure complete operands.
+No loader changes or extracted table data were committed here.

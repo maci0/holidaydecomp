@@ -80,7 +80,7 @@ procedure StubE68(A, B, C: Word);
 
 implementation
 
-uses GFX, MAP, DataVal, WinProcs;
+uses GFX, MAP, DataVal;
 
 function Hit10(A, B, C, D, E, F: Word): Boolean;
 begin
@@ -303,31 +303,7 @@ end;
 
 { ADDRESS: MAIN 0x000a0002 }
 procedure Proc10_0002;
-type
-  TBitmapSlot10 = packed record
-    Pad: array[0..33] of Byte;
-    Bitmap: TBitmap;
-  end;
-  TImageSlot10 = packed record
-    Pad: array[0..$17F] of Byte;
-    Image: TImage;
-  end;
-  PImageSlot10 = ^TImageSlot10;
-  TCoordTable10 = packed record
-    Pad: array[0..21] of Byte;
-    Rows: array[0..255] of packed record
-      X, Reserved: Integer;
-    end;
-  end;
-var
-  BitmapSlot: TBitmapSlot10 absolute Pad5FE4;
-  Coords: TCoordTable10 absolute Pair12AA;
-  SourceDC: Word absolute Pad604A;
 begin
-  SourceDC := BitmapSlot.Bitmap.Canvas.Handle;
-  W5FE2 := PImageSlot10(P6532)^.Image.Canvas.Handle;
-  BitBlt(W5FE2, Coords.Rows[A0].X, 0, 25, 25,
-    SourceDC, Coords.Rows[A0].X, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x000a0074 }
