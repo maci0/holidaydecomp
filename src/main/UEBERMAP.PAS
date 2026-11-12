@@ -1878,7 +1878,20 @@ end;
 { ADDRESS: MAIN 0x00171c74 }
 procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
+var
+  Src, Dest: Word;
 begin
+  if Button = mbLeft then begin
+    if State.F19F = 1 then
+      Src := Graphics.TBitmap(Pointer(State.F1F6)).Canvas.Handle
+    else
+      Src := Graphics.TBitmap(Pointer(State.F1F2)).Canvas.Handle;
+    Dest := Umschaltbild.Canvas.Handle;
+    State.F19A := 4;
+    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
+    Umschaltbild.Refresh;
+    Proc20_30B6(8);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00171d21 }

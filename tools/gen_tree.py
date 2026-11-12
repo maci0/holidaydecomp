@@ -19919,6 +19919,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TUebersichtsmap2', 'UmschaltbildMouseDown'): 'var\n  Src, Dest: Word;\n',
     ('TUebersichtsmap2', 'FormKeyDown'): '{$F-}\n' + next(
         body for decl, body, _ in _RECOVERED_FREE_BODIES[23]
         if decl.startswith('procedure Proc23_4C59(')) + '\n{$F+}\n',
@@ -19934,6 +19935,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TUebersichtsmap2', 'UmschaltbildMouseDown'): '  if Button = mbLeft then begin\n    if State.F19F = 1 then\n      Src := Graphics.TBitmap(Pointer(State.F1F6)).Canvas.Handle\n    else\n      Src := Graphics.TBitmap(Pointer(State.F1F2)).Canvas.Handle;\n    Dest := Umschaltbild.Canvas.Handle;\n    State.F19A := 4;\n    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);\n    Umschaltbild.Refresh;\n    Proc20_30B6(8);\n  end;',
     ('TUebersichtsmap2', 'FormKeyDown'): '  if (Shift = []) or (Shift = [ssShift]) then\n    case Key of\n      $31, $70: Proc23_303E($10, POver23(Self)^);\n      $32, $71: Proc23_303E($11, POver23(Self)^);\n      $33, $72: Proc23_303E($12, POver23(Self)^);\n      $34, $73: Proc23_303E($13, POver23(Self)^);\n      $35, $74: Proc23_303E($14, POver23(Self)^);\n      $23, $61: Proc23_4C59(-20, 20);\n      $28, $62: Proc23_4C59(0, 20);\n      $22, $63: Proc23_4C59(20, 20);\n      $25, $64: Proc23_4C59(-20, 0);\n      $27, $66: Proc23_4C59(20, 0);\n      $24, $67: Proc23_4C59(-20, -20);\n      $26, $68: Proc23_4C59(0, -20);\n      $21, $69: Proc23_4C59(20, -20);\n      $0D, $1B: Proc23_3F7F(POver23(Self)^);\n      $20: TControl(@MAP.P6532^).BringToFront;\n    else\n      DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @MAP.P6532^);\n    end\n  else if Shift = [ssAlt] then\n    if Key = $73 then begin\n      Key := $FF;\n      Proc23_3F7F(POver23(Self)^);\n    end;',
     ('TUebersichtsmap2', 'NSScrollBildMouseUp'): '  if State.F1A7 <> 0 then begin\n    if State.F213 = 0 then\n      Proc23_31F8(NSScrollbild, 8, State.F206, POver23(Self)^)\n    else\n      Proc23_31F8(NSScrollbild, 8, State.F20A, POver23(Self)^);\n    State.F1A7 := 0;\n    NSScrollbild.Refresh;\n  end;\n  if State.F1A6 <> 0 then begin\n    if State.F213 = 0 then\n      Proc23_31F8(NSScrollbild, 6, State.F206, POver23(Self)^)\n    else\n      Proc23_31F8(NSScrollbild, 6, State.F20A, POver23(Self)^);\n    State.F1A6 := 0;\n    NSScrollbild.Refresh;\n  end;\n  State.F1A5 := 0;\n  Proc23_21FA(@POver23(Self)^);',
     ('TBaumenue', 'FormDestroy'): '  PBuildHit3(Self)^.F188[0].Free;\n  PBuildHit3(Self)^.F188[1].Free;\n  PBuildHit3(Self)^.F188[2].Free;\n  PBuildHit3(Self)^.F188[3].Free;\n  PBuildHit3(Self)^.F188[4].Free;\n  PBuildHit3(Self)^.F188[5].Free;\n  PBuildHit3(Self)^.F188[6].Free;\n  PBuildHit3(Self)^.F188[7].Free;\n  PBuildHit3(Self)^.F188[8].Free;',

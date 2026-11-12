@@ -1303,3 +1303,24 @@ non-call bytes and all eight near edges. Receipts:
 `.scratch/4c95-build.log`, `.scratch/4c95-test.log`,
 `.scratch/check-key-full-image.py`, `.scratch/4c95-full-image-proof.txt`.
 Final layout/raw equality and interactive keyboard behavior remain unverified.
+
+## Overview toggle mouse-down, 2026-11-13
+
+**Reproduced (complete body outside calls):** bound
+`TUebersichtsmap2.UmschaltbildMouseDown`, native `23:0x1c74`, 173 bytes,
+handles only the left button. Flag 19f selects bitmap slot 1f6 or 1f2;
+the callback records pressed mode 4, copies the 16x16 region to image 180,
+refreshes it and requests sound 8. Native four-byte locals and sixteen-byte
+cleanup are preserved. Existing fields and storage are reused.
+
+All 137 bytes outside nine call operands agree. The persistent regression
+asserts the native bitmap/image Canvas and Handle targets, Refresh and sound
+identities, and compares the compiled Refresh body to all 19 native bytes.
+Read sound 20:30b6's complete 143-byte body, establishing its word argument
+and retf 2. Its canonical declaration is used by the test provider without
+claiming an audio implementation match. Full build passes and the expanded
+actual-body check passes (8.358s). Receipts: `.scratch/1c74-native.asm`,
+`.scratch/toggle-sound-callee.asm`, `.scratch/1c74-build.log`,
+`.scratch/1c74-test.log`, `.scratch/1c74-necompare.log`. The earlier overall
+comparison was interrupted after the successful build and is rerun separately.
+Final layout, raw equality and interactive drawing/audio remain unverified.
