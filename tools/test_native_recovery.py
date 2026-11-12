@@ -13,6 +13,25 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_grouped_formatter_matches_bound_string_protocol(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native = _image()
+        function = next(f for f in decompile.discover(native.segments[6], [])
+                        if f.offset == 0x108B)
+        body = decompile.procedure_body(native.segments[6], function)
+        self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('ret', '4'))
+        self.assertTrue(any(i.mnemonic == 'les' and i.op_str == 'di, ptr [bp + 8]'
+                            for i in body))
+        symbol = load_metadata(ROOT)[('MAIN', 0x6108B)]['symbol']
+        source = (ROOT / 'src/main/GFX.PAS').read_text().split('implementation', 1)[1]
+        definitions = re.findall(r'(?m)^(procedure|function) (Proc6_0*108B)\b', source)
+        self.assertEqual(definitions, [('function', symbol)])
+        header = re.search(r'(?mi)^function ' + re.escape(symbol)
+                           + r'\(([^)]*)\):\s*String;', source)
+        self.assertIsNotNone(header)
+        self.assertRegex(header[1], r'(?i)^\w+:\s*String$')
+
     def test_screen_setup_wrapper_preserves_native_near_return(self) -> None:
         import decompile
         native = _image()
