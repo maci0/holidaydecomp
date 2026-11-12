@@ -4663,11 +4663,14 @@ end;""",
             'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
-            'procedure Proc6_0E6F(A0, A1, A2, A3: Word);',
+            'procedure Proc6_0E6F(var F: File; var P: TThree6);',
             """procedure Proc6_0E6F;
 begin
+  Proc6_0C42(F, PPByte6(@P.B0)^);
+  Proc6_0C42(F, PPByte6(@P.B1)^);
+  Proc6_0C42(F, PPByte6(@P.B2)^);
 end;""",
-            'shape only: 27 instructions, 3 call(s), pops 4 word(s)',
+            'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
             'procedure Proc6_0EAB(A0, A1, A2, A3: Word);',
