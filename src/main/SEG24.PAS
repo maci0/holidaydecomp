@@ -620,8 +620,18 @@ end;
 
 { ADDRESS: MAIN 0x00180797 }
 function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;
+var R: TToggle24View absolute A3;
+    Rect: TRectState24 absolute A3;
 begin
-  Proc24_0797 := 0;
+  if Proc24_006B(A0, A1, Rect) then
+  begin
+    R.State := Byte(R.State = 0);
+    R.Slot1C;
+    R.Slot08;
+    R.Slot14(A2);
+    Proc24_0797 := 1;
+  end
+  else Proc24_0797 := 0;
 end;
 
 { ADDRESS: MAIN 0x001807fa }

@@ -19900,10 +19900,20 @@ end;""",
         (
             'function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;',
             """function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;
+var R: TToggle24View absolute A3;
+    Rect: TRectState24 absolute A3;
 begin
-  Proc24_0797 := 0;
+  if Proc24_006B(A0, A1, Rect) then
+  begin
+    R.State := Byte(R.State = 0);
+    R.Slot1C;
+    R.Slot08;
+    R.Slot14(A2);
+    Proc24_0797 := 1;
+  end
+  else Proc24_0797 := 0;
 end;""",
-            'hand-written: retyped from the lead-approved signature on 24:0x0797 own prologue (37 instructions, FAR, round 45 decode): enter 2,0 with the byte result at bp-1, then push word [bp+0x10], push word [bp+0xe], les di,[bp+6]; push es; push di, so the twelve-byte argument area is A0 and A1 as Words at bp+0x10 and bp+0xe, a four-byte A2 at bp+0xa that this body never reads, and the far A3 at bp+6 loaded through les - the shape 4:0x3214 pushes, A4, A5, the raw word pair of A6.Ptr19C, then A6.Pad40C. It closes mov byte [bp-1],0; mov al,[bp-1]; leave; retf 0xc, so it returns a Byte and stays a function; the old six-Word declaration matched the stack count but not the materialisation, which is why 4:0x3214 could not type-check against it',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
             'procedure Proc24_07FA(C: Pointer; var A1);',
