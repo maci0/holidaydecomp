@@ -424,3 +424,20 @@ occurrences. The scratch strict-byte assertion checks every byte except the nati
 succeeds and reports differing files (`.scratch/032c-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `71fc3a2fafbc6ef739a8e61b74606e2a19cebcd34ff990245d72b371f2e4309e`.
 This is a candidate body, not raw linked equality.
+
+## G05 near-marker regression correction (2026-11-12)
+
+The original 6:2E89 isolated probe used the correct near return, but its
+explanatory generator note lost the exact `, near` marker. The generated unit
+therefore exposed a far interface declaration, so that earlier isolated result
+did not establish the actual generated calling convention. Restored the marker
+and regenerated the unit: 2E89 is implementation-private under `{$F-}` again.
+The locked full build succeeds and ne-compare reports differing images.
+
+`tools/test_native_recovery.py` now checks the native 2E89 tail is `ret`, the
+wrapper has no interface declaration, and its active generated directive is
+`{$F-}`. `tools/run_tests.py screen_setup_wrapper` passes. A rejecting control
+runs the same assertion over the previously committed GFX snapshot and fails
+specifically on the far interface declaration. Subsequent scratch procedure
+checks also compare generated near/far scope with the native return before
+accepting probe measurements. No new raw-byte verdict is recorded.

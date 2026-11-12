@@ -13,6 +13,21 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_screen_setup_wrapper_preserves_native_near_return(self) -> None:
+        import decompile
+        native = _image()
+        function = next(f for f in decompile.discover(native.segments[6], [])
+                        if f.offset == 0x2E89)
+        tail = decompile.procedure_body(native.segments[6], function)[-1]
+        self.assertEqual((tail.mnemonic, tail.op_str), ('ret', ''))
+        source = (ROOT / 'src/main/GFX.PAS').read_text()
+        interface, implementation = source.split('implementation', 1)
+        declaration = 'procedure Proc6_2E89;'
+        self.assertNotIn(declaration, interface)
+        start = implementation.index(declaration)
+        directive = implementation.rfind('{$F', 0, start)
+        self.assertEqual(implementation[directive:directive + 5], '{$F-}')
+
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
     def test_build_menu_keyboard_binds_its_native_receiver_helper(self) -> None:
         import decompile

@@ -5213,7 +5213,7 @@ begin
   Proc6_2D80;
   Proc6_2E48;
 end;""",
-            'hand-written: native 6:2E89, 11 bytes, two near calls to 2D80 and 2E48; callees remain scaffolds, no raw equality claim',
+            'hand-written: native 6:2E89, 11 bytes, two near calls to 2D80 and 2E48; callees remain scaffolds, no raw equality claim, near',
         ),
         (
             'procedure Proc6_2E94;',
