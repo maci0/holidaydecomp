@@ -1817,3 +1817,34 @@ all three code-pointer relocations; frame8/RETF4 agree. Its bounded self-check
 covers all120 count values and120 ring starts. Full build and35 focused
 checks pass (`.scratch/210a-build.txt`, `.scratch/210a-tests.txt`). The retained
 minus-three-byte indirect-call gap is not a byte-match verdict.
+
+## G05 visible-grid event scan (2026-11-13)
+
+EREIGN18:2373 retains two random spawn attempts, signed population limits,
+the61-by11 visible-grid traversal, exact nested tile/state dispatch and random
+call order. Its18-byte frame includes the native unused slots. Twenty-seven
+spawn calls preserve the distinction between checking offset coordinates
+and spawning at the original coordinates. The unused X-minus3 assignment
+also remains. The DARSTELL245B result uses the previously evidenced caller
+view and leaves its owner's current Word declaration unchanged.
+
+The paired-kind table is four orientations by kinds123..124,32 bytes at
+logical3C44..3C63; the four-kind table is four orientations by kinds104..107,
+64 bytes at3380..33BF. Typed zero-storage views retain native kind/orientation
+strides and reuse the generated512-byte Data3C00/Data3200 layout spans. All
+bytes in both tables and the existing48-byte spawn-offset table are checked.
+Managed metadata records the spans separately from their views. The2684-byte
+coordinate view is the same native11-by61 grid already initialized by GFX;
+MAP.Pad5536 currently declares only610 backing bytes, so its full current
+linked ownership/placement remains an integration gap. No replacement grid
+allocation or claim of a complete current MAP backing owner is introduced.
+
+Native2220 bytes/734 instructions versus candidate2219/734,731 agreeing
+shapes, rounded F1 1.00,6-byte prefix and no exact occurrence
+(`.scratch/2373-measure.txt`). The strict check verifies1402 actual bytes,
+134 direct branches,12 switch destinations, all three complete tables and
+the visibility code-pointer relocation. Frame12 and the far return remain
+native. The only size difference is the one-byte-shorter return-view call.
+Full build and35 focused tests pass (`.scratch/2373-build.txt`,
+`.scratch/2373-tests.txt`). Neither raw equality nor gameplay verification
+is claimed.

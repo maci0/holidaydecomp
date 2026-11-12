@@ -552,7 +552,271 @@ end;
 
 { ADDRESS: MAIN 0x00122373 }
 procedure Proc18_2373;
+type
+  TPoint2373 = packed record X, Y: Integer; end;
+  TVisibleGrid2373 = array[0..10, 0..60] of TPoint2373;
+  PVisibleGrid2373 = ^TVisibleGrid2373;
+  TPairDirections2373 = array[0..3, 123..124] of TPoint2373;
+  TFourDirections2373 = array[0..3, 104..107] of TPoint2373;
+  TPairSpan2373 = packed record
+    Pad: array[0..$43] of Byte; Directions: TPairDirections2373; Tail: array[0..$19B] of Byte;
+  end;
+  TFourSpan2373 = packed record
+    Pad: array[0..$17F] of Byte; Directions: TFourDirections2373; Tail: array[0..$3F] of Byte;
+  end;
+  TVisible2373 = function(X, Y: Integer): Boolean;
+  TVisibleBits2373 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TVisible2373); end;
+const
+  PairSpanSize2373 = 1 div Ord(SizeOf(TPairSpan2373) = 512);
+  FourSpanSize2373 = 1 div Ord(SizeOf(TFourSpan2373) = 512);
+  GridSize2373 = 1 div Ord(SizeOf(TVisibleGrid2373) = 2684);
+  { shortcut: typed return view until the owner exports the native function. }
+  Visible2373: TVisibleBits2373 = (Address: @DARSTELL.Proc10_245B);
+var
+  I, J, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
+  Pairs: TPairSpan2373 absolute DataVal.Data3C00;
+  Fours: TFourSpan2373 absolute DataVal.Data3200;
 begin
+  if DataVal.Data0000_004E[7] <> 0 then
+  begin
+    X := Random(250);
+    Y := Random(250);
+    if (THINTERG.Proc0_3E8D(X, Y) = $10) and
+       (THINTERG.Proc0_3E0D(X, Y) = 2) and (Integer(MAP.G6FF0) < 10) and
+       not ANIM.Proc17_4AE2(Y, X, 3, 0) then
+    begin
+      ANIM.Proc17_0324(Y, X, 3);
+      Inc(MAP.G6FF0);
+      if ((THINTERG.Proc0_3E0D(X + 2, Y) = 0) or
+          (THINTERG.Proc0_3E0D(X - 2, Y) = 0) or
+          (THINTERG.Proc0_3E0D(X, Y + 2) = 0) or
+          (THINTERG.Proc0_3E0D(X, Y - 2) = 0)) and (X > 3) then
+        X := X - 3;
+    end;
+    X := Random(250);
+    Y := Random(250);
+    if (THINTERG.Proc0_3E8D(X, Y) = $10) and
+       (THINTERG.Proc0_3E0D(X, Y) = 2) and (Integer(MAP.G6FEE) < 10) and
+       not ANIM.Proc17_4AE2(Y, X, 2, 0) then
+    begin
+      ANIM.Proc17_0324(Y, X, 2);
+      Inc(MAP.G6FEE);
+    end;
+    for I := 0 to 60 do
+      for J := 0 to 10 do
+      begin
+        X := PVisibleGrid2373(@MAP.Pad5536)^[J, I].X + Integer(MAP.W5530);
+        Y := PVisibleGrid2373(@MAP.Pad5536)^[J, I].Y + Integer(MAP.W5532);
+        if (X < 250) and (X > 0) and (Y < 250) and (Y > 0) then
+          case THINTERG.Proc0_3DC9(X, Y) of
+            $70:
+              if THINTERG.Proc0_3ED1(X, Y) = 0 then
+              begin
+                X2 := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + X;
+                Y2 := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + Y;
+                if not ANIM.Proc17_4AE2(Y2, X2, $4D, 0) then
+                  ANIM.Proc17_0324(Y, X, $4D);
+                if not ANIM.Proc17_4AE2(Y2, X2, $4E, 0) then
+                  ANIM.Proc17_0324(Y, X, $4E);
+                if not ANIM.Proc17_4AE2(Y2, X2, $4F, 0) then
+                  ANIM.Proc17_0324(Y, X, $4F);
+                if not ANIM.Proc17_4AE2(Y2, X2, $50, 0) then
+                  ANIM.Proc17_0324(Y, X, $50);
+              end;
+            $7C, $7B:
+              if THINTERG.Proc0_3ED1(X, Y) = 0 then
+              begin
+                X2 := Pairs.Directions[ShortInt(DataVal.PredPair[0]), THINTERG.Proc0_3DC9(X, Y)].X + X;
+                Y2 := Pairs.Directions[ShortInt(DataVal.PredPair[0]), THINTERG.Proc0_3DC9(X, Y)].Y + Y;
+                if not ANIM.Proc17_4AE2(Y, X, $41, 0) then
+                  ANIM.Proc17_0324(Y, X, $41);
+              end;
+            $1F:
+              if (THINTERG.Proc0_3ED1(X, Y) = 0) and (Random(50) = 1) then
+                if not ANIM.Proc17_4AE2(Y, X, $26, 0) then
+                  ANIM.Proc17_0324(Y, X, $26);
+            $28..$33:
+              if Random(100) = 1 then
+                case THINTERG.Proc0_3DC9(X, Y) of
+                  $28:
+                    if THINTERG.Proc0_3ED1(X, Y) = $5 then
+                    begin
+                      MAP.W6FCC := 3;
+                      if not ANIM.Proc17_4AE2(Y, X, $3A, 0) then
+                        ANIM.Proc17_0324(Y, X, $3A);
+                    end;
+                  $29:
+                    if THINTERG.Proc0_3ED1(X, Y) = $5 then
+                    begin
+                      MAP.W6FCC := 3;
+                      if not ANIM.Proc17_4AE2(Y, X, $39, 0) then
+                        ANIM.Proc17_0324(Y, X, $39);
+                    end;
+                  $2A:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $3 then
+                      begin
+                        MAP.W6FCC := 4;
+                        if not ANIM.Proc17_4AE2(Y, X, $3A, 0) then
+                          ANIM.Proc17_0324(Y, X, $3A);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $B then
+                      begin
+                        MAP.W6FCC := 4;
+                        if not ANIM.Proc17_4AE2(Y, X, $3A, 0) then
+                          ANIM.Proc17_0324(Y, X, $3A);
+                      end;
+                    end;
+                  $2B:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $9 then
+                      begin
+                        MAP.W6FCC := 4;
+                        if not ANIM.Proc17_4AE2(Y, X, $39, 0) then
+                          ANIM.Proc17_0324(Y, X, $39);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $B then
+                      begin
+                        MAP.W6FCC := 4;
+                        if not ANIM.Proc17_4AE2(Y, X, $39, 0) then
+                          ANIM.Proc17_0324(Y, X, $39);
+                      end;
+                    end;
+                  $2C:
+                    if THINTERG.Proc0_3ED1(X, Y) = $7 then
+                    begin
+                      MAP.W6FCC := 4;
+                      if not ANIM.Proc17_4AE2(Y, X, $38, 0) then
+                        ANIM.Proc17_0324(Y, X, $38);
+                    end;
+                  $2D:
+                    if THINTERG.Proc0_3ED1(X, Y) = $7 then
+                    begin
+                      MAP.W6FCC := 4;
+                      if not ANIM.Proc17_4AE2(Y, X, $37, 0) then
+                        ANIM.Proc17_0324(Y, X, $37);
+                    end;
+                  $2E:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $5 then
+                      begin
+                        MAP.W6FCC := 6;
+                        if not ANIM.Proc17_4AE2(Y, X, $38, 0) then
+                          ANIM.Proc17_0324(Y, X, $38);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $11 then
+                      begin
+                        MAP.W6FCC := 6;
+                        if not ANIM.Proc17_4AE2(Y, X, $38, 0) then
+                          ANIM.Proc17_0324(Y, X, $38);
+                      end;
+                    end;
+                  $2F:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $F then
+                      begin
+                        MAP.W6FCC := 6;
+                        if not ANIM.Proc17_4AE2(Y, X, $37, 0) then
+                          ANIM.Proc17_0324(Y, X, $37);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $11 then
+                      begin
+                        MAP.W6FCC := 6;
+                        if not ANIM.Proc17_4AE2(Y, X, $37, 0) then
+                          ANIM.Proc17_0324(Y, X, $37);
+                      end;
+                    end;
+                  $30:
+                    if THINTERG.Proc0_3ED1(X, Y) = $E then
+                    begin
+                      MAP.W6FCC := 5;
+                      if not ANIM.Proc17_4AE2(Y, X, $36, 0) then
+                        ANIM.Proc17_0324(Y, X, $36);
+                    end;
+                  $31:
+                    if THINTERG.Proc0_3ED1(X, Y) = $E then
+                    begin
+                      MAP.W6FCC := 5;
+                      if not ANIM.Proc17_4AE2(Y, X, $35, 0) then
+                        ANIM.Proc17_0324(Y, X, $35);
+                    end;
+                  $32:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $6 then
+                      begin
+                        MAP.W6FCC := 7;
+                        if not ANIM.Proc17_4AE2(Y, X, $36, 0) then
+                          ANIM.Proc17_0324(Y, X, $36);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $22 then
+                      begin
+                        MAP.W6FCC := 7;
+                        if not ANIM.Proc17_4AE2(Y, X, $36, 0) then
+                          ANIM.Proc17_0324(Y, X, $36);
+                      end;
+                    end;
+                  $33:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $1E then
+                      begin
+                        MAP.W6FCC := 7;
+                        if not ANIM.Proc17_4AE2(Y, X, $35, 0) then
+                          ANIM.Proc17_0324(Y, X, $35);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $22 then
+                      begin
+                        MAP.W6FCC := 7;
+                        if not ANIM.Proc17_4AE2(Y, X, $35, 0) then
+                          ANIM.Proc17_0324(Y, X, $35);
+                      end;
+                    end;
+                end;
+            $58..$6B:
+            begin
+              if (Random(500) = 1) and Visible2373.Invoke(X, Y) then
+                case Random(2) of
+                  0: SOUND.Proc20_30B6($22);
+                  1: SOUND.Proc20_30B6($10);
+                end;
+              case THINTERG.Proc0_3DC9(X, Y) of
+                $68..$6B:
+                  if THINTERG.Proc0_3ED1(X, Y) = 0 then
+                  begin
+                    X2 := Fours.Directions[ShortInt(DataVal.PredPair[0]), THINTERG.Proc0_3DC9(X, Y)].X + X;
+                    Y2 := Fours.Directions[ShortInt(DataVal.PredPair[0]), THINTERG.Proc0_3DC9(X, Y)].Y + Y;
+                    if Random(10) = 1 then
+                      if not ANIM.Proc17_4AE2(Y2, X2, $33, 0) then
+                        ANIM.Proc17_0324(Y, X, $33);
+                  end;
+              end;
+            end;
+          end;
+      end;
+  end;
 end;
 
 {$F-}

@@ -221,3 +221,41 @@ kind = "DATA"
 note = "Zero-storage TaxCycles.Next view of existing logical Data3200+154; six initialized bytes0,2,3,4,5,0 from native04D3. No copied private mutable state."
 updated_by = "data"
 updated_at = "2026-11-12T22:11:32+00:00"
+
+["MAIN.0x00223c00"]
+storage_kind = "span"
+type = "array[0..511] of Byte"
+name = "Data3C00"
+size = 512
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing generated logical512-byte initialized layout span. EREIGN2373 views the complete32-byte paired-kind direction table at+68; no extra storage or placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T22:25:47+00:00"
+
+["MAIN.0x00223c44"]
+storage_kind = "alias"
+backing = "Data3C00"
+type = "array[0..3,123..124] of packed record X,Y:Integer end"
+name = "PairedEventDirections18"
+size = 32
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "EREIGN2373 full four-orientation/two-kind table, native3A58 + kind*4 + orientation*8. Logical bytes3C44..3C63 checked completely; zero-storage Directions field at DataVal.Data3C00+68."
+updated_by = "data"
+updated_at = "2026-11-12T22:25:47+00:00"
+
+["MAIN.0x00223380"]
+storage_kind = "alias"
+backing = "Data3200"
+type = "array[0..3,104..107] of packed record X,Y:Integer end"
+name = "FourEventDirections18"
+size = 64
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "EREIGN2373 full four-orientation/four-kind table, native31E0 + kind*4 + orientation*16. Logical3380..33BF checked completely; zero-storage view at Data3200+384."
+updated_by = "data"
+updated_at = "2026-11-12T22:25:47+00:00"
