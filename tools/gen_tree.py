@@ -14373,16 +14373,36 @@ end;""",
             'shape only: 116 instructions, 3 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc21_0167(A0: Word);',
-            """procedure Proc21_0167;
-begin
-end;""",
+            'function Proc21_0167: LongInt;',
+            "",
             'shape only: 65 instructions, 7 call(s), caller frame means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc21_0221(A0, A1, A2: Word);',
-            """procedure Proc21_0221;
+            'function Proc21_0221(Player: Byte; Budget: LongInt): LongInt;',
+            """function Proc21_0221(Player: Byte; Budget: LongInt): LongInt;
+type
+  PLong21 = ^LongInt;
+  TPool21 = array[0..8] of LongInt;
+  PPool21 = ^TPool21;
+var
+  Value: LongInt;
+
+function Proc21_0167: LongInt;
+var
+  Available: LongInt;
 begin
+  { shortcut: inline the pure native 15:057A getter until its shared declaration returns LongInt. }
+  Available := Proc15_0191(Player) - PPool21(@MAP.Pad6F30[$1C])^[Player] +
+    PLong21(@MAP.Pad64C2[12])^;
+  if Budget > Available then
+    Proc21_0167 := 0
+  else
+    Proc21_0167 := Budget +
+      Random(1000) * (Proc6_0F53(Available, Budget * 3) - Budget) div 999;
+end;
+
+begin
+  Proc21_0221 := 0;
 end;""",
             'shape only: 111 instructions, 7 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),

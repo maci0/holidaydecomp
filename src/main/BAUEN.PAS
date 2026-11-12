@@ -75,16 +75,36 @@ begin
 end;
 
 {$F-}
-{ ADDRESS: MAIN 0x00150167 }
-procedure Proc21_0167;
-begin
-end;
+
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00150221 }
-procedure Proc21_0221;
+function Proc21_0221(Player: Byte; Budget: LongInt): LongInt;
+type
+  PLong21 = ^LongInt;
+  TPool21 = array[0..8] of LongInt;
+  PPool21 = ^TPool21;
+var
+  Value: LongInt;
+
+{ ADDRESS: MAIN 0x00150167 }
+function Proc21_0167: LongInt;
+var
+  Available: LongInt;
 begin
+  { shortcut: inline the pure native 15:057A getter until its shared declaration returns LongInt. }
+  Available := Proc15_0191(Player) - PPool21(@MAP.Pad6F30[$1C])^[Player] +
+    PLong21(@MAP.Pad64C2[12])^;
+  if Budget > Available then
+    Proc21_0167 := 0
+  else
+    Proc21_0167 := Budget +
+      Random(1000) * (Proc6_0F53(Available, Budget * 3) - Budget) div 999;
+end;
+
+begin
+  Proc21_0221 := 0;
 end;
 {$F+}
 

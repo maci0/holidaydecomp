@@ -456,3 +456,32 @@ all body bytes except those two globals and three direct calls. Stock
 SetHeight (34 bytes) and BringToFront (22) were independently checked in the
 1CCF provider controls. Whole build succeeds and differs; 54 focused tests
 pass. Next: recover the shared drawing helper; linked placement remains open.
+
+## 2026-11-12: nested construction budget helper 21:0167
+
+**Behavioral recovery with measured gap:** native 21:0x0167, 186 bytes,
+same reference hash/profile. The near ret 2 consumes a hidden parent-frame
+link, not a standalone Word argument. Parent +8 is the unsigned player byte;
++4/+6 is the budget LongInt. The helper computes available funds as
+15:0191(player) minus 15:057A(player) plus logical LongInt 64CE. It returns
+zero when budget exceeds available; otherwise it returns budget plus
+Random(1000) times (Min(available, budget*3)-budget) div 999, with native
+signed arithmetic and evaluation order. It is nested in the typed 0221
+scaffold; the outer body is still incomplete in this commit.
+
+Both getter bodies were read: 15:057A is a pure 38-byte indexed LongInt read
+at 6F4C+4*player; 15:0191 has an unsigned byte formal and 84-byte body. The
+shared 057A declaration incorrectly discards its result and belongs outside
+this lane. This helper therefore uses an existing MAP.Pad6F30+$1C view for
+the pure read, with a shortcut comment. A function-pointer constant control
+was rejected because it would add a non-native compiler literal. No new
+storage owner or root is introduced. The 64CE view is MAP.Pad64C2+12; these
+are code-derived addresses, not conclusions from encoded DGROUP contents.
+
+`.scratch/0167-commute` public compiler/byte_match probe measures 193 bytes,
+66 versus 65 instructions, F1 0.9313, no raw occurrence. `.scratch/check0167.py`
+checks the complete 140-byte arithmetic/control suffix outside direct calls,
+plus the inline getter's byte extension, stride, word order, subtraction and
+parent slots. The seven-byte growth is the inlined getter gap. Whole build
+succeeds and differs; 54 focused tests pass. Next: implement 0221, then 0373;
+restore the direct getter call once its owning signature is corrected.
