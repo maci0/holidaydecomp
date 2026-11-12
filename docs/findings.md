@@ -245,3 +245,9 @@ The public data-dispatch command returned no candidates for this target. An igno
 Recovered flag 1, five row resets omitting row 2CAE, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
 
 The actual-source temporary root `.scratch/source-14A5-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
+
+### Scenario selection 2, 11:0x1584
+
+Recovered flag 2, five row resets omitting row 2DC8, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
+
+The actual-source temporary root `.scratch/source-1584-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
