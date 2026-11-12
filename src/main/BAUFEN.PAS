@@ -15,7 +15,20 @@ type
   { shortcut: byte-index view; table bounds remain to be recovered from callers. }
   TKeyTable3 = array[0..255] of Byte;
   PKeyTable3 = ^TKeyTable3;
-procedure Proc3_015F(A0, A1, A2, A3, A4: Word);
+  THitCell3 = packed record
+    W0, W2, W4, W6: Integer;
+  end;
+  THitTable3 = array[1..2, 0..31] of THitCell3;
+  PHitTable3 = ^THitTable3;
+  { Prefix view only; the original form allocation extent remains unverified. }
+  TBuildHit3 = packed record
+    Pad000: array[0..$1EB] of Byte;
+    F1EC: Byte;
+    Pad1ED: array[0..$0C] of Byte;
+    F1FA: PHitTable3;
+  end;
+
+function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
 procedure Proc3_0208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc3_0461(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_04E7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -98,8 +111,11 @@ implementation
 uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND;
 
 { ADDRESS: MAIN 0x0003015f }
-procedure Proc3_015F;
+function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
 begin
+  Proc3_015F := GFX.Proc6_1517(A0, A1,
+    Obj.F1FA^[Obj.F1EC, A2].W0, Obj.F1FA^[Obj.F1EC, A2].W2,
+    Obj.F1FA^[Obj.F1EC, A2].W4, Obj.F1FA^[Obj.F1EC, A2].W6);
 end;
 
 procedure Proc3_0208;

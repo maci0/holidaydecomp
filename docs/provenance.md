@@ -158,3 +158,7 @@ Correction to the preceding timeout entry: 180 seconds is the public compiler AP
 ## 2026-11-12 - baufen forwarding and object destination search
 
 Recovered 3:39b3's existing-global address forwarding (all nine non-binding bytes agree) and 19:03b3's randomized destination search. The latter's complete 228-byte body agrees on all 204 bytes outside its four calls and four Slots displacements; the actual Word Random callee was checked separately. Corrected the source view to W1 at +2 rather than W2 at +4. Combined the actual object helper regression bodies into one compiler run; both pass with canonical record declarations. Full builds and source checks pass. No isolated result establishes application linkage or final global/provider placement.
+
+## 2026-11-12 - vertical drag and build-menu hit testing
+
+Recovered the bound overview vertical drag callback, preserving all 120 bytes outside its two calls. Recovered the 169-byte build-menu rectangle hit gate, preserving all 165 bytes outside its graphics call; the actual predicate agrees on all 53 bytes. Read the owning initializer/destructor and checked their 512-byte heap calls before declaring the two-row rectangle table view. Actual generated-body regressions and full builds pass. The C-only type binder cannot register the Pascal table; no managed type store was edited. Raw application placement and final providers remain unverified.

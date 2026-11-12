@@ -475,3 +475,29 @@ declarations in one harness; all three complete-body subtests pass (3.755s).
 Full build and source checks pass. Receipts: `.scratch/2421-generated-test.log`,
 `.scratch/2421-build.log`. Reference hash is unchanged. Final call-provider
 bindings and raw application placement remain open.
+
+## Build-menu rectangle hit gate, 2026-11-12
+
+**Reproduced (complete body outside its call):** native `3:0x015f`, 169
+bytes, selects a signed rectangle from the far table at receiver +1fa.
+The unsigned row byte at +1ec and signed column byte produce the native
+256-byte row and eight-byte cell addressing. It forwards all four signed
+bounds to GFX 6:1517. All 165 bytes outside the one far-call operand agree;
+the actual compiled graphics predicate agrees on all 53 native bytes.
+No fields, indexing arithmetic or cleanup bytes were excluded.
+
+The complete initializer 3:2fa2 calls 33:0182 at 3:2ffc with 512 bytes,
+stores the pointer at +1fa and initializes the row to two. The complete
+destructor 3:3203 calls 33:019c at 3:327d with that pointer and 512 bytes.
+Both heap wrappers were read and compared with actual compiled GetMem and
+FreeMem calls outside their nested relative operands. This establishes the
+512-byte table extent; the receiver declaration is only a prefix view and
+does not establish the original form allocation extent. No storage was added.
+
+The public type-binding dry run rejects Pascal THitTable3 because it has no
+parseable C struct definition. No type record was written or bypassed.
+The generated-body regression checks the actual table/receiver declarations,
+complete gate, actual predicate and both 512-byte heap calls; it passes
+(1.235s). Full build passes. Receipts: `.scratch/015f-final-proof.log`,
+`.scratch/015f-generated-test.log`, `.scratch/015f-build.log`. Reference hash
+is unchanged. Final application linkage and table provider remain open.

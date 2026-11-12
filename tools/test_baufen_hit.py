@@ -1,0 +1,72 @@
+"""Check the complete hit gate and its rectangle/heap layout against native code."""
+
+import shutil
+import tomllib
+import unittest
+from pathlib import Path
+
+import decompile
+from rebrew.compiler.delphi16 import compile_ne
+
+ROOT = Path(__file__).resolve().parent.parent
+ORIGINAL = ROOT / "original/holiday.exe"
+COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"]["timeout"]
+
+
+@unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
+class BaufenHitTest(unittest.TestCase):
+    def test_complete_hit_gate_and_table_extent(self):
+        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        start = source.index("function Proc3_015F(")
+        types = source[source.index("\ntype\n") + 1:start]
+        start = source.index("function Proc3_015F(", source.index("\nimplementation\n"))
+        body = source[start:source.index("\nend;", start) + 5]
+        graphics = (ROOT / "src/main/GFX.PAS").read_text()
+        start = graphics.index("function Proc6_1517(", graphics.index("\nimplementation\n"))
+        predicate = graphics[start:graphics.index("\nend;", start) + 5]
+        work = ROOT / ".scratch/baufen-hit-test"
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "BMATCHU.PAS").write_text(
+            "unit BMATCHU;\n{$F+}\ninterface\n" + types + body.splitlines()[0]
+            + "\nvar ProbeObj:TBuildHit3;\nimplementation\nuses GFX;\n" + body + "\nend.\n")
+        (work / "GFX.PAS").write_text(
+            "unit GFX;\n{$F+}\ninterface\n" + predicate.splitlines()[0]
+            + "\nimplementation\n" + predicate + "\nend.\n")
+        program = work / "PROBE.DPR"
+        program.write_text("program PROBE;uses BMATCHU;var P:Pointer;begin\n"
+                           "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
+                           "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\nend.\n")
+        result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
+        image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
+        segment = image.segments[0]
+        native = original.segments[3].data[0x15F:0x208]
+        call = next(i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall")
+        excluded = set(range(call.address + 1, call.address + 5))
+        matches = []
+        for function in decompile.discover(segment, []):
+            if function.size != 169:
+                continue
+            actual = segment.data[function.offset:function.offset + 169]
+            if all(a == b for i, (a, b) in enumerate(zip(actual, native)) if i not in excluded):
+                matches.append(function)
+        self.assertEqual(len(matches), 1)
+        targets = decompile.internal_call_address_targets(image)
+        target = targets[(0, matches[0].offset + call.address)]
+        self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + 53],
+                         original.segments[6].data[0x1517:0x154C])
+        heap = set()
+        for (segment_index, site), target in targets.items():
+            if segment_index != 0 or site >= matches[0].offset:
+                continue
+            preceding = list(decompile.engine().disasm(segment.data[max(site - 3, 0):site], max(site - 3, 0)))
+            if [(i.mnemonic, i.op_str) for i in preceding] != [("push", "0x200")]:
+                continue
+            for offset, size in ((0x182, 26), (0x19C, 32)):
+                native_heap = original.segments[33].data[offset:offset + size]
+                actual_heap = image.segments[target[0]].data[target[1]:target[1] + size]
+                relative = {j for i in decompile.engine().disasm(native_heap, 0)
+                            if i.mnemonic in ("call", "jmp") for j in range(i.address + 1, i.address + i.size)}
+                self.assertEqual(len(relative), 4)
+                if all(a == b for j, (a, b) in enumerate(zip(native_heap, actual_heap)) if j not in relative):
+                    heap.add(offset)
+        self.assertEqual(heap, {0x182, 0x19C})
