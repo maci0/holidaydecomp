@@ -2040,7 +2040,23 @@ end;""",
         (
             'procedure Proc2_2A0C;',
             """procedure Proc2_2A0C;
+type
+  TEnableState2 = packed record
+    Pad: array[0..$1E5] of Byte;
+    B1E6: Byte;
+  end;
+  PEnableState2 = ^TEnableState2;
+  TControlTable2 = array[0..16] of TControl;
+  PControlTable2 = ^TControlTable2;
+  PPointer2 = ^Pointer;
+var
+  I: ShortInt;
 begin
+  if (PEnableState2(MAP.P65FC)^.B1E6 = 0) and
+     not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
+    for I := 0 to $10 do
+      if (I <> $B) and (I <> $A) then
+        PControlTable2(@MAP.Pad645A[$12])^[I].Enabled := True;
 end;""",
             'shape only: 27 instructions, 1 call(s), absolute address means it is not expressible',
         ),
