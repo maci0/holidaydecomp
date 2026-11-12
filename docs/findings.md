@@ -1591,3 +1591,57 @@ unmasked. Full build and actual-body regression pass (3.378s). Receipts:
 94.866s, with exactly the same eight baseline failure identities and one
 skip as the previous full suite; receipt `.scratch/check-after-captions.log`.
 Final placement and runtime drawing remain unverified.
+
+## Map-drag geometry backing, 2026-11-13
+
+### Claim and confidence
+
+**Blocked by incomplete initialized backing:** bound
+`TUebersichtsmap2.MapBildMouseMove`, native `23:0x39b1`
+(`0x001739b1`, 250 bytes), indexes an initialized four-record geometry
+object at logical DGROUP 3d80..3dcf. Each record has ten signed words,
+stride twenty. The existing zeroed words and absolute views do not supply
+this complete eighty-byte object or its initial contents.
+
+### Inputs
+
+- Reference SHA-256: `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+- Source: `src/main/UEBERMAP.PAS`, bound method empty at revision `cac2ee8`; the duplicate free candidate reads views rooted at W3D90.
+- Delphi 1 Win16 Docker profile; no new build or byte verdict for this empty callback.
+- Reviewed complete direct game callees: 23:1485 (127 bytes), 23:1349 (316), 4:05a7 (213), 4:04b0 (12), plus the previously verified 19-byte stock Refresh target.
+
+### Evidence
+
+Receipts `.scratch/39b1-native.asm` and `.scratch/39b1-callees.asm`
+establish the two signed coordinates, byte Shift gate, unused Sender,
+four-byte receiver arguments and fourteen-byte event cleanup. The eight-byte
+frame has no local accesses. The callback uses the original inclusive
+component bounds and requires Shift byte 8. Callee 05a7 handles view values
+0..3 explicitly; the geometry users multiply that view by twenty and read
+word offsets through eighteen, establishing the full eighty-byte extent.
+
+`uv run --frozen python .scratch/check-map-logical-words.py` independently
+expands the same bounded iterated records to 19074 logical bytes. For view
+zero, cursor offsets at 3d90/3d92 are 20/12, and dimensions at 3d80/3d82
+are 40/40. Pred7c is zero in both encoded and logical views, a control
+showing that the geometry discrepancy is separate from that gate. The
+four geometry records include a negative signed offset. Receipts:
+`.scratch/map-logical-words.txt`, `.scratch/map-geometry-records.txt`.
+Extracted bytes remain in ignored scratch only.
+
+### Interpretation
+
+The current ten zeroed word declarations span only the first record, and
+views beginning at individual word variables read beyond those owners for
+later views. DataVal still ends at encoded 2d78 and has no correct logical
+3d80 backing. The scratch expansion supersedes earlier zero-fill and
+placement-only assumptions. Receiver and callee signatures are resolved;
+adding another initialized literal copy would conflict with G04's assigned
+logical-data owner repair.
+
+### Next action
+
+After logical-data regeneration is integrated, bind one eighty-byte owner
+and its interior geometry fields, update the existing 1349/1485 views, then
+recover the bound callback. Do not initialize replacement globals at unit
+startup or retain an out-of-owner array view.
