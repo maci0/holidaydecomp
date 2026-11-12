@@ -116,7 +116,6 @@ no independently bound native body and must not acquire an invented identity.
 | `18:0014` | 4667 | No strict NE callee identity for call at 18:00BB (`0x1d9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:1A25` | 2358 | No strict NE callee identity for call at 18:1A3B (`0x1ac9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:2373` | 2220 | No strict NE callee identity for call at 18:2384 (`0x2392, 0x1d8c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `18:2C1F` | 198 | Callees now resolved and inspected; logical initialized table DS:36A0..3777 has no storage binding in the current encoded-DGROUP output. See the dated finding below. |
 | `18:2CE5` | 9498 | No strict NE callee identity for call at 18:355E (`0x3975, 0xef`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:5293` | 3851 | No strict NE callee identity for call at 18:52C9 (`0xffff, 0x109f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 
@@ -1325,4 +1324,16 @@ instruction shapes, F1 1.00, 36/92 common prefix and zero exact
 occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/0465b-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0465-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `f1375c33046bceb09d9c1d5404d2184dae5812cf4054caeb017b56ae3023d382`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore event site coordinate check (2026-11-13)
+
+**Candidate:** EREIGN `18:2C1F`, complete 198-byte / 63-instruction
+body. The private near Boolean formal and twelve-byte frame preserve the native slot pointer cache and one-byte result. Twelve complete eighteen-byte site rows are public canonical EREIGN data, not a second mutable table. The test deliberately retains native asymmetry: first X and Y must both match, but either alternate coordinate can match independently. Word fields preserve native wrapping ADD instead of D1 widening mixed signed Word arithmetic. The expanded216-byte literal, all four field offsets and all180 non-call/non-address bytes agree; callee own bytes were inspected before binding tile reader0:3DC9 and coordinate anchor6:154C. This supersedes the earlier event-site storage blocker. ANIM can reference this canonical owner at integration.
+`uv run --frozen python tools/byte_match.py --target 18:0x2c1f
+--source .scratch/g05-2c1f.pas --tag g05-2c1fb` measures 63/63
+instruction shapes, F1 1.00, 10/198 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/2c1fb-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2c1f-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `ca77a7a01114d2b5b5379fbff3beb9b2804c2a74500ae5fbd1ca89043ffb9925`.
 This is a candidate body, not raw linked equality.

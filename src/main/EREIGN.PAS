@@ -10,6 +10,26 @@ interface
 
 uses Classes;
 
+type
+  TEventSite18 = packed record
+    X, Y, Field4, Field6, Kind, AltX, AltY, FieldE, Field10: Word;
+  end;
+  TEventSites18 = array[0..11] of TEventSite18;
+const
+  EventSitesSize18 = 1 div Ord(SizeOf(TEventSites18) = 216);
+  EventSites18: TEventSites18 = (
+    (X: 2; Y: 1; Field4: 3; Field6: 5; Kind: 25; AltX: 2; AltY: 1; FieldE: 3; Field10: 5),
+    (X: 1; Y: 2; Field4: 1; Field6: 5; Kind: 31; AltX: 1; AltY: 2; FieldE: 1; Field10: 5),
+    (X: 3; Y: 2; Field4: 8; Field6: 11; Kind: 25; AltX: 3; AltY: 0; FieldE: 0; Field10: 3),
+    (X: 2; Y: 3; Field4: 2; Field6: 11; Kind: 31; AltX: 0; AltY: 3; FieldE: 0; Field10: 9),
+    (X: 3; Y: 1; Field4: 4; Field6: 7; Kind: 25; AltX: 3; AltY: 1; FieldE: 4; Field10: 7),
+    (X: 1; Y: 3; Field4: 1; Field6: 7; Kind: 31; AltX: 1; AltY: 3; FieldE: 1; Field10: 7),
+    (X: 5; Y: 2; Field4: 12; Field6: 17; Kind: 25; AltX: 5; AltY: 0; FieldE: 0; Field10: 5),
+    (X: 2; Y: 5; Field4: 2; Field6: 17; Kind: 31; AltX: 0; AltY: 5; FieldE: 0; Field10: 15),
+    (X: 4; Y: 2; Field4: 10; Field6: 14; Kind: 25; AltX: 4; AltY: 2; FieldE: 10; Field10: 14),
+    (X: 2; Y: 4; Field4: 2; Field6: 14; Kind: 31; AltX: 2; AltY: 4; FieldE: 2; Field10: 14),
+    (X: 6; Y: 4; Field4: 28; Field6: 34; Kind: 25; AltX: 6; AltY: 0; FieldE: 0; Field10: 6),
+    (X: 4; Y: 6; Field4: 4; Field6: 34; Kind: 31; AltX: 0; AltY: 6; FieldE: 0; Field10: 30));
 procedure Proc18_0014;
 procedure Proc18_124F;
 procedure Proc18_155B;
@@ -310,8 +330,26 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00122c1f }
-procedure Proc18_2C1F;
+function Proc18_2C1F(N: Word): Boolean;
+var Kind: Integer; Base: GFX.TCoord6;
 begin
+  with MAP.PSlotArrF17(MAP.Slots)^[N] do
+  begin
+    Kind := THINTERG.Proc0_3DC9(W22, W24);
+    if (Kind >= 40) and (Kind <= 51) then
+    begin
+      GFX.Proc6_154C(W24, W22, Base);
+      if ((EventSites18[Kind - 40].X + Base.X = W22) and
+          (EventSites18[Kind - 40].Y + Base.Y = W24)) or
+         (EventSites18[Kind - 40].AltX + Base.X = W22) or
+         (EventSites18[Kind - 40].AltY + Base.Y = W24) then
+        Proc18_2C1F := True
+      else
+        Proc18_2C1F := False;
+    end
+    else
+      Proc18_2C1F := False;
+  end;
 end;
 {$F+}
 

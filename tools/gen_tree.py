@@ -467,6 +467,7 @@ _MAIN_FORM_CLOSE_OBJECT_COUNT = 4
 #: Without a caller a procedure the generator declares is dropped and its bytes never appear in
 #: the built image, which is what round 249 found (the body compiled and emitted nothing).
 _MEASURED_TYPES: dict[int, str] = {
+    18: 'type\n  TEventSite18 = packed record\n    X, Y, Field4, Field6, Kind, AltX, AltY, FieldE, Field10: Word;\n  end;\n  TEventSites18 = array[0..11] of TEventSite18;\nconst\n  EventSitesSize18 = 1 div Ord(SizeOf(TEventSites18) = 216);\n  EventSites18: TEventSites18 = (\n    (X: 2; Y: 1; Field4: 3; Field6: 5; Kind: 25; AltX: 2; AltY: 1; FieldE: 3; Field10: 5),\n    (X: 1; Y: 2; Field4: 1; Field6: 5; Kind: 31; AltX: 1; AltY: 2; FieldE: 1; Field10: 5),\n    (X: 3; Y: 2; Field4: 8; Field6: 11; Kind: 25; AltX: 3; AltY: 0; FieldE: 0; Field10: 3),\n    (X: 2; Y: 3; Field4: 2; Field6: 11; Kind: 31; AltX: 0; AltY: 3; FieldE: 0; Field10: 9),\n    (X: 3; Y: 1; Field4: 4; Field6: 7; Kind: 25; AltX: 3; AltY: 1; FieldE: 4; Field10: 7),\n    (X: 1; Y: 3; Field4: 1; Field6: 7; Kind: 31; AltX: 1; AltY: 3; FieldE: 1; Field10: 7),\n    (X: 5; Y: 2; Field4: 12; Field6: 17; Kind: 25; AltX: 5; AltY: 0; FieldE: 0; Field10: 5),\n    (X: 2; Y: 5; Field4: 2; Field6: 17; Kind: 31; AltX: 0; AltY: 5; FieldE: 0; Field10: 15),\n    (X: 4; Y: 2; Field4: 10; Field6: 14; Kind: 25; AltX: 4; AltY: 2; FieldE: 10; Field10: 14),\n    (X: 2; Y: 4; Field4: 2; Field6: 14; Kind: 31; AltX: 2; AltY: 4; FieldE: 2; Field10: 14),\n    (X: 6; Y: 4; Field4: 28; Field6: 34; Kind: 25; AltX: 6; AltY: 0; FieldE: 0; Field10: 6),\n    (X: 4; Y: 6; Field4: 4; Field6: 34; Kind: 31; AltX: 0; AltY: 6; FieldE: 0; Field10: 30));',
     3: 'type\n  { shortcut: byte-index view; table bounds remain to be recovered from callers. }\n  TKeyTable3 = array[0..255] of Byte;\n  PKeyTable3 = ^TKeyTable3;',
     11: "type\n  TThing412F = packed record\n    Pad: array[0..0] of Byte;\n  end;\n"
         "  PThing412F = ^TThing412F;\n"
@@ -13857,11 +13858,29 @@ end;""",
             'shape only: 734 instructions, 109 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc18_2C1F(A0: Word);',
-            """procedure Proc18_2C1F;
+            'function Proc18_2C1F(N: Word): Boolean;',
+            """function Proc18_2C1F(N: Word): Boolean;
+var Kind: Integer; Base: GFX.TCoord6;
 begin
+  with MAP.PSlotArrF17(MAP.Slots)^[N] do
+  begin
+    Kind := THINTERG.Proc0_3DC9(W22, W24);
+    if (Kind >= 40) and (Kind <= 51) then
+    begin
+      GFX.Proc6_154C(W24, W22, Base);
+      if ((EventSites18[Kind - 40].X + Base.X = W22) and
+          (EventSites18[Kind - 40].Y + Base.Y = W24)) or
+         (EventSites18[Kind - 40].AltX + Base.X = W22) or
+         (EventSites18[Kind - 40].AltY + Base.Y = W24) then
+        Proc18_2C1F := True
+      else
+        Proc18_2C1F := False;
+    end
+    else
+      Proc18_2C1F := False;
+  end;
 end;""",
-            'shape only: 63 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'hand-written, near: native slot-cache frame, twelve eighteen-byte event-site records and asymmetric coordinate predicate; measurement in docs/findings.md',
         ),
         (
             'procedure Proc18_2CE5(A0: Word);',

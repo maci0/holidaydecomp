@@ -83,3 +83,15 @@ kind = "DATA"
 note = "Public canonical signed map, expanded native bytes020000010304050a02060600, used by GFX6:0465 and DATEN2:2493. Complete all-section read scan and DATEN body confirm read-only mapping; no duplicate literal owner. Existing encoded DATAVAL.Pair134A is a stale layout view, not this logical object; rebind DATEN to GFX.NameMap6 when its owner integrates the loader fix. No placement or byte verdict."
 updated_by = "data"
 updated_at = "2026-11-12T20:14:20+00:00"
+
+["MAIN.0x002236a0"]
+storage_kind = "literal"
+type = "TEventSites18"
+name = "EventSites18"
+size = 216
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Public canonical initialized event-site table: twelve packed eighteen-byte rows. Complete logical iterated DGROUP contents, ANIM17:0324 and EREIGN18:2C1F/2CE5 reads establish row/field extents; scan finds no stores or escaped data pointer. This owner is shared with future EREIGN/ANIM recovery; do not duplicate during logical DATAVAL regeneration. No placement or byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:17:26+00:00"

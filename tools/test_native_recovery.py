@@ -124,6 +124,21 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual([(i, b) for i, b in enumerate(expected) if i not in excluded],
                          [(i, b) for i, b in enumerate(actual) if i not in excluded])
 
+    def test_event_site_check_preserves_native_near_abi(self) -> None:
+        import decompile
+        body = list(decompile.engine().disasm(_image().segments[18].at(0x2C1F, 198), 0))
+        self.assertEqual((body[0].mnemonic, body[0].op_str), ('enter', '0xc, 0'))
+        self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('ret', '2'))
+        self.assertEqual((body[-3].mnemonic, body[-3].op_str), ('mov', 'al, byte ptr [bp - 1]'))
+        source = (ROOT / 'src/main/EREIGN.PAS').read_text()
+        interface, implementation = source.split('implementation', 1)
+        self.assertNotIn('Proc18_2C1F', interface)
+        signature = 'function Proc18_2C1F(N: Word): Boolean;'
+        self.assertEqual(implementation.count(signature), 1)
+        pos = implementation.index(signature)
+        directive = implementation.rfind('{$F', 0, pos)
+        self.assertEqual(implementation[directive:directive + 5], '{$F-}')
+
     def test_name_lookup_preserves_native_string_result(self) -> None:
         import decompile
         native = _image()
