@@ -41,7 +41,7 @@ class BaufenHitTest(unittest.TestCase):
         rectangle_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_1468("))
         mode_rect_bodies = []
         mode_rect_decls = []
-        for name in ("Proc3_11CE", "Proc3_1502", "Proc3_1917", "Proc3_1D7D", "Proc3_1374", "Proc3_1E6D", "Proc3_2171", "Proc3_2278", "Proc3_1F61", "Proc3_1D12", "Proc3_1CFF", "Proc3_2265", "Proc3_236C"):
+        for name in ("Proc3_11CE", "Proc3_1502", "Proc3_1917", "Proc3_1D7D", "Proc3_1374", "Proc3_1E6D", "Proc3_2171", "Proc3_2278", "Proc3_1F61", "Proc3_2069", "Proc3_1D12", "Proc3_1CFF", "Proc3_2265", "Proc3_236C"):
             mode_rect_decls.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             mode_rect_bodies.append(source[start:source.index("\nend;", start) + 5])
@@ -146,7 +146,7 @@ class BaufenHitTest(unittest.TestCase):
                            "Proc3_237F(0,ProbeObj);\nFreeMem(P,SizeOf(TModeWords3));\n"
                            "Proc3_1468(0,0,1,1,ProbeObj);\n"
                            "Proc3_1CFF(@ProbeObj);Proc3_2265(ProbeObj);Proc3_236C(ProbeObj);\n"
-                           "Proc3_1502(1,0,9,'x',ProbeObj);\nProc3_1917(0,1,'x',ProbeObj);\nProc3_1D7D(ProbeObj);\nProc3_1D12(@ProbeObj);\nProc3_1E6D(ProbeObj);\nProc3_2171(ProbeObj);\nProc3_2278(ProbeObj);\nProc3_1F61(ProbeObj);\n"
+                           "Proc3_1502(1,0,9,'x',ProbeObj);\nProc3_1917(0,1,'x',ProbeObj);\nProc3_1D7D(ProbeObj);\nProc3_1D12(@ProbeObj);\nProc3_1E6D(ProbeObj);\nProc3_2171(ProbeObj);\nProc3_2278(ProbeObj);\nProc3_1F61(ProbeObj);\nProc3_2069(ProbeObj);\n"
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
@@ -595,7 +595,7 @@ class BaufenHitTest(unittest.TestCase):
         self.assertEqual(bitmap_addresses[3] - bitmap_addresses[1], 36)
         mode_entry = None
         local_entry = None
-        for offset, size in ((0x11CE, 422), (0x1502, 223), (0x1917, 276), (0x1D7D, 240), (0x1374, 244), (0x1E6D, 244), (0x2171, 244), (0x2278, 244), (0x1F61, 264), (0x1D12, 17), (0x1CFF, 19), (0x2265, 19), (0x236C, 19)):
+        for offset, size in ((0x11CE, 422), (0x1502, 223), (0x1917, 276), (0x1D7D, 240), (0x1374, 244), (0x1E6D, 244), (0x2171, 244), (0x2278, 244), (0x1F61, 264), (0x2069, 264), (0x1D12, 17), (0x1CFF, 19), (0x2265, 19), (0x236C, 19)):
             with self.subTest(mode_rectangle=hex(offset)):
                 native = original.segments[3].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
@@ -603,7 +603,7 @@ class BaufenHitTest(unittest.TestCase):
                 globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp == 0x54BC]
                 masked |= {j for i in globals_ for j in range(i.address + i.disp_offset,
                                                              i.address + i.disp_offset + i.disp_size)}
-                self.assertEqual(len(masked), {0x11CE: 28, 0x1502: 8, 0x1917: 12, 0x1D7D: 22, 0x1374: 20, 0x1E6D: 20, 0x2171: 20, 0x2278: 20, 0x1F61: 24}.get(offset, 4))
+                self.assertEqual(len(masked), {0x11CE: 28, 0x1502: 8, 0x1917: 12, 0x1D7D: 22, 0x1374: 20, 0x1E6D: 20, 0x2171: 20, 0x2278: 20, 0x1F61: 24, 0x2069: 24}.get(offset, 4))
                 matches = []
                 for function in functions:
                     if function.size != size:
@@ -615,7 +615,7 @@ class BaufenHitTest(unittest.TestCase):
                 if offset == 0x11CE:
                     mode_entry = matches[0].offset
                     self.assertEqual([native_targets[(3, offset + call.address)] for call in calls[:6]], list(expected))
-                elif offset == 0x1F61:
+                elif offset in (0x1F61, 0x2069):
                     self.assertEqual([native_targets[(3, offset + call.address)] for call in calls[:4]],
                                      [(28, 0x56AC), (28, 0x1F2E), (27, 0xE60), (28, 0x1F2E)])
                     self.assertEqual(native_targets[(3, offset + calls[-1].address)], (3, 0x15E1))

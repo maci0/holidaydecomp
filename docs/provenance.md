@@ -214,3 +214,7 @@ Recovered the 244-byte private bitmap copies at 1374 and 1e6d, each preserving a
 ## 2026-11-13 - regions four and six, overview toggle release
 
 Recovered the 244-byte region-4 and region-6 bitmap copies, each preserving all 224 non-call bytes and the existing bitmap slots and coordinate cells. Recovered the bound 260-byte overview toggle release, preserving all 212 non-call bytes, its left-button cleanup and original hit test. Verified the complete 53-byte predicate, both 19-byte refresh callees and native/compiled GDI ordinal 34. Full builds and targeted regressions pass; the latest completed full suite retains exactly eight baseline failures and one skip. Raw linked equality and interactive UI behavior are not claimed.
+
+## 2026-11-13 - paired bitmap captions
+
+Recovered the 264-byte bitmap-and-caption helpers at 1f61 and 2069, each preserving all 240 non-call bytes. Native field, rectangle and caption displacements remain unmasked; the final calls bind the complete measured shared text body rather than a replacement stub. The existing bitmap owner and full hit/string tables remain unchanged. Full builds and targeted regressions pass. Final layout and interactive rendering are not claimed.

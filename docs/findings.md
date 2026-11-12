@@ -1571,3 +1571,23 @@ unmasked. Full build and actual-body regression pass (83.285s). Receipts:
 `.scratch/3-1F61.asm`, `.scratch/1f61-build.log`,
 `.scratch/1f61-test.log`. Final placement and runtime drawing remain
 unverified.
+
+## Second bitmap caption, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x2069`, 264
+bytes, copies existing bitmap field 198 into image 17c's inclusive
+hit-cell-28 rectangle, then draws text row 29 with F1F1 entry 16 at offset
+800. A complete native diff against 1f61 establishes precisely the changed
+rectangle coordinates, text mode, string displacement and call bindings.
+Two word locals, source (0,0), SRCCOPY and four-byte cleanup are retained.
+No generated callers or storage definitions need changing.
+
+All 240 bytes outside six calls agree. The regression asserts native
+Canvas/Handle targets and binds the final call to the actual measured
+207-byte 15e1 helper. All field, text and geometry operands remain
+unmasked. Full build and actual-body regression pass (3.378s). Receipts:
+`.scratch/3-2069.asm`, `.scratch/2069-build.log`,
+`.scratch/2069-test.log`. A fresh full suite completes 135 tests in
+94.866s, with exactly the same eight baseline failure identities and one
+skip as the previous full suite; receipt `.scratch/check-after-captions.log`.
+Final placement and runtime drawing remain unverified.
