@@ -1125,7 +1125,34 @@ end;
 
 { ADDRESS: MAIN 0x0005394c }
 procedure TSabowin.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+C: TSaboState5 absolute MAP.Pad65C0;
+A:TAuctionState5 absolute MAP.Pad653E;
 begin
+if (Shift = []) or (Shift = [ssShift]) then begin
+ case Key of
+  $1B,$20: begin TSabowin(C.Form).Hide;
+DATEN.Proc2_2ADE(21);
+DATEN.Proc2_2AC7(22);
+MAP.W6056 := 22; end;
+  $26: if Tables.Order1730[A.B65BA] > 0 then begin
+   Dec(A.B65BA); Textefestlegen; Saboimage.Refresh;
+  end;
+  $28: if Tables.Order1730[A.B65BA] < 8 then begin
+   Inc(A.B65BA); Textefestlegen; Saboimage.Refresh;
+  end;
+  $0D: begin
+   Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);
+   MAP.W6056 := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;
+  end;
+ end;
+end else if (Shift = [ssAlt]) and (Key = $73) then begin
+ Key := $FF;
+ TSabowin(C.Form).Hide;
+DATEN.Proc2_2ADE(21);
+DATEN.Proc2_2AC7(22);
+MAP.W6056 := 22;
+end;
 end;
 { Synthetic CallersInit5 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

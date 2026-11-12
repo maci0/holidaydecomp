@@ -3332,13 +3332,13 @@ updated_at = "2026-11-12T12:17:43+00:00"
 
 ["MAIN.0x0005394c"]
 size = 284
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.FormKeyDown"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:53:59+00:00"
 
 ["MAIN.0x00053a68"]
 size = 276
