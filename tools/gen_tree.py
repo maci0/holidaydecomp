@@ -15084,7 +15084,17 @@ end;""",
         (
             'procedure Proc21_302E;',
             """procedure Proc21_302E;
+type
+  PLong21 = ^LongInt;
+var
+  B: Word;
+  LowB: Byte absolute B;
 begin
+  G70F2 := 'Gar nix';
+  LowB := 0;
+  Inc(PLong21(@MAP.Pad7080[$42])^);
+  if DataVal.Data1400[$78] > 0 then
+    Proc21_2D5A(PLong21(@MAP.Pad7080[$42])^ mod DataVal.Data1400[$78] + 2);
 end;""",
             'shape only: 30 instructions, 3 call(s), absolute address means it is not expressible',
         ),

@@ -631,3 +631,24 @@ succeeds and differs; 54 focused checks pass. Next: recover 098D's drawing
 body; no linked/raw claim is made. The smaller 7:3557 free scaffold is not a
 missing native body: its canonical binding is the already-recovered
 TKompassform.FormKeyDown, so no duplicate implementation was added.
+
+## 2026-11-12: construction actor-cycle counter 21:302E
+
+**Reproduced (isolated masked body):** native 21:0x302E, complete 82 bytes
+and eight-byte owned code literal at 3026, same reference hash/profile.
+Reset G70F2 to 'Gar nix', initialize the low byte of an otherwise unused Word
+stack slot, increment logical LongInt 70C2 and, when byte 1478 is positive,
+call near 2D5A with counter mod that byte plus 2. The complete 716-byte 2D5A
+callee was read before using its existing Byte formal; it has near ret 2.
+Counter storage is an existing MAP.Pad7080+$42 view. Byte 1478 is the logical
+DataVal.Data1400+$78 view; initialized contents remain unverified under the
+iterated-data loader issue.
+
+`.scratch/302e-probe` compiler/byte_match scoring measures 30/30 shapes,
+F1 1.00, 82 bytes, no raw occurrence. A Byte-only local control used BP-1;
+the native BP-2 byte write requires a Word local with an absolute low-byte
+view. `.scratch/check302e.py` checks the complete body outside calls, globals
+and literal-pointer operands, then separately checks all eight literal bytes.
+Long increment, signed modulo, unsigned divisor extension, local slot and
+near/far cleanup agree. Whole build succeeds and differs; 54 focused tests
+pass. Next: recover the compass bounds predicate; no EXACT claim is made.
