@@ -1955,7 +1955,20 @@ end;
 
 { ADDRESS: MAIN 0x00172e01 }
 procedure TUebersichtsmap2.MenubildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  T, NewPos: Integer;
+  { Native unused stack slot. }
+  Pad6: Integer;
 begin
+  if ssLeft in Shift then
+    if State.F19A = $0D then begin
+      T := X - State.F1BC;
+      if T < 0 then T := 0
+      else if Integer(State.F20E^[State.F213, 13].W2) - $0E < T then
+        T := Integer(State.F20E^[State.F213, 13].W2) - $0E;
+      NewPos := Integer(Proc23_26A8(T, POver23(Self)^));
+      Proc23_2869(NewPos - Integer(State.F1B0), POver23(Self)^);
+    end;
 end;
 
 { ADDRESS: MAIN 0x00172e99 }

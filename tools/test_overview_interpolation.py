@@ -22,11 +22,13 @@ class OverviewInterpolationTest(unittest.TestCase):
                  ("Proc23_26A8", 0x26A8, 221),
                  ("Proc23_25CB", 0x25CB, 221),
                  ("TUebersichtsmap2.NSScrollbildMouseMove", 0x2421, 128),
-                 ("TUebersichtsmap2.UeberschriftbildMouseMove", 0x3C9B, 144))
+                 ("TUebersichtsmap2.UeberschriftbildMouseMove", 0x3C9B, 144),
+                 ("TUebersichtsmap2.MenubildMouseMove", 0x2E01, 152),
+                 ("Proc23_2869", 0x2869, 114))
         bodies = []
         for name, _, _ in cases:
-            prefix = "procedure " if "." in name else "function "
-            start = source.index(prefix + name + "(", source.index("\nimplementation\n"))
+            prefix = "procedure " if "procedure " + name in source else "function "
+            start = source.index(prefix + name, source.index("\nimplementation\n"))
             bodies.append(source[start:source.index("\nend;", start) + 5])
         records = []
         for name in ("TOverState23", "TOver23"):
@@ -38,6 +40,9 @@ class OverviewInterpolationTest(unittest.TestCase):
                                   if body.startswith("procedure TUebersichtsmap2."))
         grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                 for name in ("TCell8", "TGrid8", "PGrid8")]
+        step_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc23_2869("))
+        helper_decls = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
+                        for name in ("Proc23_281C", "Proc23_2785", "Proc23_1A6E")]
         work = ROOT / ".scratch/overview-interpolation-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
@@ -46,9 +51,12 @@ class OverviewInterpolationTest(unittest.TestCase):
             + "\n".join(grid + records) + "\nPOver23=^TOver23;\n" + form
             + "\n  private State:TOverState23;\n  public " + declarations + "\n  end;\n"
             + "\n".join(body.splitlines()[0] for body in bodies if body.startswith("function "))
+            + "\n" + step_decl + "\n" + "\n".join(helper_decls)
             + "\nprocedure Proc23_20F2(A0:Integer;var Obj:TOver23);\n"
             + "var ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs;\n"
-            + "procedure Proc23_20F2;begin end;\n" + "\n".join(bodies) + "\nend.\n")
+            + "procedure Proc23_20F2;begin end;\n"
+            + "\n".join(header + "begin end;" for header in helper_decls) + "\n"
+            + "\n".join(bodies) + "\nend.\n")
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
         math = []
         for name in ("Proc6_0F19", "Proc6_0F53"):
@@ -66,7 +74,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         program.write_text("program PROBE; uses BMATCHU; begin\nProc23_1E96(ProbeObj);\n"
                            "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
                            "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProc23_26A8(0,ProbeObj);\n"
-                           "Proc23_25CB(ProbeObj);\nend.\n")
+                           "Proc23_25CB(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]
@@ -76,7 +84,8 @@ class OverviewInterpolationTest(unittest.TestCase):
             with self.subTest(name=name):
                 native = original.segments[23].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
-                self.assertEqual(len(calls), {0x1E96: 3, 0x1F52: 3, 0x26A8: 3, 0x25CB: 3, 0x2421: 2, 0x3C9B: 7}[offset])
+                self.assertEqual(len(calls), {0x1E96: 3, 0x1F52: 3, 0x26A8: 3, 0x25CB: 3,
+                                             0x2421: 2, 0x3C9B: 7, 0x2E01: 2, 0x2869: 3}[offset])
                 excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
                 globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54FC, 0x54FE)]
                 excluded |= {j for i in globals_ for j in range(i.address + i.disp_offset,
@@ -89,6 +98,20 @@ class OverviewInterpolationTest(unittest.TestCase):
                     if all(a == b for i, (a, b) in enumerate(zip(actual, native)) if i not in excluded):
                         matches.append(function)
                 self.assertEqual(len(matches), 1)
+                if offset == 0x2E01:
+                    targets = decompile.internal_call_address_targets(image)
+                    native_targets = decompile.internal_call_address_targets(original)
+                    for call, (entry, length) in zip(calls, ((0x26A8, 221), (0x2869, 114)), strict=True):
+                        self.assertEqual(native_targets[(23, offset + call.address)], (23, entry))
+                        target = targets[(0, matches[0].offset + call.address)]
+                        native_callee = original.segments[23].data[entry:entry + length]
+                        actual_callee = image.segments[target[0]].data[target[1]:target[1] + length]
+                        self.assertEqual(len(actual_callee), length)
+                        callee_excluded = {j for i in decompile.engine().disasm(native_callee, 0) if i.mnemonic == "lcall"
+                                           for j in range(i.address + 1, i.address + 5)}
+                        self.assertEqual(len(callee_excluded), 12)
+                        self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_callee, native_callee))
+                                            if j not in callee_excluded))
                 if offset in (0x26A8, 0x25CB):
                     targets = decompile.internal_call_address_targets(image)
                     cpu_deltas = set()

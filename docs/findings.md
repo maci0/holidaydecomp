@@ -933,3 +933,29 @@ checks pass. Receipts: `.scratch/25cb-generated-test.log`,
 `.scratch/25cb-build.log`, `.scratch/25cb-native-direct.asm`.
 Reference hash is unchanged. Final placement and the nested error provider
 remain unverified; no raw linked equality is claimed.
+
+## Overview horizontal drag callback, 2026-11-12
+
+**Reproduced (complete body outside calls):** bound callback
+`TUebersichtsmap2.MenubildMouseMove`, native `23:0x2e01`, 152 bytes. It
+requires ssLeft and F19A=0d, subtracts signed F1BC from X, and clamps the
+word temporary to zero or the active geometry row's signed W6C minus 14.
+It preserves the native branch order when that upper limit is negative.
+The signed row and b0 stride use the existing canonical grid type.
+
+The callback forwards a signed LongInt position to the corrected inverse
+mapper, truncates its result into the native word local, subtracts signed
+F1B0 and calls 2869. Its six-byte frame includes the unused third word slot;
+the source retains that slot without inventing behavior. Native fixups
+confirm both direct targets. Both complete immediate callees were read:
+26a8 (221 bytes) and the 2869 clamp/restore/redraw/scroll body (114 bytes).
+
+All 144 bytes outside exactly two far-call operands agree, including guards,
+row/field offsets, signed arithmetic, locals and fourteen-byte cleanup.
+The compiled call targets agree on all 209/102 bytes outside their own three
+calls. The fixture uses the actual generated mapper and 2869 bodies with
+canonical record declarations; the latter's nested helper signatures remain
+explicit fixture stubs. The combined eight-body regression passes (3.331s),
+and full build passes. Receipts: `.scratch/menu-drag-generated-test.log`,
+`.scratch/menu-drag-build.log`. Reference hash is unchanged. Final placement,
+geometry allocation bounds and nested repaint/scroll providers remain open.
