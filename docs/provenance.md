@@ -138,3 +138,7 @@ Recovered 3:2265 through the generator with an untyped var address, preserving t
 ## 2026-11-12 - overview setters and object coordinate selector
 
 Recovered the six-mode BAUFEN forwarder (9/9 shapes, call operands unresolved), overview vertical range setter and whole-region dispatch (native receiver reuse still differs), and OBJEKT's 19:00ef selector. The selector's complete 209-byte probe passes after only ten coordinate displacements are rebased by one common delta; a regression test checks stack operands and branch bytes without masking them. Corrected the procedure declaration to a LongInt result and preserved native strict ties and the undefined out-of-range fallback. Full build succeeds; current content overlap is 198,486/672,992 with 9,116 same-offset bytes. These are local body/overlap measurements, not raw linked equality.
+
+## 2026-11-12 - overview vertical scroll dependencies
+
+Recovered the vertical value setter (14/14 shapes), position refresh (receiver reload gap), and paired vertical interpolation functions. Typed var receivers remove the mapper reload gaps: each complete 188-byte body agrees on all 176 bytes outside its three runtime call operands. Regression tests compile the actual generated bodies and record layout and pass for both directions. These remain candidates without raw-link placement/provider proof; all procedure commits retain separate receipts in findings.

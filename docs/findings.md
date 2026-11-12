@@ -213,3 +213,23 @@ TOver23 record and repeats this check. It passes, as does the full build.
 Receipts: `.scratch/1e96-var-match.log`, `.scratch/1e96-test.log`,
 `.scratch/1e96-var-build.log`. This does not prove the runtime providers or
 raw linked placement. Next: verify the multiply/divide relocation bindings.
+
+## Overview vertical inverse interpolation, 2026-11-12
+
+**Reproduced (complete body outside calls):** native `23:0x1f52`, complete
+188 bytes, inverts the vertical mapper using the same `16..Height-16-19`
+interval. The LongInt position is the first argument and the var receiver
+is last: the native reads the position at `[bp+0xa/+0xc]` and receiver at
+`[bp+6]`. No generated callers existed. Reference hash matches the four-mode
+receipt above. Division by zero is preserved, as in native.
+
+The Pointer control emitted two extra receiver loads (194 bytes). The typed
+var version measures 66/66 shapes, F1 1.00, prefix 108/188 and zero exact
+occurrences under `-$S-`: `uv run --frozen python tools/byte_match.py
+--target 23:0x1f52 --source .scratch/VAR52.PAS --tag g02-1f52-var --call
+'Proc23_1F52(0,ProbeObj);'`. `test_overview_interpolation.py` checks both
+actual generated mapper bodies and actual TOver23 layout. Both complete
+188-byte comparisons pass outside the three runtime call operands (176
+bytes each). Full build succeeds. Receipts: `.scratch/1f52-var-match.log`,
+`.scratch/1f52-test.log`, `.scratch/1f52-var-build.log`. No raw placement or
+runtime-provider verdict is claimed. Next: verify the runtime call bindings.

@@ -14,8 +14,13 @@ ORIGINAL = ROOT / "original/holiday.exe"
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewInterpolationTest(unittest.TestCase):
     def test_complete_vertical_mapper(self):
+        self._compare("Proc23_1E96", 0x1E96, "Proc23_1E96(ProbeObj);")
+
+    def test_complete_vertical_inverse_mapper(self):
+        self._compare("Proc23_1F52", 0x1F52, "Proc23_1F52(0,ProbeObj);")
+
+    def _compare(self, name, offset, call):
         source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
-        name, offset, call = "Proc23_1E96", 0x1E96, "Proc23_1E96(ProbeObj);"
         start = source.index("function " + name + "(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         record_start = source.index("  TOver23 = packed record")

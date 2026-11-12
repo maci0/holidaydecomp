@@ -18794,11 +18794,9 @@ end;""",
             'native 23:1e96: signed vertical interpolation, six LongInt locals, image Height at +24; complete 188-byte body; follows horizontal 25cb/26a8 family'
         ),
         (
-            'procedure Proc23_1F52(A0, A1, A2, A3: Word);',
-            """procedure Proc23_1F52;
-begin
-end;""",
-            'shape only: 66 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
+            'function Proc23_1F52(A1: LongInt; var Obj: TOver23): LongInt;',
+            'function Proc23_1F52(A1: LongInt; var Obj: TOver23): LongInt;\nvar\n  L1, L2, L3, L4, L5, P: LongInt;\nbegin\n  L1 := Obj.F1C2;\n  L2 := Obj.F1C0;\n  P := A1;\n  L4 := 16;\n  L5 := TImage(Obj.F184).Height - 16 - 19;\n  L3 := ((P - L4) * (L2 - L1) + (L5 - L4) * L1) div (L5 - L4);\n  Proc23_1F52 := L3;\nend;',
+            'native 23:1f52: signed vertical interpolation, six LongInt locals, image Height at +24; complete 188-byte body; follows horizontal 25cb/26a8 family'
         ),
         (
             'procedure Proc23_200E(var Obj: TOver23);',
