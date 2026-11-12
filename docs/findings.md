@@ -1994,3 +1994,36 @@ caller-pushed parent BP, replacing the obsolete reified-frame spelling.
 Whole build/NE comparison and fourteen focused tests pass; images differ.
 No raw match or full execution is claimed; initial data and foreign bodies
 remain incomplete.
+
+### SCHLUSS bitmap and embedded-object setup
+
+`13:$09A5` constructs four stock TBitmaps, loads the three native bitmap
+filenames, initializes five 278-byte and eight 271-byte embedded objects,
+sets all image/panel/form bounds, centers the form with signed arithmetic,
+loads the ending text and enables the timer. Its two existing callers now
+pass the same typed far reference. The bitmap string literals, empty
+constructor labels and all geometry/receiver offsets are retained.
+
+Complete constructors `24:$083B` and `$02A2` return $1C/$16 bytes, taking
+respectively two bitmap-reference pointers/string/five Words/VMT/self, or
+string/six Words/VMT/self. Their base constructor `$0002` and runtime
+`33:$0468` were decoded: the latter installs the supplied DS near VMT at
+receiver+9 and consumes its size word only if allocation is needed. Two
+local four-byte call views invoke those exact existing SEG24 entries despite
+their Word-only declarations. Ofs binds the native VMTs to existing storage:
+Data2400+$122/$146/$16A/$18E/$1B2 and Data1400+$92. Each 36-byte table fits
+its 512-byte owner. Expanded native tables independently prove sizes and
+slot-$0C targets; no invented VMT, allocation or replacement method is added.
+These views rely on the shared logical DGROUP generator; its current encoded
+initialization and native relocation contents remain unverified here.
+
+The typed-constructor control emits 1141 bytes/465 instructions and all
+877 non-call/address bytes agree. Its literals and thirteen VMT identities
+are checked separately. The retained full-source control emits 1139 bytes/
+473 instructions with a 264-byte rather than 256-byte frame. A complete
+assert-based mapping accounts for eight pointer assignments (+24 bytes),
+thirteen indirect calls (-26), a DI rather than AX VMT load/push and the
+eight-byte capture/string temporary shifts. Every original field, argument
+and edge remains unchanged. All VMT source offsets share the measured $40
+placement bias, not raw native equality. Whole build/NE comparison and
+fourteen focused tests pass; no complete execution or raw match is claimed.

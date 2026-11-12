@@ -9709,11 +9709,54 @@ end;
             'candidate: load ending labels from the bounded text path, preserve the eight-way line selection and lexical skip helper, and append verified financial strings through existing entries with typed return views',
         ),
         (
-            'procedure Proc13_09A5(P: Pointer);',
-            """procedure Proc13_09A5;
+            'procedure Proc13_09A5(var R:TMovieState13);',
+            """procedure Proc13_09A5(var R:TMovieState13);
+type
+ TPath144=string[144];PPath144=^TPath144;
+ TInitLarge=procedure(A0,A1:Pointer;S:string;A2,A3,A4,A5,A6,VMT:Word;P:Pointer);
+ TInitSmall=procedure(S:string;A0,A1,A2,A3,A4,A5,VMT:Word;P:Pointer);
+ TLargeSlot=packed record case Byte of 0:(Call:TInitLarge);1:(Code:Pointer);end;
+ TSmallSlot=packed record case Byte of 0:(Call:TInitSmall);1:(Code:Pointer);end;
+var LargeSlot:TLargeSlot;SmallSlot:TSmallSlot;
 begin
+ { shortcut: VMT contents depend on the shared logical DGROUP generator; remeasure after its loader fix. }
+ LargeSlot.Code:=@SEG24.Proc24_083B;
+ SmallSlot.Code:=@SEG24.Proc24_02A2;
+ R.MusicActive:=0;
+ R.Bitmaps[0]:=TBitmap.Create;R.Bitmaps[1]:=TBitmap.Create;
+ R.Bitmaps[2]:=TBitmap.Create;R.Bitmaps[3]:=TBitmap.Create;
+ R.Bitmaps[1].LoadFromFile(PPath144(@MAP.G4F98)^+'schlrahm.bmp');
+ R.Bitmaps[2].LoadFromFile(PPath144(@MAP.G4F98)^+'schlkn.bmp');
+ R.Bitmaps[3].LoadFromFile(PPath144(@MAP.G4F98)^+'schlknpr.bmp');
+ LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,15,294,90,22,Ofs(DataVal.Data2400[$122]),@R.DispatchItems[1]);
+ LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,119,294,90,22,Ofs(DataVal.Data2400[$146]),@R.DispatchItems[2]);
+ LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,223,294,90,22,Ofs(DataVal.Data2400[$16A]),@R.DispatchItems[3]);
+ LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,327,294,90,22,Ofs(DataVal.Data2400[$18E]),@R.DispatchItems[4]);
+ LargeSlot.Call(@MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16,
+  Ofs(DataVal.Data2400[$1B2]),@R.DispatchItems[5]);
+ SmallSlot.Call('',1,1,16,0,416,16,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[1]);
+ SmallSlot.Call('',1,9,16,32,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[2]);
+ SmallSlot.Call('',1,9,16,74,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[3]);
+ SmallSlot.Call('',1,9,16,116,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[4]);
+ SmallSlot.Call('',1,9,16,158,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[5]);
+ SmallSlot.Call('',1,9,16,200,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[6]);
+ SmallSlot.Call('',1,9,16,242,400,16,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[7]);
+ SmallSlot.Call('',1,9,16,268,400,16,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[8]);
+ TControl(@R).Height:=330;TControl(@R).Width:=442;
+ with R.Bild do begin Height:=320;Width:=432;Left:=0;Top:=0;end;
+ with R.Image1 do
+ begin
+  Height:=330;Width:=442;Left:=0;Top:=0;
+  Canvas.Draw(0,0,R.Bitmaps[1]);
+ end;
+ with R.Panel1 do begin Height:=320;Width:=432;Left:=5;Top:=5;end;
+ TControl(@R).Top:=(SmallInt(MAP.W54FE)-TControl(@R).Height) div 2;
+ TControl(@R).Left:=(SmallInt(MAP.W54FC)-TControl(@R).Width) div 2;
+ TControl(@R).Enabled:=True;
+ Proc13_0288(R);
+ R.Timer1.Enabled:=True;
 end;""",
-            'shape only: 465 instructions, 47 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'candidate: construct four bitmaps and thirteen embedded objects using verified existing VMT views and constructor entries, lay out the centered ending form, load its labels and enable its timer',
         ),
         (
             'procedure Proc13_0E1A(var P: TRec0E1A);',
@@ -9764,7 +9807,7 @@ begin
   HAUS.Proc9_077A;
   DATEN.Proc2_2970(14);
   Application.ProcessMessages;
-  Proc13_09A5(@PSlot13(P)^);
+  Proc13_09A5(PMovieState13(P)^);
   TSchlussform(P).Show;
   Proc13_0E68(PMovieState13(P)^);
 end;""",
@@ -9785,7 +9828,7 @@ begin
  PObj8(PSlot13(@MAP.TileAnchorB[$FC])^)^.Probe;
  HAUS.Proc9_077A;
  DATEN.Proc2_2970(14);
- Proc13_09A5(@R);
+ Proc13_09A5(R);
  TSchlussform(@R).Show;
  Application.ProcessMessages;
  TForm(MAP.G6624).SetFocus;
