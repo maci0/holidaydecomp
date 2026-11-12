@@ -125,6 +125,8 @@ type
       1:(PrefixW200:array[0..$1FF] of Byte;
          W200,Gap202,W204,W206:Word);
   end;
+  TWordPair5 = array[0..1] of Word;
+  PWordPair5 = ^TWordPair5;
 
 procedure Proc5_0476;
 procedure Proc5_08AC(Selector,Amount:LongInt);
@@ -642,8 +644,20 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053cb1 }
-procedure Proc5_3CB1(A0: Word);
+procedure Proc5_3CB1(Actor:Byte);
+var P:TPoint;
+Flag:Word;
+Cost:LongInt;
+CostWords:TWordPair5 absolute Cost;
+Mode6058:Byte absolute MAP.Pad6058;
 begin
+BAUFEN.Proc3_3D8D(P);
+Flag := GFX.Proc6_04E3(P.X,P.Y,Mode6058,Actor,Cost);
+if Flag = 0 then begin
+ SOUND.Proc20_30B6(31);
+ SEG15.Proc15_1D21(P.Y,P.X,Mode6058,Actor,11,CostWords[1],CostWords[0]);
+end else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)
+else GFX.Proc6_232D(Flag);
 end;
 {$F+}
 

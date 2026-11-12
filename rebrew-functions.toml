@@ -3372,13 +3372,13 @@ updated_at = "2026-11-12T13:49:13+00:00"
 
 ["MAIN.0x00053cb1"]
 size = 116
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3CB1"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_3CB1"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:03:25+00:00"
 
 ["MAIN.0x00053d25"]
 size = 10
