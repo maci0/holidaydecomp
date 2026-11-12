@@ -353,3 +353,14 @@ and published offsets. Builds, all 58 focused/native checks and ruff pass.
 The most recent complete check has the same eight baseline failures across
 133 tests and one skip. Shared stubs still limit runtime integration; no
 raw-link verdict is claimed.
+
+## 2026-11-13 - recover sound names, startup and actor cleanup
+
+Recovered the 1850-byte filename selector, 344-byte mixer initializer and
+351-byte actor-effect cleanup. Each isolated body agrees outside evidenced
+address operands; all filenames, dispatch targets, mixer import ordinals and
+state/array relationships are checked. The initializer's call to the actual
+preceding filename body agrees raw. Hardware volume conversion is division
+by 655, verified against the native arithmetic helper. Builds and all 58
+focused checks pass; device APIs were not executed. Main-image imports remain
+225/241 with no extras because startup is not yet retained by a genuine caller.

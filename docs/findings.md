@@ -1793,3 +1793,32 @@ main image still has 225 of native 241 ordinal imports, no extras and the
 same sixteen missing imports: this initializer has no recovered genuine caller
 yet, so its new imports are not retained there. No runtime device execution,
 linked or stored EXACT verdict is claimed.
+
+## 2026-11-13: actor tile-effect cleanup 20:09EA
+
+Native 20:0x09EA (351 bytes, same reference hash/profile) saves byte 0061,
+disables it, scans coordinates 0..250 and restores the byte afterward. Tiles
+outside Set1358, or with ground 10..58, qualify when owned by the actor. The
+coordinate pair is passed by value to 15:280B through the existing Pointer
+ABI view. If either effect grid is non-FF, records 47 through the captured
+signed interpretation of HighMark17 are checked at forty-byte stride. Matching
+records invoke ANIM 2DF2 and both grid cells become FF. The scan continues
+after removal. Loop bounds, saved byte and coordinate overlay preserve frame
+ten; no new exception-restoration path is introduced.
+
+The Actor Byte prototype reproduces the BP+6 byte read and retf2, confirming
+the earlier signature hint from native evidence. Canonical MAP grids, Slots,
+HighMark17 and DATAVAL flag/set owners are reused. Word casts of the bounded
+coordinate counters preserve native sixteen-bit key equality against the
+canonical Word fields. Complete native 17:2DF2 (657 bytes) confirms the Word
+record index/retf2; the previously inspected 15:280B uses the six-byte pair/flag
+contract. No other unit is edited.
+
+The isolated control measures 114/114 instructions, F1 1.00 and 351 bytes,
+no raw occurrence. `.scratch/check09ea.py` verifies all non-address bytes,
+nine consistent/distinct roots, exact set-helper32, both callee pop contracts,
+and the complete actual animation657 provider outside its globals/child call.
+The animation control uses a signature stub only for its 5841 child. Whole
+build succeeds and differs; all 58 focused checks pass. Initialized data and
+shared remaining providers still limit integration; no linked or stored EXACT
+claim is made.

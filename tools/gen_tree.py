@@ -14553,9 +14553,32 @@ end;""",
             'hand-written: round 714 decode of the 213-byte 0915, far retf with no operand, enter 4 for two Word locals (N at bp-4, I at bp-2). Opening call pushes seven words, then the twins guard on the byte at 0x7054 whose block ends where N is loaded from HighMark17 at 0x6ff4. The loop is the goto shape the original emits: the $2F over N comparison with jg leaves the whole loop, I := $2F and a jmp into the body, the back edge landing on the inc at 0x979, and the tail comparing I against N with jne. The body indexes Slots through PSlotArr22B three times per comparison and once per word, each time imul ax, I, 0x28 then les from 0x6fd6, and the byte it compares sits at es:[di+0x17]; MAP TSlot22B puts its typed byte at +0x18 and its pad at 4..23, so the target address is the pad byte at index 19 and Pad[19] spells it, four plus nineteen. The two word loads are W0 at +0 and W1 at +2, W0 multiplied by the 0xfb grid stride into MapTile1 at 0x551c with W1 added, which is the two-dimensional index of the 251-wide grid. Far1E7, Far1419 and Far2617 are the twins stubs reused. Unverified in build: enter 4 wants two Word locals and D1 must emit enter rather than sub sp, and the label jumps are written as the original shape shows them; the next wave measures both',
         ),
         (
-            'procedure Proc20_09EA(A0: Word);',
-            """procedure Proc20_09EA;
+            'procedure Proc20_09EA(Actor: Byte);',
+            """procedure Proc20_09EA(Actor: Byte);
+var
+  J, I, K: Integer;
+  SavedFlag: Byte;
+  Coord: Pointer absolute I;
 begin
+  SavedFlag := DataVal.Pair0060[1];
+  DataVal.Pair0060[1] := 0;
+  for I := 0 to 250 do
+    for J := 0 to 250 do
+      if (not (MapTileMid^[I, J] in DataVal.Set1358) or
+        ((MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58))) and
+        (G5514^[I, J] = Actor) then
+      begin
+        SEG15.Proc15_280B(Coord, 0);
+        if (MapTile1^[I, J] <> $FF) or (MapTile2^[I, J] <> $FF) then
+          for K := 47 to Integer(HighMark17) do
+            if (Slots^[K].W0 = Word(I)) and (Slots^[K].W1 = Word(J)) then
+            begin
+              ANIM.Proc17_2DF2(K);
+              MapTile1^[I, J] := $FF;
+              MapTile2^[I, J] := $FF;
+            end;
+      end;
+  DataVal.Pair0060[1] := SavedFlag;
 end;""",
             'shape only: 114 instructions, 3 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),

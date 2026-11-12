@@ -74,7 +74,7 @@ procedure Proc20_074D(A0, A1: Word);
 procedure Far185D(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Far2DF2(A0: Word);
 procedure Proc20_0915;
-procedure Proc20_09EA(A0: Word);
+procedure Proc20_09EA(Actor: Byte);
 procedure Proc20_0B49;
 procedure Far1E7(A0, A1, A2: Word);
 procedure Far1419(A0: ShortInt; A1, A2: Word; var A3);
@@ -314,8 +314,31 @@ Done:
 end;
 
 { ADDRESS: MAIN 0x001409ea }
-procedure Proc20_09EA;
+procedure Proc20_09EA(Actor: Byte);
+var
+  J, I, K: Integer;
+  SavedFlag: Byte;
+  Coord: Pointer absolute I;
 begin
+  SavedFlag := DataVal.Pair0060[1];
+  DataVal.Pair0060[1] := 0;
+  for I := 0 to 250 do
+    for J := 0 to 250 do
+      if (not (MapTileMid^[I, J] in DataVal.Set1358) or
+        ((MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58))) and
+        (G5514^[I, J] = Actor) then
+      begin
+        SEG15.Proc15_280B(Coord, 0);
+        if (MapTile1^[I, J] <> $FF) or (MapTile2^[I, J] <> $FF) then
+          for K := 47 to Integer(HighMark17) do
+            if (Slots^[K].W0 = Word(I)) and (Slots^[K].W1 = Word(J)) then
+            begin
+              ANIM.Proc17_2DF2(K);
+              MapTile1^[I, J] := $FF;
+              MapTile2^[I, J] := $FF;
+            end;
+      end;
+  DataVal.Pair0060[1] := SavedFlag;
 end;
 
 { ADDRESS: MAIN 0x00140b49 }
