@@ -1413,7 +1413,13 @@ end;
 
 { ADDRESS: MAIN 0x00062b19 }
 procedure Proc6_2B19;
+type PString6 = ^String;
 begin
+  MAP.G65E2 := Pointer(Graphics.TBitmap.Create);
+  Graphics.TBitmap(MAP.G65E2).LoadFromFile(PString6(@MAP.G4F98)^ + 'font.BMP');
+  GetMem(MAP.G65DE, $100);
+  GetMem(MAP.G65DA, $100);
+  Proc6_2972;
 end;
 
 { ADDRESS: MAIN 0x00062b7e }

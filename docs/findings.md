@@ -108,7 +108,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:2972` | 423 | No strict NE callee identity for call at 6:2987 (`0x2994, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:2B19` | 101 | No strict NE callee identity for call at 6:2B28 (`0x3085, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2C5F` | 140 | No strict NE callee identity for call at 6:2C65 (`0x2c77, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2CEB` | 149 | No strict NE callee identity for call at 6:2CF9 (`0x2d0c, 0x19c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -971,3 +970,15 @@ regression rejects the old free-procedure binding and passes the corrected
 constructor; all 28 selected ABI, binding and form-source checks pass.
 Generator SHA-256: `288b1d5ab5bdf22a0628d8688a9681280e444f12ca04ac2d4fa82d76518f2c87`.
 No raw linked equality or function byte verdict is claimed.
+
+## G05 restore font bitmap initialization (2026-11-13)
+
+**Candidate:** GFX `6:2B19`, complete 101-byte / 37-instruction
+body. Native code supplies the TBitmap class VMT at 28:083F and calls its inspected constructor at 28:535A. The strict checker resolves the compiled VMT relocation and verifies TBitmap plus its 22-byte instance size in both images. The LoadFromFile virtual slot 30 stays unmasked, the font.BMP literal is content-checked, and both 256-byte allocations retain their order before the native near metrics call.
+`uv run --frozen python tools/byte_match.py --target 6:0x2b19
+--source .scratch/g05-2b19.pas --tag g05-2b19` measures 37/37
+instruction shapes, F1 1.00, 11/101 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/2b19-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2b19-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `d0abf894ded86f5c5c7b71334193b83e92d31b833873fca5895dc517b186a9e2`.
+This is a candidate body, not raw linked equality.
