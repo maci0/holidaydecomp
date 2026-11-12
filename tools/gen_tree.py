@@ -1247,11 +1247,36 @@ end;""",
             'native 1:097f: clamp ((A0 - DS4a8a) * 10) div DS4a92 to 0..9 via GFX 0f19/0f53; complete 73-byte probe agrees excluding four DS operands and four calls; relative DS fields verified against G4aee; relocation chains resolve all callees; near ret 4',
         ),
         (
-            'procedure Proc1_0A56(A0, A1: Word);',
-            """procedure Proc1_0A56;
+            'function Proc1_0A56(A0: Pointer): LongInt;',
+            """function Proc1_0A56(A0: Pointer): LongInt;
+type
+  TInput1 = packed record
+    K, B1: Byte;
+    Pad: array[2..6] of Byte;
+    B7: Byte;
+  end;
+  PInput1 = ^TInput1;
+  TFactor1 = packed record
+    Value: LongInt;
+    Pad: array[4..15] of Byte;
+  end;
+  TFactors1 = array[0..255] of TFactor1;
+  PFactors1 = ^TFactors1;
+  TDivisor1 = packed record
+    Pad: array[0..7] of Byte;
+    Value: Integer;
+    Rest: array[10..19] of Byte;
+  end;
+  TDivisors1 = array[0..255] of TDivisor1;
+  PDivisors1 = ^TDivisors1;
 begin
+  with PInput1(A0)^ do
+    if PDivisors1(G7372)^[K].Value > 0 then
+      Proc1_0A56 := (PFactors1(G736E)^[K].Value * B1) div PDivisors1(G7372)^[K].Value
+    else
+      Proc1_0A56 := (PFactors1(G736E)^[K].Value * B7) div 127;
 end;""",
-            'shape only: 64 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+            'native 1:0a56: Pointer value in both 0b0b calls, Byte fields 0/1/7, LongInt factor stride16 and signed Integer divisor at +8 stride20; positive divisor else 127; complete 181-byte probe agrees outside four DS operands/four runtime calls; global operands verified relative to G736e; near ret4',
         ),
         (
             'procedure Proc1_0B0B(A0: Word);',

@@ -77,6 +77,20 @@ class LaneBodiesTest(unittest.TestCase):
         self.assert_anchor_fields(native, probes, 0x907, 120,
                                   (0x4A96, 0x4A98, 0x4AC2, 0x4AC4))
 
+    def test_record_accounting_preserves_signed_divisor_branch(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'function Proc1_0A56(A0: Pointer): LongInt;')
+        source = ROOT / '.scratch/g10-record-accounting-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
+                          'var G736E, G7372: Pointer; Anchor: Word;\n{$F-}\n' + body +
+                          '\n{$F+}\nprocedure Run;\nvar N: LongInt; R: array[0..7] of Byte;\n'
+                          'begin N := Proc1_0A56(@R); Anchor := Ofs(G736E); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-record-accounting-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0xA56, 181, (0x736E, 0x7372), 0x736E)
+
     def clamp_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
@@ -94,7 +108,7 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         return probes
 
-    def assert_anchor_fields(self, native, probes, native_offset, size, fields):
+    def assert_anchor_fields(self, native, probes, native_offset, size, fields, native_anchor=0x4AEE):
         checked = 0
         for p in probes:
             built = decompile.Image(p)
@@ -113,7 +127,7 @@ class LaneBodiesTest(unittest.TestCase):
                 for left, right in zip(decompile.engine().disasm(original, 0),
                                        decompile.engine().disasm(candidate, 0)):
                     if left.disp in fields:
-                        self.assertEqual(left.disp - 0x4AEE, right.disp - anchor)
+                        self.assertEqual(left.disp - native_anchor, right.disp - anchor)
                         checked += 1
         self.assertGreaterEqual(checked, len(fields))
 

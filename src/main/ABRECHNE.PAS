@@ -29,6 +29,7 @@ function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
 function Proc1_0829(A0: Byte): LongInt;
 function Proc1_0907(A0: LongInt; A1: ShortInt): Byte;
 function Proc1_097F(A0: LongInt): Byte;
+function Proc1_0A56(A0: Pointer): LongInt;
 procedure Proc1_0B0B(A0: Word);
 procedure Proc1_0C6E(A0: Word);
 procedure Proc1_1B4B;
@@ -216,12 +217,35 @@ begin
   Proc1_097F := Proc6_0F53(9, Proc6_0F19(0, ((A0 - State.Base) * 10) div State.Rate));
 end;
 
-{$F-}
 { ADDRESS: MAIN 0x00010a56 }
-procedure Proc1_0A56;
+function Proc1_0A56(A0: Pointer): LongInt;
+type
+  TInput1 = packed record
+    K, B1: Byte;
+    Pad: array[2..6] of Byte;
+    B7: Byte;
+  end;
+  PInput1 = ^TInput1;
+  TFactor1 = packed record
+    Value: LongInt;
+    Pad: array[4..15] of Byte;
+  end;
+  TFactors1 = array[0..255] of TFactor1;
+  PFactors1 = ^TFactors1;
+  TDivisor1 = packed record
+    Pad: array[0..7] of Byte;
+    Value: Integer;
+    Rest: array[10..19] of Byte;
+  end;
+  TDivisors1 = array[0..255] of TDivisor1;
+  PDivisors1 = ^TDivisors1;
 begin
+  with PInput1(A0)^ do
+    if PDivisors1(G7372)^[K].Value > 0 then
+      Proc1_0A56 := (PFactors1(G736E)^[K].Value * B1) div PDivisors1(G7372)^[K].Value
+    else
+      Proc1_0A56 := (PFactors1(G736E)^[K].Value * B7) div 127;
 end;
-{$F+}
 
 { ADDRESS: MAIN 0x00010b0b }
 procedure Proc1_0B0B;

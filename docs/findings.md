@@ -266,3 +266,27 @@ arithmetic, signed extensions and cleanup literally. The native relocation
 chains described under 097F resolve both System and both GFX calls. Full
 build succeeds. Next: establish genuine linkage and raw operand placement;
 no byte verdict was assigned.
+
+## 2026-11-12: record accounting branch at 1:0A56
+
+**Candidate, complete 181 bytes.** The two native 0B0B callers push the
+receiver pointer as two raw words and consume DX:AX. The formal is therefore
+a Pointer value; private local views describe only observed fields. The
+receiver has Byte fields at +0, +1 and +7. The +0 index selects a LongInt
+factor from a 16-byte-stride table through MAP.G736E and a signed Integer
+divisor at +8 in a 20-byte-stride table through MAP.G7372. If that divisor
+is positive, multiply the factor by receiver byte +1 and divide by it;
+otherwise multiply by receiver byte +7 and divide by 127. The source retains
+the native with-frame and near four-byte cleanup. Unknown record bytes stay
+padding. These pointers and their runtime pointees do not read the encoded
+DataVal table used by the held bitmap blit.
+
+Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+--target 1:0x0a56 --source .scratch/0a56.pas --tag g10-0a56 --call 'Run;'`
+gives 64/64 shapes, 181-byte procedure, F1 1.00, zero raw exact occurrences.
+The applied Pointer-value version passes the full-body retained-probe test,
+excluding four DS operands and four runtime calls, with both pointer-cell
+addresses checked relative to G736E. All field displacements, strides,
+signed branches, constants, result slots and cleanup remain literal.
+Full build succeeds. Next: recover the 0B0B caller and verify linked operands;
+no managed byte verdict was assigned.
