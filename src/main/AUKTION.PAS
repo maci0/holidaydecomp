@@ -426,7 +426,26 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00050c82 }
 procedure Proc5_0C82;
+var A: TAuctionState5 absolute MAP.Pad653E;
+Record6536: PRecord6536 absolute MAP.Pad6536;
+N: Integer;
+Offer,Bidder: LongInt;
 begin
+if GFX.Proc6_0F19(A.Amounts[2], GFX.Proc6_0F19(A.Amounts[3], GFX.Proc6_0F19(A.Amounts[4],
+  GFX.Proc6_0F19(A.Amounts[5],
+  GFX.Proc6_0F19(A.Amounts[6], GFX.Proc6_0F19(A.Amounts[7], A.Amounts[8])))))) > A.Amounts[0] then begin
+ for N := 0 to 100 do begin
+  Offer := A.Amounts[0] + (A.Amounts[0] div 20) * LongInt(Random(20));
+  Bidder := Random(7) + 2;
+  if A.Amounts[Integer(Bidder)] > Offer then begin
+   N := 100;
+   A.Bidder := Integer(Bidder);
+   A.Amounts[0] := Offer;
+   Proc5_08E7;
+  end;
+ end;
+end else if A.Selector = 22 then
+ SOUND.Proc20_09EA(Byte(Record6536^.W234));
 end;
 {$F+}
 

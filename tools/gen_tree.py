@@ -3499,10 +3499,8 @@ end;""",
         ),
         (
             'procedure Proc5_0C82;',
-            """procedure Proc5_0C82;
-begin
-end;""",
-            'shape only: 94 instructions, 12 call(s), absolute address means it is not expressible, near',
+            'procedure Proc5_0C82;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nRecord6536: PRecord6536 absolute MAP.Pad6536;\nN: Integer;\nOffer,Bidder: LongInt;\nbegin\nif GFX.Proc6_0F19(A.Amounts[2], GFX.Proc6_0F19(A.Amounts[3], GFX.Proc6_0F19(A.Amounts[4],\n  GFX.Proc6_0F19(A.Amounts[5],\n  GFX.Proc6_0F19(A.Amounts[6], GFX.Proc6_0F19(A.Amounts[7], A.Amounts[8])))))) > A.Amounts[0] then begin\n for N := 0 to 100 do begin\n  Offer := A.Amounts[0] + (A.Amounts[0] div 20) * LongInt(Random(20));\n  Bidder := Random(7) + 2;\n  if A.Amounts[Integer(Bidder)] > Offer then begin\n   N := 100;\n   A.Bidder := Integer(Bidder);\n   A.Amounts[0] := Offer;\n   Proc5_08E7;\n  end;\n end;\nend else if A.Selector = 22 then\n SOUND.Proc20_09EA(Byte(Record6536^.W234));\nend;',
+            'hand-written: native 5:0C82; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_0DDE(A0, A1, A2, A3: Word);',
