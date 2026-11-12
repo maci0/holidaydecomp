@@ -13,7 +13,7 @@ uses Classes;
 function InMap19(Y, X: Word): Boolean;
 function Wrap19(N: Word): Word;
 function Proc19_0002(A0: Word): Word;
-procedure Proc19_00EF(A0, A1: Word);
+function Proc19_00EF(A0, A1: Word): LongInt;
 function Proc19_01C0(A1, A2, A3: Word): Boolean;
 procedure Proc19_03B3(A0, A1, A2: Word);
 procedure Proc19_0745(A0: Word);
@@ -100,8 +100,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001300ef }
-procedure Proc19_00EF;
+function Proc19_00EF(A0, A1: Word): LongInt;
+type
+  TCoordArray19 = array[0..3] of LongInt;
+  PCoordArray19 = ^TCoordArray19;
+var
+  I: Integer;
+  D: array[0..3] of Integer;
+  Min, Best: Integer;
 begin
+  Min := 5000;
+  D[0] := Abs(Integer(A1) - Integer(W3CE4)) + Abs(Integer(A0) - Integer(W3CE6));
+  D[1] := Abs(Integer(A1) - Integer(W3CE8)) + Abs(Integer(A0) - Integer(W3CEA));
+  D[2] := Abs(Integer(A1) - Integer(W3CEC)) + Abs(Integer(A0) - Integer(W3CEE));
+  D[3] := Abs(Integer(A1) - Integer(W3CF0)) + Abs(Integer(A0) - Integer(W3CF2));
+  for I := 0 to 3 do
+    if D[I] < Min then
+    begin
+      Min := D[I];
+      Best := I;
+    end;
+  Proc19_00EF := PCoordArray19(@W3CE4)^[Best];
 end;
 
 { ADDRESS: MAIN 0x001301c0 }

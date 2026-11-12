@@ -126,3 +126,29 @@ codegen gap. Full build succeeds; comparison reports 198,486/672,992 content
 overlap and 9,116 same-offset bytes, file equality false. Source/form tests
 pass. Receipts: `.scratch/1a49-match.log`, `.scratch/1a49-compare.log`.
 Next: preserve one receiver view through both field pushes and the var push.
+
+## Object nearest-coordinate selector, 2026-11-12
+
+**Reproduced (rebased body):** native `19:0x00ef`, complete 209 bytes, reads
+four signed coordinate pairs at DS:`3ce4..3cf3`, computes their Manhattan
+distances, and selects the first strict minimum below 5000. It returns the
+selected packed pair in DX:AX. The declaration is now a LongInt function;
+no generated callers exist. If every distance is at least 5000, native Best
+is undefined; the source preserves that behavior rather than inventing a
+fallback. Reference hash matches the four-mode receipt above.
+
+`uv run --frozen python -m unittest discover -s tools -p
+'test_objekt_selector.py'` compiles the actual generated body with Delphi 1
+`-$S-`, finds its complete 209-byte extent, and checks every byte after
+rebasing exactly ten two-byte coordinate displacements by one common delta.
+All branches, frame slots, widths, result stores and cleanup bytes agree.
+This is equality with data addresses rebased, not raw equality or linked
+placement. No function verdict was assigned. Receipt: `.scratch/00ef-test2.log`.
+
+The first isolated spelling (`.scratch/00ef-match.log`) gave 73/81 shapes and
+F1 0.90: Delphi evaluates the right summand first, so its parameter operands
+were reversed. Reversing source summand order is the successful control;
+the new complete-body regression test rejects the first spelling. No masks
+were added for stack operands. Full build succeeds; overlap remains
+198,486/672,992, same-offset 9,116, file equality false. Next: prove the
+coordinate globals' placement and initialization in the final link.

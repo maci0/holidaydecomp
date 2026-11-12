@@ -13374,11 +13374,9 @@ end;""",
             'hand-written: the neighbour test (84 instructions, NEAR ret 2, one Word param at [bp+4], enter 6 = the Word result at [bp-2] plus the `with` cache of the far pointer at [bp-6]/[bp-4]): four range tests of $58..$6B over the object reached as W0 and W2, in the order (W0+1, W2), (W0-1, W2), (W0, W2-1), (W0, W2+1), each evaluating Proc0_3DC9 twice because D1 does not CSE the call, returning 2, 2, 0, 0 respectively; the final else calls Proc17_2DF2(A0) and leaves the result unassigned, which is why the original loads [bp-2] straight into ax at the end. The object table is reached through the `with` on PSlotArrF17(Slots), so this row needs the round-771 uses MAP edge from step 1, and Proc0_3DC9 must stay a function because ax is compared after every call.',
         ),
         (
-            'procedure Proc19_00EF(A0, A1: Word);',
-            """procedure Proc19_00EF;
-begin
-end;""",
-            'shape only: 81 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'function Proc19_00EF(A0, A1: Word): LongInt;',
+            'function Proc19_00EF(A0, A1: Word): LongInt;\ntype\n  TCoordArray19 = array[0..3] of LongInt;\n  PCoordArray19 = ^TCoordArray19;\nvar\n  I: Integer;\n  D: array[0..3] of Integer;\n  Min, Best: Integer;\nbegin\n  Min := 5000;\n  D[0] := Abs(Integer(A1) - Integer(W3CE4)) + Abs(Integer(A0) - Integer(W3CE6));\n  D[1] := Abs(Integer(A1) - Integer(W3CE8)) + Abs(Integer(A0) - Integer(W3CEA));\n  D[2] := Abs(Integer(A1) - Integer(W3CEC)) + Abs(Integer(A0) - Integer(W3CEE));\n  D[3] := Abs(Integer(A1) - Integer(W3CF0)) + Abs(Integer(A0) - Integer(W3CF2));\n  for I := 0 to 3 do\n    if D[I] < Min then\n    begin\n      Min := D[I];\n      Best := I;\n    end;\n  Proc19_00EF := PCoordArray19(@W3CE4)^[Best];\nend;',
+            'native 19:00ef: four signed Manhattan distances, strict minimum below 5000 and packed coordinate result in dx:ax; ties retain first slot; native leaves Best undefined if no distance is below 5000'
         ),
         (
             'function Proc19_01C0(A1, A2, A3: Word): Boolean;',

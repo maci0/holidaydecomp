@@ -134,3 +134,7 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 ## 2026-11-12 - baufen four-mode forwarding
 
 Recovered 3:2265 through the generator with an untyped var address, preserving the native les/push-es/push-di form. Complete 19-byte probe: 9/9 shapes, 11-byte prefix; call operands remain unverified. Full build passes, overlap unchanged at 198,465/672,992; source/form/caller checks pass. Captured the eight baseline suite failures before editing and the unsupported NE input in Kuna. See findings for commands and reference hash.
+
+## 2026-11-12 - overview setters and object coordinate selector
+
+Recovered the six-mode BAUFEN forwarder (9/9 shapes, call operands unresolved), overview vertical range setter and whole-region dispatch (native receiver reuse still differs), and OBJEKT's 19:00ef selector. The selector's complete 209-byte probe passes after only ten coordinate displacements are rebased by one common delta; a regression test checks stack operands and branch bytes without masking them. Corrected the procedure declaration to a LongInt result and preserved native strict ties and the undefined out-of-range fallback. Full build succeeds; current content overlap is 198,486/672,992 with 9,116 same-offset bytes. These are local body/overlap measurements, not raw linked equality.
