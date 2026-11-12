@@ -446,3 +446,7 @@ Resolved the remaining direct-call fixups and decoded complete game/library call
 ## 2026-11-13 - logical loader integration and animation reset
 
 Cherry-picked authorized7060484/1e435ed as b417ce0/4e8df64; the findings conflict took G04's version as instructed. Logical tests and19074-byte regenerated DataVal confirmed. Added a non-owning67B typed view of initialized3C00 and implemented0002. Probe10B,5/5 shapes,8/10 raw bytes, DS-only difference; locked build and focused checks pass. Prior table blockers are being replaced with logical-owner implementations; live gameplay remains unchecked.
+
+## 2026-11-13 - animation binary serialization
+
+Recovered8950 save and8A07 load in separate commits, eight ordered blocks each, shared existing owners and var-file ABI. Scoped I- preserves the native unchecked-I/O sequence. Both probes have183 logical bytes/92 matching shapes/135 raw bytes equal outside proven address operands;8A07 uses its verified zero-filled return tail. Each locked build and59 focused checks pass. Live save/load remains unchecked.

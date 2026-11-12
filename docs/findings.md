@@ -387,3 +387,15 @@ extra IOCheck calls in the rejecting probe. Final probe183B/92 shapes,
 calls, DS displacements and four proven DS-address immediates
 (`8950-probe-identity.json`). Full locked build and59 focused checks pass.
 No live file round trip or raw linked match claimed.
+
+## 2026-11-13 - ANIM 8A07 binary load
+
+Recovered the inverse eight BlockRead calls into the same existing owners,
+including the mutable five-pair direction bank, and retained scoped I-.
+The physical file parameter remains4B, now var file. Logical body183B,
+92/92 instruction shapes,135/183 raw bytes equal, only proven addresses
+and direct-call operands differ (`8a07-probe-identity.json`). The native
+stores182 bytes; its last return-immediate high byte is the evidenced
+zero-filled allocation tail. This is not a182B truncated-function match.
+Locked full build and59 focused checks pass; live file round trips remain
+unverified. Next implement the451B orientation projection.
