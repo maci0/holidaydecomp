@@ -108,7 +108,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:2972` | 423 | No strict NE callee identity for call at 6:2987 (`0x2994, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:2C5F` | 140 | No strict NE callee identity for call at 6:2C65 (`0x2c77, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2CEB` | 149 | No strict NE callee identity for call at 6:2CF9 (`0x2d0c, 0x19c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -981,4 +980,16 @@ instruction shapes, F1 1.00, 11/101 common prefix and zero exact
 occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/2b19-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2b19-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `d0abf894ded86f5c5c7b71334193b83e92d31b833873fca5895dc517b186a9e2`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore terrain grid allocations (2026-11-13)
+
+**Candidate:** GFX `6:2C5F`, complete 140-byte / 40-instruction
+body. Nine existing MAP pointer cells receive the native allocation sizes in exact order: seven F619-byte grids, then F714 and 3E04 bytes. The inspected SYSTEM heap allocator is expressed through GetMem. The private near return is preserved.
+`uv run --frozen python tools/byte_match.py --target 6:0x2c5f
+--source .scratch/g05-2c5f.pas --tag g05-2c5f` measures 40/40
+instruction shapes, F1 1.00, 7/140 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2c5f-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2c5f-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `93754f686b0314cf070f876f9f422708a29027b5ed3068124b8242bb8c1faaf5`.
 This is a candidate body, not raw linked equality.

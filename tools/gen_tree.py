@@ -5253,8 +5253,17 @@ end;""",
             'procedure Proc6_2C5F;',
             """procedure Proc6_2C5F;
 begin
+  GetMem(MAP.Map0, $F619);
+  GetMem(MAP.MapTileC, $F619);
+  GetMem(MAP.MapTileA, $F619);
+  GetMem(MAP.MapTileMid, $F619);
+  GetMem(MAP.G5510, $F619);
+  GetMem(MAP.G5514, $F619);
+  GetMem(MAP.G5518, $F619);
+  GetMem(MAP.HalfMap, $F714);
+  GetMem(MAP.G5524, $3E04);
 end;""",
-            'shape only: 40 instructions, 9 call(s), absolute address means it is not expressible, near',
+            'hand-written: native allocations, releases and call order; complete strict comparison in docs/findings.md, near',
         ),
         (
             'procedure Proc6_2CEB;',

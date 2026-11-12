@@ -1472,6 +1472,15 @@ end;
 { ADDRESS: MAIN 0x00062c5f }
 procedure Proc6_2C5F;
 begin
+  GetMem(MAP.Map0, $F619);
+  GetMem(MAP.MapTileC, $F619);
+  GetMem(MAP.MapTileA, $F619);
+  GetMem(MAP.MapTileMid, $F619);
+  GetMem(MAP.G5510, $F619);
+  GetMem(MAP.G5514, $F619);
+  GetMem(MAP.G5518, $F619);
+  GetMem(MAP.HalfMap, $F714);
+  GetMem(MAP.G5524, $3E04);
 end;
 {$F+}
 
