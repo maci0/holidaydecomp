@@ -88,7 +88,7 @@ procedure Proc2_36F8(A0, A1: Word);
 procedure Proc2_3AB4;
 procedure Proc2_3E75;
 procedure Proc2_3E8A(var A0: file);
-procedure Proc2_3EE7(A0, A1: Word);
+procedure Proc2_3EE7(var A0: file);
 procedure Refresh2_2;
 procedure Stub2B5A;
 procedure Stub2CB6;
@@ -792,8 +792,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00023ee7 }
-procedure Proc2_3EE7;
+procedure Proc2_3EE7(var A0: file);
+type
+  PPointer2 = ^Pointer;
 begin
+  {$I-}
+  BlockWrite(A0, PPointer2(@MAP.Pad6536)^^, $854);
+  BlockWrite(A0, MAP.G653A, 4);
+  BlockWrite(A0, MAP.Pad653E[0], 2);
+  BlockWrite(A0, MAP.Pad653E[2], 4);
+  {$I+}
 end;
 
 procedure Refresh2_2;
