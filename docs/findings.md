@@ -706,3 +706,24 @@ verified calls only. Locked full build and 40 recovered-form tests pass.
 Receipts: `.scratch/283b-identity.json`, `.scratch/283b-build.log`.
 No stored verdict or live timer/layout agreement is claimed. Next:
 recover the form-show message-pump wrapper using the established helper.
+
+## 2026-11-12: main form show callback
+
+**Reproduced candidate:** `THauptschirm.FormShow`, native `4:0x2866`,
+89 bytes; reference/profile as above. Saves the four-byte field at
+P6456.F184+$0C, clears it, processes messages, reloads the live roots,
+restores the saved bits and calls DARSTELL.Proc10_2700. This is the same
+borrowed field operation as 2DAA without its mode-byte write. The actual
+inner class and allocation extent remain unknown. The callback preserves
+Sender/Self's eight-byte far cleanup. No extra exception handling is added.
+
+The final native callee is 10:2700, read completely (14 bytes): pushes
+three Words and calls its own drawing helper, with no incoming arguments.
+ProcessMessages retains the previously checked complete 23-byte identity.
+`uv run --frozen rebrew build delphi .scratch/2866/PROGRAM.DPR
+--output .scratch/2866/PROGRAM.EXE --map .scratch/2866/PROGRAM.MAP
+--work-dir .scratch/2866/dcc-work --dcc-args='-$S-'`: 25/25 shapes,
+F1 1.00, 73/89 raw bytes; only DS and direct-call operands differ.
+Locked full build and 41 recovered-form tests pass. Receipts:
+`.scratch/2866-identity.json`, `.scratch/2866-build.log`.
+No stored verdict or live form-show behavior claimed. Next: heading drag.

@@ -226,3 +226,7 @@ Recovered Proc4_1DF3 with its Pointer argument, two control widths and compiler-
 ## 2026-11-12 - timer enable and restored height
 
 Recovered Proc4_283B through TTimer.Enabled and TControl.Height after rejecting the incompatible TControl.Enabled body. Both complete setters are verified, and the native timer-update callee was read. Probe: 16/16 shapes, 31/43 raw bytes, only DS/call differences. Locked full build and 40 recovered-form tests pass. No other unit changed; runtime timer/layout behavior remains unverified.
+
+## 2026-11-12 - main form show callback
+
+Recovered THauptschirm.FormShow's four-byte save/clear/message-pump/restore and final drawing call. Read the complete zero-argument final callee and reused the established message helper identity. Probe: 25/25 shapes, 73/89 raw bytes, only DS/call differences. Locked build and 41 recovered-form tests pass; the borrowed object's class and live form behavior remain unverified.

@@ -1171,7 +1171,24 @@ end;
 
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow;
+type
+  TOuter2DAA = packed record
+    Pad0: array[0..$183] of Byte;
+    F184: Pointer;
+  end;
+  POuter2DAA = ^TOuter2DAA;
+  TInner2DAA = packed record
+    Pad0: array[0..$B] of Byte;
+    F0C: Pointer;
+  end;
+  PInner2DAA = ^TInner2DAA;
+var Saved: Pointer;
 begin
+  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;
+  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;
+  Application.ProcessMessages;
+  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;
+  DARSTELL.Proc10_2700;
 end;
 
 { ADDRESS: MAIN 0x000428bf }

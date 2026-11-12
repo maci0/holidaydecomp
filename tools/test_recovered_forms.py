@@ -68,6 +68,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TControl(A0).Height := PHeight283B(@Data1400[$17A])^;", body)
         self.assertLess(body.index(".Enabled := True"), body.index(".Height :="))
 
+    def test_main_form_show_restores_field_then_redraws(self) -> None:
+        body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "FormShow")]
+        self.assertIn("^.F0C := nil;", body)
+        self.assertIn("Application.ProcessMessages;", body)
+        self.assertLess(body.index("^.F0C := Saved;"), body.index("DARSTELL.Proc10_2700;"))
+        self.assertNotIn("B5FBE", body)
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")
