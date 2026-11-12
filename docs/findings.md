@@ -1209,3 +1209,21 @@ four-byte raw prefix and zero raw matches. All 35 non-call/global-operand
 bytes agree. Whole build and twelve focused tests pass. Preparation and
 refresh bodies remain stubs; raw layout, initial data and full execution
 remain unverified.
+
+### SEG15 map removal bookkeeping
+
+`15:$0D00` reads four bounded neighbors, resolves the current parent ID,
+and removes an isolated parent with at most one tile. Otherwise it decrements
+the parent's Word count at `$352` and conditionally clears the shared half-map
+ID. The odd/even row branches preserve signed Integer remainder and the
+native 250-row boundary, including the native odd-row predecessor access.
+Coordinates are Byte parameters with unchanged four-byte far cleanup.
+
+The three callees are the reviewed GFX tile lookup and SCHLUSS parent lookup
+and removal. Existing MAP grids and SCHLUSS parent layout own every operand;
+no storage or helper is added. The complete control emits 474 bytes/180
+instructions, shape F1 1.00, 29-byte raw prefix and zero raw matches.
+All 444 bytes outside direct calls/global-address operands agree, including
+branch displacements, local slots and field offsets. Whole build and twelve
+focused tests pass. Raw layout, initial data and complete execution remain
+unverified.

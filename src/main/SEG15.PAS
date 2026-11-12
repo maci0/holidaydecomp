@@ -24,7 +24,7 @@ procedure Proc15_061B(Amount: LongInt; Actor: Byte);
 function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_0780(A0: Pointer);
 procedure Proc15_09F6(A0, A1: Word);
-procedure Proc15_0D00(A0, A1: Word);
+procedure Proc15_0D00(Y, X: Byte);
 procedure Proc15_1684(A0, A1, A2: Byte);
 function Proc15_169A(A0, A1: SmallInt): Pointer;
 procedure Proc15_17A0(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);
@@ -348,8 +348,32 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f0d00 }
-procedure Proc15_0D00(A0, A1: Word);
+procedure Proc15_0D00;
+var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PChain364_13;ID:Word;
 begin
+ if Y>=1 then Up:=MAP.Map0^[Y-1,X] else Up:=0;
+ if X>=1 then Left:=MAP.Map0^[Y,X-1] else Left:=0;
+ if Y<=249 then Down:=MAP.Map0^[Y+1,X] else Down:=0;
+ if X<=249 then Right:=MAP.Map0^[Y,X+1] else Right:=0;
+ ID:=GFX.Proc6_1E62(Y,X);
+ if ID<>0 then
+ begin
+  Parent:=SCHLUSS.Proc13_2591(ID);
+  if (Up+Right+Down+Left=0) and (Parent^.F352<=1) then
+  begin
+   SCHLUSS.Proc13_2A2B(ID);
+   MAP.HalfMap^[Y div 2,X]:=0;
+  end
+  else
+  begin
+   Dec(Parent^.F352);
+   if Integer(Y) mod 2=0 then
+   begin
+    if (Y<250) and (MAP.Map0^[Y+1,X]=0) then MAP.HalfMap^[Y div 2,X]:=0;
+   end
+   else if MAP.Map0^[Y-1,X]=0 then MAP.HalfMap^[Y div 2,X]:=0;
+  end;
+ end;
 end;
 
 {$F-}
