@@ -91,6 +91,7 @@ type
     procedure Show(Image: Pointer); virtual;
     procedure Reserved10; virtual;
     procedure Draw(Image: Pointer); virtual;
+    procedure SetImage(Image, Bitmap: Pointer); virtual;
   end;
   PScrollVmt8 = ^TScrollVmt8;
   TMenuBounds8 = packed record
@@ -103,6 +104,9 @@ type
   TMenuText8 = array[0..10] of string;
   PMenuText8 = ^TMenuText8;
   TMapAction8 = procedure(S: string);
+  PScroll8=^TScroll8;
+  TDateText8=packed record Pad0:array[0..$190]of Byte;Text:string;end;
+  PDateText8=^TDateText8;
   TScoreEntry8 = packed record
     F00, F15: string[20];
     L2A: LongInt;
@@ -170,7 +174,7 @@ procedure Far20C4(A0: Pointer);
 procedure Far17E1(A0: Word; A1: TObj8);
 procedure Far19C(A0: Pointer; A1: Word);
 procedure Proc8_0180(A0, A1: Word);
-procedure Proc8_0192(A0, A1, A2, A3, A4, A5, A6: Word);
+function Proc8_0192(X,Y:Word; Button:Byte; ImageSeg,ImageOff:Word; R:PScroll8):Boolean;
 procedure Proc8_0244(A0, A1: Word);
 procedure Proc8_0286(A0, A1: Word);
 procedure Proc8_02C8(A0, A1: Word);
@@ -340,8 +344,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00080192 }
-procedure Proc8_0192;
+function Proc8_0192(X,Y:Word; Button:Byte; ImageSeg,ImageOff:Word; R:PScroll8):Boolean;
+type PState=^TRectState24;
 begin
+ if Proc24_0431(X,Y,Button,ImageSeg,ImageOff,PState(R)^) then begin
+  Proc8_0192:=True;
+  if (Integer(R^.Pad1B)<=R^.Count) and (Integer(R^.Pad1B)>=1) then
+   PDateText8(PPointer8(@MAP.Pad6600)^)^.Text:=
+    R^.Rows^[Integer(R^.Pad1B)];
+  PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.SetImage(
+   POuter8(PPointer8(@MAP.Pad6600)^)^.F17C,@MAP.Pad6600[4]);
+  PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.Draw(
+   POuter8(PPointer8(@MAP.Pad6600)^)^.F17C);
+ end else Proc8_0192:=False;
 end;
 
 { ADDRESS: MAIN 0x00080244 }
@@ -1066,6 +1081,10 @@ begin
 end;
 
 procedure TScrollVmt8.Draw;
+begin
+end;
+
+procedure TScrollVmt8.SetImage;
 begin
 end;
 
