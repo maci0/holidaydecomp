@@ -651,6 +651,9 @@ end;
 { ADDRESS: MAIN 0x00022bc4 }
 procedure Proc2_2BC4;
 begin
+  MAP.W6056 := $16;
+  Proc2_2ADE(ShortInt(A0));
+  Proc2_2AC7($16);
 end;
 
 {$F-}

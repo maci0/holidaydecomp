@@ -2065,6 +2065,9 @@ end;""",
             'procedure Proc2_2BC4(A0: Byte);',
             """procedure Proc2_2BC4;
 begin
+  MAP.W6056 := $16;
+  Proc2_2ADE(ShortInt(A0));
+  Proc2_2AC7($16);
 end;""",
             'shape only: 10 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
