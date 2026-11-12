@@ -2118,3 +2118,30 @@ two consistent roots, ten call bindings, every rebased nine-entry case target,
 all message IDs, the raw complete maximum58 provider and message retf20.
 Whole build succeeds and differs; all 58 focused checks pass. The message
 provider remains incomplete; no linked or stored EXACT claim is made.
+
+## 2026-11-13: construction state save stream 21:3080
+
+Native 21:0x3080 (620 bytes, same reference hash/profile) serializes twenty-four
+fixed/dynamic byte spans and both cursor records per actor two through the
+byte at 1479. The exact transfer sizes/order are retained: initial inline
+16/16/16/8/8-byte spans start at 7062, followed by allocated coordinate/actor
+buffers, the inline four-byte cell 70C2, remaining actor buffers, cursor
+records E2/E6, choices533, rules91 and the complete 256-byte string at 70F2.
+A local view crosses the existing G7060/G7070/Pad7080 storage without adding
+an owner. Pointer dereferences distinguish allocated data from inline cells.
+The four-byte argument is a var File, and native unchecked I/O is retained.
+
+Complete GFX:0E6F60 and 0C4232 bodies were read: each cursor writes its three
+256-byte buffers. The scalar shared declaration requires an explicit file
+and record far-argument bridge. Complete System.BlockWrite's 97-byte entry
+establishes the count, nil optional result pointer, DOS write and I/O-result
+behavior; the controlled build is compiled only and performs no file I/O.
+
+The isolated control measures 302/302 instructions, F1 1.00 and 620 bytes,
+no raw occurrence. `.scratch/check3080.py` verifies all bytes except twenty-seven
+consistent root operands, twenty-six calls and four bytes of equivalent ADD
+encodings in the two cursor bridges. Fixed-view offsets, every transfer
+size/order, BlockWrite97 outside its helper/I/O-cell addresses and cursor
+retf8 are checked. Whole build succeeds and differs; all 58 focused checks
+pass. Cursor serialization remains a shared stub; no complete byte match or
+linked/stored EXACT claim is made.

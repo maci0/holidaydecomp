@@ -16740,10 +16740,76 @@ end;""",
             'shape only: 30 instructions, 3 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc21_3080(A0, A1: Word);',
-            """procedure Proc21_3080;
+            'procedure Proc21_3080(var F: File);',
+            """procedure Proc21_3080(var F: File);
+{$I-}
+type
+  PPointer21 = ^Pointer;
+  TSaveFixed21 = packed record
+    Pad0: array[0..1] of Byte;
+    A, B, C: array[0..15] of Byte;
+    D, E: array[0..7] of Byte;
+  end;
+var
+  Actor: Byte;
+  Fixed: TSaveFixed21 absolute MAP.G7060;
 begin
-end;""",
+  BlockWrite(F, Fixed.A, 16);
+  BlockWrite(F, Fixed.B, 16);
+  BlockWrite(F, Fixed.C, 16);
+  BlockWrite(F, Fixed.D, 8);
+  BlockWrite(F, Fixed.E, 8);
+  BlockWrite(F, PPointer21(@MAP.Pad7080[$22])^^, 28);
+  BlockWrite(F, PPointer21(@MAP.Pad7080[$26])^^, 28);
+  BlockWrite(F, PPointer21(@MAP.Pad7080[$2A])^^, 28);
+  BlockWrite(F, PPointer21(@MAP.Pad7080[$2E])^^, 7);
+  BlockWrite(F, PPointer21(@MAP.Pad7080[$32])^^, 14);
+  BlockWrite(F, PPointer21(@MAP.Pad7080[$36])^^, 14);
+  BlockWrite(F, PPointer21(@MAP.Pad7080[$3A])^^, 14);
+  BlockWrite(F, PPointer21(@MAP.Pad7080[$3E])^^, 14);
+  BlockWrite(F, MAP.Pad7080[$42], 4);
+  BlockWrite(F, G70C6^, 7);
+  BlockWrite(F, G70CA^, 7);
+  BlockWrite(F, G70CE^, 7);
+  BlockWrite(F, G70D2^, 7);
+  BlockWrite(F, G70D6^, 7);
+  BlockWrite(F, G70DA^, 7);
+  BlockWrite(F, G70DE^, 84);
+  for Actor := 2 to DataVal.Data1400[$79] do
+  begin
+    { Preserve file/record far arguments while the shared declaration uses Words. }
+    asm
+      les di, dword ptr F
+      push es
+      push di
+      mov al, Actor
+      xor ah, ah
+      imul ax, ax, $C
+      les di, dword ptr MAP.Pad70E2[0]
+      add di, ax
+      add di, $FFE8
+      push es
+      push di
+      call GFX.Proc6_0E6F
+      les di, dword ptr F
+      push es
+      push di
+      mov al, Actor
+      xor ah, ah
+      imul ax, ax, $C
+      les di, dword ptr MAP.Pad70E2[4]
+      add di, ax
+      add di, $FFE8
+      push es
+      push di
+      call GFX.Proc6_0E6F
+    end;
+  end;
+  BlockWrite(F, PPointer21(@MAP.Pad70E2[8])^^, 533);
+  BlockWrite(F, G70EE^, 91);
+  BlockWrite(F, G70F2, 256);
+end;
+{$I+}""",
             'shape only: 302 instructions, 26 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
