@@ -1066,3 +1066,31 @@ passes. Receipts: `.scratch/baufen-destroy-final-test.log`,
 `.scratch/baufen-destroy-build.log`, `.scratch/object-free-native.asm`.
 Reference hash is unchanged. Original instance allocation extent, resource
 construction and final linked placement remain unverified.
+
+## Overview menu caption forwarding, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `23:0x3eee`, 145
+bytes, forwards the menu image, font nine, cell 21's X, signed Y+8 and
+signed width W2-W0, flags zero/one and the string at bank pointer+0d00 to
+GFX6:23d3. The canonical grid preserves the native signed row and b0 stride.
+The receiver is now typed var; all three local pointer-valued calls were
+updated to receiver views. No other unit's callers changed.
+
+The pointer occupies the first four bytes of existing MAP.Pad734E (20 bytes).
+A local packed prefix keeps the preceding 0d00 bytes opaque and names only
+the observed short string. This is an allocation-free view through the
+referenced text, not a claim that the complete bank extent or earlier fields
+are known. No text or initialized data was inferred from encoded DGROUP.
+
+All 139 bytes outside the single far-call operand and bank-pointer
+displacement agree. Native fixups confirm the renderer identity, whose
+complete parameter ABI was established in the shared BAUFEN text entry.
+The fixture uses that signature without claiming a new renderer byte verdict.
+The combined nine-body overview regression passes (2.070s); full build passes.
+Receipts: `.scratch/3eee-generated-test.log`, `.scratch/3eee-build.log`.
+Reference hash is unchanged. Complete bank extent, initialization and final
+linked placement remain unverified.
+
+The full suite after the preceding destroy callback ran 135 tests in
+243.668s with exactly eight baseline failures and one skip. Receipt:
+`.scratch/check-after-destroy.log`. Specific new body comparisons pass.

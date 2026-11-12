@@ -281,7 +281,7 @@ procedure Proc23_3AC3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_3C9B(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_3D2B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_3E73(var Obj: TOver23);
-procedure Proc23_3EEE(A0: Pointer);
+procedure Proc23_3EEE(var Obj: TOver23);
 procedure Proc23_3F7F(var Obj: TOver23);
 procedure Proc23_3FAB(var Obj: TOver23);
 procedure Proc23_4079(A0: POver23);
@@ -1285,7 +1285,7 @@ begin
       Proc23_31F8(A6^.F188, $15, A6^.F1FA, A6^)
     else
       Proc23_31F8(A6^.F188, $15, A6^.F1FE, A6^);
-    Proc23_3EEE(A6);
+    Proc23_3EEE(A6^);
     Far22C6(A6^.F188^);
     Proc20_30B6($A);
     if Proc23_02E9(A4, A5, A6^.F19A, A6) <> 0 then
@@ -1434,8 +1434,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173eee }
-procedure Proc23_3EEE(A0: Pointer);
+procedure Proc23_3EEE(var Obj: TOver23);
+type
+  { shortcut: prefix through the referenced caption; expand after bank extent verification. }
+  TCaptionPrefix23 = packed record
+    Pad00: array[0..$CFF] of Byte;
+    Text: string[255];
+  end;
+  PCaptionPrefix23 = ^TCaptionPrefix23;
 begin
+  GFX.Proc6_23D3(Obj.F188, 9,
+    Obj.F20E^[Obj.F213, 21].W0,
+    Integer(Obj.F20E^[Obj.F213, 21].W1) + 8,
+    Integer(Obj.F20E^[Obj.F213, 21].W2) - Integer(Obj.F20E^[Obj.F213, 21].W0),
+    0, 1, PCaptionPrefix23(PPtr23(@MAP.Pad734E[0])^)^.Text);
 end;
 
 { ADDRESS: MAIN 0x00173f7f }
@@ -1479,7 +1491,7 @@ begin
   Proc23_303E($A, A0);
   Far201C(A0);
   Proc23_1E25(A0^);
-  Proc23_3EEE(A0);
+  Proc23_3EEE(A0^);
   Far17E1(A0^.F20E^[A0^.F213, 0].W3 + 1, A0);
   Proc20_30B6($D);
 end;
@@ -1946,7 +1958,7 @@ begin
             T1,
             POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0 - POver23(Self)^.F20E^[POver23(Self)^.F213, 16].W0,
             0, $CC, $20);
-    Proc23_3EEE(Self);
+    Proc23_3EEE(POver23(Self)^);
     POver23(Self)^.F19A := $15;
     Far22C6(POver23(Self)^.F188);
     Proc20_30B6(8);
