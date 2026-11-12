@@ -63,7 +63,7 @@ procedure Far2A0(A0: Pointer);
 procedure Proc13_0288(A0, A1: Word);
 procedure Proc13_09A5(A0, A1: Word);
 procedure Proc13_0E1A(var P: TRec0E1A);
-procedure Proc13_0E68(A0, A1: Word);
+procedure Proc13_0E68(P: Pointer);
 procedure Proc13_0F52(A0, A1: Word);
 procedure Proc13_1016(A0, A1: Word);
 procedure Proc13_1340(A0, A1: Word);
@@ -147,7 +147,16 @@ end;
 
 { ADDRESS: MAIN 0x000d01df }
 procedure Proc13_01DF;
+type
+  TState = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+var
+  State: TState absolute MAP.Pad1751;
 begin
+  State.Form.Bild.Hide;
+  Proc13_0E68(@PSlot13(State.Form)^);
 end;
 
 { ADDRESS: MAIN 0x000d0201 }

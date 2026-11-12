@@ -706,3 +706,16 @@ contract applies. The complete near control emits 113 bytes/45 instructions,
 shape F1 1.00, 10-byte raw prefix and zero raw matches. All 97 bytes outside
 observed call/global-address operands agree. Whole build and nine focused
 tests pass; raw layout and complete execution remain unverified.
+
+### SCHLUSS image refresh forwarder
+
+`13:$01DF` loads the form through the existing `$6EEE` view, hides Bild
+at `$17C`, then forwards that form to `$0E68`. The actual Hide library body
+and `$0E68` pointer receiver accesses/`retf 4` were reviewed; the latter's
+header now takes Pointer instead of two unrelated Words. Its body remains
+a stub, so complete refresh behavior is not claimed.
+
+The complete far forwarding control emits 34 bytes/13 instructions, shape
+F1 1.00, 5-byte raw prefix, zero raw matches. All 22 non-call/global-address
+bytes agree, including the component offset. Whole build and nine focused
+tests pass. This is a candidate, without a raw-layout claim.
