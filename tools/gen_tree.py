@@ -19778,9 +19778,31 @@ end;""",
         (
             'function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;',
             """function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;
+var R: TList24View absolute A5;
+    N: Integer;
+    C: Pointer absolute A4;
 begin
+  Proc24_0431 := False;
+  if Proc24_006B(A0, A1, A5) then
+    if A2 = $48 then
+    begin
+      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
+      if N = R.Selected then begin R.Slot1C; R.Slot08 end;
+    end
+    else if A2 = $08 then
+    begin
+      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
+      if N > R.Count then N := 0;
+      if N <> R.Selected then
+      begin
+        Proc24_0431 := True;
+        R.Selected := N;
+        R.Slot14(C);
+        R.Slot1C;
+      end;
+    end;
 end;""",
-            'hand-written: retyped per lead order with seg7-8-kh as second witness: 24:0x0431 is enter 4 / retf 0xe (14 bytes) with slots bp+6, bp+0xa, bp+0xc, bp+0xe (byte: cmp byte ptr [bp + 0xe], 0x48), bp+0x10, bp+0x12, and the caller 7:0x36a2 pushes [bp+0x12], [bp+0x10], the [bp+0xe] byte via ax, [bp+0xc], [bp+0xa] then les di,[bp+6]; push es; push di = five words plus one far address = 14 bytes, and tests AL with or al,al / je after the call, so the result is Boolean in [bp-1]; A5 is a var because a Pointer value from memory pushes as a raw word pair (measured on .scratch/seg45-formal.pas) while a var pass pushes les plus register pushes (seg7-8-kh measured shape 1.00 on .scratch/seg78-cand-3243.pas), and the formal is exactly TRectState24 because the callee forwards A5 to Proc24_006B whose third formal is var R: TRectState24, so 06b needs no change; body still empty',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
             'procedure Proc24_04ED(A0: Pointer; var A1);',

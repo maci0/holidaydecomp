@@ -518,7 +518,29 @@ end;
 
 { ADDRESS: MAIN 0x00180431 }
 function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;
+var R: TList24View absolute A5;
+    N: Integer;
+    C: Pointer absolute A4;
 begin
+  Proc24_0431 := False;
+  if Proc24_006B(A0, A1, A5) then
+    if A2 = $48 then
+    begin
+      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
+      if N = R.Selected then begin R.Slot1C; R.Slot08 end;
+    end
+    else if A2 = $08 then
+    begin
+      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
+      if N > R.Count then N := 0;
+      if N <> R.Selected then
+      begin
+        Proc24_0431 := True;
+        R.Selected := N;
+        R.Slot14(C);
+        R.Slot1C;
+      end;
+    end;
 end;
 
 { ADDRESS: MAIN 0x001804ed }
