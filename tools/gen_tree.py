@@ -4901,11 +4901,13 @@ end;""",
             'shape only: 47 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc6_228D(A0, A1: Word);',
+            'procedure Proc6_228D(S: String);',
             """procedure Proc6_228D;
 begin
+  Proc6_213F($190, $280);
+  Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).InfoImage, $A, $1C2, 1, $B6, 1, 2, S);
 end;""",
-            'shape only: 31 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native image fields and argument protocol; measured in docs/findings.md',
         ),
         (
             'procedure Proc6_22DE(A0, A1: Word);',

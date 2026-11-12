@@ -253,7 +253,7 @@ function Proc6_208D(A0, A1: SmallInt): Byte;
 procedure Proc6_213F(A0, A1: Word);
 procedure Proc6_21A8(A0, A1: Word);
 procedure Proc6_2211(A0, A1: Word);
-procedure Proc6_228D(A0, A1: Word);
+procedure Proc6_228D(S: String);
 procedure Proc6_22DE(A0, A1: Word);
 procedure Proc6_232D(A0: Word);
 procedure Proc6_235A(A0, A1: Word);
@@ -1166,6 +1166,8 @@ end;
 { ADDRESS: MAIN 0x0006228d }
 procedure Proc6_228D;
 begin
+  Proc6_213F($190, $280);
+  Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).InfoImage, $A, $1C2, 1, $B6, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x000622de }
