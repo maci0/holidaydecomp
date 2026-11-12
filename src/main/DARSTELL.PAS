@@ -49,7 +49,7 @@ procedure Proc10_075E(A0, A1: Word);
 procedure Proc10_0E68(A0, A1, A2: Word);
 procedure Proc10_21F9(A0, A1, A2, A3: Word);
 procedure Proc10_245B(A0, A1: Word);
-procedure Proc10_264D(A0, A1, A2, A3: Word);
+procedure Proc10_264D(A0, A1, A2, A3: Integer);
 procedure Proc10_2697(A0: Word);
 procedure Proc10_26AE(A0: Word);
 procedure Proc10_26C8(A0, A1: Word);
@@ -337,8 +337,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a264d }
-procedure Proc10_264D(A0, A1, A2, A3: Word);
+procedure Proc10_264D(A0, A1, A2, A3: Integer);
 begin
+  Proc10_21F9(Word(Proc6_0F53(A0, A2)), Word(Proc6_0F53(A1, A3)),
+    Abs(A0 - A2) + 1, Abs(A1 - A3) + 1);
 end;
 
 { ADDRESS: MAIN 0x000a2697 }

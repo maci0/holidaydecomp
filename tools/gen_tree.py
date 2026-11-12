@@ -7945,11 +7945,13 @@ end;""",
             'shape only: 175 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc10_264D(A0, A1, A2, A3: Word);',
-            """procedure Proc10_264D(A0, A1, A2, A3: Word);
+            'procedure Proc10_264D(A0, A1, A2, A3: Integer);',
+            """procedure Proc10_264D(A0, A1, A2, A3: Integer);
 begin
+  Proc10_21F9(Word(Proc6_0F53(A0, A2)), Word(Proc6_0F53(A1, A3)),
+    Abs(A0 - A2) + 1, Abs(A1 - A3) + 1);
 end;""",
-            'shape only: 39 instructions, 3 call(s), pops 4 word(s)',
+            'native 10:264d: signed endpoint minima and inclusive absolute-difference extents forwarded to21f9; four Integer slots preserve far ret8; complete74-byte applied-source probe agrees outside three direct far calls, no DS exclusions; both MIN bindings proven GFX6:0f53 and final call DARSTELL21f9; generated far cleanup checked',
         ),
         (
             'procedure Proc10_2697(A0: Word);',

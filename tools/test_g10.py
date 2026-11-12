@@ -29,9 +29,10 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1848, 0x1A52),
+                 10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
-            unit = 'ABRECHNE' if segment == 1 else 'MENU'
+            unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
             functions = {f.offset: f for f in decompile.discover(native.segments[segment])}
             for offset in offsets:
@@ -219,6 +220,24 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_rectangle_wrapper_preserves_signed_minima_and_inclusive_spans(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc10_264D(A0, A1, A2, A3: Integer);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
+                    if decl == declaration)
+        helper = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6]
+                      if row[0].startswith('function Proc6_0F53('))
+        source = ROOT / '.scratch/g10-rectangle-wrapper-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nprocedure Proc10_21F9(A0,A1,A2,A3: Word);\n' + helper[0] +
+                          '\nimplementation\nprocedure Proc10_21F9(A0,A1,A2,A3: Word); begin end;\n' +
+                          helper[1] + '\n' + body +
+                          '\nprocedure Run; begin Proc10_264D(-1,2,3,-4); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-rectangle-wrapper-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assertTrue(any(self.body_matches(native, decompile.Image(p), 10, 0x264D, 74)
+                            for p in probes))
 
     def test_menu_flag_write_preserves_file_buffer_and_io_arguments(self):
         self.menu_flag_stream_probes(0x3C3C, 'write')

@@ -619,3 +619,21 @@ logical body bytes agree outside two direct far calls and two buffer
 address immediates checked relative to Pad7044 at +10/+11. The read and
 generated-interface tests pass. Locked full build succeeds with the
 expected NE mismatch. No linked equality or managed verdict was assigned.
+
+## 2026-11-12: inclusive rectangle wrapper at 10:264D
+
+**Candidate, complete 74 bytes.** The first/third and second/fourth signed
+Integer endpoints select their respective minima through GFX 6:$0F53.
+Extents are `Abs(A0-A2)+1` and `Abs(A1-A3)+1`, with native 16-bit
+subtraction and absolute value preserved. All four words go to DARSTELL
+10:$21F9. Native relocation-chain operands prove those three bindings.
+The complete Min and 610-byte 21F9 bodies were already inspected; 21F9
+still awaits recovery, but its four-slot far contract is established.
+
+Both existing MAP source callers were checked before retyping the formals
+as Integer; their four 16-bit argument slots are unchanged. The applied
+source probe agrees over all 74 bytes except three direct far calls, with
+no DS exclusions. Signed extensions, absolute-value sequence, constants
+one and far cleanup eight are literal. Rectangle and generated-interface
+tests pass; full program builds and NE comparison reports the expected
+whole-image mismatch. No linked byte equality or managed verdict.
