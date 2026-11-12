@@ -360,3 +360,16 @@ Twelve `test_chained_head.py` tests also pass, including explicit direct-record
 precedence, imports, bounds, cycles and zero-offset chains. Same reference hash
 as the logical-segment receipt. This resolves call identities, not raw linkage
 or function match verdicts.
+
+## 2026-11-13 - ANIM 0002 logical flag owner
+
+Applied the two authorized G04 commits; findings conflict resolved with G04's
+version. Logical-segment tests pass and regenerated DataVal covers19074
+initialized bytes. Read logical3C2E's five signed coordinate pairs
+(1,0),(-1,0),(0,-1),(0,1),(0,0), plus flag3C42=0. Added a67B
+non-owning typed view over existing512B DataVal.Data3C00; no second
+allocation or replacement initial values. Proc17_0002 now clears its flag.
+Probe:10B,5/5 shapes,8/10 raw bytes, only the DS displacement differs
+(`.scratch/0002-probe-identity.json`). Full locked build/NE comparison and
+recovered-form/logical-segment/internal-call checks pass. No raw linked
+function or live animation claim. Next recover the binary serializers.

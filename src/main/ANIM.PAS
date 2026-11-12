@@ -37,7 +37,14 @@ type
     W1E, W20, W22, W24, W26: Word;
   end;
   TSlotWArr17 = array[0..0] of TSlotW17;
-  PSlotWArr17 = ^TSlotWArr17;
+  PSlotWArr17 = ^TSlotWArr17;  { Non-owning typed view of logical DataVal.Data3C00, bytes 0..66. }
+  TDirectionDelta17 = packed record X, Y: Integer; end;
+  TControlData17 = packed record
+    Prefix: array[0..$2D] of Byte;
+    Deltas: array[0..4] of TDirectionDelta17;
+    Flag42: Byte;
+  end;
+
 procedure Proc17_0002;
 function Proc17_000C(A0, A1: Word): Byte;
 function Far412B(A1, A0: Word): Byte;
@@ -92,7 +99,9 @@ uses THINTERG, TDUMMYFO, GFX, DARSTELL, EREIGN, OBJEKT, SOUND, MAP, DataVal, Win
 
 { ADDRESS: MAIN 0x00110002 }
 procedure Proc17_0002;
+var ControlData: TControlData17 absolute DataVal.Data3C00;
 begin
+  ControlData.Flag42 := 0;
 end;
 
 { ADDRESS: MAIN 0x0011000c }

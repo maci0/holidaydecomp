@@ -442,3 +442,7 @@ Recovered ANIM6975 with signed coordinate ABI, footprint traversal and exact ord
 ## 2026-11-13 - lane ownership audit and checkpoint75
 
 Resolved the remaining direct-call fixups and decoded complete game/library callee extents, BP operands and return cleanup. Fifteen ANIM stubs need canonical initialized tables after the iterated-DGROUP fix; the main timer needs the92B menu rectangle owner, and initialization needs the real mouse near-VMT/type providers. Exact dependencies and follow-ups are in findings. The lane census has seventeen recorded blockers, six verified native no-ops, and zero unclassified empty native bodies. Existing DATWIN0550 matches all8 native bytes in a probe. Full checkpoint:165tests, same8 baseline failure identities,1skip; Ruff, metadata/form freshness and docs pass. All224 baseline import pairs remain unchanged. No live gameplay or raw whole-image claim; status files remain frozen for integration.
+
+## 2026-11-13 - logical loader integration and animation reset
+
+Cherry-picked authorized7060484/1e435ed as b417ce0/4e8df64; the findings conflict took G04's version as instructed. Logical tests and19074-byte regenerated DataVal confirmed. Added a non-owning67B typed view of initialized3C00 and implemented0002. Probe10B,5/5 shapes,8/10 raw bytes, DS-only difference; locked build and focused checks pass. Prior table blockers are being replaced with logical-owner implementations; live gameplay remains unchecked.
