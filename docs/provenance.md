@@ -146,3 +146,7 @@ Recovered the vertical value setter (14/14 shapes), position refresh (receiver r
 ## 2026-11-12 - overview receiver reuse and timer controls
 
 Resolved receiver reload gaps in 1e4a, 1e25 and 1a49 using typed var receivers and updated all local callers. Their complete bodies agree outside only the explicit call operands. Recovered all four NS/WO scroll timer start/stop controls; complete-body regression tests pass for their non-binding bytes, form field offsets and actual Enabled callees. Recorded the 3660 direction-table integration dependency after reading the two OBJEKT users and all immediate callees; no contents were inferred from unexpanded DGROUP. The full-suite run was interrupted after reporting the known failure pattern and is being rerun; specific selector, interpolation and timer comparisons passed.
+
+## 2026-11-12 - selector check timeout ownership
+
+The full-suite retry hit an outer selector-test timeout while compiler jobs were taking minutes. Rebrew already bounds the Docker compiler run at 180 seconds; the test's independent 180-second parent timeout could kill Rebrew before its own cleanup/reporting completed. Removed that redundant outer timeout so compiler failure remains a test failure with Rebrew's cleanup and diagnostics. Ruff passes. Earlier complete-body selector/interpolation/timer checks passed; the current full-suite retry is still running and is not reported as verified.

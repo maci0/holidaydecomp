@@ -32,7 +32,7 @@ class ObjektSelectorTest(unittest.TestCase):
         result = subprocess.run(
             [sys.executable, "-m", "rebrew.app.main", "build", "delphi", str(program),
              "--output", str(output), "--dcc-args=-$S-"],
-            cwd=ROOT, capture_output=True, text=True, timeout=180)
+            cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         built = decompile.Image(output).segments[0]
         candidates = [f for f in decompile.discover(built, []) if f.size == 209]
