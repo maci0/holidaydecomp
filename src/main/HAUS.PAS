@@ -99,7 +99,6 @@ procedure Proc9_36B2;
 procedure Proc9_375E;
 procedure Proc9_387C;
 procedure Proc9_3A30(Bucket: PArr9; Root: PChar);
-procedure Proc9_3AE1(A0, A1, A2, A3: Word);
 procedure Proc9_3B71(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc9_3BF1(A0, A1, A2, A3: Word);
 procedure Proc9_3C4B(A0, A1, A2, A3, A4, A5: Word);
@@ -1069,11 +1068,6 @@ begin
     end;
     Root := Next;
   until Root = nil;
-end;
-
-{ ADDRESS: MAIN 0x00093ae1 }
-procedure Proc9_3AE1;
-begin
 end;
 
 { ADDRESS: MAIN 0x00093b71 }
