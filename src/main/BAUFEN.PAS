@@ -89,7 +89,7 @@ procedure Proc3_39B3;
 procedure Proc3_3D8D(var A0);
 procedure Proc3_3DAD(var A0);
 procedure Proc3_3DD6(var F: file);
-procedure Proc3_3E46(A0, A1: Word);
+procedure Proc3_3E46(var F: file);
 
 
 type
@@ -475,8 +475,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00033e46 }
-procedure Proc3_3E46;
+procedure Proc3_3E46(var F: file);
 begin
+  {$I-}
+  BlockRead(F, MAP.Pad7044[0], 2);
+  BlockRead(F, MAP.Pad7044[2], 2);
+  BlockRead(F, MAP.Pad7044[4], 2);
+  BlockRead(F, MAP.Pad7044[6], 2);
+  BlockRead(F, MAP.Pad7044[8], 1);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00030208 }

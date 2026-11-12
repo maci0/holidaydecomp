@@ -768,3 +768,29 @@ instruction agreement from raw file-backed bytes.
 The complete suite after media recovery ran 134 tests in 39.709s, retaining
 exactly eight baseline failures and one skip. Receipt:
 `.scratch/check-after-3814.log`; new helper comparisons pass separately.
+
+## Build-menu five-field load, 2026-11-12
+
+**Reproduced (file-backed bytes plus required loader zero):** native
+`3:0x3e46` reads the same four words and one byte into existing MAP.Pad7044
+through an untyped file. All five native edges resolve to System 33:0cb7.
+Its complete read-entry/shared implementation was read with the write entry;
+it uses DOS function 3f and the same 14-byte runtime cleanup. Scoped I-
+retains the native lack of IOTest calls; I+ restores the prior mode.
+
+The native extent is 111 file-backed bytes and one loader-zero byte, not
+112 raw file bytes. The regression asserts that exact segment allocation
+relationship before appending the single required zero. All 81 file-backed
+non-binding bytes and that zero agree with the compiled complete 112-byte
+body. Five buffer addresses must have one common rebase delta; all five
+runtime calls must resolve to the same actual read entry. The actual compiled
+104-byte read entry/common body agrees on 98 bytes outside one nested near
+call and two IOResult displacements. The write regression distinguishes the
+otherwise identical caller bodies by their actual read/write callee prefixes.
+
+The combined actual-body regression passes (1.476s); full build passes.
+Receipts: `.scratch/3e46-generated-test.log`, `.scratch/3e46-build.log`,
+`.scratch/3e46-extent-check.txt`. No native inventory extent was changed.
+Reference hash is unchanged. Final file/global placement and nested runtime
+providers remain unverified; loaded instruction agreement is not raw file
+identity.

@@ -26,8 +26,10 @@ class BaufenHitTest(unittest.TestCase):
         reset = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_37DE;", source.index("\nimplementation\n"))
         state_reset = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_3DD6", source.index("\nimplementation\n"))
-        save = source[start:source.index("\nend;", start) + 5]
+        file_bodies = []
+        for name in ("Proc3_3DD6", "Proc3_3E46"):
+            start = source.index("procedure " + name, source.index("\nimplementation\n"))
+            file_bodies.append(source[start:source.index("\nend;", start) + 5])
         music_bodies = []
         for name in ("Proc3_3814", "Proc3_38C5"):
             start = source.index("procedure " + name + ";", source.index("\nimplementation\n"))
@@ -55,7 +57,7 @@ class BaufenHitTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,ExtCtrls;\n" + types + form + body.splitlines()[0]
             + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\nprocedure Proc3_38C5;\nprocedure Proc3_3814;\n" + refresh.splitlines()[0]
-            + "\n" + save.splitlines()[0]
+            + "\n" + "\n".join(body.splitlines()[0] for body in file_bodies)
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure Proc3_16C8(var A0);\nvar ProbeObj:TBuildHit3;\n"
@@ -64,7 +66,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
-            + "\n".join(music_bodies + text_forwards + cursors + [save]) + "\nend.\n")
+            + "\n".join(music_bodies + text_forwards + cursors + file_bodies) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad7044", "Pad1751", "P6456")]
@@ -92,7 +94,7 @@ class BaufenHitTest(unittest.TestCase):
                            "FreeMem(P,SizeOf(TBuildStrings3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
-                           "Proc3_3DD6(F);\nend.\n")
+                           "Proc3_3DD6(F);\nProc3_3E46(F);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -249,33 +251,41 @@ class BaufenHitTest(unittest.TestCase):
                                 for j in range(i.address + 1, i.address + 5)}
                     self.assertEqual(len(excluded), 12)
                     self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_callee, native_callee)) if j not in excluded))
-        native_save = original.segments[3].data[0x3DD6:0x3E46]
-        calls = [i for i in decompile.engine().disasm(native_save, 0) if i.mnemonic == "lcall"]
-        addresses = [i for i in decompile.engine().disasm(native_save, 0)
-                     if i.mnemonic == "mov" and i.op_str.startswith("di, 0x704")]
-        excluded = {j for i in calls + addresses for j in range(i.address + 1, i.address + i.size)}
-        self.assertEqual(len(excluded), 30)
-        save_matches = []
-        for function in decompile.discover(segment, []):
-            if function.size != len(native_save):
-                continue
-            actual = segment.data[function.offset:function.offset + function.size]
-            if all(a == b for i, (a, b) in enumerate(zip(actual, native_save)) if i not in excluded):
-                save_matches.append(function)
-        self.assertEqual(len(save_matches), 1)
-        function = save_matches[0]
-        actual = segment.data[function.offset:function.offset + len(native_save)]
-        deltas = {(int.from_bytes(actual[i.address + 1:i.address + 3], "little") - i.operands[1].imm) & 0xFFFF
-                  for i in addresses}
-        self.assertEqual(len(deltas), 1)
-        callees = {targets[(0, function.offset + call.address)] for call in calls}
-        self.assertEqual(len(callees), 1)
-        target = callees.pop()
-        native_callee = original.segments[33].data[0xCBE:0xD1F]
-        actual_callee = image.segments[target[0]].data[target[1]:target[1] + len(native_callee)]
-        excluded = {j for i in decompile.engine().disasm(native_callee, 0) if i.mnemonic == "call"
-                    for j in range(i.address + 1, i.address + i.size)}
-        excluded |= {j for i in decompile.engine().disasm(native_callee, 0) if i.disp == 0x4A04
-                     for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
-        self.assertEqual(len(excluded), 6)
-        self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_callee, native_callee)) if j not in excluded))
+        for offset, runtime_offset in ((0x3DD6, 0xCBE), (0x3E46, 0xCB7)):
+            with self.subTest(offset=hex(offset)):
+                native_save = original.segments[3].data[offset:offset + 112]
+                if offset == 0x3E46:
+                    self.assertEqual(len(native_save), 111)
+                    self.assertEqual(original.native.segment_records[3].min_allocation - len(original.segments[3].data), 1)
+                    native_save += b"\0"
+                native_callee = original.segments[33].data[runtime_offset:0xD1F]
+                calls = [i for i in decompile.engine().disasm(native_save, 0) if i.mnemonic == "lcall"]
+                addresses = [i for i in decompile.engine().disasm(native_save, 0)
+                             if i.mnemonic == "mov" and i.op_str.startswith("di, 0x704")]
+                excluded = {j for i in calls + addresses for j in range(i.address + 1, i.address + i.size)}
+                self.assertEqual(len(excluded), 30)
+                save_matches = []
+                for function in decompile.discover(segment, []):
+                    if function.size != len(native_save):
+                        continue
+                    actual = segment.data[function.offset:function.offset + function.size]
+                    if all(a == b for i, (a, b) in enumerate(zip(actual, native_save)) if i not in excluded):
+                        target = targets[(0, function.offset + calls[0].address)]
+                        if image.segments[target[0]].data[target[1]:target[1] + 2] == native_callee[:2]:
+                            save_matches.append(function)
+                self.assertEqual(len(save_matches), 1)
+                function = save_matches[0]
+                actual = segment.data[function.offset:function.offset + len(native_save)]
+                deltas = {(int.from_bytes(actual[i.address + 1:i.address + 3], "little") - i.operands[1].imm) & 0xFFFF
+                          for i in addresses}
+                self.assertEqual(len(deltas), 1)
+                callees = {targets[(0, function.offset + call.address)] for call in calls}
+                self.assertEqual(len(callees), 1)
+                target = callees.pop()
+                actual_callee = image.segments[target[0]].data[target[1]:target[1] + len(native_callee)]
+                excluded = {j for i in decompile.engine().disasm(native_callee, 0) if i.mnemonic == "call"
+                            for j in range(i.address + 1, i.address + i.size)}
+                excluded |= {j for i in decompile.engine().disasm(native_callee, 0) if i.disp == 0x4A04
+                             for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+                self.assertEqual(len(excluded), 6)
+                self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_callee, native_callee)) if j not in excluded))

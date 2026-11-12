@@ -2587,11 +2587,9 @@ end;""",
             'native 3:3dd6: five System.BlockWrite calls for DS7044/46/48/4a two bytes and4c one byte; var untyped file, scoped I- and I+ restore; complete112-byte extent; runtime33:0cbe shared ret14 ABI read',
         ),
         (
-            'procedure Proc3_3E46(A0, A1: Word);',
-            """procedure Proc3_3E46;
-begin
-end;""",
-            'shape only: 59 instructions, 5 call(s), pops 2 word(s)',
+            'procedure Proc3_3E46(var F: file);',
+            'procedure Proc3_3E46(var F: file);\nbegin\n  {$I-}\n  BlockRead(F, MAP.Pad7044[0], 2);\n  BlockRead(F, MAP.Pad7044[2], 2);\n  BlockRead(F, MAP.Pad7044[4], 2);\n  BlockRead(F, MAP.Pad7044[6], 2);\n  BlockRead(F, MAP.Pad7044[8], 1);\n  {$I+}\nend;',
+            'native 3:3e46: five System.BlockRead calls into existing Pad7044 bytes0/2/4/6 count2 and8 count1; scoped I- restoreI+; file extent111 plus one loader-zero byte completes112-byte body; preserve inventory111',
         ),
     ],
     4: [        (

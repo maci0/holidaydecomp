@@ -170,3 +170,7 @@ Recovered 3:399a with all 19 non-global bytes preserved, 3:29f7 with all 24 non-
 ## 2026-11-12 - native empty callbacks, reset, text and media helpers
 
 Verified both native seven-byte empty callbacks without adding behavior. Recovered the 54-byte state reset using a local view of existing storage, the two 45-byte text forwarders using the initializer/destructor's full 2,560-byte string-table extent, and the 49/60-byte gated media helpers using the existing background form. Complete-body comparisons pass outside only explicit call/global operands; actual Stop/Eject/Close callees agree outside their nested calls. Combined generated-body checks and full builds pass. No raw linked placement, native caller-provider fixup resolution for media edges, or unrecovered shared helper body was claimed.
+
+## 2026-11-12 - block I/O and native segment zero fill
+
+Recovered the five-field save/load helpers using existing MAP.Pad7044 storage and stock System block I/O. Default Delphi I/O checking added five calls; scoped I- preserves the native behavior and restores I+ afterward. Complete caller and runtime comparisons pass outside only explicit bindings. The load's final return byte comes from NE minimum-allocation zero fill: 111 file-backed bytes plus one zero, with no inventory repair. Recorded the range selectors' separately owned logical-data dependency after checking their signed pair types and current split owners. The latest full suite retains exactly eight baseline failures and one skip; new helper checks and full builds pass.
