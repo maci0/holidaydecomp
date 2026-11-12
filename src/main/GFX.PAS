@@ -231,7 +231,7 @@ procedure Proc6_0B76(A0, A1, A2: Word);
 function Proc6_0C01(P: PPByte6): Byte;
 procedure Proc6_0C18(P: PPByte6);
 procedure Proc6_0C29(var P: PByte6);
-procedure Proc6_0C42(A0, A1, A2, A3: Word);
+procedure Proc6_0C42(var F: File; var P: PByte6);
 procedure Proc6_0C62(A0, A1, A2, A3: Word);
 procedure Proc6_0C82(A0, A1: Word);
 procedure Proc6_0D20(A0, A1, A2, A3, A4: Word);
@@ -910,6 +910,9 @@ end;
 { ADDRESS: MAIN 0x00060c42 }
 procedure Proc6_0C42;
 begin
+  {$I-}
+  BlockWrite(F, P^, $100);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00060c62 }

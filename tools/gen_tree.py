@@ -4585,9 +4585,12 @@ end;""",
             'shape only: 9 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc6_0C42(A0, A1, A2, A3: Word);',
+            'procedure Proc6_0C42(var F: File; var P: PByte6);',
             """procedure Proc6_0C42;
 begin
+  {$I-}
+  BlockWrite(F, P^, $100);
+  {$I+}
 end;""",
             'shape only: 16 instructions, 1 call(s), pops 4 word(s)',
         ),
