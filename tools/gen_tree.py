@@ -10096,9 +10096,25 @@ end;""",
         (
             'procedure Proc13_25FD;',
             """procedure Proc13_25FD;
+var
+  Y, X: Byte;
+  Code: Word;
+  Node: PChain364_13;
 begin
+  for X := 0 to 250 do
+    for Y := 0 to 250 do
+    begin
+      Code := GFX.Proc6_1E62(Y, X);
+      if (Code > 0) and (MAP.Map0^[Y, X] > 0) then
+      begin
+        Node := Proc13_2591(Code);
+        Inc(Node^.F352);
+        if MAP.MapTileMid^[Y, X] = $0C then
+          Inc(Node^.F354);
+      end;
+    end;
 end;""",
-            'shape only: 54 instructions, 2 call(s), absolute address means it is not expressible, near',
+            'candidate: scan all 251-square tiles, count nonzero map cells by parent code and subtype $0C through verified Map0/MapTileMid slots, near',
         ),
         (
             'function Proc13_2698: Word;',

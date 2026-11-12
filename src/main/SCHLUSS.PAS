@@ -595,7 +595,23 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000d25fd }
 procedure Proc13_25FD;
+var
+  Y, X: Byte;
+  Code: Word;
+  Node: PChain364_13;
 begin
+  for X := 0 to 250 do
+    for Y := 0 to 250 do
+    begin
+      Code := GFX.Proc6_1E62(Y, X);
+      if (Code > 0) and (MAP.Map0^[Y, X] > 0) then
+      begin
+        Node := Proc13_2591(Code);
+        Inc(Node^.F352);
+        if MAP.MapTileMid^[Y, X] = $0C then
+          Inc(Node^.F354);
+      end;
+    end;
 end;
 {$F+}
 

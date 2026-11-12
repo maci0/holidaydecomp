@@ -491,3 +491,17 @@ operands agree exactly, including the four field offsets and order. The
 callee proof establishes the reconstruction's library method, without
 claiming an original archive provider. Whole build and eight focused tests
 pass. This replaces the older unsupported exact-modulo-relocation note.
+
+### SCHLUSS parent tile recount
+
+`13:$25FD` scans X and Y as Bytes from 0 through 250. GFX `$1E62` returns
+the Word parent code; nonzero Map0 cells increment the located node's `$352`
+count, and MapTileMid value `$0C` also increments `$354`. The native code
+has no nil guard after lookup, so none is invented. Both map symbols are
+bound by the GFX `$550C` anchor and contiguous pointer declarations.
+
+The complete near control is 155 bytes/54 instructions, shape F1 1.00,
+35/155 raw prefix, zero raw matches. All 143 non-call/absolute-address bytes
+agree, preserving byte loop slots, unsigned tests, field offsets and bounds.
+Whole build and eight focused tests pass. Normal reachability and complete
+program behavior remain unverified; this is a source candidate.
