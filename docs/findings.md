@@ -385,3 +385,14 @@ raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
 below for semantics and the operand limits. This does not establish main-image
 linkage or a managed byte-match verdict.
+
+### 2026-11-12: HAUS 2dff
+
+Recovered `load hauspos.dat table` at `9:2dff` (206 native bytes). The full
+locked project build and house native-contract regressions passed.
+`tools/byte_match.py --target 9:0x2dff --source .scratch/g08-2dff.pas
+--tag g08-2dff` measured 79/79 instruction shapes, a 17/206-byte
+raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
+with local storage replacing MAP addresses; see the shared callee evidence
+below for semantics and the operand limits. This does not establish main-image
+linkage or a managed byte-match verdict.

@@ -13,6 +13,39 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_text_tables_keep_native_loop_limits(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        offsets = (0x2dff, 0x2ed8, 0x2fbd, 0x3098, 0x3172, 0x3256, 0x3339)
+        for offset in offsets:
+            body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+                        if decl == f'procedure Proc9_{offset:04X};')
+            if 'ReadLn(F, S)' not in body:
+                continue
+            instructions = decompile.procedure_body(image.segments[9], functions[offset])
+            comparisons = [ins.op_str for ins in instructions if ins.mnemonic == 'cmp']
+            row = next(int(op.split(', ')[-1], 0) for op in comparisons if op.startswith('word ptr [bp - 2],'))
+            column = next(int(op.split(', ')[-1], 0) for op in comparisons
+                          if op.startswith(('byte ptr [bp - 3],', 'word ptr [bp - 4],')))
+            self.assertIn(f'for I := 0 to {row} do', body)
+            self.assertIn(f'for J := 0 to {column} do', body)
+            self.assertIn('if not Eof(F) then\n      ReadLn(F, S);', body)
+            self.assertIn('StrToInt(Copy(S, 1, 5))', body)
+            self.assertIn('Delete(S, 1, 5);', body)
+
+            for index, ins in enumerate(instructions[:-1]):
+                if ins.mnemonic == 'mov' and ins.op_str.startswith('di, 0x') and instructions[index + 1].op_str == 'cs':
+                    start = int(ins.op_str.split(', ')[1], 16)
+                    data = image.segments[9].data
+                    filename = data[start + 1:start + 1 + data[start]].decode('ascii')
+                    self.assertIn("'" + filename + "'", body)
+                    break
+            else:
+                self.fail('native filename literal not found')
+
+
     def test_house_file_transfers_keep_native_schema(self) -> None:
         import decompile
         import gen_tree
