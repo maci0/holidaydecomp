@@ -53,11 +53,11 @@ make status-measure # save the current build measurement and refresh the tracker
 make check
 ```
 
-`tools/gen_tree.py` owns reconstructed code generation. Change it, regenerate, and commit both the generator and changed Pascal units. `tools/patch_gen_tree.py` supports anchored generator edits. `tools/regen_build_compare.py` serializes generation/build/comparison under the project lock.
+`tools/gen_tree.py` owns reconstructed code generation ([edit flow](docs/source-layout.md#generator-and-snapshots)); `tools/patch_gen_tree.py` makes anchored generator edits and `tools/regen_build_compare.py` serializes generation, build and comparison under the project lock.
 
-The tracked form model excludes binary artwork. `make forms` refreshes its readable DFM snapshots; the resource build encodes that same model. Extracted `DATAVAL.PAS`, `POOLS.PAS`, `TABLES.PAS`, raw reference form streams, `HOLIDAY.RES` and compiled executables stay local and ignored. `make clean` preserves reconstructed code, tracked forms, documentation, metadata and the status tracker.
+The tracked form model excludes binary artwork; `make forms` refreshes its DFM snapshots and the resource build encodes the same model. Extracted `DATAVAL.PAS`, `POOLS.PAS`, `TABLES.PAS`, raw reference form streams, `HOLIDAY.RES` and compiled executables stay local and ignored; [cleanup](docs/build.md#cleanup) lists what `make clean` keeps.
 
-The generator adds `{ ADDRESS: MAIN 0x... }` comments from managed bindings. The pinned Delphi 1 compiler rejects `//`; the [compiler control](docs/evidence/comment-syntax.json) records the compatible syntax.
+The generator adds `{ ADDRESS: MAIN 0x... }` comments from managed bindings in [Delphi 1-compatible syntax](docs/codegen-patterns.md#comments-and-source-syntax).
 
 The current build does not execute synthetic reach/initialization fragments and is not a validated playable game. See the [build and runtime scope](docs/build.md#runtime-scope), [evidence rules](docs/evidence.md) and [current work](docs/TODO.md).
 

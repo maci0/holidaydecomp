@@ -44,4 +44,4 @@ Each topic has one owner. Link to it instead of copying its rules, measurements 
 
 ## Maintenance
 
-Open the repository root as an [Obsidian vault](obsidian.md) and start here. Run `make docs` after changing the unit table in [gen_tree.py](../tools/gen_tree.py); `make docs-check`, also part of `make check`, checks generated pages, local links and anchors. [Status](../STATUS.md), [function metadata](../rebrew-functions.toml), [data metadata](../rebrew-data.toml) and [form sources](../src/main/forms/README.md) remain with their owners.
+Run `make docs` after changing the unit table in [unit_names.py](../tools/unit_names.py); `make docs-check`, also part of `make check`, checks generated pages, local links and anchors. [Status](../STATUS.md), [function metadata](../rebrew-functions.toml), [data metadata](../rebrew-data.toml) and [form sources](../src/main/forms/README.md) remain with their owners.

@@ -12,11 +12,10 @@ All known form classes must occur exactly once. The model omits binary propertie
 
 ```sh
 make forms
-make generate
 make build
 ```
 
-Edit the JSON model first; `make forms` renders DFM snapshots and the callback index. Do not edit only a snapshot and assume it controls the next resource build. The structured model keeps the wire types that Rebrew's form decoder/encoder understands; there is no text-DFM parser.
+Edit the JSON model first; `make forms` renders DFM snapshots and the callback index and needs no reference. `make build` reruns `make generate`, which renders the snapshots again and packs `HOLIDAY.RES` before compiling. Do not edit only a snapshot and assume it controls the next resource build. The structured model keeps the wire types that Rebrew's form decoder/encoder understands; there is no text-DFM parser.
 
 Changes to the component roster or handler names also require review of the Pascal generator and native class layout. The callback check rejects a handler that has no implementation; it does not infer a new private field or original allocation.
 

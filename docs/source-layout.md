@@ -15,7 +15,7 @@ Program segment zero is split into THINTERG and TDUMMYFO in this reconstruction.
 
 Change [gen_tree.py](../tools/gen_tree.py), regenerate, then commit both it and the changed `.PAS`/`.DPR` files. Near declarations, uses order, packed fields and initialization calls can affect code generation. Preserve their measured contracts when reorganizing code.
 
-The generator emits `{ ADDRESS: MAIN 0x... }` above bound implementations. Delphi 1 rejected `//` in the [compiler control](evidence/comment-syntax.json), so address comments use its supported brace syntax. Interface declarations and synthetic helpers do not receive duplicate or invented bindings.
+The generator emits `{ ADDRESS: MAIN 0x... }` above bound implementations ([comment syntax](codegen-patterns.md#comments-and-source-syntax)). Interface declarations and synthetic helpers do not receive duplicate or invented bindings.
 
 [layouts.json](../src/main/forms/layouts.json) is the form-source owner. DFM files are generated readable snapshots; rebuilding resources uses the same structured model, not a hidden raw reference stream. See [forms](forms.md).
 

@@ -18,7 +18,7 @@ No community plugins are required. Core backlinks, outgoing links, search, outli
 
 ## Notes and attachments
 
-Use one topic owner linked from the [knowledge-base index](README.md). Use the [finding template](templates/finding.md) for a new investigation; Obsidian's built-in Templates feature can use `docs/templates`, or copy it manually.
+Use one topic owner linked from the [knowledge-base index](README.md). Use the [finding template](templates/finding.md) for a new investigation; `make vault` sets Obsidian's Templates folder to `docs/templates`, or copy the template manually.
 
 Link to [STATUS.md](../STATUS.md) and managed metadata for current measurements. Keep reference executables, copied artwork, binary resource dumps and toolchain files outside note attachments. A diagram or receipt written for this project can live in `docs/assets/` or `docs/evidence/`.
 

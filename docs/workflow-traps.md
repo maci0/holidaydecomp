@@ -10,13 +10,13 @@ Do not confuse generated authored code with extracted media/resource bytes. The 
 
 ## Compiler and native addresses
 
-Test syntax on the actual toolchain: Delphi 1 rejected `//`, so modern Delphi conventions cannot be assumed. One-based NE segment numbers, zero-based analytical indices, file offsets and live selectors are different values.
+Test syntax on the actual toolchain; modern Delphi conventions cannot be assumed ([comment syntax](codegen-patterns.md#comments-and-source-syntax)). One-based NE segment numbers, zero-based analytical indices, file offsets and live selectors are different values ([native addresses](native-format.md#native-addresses)).
 
 Far-call segment words can be placeholders. Resolve fixups before naming a callee. A `retf 4` cleanup can describe one pointer, two words or a scalar; read the uses and callers.
 
 ## Counting and matching
 
-A non-empty body is not a completed body. Rebrew's source coverage includes stubs, and candidate coverage is not linkage ([evidence rules](evidence.md)). A shape score or masked match is not raw byte identity, and matching-window content overlap (including libraries/data/resources) is not percent decompiled.
+A non-empty body is not a completed body, and a shape score or masked match is not raw byte identity. [Evidence rules](evidence.md) and [measurement](measurement.md) define coverage, linkage and overlap.
 
 Archived headline scores and old assertion strings do not define the current metric. [Measurement](measurement.md) owns the definition and [status](../STATUS.md) owns current numbers.
 

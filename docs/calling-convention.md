@@ -33,7 +33,7 @@ For `MouseMove` (`retf 0xE`):
 
 | Argument | Slot |
 | --- | --- |
-| Self | `[bp+6]` |
+| Self | `[bp+6]` offset / `[bp+8]` segment |
 | Y | `[bp+0xA]` |
 | X | `[bp+0xC]` |
 | Shift | `[bp+0xE]`, byte |

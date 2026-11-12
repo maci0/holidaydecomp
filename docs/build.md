@@ -13,11 +13,11 @@ uv run --frozen rebrew toolchain pull delphi-1.0
 uv run --frozen rebrew doctor --json
 ```
 
-Existing toolchain installations can be reused. Do not run a bare-machine bootstrap over a provisioned checkout. Rebrew's optional analysis-tool warnings do not mean those tools are required for the Delphi build. Its PE layout generator does not support this NE target; see [layout notes](../layout/main/README.md).
+Existing toolchain installations can be reused: skip the pull when `uv run --frozen rebrew toolchain status delphi-1.0` reports the image is present. Rebrew's optional analysis-tool warnings do not mean those tools are required for the Delphi build. Its PE layout generator does not support this NE target; see [layout notes](../layout/main/README.md).
 
 ## Local inputs
 
-Supply your own German reference at `original/holiday.exe`. The reference SHA-256 and rebuilt SHA-256 for the last measurement are recorded in [status.json](../status.json). Another localization or patched executable is another reference, even if it has the same filename.
+Supply your own German reference at `original/holiday.exe`. The reference SHA-256 and rebuilt SHA-256 for the last measurement are recorded in [status.json](../status.json); [native format](native-format.md) covers other editions.
 
 The reference is needed to regenerate native declarations and the local data-only units. Original executables, media, compiler files, raw reference extracts and compiled resources stay ignored. The [tracked form model](forms.md) contains no binary artwork.
 
