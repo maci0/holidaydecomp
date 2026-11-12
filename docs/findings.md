@@ -1310,3 +1310,18 @@ genuine unrecovered caller paths still prevent this cluster from linking.
 The measurements above are isolated controls, not retained-link claims. Next:
 recover the genuine coordinate-transfer wrapper and remaining callers. No
 linked or stored EXACT claim.
+
+## 2026-11-13: successful-search coordinate transfer 21:1454
+
+Native 21:0x1454 (94 bytes, same reference hash/profile) copies the actor's
+coordinate pair through DS:70A6, calls recovered 1309 with a far var pair,
+and copies successful results through DS:70A2. Both pointer cells reuse MAP's
+existing Pad7080 interior storage at +26/+22 and remain four bytes apart.
+TFit21 preserves the four-byte signed coordinate pair. The one-row unchecked
+array view states the native lower bound two without inventing the table's
+allocation extent. No new global or reachability root is introduced.
+`.scratch/1454-probe` measures 33/33 instructions, F1 1.00, 94 bytes, no raw
+occurrence. `.scratch/check1454.py` verifies all bytes outside the two pointer
+cells and one near call, their four-byte relationship, frame eight and
+conditional output transfer. Whole build succeeds and differs; all 56
+focused/native checks pass. No linked or stored EXACT claim.

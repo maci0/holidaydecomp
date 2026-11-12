@@ -15274,10 +15274,22 @@ end;""",
             'shape only: 33 instructions, 1 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc21_1454(A0: Word);',
+            'function Proc21_1454(A0: Byte): Boolean;',
             """function Proc21_1454(A0: Byte): Boolean;
+type
+  TCoords21 = array[2..2] of TFit21;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+var
+  Coord: TFit21;
+  Found: Boolean;
 begin
-  Proc21_1454 := False;
+  { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
+  Coord := PPCoords21(@MAP.Pad7080[$26])^^[A0];
+  Found := Proc21_1309(A0, Coord);
+  if Found then
+    PPCoords21(@MAP.Pad7080[$22])^^[A0] := Coord;
+  Proc21_1454 := Found;
 end;""",
             'shape only: 33 instructions, 1 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
