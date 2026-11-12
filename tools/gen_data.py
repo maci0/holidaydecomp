@@ -33,6 +33,7 @@ LOGICAL_VIEWS = {
     0x133C: ("D133C", "Byte", 1),
     0x133E: ("D133E", "Byte", 1),
     0x14E6: ("D14E6", "array[6..22] of ShortInt", 17),
+    0x14F8: ("D14F8", "array[6..22] of ShortInt", 17),
 }
 
 

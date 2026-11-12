@@ -2584,7 +2584,14 @@ end;""",
         (
             'procedure Proc2_2BE1(A0: Word);',
             """procedure Proc2_2BE1(A0: Word);
+type
+ PPointer2=^Pointer;
 begin
+  Proc2_2ADE(DataVal.D14F8[A0]);
+  if DataVal.D14F8[A0] = $15 then
+    TForm(PPointer2(@MAP.Pad65C0)^).Hide;
+  if TControl(MAP.P6516).Visible then
+    BAUFEN.Proc3_2C71(Seg(MAP.P6516^),Ofs(MAP.P6516^));
 end;""",
             'shape only: 22 instructions, 3 call(s), indexed absolute means it is not expressible, pops 1 word(s), near',
         ),
