@@ -475,3 +475,14 @@ raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
 in this finding index for semantics and the operand limits. This does not establish main-image
 linkage or a managed byte-match verdict.
+
+### 2026-11-12: HAUS 34ee
+
+Recovered `load house numeric attributes` at `9:34ee` (148 native bytes). The full
+locked project build and house native-contract regressions passed.
+`tools/byte_match.py --target 9:0x34ee --source .scratch/g08-34ee.pas
+--tag g08-34ee` measured 56/56 instruction shapes, a 17/148-byte
+raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
+with local storage replacing MAP addresses; see the shared callee evidence
+in this finding index for semantics and the operand limits. This does not establish main-image
+linkage or a managed byte-match verdict.

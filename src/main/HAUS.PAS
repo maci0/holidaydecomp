@@ -817,8 +817,29 @@ end;
 
 { ADDRESS: MAIN 0x000934ee }
 procedure Proc9_34EE;
+{$I-}
+type
+  PString9 = ^string;
+  TRows9 = array[0..126, 0..9] of Word;
+  PRows9 = ^TRows9;
+var
+  I: Integer;
+  J: ShortInt;
+  F: Text;
+  UnusedLine: string;
+  Rows: PRows9 absolute MAP.G7372;
 begin
+  Assign(F, PString9(@MAP.G4DE2)^ + 'Hausdata.dat');
+  Reset(F);
+  for I := 0 to 126 do
+  begin
+    for J := 0 to 9 do
+      Read(F, Rows^[I, J]);
+    ReadLn(F);
+  end;
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x0009358f }
 procedure Proc9_358F;
