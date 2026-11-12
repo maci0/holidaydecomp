@@ -507,3 +507,23 @@ sides. Far-call operands differ; no raw equality is claimed. Whole build and
 fifteen patch-generator tests pass. Same reference hash as preceding receipts.
 This repairs an existing candidate needed by the pending keyboard handler; it
 is not counted as another initially empty stub.
+
+### Guarded toggle reset, 24:06fe
+
+**Candidate, measured:** native 39 bytes / 14
+instructions; isolated candidate 40 bytes / 13
+instructions, bound by its same-invocation detailed map at 0:02f2.
+The complete suffix is raw-identical. The only difference is ENTER reserving four unused frame bytes instead of PUSH BP/MOV BP,SP; not a byte match.
+
+Source and assertions: `.scratch/g04-next/SEG24.PAS`, `NEXTPRB.DPR`,
+`results.json`, `measure.py`, `validate.py`; DCC `-B -$S- -GD`, probe SHA-256
+`1c949b784027da591e94e99b79fc2951b843a7ac4938abd5875b9336149d4e8c`.
+Validation checks complete extents and cleanup, actual canonical 006B/005C
+direct-callee bindings, rejects a wrong-slot control, and verifies no support
+method/VMT code is emitted. Native receiver-family fields and virtual slots
+were independently read from their own callees and expanded DGROUP tables.
+Only non-instantiated typed views and canonical native entries are used; no
+new allocation, storage owner, guessed callee or main-program root is added.
+Whole build and fifteen patch-generator tests pass; metadata refreshed.
+No main-link equality or managed EXACT/RELOC verdict is claimed.
+Same reference SHA-256 as the preceding shared-loader receipt.

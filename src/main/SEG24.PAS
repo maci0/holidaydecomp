@@ -105,6 +105,38 @@ type
     procedure Slot14(C: Pointer); virtual;
     procedure Slot18(C: Pointer; var Back: TBitmap); virtual;
   end;
+  PRectState24View = ^TRectState24;
+  TToggle24View = object(TNative24View)
+    Pad0B: array[0..$103] of Byte;
+    State: Byte;
+    procedure Slot1C; virtual;
+  end;
+  PToggle24View = ^TToggle24View;
+  TButton24View = object(TNative24View)
+    Pressed: Byte;
+  end;
+  TEdit24View = object(TNative24View)
+    Pad0B: array[0..3] of Byte;
+    Active: Byte;
+  end;
+  TSlider24View = object(TNative24View)
+    Orientation: Byte;
+    Images: array[0..5] of Pointer;
+    Minimum, Maximum, Value, Step, Page: LongInt;
+    State: Byte;
+    PosY, PosX: Integer;
+    Changed: Byte;
+    procedure Slot1C; virtual;
+    procedure Slot20; virtual;
+    procedure Slot24; virtual;
+  end;
+  TList24View = object(TNative24View)
+    BitmapRef: Pointer;
+    Word0F, Word11, CellWidth, Capacity: Integer;
+    Storage: Pointer;
+    Selected, Count, First: Integer;
+    procedure Slot1C; virtual;
+  end;
   T74CA = class
     function M6F58: Byte;
   end;
@@ -190,6 +222,27 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TToggle24View.Slot1C;
+begin
+  Proc24_0725(Seg(Self), Ofs(Self));
+end;
+
+
+procedure TSlider24View.Slot1C;
+begin Proc24_191B(Seg(Self), Ofs(Self)) end;
+
+
+procedure TSlider24View.Slot20;
+begin Proc24_1922(Seg(Self), Ofs(Self)) end;
+
+
+procedure TSlider24View.Slot24;
+begin Proc24_1929(Seg(Self), Ofs(Self)) end;
+
+
+procedure TList24View.Slot1C;
+begin Proc24_0552(Seg(Self), Ofs(Self)) end;
 
 procedure TNative24View.Slot08;
 begin
@@ -533,6 +586,12 @@ end;
 { ADDRESS: MAIN 0x001806fe }
 procedure Proc24_06FE(A0: LongInt; A1: Pointer);
 begin
+  with PToggle24View(A1)^ do
+    if State <> 0 then
+    begin
+      State := 0;
+      Slot14(Pointer(A0));
+    end;
 end;
 
 { ADDRESS: MAIN 0x00180725 }
