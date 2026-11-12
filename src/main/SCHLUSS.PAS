@@ -82,7 +82,6 @@ procedure Proc13_1016(A0, A1: Word);
 procedure Proc13_1340(P: Pointer);
 procedure Proc13_1593(P: Pointer);
 procedure Proc13_17AD(var R: TMovieState13);
-procedure Proc13_187F(A0, A1, A2, A3: Word);
 procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
 procedure Proc13_199B(A0, A1: Word; P: Pointer);
 procedure Proc13_19AC;
@@ -359,10 +358,6 @@ begin
   end;
   SOUND.Proc20_254F;
  end;
-end;
-
-procedure Proc13_187F;
-begin
 end;
 
 procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
@@ -1386,7 +1381,22 @@ end;
 
 { ADDRESS: MAIN 0x000d187f }
 procedure TSchlussform.Timer1Timer(Sender: TObject);
+type
+  TPath144 = string[144];
+  PPath144 = ^TPath144;
 begin
+ if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then
+  Proc13_17AD(PMovieState13(Self)^);
+ if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
+ begin
+  if MusikPlayer.FileName<>PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid' then
+  begin
+   MusikPlayer.Eject;
+   MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid';
+   MusikPlayer.Open;
+  end;
+  MusikPlayer.Play;
+ end;
 end;
 
 { ADDRESS: MAIN 0x000d198a }

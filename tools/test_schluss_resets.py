@@ -122,3 +122,31 @@ class SchlussResetTest(unittest.TestCase):
                 target_seg, target_off = targets[(seg.index, off + 196)]
                 self.assertEqual(built.segments[target_seg].at(target_off, 19),
                                  native.segments[29].at(0x22C6, 19))
+
+    @unittest.skipUnless((ROOT / "original/holiday.exe").is_file()
+                         and (ROOT / "bin/main/HOLIDAY.EXE").is_file(),
+                         "local native images required")
+    def test_timer_preserves_full_media_control_and_literals(self):
+        import decompile
+        from capstone.x86_const import X86_OP_IMM
+        native = decompile.Image(ROOT / "original/holiday.exe")
+        built = decompile.Image(ROOT / "bin/main/HOLIDAY.EXE")
+        matches = [(seg, off) for seg in built.segments
+                   for name, off in decompile.published_methods(seg, "TSchlussform")
+                   if name == "Timer1Timer"]
+        self.assertEqual(len(matches), 1)
+        seg, off = matches[0]
+        expected = native.segments[13].at(0x187F, 267)
+        actual = seg.at(off, 267)
+        mask = {144, 145, 154, 155, 192, 193, 202, 203}
+        for ins in decompile.engine().disasm(expected, 0x187F):
+            if ins.mnemonic == "lcall" and all(o.type == X86_OP_IMM for o in ins.operands):
+                mask.update(range(ins.address - 0x187F + 1, ins.address - 0x187F + ins.size))
+        self.assertEqual(len(expected) - len(mask), 203)
+        self.assertEqual(bytes(v for k, v in enumerate(expected) if k not in mask),
+                         bytes(v for k, v in enumerate(actual) if k not in mask))
+        for relative in (153, 201):
+            ins = next(decompile.engine().disasm(seg.at(off + relative, 3), off + relative))
+            self.assertEqual(ins.mnemonic, "mov")
+            self.assertEqual(seg.at(ins.operands[1].imm, 13),
+                             native.segments[13].at(0x1872, 13))

@@ -7716,13 +7716,13 @@ updated_at = "2026-11-12T18:13:19+00:00"
 
 ["MAIN.0x000d187f"]
 size = 267
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSchlussform.Timer1Timer"
 file = "src/main/SCHLUSS.PAS"
 symbol = "TSchlussform.Timer1Timer"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:25:19+00:00"
 
 ["MAIN.0x000d198a"]
 size = 17

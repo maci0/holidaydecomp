@@ -9772,13 +9772,8 @@ begin
 end;""",
             'candidate: clear media-active guard, stop/eject/close playback, hide its panel and dispatch by mode; mode one performs native shutdown and Halt(0), then the common sound-resume tail',
         ),
-        (
-            'procedure Proc13_187F(A0, A1, A2, A3: Word);',
-            """procedure Proc13_187F;
-begin
-end;""",
-            'shape only: 101 instructions, 14 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
-        ),
+
+
         (
             'procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);',
             """procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
@@ -21214,6 +21209,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TSchlussform', 'Timer1Timer'): 'type\n  TPath144 = string[144];\n  PPath144 = ^TPath144;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
@@ -21221,6 +21217,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TSchlussform', 'Timer1Timer'): " if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then\n  Proc13_17AD(PMovieState13(Self)^);\n if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then\n begin\n  if MusikPlayer.FileName<>PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid' then\n  begin\n   MusikPlayer.Eject;\n   MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid';\n   MusikPlayer.Open;\n  end;\n  MusikPlayer.Play;\n end;",
     ('TSchlussform', 'BildMouseUp'): '  if DispatchItems[1].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[2].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[3].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[4].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[5].Dispatch.Slot7(X, Y, Bild) then\n    Bild.Refresh;',
     ('TSchlussform', 'BildMouseDown'): '  if DispatchItems[1].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[2].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[3].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[4].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[5].Dispatch.Slot6(X, Y, Bild) then\n    Bild.Refresh;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):

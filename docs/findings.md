@@ -1374,3 +1374,28 @@ field, stack offset and flag write. Whole build and thirteen focused tests
 pass. The latest broader check ran 143 tests with the same seven baseline
 native-recovery failures, expected generated-status failure and one skip;
 Ruff passed. Initial data, raw layout and complete execution remain unverified.
+
+### SCHLUSS playback completion and music loop timer
+
+`13:$187F` is the published Timer1Timer handler. When the movie-active guard
+is set and its position reaches its length, it forwards the form reference
+to `$17AD`. The music guard independently checks the same completion
+condition. On music completion, a differing filename triggers Eject, path
+assignment and Open; Play runs whether the filename already matched or was
+changed. Getter call order remains Position before Length. The named getter
+controls agree in 90/94 and 96/104 bytes outside direct calls, respectively;
+their native status item values are 2 and 1. Both complete callees were read.
+
+The music prefix at `$4F06` is bounded by the native `0:$18F4` assignment's
+`$90` limit. Its 145-byte view starts at Pad4E8C+$7A and fits within that
+268-byte MAP span. Both code constants are the exact native length-prefixed
+endeloop.mid string. The native filename comparison remains case-sensitive,
+and the two concatenations retain the full 512-byte temporary frame.
+The unused numeric alias is removed; the published method owns the body.
+
+The complete control emits 267 bytes/101 instructions, all shapes equal,
+23-byte raw prefix and zero raw matches. All 203 bytes outside direct calls
+and independently checked path/literal addresses agree. The linked-method
+regression checks the complete branch/stack/field operands and both literal
+payloads. Whole build and fourteen focused tests pass. Initial data, raw
+layout and complete execution remain unverified.
