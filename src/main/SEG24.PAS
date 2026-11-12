@@ -149,10 +149,12 @@ type
   TControl24 = object(TNative24View)
     procedure Slot08; virtual;
     procedure Slot0C(C:Pointer); virtual;
+    procedure Slot10(C:Pointer;var Back:TBitmap); virtual;
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
+    procedure CallBaseSlot10(C:Pointer;var Back:TBitmap);
   end;
   PTControl24StaticBridge = ^TControl24StaticBridge;
   T74CA = class
@@ -186,7 +188,6 @@ procedure Proc24_0002(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc24_003E(A0, A1, A2: Word);
 procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(var R: TRectState24);
-procedure Proc24_00E4(C: Pointer; var Back: TBitmap; var A1);
 procedure Proc24_0116(C: Pointer; var R);
 procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
 procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
@@ -238,6 +239,16 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TControl24StaticBridge.CallBaseSlot10(C:Pointer;var Back:TBitmap);
+begin
+  inherited Slot10(C,Back);
+end;
+
+{ ADDRESS: MAIN 0x001800e4 }
+procedure TControl24.Slot10(C:Pointer;var Back:TBitmap);
+var R:TRectState24 absolute Self;
+begin if Enabled<>0 then Slot18(C,Back);Proc24_005C(R) end;
 
 procedure TControl24StaticBridge.CallBaseSlot0C(C:Pointer);
 begin
@@ -292,8 +303,9 @@ begin
 end;
 
 procedure TNative24View.Slot10(C: Pointer; var Back: TBitmap);
+var Receiver: TControl24StaticBridge absolute Self;
 begin
-  Proc24_00E4(C, Back, Self);
+  Receiver.CallBaseSlot10(C,Back);
 end;
 
 procedure TNative24View.Slot14(C: Pointer);
@@ -456,15 +468,6 @@ end;
 procedure Proc24_005C(var R: TRectState24);
 begin
   R.Valid := 0;
-end;
-
-{ ADDRESS: MAIN 0x001800e4 }
-procedure Proc24_00E4(C: Pointer; var Back: TBitmap; var A1);
-var R: TNative24View absolute A1;
-    Rect: TRectState24 absolute A1;
-begin
-  if R.Enabled <> 0 then R.Slot18(C, Back);
-  Proc24_005C(Rect);
 end;
 
 { ADDRESS: MAIN 0x00180116 }
