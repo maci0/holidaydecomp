@@ -12583,13 +12583,31 @@ kind = "FUNCTION"
 ["MAIN.0x001800ba"]
 size = 42
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:08:44+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_00BA"
+symbol = "TControl24.Slot0C"
+kind = "FUNCTION"
+
+[["MAIN.0x001800ba".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:08:44.434931+00:00"
+counterpart_va = 0
+
+["MAIN.0x001800ba".binding_history.previous]
+size = 42
 kind = "FUNCTION"
 name = "Proc24_00BA"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_00BA"
-updated_by = "intake"
-updated_at = "2026-11-12T12:10:44+00:00"
 
+["MAIN.0x001800ba".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_00BA"
+symbol = "TControl24.Slot0C"
+kind = "FUNCTION"
 ["MAIN.0x001800e4"]
 size = 50
 note = "Source body: candidate; not a byte-match verdict."
