@@ -198,3 +198,29 @@ and far-call operand differ. Fresh locked build succeeds and 22
 recovered-form tests pass. Receipts: `.scratch/049e-identity.json`,
 `.scratch/049e-probe.log`, `.scratch/049e-build.log`. No stored verdict
 claimed. Next: verify production wrapper retention and Application placement.
+
+## 2026-11-12: end-form hide releases
+
+**Reproduced candidate:** `TEndeform.FormHide`, native `4:0x3D05`,
+34 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+The two receiver loads at $6616/$661A are views into MAP.Pad6616,
+not new allocations. Both native calls resolve to `33:0x20C4`; its
+entire 27-byte nil-safe destructor wrapper is raw-identical to the
+probe's linked `TObject.Free`. The final call resolves to DATEN
+`2:0x29CC`; its reviewed body takes no arguments, walks the form
+references, and returns far without argument cleanup. It remains a
+separately unrecovered callee.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x3d05
+--source .scratch/3d05.pas --tag g03-3d05
+--call 'TProbe(nil).Candidate(nil)' --dcc-args='-$S-'`: all 13 wrapper
+instruction shapes agree, F1 1.00, raw prefix 5/34. Positional audit
+finds 18/34 raw bytes equal; differences are confined to two DS
+displacements and three far-call operands. The local pointer type
+adds no frame or storage and preserves the release order.
+
+Fresh locked full build and 23 recovered-form tests pass. Receipts:
+`.scratch/3d05-identity.json`, `.scratch/3d05-probe.log`,
+`.scratch/3d05-build.log`. No stored raw or relocation verdict claimed.
+Next: recover DATEN.Proc2_29CC and verify complete runtime hide behavior.

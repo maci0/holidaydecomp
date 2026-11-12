@@ -60,6 +60,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_end_window_hide_releases_both_existing_references(self) -> None:
+        _, bodies = gen_tree.class_block(("TEndeform",), {},
+                                        {"TEndeform": ("FormHide",)}, {})
+        self.assertIn("PObject3D05(@MAP.Pad6616[0])^.Free;", bodies)
+        self.assertIn("PObject3D05(@MAP.Pad6616[4])^.Free;", bodies)
+        self.assertIn("DATEN.Proc2_29CC;", bodies)
+        self.assertNotIn("var\n", bodies)
+
     def test_data_window_minimize_wrapper_uses_application(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_049E(A0, A1: Word);")

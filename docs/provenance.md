@@ -154,3 +154,7 @@ Recovered Proc4_0480 through the existing P6612 receiver view. Native helper 30:
 ## 2026-11-12 - application minimize forwarder
 
 Recovered Proc4_049E using Application.Minimize. The entire 90-byte native helper matches the compiled method outside direct far-call operands. Wrapper: 8/8 shapes and 12/18 raw bytes, with only DS/call operand differences. Locked build and 22 recovered-form tests pass; no match verdict claimed.
+
+## 2026-11-12 - end-form hide releases
+
+Recovered TEndeform.FormHide using two non-owning views of MAP.Pad6616 and DATEN.Proc2_29CC. Both native releases resolve to a 27-byte TObject.Free helper that is raw-identical in the probe. Callback: 13/13 shapes, 18/34 raw bytes; only DS and call operands differ. Locked build and 23 recovered-form tests pass. The final data refresh callee is still a stub.

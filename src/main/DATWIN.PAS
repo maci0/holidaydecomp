@@ -915,7 +915,12 @@ end;
 
 { ADDRESS: MAIN 0x00043d05 }
 procedure TEndeform.FormHide;
+type
+  PObject3D05 = ^TObject;
 begin
+  PObject3D05(@MAP.Pad6616[0])^.Free;
+  PObject3D05(@MAP.Pad6616[4])^.Free;
+  DATEN.Proc2_29CC;
 end;
 
 { ADDRESS: MAIN 0x000437dd }
