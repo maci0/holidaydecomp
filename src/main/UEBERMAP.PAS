@@ -187,6 +187,12 @@ type
     W40A: Integer;
   end;
   PRec6532 = ^TRec6532;
+  { Non-owning view of logical DataVal.Data3C00 through 3DCF. }
+  TGeometry23 = packed record
+    Prefix: array[0..$17F] of Byte;
+    Rows: array[0..3, 0..9] of Integer;
+  end;
+
 function Const38(P: Pointer): Word;
 function Const3A(P: Pointer): Word;
 function Const3C(P: Pointer): Word;
@@ -276,7 +282,6 @@ procedure Proc23_3363(Image: TImage; Mode: ShortInt; var Obj: TOver23);
 procedure Proc23_346A(var Image; Mode: ShortInt; var Bitmap; var Obj: TOver23);
 procedure Proc23_3553(var Obj: TOver23);
 procedure Proc23_37F5(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc23_39B1(Sender: TObject; A1: Byte; A2, A3: Integer; A4: POver23);
 procedure Proc23_3AAB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_3AC3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_3C9B(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -314,18 +319,7 @@ procedure Far2DD3(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far31C8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far3B41(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far201C(A0: Pointer);
-var
-  Pad3D5C: array[0..35] of Byte;
-  W3D80: Word;
-  W3D82: Word;
-  W3D84: Word;
-  W3D86: Word;
-  W3D88: Word;
-  W3D8A: Word;
-  W3D8C: Word;
-  W3D8E: Word;
-  W3D90: Word;
-  W3D92: Word;
+
 
 type
   TUebersichtsmap2 = class(TForm)
@@ -760,36 +754,34 @@ end;
 
 { ADDRESS: MAIN 0x00171349 }
 procedure Proc23_1349;
-type TModeWords23 = array[0..0, 0..9] of Integer;
 var
   Src, Dest: Word;
-  View: TModeWords23 absolute W3D80;
+  View: TGeometry23 absolute DataVal.Data3C00;
 begin
   Dest := TImage(Obj.F18C).Canvas.Handle;
   Src := TBitmap(Obj.F1D6).Canvas.Handle;
   WinProcs.BitBlt(Dest,
-    (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View[ShortInt(Pred7c), 6],
-    PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View[ShortInt(Pred7c), 7],
-    View[ShortInt(Pred7c), 0], View[ShortInt(Pred7c), 1], Src,
-    View[ShortInt(Pred7c), 2], View[ShortInt(Pred7c), 3], $008800C6);
+    (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6],
+    PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7],
+    View.Rows[ShortInt(Pred7c), 0], View.Rows[ShortInt(Pred7c), 1], Src,
+    View.Rows[ShortInt(Pred7c), 2], View.Rows[ShortInt(Pred7c), 3], $008800C6);
   WinProcs.BitBlt(Dest,
-    (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View[ShortInt(Pred7c), 6],
-    PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View[ShortInt(Pred7c), 7],
-    View[ShortInt(Pred7c), 0], View[ShortInt(Pred7c), 1], Src,
-    View[ShortInt(Pred7c), 4], View[ShortInt(Pred7c), 5], $00660046);
+    (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6],
+    PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7],
+    View.Rows[ShortInt(Pred7c), 0], View.Rows[ShortInt(Pred7c), 1], Src,
+    View.Rows[ShortInt(Pred7c), 4], View.Rows[ShortInt(Pred7c), 5], $00660046);
 end;
 
 { ADDRESS: MAIN 0x00171485 }
 procedure Proc23_1485;
-type TModeWords23 = array[0..0, 0..9] of Integer;
 var
   X, Y: Integer;
-  View: TModeWords23 absolute W3D80;
+  View: TGeometry23 absolute DataVal.Data3C00;
 begin
-  X := (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View[ShortInt(Pred7c), 6];
-  Y := PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View[ShortInt(Pred7c), 7];
+  X := (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6];
+  Y := PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7];
   Proc23_16FA(X - 1, Y - 1,
-    View[ShortInt(Pred7c), 0] + X, View[ShortInt(Pred7c), 1] + Y, Obj);
+    View.Rows[ShortInt(Pred7c), 0] + X, View.Rows[ShortInt(Pred7c), 1] + Y, Obj);
 end;
 
 { ADDRESS: MAIN 0x00171504 }
@@ -1423,29 +1415,6 @@ procedure Proc23_37F5;
 begin
 end;
 
-procedure Proc23_39B1(Sender: TObject; A1: Byte; A2, A3: Integer; A4: POver23);
-var
-  T20View: TArr20N absolute W3D90;
-  FramePadA, FramePadB: LongInt;
-begin
-  if A2 < 0 then Exit;
-  if A2 > A4^.F18C^.W22 then Exit;
-  if A3 < 0 then Exit;
-  if A3 > A4^.F18C^.W24 then Exit;
-  if A1 <> 8 then Exit;
-  Proc23_1485(A4^);
-  A2 := A2 - T20View[Pred7c].W0;
-  A3 := A3 - T20View[Pred7c].W2;
-  PRec6532(P6532)^.W408 := (A2 + Integer(A4^.F1B0)) div 2;
-  PRec6532(P6532)^.W40A := A3 + Integer(A4^.F1B2);
-  A2 := T20View[Pred7c].W0 + A2;
-  A3 := T20View[Pred7c].W2 + A3;
-  Proc23_1349(A4^);
-  Far22C6(A4^.F18C^);
-  Proc4_05A7(@P6532^);
-  Proc4_04B0(@P6532^);
-end;
-
 procedure Proc23_3AAB;
 begin
 end;
@@ -1929,7 +1898,26 @@ end;
 
 { ADDRESS: MAIN 0x001739b1 }
 procedure TUebersichtsmap2.MapBildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  FramePadA, FramePadB: LongInt;
+  Geometry: TGeometry23 absolute DataVal.Data3C00;
 begin
+  if X < 0 then Exit;
+  if X > POver23(Self)^.F18C^.W22 then Exit;
+  if Y < 0 then Exit;
+  if Y > POver23(Self)^.F18C^.W24 then Exit;
+  if Shift <> [ssLeft] then Exit;
+  Proc23_1485(POver23(Self)^);
+  X := X - Geometry.Rows[DataVal.Pred7c, 8];
+  Y := Y - Geometry.Rows[DataVal.Pred7c, 9];
+  PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
+  PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
+  X := Geometry.Rows[DataVal.Pred7c, 8] + X;
+  Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
+  Proc23_1349(POver23(Self)^);
+  TImage(POver23(Self)^.F18C).Refresh;
+  Proc4_05A7(@MAP.P6532^);
+  Proc4_04B0(@MAP.P6532^);
 end;
 
 { ADDRESS: MAIN 0x00173aab }

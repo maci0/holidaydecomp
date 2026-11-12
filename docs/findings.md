@@ -2719,3 +2719,42 @@ Independent shape receipt: `.scratch/0217-recovery-byte-match.log`;
 other receipts: `.scratch/0217-recovery-build.log`,
 `.scratch/0217-recovery-test.log`. This supersedes the 0217 owner blocker;
 raw linked identity and runtime collision checks remain unverified.
+
+## Bound overview map dragging and initialized geometry, 2026-11-13
+
+**Reproduced:** bound `TUebersichtsmap2.MapBildMouseMove`, native
+`23:0x39b1`, 250 bytes, requires inclusive image bounds and exact shift
+set [ssLeft], restores the old marker, translates through the signed
+orientation geometry, updates the main viewport origin, redraws the
+marker, refreshes and calls DATWIN 05a7/04b0. The two unused LongInts
+retain the eight-byte frame. All 206 bytes outside 44 call/data operand
+bytes agree; all native identities, both real local providers, Refresh
+bytes and the existing DATWIN pointer contracts are checked.
+
+The former free Proc23_39B1 copy and its synthetic reachability call are
+removed: the published method is the actual owner. The actual 1349/1485
+drawing providers now use the same non-owning TGeometry23 view over
+DataVal.Data3C00, with four ten-word records at +180..+1cf (logical
+3d80..3dcf). G03 uses other views of the same chunk and has no 3d80
+geometry declaration; initialized storage remains DataVal alone. Removed
+the obsolete fifty-six-byte zero-filled Pad3D5C/W3D80..W3D92 allocation.
+Those old source names did not own the native initialized table; the
+previous placement explanation is superseded by logical-loader evidence.
+No other unit references them. Both providers preserve their complete
+non-binding bytes: 236/316 for 1349 and 103/127 for 1485.
+
+The regression binds every geometry, orientation and main-form operand
+through independent probes, compares the whole 512-byte initialized
+chunk, verifies native call identities and both native/compiled GDI
+ordinal-34 imports. Full build, regression (1.513s), prior overview
+regression (1.792s) and Ruff pass. Independent byte_match reports 84/84
+agreeing shapes, F1 1.00 and zero raw occurrences. Receipts:
+`.scratch/mapmove-recovery-build.log`, `.scratch/mapmove-recovery-test.log`,
+`.scratch/mapmove-recovery-prior-test.log`,
+`.scratch/mapmove-recovery-byte-match.log`, `.scratch/mapmove-mask-counts.txt`.
+This supersedes the map-move owner blocker; raw linked identity and
+interactive dragging remain unverified.
+
+After the first six unblocked rows and loader integration, `make check`
+ran 147 tests in 35.929s with the same eight baseline failure identities
+and one skip. Receipt: `.scratch/check-after-logical-directions.log`.
