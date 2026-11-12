@@ -1309,3 +1309,29 @@ The complete caller control emits 306 bytes/105 instructions, shape F1 1.00,
 67-byte raw prefix and zero raw matches. All 272 non-call/global-operand
 bytes agree. Whole build and thirteen focused tests pass. Raw layout,
 initial data and complete execution remain unverified.
+
+### SCHLUSS media-finish mode dispatch
+
+`13:$17AD` clears its active Byte guard at `$F8C`, dispatches modes 0/1
+from `$F8B`, stops/ejects/closes Filmplayer and hides Panel1. Mode 0 forwards
+the receiver to `$1340`; mode 1 cleans the current form, calls GFX shutdown
+`6:$3974`, then Halt(0). The common tail resumes SOUND `$254F` only when the
+guard was active. The GFX callee's complete body was read and returns no
+argument bytes; `$1340`'s own entry reads the same far receiver at BP+6.
+
+A packed reference view spans `$000..$F8C`, within the existing form extent.
+Its fields resolve Panel1 `$180`, Filmplayer `$184`, mode and active guard.
+A var record formal keeps the same far-pointer ABI and removes the three
+redundant LES loads produced by the Pointer/cast spelling. All four local
+callers now pass typed receiver references. Published key and panel-click
+forwarders are both checked against their complete native non-call bytes.
+No object, wrapper, frame padding or global storage is added.
+
+Named stock controls match 196/208 bytes for Stop, 234/246 for Eject and
+236/248 for Close, excluding direct call operands only. Control Hide matches
+15/19 outside its setter call, and every indirect operand remains checked.
+The complete game control emits 197 bytes/66 instructions, all shapes equal,
+40-byte raw prefix and zero raw matches. All 143 bytes outside direct calls
+and the one current-form address agree. Whole build and thirteen focused
+tests pass. Shutdown/next-state callees remain incomplete; raw layout,
+initial data and complete execution remain unverified.

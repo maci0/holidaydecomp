@@ -19,7 +19,7 @@ class SchlussResetTest(unittest.TestCase):
         text = (ROOT / "src/main/SCHLUSS.PAS").read_text()
         self.assertIn(
             "procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; "
-            "Shift: TShiftState);\nbegin\n  Proc13_17AD(@PSlot13(Self)^);\nend;", text)
+            "Shift: TShiftState);\nbegin\n  Proc13_17AD(PMovieState13(Self)^);\nend;", text)
 
     @unittest.skipUnless((ROOT / "original/holiday.exe").is_file()
                          and (ROOT / "bin/main/HOLIDAY.EXE").is_file(),
@@ -28,17 +28,19 @@ class SchlussResetTest(unittest.TestCase):
         import decompile
         native = decompile.Image(ROOT / "original/holiday.exe")
         built = decompile.Image(ROOT / "bin/main/HOLIDAY.EXE")
-        matches = [(segment, offset) for segment in built.segments
-                   for name, offset in decompile.published_methods(segment, "TSchlussform")
-                   if name == "FormKeyDown"]
-        self.assertEqual(len(matches), 1)
-        segment, offset = matches[0]
-        expected = native.segments[13].at(0x198A, 17)
-        actual = segment.at(offset, 17)
-        self.assertEqual(bytes(v for i, v in enumerate(expected) if i not in range(9, 13)),
-                         bytes(v for i, v in enumerate(actual) if i not in range(9, 13)))
-        self.assertEqual(decompile.internal_call_address_targets(native)[(13, 0x1992)],
-                         (13, 0x17AD))
+        for method, start in (("FormKeyDown", 0x198A), ("Panel1Click", 0x199B)):
+            with self.subTest(method=method):
+                matches = [(segment, offset) for segment in built.segments
+                           for name, offset in decompile.published_methods(segment, "TSchlussform")
+                           if name == method]
+                self.assertEqual(len(matches), 1)
+                segment, offset = matches[0]
+                expected = native.segments[13].at(start, 17)
+                actual = segment.at(offset, 17)
+                self.assertEqual(bytes(v for i, v in enumerate(expected) if i not in range(9, 13)),
+                                 bytes(v for i, v in enumerate(actual) if i not in range(9, 13)))
+                self.assertEqual(decompile.internal_call_address_targets(native)[(13, start + 8)],
+                                 (13, 0x17AD))
 
     @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(),
                          "local reference required")

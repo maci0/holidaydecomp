@@ -57,6 +57,14 @@ type
     Dispatch: OPTION.TDispatch;
     Opaque: array[0..266] of Byte;
   end;
+  TMovieState13 = packed record
+    Opaque: array[0..$17F] of Byte;
+    Panel1: TPanel;
+    Filmplayer: TMediaPlayer;
+    Gap: array[0..$E02] of Byte;
+    Mode, Active: Byte;
+  end;
+  PMovieState13 = ^TMovieState13;
 procedure Proc13_0180(A0, A1: Word);
 procedure Proc13_01B3(A0, A1: Word);
 procedure Proc13_01DF(A0, A1: Word);
@@ -68,9 +76,9 @@ procedure Proc13_0E1A(var P: TRec0E1A);
 procedure Proc13_0E68(P: Pointer);
 procedure Proc13_0F52(P: Pointer);
 procedure Proc13_1016(A0, A1: Word);
-procedure Proc13_1340(A0, A1: Word);
+procedure Proc13_1340(P: Pointer);
 procedure Proc13_1593(P: Pointer);
-procedure Proc13_17AD(P: Pointer);
+procedure Proc13_17AD(var R: TMovieState13);
 procedure Proc13_187F(A0, A1, A2, A3: Word);
 procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
 procedure Proc13_199B(A0, A1: Word; P: Pointer);
@@ -297,8 +305,38 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d17ad }
-procedure Proc13_17AD(P: Pointer);
+procedure Proc13_17AD;
+type
+  TCurrent = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+var
+  Current: TCurrent absolute MAP.Pad1751;
 begin
+ if R.Active<>0 then
+ begin
+  R.Active:=0;
+  case R.Mode of
+   0:begin
+    R.Filmplayer.Stop;
+    R.Filmplayer.Eject;
+    R.Filmplayer.Close;
+    R.Panel1.Hide;
+    Proc13_1340(@R);
+   end;
+   1:begin
+    R.Filmplayer.Stop;
+    R.Filmplayer.Eject;
+    R.Filmplayer.Close;
+    R.Panel1.Hide;
+    Proc13_1593(@PSlot13(Current.Form)^);
+    GFX.Proc6_3974;
+    Halt(0);
+   end;
+  end;
+  SOUND.Proc20_254F;
+ end;
 end;
 
 procedure Proc13_187F;
@@ -307,12 +345,12 @@ end;
 
 procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
 begin
-  Proc13_17AD(P);
+  Proc13_17AD(PMovieState13(P)^);
 end;
 
 procedure Proc13_199B(A0, A1: Word; P: Pointer);
 begin
-  Proc13_17AD(P);
+  Proc13_17AD(PMovieState13(P)^);
 end;
 
 { ADDRESS: MAIN 0x000d19ac }
@@ -1332,13 +1370,13 @@ end;
 { ADDRESS: MAIN 0x000d198a }
 procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  Proc13_17AD(@PSlot13(Self)^);
+  Proc13_17AD(PMovieState13(Self)^);
 end;
 
 { ADDRESS: MAIN 0x000d199b }
 procedure TSchlussform.Panel1Click(Sender: TObject);
 begin
-  Proc13_17AD(Self);
+  Proc13_17AD(PMovieState13(Self)^);
 end;
 { Synthetic CallersInit13 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
