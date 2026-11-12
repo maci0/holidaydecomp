@@ -3701,11 +3701,9 @@ end;""",
             'shape only: 97 instructions, 14 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
-            'procedure Proc5_3A68(A0: Word);',
-            """procedure Proc5_3A68;
-begin
-end;""",
-            'shape only: 109 instructions, 12 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'procedure Proc5_3A68(Actor:Byte);',
+            'procedure Proc5_3A68(Actor:Byte);\nvar Cost:LongInt;\nCostWords:array[0..1] of Word absolute Cost;\nFlag:Word;\nDelta:LongInt;\nDeltaWords:TWordPair5 absolute Delta;\nP:TPoint;\nbegin\nBAUFEN.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_1907(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Pad[19] := 0;\nif Flag = 0 then begin\n Delta := -Cost;\nSEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);\n GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);\n GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);\n ANIM.Proc17_0153(P.Y,P.X,CostWords[1],CostWords[0]);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)\nelse GFX.Proc6_232D(Flag);\nend;',
+            'hand-written: native 5:3A68; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_3B7C(A0: Word);',
