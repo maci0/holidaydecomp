@@ -302,3 +302,7 @@ Recovered EndeImageMouseDown's left-button gate, 1/5/7/2 hit priority, press ind
 ## 2026-11-13 - ending keyboard actions
 
 Recovered FormKeyDown's busy gate, hide/timer path, Enter file action and final form action. Complete native external callees establish string/Pointer semantics despite their current two-Word declarations. A local typed view preserves the actual symbol and four-byte argument without new storage. Actual probe: 149B vs 135B, F1 0.929293, frame $104 vs $100; no raw match claimed. Locked build and 51 existing recovered-form tests pass. External header corrections and live file behavior remain outstanding.
+
+## 2026-11-13 - ending mouse-release actions
+
+Recovered EndeImageMouseUp's feedback, release tests, timer/file actions, drag height and left-only mode clear. Actual probe: 348B vs 334B, F1 0.9709543568, with the known fourteen-byte external-ABI adaptation. Independent paired-instruction diagnostics verify all thirteen branch destinations and the filename literal; no raw match claimed. Locked build and 51 existing recovered-form tests pass. External header corrections and live behavior remain outstanding.

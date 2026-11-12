@@ -1233,7 +1233,60 @@ end;
 
 { ADDRESS: MAIN 0x0004395f }
 procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  TFileAction395F = procedure(S: string);
+  PPointer395F = ^Pointer;
+  TRoot395F = string;
+  PRoot395F = ^TRoot395F;
+  PReceiver395F = ^Byte;
+  PHeight395F = ^Integer;
+var FileAction: TFileAction395F;
 begin
+  if Button = mbLeft then
+  begin
+    if MAP.Pad6616[8] = 1 then
+    begin
+      Proc4_367C(1, @PReceiver395F(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc4_347D(X, Y, 1) then
+      begin
+        Hide;
+        Proc4_24B7;
+      end;
+    end
+    else if MAP.Pad6616[8] = 5 then
+    begin
+      Proc4_367C(4, @PReceiver395F(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc4_347D(X, Y, 5) then
+      begin
+        Hide;
+        Proc4_24B7;
+      end;
+    end
+    else if MAP.Pad6616[8] = 7 then
+    begin
+      Proc4_367C(6, @PReceiver395F(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc4_347D(X, Y, 7) then
+      begin
+        Hide;
+        PRec6612(Self)^.B180 := 1;
+        Application.ProcessMessages;
+        { shortcut: typed call view until the owning file declaration exposes its proven string argument. }
+        @FileAction := @HAUS.Proc9_2BAE;
+        FileAction(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+        SCHLUSS.Proc13_0F52(Seg(PPointer395F(@MAP.Pad1751[5])^^), Ofs(PPointer395F(@MAP.Pad1751[5])^^));
+        PRec6612(Self)^.B180 := 0;
+      end;
+    end
+    else if MAP.Pad6616[8] = 2 then
+      Height := PHeight395F(@Data1800_0000[$C0])^ + 1;
+    MAP.Pad6616[8] := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00043d30 }

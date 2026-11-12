@@ -1261,3 +1261,38 @@ Locked full build and 51 existing recovered-form tests pass. Receipts:
 claimed. Next: correct the two external headers in their owning lanes,
 remove the call view/pair split and remeasure; meanwhile recover release
 handling with the same proven physical contracts.
+
+## 2026-11-13: ending mouse-release actions
+
+**Candidate with measured gap:** `TEndeform.EndeImageMouseUp`, native
+`4:0x395F`, 334 bytes; reference/profile as above. Only left release
+acts. Modes 1/5/7 restore indices 1/4/6, refresh, play sound 10, then
+hit-test the corresponding release rectangle. Modes 1/5 hide and resume
+the timer on a hit. Mode 7 performs the same busy/message/file/form
+sequence as FormKeyDown on a hit. Mode 2 restores Height from the
+observed first rectangle maximum plus one. The mode byte clears at the
+end of a left release, including unknown modes; right release leaves it
+unchanged. Native sixteen-byte callback cleanup is retained.
+
+The recovered local helpers and VCL properties have complete prior
+reviews. The external string and Pointer contracts are the same fully
+reviewed 9:2BAE/13:F52 contracts as the keyboard action; their old
+canonical two-Word declarations still require the documented local
+call view and physical selector/offset split. No new global or wrapper
+callee is introduced. A scratch adaptation audit pairs every remaining
+instruction after those explicit adaptations, checks all thirteen branch
+targets by instruction identity, and verifies the nine-byte filename
+literal. It is a control-flow/operand diagnostic, not a raw byte match.
+The same audit checks the keyboard action's five branches.
+
+`uv run --frozen rebrew build delphi .scratch/395f/PROGRAM.DPR
+--output .scratch/395f/PROGRAM.EXE --map .scratch/395f/PROGRAM.MAP
+--work-dir .scratch/395f/dcc-work --dcc-args='-$S-'`: actual candidate
+348B/123 instructions versus native 334B/118, F1 0.9709543568. Frame
+$104 versus $100 and the same fourteen-byte adaptation gap remain.
+Locked full build and 51 existing recovered-form tests pass. Receipts:
+`.scratch/395f-actual.json`, `.scratch/395f-adaptation-audit.json`,
+`.scratch/file-action-audit.py`, `.scratch/395f-build.log`.
+No stored verdict or live release/file action claimed. Next: remove
+adaptations after owning-header fixes, and recover the ending form's
+initial text and bitmap setup.
