@@ -221,3 +221,30 @@ the emitted literal contents. The native hidden-result stack slots, signed
 loop comparison and near cleanup all agree. Whole build succeeds and differs;
 54 focused checks pass. Next: recover the population caller 7:3A13; no linked
 or raw equality claim is made for this isolated result.
+
+## 2026-11-12: wave play request 20:30B6
+
+**Candidate with measured codegen gap:** native 20:0x30B6, complete 143 bytes,
+same hash/Delphi profile. The body honors logical DS gates 62/61, maps commands
+43 to 3 and 44 to 2, and skips a command with a nonzero Word cooldown. It writes
+an 18-byte request (Word offsets 0/2/4/10/12/14/16, LongInt offset 6), calls
+WAVEMIX ordinal 7, then copies the command's delay into its cooldown slot.
+Uninterpreted request fields retain offset names. The table extents follow
+the independently read 20:2F5E initialization loop, indices 1..42: cooldowns
+start at native 723E, waves at 7292. Existing MAP.SwapP22A and subsequent
+storage provide a view of the cooldown region; the existing wave-state view
+provides the handles. No allocation or claimed original source owner is added.
+The existing SOUND.W3DCE block provides the delay view. Initial contents and
+whole-link placement remain subject to the iterated-DGROUP caveat above.
+
+`uv run --frozen python tools/byte_match.py --target 20:0x30b6 --source .scratch/30b6.pas --tag g06-30b6-lines --call 'Run(1);'`
+measures F1 0.97, 142 bytes/46 instructions against 143/45, prefix 6/143, no
+raw occurrence. The sole instruction substitution is `xor ax,ax; mov [bp-4],ax`
+for native `mov [bp-4],0`; the next instruction overwrites the flags before
+any observation. A signed-Word declaration control produces the same gap and
+is not used. `.scratch/check30b6.py` normalizes only that zero-store pair and
+explicit address bindings, then asserts all 45 remaining instructions and
+branch destinations, wave/session-relative offsets and WAVEMIX ordinal 7.
+Whole build succeeds and differs; 54 focused checks pass. Next: try a justified
+request-field declaration to recover the immediate-zero store, then check linked
+operand placement. No raw, EXACT or whole-runtime claim is made.

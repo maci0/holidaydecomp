@@ -34,6 +34,15 @@ type
   end;
   TMapArr21 = array[0..0] of TMap21;
   PMap21 = ^TMapArr21;
+  TFlags20 = array[1..42] of Word;
+  PFlags20 = ^TFlags20;
+  TDelay20 = array[0..42] of Word;
+  PDelay20 = ^TDelay20;
+  TPlay20 = packed record
+    W0, W2, W4: Word;
+    L6: LongInt;
+    W10, W12, W14, W16: Word;
+  end;
   PLong20 = ^LongInt;
   TWaveState20 = packed record
     Pad: array[0..71] of Byte;
@@ -100,6 +109,8 @@ uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, S
 { Native imports are WAVEMIX#4 and #8; the function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
   external 'WAVEMIX' index 4;
+function WaveMixPlay(var P: TPlay20): Word; far;
+  external 'WAVEMIX' index 7;
 function WaveMixFree(Session: Word; Wave: LongInt): Word; far;
   external 'WAVEMIX' index 10;
 function WaveMixClose(Session: Word): Word; far;
@@ -492,7 +503,30 @@ end;
 
 { ADDRESS: MAIN 0x001430b6 }
 procedure Proc20_30B6;
+label Done;
+var
+  P: TPlay20;
 begin
+  if DataVal.Pair0060[2] = 0 then goto Done;
+  if DataVal.Pair0060[1] <> 0 then
+  begin
+    if A0 = $2B then A0 := 3;
+    if A0 = $2C then A0 := 2;
+    if PFlags20(@MAP.SwapP22A)^[A0] = 0 then
+    begin
+      P.W0 := SizeOf(TPlay20);
+      P.W2 := PWaveState20(@MAP.TileAnchorB)^.MixSession;
+      P.W10 := 0;
+      P.W12 := 2;
+      P.W14 := 0;
+      P.W16 := 0;
+      P.W4 := 0;
+      P.L6 := PWaveState20(@MAP.TileAnchorB)^.Waves[A0];
+      WaveMixPlay(P);
+      PFlags20(@MAP.SwapP22A)^[A0] := PDelay20(@W3DCE)^[A0];
+    end;
+  end;
+Done:
 end;
 
 { ADDRESS: MAIN 0x00143145 }

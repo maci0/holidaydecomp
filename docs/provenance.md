@@ -163,3 +163,12 @@ existing MAP head storage, and native Pascal allocation/string-copy calls.
 Complete isolated bodies agree outside data/call operands (66 and 103 bytes).
 Both frozen whole builds succeed. Initial-data content claims are withheld
 pending the separately owned iterated-DGROUP loader correction.
+
+## 2026-11-12 - recover compass string ABI and sound request
+
+Recovered KOMPASS 7:36A2 Boolean forwarding (51 bytes) and 7:390D string lookup
+(112 bytes), both with complete isolated non-address agreement. Recovered
+SOUND 20:30B6 request construction with a measured 142/143-byte zero-store
+codegen gap; normalized instruction/branch assertions and the WAVEMIX ordinal
+check pass. Existing storage is reused; no initial-data content claim is made
+while the iterated-DGROUP correction is pending.
