@@ -188,3 +188,12 @@ block I/O order and reserved 350-byte area. All complete isolated bodies
 agree outside explicit address operands; file-I/O and FillChar providers were
 checked separately. Source directives preserve native I/O error-checking
 behavior. Whole builds and 54 focused checks pass; files remain unequal.
+
+## 2026-11-12 - recover eligibility buckets and form placement
+
+Recovered BAUEN 21:03A6/0523 (381/95 bytes) with full isolated non-address
+agreement and code-derived record strides. Recovered KOMPASS 7:1CCF (436 bytes)
+with signed coordinates, a mutable receiver and complete stock-callee controls.
+Its existing 41-byte SetFlag facade was rechecked after the signature change.
+A Docker startup timeout required one serialized build retry; the longer
+runtime budget changes no compiler switches or package pins.

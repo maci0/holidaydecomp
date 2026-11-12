@@ -25,14 +25,21 @@ type
   end;
   TTextNames7 = array[1..255] of string[255];
   PTextNames7 = ^TTextNames7;
+  PInteger7 = ^Integer;
   TObj7 = object
     Pad1D: array[1..30] of Byte;
     W1E: Word;
     W20: Word;
-    Pad22: array[1..350] of Byte;
+    Pad22: array[1..346] of Byte;
+    Image: TImage;
     B180: Byte;
-    Pad181: array[1..97] of Byte;
+    Pad181: array[0..7] of Byte;
+    WidthRef, HeightRef: PInteger7;
+    Pad191: array[0..11] of Byte;
+    StoredHeight, StoredWidth: Integer;
+    Pad1A1: array[0..64] of Byte;
     L1E2: LongInt;
+    B1E6: Byte;
     procedure SetFlag;
   end;
   TBlk7 = packed record
@@ -163,8 +170,8 @@ procedure Proc7_0E13(A0, A1: Word);
 procedure Proc7_17F3(A0, A1: Word);
 procedure Proc7_1899(A0, A1: Word);
 procedure Proc7_1A75(A0, A1: Word);
-procedure Proc7_1B92(A0, A1: Word);
-procedure Proc7_1CCF(A0, A1: Word; A2: LongInt; A3: TObj7);
+procedure Proc7_1B92(var A0: TObj7);
+procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 procedure Proc7_1EAC(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc7_1EE0(A0: Pointer);
 procedure Proc7_1F69(A0, A1: Word);
@@ -317,8 +324,37 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071ccf }
-procedure Proc7_1CCF(A0, A1: Word; A2: LongInt; A3: TObj7);
+procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 begin
+  A3.B1E6 := 1;
+  A3.L1E2 := A2;
+  TForm(@A3).Height := 0;
+  A3.Image.Top := 0;
+  A3.Image.Left := 0;
+  A3.Image.Width := A3.WidthRef^;
+  A3.Image.Height := A3.HeightRef^;
+  Proc7_1B92(A3);
+  TForm(@A3).Width := A3.StoredWidth;
+  A3.Image.Width := A3.StoredWidth;
+  A3.Image.Height := A3.StoredHeight;
+  if A3.B180 <> 0 then
+  begin
+    TForm(@A3).Left := A0;
+    TForm(@A3).Top := A1;
+  end
+  else
+  begin
+    if A0 + $14 + A3.StoredWidth < TForm(P6532).ClientWidth then
+      TForm(@A3).Left := A0 + $A + TForm(P6532).Left
+    else
+      TForm(@A3).Left := A0 - $A - A3.StoredWidth + TForm(P6532).Left;
+    if A1 + $14 + A3.StoredHeight < TForm(P6532).ClientHeight then
+      TForm(@A3).Top := A1 + $A + TForm(P6532).Top
+    else
+      TForm(@A3).Top := A1 - $A - A3.StoredHeight + TForm(P6532).Top;
+  end;
+  TForm(@A3).BringToFront;
+  TForm(@A3).Height := A3.StoredHeight;
 end;
 
 procedure TObj7.SetFlag;

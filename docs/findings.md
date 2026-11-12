@@ -395,3 +395,31 @@ count update, append offset and far ret 2. The eligibility callee's complete
 with a temporary 900-second runtime budget succeeds and reports differing
 images. The configuration is restored to 300 seconds; 54 focused checks pass. Next:
 recover the building-selection dispatcher and verify linked placement.
+
+## 2026-11-12: form sizing and placement 7:1CCF
+
+**Reproduced with stock-provider controls:** native 7:0x1CCF, complete 436
+bytes, same reference hash/profile. Its receiver is mutable, and its two
+coordinate words have signed Integer comparisons. The existing TObj7 view
+now names Image +17C, size pointers +189/+18D, stored height/width +19D/+19F,
+and flag +1E6 while preserving the old B180 and L1E2 offsets. The minimum
+referenced span is 487 bytes; this does not establish original allocation or
+class ownership. The field geometry comes from code, not encoded DGROUP.
+The receiver's saved value and flag are set, the image is sized, 7:1B92 is
+called, and the window is positioned directly or relative to the main client
+area before being raised and restored to its stored height. The 1B92 formal
+now names the same far mutable receiver; its body remains a stub.
+
+`uv run --frozen python tools/byte_match.py --target 7:0x1ccf --source .scratch/1ccf-qualified.pas --tag g06-1ccf-qualified --call 'Run(0,0,0,Obj);'`
+measures 149/149 shapes, F1 1.00, 436 bytes, prefix 33/436, no raw occurrence.
+Explicit receiver qualifications avoid the extra 4-byte with temporary;
+the with control emitted 465 bytes/F1 0.87. `.scratch/check1ccf.py` checks the
+complete body outside the main-form global and direct calls, follows all 19
+calls, and compares the 18 stock calls against complete Left/Top/Width/Height
+setters (34 bytes each), ClientWidth/ClientHeight getters (37 each), and
+BringToFront (22), excluding only their own call/global operands. It also
+retains the existing TObj7.SetFlag facade in a compile-only harness, checks
+its full native-shaped 41-byte body against 7:1E83, and follows its call back
+to this implementation. No new native binding or verdict is assigned to that
+already-existing facade. Whole build succeeds and differs; 54 focused checks
+pass. Next: recover 1B92 and the positioning entry 1EAC; no linked/raw claim.
