@@ -1645,9 +1645,30 @@ end;
         (
             'procedure Proc1_19EA;',
             """procedure Proc1_19EA;
+{ shortcut: legacy third Word argument adds high-byte zeroing; revisit the callee API. }
+type
+  TPair1 = packed record LowWord, HighWord: Integer; end;
+  TState1 = packed record
+    Pad0: array[0..2]of Byte;
+    X3,Y5: Integer;
+    Pad7: array[$7..$12]of Byte;
+    Pairs: array[0..5]of LongInt;
+    Count: Byte;
+  end;
+  PState1 = ^TState1;
+var
+  Point: LongInt;
+  State: PState1 absolute G4C8A;
 begin
+  with State^ do
+    if Proc1_1848(Y5, X3, Point) then
+    begin
+      Proc2_11CD(TPair1(Point).HighWord, TPair1(Point).LowWord, G5514^[X3,Y5]);
+      Inc(Count);
+      Pairs[Count] := Point;
+    end;
 end;""",
-            'shape only: 35 instructions, 2 call(s), absolute address means it is not expressible, near',
+            'native 1:19ea: bounded search from cached receiver, pass successful point and unused selector to DATEN11cd, increment pair count and copy four-byte point; candidate106/native104 extra XOR AH,AH from current Word third-argument API; native callee ignores that argument; complete106-byte candidate checked against native104 plus exactly XOR AH,AH and the consequent conditional-branch displacement; two roots verified relative Map0, near1848 displacement literal; frame8 and pair stores preserved, generated near binding checked, near',
         ),
         (
             'procedure Proc1_1A52;',

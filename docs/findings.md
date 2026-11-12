@@ -783,3 +783,29 @@ the four root/cursor words relative to G4C96. Generated near exposure
 is checked independently. Six tests pass, including the existing list
 fixtures affected by their expanded global declarations. Locked full
 build succeeds with the expected NE mismatch. No managed byte verdict.
+
+## 2026-11-12: successful-point insertion at 1:19EA
+
+**Candidate 106 bytes versus native 104.** The cached receiver supplies
+coordinates to near 1848. On success, forward the resulting pair and
+board selector to DATEN 2:$11CD, increment count +$2B, then copy the
+four-byte result into the indexed pair at +$13. The complete 98-byte
+callee was reviewed: its coordinate words are BP+$A/BP+8, it returns
+far 6, and it never reads the third argument at BP+6.
+
+The existing three-Word source API inserts `xor ah,ah` after loading the
+selector Byte. Native forwards the unchanged high byte; it is unobserved
+because that entire argument is unused. The candidate keeps all native
+used stack slots, the eight-byte frame and all field operations. Its only
+extra instruction is that two-byte clear; the success branch displacement
+grows by two. No out-of-lane declaration was edited to hide this gap.
+
+The independent probe is 106 bytes with shape F1 0.99. The regression
+constructs an explicit native-derived 106-byte expectation with exactly
+the known insertion/branch adjustment and compares all candidate bytes
+outside two verified DS operands and the one far call. The near 1848
+operand remains literal by retaining its complete 418-byte body and the
+169-byte 179F helper first. Both roots are checked relative to Map0.
+Insertion and ABI tests pass; locked full build succeeds with the expected
+NE mismatch. Delta 2 is recorded via Rebrew. No 104-byte match or verdict.
+Next: coordinate the unused argument's source type if exact codegen is needed.

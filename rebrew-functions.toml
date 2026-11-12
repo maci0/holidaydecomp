@@ -622,13 +622,15 @@ updated_at = "2026-11-12T14:28:17+00:00"
 
 ["MAIN.0x000119ea"]
 size = 104
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_19EA"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_19EA"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T15:05:53+00:00"
+blocker = "candidate106/native104: legacy DATEN11CD third Word inserts XOR AH,AH for the selector Byte; complete native callee ignores that argument; all used slots preserved, branch displacement grows by2"
+blocker_delta = 2
 
 ["MAIN.0x00011a52"]
 size = 47

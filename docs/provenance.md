@@ -176,3 +176,7 @@ Recovered MENU 014C (52 versus native 51, documented unused local-frame gap), 1B
 ## 2026-11-12 - recover flag streams and bounded arithmetic
 
 Recovered MENU 3C3C (49 bytes) and 3C6D (48 stored bytes plus the proven one-byte NE allocation tail), DARSTELL 264D (74 bytes), and ABRECHNE 0EA1/0DE9/0D10 (150/184/217 bytes). Complete retained-source probes distinguish address operands from literal IO payloads, signed endpoint arithmetic and LongInt evaluation order. All new bodies build. A clean main build independently reproduces the seven native-layout test failures also seen on this lane; the asset-free baseline receipt records that evidence without weakening the tests.
+
+## 2026-11-12 - recover bounds lifetime and pair updates
+
+Recovered ABRECHNE 582F/57DC (69/83 bytes), 1A81 (105 bytes) and 01D2 (181 executable bytes, with the following 16-byte jump table explicitly owned by 0297). Retained 19EA at 106 versus native 104 bytes with the sole high-byte-clear gap documented and checked against a native-derived expectation. Complete probes verify table extents, pointer roots, stack slots and copy order; full builds pass. No raw linked equality or new byte verdict was assigned.

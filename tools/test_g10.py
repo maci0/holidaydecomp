@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x1A52, 0x1A81, 0x57DC, 0x582F),
+        cases = {1: (0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x57DC, 0x582F),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -240,6 +240,41 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_pair_insertion_preserves_search_output_and_known_conversion_gap(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'procedure Proc1_19EA;')
+        helpers = [r[1] for r in gen_tree._RECOVERED_FREE_BODIES[1]
+                   if r[0].startswith(('function Proc1_179F(', 'function Proc1_1848('))]
+        source = ROOT / '.scratch/g10-pair-insertion-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
+                          'procedure Proc2_11CD(A0,A1,A2:Word);\n'
+                          'function Proc6_1F93(A,B:Integer):Boolean;\n'
+                          'function Proc6_1E62(A,B:Integer):Word;\nimplementation\n'
+                          'type TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n'
+                          'var G4C8A,G4C8C:Word;Gap4C8E:array[0..$863]of Byte;\n'
+                          'Sel10Board:Pointer;Gap54F6:array[0..9]of Byte;\n'
+                          'Map0,MapTileA,MapTileMid,MapTileC,G5510,G5514:PGrid22;Anchor:Word;\n'
+                          'procedure Proc2_11CD(A0,A1,A2:Word);begin end;\n'
+                          'function Proc6_1F93(A,B:Integer):Boolean;begin Proc6_1F93:=True;end;\n'
+                          'function Proc6_1E62(A,B:Integer):Word;begin Proc6_1E62:=0;end;\n{$F-}\n' +
+                          '\n'.join(helpers) + '\n' + body +
+                          '\n{$F+}\nprocedure Run;begin Proc1_19EA;Anchor:=Ofs(Map0);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-pair-insertion-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        raw = native.segments[1].data[0x19EA:0x1A52]
+        self.assertEqual(raw[0x20:0x22], bytes.fromhex('7444'))
+        self.assertEqual(raw[0x40], 0x50)
+        expected = bytearray(raw[:0x40] + bytes.fromhex('30e4') + raw[0x40:])
+        expected[0x21] += 2
+        self.assertEqual(len(expected), 106)
+        adapted = copy(native)
+        adapted.segments = list(native.segments)
+        adapted.segments[1] = copy(native.segments[1])
+        adapted.segments[1].data = (native.segments[1].data[:0x19EA] + expected +
+                                    native.segments[1].data[0x1A52:])
+        self.assert_anchor_fields(adapted, probes, 0x19EA, 106, (0x4C8A,0x5514), 0x5500)
 
     def test_random_pair_update_preserves_selection_board_and_redraw(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
