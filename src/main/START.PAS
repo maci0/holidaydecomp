@@ -99,10 +99,10 @@ type
       that slot4 pushes, the same impossibility that forced the Pointer
       reading on 1C1B. The landed eight touch slots 1, 4, 6, 7 only, so
       they are unaffected; slot1 stays no-argument per 2C72 and slot5
-      stays evidence-open. }
+      takes two pointers per native 24:011D. }
     procedure Slot3(O1, O2: Pointer); virtual;
     procedure Slot4(O: Pointer); virtual;
-    procedure Slot5; virtual;
+    procedure Slot5(O1, O2: Pointer); virtual;
     function Slot6(X, Y: Word; O: Pointer): Boolean; virtual;
     function Slot7(X, Y: Word; O: Pointer): Boolean; virtual;
   end;
@@ -877,6 +877,17 @@ end;
 { ADDRESS: MAIN 0x000b14a5 }
 procedure Proc11_14A5;
 begin
+  DataVal.G006E := 1;
+  with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
+    Proc24_06FE(LongInt(F17C), @H2DC8);
+    Proc24_06FE(LongInt(F17C), @H2EE2);
+    Proc24_06FE(LongInt(F17C), @H2FFC);
+    Proc24_06FE(LongInt(F17C), @H3116);
+    Proc24_06FE(LongInt(F17C), @H3230);
+    PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[516])^;
+    H2B9F.Slot5(F17C, @F3460);
+    H2B9F.Slot4(F17C);
+  end;
 end;
 
 { ADDRESS: MAIN 0x000b1584 }

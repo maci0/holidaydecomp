@@ -239,3 +239,9 @@ The standalone control measures 67/67 shapes and 175 bytes. The first actual-sou
 ### Temporary logical DATA control for startup dispatch
 
 The public data-dispatch command returned no candidates for this target. An ignored, bounded experiment expands the 11641 stored DATA bytes to 19074 logical bytes and walks the existing NE selector fixup records against those logical bytes. It leaves the loader untouched. Constructor 11:37EA uses near VMT 1492 for the embedded 2B9F object. Logical VMT slot 14 resolves to 2:152D (68 bytes, retf 8); slot 18 resolves to 24:011D (100 bytes, retf 12). Both complete callee bodies were read, including the latter's dereference of the bitmap-pointer argument. These establish the image-pointer plus receiver, and image-pointer plus bitmap-address plus receiver contracts. Raw encoded offset 1492 is not used as a VMT.
+
+### Scenario selection 1, 11:0x14A5
+
+Recovered flag 1, five row resets omitting row 2CAE, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
+
+The actual-source temporary root `.scratch/source-14A5-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
