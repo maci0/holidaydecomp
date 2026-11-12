@@ -996,3 +996,14 @@ F1 1.00, 102-byte raw prefix and zero raw matches. Every one of the 241
 non-call bytes agrees, including all frame/field offsets, pointer comparisons
 and branches. Whole build and ten focused tests pass. Raw equality and
 complete execution remain unverified.
+
+### SCHLUSS second nested removal binds to FreeMem
+
+`13:$233C` is independently measured with both calls bound to runtime
+`33:$019C`, releasing eight-byte nodes by their Data key. Its two no-op
+placeholders are removed. The same outer guard preserves the native receiver.
+
+The complete far control emits 249 bytes/79 instructions, shape F1 1.00,
+102-byte raw prefix and zero raw matches. All 241 non-call bytes agree.
+Whole build and ten focused tests pass; raw layout and complete execution
+remain unverified.
