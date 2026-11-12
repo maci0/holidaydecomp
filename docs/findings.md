@@ -1742,3 +1742,34 @@ operands and all thirteen receiver offsets compare unchanged. Whole-program
 build and NE comparison completed; images differ. Fourteen focused tests
 pass. This is structural agreement, not a raw byte match: data layout,
 absolute call placement and complete execution remain unverified.
+
+### SCHLUSS parent merge and borrowed board result
+
+`13:$27A5` returns a Word, with target at BP+8 and source at BP+6. Zero,
+identical and trivial merges retain the native early exits. Otherwise it
+looks up both 868-byte parents, adds the byte/LongInt/Word counters, sums
+four 204-byte boards, joins the two lists, resets the byte arrays to 50,
+rewrites source ids across the 126 by 251 half-map and removes the source.
+All three native callers in `15:$09F6` consume the returned AX; that body
+remains pending. No currently recovered caller used the old procedure-only
+prototype. Naming the board record changes no extent or field offset.
+
+The complete native `2:$2225` body copies both 204-byte value parameters,
+adds their cells and writes a hidden result at BP+$E. Its RETF 8 leaves
+that destination pair for the caller's following 204-byte Move. The native
+Move at `33:$148C` reads that stack pair and returns ten bytes. Thus a
+record-return function reproduces the existing borrowed stack convention;
+an ordinary three-pointer procedure would clean up the wrong stack.
+The current external entry has four Word parameters and no declared return,
+so a local four-byte function slot names that exact existing address with
+the verified record-result ABI. No replacement body or global is introduced.
+
+A direct-signature control reproduces 646 bytes/214 instructions and all
+590 non-call/global bytes. The retained typed-call control is 650 bytes/218
+instructions, with a 226-byte frame rather than 222. An assert-based mapping
+checks every original edge, field, loop limit and stack operand: four code
+pointer assignments add twelve bytes, four indirect calls save eight, and
+the capture/result temporary move down four stack bytes. Whole-program
+build/NE comparison and fourteen focused tests completed; images differ.
+No raw match is claimed. The external summing implementation, initial data,
+raw placement and complete game execution remain outside this proof.

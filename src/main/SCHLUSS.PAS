@@ -12,6 +12,9 @@ interface
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTION;
 
 type
+  TBoard13 = packed record
+    Data: array[0..$CB] of Byte;
+  end;
   PNode13 = ^TNode13;
   TNode13 = packed record
     Data: Pointer;
@@ -35,10 +38,10 @@ type
     FF: Byte;
     F10: array[0..9] of Byte;
     F1A, F1E: LongInt;
-    Board22: array[0..$CB] of Byte;
-    BoardEE: array[0..$CB] of Byte;
-    Board1BA: array[0..$CB] of Byte;
-    Board286: array[0..$CB] of Byte;
+    Board22: TBoard13;
+    BoardEE: TBoard13;
+    Board1BA: TBoard13;
+    Board286: TBoard13;
     F352, F354, F356: Word;
     First: PNode13;
     Second: PNode13;
@@ -117,7 +120,7 @@ procedure Far2579(A0: Pointer; A1: Word);
 procedure Far26A6(A0: Pointer; A1: Word);
 function Proc13_2591(A0: Word): PChain364_13;
 function Proc13_2698: Word;
-procedure Proc13_27A5(A0, A1: Word);
+function Proc13_27A5(Target, Source: Word): Word;
 procedure Proc13_2A2B(A0: Word);
 procedure Proc13_2BBA;
 procedure Proc13_2CE9;
@@ -1030,8 +1033,37 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d27a5 }
-procedure Proc13_27A5;
+function Proc13_27A5(Target, Source: Word): Word;
+type
+ TSum=function(A,B:TBoard13):TBoard13;
+ TSumSlot=packed record case Byte of
+  0:(Call:TSum);1:(Code:Pointer);end;
+var X,Y:Byte;A,B:PChain364_13;I:Word;SumSlot:TSumSlot;
 begin
+ if Target=0 then Proc13_27A5:=Source
+ else if (Source=0) or (Source=Target) then Proc13_27A5:=Target
+ else
+ begin
+  SumSlot.Code:=@DATEN.Proc2_2225;
+  A:=Proc13_2591(Source);B:=Proc13_2591(Target);
+  with B^ do
+  begin
+   F2:=F2+A^.F2;
+   F1A:=F1A+A^.F1A;F1E:=F1E+A^.F1E;
+   BoardEE:=SumSlot.Call(BoardEE,A^.BoardEE);
+   Board22:=SumSlot.Call(Board22,A^.Board22);
+   Board1BA:=SumSlot.Call(Board1BA,A^.Board1BA);
+   Board286:=SumSlot.Call(Board286,A^.Board286);
+   F356:=F356+A^.F356;F354:=F354+A^.F354;F352:=F352+A^.F352;
+   Proc13_1DA5(First,A^.First);
+   Proc13_1E09(Second,A^.Second);
+   F3:=$32;F4:=$32;FF:=$32;
+   for I:=0 to 9 do begin F5[I]:=$32;F10[I]:=$32;end;
+  end;
+  for X:=0 to 125 do for Y:=0 to 250 do
+   if MAP.HalfMap^[X,Y]=Source then MAP.HalfMap^[X,Y]:=Target;
+  Proc13_2A2B(Source);Proc13_27A5:=B^.F0;
+ end;
 end;
 
 { ADDRESS: MAIN 0x000d2a2b }
