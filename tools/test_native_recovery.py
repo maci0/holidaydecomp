@@ -142,10 +142,10 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
         interface, implementation = source.split('implementation', 1)
-        for offset in (0x108B, 0x2972, 0x2BDC, 0x2C5F, 0x2CEB, 0x2D80, 0x2E48, 0x2E89):
+        for offset in (0x108B, 0x1AE9, 0x2972, 0x2BDC, 0x2C5F, 0x2CEB, 0x2D80, 0x2E48, 0x2E89):
             with self.subTest(offset=hex(offset)):
                 tail = decompile.procedure_body(native.segments[6], functions[offset])[-1]
-                self.assertEqual((tail.mnemonic, tail.op_str), ('ret', '4' if offset == 0x108B else ''))
+                self.assertEqual((tail.mnemonic, tail.op_str), ('ret', {0x108B: '4', 0x1AE9: '0xe'}.get(offset, '')))
                 symbol = metadata[('MAIN', 0x60000 + offset)]['symbol']
                 declaration = r'(?mi)^(?:procedure|function) ' + re.escape(symbol) + r'\b'
                 self.assertNotRegex(interface, declaration)

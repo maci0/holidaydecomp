@@ -4874,9 +4874,22 @@ end;""",
         (
             'procedure Proc6_1AE9(A0, A1: Integer; A2, A3: LongInt; A4: Byte);',
             """procedure Proc6_1AE9(A0, A1: Integer; A2, A3: LongInt; A4: Byte);
+var HX, HY, I, J, F, D, Reserved: LongInt;
 begin
+  if A2 = 100 then Exit;
+  HX := A0 div 2;
+  HY := A1 div 2;
+  for I := Proc6_0F19(0, HX - A3) to Proc6_0F53(125, HX + A3) do
+    for J := Proc6_0F19(0, HY - A3) to Proc6_0F53(125, HY + A3) do
+    begin
+      D := Abs(HX - I) + Abs(HY - J);
+      F := (A2 - 100) * Proc6_0F19(0, A3 + 1 - D) div (A3 + 1) + 100;
+      if A4 <> 0 then F := (F div 2 + 10000) div F;
+      MAP.G5524^[I, J] := Byte(Proc6_0F19(2,
+        Proc6_0F53(255, (MAP.G5524^[I, J] * F + 50) div 100)));
+    end;
 end;""",
-            'shape only: 204 instructions, 13 call(s), absolute address means it is not expressible, pops 7 word(s), near. Decl retyped from the seven-Word guess by the 6:0x01d10 call site, the twin of Proc6_185D\'s evidence: 14 bytes matching this row\'s own ret 0xe (c2 0e 00), the near body carries the parameter list itself because no interface line is emitted for a near row, body still empty, the lead deferred this row and the data-globals placements still gate it',
+            'hand-written: native diamond terrain scaling with signed long arithmetic and private frame slots; complete comparison in docs/findings.md, near',
         ),
         (
             'procedure Proc6_1D10(A0, A1: Integer; A2, A3: Byte);',

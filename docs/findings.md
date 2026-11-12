@@ -101,7 +101,6 @@ no independently bound native body and must not acquire an invented identity.
 
 | Native identity | Extent | Unresolved operand / next evidence |
 | --- | ---: | --- |
-| `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1139,3 +1138,15 @@ Visible bytes are preserved in `.scratch/2b3a-property-before.txt` as the
 rejecting control. The full locked build and 22 focused checks pass.
 This correction supersedes the earlier visibility identity claim; it earns
 no claim of raw linked equality.
+
+## G05 restore private terrain scaling (2026-11-13)
+
+**Candidate:** GFX `6:1AE9`, complete 551-byte / 204-instruction
+body. This native near variant shares the evidenced diamond scaling, signed long multiplication/division and inclusive byte clamps of 6:185D, with no map refresh call. It uses existing grid storage and the original 36-byte frame. The source keeps RET 14 rather than a far return, now covered by the native return regression.
+`uv run --frozen python tools/byte_match.py --target 6:0x1ae9
+--source .scratch/g05-1ae9.pas --tag g05-1ae9` measures 204/204
+instruction shapes, F1 1.00, 70/551 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1ae9-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/1ae9-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `a9d2784a46e707d8b195c7a692ff032556bd4acedaf8bb00b65acc3def72b7c9`.
+This is a candidate body, not raw linked equality.
