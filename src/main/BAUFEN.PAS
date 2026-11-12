@@ -363,6 +363,7 @@ end;
 { ADDRESS: MAIN 0x000338f6 }
 procedure Proc3_38F6;
 begin
+  { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: MAIN 0x000338fd }

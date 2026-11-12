@@ -588,3 +588,15 @@ both cursor wrappers, hit gate, reset, refresh and the predicate/heap checks.
 Full build passes. Receipts: `.scratch/3dad-generated-test.log`,
 `.scratch/3dad-build.log`. Reference hash is unchanged. Final placement,
 provider identities and the shared near helper implementation remain open.
+
+## Native empty build-menu callback 38f6, 2026-11-12
+
+**Reproduced (complete isolated raw body):** native `3:0x38f6` is exactly
+`55 89 e5 c9 ca 04 00`, seven bytes with no work, callees or fixups. Its
+existing two-word far signature preserves the native four-byte cleanup;
+argument meanings remain unknown. The generator now identifies this as an
+intentional native empty body. No behavior was invented and no stored exact
+verdict was assigned. The isolated compiler receipt `.scratch/empty-proof.txt`
+checks the complete bytes without exclusions. Full build and combined BAUFEN
+checks pass; receipts `.scratch/38f6-build.log`, `.scratch/38f6-check.log`.
+This does not establish its placement or retention in the application link.
