@@ -691,3 +691,19 @@ and seven far calls, verifies Lower/Upper relative to G4C7E, and checks
 generated near exposure/ten-byte cleanup independently. Weighted-bounds
 and ABI tests pass. Locked full build succeeds with the expected NE
 mismatch. No raw placement claim or managed byte verdict.
+
+## 2026-11-12: percentage normalization at 1:0D10
+
+**Candidate, complete 217 bytes.** Signed-index PercentLower/PercentUpper
+roots are $4C76/$4C7A. Bounds 0/100 take the direct clamp branch; otherwise
+clamp `(A0-PercentLower)*100 div (PercentUpper-PercentLower)` to 0..100.
+Preserve the native multiplication/division order and unguarded denominator.
+Both roots belong to the existing Pad0D94 view. All six native call-chain
+operands resolve to the reviewed System arithmetic and GFX clamps.
+
+Independent probe: 82/82 shapes, F1 1.00, zero raw occurrences. The
+applied-source test agrees over all 217 bytes except five DS operands and
+six direct far calls, verifies both pointer cells relative to G4C7E, and
+checks generated near exposure/six-byte cleanup. Percentage-bounds and ABI
+tests pass. Locked full build succeeds with the expected NE mismatch.
+No linked equality or managed verdict is claimed.

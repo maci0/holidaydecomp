@@ -1427,11 +1427,26 @@ end;""",
             'shape only: 59 instructions, 4 call(s), pops 1 word(s)',
         ),
         (
-            'procedure Proc1_0D10(A0, A1, A2: Word);',
-            """procedure Proc1_0D10;
+            'function Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;',
+            """function Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;
+type
+  TValues1 = array[0..0] of LongInt;
+  PValues1 = ^TValues1;
+  TBounds1 = packed record
+    Pad: array[0..$3B] of Byte;
+    Lower, Upper, PercentLower, PercentUpper: PValues1;
+  end;
+var
+  Bounds: TBounds1 absolute Pad0D94;
 begin
+  if (Bounds.PercentLower^[A1] = 0) and (Bounds.PercentUpper^[A1] = 100) then
+    Proc1_0D10 := Proc6_0F19(0, Proc6_0F53(100, A0))
+  else
+    Proc1_0D10 := Proc6_0F19(0, Proc6_0F53(100,
+      ((A0 - Bounds.PercentLower^[A1]) * 100)
+      div (Bounds.PercentUpper^[A1] - Bounds.PercentLower^[A1])));
 end;""",
-            'shape only: 82 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s), near',
+            'native 1:0d10: signed-index percentage normalization, direct clamp when PercentLower=0 and PercentUpper=100 else clamp((A0-PercentLower)*100 div(PercentUpper-PercentLower)); unguarded denominator native; complete217-byte probe F1 1.00; all bytes outside five DS operands and six direct far calls agree; percentage roots checked relative G4C7E; generated near binding and native arithmetic/clamp callees verified, near',
         ),
         (
             'function Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;',

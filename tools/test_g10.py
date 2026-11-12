@@ -28,7 +28,7 @@ var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x1A52),
+        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x1A52),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -232,6 +232,12 @@ class LaneBodiesTest(unittest.TestCase):
         probes = self.bounds_probes('function Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;',
                                     'Proc1_0DE9(1,2,0)', 'g10-weighted-bounds-test')
         self.assert_anchor_fields(native, probes, 0xDE9, 184, (0x4C6E,0x4C72), 0x4C7E)
+
+    def test_percentage_bounds_preserve_shortcut_and_pointer_cells(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        probes = self.bounds_probes('function Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;',
+                                    'Proc1_0D10(1,0)', 'g10-percentage-bounds-test')
+        self.assert_anchor_fields(native, probes, 0xD10, 217, (0x4C76,0x4C7A), 0x4C7E)
 
     def bounds_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]

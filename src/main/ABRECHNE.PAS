@@ -398,8 +398,23 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010d10 }
-procedure Proc1_0D10;
+function Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;
+type
+  TValues1 = array[0..0] of LongInt;
+  PValues1 = ^TValues1;
+  TBounds1 = packed record
+    Pad: array[0..$3B] of Byte;
+    Lower, Upper, PercentLower, PercentUpper: PValues1;
+  end;
+var
+  Bounds: TBounds1 absolute Pad0D94;
 begin
+  if (Bounds.PercentLower^[A1] = 0) and (Bounds.PercentUpper^[A1] = 100) then
+    Proc1_0D10 := Proc6_0F19(0, Proc6_0F53(100, A0))
+  else
+    Proc1_0D10 := Proc6_0F19(0, Proc6_0F53(100,
+      ((A0 - Bounds.PercentLower^[A1]) * 100)
+      div (Bounds.PercentUpper^[A1] - Bounds.PercentLower^[A1])));
 end;
 {$F+}
 
