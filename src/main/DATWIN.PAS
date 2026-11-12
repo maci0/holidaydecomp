@@ -163,7 +163,7 @@ procedure Proc4_067C(A0: Pointer);
 procedure Proc4_0697(var A0: TState4);
 procedure Proc4_06F1(var A0: TState4);
 procedure Proc4_074D(var A0: TState4);
-procedure Proc4_0787(A0, A1, A2, A3: Word);
+procedure Proc4_0787(A0, A1: Integer; A2: Pointer);
 procedure Proc4_07DC(A0, A1: Word; A2: Pointer);
 procedure Proc4_0A55(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc4_0B0F(A0, A1, A2: Word; var A3: TState4);
@@ -431,8 +431,18 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00040787 }
-procedure Proc4_0787;
+procedure Proc4_0787(A0, A1: Integer; A2: Pointer);
+type
+  PState0787 = ^TState4;
 begin
+  UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+  MAP.I5530 := A0 - 10;
+  MAP.I5532 := A1;
+  Proc4_074D(PState0787(A2)^);
+  Proc4_05A7(@A2^);
+  DARSTELL.Proc10_2700;
+  UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+  TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000407dc }

@@ -1467,3 +1467,20 @@ recovered-form tests pass. Receipts: `.scratch/3496-identity.json`,
 No stored verdict or live sprite capture claimed. The terrain reader's
 external body, initialized data values and raw-link placement remain
 unverified. Next: adjacent slot movement and refresh callers.
+
+## 2026-11-13 - DATWIN 4:0787 origin and overview refresh
+
+Recovered signed X minus ten/Y origin stores, overview suspend/resume,
+main coordinate recalculation, local update, redraw and overview image
+Refresh. Two Integers plus one Pointer preserve native retf 8; no source
+callers require migration. Existing MAP roots and non-owning state/image
+views supply every operand. Complete callees 23:1485 (127B), 4:074D
+(58B), 4:05A7 (213B), 10:2700 (14B), 23:1349 (316B), 29:22C6 (19B)
+were read; the VCL Refresh body was previously verified raw-identical.
+
+Isolated Delphi probe `.scratch/0787/PROGRAM.DPR`: 85B, all 31 instruction
+shapes, 51/85 raw bytes. Strict comparison permits only absolute DS and
+resolved direct-call operands; no other differences. Receipt:
+`.scratch/0787-identity.json`. Locked whole-program build, NE comparison
+and 51 recovered-form checks run before committing. No raw match or live
+redraw behavior claimed; dependent game bodies still need reconstruction.

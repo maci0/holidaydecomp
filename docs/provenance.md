@@ -326,3 +326,7 @@ Replaced Proc17_4C27's unresolved bounds and zero-return terrain placeholders wi
 ## 2026-11-13 - animation sprite capture
 
 Recovered Proc17_3496's canvas capture, sprite extents, terrain branches, projected rectangle, pixel copy and sort offsets. Existing allocation sizes bound the non-owning slot/sprite views. Explicit type labels recover the native jump table: 207/207 body shapes, 497/657 raw bytes, all 55 destinations checked. Locked build and 51 existing recovered-form tests pass. External terrain behavior and initialized values remain unverified.
+
+## 2026-11-13 - main origin refresh wrapper
+
+Recovered DATWIN Proc4_0787 with evidenced signed origin arguments, existing overview/state receivers and six established callees. The 85B probe has 31/31 shapes and 51/85 raw bytes, with only DS/call operands differing. Locked build and 51 recovered-form checks pass. Live redraw and remaining dependent game bodies remain unverified.

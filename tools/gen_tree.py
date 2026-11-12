@@ -2796,11 +2796,21 @@ end;""",
             'hand-written: probe scores shape F1 1.00 with 25 of 25 instructions agreeing and 58 bytes equal to the 58-byte target (var formal keeps single les di,[bp+6]; Integer absolute views over the Word pair widen with cdq not xor dx,dx; the two LongInt adds keep adc/sbb and the les-before-first-store order). W408/W40A are the Integer pair at 408/40A, I5530/I5532 are Integer absolute over MAP.W5530/W5532; retf 4',
         ),
         (
-            'procedure Proc4_0787(A0, A1, A2, A3: Word);',
-            """procedure Proc4_0787;
+            'procedure Proc4_0787(A0, A1: Integer; A2: Pointer);',
+            """procedure Proc4_0787(A0, A1: Integer; A2: Pointer);
+type
+  PState0787 = ^TState4;
 begin
+  UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+  MAP.I5530 := A0 - 10;
+  MAP.I5532 := A1;
+  Proc4_074D(PState0787(A2)^);
+  Proc4_05A7(@A2^);
+  DARSTELL.Proc10_2700;
+  UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+  TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
 end;""",
-            'shape only: 31 instructions, 6 call(s), absolute address means it is not expressible, pops 4 word(s)',
+            'hand-written: signed origin update and overview brackets; physical eight-byte arguments; isolated 85B, 31/31 instruction shapes, 51/85 raw bytes, remaining differences only DS and direct-call operands; complete six callee bodies reviewed, no raw match claimed',
         ),
         (
             'procedure Proc4_07DC(A0, A1: Word; A2: Pointer);',
