@@ -881,7 +881,19 @@ end;
 
 { ADDRESS: MAIN 0x00052ecc }
 procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var C: TSaboState5 absolute MAP.Pad65C0;
+CursorPoint: TPoint absolute MAP.P6042;
+DragOrigin: TPoint absolute MAP.P6046;
 begin
+if (C.Pressed = 1) and (ssLeft in Shift) then begin
+ GetCursorPos(CursorPoint);
+ Self.Left := Integer(GFX.Proc6_0F53(
+   LongInt(Integer(MAP.W54FC) - Self.Width),
+   GFX.Proc6_0F19(0, LongInt(CursorPoint.X - DragOrigin.X))));
+ Self.Top := Integer(GFX.Proc6_0F53(
+   LongInt(Integer(MAP.W54FE) - Self.Height),
+   GFX.Proc6_0F19(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
+end;
 end;
 
 { ADDRESS: MAIN 0x00052f4e }
