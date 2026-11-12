@@ -4,7 +4,7 @@ These are project-specific mistakes to avoid. Tool behavior and durable state be
 
 ## Source and cleanup
 
-Generated reconstructed Pascal is still source worth tracking. The earlier blanket ignore/clean rule hid and deleted the source snapshots. The current cleanup preserves Pascal, forms, metadata and the knowledge base; [the regression test](../tools/test_project.py) exercises that behavior.
+Generated reconstructed Pascal is tracked source: `.gitignore` and `make clean` must not touch it. [The regression test](../tools/test_project.py) checks that cleanup preserves Pascal, forms, metadata and the knowledge base.
 
 Do not confuse generated authored code with extracted media/resource bytes. The tracked form model is asset-free and used by the resource build; raw reference extraction goes to ignored build output.
 
@@ -16,7 +16,7 @@ Far-call segment words can be placeholders. Resolve fixups before naming a calle
 
 ## Counting and matching
 
-A non-empty body is not a completed body. Rebrew's source coverage includes stubs. Source candidate coverage is not actual emitted linkage; report unverified bodies as unlinked. A shape score or masked match is not raw byte identity, and matching-window content overlap (including libraries/data/resources) is not percent decompiled.
+A non-empty body is not a completed body. Rebrew's source coverage includes stubs, and candidate coverage is not linkage ([evidence rules](evidence.md)). A shape score or masked match is not raw byte identity, and matching-window content overlap (including libraries/data/resources) is not percent decompiled.
 
 Archived headline scores and old assertion strings do not define the current metric. [Measurement](measurement.md) owns the definition and [status](../STATUS.md) owns current numbers.
 

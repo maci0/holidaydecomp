@@ -24,4 +24,4 @@ The old object-model notebook relates field accesses and allocation sizes; it is
 
 Game `.DAT` names, bitmap/audio/movie names and record strides help locate readers and writers. They do not independently establish the parser or a source unit's original name. The sibling [openholiday project](https://github.com/maci0/openholiday) contains a separate Python/web reconstruction; its data interpretation is another source to cross-check, not native binary proof for this repository.
 
-Layouts alone cannot reproduce visuals: many images and text are loaded at runtime. The tracked form tree deliberately omits the embedded original icon. [Forms](forms.md) owns that boundary.
+Layouts alone cannot reproduce visuals: many images and text are loaded at runtime. [Forms](forms.md) owns that boundary.

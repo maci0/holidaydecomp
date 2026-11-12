@@ -38,7 +38,7 @@ make vault
 uv run --frozen rebrew status --json
 ```
 
-Source checks run without the game. Native integration checks skip when the reference or rebuilt executable is absent. Rebrew's source coverage includes empty stubs and is not a completion percentage.
+Source checks run without the game; native integration checks skip when the reference or rebuilt executable is absent. [Measurement](docs/measurement.md) defines what coverage and overlap numbers establish.
 
 ## Build and update progress
 
@@ -61,7 +61,7 @@ The generator adds `{ ADDRESS: MAIN 0x... }` comments from managed bindings. The
 
 The current build does not execute synthetic reach/initialization fragments and is not a validated playable game. See the [build and runtime scope](docs/build.md#runtime-scope), [evidence rules](docs/evidence.md) and [current work](docs/TODO.md).
 
-`make status` refreshes source counts without building. A stored measurement is retained only while its source/input fingerprint matches; it is content overlap, including libraries/data/resources, **not a percentage decompiled**. Per-function EXACT/RELOC verdicts remain unset until verified through the matching workflow.
+`make status` refreshes source counts without building. The stored measurement is content overlap, **not a percentage decompiled**; [freshness](docs/measurement.md#freshness) says when it is retained. Per-function EXACT/RELOC verdicts remain unset until verified through the matching workflow.
 
 See [layout/main](layout/main) for NE address conventions and the limitation of Rebrew's PE layout scaffolder.
 

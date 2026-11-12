@@ -15,7 +15,7 @@ State the claim, its inputs and its scope. A label is a reading aid, not a subst
 
 Native offsets, field widths and form wiring can be observations while names and original source ownership remain inferred. Never collapse those into one claim.
 
-Source existence or candidate coverage is not actual emitted linkage. Report a body as unlinked when linkage is unverified, and state window overlap separately from percent decompiled.
+Source existence or candidate coverage is not actual emitted linkage. Report a body's linkage as unverified until checked, and state window overlap separately from percent decompiled.
 
 ## A useful receipt
 

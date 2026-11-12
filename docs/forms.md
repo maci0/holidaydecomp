@@ -16,7 +16,7 @@ make generate
 make build
 ```
 
-Edit the JSON model first; `make forms` renders DFM snapshots and the callback index. Do not edit only a snapshot and assume it controls the next resource build. The structured model retains wire types which the existing Rebrew decoder/encoder understands; it avoids inventing an untested text-DFM parser.
+Edit the JSON model first; `make forms` renders DFM snapshots and the callback index. Do not edit only a snapshot and assume it controls the next resource build. The structured model keeps the wire types that Rebrew's form decoder/encoder understands; there is no text-DFM parser.
 
 Changes to the component roster or handler names also require review of the Pascal generator and native class layout. The callback check rejects a handler that has no implementation; it does not infer a new private field or original allocation.
 
@@ -32,4 +32,4 @@ The form index derives callback addresses from managed identities. Addresses ann
 
 ## Runtime appearance
 
-The omission of original icons is deliberate and changes resource bytes. The current build must be remeasured; old raw-resource overlap totals do not apply. Layouts can be inspected without the game media, but a visually faithful, functioning UI still requires reconstructed behavior and appropriate local inputs.
+The deliberate icon omission changes resource bytes; [freshness](measurement.md#freshness) covers its effect on overlap. Layouts can be inspected without the game media, but a visually faithful, functioning UI still requires reconstructed behavior and appropriate local inputs.
