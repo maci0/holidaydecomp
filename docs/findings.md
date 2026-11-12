@@ -2145,3 +2145,27 @@ size/order, BlockWrite97 outside its helper/I/O-cell addresses and cursor
 retf8 are checked. Whole build succeeds and differs; all 58 focused checks
 pass. Cursor serialization remains a shared stub; no complete byte match or
 linked/stored EXACT claim is made.
+
+## 2026-11-13: construction state load stream 21:32EC
+
+Native 21:0x32EC (620 bytes, same reference hash/profile) is byte-identical to
+3080 across its complete extent outside the twenty-six far-call operands.
+The native fixup identities replace BlockWrite with System.BlockRead 33:0CB7
+and cursor serialization with GFX:0EAB. This complete comparison establishes
+the same buffer order/counts and actor bounds independently of any DGROUP
+contents. The reconstruction retains var File, unchecked I/O, existing storage
+views and the two file/record ABI bridges.
+
+Complete GFX:0EAB60 and 0C6232 were read: each cursor reads its three existing
+256-byte buffers without replacing their pointers. System.BlockRead's
+seven-byte entry selects DOS read and shares the complete BlockWrite tail;
+the 104-byte combined entry/control extent is checked outside its file-mode
+helper call and I/O-result cell. The probe compiles only, with no file reads.
+
+The isolated control measures 302/302 instructions, F1 1.00 and 620 bytes,
+no raw occurrence. `.scratch/check3080.py 32ec` checks every byte except
+twenty-seven consistent roots, twenty-six call operands and four equivalent
+ADD encoding bytes in the two bridges, plus all transfer sizes/order, fixed
+view offsets, full block-I/O control104 and cursor retf8. Whole build succeeds
+and differs; all 58 focused checks pass. Shared cursor deserialization remains
+incomplete; no complete byte match or linked/stored EXACT claim is made.

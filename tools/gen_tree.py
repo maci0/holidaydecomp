@@ -16813,10 +16813,76 @@ end;
             'shape only: 302 instructions, 26 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc21_32EC(A0, A1: Word);',
-            """procedure Proc21_32EC;
+            'procedure Proc21_32EC(var F: File);',
+            """procedure Proc21_32EC(var F: File);
+{$I-}
+type
+  PPointer21 = ^Pointer;
+  TSaveFixed21 = packed record
+    Pad0: array[0..1] of Byte;
+    A, B, C: array[0..15] of Byte;
+    D, E: array[0..7] of Byte;
+  end;
+var
+  Actor: Byte;
+  Fixed: TSaveFixed21 absolute MAP.G7060;
 begin
-end;""",
+  BlockRead(F, Fixed.A, 16);
+  BlockRead(F, Fixed.B, 16);
+  BlockRead(F, Fixed.C, 16);
+  BlockRead(F, Fixed.D, 8);
+  BlockRead(F, Fixed.E, 8);
+  BlockRead(F, PPointer21(@MAP.Pad7080[$22])^^, 28);
+  BlockRead(F, PPointer21(@MAP.Pad7080[$26])^^, 28);
+  BlockRead(F, PPointer21(@MAP.Pad7080[$2A])^^, 28);
+  BlockRead(F, PPointer21(@MAP.Pad7080[$2E])^^, 7);
+  BlockRead(F, PPointer21(@MAP.Pad7080[$32])^^, 14);
+  BlockRead(F, PPointer21(@MAP.Pad7080[$36])^^, 14);
+  BlockRead(F, PPointer21(@MAP.Pad7080[$3A])^^, 14);
+  BlockRead(F, PPointer21(@MAP.Pad7080[$3E])^^, 14);
+  BlockRead(F, MAP.Pad7080[$42], 4);
+  BlockRead(F, G70C6^, 7);
+  BlockRead(F, G70CA^, 7);
+  BlockRead(F, G70CE^, 7);
+  BlockRead(F, G70D2^, 7);
+  BlockRead(F, G70D6^, 7);
+  BlockRead(F, G70DA^, 7);
+  BlockRead(F, G70DE^, 84);
+  for Actor := 2 to DataVal.Data1400[$79] do
+  begin
+    { Preserve file/record far arguments while the shared declaration uses Words. }
+    asm
+      les di, dword ptr F
+      push es
+      push di
+      mov al, Actor
+      xor ah, ah
+      imul ax, ax, $C
+      les di, dword ptr MAP.Pad70E2[0]
+      add di, ax
+      add di, $FFE8
+      push es
+      push di
+      call GFX.Proc6_0EAB
+      les di, dword ptr F
+      push es
+      push di
+      mov al, Actor
+      xor ah, ah
+      imul ax, ax, $C
+      les di, dword ptr MAP.Pad70E2[4]
+      add di, ax
+      add di, $FFE8
+      push es
+      push di
+      call GFX.Proc6_0EAB
+    end;
+  end;
+  BlockRead(F, PPointer21(@MAP.Pad70E2[8])^^, 533);
+  BlockRead(F, G70EE^, 91);
+  BlockRead(F, G70F2, 256);
+end;
+{$I+}""",
             'shape only: 302 instructions, 26 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
