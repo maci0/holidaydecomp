@@ -9317,13 +9317,15 @@ end;""",
             'procedure Proc12_0151(A0, A1: Word);',
             """procedure Proc12_0151;
 type
-  TP2 = packed record
-    P0, P1: Word;
+  POptions12 = ^TRecP;
+  TOptionsCell12 = packed record
+    Pad: array[0..7] of Byte;
+    Value: POptions12;
   end;
 var
-  T: TP2 absolute MAP.Pad66CA;
+  Options: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
-  Proc12_0E80(T.P0, 0);
+  Proc12_0E80(Options.Value^);
 end;""",
             'hand-written: shape F1 1.00 9/9 retf4 51/51 minus far segment per byte_match probe 0151-t1 (push [6EDC] then lcall 0x0E80, leave, retf 4); reads absolute Word at 0x6EDC via TP2 absolute MAP.Pad66CA (0x6EDC PAD183A member, no new storage) and calls Proc12_0E80(A0: Word, A1: Word) with that Word as first argument; callee proof segment 12 offset 0x0E80 in OPTION to self, DS segment word masked',
         ),
@@ -9331,14 +9333,15 @@ end;""",
             'procedure Proc12_0163(A0, A1: Word);',
             """procedure Proc12_0163;
 type
-  TOptionsWords12 = packed record
+  POptions12 = ^TRecP;
+  TOptionsCell12 = packed record
     Pad: array[0..7] of Byte;
-    Offset, Selector: Word;
+    Value: POptions12;
   end;
 var
-  Options: TOptionsWords12 absolute MAP.Pad6ED4;
+  Options: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
-  Proc12_0E80(Options.Selector, Options.Offset);
+  Proc12_0E80(Options.Value^);
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -9790,9 +9793,16 @@ end;""",
             'shape only: 4 instructions, 0 call(s), pops 4 word(s)',
         ),
         (
-            'procedure Proc12_0E80(A0, A1: Word);',
-            """procedure Proc12_0E80;
+            'procedure Proc12_0E80(var A0: TRecP);',
+            """procedure Proc12_0E80(var A0: TRecP);
 begin
+  TForm(@A0).Hide;
+  DATEN.Proc2_29CC;
+  DATEN.Proc2_2ADE(2);
+  Proc12_231C(A0);
+  DATWIN.Proc4_24B7;
+  TForm(MAP.P6532).SetFocus;
+  TForm(@A0).Close;
 end;""",
             'shape only: 25 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

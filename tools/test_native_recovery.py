@@ -13,6 +13,19 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_0E80('))
+        expected = ['TForm(@A0).Hide;', 'DATEN.Proc2_29CC;', 'DATEN.Proc2_2ADE(2);',
+                    'Proc12_231C(A0);', 'DATWIN.Proc4_24B7;',
+                    'TForm(MAP.P6532).SetFocus;', 'TForm(@A0).Close;']
+        self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
+        for offset in (0x151, 0x163):
+            body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if f'Proc12_{offset:04X}' in d)
+            self.assertIn('absolute MAP.Pad6ED4;', body)
+            self.assertIn('Proc12_0E80(Options.Value^);', body)
+            self.assertNotIn('Pad66CA', body)
+
     def test_option_release_order_keeps_all_fifteen_fields(self) -> None:
         import decompile
         import gen_tree
@@ -208,9 +221,9 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure Proc12_0163('))
         self.assertIn('Pad: array[0..7] of Byte;', body)
-        self.assertIn('Offset, Selector: Word;', body)
+        self.assertIn('Value: POptions12;', body)
         self.assertIn('absolute MAP.Pad6ED4;', body)
-        self.assertIn('Proc12_0E80(Options.Selector, Options.Offset);', body)
+        self.assertIn('Proc12_0E80(Options.Value^);', body)
         self.assertEqual(0x6ed4 + 8, 0x6edc)
 
 

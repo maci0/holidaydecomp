@@ -916,3 +916,22 @@ measured 79/79 instruction shapes, a 14/232-byte raw prefix and no exact
 occurrence; only the far-call operand fields differ. The generic class views
 are used only through inherited TObject.Free and add no allocation/VMT.
 This does not establish the concrete subclasses or linked operand equality.
+
+## 2026-11-12: options closure at 12:0e80
+
+Recovered Hide, DATEN 2:29cc, DATEN 2:2ade(2), the fifteen-object release,
+DATWIN 4:24b7, main-form SetFocus and Close in native order. Complete
+callee bodies confirm each ABI; the SDK probe emits the native virtual
+slot $78 for SetFocus. Hide 30:56ce is the 19-byte SetVisible(False)
+wrapper and Close 30:54bd is the complete 242-byte form close routine.
+
+Changed the receiver to var TRecP and repaired both existing source callers
+0151/0163 to pass the object at MAP.Pad6ED4+8. The old 0151 Pad66CA alias
+and forced zero selector were incorrect. Its old 51-byte match assertion
+was also impossible: the complete native extent is 18 bytes. Both repaired
+callers now measure 8/8 instructions and 18 bytes, with five-byte raw
+prefixes; 0163 previously emitted 20 bytes/seven instructions. The new
+close routine measures 25/25 instructions, 67 bytes and a nine-byte prefix.
+No exact occurrence was found in any of the three isolated probes.
+The whole project build and call-sequence regression passed. Native
+field/stack offsets agree; linked globals and callee placement still differ.

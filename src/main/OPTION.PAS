@@ -230,7 +230,7 @@ procedure Proc12_071E(A0, A1: Word);
 procedure Proc12_0782(A0, A1, A2, A3: Word);
 procedure Proc12_0789(A0, A1: Word);
 procedure Proc12_0E79(A0, A1, A2, A3: Word);
-procedure Proc12_0E80(A0, A1: Word);
+procedure Proc12_0E80(var A0: TRecP);
 procedure Proc12_0ED0(A0, A1: Word);
 procedure Proc12_14F1(var A0: TRecP);
 procedure Proc12_231C(var A0: TRecP);
@@ -477,26 +477,29 @@ end;
 { ADDRESS: MAIN 0x000c0151 }
 procedure Proc12_0151;
 type
-  TP2 = packed record
-    P0, P1: Word;
+  POptions12 = ^TRecP;
+  TOptionsCell12 = packed record
+    Pad: array[0..7] of Byte;
+    Value: POptions12;
   end;
 var
-  T: TP2 absolute MAP.Pad66CA;
+  Options: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
-  Proc12_0E80(T.P0, 0);
+  Proc12_0E80(Options.Value^);
 end;
 
 { ADDRESS: MAIN 0x000c0163 }
 procedure Proc12_0163;
 type
-  TOptionsWords12 = packed record
+  POptions12 = ^TRecP;
+  TOptionsCell12 = packed record
     Pad: array[0..7] of Byte;
-    Offset, Selector: Word;
+    Value: POptions12;
   end;
 var
-  Options: TOptionsWords12 absolute MAP.Pad6ED4;
+  Options: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
-  Proc12_0E80(Options.Selector, Options.Offset);
+  Proc12_0E80(Options.Value^);
 end;
 
 { ADDRESS: MAIN 0x000c0175 }
@@ -869,8 +872,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0e80 }
-procedure Proc12_0E80;
+procedure Proc12_0E80(var A0: TRecP);
 begin
+  TForm(@A0).Hide;
+  DATEN.Proc2_29CC;
+  DATEN.Proc2_2ADE(2);
+  Proc12_231C(A0);
+  DATWIN.Proc4_24B7;
+  TForm(MAP.P6532).SetFocus;
+  TForm(@A0).Close;
 end;
 
 { ADDRESS: MAIN 0x000c0ed0 }
