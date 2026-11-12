@@ -60,6 +60,17 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_animation_allocator_keeps_native_bounds_and_reserved_entries(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_868C;")
+        self.assertEqual(body.count("GetMem("), 9)
+        self.assertIn("for I := 0 to $FA do\n    for J := 0 to $FA do", body)
+        self.assertIn("for I := 1 to $640 do", body)
+        self.assertIn("for I := 1 to $23 do\n    PSlots868C(Slots)^[I].B17 := 6;", body)
+        self.assertIn("for I := 0 to $640 do", body)
+        self.assertIn("HighMark17 := $2F;", body)
+        self.assertLess(body.index("G6FEE := 0;"), body.index("Proc17_80A7;"))
+
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure Proc17_88BB;")

@@ -162,3 +162,7 @@ Recovered TEndeform.FormHide using two non-owning views of MAP.Pad6616 and DATEN
 ## 2026-11-12 - animation shutdown and baseline control
 
 Recovered Proc17_88BB's nine FreeMem calls with native sizes and release order. Probe: 149 bytes, 40/40 shapes, 77/149 raw bytes; only DS/call operands differ. Compiled FreeMem is raw-identical over the entire 32-byte helper. Full check of the earlier seven procedures ran 137 tests with seven native failures reproduced on a clean af155c0 build, plus the expected status-freshness failure; ruff passed. Current recovered-form suite passes 24 tests. Details and baseline receipts are in findings.
+
+## 2026-11-12 - animation allocation and initialization
+
+Recovered Proc17_868C's nine allocations and complete bounded initialization. Probe: 559 bytes, 166/166 shapes, 441/559 raw bytes; only DS and call operands differ. Compiled GetMem is raw-identical over its complete 26-byte helper. Locked build and 25 recovered-form tests pass. The near file loader 80A7 remains a stub; native data contents were not inferred from encoded DGROUP bytes.

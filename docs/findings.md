@@ -264,3 +264,34 @@ is attributed to these procedure changes. Local receipts:
 `.scratch/g03-check.log`, `.scratch/baseline-build.log`,
 `.scratch/baseline-native-tests.log`. Clean baseline rebuilt SHA-256:
 `cdfdd0cb22f03bb835b77e5a1dfdcd35307adf609f5726638c3b9d922905cd31`.
+
+## 2026-11-12: animation allocation and initialization
+
+**Reproduced candidate:** `ANIM.Proc17_868C`, native `17:0x868C`,
+559 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Preserves the nine allocation sizes/cells paired with 88BB, the two
+251-by-251 map fills, slot-field initialization for entries 1..1600,
+reserved kinds for 1..35, and flag initialization for 0..1600. The
+40-byte local packed view shares Slots storage; it exposes all ten
+initial Word fields rather than reinterpreting the byte padding as
+separate allocations. Final state stores set HighMark17 to $2F and
+G6FF0/G6FEE to zero, followed by the native near call to 80A7. That
+callee's complete reviewed extent ends in `ret` without arguments;
+its file-loading body remains a separate stub.
+
+The compiled GetMem helper is raw-identical over the entire 26-byte
+native `33:0x0182` entry, including its error tail.
+`uv run --frozen python tools/byte_match.py --target 17:0x868c
+--source .scratch/868c.pas --tag g03-868c --call Proc17_868C
+--dcc-args='-$S-'`: 166/166 instruction shapes, F1 1.00, raw prefix
+8/559. Stricter positional audit: 441/559 raw bytes agree; differences
+are confined to DS displacements and near/far call operands. Allocation
+$FA28 is exactly 1601 slots of 40 bytes; $F619 is 251 squared.
+
+Locked full build and 25 recovered-form tests pass. Receipts:
+`.scratch/868c-identity.json`, `.scratch/868c-probe.log`,
+`.scratch/868c-build.log`. No stored match verdict claimed. Next: recover
+80A7's data loading before asserting animation subsystem runtime parity.
+The allocation/field observations use code operands, not raw DGROUP
+contents; the reported iterated-data loader issue is not used as data evidence.

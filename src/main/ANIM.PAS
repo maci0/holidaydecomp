@@ -611,7 +611,62 @@ end;
 
 { ADDRESS: MAIN 0x0011868c }
 procedure Proc17_868C;
+type
+  PPointer868C = ^Pointer;
+  TSlot868C = packed record
+    W0, W1, W2, W3, W4, W5, W6, W7, W8, W9: Word;
+    B14, B15, B16, B17: Byte;
+    W18: Word;
+    L1A: LongInt;
+    Tail: array[0..9] of Byte;
+  end;
+  TSlots868C = array[0..0] of TSlot868C;
+  PSlots868C = ^TSlots868C;
+var I, J: Integer;
 begin
+  GetMem(SortSlots17, $258C);
+  GetMem(Slots, $FA28);
+  GetMem(G6FEA, $3AB2);
+  GetMem(Table, $1D60);
+  GetMem(MapTile1, $F619);
+  GetMem(MapTile2, $F619);
+  GetMem(PPointer868C(@Pad717E[0])^, $194);
+  GetMem(G6FE2, $BA0);
+  GetMem(G6FC6, $300);
+  for I := 0 to $FA do
+    for J := 0 to $FA do
+    begin
+      MapTile1^[I, J] := $FF;
+      MapTile2^[I, J] := $FF;
+    end;
+  for I := 1 to $640 do
+  begin
+    PSlots868C(Slots)^[I].W0 := 0;
+    PSlots868C(Slots)^[I].W1 := 0;
+    PSlots868C(Slots)^[I].W2 := 0;
+    PSlots868C(Slots)^[I].W3 := 0;
+    PSlots868C(Slots)^[I].W4 := 0;
+    PSlots868C(Slots)^[I].W5 := 0;
+    PSlots868C(Slots)^[I].W6 := 0;
+    PSlots868C(Slots)^[I].W7 := 0;
+    PSlots868C(Slots)^[I].W8 := 0;
+    PSlots868C(Slots)^[I].W9 := 0;
+    PSlots868C(Slots)^[I].B16 := 0;
+    PSlots868C(Slots)^[I].B17 := 0;
+    PSlots868C(Slots)^[I].W18 := 0;
+    PSlots868C(Slots)^[I].L1A := 100;
+  end;
+  for I := 1 to $23 do
+    PSlots868C(Slots)^[I].B17 := 6;
+  for I := 0 to $640 do
+  begin
+    PSlots868C(Slots)^[I].B14 := 1;
+    PSlots868C(Slots)^[I].B15 := 0;
+  end;
+  HighMark17 := $2F;
+  G6FF0 := 0;
+  G6FEE := 0;
+  Proc17_80A7;
 end;
 
 { ADDRESS: MAIN 0x001188bb }
