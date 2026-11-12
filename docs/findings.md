@@ -1431,3 +1431,39 @@ Receipts: `.scratch/4c27-actual.json`, `.scratch/4c27-build.log`.
 No stored verdict or live terrain read claimed; the external reader body
 is still unrecovered. Next: correct that owning header and remeasure,
 while recovering the caller with these established physical contracts.
+
+## 2026-11-13: animation sprite capture and registration
+
+**Reproduced caller candidate:** `ANIM.Proc17_3496`, native
+`17:0x3496`, 657 body bytes plus the preceding 110-byte case table.
+Reference/profile as above. Captures the backing/main-image canvas
+handles, reads four Words from the evidenced 22-byte sprite rows,
+selects terrain handling by the native type table, projects the slot,
+updates its saved rectangle/flag, copies the pixels, applies the native
+1000/2000 sort offsets and registers indices greater than $23. The
+reserved first four local bytes retain X/Y at [bp-6]/[bp-8] and frame 8.
+
+The 40-byte slot view names only observed fields; its 1601-row extent
+comes from the existing $FA28 allocation. The 683-row sprite extent
+comes from $3AB2/22. Height lookup is a nineteen-Integer borrowed view at
+DS $AC; its contents are not inferred from encoded DGROUP. Other views
+lie inside existing MAP spans. No storage owner is added. Read complete
+GFX 6:1FDB (178B, Byte result), local 17:4C27 (46B, Byte result), and
+existing kind/projection/append helpers. The terrain reader's actual
+external binding and remaining header adaptation were resolved separately.
+
+An initial range-label spelling made DCC emit a branch tree (680B/220
+instructions, F1 0.946136). Explicit labels produce the original 55-word
+jump table. Each table target is checked against the corresponding body
+instruction, independently of its relocated offset. Command:
+`uv run --frozen rebrew build delphi .scratch/3496/PROGRAM.DPR
+--output .scratch/3496/PROGRAM.EXE --map .scratch/3496/PROGRAM.MAP
+--work-dir .scratch/3496/dcc-work --dcc-args='-$S-'`.
+Final body: 657B, 207/207 shapes, F1 1.00, 497/657 raw bytes; differences
+are existing data/row, cursor/table addresses and direct-call operands.
+All 55 case destinations agree. Locked full build and 51 existing
+recovered-form tests pass. Receipts: `.scratch/3496-identity.json`,
+`.scratch/3496-code-cases.json`, `.scratch/3496-build.log`.
+No stored verdict or live sprite capture claimed. The terrain reader's
+external body, initialized data values and raw-link placement remain
+unverified. Next: adjacent slot movement and refresh callers.

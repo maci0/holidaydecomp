@@ -322,3 +322,7 @@ Recovered near Proc17_30BA's four orientations, shared intermediates and two far
 ## 2026-11-13 - terrain wrapper callee repair
 
 Replaced Proc17_4C27's unresolved bounds and zero-return terrain placeholders with actual GFX/DARSTELL symbols, removing the unused local stub. The terrain header's missing Byte return requires a typed stack view: measured 56B vs native46, F1 0.7647058824, no raw match claimed. Locked build and 51 existing recovered-form tests pass. Owning-header repair and live terrain behavior remain outstanding.
+
+## 2026-11-13 - animation sprite capture
+
+Recovered Proc17_3496's canvas capture, sprite extents, terrain branches, projected rectangle, pixel copy and sort offsets. Existing allocation sizes bound the non-owning slot/sprite views. Explicit type labels recover the native jump table: 207/207 body shapes, 497/657 raw bytes, all 55 destinations checked. Locked build and 51 existing recovered-form tests pass. External terrain behavior and initialized values remain unverified.

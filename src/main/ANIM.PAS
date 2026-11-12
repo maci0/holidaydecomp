@@ -47,7 +47,7 @@ function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;
 function Proc17_2C3B(A0, A1: Word): Boolean;
 function Proc17_2D2A(A0, A1: Word): Boolean;
 procedure Proc17_2DF2(A0: Word);
-procedure Proc17_3496(A0: Word);
+procedure Proc17_3496(Index: Word);
 procedure Proc17_385D;
 procedure Proc17_38C4;
 procedure Proc17_3A19(A0, A1, A2: Word; A3: Byte; A4, A5, A6: Word);
@@ -90,7 +90,7 @@ var
 
 implementation
 
-uses THINTERG, TDUMMYFO, GFX, DARSTELL, EREIGN, OBJEKT, SOUND, MAP, DataVal;
+uses THINTERG, TDUMMYFO, GFX, DARSTELL, EREIGN, OBJEKT, SOUND, MAP, DataVal, WinProcs;
 
 { ADDRESS: MAIN 0x00110002 }
 procedure Proc17_0002;
@@ -334,8 +334,80 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00113496 }
-procedure Proc17_3496;
+procedure Proc17_3496(Index: Word);
+type
+  TSlot3496 = packed record
+    W0, W1, W2, W3, W4, W5, WC, WE, W10, W12: Word;
+    B14, B15, B16, B17: Byte;
+    Tail: array[0..15] of Byte;
+  end;
+  TSlots3496 = array[0..1600] of TSlot3496;
+  PSlots3496 = ^TSlots3496;
+  PWord3496 = ^Word;
+  PInteger3496 = ^Integer;
+  PPointer3496 = ^Pointer;
+  TMain3496 = packed record
+    Pad: array[0..$183] of Byte;
+    Image: TImage;
+  end;
+  PMain3496 = ^TMain3496;
+  TSprite3496 = packed record
+    F0, F2, F4, F6: Word;
+    Pad: array[0..13] of Byte;
+  end;
+  TSprites3496 = array[0..682] of TSprite3496;
+  PSprites3496 = ^TSprites3496;
+  THeights3496 = array[0..18] of Integer;
+  PHeights3496 = ^THeights3496;
+var
+  Reserved: array[0..1] of Word;
+  X, Y: Integer;
 begin
+  PWord3496(@MAP.Pad5FE4[0])^ := Graphics.TBitmap(PPointer3496(@MAP.Pad5FE4[$1E])^).Canvas.Handle;
+  MAP.W5FE2 := PMain3496(MAP.P6532)^.Image.Canvas.Handle;
+  X := PSlots3496(MAP.Slots)^[Index].W0;
+  Y := PSlots3496(MAP.Slots)^[Index].W1;
+  PWord3496(@MAP.Pad7004[$28])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F0;
+  PWord3496(@MAP.Pad7004[$2A])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F2;
+  PWord3496(@MAP.Pad7004[$2C])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F4;
+  PWord3496(@MAP.Pad7004[$2E])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F6;
+  case PSlots3496(MAP.Slots)^[Index].B17 of
+  $1A, $1B, $1C, $1D, $1E, $1F, $26, $27, $28, $29, $2E, $2F, $30, $31, $32, $33, $34, $3B, $3C,
+    $3D, $3E, $3F, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
+    begin
+      MAP.B6081 := Proc17_4BFA(X, Y);
+      MAP.W6084 := Integer(GFX.Proc6_1FDB(X, Y)) * 9;
+    end;
+  else
+    begin
+      MAP.B6080 := Proc17_4C27(X, Y);
+      MAP.B6081 := Proc17_4BFA(X, Y);
+      MAP.W6084 := (Integer(MAP.B6080) - 1) * 9 + PHeights3496(@DataVal.Pair00A4[8])^[MAP.B6081];
+      if Index = 0 then
+        MAP.W6084 := (Integer(MAP.B6080) - 1) * 9;
+    end;
+  end;
+  Proc17_30BA(PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, Index);
+  PSlots3496(MAP.Slots)^[Index].B14 := 0;
+  PSlots3496(MAP.Slots)^[Index].WC := PInteger3496(@MAP.Pad7004[$36])^;
+  PSlots3496(MAP.Slots)^[Index].WE := PInteger3496(@MAP.Pad7004[$38])^;
+  PSlots3496(MAP.Slots)^[Index].W10 := PWord3496(@MAP.Pad7004[$2A])^;
+  PSlots3496(MAP.Slots)^[Index].W12 := PWord3496(@MAP.Pad7004[$28])^;
+  WinProcs.BitBlt(PWord3496(@MAP.Pad5FE4[0])^, PInteger3496(@MAP.Pad7004[$36])^,
+        PInteger3496(@MAP.Pad7004[$38])^, PWord3496(@MAP.Pad7004[$2A])^, PWord3496(@MAP.Pad7004[$28])^,
+        MAP.W5FE2, PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, $00CC0020);
+  if (PSlots3496(MAP.Slots)^[Index].B17 = 7) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = 8) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = 9) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = $2E) then
+    PInteger3496(@MAP.Pad7004[$38])^ := PInteger3496(@MAP.Pad7004[$38])^ + 2000;
+  if (PSlots3496(MAP.Slots)^[Index].B17 = 10) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = 11) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = 12) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = $2F) then
+    PInteger3496(@MAP.Pad7004[$38])^ := PInteger3496(@MAP.Pad7004[$38])^ + 1000;
+  if Integer(Index) > $23 then
+    Proc17_3083(Index);
 end;
 
 {$F-}
