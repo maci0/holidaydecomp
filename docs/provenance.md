@@ -143,6 +143,6 @@ Recovered OPTION 12:01dc selection/forwarding with 10/10 probe instruction
 shapes and no raw equality claim; added a native branch/call-chain regression.
 Confirmed the three native empty callbacks as full seven-byte raw matches in
 the rebuilt image. Reviewed all remaining empty HAUS/OPTION identities and
-recorded 73 concrete dependency blockers in [the findings](findings.md#2026-11-12-haus-and-option-remaining-native-blockers).
+recorded 73 preliminary dependency investigations in [the findings](findings.md#2026-11-12-haus-and-option-remaining-native-dependencies).
 Native-test baseline control reproduced seven failures before the OPTION edit;
 source/layout and byte-matcher checks are separate from those failing native checks.

@@ -102,7 +102,7 @@ these failures must not be described as passing or caused by this callback.
 The library scanner has no loaded signatures in this checkout; that is
 inconclusive attribution evidence.
 
-## 2026-11-12: HAUS and OPTION remaining native blockers
+## 2026-11-12: HAUS and OPTION remaining native dependencies
 
 **Observation:** reviewed all 78 initially empty, managed native definitions in
 HAUS/OPTION at branch base `af155c0`. The review used the configured inventory
@@ -111,7 +111,7 @@ and complete `decompile.procedure_body` extents, retained locally in
 were also reviewed with `tools/show_body.py 9:0x26f6` and `9:0x2955`.
 Reference SHA-256 is the same as the HAUS receipt above. The unit source owners
 are `tools/gen_tree.py`, `src/main/HAUS.PAS` and `src/main/OPTION.PAS`.
-These are concrete missing evidence/dependency records, not assertions that
+These are preliminary dependency records, not established blockers or assertions that
 Pascal cannot express the bodies. No guessed callees, roots, assembly or
 copied native bodies were added. No managed byte-match verdicts were assigned.
 
@@ -123,7 +123,7 @@ Published-method lookup in the rebuilt image located them at `1:3107`,
 `1:020f`, `1:0216` respectively, and direct comparison of all seven bytes
 returned true for each. This verifies those emitted callback bodies only.
 
-The 73 remaining native definitions are blocked below. Each extent is complete
+The 73 remaining native definitions require the dependency investigations below. Each extent is complete
 and half-open. A call shown as unresolved is absent from the existing strict
 internal-call address map; an offset-only or inherited historical name does
 not prove its callable provider. Next actions describe the evidence needed
@@ -131,7 +131,7 @@ before forwarding through that edge. Synthetic Far/Stub methods and duplicate
 free-procedure callback scaffolds without native bindings are not additional
 native procedures and must not be counted as progress.
 
-| Native extent | Blocking evidence and bounded next action |
+| Native extent | Dependency evidence and bounded next action |
 | --- | --- |
 | `9:01bd..034f` (402 B) | Unresolved far edge at `9:0230` (`es:[di + 0x78]`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
 | `9:034f..03c5` (118 B) | Unresolved far edge at `9:03aa` (`0x3ba, 0x254f`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
