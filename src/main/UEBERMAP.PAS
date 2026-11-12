@@ -247,7 +247,7 @@ procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_1E25(A0: Pointer);
 procedure Proc23_1E4A(A0, A1, A2: Word; A3: Pointer);
 procedure Proc23_1E73(Value: Word; var Obj: TOver23);
-procedure Proc23_1E96(A0, A1: Word);
+function Proc23_1E96(var Obj: TOver23): LongInt;
 procedure Proc23_1F52(A0, A1, A2, A3: Word);
 procedure Proc23_200E(var Obj: TOver23);
 procedure Proc23_20A5(var Obj: TOver23);
@@ -1015,8 +1015,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171e96 }
-procedure Proc23_1E96;
+function Proc23_1E96(var Obj: TOver23): LongInt;
+var
+  L1, L2, L3, L4, L5, Q: LongInt;
 begin
+  L1 := Obj.F1C2;
+  L2 := Obj.F1C0;
+  L3 := Obj.F1C4;
+  L4 := 16;
+  L5 := TImage(Obj.F184).Height - 16 - 19;
+  Q := ((L3 - L1) * (L5 - L4) + (L2 - L1) * L4) div (L2 - L1);
+  Proc23_1E96 := Q;
 end;
 
 { ADDRESS: MAIN 0x00171f52 }

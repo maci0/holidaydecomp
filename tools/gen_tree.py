@@ -18789,11 +18789,9 @@ end;""",
             'native 23:1e73: restore vertical thumb, store bp+0a at receiver+1c4, redraw thumb; receiver at bp+6 and retf 6; no existing generated callers'
         ),
         (
-            'procedure Proc23_1E96(A0, A1: Word);',
-            """procedure Proc23_1E96;
-begin
-end;""",
-            'shape only: 66 instructions, 3 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'function Proc23_1E96(var Obj: TOver23): LongInt;',
+            'function Proc23_1E96(var Obj: TOver23): LongInt;\nvar\n  L1, L2, L3, L4, L5, Q: LongInt;\nbegin\n  L1 := Obj.F1C2;\n  L2 := Obj.F1C0;\n  L3 := Obj.F1C4;\n  L4 := 16;\n  L5 := TImage(Obj.F184).Height - 16 - 19;\n  Q := ((L3 - L1) * (L5 - L4) + (L2 - L1) * L4) div (L2 - L1);\n  Proc23_1E96 := Q;\nend;',
+            'native 23:1e96: signed vertical interpolation, six LongInt locals, image Height at +24; complete 188-byte body; follows horizontal 25cb/26a8 family'
         ),
         (
             'procedure Proc23_1F52(A0, A1, A2, A3: Word);',

@@ -190,3 +190,26 @@ receiver across each field push and var-argument push.
 The corrected vertical value-setter probe above measured all 14/14 shapes,
 F1 1.00, prefix 9/35 and zero exact occurrences; only the far-call operands
 differ. Its final provider and placement remain unverified.
+
+## Overview vertical forward interpolation, 2026-11-12
+
+**Reproduced (complete body outside calls):** native `23:0x1e96`, complete
+188 bytes, sign-extends the range/current words at `+1c2/+1c0/+1c4` into
+LongInts. It maps the current range position to the image-height interval
+`16..Height-16-19`. Division by zero retains the native runtime behavior.
+The source uses the existing horizontal mapper's expression with these
+native vertical fields. The corrected result is LongInt; its receiver is
+`var Obj: TOver23`, preserving the native far-pointer argument at `[bp+6]`.
+No generated callers existed. Reference hash matches the four-mode receipt.
+
+The Pointer control emitted three extra receiver loads (197 bytes). The
+var-receiver probe measured 66/66 shapes, F1 1.00, prefix 108/188 and zero
+raw occurrences: `uv run --frozen python tools/byte_match.py --target
+23:0x1e96 --source .scratch/VAR96.PAS --tag g02-1e96-var --call
+'Proc23_1E96(ProbeObj);'`. A complete comparison verifies all 176 bytes
+outside exactly three four-byte runtime call operands. The regression
+`test_overview_interpolation.py` compiles the generated body with the actual
+TOver23 record and repeats this check. It passes, as does the full build.
+Receipts: `.scratch/1e96-var-match.log`, `.scratch/1e96-test.log`,
+`.scratch/1e96-var-build.log`. This does not prove the runtime providers or
+raw linked placement. Next: verify the multiply/divide relocation bindings.
