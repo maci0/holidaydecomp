@@ -58,6 +58,23 @@ class InternalCallMapTest(unittest.TestCase):
         out = _run(image, records, decompile.internal_call_address_targets)
         self.assertEqual(out, {(0, 0x40): (4, 0x54C8)})
 
+    def test_type2_call_head_keeps_later_calls_and_direct_precedence(self) -> None:
+        for terminal in (0xFFFF, 0x43):
+            for direct in (False, True):
+                with self.subTest(terminal=terminal, direct=direct):
+                    data = bytearray(128)
+                    for site, target in ((0x40, 0x54C8), (0x60, 0x3456), (0x70, 0x789A)):
+                        data[site] = 0x9A
+                        data[site + 1:site + 3] = target.to_bytes(2, "little")
+                    for site, following in ((0x43, 0x50), (0x50, 0x63), (0x63, 0x73), (0x73, terminal)):
+                        data[site:site + 2] = following.to_bytes(2, "little")
+                    records = [(0, 2, 0, 0x43, 5, 0)]
+                    if direct:
+                        records.append((0, 2, 0, 0x73, 3, 0))
+                    out = _run(_image([bytes(data)]), records, decompile.internal_call_address_targets)
+                    self.assertEqual(out, {(0, 0x40): (4, 0x54C8), (0, 0x60): (4, 0x3456),
+                                           (0, 0x70): (2 if direct else 4, 0x789A)})
+
     def test_import_and_additive_excluded(self) -> None:
         data = bytearray(128)
         data[0x40] = 0x9A

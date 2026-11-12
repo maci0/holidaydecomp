@@ -823,3 +823,35 @@ width subtraction and cleanup. The actual generated-body regression passes
 `.scratch/15e1-generated-test.log`, `.scratch/15e1-build.log`.
 Reference hash is unchanged. Final application placement and the existing
 GFX callee's byte/provider result remain open.
+
+## Call-headed internal relocation chains, 2026-11-12
+
+**Verified resolver correction:** internal_call_address_targets recorded a
+resolved type2 call head, then skipped that record's remaining loader chain.
+A native example is source3 patch1fc, target7: its existing chain walker
+reaches patch16aa for call16a7, whose stored offset is 23d3. The primary
+record therefore binds that call to GFX segment6; the former map returned
+no edge. The same omission hid the media Stop/Eject/Close caller bindings.
+
+The correction walks type2 chains even when their first patch is a call,
+while preserving direct-record precedence and the existing type3 handling.
+A focused regression first fails in four subcases, then passes with terminal
+FFFF/cyclic tails, an intervening non-call word, distinct stored callee
+offsets and explicit direct-record precedence. Native assertions independently
+confirm text call3:16a7->6:23d3, Stop3:38da->25:1ee2,
+Close3:38ea->25:1b18 and Eject3:3839->25:28b5. Receipts:
+`.scratch/call-head-red.log`, `.scratch/call-head-native-proof.txt`,
+`.scratch/gfx-chain-proof.txt`. This upgrades the earlier entries' unresolved
+native caller-provider edges; nested runtime providers and linked placement
+remain separate.
+
+The emitter's native-chain snapshot changes from 773 to 969 covered chains
+(out of the same 1,973), with 20 strict split pairs and 23 uncovered sibling
+chains rather than 40/203. Its unchanged operand rules are checked against
+native record addends and chain successors; all three emitter tests pass
+(10.815s). Updated those stale coverage expectations and current tool docs.
+The full suite then runs 135 tests in 30.971s with only the same eight baseline
+failures and one skip. All new body/map comparisons pass. Full build, lint,
+metadata, forms and docs checks pass separately. Receipts:
+`.scratch/call-head-emit-test.log`, `.scratch/check-call-head-updated.log`,
+`.scratch/call-head-build.log`. The NE loader was not modified.
