@@ -365,3 +365,7 @@ The complete native body is seven bytes: frame entry/leave and retf 4. The exist
 ### Intentional native no-op, 11:0x02B0 (2026-11-13)
 
 The complete native body is seven bytes: frame entry/leave and retf 4. The existing empty Pascal body is correct. A temporary root `.scratch/native-noop-control/PROBE.EXE` calls this exact source symbol; its resolved NE call target agrees in all seven bytes without masking. All four tested symbols retain distinct compiled targets. No added behavior or source change is needed. This control establishes body agreement, not original linked placement or a new managed verdict.
+
+### Intentional native no-op, 11:0x1A29 (2026-11-13)
+
+The complete native body is seven bytes: frame entry/leave and retf 8. The existing empty Pascal body is correct. A temporary root `.scratch/native-noop-control/PROBE.EXE` calls this exact source symbol; its resolved NE call target agrees in all seven bytes without masking. All four tested symbols retain distinct compiled targets. No added behavior or source change is needed. This control establishes body agreement, not original linked placement or a new managed verdict.

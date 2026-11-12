@@ -152,3 +152,5 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 - 2026-11-12: Recovered Help.bmp setup, all six scenario callbacks and the byte-valued numeric selection callback. A temporary expansion/control resolves native near-VMT 1492 to complete callee bodies; no loader change was made. Actual-source controls retain field/virtual-slot bytes and reject the former string-array conversion and wrong Tag-field assumption.
 
 - 2026-11-13: Recovered both file-list scroll callbacks with 58/66 fixed bytes each, and the loading-form launcher with one measured pointer reload gap. Logical DATA plus constructor evidence resolves the scroll virtual slot and the code-resident TLadenForm class identity. Main-tree builds, 49 focused tests per body, and documentation checks pass.
+
+- 2026-11-13: Recovered menu hit testing, both text offsets, bitmap rectangle restoration, bitmap-dialog opening and both caption helpers, with per-body actual-source controls and focused tests. Verified all four remaining native seven-byte no-ops against distinct rooted call targets; their empty source is intentional. No game-execution or whole-image identity claim is made.
