@@ -898,7 +898,26 @@ end;
 
 { ADDRESS: MAIN 0x000534a2 }
 procedure TSabowin.FormShow;
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+C: TSaboState5 absolute MAP.Pad65C0;
+Src,Dest:Word;
 begin
+TSabowin(C.Form).Saboimage.ClientWidth := Tables.R16B8[0].Right;
+TSabowin(C.Form).Saboimage.ClientHeight := Tables.R16B8[0].Bottom;
+TSabowin(C.Form).ClientWidth := Tables.R16B8[0].Right;
+TSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;
+C.B65C4 := Graphics.TBitmap.Create;
+C.B65C4.LoadFromFile(PString5(@MAP.G4F98)^ + 'samenu.bmp');
+C.B65CC := Graphics.TBitmap.Create;
+C.B65CC.LoadFromFile(PString5(@MAP.G4F98)^ + 'sabupr.BMP');
+Src := C.B65C4.Canvas.Handle;
+Dest := Saboimage.Canvas.Handle;
+WinProcs.BitBlt(Dest, Tables.R16B8[0].Left, Tables.R16B8[0].Top, Tables.R16B8[0].Right - Tables.R16B8[0].Left,
+  Tables.R16B8[0].Bottom -
+  Tables.R16B8[0].Top, Src, 0, 0, $00CC0020);
+Textefestlegen;
+Saboimage.Refresh;
+SOUND.Proc20_30B6(13);
 end;
 
 { ADDRESS: MAIN 0x000535ee }
