@@ -276,3 +276,15 @@ extent rather than substituting the +4 field. A packed local absolute view
 keeps its offsets, no storage allocation, and the far retf8 ABI. Whole build
 succeeds; fifteen patch-generator tests pass; metadata refreshed. Call operands
 remain different, so this is not raw equality. Same reference hash as above.
+
+### State-dependent rectangular transfer, 24:08cb
+
+**Candidate, measured:** same stock VCL/GDI call family as 05d6, but byte +0b
+selects bitmap-reference pointers +10/+0c, and transfer dimensions are +4/+6.
+The packed local absolute view keeps those distinct layouts separate. Native
+and candidate complete extents are 141 bytes / 52 normalized instructions;
+shape F1 1.00, raw prefix 10/141, Forms -$S-. Command: `uv run --frozen python
+tools/byte_match.py --target 24:0x08cb --source .scratch/probe08CB.pas --tag
+g04-08cb --call 'Run(nil,B);'`. Call operand differences remain; not raw equality.
+Whole build and fifteen patch-generator tests pass; metadata refreshed. Same
+reference SHA-256 as prior receipts.

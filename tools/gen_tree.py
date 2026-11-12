@@ -19818,9 +19818,27 @@ end;""",
             'shape only: 53 instructions, 3 call(s), indexed absolute means it is not expressible, pops 14 word(s)',
         ),
         (
-            'procedure Proc24_08CB(A0, A1, A2, A3: Word);',
-            """procedure Proc24_08CB;
+            'procedure Proc24_08CB(A0: Pointer; var A1);',
+            """procedure Proc24_08CB(A0: Pointer; var A1);
+type
+  PBitmapRef = ^TBitmap;
+  TBlitState = packed record
+    Left, Top, Height, Width: SmallInt;
+    Flag: Byte;
+    Table: Word;
+    FlagB: Byte;
+    Normal, Pressed: PBitmapRef;
+  end;
+var Dest, Src: Word;
+  R: TBlitState absolute A1;
 begin
+  Dest := TImage(A0).Canvas.Handle;
+  if R.FlagB <> 0 then
+    Src := R.Pressed^.Canvas.Handle
+  else
+    Src := R.Normal^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Height, R.Width,
+    Src, 0, 0, $00CC0020);
 end;""",
             'shape only: 52 instructions, 7 call(s), pops 4 word(s)',
         ),

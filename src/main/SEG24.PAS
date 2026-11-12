@@ -151,7 +151,7 @@ procedure Proc24_072C(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13
 function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;
 procedure Proc24_07FA(A0, A1, A2, A3: Word);
 procedure Proc24_083B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);
-procedure Proc24_08CB(A0, A1, A2, A3: Word);
+procedure Proc24_08CB(A0: Pointer; var A1);
 procedure Proc24_0958(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc24_0998(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc24_09EB(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18: Word);
@@ -501,8 +501,26 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001808cb }
-procedure Proc24_08CB;
+procedure Proc24_08CB(A0: Pointer; var A1);
+type
+  PBitmapRef = ^TBitmap;
+  TBlitState = packed record
+    Left, Top, Height, Width: SmallInt;
+    Flag: Byte;
+    Table: Word;
+    FlagB: Byte;
+    Normal, Pressed: PBitmapRef;
+  end;
+var Dest, Src: Word;
+  R: TBlitState absolute A1;
 begin
+  Dest := TImage(A0).Canvas.Handle;
+  if R.FlagB <> 0 then
+    Src := R.Pressed^.Canvas.Handle
+  else
+    Src := R.Normal^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Height, R.Width,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00180958 }
