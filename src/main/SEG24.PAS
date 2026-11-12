@@ -194,6 +194,7 @@ type
    Word114:Word;
     procedure Slot14(C:Pointer); virtual;
     function Slot1C(Y,X:Word;C:Pointer):Boolean; virtual;
+    function Slot20(Y,X:Word;C:Pointer):Boolean; virtual;
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -219,6 +220,7 @@ type
   TButton24StaticBridge = object(TButton24)
     procedure CallBaseSlot14(C:Pointer);
     function CallBaseSlot1C(Y,X:Word;C:Pointer):Boolean;
+    function CallBaseSlot20(Y,X:Word;C:Pointer):Boolean;
   end;
   PTButton24StaticBridge = ^TButton24StaticBridge;
   T74CA = class
@@ -294,6 +296,26 @@ var
 implementation
 
 uses WinProcs;
+
+function TButton24StaticBridge.CallBaseSlot20(Y,X:Word;C:Pointer):Boolean;
+begin
+  CallBaseSlot20 := inherited Slot20(Y,X,C);
+end;
+
+{ ADDRESS: MAIN 0x00180998 }
+function TButton24.Slot20(Y,X:Word;C:Pointer):Boolean;
+var R: TButton24 absolute Self;
+    Rect: TRectState24 absolute Self;
+begin
+  if R.Pressed <> 0 then
+  begin
+    R.Pressed := 0;
+    R.Slot14(C);
+    if Proc24_006B(Y, X, Rect) then R.Slot08;
+    Slot20 := True;
+  end
+  else Slot20 := False;
+end;
 
 function TButton24StaticBridge.CallBaseSlot1C(Y,X:Word;C:Pointer):Boolean;
 begin
@@ -859,19 +881,10 @@ begin
   Proc24_0958 := Receiver.CallBaseSlot1C(Y,X,C);
 end;
 
-{ ADDRESS: MAIN 0x00180998 }
 function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;
-var R: TButton24View absolute A1;
-    Rect: TRectState24 absolute A1;
+var Receiver: TButton24StaticBridge absolute A1;
 begin
-  if R.Pressed <> 0 then
-  begin
-    R.Pressed := 0;
-    R.Slot14(C);
-    if Proc24_006B(Y, X, Rect) then R.Slot08;
-    Proc24_0998 := True;
-  end
-  else Proc24_0998 := False;
+  Proc24_0998 := Receiver.CallBaseSlot20(Y,X,C);
 end;
 
 { ADDRESS: MAIN 0x001809eb }
