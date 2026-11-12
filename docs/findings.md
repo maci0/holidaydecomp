@@ -226,3 +226,20 @@ Boolean/current/result slots: F1 1.00, 9/108 raw prefix, zero raw matches.
 The whole build and four focused tests pass. No reconstructed source calls
 used the old void declaration; the public function now exposes its actual
 pointer result. Names beyond the signed first field and Next remain opaque.
+
+### SEG15 bounded random periods
+
+`15:$075F..$0780` initializes signed words `$6FB0/$6FB2` with
+`Random(2000)+2000` and `Random(200)+300`. The existing NE chain helper,
+walked from segment-15 atype-2 head `$0041`, binds the calls at `$0765`
+and `$0773` to runtime segment 33; their offset is `$1D8C`. The direct-head
+map omits these later chain sites, so a missing map entry was not taken as
+an unresolved provider or replaced with a prologue guess.
+
+The callee bytes at `33:$1D8C` invoke `$1DE9`, then scale the unsigned
+32-bit generated value by the Word bound and return its high product.
+`$1DE9` updates the two-word seed at `$4A06/$4A08`. The complete compiler
+probe using standard `Random` agrees on 12/12 instructions, F1 1.00,
+7/33 raw prefix, zero raw matches (`15:0x075f`, `random-probe.pas`,
+tag `g09-075f`). Its absolute record view occupies exactly the existing
+132-byte `MAP.Pad6F30` backing. Whole build and four focused tests pass.

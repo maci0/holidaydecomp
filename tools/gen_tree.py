@@ -11607,9 +11607,19 @@ end;""",
         (
             'procedure Proc15_075F;',
             """procedure Proc15_075F;
+type
+  TRanges = packed record
+    Opaque: array[0..$7F] of Byte;
+    A: Integer;
+    B: Integer;
+  end;
+var
+  Ranges: TRanges absolute MAP.Pad6F30;
 begin
+  Ranges.A := Random($7D0) + $7D0;
+  Ranges.B := Random($C8) + $12C;
 end;""",
-            'shape only: 12 instructions, 2 call(s), absolute address means it is not expressible, near',
+            'candidate: initializes signed words at $6FB0/$6FB2 from System.Random($7D0)+$7D0 and Random($C8)+$12C; near',
         ),
         (
             'procedure Proc15_0780(A0: Pointer);',

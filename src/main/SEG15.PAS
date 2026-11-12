@@ -22,6 +22,7 @@ procedure Proc15_05A0(A0: Word);
 procedure Proc15_05C6(A0, A1, A2: Word);
 procedure Proc15_061B(A0, A1, A2: Word);
 procedure Proc15_0692(A0, A1: Word);
+procedure Proc15_075F;
 procedure Proc15_0780(A0: Pointer);
 procedure Proc15_09F6(A0, A1: Word);
 procedure Proc15_0D00(A0, A1: Word);
@@ -119,12 +120,20 @@ procedure Proc15_0692;
 begin
 end;
 
-{$F-}
 { ADDRESS: MAIN 0x000f075f }
 procedure Proc15_075F;
+type
+  TRanges = packed record
+    Opaque: array[0..$7F] of Byte;
+    A: Integer;
+    B: Integer;
+  end;
+var
+  Ranges: TRanges absolute MAP.Pad6F30;
 begin
+  Ranges.A := Random($7D0) + $7D0;
+  Ranges.B := Random($C8) + $12C;
 end;
-{$F+}
 
 { ADDRESS: MAIN 0x000f0780 }
 procedure Proc15_0780;
