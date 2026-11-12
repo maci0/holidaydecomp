@@ -31,6 +31,23 @@ class TestProject(unittest.TestCase):
         self.assertEqual([row["identity"]["kind"] for row in rows], ["LIBRARY", "FUNCTION"])
         self.assertEqual(rows[0]["identity"]["name"], "StockHelper")
 
+    def test_status_accounts_library_rows_separately(self):
+        with mock.patch.object(gen_status, "source_hash", return_value="receipt"), \
+                mock.patch.object(gen_status.gen_tree, "generated_units", return_value=[(0, "UNIT", None, None)]), \
+                mock.patch.object(gen_status, "JSON_PATH") as status_path, \
+                mock.patch.object(gen_status, "load_metadata", return_value={
+                    ("MAIN", 1): {"kind": "FUNCTION", "file": "src/main/UNIT.PAS"},
+                    ("MAIN", 2): {"kind": "LIBRARY", "file": "src/main/library/WINPROCS.INC",
+                                  "note": "Source body: candidate; not a byte-match verdict."},
+                }):
+            status_path.exists.return_value = False
+            data = gen_status.report()
+        self.assertEqual(data["procedures"], {"empty_stub": 1, "library": 1})
+        self.assertEqual(data["units"], [{"file": "src/main/UNIT.PAS", "candidate": 0, "empty_stub": 1}])
+        text = gen_status.render(data)
+        self.assertIn("2 native procedures", text)
+        self.assertIn("| Library-derived procedures | 1 |", text)
+
     def test_cleanup_preserves_reconstructed_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
