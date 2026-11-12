@@ -225,7 +225,7 @@ procedure Proc6_03C1(A0, A1, A2, A3: Word);
 procedure Proc6_0413(A0, A1, A2, A3: Word);
 procedure Proc6_0465(A0: Word);
 function Proc6_04E3(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;
-procedure Proc6_0AD2(A0, A1: Word);
+procedure Proc6_0AD2(var P: PByte6);
 function Proc6_0B3D(P: PPByte6; N: Byte): Byte;
 procedure Proc6_0B76(A0, A1, A2: Word);
 function Proc6_0C01(P: PPByte6): Byte;
@@ -871,6 +871,8 @@ end;
 { ADDRESS: MAIN 0x00060ad2 }
 procedure Proc6_0AD2;
 begin
+  GetMem(P, $100);
+  P^ := 0;
 end;
 
 { ADDRESS: MAIN 0x00060b3d }
