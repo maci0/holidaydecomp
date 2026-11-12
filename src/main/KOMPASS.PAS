@@ -1154,7 +1154,25 @@ end;
 
 { ADDRESS: MAIN 0x0007346f }
 procedure TKompassform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PDrag7 = ^TDrag7;
+  TDrag7 = packed record
+    Pad: array[0..$719] of Byte;
+    Active: Byte;
+    Origin, Current: TPoint;
+  end;
+var
+  View: PDrag7 absolute Self;
 begin
+  if (View^.Active <> 0) and (ssLeft in Shift) then
+  begin
+    GetCursorPos(View^.Current);
+    Left := Proc6_0F53(Integer(MAP.W54FC) - Width,
+      Proc6_0F19(0, View^.Current.X - View^.Origin.X));
+    Top := Proc6_0F53(Integer(MAP.W54FE) - Height,
+      Proc6_0F19(0, View^.Current.Y - View^.Origin.Y));
+  end;
+
 end;
 
 { ADDRESS: MAIN 0x00073557 }

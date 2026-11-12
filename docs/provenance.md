@@ -260,3 +260,12 @@ pointer returns, byte lookup results and hidden string-result destinations;
 small caller bridges retain those contracts within this lane. Shared declaration
 and concatenation gaps remain explicit. Isolated assembly checks, whole builds
 and all 55 focused/native checks pass; whole images remain unequal.
+
+## 2026-11-13 - recover bitmap initialization, map list and dragging
+
+Recovered nine entry bitmap pairs (166 bytes), map-name enumeration (144)
+and the canonical compass drag callback (141), each with complete isolated
+non-address agreement. Verified the enumeration literal and DOS search
+providers; signed 16-bit drag bounds and linked min/max/setter controls now
+have a native regression. Builds succeed and all 56 focused/native checks
+pass. Whole images and global placement remain unequal.

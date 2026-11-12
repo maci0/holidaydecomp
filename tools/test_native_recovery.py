@@ -13,6 +13,40 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_compass_drag_preserves_signed_bounds_and_setters(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        matches = [(section, offset) for section in rebuilt.segments
+                   for name, offset in decompile.published_methods(section, 'TKompassform')
+                   if name == 'BildMouseMove']
+        self.assertEqual(len(matches), 1)
+        section, start = matches[0]
+        reference = native.segments[7].at(0x346F, 141)
+        actual = section.at(start, 141)
+        addresses = set()
+        for ins in decompile.engine().disasm(reference, 0):
+            if ins.mnemonic == 'lcall':
+                addresses.update(range(ins.address + 1, ins.address + ins.size))
+            if ins.disp in (0x54FC, 0x54FE):
+                addresses.update(range(ins.address + ins.disp_offset,
+                                       ins.address + ins.disp_offset + ins.disp_size))
+        self.assertEqual(bytes(v for at, v in enumerate(reference) if at not in addresses),
+                         bytes(v for at, v in enumerate(actual) if at not in addresses))
+        calls = [ins for ins in decompile.engine().disasm(actual, start) if ins.mnemonic == 'lcall']
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for index, segment, offset, size in (
+            (1, 6, 0x0F19, 58), (2, 6, 0x0F53, 58), (3, 29, 0x177B, 34),
+            (4, 6, 0x0F19, 58), (5, 6, 0x0F53, 58), (6, 29, 0x179D, 34),
+        ):
+            target_segment, target_offset = targets[section.index, calls[index].address]
+            left = native.segments[segment].at(offset, size)
+            right = rebuilt.segments[target_segment].at(target_offset, size)
+            operands = {at for ins in decompile.engine().disasm(left, 0)
+                        if ins.mnemonic in ('call', 'lcall')
+                        for at in range(ins.address + 1, ins.address + ins.size)}
+            self.assertEqual(bytes(v for at, v in enumerate(left) if at not in operands),
+                             bytes(v for at, v in enumerate(right) if at not in operands))
+
     def test_infobox_mouse_callbacks_preserve_native_bodies_and_refresh(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)

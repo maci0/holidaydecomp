@@ -1049,3 +1049,21 @@ occurrence. `.scratch/check3983.py` verifies all bytes outside actual address
 operands, the owned `*.map` literal and both complete stock provider controls
 outside their near-call operands. Whole build succeeds and differs; all 55
 focused/native checks pass. No raw-link or stored EXACT claim.
+
+## 2026-11-13: compass dragging callback 7:346F
+
+Canonical TKompassform.BildMouseMove at native 7:0x346F (141 bytes, same
+reference hash/profile) drags only while flag +71A and Shift bit 3 are set.
+GetCursorPos writes the existing +71F point; each position is clamped between
+zero and the screen extent minus form extent, using the +71B origin point.
+The absolute packed view names existing class storage only. Screen words
+54FC/54FE must be cast to Integer before subtraction: the native subtracts
+in 16 bits and sign-extends afterward, whereas unsigned Word arithmetic
+promotes to LongInt and changes both semantics and bytes.
+`.scratch/346f-probe` measures 57/57 instructions, F1 1.00, 141 bytes, no raw
+occurrence. `.scratch/check346f.py` checks all bytes outside two globals and
+seven calls plus complete MinLong/MaxLong (58 bytes each) and position setter
+(34 bytes each) controls outside their own call operands. The new native
+regression resolves the published callback and repeats those checks against
+the actual linked helpers. Whole build succeeds and differs; all 56 focused
+checks and lint pass. No linked or stored EXACT claim.
