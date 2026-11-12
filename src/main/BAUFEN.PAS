@@ -58,7 +58,7 @@ procedure Proc3_10A9(A0, A1: Word);
 procedure Proc3_11CE(A0: ShortInt; var Obj: TBuildHit3);
 procedure Proc3_1374(A0: Pointer);
 procedure Proc3_1468(X0, Y0, X1, Y1: Integer; var Obj: TBuildHit3);
-procedure Proc3_1502(A0, A1, A2, A3, A4, A5, A6: Word);
+procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);
 procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
 procedure Proc3_16C8(var A0);
 procedure Proc3_1917(A0, A1, A2, A3, A4, A5: Word);
@@ -211,8 +211,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031502 }
-procedure Proc3_1502;
+procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);
 begin
+  Proc3_11CE(Mode, Obj);
+  GFX.Proc6_23D3(Pointer(Obj.F17C), Font,
+    Obj.F1FA^[Obj.F1EC, Mode].W0,
+    Obj.F1FA^[Obj.F1EC, Mode].W2 - 1,
+    Obj.F1FA^[Obj.F1EC, Mode].W4 - Obj.F1FA^[Obj.F1EC, Mode].W0,
+    0, Flag, Text);
 end;
 
 { ADDRESS: MAIN 0x000315e1 }

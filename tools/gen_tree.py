@@ -2269,11 +2269,9 @@ end;""",
             'native 3:1468: restore inclusive rectangle from bitmap190/194 selected by byte1ec, image17c destination; preserve uninitialized source for other modes, frame4 and far cleanup12; complete154-byte extent',
         ),
         (
-            'procedure Proc3_1502(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc3_1502;
-begin
-end;""",
-            'shape only: 82 instructions, 2 call(s), indexed absolute means it is not expressible, pops 7 word(s)',
+            'procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);',
+            'procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);\nbegin\n  Proc3_11CE(Mode, Obj);\n  GFX.Proc6_23D3(Pointer(Obj.F17C), Font,\n    Obj.F1FA^[Obj.F1EC, Mode].W0,\n    Obj.F1FA^[Obj.F1EC, Mode].W2 - 1,\n    Obj.F1FA^[Obj.F1EC, Mode].W4 - Obj.F1FA^[Obj.F1EC, Mode].W0,\n    0, Flag, Text);\nend;',
+            'native 3:1502: signed mode, flag/font words, by-value short string, var receiver; restore mode rectangle then draw text at W0/W2-1 with W4-W0 width, zero style and supplied flag; native256-byte frame and cleanup14; complete223-byte extent',
         ),
         (
             'procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);',

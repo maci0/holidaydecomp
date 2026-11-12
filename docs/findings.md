@@ -1346,3 +1346,24 @@ Full build and actual-body regression pass (6.027s). Receipts:
 `.scratch/3-11CE.asm`, `.scratch/1502-native.asm`,
 `.scratch/11ce-build.log`, `.scratch/11ce-test.log`. Final placement and
 runtime rendering behavior remain unverified.
+
+## Build-menu text row, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x1502`, 223
+bytes, takes a signed mode, flag and font words, a by-value short string
+and a var receiver. Its implicit string copy creates the native 256-byte
+frame. It restores the mode rectangle, then passes image 17c, the supplied
+font, W0, W2-1, width W4-W0, zero style, the supplied flag and the string
+to the existing GFX text renderer. Fourteen-byte cleanup and native
+signed/unsigned index extensions are retained. There are no generated
+callers whose declaration needs updating.
+
+All 215 bytes outside two calls agree. The expanded regression checks the
+native 11ce/6:23d3 identities and requires the first compiled call to reach
+the complete measured 422-byte restore helper. The text-renderer ABI and
+its complete native body were already read for the shared 15e1 recovery;
+the fixture uses its canonical declaration without claiming the test stub
+implements that renderer. Full build and actual-body regression pass
+(9.076s). Receipts: `.scratch/1502-native.asm`,
+`.scratch/1502-build.log`, `.scratch/1502-test.log`. Final placement and
+interactive rendering remain unverified.
