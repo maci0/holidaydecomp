@@ -12893,11 +12893,80 @@ end;""",
             'native 16:0be9: ignore four-byte argument, forward MAP.G6FB8 to same-unit 02d9; complete 16-byte retained probe agrees except one DS displacement and one far-call operand; normal build does not retain it',
         ),
         (
-            'procedure Proc16_0BFB(A0: Word);',
-            """procedure Proc16_0BFB;
+            'procedure Proc16_0BFB(A0: Integer);',
+            """procedure Proc16_0BFB(A0: Integer);
+type
+  TMenu16 = packed record
+    Pad0: array[0..$17B]of Byte;
+    Image: TImage;
+    Pad180: array[0..$5B5]of Byte;
+    Bitmap: Graphics.TBitmap;
+    Pad73A: array[0..$2B]of Byte;
+    ScrollValue: LongInt;
+  end;
+  PMenu16 = ^TMenu16;
+  TBitmaps16 = packed record
+    Pad: array[0..$21]of Byte;
+    Bitmap6006,Bitmap600A:Graphics.TBitmap;
+  end;
+  TTexts16 = array[0..10]of String[255];
+  PTexts16 = ^TTexts16;
+  TPlayer16 = packed record
+    Pad: array[0..3]of Byte;
+    Name: PString;
+  end;
+  TName16 = function(I:Byte):String;
+  TNameBridge16 = packed record
+    case Boolean of
+      False:(Address:Pointer);
+      True:(Read:TName16);
+  end;
+var
+  I: Integer;
+  SourceDC: Word;
+  Name: TNameBridge16;
+  Menu: PMenu16 absolute G6FB4;
+  Bitmaps: TBitmaps16 absolute Pad5FE4;
+  Texts: PTexts16 absolute Pad1826;
+  Player: TPlayer16 absolute Pad734E;
 begin
+  Name.Address := @Proc6_0465;
+  SourceDC := Bitmaps.Bitmap600A.Canvas.Handle;
+  for I := 0 to 10 do
+    if I < 7 then
+      BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
+        SourceDC,I*25+264,0,$00CC0020)
+    else
+      BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
+        SourceDC,(I+1)*25+264,0,$00CC0020);
+  SourceDC := Bitmaps.Bitmap6006.Canvas.Handle;
+  BitBlt(Menu^.Image.Canvas.Handle,184,249,99,16,
+    Menu^.Bitmap.Canvas.Handle,184,249,$00CC0020);
+  case A0 of
+    0,1: begin
+           Proc6_23D3(Menu^.Image,9,180,249,103,0,1,
+             Texts^[6]+'_'+Texts^[7]);
+         end;
+  else
+    Proc6_23D3(Menu^.Image,9,180,249,103,0,1,
+      Name.Read(Byte(A0))+'_'+Player.Name^);
+  end;
+  if A0 < 7 then
+  begin
+    BitBlt(Menu^.Image.Canvas.Handle,A0*25+8,286,25,25,
+      SourceDC,A0*25+264,0,$00CC0020);
+    Menu^.ScrollValue := 0;
+    Proc16_02D9(A0);
+  end
+  else
+  begin
+    BitBlt(Menu^.Image.Canvas.Handle,(A0-1)*25+8,286,25,25,
+      SourceDC,A0*25+264,0,$00CC0020);
+    Menu^.ScrollValue := 0;
+    Proc16_02D9(A0);
+  end;
 end;""",
-            'shape only: 240 instructions, 31 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'native 16:0bfb: repaint eleven selector icons, restore title region, compose underscore-separated labels and draw active icon, clear scroll value then actual02d9; signed one-word command and near cleanup2; actual GFX0465 Byte-to-String return view retains hidden result ABI; complete666-byte probe/native656, gap10 callback and compiler string temporary shifted4; all five global cells, native frame I/DC slots and two-byte code literal checked, near',
         ),
         (
             'procedure Proc16_0E8B(A0, A1: Word);',

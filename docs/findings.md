@@ -1445,3 +1445,44 @@ is claimed. The external SEG24 body remains unrecovered in this checkout.
 A bounded Rizin metadata attempt also exceeded its20-second limit without
 returning metadata. It supplies no additional analysis evidence; neither
 that timeout nor the rejected Ghidra route is treated as an absent body.
+
+## 2026-11-13: menu selector repaint at 16:0BFB
+
+Recovered the eleven-icon repaint, the skipped source icon after index6,
+restoration of the title region, underscore-separated title construction,
+active-icon highlight, scroll-value reset and actual02D9 dispatch. The
+native contract is one signed Word-sized command with near ret2.
+Existing MAP roots supply both bitmaps, menu image/backup bitmap, player
+name pointer and eleven256-byte text slots (the proven$B00 allocation).
+Graphics.TBitmap is qualified to avoid WinTypes' unrelated bitmap record.
+No storage or replacement drawing provider was added.
+
+GFX0465's92-byte body accepts a Byte and writes a ShortString through
+its hidden result pointer at BP+8 while popping only two bytes. Its
+legacy procedure declaration needs a local typed return view. GFX23D3's
+String-copy prologue and retf20 confirm the existing painter declaration.
+Native code uses the literal underscore, not a space. I and SourceDC
+keep BP-2/-4; the four-byte view moves only the compiler's concat buffer
+from BP-$104 to BP-$108. The complete666-byte candidate versus native656
+has ten added code bytes for initialization and indirect calling. The
+buffer shift and all branch adjustments are checked explicitly.
+
+Complete native-derived probes cover all666 bytes outside fifteen DS
+operands and thirty direct far-call operands. All five global cells are
+anchored to G6FB4. Both code-relative underscore references are coupled to
+the actual two-byte prefix, the callback's real target/pop2 is checked,
+and every payload, source/destination coordinate and remaining local slot
+is literal. Both fresh contexts and generated return-convention checks
+pass; whole build succeeds with expected NE inequality. This private
+procedure remains unlinked until its caller is recovered. No raw linked
+match or managed verdict is claimed.
+
+The direct procedural cast call TName16(@Proc6_0465)(...) was tested and
+rejected by Delphi1 with Error122 (invalid variable reference), so it does
+not remove the stack view. An explicit named concat buffer instead emitted
+709 bytes and a520-byte frame; the retained natural argument expression
+emits666/frame264. The CLI's prologue-filtered search selects an unrelated
+351-byte library body, so that heuristic result is not attributed to this
+candidate. The dedicated complete-body probes select the actual666-byte
+procedure. No interpretation of uninitialized out-of-range label results
+is promoted into a behavioral proof.

@@ -31,7 +31,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x21F9, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
-                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
+                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -48,6 +48,85 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_menu_repaint_preserves_payloads_globals_string_result_and_near_contract(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        declaration = 'procedure Proc16_0BFB(A0: Integer);'
+        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
+        painter = next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[6]
+                       if decl.startswith('procedure Proc6_23D3('))
+        source = ROOT/'.scratch/g10-menu-repaint-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nuses Graphics,ExtCtrls,WinTypes,WinProcs;\n'
+                          'procedure Run;\nprocedure Proc6_0465(A0:Word);\n'+painter+
+                          '\nprocedure Proc16_02D9(A0:Word);\nimplementation\n'
+                          'var Pad5FE4:array[0..$FCF]of Byte;\n'
+                          'G6FB4:Word;Pad6FB6:array[0..3]of Byte;Pad1826:array[0..3]of Byte;\n'
+                          'Gap6FBE:array[0..$38F]of Byte;Pad734E:array[0..19]of Byte;Anchor:Word;\n'
+                          'procedure Proc6_0465(A0:Word);begin end;\n'+painter+'begin end;\n'
+                          'procedure Proc16_02D9(A0:Word);begin end;\n{$F-}\n'+body+
+                          '\n{$F+}\nprocedure Run;begin Proc16_0BFB(0);Anchor:=Ofs(G6FB4);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-menu-repaint-test','Run;','-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for path in probes:
+            built = decompile.Image(path)
+            segment = built.segments[0]
+            fixups = read_segment_fixups(built.data,built.native.segment_records[0],segment.data)
+            for function in decompile.discover(segment):
+                if function.size!=666:
+                    continue
+                entry = function.offset
+                record = fixups[entry+8]
+                self.assertEqual((record.source,record.flags&3),(2,0))
+                offset = int.from_bytes(segment.data[entry+5:entry+7],'little')
+                selector = int.from_bytes(segment.data[entry+8:entry+10],'little')
+                self.assertEqual(offset,record.target2)
+                self.assertEqual(built.segments[record.target1-1].data[offset:offset+7],
+                                 bytes.fromhex('5589e5c9ca0200'))
+                self.assertEqual(segment.data[entry-2:entry],b'\x01_')
+                reference = self.menu_repaint_expected(native.segments[16].data[0xBFB:0xE8B],entry,offset,selector)
+                adapted = copy(native)
+                adapted.segments = list(native.segments)
+                adapted.segments[16] = copy(native.segments[16])
+                adapted.segments[16].data = (native.segments[16].data[:0xBFB]+reference+
+                                            native.segments[16].data[0xE8B:])
+                self.assert_anchor_fields(adapted,[path],0xBFB,666,
+                                          (0x6006,0x600A,0x6FB4,0x6FBA,0x7352),0x6FB4,16)
+                checked += 1
+        self.assertGreaterEqual(checked,2)
+
+    def menu_repaint_expected(self, raw, entry, offset, selector):
+        self.assertEqual(len(raw),656)
+        instructions = list(decompile.engine().disasm(raw,0))
+        init = (b'\xb8'+offset.to_bytes(2,'little')+b'\xba'+selector.to_bytes(2,'little')+
+                bytes.fromhex('8946f88956fa'))
+        blocks,positions = {},{}
+        position = temps = literals = 0
+        for ins in instructions:
+            block = bytearray(ins.bytes)
+            if ins.address==0:
+                self.assertEqual(ins.bytes,bytes.fromhex('c8040100'))
+                block = bytearray(bytes.fromhex('c8080100')+init)
+            elif ins.address==430:
+                self.assertEqual(ins.mnemonic,'lcall')
+                block = bytearray(bytes.fromhex('ff5ef8'))
+            elif ins.mnemonic=='lea' and ins.disp==-260:
+                block[ins.disp_offset:ins.disp_offset+ins.disp_size] = (-264).to_bytes(2,'little',signed=True)
+                temps += 1
+            elif ins.mnemonic=='mov' and ins.op_str.startswith('di,') and ins.operands[-1].imm==0xBF9:
+                block[ins.imm_offset:ins.imm_offset+ins.imm_size] = (entry-2).to_bytes(2,'little')
+                literals += 1
+            positions[ins.address] = position
+            blocks[ins.address] = block
+            position += len(block)
+        self.assertEqual((position,temps,literals),(666,2,2))
+        for ins in instructions:
+            if ins.mnemonic.startswith('j'):
+                delta = positions[ins.operands[0].imm]-positions[ins.address]-len(blocks[ins.address])
+                blocks[ins.address][ins.imm_offset:ins.imm_offset+ins.imm_size] = delta.to_bytes(ins.imm_size,'little',signed=True)
+        return b''.join(blocks[ins.address] for ins in instructions)
 
     def test_published_mouse_up_preserves_word_dispatch_offsets_and_real_setter(self):
         from rebrew.formats.ne_relocations import read_segment_fixups
