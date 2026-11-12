@@ -20413,9 +20413,10 @@ end;""",
 }
 
 
-_RECOVERED_METHOD_PARAMS: dict[tuple[str, str], str] = {('TSabowin', 'ErneuerFenster'): 'I: ShortInt', ('TSabowin', 'Schreibaufunpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Schreibaufpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Malbuttonunpressed'): 'I: ShortInt'}
+_RECOVERED_METHOD_PARAMS: dict[tuple[str, str], str] = {('TSabowin', 'ErneuerFenster'): 'I: ShortInt', ('TSabowin', 'Schreibaufunpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Schreibaufpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Malbuttonunpressed'): 'I: ShortInt', ('TSabowin', 'Malbuttonpressed'): 'I: ShortInt'}
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TSabowin', 'Malbuttonpressed'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nR: TR7352 absolute MAP.Pad734E;\nSrc,Dest: Word;\n',
     ('TSabowin', 'Malbuttonunpressed'): 'var R: TR7352 absolute MAP.Pad734E;\n',
     ('TSabowin', 'Schreibaufpressedbutton'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\n',
     ('TSabowin', 'Schreibaufunpressedbutton'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\n',
@@ -20433,6 +20434,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TSabowin', 'Malbuttonpressed'): 'Dest := Saboimage.Canvas.Handle;\ncase I of\n 2: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;\n 4,6: Src := C.B65CC.Canvas.Handle;\nend;\nWinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,\n  Tables.R16B8[I].Bottom -\n  Tables.R16B8[I].Top, Src, 0, 0, $00CC0020);\ncase I of\n 4: Schreibaufpressedbutton(I,R.P735A^);\n 6: Schreibaufpressedbutton(I,R.P735E^);\nend;',
     ('TSabowin', 'Malbuttonunpressed'): 'ErneuerFenster(I);\ncase I of\n 4: Schreibaufunpressedbutton(I, R.P735A^);\n 6: Schreibaufunpressedbutton(I, R.P735E^);\nend;',
     ('TSabowin', 'Schreibaufpressedbutton'): 'GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[I].Left + 3, Tables.R16B8[I].Top + 2, Tables.R16B8[I].Right -\n  Tables.R16B8[I].Left, 1, 1, S);',
     ('TSabowin', 'Schreibaufunpressedbutton'): 'GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[I].Left + 2, Tables.R16B8[I].Top + 1, Tables.R16B8[I].Right -\n  Tables.R16B8[I].Left, 1, 1, S);',

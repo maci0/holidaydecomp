@@ -194,7 +194,7 @@ type
     procedure Schreibaufunpressedbutton(I: ShortInt; S: string);
     procedure Malbuttonunpressed(I: ShortInt);
     procedure ErneuerFenster(I: ShortInt);
-    procedure Malbuttonpressed;
+    procedure Malbuttonpressed(I: ShortInt);
     procedure Textefestlegen;
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
@@ -978,8 +978,24 @@ WinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I]
 end;
 
 { ADDRESS: MAIN 0x00052c62 }
-procedure TSabowin.Malbuttonpressed;
+procedure TSabowin.Malbuttonpressed(I: ShortInt);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+C: TSaboState5 absolute MAP.Pad65C0;
+R: TR7352 absolute MAP.Pad734E;
+Src,Dest: Word;
 begin
+Dest := Saboimage.Canvas.Handle;
+case I of
+ 2: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+ 4,6: Src := C.B65CC.Canvas.Handle;
+end;
+WinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,
+  Tables.R16B8[I].Bottom -
+  Tables.R16B8[I].Top, Src, 0, 0, $00CC0020);
+case I of
+ 4: Schreibaufpressedbutton(I,R.P735A^);
+ 6: Schreibaufpressedbutton(I,R.P735E^);
+end;
 end;
 
 { ADDRESS: MAIN 0x00053079 }
