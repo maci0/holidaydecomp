@@ -7561,8 +7561,32 @@ end;
         (
             'procedure Proc9_375E;',
             """procedure Proc9_375E;
+{$I-}
+type
+  PString9 = ^string;
+  TTextSlots9 = packed record
+    Pad: array[0..7] of Byte;
+    First, Second, Third: Pointer;
+  end;
+var
+  F: Text;
+  S: string;
+  Slots: TTextSlots9 absolute MAP.Pad734E;
 begin
-end;""",
+  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Sabotext.txt');
+  Reset(F);
+  ReadLn(F, S);
+  ReadLn(F, S);
+  Move(S, Slots.First^, $FF);
+  ReadLn(F, S);
+  ReadLn(F, S);
+  Move(S, Slots.Second^, $FF);
+  ReadLn(F, S);
+  ReadLn(F, S);
+  Move(S, Slots.Third^, $FF);
+  Close(F);
+end;
+{$I+}""",
             'shape only: 104 instructions, 20 call(s), absolute address means it is not expressible',
         ),
         (

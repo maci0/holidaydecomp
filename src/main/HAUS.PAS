@@ -913,8 +913,32 @@ end;
 
 { ADDRESS: MAIN 0x0009375e }
 procedure Proc9_375E;
+{$I-}
+type
+  PString9 = ^string;
+  TTextSlots9 = packed record
+    Pad: array[0..7] of Byte;
+    First, Second, Third: Pointer;
+  end;
+var
+  F: Text;
+  S: string;
+  Slots: TTextSlots9 absolute MAP.Pad734E;
 begin
+  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Sabotext.txt');
+  Reset(F);
+  ReadLn(F, S);
+  ReadLn(F, S);
+  Move(S, Slots.First^, $FF);
+  ReadLn(F, S);
+  ReadLn(F, S);
+  Move(S, Slots.Second^, $FF);
+  ReadLn(F, S);
+  ReadLn(F, S);
+  Move(S, Slots.Third^, $FF);
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x0009387c }
 procedure Proc9_387C;
