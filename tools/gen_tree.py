@@ -1469,7 +1469,33 @@ end;""",
         (
             'procedure Proc2_064A;',
             """procedure Proc2_064A;
+type
+ PPointer2=^Pointer;
+ TPointers2=array[0..16]of Pointer;
+ PPointers2=^TPointers2;
 begin
+ GetMem(PPointer2(@MAP.Pad64F6[$C])^,$C8);
+ GetMem(PPointer2(@MAP.Pad645A[$56])^,$A8);
+ GetMem(PPointer2(@MAP.Pad645A[$5A])^,$7E);
+ Proc2_000E;
+ Proc2_0414;
+ PPointers2(@MAP.Pad645A[$12])^[0] := PPointer2(@MAP.Pad653E[6])^;
+ PPointers2(@MAP.Pad645A[$12])^[1] := PPointer2(@MAP.P6516)^;
+ PPointers2(@MAP.Pad645A[$12])^[2] := PPointer2(@MAP.Pad6600[0])^;
+ PPointers2(@MAP.Pad645A[$12])^[3] := PPointer2(@MAP.P6612)^;
+ PPointers2(@MAP.Pad645A[$12])^[4] := PPointer2(@MAP.G6F04)^;
+ PPointers2(@MAP.Pad645A[$12])^[5] := PPointer2(@MAP.TileAnchorB[$FC])^;
+ PPointers2(@MAP.Pad645A[$12])^[6] := PPointer2(@MAP.G6EE0)^;
+ PPointers2(@MAP.Pad645A[$12])^[7] := PPointer2(@MAP.P65FC)^;
+ PPointers2(@MAP.Pad645A[$12])^[8] := PPointer2(@MAP.G6620)^;
+ PPointers2(@MAP.Pad645A[$12])^[9] := PPointer2(@MAP.G6628)^;
+ PPointers2(@MAP.Pad645A[$12])^[10] := nil;
+ PPointers2(@MAP.Pad645A[$12])^[11] := nil;
+ PPointers2(@MAP.Pad645A[$12])^[12] := PPointer2(@MAP.Pad65C0[0])^;
+ PPointers2(@MAP.Pad645A[$12])^[13] := PPointer2(@MAP.P6532)^;
+ PPointers2(@MAP.Pad645A[$12])^[14] := PPointer2(@MAP.Pad1751[4])^;
+ PPointers2(@MAP.Pad645A[$12])^[15] := PPointer2(@MAP.G6FB4)^;
+ PPointers2(@MAP.Pad645A[$12])^[16] := PPointer2(@MAP.G723A)^;
 end;""",
             'shape only: 84 instructions, 5 call(s), absolute address means it is not expressible',
         ),
