@@ -11601,7 +11601,7 @@ end;""",
             'hand-written: retyped from the callee decode and the byte_match probe .scratch/seg1315-retype.pas for seg21s 2D5A staging: enter 4 with the LongInt Result held at [bp-4]/[bp-2], written from ax:dx on one path and from the split immediates $5f5 and $e100 on the other two, then read back into ax:dx before retf 2, which is what makes it a function and not a procedure; the single parameter is read only as a byte (cmp byte ptr [bp+6], 1 and mov al, byte ptr [bp+6], never a word read), so Byte, and seg21s site pushes it with mov al / push ax; body stays empty, the DGROUP byte at 0x70 keeps the row blocked. shape only: 26 instructions, 0 call(s)',
         ),
         (
-            'procedure Proc15_01E7(A0, A1, A2: Word);',
+            'procedure Proc15_01E7(Amount: LongInt; Actor: Byte);',
             """procedure Proc15_01E7;
 begin
 end;""",

@@ -505,3 +505,14 @@ The complete near control is 155 bytes/54 instructions, shape F1 1.00,
 agree, preserving byte loop slots, unsigned tests, field offsets and bounds.
 Whole build and eight focused tests pass. Normal reachability and complete
 program behavior remain unverified; this is a source candidate.
+
+### SEG15 money argument widths
+
+`15:$01E7` reads Actor as Byte at BP+6 and Amount as a signed LongInt at
+BP+8/+A, then `retf 6`. Native `$05ED..$05F7` prepares that call with two
+Word pushes and a Byte load/push. A typed DCC forwarding control reproduces
+all ten preparation bytes. A separate witness has the identical formal
+stack-offset/width set and cleanup. No reconstructed source caller uses the
+old three-Word signature. The header now names those arguments; the body
+remains a stub and earns no function match. Whole build and nine focused
+contract tests pass. This independently confirms the other lane's hint.

@@ -15,7 +15,7 @@ procedure Proc15_0002(A0: Word);
 function Proc15_014C(A0: Byte): LongInt;
 procedure Proc15_0172(A0: LongInt; A1: Byte);
 function Proc15_0191(A0: Byte): LongInt;
-procedure Proc15_01E7(A0, A1, A2: Word);
+procedure Proc15_01E7(Amount: LongInt; Actor: Byte);
 procedure Proc15_0466(A0, A1, A2: Word);
 function Proc15_057A(A0: Byte): LongInt;
 function Proc15_05A0(A0: Byte): LongInt;

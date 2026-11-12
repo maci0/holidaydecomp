@@ -65,3 +65,21 @@ class Seg15ViewTest(unittest.TestCase):
                 self.assertNotRegex(interface, rf"\bprocedure {symbol}\b")
                 prefix = implementation[:implementation.index("procedure " + symbol)]
                 self.assertEqual(re.findall(r"\{\$F([+-])\}", prefix)[-1], "-")
+
+    @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "local reference required")
+    def test_scalar_signatures_keep_native_argument_widths(self):
+        import decompile
+        from capstone.x86_const import X86_OP_MEM, X86_REG_BP
+        native = decompile.Image(ROOT / "original/holiday.exe")
+        source = (ROOT / "src/main/SEG15.PAS").read_text()
+        cases = ((0x01E7, 639, "procedure Proc15_01E7(Amount: LongInt; Actor: Byte);",
+                  {(6, 1), (8, 2), (10, 2)}, 6),)
+        for start, size, declaration, expected, cleanup in cases:
+            with self.subTest(start=start):
+                self.assertIn(declaration, source)
+                body = list(decompile.engine().disasm(native.segments[15].at(start, size), start))
+                slots = {(o.mem.disp, o.size) for i in body for o in i.operands
+                         if o.type == X86_OP_MEM and o.mem.base == X86_REG_BP and o.mem.disp > 0}
+                self.assertEqual(slots, expected)
+                self.assertEqual(body[-1].mnemonic, "retf")
+                self.assertEqual(body[-1].operands[0].imm, cleanup)
