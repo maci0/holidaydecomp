@@ -166,3 +166,7 @@ Recovered source through the generator after complete native review; latest iden
 ## 2026-11-12 — write record buffer state and related procedures
 
 Recovered source through the generator after complete native review; latest identity `2:3EE7`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — release the three screen buffers and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:0765`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.

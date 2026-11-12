@@ -156,7 +156,12 @@ end;
 
 { ADDRESS: MAIN 0x00020765 }
 procedure Proc2_0765;
+type
+  PPointer2 = ^Pointer;
 begin
+  FreeMem(PPointer2(@MAP.Pad64F6[$C])^, $C8);
+  FreeMem(PPointer2(@MAP.Pad645A[$56])^, $A8);
+  FreeMem(PPointer2(@MAP.Pad645A[$5A])^, $7E);
 end;
 
 {$F-}
