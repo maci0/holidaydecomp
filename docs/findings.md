@@ -129,9 +129,9 @@ far cleanup. Next action: establish a source spelling with the same Pointer
 ABI and two-byte frame, keeping callers and field widths intact. No exact or
 relocation verdict is claimed.
 
-## 2026-11-12 - G04 remaining stub blockers
+## 2026-11-12 - G04 initial stub worklist
 
-**Observation:** reviewed native extents for the 90 initially empty bindings in AUKTION/SEG24. Nine are genuine no-op bodies (listed below); four simple bodies were recovered above. The remaining 77 candidates need the specific ABI/provider evidence below before a behaviorally complete body can be committed. No speculative calls or replacement dispatch objects were added. Extents come from the configured native discovery through `decompile.discover`/`procedure_body`; local review receipt: `.scratch/lane.json`. Same reference SHA-256 as the setter. These are source-reconstruction blockers, not claims that native semantics are unknowable.
+**Observation:** reviewed native extents for the 90 initially empty bindings in AUKTION/SEG24. Nine are genuine no-op bodies (listed below); four simple bodies were recovered above. The remaining 77 entries below are routine analysis work, not accepted blockers. Their initial blocker classification was rejected on review; a true blocker requires examining the callee itself and identifying the specific unresolved signature fact. No speculative calls or replacement dispatch objects were added. Extents come from the configured native discovery through `decompile.discover`/`procedure_body`; local review receipt: `.scratch/lane.json`. Same reference SHA-256 as the setter. The table records the initial worklist only; later entries supersede it as procedures are recovered.
 
 The nine existing no-ops are `5:0x3e3a`, `5:0x3e41`, `24:0x00b3`, `24:0x0116`, `24:0x0552`, `24:0x0725`, `24:0x191b`, `24:0x1922`, `24:0x1929`. They contain only frame entry/exit and far cleanup (8 bytes for 0116, 4 for the others). 3e41 has six physical bytes and a zero-filled instruction tail. No additional behavior belongs in those bodies; their empty source is retained. No new per-function verdict is assigned.
 
@@ -218,3 +218,29 @@ For indirect-dispatch rows, the existing object model inserts an implicit Self a
 | `24:0x1c1b` | 166 | Explicit-argument dispatch ABI: `lcall [di + 0x18]`, `lcall [di + 0x14]`. Resolve near table entry and receiver layout. |
 
 Validation limitation: no runtime gameplay check was performed. No native bytes, assets or scratch probes are tracked. Native no-op inspection and the blockers above earn no EXACT/RELOC verdicts.
+
+## 2026-11-12 - rectangle bitmap transfer, 24:011d
+
+**Candidate, measured:** complete native extent 100 bytes, 36 instructions.
+NE chain resolution binds the four calls to 27:0e60 (TImage.Canvas),
+28:1f2e (TCanvas.Handle, twice), and 28:56ac (TBitmap.Canvas). Read each
+callee's bytes: e60 checks Picture.Graphic then acquires bitmap Canvas;
+56ac lazily creates its Canvas field at +12; 1f2e invokes RequiredState then
+returns its word Handle at +4. The native import fixup at 24:0179 is
+module 7 GDI, ordinal 34 (BitBlt); the same import chain covers later blits.
+
+`Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24)` follows
+the far address at bp+e, dereferences the bitmap-reference address at bp+a,
+and reads the rectangle at bp+6. This replaces six placeholder Words without
+changing retf12 cleanup. No source callers used the old declaration.
+The source uses stock VCL methods and WinProcs.BitBlt, with SRCCOPY $00CC0020;
+no unresolved local callee is introduced. Exact operand positions retain the
+native rectangle order, including source coordinates from +2 and +0.
+
+`uv run --frozen python tools/byte_match.py --target 24:0x011d --source
+.scratch/probe011d.pas --tag g04-011d --call 'Run(nil,B,R);'`: complete
+100-byte candidate, 36/36 normalized instructions, shape F1 1.00, raw prefix
+10/100. The excluded differences are call operands in the isolated build;
+this is not raw equality. Whole build succeeds and still differs from the
+reference. Fifteen patch-generator tests pass; metadata records a candidate,
+not EXACT. Same reference SHA-256 as the preceding receipts.

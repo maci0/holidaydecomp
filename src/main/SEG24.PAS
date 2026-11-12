@@ -130,7 +130,7 @@ procedure Proc24_00B3(A0, A1: Word);
 procedure Proc24_00BA(A0, A1, A2, A3: Word);
 procedure Proc24_00E4(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc24_0116(A0, A1, A2, A3: Word);
-procedure Proc24_011D(A0, A1, A2, A3, A4, A5: Word);
+procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
 procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
 procedure Proc24_01DC(A0, A1, A2, A3: Word);
 procedure Proc24_02A2(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
@@ -181,6 +181,7 @@ var
 
 implementation
 
+uses WinProcs;
 
 function T74CA.M6F58: Byte;
 begin
@@ -354,8 +355,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0018011d }
-procedure Proc24_011D;
+procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
+var Dest, Src: Word;
 begin
+  Dest := TImage(A0).Canvas.Handle;
+  Src := A1.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Height, R.Width,
+    Src, R.Top, R.Left, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00180181 }

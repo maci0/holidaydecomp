@@ -19630,9 +19630,14 @@ end;""",
             'shape only: 4 instructions, 0 call(s), pops 4 word(s)',
         ),
         (
-            'procedure Proc24_011D(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_011D;
+            'procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);',
+            """procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
+var Dest, Src: Word;
 begin
+  Dest := TImage(A0).Canvas.Handle;
+  Src := A1.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Height, R.Width,
+    Src, R.Top, R.Left, $00CC0020);
 end;""",
             'shape only: 36 instructions, 5 call(s), pops 6 word(s)',
         ),
@@ -21012,6 +21017,8 @@ def main() -> int:
         # only: round 713 step-1 measured that these edges cost nothing (round 665 rule).
         if index == 23 and "DataVal" not in sibling:
             sibling.append("DataVal")
+        if index == 24 and "WinProcs" not in sibling:
+            sibling.append("WinProcs")
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
         if index == 20 and "MAP" not in sibling:
