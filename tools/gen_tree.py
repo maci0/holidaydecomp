@@ -2245,11 +2245,9 @@ end;""",
             'shape only: 209 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc3_10A9(A0, A1: Word);',
-            """procedure Proc3_10A9;
-begin
-end;""",
-            'shape only: 97 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_10A9(var Obj: TBuildHit3);',
+            'procedure Proc3_10A9;\ntype\n  TRow20_3 = packed record\n    Pad00: array[0..13] of Byte;\n    W0E: Word;\n    Pad10: array[0..3] of Byte;\n  end;\n  { shortcut: stride view only; recover the loader count before scanning the bank. }\n  TRows20_3 = array[0..0] of TRow20_3;\n  PRows20_3 = ^TRows20_3;\nvar\n  Src, Dest: Word;\n  Selected: Integer absolute MAP.Pad6058;\n  Bank: PRows20_3 absolute MAP.G7372;\nbegin\n  if Bank^[Selected].W0E = 0 then\n    Src := Graphics.TBitmap(Obj.F188[1]).Canvas.Handle\n  else\n    Src := Graphics.TBitmap(Obj.F188[0]).Canvas.Handle;\n  Dest := Obj.F17C.Canvas.Handle;\n  WinProcs.BitBlt(Dest,\n    Obj.F1FA^[Obj.F1EC, 9].W0,\n    Obj.F1FA^[Obj.F1EC, 9].W2,\n    Obj.F1FA^[Obj.F1EC, 9].W4 - Obj.F1FA^[Obj.F1EC, 9].W0 + 1,\n    Obj.F1FA^[Obj.F1EC, 9].W6 - Obj.F1FA^[Obj.F1EC, 9].W2 + 1,\n    Src, 0, 0, $00CC0020);\nend;',
+            'native 3:10a9: signed index6058 into bank7372 stride20, word0e selects bitmap18c ifzero else188; inclusive hit-cell9 copy to image17c; frame4 cleanup4; complete293-byte extent; bank count remains loader-owned',
         ),
         (
             'procedure Proc3_11CE(A0: ShortInt; var Obj: TBuildHit3);',

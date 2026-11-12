@@ -54,7 +54,7 @@ procedure Proc3_0461(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_04E7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc3_080F(A0, A1: Word);
 procedure Proc3_0E4D(A0, A1: Word);
-procedure Proc3_10A9(A0, A1: Word);
+procedure Proc3_10A9(var Obj: TBuildHit3);
 procedure Proc3_11CE(A0: ShortInt; var Obj: TBuildHit3);
 procedure Proc3_1374(var Obj: TBuildHit3);
 procedure Proc3_1468(X0, Y0, X1, Y1: Integer; var Obj: TBuildHit3);
@@ -169,7 +169,31 @@ end;
 
 { ADDRESS: MAIN 0x000310a9 }
 procedure Proc3_10A9;
+type
+  TRow20_3 = packed record
+    Pad00: array[0..13] of Byte;
+    W0E: Word;
+    Pad10: array[0..3] of Byte;
+  end;
+  { shortcut: stride view only; recover the loader count before scanning the bank. }
+  TRows20_3 = array[0..0] of TRow20_3;
+  PRows20_3 = ^TRows20_3;
+var
+  Src, Dest: Word;
+  Selected: Integer absolute MAP.Pad6058;
+  Bank: PRows20_3 absolute MAP.G7372;
 begin
+  if Bank^[Selected].W0E = 0 then
+    Src := Graphics.TBitmap(Obj.F188[1]).Canvas.Handle
+  else
+    Src := Graphics.TBitmap(Obj.F188[0]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 9].W0,
+    Obj.F1FA^[Obj.F1EC, 9].W2,
+    Obj.F1FA^[Obj.F1EC, 9].W4 - Obj.F1FA^[Obj.F1EC, 9].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 9].W6 - Obj.F1FA^[Obj.F1EC, 9].W2 + 1,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x000311ce }

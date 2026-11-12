@@ -1696,3 +1696,32 @@ the stronger operand/body checks. Receipts: `.scratch/4b29-native.asm`,
 `.scratch/overview-storage-proof.asm`, `.scratch/4b29-build.log`,
 `.scratch/4b29-test.log`, `.scratch/4b29-byte-match.log`. Final placement,
 raw equality and runtime resource teardown remain unverified.
+
+## Record-selected build-menu bitmap, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x10a9`,
+293 bytes, multiplies the signed index at 6058 by twenty, reads the word
+at record offset 0e through pointer 7372, and selects existing bitmap 18c
+for zero or 188 otherwise. It copies the inclusive hit-cell-9 rectangle
+to image 17c with source (0,0) and SRCCOPY. Two word locals and four-byte
+cleanup are preserved. No generated callers currently need updating.
+
+The index is an Integer view of the existing two-byte MAP.Pad6058 owner;
+the bank is a typed view of the existing four-byte MAP.G7372 owner. The
+record view has the observed twenty-byte stride and leaves other fields
+opaque. Its zero-based single-element array is explicitly an unchecked
+stride view, not a bank-count or allocation claim. The loader's runtime
+count remains unverified; this procedure reads one selected record and
+does not scan the bank. No initialized values or storage were added.
+
+All 261 bytes outside seven call operands and two global displacements
+agree. The regression asserts native Canvas/Handle identities, captures
+both named owner addresses independently, and requires the compiled global
+operands to match those owners. The index owner must also begin exactly
+two bytes after the separately checked W6056 address. Every stride, field,
+branch and geometry byte remains unmasked.
+
+Full build and expanded actual-body regression pass (1.988s). Receipts:
+`.scratch/3-10A9.asm`, `.scratch/10a9-build.log`,
+`.scratch/10a9-test.log`. Full bank extent, final placement and runtime
+rendering remain unverified.
