@@ -41,9 +41,6 @@ type
   end;
   POuter2 = ^TOuter2;
   TCell8 = packed record W0, W1, W2, W3: Word; end;
-  TRec176 = packed record Pad00: array[0..$67] of Byte; W68, W6A, W6C: Integer; end;
-  TArr176 = array[0..255] of TRec176;
-  PArr176 = ^TArr176;
   TGrid8 = array[0..255, 0..21] of TCell8;
   PGrid8 = ^TGrid8;
   TTab8 = array[16..255] of TCell8;
@@ -260,7 +257,7 @@ procedure Proc23_2421(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_257F(A0, A1, A2: Integer; var Obj: TOver23);
 procedure Proc23_25A8(Value: Integer; var Obj: TOver23);
-function Proc23_25CB(A0: POver23): LongInt;
+function Proc23_25CB(var Obj: TOver23): LongInt;
 function Proc23_26A8(Value: LongInt; var Obj: TOver23): LongInt;
 procedure Proc23_2785(var Obj: TOver23);
 procedure Proc23_281C(var Obj: TOver23);
@@ -1156,15 +1153,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001725cb }
-function Proc23_25CB(A0: POver23): LongInt;
+function Proc23_25CB(var Obj: TOver23): LongInt;
 var
   L1, L2, L3, L4, L5, Q: LongInt;
 begin
-  L1 := A0^.F1C8;
-  L2 := A0^.F1C6;
-  L3 := A0^.F1CA;
+  L1 := Obj.F1C8;
+  L2 := Obj.F1C6;
+  L3 := Obj.F1CA;
   L4 := 16;
-  L5 := PArr176(A0^.F20E)^[A0^.F213].W6C - PArr176(A0^.F20E)^[A0^.F213].W68 + 1;
+  L5 := Integer(Obj.F20E^[Obj.F213, 13].W2) - Integer(Obj.F20E^[Obj.F213, 13].W0) + 1;
   Q := ((L3 - L1) * (L5 - L4) + (L2 - L1) * L4) div (L2 - L1);
   Proc23_25CB := Q;
 end;
@@ -1189,8 +1186,8 @@ var Src, Dest: Word;
 begin
   Src := TBitmap(PPtr23(@MAP.Pad5FE4[$32])^).Canvas.Handle;
   Dest := TImage(Obj.F188).Canvas.Handle;
-  WinProcs.BitBlt(Dest, Word(Proc23_25CB(@Obj)), 0, $14, $10, Src, 0, 0, $008800C6);
-  WinProcs.BitBlt(Dest, Word(Proc23_25CB(@Obj)), 0, $14, $10, Src, $14, 0, $00660046);
+  WinProcs.BitBlt(Dest, Word(Proc23_25CB(Obj)), 0, $14, $10, Src, 0, 0, $008800C6);
+  WinProcs.BitBlt(Dest, Word(Proc23_25CB(Obj)), 0, $14, $10, Src, $14, 0, $00660046);
   TImage(Obj.F188).Refresh;
 end;
 
@@ -1893,13 +1890,13 @@ begin
   end
   else if Proc23_02E9(X, Y, $0D, Self) <> 0 then
   begin
-    if X < Proc23_25CB(POver23(Self)) then
+    if X < Proc23_25CB(POver23(Self)^) then
     begin
       Proc23_2869(-$1E, POver23(Self)^);
       Proc20_30B6(9);
       Proc23_293E(2, Self);
     end
-    else if X > Proc23_25CB(POver23(Self)) + 15 then
+    else if X > Proc23_25CB(POver23(Self)^) + 15 then
     begin
       Proc23_2869($1E, POver23(Self)^);
       Proc20_30B6(9);
@@ -1907,7 +1904,7 @@ begin
     end
     else
     begin
-      POver23(Self)^.F1BC := X - Proc23_25CB(POver23(Self));
+      POver23(Self)^.F1BC := X - Proc23_25CB(POver23(Self)^);
       Proc20_30B6(9);
       POver23(Self)^.F19A := $0D;
     end;

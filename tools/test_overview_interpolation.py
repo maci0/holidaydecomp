@@ -1,4 +1,4 @@
-"""Keep complete vertical scroll bodies equal outside runtime call operands."""
+"""Keep complete scroll and drag bodies equal outside their explicit bindings."""
 
 import shutil
 import tomllib
@@ -20,6 +20,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
         cases = (("Proc23_1E96", 0x1E96, 188), ("Proc23_1F52", 0x1F52, 188),
                  ("Proc23_26A8", 0x26A8, 221),
+                 ("Proc23_25CB", 0x25CB, 221),
                  ("TUebersichtsmap2.NSScrollbildMouseMove", 0x2421, 128),
                  ("TUebersichtsmap2.UeberschriftbildMouseMove", 0x3C9B, 144))
         bodies = []
@@ -64,7 +65,8 @@ class OverviewInterpolationTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses BMATCHU; begin\nProc23_1E96(ProbeObj);\n"
                            "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
-                           "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProc23_26A8(0,ProbeObj);\nend.\n")
+                           "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProc23_26A8(0,ProbeObj);\n"
+                           "Proc23_25CB(ProbeObj);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]
@@ -74,7 +76,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             with self.subTest(name=name):
                 native = original.segments[23].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
-                self.assertEqual(len(calls), {0x1E96: 3, 0x1F52: 3, 0x26A8: 3, 0x2421: 2, 0x3C9B: 7}[offset])
+                self.assertEqual(len(calls), {0x1E96: 3, 0x1F52: 3, 0x26A8: 3, 0x25CB: 3, 0x2421: 2, 0x3C9B: 7}[offset])
                 excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
                 globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54FC, 0x54FE)]
                 excluded |= {j for i in globals_ for j in range(i.address + i.disp_offset,
@@ -87,7 +89,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                     if all(a == b for i, (a, b) in enumerate(zip(actual, native)) if i not in excluded):
                         matches.append(function)
                 self.assertEqual(len(matches), 1)
-                if offset == 0x26A8:
+                if offset in (0x26A8, 0x25CB):
                     targets = decompile.internal_call_address_targets(image)
                     cpu_deltas = set()
                     for call, (entry, length) in zip(calls, ((0x14A4, 61), (0x14A4, 61), (0x14E1, 166)), strict=True):

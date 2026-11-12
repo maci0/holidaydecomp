@@ -909,3 +909,27 @@ Receipts: `.scratch/26a8-proof.log`, `.scratch/26a8-generated-test.log`,
 `.scratch/26a8-build.log`, `.scratch/native-math-runtime.asm`.
 Reference hash is unchanged. Final placement, geometry allocation extent and
 the nested division-error provider remain unverified.
+
+## Horizontal forward mapper and obsolete view, 2026-11-12
+
+**Reproduced (complete body outside runtime calls):** native `23:0x25cb`,
+221 bytes, maps signed F1CA between F1C8/F1C6 into the same rectangle-width
+interval used by the inverse. It now takes a typed-var receiver and uses
+canonical TGrid8 cell 13, signed W0/W2, preserving the native b0 row stride,
+16-bit width arithmetic, six LongInt locals, formula order and far cleanup.
+All five local calls were changed from pointer expressions to receiver views.
+No other generated units call this function.
+
+Both horizontal mappers now use the existing correct grid type, so the unused
+TRec176/TArr176/PArr176 view (actually 110 bytes per row) was removed. No
+allocation, data contents or object layout changed. The original grid's full
+allocation bound remains separate from the observed row stride.
+
+All 209 bytes outside three runtime-call operands agree. The actual runtime
+multiplication/division comparisons described in the preceding entry now run
+for both horizontal directions, including common CPU-cell rebasing. The
+combined actual-body regression passes (2.285s); full build and caller/source
+checks pass. Receipts: `.scratch/25cb-generated-test.log`,
+`.scratch/25cb-build.log`, `.scratch/25cb-native-direct.asm`.
+Reference hash is unchanged. Final placement and the nested error provider
+remain unverified; no raw linked equality is claimed.
