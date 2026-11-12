@@ -1739,9 +1739,21 @@ end;""",
             'shape only: 54 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc2_14C1(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc2_14C1;
+            'function Proc2_14C1(A0, A1, A2, A3: Word; var A4): Boolean;',
+            """function Proc2_14C1;
+type TNativeBool2=function(A0,A1,A2,A3:Word;var A4):Boolean;
+ TBoolView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TNativeBool2);end;
+{ shortcut: use the reviewed return ABI until SEG24.Proc24_0958 is typed. }
+var NativeCall:TBoolView2;
 begin
+ NativeCall.Address:=@SEG24.Proc24_0958;
+ if NativeCall.Invoke(A0,A1,A2,A3,A4)then
+ begin
+  SOUND.Proc20_30B6(8);
+  Proc2_14C1:=True;
+ end
+ else Proc2_14C1:=False;
 end;""",
             'shape only: 19 instructions, 2 call(s), pops 6 word(s)',
         ),
