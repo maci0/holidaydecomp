@@ -215,7 +215,7 @@ procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 procedure Proc7_1EE0(A0: Pointer);
 procedure Proc7_1F69(A0, A1: Word);
 procedure Proc7_2302(A0: TForm);
-procedure Proc7_24D6(A0: ShortInt; var A1: TObj7);
+procedure Proc7_24D6(Action: ShortInt; var A1: TObj7);
 procedure Proc7_2742(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_27B4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_284B(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -812,8 +812,117 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000724d6 }
-procedure Proc7_24D6;
+procedure Proc7_24D6(Action: ShortInt; var A1: TObj7);
+type
+  PNode7 = ^TNode7;
+  TNode7 = packed record
+    Kind: Byte;
+    Pad1: array[0..1] of Byte;
+    X, Y: Word;
+    Pad7: array[0..$A] of Byte;
+    ValueA, ValueB: LongInt;
+  end;
+  TFarNode7 = packed record
+    case Byte of
+      0: (Ptr: PNode7);
+      1: (Lo, Hi: Word);
+  end;
+  TActionView7 = packed record
+    Pad0: array[0..$1A0] of Byte;
+    Kind: Byte;
+    Pad1A2: array[0..$F] of Byte;
+    Other, Node: TFarNode7;
+  end;
+  TRule7 = packed record
+    Pad0: array[0..9] of Byte;
+    Category: Word;
+    PadC: array[0..7] of Byte;
+  end;
+  TRules7 = array[0..255] of TRule7;
+  PRules7 = ^TRules7;
+  TClassTable7 = packed record
+    Pad0: array[0..$72] of Byte;
+    Classes: array[0..22] of Byte;
+  end;
+  TGate7 = packed record
+    Pad0: array[0..$1DF] of Byte;
+    Pending: LongInt;
+  end;
+  PGate7 = ^TGate7;
+  PPGate7 = ^PGate7;
+var
+  Unused: array[0..7] of Byte;
+  View: TActionView7 absolute A1;
+  Classes: TClassTable7 absolute DataVal.PadData1200_0000;
 begin
+  case Action of
+    0:
+      begin
+        DATEN.Proc2_1931(View.Node.Hi, View.Node.Lo, 1);
+        Proc7_1B92(A1);
+      end;
+    1:
+      begin
+        if Classes.Classes[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
+          with View.Node.Ptr^ do ValueA := DATEN.Proc2_1E05(ValueA)
+        else
+          with View.Node.Ptr^ do ValueB := DATEN.Proc2_1C86(ValueB);
+        Proc7_1B92(A1);
+      end;
+    2:
+      begin
+        if Classes.Classes[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
+          with View.Node.Ptr^ do ValueA := DATEN.Proc2_1D62(ValueA)
+        else
+          with View.Node.Ptr^ do
+          begin
+            { Preserve the LongInt result and the compiler's native with temporary. }
+            asm
+              mov word ptr [bp-$C], di
+              mov word ptr [bp-$A], es
+              push word ptr es:[di+$18]
+              push word ptr es:[di+$16]
+              mov al, es:[di]
+              push ax
+              call DATEN.Proc2_1AE2
+              les di, dword ptr [bp-$C]
+              mov es:[di+$16], ax
+              mov es:[di+$18], dx
+            end;
+          end;
+        Proc7_1B92(A1);
+      end;
+    4:
+      begin
+        with View.Node.Ptr^ do
+          if PPGate7(@MAP.Pad6536)^^.Pending = 0 then
+          begin
+            if GFX.PRecE16(G736E)^[View.Kind].A <= 10 then
+              DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].C * 2, 0, Y, X)
+            else
+              DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].A div 4, 0, Y, X);
+            Proc7_1B92(A1);
+          end;
+      end;
+    3:
+      begin
+        DATEN.Proc2_19F1(View.Other.Hi, View.Other.Lo, 1);
+        Proc7_1B92(A1);
+      end;
+    5: Proc7_1EE0(@A1);
+    6: Proc7_1EE0(@A1);
+    7: A1.SetFlag;
+    8:
+      begin
+        Proc7_1EE0(@A1);
+        asm
+          les di, dword ptr MAP.G6FB4
+          push es
+          push di
+          call MENU.Proc16_0EA8
+        end;
+      end;
+  end;
 end;
 
 procedure Proc7_2742;

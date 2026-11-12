@@ -2169,3 +2169,37 @@ ADD encoding bytes in the two bridges, plus all transfer sizes/order, fixed
 view offsets, full block-I/O control104 and cursor retf8. Whole build succeeds
 and differs; all 58 focused checks pass. Shared cursor deserialization remains
 incomplete; no complete byte match or linked/stored EXACT claim is made.
+
+## 2026-11-13: infobox action dispatch 7:24D6
+
+Native 7:0x24D6 (620 bytes, same reference hash/profile) dispatches nine signed
+byte actions for the infobox. It forwards the selected pointer and actor one
+to buy/sell helpers, adjusts the selected node's LongInt price through three
+existing ladders or DATEN:1AE2, queues cost action nine while the existing
+6536 gate is zero, redraws, closes, sets the existing object flag, or opens
+the menu. The native case table fixes body order zero/one/two/four/three/five/
+six/seven/eight. Cost action nine uses twice cost-table +8 when signed cost
++0 is at most ten, otherwise cost +0 divided by four. Coordinates, pending
+field offset +1E0 and call order are retained.
+
+Local views describe selected pointers +1B2/+1B6, kind +1A1, node kind/coords
+and LongInts +12/+16, without changing the form or TObj7 layout. The class
+lookup at 1341 is a view at +73 of the same DataVal span ending at Set1358
+used by the recovered map-name helper, cross-checked against code rather
+than encoded DGROUP contents. That span still requires rebinding when its
+owner is regenerated. Eight unused native frame bytes remain explicit.
+DATEN:1AE2's scalar procedure declaration hides its AX:DX return: the local
+bridge preserves its native LongInt/Byte pushes and explicitly initializes
+the compiler's shared with temporary at BP-C before restoring the node and
+storing the result. MENU's pointer argument uses an equivalent local bridge.
+
+Complete native DATEN buy192/sell241/increase420/queue112 bodies establish
+pointer, byte, return-register and pop contracts. The menu655 entry/exit
+establishes a far receiver and retf4; no menu-provider recovery is claimed.
+The isolated control measures 202/202 instructions, F1 1.00 and 620 bytes,
+no raw occurrence. `.scratch/check24d6.py` verifies all non-address bytes,
+five consistent roots, twenty call bindings, all nine case-table targets,
+three complete price-ladder providers, multiply61/division46 controls and
+callee pop counts. Whole build succeeds and differs; all 58 focused checks
+pass. Import audit remains 225/241, no extras and the same sixteen missing.
+Shared action/UI providers remain incomplete; no linked/stored EXACT claim.

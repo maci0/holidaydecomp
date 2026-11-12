@@ -393,3 +393,12 @@ feedback (557 bytes outside addresses). Native allocations, packed node/queue
 fields, signed arithmetic, case tables and callee contracts are checked.
 Builds and all 58 focused checks pass; full133 retains eight baseline failures
 and one skip. Shared providers remain incomplete; no linked verdict claimed.
+
+## 2026-11-13 - recover construction streams and infobox actions
+
+Recovered construction save/load streams (620 bytes each, four equivalent
+ADD bytes differ in each) and infobox actions (620 bytes outside addresses).
+Buffer ownership views, twenty-four transfer counts/order, cursor I/O,
+price ladders and complete case-table targets are checked. Builds and all
+58 focused checks pass; main imports remain225/241 with no extras. Shared
+providers and DataVal span rebinding still limit integration.
