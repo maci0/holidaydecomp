@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
+        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x5212, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -48,6 +48,32 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_expiry_loop_preserves_nodes_viewport_and_resolved_far_identities(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        records = read_segment_fixups(native.data,native.native.segment_records[1],native.segments[1].data)
+        for site,segment in ((0x52E7,8),(0x52F2,16)):
+            self.assertEqual((records[site].source,records[site].flags&3,records[site].target1),(2,0,segment))
+        self.assertEqual(native.segments[7].data[0x1EE0+48:0x1EE0+51],bytes.fromhex('ca0400'))
+        self.assertEqual(native.segments[15].data[0x203D+312:0x203D+315],bytes.fromhex('ca0400'))
+        declaration = 'procedure Proc1_5212(A0:Word);'
+        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[1] if decl==declaration)
+        source = ROOT/'.scratch/g10-expiry-loop-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
+                          'procedure Proc7_1EE0(A0:Pointer);\nprocedure Proc15_203D(A0,A1:Word);\nimplementation\n'
+                          'var Sel10Board:Pointer;Gap54F6:array[0..$1105]of Byte;P65FC:Pointer;\n'
+                          'Gap6600:array[0..$907]of Byte;W6F08,W6F0A,Anchor:Word;\n'
+                          'procedure Proc7_1EE0(A0:Pointer);begin end;\n'
+                          'procedure Proc15_203D(A0,A1:Word);begin end;\n{$F-}\n'+
+                          body.replace('KOMPASS.','').replace('SEG15.','')+'\n{$F+}\n'
+                          'procedure Run;begin Proc1_5212(0);Anchor:=Ofs(W6F08);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-expiry-loop-test','Run;','-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native,probes,0x5212,245,(0x54F2,0x65FC,0x6F08,0x6F0A),0x6F08)
+        for path in probes:
+            self.assertEqual(len(self.body_matches(native,decompile.Image(path),1,0x5212,245)),1)
 
     def test_menu_axis_gate_preserves_boolean_cases_and_all_global_operands(self):
         native = decompile.Image(ROOT/'original/holiday.exe')

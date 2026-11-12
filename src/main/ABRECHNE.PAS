@@ -934,8 +934,54 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00015212 }
-procedure Proc1_5212;
+procedure Proc1_5212(A0:Word);
+type
+  PNode1=^TNode1;
+  TNode1=packed record
+    Pad0:Byte;
+    X,Y,Count:Integer;
+    Kind,Owner:Byte;
+    Next:PNode1;
+  end;
+  TNodePointer1=packed record
+    case Boolean of
+      False:(Value:PNode1);
+      True:(LowWord,HighWord:Word);
+  end;
+  TViewport1=packed record
+    Pad0:array[0..$1E1]of Byte;
+    X,Y:Integer;
+    Active:Byte;
+  end;
+  PViewport1=^TViewport1;
+  TDesc1=packed record
+    Pad0:array[0..5]of Byte;
+    Width,Height:Integer;
+    PadA:array[0..5]of Byte;
+  end;
+  TDescs1=array[0..0]of TDesc1;
+  PDescs1=^TDescs1;
+var
+  Current,Following:TNodePointer1;
+  Root:PNode1 absolute W6F08;
 begin
+  Current.Value:=Root;
+  while Current.Value<>nil do
+  begin
+    Following.Value:=Current.Value^.Next;
+    Current.Value^.Count:=Current.Value^.Count-1;
+    if Current.Value^.Count<=0 then
+    begin
+      if (PViewport1(P65FC)^.Active<>0) and
+        (Current.Value^.X<=PViewport1(P65FC)^.X) and
+        (Current.Value^.Y<=PViewport1(P65FC)^.Y) and
+        (PDescs1(Sel10Board)^[Current.Value^.Kind].Width+Current.Value^.X>PViewport1(P65FC)^.X) and
+        (PDescs1(Sel10Board)^[Current.Value^.Kind].Height+Current.Value^.Y>PViewport1(P65FC)^.Y) then
+        KOMPASS.Proc7_1EE0(@PViewport1(P65FC)^);
+      SEG15.Proc15_203D(Current.HighWord,Current.LowWord);
+    end;
+    Current.Value:=Following.Value;
+  end;
 end;
 {$F+}
 

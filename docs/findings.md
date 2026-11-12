@@ -1589,3 +1589,25 @@ binds the native-derived178-byte provider; all four Map0 references in
 that provider are separately anchored. The complete66-byte range helper
 is literal. Return-convention checks and whole build pass; no raw linked
 match or managed byte verdict is claimed.
+
+## 2026-11-13: expiry traversal at 1:5212
+
+Recovered the245-byte near procedure with an unused two-byte static-link
+slot, two far-pointer locals and signed count/viewport comparisons. Save
+the next node before callbacks, decrement its count, dismiss an overlapping
+active viewport and call the actual node removal provider. The13-byte
+node view describes accessed fields, not an allocation-size claim. The
+descriptor view preserves16-byte stride without asserting a table extent.
+
+Expanded native selector fixups at52E7/52F2 identify KOMPASS7:1EE0 and
+SEG15:203D. Their own51/315-byte bodies and retf4 establish pointer and
+two-word physical contracts. These are far providers, not nested entries
+inside the large accounting procedure; interpreting their offsets without
+the selector relocations would be wrong. Existing declarations suffice.
+
+Both fresh contexts check all245 bytes outside ten DS operand sites and
+two direct far-call operands. Every DS site is anchored to6F08, covering
+the descriptor root54F2, viewport65FC and both node-root words. All node,
+viewport, descriptor and BP offsets remain literal. CLI measures75/75
+instructions, F1 1.00; calling-convention checks and whole build pass.
+No raw linked match or managed byte verdict is claimed.
