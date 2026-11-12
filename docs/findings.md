@@ -334,3 +334,23 @@ unique DS operands relative to a compiled G4C96 anchor; loop branches,
 null gates, coordinates, strides, Next offsets, stack slots and cleanup are
 compared literally. The full build succeeds; no managed byte verdict is
 assigned. Next: establish genuine linkage and original global placement.
+
+## 2026-11-12: signed byte-difference product at 1:0660
+
+**Candidate, complete 86 bytes.** Two Byte parameters occupy the original
+four stack bytes. The result is a LongInt: multiply the 16-byte-stride
+factor at G736E indexed by the first byte by `(127 - secondByte)` and the
+LongInt at DS:$64C2, then divide by 1000. The subtraction is a signed Integer
+before widening; values above 127 therefore preserve the native negative
+result. The rate aliases the first four bytes of existing MAP.Pad64C2;
+05D9 uses the following four bytes instead. No new storage is allocated.
+No source callers needed changes.
+
+Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+--target 1:0x0660 --source .scratch/0660.pas --tag g10-0660 --call 'Run;'`
+gives 29/29 shapes, 86-byte procedure, F1 1.00, zero raw exact occurrences.
+The full retained-probe regression excludes three DS operands and three
+runtime calls, checks global deltas against a compiled G736E anchor, and
+compares the signed widening, constants 127/1000, field stride, argument
+slots and far cleanup literally. Full build succeeds. Next: verify genuine
+linkage and raw operands before any byte verdict.

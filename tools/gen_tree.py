@@ -1139,11 +1139,21 @@ end;""",
             'shape only: 18 instructions, 2 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc1_0660(A0, A1: Word);',
-            """procedure Proc1_0660;
+            'function Proc1_0660(A0, A1: Byte): LongInt;',
+            """function Proc1_0660(A0, A1: Byte): LongInt;
+type
+  TFactor1 = packed record
+    Value: LongInt;
+    Pad: array[4..15] of Byte;
+  end;
+  TFactors1 = array[0..255] of TFactor1;
+  PFactors1 = ^TFactors1;
+var
+  Rate: LongInt absolute Pad64C2;
 begin
+  Proc1_0660 := (PFactors1(G736E)^[A0].Value * ((127 - Integer(A1)) * Rate)) div 1000;
 end;""",
-            'shape only: 29 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 1:0660: Byte factor index and Byte subtractand; signed Integer 127-A1 times LongInt DS64c2 times stride16 factor G736e[A0], divided by1000; full 86-byte probe agrees outside three DS operands and three runtime calls, global deltas checked against G736e; far ret4',
         ),
         (
             'function Proc1_06B6(A0, A1: LongInt): Byte;',

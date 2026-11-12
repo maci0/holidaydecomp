@@ -132,6 +132,22 @@ class LaneBodiesTest(unittest.TestCase):
                   0x5514, 0x6F08, 0x6F0A, 0x6F10, 0x6F12, 0x6F14, 0x6F16, 0x736E)
         self.assert_anchor_fields(native, probes, 0xB0B, 355, fields, 0x4C96)
 
+    def test_signed_byte_difference_product_preserves_operands(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'function Proc1_0660(A0, A1: Byte): LongInt;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-byte-difference-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nimplementation\nvar Pad64C2: array[0..23] of Byte;\n'
+                          'Gap64DA: array[0..$E93] of Byte; G736E: Pointer; Anchor: Word;\n' + body +
+                          '\nprocedure Run;\nvar N: LongInt;\n'
+                          'begin N := Proc1_0660(1, 2); Anchor := Ofs(G736E); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-byte-difference-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x660, 86, (0x64C2, 0x64C4, 0x736E), 0x736E)
+
     def clamp_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)

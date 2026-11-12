@@ -24,7 +24,7 @@ type
   PBoard1 = ^TBoard1;
 function Proc1_05D9(A0: Byte): LongInt;
 procedure Proc1_062C;
-procedure Proc1_0660(A0, A1: Word);
+function Proc1_0660(A0, A1: Byte): LongInt;
 function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
 function Proc1_0829(A0: Byte): LongInt;
 function Proc1_0907(A0: LongInt; A1: ShortInt): Byte;
@@ -120,8 +120,18 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00010660 }
-procedure Proc1_0660;
+function Proc1_0660(A0, A1: Byte): LongInt;
+type
+  TFactor1 = packed record
+    Value: LongInt;
+    Pad: array[4..15] of Byte;
+  end;
+  TFactors1 = array[0..255] of TFactor1;
+  PFactors1 = ^TFactors1;
+var
+  Rate: LongInt absolute Pad64C2;
 begin
+  Proc1_0660 := (PFactors1(G736E)^[A0].Value * ((127 - Integer(A1)) * Rate)) div 1000;
 end;
 
 {$F-}
