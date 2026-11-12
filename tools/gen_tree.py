@@ -2357,11 +2357,9 @@ end;""",
             'native 3:2265: push 4, les parameter at bp+6, far call 3:11ce, retf 4; complete 19-byte forwarder; linked operands remain unverified',
         ),
         (
-            'procedure Proc3_2278(A0, A1: Word);',
-            """procedure Proc3_2278;
-begin
-end;""",
-            'shape only: 80 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_2278(var Obj: TBuildHit3);',
+            'procedure Proc3_2278;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(Obj.F188[8]).Canvas.Handle;\n  Dest := Obj.F17C.Canvas.Handle;\n  WinProcs.BitBlt(Dest,\n    Obj.F1FA^[Obj.F1EC, 6].W0,\n    Obj.F1FA^[Obj.F1EC, 6].W2,\n    Obj.F1FA^[Obj.F1EC, 6].W4 - Obj.F1FA^[Obj.F1EC, 6].W0 + 1,\n    Obj.F1FA^[Obj.F1EC, 6].W6 - Obj.F1FA^[Obj.F1EC, 6].W2 + 1,\n    Src, 0, 0, $00CC0020);\nend;',
+            'native 3:2278: bitmap1a8 is existing F188[8], image17c destination, inclusive hit-cell6 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete244-byte extent',
         ),
         (
             'procedure Proc3_236C(var A0);',

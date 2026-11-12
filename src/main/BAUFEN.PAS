@@ -74,7 +74,7 @@ procedure Proc3_1F61(A0, A1: Word);
 procedure Proc3_2069(A0, A1: Word);
 procedure Proc3_2171(var Obj: TBuildHit3);
 procedure Proc3_2265(var A0);
-procedure Proc3_2278(A0, A1: Word);
+procedure Proc3_2278(var Obj: TBuildHit3);
 procedure Proc3_236C(var A0);
 procedure Proc3_237F(A0: Integer; var Obj: TBuildHit3);
 procedure Proc3_23F8(A0, A1, A2: Word);
@@ -360,7 +360,17 @@ end;
 
 { ADDRESS: MAIN 0x00032278 }
 procedure Proc3_2278;
+var
+  Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(Obj.F188[8]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 6].W0,
+    Obj.F1FA^[Obj.F1EC, 6].W2,
+    Obj.F1FA^[Obj.F1EC, 6].W4 - Obj.F1FA^[Obj.F1EC, 6].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 6].W6 - Obj.F1FA^[Obj.F1EC, 6].W2 + 1,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x0003236c }
