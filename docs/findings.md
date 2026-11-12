@@ -102,7 +102,6 @@ no independently bound native body and must not acquire an invented identity.
 | Native identity | Extent | Unresolved operand / next evidence |
 | --- | ---: | --- |
 | `6:000D` | 222 | No strict NE callee identity for call at 6:0021 (`0x44, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:02EF` | 61 | No strict NE callee identity for call at 6:0316 (`0x36f, 0x764`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0465` | 92 | No strict NE callee identity for call at 6:049F (`0x4bb, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0B76` | 139 | No strict NE callee identity for call at 6:0B7F (`0xbaa, 0xc01`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D20` | 81 | No strict NE callee identity for call at 6:0D31 (`0xd4e, 0xb3d`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -492,3 +491,23 @@ occurrences. The scratch strict-byte assertion checks all bytes except native ca
 succeeds and reports differing files (`.scratch/0fdd-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `557a1f6e4d9d0e411e1335bf796eeaade1524825b95437cfbfa705c04405d2bf`.
 This is a candidate body, not raw linked equality.
+
+## G05 adjusted-word decimal conversion (2026-11-12)
+
+**Candidate:** 6:02EF, 61 bytes / 24 instructions. Zero-extends the Word at
+receiver +6, subtracts the LongInt argument, takes the existing 0F19 maximum
+with $7CC, converts through 32:0764, and copies the String result. Expanded
+NE chains prove all three callees, including final 33:15E7. The eight-byte
+formal frame and hidden String result at bp+$E are preserved.
+
+The interrupted byte_match loop had already completed its S-minus minimal
+and Forms builds. Compared those real executables through public
+`byte_match.target_function`, `prologue` and `find_candidate` under
+`uv run --frozen python -`, verifying retained BMATCHU.PAS bytes equal the
+probe input first. Both compare at F1 1.00, 24/24 instructions, 33/61 prefix;
+all 49 non-call-operand bytes are equal. Source/executable hashes and exact
+locations are in `.scratch/02ef-reused-measure.txt`; source is
+`.scratch/g05-02ef.pas`. No new compiler result was substituted or inferred.
+The locked full build/compare succeeds (`.scratch/02ef-build.txt`), with
+whole files still differing. All 19 selected measurement and native ABI tests
+pass. No raw linked verdict is recorded. Generator SHA-256: `1f1ce2ddcee2e95a4e3d2ad64fa4ecc8fd0ac19c4b6d967065d7145561a286f7`.

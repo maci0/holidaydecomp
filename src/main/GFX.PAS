@@ -218,7 +218,7 @@ procedure Far16E9(A0: string; A1: Char);
 procedure Far1716A(A0, A1: string; A2, A3: Word);
 procedure Far1716B(A0: string; A1, A2: Word);
 function Proc6_0FDD(S: String): String;
-procedure Proc6_02EF(A0, A1, A2, A3: Word);
+function Proc6_02EF(A: LongInt; var P: TCur6): String;
 function Proc6_032C(var P: TCell6): String;
 function Proc6_0357(var P: TCur6): String;
 function Proc6_0382(P: PCur6): Byte;
@@ -664,8 +664,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000602ef }
-procedure Proc6_02EF;
+function Proc6_02EF;
 begin
+  Proc6_02EF := IntToStr(Proc6_0F19($7CC, P.W6 - A));
 end;
 
 { ADDRESS: MAIN 0x0006032c }

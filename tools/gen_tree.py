@@ -4307,11 +4307,12 @@ end;""",
             'hand-written: far String-result protocol, one value String parameter, native retf 4 and $206 frame; built-in Insert preserves the runtime temporary ABI; strict comparison recorded in docs/findings.md',
         ),
         (
-            'procedure Proc6_02EF(A0, A1, A2, A3: Word);',
-            """procedure Proc6_02EF;
+            'function Proc6_02EF(A: LongInt; var P: TCur6): String;',
+            """function Proc6_02EF;
 begin
+  Proc6_02EF := IntToStr(Proc6_0F19($7CC, P.W6 - A));
 end;""",
-            'shape only: 24 instructions, 3 call(s), pops 4 word(s)',
+            'hand-written: native Word field widened before LongInt subtraction, existing 0F19 maximum bound at $7CC, String result through IntToStr; exact frame and instruction comparison in docs/findings.md',
         ),
         (
             'function Proc6_032C(var P: TCell6): String;',
