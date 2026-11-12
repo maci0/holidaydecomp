@@ -1680,13 +1680,6 @@ procedure Proc23_4B29;
 begin
 end;
 
-{$F-}
-{ ADDRESS: MAIN 0x00174c59 }
-procedure Proc23_4C59;
-begin
-end;
-{$F+}
-
 procedure Proc23_4C95;
 begin
 end;
@@ -2068,6 +2061,15 @@ end;
 
 { ADDRESS: MAIN 0x00174c95 }
 procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+{$F-}
+{ ADDRESS: MAIN 0x00174c59 }
+procedure Proc23_4C59(DX, DY: Integer);
+begin
+  Proc23_1A6E(DX, DY, POver23(Self)^);
+  Proc23_1E25(POver23(Self)^);
+  MapBild.Refresh;
+end;
+{$F+}
 begin
 end;
 { Synthetic CallersInit23 reachability fragment omitted:

@@ -19118,11 +19118,9 @@ end;""",
             'shape only: 98 instructions, 19 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc23_4C59(A0, A1, A2: Word);',
-            """procedure Proc23_4C59;
-begin
-end;""",
-            'shape only: 22 instructions, 3 call(s), caller frame means it is not expressible, pops 3 word(s), near',
+            'procedure Proc23_4C59(DX, DY: Integer);',
+            'procedure Proc23_4C59(DX, DY: Integer);\nbegin\n  Proc23_1A6E(DX, DY, POver23(Self)^);\n  Proc23_1E25(POver23(Self)^);\n  MapBild.Refresh;\nend;',
+            'native 23:4c59: near nested keyboard pan, static-link receiver at parentbp+6, two Integer coordinates and parent frame word; complete60-byte extent',
         ),
         (
             'procedure Proc23_4C95(A0, A1, A2, A3, A4, A5, A6: Word);',
@@ -19921,6 +19919,9 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TUebersichtsmap2', 'FormKeyDown'): '{$F-}\n' + next(
+        body for decl, body, _ in _RECOVERED_FREE_BODIES[23]
+        if decl.startswith('procedure Proc23_4C59(')) + '\n{$F+}\n',
     ('TUebersichtsmap2', 'NSScrollBildMouseUp'): 'var\n  { Native unused four-byte frame. }\n  Pad4: LongInt;\n',
     ('TBaumenue', 'BaumenuebildMouseMove'): 'var\n  CursorPos: TPoint absolute MAP.P6042;\n  DragOffset: TPoint absolute MAP.P6046;\n',
     ('TUebersichtsmap2', 'MenubildMouseMove'): 'var\n  T, NewPos: Integer;\n  { Native unused stack slot. }\n  Pad6: Integer;\n',
@@ -20604,7 +20605,9 @@ def unit_source(
             "{ ShutdownObjects (nine shutdown references) now lives in MAP's DGROUP row so it\n"
             "  lands at its original 0x54B8; reconstruction choice per close-handler-codegen.md. }\n"
         )
-    free = _RECOVERED_FREE_BODIES.get(index, [])
+    # This helper captures Self through the keyboard method's native static link.
+    free = [row for row in _RECOVERED_FREE_BODIES.get(index, [])
+            if not (index == 23 and row[0].startswith('procedure Proc23_4C59('))]
     callers = wrap_callers(index, _MEASURED_CALLERS.get(index, ""))
     measured = _MEASURED_TYPES.get(index, "")
     # an object method (`TDispatch.Call`) belongs to its type block: naming it in the

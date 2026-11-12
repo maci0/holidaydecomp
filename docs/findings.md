@@ -1222,3 +1222,31 @@ name collision. Full build passes and the expanded actual-body regression
 passes (4.108s). Receipts: `.scratch/next-native.asm`,
 `.scratch/1468-build.log`, `.scratch/1468-test.log`. Final placement and
 interactive drawing behavior remain unverified.
+
+## Nested overview keyboard pan, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `23:0x4c59`, 60
+bytes, is a near procedure nested in the FormKeyDown method. Its two signed
+coordinate words are followed by a parent-frame word; SS:[parent+6] yields
+Self. Read the complete parent body and both game callees before changing
+the declaration. The helper pans the map, updates both scroll positions,
+and refreshes MapBild. It now lives in the method's local declarations,
+with one canonical source body and no standalone duplicate or interface
+export. The address anchor and managed identity still name Proc23_4C59.
+
+All 48 non-call bytes agree, including parent-frame loads and near ret 6;
+the three native callee identities are asserted and compiled Refresh matches
+all 19 native bytes. The expanded fixture also compares the existing pan
+body at 1a6e (518 bytes, all 454 non-call bytes) and paired scroll update at
+1e25 (37 bytes, all 29 non-call bytes). No implementation change was needed
+for those dependencies.
+
+Delphi removes the nested helper while its production parent is still
+empty. The fixture copies the actual parent declaration and nested body,
+then adds a synthetic call in the empty parent solely to retain it. This
+proves its compilation in the required stack context, not its presence in
+the current full image. The next parent recovery will supply native calls.
+Full build passes; the expanded regression passes (3.050s). Receipts:
+`.scratch/4c59-native.asm`, `.scratch/4c59-context.asm`,
+`.scratch/4c59-build.log`, `.scratch/4c59-test.log`. Final linked placement
+and UI behavior remain unverified.
