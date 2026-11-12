@@ -864,9 +864,17 @@ end;""",
             'hand-written: body landed round 715 on the key23 Proc23_4538 template, probe .scratch/3c01-body-r5.pas scores shape F1 0.78 with 84 instructions against the target 91 and 248 bytes against 235, above the 0.74 bar key23 set for this template class; the structure follows their body exactly, Far535A factory with the class literal (their declaration function Far535A(A0: Byte; A1: Pointer): TThing23 in UEBERMAP, visible from both hosts, callee verified there as retf 6 with the byte at bp+0x0a), Far15CD with the string local and MAP.G4F98, Far164C with the code-segment constant read at original 0x3bf7 as the ten-byte pascal string whose first byte is 9, the Slot12 virtual call on the stored class field at +0x180 (VMT + 0x30, TThing23 thirteen virtuals from key23), then the two helper families, Far17E1 qualified to UEBERMAP whose formal is A1: Pointer because the uses chain of the form units also exposes the TObj8 object variant from HIGHSCOR and the TObject variant, and a bare name binds that one, which made a PO8 local view fail with Error 26 and a Pointer to object cast fail with Error 61, both measured, while the qualified Pointer form is the one the probe compiled; Far17BF, Far179D and Far177B take the same pointer as a Pointer value with the spill at bp-4 before the push 0x10 left in place; the second Far17E1 site qualifies the same way after the ninth build stop, bare name bound the TObj8 object variant again and an untyped var cannot bind to it, and the argument is @A0 rather than A0 because the reference pushes the record address there, les di,[bp+6] then push es and push di, the same address push the Far17BF, Far179D, Far177B and Far56E1 siblings on the next lines take with the probe proving the second and third forms push the raw word pair while the var form reuses the DCC spill at bp-4 with no source variable and no frame cost, the nested Far1B39(Far0E60(...)) passing the dx:ax result straight through, and Far56E1 taking @A0 because an untyped var cannot reach a Pointer formal directly; open classes recorded rather than resolved: the first flag argument at the 535a call compiles in the reference as mov al,1 then push ax while every byte-class formal I tried emits push 1, so the original narrows some expression I have not reconstructed, one instruction; and the 256-byte string local may push the frame four bytes deeper than the original enter 0x100 if DCC keeps temps below it; two local stub rows follow for Far0E60 and Far1B39, the census absolute and two-Word claims were both wrong; before-region 0 of 220, and the tenth-build landing read showed the same smart-link drop class as 1CC1 and 21A0, no root in the key0 caller block, so the discriminators were run: the post-first-call store sequence les di,[bp+6] then the two field stores counts 0, the folded factory head counts 0, the tab-prefixed close.bmp constant with its length byte counts 0 while the plain close.bmp that POOLS assigns counts 1, so the procedure was absent while the unit was linked; r19 adds the init root Proc0_3C01(Rec3C) beside the 21A0 root with a 512-byte local record, and the string local and frame question stay open classes',
         ),
         (
-            'procedure Proc0_3CEC(A0, A1: Word);',
-            """procedure Proc0_3CEC;
+            'procedure Proc0_3CEC(var A0);',
+            """procedure Proc0_3CEC(var A0);
+type
+  TFreeView0 = packed record
+    Pad: array[0..$17F] of Byte;
+    F180: TObject;
+  end;
+  PFreeView0 = ^TFreeView0;
 begin
+  PFreeView0(@A0)^.F180.Free;
+  TForm(@A0).Hide;
 end;""",
             'shape only: 13 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

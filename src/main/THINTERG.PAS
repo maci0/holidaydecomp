@@ -30,7 +30,7 @@ procedure Proc0_3A8E(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc0_3AFF(A0, A1: Word);
 procedure Proc0_3B06(A0, A1: Word);
 procedure Proc0_3C01(var A0);
-procedure Proc0_3CEC(A0, A1: Word);
+procedure Proc0_3CEC(var A0);
 procedure Proc0_3D0C(A0, A1, A2, A3, A4, A5, A6: Word);
 function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
 function Proc0_3D9E(A0: LongInt): Boolean;
@@ -382,8 +382,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00003cec }
-procedure Proc0_3CEC;
+procedure Proc0_3CEC(var A0);
+type
+  TFreeView0 = packed record
+    Pad: array[0..$17F] of Byte;
+    F180: TObject;
+  end;
+  PFreeView0 = ^TFreeView0;
 begin
+  PFreeView0(@A0)^.F180.Free;
+  TForm(@A0).Hide;
 end;
 
 procedure Proc0_3D0C;
