@@ -131,6 +131,7 @@ end;
 { ADDRESS: MAIN 0x00100be9 }
 procedure Proc16_0BE9;
 begin
+  Proc16_02D9(G6FB8);
 end;
 
 {$F-}

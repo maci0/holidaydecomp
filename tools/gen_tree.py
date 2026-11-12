@@ -11831,8 +11831,9 @@ end;""",
             'procedure Proc16_0BE9(A0, A1: Word);',
             """procedure Proc16_0BE9;
 begin
+  Proc16_02D9(G6FB8);
 end;""",
-            'shape only: 6 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 16:0be9: ignore four-byte argument, forward MAP.G6FB8 to same-unit 02d9; complete 16-byte retained probe agrees except one DS displacement and one far-call operand; normal build does not retain it',
         ),
         (
             'procedure Proc16_0BFB(A0: Word);',

@@ -83,3 +83,20 @@ this NE image as “Unknown MS-DOS file”; no Kuna decoding result was used.
 `rebrew library scan-signatures --va 0xa0002 --json` reports no signatures
 loaded, so it supplies no library attribution. The native body uses game-owned
 cells and the existing DATEN refresh caller; stock accessors remain linked.
+
+## 2026-11-12: MENU state forwarder at 16:0BE9
+
+**Candidate, complete 16 bytes.** The unused four-byte parameter is preserved;
+`Proc16_0BE9` forwards MAP.G6FB8 to Proc16_02D9. NE fixups resolve both this
+call ($0BF0) and the related $0135 call to segment 16:$02D9. Same reference
+SHA-256 and compiler inputs as the DARSTELL blit above.
+
+`uv run --frozen python tools/byte_match.py --target 16:0x0be9 --source
+.scratch/0be9.pas --tag g10-0be9 --call 'Run(0,0);'` gives 6/6 shapes,
+16-byte procedure, F1 1.00, zero raw exact occurrences, with `-$S-`.
+The stricter complete-body check using test_g10.LaneBodiesTest.body_present
+passes in both retained probes, excluding just one two-byte DS operand and
+one four-byte call operand. The regular whole-program build succeeds but
+does not retain this function. The delegated 02D9 body remains incomplete;
+this recovers the forwarding behavior, not the menu implementation.
+Next: establish genuine reachability and recover 02D9 before a linked claim.
