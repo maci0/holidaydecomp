@@ -47,7 +47,7 @@ procedure Proc2_15EA(A0: Pointer; var A1);
 procedure Proc2_169D(A0, A1: Word);
 procedure Proc2_16B5(A0: Pointer; var A1);
 procedure Proc2_1715(A0, A1: Word);
-procedure Proc2_172F(A0, A1, A2, A3: Word);
+procedure Proc2_172F(A0: Pointer; var A1);
 procedure Proc2_17F0(A0, A1: Word);
 procedure Proc2_1808(A0, A1: Word);
 procedure Proc2_1820(A0, A1: Word);
@@ -396,7 +396,30 @@ end;
 
 { ADDRESS: MAIN 0x0002172f }
 procedure Proc2_172F;
+type
+ TPointerWords2=packed record Lo,Hi:Word;end;
+ TItem=packed record
+  X,Y,W,H:Integer;
+  Pad:array[0..2]of Byte;
+  W0B,W0D:Word;
+  B0F,B10:Byte;
+  Text:string;
+  B111:Byte;
+ end;
+ PItem=^TItem;
+var S:string;
 begin
+ SEG24.Proc24_19C0(TPointerWords2(A0).Hi,TPointerWords2(A0).Lo,Seg(A1),Ofs(A1));
+ if PItem(@A1)^.B0F<>0 then
+ begin
+  S:=PItem(@A1)^.Text;
+  Insert('|',S,PItem(@A1)^.B111+1);
+  GFX.Proc6_23D3(A0,PItem(@A1)^.W0D,PItem(@A1)^.Y,
+    (PItem(@A1)^.H-$C)div 2+PItem(@A1)^.X,PItem(@A1)^.W,0,1,S);
+ end
+ else
+  GFX.Proc6_23D3(A0,PItem(@A1)^.W0B,PItem(@A1)^.Y,
+    (PItem(@A1)^.H-$C)div 2+PItem(@A1)^.X,PItem(@A1)^.W,0,1,PItem(@A1)^.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
