@@ -671,3 +671,24 @@ checks all 76 bytes outside the table pointer, and rechecks 0AFE's complete
 66-byte body with the same shared type outside its two address operands.
 Whole build succeeds and differs; 54 focused checks pass. Next: recover
 sound-location lookup. No raw or stored EXACT claim.
+
+## 2026-11-12: comparison helper argument grouping 20:0002
+
+**Raw isolated control reproduced:** native 20:0x0002, complete 36 bytes,
+same reference hash/profile. The existing near helper compares two four-byte
+values as low-word equality then high-word equality, with near ret 8 and a
+two-byte result frame. Its four-Word source spelling forced callers that
+read packed row values to split them. The signature now groups each pair
+into a LongInt with absolute TFar4_20 views for the two comparisons. This
+states transport width, without claiming signed arithmetic or point ownership.
+The sole current source caller is the existing initialization control;
+(1,2,1,2) becomes ($00010002,$00010002), preserving its pushed word values
+and retention role. No new root, literal-pointer owner or wrapper is added.
+
+`.scratch/0002-probe` public compiler/byte_match probe measures 14/14 shapes,
+F1 1.00, 36 bytes, one raw occurrence. A separate full 36-byte equality
+assertion passes without any masking, including both branches and ret 8.
+The prospective 0EC8 caller independently resolves its near call to the same
+raw-identical helper. Whole build succeeds and differs; 54 focused tests
+pass. Next: recover 0EC8 and 0E17. This isolated raw equality is not a stored
+or linked EXACT verdict, and does not establish placement at native 0002.

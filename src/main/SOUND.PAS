@@ -143,9 +143,12 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00140002 }
-function Proc20_0002(A0, A1, A2, A3: Word): Boolean;
+function Proc20_0002(A, B: LongInt): Boolean;
+var
+  Left: TFar4_20 absolute A;
+  Right: TFar4_20 absolute B;
 begin
-  Proc20_0002 := (A1 = A3) and (A0 = A2);
+  Proc20_0002 := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
 end;
 {$F+}
 

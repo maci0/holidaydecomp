@@ -502,7 +502,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     15: "begin\n  Proc15_1684(0, 0, 0);\n  Proc15_33C6;\n",
     16: "\nbegin\n  if Proc16_29D8(1, 2) then;\n  if Proc16_2A82(1, 2) then;\n  if Proc16_22BE(1, 2) <> 0 then;\n  if Proc16_261A(1, 2) <> 0 then;\n  if Proc16_232A(1, 2) <> 0 then;\n  Proc16_2E6A(1, 2);\n  Proc16_302A(1, 2);\n  Proc16_2B0C(1, 2);\n  Proc16_1F18(1, 2, 3, 4, 5, 6, nil);\n",
     19: "begin\n  if InMap19(1, 2) then Wrap19(3);\n  if Proc19_0497(9) = 1 then Wrap19(3);\n  if Proc19_04CA(1, 1, 2) then Wrap19(3);\n  if Proc19_01C0(1, 2, 3) then Wrap19(3);\n  if Proc19_0002(1) = 0 then Wrap19(3);\n  Proc19_0745(1);\n  Proc19_0A14(1);\n  Proc19_0CE3(1);\n  Proc19_0E6D(1);\n  Proc19_109F(1);\n",
-    20: "const\n  PairA20: TFar4_20 = (Lo: 1; Hi: 2);\n  PairB20: TFar4_20 = (Lo: 1; Hi: 2);\nbegin\n  CallSound20;\n  if Equal20(PairA20, PairB20) then CallSound20;\n  if EqualPair20(1, 1, 2, 2) then CallSound20;\n  Proc20_0D09;\n  Proc20_0CCE;\n  Proc20_0DDC;\n  Proc20_0FEC;\n  Proc20_0915;\n  Proc20_02AD(0, 1, 2);\n  if Proc20_0002(1, 2, 1, 2) then CallSound20;\n",
+    20: "const\n  PairA20: TFar4_20 = (Lo: 1; Hi: 2);\n  PairB20: TFar4_20 = (Lo: 1; Hi: 2);\nbegin\n  CallSound20;\n  if Equal20(PairA20, PairB20) then CallSound20;\n  if EqualPair20(1, 1, 2, 2) then CallSound20;\n  Proc20_0D09;\n  Proc20_0CCE;\n  Proc20_0DDC;\n  Proc20_0FEC;\n  Proc20_0915;\n  Proc20_02AD(0, 1, 2);\n  if Proc20_0002($00010002, $00010002) then CallSound20;\n",
     22: "var\n  SwapA22: LongInt;\n  SwapB22: LongInt;\n  Nudge22: TCell22;\n  CallerThree22: TThree22;\n  CallerFour22: TFar4;\nbegin\n  if Div4_22(1) = 2 then Loop22(1);\n  if Lookup22(1, 2) = 3 then Loop22(1);\n  if Init22(@CallerFour22) then Loop22(1);\n  Proc22_4560(@Nudge22, 0);\n  Proc22_371E(SwapP22A, SwapP22B);\n  Proc22_424F(0, 0, 0, 0);\n  Proc22_3030;\n  if Proc22_4786(0, 0) then;\n  Proc22_4DAE;\n  Proc22_29C0;\n  if Proc22_2B9B(1, 1, 1, 0, @SwapA22) = 0 then;\n  if Proc22_53FE(1, 1, 1, 0) = 0 then;\n  if Proc22_2C83(1, 1, 1, 0, @SwapA22) = 0 then;\n  if Proc22_2D70(1, 1, 1) = 0 then;\n  if Proc22_2E03(1, 1, 1) = 0 then;\n  if Proc22_470C(1, 1) = 0 then;\n  if Proc22_47FF(1, 1) = 0 then;\n  if Proc22_4618(PCell22(@SwapA22), PByte22(@SwapB22)) = 0 then;\n  Proc22_41B5(1);\n  if Proc22_4506(PCell22(@SwapA22)) then;\n  Proc22_4D79(1);\n  if Proc22_4BEA(0) = 0 then;\n  if Proc22_48D7(1, 1, 0) = 0 then;\n  Proc22_3199(0, 0);\n  Proc22_52A4;\n  Proc22_52D4;\n",
     23: "var\n  N: Word;\n  F: file;\n  R: TOver23;\nbegin\n  N := Const3A(nil);\n  N := Const38(nil);\n  N := Const3C(nil);\n  Proc23_216E(0, 0, POuter(nil));\n  Proc23_28E5(0, 0, POuter2(nil));\n  Proc23_1504(0, 0, 0, 0, nil);\n  Proc23_1534(0, 0, 0, 0, nil);\n  Proc23_1564(0, 0, 0, 0, nil);\n  Proc23_1594(0, 0, 0, 0, nil);\n  Proc23_15C4(0, 0, 0, 0, nil);\n  Proc23_15F4(0, 0, 0, 0, nil);\n  Proc23_1624(0, 0, 0, 0, nil);\n  Proc23_1654(0, 0, 0, 0, nil);\n  Proc23_2E99(0, 0, 0, 0, 0, 0, nil);\n  Proc23_1D21(0, 0, 0, 0, 0, 0, nil);\n  Proc23_24A1(0, 0, 0, 0, 0, 0, nil);\n  if Proc23_25CB(nil) = 0 then Proc23_26A8(nil, 0);\n  Proc23_3FAB(R);\n  Proc23_346A(nil, 0, nil, nil);\n  Proc23_4E34(F, R);\n  Proc23_4079(nil);\n  Proc23_4538(nil);\n  Proc23_39B1(nil, 0, 0, 0, nil);\n  Proc23_17CF([], 0, 0, 0, 0, 0, R);\n  Proc23_0C10(0, 0);\n  Proc23_0DD2(0, 0);\n  Proc23_0A0A(0, 0);\n",
     1: "\nvar\n  RowsBoard: TBoard1;\n  ProbeClampB: Byte;\nbegin\n  Proc1_09C8(@RowsBoard);\n\n  ProbeClampB := Proc1_06B6(1, 1);\n  ProbeClampB := Proc1_0776(1, 1, 1);\n  ProbeClampB := Proc1_0863(1, 1);\n",
@@ -13909,10 +13909,13 @@ end;""",
             'hand-written: recovered from build-8w7mf6fx/SOUND.PAS, 2 lines',
         ),
         (
-            'function Proc20_0002(A0, A1, A2, A3: Word): Boolean;',
-            """function Proc20_0002(A0, A1, A2, A3: Word): Boolean;
+            'function Proc20_0002(A, B: LongInt): Boolean;',
+            """function Proc20_0002(A, B: LongInt): Boolean;
+var
+  Left: TFar4_20 absolute A;
+  Right: TFar4_20 absolute B;
 begin
-  Proc20_0002 := (A1 = A3) and (A0 = A2);
+  Proc20_0002 := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
 end;""",
             'hand-written: four-parameter comparison leaf, near ret 8 with enter 2: cmp [bp+8] against [bp+4] first, then [bp+0xa] against [bp+6], so parameters two and four are one pair and one and three the other (first-declared-highest); the false arm jumps past the second compare and both arms land on the Boolean result slot at bp-1, round 554 shape, near',
         ),
