@@ -4673,11 +4673,11 @@ end;""",
             'shape only: 99 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
         (
-            'procedure Proc6_11A0(A0, A1: Word);',
-            """procedure Proc6_11A0;
+            'function Proc6_11A0(Value: LongInt): string;',
+            """function Proc6_11A0(Value: LongInt): string;
 begin
 end;""",
-            'shape only: 205 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'signature recovered: 6:11A0 is a 570-byte string-result function; Value at bp+6/+8, hidden result at bp+0A, retf4. Declaration-only shared repair; body remains an empty stub, not a reconstructed formatter. Native and controlled compiler ABI evidence in docs/findings.md.',
         ),
         (
             'procedure Proc6_13DA(A0, A1: Word);',
