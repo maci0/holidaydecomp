@@ -60,6 +60,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_animation_sort_writer_preserves_key_span(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_3083(A0: Word);")
+        self.assertIn("SortSlots17^[SortCount17].W0 := A0;", body)
+        self.assertIn("SortSlots17^[SortCount17].Key := PKey3083(@Pad7004[$38])^;", body)
+
     def test_main_button_click_forwards_to_data_handler(self) -> None:
         _, bodies = gen_tree.class_block(("THauptschirm",), {},
                                         {"THauptschirm": ("ButtonImageClick",)}, {})

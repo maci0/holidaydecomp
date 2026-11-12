@@ -134,3 +134,7 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 ## 2026-11-12 - data-window button callback
 
 Recovered THauptschirm.ButtonImageClick at 4:0x1946 from the original segment fixup to DATEN.Proc2_2C20. Fresh Delphi build passes; complete callback comparison agrees on 8/12 raw bytes, with four far-call operand differences. Recovered-form tests pass. No stored byte verdict claimed; status snapshots are left for integration. Kuna rejects the NE input (details in findings).
+
+## 2026-11-12 - animation sort-entry writer
+
+Recovered near Proc17_3083 using the existing SortSlots17 table and Pad7004 backing span at +$38. Isolated near probe: 55 bytes, 22/22 instruction shapes, F1 1.00, 7/55 raw byte prefix; the exported control has the wrong far return. Full build and 18 recovered-form tests pass. Production retention remains unverified while 30BA is empty; no stored byte verdict or startup root added.

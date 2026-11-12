@@ -74,3 +74,31 @@ Next action: verify linked callee bytes and placement once the unit layout is re
 --max-fn-seconds 10` exits 1: “not in recognized object file format: Unknown
 MS-DOS file”. No Kuna decompilation claim is made; native review uses the
 project NE loader and 16-bit disassembly.
+
+## 2026-11-12: animation sort-entry writer
+
+**Reproduced candidate:** `ANIM.Proc17_3083`, native `17:0x3083`,
+complete extent 55 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+The near procedure takes one Word (`[bp+4]`, `ret 2`), writes that word to
+the six-byte sort entry selected by `SortCount17` (`0x6ffe`), and copies
+the word at `0x703c` to entry offset 4. The existing `SortSlots17` pointer
+(`0x7000`) and `Pad7004[$38]` backing span cover those operands without
+new storage. No meaning beyond the existing Key field name is asserted.
+
+Changed `tools/gen_tree.py` and regenerated ANIM. Probe command:
+`uv run --frozen python tools/byte_match.py --target 17:0x3083
+--source .scratch/sortentry.pas --tag g03-sortentry-near --call Run
+--dcc-args='-$S-'`. Complete emitted candidate: 55 bytes, 22/22
+instructions agree in shape, F1 1.00, raw common prefix 7/55, zero raw
+exact occurrences. Absolute addresses are wildcarded by this probe; its
+perfect shape is not a raw verdict. An exported-candidate control emitted
+`retf 2` instead of the required `ret 2`; making the candidate private
+and calling it through a probe wrapper restores the native near return.
+
+`uv run --frozen python tools/regen_build_compare.py` builds successfully;
+recovered-form suite passes 18 tests. The production caller `Proc17_30BA`
+is still an empty stub, so production retention of this private writer is
+unverified. No synthetic startup root was added. Receipts:
+`.scratch/3083-near-probe.log`, `.scratch/3083-build.log`. Next: recover
+30BA's sort-key calculation and its native call to this private writer.

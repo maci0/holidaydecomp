@@ -231,8 +231,12 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00113083 }
-procedure Proc17_3083;
+procedure Proc17_3083(A0: Word);
+type
+  PKey3083 = ^SmallInt;
 begin
+  SortSlots17^[SortCount17].W0 := A0;
+  SortSlots17^[SortCount17].Key := PKey3083(@Pad7004[$38])^;
 end;
 {$F+}
 
