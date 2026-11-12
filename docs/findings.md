@@ -485,3 +485,31 @@ plus the inline getter's byte extension, stride, word order, subtraction and
 parent slots. The seven-byte growth is the inlined getter gap. Whole build
 succeeds and differs; 54 focused tests pass. Next: implement 0221, then 0373;
 restore the direct getter call once its owning signature is corrected.
+
+## 2026-11-12: construction budget selection 21:0221
+
+**Behavioral recovery with measured gap:** native 21:0x0221, 338 bytes,
+same reference hash/profile. Byte player and LongInt budget have near ret 6.
+Players 2..logical byte 1479 are gated by G6F24[player+127], mode Word 656E,
+G70D6[player-2] and tile ownership. Mode 15 uses the form pointer at 6536,
+Word fields +204/+206, bounds helper 6:1FC2 and G5514's 251-byte row stride.
+Mode 16 bypasses the latter flag. Four branches call nested 0167. Player 1
+uses 15:0191 directly, except a bounded owned tile in mode 15 yields zero;
+other players yield zero. Parent locals and signed LongInt results preserve
+the native eight-byte frame. Callee bytes and the nested helper were read
+before recovering this caller.
+
+6536 is viewed through existing MAP.Pad6536, 656E through Pad653E+$30.
+1479 is the intended logical DataVal.Data1400+$79 byte view; the iterated
+DGROUP decoding issue means its current initialized value/linked placement
+is not verified. No ownership or content inference uses raw encoded bytes.
+
+`.scratch/0221-probe` compiler/byte_match scoring measures 346 bytes,
+113 versus 111 instructions, F1 0.9911, no raw occurrence. The typed form
+view emits one redundant LES between the two bounds-call arguments at each
+of two sites; no call or store intervenes. `.scratch/check0221.py` removes
+exactly those two loads and compares all 111 instructions and branch targets,
+retaining field offsets, stride, signedness, global aliases and four hidden
+parent-frame pushes. All agree. Whole build succeeds and differs; 54 focused
+tests pass. Next: recover the eight-player 0373 caller; the eight-byte caller
+gap and seven-byte nested getter gap remain explicit, without EXACT claims.

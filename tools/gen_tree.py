@@ -14384,8 +14384,15 @@ type
   PLong21 = ^LongInt;
   TPool21 = array[0..8] of LongInt;
   PPool21 = ^TPool21;
+  PWord21 = ^Word;
+  TForm21 = packed record
+    Pad: array[0..$203] of Byte;
+    W204, W206: Word;
+  end;
+  PForm21 = ^TForm21;
 var
   Value: LongInt;
+  Form: PForm21 absolute MAP.Pad6536;
 
 function Proc21_0167: LongInt;
 var
@@ -14402,7 +14409,43 @@ begin
 end;
 
 begin
-  Proc21_0221 := 0;
+  if (Player >= 2) and (Player <= DataVal.Data1400[$79]) then
+  begin
+    if PGuard21(G6F24)^[Player] <> 0 then
+      Value := 0
+    else if PWord21(@MAP.Pad653E[$30])^ = $15 then
+    begin
+      if Proc6_1FC2(Form^.W206, Form^.W204) then
+      begin
+        if G5514^[Form^.W204, Form^.W206] = Player then
+          Value := 0
+        else
+          Value := Proc21_0167;
+      end
+      else
+        Value := Proc21_0167;
+    end
+    else if PWord21(@MAP.Pad653E[$30])^ <> $16 then
+    begin
+      if PByte21(G70D6)^[Player] <> 0 then
+        Value := 0
+      else
+        Value := Proc21_0167;
+    end
+    else
+      Value := Proc21_0167;
+  end
+  else if Player = 1 then
+  begin
+    Value := Proc15_0191(1);
+    if (PWord21(@MAP.Pad653E[$30])^ = $15) and
+      Proc6_1FC2(Form^.W206, Form^.W204) and
+      (G5514^[Form^.W204, Form^.W206] = Player) then
+      Value := 0;
+  end
+  else
+    Value := 0;
+  Proc21_0221 := Value;
 end;""",
             'shape only: 111 instructions, 7 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
@@ -21252,7 +21295,7 @@ def main() -> int:
             sibling.append("WinProcs")
         if index == 20 and "MAP" not in sibling:
             sibling.append("MAP")
-        if index == 20 and "DataVal" not in sibling:
+        if index in (20, 21) and "DataVal" not in sibling:
             sibling.append("DataVal")
         if index == 22 and "OBJEKT" not in sibling:
             sibling.append("OBJEKT")
