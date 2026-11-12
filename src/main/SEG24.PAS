@@ -172,6 +172,7 @@ type
    State:Byte;
    Normal,Selected:POwnedBitmap24;
     procedure Slot14(C:Pointer); virtual;
+    procedure Slot1C; virtual;
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -187,6 +188,7 @@ type
   PTPercent24StaticBridge = ^TPercent24StaticBridge;
   TToggle24StaticBridge = object(TToggle24)
     procedure CallBaseSlot14(C:Pointer);
+    procedure CallBaseSlot1C;
   end;
   PTToggle24StaticBridge = ^TToggle24StaticBridge;
   T74CA = class
@@ -265,6 +267,15 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TToggle24StaticBridge.CallBaseSlot1C;
+begin
+  inherited Slot1C;
+end;
+
+{ ADDRESS: MAIN 0x00180725 }
+procedure TToggle24.Slot1C;
+begin end;
 
 procedure TToggle24StaticBridge.CallBaseSlot14(C:Pointer);
 begin
@@ -384,10 +395,10 @@ procedure TControl24.Slot08;
 begin end;
 
 procedure TToggle24View.Slot1C;
+var Receiver: TToggle24StaticBridge absolute Self;
 begin
-  Proc24_0725(Seg(Self), Ofs(Self));
+  Receiver.CallBaseSlot1C;
 end;
-
 
 procedure TSlider24View.Slot1C;
 begin Proc24_191B(Seg(Self), Ofs(Self)) end;
@@ -700,9 +711,9 @@ begin
     end;
 end;
 
-{ ADDRESS: MAIN 0x00180725 }
-procedure Proc24_0725;
+procedure Proc24_0725(A0, A1: Word);
 begin
+  PTToggle24StaticBridge(Ptr(A0,A1))^.CallBaseSlot1C;
 end;
 
 { ADDRESS: MAIN 0x0018072c }
