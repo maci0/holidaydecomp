@@ -13,6 +13,16 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_bitmap_handle_cache_preserves_native_far_return(self) -> None:
+        import decompile
+        native = _image()
+        function = next(f for f in decompile.discover(native.segments[6], [])
+                        if f.offset == 0x1418)
+        tail = decompile.procedure_body(native.segments[6], function)[-1]
+        self.assertEqual((tail.mnemonic, tail.op_str), ('retf', ''))
+        interface = (ROOT / 'src/main/GFX.PAS').read_text().split('implementation', 1)[0]
+        self.assertIn('procedure Proc6_1418;', interface)
+
     def test_calendar_constructor_matches_native_protocol(self) -> None:
         import decompile
         import gen_rebrew_functions

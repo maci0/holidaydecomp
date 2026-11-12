@@ -101,7 +101,6 @@ no independently bound native body and must not acquire an invented identity.
 
 | Native identity | Extent | Unresolved operand / next evidence |
 | --- | ---: | --- |
-| `6:1418` | 255 | No strict NE callee identity for call at 6:142C (`0x143d, 0x1f2e`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1030,3 +1029,15 @@ this protects the actual generated calling conventions independently of
 the probes. Selected byte, ABI and binding tests pass. Generator SHA-256:
 `80760e3ca82fe45e02d4937da91fb0891f7e4a8d96a518e11b65a932a5d9d845`.
 This is candidate agreement, not raw linked equality.
+
+## G05 restore bitmap canvas handle caching (2026-11-13)
+
+**Candidate:** GFX `6:1418`, complete 255-byte / 104-instruction
+body. Ten bitmap references and Word handle destinations reuse existing MAP storage. The inspected stock TBitmap.Canvas and TCanvas.Handle getters preserve every native assignment in order. The native RETF and generated public declaration are independently checked.
+`uv run --frozen python tools/byte_match.py --target 6:0x1418
+--source .scratch/g05-1418.pas --tag g05-1418` measures 104/104
+instruction shapes, F1 1.00, 5/255 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1418-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/1418-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `2a5e9616cd460f29ebdccacb84abe3ab4de9e376a0dc55b9be84e74f3d0cd87b`.
+This is a candidate body, not raw linked equality.

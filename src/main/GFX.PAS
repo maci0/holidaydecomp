@@ -1006,7 +1006,18 @@ end;
 
 { ADDRESS: MAIN 0x00061418 }
 procedure Proc6_1418;
+type PWord6 = ^Word;
 begin
+  MAP.W5FC0 := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).Canvas.Handle;
+  MAP.W5FC2 := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FC4[$0])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FC4[$2])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FC4[$4])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FC4[$6])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).Canvas.Handle;
+  MAP.W5FCE := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FD0[$2])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FD0[$6])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FD0[$E])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).Canvas.Handle;
 end;
 
 { ADDRESS: MAIN 0x0006154c }
