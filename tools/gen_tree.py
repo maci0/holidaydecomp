@@ -5158,11 +5158,12 @@ end;""",
             'hand-written: native write protocol; measured in docs/findings.md',
         ),
         (
-            'procedure Proc6_2BC5(A0, A1: Word);',
+            'procedure Proc6_2BC5(var F: File);',
             """procedure Proc6_2BC5;
 begin
+  Proc6_0413(F, PCur6(MAP.G65D6)^);
 end;""",
-            'shape only: 11 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native read protocol; measured in docs/findings.md',
         ),
         (
             'procedure Proc6_2BDC;',
