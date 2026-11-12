@@ -98,7 +98,6 @@ procedure Proc9_358F;
 procedure Proc9_36B2;
 procedure Proc9_375E;
 procedure Proc9_387C;
-function Proc9_392D(Root: PChar): PChar;
 procedure Proc9_3A30(Bucket: PArr9; Root: PChar);
 procedure Proc9_3A96(A0, A1, A2, A3: Word);
 procedure Proc9_3AE1(A0, A1, A2, A3: Word);
@@ -1049,12 +1048,6 @@ begin
   Close(F);
 end;
 {$I+}
-
-{ ADDRESS: MAIN 0x0009392d }
-function Proc9_392D(Root: PChar): PChar;
-begin
-  Proc9_392D := @Root[Ord(Root[1]) + 2];
-end;
 
 { ADDRESS: MAIN 0x00093a30 }
 procedure Proc9_3A30(Bucket: PArr9; Root: PChar);

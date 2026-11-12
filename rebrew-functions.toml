@@ -6128,14 +6128,24 @@ updated_at = "2026-11-12T12:27:42+00:00"
 
 ["MAIN.0x0009392d"]
 size = 21
-note = "Source body: candidate; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.GetTypeData: complete 21-byte SDK body equals native raw bytes."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:06:00+00:00"
+
+[["MAIN.0x0009392d".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.GetTypeData: complete 21-byte SDK body equals native raw bytes. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:06:00.042154+00:00"
+counterpart_va = 0
+
+["MAIN.0x0009392d".binding_history.previous]
+size = 21
 kind = "FUNCTION"
 name = "Proc9_392D"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_392D"
-updated_by = "intake"
-updated_at = "2026-11-12T11:42:09+00:00"
 
+["MAIN.0x0009392d".binding_history.replacement]
 ["MAIN.0x00093942"]
 size = 44
 note = "Source body: candidate; not a byte-match verdict."

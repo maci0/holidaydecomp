@@ -13,6 +13,22 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_stock_typinfo_source_claims_stay_retired(self) -> None:
+        import gen_rebrew_functions
+        from rebrew.metadata.functions import load_metadata
+        from rebrew.metadata.binding_history import retired_binding
+        metadata = load_metadata(ROOT)
+        rows = {row['va']: row for row in gen_rebrew_functions.rows()}
+        for offset in (0x392d, 0x3a96, 0x3ae1, 0x3b71, 0x3bf1, 0x3c4b,
+                       0x3cba, 0x3d32, 0x3dca, 0x3e2a):
+            va = 9 * 65536 + offset
+            stored = metadata[('MAIN', va)]
+            if retired_binding(stored):
+                self.assertEqual(rows[va]['identity'], {})
+                self.assertTrue(stored['note'].startswith('Stock Delphi 1 TypInfo.'))
+                self.assertEqual(rows[va]['fields']['note'], stored['note'])
+                self.assertNotIn('file', stored)
+
     def test_credit_launcher_uses_the_code_vmt_and_existing_pointer_slot(self) -> None:
         import decompile
         import gen_tree

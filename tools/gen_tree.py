@@ -7701,14 +7701,8 @@ end;
 {$I+}""",
             'shape only: 67 instructions, 11 call(s), absolute address means it is not expressible',
         ),
-        (
-            'function Proc9_392D(Root: PChar): PChar;',
-            """function Proc9_392D(Root: PChar): PChar;
-begin
-  Proc9_392D := @Root[Ord(Root[1]) + 2];
-end;""",
-            'shape only: 9 instructions, 0 call(s), pops 2 word(s)',
-        ),
+
+
         (
             'procedure Proc9_3A30(Bucket: PArr9; Root: PChar);',
             """procedure Proc9_3A30(Bucket: PArr9; Root: PChar);

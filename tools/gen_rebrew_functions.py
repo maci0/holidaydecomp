@@ -11,6 +11,7 @@ import re
 import gen_tree
 from rebrew.config import load_config
 from rebrew.metadata.functions import load_metadata, record_function_rows
+from rebrew.metadata.binding_history import retired_binding
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -69,6 +70,12 @@ def rows() -> list[dict]:
     result = []
     for native in inventory:
         va = int(native["va"])
+        stored = current.get(("MAIN", va), {})
+        if retired_binding(stored):
+            result.append({"module": "MAIN", "va": va, "identity": {}, "fields": {
+                "size": int(native["size"]), "note": stored.get("note", "Reviewed source claim retired."),
+            }})
+            continue
         identity = {"kind": "FUNCTION", "name": native["name"]}
         fields = {"size": int(native["size"]), "note": "No reconstructed definition bound."}
         if va in bindings:
