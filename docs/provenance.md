@@ -242,3 +242,7 @@ Reconciled all 79 initial empty definitions: 52 recovered bodies, three stock li
 ## 2026-11-13 — resume against expanded logical data
 
 Applied the two authorized shared fixes, preserving G04's conflict text in findings. Regenerated DataVal at 19,074 logical bytes and resumed from the smallest callback. Typed views share existing storage; the first linked callback's operand is verified against the complete byte pool. Findings distinguish the historical blockers from this resumed work.
+
+## 2026-11-13 — logical mode tables and first form show
+
+Recovered 2:2B4C, 2:2BE1 and 0:2254 using canonical zero-allocation views over expanded DGROUP. Complete linked measurements verify pool-relative operands and preserve the four-byte foreign receiver forwarding gap in 2:2BE1. The other two bodies agree outside explicit address operands. Builds and matching tool checks pass; see [findings](findings.md).

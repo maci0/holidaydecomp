@@ -95,14 +95,13 @@ updated_at = "2026-11-12T16:55:39+00:00"
 
 ["MAIN.0x00002254"]
 size = 103
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.FormShow"
 file = "src/main/THINTERG.PAS"
 symbol = "THintergrund.FormShow"
-updated_by = "blocker"
-updated_at = "2026-11-12T16:07:04+00:00"
-blocker = "Logical DS 1320: current DataVal stores encoded iteration records. Need the expanded logical data owner before binding these reads/writes; no loader or foreign-unit edits in this lane."
+updated_by = "intake"
+updated_at = "2026-11-12T17:18:06+00:00"
 
 ["MAIN.0x00002466"]
 size = 5330

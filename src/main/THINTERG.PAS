@@ -536,6 +536,15 @@ end;
 { ADDRESS: MAIN 0x00002254 }
 procedure THintergrund.FormShow;
 begin
+  if DataVal.D1320 <> 0 then
+  begin
+    FilmPanel.Hide;
+    backgroundimage.Hide;
+    Timer1.Interval := 1;
+    Timer1.Tag := 100;
+    Timer1.Enabled := True;
+    DataVal.D1320 := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00002466 }
