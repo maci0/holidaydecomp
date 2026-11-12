@@ -19,8 +19,8 @@ type
   PDisp16 = ^TDisp16;
   TItem16 = packed record
     Pad: array[0..8] of Byte;
-    Disp: PDisp16;
-    Rest: array[0..264] of Byte;
+    Disp: Word;
+    Rest: array[0..266] of Byte;
   end;
   PItem16 = ^TItem16;
   TThing16 = packed record
@@ -60,7 +60,6 @@ procedure Proc16_1C3B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Far22C6(var A0);
 procedure Far17E1(A0: Word; A1: Pointer);
-procedure Proc16_1F18(A0, A1, A2, A3, A4, A5: Word; P: POuter16);
 procedure Proc16_202B(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Far3199(A0, A1: Byte);
 procedure Proc16_2831(A0, A1: Word);
@@ -335,19 +334,6 @@ end;
 
 procedure Far17E1(A0: Word; A1: Pointer);
 begin
-end;
-
-procedure Proc16_1F18(A0, A1, A2, A3, A4, A5: Word; P: POuter16);
-begin
-  if Far15F7(A4, A5, P^.F17C, @P^.Obj73A) or
-     P^.Items[0].Disp^.Handler(A4, A5, P^.F17C, @P^.Items[0]) or
-     P^.Items[1].Disp^.Handler(A4, A5, P^.F17C, @P^.Items[1]) or
-     P^.Items[2].Disp^.Handler(A4, A5, P^.F17C, @P^.Items[2]) or
-     P^.Items[3].Disp^.Handler(A4, A5, P^.F17C, @P^.Items[3]) or
-     P^.Items[4].Disp^.Handler(A4, A5, P^.F17C, @P^.Items[4]) then
-    Far22C6(P^.F17C^)
-  else if (P^.B72A <> 0) and (P^.B735 = 0) then
-    Far17E1(P^.W733, P);
 end;
 
 procedure Proc16_202B;
@@ -754,7 +740,31 @@ end;
 
 { ADDRESS: MAIN 0x00101f18 }
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  TRelease16 = function(X,Y:Integer;Control,Data:Pointer):Boolean;
+  TReleaseBridge16 = packed record
+    case Boolean of
+      False: (Address:Pointer);
+      True: (Read:TRelease16);
+  end;
+var
+  Release: TReleaseBridge16;
 begin
+  Release.Address := @Proc24_15F7;
+  if Release.Read(X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Obj73A) or
+    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[0].Disp))^.Handler(
+      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[0]) or
+    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[1].Disp))^.Handler(
+      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[1]) or
+    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[2].Disp))^.Handler(
+      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[2]) or
+    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[3].Disp))^.Handler(
+      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[3]) or
+    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[4].Disp))^.Handler(
+      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[4]) then
+    TControl(POuter16(Self)^.F17C).Refresh
+  else if (POuter16(Self)^.B72A <> 0) and (POuter16(Self)^.B735 = 0) then
+    Height := POuter16(Self)^.W733;
 end;
 
 { ADDRESS: MAIN 0x0010202b }

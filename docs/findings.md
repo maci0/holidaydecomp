@@ -1404,3 +1404,44 @@ The Ghidra-backed artifact route rejects the original with
 session. No decompilation or load-image evidence was obtained through
 that route, and no provider configuration or original bytes were changed.
 Project NE disassembly and compiler probes remain the evidence source.
+
+## 2026-11-13: published menu mouse release at 16:1F18
+
+Recovered Tumenuform.BildMouseUp and removed its unbound free-procedure
+alias. Call the actual SEG24:15F7 release entry, then the five item
+handlers in native order, stopping on the first true result and refreshing
+the control. Otherwise restore the saved Height only while dragging and
+with the native byte$735 clear. Sender/Button/Shift remain unused as in
+native; the event retains sixteen-byte far cleanup.
+
+The previous candidate modeled item+$9 as a four-byte far pointer. Native
+reads a two-byte offset and calls a far function stored at DS:[offset+$20].
+TItem16 now declares that Word and grows its opaque remainder by two,
+preserving the proven278-byte stride and all five item positions. Explicit
+Ptr(DSeg,offset) views preserve the native address space without inventing
+virtual targets. No other unit references these view types or the removed
+alias. Other public helper exports were left intact because external uses
+exist. No loader, dispatch data or storage allocation was changed.
+
+SEG24:15F7's reviewed804-byte body returns its descriptor+$3D Boolean
+and pops twelve bytes. Its legacy six-Word declaration requires a local
+return view of the same entry. The354-byte candidate versus native275
+has79 extra bytes: eleven for the callback/frame, five13-byte DS views,
+and three for one widened branch. Full native-derived checks account
+for every byte outside two direct far-call operands; every branch,
+parameter, receiver offset, word load and DS-to-ES selection is literal.
+The callback target/cleanup and the complete34-byte stock Height setter
+are checked separately. Indirect target contents remain runtime data.
+
+Fresh probes and the actual published method entry pass the354-byte
+check. The207-byte mouse-move method and generated conventions pass again
+after the shared type correction; sixteen form checks, metadata1304 and
+all23 form snapshots pass. Whole build produces322,304 bytes, code194,135
+and data29,546, with expected NE inequality. The CLI heuristic selects
+the364-byte S+ candidate at F1 .74; the retained S-354-byte candidate has
+the complete explicit gap check. No raw linked equality or byte verdict
+is claimed. The external SEG24 body remains unrecovered in this checkout.
+
+A bounded Rizin metadata attempt also exceeded its20-second limit without
+returning metadata. It supplies no additional analysis evidence; neither
+that timeout nor the rejected Ghidra route is treated as an absent body.

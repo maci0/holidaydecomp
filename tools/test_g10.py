@@ -49,6 +49,112 @@ class LaneBodiesTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
 
+    def test_published_mouse_up_preserves_word_dispatch_offsets_and_real_setter(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        key = ('Tumenuform','BildMouseUp')
+        self.assertFalse(any('Proc16_1F18' in declaration for declaration,_,_
+                             in gen_tree._RECOVERED_FREE_BODIES[16]))
+        self.assertIn('Disp: Word;',gen_tree._MEASURED_TYPES[16])
+        self.assertIn('Rest: array[0..266] of Byte;',gen_tree._MEASURED_TYPES[16])
+        self.assertEqual(9+2+267,278)
+        source = ROOT/'.scratch/g10-published-mouse-up-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,WinTypes;\n' +
+                          gen_tree._MEASURED_TYPES[16] + '\ntype Tumenuform=class(TForm) public\n'
+                          'procedure BildMouseUp(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);end;\n'
+                          'procedure Run;\nprocedure Proc24_15F7(A0,A1,A2,A3,A4,A5:Word);\n'
+                          'implementation\nprocedure Proc24_15F7(A0,A1,A2,A3,A4,A5:Word);begin end;\n'
+                          'procedure Tumenuform.BildMouseUp(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);\n' +
+                          gen_tree._RECOVERED_METHOD_LOCALS[key] + 'begin\n' +
+                          gen_tree._RECOVERED_METHOD_BODIES[key] + '\nend;\n'
+                          'procedure Run;var F:Tumenuform;begin F:=nil;F.BildMouseUp(nil,mbLeft,[],0,0);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-published-mouse-up-test','Run;','-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for path,whole in [(p,False) for p in probes]+[(ROOT/'bin/main/HOLIDAY.EXE',True)]:
+            built = decompile.Image(path)
+            published = {(s.index,offset) for s in built.segments
+                         for method,offset in decompile.published_methods(s,'Tumenuform')
+                         if method=='BildMouseUp'} if whole else set()
+            if whole:
+                self.assertEqual(len(published),1)
+            matches = 0
+            for segment in built.segments:
+                if not whole and segment.index!=0:
+                    continue
+                fixups = read_segment_fixups(built.data,built.native.segment_records[segment.index],segment.data)
+                for function in decompile.discover(segment):
+                    entry = function.offset
+                    if function.size!=354 or (whole and (segment.index,entry) not in published):
+                        continue
+                    callback = fixups[entry+8]
+                    self.assertEqual((callback.source,callback.flags&3),(2,0))
+                    offset = int.from_bytes(segment.data[entry+5:entry+7],'little')
+                    selector = int.from_bytes(segment.data[entry+8:entry+10],'little')
+                    self.assertEqual(offset,callback.target2)
+                    self.assertEqual(built.segments[callback.target1-1].data[offset:offset+7],
+                                     bytes.fromhex('5589e5c9ca0c00'))
+                    reference = self.mouse_up_expected(native.segments[16].data[0x1F18:0x202B],offset,selector)
+                    adapted = copy(native)
+                    adapted.segments = list(native.segments)
+                    adapted.segments[16] = copy(native.segments[16])
+                    adapted.segments[16].data = (native.segments[16].data[:0x1F18]+reference+
+                                                native.segments[16].data[0x202B:])
+                    self.assertIn((segment.index,entry),self.body_matches(adapted,built,16,0x1F18,354))
+                    calls = [i for i in decompile.engine().disasm(reference,0)
+                             if i.mnemonic=='lcall' and len(i.operands)==2]
+                    self.assertEqual(len(calls),2)
+                    target = fixups[entry+calls[1].address+1]
+                    self.assertEqual(built.segments[target.target1-1].data[target.target2:target.target2+34],
+                                     native.segments[29].data[0x17E1:0x1803])
+                    matches += 1
+            self.assertEqual(matches,1)
+            checked += matches
+        self.assertGreaterEqual(checked,3)
+
+    def mouse_up_expected(self, raw, offset, selector):
+        self.assertEqual(len(raw),275)
+        instructions = list(decompile.engine().disasm(raw,0))
+        init = (b'\xb8'+offset.to_bytes(2,'little')+b'\xba'+selector.to_bytes(2,'little')+
+                bytes.fromhex('8946fc8956fe'))
+        fields = {0x41:0x1C5,0x68:0x2DB,0x8C:0x3F1,0xB0:0x507,0xD4:0x61D}
+        calls = {0x45,0x6C,0x90,0xB4,0xD8}
+        blocks,positions = {},{}
+        position = 0
+        for ins in instructions:
+            if ins.address==0:
+                block = bytes.fromhex('c8040000')+init
+            elif ins.address==1:
+                block = b''
+            elif ins.address==28:
+                self.assertEqual(ins.mnemonic,'lcall')
+                block = bytes.fromhex('ff5efc')
+            elif ins.address in fields:
+                self.assertEqual(ins.bytes,bytes.fromhex('268b7d09'))
+                block = (bytes.fromhex('8cd88bd0c47e06268b85')+fields[ins.address].to_bytes(2,'little')+
+                         bytes.fromhex('89c78ec2'))
+            elif ins.address in calls:
+                self.assertEqual(ins.bytes,bytes.fromhex('ff5d20'))
+                block = b'\x26'+ins.bytes
+            elif ins.address==113:
+                self.assertEqual(ins.mnemonic,'jne')
+                block = bytes.fromhex('7403e90000')
+            else:
+                block = ins.bytes
+            positions[ins.address] = position
+            blocks[ins.address] = bytearray(block)
+            position += len(block)
+        self.assertEqual(position,354)
+        for ins in instructions:
+            if ins.mnemonic.startswith('j'):
+                delta = positions[ins.operands[0].imm]-positions[ins.address]-len(blocks[ins.address])
+                if ins.address==113:
+                    blocks[ins.address][3:5] = delta.to_bytes(2,'little',signed=True)
+                else:
+                    blocks[ins.address][ins.imm_offset:ins.imm_offset+ins.imm_size] = delta.to_bytes(ins.imm_size,'little',signed=True)
+        return b''.join(blocks[ins.address] for ins in instructions)
+
     def test_published_mouse_move_preserves_receiver_fields_and_actual_import(self):
         from rebrew.formats.import_table import parse_imports
         from rebrew.formats.ne_relocations import read_segment_fixups
