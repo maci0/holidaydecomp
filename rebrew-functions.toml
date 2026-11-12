@@ -644,13 +644,13 @@ blocker_delta = 3
 
 ["MAIN.0x00011a81"]
 size = 105
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_1A81"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_1A81"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:59:48+00:00"
 
 ["MAIN.0x00011aea"]
 size = 97

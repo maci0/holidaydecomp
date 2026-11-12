@@ -1652,9 +1652,30 @@ end;
         (
             'procedure Proc1_1A81;',
             """procedure Proc1_1A81;
+type
+  TPair1 = packed record LowWord, HighWord: Integer; end;
+  TState1 = packed record
+    Pad0: array[0..$12]of Byte;
+    Pairs: array[0..5]of TPair1;
+    Count: Byte;
+  end;
+  PState1 = ^TState1;
+  TRange1 = packed record
+    Pad: array[0..$23F]of Byte;
+    Value240: Word;
+  end;
+  PRange1 = ^TRange1;
+var
+  State: PState1 absolute G4C8A;
 begin
+  with State^ do
+    with Pairs[Random(Count) + 1] do
+    begin
+      G5510^[LowWord, HighWord] := Random(PRange1(Sel10Board)^.Value240);
+      Proc10_21F9(LowWord, HighWord, 1, 1);
+    end;
 end;""",
-            'shape only: 34 instructions, 3 call(s), absolute address means it is not expressible, near',
+            'native 1:1a81: randomly select one-based stored pair, assign random Byte to G5510 using Word at Sel10Board+240, redraw selected coordinate1x1; two cached receiver pointers and native frame8; complete105-byte probe F1 1.00; all bytes outside three DS operands and three direct far calls agree; all three pointer cells checked relative G4C8A; SystemRandom and DARSTELL21f9 native contracts reviewed, generated near exposure checked, near',
         ),
         (
             'procedure Proc1_1AEA(A0: Word);',

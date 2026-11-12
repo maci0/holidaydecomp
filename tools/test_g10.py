@@ -28,7 +28,7 @@ var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x1A52, 0x57DC, 0x582F),
+        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x1A52, 0x1A81, 0x57DC, 0x582F),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -220,6 +220,23 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_random_pair_update_preserves_selection_board_and_redraw(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'procedure Proc1_1A81;')
+        source = ROOT / '.scratch/g10-random-pair-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
+                          'procedure Proc10_21F9(A0,A1,A2,A3:Word);\nimplementation\n'
+                          'type TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n'
+                          'var G4C8A,G4C8C:Word;Gap4C8E:array[0..$863]of Byte;\n'
+                          'Sel10Board:Pointer;Gap54F6:array[0..$19]of Byte;G5510:PGrid22;Anchor:Word;\n'
+                          'procedure Proc10_21F9(A0,A1,A2,A3:Word);begin end;\n{$F-}\n' + body +
+                          '\n{$F+}\nprocedure Run;begin Proc1_1A81;Anchor:=Ofs(G4C8A);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-random-pair-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x1A81, 105,
+                                  (0x4C8A,0x54F2,0x5510), 0x4C8A)
 
     def test_bounds_allocation_preserves_sizes_pointer_stores_and_scalar_resets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

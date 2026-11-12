@@ -622,7 +622,28 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00011a81 }
 procedure Proc1_1A81;
+type
+  TPair1 = packed record LowWord, HighWord: Integer; end;
+  TState1 = packed record
+    Pad0: array[0..$12]of Byte;
+    Pairs: array[0..5]of TPair1;
+    Count: Byte;
+  end;
+  PState1 = ^TState1;
+  TRange1 = packed record
+    Pad: array[0..$23F]of Byte;
+    Value240: Word;
+  end;
+  PRange1 = ^TRange1;
+var
+  State: PState1 absolute G4C8A;
 begin
+  with State^ do
+    with Pairs[Random(Count) + 1] do
+    begin
+      G5510^[LowWord, HighWord] := Random(PRange1(Sel10Board)^.Value240);
+      Proc10_21F9(LowWord, HighWord, 1, 1);
+    end;
 end;
 {$F+}
 

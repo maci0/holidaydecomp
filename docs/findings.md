@@ -742,3 +742,21 @@ and five far calls, checks all eleven distinct root/scalar words relative
 to G4C7E, and checks generated far exposure. Allocation and ABI tests
 pass; locked full build succeeds with the expected NE mismatch. No
 linked byte equality or managed verdict was assigned.
+
+## 2026-11-12: random stored-pair update at 1:1A81
+
+**Candidate, complete 105 bytes.** Select `Random(Count)+1` from six
+stored four-byte pairs at receiver+$13, write a random Byte through
+G5510 at that pair's coordinates using the Word at Sel10Board+$240 as
+the range, then redraw the same coordinate with a 1x1 21F9 call. Two
+cached receiver slots preserve the native eight-byte frame. The Word
+at +$240 remains an address-based field, without invented meaning.
+Both random edges resolve to the reviewed System $1D8C Word-range
+wrapper; the final edge resolves to the reviewed four-slot far 21F9.
+
+Independent probe: 34/34 shapes, F1 1.00, zero raw occurrences. The
+applied-source test agrees over all 105 bytes except three DS operands
+and three far calls, verifies each root relative to G4C8A and checks
+generated near exposure. Random-pair and ABI tests pass; locked full
+build succeeds with the expected NE mismatch. No linked equality or
+managed byte verdict was assigned.
