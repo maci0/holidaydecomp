@@ -2310,7 +2310,7 @@ end;""",
         ),
         (
             'procedure Proc2_2B4C(A0: Word);',
-            """procedure Proc2_2B4C;
+            """procedure Proc2_2B4C(A0: Word);
 begin
 end;""",
             'shape only: 8 instructions, 1 call(s), indexed absolute means it is not expressible, pops 1 word(s), near',
@@ -2318,7 +2318,30 @@ end;""",
         (
             'procedure Proc2_2B60;',
             """procedure Proc2_2B60;
+type
+ TState=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
+ PState=^TState;
 begin
+ case Byte(MAP.W6056) of
+  9..15,17..20:
+   if PState(MAP.P6516)^.B1FE<>0 then
+   begin
+    MAP.W6056:=22;
+    Proc2_2AC7(22);
+    BAUFEN.Proc3_2C71(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+   end
+   else
+   begin
+    BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+    Proc2_2B4C(MAP.W6056);
+   end;
+ else
+  begin
+   MAP.W6056:=22;
+   Proc2_2AC7(22);
+  end;
+ end;
+ MAP.G634C:=0;
 end;""",
             'shape only: 35 instructions, 5 call(s), absolute address means it is not expressible',
         ),
