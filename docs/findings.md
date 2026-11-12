@@ -154,3 +154,27 @@ isolated probe comparisons, not managed byte verdicts or global identity proofs.
 The locked full build succeeds and 20 recovered-form tests pass. Receipts:
 `.scratch/2c04-branch-probe.log`, `.scratch/2c04-operands.json`,
 `.scratch/2c04-build.log`. Next: recover 0324 before relying on runtime behavior.
+
+## 2026-11-12: guarded form show
+
+**Reproduced candidate:** `DATWIN.Proc4_0480`, native `4:0x0480`,
+30 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Reads the existing MAP.P6612 receiver's byte $180 and shows the form
+when zero. The native fixup chain resolves the call at $0495 to
+`30:0x56E1`. Reviewed the entire 29-byte helper: it sets visibility
+then brings the receiver forward and returns with four-byte cleanup.
+
+Rejecting control: `TControl.Show` gives the same wrapper shape but its
+compiled callee differs from the native helper. `TForm.Show` instead
+reproduces all 29 callee bytes apart from its two four-byte far-call
+operands. Thus callee identity was checked independently of wrapper shape.
+`uv run --frozen python tools/byte_match.py --target 4:0x0480
+--source .scratch/0480.pas --tag g03-0480-form --call 'Candidate(nil)'
+--dcc-args='-$S-'`: all 11 wrapper instruction shapes agree. Positional
+audit: 22/30 raw bytes agree, with differences restricted to the two DS
+addresses and far-call operand. Receipts: `.scratch/0480-identity.json`,
+`.scratch/0480-form-probe.log`, `.scratch/0480-form-build.log`.
+Locked full build succeeds; 21 recovered-form tests pass. No raw EXACT
+or stored RELOC verdict claimed. Next: verify production retention and
+receiver placement.

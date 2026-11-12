@@ -60,6 +60,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_data_window_guard_uses_existing_receiver_and_form_show(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_0480(A0, A1: Word);")
+        self.assertIn("if PRec6612(MAP.P6612)^.B180 = 0 then", body)
+        self.assertIn("TForm(MAP.P6612).Show;", body)
+
     def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;")

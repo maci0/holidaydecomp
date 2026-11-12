@@ -296,6 +296,8 @@ end;
 { ADDRESS: MAIN 0x00040480 }
 procedure Proc4_0480;
 begin
+  if PRec6612(MAP.P6612)^.B180 = 0 then
+    TForm(MAP.P6612).Show;
 end;
 
 { ADDRESS: MAIN 0x0004049e }

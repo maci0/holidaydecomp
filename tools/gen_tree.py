@@ -2635,6 +2635,8 @@ end;""",
             'procedure Proc4_0480(A0, A1: Word);',
             """procedure Proc4_0480;
 begin
+  if PRec6612(MAP.P6612)^.B180 = 0 then
+    TForm(MAP.P6612).Show;
 end;""",
             'shape only: 11 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

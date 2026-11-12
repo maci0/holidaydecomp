@@ -146,3 +146,7 @@ Recovered Proc17_0153's first-free slot initialization over $24..$2E, with two L
 ## 2026-11-12 - animation dispatch wrapper
 
 Recovered Proc17_2C04 with its LongInt argument and Boolean return; preserved ten argument bytes. The native relocation chain resolves the forwarded call to 17:0x0324. Branch-form probe matches 17/17 instruction shapes, 45/55 raw bytes, with only DS/far-call operand differences. Locked full build and 20 recovered-form tests pass. No raw or managed byte verdict assigned.
+
+## 2026-11-12 - guarded form show
+
+Recovered Proc4_0480 through the existing P6612 receiver view. Native helper 30:0x56E1 matches compiled TForm.Show over its complete 29 bytes except far-call operands; rejected TControl.Show, which has a different callee despite identical wrapper shape. Wrapper: 11/11 shapes, 22/30 raw bytes, only DS/call operand differences. Locked build and 21 recovered-form tests pass.
