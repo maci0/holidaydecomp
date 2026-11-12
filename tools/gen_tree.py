@@ -1726,11 +1726,31 @@ end;""",
             'native 1:1a81: randomly select one-based stored pair, assign random Byte to G5510 using Word at Sel10Board+240, redraw selected coordinate1x1; two cached receiver pointers and native frame8; complete105-byte probe F1 1.00; all bytes outside three DS operands and three direct far calls agree; all three pointer cells checked relative G4C8A; SystemRandom and DARSTELL21f9 native contracts reviewed, generated near exposure checked, near',
         ),
         (
-            'procedure Proc1_1AEA(A0: Word);',
-            """procedure Proc1_1AEA;
+            'procedure Proc1_1AEA(A0: Byte);',
+            """procedure Proc1_1AEA(A0: Byte);
+type
+  TState1 = packed record
+    Pad: array[0..$2A]of Byte;
+    Count: Byte;
+  end;
+  PState1 = ^TState1;
+var
+  State: PState1 absolute G4C8A;
 begin
+  with State^ do
+    if Count < A0 then
+      Proc1_19EA
+    else if Count > A0 then
+      Proc1_1A52
+    else
+      case Random(5) of
+        0: if A0 < 5 then Proc1_19EA;
+        1: if A0 > 0 then Proc1_1A52;
+      else
+        if A0 > 0 then Proc1_1A81;
+      end;
 end;""",
-            'shape only: 34 instructions, 6 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'native 1:1aea: reconcile receiver pair count to Byte target, else random add/remove/update with native unsigned gates; frame4, near ret2; complete97-byte caller checked against native with four near displacements traced to retained19ea+2 and1a52+3 helper gaps; all other bytes agree outside one verified DS operand and one Random far call; frame/count gates/case constants literal, generated near binding checked, near',
         ),
         (
             'procedure Proc1_1B4B;',

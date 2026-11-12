@@ -697,8 +697,28 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011aea }
-procedure Proc1_1AEA;
+procedure Proc1_1AEA(A0: Byte);
+type
+  TState1 = packed record
+    Pad: array[0..$2A]of Byte;
+    Count: Byte;
+  end;
+  PState1 = ^TState1;
+var
+  State: PState1 absolute G4C8A;
 begin
+  with State^ do
+    if Count < A0 then
+      Proc1_19EA
+    else if Count > A0 then
+      Proc1_1A52
+    else
+      case Random(5) of
+        0: if A0 < 5 then Proc1_19EA;
+        1: if A0 > 0 then Proc1_1A52;
+      else
+        if A0 > 0 then Proc1_1A81;
+      end;
 end;
 {$F+}
 

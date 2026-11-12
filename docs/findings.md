@@ -809,3 +809,27 @@ operand remains literal by retaining its complete 418-byte body and the
 Insertion and ABI tests pass; locked full build succeeds with the expected
 NE mismatch. Delta 2 is recorded via Rebrew. No 104-byte match or verdict.
 Next: coordinate the unused argument's source type if exact codegen is needed.
+
+## 2026-11-12: pair-count reconciliation at 1:1AEA
+
+**Candidate caller, complete 97 bytes.** Reconcile receiver count +$2B
+to the Byte target by insertion/removal; if equal, Random(5) selects
+conditional insertion below five, removal above zero, or update above
+zero. Preserve unsigned gates, native case order, frame four and near
+two-byte cleanup. All three owned helpers have established contracts and
+retained bodies; the System random wrapper was reviewed previously.
+
+The complete caller check compiles all actual helper bodies in native
+order. Retained 19EA is two bytes longer and 1A52 three bytes longer,
+so the two insertion-call displacements differ by -5 and two removal-call
+displacements by -3; the update-call displacement remains literal. The
+regression starts from the native 97 bytes and changes exactly those
+four operands, then compares every candidate byte outside one DS operand
+and one direct Random far call. It verifies the root against Map0 and
+independently checks generated near exposure. No near operand is simply
+masked or assigned a fabricated helper extent. This is a measured caller
+with traced placement differences, not raw equality.
+
+Count, insertion and ABI tests pass; the shared probe fixture retains
+actual code for all five predecessor helpers. Locked full build succeeds
+with the expected NE mismatch. No managed byte verdict was assigned.
