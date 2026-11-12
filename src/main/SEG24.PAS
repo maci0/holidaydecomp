@@ -138,7 +138,7 @@ procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(var R: TRectState24);
 procedure Proc24_00B3(A0, A1: Word);
 procedure Proc24_00BA(C: Pointer; var A1);
-procedure Proc24_00E4(A0, A1, A2, A3, A4, A5: Word);
+procedure Proc24_00E4(C: Pointer; var Back: TBitmap; var A1);
 procedure Proc24_0116(C: Pointer; var R);
 procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
 procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
@@ -204,10 +204,8 @@ begin
 end;
 
 procedure TNative24View.Slot10(C: Pointer; var Back: TBitmap);
-type TFarWords = packed record Lo, Hi: Word end;
-var V: TFarWords absolute C;
 begin
-  Proc24_00E4(V.Hi, V.Lo, Seg(Back), Ofs(Back), Seg(Self), Ofs(Self));
+  Proc24_00E4(C, Back, Self);
 end;
 
 procedure TNative24View.Slot14(C: Pointer);
@@ -387,8 +385,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001800e4 }
-procedure Proc24_00E4;
+procedure Proc24_00E4(C: Pointer; var Back: TBitmap; var A1);
+var R: TNative24View absolute A1;
+    Rect: TRectState24 absolute A1;
 begin
+  if R.Enabled <> 0 then R.Slot18(C, Back);
+  Proc24_005C(Rect);
 end;
 
 { ADDRESS: MAIN 0x00180116 }

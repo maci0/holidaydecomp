@@ -19385,10 +19385,8 @@ end;""",
         (
             'procedure TNative24View.Slot10(C: Pointer; var Back: TBitmap);',
             """procedure TNative24View.Slot10(C: Pointer; var Back: TBitmap);
-type TFarWords = packed record Lo, Hi: Word end;
-var V: TFarWords absolute C;
 begin
-  Proc24_00E4(V.Hi, V.Lo, Seg(Back), Ofs(Back), Seg(Self), Ofs(Self));
+  Proc24_00E4(C, Back, Self);
 end;""",
             'compiler support only: forwards the existing canonical free body; no native address identity; unreferenced methods and VMT are omitted in a view-only build',
         ),
@@ -19663,9 +19661,13 @@ end;""",
             'recovered: complete 42-byte native 24:00BA structure; whole-object absolute view passes one receiver, dispatches slot +14, then calls canonical 004D; isolated DCC comparison excludes direct call operands only; see .scratch/seg24-object-probe.md',
         ),
         (
-            'procedure Proc24_00E4(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_00E4;
+            'procedure Proc24_00E4(C: Pointer; var Back: TBitmap; var A1);',
+            """procedure Proc24_00E4(C: Pointer; var Back: TBitmap; var A1);
+var R: TNative24View absolute A1;
+    Rect: TRectState24 absolute A1;
 begin
+  if R.Enabled <> 0 then R.Slot18(C, Back);
+  Proc24_005C(Rect);
 end;""",
             'shape only: 21 instructions, 2 call(s), pops 6 word(s)',
         ),

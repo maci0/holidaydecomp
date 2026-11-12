@@ -450,3 +450,18 @@ confirms every byte outside direct call operands and named DS displacements;
 no fields/branches/cleanup are excluded. Main build and fifteen patch-generator
 tests pass; metadata marks the published handler as candidate. No raw equality
 or complete-gameplay claim. Same reference hash as preceding receipts.
+
+### Whole-object disable dispatch, 24:00e4
+
+**Candidate, measured:** complete 50-byte native/free body, 21 instructions,
+all bytes agree outside the direct call operand in the isolated object probe
+(`.scratch/g04-object/measure.py`, native 24:00e4 versus bound DisableBody).
+Context is one Pointer; backing bitmap is a var TBitmap; receiver is an untyped
+var viewed as the complete object, not its +9 subobject. If Enabled is nonzero,
+slot +18 receives context, bitmap address and whole Self exactly once; canonical
+005c then clears Enabled unconditionally. No field or indirect operand was
+masked. The addressless Slot10 forwarding support now calls the canonical typed
+entry, replacing its old word-splitting bridge. No other source caller used the
+old all-Word declaration. Whole build and fifteen patch-generator tests pass;
+metadata refreshed. No raw/main-link equality is claimed. Same reference hash
+as prior receipts; support object remains a non-instantiated view.
