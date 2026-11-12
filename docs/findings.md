@@ -217,3 +217,9 @@ The bounded probe `.scratch/1ca7.pas` measures 55/55 shapes and 158 bytes with t
 Recovered all sixteen explicit ReadLn/string assignments into the 1000-hex-byte heap buffer, preserving native order, temporary strings and the IOResult read before Close. The filename `highscor.txt` comes from code bytes, while the prefix is only a view over existing logical-4E74 storage. Text, string, Integer status and the implicit concatenation temporary reproduce the native 302-hex frame. The receiver is unused and retains four-byte cleanup. The already-read runtime entries establish the pending Text pointer across the ReadString/ReadLn pair.
 
 The bounded control `.scratch/284c.pas` measures 315/315 instruction shapes and 856 bytes. The actual-source root `.scratch/source-score-text-guard/PROBE.EXE` verifies all 604 non-operand bytes and the full length-prefixed filename. Main-tree build and 49 focused tests pass. Original prefix contents, native DATA placement, runtime file I/O and whole-image identity remain unverified.
+
+### Score buffer allocation, 8:0x3183
+
+Recovered GetMem for 1000 and 1252 hex bytes into the existing 6EEA and 6EE4 pointer views, followed by receiver forwarding to the recovered text and binary loaders. Their own bodies establish unused four-byte receiver footprints, so 24A8 now groups its existing two unused words as a pointer. No new storage or new nonempty caller is introduced. The native GetMem entry takes a size word and returns AX:DX; Delphi's intrinsic emits the matching direct stores.
+
+The bounded control `.scratch/3183.pas` measures all 20 shapes and the native 57-byte extent. The actual-source root `.scratch/source-score-alloc-guard/PROBE.EXE` checks all 33 bytes outside direct calls/global operands, including allocation sizes, pointer-store order, receiver pushes and cleanup. Main-tree build and 49 focused tests pass. Original data/call placement and runtime loading remain unverified.

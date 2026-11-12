@@ -181,14 +181,14 @@ procedure Proc8_2187(A0, A1: Word);
 procedure Proc8_224C(A0, A1: Word);
 procedure Proc8_2311(A0, A1: Word);
 procedure Proc8_23D6(A0, A1: Word);
-procedure Proc8_24A8(A0, A1: Word);
+procedure Proc8_24A8(P: Pointer);
 procedure Proc8_2517(P: Pointer);
 procedure Proc8_2579(A0, A1: Word);
 procedure Proc8_284C(P: Pointer);
 procedure Proc8_2BF0(A0, A1: Word);
 procedure Proc8_310A(P: PBlk8);
 procedure Proc8_315C(A0, A1: Word);
-procedure Proc8_3183(A0, A1: Word);
+procedure Proc8_3183(P: Pointer);
 procedure Proc8_31BC(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs31BC);
 procedure Proc8_3347(A0, A1, A2, A3, A4, A5: Word; P: POuter8);
 procedure Proc8_34AF(P: PRec8);
@@ -787,8 +787,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083183 }
-procedure Proc8_3183;
+procedure Proc8_3183(P: Pointer);
 begin
+  GetMem(PPointer8(@MAP.Pad1751[1])^, $1000);
+  GetMem(PPointer8(@MAP.Pad174C)^, $1252);
+  Proc8_284C(@PByte8(P)^);
+  Proc8_24A8(@PByte8(P)^);
 end;
 
 procedure Proc8_31BC(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs31BC);

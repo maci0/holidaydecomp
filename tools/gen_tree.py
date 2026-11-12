@@ -6501,7 +6501,7 @@ end;""",
             'hand-written: the HIGHSCOR seven-member ladder, 197 bytes and 57 instructions each; retf 4 with one unused word-pair, no frame; six Proc24_06FE calls pushing the LongInt at +0x17c (high word +0x17e first) and the record pointer at 0x4d2 + n*0x11a, member n omitting record n, then G6EE8 := (n+1) mod 7 and Proc8_1D49(G6EE0)',
         ),
         (
-            'procedure Proc8_24A8(A0, A1: Word);',
+            'procedure Proc8_24A8(P: Pointer);',
             """procedure Proc8_24A8;
 var F: file; IoStatus: Integer;
 begin
@@ -6617,9 +6617,13 @@ end;""",
             'shape only: 12 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc8_3183(A0, A1: Word);',
-            """procedure Proc8_3183;
+            'procedure Proc8_3183(P: Pointer);',
+            """procedure Proc8_3183(P: Pointer);
 begin
+  GetMem(PPointer8(@MAP.Pad1751[1])^, $1000);
+  GetMem(PPointer8(@MAP.Pad174C)^, $1252);
+  Proc8_284C(@PByte8(P)^);
+  Proc8_24A8(@PByte8(P)^);
 end;""",
             'shape only: 20 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
