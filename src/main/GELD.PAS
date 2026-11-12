@@ -903,6 +903,9 @@ end;
 { ADDRESS: MAIN 0x000e20e7 }
 procedure Proc14_20E7(A0: Byte; var P: TRec300);
 begin
+  P.F188 := A0;
+  Proc14_1EEB(P);
+  Proc14_1F79(PFar14L(@P));
 end;
 
 { ADDRESS: MAIN 0x000e210a }

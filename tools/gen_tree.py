@@ -11003,8 +11003,11 @@ end;""",
             'procedure Proc14_20E7(A0: Byte; var P: TRec300);',
             """procedure Proc14_20E7(A0: Byte; var P: TRec300);
 begin
+  P.F188 := A0;
+  Proc14_1EEB(P);
+  Proc14_1F79(PFar14L(@P));
 end;""",
-            'shape only: 14 instructions, 2 call(s), indexed absolute means it is not expressible, pops 3 word(s), retype receipt: declared Byte plus var of TRec300 for the Proc14_2B11 forward whose probe tag p2b11 matched 41 of 41 bytes and 17 of 17 instructions, keeping the three stack words the shape note already recorded, sweep before the retype found no other caller',
+            'hand-written: native 14:20E7, 35 bytes and 14 instructions; stores the byte at +$188 and calls same-unit 1EEB then 1F79, both call identities proven by NE fixups; 1F79 remains scaffold; retype receipt: declared Byte plus var of TRec300 for the Proc14_2B11 forward whose probe tag p2b11 matched 41 of 41 bytes and 17 of 17 instructions, keeping the three stack words the shape note already recorded, sweep before the retype found no other caller',
         ),
         (
             'procedure Proc14_210A(A0: Pointer);',

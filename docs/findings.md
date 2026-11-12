@@ -80,3 +80,139 @@ still a scaffold. `uv run --frozen python tools/byte_match.py --target
 shapes, F1 1.00, 22/28 common byte prefix, zero exact occurrences. The near-call
 displacement is excluded by the shape comparison; this is not raw equality.
 The locked full build succeeds and whole-image comparison reports differences.
+
+## G05 remaining empty-body blockers (2026-11-12)
+
+**Candidate evidence, not match verdicts.** Reviewed the native inventory bodies with
+`decompile.Image`, `discover`, `procedure_body` and `internal_call_address_targets`
+(the same NE APIs used by `tools/show_body.py`). The scratch receipt is
+`.scratch/g05-audit.json`; it contains per-body extents, calls and fields, not a
+second metadata store. Reference SHA-256: `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Compiler: pinned Delphi 1.0 image, configured switches plus `-$S-`, whole-program rebuild.
+Current symbols are in `src/main/GFX.PAS`, `GELD.PAS`, and `EREIGN.PAS`, generated
+by `tools/gen_tree.py`. A missing relocation target below means this strict
+NE target map has no identity at that site; it does not prove the callee cannot
+be identified. Resolve the segment-word chain and check its terminal fixup, then
+check the complete target body and formal frame before replacing the stub.
+For record blockers, establish the named view, complete extent and formal kind
+against the caller pushes before compiling a candidate. Synthetic helpers have
+no independently bound native body and must not acquire an invented identity.
+
+| Native identity | Extent | Concrete blocker / next evidence |
+| --- | ---: | --- |
+| `6:000D` | 222 | No strict NE callee identity for call at 6:0021 (`0x44, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:02EF` | 61 | No strict NE callee identity for call at 6:0316 (`0x36f, 0x764`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:032C` | 43 | No strict NE callee identity for call at 6:034E (`0x37c, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0357` | 43 | No strict NE callee identity for call at 6:036C (`0x1233, 0x764`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:03C1` | 82 | No strict NE callee identity for call at 6:03D8 (`0x3f4, 0xcbe`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0413` | 82 | No strict NE callee identity for call at 6:042A (`0x446, 0xcb7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0465` | 92 | No strict NE callee identity for call at 6:049F (`0x4bb, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0AD2` | 32 | No strict NE callee identity for call at 6:0AD8 (`0xc3c, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0B76` | 139 | No strict NE callee identity for call at 6:0B7F (`0xbaa, 0xc01`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0C29` | 25 | No strict NE callee identity for call at 6:0C39 (`0xc5c, 0x19c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0C42` | 32 | No strict NE callee identity for call at 6:0C59 (`0xc7c, 0xcbe`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0C62` | 32 | No strict NE callee identity for call at 6:0C79 (`0xfa0, 0xcb7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0C82` | 45 | No strict NE callee identity for call at 6:0C8A (`0xc9b, 0xad2`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0D20` | 81 | No strict NE callee identity for call at 6:0D31 (`0xd4e, 0xb3d`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0D71` | 90 | No strict NE callee identity for call at 6:0D7E (`0xd9c, 0xb76`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0E42` | 45 | No strict NE callee identity for call at 6:0E4A (`0xe5b, 0xc29`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0E6F` | 60 | No strict NE callee identity for call at 6:0E7C (`0xe92, 0xc42`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0EAB` | 60 | No strict NE callee identity for call at 6:0EB8 (`0xece, 0xc62`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0F8D` | 37 | No strict NE callee identity for call at 6:0F9D (`0x1051, 0x14a4`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:108B` | 273 | No strict NE callee identity for call at 6:110B (`0x112b, 0x1716`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:11A0` | 570 | No strict NE callee identity for call at 6:11BE (`0x11f1, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:13DA` | 62 | No strict NE callee identity for call at 6:13F8 (`0x1412, 0x14a4`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:1418` | 255 | No strict NE callee identity for call at 6:142C (`0x143d, 0x1f2e`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:213F` | 105 | No strict NE callee identity for call at 6:2149 (`0x2157, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:21A8` | 105 | No strict NE callee identity for call at 6:21B2 (`0x21c0, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:2211` | 124 | No strict NE callee identity for call at 6:2231 (`0x2260, 0x213f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:228D` | 81 | No strict NE callee identity for call at 6:22AE (`0x22d8, 0x213f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:22DE` | 79 | No strict NE callee identity for call at 6:22FE (`0x2327, 0x21a8`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:232D` | 43 | No strict NE callee identity for call at 6:2348 (`0x23bd, 0x22de`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:235A` | 121 | No strict NE callee identity for call at 6:239C (`0x23a9, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
+| `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
+| `6:2972` | 423 | No strict NE callee identity for call at 6:2987 (`0x2994, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:2B19` | 101 | No strict NE callee identity for call at 6:2B28 (`0x3085, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:2B7E` | 48 | No strict NE callee identity for call at 6:2B87 (`0x2b9a, 0x20c4`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:2BAE` | 23 | No strict NE callee identity for call at 6:2BBC (`0x2bd6, 0x3c1`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:2BC5` | 23 | No strict NE callee identity for call at 6:2BD3 (`0x370b, 0x413`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:2BDC` | 131 | Native writes an $F4-stride coordinate grid at DGROUP $5536/$5538 and $604C/$604E. MAP exposes a byte padding span rather than that complete grid; establish extent and ownership before a typed view. Native frame reserves $18 bytes with counters at bp-$E/bp-$C. |
+| `6:2C5F` | 140 | No strict NE callee identity for call at 6:2C65 (`0x2c77, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:2CEB` | 149 | No strict NE callee identity for call at 6:2CF9 (`0x2d0c, 0x19c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:2D80` | 200 | No strict NE callee identity for call at 6:2D86 (`0x2d98, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:2E48` | 65 | No strict NE callee identity for call at 6:2E50 (`0x2e58, 0x2ed8`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:390E` | 36 | No strict NE callee identity for call at 6:3919 (`0x392e, 0x5dbe`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:3932` | 66 | No strict NE callee identity for call at 6:393D (`0x3950, 0x376e`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:3974` | 398 | No strict NE callee identity for call at 6:397C (`0xffff, 0x24a0`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:3C0F` | 18 | No strict NE callee identity for call at 6:3C18 (`0xffff, 0x3e6f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:3C42` | 557 | No strict NE callee identity for call at 6:3C51 (`0x3c6a, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:3E6F` | 85 | No strict NE callee identity for call at 6:3E77 (`0x3ebe, 0x56ce`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:3EC4` | 94 | No strict NE callee identity for call at 6:3EE4 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:01E8` | 18 | NE proves callee 16:0EA8, but ANIM exposes two guessed Words and MAP exposes only Word G6FB4 followed by two padding bytes where native loads a far pointer. Canonical pointer/formal recovery reaches units outside this lane. |
+| `14:01FC` | 152 | No strict NE callee identity for call at 14:026E (`[di + 0x18]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:0820` | 192 | No strict NE callee identity for call at 14:0862 (`0x99e, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:08E0` | 141 | No strict NE callee identity for call at 14:08FA (`0, 0xffff`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:096D` | 138 | No strict NE callee identity for call at 14:099B (`0xa76, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:09F7` | 222 | No strict NE callee identity for call at 14:0A21 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:0ADD` | 153 | No strict NE callee identity for call at 14:0B06 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:1178` | 461 | No strict NE callee identity for call at 14:119A (`0x11a8, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:1BA5` | 376 | No strict NE callee identity for call at 14:1BE6 (`[di + 0x10]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:1D1F` | 460 | No strict NE callee identity for call at 14:1D4E (`[di + 0xc]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:1F3F` | 58 | NE callees are 14:0CEF, 14:0DEA and 29:22C6. Native dereferences receiver +$180 and uses a string at DGROUP[$734E]+$E00; the current two-Word receiver has no canonical record/string view. Prove that view and the library formal before forwarding. |
+| `14:1F79` | 366 | No strict NE callee identity for call at 14:1F93 (`0x1fa1, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:210A` | 1293 | No strict NE callee identity for call at 14:2138 (`0x2146, 0x57a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:270F` | 440 | No strict NE callee identity for call at 14:2750 (`0xffff, 0x5d9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:28D3` | 485 | The switch uses receiver byte +$188 and pointers at +$189; TRec300 currently pads over +$189. Recover a compatible view of all nine 0DEA arms and the switch table before changing the shared record. |
+| `14:2B3A` | 122 | No strict NE callee identity for call at 14:2B90 (`0x2ba5, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:2BB4` | 44 | No strict NE callee identity for call at 14:2BB9 (`0xffff, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:2BFA` | 438 | Fixups resolve runtime calls to segment 33, but receiver pointers at +$189/+$18D and +$692 lack a formal record in this two-Word declaration. Recover the allocation extent and record views before constructor/initialization calls. |
+| `14:2E6C` | 2662 | No strict NE callee identity for call at 14:3178 (`0x318f, 0x191`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `14:39BF` | 360 | Native dispatch reads receiver +$188 and calls 20E7 with that receiver; current seven-Word signature does not identify which words are pointer/var arguments. Reconcile native pushes with all callers before a dispatch implementation. |
+| `18:0014` | 4667 | No strict NE callee identity for call at 18:00BB (`0x1d9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `18:1A25` | 2358 | No strict NE callee identity for call at 18:1A3B (`0x1ac9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `18:2373` | 2220 | No strict NE callee identity for call at 18:2384 (`0x2392, 0x1d8c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `18:2C1F` | 198 | No strict NE callee identity for call at 18:2C3B (`0x3dee, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `18:2CE5` | 9498 | No strict NE callee identity for call at 18:355E (`0x3975, 0xef`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `18:5293` | 3851 | No strict NE callee identity for call at 18:52C9 (`0xffff, 0x109f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+
+83 native-named empty definitions remain blocked above. `14:0AD5` is already
+an empty native body (8-byte inventory extent), so adding behavior would invent work.
+It is retained unchanged without a new byte verdict. Empty `Far*` declarations
+are existing synthetic call placeholders: their generator notes identify the
+missing target/formal evidence; they are not independent recovered game bodies.
+No units outside this lane were changed.
+
+### Native regression control
+
+Built `.scratch/baseline/HOLIDAY.DPR` from current local generated inputs with
+GFX restored from commit `af155c0`, using `rebrew build delphi` and `-$S-`.
+Ran `test_native_recovery` against that independent executable and against
+our rebuild: both report the same seven failures across five tests. Besides
+build-menu keyboard, failures cover both key/hide subcases, flag-refresh
+offsets $2ADE/$2AF5, and volume/activation offsets $2453/$254F. The data-operand
+drift and missing raw windows therefore predate these edits; they were not
+fixed or counted as passing. Receipts: `.scratch/baseline-native-tests.txt`
+and `.scratch/g05-native-tests.txt`.
+
+## G05 GELD flag forwarder (2026-11-12)
+
+**Candidate:** GELD `14:20E7`, complete 35-byte body / 14 instructions. The Byte
+formal is stored at receiver +$188; NE fixups at $20F7/$2101 prove the targets
+14:1EEB and 14:1F79. The existing TRec300.F188 view supplies that byte; the
+second call uses an address cast to the existing pointer formal without moving
+storage. `uv run --frozen python tools/byte_match.py --target 14:0x20e7 --source
+.scratch/g05-20e7.pas --tag g05-20e7` measures all 14 instruction shapes in a
+35-byte probe, F1 1.00, 17/35 common byte prefix, zero exact occurrences. Far-call
+operands are excluded from that shape claim; their identities are separately
+supported by the NE records. The locked full build succeeds and ne-compare
+reports differing files. 1F79 remains empty, so the complete behavior is still
+blocked by that callee; this is not a runnable-game or raw-byte claim.
