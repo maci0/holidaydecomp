@@ -1389,3 +1389,52 @@ Full build and actual-body regression pass (12.029s). Receipts:
 identities match `.scratch/check-after-destroy.log`; the current receipt is
 `.scratch/check-after-listrow.log`. Final placement and interactive rendering
 remain unverified.
+
+## List population row-limit backing, 2026-11-13
+
+### Claim and confidence
+
+**Blocked by incorrect initialized backing:** native `3:0x1a43`
+(`0x00031a43`, complete 283-byte body) reads two signed row limits at
+DGROUP 14ca/14cc. Logical values are 7/11; the encoded views would give
+27749/25975. Introducing those encoded views would let the loop overrun
+its measured row table. This is a data integration dependency, not an
+unknown signature or receiver layout.
+
+### Inputs
+
+- Reference SHA-256: `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+- Source: `src/main/BAUFEN.PAS`, `Proc3_1A43`, empty at revision `28362d5`.
+- Delphi 1 Win16 Docker profile; probe switch `-$S-`; no new build or byte verdict for this empty body.
+- Complete callee `3:1917`, 276 bytes, is now recovered with all 264 non-call bytes checked.
+
+### Evidence
+
+Reused `.scratch/3-1A43.asm` and read its complete callee at
+`.scratch/3-1917.asm`. The native access is `[mode*2+14c8]`, with modes
+1/2 established by the initializer at `3:2a17`. Its twelve-entry CS table
+at 1a2b sends mode 16 directly to exit and the other eleven cases to the
+loop. The receiver's count bytes, selected-index words and 160-byte rows
+of eight-byte cells are bounded by the existing allocation/free evidence.
+
+`uv run --frozen python .scratch/check-iterated-limits.py` expands the
+257 bounded NE records in scratch only: 11641 encoded bytes become 19074
+logical bytes, matching the coordinator's independently reported extent.
+The four row-limit bytes give encoded words 27749/25975 versus logical
+7/11. Receipt: `.scratch/iterated-limits-proof.txt`. This is a rejecting
+control against aliasing Data1400[CA] in the current encoded DataVal.
+No loader, data generator or initialized storage was modified.
+
+### Interpretation
+
+The procedure's two locals, loop, receiver fields and string-row callee are
+resolved. Current DataVal contains encoded data, so it cannot supply this
+four-byte logical initialized object correctly. A new literal array would
+create a second storage owner and conceal the separately assigned loader
+repair. No conclusion uses raw segment-34 offsets as logical addresses.
+
+### Next action
+
+After G04's logical-data regeneration is integrated, bind the canonical
+four-byte owner at 14ca and recover the loop with its mode-16 bypass and
+7/11 row limits. Keep the current body empty until that backing is correct.
