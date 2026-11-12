@@ -1491,7 +1491,7 @@ Recovered two canvas handles and SRCCOPY of a 16 by 20 rectangle at the
 current vertical scrollbar position. DS $601A is a borrowed Pointer in
 MAP.Pad5FE4[$36]; destination is the existing state image at $188.
 No new storage or API declaration. The public Pointer signature and all
-three source callers remain unchanged. Complete 4:0B38 (186B) confirms
+three source callers remain unchanged. Complete 4:0B38 (188B) confirms
 LongInt result; explicit Integer casts reproduce the native low-word
 arguments. The bitmap/image Canvas and Handle bodies and BitBlt import
 were established in the 4:34CA audit; that evidence is reused.
@@ -1506,7 +1506,7 @@ recovered-form tests pass. No raw verdict or live scrollbar check claimed.
 Recovered the horizontal counterpart: existing bitmap cell DS $601E
 (MAP.Pad5FE4[$3A]), state image $18C, two evaluations of 4:12C0's
 LongInt position truncated to Integer, and 20 by 16 SRCCOPY. All public
-callers retain the Pointer ABI. Complete 4:12C0 is 186B; canvas/import
+callers retain the Pointer ABI. Complete 4:12C0 is 188B; canvas/import
 identities reuse the earlier complete library audit. No initialized
 DGROUP contents were interpreted or new storage created.
 
@@ -1514,3 +1514,18 @@ Isolated `.scratch/1413/PROGRAM.DPR`: 108B, 43/43 shapes, 80/108 raw
 bytes; strict DS/call-only comparison passes (`1413-identity.json`).
 Locked build/NE comparison and 51 recovered-form tests pass before
 commit. No raw-match verdict or live scrollbar rendering claimed.
+
+## 2026-11-13 - DATWIN 4:0BF4 vertical thumb painter
+
+Recovered the two 16 by 20 thumb passes (SRCAND then SRCINVERT), source
+origins (0,16)/(16,16), and final image Refresh. Existing bitmap cell
+$6016 is MAP.Pad5FE4[$32], image is state $188. Canonical var state ABI
+and callers stay intact; both position evaluations deliberately remain.
+Complete position getter is 188B; correct the two preceding extent notes
+accordingly. VCL canvas/handle/refresh and GDI identities reuse the
+complete audits already recorded; no data values or replacement owners.
+
+Isolated `.scratch/0bf4/PROGRAM.DPR`: 151B, 59/59 shapes, 117/151 raw
+bytes; strict comparison permits DS/direct-call operands only. Locked
+full build/NE comparison and 51 recovered-form tests pass before commit.
+Receipt: `.scratch/0bf4-identity.json`. No raw-match or live drawing claim.

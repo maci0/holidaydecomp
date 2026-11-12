@@ -2853,13 +2853,7 @@ begin
 end;""",
             'hand-written: the LongInt ratio (66 instructions, FAR retf 4 = var TState4 A0@bp+6, function result in DX:AX, round 45 decode): seven LongInt slots fill the enter 0x1c frame exactly - result at bp-4, then V1 bp-8, V2 bp-0xc, V3 bp-0x10, C16 bp-0x14, T bp-0x18, R bp-0x1c - declared in that order; V1/V2/V3 are W1BE/W1BC/W1C0 widened with cdq, T is Ptr188^.W24 - $10 - $13 computed in 16 bits (two sub, no sbb) then widened, C16 := 16 is a real local the multiply reads back from bp-0x14 rather than an immediate, and R := ((V3 - V1) * (T - C16) + (V2 - V1) * C16) div (V2 - V1). The operand order is settled by tools/byte_match.py: this ordering agrees on all 66 instructions and byte-identical bytes 0..107, where the first divergence is the _LMUL offset word no probe can reproduce, while the other ordering agrees on 49 of 66 and 10 bytes; helpers are _LMUL 0x14a4 and _LDIV 0x14e1',
         ),
-        (
-            'procedure Proc4_0BF4(var A0: TState4);',
-            """procedure Proc4_0BF4;
-begin
-end;""",
-            'shape only: 59 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s); retyped to a single var TState4 parameter so the recovered setter 0B0F can push the record address into it; four stack bytes unchanged',
-        ),
+        ('procedure Proc4_0BF4(var A0: TState4);', 'procedure Proc4_0BF4(var A0: TState4);\ntype\n  PPointer0BF4 = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer0BF4(@MAP.Pad5FE4[$32])^).Canvas.Handle;\n  Dest := TImage(A0.Ptr188).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, Integer(Proc4_0B38(A0)), 16, 20,\n    Src, 0, 16, $008800C6);\n  WinProcs.BitBlt(Dest, 0, Integer(Proc4_0B38(A0)), 16, 20,\n    Src, 16, 16, $00660046);\n  TImage(A0.Ptr188).Refresh;\nend;', 'hand-written: vertical thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed'),
         ('procedure Proc4_0C8B(A0: Pointer);', 'procedure Proc4_0C8B(A0: Pointer);\ntype\n  PState0C8B = ^TState4;\n  PPointer0C8B = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer0C8B(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n  Dest := TImage(PState0C8B(A0)^.Ptr188).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, Integer(Proc4_0B38(PState0C8B(A0)^)), 16, 20,\n    Src, 0, Integer(Proc4_0B38(PState0C8B(A0)^)), $00CC0020);\nend;', 'hand-written: existing bitmap/image canvases and GDI BitBlt; complete 0B38 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, only DS and direct calls differ; no raw match claimed'),
         (
             'procedure Proc4_0CF7(A0: Integer; var A1: TState4);',

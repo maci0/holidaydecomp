@@ -338,3 +338,7 @@ Recovered DATWIN Proc4_0C8B using the existing bitmap owner and image canvas, pr
 ## 2026-11-13 - horizontal scrollbar background
 
 Recovered DATWIN Proc4_1413 with established bitmap/image owners, LongInt position truncation and SRCCOPY. Probe: 108B, 43/43 shapes, 80/108 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass. Live drawing remains unverified.
+
+## 2026-11-13 - vertical scrollbar thumb
+
+Recovered DATWIN Proc4_0BF4's two bitmap raster passes and Refresh, reusing existing owners and verified library bindings. Probe: 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only. Corrected the preceding getter extent notes to 188B. Locked build and 51 recovered-form checks pass; live drawing remains unverified.
