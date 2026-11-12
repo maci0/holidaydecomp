@@ -30,7 +30,7 @@ procedure Proc2_0414;
 procedure Proc2_064A;
 procedure Proc2_0765;
 procedure Proc2_0B02(var A0:file);
-procedure Proc2_0D4C(A0, A1: Word);
+procedure Proc2_0D4C(var A0:file);
 procedure Proc2_0F96;
 function Proc2_0FAA(A0: Word): LongInt;
 procedure Proc2_1129(A0, A1: Word);
@@ -420,8 +420,39 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00020d4c }
-procedure Proc2_0D4C;
+procedure Proc2_0D4C(var A0:file);
+type PPointer2=^Pointer;
 begin
+ {$I-}
+ BlockRead(A0,DataVal.D133C,1);
+ BlockRead(A0,DataVal.D1478[0],1);
+ BlockRead(A0,DataVal.D1478[1],1);
+ BlockRead(A0,DataVal.D1334,8);
+ BlockRead(A0,MAP.G64BF,1);
+ BlockRead(A0,MAP.G64C0,1);
+ BlockRead(A0,MAP.Pad64C2[$0],4);
+ BlockRead(A0,MAP.Pad64C2[$4],4);
+ BlockRead(A0,MAP.Pad64C2[$8],4);
+ BlockRead(A0,MAP.Pad64C2[$C],4);
+ BlockRead(A0,MAP.Pad64C2[$10],4);
+ BlockRead(A0,MAP.Pad64C2[$14],4);
+ BlockRead(A0,MAP.L64DA,4);
+ BlockRead(A0,MAP.L64DE,4);
+ BlockRead(A0,MAP.L64E2,4);
+ BlockRead(A0,MAP.L64E6,4);
+ BlockRead(A0,MAP.Pad64EA[0],4);
+ BlockRead(A0,MAP.L64F2,4);
+ BlockRead(A0,MAP.Pad64F6[0],4);
+ BlockRead(A0,MAP.Pad64F6[4],4);
+ BlockRead(A0,MAP.Pad64F6[8],4);
+ BlockRead(A0,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockRead(A0,MAP.Pad64F6[$10],1);
+ BlockRead(A0,MAP.Pad64F6[$12],6);
+ BlockRead(A0,MAP.Pad64F6[$18],3);
+ BlockRead(A0,PPointer2(@MAP.Pad64F6[$1C])^^,364);
+ BlockRead(A0,MAP.Pad645A,17);
+ {$I+}
+ Proc2_08D7(A0);
 end;
 
 { ADDRESS: MAIN 0x00020f96 }
