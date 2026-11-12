@@ -980,7 +980,28 @@ end;
 
 { ADDRESS: MAIN 0x00052f4e }
 procedure TSabowin.SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+C: TSaboState5 absolute MAP.Pad65C0;
 begin
+if Button <> mbLeft then Exit;
+if C.Pressed = 2 then begin
+ Malbuttonunpressed(2); Saboimage.Refresh; SOUND.Proc20_30B6(10);
+ if Proc5_2AD7(X,Y,2) then begin TSabowin(C.Form).Hide;
+DATEN.Proc2_2ADE(21);
+DATEN.Proc2_2AC7(22);
+MAP.W6056 := 22; end;
+end else if C.Pressed = 4 then begin
+ Malbuttonunpressed(4); Saboimage.Refresh; SOUND.Proc20_30B6(10);
+ if Proc5_2AD7(X,Y,4) then begin TSabowin(C.Form).Hide;
+DATEN.Proc2_2ADE(21);
+DATEN.Proc2_2AC7(22);
+MAP.W6056 := 22; end;
+end else if C.Pressed = 6 then begin
+ Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);
+ MAP.W6056 := 21;
+ MAP.B54FA := 1;
+ if Proc5_2AD7(X,Y,6) then TSabowin(C.Form).Hide;
+end else if C.Pressed = 1 then TSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;
 end;
 
 { ADDRESS: MAIN 0x00052b24 }
