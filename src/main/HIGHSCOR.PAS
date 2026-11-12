@@ -76,6 +76,13 @@ type
     Scroll: TScroll8;
   end;
   PDate8 = ^TDate8;
+  TScoreEntry8 = packed record
+    F00, F15: string[20];
+    L2A: LongInt;
+    F2E: string[20];
+  end;
+  TScoreTable8 = array[0..9, 0..6] of TScoreEntry8;
+  PScoreTable8 = ^TScoreTable8;
   TObj8 = object
     Pad23: array[1..36] of Byte;
     W24: Word;
@@ -172,7 +179,7 @@ procedure Proc8_224C(A0, A1: Word);
 procedure Proc8_2311(A0, A1: Word);
 procedure Proc8_23D6(A0, A1: Word);
 procedure Proc8_24A8(A0, A1: Word);
-procedure Proc8_2517(A0, A1: Word);
+procedure Proc8_2517(P: Pointer);
 procedure Proc8_2579(A0, A1: Word);
 procedure Proc8_284C(A0, A1: Word);
 procedure Proc8_2BF0(A0, A1: Word);
@@ -506,7 +513,27 @@ end;
 
 { ADDRESS: MAIN 0x00081853 }
 procedure Proc8_1853;
+var TempScore:LongInt; TempText:string; Pass,I:Integer; C:ShortInt;
 begin
+  for C := 0 to 6 do
+    for Pass := 0 to 9 do
+      for I := 0 to 8 do
+        if PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].L2A <
+          PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].L2A then begin
+          TempScore := PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].L2A;
+          PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].L2A := PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].L2A;
+          PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].L2A := TempScore;
+          TempText := PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].F00;
+          PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].F00 := PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].F00;
+          PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].F00 := TempText;
+          TempText := PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].F2E;
+          PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].F2E := PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].F2E;
+          PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].F2E := TempText;
+          TempText := PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].F15;
+          PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].F15 := PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].F15;
+          PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].F15 := TempText;
+        end;
+  Proc8_2517(@PByte8(G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x00081b5c }

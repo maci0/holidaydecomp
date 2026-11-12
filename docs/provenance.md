@@ -142,3 +142,5 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 - 2026-11-12: Recovered the date-menu editor key callback with its native 14-byte cleanup. A native regression test rejects the old image and checks 48 non-operand bytes in the rebuilt published method; 49 focused tests pass. Full check retains seven reproduced baseline native failures and stale status, with one skipped test. Iterated-DGROUP and unresolved action bodies remain limitations.
 
 - 2026-11-12: Recovered both date-menu pointer forwarders and START's 27-object release, preserving F3460-first ordering. A temporary root against the actual generated source checks all 304 non-call release bytes and all 27 Free callees; it is not added to the game. Main-tree build and 49 focused tests pass; data/call placement remains separate.
+
+- 2026-11-12: Recovered the 777-byte score sorter and its complete 4690-byte packed heap layout from allocation, strides and field accesses. The actual-source probe checks 699 non-operand bytes and all nine string-copy callees. Individual string swaps preserve clipping and untouched tails; no original DATA interpretation or new storage is used.
