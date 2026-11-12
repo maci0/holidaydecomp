@@ -246,7 +246,7 @@ procedure Proc23_1C74(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_1E25(A0: Pointer);
 procedure Proc23_1E4A(A0, A1, A2: Word; A3: Pointer);
-procedure Proc23_1E73(A0, A1, A2: Word);
+procedure Proc23_1E73(Value: Word; var Obj: TOver23);
 procedure Proc23_1E96(A0, A1: Word);
 procedure Proc23_1F52(A0, A1, A2, A3: Word);
 procedure Proc23_200E(var Obj: TOver23);
@@ -1007,6 +1007,9 @@ end;
 { ADDRESS: MAIN 0x00171e73 }
 procedure Proc23_1E73;
 begin
+  Proc23_20A5(Obj);
+  Obj.F1C4 := Value;
+  Proc23_200E(Obj);
 end;
 
 { ADDRESS: MAIN 0x00171e96 }

@@ -152,3 +152,21 @@ the new complete-body regression test rejects the first spelling. No masks
 were added for stack operands. Full build succeeds; overlap remains
 198,486/672,992, same-offset 9,116, file equality false. Next: prove the
 coordinate globals' placement and initialization in the final link.
+
+## Overview vertical value setter, 2026-11-12
+
+**Candidate:** complete native `23:0x1e73` (35 bytes) calls `23:20a5`, stores
+the word at `[bp+0xa]` into the receiver's `+1c4`, then calls `23:200e`.
+Both callees' complete native bodies were read: 20a5 restores the vertical
+thumb by dispatching to 31f8; 200e draws it and refreshes the image. The
+signature is corrected from three Words to `(Value: Word; var Obj: TOver23)`;
+no generated callers existed. The stack cleanup remains six bytes.
+Reference hash matches the four-mode receipt above.
+
+The initial probe's untyped Ptr dereference did not satisfy the typed var
+parameter, so it failed compilation; the full project built successfully.
+The corrected command is `uv run --frozen python tools/byte_match.py --target
+23:0x1e73 --source .scratch/VALUE.PAS --tag g02-1e73-fixed --call
+'Proc23_1E73(0,ProbeObj);'`. Its result is retained in
+`.scratch/1e73-fixed-match.log`; raw call operands and final placement remain
+unverified. Source tests pass. Next: preserve receiver reuse at the final call.

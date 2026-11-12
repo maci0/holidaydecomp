@@ -18781,11 +18781,14 @@ end;""",
             "native 23:1e4a: three word stores at +1c2/+1c0/+1c4 and far call 23:200e; pointer at bp+6, retf 10; repeated receiver loads remain a codegen gap"
         ),
         (
-            'procedure Proc23_1E73(A0, A1, A2: Word);',
+            'procedure Proc23_1E73(Value: Word; var Obj: TOver23);',
             """procedure Proc23_1E73;
 begin
+  Proc23_20A5(Obj);
+  Obj.F1C4 := Value;
+  Proc23_200E(Obj);
 end;""",
-            'shape only: 14 instructions, 2 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
+            'native 23:1e73: restore vertical thumb, store bp+0a at receiver+1c4, redraw thumb; receiver at bp+6 and retf 6; no existing generated callers'
         ),
         (
             'procedure Proc23_1E96(A0, A1: Word);',
