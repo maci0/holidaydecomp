@@ -12885,9 +12885,17 @@ end;""",
         (
             'procedure Proc16_31ED;',
             """procedure Proc16_31ED;
+{ shortcut: legacy output pair reorders LEA and PUSH, revisit the callee var parameter. }
+type
+  TPair16 = packed record LowWord, HighWord: Word; end;
+var
+  Point: LongInt;
 begin
+  if G634C <> 0 then
+    Proc15_2396(G6346, G6344, TPair16(P6348).HighWord,
+      TPair16(P6348).LowWord, Seg(Point), Ofs(Point), 1);
 end;""",
-            'shape only: 14 instructions, 1 call(s), absolute address means it is not expressible',
+            'native 16:31ed: active flag634c gates2396 on two stored pairs and four-byte local var output, mode1; candidate41/native41, Seg/Ofs spells PUSH SS before LEA DI instead of after; identical outgoing payload and frame4; all41 candidate bytes checked against native with exactly four bytes reordered, all other bytes agree outside five DS operands and one direct far call; all five globals checked relative G6344; frame4/DI/BP output address and complete fourteen-byte payload preserved; generated far binding checked',
         ),
         (
             'procedure Proc16_3216(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);',

@@ -31,7 +31,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
                  10: (0x264D,),
-                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
+                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -601,6 +601,31 @@ class LaneBodiesTest(unittest.TestCase):
         probes = byte_match.compile_probe(source, 'g10-gated-total-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x62C, 52, (0x72,), 0x70)
+
+    def test_active_selection_preserves_var_output_with_known_instruction_order(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc16_31ED;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-active-selection-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nprocedure Proc15_2396(A0,A1,A2,A3,A4,A5,A6:Word);\nimplementation\n'
+                          'var G6344,G6346:Word;P6348:Pointer;G634C:Byte;Anchor:Word;\n'
+                          'procedure Proc15_2396(A0,A1,A2,A3,A4,A5,A6:Word);begin end;\n' + body +
+                          '\nprocedure Run;begin Proc16_31ED;Anchor:=Ofs(G6344);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-active-selection-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        raw = native.segments[16].data[0x31ED:0x3216]
+        self.assertEqual(raw[27:31], bytes.fromhex('8d7efc16'))
+        expected = bytearray(raw)
+        expected[27:31] = bytes.fromhex('168d7efc')
+        adapted = copy(native)
+        adapted.segments = list(native.segments)
+        adapted.segments[16] = copy(native.segments[16])
+        adapted.segments[16].data = (native.segments[16].data[:0x31ED] + expected +
+                                     native.segments[16].data[0x3216:])
+        self.assert_anchor_fields(adapted, probes, 0x31ED, 41,
+                                  (0x6344,0x6346,0x6348,0x634A,0x634C), 0x6344,16)
 
     def test_menu_navigation_preserves_coordinates_and_known_receiver_reload(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

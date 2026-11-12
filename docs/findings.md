@@ -935,3 +935,28 @@ cells are checked relative to P6532. Navigation and generated-interface
 tests pass; locked full build succeeds with the expected NE mismatch.
 Rebrew records delta four. No 51-byte match or verdict is claimed.
 Next: the callee's typed pointer parameter can eliminate the reload.
+
+## 2026-11-12: active selection update at 16:31ED
+
+**Candidate 41 bytes versus native 41, with four reordered bytes.**
+Flag G634C gates the two stored pairs, a four-byte local output point
+and mode one passed to SEG15 2396. That complete 744-byte callee was
+reviewed: four coordinate words, an output pointer and a mode word,
+far cleanup fourteen; its Boolean return is unused here. Canonical
+P6348 is viewed as two Word fields without allocating more storage.
+
+The current seven-Word source API spells the output pointer through
+Seg(Point)/Ofs(Point). It emits PUSH SS before LEA DI,[BP-4]; native
+emits LEA then PUSH SS. BP and SS are stable across those operations,
+so the same two argument words are pushed and DI has the same value
+before its push. The four-byte frame and every used local remain native.
+Independent probe: 41 bytes, F1 0.93, zero raw occurrences.
+
+The full candidate regression starts from native and changes exactly
+`8D 7E FC 16` to `16 8D 7E FC`; it compares all remaining bytes outside
+five DS operands and one far call, verifies all five global cells against
+G6344 and independently checks generated far exposure. Selection and
+ABI tests pass; locked full build succeeds with the expected NE mismatch.
+A zero size delta does not imply byte equality; the ordering gap is
+recorded through Rebrew without a byte verdict. Next: a typed var-output
+parameter at the owning callee can restore the native spelling.

@@ -9372,13 +9372,15 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001031ed"]
 size = 41
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_31ED"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_31ED"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T15:47:31+00:00"
+blocker = "candidate41/native41: legacy seven-Word API emits PUSH SS before LEA DI,[BP-4] instead of after; four reordered bytes, identical BP-based output pointer payload and native frame4; typed var output removes the ordering gap"
+blocker_delta = 0
 
 ["MAIN.0x00103216"]
 size = 2598

@@ -617,7 +617,15 @@ end;
 
 { ADDRESS: MAIN 0x001031ed }
 procedure Proc16_31ED;
+{ shortcut: legacy output pair reorders LEA and PUSH, revisit the callee var parameter. }
+type
+  TPair16 = packed record LowWord, HighWord: Word; end;
+var
+  Point: LongInt;
 begin
+  if G634C <> 0 then
+    Proc15_2396(G6346, G6344, TPair16(P6348).HighWord,
+      TPair16(P6348).LowWord, Seg(Point), Ofs(Point), 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }

@@ -180,3 +180,7 @@ Recovered MENU 3C3C (49 bytes) and 3C6D (48 stored bytes plus the proven one-byt
 ## 2026-11-12 - recover bounds lifetime and pair updates
 
 Recovered ABRECHNE 582F/57DC (69/83 bytes), 1A81 (105 bytes) and 01D2 (181 executable bytes, with the following 16-byte jump table explicitly owned by 0297). Retained 19EA at 106 versus native 104 bytes with the sole high-byte-clear gap documented and checked against a native-derived expectation. Complete probes verify table extents, pointer roots, stack slots and copy order; full builds pass. No raw linked equality or new byte verdict was assigned.
+
+## 2026-11-12 - recover accounting callers and selected-object actions
+
+Recovered ABRECHNE 1AEA (97 bytes with traced predecessor-call placement differences), 1B4B (172 bytes with six literal near calls), 0C6E (172 versus native 162 through a verified existing-entry return view), and 0002 (160 bytes). Recovered MENU 017F (55 versus 51, one receiver reload) and 31ED (41 bytes with a documented LEA/PUSH reorder). Complete retained-source checks cover every candidate byte with explicit gaps; a separate actual-unit retention build verifies the return view's far callback and provider fixup. No raw linked equality or new byte verdict was assigned.
