@@ -1635,8 +1635,46 @@ end;""",
         ),
         (
             'procedure Proc2_08D7(A0, A1: Word);',
-            """procedure Proc2_08D7;
+            """procedure Proc2_08D7(var A0:file);
+type
+ TForms2=array[0..16]of TForm;PForms2=^TForms2;
+ PPointer2=^Pointer;
+var I:ShortInt;B:Byte;W:Integer;Unused:Pointer;F:TForm;
 begin
+ for I:=0 to 16 do
+  if I<>2 then
+  begin
+   F:=PForms2(@MAP.Pad645A[$12])^[I];
+   {$I-} BlockRead(A0,W,2); {$I+}
+   if not(I in DataVal.D148E) then F.Top:=W;
+   {$I-} BlockRead(A0,W,2); {$I+}
+   if not(I in DataVal.D148E) then F.Left:=W;
+   {$I-} BlockRead(A0,W,2); {$I+}
+   if not(I in DataVal.D148E) then F.Width:=W;
+   {$I-} BlockRead(A0,W,2); {$I+}
+   if not(I in DataVal.D148E) then F.Height:=W;
+   if(I<>11)and(I<>10)then
+   begin
+    F.Top:=GFX.Proc6_0F53(LongInt(F.Top),LongInt(Integer(MAP.W54FE))-
+      GFX.Proc6_0F19(LongInt(F.Height),16));
+    F.Left:=GFX.Proc6_0F53(LongInt(F.Left),LongInt(Integer(MAP.W54FC)-F.Width));
+   end;
+   {$I-} BlockRead(A0,B,1); {$I+}
+   if(I<>11)and(I<>10)then
+    if(B<>0)and(I<>2)and(I<>9)and(I<>15)then F.Show
+    else if I=15 then
+    begin
+     if F.Visible then
+     begin
+      MENU.Proc16_0E92(PPointer2(@MAP.G6FB4)^);
+      MENU.Proc16_1B24(Seg(PPointer2(@MAP.G6FB4)^^),Ofs(PPointer2(@MAP.G6FB4)^^));
+     end;
+    end
+    else if I=9 then
+     if F.Visible then HAUS.Proc9_077A;
+   {$I-} BlockRead(A0,B,1); {$I+}
+   if(I<>11)and(I<>10)then F.Enabled:=Boolean(B);
+  end;
 end;""",
             'shape only: 226 instructions, 24 call(s), indexed absolute means it is not expressible, pops 2 word(s), near',
         ),
