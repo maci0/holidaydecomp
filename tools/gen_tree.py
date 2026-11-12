@@ -19936,11 +19936,20 @@ end;""",
             'shape only: 52 instructions, 7 call(s), pops 4 word(s)',
         ),
         (
-            'procedure Proc24_0958(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_0958;
+            'function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;',
+            """function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
+var R: TButton24View absolute A1;
+    Rect: TRectState24 absolute A1;
 begin
+  if Proc24_006B(Y, X, Rect) then
+  begin
+    R.Pressed := 1;
+    R.Slot14(C);
+    Proc24_0958 := True;
+  end
+  else Proc24_0958 := False;
 end;""",
-            'shape only: 23 instructions, 2 call(s), pops 6 word(s)',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
             'procedure Proc24_0998(A0, A1, A2, A3, A4, A5: Word);',

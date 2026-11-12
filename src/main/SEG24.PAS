@@ -194,7 +194,7 @@ function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;
 procedure Proc24_07FA(A0, A1, A2, A3: Word);
 procedure Proc24_083B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);
 procedure Proc24_08CB(A0: Pointer; var A1);
-procedure Proc24_0958(A0, A1, A2, A3, A4, A5: Word);
+function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
 procedure Proc24_0998(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc24_09EB(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18: Word);
 procedure Proc24_0AEC(A0, A1, A2, A3: Word);
@@ -649,8 +649,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00180958 }
-procedure Proc24_0958;
+function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
+var R: TButton24View absolute A1;
+    Rect: TRectState24 absolute A1;
 begin
+  if Proc24_006B(Y, X, Rect) then
+  begin
+    R.Pressed := 1;
+    R.Slot14(C);
+    Proc24_0958 := True;
+  end
+  else Proc24_0958 := False;
 end;
 
 { ADDRESS: MAIN 0x00180998 }
