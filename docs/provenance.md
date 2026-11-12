@@ -230,3 +230,7 @@ Recovered source through the generator after complete native review; latest iden
 ## 2026-11-12 — mode dispatch and start-screen restore
 
 Recovered 2:2C8B and 2:25DC after closing their constructor segments from code relocations and class names, independently of iterated DGROUP. Whole builds and matching-tool tests pass. Complete probe comparisons retain the two measured forwarding gaps; no raw linked verdict is recorded. The local filename ABI view costs four stack bytes and remains explicit until the foreign declaration is typed. See [findings](findings.md).
+
+## 2026-11-13 — reviewed foreign return ABIs
+
+Recovered 2:1129, 2:14C1, 2:14F7 and 2:1931 after reading the foreign callees' complete bytes and resolving Pointer, Boolean AL and LongInt DX:AX contracts. Local stack-only callable views keep their providers unchanged. All four caller candidates build and have measured instruction/CFG receipts; their source providers still contain unrecovered bodies, and no linked match or gameplay-completeness claim is made. See [findings](findings.md) for each gap and the exact scope.

@@ -53,7 +53,7 @@ procedure Proc2_1808(A0, A1: Word);
 procedure Proc2_1820(A0, A1: Word);
 procedure Proc2_1838(A0: Pointer; var A1);
 procedure Proc2_1919(A0, A1: Word);
-procedure Proc2_1931(A0, A1, A2: Word);
+procedure Proc2_1931(var A0; A1: Byte);
 procedure Proc2_19F1(var A0; A1: Byte);
 procedure Proc2_1AE2(A0, A1, A2: Word);
 function Proc2_1C86(A0: LongInt): LongInt;
@@ -648,7 +648,35 @@ end;
 
 { ADDRESS: MAIN 0x00021931 }
 procedure Proc2_1931;
+type TCostCall2=function(A0,A1:Byte):LongInt;
+ TPayCall2=procedure(N:LongInt;Player:Byte);
+ TAnimCall2=procedure(Position,Value:LongInt);
+ TCostView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TCostCall2);end;
+ TPayView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TPayCall2);end;
+ TAnimView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TAnimCall2);end;
+ TItem2=packed record B00:Byte;Pad01:array[0..1]of Byte;Position:LongInt;B07:Byte;end;
+ PItem2=^TItem2;
+{ shortcut: keep the reviewed native ABIs until the foreign declarations are typed. }
+var Cost:TCostView2;Pay:TPayView2;AnimationCall:TAnimView2;
 begin
+ Cost.Address:=@ABRECHNE.Proc1_0660;
+ Pay.Address:=@SEG15.Proc15_01E7;
+ AnimationCall.Address:=@ANIM.Proc17_0153;
+ with PItem2(@A0)^ do
+  if SEG15.Proc15_0191(A1)>=Cost.Invoke(B00,B07)then
+  begin
+   Pay.Invoke(-Cost.Invoke(B00,B07),A1);
+   if A1=1 then
+   begin
+    GELD.Proc14_1419($6A,-Cost.Invoke(B00,B07),@GELD.PFar14L(MAP.G6F04)^);
+    AnimationCall.Invoke(Position,Cost.Invoke(B00,B07));
+   end;
+   B07:=$7F;
+  end
+  else if A1=1 then GFX.Proc6_232D($E);
 end;
 
 { ADDRESS: MAIN 0x000219f1 }
