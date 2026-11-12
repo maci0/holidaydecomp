@@ -947,7 +947,26 @@ end;
 
 { ADDRESS: MAIN 0x0002254d }
 procedure Proc2_254D;
+type
+ TMapState2=DATWIN.TState4;
+ PMapState2=^TMapState2;
+ TState2=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
+ PState2=^TState2;
+ TImage2=packed record Pad:array[0..$18B]of Byte;Image:TControl;end;
+ PImage2=^TImage2;
 begin
+  ANIM.Proc17_6C8B;
+  UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+  DataVal.D007C := ShortInt(A0);
+  DATWIN.Proc4_074D(PMapState2(MAP.P6532)^);
+  DataVal.D133E := 1;
+  DATWIN.Proc4_05A7(MAP.P6532);
+  DATWIN.Proc4_04B0(MAP.P6532);
+  ANIM.Proc17_7FB1;
+  UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+  PImage2(MAP.G723A)^.Image.Refresh;
+  if PState2(MAP.P6516)^.B1FE <> 0 then
+    BAUFEN.Proc3_29F7(Seg(MAP.P6516^),Ofs(MAP.P6516^));
 end;
 
 { ADDRESS: MAIN 0x000225dc }

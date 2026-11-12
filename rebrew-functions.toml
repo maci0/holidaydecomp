@@ -1304,14 +1304,13 @@ blocker = "Logical DS 1341/134C: DataVal is generated from 11641 encoded iterate
 
 ["MAIN.0x0002254d"]
 size = 122
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc2_254D"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_254D"
-updated_by = "blocker"
-updated_at = "2026-11-12T16:06:53+00:00"
-blocker = "Logical DS 007C/133E: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
+updated_by = "intake"
+updated_at = "2026-11-12T17:22:33+00:00"
 
 ["MAIN.0x000225dc"]
 size = 270
