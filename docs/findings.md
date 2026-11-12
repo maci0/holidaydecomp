@@ -864,3 +864,29 @@ non-instantiated views add no allocation or backing storage.
 Whole build, fifteen patch-generator tests and docs checks pass.
 No runtime execution, main-link equality or stored byte verdict is claimed.
 Reference SHA-256 is unchanged from the preceding GFX receipt.
+
+### Auction amount selection, 5:08ac
+
+**Candidate, measured:** native and isolated DCC bodies are both
+59 bytes / 19 instructions. Every instruction byte
+agrees after excluding direct call operands and DS absolute/table-base
+displacements. Stack slots, field widths, signed index extension, branches
+and near/far cleanup are checked. Native storage/callee evidence is in the
+preceding auction receipts; no new backing allocation or placeholder
+callee is introduced. Bounds tables now come from expanded logical DGROUP,
+with signed eight-byte rows at DS:1654 and DS:16B8. Separate views
+cover all seven auction rows and all fifteen sabotage rows.
+`.scratch/auction-small-next/table-content-receipt.json` verifies the
+complete512-byte generated source chunk against logical native data, both
+complete table extents, and eight signed coordinate sample rows.
+
+Reproduce: `uv run --frozen python .scratch/auction-check-probes.py`.
+Source `.scratch/auction-08ac.pas`, compiler log
+`.scratch/auction-08ac-r4.log`, candidate `.scratch/auction-build/`
+`bmatch-08ac-r4-s0.exe`, map-bound entry 0:0042, SHA-256
+`d0b54325d23f97d98437342d1799a2bf0f6753ed8435e669a2360532e06d8bc2`. Detailed exclusions and zero residual differences are recorded in
+`.scratch/auction-strict-results.json`. Calls use actual recovered
+GFX.Proc6_1517 or stock TTimer.Enabled; aliases refer to existing MAP pads.
+Whole build, fifteen patch-generator tests and docs checks pass.
+No runtime execution, linked byte equality or managed match verdict
+is claimed. Reference SHA-256 remains unchanged.

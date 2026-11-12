@@ -45,7 +45,7 @@ type
   PBoundsArray5 = ^TBoundsArray5;
 
 procedure Proc5_0476;
-procedure Proc5_08AC(A0, A1, A2, A3: Word);
+procedure Proc5_08AC(Selector,Amount:LongInt);
 procedure Proc5_190D(A0, A1, A2, A3: Word);
 procedure Proc5_1940(A0, A1, A2, A3: Word);
 procedure Proc5_1973(A0, A1, A2, A3: Word);
@@ -148,8 +148,14 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000508ac }
-procedure Proc5_08AC;
+procedure Proc5_08AC(Selector,Amount:LongInt);
+var S5:TState5 absolute MAP.Pad653E;
+ Unused:Word;
 begin
+ S5.Amounts[0]:=Amount;
+ S5.Snapshot:=S5.Amounts[0];
+ S5.Selector:=Integer(Selector);
+ TAuktionsform(S5.Form).Timer2.Enabled:=True;
 end;
 
 {$F-}

@@ -3496,11 +3496,9 @@ end;""",
             'shape only: 264 instructions, 28 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc5_08AC(A0, A1, A2, A3: Word);',
-            """procedure Proc5_08AC;
-begin
-end;""",
-            'shape only: 19 instructions, 1 call(s), absolute address means it is not expressible, pops 4 word(s)',
+            'procedure Proc5_08AC(Selector,Amount:LongInt);',
+            'procedure Proc5_08AC(Selector,Amount:LongInt);\nvar S5:TState5 absolute MAP.Pad653E;\n Unused:Word;\nbegin\n S5.Amounts[0]:=Amount;\n S5.Snapshot:=S5.Amounts[0];\n S5.Selector:=Integer(Selector);\n TAuktionsform(S5.Form).Timer2.Enabled:=True;\nend;',
+            'hand-written: native 5:0x08ac; isolated DCC probe .scratch/auction-08ac.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md',
         ),
         (
             'procedure Proc5_08E7;',
