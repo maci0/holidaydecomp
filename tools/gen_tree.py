@@ -20025,24 +20025,20 @@ end;""",
             'procedure Proc24_1CC1(A0: ShortInt; var A1);',
             """procedure Proc24_1CC1(A0: ShortInt; var A1);
 type
-  TR1C = packed record
-    Pad0: array[0..$10] of Byte;   { 0x00 .. 0x10 }
-    S: string;                       { 0x11 .. 0x110, length byte at 0x11 }
-    N111: Byte;                      { 0x111 }
-    Cap112: Byte;                     { 0x112 }
-  end;
-  PR1C = ^TR1C;
-var
-  S: string;
+ TText24=packed record
+  Pad:array[0..$10] of Byte;
+  S:string;
+  Cursor,Capacity:Byte;
+ end;
+var R:TText24 absolute A1;
 begin
-  if Length(PR1C(@A1)^.S) < PR1C(@A1)^.Cap112 then
-  begin
-    Inc(PR1C(@A1)^.N111);
-    Far16E9(S, Char(A0));
-    Far1716B(PR1C(@A1)^.S, $FF, PR1C(@A1)^.N111);
-  end;
+ if Length(R.S)<R.Capacity then
+ begin
+  Inc(R.Cursor);
+  Insert(Char(A0),R.S,R.Cursor);
+ end;
 end;""",
-            'hand-written: body landed round 714 under the lead rulings (local far stubs are the standing pattern, probe result travels with the landing): probe .scratch/1cc1-body-r7.pas scores shape F1 1.00 with 24 of 24 instructions agreeing and byte prefix 34, the only raw divergence being the two cross-unit call operand words because segment-map records 0x16e9 and 0x1716 as unattributable to a segment, so those windows cannot match raw bytes under any declaration choice; the record decodes as a string at +0x11 (256 bytes ending at +0x110) with the counter at +0x111 and the capacity at +0x112, so the guard is Length(S) < Cap112, which DCC lowers to the original mov al,[di+0x11] against [di+0x112] with jae; the local is a 256-byte string giving the enter 0x100 frame and the lea di / push ss / push di argument; field access goes through the PR1C(@A1) pointer cast on the untyped var with one les per statement group exactly as the original reloads; Far16E9 takes the local string and Char(A0) with no zero extension, the no-widen push the seg6 probe measured; Far1716B takes the record string as a value pass which compiles to the observed add di,$11 address push, then $FF as the three-byte push 68 ff 00 (read at 0x1cc1+47, so a Word formal not Byte) and the counter widened by xor ah,ah; decl evidence carried from the retype: A0 is ShortInt because 24:0x1cc1 reads only mov al,[bp+0xa] and its twelve callers sit inside 24:0x19d7 pushing negative immediates',
+            'recovered: compiler Insert(Char(A0), record string, cursor) uses real RTL 33:16E9 char temporary conversion and 33:1716 insert protocol; local absolute view preserves native fields and no explicit extra string temporary is allocated; measured full-body receipt in docs/findings.md',
         ),
         (
             'procedure ResetAndCall(Second, First: Word; var P: TRecord24);',
@@ -20114,20 +20110,10 @@ begin
 end;""",
             'hand-written: one-line no-op from the pre-breakage snapshot',
         ),
-        (
-            'procedure Far16E9(A0: string; A1: Char);',
-            """procedure Far16E9(A0: string; A1: Char);
-begin
-end;""",
-            'shape only: local far stub for the separator-append helper at offset 0x16e9, per the round-714 ruling that every unit declares its own far stubs for shared targets (Far22C6 exists in many units, seg13-15 declares its own set); segment-map records the real helper as unattributable to a segment, so this stub only gives SEG24 visibility for Proc24_1CC1 and the call operands fail raw windows either way; formals mirror GFX.PAS and the seg6 no-widen probe (string, Char); body empty.',
-        ),
-        (
-            'procedure Far1716B(A0: string; A1, A2: Word);',
-            """procedure Far1716B(A0: string; A1, A2: Word);
-begin
-end;""",
-            'shape only: local far stub for the insert helper at offset 0x1716 in its four-word form (value string, $FF, word), the 2 + 1 + 1 push count Proc24_1CC1 emits; same round-714 standing-pattern ruling as Far16E9 here while GFX keeps its own set; body empty.',
-        ),
+        
+
+        
+
     ],
 }
 

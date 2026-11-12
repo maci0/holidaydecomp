@@ -182,8 +182,6 @@ procedure Proc24_1CC1(A0: ShortInt; var A1);
 procedure ResetAndCall(Second, First: Word; var P: TRecord24);
 procedure SetFlagOne(var P: TRecord24);
 procedure SetFlagZero(var P: TRecord24);
-procedure Far16E9(A0: string; A1: Char);
-procedure Far1716B(A0: string; A1, A2: Word);
 var
   Pad73AE: array[0..283] of Byte;
   G74CA: T74CA;
@@ -670,22 +668,18 @@ end;
 { ADDRESS: MAIN 0x00181cc1 }
 procedure Proc24_1CC1(A0: ShortInt; var A1);
 type
-  TR1C = packed record
-    Pad0: array[0..$10] of Byte;   { 0x00 .. 0x10 }
-    S: string;                       { 0x11 .. 0x110, length byte at 0x11 }
-    N111: Byte;                      { 0x111 }
-    Cap112: Byte;                     { 0x112 }
-  end;
-  PR1C = ^TR1C;
-var
-  S: string;
+ TText24=packed record
+  Pad:array[0..$10] of Byte;
+  S:string;
+  Cursor,Capacity:Byte;
+ end;
+var R:TText24 absolute A1;
 begin
-  if Length(PR1C(@A1)^.S) < PR1C(@A1)^.Cap112 then
-  begin
-    Inc(PR1C(@A1)^.N111);
-    Far16E9(S, Char(A0));
-    Far1716B(PR1C(@A1)^.S, $FF, PR1C(@A1)^.N111);
-  end;
+ if Length(R.S)<R.Capacity then
+ begin
+  Inc(R.Cursor);
+  Insert(Char(A0),R.S,R.Cursor);
+ end;
 end;
 
 procedure ResetAndCall(Second, First: Word; var P: TRecord24);
@@ -728,14 +722,6 @@ begin
 end;
 
 procedure TDispatch.Slot6(Second, First: Word; P: Pointer);
-begin
-end;
-
-procedure Far16E9(A0: string; A1: Char);
-begin
-end;
-
-procedure Far1716B(A0: string; A1, A2: Word);
 begin
 end;
 { Synthetic CallersInit24 reachability fragment omitted:

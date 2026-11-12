@@ -480,3 +480,30 @@ prefix 5/84, with only bound DS addresses and direct call operands excluded in
 the strict byte check. Runtime 33:019c is the inspected FreeMem helper.
 Whole build and fifteen patch-generator tests pass; metadata refreshed. No raw
 or linked equality is claimed. Same reference SHA-256 as preceding receipts.
+
+### Compiler string insertion protocol, 24:1cc1
+
+**Candidate corrected:** the previous body called empty ordinary Far16E9 and
+Far1716B wrappers and did not perform insertion. Read actual System callees:
+33:16e9 writes a length-one string to the supplied temporary, then `retf 2`
+consumes only the character, deliberately leaving the four-byte temporary
+address on the stack. 33:1716 is Insert: source at bp+e, destination at bp+a,
+maximum length at bp+8, position at bp+6, retf12. Ordinary wrappers with their
+previous declarations cannot preserve that implicit cross-call stack protocol.
+
+The canonical body now uses `Insert(Char(A0), R.S, R.Cursor)` after the native
+length/capacity guard and cursor increment. Local R is a packed absolute view of
+the existing var receiver: string at +11, cursor +111, capacity +112. The
+compiler creates the one implicit 256-byte char-to-string temporary. Both
+unused empty far wrappers were removed from SEG24; GFX's separate legacy
+wrappers were left to its owner.
+
+`uv run --frozen python tools/byte_match.py --target 24:0x1cc1 --source
+.scratch/probe1cc1.pas --tag g04-1cc1 --call 'Run(65,B);'`: 24/24 normalized
+instructions, shape F1 1.00, raw prefix 34/70. The inventory has 69 physical
+bytes; the final retf6 immediate extends one byte into the declared zero-filled
+segment tail, so the complete instruction comparison is **70 bytes** on both
+sides. Far-call operands differ; no raw equality is claimed. Whole build and
+fifteen patch-generator tests pass. Same reference hash as preceding receipts.
+This repairs an existing candidate needed by the pending keyboard handler; it
+is not counted as another initially empty stub.
