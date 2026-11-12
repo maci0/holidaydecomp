@@ -340,3 +340,23 @@ volume/activation 2453/254f. **None now passes**, and none newly fails.
 The change fixes logical data interpretation; it does not fix those separate
 native reconstruction assertions. Existing allocation-policy interpretation
 is retained; no claim about the complete runtime heap/stack extent is added.
+
+## 2026-11-12 - internal far-call chain tails
+
+**Reproduced:** `internal_call_address_targets` previously skipped a chain walk
+whenever its head itself resolved as a CALL. For address-type 2 the stored
+segment word is also the next chain link; resolving the head does not consume
+the tail. Walk every type-2 chain through the existing validated chain helper.
+Keep the direct type-3 offset/addend rule and direct-record precedence intact.
+Each type-2 landing retains its own encoded offset word, not the head's offset.
+
+`uv run --frozen python -m unittest discover -s tools -p
+'test_internal_call_map.py'`: the new synthetic CALL-head/two-target test and
+real-loader test failed before the fix (one missing mapping assertion and one
+KeyError) and all six pass afterwards. The real test now resolves 24:0141 to
+28:56AC and 24:010D to 24:005C from the native fixups. The synthetic case walks
+a CALL head through a non-CALL word to a second CALL with a different offset.
+Twelve `test_chained_head.py` tests also pass, including explicit direct-record
+precedence, imports, bounds, cycles and zero-offset chains. Same reference hash
+as the logical-segment receipt. This resolves call identities, not raw linkage
+or function match verdicts.
