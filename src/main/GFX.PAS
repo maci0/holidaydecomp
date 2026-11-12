@@ -254,7 +254,7 @@ procedure Proc6_213F(A0, A1: Word);
 procedure Proc6_21A8(A0, A1: Word);
 procedure Proc6_2211(A0, A1: Word);
 procedure Proc6_228D(S: String);
-procedure Proc6_22DE(A0, A1: Word);
+procedure Proc6_22DE(S: String);
 procedure Proc6_232D(A0: Word);
 procedure Proc6_235A(A0, A1: Word);
 procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer; A5: Byte; A6: Word; A7: string);
@@ -1173,6 +1173,8 @@ end;
 { ADDRESS: MAIN 0x000622de }
 procedure Proc6_22DE;
 begin
+  Proc6_21A8(0, $DC);
+  Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).Statusimage, $B, 2, 0, $C8, 1, 1, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }

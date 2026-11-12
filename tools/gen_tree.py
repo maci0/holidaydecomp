@@ -4910,11 +4910,13 @@ end;""",
             'hand-written: native image fields and argument protocol; measured in docs/findings.md',
         ),
         (
-            'procedure Proc6_22DE(A0, A1: Word);',
+            'procedure Proc6_22DE(S: String);',
             """procedure Proc6_22DE;
 begin
+  Proc6_21A8(0, $DC);
+  Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).Statusimage, $B, 2, 0, $C8, 1, 1, S);
 end;""",
-            'shape only: 31 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native image fields and argument protocol; measured in docs/findings.md',
         ),
         (
             'procedure Proc6_232D(A0: Word);',
