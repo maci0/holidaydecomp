@@ -22,6 +22,7 @@ type
     Tail: array[3..9] of LongInt;
   end;
   PBoard1 = ^TBoard1;
+function Proc1_00A2(A0: Byte): LongInt;
 function Proc1_05D9(A0: Byte): LongInt;
 procedure Proc1_062C;
 function Proc1_0660(A0, A1: Byte): LongInt;
@@ -53,12 +54,35 @@ begin
 end;
 {$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000100a2 }
-procedure Proc1_00A2;
+function Proc1_00A2(A0: Byte): LongInt;
+type
+  PNode1 = ^TNode1;
+  TNode1 = packed record
+    K, B1, B2: Byte;
+    X, Y: Integer;
+    B7: Byte;
+    Next: PNode1;
+    Value0C: LongInt;
+    Value10: Integer;
+    Value12: LongInt;
+  end;
+var
+  Head: PNode1 absolute W6F14;
+  Cursor: PNode1 absolute G4C8E;
+  Total: LongInt absolute G4C96;
 begin
+  Total := 0;
+  Cursor := Head;
+  while Cursor <> nil do
+  begin
+    with Cursor^ do
+      if (K = $6D) and (G5514^[X, Y] = A0) then
+        Total := Total + Value0C;
+    Cursor := Cursor^.Next;
+  end;
+  Proc1_00A2 := Total;
 end;
-{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010134 }

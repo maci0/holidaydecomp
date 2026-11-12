@@ -12,6 +12,14 @@ import gen_tree
 
 ROOT = Path(__file__).resolve().parent.parent
 
+LIST_GLOBALS = """type TGrid22=array[0..0,0..250] of Byte;PGrid22=^TGrid22;
+var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
+ Gap4C9A:array[0..$879]of Byte;G5514:PGrid22;
+ Gap5518:array[0..$19EF]of Byte;
+ W6F08,W6F0A,W6F0C,W6F0E,W6F10,W6F12,W6F14,W6F16:Word;
+ Gap6F18:array[0..$455]of Byte;G736E,G7372:Pointer;Anchor:Word;
+"""
+
 
 @unittest.skipUnless((ROOT / 'original/holiday.exe').is_file() and
                      (ROOT / 'bin/main/HOLIDAY.EXE').is_file(),
@@ -117,12 +125,7 @@ class LaneBodiesTest(unittest.TestCase):
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
                           'function Proc1_0B0B(A0: Byte): LongInt;\nimplementation\n'
-                          'type TGrid22 = array[0..0,0..250] of Byte; PGrid22 = ^TGrid22;\n'
-                          'var G4C8A,G4C8C,G4C8E,G4C90: Word; Pad0DF4: array[0..3] of Byte;\n'
-                          'G4C96,G4C98: Word; Gap4C9A: array[0..$879] of Byte; G5514: PGrid22;\n'
-                          'Gap5518: array[0..$19EF] of Byte;\n'
-                          'W6F08,W6F0A,W6F0C,W6F0E,W6F10,W6F12,W6F14,W6F16: Word;\n'
-                          'Gap6F18: array[0..$455] of Byte; G736E,G7372: Pointer; Anchor: Word;\n'
+                          + LIST_GLOBALS +
                           '{$F-}\n' + helper + '\n{$F+}\n' + body +
                           '\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := Proc1_0B0B(1); Anchor := Ofs(G4C96); end;\nend.\n')
@@ -147,6 +150,27 @@ class LaneBodiesTest(unittest.TestCase):
         probes = byte_match.compile_probe(source, 'g10-byte-difference-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x660, 86, (0x64C2, 0x64C4, 0x736E), 0x736E)
+
+    def test_selected_kind_sum_preserves_all_node_fields(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        probes = self.near_list_probes('function Proc1_00A2(A0: Byte): LongInt;',
+                                       'Proc1_00A2(1)', 'g10-selected-kind-test')
+        self.assert_anchor_fields(native, probes, 0xA2, 146,
+                                  (0x4C8E, 0x4C90, 0x4C96, 0x4C98, 0x5514, 0x6F14, 0x6F16),
+                                  0x4C96)
+
+    def near_list_probes(self, declaration, call, tag):
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        source = ROOT / f'.scratch/{tag}.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n' +
+                          LIST_GLOBALS + '{$F-}\n' + body +
+                          '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n' +
+                          f'begin N := {call}; Anchor := Ofs(G4C96); end;\nend.\n')
+        probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
+        self.assertTrue(probes)
+        return probes
 
     def clamp_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]

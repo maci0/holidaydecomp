@@ -354,3 +354,22 @@ runtime calls, checks global deltas against a compiled G736E anchor, and
 compares the signed widening, constants 127/1000, field stride, argument
 slots and far cleanup literally. Full build succeeds. Next: verify genuine
 linkage and raw operands before any byte verdict.
+
+## 2026-11-12: selected-kind list sum at 1:00A2
+
+**Candidate, complete 146 bytes.** Starting at the pointer in DS:$6F14,
+walk Next pointers at +8 using shared cursor $4C8E. For nodes whose Byte
+kind is $6D and whose coordinates +3/+5 select the requested Byte in G5514,
+add the LongInt at +$0C into total $4C96. The local node view names only
+observed fields and preserves all other bytes as padding. The with scope
+keeps the native four-byte receiver temporary alongside the LongInt result.
+No source callers needed changes; the native 0297 caller consumes DX:AX.
+
+Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+--target 1:0x00a2 --source .scratch/00a2.pas --tag g10-00a2 --call 'Run;'`
+gives 45/45 shapes, 146-byte procedure, F1 1.00, zero raw exact occurrences.
+The complete retained-probe check excludes DS operands only and checks all
+seven distinct global addresses relative to G4C96. Kind, coordinates,
+amount/Next offsets, null gates, addition order, loop branches and near
+cleanup remain literal. Full build succeeds; no byte verdict was assigned.
+Next: verify actual linkage and original DS placement.
