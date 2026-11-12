@@ -310,8 +310,39 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150e30 }
-procedure Proc21_0E30;
+function Proc21_0E30(Actor: Byte; var Coord: TFit21): Boolean;
+var
+  Found: Boolean;
+  Attempts, Region: Word;
+  X, Y: Integer;
 begin
+  Found := False;
+  Attempts := 0;
+  X := Coord.Lo;
+  Y := Coord.Hi;
+  Region := Proc6_1E62(X, Y);
+  while not Found and (Attempts < 100) do
+  begin
+    X := Proc6_0F53(250, Proc6_0F19(0, Random(5) + (X - 1 - 1)));
+    Y := Proc6_0F53(250, Proc6_0F19(0, Random(5) + (Y - 1 - 1)));
+    if LongInt(SmallInt(Proc6_1E62(X, Y))) = LongInt(Region) then
+    begin
+      if PByte21(G70D2)^[Actor] <> 0 then
+      begin
+        Found := True;
+        Coord.Lo := X;
+        Coord.Hi := Y;
+      end
+      else if (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) then
+      begin
+        Found := True;
+        Coord.Lo := X;
+        Coord.Hi := Y;
+      end;
+    end;
+    Inc(Attempts);
+  end;
+  Proc21_0E30 := Found;
 end;
 {$F+}
 

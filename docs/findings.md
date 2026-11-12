@@ -1325,3 +1325,20 @@ occurrence. `.scratch/check1454.py` verifies all bytes outside the two pointer
 cells and one near call, their four-byte relationship, frame eight and
 conditional output transfer. Whole build succeeds and differs; all 56
 focused/native checks pass. No linked or stored EXACT claim.
+
+## 2026-11-13: bounded construction random walk 21:0E30
+
+Native 21:0x0E30 (311 bytes, same reference hash/profile) makes at most 100
+steps, moving each current coordinate by Random(5)-2 and clamping to 0..250.
+It retains the initial region and requires a matching region before accepting
+the actor override or ground bytes 10..58. Unlike 1309, unsuccessful attempts
+continue from the current walking position. Output coordinates change only
+on success. The caller-specific signed conversion of the Word region result
+matches native CDQ; the saved region remains unsigned. Existing MinLong,
+MaxLong and region declarations preserve all eight call contracts.
+`.scratch/0e30-probe` measures 115/115 instructions, F1 1.00, 311 bytes, no raw
+occurrence. `.scratch/check0e30.py` verifies every byte outside two globals
+and eight calls, repeated data aliases, four distinct/paired callee groups,
+frame ten, loop bounds, clamp arithmetic and conditional coordinate writes.
+Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+recover 13F6, its coordinate-transfer caller. No linked or stored EXACT claim.

@@ -15100,9 +15100,40 @@ end;""",
             'hand-written: 21:0x0CB6 (378 bytes, 128 instructions, enter 8, near ret 0xa): two-phase scan over the PGrid22 board. Formals are Value: Byte; RowOrigin, ColOrigin: Integer; RowSpan, ColSpan: Byte, in that order because DCC lays the first declared parameter into the highest slot: Value at bp+0xc, RowOrigin at bp+0xa, ColOrigin at bp+8, RowSpan at bp+6, ColSpan at bp+4, which is what each read in the body addresses; ret 0xa is five words because a Byte parameter still occupies two. Locals allocate Result at bp-1, then I at bp-4, J at bp-6, Ok at bp-7, the frame padded to 8. Phase one walks rows I := D - 1 while B + D >= I and Ok, scanning J := C - 3 while A + C - 1 + 3 >= J and not Ok; phase two swaps the axes, J := C - 1 while A + C >= J and Ok, I := D - 3 while B + D - 1 + 3 >= I and not Ok. The -1 + 3 is the recorded dec ax / add ax,3 pair, not a +2 immediate, and Ok gates each level so the first row without a hit leaves the loop. Each inner iteration calls far Proc6_1F93(I, J) (arguments push left to right, so the first formal I is the first push at +0x50 and J follows), then reads MapTileA^[I, J] against 10 and 58 and G5514^[I, J] against E, re-les-ing the far pointer from 0x5504/0x5514 for every condition with imul 0xfb for the 251-byte stride; the lcall operand cannot match because the original segment word is the placeholder 0xdc6, round 719, near',
         ),
         (
-            'procedure Proc21_0E30(A0, A1, A2: Word);',
-            """procedure Proc21_0E30;
+            'function Proc21_0E30(Actor: Byte; var Coord: TFit21): Boolean;',
+            """function Proc21_0E30(Actor: Byte; var Coord: TFit21): Boolean;
+var
+  Found: Boolean;
+  Attempts, Region: Word;
+  X, Y: Integer;
 begin
+  Found := False;
+  Attempts := 0;
+  X := Coord.Lo;
+  Y := Coord.Hi;
+  Region := Proc6_1E62(X, Y);
+  while not Found and (Attempts < 100) do
+  begin
+    X := Proc6_0F53(250, Proc6_0F19(0, Random(5) + (X - 1 - 1)));
+    Y := Proc6_0F53(250, Proc6_0F19(0, Random(5) + (Y - 1 - 1)));
+    if LongInt(SmallInt(Proc6_1E62(X, Y))) = LongInt(Region) then
+    begin
+      if PByte21(G70D2)^[Actor] <> 0 then
+      begin
+        Found := True;
+        Coord.Lo := X;
+        Coord.Hi := Y;
+      end
+      else if (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) then
+      begin
+        Found := True;
+        Coord.Lo := X;
+        Coord.Hi := Y;
+      end;
+    end;
+    Inc(Attempts);
+  end;
+  Proc21_0E30 := Found;
 end;""",
             'shape only: 115 instructions, 8 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
