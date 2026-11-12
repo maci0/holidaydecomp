@@ -6989,7 +6989,7 @@ type
   end;
   TQueue9 = array[0..25] of TQueueEntry9;
   PQueue9 = ^TQueue9;
-  TMediaName9 = packed record Image: string[25]; Sound: string[12]; end;
+  TMediaName9 = packed record Image, Video, Sound: string[12]; end;
   TMediaNames9 = array[0..89] of TMediaName9;
   PMediaNames9 = ^TMediaNames9;
   THandles9 = packed record Source, Dest, Back: Word; end;

@@ -130,7 +130,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertLess(body.index('Photo.LoadFromFile('), body.index('Photo.Free;'))
         self.assertLess(body.index('Photo.Free;'), body.index('if MAP.B662E = 1 then'))
         self.assertIn('array[0..89] of TMediaName9;', body)
-        self.assertIn('Image: string[25]; Sound: string[12];', body)
+        self.assertIn('Image, Video, Sound: string[12];', body)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('GFX.Proc6_23D3('), 2)
         self.assertIn('Queue^[Index].Text);', body)

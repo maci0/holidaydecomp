@@ -1549,3 +1549,14 @@ loader/data repair is separately owned; no out-of-lane unit is modified.
 initialized table from its owner, implement the seven deselections and
 stop/seek/close/filename/open/play path, then compare this complete near
 procedure with its native 408 bytes. No executable candidate was retained.
+
+## 2026-11-13: renderer media-name field bounds
+
+Corrected 9:087f's local name-row view to three string[12] fields (Image,
+Video, Sound), matching the initializer's three 12-byte copies at offsets
+0, $d and $1a. The earlier string[25] Image view preserved the 39-byte
+stride and valid native values but overstated the first field's extent.
+The corrected probe retains 454 bytes/161 instructions, 161/161 shapes,
+six-byte raw prefix and no exact occurrence. Full project build, NE
+comparison and renderer lifetime/order regression pass. No new storage
+or raw operand identity claim is made.
