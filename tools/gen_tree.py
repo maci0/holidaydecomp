@@ -19675,8 +19675,9 @@ end;""",
             'function Proc24_03CC(A0: Pointer): Boolean;',
             """function Proc24_03CC(A0: Pointer): Boolean;
 begin
+  Proc24_03CC := PRecord24(A0)^.Field1F > 1;
 end;""",
-            'hand-written: retyped per seg7-8-kh request with both sides decoded: 24:0x03cc is enter 2 / retf 4 with ONE parameter slot at bp+6 loaded by les di, ptr and used once, then a single field read at +0x1f (TRecord24.Field1F), so the parameter is one far pointer of four stack bytes, not two Words; the caller 7:0x36d5 computes the pointer fresh (les di,[0x6ed0]; add di,0x180) and pushes that es:di value, then does or al,al / je after the lcall, so it is a value Pointer and the result is Boolean returned in [bp-1]; stack size unchanged, body still empty',
+            'hand-written: retyped per seg7-8-kh request with both sides decoded: 24:0x03cc is enter 2 / retf 4 with ONE parameter slot at bp+6 loaded by les di, ptr and used once, then a single field read at +0x1f (TRecord24.Field1F), so the parameter is one far pointer of four stack bytes, not two Words; the caller 7:0x36d5 computes the pointer fresh (les di,[0x6ed0]; add di,0x180) and pushes that es:di value, then does or al,al / je after the lcall, so it is a value Pointer and the result is Boolean returned in [bp-1]; stack size unchanged, body recovered 2026-11-12; isolated probe agrees in all 27 bytes, no linked verdict',
         ),
         (
             'function Proc24_03E7(A0: Pointer): Boolean;',

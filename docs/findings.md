@@ -83,3 +83,23 @@ python tools/byte_match.py --target 24:0x005c --source .scratch/flag005C.pas
 Forms probe, `-$S-`, no masked operands. Whole-program build succeeds; image
 still differs. Fifteen patch-generator tests pass. No source callers use the
 old two-word declaration. Isolated equality does not prove emitted linkage.
+
+### Signed record predicate, 24:0x03cc
+
+**Reproduced:** complete extent 27 bytes / ten instructions; compare signed word
++0x1f against 1 with `jle`, Boolean result in the frame byte, far return 4.
+The existing Pointer declaration and KOMPASS callers remain compatible.
+`PRecord24(A0)^.Field1F > 1` preserves signedness and field width.
+Same reference hash as the setter. `uv run --frozen python tools/byte_match.py
+--target 24:0x03cc --source .scratch/pred03CC.pas --tag g04-03cc --call
+'Run(nil);'` measured 27/27 raw bytes with `-$S-`; no operands masked.
+Whole build succeeds; fifteen patch-generator tests pass. The initial probe
+exceeded Delphi's source line limit; splitting declarations fixed compilation.
+Next: the three-field span predicate at 03e7.
+
+The unchanged baseline (`af155c0` SEG24 snapshot in an otherwise identical
+source copy, rebuilt with `rebrew build delphi ... --dcc-args='-$S-'`) reproduces
+seven native subtest failures: menu keyboard binding, Kompass key handler,
+Fernseher hide handler, flag refresh 2ade/2af5, volume/activation 2453/254f.
+The full 130-test run after 004d has those same seven failures plus the expected
+status-freshness failure, and one skip. No additional native failure appeared.

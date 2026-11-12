@@ -386,6 +386,7 @@ end;
 { ADDRESS: MAIN 0x001803cc }
 function Proc24_03CC(A0: Pointer): Boolean;
 begin
+  Proc24_03CC := PRecord24(A0)^.Field1F > 1;
 end;
 
 { ADDRESS: MAIN 0x001803e7 }
