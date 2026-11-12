@@ -18,6 +18,13 @@ type
     Text: string[255];
     Next: PTextNode7;
   end;
+  TTextStore7 = packed record
+    Head: PTextNode7;
+    Count: Integer;
+    Loaded: Boolean;
+  end;
+  TTextNames7 = array[1..255] of string[255];
+  PTextNames7 = ^TTextNames7;
   TObj7 = object
     Pad1D: array[1..30] of Byte;
     W1E: Word;
@@ -82,7 +89,9 @@ type
   TSub7 = packed record
     Pad0: array[0..8] of Byte;
     Disp: PDispO7;
-    Pad1: array[0..17] of Byte;
+    Pad1: array[0..9] of Byte;
+    Names: PTextNames7;
+    W1B, W1D: Integer;
     W1F: Word;
   end;
   PSub7 = ^TSub7;
@@ -185,7 +194,7 @@ procedure Proc7_36D5(A0: PSub7);
 procedure Proc7_3776(A0: PSub7);
 procedure Proc7_3817(A0, A1: Word);
 procedure Proc7_3836(A0, A1: Word);
-procedure Proc7_3A13(A0, A1: Word);
+procedure Proc7_3A13(var A0: TObs7);
 procedure Proc7_3A95(var A0: TObs7);
 procedure Proc7_3B46(A0, A1: Word);
 procedure Proc7_3DFA(var A0: TObs7);
@@ -636,8 +645,23 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00073a13 }
-procedure Proc7_3A13;
+procedure Proc7_3A13(var A0: TObs7);
+var
+  I: Integer;
+  Store: TTextStore7 absolute MAP.Pad6ED4;
 begin
+  if not Store.Loaded then
+  begin
+    Proc7_3983;
+    Store.Loaded := True;
+  end;
+  with A0.Sub180 do
+  begin
+    for I := 1 to Store.Count do
+      Names^[I] := Proc7_390D(I - 1);
+    W1D := Store.Count;
+    W1F := 1;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00073a95 }

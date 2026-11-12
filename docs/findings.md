@@ -287,3 +287,25 @@ class-value forwarding control gives 33 bytes/F1 0.80; the evidenced far
 record reference preserves les/push es/di. Existing MAP storage supplies
 both receivers without new allocation. Whole build succeeds and differs;
 54 focused checks pass. Next: establish callback linkage; no raw verdict.
+
+## 2026-11-12: compass list population 7:3A13
+
+**Reproduced (isolated masked body):** 7:0x3A13, complete 125 bytes, same
+reference hash/profile. The native +180 inline subobject is now a typed with
+receiver. Previously opaque bytes +17..+1A within TSub7 hold the far string
+array pointer; +1D is the signed count and +1F the selected row. The record
+remains 33 bytes, retaining all prior field offsets. Each row is string[255]
+with origin 1 and stride 256. Native 6ED4/6ED8/6EDA form the existing list
+head, signed count and lazy-load flag, viewed inside MAP.Pad6ED4 without new
+storage. The body loads through 7:3983 once, fills rows from recovered string
+lookup 7:390D, then sets count and selection. The loader itself remains a stub.
+
+`uv run --frozen python tools/byte_match.py --target 7:0x3a13 --source .scratch/3a13-with.pas --tag g06-3a13-with --call 'Run(Obj);'`
+measures 43/43 shapes, F1 1.00, 125 bytes, prefix 6/125, no raw occurrence.
+`.scratch/check3a13.py` compares the complete body outside its two global
+identities and near/far call operands. The 108-hexadecimal-byte frame retains
+I, the with temporary, the for bound and a hidden string result. Explicit
+pointer-local controls emitted 131 and 128 bytes; the natural with block
+reproduces the native frame and pointer setup. Whole build succeeds and differs;
+54 focused checks pass. Next: recover 7:3983 and verify retained linkage; this
+caller does not establish correct initial list contents or a raw match.
