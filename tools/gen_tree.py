@@ -6134,9 +6134,18 @@ end;""",
             'shape only: 52 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
         ),
         (
-            'procedure Proc8_04D9(A0, A1, A2: Word);',
-            """procedure Proc8_04D9;
+            'procedure Proc8_04D9(I: ShortInt; P: POuter8);',
+            """procedure Proc8_04D9(I: ShortInt; P: POuter8);
 begin
+ Proc8_0327(I,@P^);
+ case I of
+  8: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+  10: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+  13: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+  15: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+  19: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+  17: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+ end;
 end;""",
             'shape only: 88 instructions, 7 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),

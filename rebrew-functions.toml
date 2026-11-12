@@ -5070,13 +5070,13 @@ updated_at = "2026-11-12T16:37:07+00:00"
 
 ["MAIN.0x000804d9"]
 size = 203
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_04D9"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "Proc8_04D9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:19:00+00:00"
 
 ["MAIN.0x000805a4"]
 size = 408

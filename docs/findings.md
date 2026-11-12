@@ -347,3 +347,9 @@ The retained candidate is 116 bytes versus native 110, shape F1 0.95. Two extra 
 Recovered the native caption mapping 8/7, 10/8, 13/9, 15/10, 19/3 and 17/4 (menu index/text row). Text is an existing far pointer at logical 734E, viewed through MAP.Pad734E without allocating storage; 256-byte row stride follows the string arguments to the recovered 0460 body. 11F2 draws every caption plus text row 6 in rectangle row 2; 04D9 restores the rectangle and selects one caption with the native sparse case order.
 
 The actual-source root `.scratch/source-11F2-guard/PROBE.EXE` agrees in all 140 of 190 non-operand bytes. The constant rectangle operands in 11F2 share one required placement delta, preserving their relative field identities. String row offsets, case values, receiver pushes and cleanup remain unmasked. Main-tree build and 49 focused tests pass. The text allocation extent/contents, data/call placement and actual rendering remain unverified.
+
+### Menu captions, 8:0x04D9 (2026-11-13)
+
+Recovered the native caption mapping 8/7, 10/8, 13/9, 15/10, 19/3 and 17/4 (menu index/text row). Text is an existing far pointer at logical 734E, viewed through MAP.Pad734E without allocating storage; 256-byte row stride follows the string arguments to the recovered 0460 body. 11F2 draws every caption plus text row 6 in rectangle row 2; 04D9 restores the rectangle and selects one caption with the native sparse case order.
+
+The actual-source root `.scratch/source-04D9-guard/PROBE.EXE` agrees in all 163 of 203 non-operand bytes. The constant rectangle operands in 11F2 share one required placement delta, preserving their relative field identities. String row offsets, case values, receiver pushes and cleanup remain unmasked. Main-tree build and 49 focused tests pass. The text allocation extent/contents, data/call placement and actual rendering remain unverified.

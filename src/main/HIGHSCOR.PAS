@@ -176,7 +176,7 @@ procedure Proc8_02C8(A0, A1: Word);
 procedure Proc8_0327(I: ShortInt; P: POuter8);
 procedure Proc8_03E5(I: ShortInt; S: string; P: POuter8);
 procedure Proc8_0460(I: ShortInt; S: string; P: POuter8);
-procedure Proc8_04D9(A0, A1, A2: Word);
+procedure Proc8_04D9(I: ShortInt; P: POuter8);
 procedure Proc8_05A4(A0, A1, A2: Word);
 procedure Proc8_073C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc8_09CA(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -416,8 +416,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000804d9 }
-procedure Proc8_04D9;
+procedure Proc8_04D9(I: ShortInt; P: POuter8);
 begin
+ Proc8_0327(I,@P^);
+ case I of
+  8: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+  10: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+  13: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+  15: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+  19: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+  17: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+ end;
 end;
 
 { ADDRESS: MAIN 0x000805a4 }
