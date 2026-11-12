@@ -275,3 +275,9 @@ The actual-source temporary root `.scratch/source-1821-guard/PROBE.EXE` agrees i
 Recovered flag 6, five row resets omitting row 3230, the selected scenario label, and redraw through virtual slots 18 then 14 of the embedded 2B9F object. The logical-DATA/constructor evidence above resolves those slots to complete native callees 24:011D and 2:152D. Slot5 in the existing object view now has its evidenced two-pointer signature; no existing caller used that method. The earlier Slot2/Slot3 names do not denote these native slots and are not used in this body.
 
 The actual-source temporary root `.scratch/source-1900-guard/PROBE.EXE` agrees in all 193 of 223 bytes outside direct call/global operands. The virtual slot numbers, every field displacement, frame slot and flag value remain unmasked. Main-tree build and 49 focused tests pass. Original VMT installation and data/call placement in the rebuilt game remain separate; no exact verdict or new game root is added.
+
+### Byte-valued startup selection, 11:0x016F
+
+Recovered a raw byte read at input+2C into logical 1478, its incremented byte at 1479, image/bitmap redraw, IntToStr conversion and text update at EAC, then redraw. The input is a minimum byte view; a TControl.Tag control was rejected because the compiler correctly places Tag at C, not the native 2C. Constructor 11:3318 installs the same logical VMT 1492 at EA1, corroborating both verified virtual-call contracts. Native 32:0764 was read completely: its four-byte cleanup leaves the hidden result pointer for the following string copy, matching the stock IntToStr expression.
+
+The actual-source root `.scratch/source-selection-byte-guard/PROBE.EXE` verifies all 109 of 137 non-operand bytes, including the raw byte width, increment, hidden-result stack flow and virtual slots 18/14. Main-tree build and 49 focused tests pass. Original data/call placement and complete game behavior remain unverified.

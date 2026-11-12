@@ -76,6 +76,11 @@ type
   end;
   PStartText11 = ^TStartText11;
   PString11 = ^string;
+  TSelectionInput11 = packed record
+    Pad2C: array[0..$2B] of Byte;
+    B2C: Byte;
+  end;
+  PSelectionInput11 = ^TSelectionInput11;
   TThing412F = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -432,7 +437,7 @@ type
   POrder11 = ^TOrder11;
 procedure Proc11_014D(var A0: TS1E8);
 procedure Proc11_015E(var A0: TS226);
-procedure Proc11_016F(A0, A1: Word);
+procedure Proc11_016F(P: PSelectionInput11);
 procedure Proc11_01F8(var A0: TS2A2);
 procedure Proc11_0209(var A0: TS3577);
 procedure Proc11_021A(A0, A1: Word);
@@ -589,8 +594,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b016f }
-procedure Proc11_016F;
+procedure Proc11_016F(P: PSelectionInput11);
 begin
+ DataVal.Data1400[120]:=P^.B2C;
+ DataVal.Data1400[121]:=DataVal.Data1400[120]+1;
+ PBuf02(PPtr02(@MAP.Pad66CA)^)^.HEA1.Slot5(
+  PBuf02(PPtr02(@MAP.Pad66CA)^)^.F17C,
+  @PBuf02(PPtr02(@MAP.Pad66CA)^)^.F3460);
+ PString11(@PBuf02(PPtr02(@MAP.Pad66CA)^)^.PadEAC)^:=IntToStr(DataVal.Data1400[120]);
+ PBuf02(PPtr02(@MAP.Pad66CA)^)^.HEA1.Slot4(PBuf02(PPtr02(@MAP.Pad66CA)^)^.F17C);
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
