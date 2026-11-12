@@ -1290,3 +1290,23 @@ five-byte bridge. Separate predicate/parent controls now have complete
 160/237-byte non-address agreement, including all frame and operand widths.
 Whole build succeeds and differs; all 56 focused/native checks pass. Next:
 nest 1098 and verify the complete contiguous cluster. No EXACT claim.
+
+## 2026-11-13: restore neighborhood scan lexical scope 21:1098
+
+Moved 1098 into 11F7 and removed the caller's result bridge/local. Compiler
+static links now reproduce all three enclosing levels directly. The recovered
+search and four nested predicates are contiguous in native order.
+`.scratch/nest1098-probe` measures 117/117 instructions, F1 1.00 and 351 bytes;
+its check verifies all non-address bytes and consistent global aliases.
+Separate controls retain 305-byte footprint, 114-byte gates, 160-byte predicate
+and 237-byte search agreement. `.scratch/check-cluster.py` checks the entire
+1167-byte cluster outside nine globals, eleven far calls and the external near
+call to 0CB6. All four internal near-call operands agree raw. The nine global
+identities remain consistent and distinct across all five routines. Relative
+to the explicit-frame versions this removes all 435 extra bytes.
+Whole build succeeds and differs; all 56 focused/native checks pass. A strict
+search for the 237-byte parent in the linked image finds no retained body;
+genuine unrecovered caller paths still prevent this cluster from linking.
+The measurements above are isolated controls, not retained-link claims. Next:
+recover the genuine coordinate-transfer wrapper and remaining callers. No
+linked or stored EXACT claim.

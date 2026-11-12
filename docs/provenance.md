@@ -290,3 +290,13 @@ search has complete isolated non-address agreement. A caller-specific signed
 cast preserves region IDs above 7FFF despite the shared Word-return declaration.
 All 56 focused/native checks pass and builds succeed; native lexical nesting
 and raw placement remain open.
+
+## 2026-11-13 - restore native construction search nesting
+
+Restored the search's four predicates one at a time, replacing explicit SS
+views and return bridges with native compiler static links. The complete
+1167-byte cluster now agrees outside nine globals, eleven far calls and one
+external near call; all four internal near-call operands agree raw. This
+removes 435 bytes of temporary frame-access code. All 56 focused/native checks
+pass and builds succeed. Genuine caller recovery is still needed to retain
+the cluster in the whole image; no raw-link verdict is claimed.
