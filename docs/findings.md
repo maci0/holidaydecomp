@@ -68,3 +68,15 @@ NE file as an unrecognized object format ("Unknown MS-DOS file"). This is a
 container-format limitation; no Kuna decompilation result is used. Continue
 with the project's NE loader and 16-bit disassembler. The next bounded work is
 recovering the two near callees before treating the wrapper as operational.
+
+## G05 constant drawing forwarder (2026-11-12)
+
+**Candidate:** GFX `6:1DAA`, complete extent 28 bytes / 12 instructions,
+forwards two Integer words and a LongInt to the existing private near `1AE9`
+with trailing LongInt 3 and Byte 0. The eight-byte argument frame is unchanged;
+there are no callers in generated Pascal requiring conversion. The callee is
+still a scaffold. `uv run --frozen python tools/byte_match.py --target
+6:0x1daa --source .scratch/g05-1daa.pas --tag g05-1daa` measures 12/12 instruction
+shapes, F1 1.00, 22/28 common byte prefix, zero exact occurrences. The near-call
+displacement is excluded by the shape comparison; this is not raw equality.
+The locked full build succeeds and whole-image comparison reports differences.

@@ -4812,11 +4812,12 @@ end;""",
             "hand-written: the twin of Proc6_1DC6 (154 bytes, 68 instructions, push bp, no locals, retf 8 = four words, straight line with no branch); probe .scratch/seg6-pair2-probe.pas tag seg6d10a is shape F1 1.00, 68 of 68 instructions, the same byte count, zero diffs. The bodies differ from the twin only in the three chain words and the kind of the third call: this row calls Proc6_1AE9 by near call (its ret 0xe and near marker measured, decl retyped with Proc6_185D's) where Proc6_1DC6 calls Proc6_185D by lcall, and the retf 8 tail is the same. The four form findings carry over unchanged, each measured on the twin and reused here: A0 and A1 Integer because Word promotion costs the cdq, pop-pair and adc dance against the original's inline add (the 0.75 to 0.87 to 1.00 climb, tags seg6dc6b through seg6dc6d); A2 and A3 Byte because the body reads [bp+8] and [bp+6] with mov al and Char hits Error 26 as an array subscript (tag seg6dc6e); the 16-byte tile shape record at the 0x54f2 table, MAP.Sel10Board, needs W6 and W8 as Integers at +6 and +8 behind an explicit six-byte pad because Delphi 1 packs without word alignment (Pad[0..4] measured at +5/+7 with imul 0x12 stride, Pad[0..5] restoring +6/+8 and shl ax,4, tags seg6dc6h and seg6dc6j); the 20-byte records behind MAP.G7372 carry W12 at +0x12, one of the six far pointers data-globals declared this round after the 02E94 correction, docs/accounting.md line 160 naming the 127 records there. The stack closes the same way: five arguments, 14 bytes, X and Y as words, the W12 widened by cdq, then Proc6_0F19(1, Proc6_0F53(G64BF shr 1, Abs(W12 - $64) div 6)) in the original's push order, the literal one as the hi/lo pair 0 then 1, the two longs, the result fed forward twice. Callability: init-section call below keeps it linked. Classified partial, not recovered.",
         ),
         (
-            'procedure Proc6_1DAA(A0, A1, A2, A3: Word);',
+            'procedure Proc6_1DAA(A0, A1: Integer; A2: LongInt);',
             """procedure Proc6_1DAA;
 begin
+  Proc6_1AE9(A0, A1, A2, 3, 0);
 end;""",
-            'shape only: 12 instructions, 1 call(s), pops 4 word(s)',
+            'hand-written: native 6:1DAA, 28 bytes, forwards two words and one LongInt to near 1AE9 followed by LongInt 3 and Byte 0; callee remains scaffold, no raw equality claim',
         ),
         (
             'procedure Proc6_1DC6(A0, A1: Integer; A2, A3: Byte);',

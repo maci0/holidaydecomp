@@ -251,7 +251,7 @@ function Proc6_1706(A0, A1, A2, A3: Integer): Word;
 function Proc6_180D(Row, Col: Integer): Byte;
 procedure Proc6_185D(A0, A1: Integer; A2, A3: LongInt; A4: Byte);
 procedure Proc6_1D10(A0, A1: Integer; A2, A3: Byte);
-procedure Proc6_1DAA(A0, A1, A2, A3: Word);
+procedure Proc6_1DAA(A0, A1: Integer; A2: LongInt);
 procedure Proc6_1DC6(A0, A1: Integer; A2, A3: Byte);
 function Proc6_1FDB(A0, A1: SmallInt): Byte;
 function Proc6_208D(A0, A1: SmallInt): Byte;
@@ -1096,6 +1096,7 @@ end;
 { ADDRESS: MAIN 0x00061daa }
 procedure Proc6_1DAA;
 begin
+  Proc6_1AE9(A0, A1, A2, 3, 0);
 end;
 
 { ADDRESS: MAIN 0x00061dc6 }
