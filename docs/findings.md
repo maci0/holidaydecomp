@@ -775,3 +775,44 @@ tests pass. Receipt `.scratch/1bd9-identity.json` records each callee
 and size; `.scratch/1bd9-build.log` records the full build. No stored
 verdict or live window-position behavior claimed. Next: allocation and
 release pointer ownership, using code references rather than raw DGROUP.
+
+## 2026-11-12: four-buffer release and missing pointer cells
+
+**Reproduced candidate:** `DATWIN.Proc4_3F02`, native `4:0x3F02`,
+69 bytes; reference/profile as above. Releases pointer cells $7376,
+$734E, $7352, $737A with sizes $4C8/$1800/$100/$43D in that order.
+The middle cells are borrowed four-byte views within MAP.Pad734E;
+source-wide search found no definitions for the other two cells.
+Added exactly one exported Pointer owner for each in DATWIN. Native
+whole-program absolute-operand census finds their only writers in
+4:3EA6, whose four complete allocation calls establish these sizes.
+$737A also has readers at 4:3DC4, 8:3DC7 and 14:28D3; these are users,
+not additional owners. Heap semantics beyond the allocation remain
+explicitly unresolved. No MAP or other Pascal unit was changed.
+
+A scratch-only iteration-record extent check consumes all 11,641
+encoded DGROUP bytes (257 records), yielding 19,074 initialized bytes.
+Both four-byte cells lie beyond that logical extent, supporting BSS
+classification without interpreting encoded bytes as pointer values.
+The loader is unchanged; its correction remains in the other lane.
+Address/type/extent/owner rows were previewed and applied with the
+reviewed digest through `rebrew data set`; neither has a data verdict.
+Lint reports no DATWIN/data-row issue; it still reports E001 for the
+three generated asset units and existing GFX/order/instruction warnings.
+
+`uv run --frozen rebrew build delphi .scratch/3f02/PROGRAM.DPR
+--output .scratch/3f02/PROGRAM.EXE --map .scratch/3f02/PROGRAM.MAP
+--work-dir .scratch/3f02/dcc-work --dcc-args='-$S-'`: 20/20 shapes,
+F1 1.00, 37/69 raw bytes; only DS and direct-call operands differ.
+All four calls resolve to complete 32-byte System.FreeMem bodies,
+raw-identical to native. Locked full build and 44 recovered-form tests
+pass. Receipts: `.scratch/3f02-identity.json`,
+`.scratch/7376-ownership.json`, `.scratch/3f02-data-extent.json`,
+`.scratch/3f02-data-applied.json`, `.scratch/3f02-build.log`.
+No raw-link placement, live buffer lifecycle or stored verdict claimed.
+Next: recover the allocation caller using these canonical owners.
+
+At prior revision 3beea39, `make check` runs 157 tests and reproduces
+exactly the known eight failures (seven clean-baseline native cases and
+frozen status freshness), with one skip. Receipt
+`.scratch/g03-check-27.log`. No additional failure appears.

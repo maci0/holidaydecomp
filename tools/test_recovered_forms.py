@@ -91,6 +91,16 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(body.count("GFX.Proc6_0F19(0, LongInt("), 2)
         self.assertEqual(body.count("Integer(GFX.Proc6_0F53("), 2)
 
+    def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_3F02;")
+        calls = ["FreeMem(P7376, $4C8);", "FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);",
+                 "FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);", "FreeMem(P737A, $43D);"]
+        self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
+        owners = "\n".join(gen_tree._MEASURED_VARS.values())
+        self.assertEqual(owners.count("P7376: Pointer;"), 1)
+        self.assertEqual(owners.count("P737A: Pointer;"), 1)
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

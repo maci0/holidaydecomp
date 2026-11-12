@@ -227,6 +227,11 @@ procedure Proc4_3EA6;
 procedure Proc4_3F02;
 procedure Proc4_3F47(A0, A1: Word);
 procedure Proc4_3F4E(A0, A1: Word);
+var
+  { ADDRESS: MAIN 0x00227376 }
+  P7376: Pointer;
+  { ADDRESS: MAIN 0x0022737A }
+  P737A: Pointer;
 
 
 type
@@ -971,7 +976,12 @@ end;
 
 { ADDRESS: MAIN 0x00043f02 }
 procedure Proc4_3F02;
+type PPointer3F02 = ^Pointer;
 begin
+  FreeMem(P7376, $4C8);
+  FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);
+  FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);
+  FreeMem(P737A, $43D);
 end;
 
 { ADDRESS: MAIN 0x00043f47 }

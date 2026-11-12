@@ -517,6 +517,7 @@ _MEASURED_CALLERS: dict[int, str] = {
 }
 
 _MEASURED_VARS: dict[int, str] = {
+    4: "var\n  { ADDRESS: MAIN 0x00227376 }\n  P7376: Pointer;\n  { ADDRESS: MAIN 0x0022737A }\n  P737A: Pointer;\n",
     24: "var\n  Pad73AE: array[0..283] of Byte;\n  G74CA: T74CA;\n  P74CA: Pointer absolute G74CA;",
     19: "var\n  Pad3C6C: array[0..7] of Byte;\n  G3C74: array[0..95] of Byte;\n  G3CD4: array[0..15] of Byte;\n  W3CE4: Word;\n  W3CE6: Word;\n  W3CE8: Word;\n  W3CEA: Word;\n  W3CEC: Word;\n  W3CEE: Word;\n  W3CF0: Word;\n  W3CF2: Word;\n  G3CF4: array[0..12, 0..3] of Integer;{ row 12 covers 0x3d54..0x3d5a; 0:0x3d54 is the grid reader in code space }",
     23: "var\n  Pad3D5C: array[0..35] of Byte;\n  W3D80: Word;\n  W3D82: Word;\n  W3D84: Word;\n  W3D86: Word;\n  W3D88: Word;\n  W3D8A: Word;\n  W3D8C: Word;\n  W3D8E: Word;\n  W3D90: Word;\n  W3D92: Word;",
@@ -3513,7 +3514,12 @@ end;""",
         (
             'procedure Proc4_3F02;',
             """procedure Proc4_3F02;
+type PPointer3F02 = ^Pointer;
 begin
+  FreeMem(P7376, $4C8);
+  FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);
+  FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);
+  FreeMem(P737A, $43D);
 end;""",
             'shape only: 20 instructions, 4 call(s), absolute address means it is not expressible',
         ),

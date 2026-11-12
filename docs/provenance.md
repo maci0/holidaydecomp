@@ -238,3 +238,7 @@ Recovered UeberschriftbildMouseDown with the precise double-click bit, borrowed 
 ## 2026-11-12 - heading drag bounds
 
 Recovered UeberschriftbildMouseMove with signed 16-bit differences promoted after subtraction and the original min(bound,max(0,delta)) order. Caller probe: 54/54 shapes, 79/127 raw bytes, only verified addresses differ. Both 58-byte comparison helpers and both 34-byte VCL setters match raw across all six call sites. Locked build and 43 recovered-form tests pass. Live window-position behavior remains unverified.
+
+## 2026-11-12 - four-buffer release and storage owners
+
+Recovered Proc4_3F02's four exact-size releases. Code-wide references and allocation writes establish the two missing four-byte pointer cells; DATWIN now owns each once, with CLI-managed data rows. A scratch extent-only expansion confirms they are beyond initialized DGROUP; no loader edit or data bytes were copied. Probe: 20/20 shapes, 37/69 raw bytes, four complete FreeMem callees raw-identical. Locked build and 44 recovered-form tests pass. The prior 157-test checkpoint reproduces only the eight known failures; raw-link placement and buffer lifecycle remain unverified.
