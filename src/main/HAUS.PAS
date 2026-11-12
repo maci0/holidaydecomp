@@ -888,8 +888,28 @@ end;
 
 { ADDRESS: MAIN 0x000936b2 }
 procedure Proc9_36B2;
+{$I-}
+type
+  PString9 = ^string;
+  TLines9 = array[0..7] of string;
+  PLines9 = ^TLines9;
+var
+  I: Integer;
+  F: Text;
+  S: string;
+  Lines: PLines9 absolute MAP.G7362;
 begin
+  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Auswahl.txt');
+  Reset(F);
+  ReadLn(F, S);
+  for I := 0 to 7 do
+  begin
+    ReadLn(F, S);
+    Move(S, Lines^[I], $FF);
+  end;
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x0009375e }
 procedure Proc9_375E;

@@ -497,3 +497,14 @@ raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
 in this finding index for semantics and the operand limits. This does not establish main-image
 linkage or a managed byte-match verdict.
+
+### 2026-11-12: HAUS 36b2
+
+Recovered `load selection text` at `9:36b2` (159 native bytes). The full
+locked project build and house native-contract regressions passed.
+`tools/byte_match.py --target 9:0x36b2 --source .scratch/g08-36b2.pas
+--tag g08-36b2` measured 61/61 instruction shapes, a 17/159-byte
+raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
+with local storage replacing MAP addresses; see the shared callee evidence
+in this finding index for semantics and the operand limits. This does not establish main-image
+linkage or a managed byte-match verdict.
