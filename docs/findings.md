@@ -406,3 +406,30 @@ are unchanged. All three focused tests pass (139.574s). The 134-test broad run
 before this expectation refresh had the seven native baseline failures, expected
 status-freshness failure, and this stale-census failure; the latter is now
 resolved by the focused run. No byte assertion was removed or widened.
+
+### Whole-object enable dispatch, 24:00ba
+
+**Candidate, measured:** complete 42-byte native/free candidate bodies, 17
+instructions. The receiver itself has four signed rectangle words and Enabled
+at +8, followed by its near VMT word at +9. Calling a nested object at +9 was
+wrong. A local absolute `TNative24View` over the existing untyped var receiver
+now invokes slot +14 with only context plus the whole Self, then canonical
+004d sets Enabled. The actual VMT/callee signatures were read from expanded
+logical DGROUP tables and their target bodies; the five common slots are
++08(), +0c(context), +10(context,var bitmap), +14(context), +18(context,var bitmap).
+
+Delphi 1 rejects abstract virtual methods on old objects. The compiler view
+therefore has concrete, addressless forwarding support implementations pointing
+to existing canonical free entries, and is explicitly never instantiated.
+It creates no storage or new native identity. Its support methods and VMT are
+smart-linked away in a view-only probe: 57 emitted bytes are exactly the
+15-byte flag setter plus 42-byte enable body. No duplicate native body is emitted.
+This limit must be revisited before any construction of that support type.
+
+`.scratch/g04-object/measure-forwarders.py` and the linked map/probe source
+record the complete comparison; `.scratch/seg24-object-probe.md` records all
+commands and layouts. The only excluded bytes are the direct flag-call operand;
+no field, indirect-call slot, stack argument, branch displacement or return byte
+is masked. A control changing flag offset +8 to +9 fails the same comparison.
+Whole build and fifteen patch-generator tests pass; metadata refreshed.
+No raw or main-link equality is claimed. Same reference hash as prior receipts.

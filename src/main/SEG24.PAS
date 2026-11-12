@@ -95,6 +95,16 @@ type
   end;
   TMapArr21 = array[0..0] of TMap21;
   PMap21 = ^TMapArr21;
+  { Whole receiver view: VMT at +9; never instantiate this support type. }
+  TNative24View = object
+    Left, Top, Height, Width: Integer;
+    Enabled: Byte;
+    procedure Slot08; virtual;
+    procedure Slot0C(C: Pointer); virtual;
+    procedure Slot10(C: Pointer; var Back: TBitmap); virtual;
+    procedure Slot14(C: Pointer); virtual;
+    procedure Slot18(C: Pointer; var Back: TBitmap); virtual;
+  end;
   T74CA = class
     function M6F58: Byte;
   end;
@@ -127,7 +137,7 @@ procedure Proc24_003E(A0, A1, A2: Word);
 procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(var R: TRectState24);
 procedure Proc24_00B3(A0, A1: Word);
-procedure Proc24_00BA(A0, A1, A2, A3: Word);
+procedure Proc24_00BA(C: Pointer; var A1);
 procedure Proc24_00E4(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc24_0116(C: Pointer; var R);
 procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
@@ -182,6 +192,34 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TNative24View.Slot08;
+begin
+  Proc24_00B3(Seg(Self), Ofs(Self));
+end;
+
+procedure TNative24View.Slot0C(C: Pointer);
+begin
+  Proc24_00BA(C, Self);
+end;
+
+procedure TNative24View.Slot10(C: Pointer; var Back: TBitmap);
+type TFarWords = packed record Lo, Hi: Word end;
+var V: TFarWords absolute C;
+begin
+  Proc24_00E4(V.Hi, V.Lo, Seg(Back), Ofs(Back), Seg(Self), Ofs(Self));
+end;
+
+procedure TNative24View.Slot14(C: Pointer);
+begin
+  Proc24_01DC(C, Self);
+end;
+
+procedure TNative24View.Slot18(C: Pointer; var Back: TBitmap);
+var R: TRectState24 absolute Self;
+begin
+  Proc24_011D(C, Back, R);
+end;
 
 function T74CA.M6F58: Byte;
 begin
@@ -340,8 +378,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001800ba }
-procedure Proc24_00BA;
+procedure Proc24_00BA(C: Pointer; var A1);
+var R: TNative24View absolute A1;
+    Rect: TRectState24 absolute A1;
 begin
+  if R.Enabled = 0 then R.Slot14(C);
+  Proc24_004D(Rect);
 end;
 
 { ADDRESS: MAIN 0x001800e4 }
