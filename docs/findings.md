@@ -156,3 +156,30 @@ and the FreeMem far-call operand, retaining the near return and complete loop.
 Whole build succeeds with differing images; 54 focused byte-match, patch and
 form tests pass. Next: retain/verify linkage and DGROUP placement before a raw
 claim; the native free routine's heap implementation was not reconstructed.
+
+## 2026-11-12: compass text-list insertion 7:389D
+
+**Reproduced (isolated masked body):** native 7:0x389D, complete 103 bytes,
+same hash/profile. The string value parameter produces the native 256-byte
+entry copy; GetMem allocates the independently established 260-byte node,
+Next receives the old head, Text receives the copied argument, and head is
+replaced. Locals retain the 104-hexadecimal-byte frame and near ret 4.
+`uv run --frozen python tools/byte_match.py --target 7:0x389d --source .scratch/389d.pas --tag g06-389d`
+measures 36/36 shapes, F1 1.00, 103 bytes, prefix 31/103, zero raw occurrences.
+`.scratch/check389d.py` checks complete equality excluding only the head's
+absolute operands and GetMem/string-copy call operands. Whole build succeeds
+and differs; 54 focused checks pass. Next: recover string lookup 7:390D and
+establish retained linkage. No runtime or raw equality is claimed.
+
+## 2026-11-12: iterated DGROUP caution
+
+The coordinator reports an iterated-data loader correction in progress outside
+this lane. Native DS operands in these findings come from code disassembly;
+raw offsets in Image.segments[34].data are not evidence for logical initial
+contents or VMT values. In particular the earlier proposed Data1400[121] view
+for native 1479 is withdrawn pending that correction: the current DataVal
+chunk is encoded data and cannot establish that cell's contents or ownership.
+Likewise isolated masked-body results above establish code shape and explicit
+relative layouts, not present whole-build DGROUP binding. The copied baseline's
+seven native failures remain the control until the loader/data regeneration
+is integrated. No loader changes were made here.

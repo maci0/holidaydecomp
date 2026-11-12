@@ -155,3 +155,11 @@ SEG24 0409 record predicate and KOMPASS 3A95 receiver. Both complete isolated
 bodies agree outside global/direct-call operands (32 and 37 bytes). The
 3A95 declaration now preserves its evidenced far object reference; its body
 is still a stub. Focused byte-match, generator and form tests pass.
+
+## 2026-11-12 - recover compass text-list lifetime
+
+Recovered KOMPASS 7:385B clear and 7:389D insertion with a 260-byte node,
+existing MAP head storage, and native Pascal allocation/string-copy calls.
+Complete isolated bodies agree outside data/call operands (66 and 103 bytes).
+Both frozen whole builds succeed. Initial-data content claims are withheld
+pending the separately owned iterated-DGROUP loader correction.

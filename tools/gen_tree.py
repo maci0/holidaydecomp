@@ -5892,8 +5892,15 @@ end;""",
         ),
         (
             'procedure Proc7_389D(A0, A1: Word);',
-            """procedure Proc7_389D;
+            """procedure Proc7_389D(A0: string);
+var
+  Node: PTextNode7;
+  Head: PTextNode7 absolute MAP.Pad6ED4;
 begin
+  GetMem(Node, SizeOf(TTextNode7));
+  Node^.Next := Head;
+  Node^.Text := A0;
+  Head := Node;
 end;""",
             'shape only: 36 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),

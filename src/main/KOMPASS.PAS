@@ -582,8 +582,15 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0007389d }
-procedure Proc7_389D;
+procedure Proc7_389D(A0: string);
+var
+  Node: PTextNode7;
+  Head: PTextNode7 absolute MAP.Pad6ED4;
 begin
+  GetMem(Node, SizeOf(TTextNode7));
+  Node^.Next := Head;
+  Node^.Text := A0;
+  Head := Node;
 end;
 {$F+}
 
