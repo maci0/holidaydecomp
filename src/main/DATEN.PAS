@@ -1046,7 +1046,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00022be1 }
-procedure Proc2_2BE1;
+procedure Proc2_2BE1(A0: Word);
 begin
 end;
 {$F+}
@@ -1060,7 +1060,119 @@ end;
 
 { ADDRESS: MAIN 0x00022c8b }
 procedure Proc2_2C8B;
+type
+ PPointer2=^Pointer;
+ PWord2=^Word;
+ TBytes2=array[0..0]of Byte;
+ PBytes2=^TBytes2;
+ TWordPair2=packed record Lo,Hi:Word;end;
+ PWordPair2=^TWordPair2;
 begin
+ if MAP.B5FBE<>23 then
+ begin
+  SOUND.Proc20_30B6(9);
+  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.B5FBE)]=1 then
+  begin
+   Proc2_2ADE(ShortInt(MAP.B5FBE));
+   case ShortInt(MAP.B5FBE)of
+    0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
+    1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);
+    2:OPTION.Proc12_0E80(Seg(PPointer2(@MAP.Pad6ED4[8])^^),Ofs(PPointer2(@MAP.Pad6ED4[8])^^));
+    3:HAUS.Proc9_077A;
+    4:GELD.Proc14_2BB4(Seg(MAP.G6F04^),Ofs(MAP.G6F04^));
+    5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
+    6:Proc2_2B60;
+    7:Proc2_2B60;
+    8:Proc2_2B60;
+    9:Proc2_2B60;
+    10:Proc2_2B60;
+    11:Proc2_2B60;
+    12:Proc2_2B60;
+    13:Proc2_2B60;
+    14:Proc2_2B60;
+    15:Proc2_2B60;
+    16:Proc2_2B60;
+    17:begin Proc2_2B60;
+MAP.G634C:=0;
+end;
+    18:Proc2_2B60;
+    19:Proc2_2B60;
+    20:Proc2_2B60;
+    21:begin TForm(PPointer2(@MAP.Pad65C0)^).Hide;
+Proc2_2B60;
+end;
+    22:begin Proc2_2AC7(22);
+MAP.W6056:=22;
+end;
+   end;
+  end
+  else
+  begin
+   Proc2_2AC7(ShortInt(MAP.B5FBE));
+   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then Proc2_2BE1(MAP.W6056);
+   case ShortInt(MAP.B5FBE)of
+    0:TForm(PPointer2(@MAP.Pad6600)^).Show;
+    1:begin MAP.G71F2[17]:=Pointer(HIGHSCOR.TPauseform.Create(Application));
+HIGHSCOR.Proc8_3A45(Seg(MAP.G71F2[17]^),Ofs(MAP.G71F2[17]^));
+end;
+    2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTION.TOptionenform.Create(Application));
+OPTION.Proc12_0789(Seg(PPointer2(@MAP.Pad6ED4[8])^^),Ofs(PPointer2(@MAP.Pad6ED4[8])^^));
+end;
+    3:begin MAP.B662E:=0;
+HAUS.Proc9_12E9(MAP.W6638);
+end;
+    4:GELD.Proc14_2B11(0,GELD.PRec300(MAP.G6F04)^);
+    5:UEBERMAP.Proc23_4079(@UEBERMAP.POver23(MAP.G723A)^);
+    6:MAP.W6056:=6;
+    7:MAP.W6056:=7;
+    8:MAP.W6056:=8;
+    9:begin MAP.W6056:=9;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    10:begin MAP.W6056:=10;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    11:begin MAP.W6056:=11;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    12:begin MAP.W6056:=12;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    13:begin MAP.W6056:=13;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    14:begin MAP.W6056:=14;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    15:begin MAP.W6056:=15;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    16:begin MAP.W6056:=16;
+MAP.G6344:=MAP.W605A;
+MAP.G6346:=MAP.W605C;
+PWordPair2(@MAP.P6348)^.Lo:=MAP.W605A;
+PWordPair2(@MAP.P6348)^.Hi:=MAP.W605C;
+PWord2(@MAP.Pad6058)^:=1;
+end;
+    17:begin MAP.W6056:=17;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    18:begin MAP.W6056:=18;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    19:begin MAP.W6056:=19;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    20:begin MAP.W6056:=20;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    21:begin MAP.W6056:=21;
+TForm(PPointer2(@MAP.Pad65C0)^).Show;
+end;
+    22:MAP.W6056:=22;
+   end;
+  end;
+ end;
 end;
 
 { ADDRESS: MAIN 0x00022fa9 }
