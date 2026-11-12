@@ -2618,3 +2618,21 @@ added. Full build and regression (1.443s) pass; independent shape receipt:
 `.scratch/logical-integration-call-test.log`,
 `.scratch/logical-integration-build.log`, `.scratch/3904-recovery-test.log`.
 No raw linked equality or runtime range-selection claim is made.
+
+## Return-valued signed range selector, 2026-11-13
+
+**Reproduced:** native `3:0x394e`, 76 bytes, returns the matching index
+or 23 in AL. Its implicit ShortInt function-result byte and signed loop
+counter fill the two-byte frame. An initial duplicate result local
+produced a different frame; using the actual implicit result slot
+preserves the native complete body. No generated callers use the old
+void declaration. It reuses exactly the same non-owning range and
+position views as 3904, with no new backing or owner.
+
+All 68 bytes outside four data displacements agree. The shared regression
+checks every operand against independent address probes and checks the
+full backing bytes for both routines; it passes (1.238s). Full build
+passes. Independent shape receipt: `.scratch/394e-recovery-byte-match.log`.
+Other receipts: `.scratch/394e-recovery-build.log`,
+`.scratch/394e-recovery-test.log`. No raw linked or runtime verdict is
+claimed. This supersedes the earlier 394e logical-owner blocker.

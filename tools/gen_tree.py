@@ -2484,11 +2484,9 @@ end;""",
             'candidate: native3:3904 complete74 bytes; signed23-pair range scan and signed7044 through non-owning views of existing logical DataVal.Pair12AA+22 and MAP.Pad7044; default23, inclusive bounds and native loop termination; no new storage; test_baufen_ranges verifies complete operand-excluded body and backing',
         ),
         (
-            'procedure Proc3_394E;',
-            """procedure Proc3_394E;
-begin
-end;""",
-            'shape only: 27 instructions, 0 call(s), indexed absolute means it is not expressible',
+            'function Proc3_394E: ShortInt;',
+            'function Proc3_394E: ShortInt;\ntype\n  TRangeView3 = packed record\n    Prefix: array[0..21] of Byte;\n    Rows: array[0..22, 0..1] of Integer;\n  end;\nvar\n  Index: ShortInt;\n  Ranges: TRangeView3 absolute DataVal.Pair12AA;\n  Position: Integer absolute MAP.Pad7044;\nbegin\n  Proc3_394E := 23;\n  for Index := 0 to 22 do\n    if (Ranges.Rows[Index, 0] <= Position) and\n       (Ranges.Rows[Index, 1] >= Position) then\n    begin\n      Proc3_394E := Index;\n      Index := 22;\n    end;\nend;',
+            'candidate: complete native3:394E76 bytes; ShortInt result defaults23, signed counter and inclusive12C0 range scan; non-owning aliases reuse the selector backing, no new allocation; complete byte/operand regression in test_baufen_ranges, no raw equality claim',
         ),
         (
             'procedure Proc3_399A;',

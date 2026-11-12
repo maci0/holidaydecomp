@@ -20,6 +20,8 @@ class BaufenRangesTest(unittest.TestCase):
         source = (ROOT / "src/main/BAUFEN.PAS").read_text()
         start = source.index("procedure Proc3_3904;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
+        start = source.index("function Proc3_394E: ShortInt;", source.index("\nimplementation\n"))
+        body += "\n" + source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baufen-ranges-test"
         work.mkdir(parents=True, exist_ok=True)
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
@@ -28,13 +30,13 @@ class BaufenRangesTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces) + "\nimplementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar W5FBE:Word;B5FBE:Byte absolute W5FBE;\n"
                                      "Pad7044:array[0..11]of Byte;\nimplementation\nend.\n")
-        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure Proc3_3904;\n"
+        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure Proc3_3904;function Proc3_394E:ShortInt;\n"
                                           "procedure Inspect(var A,B,C,D);\nimplementation\nuses DataVal,MAP;\n"
                                           "procedure Inspect(var A,B,C,D);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
                            "Inspect(DataVal.Pair12AA,DataVal.PadData1200_00CA,MAP.B5FBE,MAP.Pad7044);\n"
-                           "Proc3_3904;end.\n")
+                           "Proc3_3904;if Proc3_394E<>23 then Proc3_3904;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -48,22 +50,24 @@ class BaufenRangesTest(unittest.TestCase):
         addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-4:]
         self.assertEqual(len(addresses), 4)
         self.assertEqual(addresses[1] - addresses[0], 32)
-        native = original.segments[3].data[0x3904:0x394E]
-        references = [i for i in decompile.engine().disasm(native, 0)
-                      if i.disp in (0x5FBE, 0x7044, 0x12C0, 0x12C2)]
-        excluded = {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
-        self.assertEqual(len(excluded), 12)
-        matches = []
-        for function in functions:
-            if function.size == 74:
-                actual = segment.data[function.offset:function.offset + 74]
-                if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded):
-                    matches.append(actual)
-        self.assertEqual(len(matches), 1)
-        expected = {0x5FBE: addresses[2], 0x7044: addresses[3],
-                    0x12C0: addresses[0] + 22, 0x12C2: addresses[0] + 24}
-        for i in references:
-            position = i.address + i.disp_offset
-            self.assertEqual(int.from_bytes(matches[0][position:position + 2], "little"), expected[i.disp])
+        for native_offset, size, mask_size in ((0x3904, 74, 12), (0x394E, 76, 8)):
+            with self.subTest(offset=hex(native_offset)):
+                native = original.segments[3].data[native_offset:native_offset + size]
+                references = [i for i in decompile.engine().disasm(native, 0)
+                              if i.disp in (0x5FBE, 0x7044, 0x12C0, 0x12C2)]
+                excluded = {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+                self.assertEqual(len(excluded), mask_size)
+                matches = []
+                for function in functions:
+                    if function.size == size:
+                        actual = segment.data[function.offset:function.offset + size]
+                        if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded):
+                            matches.append(actual)
+                self.assertEqual(len(matches), 1)
+                expected = {0x5FBE: addresses[2], 0x7044: addresses[3],
+                            0x12C0: addresses[0] + 22, 0x12C2: addresses[0] + 24}
+                for i in references:
+                    position = i.address + i.disp_offset
+                    self.assertEqual(int.from_bytes(matches[0][position:position + 2], "little"), expected[i.disp])
         built_data = image.segments[-1].data
         self.assertEqual(built_data[addresses[0]:addresses[0] + 160], original.segments[34].data[0x12AA:0x134A])

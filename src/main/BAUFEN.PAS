@@ -101,7 +101,7 @@ procedure Proc3_38C5;
 procedure Proc3_38F6(A0, A1: Word);
 procedure Proc3_38FD(A0, A1: Word);
 procedure Proc3_3904;
-procedure Proc3_394E;
+function Proc3_394E: ShortInt;
 procedure Proc3_399A;
 procedure Proc3_39B3;
 procedure Proc3_3D8D(var A0);
@@ -886,8 +886,25 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0003394e }
-procedure Proc3_394E;
+function Proc3_394E: ShortInt;
+type
+  TRangeView3 = packed record
+    Prefix: array[0..21] of Byte;
+    Rows: array[0..22, 0..1] of Integer;
+  end;
+var
+  Index: ShortInt;
+  Ranges: TRangeView3 absolute DataVal.Pair12AA;
+  Position: Integer absolute MAP.Pad7044;
 begin
+  Proc3_394E := 23;
+  for Index := 0 to 22 do
+    if (Ranges.Rows[Index, 0] <= Position) and
+       (Ranges.Rows[Index, 1] >= Position) then
+    begin
+      Proc3_394E := Index;
+      Index := 22;
+    end;
 end;
 
 { ADDRESS: MAIN 0x0003399a }
