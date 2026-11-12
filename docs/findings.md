@@ -833,3 +833,20 @@ The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
 exact occurrences. The local helper is empty, so near-call placement differs;
 no exact linked match or playback behavior is claimed. The project build
 and native receiver/literal/call-target regression passed.
+
+### Animation control at 12:05cb
+
+Recovered Proc12_05CB. The toggle at 05cb writes the logical DS $55 Byte and
+chooses ANIM 17:7f4a/7ee3, then 7fb1 or DATWIN 4:04b0 plus image.Refresh.
+The mode callbacks write logical $58/$59, clear the two peers through
+SEG24 24:06fe, then use the same map refresh sequence. Complete native
+callee bodies establish the zero-argument animation calls, eight-byte peer
+clear ABI, four-byte main callback and Controls.Refresh virtual $48 call.
+The packed mode view keeps the $17c LongInt and $2c00 + n*$118 records.
+Logical data cell widths come from instructions, not encoded seg34 values.
+
+The project build and native flag/peer/branch regression passed. The isolated
+probe measured 25/25 instruction shapes, 78 bytes and a 12-byte
+raw prefix. No whole-image/data equality or actual animation was tested.
+The called SEG24 peer-clear body and DATWIN main callback still contain
+scaffolds; this change restores this caller, with that dependency explicit.

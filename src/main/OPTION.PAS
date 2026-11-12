@@ -221,7 +221,7 @@ procedure Proc12_0583(var A0: TRecP);
 procedure Proc12_0595(var A0: TRecP);
 procedure Proc12_05A7(var A0: TRecP);
 procedure Proc12_05B9(var A0: TRecP);
-procedure Proc12_05CB(A0, A1: Word);
+procedure Proc12_05CB(var A0: TRecP);
 procedure Proc12_0619(var A0: TRecP);
 procedure Proc12_0637(var A0: TRecP);
 procedure Proc12_0656(A0, A1: Word);
@@ -718,8 +718,26 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c05cb }
-procedure Proc12_05CB;
+procedure Proc12_05CB(var A0: TRecP);
+type
+  PMain12 = ^TMain12;
+  TMain12 = packed record
+    Pad: array[0..$183] of Byte;
+    Image: TControl;
+  end;
 begin
+  DataVal.Data0000_004E[7] := A0.B10F;
+  if DataVal.Data0000_004E[7] <> 0 then
+    ANIM.Proc17_7F4A
+  else
+    ANIM.Proc17_7EE3;
+  if DataVal.Data0000_004E[7] <> 0 then
+    ANIM.Proc17_7FB1
+  else
+  begin
+    DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
+    PMain12(MAP.P6532)^.Image.Refresh;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000c0619 }

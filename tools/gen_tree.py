@@ -9619,9 +9619,27 @@ end;""",
             'hand-written: shape 7/7 retf4 per native, byte at 0x60 is Pair0060[0] by containing range+index, receiver Byte at +0x10F carved from P30, zero raw-exact claim'
         ),
         (
-            'procedure Proc12_05CB(A0, A1: Word);',
-            """procedure Proc12_05CB;
+            'procedure Proc12_05CB(var A0: TRecP);',
+            """procedure Proc12_05CB(var A0: TRecP);
+type
+  PMain12 = ^TMain12;
+  TMain12 = packed record
+    Pad: array[0..$183] of Byte;
+    Image: TControl;
+  end;
 begin
+  DataVal.Data0000_004E[7] := A0.B10F;
+  if DataVal.Data0000_004E[7] <> 0 then
+    ANIM.Proc17_7F4A
+  else
+    ANIM.Proc17_7EE3;
+  if DataVal.Data0000_004E[7] <> 0 then
+    ANIM.Proc17_7FB1
+  else
+  begin
+    DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
+    PMain12(MAP.P6532)^.Image.Refresh;
+  end;
 end;""",
             'shape only: 25 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

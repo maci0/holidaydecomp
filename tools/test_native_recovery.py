@@ -13,6 +13,29 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_animation_controls_keep_flags_and_peer_offsets(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[12])}
+        for offset, flags, peers in ((0x656, (1, 0), (0x2d18, 0x2e30)),
+                                     (0x6ba, (0, 1), (0x2c00, 0x2e30)),
+                                     (0x71e, (0, 0), (0x2c00, 0x2d18))):
+            instructions = decompile.procedure_body(image.segments[12], functions[offset])
+            self.assertEqual([i.op_str for i in instructions if i.mnemonic == 'mov' and i.op_str.startswith('byte ptr [0x5')],
+                             [f'byte ptr [0x58], {flags[0]}', f'byte ptr [0x59], {flags[1]}'])
+            self.assertEqual([i.op_str for i in instructions if i.mnemonic == 'add'],
+                             [f'di, {peer:#x}' for peer in peers])
+            self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '4'))
+        instructions = decompile.procedure_body(image.segments[12], functions[0x5cb])
+        self.assertEqual(sum(i.mnemonic == 'cmp' and i.op_str == 'byte ptr [0x55], 0' for i in instructions), 2)
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if 'Proc12_05CB' in d)
+        if 'ANIM.Proc17_7F4A' in body:
+            self.assertIn('DataVal.Data0000_004E[7] := A0.B10F;', body)
+            self.assertIn('ANIM.Proc17_7EE3;', body)
+            self.assertIn('ANIM.Proc17_7FB1', body)
+            self.assertIn('Image.Refresh;', body)
+
     def test_option_music_selector_preserves_receiver_and_literal(self) -> None:
         import decompile
         import gen_tree
