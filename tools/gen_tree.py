@@ -7728,13 +7728,8 @@ begin
 end;""",
             "hand-written: hash-bucket builder: FillChar the slot array from the header's cell count times four, then walk the chain filling the first nil slot per entry index (24-byte header entries with the index at +$16); round 557",
         ),
-        (
-            'procedure Proc9_3A96(A0, A1, A2, A3: Word);',
-            """procedure Proc9_3A96;
-begin
-end;""",
-            'shape only: 28 instructions, 2 call(s), pops 4 word(s)',
-        ),
+
+
         (
             'procedure Proc9_3AE1(A0, A1, A2, A3: Word);',
             """procedure Proc9_3AE1;
