@@ -10078,11 +10078,25 @@ end;""",
             'hand-written: far stub for the original lcall target off 0x19c in segment word 0x26a6 (round 770, word1 is the offset)',
         ),
         (
-            'procedure Proc13_2591(A0: Word);',
-            """procedure Proc13_2591;
+            'function Proc13_2591(A0: Word): PChain364_13;',
+            """function Proc13_2591(A0: Word): PChain364_13;
+var
+  Head: PChain364_13 absolute MAP.W6F0C;
+  Current: PChain364_13;
+  Found: Boolean;
 begin
+  Found := False;
+  Current := Head;
+  while (not Found) and (Current <> nil) do
+  begin
+    if LongInt(Current^.F0) = LongInt(A0) then
+      Found := True
+    else
+      Current := Current^.Next;
+  end;
+  Proc13_2591 := Current;
 end;""",
-            'shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s)',
+            'candidate: searches the $364-byte node chain; field zero is signed Integer, Word key zero-extends before the 32-bit comparison; returns the matching pointer or nil',
         ),
         (
             'procedure Proc13_25FD;',

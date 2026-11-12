@@ -103,7 +103,7 @@ procedure Proc13_2501(var Head: PNode13);
 procedure Proc13_2549(var Head: PNode13);
 procedure Far2579(A0: Pointer; A1: Word);
 procedure Far26A6(A0: Pointer; A1: Word);
-procedure Proc13_2591(A0: Word);
+function Proc13_2591(A0: Word): PChain364_13;
 procedure Proc13_2698;
 procedure Proc13_27A5(A0, A1: Word);
 procedure Proc13_2A2B(A0: Word);
@@ -570,8 +570,22 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2591 }
-procedure Proc13_2591;
+function Proc13_2591(A0: Word): PChain364_13;
+var
+  Head: PChain364_13 absolute MAP.W6F0C;
+  Current: PChain364_13;
+  Found: Boolean;
 begin
+  Found := False;
+  Current := Head;
+  while (not Found) and (Current <> nil) do
+  begin
+    if LongInt(Current^.F0) = LongInt(A0) then
+      Found := True
+    else
+      Current := Current^.Next;
+  end;
+  Proc13_2591 := Current;
 end;
 
 {$F-}

@@ -211,3 +211,18 @@ agrees on all 30 instructions, F1 1.00, 5/96 raw prefix, zero raw matches.
 Whole build and four focused tests pass. The nested callees still contain
 addressless deallocator support stubs, so this restores the parent procedure's
 native calls/fields, not complete executable cleanup behavior.
+
+### Signed parent-node lookup
+
+`13:$2591..$25FD` follows Next at `+$360` from `$6F0C`, returning the
+matching pointer or nil. Field zero is sign-extended with `cdq`; the Word
+argument is zero-extended before a 32-bit equality comparison. In particular,
+negative node keys cannot match Word keys `$8000..$FFFF`. The candidate
+preserves both conversions instead of narrowing the key to Integer.
+
+The full search probe (`13:0x2591`, `.scratch/search-probe.pas`, tag
+`g09-2591`) matches all 38 instructions, including the 10-byte frame and
+Boolean/current/result slots: F1 1.00, 9/108 raw prefix, zero raw matches.
+The whole build and four focused tests pass. No reconstructed source calls
+used the old void declaration; the public function now exposes its actual
+pointer result. Names beyond the signed first field and Next remain opaque.
