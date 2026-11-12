@@ -1277,3 +1277,16 @@ two height calls' common provider. Separate predicate/parent controls measure
 their complete operation/branch and non-address checks pass respectively.
 Whole build succeeds and differs; all 56 focused/native checks pass. Next:
 nest 11F7 and 1098. No linked or stored EXACT claim.
+
+## 2026-11-13: restore terrain gate lexical scope 21:11F7
+
+Moved 11F7 into 1269 and removed the caller's remaining result bridge and
+unused local. A choice case preserves the native explicit AL load/comparison;
+the equivalent memory comparison was one byte shorter but differed from the
+native instruction sequence. The neighborhood return bridge remains pending.
+`.scratch/nest11f7-probe` measures 119 versus 114 bytes, 39/38 instructions,
+F1 0.9610. Its check verifies every operation and branch outside the sole
+five-byte bridge. Separate predicate/parent controls now have complete
+160/237-byte non-address agreement, including all frame and operand widths.
+Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+nest 1098 and verify the complete contiguous cluster. No EXACT claim.

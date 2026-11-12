@@ -15174,51 +15174,8 @@ end;""",
             'shape only: 117 instructions, 2 call(s), caller frame means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'function Proc21_11F7(ParentFrame: Word): Boolean;',
-            """function Proc21_11F7(ParentFrame: Word): Boolean;
-type
-  TCheckFrame21 = packed record
-    SavedBP, ReturnOffset, OuterFrame: Word;
-    Y, X: Integer;
-  end;
-  PCheckFrame21 = ^TCheckFrame21;
-  TActorFrame21 = packed record
-    Pad0: array[0..7] of Byte;
-    Actor: Byte;
-  end;
-  PActorFrame21 = ^TActorFrame21;
-  PKind21 = ^Byte;
-  TRule21 = packed record
-    Pad0: array[0..9] of Byte;
-    Tag: Integer;
-    PadC: array[0..7] of Byte;
-  end;
-  TRules21 = array[0..255] of TRule21;
-  PRules21 = ^TRules21;
-var
-  Nearby: Boolean;
-begin
-  Proc21_11F7 := True;
-  if PByte21(G70CE)^[PActorFrame21(Ptr(SSeg,
-    PCheckFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame))^.Actor] = 10 then
-    if Proc6_180D(PCheckFrame21(Ptr(SSeg, ParentFrame))^.X,
-      PCheckFrame21(Ptr(SSeg, ParentFrame))^.Y) < 180 then
-      Proc21_11F7 := False;
-  case PRules21(G7372)^[PKind21(Ptr(SSeg,
-    PCheckFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame - 5))^].Tag of
-    11, 9:
-      begin
-        { shortcut: forward this static frame until both helpers regain their enclosing lexical scope. }
-        asm
-          push bp
-          call Proc21_1098
-          mov Nearby, al
-        end;
-        if Nearby then
-          Proc21_11F7 := False;
-      end;
-  end;
-end;""",
+            'function Proc21_11F7: Boolean;',
+            "",
             'shape only: 38 instructions, 2 call(s), caller frame means it is not expressible, pops 1 word(s), near',
         ),
         (
@@ -15245,8 +15202,6 @@ var
   X0, Y0, X, Y: Integer;
 
 function Proc21_1269(X, Y: Integer): Boolean;
-var
-  Fits: Boolean;
 
 function Proc21_0F67: Boolean;
 var
@@ -15270,6 +15225,40 @@ begin
       end;
 end;
 
+function Proc21_11F7: Boolean;
+type
+  TRule21 = packed record
+    Pad0: array[0..9] of Byte;
+    Tag: Integer;
+    PadC: array[0..7] of Byte;
+  end;
+  TRules21 = array[0..255] of TRule21;
+  PRules21 = ^TRules21;
+var
+  Nearby: Boolean;
+begin
+  Proc21_11F7 := True;
+  case PByte21(G70CE)^[Actor] of
+    10:
+      if Proc6_180D(X, Y) < 180 then
+        Proc21_11F7 := False;
+  end;
+  case PRules21(G7372)^[Kind].Tag of
+    11, 9:
+      begin
+        { shortcut: forward this static frame until the neighborhood scan regains lexical scope. }
+        asm
+          push bp
+          call Proc21_1098
+          mov Nearby, al
+        end;
+        if Nearby then
+          Proc21_11F7 := False;
+      end;
+  end;
+end;
+
+
 begin
   Proc21_1269 := False;
   if LongInt(SmallInt(Proc6_1E62(X, Y))) = LongInt(TileId) then
@@ -15282,12 +15271,7 @@ begin
         Byte(PShapes21(Sel10Board)^[Kind].Width),
         Byte(PShapes21(Sel10Board)^[Kind].Height)) then
       begin
-        asm
-          push bp
-          call Proc21_11F7
-          mov Fits, al
-        end;
-        if Fits then
+        if Proc21_11F7 then
           Proc21_1269 := True;
       end;
     end;
