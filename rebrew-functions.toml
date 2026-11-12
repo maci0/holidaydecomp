@@ -6477,182 +6477,200 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x000a34a9"]
 size = 45
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_34A9"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_34A9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a34d6"]
 size = 36
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_34D6"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_34D6"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3529"]
 size = 119
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3529"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3529"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a35a0"]
 size = 66
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_35A0"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_35A0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a35e2"]
 size = 98
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_35E2"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_35E2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3644"]
 size = 62
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3644"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3644"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3682"]
 size = 113
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3682"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3682"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a36f3"]
 size = 329
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_36F3"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_36F3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a383c"]
 size = 39
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_383C"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_383C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3863"]
 size = 69
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3863"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3863"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a38b1"]
 size = 669
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_38B1"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_38B1"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3b4e"]
 size = 38
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3B4E"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3B4E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3b8d"]
 size = 494
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3B8D"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3B8D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3d7b"]
 size = 88
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3D7B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3D7B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3dd3"]
 size = 118
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3DD3"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3DD3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3e49"]
 size = 34
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3E49"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3E49"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3e6b"]
 size = 16
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3E6B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3E6B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3e7b"]
 size = 41
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3E7B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3E7B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000b014d"]
 size = 17

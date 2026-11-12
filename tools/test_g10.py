@@ -2,6 +2,9 @@
 from pathlib import Path
 import re
 import unittest
+from unittest.mock import patch
+
+import gen_rebrew_functions
 
 import decompile
 import byte_match
@@ -80,3 +83,12 @@ class LaneBodiesTest(unittest.TestCase):
         matches = [(s.index, m.start()) for s in rebuilt.segments
                    for m in re.finditer(pattern, s.data, re.DOTALL)]
         return matches
+
+
+class LibraryMetadataTest(unittest.TestCase):
+    def test_regeneration_preserves_reviewed_library_origin(self):
+        current = gen_rebrew_functions.load_metadata(ROOT)
+        current[("MAIN", 0xA3644)] = current[("MAIN", 0xA3644)] | {"kind": "LIBRARY"}
+        with patch.object(gen_rebrew_functions, "load_metadata", return_value=current):
+            row = next(r for r in gen_rebrew_functions.rows() if r["va"] == 0xA3644)
+        self.assertEqual(row["identity"]["kind"], "LIBRARY")

@@ -167,3 +167,32 @@ yet exist in this checkout. G04 owns the loader correction. Next: after that
 fix is integrated, regenerate DataVal, identify the logical $12C0 backing,
 reapply the candidate through gen_tree and remeasure complete operands.
 No loader changes or extracted table data were committed here.
+
+## 2026-11-12: DARSTELL tail contains stock Printers code
+
+**Library-derived origin.** The eighteen scaffold procedures from 10:$34A9
+through $3E7B are also emitted by a probe using only stock `Printers` and
+calling `Printer.BeginDoc` / `Printer.EndDoc`. A same-invocation stock map
+places their matching bodies in the `Printers CODE` range, zero-based code
+segment 0:$0055 through $0E37. See the asset-free
+[origin receipt](evidence/printers-origin.json) for native and stock extents,
+reference/probe hashes, source, switches and reproduction command.
+
+Twelve complete bodies agree after excluding only DS displacements and
+four-byte far-call operands. Six more have identical complete instruction
+shapes and sizes; their additional differences are code/data pointer
+immediates and near-call distances to the matching local helpers. In
+10:$3B8D the remaining shape difference is the relocated far-jump selector.
+The parser at 10:$341C also occurs in this stock unit; its existing source
+was left unchanged. The native direct callees inspected for the smaller
+wrappers include constructor/destructor bodies, the three-string allocator
+and comparer, the printer handle path, the list cleanup and object cleanup;
+the stock correspondences cover those complete bodies, not just wrappers.
+
+Recorded LIBRARY origin on the eighteen stubs through the locked metadata
+writer. The metadata generator now preserves reviewed library classification
+instead of resetting it to FUNCTION. No function verdict was assigned, no
+source provider was invented and no game reversing gain is claimed. The
+original raw link map is unavailable, so the actual linked provider remains
+unresolved. Keep the stock unit linked when recovering genuine game calls;
+these private stock routines do not need replacement game implementations.
