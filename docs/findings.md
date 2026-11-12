@@ -2261,3 +2261,47 @@ Random29 entry outside its seed-helper operand, complete reset45 outside
 child calls and complete raw byte-reset17 controls. Whole build succeeds and
 differs; all 58 focused checks pass. Genuine caller/provider integration still
 limits whole-image agreement; no linked or stored EXACT claim is made.
+
+## 2026-11-13: load-dialog setup and embedded-object VMTs 7:3B46
+
+Native 7:0x3B46 (692 bytes, same reference hash/profile) creates a bitmap,
+loads datwin2a.bmp from the existing graphics-directory span, initializes four
+buttons and the selector, refreshes the map-name list, sizes/positions the
+form and image, draws the bitmap and enabled controls, then shows and fronts
+the dialog. The selector is 33 bytes, each button 278 bytes and the bitmap
+reference four bytes. Naming these private fields replaces exactly the old
+1149-byte tail; native instance size1533 and published-field offsets remain
+unchanged. Representing the routine as the private address-named method
+TLadenForm.Proc7_3B46 preserves the four-byte Self ABI and removes five redundant
+LES loads from an ordinary-parameter control. No new application caller is
+added, and the original method name remains unknown.
+
+The five near VMT descriptors are reconstructed typed constants with normal
+relocated procedure addresses, not native address literals. Their eight-byte
+headers and all seven method slots were resolved from expanded logical
+DGROUP, then cross-checked against constructor operands and embedded extents.
+All thirty-five compiled far method identities are verified through the same
+invocation's detailed map and public NE fixup records. System:0468 reads the
+hidden VMT word, stores it at Self+9 and uses its size on allocation; the full
+74-byte helper was read. Selector constructor135 and the previously read
+button constructor143 establish hidden VMT, string/reference and Self slots.
+Existing graphics-directory, output-reference, caption-table and loaded-flag
+storage is reused. No encoded segment-34 offset supplies a data conclusion.
+
+The isolated control measures 269/269 instructions, F1 0.988848 and 692 bytes,
+no raw occurrence. `.scratch/check3b46.py` verifies all bytes except sixteen
+consistent roots, five descriptor operands, twenty-four direct-call operands
+and three CS-to-DS caption pushes. All six indirect-call instructions remain
+unmasked. The three empty captions have the same zero-length content in a
+single typed data byte, but native places that byte in code; the scalar shared
+constructor declaration requires the explicit bridge, leaving this concrete
+three-byte gap. String-copy26/concat44 raw controls and full setter34,
+refresh19/show19/front22 controls outside call operands pass.
+
+Qualified private procedure names now retain their complete symbol in the
+existing metadata generator. An assert-based check proves all1304 previous
+rows unchanged by that parser extension and only 7:3B46 changes after recovery.
+Whole build succeeds and differs; all58 focused checks, metadata freshness
+and lint pass. Import audit remains225/241, no extras and the same sixteen
+missing. Constructor/action providers remain incomplete; no linked or stored
+EXACT claim, data verdict or runtime UI execution is claimed.

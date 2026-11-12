@@ -44,7 +44,7 @@ def rows() -> list[dict]:
     for segment, unit, classes, _ in gen_tree.generated_units():
         file = f"src/main/{unit}.PAS"
         for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES.get(segment, []):
-            match = re.search(r"\b(Proc(\d+)_([0-9A-F]+))\b", declaration, re.I)
+            match = re.search(r"\b((?:[A-Za-z_]\w*\.)?Proc(\d+)_([0-9A-F]+))\b", declaration, re.I)
             if match and int(match[2]) == segment:
                 va = segment * 0x10000 + int(match[3], 16)
                 bindings.setdefault(va, (file, match[1], body_state(body)))

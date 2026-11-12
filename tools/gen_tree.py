@@ -6630,9 +6630,216 @@ end;""",
             'shape only: 52 instructions, 7 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc7_3B46(A0, A1: Word);',
-            """procedure Proc7_3B46;
+            'procedure TLadenForm.Proc7_3B46;',
+            """procedure TLadenForm.Proc7_3B46;
+type
+  TVmt7 = packed record
+    Size, NegSize: Word;
+    Reserved: LongInt;
+    Action, Draw, Command, Paint, Destroy, Press, Release: Pointer;
+  end;
+  TDirectory7 = string[247];
+  PDirectory7 = ^TDirectory7;
+const
+  SelectorVmt: TVmt7 = (Size: $21; NegSize: $FFDF; Reserved: 0;
+    Action: @Proc7_3682; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1838; Destroy: @SEG24.Proc24_011D; Press: @DATEN.Proc2_1919; Release: @Proc7_36A2);
+  UpVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
+    Action: @Proc7_36D5; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.Proc24_011D; Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+  DownVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
+    Action: @Proc7_3776; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.Proc24_011D; Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+  CancelVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
+    Action: @Proc7_3817; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.Proc24_011D; Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+  LoadVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
+    Action: @Proc7_3836; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.Proc24_011D; Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+  EmptyCaption: Byte = 0; { Empty short-string length byte. }
+var
+  Store: TTextStore7 absolute MAP.Pad6ED4;
 begin
+  BackgroundBitmap := Graphics.TBitmap.Create;
+  BackgroundBitmap.LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'datwin2a.bmp');
+  asm
+    mov di, offset MAP.ShutdownObjects
+    push ds
+    push di
+    mov di, offset MAP.ShutdownObjects+4
+    push ds
+    push di
+    mov di, offset EmptyCaption
+    push ds
+    push di
+    push 9
+    push 0
+    push 0
+    push 16
+    push 16
+    mov ax, offset CancelVmt
+    push ax
+    les di, Self
+    add di, $4E3
+    push es
+    push di
+    call SEG24.Proc24_083B
+  end;
+  asm
+    mov di, offset MAP.ShutdownObjects+8
+    push ds
+    push di
+    mov di, offset MAP.ShutdownObjects+12
+    push ds
+    push di
+    les di, dword ptr MAP.Pad734E[0]
+    add di, $700
+    push es
+    push di
+    push 9
+    push 34
+    push 186
+    push 78
+    push 17
+    mov ax, offset LoadVmt
+    push ax
+    les di, Self
+    add di, $3CD
+    push es
+    push di
+    call SEG24.Proc24_083B
+  end;
+  asm
+    mov di, offset MAP.ShutdownObjects+16
+    push ds
+    push di
+    push 9
+    push 10
+    push 15
+    push 24
+    push 46
+    push 96
+    push 108
+    mov ax, offset SelectorVmt
+    push ax
+    les di, Self
+    add di, $180
+    push es
+    push di
+    call SEG24.Proc24_0316
+  end;
+  asm
+    mov di, offset MAP.ShutdownObjects+20
+    push ds
+    push di
+    mov di, offset MAP.ShutdownObjects+24
+    push ds
+    push di
+    mov di, offset EmptyCaption
+    push ds
+    push di
+    push 9
+    push 57
+    push 159
+    push 28
+    push 17
+    mov ax, offset DownVmt
+    push ax
+    les di, Self
+    add di, $2B7
+    push es
+    push di
+    call SEG24.Proc24_083B
+  end;
+  asm
+    mov di, offset MAP.ShutdownObjects+28
+    push ds
+    push di
+    mov di, offset MAP.ShutdownObjects+32
+    push ds
+    push di
+    mov di, offset EmptyCaption
+    push ds
+    push di
+    push 9
+    push 57
+    push 25
+    push 28
+    push 17
+    mov ax, offset UpVmt
+    push ax
+    les di, Self
+    add di, $1A1
+    push es
+    push di
+    call SEG24.Proc24_083B
+  end;
+  Store.Loaded := False;
+  Proc7_3A13(PObs7(Self)^);
+  Height := 210;
+  Width := 146;
+  Bild.Height := Height;
+  Bild.Width := Width;
+  Bild.Top := 0;
+  Bild.Left := 0;
+  Top := Integer(MAP.W54FE) - Height;
+  Left := (Integer(MAP.W54FC) - Width) div 2;
+  Bild.Canvas.Draw(0, 0, BackgroundBitmap);
+  asm
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $180
+    push es
+    push di
+    mov di, es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  if SEG24.Proc24_03CC(@Selector) then
+  asm
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $1A1
+    push es
+    push di
+    mov di, es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  if SEG24.Proc24_03E7(@Selector) then
+  asm
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $2B7
+    push es
+    push di
+    mov di, es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  asm
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $3CD
+    push es
+    push di
+    mov di, es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  asm
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $4E3
+    push es
+    push di
+    mov di, es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  Bild.Refresh;
+  Show;
+  BringToFront;
 end;""",
             'shape only: 269 instructions, 30 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
@@ -23074,6 +23281,13 @@ def class_block(
                           "    ModeButtons: array[0..3] of TModeButton7;",
                           "    MouseWidget: array[0..$115] of Byte;",
                           "    Drag: TCompassDrag7;"))
+            published_open = False
+        elif cls == "TLadenForm":
+            decls.extend(("  private",
+                          "    Selector: array[0..$20] of Byte;",
+                          "    UpButton, DownButton, LoadButton, CancelButton: array[0..$115] of Byte;",
+                          "    BackgroundBitmap: Graphics.TBitmap;",
+                          "    procedure Proc7_3B46;"))
             published_open = False
         elif tail:
             decls.extend(("  private",

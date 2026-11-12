@@ -402,3 +402,14 @@ Buffer ownership views, twenty-four transfer counts/order, cursor I/O,
 price ladders and complete case-table targets are checked. Builds and all
 58 focused checks pass; main imports remain225/241 with no extras. Shared
 providers and DataVal span rebinding still limit integration.
+
+## 2026-11-13 - recover tile replacement and dialog construction
+
+Recovered tile replacement (623 bytes outside addresses), actor defaults
+(630 bytes outside addresses), and load-dialog setup (692 bytes, three caption
+segment-push bytes differ). Expanded logical VMT headers and all35 relocated
+method identities are checked against code, extents and the compiled map.
+Private field naming preserves the form layout; qualified private metadata
+binding changes only native7:3B46. Builds, all58 focused checks, metadata and
+lint pass; imports remain225/241 with no extras. Shared providers and runtime
+execution remain incomplete; no linked verdict claimed.
