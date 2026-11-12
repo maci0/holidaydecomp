@@ -957,6 +957,17 @@ end;
 { ADDRESS: MAIN 0x000b1900 }
 procedure Proc11_1900;
 begin
+  DataVal.G006E := 6;
+  with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
+    Proc24_06FE(LongInt(F17C), @H2CAE);
+    Proc24_06FE(LongInt(F17C), @H2DC8);
+    Proc24_06FE(LongInt(F17C), @H2EE2);
+    Proc24_06FE(LongInt(F17C), @H2FFC);
+    Proc24_06FE(LongInt(F17C), @H3116);
+    PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1796])^;
+    H2B9F.Slot5(F17C, @F3460);
+    H2B9F.Slot4(F17C);
+  end;
 end;
 
 procedure Proc11_19DF;
