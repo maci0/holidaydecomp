@@ -3297,8 +3297,25 @@ end;""",
         ),
         (
             'procedure Proc4_2D4C(A0, A1, A2: Word);',
-            """procedure Proc4_2D4C;
+            """procedure Proc4_2D4C(A0, A1, A2: Word);
+type
+  TParent2D4C = packed record
+    Header: array[0..5] of Byte;
+    Receiver: Pointer;
+  end;
+  PParent2D4C = ^TParent2D4C;
+  PState2D4C = ^TState4;
 begin
+  { shortcut: explicit borrowed SS frame; nest this helper when its keyboard parent is recovered. }
+  with PParent2D4C(Ptr(SSeg, A2))^ do
+    if PState2D4C(Receiver)^.B407 = 0 then
+    begin
+      UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+      Proc4_07DC(A0, A1, @Receiver^);
+      UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+      TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
+      Proc4_05A7(@Receiver^);
+    end;
 end;""",
             'shape only: 33 instructions, 5 call(s), caller frame means it is not expressible, pops 3 word(s), near',
         ),

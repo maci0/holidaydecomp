@@ -210,3 +210,7 @@ Recovered near Proc4_2D31 after reviewing both native callees. Current shared de
 ## 2026-11-12 - sorted animation dispatch
 
 Recovered Proc17_38C4's signed sorted loop, active-slot gate, and renderer arguments. Native 3A19 reads only the fourth argument's low byte; narrowing its formal preserves cleanup and all four EREIGN literal-zero callers compile unchanged. Probe: 81/81 shapes, 193/219 raw bytes, only DS/call differences. Locked build and 36 recovered-form tests pass. Renderer behavior and caller placement remain unverified.
+
+## 2026-11-12 - borrowed keyboard frame and checkpoint
+
+Recovered Proc4_2D4C using the caller-proven SS parent frame, retaining the B407 gate, five calls, and near six-byte cleanup. Three measured spellings select a 109-byte cached-frame candidate against native 94 bytes, F1 0.704225; the default matcher had selected a library body, so actual candidate measurements are recorded separately. Locked build and 37 recovered-form tests pass. At the prior twenty-procedure checkpoint, 150 tests reproduce the seven baseline native failures plus expected status freshness, with no new failures; imports remain exactly the clean baseline's module list and 224 ordinal APIs.

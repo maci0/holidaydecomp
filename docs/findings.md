@@ -568,3 +568,52 @@ bytes outside DS and far-call operands agree. Locked full build and
 claimed. The renderer at 3A19 remains unrecovered; caller byte placement
 and full animation runtime parity are unverified. Next: recover that
 renderer with the preserved byte flag and sorted-call order.
+
+## 2026-11-12: keyboard helper borrows its parent's stack
+
+**Candidate with measured gap:** `DATWIN.Proc4_2D4C`, native
+`4:0x2D4C`, 94 bytes; reference/profile as in the data-window records.
+Original keyboard call sites (for example $2FD8/$2FED/$3002/$3017)
+push two delta Words followed by BP. The helper reads that final
+Word at [bp+4], then loads Self from SS:[parent+6]. Its three-Word
+physical interface and near six-byte cleanup are preserved explicitly.
+A non-owning ten-byte parent-frame view captures only that observed
+header and receiver. The B407 gate and five calls retain their native
+order. Complete native callee reviews establish pointer/var-pointer
+interfaces for 23:1485 (127B), 4:07DC (633B, two Words plus Pointer),
+23:1349 (316B), and 4:05A7 (213B); Refresh uses the verified 19B helper.
+
+The default byte_match report selected an unrelated library procedure
+with a longer prefix, not this candidate. Located the actual procedure
+in the probe's own unit by its B407 access and measured complete bodies:
+flat Ptr spelling 122B/43 instructions/F1 0.605263; explicit pointer
+forwarding 118B/45 instructions/F1 0.692308; cached parent-frame view
+109B/38 instructions/F1 0.704225 against native 33 instructions.
+Kept the last spelling. Its four-byte cache preserves the frame address,
+not Self, so receiver fields are reloaded after calls as in native.
+This assumes the argument names an active far parent frame in the same SS.
+No replacement global receiver or synthetic game root is introduced.
+
+Probe commands use the pinned compiler with `-$S-`, e.g.
+`uv run --frozen rebrew build delphi .scratch/2d4c-with/PROGRAM.DPR
+--output .scratch/2d4c-with/PROGRAM.EXE
+--work-dir .scratch/2d4c-with/dcc-work --dcc-args='-$S-'`.
+Locked full build and 37 recovered-form tests pass. Receipts:
+`.scratch/2d4c-actual.json`, `.scratch/2d4c-forward-actual.json`,
+`.scratch/2d4c-with-actual.json`, `.scratch/2d4c-build.log`. No raw
+or stored match verdict claimed. Next: nest the helper when recovering
+the actual keyboard parent, eliminating explicit SS setup and cache.
+
+## 2026-11-12: twenty-procedure validation checkpoint
+
+At revision 506ce92, `make check` runs 150 tests: the same seven native
+failures reproduced on clean af155c0, plus expected status freshness,
+and one skip. No additional failure appears; ruff passes.
+`.scratch/g03-check-current.log` records this scope. Import comparison
+uses Rebrew's NE module parser and imported-ordinal relocation records:
+rebuilt modules and 224 distinct ordinal imports exactly match the
+clean baseline, with no additions. The reference has 241 ordinals;
+17 remain absent, including unrecovered audio imports. Current receipt:
+`.scratch/g03-import-current.json` (image SHA-256
+`1e793f355d17efef46b2736d89b575c6783139755e0a8af03e179b383865e786`).
+This is import accounting, not full-image agreement or gameplay validation.

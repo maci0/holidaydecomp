@@ -60,6 +60,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_keyboard_helper_uses_borrowed_ss_receiver(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_2D4C(A0, A1, A2: Word);")
+        self.assertIn("with PParent2D4C(Ptr(SSeg, A2))^ do", body)
+        self.assertIn("if PState2D4C(Receiver)^.B407 = 0 then", body)
+        self.assertIn("Proc4_07DC(A0, A1, @Receiver^);", body)
+        self.assertIn("Proc4_05A7(@Receiver^);", body)
+        self.assertNotIn("MAP.P6532", body)
+
     def test_sorted_animation_dispatch_has_byte_flag_and_native_frame(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure Proc17_38C4;")
