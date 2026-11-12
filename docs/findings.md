@@ -727,3 +727,27 @@ F1 1.00, 73/89 raw bytes; only DS and direct-call operands differ.
 Locked full build and 41 recovered-form tests pass. Receipts:
 `.scratch/2866-identity.json`, `.scratch/2866-build.log`.
 No stored verdict or live form-show behavior claimed. Next: heading drag.
+
+## 2026-11-12: heading mouse-down cursor and flag
+
+**Reproduced candidate:** `THauptschirm.UeberschriftbildMouseDown`,
+native `4:0x1B8E`, 75 bytes; reference/profile as above. Stores exactly
+the Shift set's $40 double-click bit as a Boolean byte at Self+$1DA.
+GetCursorPos writes the existing four-byte P6046 cell through a borrowed
+TPoint view. X/Y then subtract the current main form Left/Top, and the
+existing ClientHeight setter receives 16. No pointer allocation or
+interpretation of the cell's old bits is introduced. WinTypes/WinProcs
+are added to DATWIN's implementation visibility only.
+
+The import relocation chains identify USER ordinal 17 in both images;
+the final callee is the previously checked complete TForm.ClientHeight
+setter. Probe command: `uv run --frozen rebrew build delphi
+.scratch/1b8e/PROGRAM.DPR --output .scratch/1b8e/PROGRAM.EXE
+--map .scratch/1b8e/PROGRAM.MAP --work-dir .scratch/1b8e/dcc-work
+--dcc-args='-$S-'`. Result: 75 bytes, 27/27 instruction shapes,
+F1 1.00, 53/75 raw bytes. Only DS, verified call operands, and the
+GetCursorPos destination-address immediate differ. Locked whole build
+and 42 recovered-form tests pass. Receipts:
+`.scratch/1b8e-identity.json`, `.scratch/1b8e-build.log`.
+No stored verdict or live dragging behavior claimed. Next: the adjacent
+move callback and its signed, bounded positioning expressions.

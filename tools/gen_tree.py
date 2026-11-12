@@ -20205,6 +20205,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("THauptschirm", "UeberschriftbildMouseDown"): 'type\n  PState1B8E = ^TState4;\n  PPoint1B8E = ^TPoint;\n',
     ("THauptschirm", "FormShow"): 'type\n  TOuter2DAA = packed record\n    Pad0: array[0..$183] of Byte;\n    F184: Pointer;\n  end;\n  POuter2DAA = ^TOuter2DAA;\n  TInner2DAA = packed record\n    Pad0: array[0..$B] of Byte;\n    F0C: Pointer;\n  end;\n  PInner2DAA = ^TInner2DAA;\nvar Saved: Pointer;\n',
     ("THauptschirm", "HauptbildMouseMove"): "type\n  PMain1AE6 = ^TState4;\n",
     ("THauptschirm", "ButtonImageMouseMove"): "var Reserved: Word; { Preserve the native two-byte frame. }\n",
@@ -20218,6 +20219,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("THauptschirm", "UeberschriftbildMouseDown"): '  PState1B8E(Self)^.B1DA := Byte(ssDouble in Shift);\n  WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);\n  PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.P6532).Left;\n  PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.P6532).Top;\n  TForm(MAP.P6532).ClientHeight := $10;',
     ("THauptschirm", "FormShow"): '  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;\n  Application.ProcessMessages;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;\n  DARSTELL.Proc10_2700;',
     ("THauptschirm", "HauptbildMouseMove"): "  if Byte(Shift) = 0 then\n    PMain1AE6(Self)^.B407 := 0\n  else\n    PMain1AE6(Self)^.B407 := 1;\n  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);\n  if MAP.B6054 = 0 then\n  begin\n    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;\n    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;\n  end;\n  PMouseHistory4(@MAP.Pad7044[0])^.X := X;\n  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;\n  BAUFEN.Proc3_399A;",
     ("THauptschirm", "ButtonImageMouseMove"): "  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);\n  if MAP.B6054 = 0 then\n  begin\n    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;\n    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;\n  end;\n  PMouseHistory4(@MAP.Pad7044[0])^.X := X;\n  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;\n  BAUFEN.Proc3_399A;",
@@ -21222,6 +21224,8 @@ def main() -> int:
         # only: round 713 step-1 measured that these edges cost nothing (round 665 rule).
         if index == 23 and "DataVal" not in sibling:
             sibling.append("DataVal")
+        if index == 4:
+            sibling.extend(name for name in ("WinProcs", "WinTypes") if name not in sibling)
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
         if index == 20 and "MAP" not in sibling:

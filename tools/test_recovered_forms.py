@@ -75,6 +75,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertLess(body.index("^.F0C := Saved;"), body.index("DARSTELL.Proc10_2700;"))
         self.assertNotIn("B5FBE", body)
 
+    def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
+        body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseDown")]
+        self.assertIn(".B1DA := Byte(ssDouble in Shift);", body)
+        self.assertIn("WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);", body)
+        self.assertIn("^.X - TControl(MAP.P6532).Left;", body)
+        self.assertIn("^.Y - TControl(MAP.P6532).Top;", body)
+        self.assertIn("TForm(MAP.P6532).ClientHeight := $10;", body)
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

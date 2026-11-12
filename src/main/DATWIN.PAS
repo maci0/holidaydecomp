@@ -298,7 +298,7 @@ type
 implementation
 
 uses ABRECHNE, DATEN, BAUFEN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, SCHLUSS, GELD,
-  SEG15, MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, SEG24, DataVal;
+  SEG15, MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, SEG24, DataVal, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00040456 }
 procedure Proc4_0456;
@@ -1145,7 +1145,15 @@ end;
 { ADDRESS: MAIN 0x00041b8e }
 procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
+type
+  PState1B8E = ^TState4;
+  PPoint1B8E = ^TPoint;
 begin
+  PState1B8E(Self)^.B1DA := Byte(ssDouble in Shift);
+  WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);
+  PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.P6532).Left;
+  PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.P6532).Top;
+  TForm(MAP.P6532).ClientHeight := $10;
 end;
 
 { ADDRESS: MAIN 0x00041bd9 }

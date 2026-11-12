@@ -230,3 +230,7 @@ Recovered Proc4_283B through TTimer.Enabled and TControl.Height after rejecting 
 ## 2026-11-12 - main form show callback
 
 Recovered THauptschirm.FormShow's four-byte save/clear/message-pump/restore and final drawing call. Read the complete zero-argument final callee and reused the established message helper identity. Probe: 25/25 shapes, 73/89 raw bytes, only DS/call differences. Locked build and 41 recovered-form tests pass; the borrowed object's class and live form behavior remain unverified.
+
+## 2026-11-12 - heading cursor and double-click state
+
+Recovered UeberschriftbildMouseDown with the precise double-click bit, borrowed TPoint cursor cell, relative coordinates and ClientHeight=16. USER ordinal 17 is checked in both import chains. Probe: 27/27 shapes, 53/75 raw bytes, only verified address operands differ. Locked build and 42 recovered-form tests pass; live dragging remains unverified.
