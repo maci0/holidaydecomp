@@ -1172,3 +1172,35 @@ reports 66/66 instruction shapes, F1 1.00, zero raw occurrences; fresh
 applied-source probes verify the result in both build contexts. Interface
 and whole-program build pass, with expected NE inequality. No raw linked
 match or managed verdict is claimed.
+
+## 2026-11-13: rendering calibration text at 10:271B
+
+Recovered all eleven tables from `darstell.dat`: Byte grids 4x19,
+4x40 and 4x45; two Integer grids 4x2; Integer grids 4x2x20,
+4x2x27, 4x2x20 and 4x2x27; and Integer grids 3x11x12 and
+3x8x12 with their native one-based dimensions. These agree exactly
+with 2D4C/2DF8's allocation extents. Explicit Byte/Integer read locals
+preserve the native read-finalization order before each table store.
+Counters occupy the original stack slots, Text ends at BP-$108,
+read locals at BP-$109/-$10C, and concat temporary gives frame524.
+Native Eof checks skip a header line or Halt(0); IO checking remains
+disabled. Runtime B47's Boolean/file-pointer contract and Halt's AX
+exit-code store were inspected alongside the previously reviewed text
+helpers. The global path is the same read-only existing-storage view
+used by 55EE.
+
+Independent byte_match: 564/564 shapes, F1 1.00, candidate1585,
+zero raw occurrences. Applied-source tests compare all 1,585 bytes
+outside eleven DS table operands, one path-address immediate and
+71 direct far-call operands. Every table root and the path are checked
+relative to G667E. The filename's code-relative address is coupled
+to the actual procedure prefix, whose complete thirteen bytes match;
+PUSH CS, every frame slot and every loop boundary remain literal.
+Both contexts and the generated-interface test pass; locked full build
+succeeds with expected NE inequality. No raw linked match is claimed.
+
+Early scratch runs sharing byte_match's default tag were superseded
+by uniquely named probes. The retained, applied-source test uses its
+own tag and freshly compiles both contexts. A two-byte fixture-only
+global alignment error was caught by the path check and corrected;
+no comparison exclusion was broadened.

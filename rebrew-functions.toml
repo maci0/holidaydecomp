@@ -6426,13 +6426,13 @@ updated_at = "2026-11-10T03:09:59+00:00"
 
 ["MAIN.0x000a271b"]
 size = 1585
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_271B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_271B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:22:10+00:00"
 
 ["MAIN.0x000a2d4c"]
 size = 172

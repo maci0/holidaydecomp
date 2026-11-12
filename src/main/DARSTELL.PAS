@@ -384,8 +384,120 @@ end;
 
 { ADDRESS: MAIN 0x000a271b }
 procedure Proc10_271B;
+type
+  TBytes19 = array[0..3,0..18]of Byte;PBytes19=^TBytes19;
+  TBytes40 = array[0..3,0..39]of Byte;PBytes40=^TBytes40;
+  TBytes45 = array[0..3,0..44]of Byte;PBytes45=^TBytes45;
+  TPairs = array[0..3,0..1]of Integer;PPairs=^TPairs;
+  TStrip20 = array[0..3,0..1,0..19]of Integer;PStrip20=^TStrip20;
+  TStrip27 = array[0..3,0..1,0..26]of Integer;PStrip27=^TStrip27;
+  TGrid12 = array[1..3,0..10,0..11]of Integer;PGrid12=^TGrid12;
+  TGrid8 = array[1..3,1..8,0..11]of Integer;PGrid8=^TGrid8;
+var
+  I: ShortInt;
+  J,K: Integer;
+  L: ShortInt;
+  F: Text;
+  B: Byte;
+  W: Integer;
+  Values19: PBytes19 absolute G667E;
+  Values40: PBytes40 absolute G6682;
+  Values45: PBytes45 absolute G6686;
+  PairsA: PPairs absolute G668A;
+  PairsB: PPairs absolute G668E;
+  Strip20A: PStrip20 absolute G6692;
+  Strip27A: PStrip27 absolute G6696;
+  Strip20B: PStrip20 absolute G669A;
+  Strip27B: PStrip27 absolute G669E;
+  Grid12: PGrid12 absolute G66C2;
+  Grid8: PGrid8 absolute G66C6;
+  FilePath: String[144] absolute G4DE2;
+{$I-}
 begin
+  Assign(F, FilePath+'darstell.dat');
+  Reset(F);
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for I:=0 to 3 do
+  begin
+    for J:=0 to 18 do
+      begin Read(F,B); Values19^[I,J]:=B; end;
+    ReadLn(F);
+  end;
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for I:=0 to 3 do
+  begin
+    for J:=0 to 39 do
+      begin Read(F,B); Values40^[I,J]:=B; end;
+    ReadLn(F);
+  end;
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for I:=0 to 3 do
+  begin
+    for J:=0 to 44 do
+      begin Read(F,B); Values45^[I,J]:=B; end;
+    ReadLn(F);
+  end;
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for I:=0 to 3 do
+    for J:=0 to 1 do
+      begin Read(F,W); PairsA^[I,J]:=W; end;
+  ReadLn(F);
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for I:=0 to 3 do
+    for J:=0 to 1 do
+      begin Read(F,W); PairsB^[I,J]:=W; end;
+  ReadLn(F);
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for I:=0 to 3 do
+    for J:=0 to 1 do
+    begin
+      for K:=0 to 19 do
+        begin Read(F,W); Strip20A^[I,J,K]:=W; end;
+      ReadLn(F);
+    end;
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for I:=0 to 3 do
+    for J:=0 to 1 do
+    begin
+      for K:=0 to 26 do
+        begin Read(F,W); Strip27A^[I,J,K]:=W; end;
+      ReadLn(F);
+    end;
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for I:=0 to 3 do
+    for J:=0 to 1 do
+    begin
+      for K:=0 to 19 do
+        begin Read(F,W); Strip20B^[I,J,K]:=W; end;
+      ReadLn(F);
+    end;
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for I:=0 to 3 do
+    for J:=0 to 1 do
+    begin
+      for K:=0 to 26 do
+        begin Read(F,W); Strip27B^[I,J,K]:=W; end;
+      ReadLn(F);
+    end;
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for J:=1 to 3 do
+    for K:=0 to 10 do
+    begin
+      for L:=0 to 11 do
+        begin Read(F,W); Grid12^[J,K,L]:=W; end;
+      ReadLn(F);
+    end;
+  if not Eof(F) then ReadLn(F) else Halt(0);
+  for J:=1 to 3 do
+    for K:=1 to 8 do
+    begin
+      for L:=0 to 11 do
+        begin Read(F,W); Grid8^[J,K,L]:=W; end;
+      ReadLn(F);
+    end;
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x000a2d4c }
 procedure Proc10_2D4C;
