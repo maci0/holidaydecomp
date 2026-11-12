@@ -12944,9 +12944,29 @@ end;""",
         (
             'procedure Proc16_3195;',
             """procedure Proc16_3195;
+type
+  TPair16 = packed record LowWord, HighWord: Word; end;
+  TFlags16 = packed record
+    Pad: array[0..9]of Byte;
+    First, Second: Byte;
+  end;
+var
+  SavedPoint: TPair16 absolute P6348;
+  Flags: TFlags16 absolute Pad7044;
 begin
+  Proc3_39B3;
+  if Proc6_1FC2(W605C, W605A) then
+  begin
+    G6344 := W605A;
+    G6346 := W605C;
+    SavedPoint.LowWord := W605A;
+    SavedPoint.HighWord := W605C;
+    G634C := 1;
+    Flags.First := Proc0_3E0D(W605A, W605C);
+    Flags.Second := Proc0_3E8D(W605A, W605C);
+  end;
 end;""",
-            'shape only: 27 instructions, 4 call(s), absolute address means it is not expressible',
+            'native 16:3195: reset current point, reversed-word bounds wrapper, snapshot point twice, mark selection active, store two bounded getter bytes; complete88-byte probe F1 1.00; all bytes outside seventeen DS operands and four direct far calls agree; nine distinct global cells verified relative W605A; native reset/bounds/getter bodies and generated far exposure checked',
         ),
         (
             'procedure Proc16_31ED;',

@@ -25,5 +25,17 @@
     "skipped": 1,
     "additional_failure": "status freshness intentionally stale per coordinator"
   },
-  "scope": "baseline evidence only; no tests or out-of-lane source modified"
+  "scope": "baseline evidence only; no tests or out-of-lane source modified",
+  "subsequent_runs": [
+    {
+      "date": "2026-11-13",
+      "branch_commit": "36aab74",
+      "tests": 171,
+      "seconds": 601.244,
+      "failures": 8,
+      "skipped": 1,
+      "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
+      "postchecks": "metadata1304 and asset-free forms23 current"
+    }
+  ]
 }

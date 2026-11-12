@@ -31,7 +31,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
                  10: (0x264D,),
-                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x31ED, 0x3C3C, 0x3C6D)}
+                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -694,6 +694,30 @@ class LaneBodiesTest(unittest.TestCase):
         probes = byte_match.compile_probe(source, 'g10-gated-total-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x62C, 52, (0x72,), 0x70)
+
+    def test_selection_snapshot_preserves_word_order_flags_and_callees(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc16_3195;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-selection-snapshot-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nprocedure Proc3_39B3;\nfunction Proc6_1FC2(A0,A1:Word):Boolean;\n'
+                          'function Proc0_3E0D(A0,A1:Integer):Integer;\n'
+                          'function Proc0_3E8D(A0,A1:Integer):Integer;\nimplementation\n'
+                          'var W605A,W605C:Word;Gap605E:array[0..$2E5]of Byte;\n'
+                          'G6344,G6346:Word;P6348:Pointer;G634C:Byte;Gap634E:array[0..$67A]of Word;\n'
+                          'Pad7044:array[0..11]of Byte;Anchor:Word;\n'
+                          'procedure Proc3_39B3;begin end;\n'
+                          'function Proc6_1FC2(A0,A1:Word):Boolean;begin Proc6_1FC2:=True;end;\n'
+                          'function Proc0_3E0D(A0,A1:Integer):Integer;begin Proc0_3E0D:=0;end;\n'
+                          'function Proc0_3E8D(A0,A1:Integer):Integer;begin Proc0_3E8D:=0;end;\n' +
+                          body + '\nprocedure Run;begin Proc16_3195;Anchor:=Ofs(W605A);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-selection-snapshot-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x3195, 88,
+                                  (0x605A,0x605C,0x6344,0x6346,0x6348,0x634A,0x634C,0x704E,0x704F),
+                                  0x605A,16)
 
     def test_active_selection_preserves_var_output_with_known_instruction_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

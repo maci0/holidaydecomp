@@ -1023,3 +1023,28 @@ The indirect call is explicitly far under the near caller mode.
 Second-handler and generated-interface tests pass. Locked full build
 succeeds with the expected NE mismatch. Rebrew records delta 43; no
 225-byte match, raw equality or managed byte verdict is claimed.
+
+## 2026-11-13: selection snapshot at 16:3195
+
+**Candidate, complete 88 bytes.** Reset the current point through BAUFEN
+39B3, use the reversed-word GFX 1FC2 bounds wrapper, copy W605A/W605C
+separately into G6344/G6346 and the two P6348 words, then set G634C and
+store the two bounded board getters into bytes $704E/$704F. The complete
+15-byte reset wrapper, 25-byte bounds wrapper and both 68-byte getters
+were reviewed. GFX reverses its two Word parameters before the existing
+signed bounds helper; preserve the caller's W605C/W605A order. The main
+getters return Integer AX, truncated to Byte exactly as native.
+
+Independent probe: 27/27 shapes, F1 1.00, zero raw occurrences. The
+applied-source test agrees over all 88 bytes except seventeen DS operands
+and four far calls, verifies all nine distinct global cells relative
+to W605A, and checks generated far exposure independently. No new
+storage or guessed initial data was added. Snapshot and ABI tests pass;
+locked full build succeeds with the expected NE mismatch. No raw linked
+equality or managed verdict was assigned.
+
+The subsequent broad run completes 171 tests in 601.244 seconds with
+the same seven independently reproduced native baseline failures plus
+intentional status freshness; there are no new failing tests. Metadata
+and all 23 asset-free form snapshots also pass their separate freshness
+checks after make check stops at those expected failures.

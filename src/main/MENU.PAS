@@ -612,7 +612,27 @@ end;
 
 { ADDRESS: MAIN 0x00103195 }
 procedure Proc16_3195;
+type
+  TPair16 = packed record LowWord, HighWord: Word; end;
+  TFlags16 = packed record
+    Pad: array[0..9]of Byte;
+    First, Second: Byte;
+  end;
+var
+  SavedPoint: TPair16 absolute P6348;
+  Flags: TFlags16 absolute Pad7044;
 begin
+  Proc3_39B3;
+  if Proc6_1FC2(W605C, W605A) then
+  begin
+    G6344 := W605A;
+    G6346 := W605C;
+    SavedPoint.LowWord := W605A;
+    SavedPoint.HighWord := W605C;
+    G634C := 1;
+    Flags.First := Proc0_3E0D(W605A, W605C);
+    Flags.Second := Proc0_3E8D(W605A, W605C);
+  end;
 end;
 
 { ADDRESS: MAIN 0x001031ed }
