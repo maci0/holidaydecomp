@@ -84,7 +84,7 @@ procedure Proc2_2FCE(var A0: file);
 procedure Proc2_2FEA(var A0: file);
 procedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
 procedure Proc2_3084;
-procedure Proc2_36F8(A0, A1: Word);
+procedure Proc2_36F8(A0: string);
 procedure Proc2_3AB4;
 procedure Proc2_3E75;
 procedure Proc2_3E8A(var A0: file);
@@ -987,7 +987,46 @@ end;
 
 { ADDRESS: MAIN 0x000236f8 }
 procedure Proc2_36F8;
+type
+ TRecord2=packed record Values:array[0..12]of LongInt;end;
+ TRecordTable2=array[0..40]of TRecord2;
+ PRecordTable2=^TRecordTable2;
+ PPointer2=^Pointer;
+var F:Text;I:ShortInt;S:string;
 begin
+ {$I-}
+ AssignFile(F,A0);
+ Reset(F);
+ for I:=0 to 40 do
+ begin
+  if not Eof(F) then ReadLn(F,S) else Halt(0);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[0]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[1]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[2]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[3]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[4]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[5]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[6]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[7]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[8]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[9]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[10]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[11]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+ end;
+ CloseFile(F);
+ {$I+}
 end;
 
 { ADDRESS: MAIN 0x00023ab4 }
