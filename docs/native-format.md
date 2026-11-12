@@ -2,7 +2,7 @@
 
 The recorded German reference is a 16-bit Windows **NE** executable behind an MZ stub. It is the Windows 3.1 target, not a Win32 PE build. Windows 95 compatibility does not itself imply a different executable. Other language/patch editions require their own hashes and inventory.
 
-The current reference has 35 NE segments: program code at zero-based indices 0–24, library/runtime code at 25–33, and DGROUP at 34. Segment zero is represented by two reconstructed source units. The [unit map](units.md) records that source split.
+The current reference has 35 NE segments: program code at zero-based indices 0–24, library/runtime code at 25–33, and DGROUP at 34. [Source layout](source-layout.md#ownership-evidence) covers how segments map to source units.
 
 ## Native addresses
 

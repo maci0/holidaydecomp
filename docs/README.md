@@ -11,6 +11,7 @@ Each topic has one owner. Link to it instead of copying its rules, measurements 
 | Validation scope and priorities | [Current work](TODO.md) |
 | Build and compare | [Build guide](build.md) |
 | Resume an investigation | [Investigation guide](investigation.md) |
+| Record a new finding | [Finding template](templates/finding.md) |
 | Implementation rules | [AGENTS.md](../AGENTS.md) |
 | Release notes | [Changelog](../CHANGELOG.md) |
 
@@ -44,4 +45,4 @@ Each topic has one owner. Link to it instead of copying its rules, measurements 
 
 ## Maintenance
 
-Run `make docs` after changing the unit table in [unit_names.py](../tools/unit_names.py); `make docs-check`, also part of `make check`, checks generated pages, local links and anchors. [Status](../STATUS.md), [function metadata](../rebrew-functions.toml), [data metadata](../rebrew-data.toml) and [form sources](../src/main/forms/README.md) remain with their owners.
+Run `make docs` after changing the generated unit list in [gen_tree.py](../tools/gen_tree.py) or the unit roles in [unit_names.py](../tools/unit_names.py); `make docs-check`, also part of `make check`, checks generated pages, local links and anchors. [Status](../STATUS.md), [function metadata](../rebrew-functions.toml), [data metadata](../rebrew-data.toml) and [form sources](../src/main/forms/README.md) remain with their owners.

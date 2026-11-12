@@ -45,7 +45,7 @@ Source checks run without the game; native integration checks skip when the refe
 Place your reference at `original/holiday.exe` and set up the stock Delphi 1 toolchain as the [build prerequisites](docs/build.md#prerequisites) describe.
 
 ```sh
-make generate       # regenerate code, compile tracked forms and derive local data
+make generate       # rewrite the inventory, regenerate code, pack tracked forms and derive local data
 make metadata       # refresh native-to-source bindings through Rebrew
 make build          # compile the complete Delphi project with -$S-
 make compare        # report NE file agreement and content overlap
@@ -62,8 +62,6 @@ The generator adds `{ ADDRESS: MAIN 0x... }` comments from managed bindings in [
 The current build does not execute synthetic reach/initialization fragments and is not a validated playable game. See the [build and runtime scope](docs/build.md#runtime-scope), [evidence rules](docs/evidence.md) and [current work](docs/TODO.md).
 
 `make status` refreshes source counts without building. The stored measurement is content overlap, **not a percentage decompiled**; [freshness](docs/measurement.md#freshness) says when it is retained. Per-function EXACT/RELOC verdicts remain unset until verified through the matching workflow.
-
-See [layout/main](layout/main) for NE address conventions and the limitation of Rebrew's PE layout scaffolder.
 
 ## Release
 
