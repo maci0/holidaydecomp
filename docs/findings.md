@@ -295,3 +295,30 @@ Locked full build and 25 recovered-form tests pass. Receipts:
 80A7's data loading before asserting animation subsystem runtime parity.
 The allocation/field observations use code operands, not raw DGROUP
 contents; the reported iterated-data loader issue is not used as data evidence.
+
+## 2026-11-12: animation removal and sound selection
+
+**Reproduced candidate:** `ANIM.Proc17_68F1`, native `17:0x68F1`,
+132 bytes plus the six-entry compiler jump table at $68E5, reference
+SHA-256 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+The one-in-100 removal check executes before reading the slot's kind;
+this order matters because 2DF2 clears that kind. The six table entries
+map $11/$12/$13/$14/$15/$16 to relative body offsets
+103/112/121/121/54/54. The last two kinds select among sound IDs
+2/$F/$2C with Random(3); other kinds use 4/$2B/3.
+
+Reviewed the entire 143-byte SOUND.Proc20_30B6 callee, which reads one
+Word and returns with two-byte cleanup. The native random call resolves
+to `33:0x1D8C`; its complete 29-byte bounded-random entry is raw-identical
+to the compiled System.Random helper.
+`uv run --frozen python tools/byte_match.py --target 17:0x68f1
+--source .scratch/68f1.pas --tag g03-68f1 --call 'Proc17_68F1(0)'
+--dcc-args='-$S-'`: 46/46 instruction shapes, F1 1.00, raw prefix
+6/132. Stricter audit: 92/132 raw bytes agree; excluded operands are
+DS, far calls, and the CS jump-table address. All six rebuilt table
+targets, relative to the body entry, agree exactly with native.
+
+Locked build and 26 recovered-form tests pass. Receipts:
+`.scratch/68f1-identity.json`, `.scratch/68f1-probe.log`,
+`.scratch/68f1-build.log`. No stored byte verdict claimed. Next: recover
+the larger movement callers while retaining the native random-call order.

@@ -12675,8 +12675,21 @@ end;""",
         ),
         (
             'procedure Proc17_68F1(A0: Word);',
-            """procedure Proc17_68F1;
+            """procedure Proc17_68F1(A0: Word);
 begin
+  if Random($64) = 1 then
+    Proc17_2DF2(A0);
+  case PSlotArrF17(Slots)^[A0].B17 of
+    $15, $16:
+      case Random(3) of
+        0: Proc20_30B6(2);
+        1: Proc20_30B6($F);
+        2: Proc20_30B6($2C);
+      end;
+    $11: Proc20_30B6(4);
+    $12: Proc20_30B6($2B);
+    $13, $14: Proc20_30B6(3);
+  end;
 end;""",
             'shape only: 46 instructions, 9 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),

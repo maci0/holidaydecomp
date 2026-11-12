@@ -60,6 +60,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_68F1(A0: Word);")
+        self.assertIn("if Random($64) = 1 then", body)
+        self.assertLess(body.index("Proc17_2DF2(A0);"), body.index("case PSlotArrF17(Slots)^[A0].B17 of"))
+        for arm in ("$15, $16:", "$11: Proc20_30B6(4);", "$12: Proc20_30B6($2B);", "$13, $14: Proc20_30B6(3);"):
+            self.assertIn(arm, body)
+
     def test_animation_allocator_keeps_native_bounds_and_reserved_entries(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure Proc17_868C;")

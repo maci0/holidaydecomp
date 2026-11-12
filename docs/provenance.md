@@ -166,3 +166,7 @@ Recovered Proc17_88BB's nine FreeMem calls with native sizes and release order. 
 ## 2026-11-12 - animation allocation and initialization
 
 Recovered Proc17_868C's nine allocations and complete bounded initialization. Probe: 559 bytes, 166/166 shapes, 441/559 raw bytes; only DS and call operands differ. Compiled GetMem is raw-identical over its complete 26-byte helper. Locked build and 25 recovered-form tests pass. The near file loader 80A7 remains a stub; native data contents were not inferred from encoded DGROUP bytes.
+
+## 2026-11-12 - animation removal and sound selection
+
+Recovered Proc17_68F1's random removal and six-kind sound dispatch. Probe: 132 bytes, 46/46 shapes, 92/132 raw bytes; the six relative jump-table destinations also agree. System.Random's entire 29-byte helper matches raw. Locked build and 26 recovered-form tests pass. Removal remains before the kind read; no raw procedure verdict claimed.
