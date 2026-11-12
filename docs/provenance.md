@@ -232,3 +232,10 @@ Recovered the fifteen-object release at 12:231c (79/79 probe instructions),
 options closure at 12:0e80 (25/25), and television closure at 9:077a (82/82).
 The options ABI repair also corrects both pointer-forwarding callers to
 18 bytes/eight instructions. See [findings](findings.md) for operand limits.
+
+### 2026-11-12: stock TypInfo review through GetStrProp
+
+Fresh SDK probes establish the native RTTI helper bodies, including complete
+inline float tables. Removed duplicate HAUS placeholders and retired their
+source claims through locked, digest-checked metadata writes. These are
+library evidence, not game source recovery. See [findings](findings.md).
