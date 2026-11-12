@@ -9515,9 +9515,10 @@ end;""",
             'shape only: 10 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc12_04CD(A0, A1: Word);',
-            """procedure Proc12_04CD;
+            'procedure Proc12_04CD(var A0: TRecP);',
+            """procedure Proc12_04CD(var A0: TRecP);
 begin
+  Proc12_02B7(7, A0.B10F);
 end;""",
             'shape only: 10 instructions, 1 call(s), pops 2 word(s)',
         ),

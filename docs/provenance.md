@@ -211,3 +211,10 @@ Recovered the far song callbacks through 12:0479, preserving the
 Word ordinal and receiver Byte reference. Each measured 10/10 probe
 instruction shapes. The shared 12:02b7 ABI is checked; its body is still
 a scaffold. See [findings](findings.md).
+
+### 2026-11-12: OPTION song selectors through 7
+
+Recovered the far song callbacks through 12:04cd, preserving the
+Word ordinal and receiver Byte reference. Each measured 10/10 probe
+instruction shapes. The shared 12:02b7 ABI is checked; its body is still
+a scaffold. See [findings](findings.md).
