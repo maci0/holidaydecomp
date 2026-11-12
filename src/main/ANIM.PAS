@@ -83,8 +83,8 @@ function Far4DD6(A0, A1: Word): Boolean;
 function Proc17_4C27(A0, A1: Word): Byte;
 procedure Proc17_4C55(A0: Word);
 function Proc17_4E18(A0: Byte; A1: Word): Boolean;
-procedure Proc17_4F4F(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc17_5386(A0, A1: Word);
+function Proc17_4F4F(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;
+function Proc17_5386(A0, A1: Word): Boolean;
 procedure Proc17_5F3E(A0, A1: Word);
 function Far68B9(A0: Word): Word;
 function Far68F9(A0: Word): Word;
@@ -564,13 +564,79 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114f4f }
-procedure Proc17_4F4F;
+function Proc17_4F4F(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;
 begin
 end;
 
 { ADDRESS: MAIN 0x00115386 }
-procedure Proc17_5386;
+function Proc17_5386(A0, A1: Word): Boolean;
+var
+  Reserved: Word;
+  ControlData: TControlData17 absolute DataVal.Data3C00;
 begin
+  Result := False;
+  if (MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+      PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] <> $FF) or
+     (MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+      PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] <> $FF) then
+    case PSlotWArr17(Slots)^[A1].W18 of
+      0, 9, 10, 12, 16, 22:
+        begin
+          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $12) or
+             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $21) then
+          begin
+            if not Proc17_4F4F(A0, A1, 1, 5, 11, 6, 17, 23) then Result := True;
+          end
+          else
+          begin
+            if not Proc17_4F4F(A0, A1, 1, 5, 11, 13, 17, 23) then Result := True;
+          end;
+        end;
+      1, 5, 6, 13, 17, 23:
+        begin
+          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $14) or
+             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $23) then
+          begin
+            if not Proc17_4F4F(A0, A1, 0, 7, 9, 10, 16, 22) then Result := True;
+          end
+          else
+          begin
+            if not Proc17_4F4F(A0, A1, 0, 7, 9, 12, 16, 22) then Result := True;
+          end;
+        end;
+      2, 4, 11, 14, 19, 21:
+        begin
+          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $13) or
+             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $22) then
+          begin
+            if not Proc17_4F4F(A0, A1, 3, 5, 7, 8, 18, 20) then Result := True;
+          end
+          else
+          begin
+            if not Proc17_4F4F(A0, A1, 3, 5, 7, 15, 18, 20) then Result := True;
+          end;
+        end;
+      3, 7, 8, 15, 18, 20:
+        begin
+          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $11) or
+             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $20) then
+          begin
+            if not Proc17_4F4F(A0, A1, 2, 9, 11, 4, 19, 21) then Result := True;
+          end
+          else
+          begin
+            if not Proc17_4F4F(A0, A1, 2, 9, 11, 14, 19, 21) then Result := True;
+          end;
+        end;
+    end;
 end;
 
 { ADDRESS: MAIN 0x00115f3e }

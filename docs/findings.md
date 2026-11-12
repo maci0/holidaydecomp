@@ -475,3 +475,17 @@ slot counts and actual callback cleanup sizes:
 not raw function equality. Full locked build and59 focused checks pass.
 No live initialization is claimed; SEG24 constructor stubs must be
 recovered before runtime use of their freshly installed mouse objects.
+
+## 2026-11-13 - ANIM 5386 neighbor route classification
+
+Recovered the native Boolean result, occupancy guard, four ordered terrain
+branches and six-Byte route-kind arguments. Restored4F4F's proven Boolean
+signature (two Words and six Bytes, still16 physical bytes); its body is
+next in the remaining work. No other source callers needed conversion.
+Reused mutable five-pair logical3C2E and existing slot/grid storage.
+Probe920B,313/313 shapes,768/920 aligned raw bytes. All twenty indexed
+direction operands preserve their paired two-byte field offsets; all24
+jump-table entries reach the corresponding native instruction. Every
+other byte outside proven addresses/direct calls agrees
+(`5386-probe-identity.json`, `5386-table-identity.json`). Locked full
+build and59 focused checks pass. No live neighbor-routing claim.
