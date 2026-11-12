@@ -228,3 +228,15 @@ the 128-byte allocator after sharing its row type. Focused 54 checks pass.
 A full make check ran 130 tests: the same eight verified baseline failures
 (seven native checks plus deliberately restored status freshness), one skip,
 and no new failures; lint passed. No whole-linked EXACT claim is made.
+
+## 2026-11-12 - recover infobox callbacks and bitmap rendering
+
+Recovered canonical infobox mouse-down (114 bytes) and keyboard handling
+(122 versus 116 native bytes, a measured six-byte shared-ABI adapter gap).
+Recovered normal/pressed entry renderers (183/186 bytes), preserving signed
+indices, row fields and native text placement. Verified BitBlt's GDI#34 import
+and full handle getter controls. Added a native regression that follows the
+published mouse-down callback into the actual pressed renderer and Refresh.
+All 55 focused/native checks and lint pass; builds succeed and remain unequal.
+Getter VMT/code literals and the documented baseline status-test expectation
+remain open, without attributing either to the newly recovered bodies.

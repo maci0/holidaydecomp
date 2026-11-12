@@ -828,3 +828,23 @@ masked into a full-provider claim. Their segment/owner cannot be inferred
 from those literal values alone. Whole build succeeds and differs; all 55
 focused/native checks pass. Next: recover the pressed renderer 0A44 and
 resolve those remaining getter operands; no stored or linked EXACT claim.
+
+## 2026-11-12: pressed compass entry renderer 7:0A44
+
+**Reproduced (isolated masked body):** native 7:0x0A44, complete 186 bytes,
+same reference hash/profile. It uses the same mutable receiver, signed entry
+index, frame 8 and shared row/bitmap views as 098D. Select bitmap byte +26
+instead of +25; preserve SRCCOPY bounds and draw the text at left+1/top+3.
+The complete existing 6:23D3 declaration remains consistent with its observed
+parameter slots and retf 20.
+
+`.scratch/renderers-probe` measures 67/67 shapes, F1 1.00, 186 bytes,
+no raw occurrence. `.scratch/check-renderers.py` checks every caller byte
+outside the table pointer and six calls, both complete 45-byte handle getter
+controls outside call operands, and GDI#34. The previously recorded getter
+VMT/code-literal bindings remain unresolved; this is not a full-provider or
+whole-link claim. Whole build succeeds and differs. The native mouse-down
+regression now follows its actual drawing call to all 186 non-address bytes
+and confirms that caller and renderer use the same table cell, so it cannot
+pass by finding an unrelated copy. All 55 focused/native checks and lint pass.
+Next: recover mouse-up dispatch and its action callee; no EXACT verdict.

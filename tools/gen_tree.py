@@ -5456,8 +5456,17 @@ end;""",
         ),
         (
             'procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);',
-            """procedure Proc7_0A44;
+            """procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);
+var
+  DestDC, SourceDC: HDC;
 begin
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[A0] do
+  begin
+    DestDC := A1.Image.Canvas.Handle;
+    SourceDC := A1.Bitmaps[B26].Canvas.Handle;
+    WinProcs.BitBlt(DestDC, W0, W29, W2, W4, SourceDC, 0, 0, SRCCOPY);
+    Proc6_23D3(Pointer(A1.Image), 9, W0 + 1, W29 + 3, W2, 0, 1, Text);
+  end;
 end;""",
             'shape only: 67 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
