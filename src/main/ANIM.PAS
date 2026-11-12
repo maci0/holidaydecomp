@@ -54,7 +54,6 @@ procedure Proc17_3A19(A0, A1, A2: Word; A3: Byte; A4, A5, A6: Word);
 function Proc17_4B93(Col, Row: Word): Boolean;
 function Proc17_4BFA(A0, A1: Word): Byte;
 function Far4DD6(A0, A1: Word): Boolean;
-function StubFFFF75E(A0, A1: Word): Byte;
 function Proc17_4C27(A0, A1: Word): Byte;
 procedure Proc17_4C55(A0: Word);
 function Proc17_4E18(A0: Byte; A1: Word): Boolean;
@@ -424,16 +423,17 @@ begin
   Far4DD6 := False;
 end;
 
-function StubFFFF75E(A0, A1: Word): Byte;
-begin
-  StubFFFF75E := 0;
-end;
-
 { ADDRESS: MAIN 0x00114c27 }
 function Proc17_4C27(A0, A1: Word): Byte;
+type TTerrainCell4C27 = function(X, Y: Word): Byte;
+var Cell: TTerrainCell4C27;
 begin
-  if Far1AB3(A0, A1) then
-    Proc17_4C27 := StubFFFF75E(A0, A1)
+  if GFX.Proc6_1F93(Integer(A0), Integer(A1)) then
+  begin
+    { shortcut: typed return view until the owning terrain declaration exposes its proven Byte result. }
+    @Cell := @DARSTELL.Proc10_075E;
+    Proc17_4C27 := Cell(A0, A1);
+  end
   else
     Proc17_4C27 := 0;
 end;

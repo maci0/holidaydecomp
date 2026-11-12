@@ -12890,23 +12890,21 @@ end;""",
             'hand-written: far stub for the original lcall target off 0x3e8d in segment word 0x4dd6 (round 712: the offset has one entry point, 0:0x3e8d, and the call site carries no fixup; Boolean so the site\'s `or al,al` reproduces)',
         ),
         (
-            'function StubFFFF75E(A0, A1: Word): Byte;',
-            """function StubFFFF75E(A0, A1: Word): Byte;
-begin
-  StubFFFF75E := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x75e whose segment word is 0xFFFF (round 712: 10:0x075e is the only entry at that offset, the site carries no fixup, and the original stores a real offset against the FFFF segment; named after segment 2\'s StubFFFF74, whose bytes are 9a 74 00 ff ff)',
-        ),
-        (
             'function Proc17_4C27(A0, A1: Word): Byte;',
             """function Proc17_4C27(A0, A1: Word): Byte;
+type TTerrainCell4C27 = function(X, Y: Word): Byte;
+var Cell: TTerrainCell4C27;
 begin
-  if Far1AB3(A0, A1) then
-    Proc17_4C27 := StubFFFF75E(A0, A1)
+  if GFX.Proc6_1F93(Integer(A0), Integer(A1)) then
+  begin
+    { shortcut: typed return view until the owning terrain declaration exposes its proven Byte result. }
+    @Cell := @DARSTELL.Proc10_075E;
+    Proc17_4C27 := Cell(A0, A1);
+  end
   else
     Proc17_4C27 := 0;
 end;""",
-            'hand-written: 17:0x4c27 (46 bytes, FAR retf 4, 15 instructions) from probe .scratch/seg17-bac: gate on Far1AB3, the MAP stub for lcall target off 0x1f93 (this site carries segword 0x69eb and MAP\'s carries 0x1ab3, both per-site placeholders for the same callee, neither covered by a fixup), then arm returns StubFFFF75E(A0, A1) through the [bp-1] result slot, else arm returns 0; both calls push [bp+8] then [bp+6], so the first formal sits in the bp+8 slot; round 712',
+            'candidate: native bounds gate 6:1F93 and Byte terrain reader 10:075E replace unresolved local placeholders; real terrain symbol is called through a typed local view while its owning declaration remains a procedure; measured 56-byte candidate vs native46, no stored match verdict',
         ),
         (
             'procedure Proc17_4C55(A0: Word);',

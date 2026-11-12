@@ -318,3 +318,7 @@ Recovered FormShow's timer/form prelude, signed centering, bounds, two bitmap li
 ## 2026-11-13 - animation coordinate projection
 
 Recovered near Proc17_30BA's four orientations, shared intermediates and two far var outputs. Integer parity casts remove four unintended LongInt operations: final 288/288 shapes, 692/878 raw bytes, DS displacements only. Locked build and 51 existing recovered-form tests pass. The preceding 165-test checkpoint and import comparison reproduce only known failures and baseline imports. Live projection/context initialization remain unverified.
+
+## 2026-11-13 - terrain wrapper callee repair
+
+Replaced Proc17_4C27's unresolved bounds and zero-return terrain placeholders with actual GFX/DARSTELL symbols, removing the unused local stub. The terrain header's missing Byte return requires a typed stack view: measured 56B vs native46, F1 0.7647058824, no raw match claimed. Locked build and 51 existing recovered-form tests pass. Owning-header repair and live terrain behavior remain outstanding.

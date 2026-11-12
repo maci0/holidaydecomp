@@ -1401,3 +1401,33 @@ new failure. Ruff passes. Import comparison still matches the clean
 baseline's twelve module entries and 224 ordinal imports, with no extra
 reference imports; seventeen reference ordinals remain absent. Receipts:
 `.scratch/g03-check-46.log`, `.scratch/g03-import-46.json`.
+
+## 2026-11-13: bind animation terrain wrapper to its actual callees
+
+**Candidate repair with measured gap:** `ANIM.Proc17_4C27`, native
+`17:0x4C27`, 46 bytes; reference/profile as above. The previous body
+called unresolved Far1AB3 and a zero-return StubFFFF75E. Full native
+callee reads instead establish GFX 6:1F93 (47B, inclusive signed bounds)
+and DARSTELL 10:075E (179B, orientation-dependent Byte grid read). The
+second returns AL and cleans four argument bytes. Source now calls the
+actual bounds function and actual terrain symbol; the unused local zero
+reader is removed. MAP's unrelated support definition is unchanged.
+
+DARSTELL's current canonical header still declares a procedure. A local
+function-pointer view preserves its proven Word/Word/Byte-return ABI
+without changing that unit or inventing a replacement provider. The
+source comment states when to remove the view. Its four-byte stack slot
+changes the frame from two to six bytes and adds four setup instructions;
+the indirect call replaces the native direct call. Both arms retain the
+native result byte at [bp-1] and four-byte far cleanup.
+
+`uv run --frozen rebrew build delphi .scratch/4c27/PROGRAM.DPR
+--output .scratch/4c27/PROGRAM.EXE --map .scratch/4c27/PROGRAM.MAP
+--work-dir .scratch/4c27/dcc-work --dcc-args='-$S-'`: actual 56B/19
+instructions versus native 46B/15, F1 0.7647058824. No raw match claimed.
+The real bindings are preferred to a matching call shape with no-op
+providers. Locked whole build and 51 existing recovered-form tests pass.
+Receipts: `.scratch/4c27-actual.json`, `.scratch/4c27-build.log`.
+No stored verdict or live terrain read claimed; the external reader body
+is still unrecovered. Next: correct that owning header and remeasure,
+while recovering the caller with these established physical contracts.
