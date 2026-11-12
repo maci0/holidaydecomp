@@ -1882,3 +1882,37 @@ The retained48-byte gap comes from current Word constructor contracts,
 return-call views and that reload. Full build and35 focused tests pass
 (`.scratch/2e6c-build3.txt`, `.scratch/2e6c-tests.txt`). No raw-link equality or
 end-to-end resource/gameplay validation is claimed.
+
+## G05 actor path event updates (2026-11-13)
+
+EREIGN18:5293 now decrements42 positive signed countdowns, invokes the
+OBJEKT19:109F and local2CE5 checks for slots36..1600, and preserves the native
+actor-kind/path/action dispatch. The first callee is OBJEKT, not ANIM; the
+resolved direct call head proves its identity. Duplicate age-zero stores in
+the last movement arm remain. Crucially, successful movement skips2DF2;
+only the failed movement arm spawns25 and calls2DF2 before clearing age.
+This edge is independently checked, not inferred from instruction shape.
+
+Complete ANIM17:868C (559 bytes) allocatesFA28 bytes for1601 forty-byte actors,
+1D60 bytes for40 paths of47 four-byte steps, and194 bytes for101 four-byte
+transition rows. All three bounded layouts have compiler size assertions.
+The transition pointer is a zero-storage view of MAP.Pad717E, native6FDE.
+Countdowns span native723E..7291 and reuse the existing adjacent MAP
+SwapP22A/SwapP22B/TileAnchorB storage through a zero-storage86-byte view at
+723C; this does not allocate another countdown bank. The twelve5386 result
+uses retain the reviewed current Word-slot ABI through one named code-pointer
+literal, leaving the owning lane's procedure declaration unchanged. Complete
+4E18 own bytes confirm its Byte direction, Word actor, AL result and RETF4.
+
+Native3851 bytes/1165 instructions versus complete candidate3919/1189.
+The project comparator's1170-instruction search window reports F1 0.97,
+21-byte prefix and no exact occurrence (`.scratch/5293c-measure.txt`);
+`.scratch/check-actor-update.py` decodes the complete candidate through RETF
+and verifies2758 actual native bytes, all184 direct branches and all74
+entries of the four CS dispatch tables. Eight redundant address computations
+are explicitly proven to name the same actor without an intervening call;
+they add80 bytes, while twelve return-view calls remove12. Adapted bytes are
+excluded from byte agreement. The retained gap is68 bytes, with native
+frameA and far return. Full build and35 focused tests pass
+(`.scratch/5293-build.txt`, `.scratch/5293-tests.txt`). This is a complete
+current-ABI caller candidate, not a raw linked match.

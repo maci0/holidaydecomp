@@ -851,6 +851,417 @@ end;
 
 { ADDRESS: MAIN 0x00125293 }
 procedure Proc18_5293;
+type
+  TActor5293 = MAP.TSlotF17;
+  TActors5293 = array[0..1600] of TActor5293; PActors5293 = ^TActors5293;
+  TStep5293 = packed record B0, B1, B2, B3: Byte; end;
+  TPaths5293 = array[0..39, 0..46] of TStep5293; PPaths5293 = ^TPaths5293;
+  TTransitions5293 = array[0..100] of TStep5293; PTransitions5293 = ^TTransitions5293;
+  TCountdowns5293 = packed record Pad: Word; Values: array[1..42] of Integer; end;
+  TCanMove5293 = function(Direction, Actor: Word): Boolean;
+  TCanMoveBits5293 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TCanMove5293); end;
+const
+  ActorsSize5293 = 1 div Ord(SizeOf(TActors5293) = $FA28);
+  PathsSize5293 = 1 div Ord(SizeOf(TPaths5293) = $1D60);
+  TransitionsSize5293 = 1 div Ord(SizeOf(TTransitions5293) = $194);
+  { shortcut: typed return view until the owner exports the native function. }
+  CanMove5293: TCanMoveBits5293 = (Address: @ANIM.Proc17_5386);
+var
+  I, Kind, Reserved0, Reserved1, Reserved2: Integer;
+  Countdowns: TCountdowns5293 absolute MAP.SwapP22A;
+  TransitionPtr: Pointer absolute MAP.Pad717E;
 begin
+  for I := 1 to 42 do
+    if Countdowns.Values[I] > 0 then Dec(Countdowns.Values[I]);
+  for I := 36 to 1600 do
+  begin
+    OBJEKT.Proc19_109F(I);
+    Proc18_2CE5(I);
+    if DataVal.Data0000_004E[7] <> 0 then
+      case PActors5293(MAP.Slots)^[I].B17 of
+        17, 18, 19, 20, 21, 22:
+        begin
+          Inc(PActors5293(MAP.Slots)^[I].L1A);
+          Kind := THINTERG.Proc0_3E0D(PActors5293(MAP.Slots)^[I].W0, PActors5293(MAP.Slots)^[I].W1) - 10;
+          case PPaths5293(MAP.Table)^[PActors5293(MAP.Slots)^[I].W18, Word(PActors5293(MAP.Slots)^[I].L1A)].B3 of
+            0: ANIM.Proc17_4C55(I);
+            1:
+            begin
+              case PActors5293(MAP.Slots)^[I].W18 of
+                0:
+                  if not ANIM.Proc17_4E18(0, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 24;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                1:
+                  if not ANIM.Proc17_4E18(1, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 25;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                2:
+                  if not ANIM.Proc17_4E18(2, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 26;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                3:
+                  if not ANIM.Proc17_4E18(3, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 27;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                12:
+                  if not ANIM.Proc17_4E18(0, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 28;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                13:
+                  if not ANIM.Proc17_4E18(1, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 29;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                14:
+                  if not ANIM.Proc17_4E18(2, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 30;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                15:
+                  if not ANIM.Proc17_4E18(3, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 31;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                16:
+                  if not ANIM.Proc17_4E18(0, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 32;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                17:
+                  if not ANIM.Proc17_4E18(1, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 33;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                18:
+                  if not ANIM.Proc17_4E18(3, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 34;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                19:
+                  if not ANIM.Proc17_4E18(2, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 35;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                20:
+                  if not ANIM.Proc17_4E18(3, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 36;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                21:
+                  if not ANIM.Proc17_4E18(2, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 37;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                22:
+                  if not ANIM.Proc17_4E18(0, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 38;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                23:
+                  if not ANIM.Proc17_4E18(1, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 39;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+              end;
+              case PActors5293(MAP.Slots)^[I].W18 of
+                0, 9, 10, 12, 16, 22:
+                  if not CanMove5293.Invoke(0, I) then
+                    ANIM.Proc17_5F3E(I, 0)
+                  else if PActors5293(MAP.Slots)^[I].L1A <> 0 then
+                  begin
+                    Dec(PActors5293(MAP.Slots)^[I].L1A);
+                    if ANIM.Proc17_000C(PActors5293(MAP.Slots)^[I].W1, MAP.Slots^[I].W0) <> 0 then
+                      ANIM.Proc17_68F1(I);
+                  end;
+                1, 5, 6, 13, 17, 23:
+                  if not CanMove5293.Invoke(1, I) then
+                    ANIM.Proc17_5F3E(I, 1)
+                  else if PActors5293(MAP.Slots)^[I].L1A <> 0 then
+                  begin
+                    Dec(PActors5293(MAP.Slots)^[I].L1A);
+                    if ANIM.Proc17_000C(PActors5293(MAP.Slots)^[I].W1, MAP.Slots^[I].W0) <> 0 then
+                      ANIM.Proc17_68F1(I);
+                  end;
+                2, 4, 11, 14, 19, 21:
+                  if not CanMove5293.Invoke(2, I) then
+                    ANIM.Proc17_5F3E(I, 2)
+                  else if PActors5293(MAP.Slots)^[I].L1A <> 0 then
+                  begin
+                    Dec(PActors5293(MAP.Slots)^[I].L1A);
+                    if ANIM.Proc17_000C(PActors5293(MAP.Slots)^[I].W1, MAP.Slots^[I].W0) <> 0 then
+                      ANIM.Proc17_68F1(I);
+                  end;
+                3, 7, 8, 15, 18, 20:
+                  if not CanMove5293.Invoke(3, I) then
+                    ANIM.Proc17_5F3E(I, 3)
+                  else if PActors5293(MAP.Slots)^[I].L1A <> 0 then
+                  begin
+                    Dec(PActors5293(MAP.Slots)^[I].L1A);
+                    if ANIM.Proc17_000C(PActors5293(MAP.Slots)^[I].W1, MAP.Slots^[I].W0) <> 0 then
+                      ANIM.Proc17_68F1(I);
+                  end;
+              end;
+            end;
+            2:
+            begin
+              if (Kind = 2) or (Kind = 3) or (Kind = 6) or
+                 (Kind = 17) or (Kind = 18) or (Kind = 21) then
+                if not CanMove5293.Invoke(3, I) then
+                  ANIM.Proc17_6769(I, 7, 0);
+              ANIM.Proc17_4C55(I);
+            end;
+            3:
+            begin
+              if (Kind = 2) or (Kind = 5) or (Kind = 6) or
+                 (Kind = 17) or (Kind = 20) or (Kind = 21) then
+                if (not ANIM.Proc17_4E18(0, I)) or not CanMove5293.Invoke(2, I) then
+                  ANIM.Proc17_6769(I, 4, 0);
+              ANIM.Proc17_4C55(I);
+            end;
+            4:
+            begin
+              if (Kind = 4) or (Kind = 5) or (Kind = 6) or
+                 (Kind = 19) or (Kind = 20) or (Kind = 21) then
+                if not CanMove5293.Invoke(2, I) then
+                  ANIM.Proc17_6769(I, 11, 1);
+              ANIM.Proc17_4C55(I);
+            end;
+            5:
+            begin
+              if (Kind = 3) or (Kind = 4) or (Kind = 6) or
+                 (Kind = 18) or (Kind = 19) or (Kind = 21) then
+                if (not ANIM.Proc17_4E18(1, I)) or not CanMove5293.Invoke(3, I) then
+                  ANIM.Proc17_6769(I, 8, 1);
+              ANIM.Proc17_4C55(I);
+            end;
+            6:
+            begin
+              if (Kind = 4) or (Kind = 3) or (Kind = 6) or
+                 (Kind = 19) or (Kind = 18) or (Kind = 21) then
+                if not CanMove5293.Invoke(0, I) then
+                  ANIM.Proc17_6769(I, 9, 2);
+              ANIM.Proc17_4C55(I);
+            end;
+            7:
+            begin
+              if (Kind = 3) or (Kind = 2) or (Kind = 6) or
+                 (Kind = 18) or (Kind = 17) or (Kind = 21) then
+                if (not ANIM.Proc17_4E18(2, I)) or not CanMove5293.Invoke(1, I) then
+                  ANIM.Proc17_6769(I, 6, 2);
+              ANIM.Proc17_4C55(I);
+            end;
+            8:
+            begin
+              if (Kind = 2) or (Kind = 5) or (Kind = 6) or
+                 (Kind = 17) or (Kind = 20) or (Kind = 21) then
+                if not CanMove5293.Invoke(1, I) then
+                  ANIM.Proc17_6769(I, 5, 3);
+              ANIM.Proc17_4C55(I);
+            end;
+            9:
+            begin
+              if (Kind = 4) or (Kind = 5) or (Kind = 6) or
+                 (Kind = 19) or (Kind = 20) or (Kind = 21) then
+                if (not ANIM.Proc17_4E18(3, I)) or not CanMove5293.Invoke(0, I) then
+                  ANIM.Proc17_6769(I, 10, 3);
+              ANIM.Proc17_4C55(I);
+            end;
+            10: ANIM.Proc17_4C55(I);
+            11: ANIM.Proc17_4C55(I);
+            12: ANIM.Proc17_4C55(I);
+            13: ANIM.Proc17_4C55(I);
+            $FF:
+            begin
+              case PPaths5293(MAP.Table)^[PActors5293(MAP.Slots)^[I].W18, Word(PActors5293(MAP.Slots)^[I].L1A)].B2 of
+                0:
+                begin
+                  if ANIM.Proc17_4E18(0, I) = True then
+                  begin
+                    PActors5293(MAP.Slots)^[I].W18 :=
+                      PTransitions5293(TransitionPtr)^[(THINTERG.Proc0_3E0D(
+                        PActors5293(MAP.Slots)^[I].W0 + 1, PActors5293(MAP.Slots)^[I].W1) - 10)].B0;
+                    PActors5293(MAP.Slots)^[I].W0 := PActors5293(MAP.Slots)^[I].W0 + 1;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PActors5293(MAP.Slots)^[I].W1, PActors5293(MAP.Slots)^[I].W0, $19);
+                    ANIM.Proc17_2DF2(I);
+                  end;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                end;
+                1:
+                begin
+                  if ANIM.Proc17_4E18(1, I) = True then
+                  begin
+                    PActors5293(MAP.Slots)^[I].W18 :=
+                      PTransitions5293(TransitionPtr)^[(THINTERG.Proc0_3E0D(
+                        PActors5293(MAP.Slots)^[I].W0 - 1, PActors5293(MAP.Slots)^[I].W1) - 10)].B1;
+                    PActors5293(MAP.Slots)^[I].W0 := PActors5293(MAP.Slots)^[I].W0 - 1;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PActors5293(MAP.Slots)^[I].W1, PActors5293(MAP.Slots)^[I].W0, $19);
+                    ANIM.Proc17_2DF2(I);
+                  end;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                end;
+                2:
+                begin
+                  if ANIM.Proc17_4E18(2, I) = True then
+                  begin
+                    PActors5293(MAP.Slots)^[I].W18 :=
+                      PTransitions5293(TransitionPtr)^[(THINTERG.Proc0_3E0D(
+                        PActors5293(MAP.Slots)^[I].W0, PActors5293(MAP.Slots)^[I].W1 - 1) - 10)].B2;
+                    PActors5293(MAP.Slots)^[I].W1 := PActors5293(MAP.Slots)^[I].W1 - 1;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PActors5293(MAP.Slots)^[I].W1, PActors5293(MAP.Slots)^[I].W0, $19);
+                    ANIM.Proc17_2DF2(I);
+                  end;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                end;
+                3:
+                begin
+                  if ANIM.Proc17_4E18(3, I) = True then
+                  begin
+                    PActors5293(MAP.Slots)^[I].W18 :=
+                      PTransitions5293(TransitionPtr)^[(THINTERG.Proc0_3E0D(
+                        PActors5293(MAP.Slots)^[I].W0, PActors5293(MAP.Slots)^[I].W1 + 1) - 10)].B3;
+                    PActors5293(MAP.Slots)^[I].W1 := PActors5293(MAP.Slots)^[I].W1 + 1;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PActors5293(MAP.Slots)^[I].W1, PActors5293(MAP.Slots)^[I].W0, $19);
+                    ANIM.Proc17_2DF2(I);
+                  end;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                end;
+                4:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 1;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                5:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 0;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                6:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 3;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                7:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 2;
+                  PActors5293(MAP.Slots)^[I].L1A := 14;
+                end;
+                8:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 13;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                9:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 12;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                10:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 15;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                11:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 14;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                12:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 17;
+                  PActors5293(MAP.Slots)^[I].L1A := 14;
+                end;
+                13:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 16;
+                  PActors5293(MAP.Slots)^[I].L1A := 14;
+                end;
+                14:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 19;
+                  PActors5293(MAP.Slots)^[I].L1A := 14;
+                end;
+                15:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 18;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                16:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 21;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                17:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 20;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                18:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 23;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                19:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 22;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+              end;
+              ANIM.Proc17_4C55(I);
+            end;
+          end;
+        end;
+      end;
+  end;
 end;
 end.
