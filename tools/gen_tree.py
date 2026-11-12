@@ -20483,6 +20483,7 @@ end;""",
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
+    ("TFernseher", "tvleiimageMouseMove"): 'type\n  TDrag9 = packed record\n    Pad: array[0..$18F] of Byte;\n    Dragging: Byte;\n    Anchor, Cursor: TPoint;\n  end;\n  PDrag9 = ^TDrag9;\n',
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
     ("TUebersichtsmap2", "MenubildMouseDown"): "var T1, T2: Word;\n",
@@ -20538,6 +20539,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TGeldmenuform", "MenuImageMouseMove"): "",
     ("THauptschirm", "InselboxOkbuttonClick"): "",
     ("THauptschirm", "GlobalboxOkbuttonClick"): "",
+    ("TFernseher", "tvleiimageMouseMove"): '  if PDrag9(Self)^.Dragging <> 0 then\n    if ssLeft in Shift then\n    begin\n      WinProcs.GetCursorPos(PDrag9(Self)^.Cursor);\n      Left := Integer(Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),\n        Proc6_0F19(0, LongInt(PDrag9(Self)^.Cursor.X - PDrag9(Self)^.Anchor.X))));\n      Top := Integer(Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),\n        Proc6_0F19(0, LongInt(PDrag9(Self)^.Cursor.Y - PDrag9(Self)^.Anchor.Y))));\n    end;',
     ("TFernseher", "FormHide"): "  if MAP.B662C <> 0 then Proc9_034F;\n  Proc20_254F;\n  Proc20_2453(MAP.P6334);",
     ("TFernseher", "tvimageMouseDown"): "  Proc9_15E6(X, Y);",
     ("TFernseher", "tvimageMouseUp"): "  Proc9_1794(X, Y);",

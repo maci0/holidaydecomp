@@ -13,6 +13,30 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_drag_keeps_cursor_fields_and_longint_clamps(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        instructions = decompile.procedure_body(image.segments[9], functions[0x2955])
+        self.assertIn('byte ptr [bp + 0xe], 8', [ins.op_str for ins in instructions])
+        self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0xe'))
+        body = gen_tree._RECOVERED_METHOD_BODIES[('TFernseher', 'tvleiimageMouseMove')]
+        self.assertIn('ssLeft in Shift', body)
+        self.assertIn('WinProcs.GetCursorPos(PDrag9(Self)^.Cursor);', body)
+        self.assertEqual(body.count('Proc6_0F19(0, LongInt('), 2)
+        self.assertEqual(body.count('Integer(Proc6_0F53(LongInt(Integer(MAP.W54F'), 2)
+        self.assertNotIn('FarF19', body)
+        self.assertNotIn('FarF53', body)
+        locals_ = gen_tree._RECOVERED_METHOD_LOCALS[('TFernseher', 'tvleiimageMouseMove')]
+        self.assertIn('Pad: array[0..$18F] of Byte;', locals_)
+        self.assertIn('Anchor, Cursor: TPoint;', locals_)
+        gfx = {f.offset: f for f in decompile.discover(image.segments[6])}
+        for offset in (0xf19, 0xf53):
+            callee = decompile.procedure_body(image.segments[6], gfx[offset])
+            self.assertEqual((callee[-1].mnemonic, callee[-1].op_str), ('retf', '8'))
+
+
     def test_house_hit_test_keeps_signed_index_and_native_bounds_words(self) -> None:
         import decompile
         import gen_tree

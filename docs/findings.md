@@ -659,3 +659,41 @@ come from code and the callee, not the encoded data bytes. This resolves the
 source-body work formerly held in preliminary triage; current initialized table
 contents still require the expanded-DGROUP data-generation correction. No data
 agreement, linked placement, gameplay or managed byte verdict is claimed.
+
+## 2026-11-12: television dragging at 9:2955
+
+Recovered the wired tvleiimageMouseMove callback. It requires the Byte at $190
+and ssLeft, writes the cursor point directly into $195/$197, and sets Left/Top
+to min(screen dimension minus form dimension, max(0, cursor minus anchor)).
+The packed prefix view puts the anchor at $191/$193 and cursor at $195/$197;
+it allocates no memory and leaves the existing class's 12 private bytes intact.
+All subtractions stay signed 16-bit before their LongInt extension. Return
+cleanup remains 14 bytes. No event X/Y substitution or extra zero clamp was added.
+
+The USER ordinal-17 import chain includes 9:296f, 9:28c2 and 9:1a14. The four
+math calls belong to the internal segment-word chain headed at 9:05b1, target
+segment 7 one-based: GFX 6:0f19 and 6:0f53. Their complete 58-byte bodies both
+return eight argument bytes and implement signed LongInt max/min. The upper
+bound remains on the stack across the inner max call. Thus the historical
+OPTION FarF19(three LongInts)/FarF53(one LongInt) interpretation is refuted;
+those addressless legacy caller scaffolds need a separate caller repair.
+This callback calls the existing canonical GFX definitions directly.
+
+The first pointer-arithmetic probe expanded to 85 instructions; the packed
+field view removes those address calculations. `tools/byte_match.py --target
+9:0x2955 --source .scratch/g08-2955.pas --tag g08-2955-view` measured 57/57
+instructions, a 32/141-byte raw prefix and no exact occurrence (Forms, -$S-).
+Comparing all 141 bytes leaves differences only at direct DS operands and
+far-call operands; stack slots, receiver offsets and branch bytes agree.
+The probe uses the existing form field order and canonical LongInt helpers.
+The full project build and native field/clamp regression passed. No actual
+window interaction or linked/data equality was tested or claimed.
+
+**Resolver limitation:** internal_call_address_targets currently skips a typed
+record's chain walk when its head already decodes as a direct call. Walking
+that same validated atype-2 record with chained_head_call_sites resolves the
+remaining calls. Likewise, atype-3 import chains link call offset words, not
+standalone function entries: GDI ordinal 34 and USER ordinals 13/17 account for
+the misleading 0981/16ea/0fb8/10dd/etc. apparent targets. No shared resolver or
+loader was patched in this lane. This corrects the preliminary missing-callee
+classifications; absent entries at those link words are not concrete blockers.

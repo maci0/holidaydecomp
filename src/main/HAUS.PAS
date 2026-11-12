@@ -1144,7 +1144,23 @@ end;
 
 { ADDRESS: MAIN 0x00092955 }
 procedure TFernseher.tvleiimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  TDrag9 = packed record
+    Pad: array[0..$18F] of Byte;
+    Dragging: Byte;
+    Anchor, Cursor: TPoint;
+  end;
+  PDrag9 = ^TDrag9;
 begin
+  if PDrag9(Self)^.Dragging <> 0 then
+    if ssLeft in Shift then
+    begin
+      WinProcs.GetCursorPos(PDrag9(Self)^.Cursor);
+      Left := Integer(Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),
+        Proc6_0F19(0, LongInt(PDrag9(Self)^.Cursor.X - PDrag9(Self)^.Anchor.X))));
+      Top := Integer(Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),
+        Proc6_0F19(0, LongInt(PDrag9(Self)^.Cursor.Y - PDrag9(Self)^.Anchor.Y))));
+    end;
 end;
 
 { ADDRESS: MAIN 0x000929e2 }
