@@ -1835,7 +1835,28 @@ end;
 { ADDRESS: MAIN 0x001724a1 }
 procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
+var
+  { Native unused four-byte frame. }
+  Pad4: LongInt;
 begin
+  if State.F1A7 <> 0 then begin
+    if State.F213 = 0 then
+      Proc23_31F8(NSScrollbild, 8, State.F206, POver23(Self)^)
+    else
+      Proc23_31F8(NSScrollbild, 8, State.F20A, POver23(Self)^);
+    State.F1A7 := 0;
+    NSScrollbild.Refresh;
+  end;
+  if State.F1A6 <> 0 then begin
+    if State.F213 = 0 then
+      Proc23_31F8(NSScrollbild, 6, State.F206, POver23(Self)^)
+    else
+      Proc23_31F8(NSScrollbild, 6, State.F20A, POver23(Self)^);
+    State.F1A6 := 0;
+    NSScrollbild.Refresh;
+  end;
+  State.F1A5 := 0;
+  Proc23_21FA(@POver23(Self)^);
 end;
 
 { ADDRESS: MAIN 0x0017216e }

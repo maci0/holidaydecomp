@@ -19923,6 +19923,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TUebersichtsmap2', 'NSScrollBildMouseUp'): 'var\n  { Native unused four-byte frame. }\n  Pad4: LongInt;\n',
     ('TBaumenue', 'BaumenuebildMouseMove'): 'var\n  CursorPos: TPoint absolute MAP.P6042;\n  DragOffset: TPoint absolute MAP.P6046;\n',
     ('TUebersichtsmap2', 'MenubildMouseMove'): 'var\n  T, NewPos: Integer;\n  { Native unused stack slot. }\n  Pad6: Integer;\n',
     ('TUebersichtsmap2', 'UeberschriftbildMouseMove'): 'type\n  TDrag23 = packed record\n    Pad00: array[0..$1B3] of Byte;\n    Origin, Cursor: TPoint;\n  end;\n  PDrag23 = ^TDrag23;\n',
@@ -19934,6 +19935,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TUebersichtsmap2', 'NSScrollBildMouseUp'): '  if State.F1A7 <> 0 then begin\n    if State.F213 = 0 then\n      Proc23_31F8(NSScrollbild, 8, State.F206, POver23(Self)^)\n    else\n      Proc23_31F8(NSScrollbild, 8, State.F20A, POver23(Self)^);\n    State.F1A7 := 0;\n    NSScrollbild.Refresh;\n  end;\n  if State.F1A6 <> 0 then begin\n    if State.F213 = 0 then\n      Proc23_31F8(NSScrollbild, 6, State.F206, POver23(Self)^)\n    else\n      Proc23_31F8(NSScrollbild, 6, State.F20A, POver23(Self)^);\n    State.F1A6 := 0;\n    NSScrollbild.Refresh;\n  end;\n  State.F1A5 := 0;\n  Proc23_21FA(@POver23(Self)^);',
     ('TBaumenue', 'FormDestroy'): '  PBuildHit3(Self)^.F188[0].Free;\n  PBuildHit3(Self)^.F188[1].Free;\n  PBuildHit3(Self)^.F188[2].Free;\n  PBuildHit3(Self)^.F188[3].Free;\n  PBuildHit3(Self)^.F188[4].Free;\n  PBuildHit3(Self)^.F188[5].Free;\n  PBuildHit3(Self)^.F188[6].Free;\n  PBuildHit3(Self)^.F188[7].Free;\n  PBuildHit3(Self)^.F188[8].Free;',
     ('TBaumenue', 'BaumenuebildMouseMove'): '  if PBuildHit3(Self)^.F1EB = 2 then\n    if ssLeft in Shift then begin\n      WinProcs.GetCursorPos(CursorPos);\n      Left := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),\n        GFX.Proc6_0F19(0, LongInt(CursorPos.X - DragOffset.X))));\n      Top := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),\n        GFX.Proc6_0F19(0, LongInt(CursorPos.Y - DragOffset.Y))));\n    end;',
     ('TUebersichtsmap2', 'MenubildMouseMove'): '  if ssLeft in Shift then\n    if State.F19A = $0D then begin\n      T := X - State.F1BC;\n      if T < 0 then T := 0\n      else if Integer(State.F20E^[State.F213, 13].W2) - $0E < T then\n        T := Integer(State.F20E^[State.F213, 13].W2) - $0E;\n      NewPos := Integer(Proc23_26A8(T, POver23(Self)^));\n      Proc23_2869(NewPos - Integer(State.F1B0), POver23(Self)^);\n    end;',

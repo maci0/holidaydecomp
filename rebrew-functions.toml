@@ -12134,13 +12134,13 @@ updated_at = "2026-11-12T13:48:50+00:00"
 
 ["MAIN.0x001724a1"]
 size = 222
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TUebersichtsmap2.NSScrollBildMouseUp"
 file = "src/main/UEBERMAP.PAS"
 symbol = "TUebersichtsmap2.NSScrollBildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:31:41+00:00"
 
 ["MAIN.0x0017257f"]
 size = 41

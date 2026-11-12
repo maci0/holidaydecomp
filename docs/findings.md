@@ -1147,3 +1147,31 @@ The actual generated-body regression passes (3.430s), and full build passes.
 Receipts: `.scratch/35f0-midi-proof.log`, `.scratch/35f0-generated-test.log`,
 `.scratch/35f0-build.log`. Reference hash is unchanged. Final placement, player
 setup and actual audio-device behavior remain unverified.
+
+## Vertical scroll release, 2026-11-13
+
+**Reproduced (complete bodies outside call operands):** bound
+`TUebersichtsmap2.NSScrollBildMouseUp`, native `23:0x24a1`, 222 bytes,
+restores pressed regions 8 then 6 when their flags are set, selects bitmap
+slot 206 or 20a using signed row byte 213, clears each flag, refreshes the
+image, clears drag byte 1a5, and stops the vertical timer. Preserved the
+unused four-byte frame and sixteen-byte event cleanup. The duplicate free
+candidate is not the native method binding and remains unchanged.
+
+Read the restore callee's complete 363-byte body at 31f8 and its Image
+Canvas, Bitmap Canvas and Canvas Handle SDK bodies. Its existing untyped
+var parameters correctly pass addresses of pointer slots: the native loads
+the slot pointer and then the component pointer. No ABI change was needed.
+The persistent comparison now includes this actual generated restore body;
+all 343 bytes outside its five calls agree. All 194 non-call bytes of the
+new callback agree; all seven native call identities are asserted, four
+compiled restore targets are compared, and both compiled Refresh targets
+match the complete native 19-byte SDK body. The timer body has its separate
+existing complete-body regression.
+
+The expanded overview regression passes (4.488s), and the full build passes.
+Receipts: `.scratch/24a1-native.asm`, `.scratch/31f8-callee.asm`,
+`.scratch/24a1-test.log`, `.scratch/24a1-build.log`. These are instruction
+comparisons with explicit call bindings, not raw linked equality. Resource
+allocation bounds, stock renderer internals and interactive UI behavior
+remain unverified.
