@@ -36,6 +36,9 @@ class BaufenHitTest(unittest.TestCase):
         drag = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure TBaumenue.FormDestroy", source.index("\nimplementation\n"))
         destroy = source[start:source.index("\nend;", start) + 5]
+        start = source.index("procedure Proc3_1468", source.index("\nimplementation\n"))
+        rectangle = source[start:source.index("\nend;", start) + 5]
+        rectangle_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_1468("))
         file_bodies = []
         for name in ("Proc3_3DD6", "Proc3_3E46"):
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
@@ -77,11 +80,11 @@ class BaufenHitTest(unittest.TestCase):
         work = ROOT / ".scratch/baufen-hit-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,ExtCtrls,Classes;\n" + types + form + body.splitlines()[0]
+            "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls,Classes;\n" + types + form + body.splitlines()[0]
             + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\nprocedure Proc3_38C5;\nprocedure Proc3_3814;\n" + refresh.splitlines()[0]
             + "\n" + selection.splitlines()[0]
             + "\n" + release.splitlines()[0]
-            + "\n" + volume.splitlines()[0]
+            + "\n" + volume.splitlines()[0] + "\n" + rectangle_decl
             + "\n" + "\n".join(body.splitlines()[0] for body in file_bodies)
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
             + "\n" + text_draw.splitlines()[0]
@@ -94,7 +97,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
-            + "\n".join(music_bodies + text_forwards + cursors + file_bodies + [text_draw, selection, drag, release, destroy, volume]) + "\nend.\n")
+            + "\n".join(music_bodies + text_forwards + cursors + file_bodies + [text_draw, selection, drag, release, destroy, volume, rectangle]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad7044", "P6456",
@@ -129,6 +132,7 @@ class BaufenHitTest(unittest.TestCase):
                            "FreeMem(P,SizeOf(TBuildStrings3));\n"
                            "GetMem(P,SizeOf(TModeWords3));\nProbeObj.F1ED:=P;\nProbeObj.F1AC:=9;\n"
                            "Proc3_237F(0,ProbeObj);\nFreeMem(P,SizeOf(TModeWords3));\n"
+                           "Proc3_1468(0,0,1,1,ProbeObj);\n"
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
@@ -524,3 +528,41 @@ class BaufenHitTest(unittest.TestCase):
                         imports.append((modules[module - 1].module, ordinal))
                     site = int.from_bytes(candidate.segments[seg].data[site:site + 2], "little")
             self.assertEqual(imports, [("MMSYSTEM", 212)] * 2)
+
+        native_rectangle = original.segments[3].data[0x1468:0x1502]
+        calls = [i for i in decompile.engine().disasm(native_rectangle, 0) if i.mnemonic == "lcall"]
+        excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+        self.assertEqual(len(excluded), 28)
+        matches = []
+        for function in functions:
+            if function.size != 154:
+                continue
+            actual = segment.data[function.offset:function.offset + 154]
+            if all(a == b for j, (a, b) in enumerate(zip(actual, native_rectangle)) if j not in excluded):
+                matches.append(function)
+        self.assertEqual(len(matches), 1)
+        expected = ((28, 0x56AC), (28, 0x1F2E), (28, 0x56AC),
+                    (28, 0x1F2E), (27, 0xE60), (28, 0x1F2E))
+        self.assertEqual([native_targets[(3, 0x1468 + call.address)] for call in calls[:6]], list(expected))
+        for call in (calls[1], calls[3], calls[5]):
+            target = targets[(0, matches[0].offset + call.address)]
+            actual = image.segments[target[0]].data[target[1]:target[1] + 45]
+            native = original.segments[28].data[0x1F2E:0x1F2E + 45]
+            masked = {j for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall" and i.bytes[0] == 0x9A
+                      for j in range(i.address + 1, i.address + 5)}
+            self.assertEqual(len(masked), 4)
+            self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in masked))
+        for candidate, source_segment, base in ((image, 0, matches[0].offset), (original, 3, 0x1468)):
+            ne_offset, header = ne_loader.read_ne_header(candidate.data)
+            modules = ne_loader.parse_imports(candidate.data, ne_offset, header)
+            imports = []
+            for seg, address_type, relocation_type, site, module, ordinal in decompile.relocation_records(candidate):
+                if seg != source_segment or (address_type, relocation_type) != (3, 1):
+                    continue
+                seen = set()
+                while site != 0xFFFF and site not in seen:
+                    seen.add(site)
+                    if site == base + calls[-1].address + 1:
+                        imports.append((modules[module - 1].module, ordinal))
+                    site = int.from_bytes(candidate.segments[seg].data[site:site + 2], "little")
+            self.assertEqual(imports, [("GDI", 34)])

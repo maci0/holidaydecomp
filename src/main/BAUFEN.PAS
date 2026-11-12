@@ -28,7 +28,8 @@ type
   PModeWords3 = ^TModeWords3;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildHit3 = packed record
-    Pad000: array[0..$17F] of Byte;
+    Pad000: array[0..$17B] of Byte;
+    F17C: TImage;
     F180: PModeBytes3;
     F184: Pointer;
     F188: array[0..8] of TObject;
@@ -56,7 +57,7 @@ procedure Proc3_0E4D(A0, A1: Word);
 procedure Proc3_10A9(A0, A1: Word);
 procedure Proc3_11CE(A0: Word; A1: Pointer);
 procedure Proc3_1374(A0: Pointer);
-procedure Proc3_1468(A0, A1, A2, A3, A4, A5: Word);
+procedure Proc3_1468(X0, Y0, X1, Y1: Integer; var Obj: TBuildHit3);
 procedure Proc3_1502(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
 procedure Proc3_16C8(var A0);
@@ -183,7 +184,16 @@ end;
 
 { ADDRESS: MAIN 0x00031468 }
 procedure Proc3_1468;
+var
+  Src, Dest: Word;
 begin
+  case Obj.F1EC of
+    1: Src := Graphics.TBitmap(Obj.F188[2]).Canvas.Handle;
+    2: Src := Graphics.TBitmap(Obj.F188[3]).Canvas.Handle;
+  end;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1,
+    Src, X0, Y0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00031502 }

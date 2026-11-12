@@ -1175,3 +1175,50 @@ Receipts: `.scratch/24a1-native.asm`, `.scratch/31f8-callee.asm`,
 comparisons with explicit call bindings, not raw linked equality. Resource
 allocation bounds, stock renderer internals and interactive UI behavior
 remain unverified.
+
+## Music filename-bank dependency, 2026-11-13
+
+**Blocked by separately owned logical data:** native `3:0x3850` (117
+bytes) and `3:0x367e` (352 bytes) index a filename table at DGROUP 31d6
+with a thirteen-byte stride. The cycling body wraps the signed index at 6
+and consults seven flag bytes 6ef2..6ef8, establishing seven short strings
+of maximum length twelve, spanning 31d6..3230. The string runtime bodies
+15cd, 164c and 15e7 establish copy, concatenate and bounded assignment;
+the latter installs the result in player field 1cb with maximum 255.
+Read the complete native media Open (776 bytes), Play (394 bytes) and
+Position (95 bytes) bodies, as well as the already inspected Stop, Eject
+and Close bodies. Their signatures and state roles are resolved.
+
+Current generated DataVal ends at encoded offset 2d78, so there is no source
+owner or even a complete backing span for logical 31d6..3230. Accessing a
+made-up Data3000, wrapping the offset into encoded data, or introducing a
+second initialized copy would violate ownership. The coordinator assigned
+iterated-data expansion and regeneration to G04; no loader or data-generator
+change is made here. Once its logical bank owner is integrated, use the
+seven string[12] entries, a view of the existing path owner at logical 4f06,
+and the already boundary-checked Pad1751 fields (+16 index, +18 position).
+The two bodies remain empty pending that concrete integration dependency.
+Receipts: `.scratch/3850-native.asm`, `.scratch/music-start-context.asm`,
+`.scratch/music-string-runtime.asm`. No conclusion depends on unexpanded
+segment-34 data contents.
+
+## Build-menu rectangle restore, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x1468`, 154
+bytes, selects bitmap 190 or 194 from byte 1ec, obtains the image 17c
+canvas, and restores an inclusive rectangle with SRCCOPY. The new header
+names four signed coordinates and an untyped-storage-free receiver view;
+there are no generated callers to change. The source handle remains
+uninitialized for mode values other than 1 or 2, as in the native body.
+Named image field 17c replaces four bytes of the existing opaque prefix;
+all following offsets and allocation ownership remain unchanged.
+
+All 126 bytes outside seven call operands agree. The regression asserts
+native SDK callee identities and compares each compiled 45-byte Handle
+getter on all 41 non-call bytes, retaining its indirect virtual-call bytes.
+It also requires GDI ordinal 34 for the native and compiled BitBlt calls.
+Explicit Graphics.TBitmap avoids the implementation WinTypes bitmap-record
+name collision. Full build passes and the expanded actual-body regression
+passes (4.108s). Receipts: `.scratch/next-native.asm`,
+`.scratch/1468-build.log`, `.scratch/1468-test.log`. Final placement and
+interactive drawing behavior remain unverified.
