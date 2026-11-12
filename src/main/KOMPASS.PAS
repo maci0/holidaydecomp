@@ -1243,7 +1243,63 @@ end;
 
 { ADDRESS: MAIN 0x00073ef5 }
 procedure TLadenForm.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+label Done;
 begin
+  { Native near VMT words at +9; preserve release order and Boolean short circuit. }
+  asm
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $3CD
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$20]
+    or al, al
+    jne @Refresh
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $4E3
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$20]
+    or al, al
+    jne @Refresh
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $2B7
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$20]
+    or al, al
+    jne @Refresh
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $1A1
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$20]
+    or al, al
+    jz Done
+@Refresh:
+  end;
+  Bild.Refresh;
+Done:
+
 end;
 
 { ADDRESS: MAIN 0x00073f9b }

@@ -1459,3 +1459,20 @@ and complete Refresh/height-setter controls outside direct calls. Whole build
 succeeds and differs; all 57 focused/native checks pass. This does not prove
 constructor integration or initialized embedded objects in the rebuilt game.
 No linked or stored EXACT claim.
+
+## 2026-11-13: canonical load-window release callback 7:3EF5
+
+Native 7:0x3EF5 (166 bytes, same reference hash/profile) probes embedded
+objects +3CD, +4E3, +2B7, +1A1 in that order through near-DS VMT slot +20.
+Boolean short circuit reaches a single Bild.Refresh. Constructor sites
+3BDC/3BAB/3C2D/3C58 bind those objects to logical DGROUP VMTs
+1EE2/1EBE/1E9A/1E76 respectively. The scratch logical expansion and segment
+relocation chains establish all four slot targets as the fully read 2:14F7
+Boolean handler with retf12. No loader or data-unit changes are made.
+
+The isolated control measures 57/57 instructions, F1 1.00 and 166 bytes, no
+raw occurrence. The native release regression now checks both published
+callbacks, leaving all indirect dispatch bytes unmasked and checking Refresh's
+complete 19-byte provider. Whole build succeeds and differs; all 57 focused
+checks pass. Embedded-object initialization still depends on unrecovered
+constructors. No linked or stored EXACT claim.
