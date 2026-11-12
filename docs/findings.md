@@ -775,3 +775,31 @@ the two generated files were restored immediately as required for this lane.
 Thus this baseline test is not solely a stale-file issue. No status generator
 or test was edited, and this finding does not justify changes to native bodies.
 The earlier full run still has eight baseline failures and no new failures.
+
+## 2026-11-12: infobox keyboard callback 7:284B
+
+**Behavioral recovery with measured adapter gap:** native 7:0x284B, 116
+bytes, same reference hash/profile. The canonical TInfobox2.FormKeyDown
+reads popup byte +29 through logical G6628. If set, it forwards sender,
+key pointer, modifier byte and popup pointer to 9:26F6. Otherwise modifier
+values 0/1 close on keys 0D/1B; modifier 2 with key 73 writes FF to the key
+and closes. Modifier meanings remain numeric rather than guessed enum names.
+The complete 373-byte popup handler reads only the low modifier byte and
+retf 14; its 63-byte nested helper does not read the parent link, and its
+118-byte 034F callee uses globals rather than parent parameters.
+
+The shared popup declaration outside this lane has seven Word arguments.
+Its direct adapter clears AH and reloads the popup pointer once, adding six
+bytes. An absolute sender-word view preserves the original sender pushes.
+The address expression @PObject7(Self)^ preserves native ES:DI receiver
+pushes while retaining 1EE0's Pointer contract: DATWIN has an existing caller,
+so a mutable-formal control was rejected without editing that unit.
+
+`.scratch/284b-probe` measures 122 bytes, 46 versus 44 instructions, shape
+F1 0.9778, no raw occurrence. `.scratch/check284b.py` removes exactly the
+AH clear and repeated popup load, then checks all 44 instructions and branch
+targets, including byte +29 and key writes. Both close calls resolve to the
+complete native-shaped 51-byte 1EE0 body outside its explicit address operands.
+Whole build succeeds and differs; all 55 focused/native checks pass. Next:
+recover 098D/0A44; replace the popup adapter when its owner fixes the prototype.
+No linked or stored EXACT claim is made.

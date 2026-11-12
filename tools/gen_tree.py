@@ -20399,6 +20399,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TInfobox2', 'FormKeyDown'): 'type\n  PObject7 = ^TObj7;\n  TWords7 = packed record Lo, Hi: Word; end;\n  TPopup7 = packed record Pad: array[0..40] of Byte; B29: Byte; end;\n  PPopup7 = ^TPopup7;\nvar\n  RawShift: Byte absolute Shift;\n  SenderWords: TWords7 absolute Sender;\n',
     ('TInfobox2', 'InfoimageMouseDown'): 'type\n  PObject7 = ^TObj7;\nvar\n  I: ShortInt;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
@@ -20407,6 +20408,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TInfobox2', 'FormKeyDown'): '  if PPopup7(G6628)^.B29 <> 0 then\n  begin\n    { shortcut: split the popup key-handler arguments until its shared declaration groups pointers. }\n    HAUS.Proc9_26F6(SenderWords.Hi, SenderWords.Lo, Seg(Key), Ofs(Key), RawShift,\n      Seg(G6628^), Ofs(G6628^));\n  end\n  else if (RawShift = 0) or (RawShift = 1) then\n  begin\n    case Key of\n      $0D, $1B: Proc7_1EE0(@PObject7(Self)^);\n    end;\n  end\n  else if RawShift = 2 then\n  begin\n    if Key = $73 then\n    begin\n      Key := $FF;\n      Proc7_1EE0(@PObject7(Self)^);\n    end;\n  end;\n',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
         "    1: Proc23_2869(-5, POver23(Self)^);\n"
