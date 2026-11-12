@@ -837,3 +837,19 @@ Logical `$70` is zero and `$1479` is eight, consistent with the code-typed
 mode/count accesses. No loader or generated data unit was patched. The
 canonical loader fix remains in its owner's lane; encoded bytes still do
 not establish logical VMTs, rectangles or initial values in current DataVal.
+
+### SCHLUSS packed placement insertion
+
+`13:$1C7D` allocates a 13-byte node, stores two zero-extended Byte coordinates
+at 1 and 3, chooses Word field 5 from mode or the 20-byte tile record, writes
+the remaining Byte arguments at 7 and 8, then prepends and increments W6F18.
+The leading byte is intentionally left uninitialized, exactly as native.
+Byte parameter widths are established by the callee loads and the `$15D9`
+caller's Byte pushes, with unchanged `retf 8`. Existing MAP/DataVal owners
+supply all storage; no initialized data contents are inferred from encoded bytes.
+
+The complete far control emits 136 bytes/42 instructions, shape F1 1.00,
+7-byte raw prefix and zero raw matches. All 118 non-call/global-address
+bytes agree, including the packed fields and mode branch. Whole build and
+ten focused tests pass. Raw layout, initial data correctness and complete
+execution remain unverified.

@@ -9787,11 +9787,44 @@ end;""",
             'shape only: 98 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc13_1C7D(A0, A1, A2, A3: Word);',
-            """procedure Proc13_1C7D;
+            'procedure Proc13_1C7D(A0, A1, A2, A3: Byte);',
+            """procedure Proc13_1C7D(A0, A1, A2, A3: Byte);
+type
+  PPlacement = ^TPlacement;
+  TPlacement = packed record
+    F0: Byte;
+    F1, F3: SmallInt;
+    F5: Word;
+    F7, F8: Byte;
+    Next: PPlacement;
+  end;
+  TTile = packed record
+    F0: Word;
+    Opaque: array[0..17] of Byte;
+  end;
+  TTiles = array[0..0] of TTile;
+  PTiles = ^TTiles;
+var
+  Head: PPlacement absolute MAP.W6F08;
+  Node: PPlacement;
 begin
+  GetMem(Node, $0D);
+  with Node^ do
+  begin
+    F1 := A0;
+    F3 := A1;
+    if DataVal.Pair0070[0] <> 0 then
+      F5 := 1
+    else
+      F5 := PTiles(MAP.G7372)^[A2].F0;
+    F7 := A2;
+    F8 := A3;
+    Next := Head;
+  end;
+  Head := Node;
+  Inc(MAP.W6F18);
 end;""",
-            'shape only: 42 instructions, 1 call(s), absolute address means it is not expressible, pops 4 word(s)',
+            'candidate: allocate a packed 13-byte placement, preserve the uninitialized leading byte, select mode-dependent Word field, prepend and increment count',
         ),
         (
             'procedure Proc13_1D05(var Head: PNode13; Item: Pointer);',
@@ -21517,7 +21550,7 @@ def main() -> int:
             sibling.extend(["MAP", "DataVal"])
         for target in targets:
             sibling.extend(by_segment.get(target, ()))
-        if index == 15 and "DataVal" not in sibling:
+        if index in (13, 15) and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 786: DATWIN (index 4) reads DataVal's file-image cells -
         # Pair006E[1], Pred7c and Pair007E in 4:0x2e09 and its nested 2d31,
