@@ -328,3 +328,16 @@ bytes followed by the pointer. Target `15:0x0903`, `free0903-probe.pas`,
 tag `g09-0903`: 8/8 instructions, F1 1.00, 5/21 raw prefix, zero raw
 matches. Whole build and six focused tests pass. No extra nil guard, slot
 clear or second storage owner is introduced.
+
+### SEG15 136-byte state disposal
+
+`15:$09E1..$09F6` frees `MAP.G6F24` with size `$88` and leaves the slot
+unchanged. The allocator at `$0918` was reviewed: it requests `$88` bytes
+and writes AX:DX to `$6F24/$6F26`. The same NE System chain binds the free
+call to runtime `33:$019C`. Its provider and stack contract are established
+from the allocator, deallocator and chain, not from matching offsets alone.
+
+Probe `15:0x09e1`, `free09e1-probe.pas`, tag `g09-09e1`: 8/8 instructions,
+F1 1.00, 5/21 raw prefix, zero raw matches. Whole build and six focused
+tests pass. Normal execution is not claimed while initialization remains
+incomplete elsewhere in the unit.

@@ -11700,8 +11700,9 @@ end;""",
             'procedure Proc15_09E1;',
             """procedure Proc15_09E1;
 begin
+  FreeMem(MAP.G6F24, $88);
 end;""",
-            'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, near',
+            'candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native; near',
         ),
         (
             'procedure Proc15_09F6(A0, A1: Word);',
