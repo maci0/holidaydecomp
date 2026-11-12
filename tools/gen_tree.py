@@ -8250,6 +8250,9 @@ end;""",
             'procedure Proc11_0C7D(A0, A1: Word);',
             """procedure Proc11_0C7D;
 begin
+ TControl(PPtr02(@MAP.Pad66CA)^).Enabled:=False;
+ MAP.G6ED0:=Pointer(TLadenForm.Create(Application));
+ Proc7_3B46(Seg(PBuf02(MAP.G6ED0)^),Ofs(PBuf02(MAP.G6ED0)^));
 end;""",
             'shape only: 24 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
