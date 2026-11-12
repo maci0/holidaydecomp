@@ -576,3 +576,20 @@ absolute global operands and the immediate count-address word agree.
 The latter is `mov di,$6F1A`, independently the Word passed by reference.
 Local I/O checking is disabled to preserve the native error behavior, then
 restored for following procedures. Whole build and nine focused tests pass.
+
+### SEG15 signed debt projection
+
+`15:$0466` takes Amount as LongInt and Actor as Byte, stores the amount at
+`$6F4C + Actor*4`, then stores `((amount div 24) * Rate) div 50` at `$6F6C`.
+The complete runtime `$14A4` multiplies signed 32-bit operands; `$14E1`
+divides signed 32-bit operands, including the 16-bit fallback sign handling.
+Rate is a LongInt at `$64D2`, a bounded view at offset 16 in existing
+MAP.Pad64C2. Input/output views use the already evidenced Pad6F30 backing;
+the index-eight overlap is preserved rather than inventing separate tables.
+
+The complete far control emits 104 bytes/35 instructions, shape F1 1.00,
+21/104 raw prefix, zero raw matches. All 76 bytes outside observed call
+operands and absolute/indexed global-address words agree. Stack argument
+widths and `retf 6` agree; there are no existing reconstructed source callers.
+Whole build and nine focused tests pass. No raw layout or complete execution
+claim is made.

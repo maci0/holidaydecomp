@@ -16,7 +16,7 @@ function Proc15_014C(A0: Byte): LongInt;
 procedure Proc15_0172(A0: LongInt; A1: Byte);
 function Proc15_0191(A0: Byte): LongInt;
 procedure Proc15_01E7(Amount: LongInt; Actor: Byte);
-procedure Proc15_0466(A0, A1, A2: Word);
+procedure Proc15_0466(Amount: LongInt; Actor: Byte);
 function Proc15_057A(A0: Byte): LongInt;
 function Proc15_05A0(A0: Byte): LongInt;
 procedure Proc15_05C6(A0, A1, A2: Word);
@@ -91,8 +91,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f0466 }
-procedure Proc15_0466;
+procedure Proc15_0466(Amount: LongInt; Actor: Byte);
+type
+  TInput = packed record
+    Opaque: array[0..$1B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+  TOutput = packed record
+    Opaque: array[0..$3B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+  TParameters = packed record
+    Opaque: array[0..$0F] of Byte;
+    Rate: LongInt;
+  end;
+var
+  Input: TInput absolute MAP.Pad6F30;
+  Output: TOutput absolute MAP.Pad6F30;
+  Parameters: TParameters absolute MAP.Pad64C2;
 begin
+  Input.Values[Actor] := Amount;
+  Output.Values[Actor] := ((Input.Values[Actor] div 24) * Parameters.Rate) div 50;
 end;
 
 {$F-}

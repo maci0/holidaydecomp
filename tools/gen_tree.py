@@ -11696,11 +11696,30 @@ end;""",
             'shape only: 223 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc15_0466(A0, A1, A2: Word);',
-            """procedure Proc15_0466;
+            'procedure Proc15_0466(Amount: LongInt; Actor: Byte);',
+            """procedure Proc15_0466(Amount: LongInt; Actor: Byte);
+type
+  TInput = packed record
+    Opaque: array[0..$1B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+  TOutput = packed record
+    Opaque: array[0..$3B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+  TParameters = packed record
+    Opaque: array[0..$0F] of Byte;
+    Rate: LongInt;
+  end;
+var
+  Input: TInput absolute MAP.Pad6F30;
+  Output: TOutput absolute MAP.Pad6F30;
+  Parameters: TParameters absolute MAP.Pad64C2;
 begin
+  Input.Values[Actor] := Amount;
+  Output.Values[Actor] := ((Input.Values[Actor] div 24) * Parameters.Rate) div 50;
 end;""",
-            'shape only: 35 instructions, 3 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
+            'candidate: store the signed amount and compute ((amount div 24) * DS:$64D2) div 50 using signed runtime division and multiplication',
         ),
         (
             'procedure Proc15_04CE(A0, A1, A2: Word);',
