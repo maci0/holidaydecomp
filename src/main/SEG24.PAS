@@ -132,7 +132,7 @@ procedure Proc24_00E4(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc24_0116(A0, A1, A2, A3: Word);
 procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
 procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
-procedure Proc24_01DC(A0, A1, A2, A3: Word);
+procedure Proc24_01DC(A0: Pointer; var A1);
 procedure Proc24_02A2(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
 procedure Proc24_0316(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11: Word);
 procedure Proc24_039D(A0, A1, A2: Word);
@@ -370,8 +370,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001801dc }
-procedure Proc24_01DC;
+procedure Proc24_01DC(A0: Pointer; var A1);
+type
+ PBitmapRef=^TBitmap;
+ TBlit24=packed record
+  Left,Top,Height,Width:SmallInt;
+  Flag:Byte;
+  Table:Word;
+  BitmapRef:PBitmapRef;
+  OverlayRef:PBitmapRef;
+  Amount:LongInt;
+ end;
+var Dest,Src:Word;
+ R:TBlit24 absolute A1;
 begin
+ Dest:=TImage(A0).Canvas.Handle;
+ Src:=R.BitmapRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Width,Src,0,0,$00CC0020);
+ Src:=R.OverlayRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,R.Top,R.Left,
+   SmallInt((LongInt(R.Height)*R.Amount) div 100),R.Width,
+   Src,0,0,$00CC0020);
 end;
 
 { ADDRESS: MAIN 0x001802a2 }

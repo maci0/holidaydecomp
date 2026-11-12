@@ -19649,9 +19649,28 @@ end;""",
             'shape only: 32 instructions, 2 call(s), pops 11 word(s)',
         ),
         (
-            'procedure Proc24_01DC(A0, A1, A2, A3: Word);',
-            """procedure Proc24_01DC;
+            'procedure Proc24_01DC(A0: Pointer; var A1);',
+            """procedure Proc24_01DC(A0: Pointer; var A1);
+type
+ PBitmapRef=^TBitmap;
+ TBlit24=packed record
+  Left,Top,Height,Width:SmallInt;
+  Flag:Byte;
+  Table:Word;
+  BitmapRef:PBitmapRef;
+  OverlayRef:PBitmapRef;
+  Amount:LongInt;
+ end;
+var Dest,Src:Word;
+ R:TBlit24 absolute A1;
 begin
+ Dest:=TImage(A0).Canvas.Handle;
+ Src:=R.BitmapRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Width,Src,0,0,$00CC0020);
+ Src:=R.OverlayRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,R.Top,R.Left,
+   SmallInt((LongInt(R.Height)*R.Amount) div 100),R.Width,
+   Src,0,0,$00CC0020);
 end;""",
             'shape only: 70 instructions, 10 call(s), pops 4 word(s)',
         ),

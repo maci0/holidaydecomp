@@ -149,3 +149,14 @@ failure. A final native-only run after the last build reproduces the same seven
 failures. STATUS.md and status.json were restored for coordinator regeneration.
 Kuna rejects the NE file; signature scanning has no installed signatures.
 No gameplay check or whole-file equality is claimed.
+
+## 2026-11-12 - shared rectangle blits
+
+Recovered five additional SEG24 procedures with genuine stock VCL/GDI calls:
+011d (100 bytes, 36 normalized instructions), 04ed (101/37), 05d6 (144/52),
+08cb (141/52), 01dc (198/70). Each complete isolated probe matches every
+normalized instruction; calls differ, so none is raw equality. The two
+conditional bitmap layouts, square extent and signed percentage arithmetic
+remain distinct. Individual commits, native providers and commands are recorded
+in [findings](findings.md). Initial routine-analysis labels for the remaining
+stubs were corrected to a worklist, not accepted blockers.

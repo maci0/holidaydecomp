@@ -288,3 +288,19 @@ tools/byte_match.py --target 24:0x08cb --source .scratch/probe08CB.pas --tag
 g04-08cb --call 'Run(nil,B);'`. Call operand differences remain; not raw equality.
 Whole build and fifteen patch-generator tests pass; metadata refreshed. Same
 reference SHA-256 as prior receipts.
+
+### Two-layer percentage transfer, 24:01dc
+
+**Candidate, measured:** complete native/candidate extents 198 bytes, 70/70
+normalized instructions, shape F1 1.00, raw prefix 10/198; Forms -$S- probe.
+Command: `uv run --frozen python tools/byte_match.py --target 24:0x01dc
+--source .scratch/probe01dc.pas --tag g04-01dc --call 'Run(nil,B);'`.
+The first layer is the 04ed rectangle transfer. The second bitmap-reference
+pointer at +0f supplies the overlay. Its width is the low signed word of
+`(LongInt(field+4) * LongInt(field+13)) div 100`. Native RTL 33:14a4 is the
+32-bit product and 33:14e1 is signed division; both CPU branches and the 8086
+fallback were read through their returns. The local absolute packed view keeps
++0b/+0f pointer-to-bitmap references and +13 LongInt; no new allocation.
+Stock VCL/GDI providers are the same established family. Whole build and fifteen
+patch-generator tests pass; metadata refreshed. Call operand differences
+remain; no raw equality is claimed. Same reference hash as preceding receipts.
