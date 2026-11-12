@@ -1973,7 +1973,204 @@ end;
 
 { ADDRESS: MAIN 0x00041e9b }
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
+type
+  PTimerState = ^TState4;
+  PTimerPointer = ^Pointer;
+  TTimerCell = GFX.TCell6;
+  PTimerCell = ^TTimerCell;
+  TTimerHint = procedure(X, Y: Integer; Index: ShortInt; Receiver: Pointer);
+  TTimerHintRoot = packed record
+    Prefix: array[0..$FB] of Byte;
+    Window: TWinControl;
+    Tail: array[0..3] of Byte;
+  end;
+  TTimerRect = packed record Left, Top, Right, Bottom: Integer; end;
+  TTimerRects = array[0..255] of TTimerRect;
+  PTimerRects = ^TTimerRects;
+  TTimerMoney = packed record
+    Prefix: array[0..$183] of Byte;
+    Image: TImage;
+    Gap: array[0..$509] of Byte;
+    Rects: PTimerRects;
+    Busy: Byte;
+  end;
+  PTimerMoney = ^TTimerMoney;
+  TTimerOverview = packed record
+    Prefix: array[0..$187] of Byte;
+    Image: TImage;
+    Gap: array[0..$81] of Byte;
+    Rects: UEBERMAP.PGrid8;
+    Busy: Byte;
+    Mode: ShortInt;
+  end;
+  PTimerOverview = ^TTimerOverview;
+  TTimerMenuData = packed record
+    Prefix: array[0..$15] of Byte;
+    Bounds: array[0..22] of packed record Left, Right: Integer; end;
+  end;
+  TTimerHints = packed record
+    case Byte of
+      0: (Prefix26: array[0..$25] of Byte; Overview: array[0..255] of Byte);
+      1: (Prefix27: array[0..$26] of Byte; Money: array[0..255] of Byte);
+      2: (Prefix3C: array[0..$3B] of Byte; Main: array[0..255] of Byte);
+  end;
+  TTimerScratch = packed record
+    case Byte of
+      0: (DateText: string);
+      1: (Padding: array[0..251] of Byte; Hover: Pointer);
+  end;
+const EmptyStatus: string[1] = '';
+var
+  Reserved: Word;
+  I, K, J: ShortInt;
+  Cursor: TPoint;
+  Found: Boolean;
+  Scratch: TTimerScratch;
+  Hint: TTimerHint;
+  HintRoot: TTimerHintRoot absolute MAP.TileAnchorB;
+  MenuData: TTimerMenuData absolute DataVal.Pair12AA;
+  Hints: TTimerHints absolute DataVal.Data1600;
+  Period: LongInt absolute DataVal.Pair0096;
+  StatusTicks: Integer absolute DataVal.Pair009A;
+  FrameTick: Integer absolute DataVal.Pair009E;
 begin
+  @Hint := @HIGHSCOR.Proc8_3DC7;
+  DATEN.Proc2_2A0C;
+  if StatusTicks > 0 then
+  begin
+    Dec(StatusTicks);
+    if StatusTicks = 0 then GFX.Proc6_22DE(Seg(EmptyStatus), Ofs(EmptyStatus));
+  end;
+  if DataVal.Pair0060[0] <> 0 then
+  begin
+    Found := False;
+    Scratch.Hover := MAP.G6F04;
+    if (TWinControl(Scratch.Hover).Focused or HintRoot.Window.Focused)
+        and TControl(Scratch.Hover).Enabled and (PTimerMoney(MAP.G6F04)^.Busy = 0) then
+    begin
+      WinProcs.GetCursorPos(Cursor);
+      for I := 9 to 14 do
+        if GELD.Proc14_0294(Cursor.X - (PTimerMoney(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left),
+            Cursor.Y - (TControl(Scratch.Hover).Top + PTimerMoney(Scratch.Hover)^.Image.Top),
+            I, GELD.PRec0DEA(Scratch.Hover)^) <> 0 then
+        begin
+          Hint(PTimerMoney(Scratch.Hover)^.Rects^[I].Left + PTimerMoney(Scratch.Hover)^.Image.Left
+              + TControl(Scratch.Hover).Left,
+            PTimerMoney(Scratch.Hover)^.Rects^[I].Bottom + TControl(Scratch.Hover).Top
+              + PTimerMoney(Scratch.Hover)^.Image.Top,
+            Hints.Money[I], @PTimerMoney(HintRoot.Window)^);
+          TWinControl(Scratch.Hover).SetFocus;
+          Found := True;
+          Break;
+        end;
+    end;
+    Scratch.Hover := MAP.G723A;
+    if (TWinControl(Scratch.Hover).Focused or HintRoot.Window.Focused)
+        and TControl(Scratch.Hover).Enabled and (PTimerOverview(MAP.G723A)^.Busy = 0) then
+    begin
+      WinProcs.GetCursorPos(Cursor);
+      for K := 16 to 20 do
+        if UEBERMAP.Proc23_02E9(Cursor.X - (PTimerOverview(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left),
+            Cursor.Y - (TControl(Scratch.Hover).Top + PTimerOverview(Scratch.Hover)^.Image.Top),
+            K, @PTimerOverview(Scratch.Hover)^) <> 0 then
+        begin
+          Hint(Integer(PTimerOverview(Scratch.Hover)^.Rects^[PTimerOverview(Scratch.Hover)^.Mode, K].W0)
+              + PTimerOverview(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left,
+            Integer(PTimerOverview(Scratch.Hover)^.Rects^[PTimerOverview(Scratch.Hover)^.Mode, K].W3)
+              + TControl(Scratch.Hover).Top + PTimerOverview(Scratch.Hover)^.Image.Top,
+            Hints.Overview[K], @PTimerOverview(HintRoot.Window)^);
+          TWinControl(Scratch.Hover).SetFocus;
+          Found := True;
+          Break;
+        end;
+    end;
+    if (Focused or HintRoot.Window.Focused) and Enabled and (UnrecoveredState[$22] = 0) then
+    begin
+      WinProcs.GetCursorPos(Cursor);
+      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)
+          and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then
+      begin
+        BAUFEN.Proc3_394E;
+        asm mov J, al end;
+        if J <> 23 then
+        begin
+          Hint(MenuData.Bounds[J].Left + Left, Top + 59,
+            Hints.Main[J], @PTimerState(HintRoot.Window)^);
+          SetFocus;
+          Found := True;
+        end;
+      end;
+    end;
+    { shortcut: inline the proven25B hide helper until its external provider has the correct Self ABI. }
+    if not Found then
+      if HintRoot.Window.Height <> 0 then HintRoot.Window.Height := 0;
+  end;
+  if DataVal.Pair0066[1] = 0 then
+  begin
+    Inc(PTimerState(Self)^.W1D6);
+    Inc(PTimerState(Self)^.W1D8);
+    case PTimerState(Self)^.W1D8 of
+      1: DATEN.Proc2_3084;
+      2: SOUND.Proc20_117E;
+      3: DATEN.Proc2_129E;
+      4: ;
+      5: ABRECHNE.Proc1_1B4B;
+    end;
+    if LongInt(PTimerState(Self)^.W1D8) >= Period * 6 then
+    begin
+      PTimerState(Self)^.W1D8 := 0;
+      GFX.Proc6_00EB(GFX.PCur6(MAP.G65D6)^);
+      { shortcut: explicit result buffer until the external date formatter exposes its native string ABI. }
+      GFX.Proc6_0148(PTimerPointer(@Scratch.DateText)^, PTimerCell(MAP.G65D6)^);
+      GFX.Proc6_228D(Seg(Scratch.DateText), Ofs(Scratch.DateText));
+      BAUFEN.Proc3_367E;
+    end;
+    if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then
+    begin
+      PTimerState(Self)^.W1D6 := 0;
+      ABRECHNE.Proc1_5307;
+    end;
+  end;
+  Inc(FrameTick);
+  FrameTick := FrameTick mod 30;
+  SEG15.Proc15_0002(FrameTick);
+  case Word(THauptschirm(MAP.P6532).AnimationsTimer.Tag) of
+    0: ;
+    1: Proc4_0CF7(-1, PTimerState(Self)^);
+    2: Proc4_0CF7(-16, PTimerState(Self)^);
+    3: Proc4_0CF7(16, PTimerState(Self)^);
+    4: Proc4_0CF7(1, PTimerState(Self)^);
+    5: Proc4_147F(-1, PTimerState(Self)^);
+    6: Proc4_147F(-18, PTimerState(Self)^);
+    7: Proc4_147F(18, PTimerState(Self)^);
+    8: Proc4_147F(1, PTimerState(Self)^);
+  end;
+  if DataVal.Pair0086[1] = 1 then
+  begin
+    TControl(MAP.P6532).Left := LongInt(TControl(MAP.P6532).Left) + LongInt(Word(Random(7))) - 3;
+    TControl(MAP.P6532).Top := LongInt(TControl(MAP.P6532).Top) + LongInt(Word(Random(7))) - 3;
+    if PTimerState(Self)^.W1D6 = 1 then SOUND.Proc20_0D1C;
+  end;
+  if Byte(TControl(MAP.G6628).Visible) = 1 then HAUS.Proc9_1B3E;
+  if DataVal.Data0000_004E[6] <> 0 then
+  begin
+    EREIGN.Proc18_5293;
+    if DataVal.G0056 = 1 then
+    begin
+      EREIGN.Proc18_2373;
+      ANIM.Proc17_385D;
+      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
+          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_124F;
+      ANIM.Proc17_38C4;
+      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
+          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_155B;
+      THauptschirm(MAP.P6532).Hauptbild.Repaint;
+      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
+          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_1836;
+      EREIGN.Proc18_1919;
+    end;
+  end
+  else THauptschirm(MAP.P6532).Hauptbild.Repaint;
 end;
 
 { ADDRESS: MAIN 0x00042866 }

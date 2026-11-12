@@ -569,3 +569,26 @@ both current occupancy cells before the final two comparisons. Probe2091B,
 663/663 shapes,1743/2091 aligned raw bytes; only proven DS/call operands
 differ (`5f3e-probe-identity.json`). Locked full build and59 focused checks
 pass. Live terrain restoration unchecked.
+
+## 2026-11-13 - DATWIN 1E9B main animation timer
+
+Recovered all three focus/hit/hint paths, exact signed timer periods,
+calendar update, scrolling dispatch, random shaking and redraw order.
+The92B menu bounds at12C0 and hint-byte views at1626/1627/163C borrow the
+existing verified19074B logical initializer. The existing TileAnchorB
+contains the hint root at+FC; no new global storage. Money/overview image,
+rectangle, busy and mode offsets are checked against complete callees.
+P7376/P737A unchanged.
+
+Full linked body1615B vs1541,554 vs528 instructions, shape F1 .957486;
+74B gap remains (`timer-full-identity.json`, `timer-measure.log`). Typed
+actual tooltip binding adds4B frame; pointer caches emit extra loads.
+The25B native8:3EAD hide helper is inlined because HIGHSCOR.TObj8.Probe
+passes its object by value to an unresolved setter wrapper. The date
+formatter's current var-result procedure pops8 vs native string-function
+4, requiring an explicit result-buffer repush. Empty status is a typed
+DS constant rather than a CS literal. All are source/codegen gaps, not
+raw identity claims; no guessed callee is installed. BAUFEN394E's proven
+Byte result is captured from AL after the existing actual provider call.
+Locked full build and59 focused checks pass. External provider bodies
+and live timer/gameplay remain unchecked.

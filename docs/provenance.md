@@ -467,3 +467,12 @@ jump targets verified. Frame/text probes1331/1509B match463/571 instruction
 shapes outside proven address operands. Initialized row/count views reuse
 the verified19074-byte logical copy; no duplicate storage. Each locked
 build and59 focused checks pass. Live rendering/loading remains unchecked.
+
+## 2026-11-13 - timer recovery and terrain restoration
+
+Recovered5F3E with2091B/663 exact instruction shapes outside proven
+addresses, and the full main animation timer with1615B vs1541 and shape
+F1 .957486. The timer's typed tooltip bridge, pointer caches, hide-helper
+inline and date-result ABI adaptation remain explicitly measured gaps.
+Logical menu/hint owners and native callee bodies verified; each locked
+build and59 focused checks pass. Live timer/terrain behavior unchecked.
