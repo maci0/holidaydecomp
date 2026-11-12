@@ -164,3 +164,7 @@ Recovered ABRECHNE 0660 (86 bytes), 00A2 (146 bytes), 0134 (158 bytes) and MENU 
 ## 2026-11-12 - restore near-return source bindings
 
 Restored the generator's literal near markers on seven recovered ABRECHNE bodies after note edits had unintentionally exported them. Added a native-return/interface check so a retained fixture's forced calling convention cannot hide a generated-unit ABI mismatch. The isolated code-generation receipts remain valid for their stated probe inputs; full unit exposure is now verified separately.
+
+## 2026-11-12 - recover bounded coordinate search
+
+Recovered ABRECHNE 179F (169 bytes) and 1848 (418 bytes), and retained the behaviorally correct 1A52 pair forwarder with its measured 50-versus-47-byte compiler gap. Complete retained-probe comparisons cover signed bounds, descriptor strides, ring order and conditional output stores, with relative global checks and independent generated calling-convention checks. The 1848 probe retains the four near calls literally. No raw linked equality is claimed.

@@ -477,3 +477,22 @@ relative to a compiled Map0 anchor, and preserves every predicate, branch,
 byte value, 251-byte stride and near cleanup literally. Generated near/far
 exposure is checked independently. Full build succeeds; no byte verdict is
 assigned. Next: recover the 1848 search caller and verify actual linkage.
+
+## 2026-11-12: bounded perimeter search at 1:1848
+
+**Candidate, complete 418 bytes.** Two signed coordinates select the initial
+rectangle through the 16-byte descriptor table at Sel10Board, using words
++$6/+$8. Search rings 1 through 6 in native order through near 179F. The
+Boolean result and separate found flag retain their native stack slots;
+the four-byte var output receives two Integer coordinates only on success.
+
+Same reference/profile as above. The retained-probe regression checks all
+418 bytes except four DS operands and one direct far call, verifies both
+distinct pointer cells relative to Map0, and retains all four near-call
+displacements literally by compiling the complete 169-byte 179F helper first.
+The independent byte_match probe gives 141/141 shapes, F1 1.00 and zero raw
+exact occurrences. Generated near exposure is checked separately.
+`uv run --frozen python -m unittest discover -s tools -p test_g10.py
+-k perimeter_search -k generated_interfaces -v` passes; the locked full
+build and NE comparison complete with the expected whole-image mismatch.
+No byte verdict or linked equality is claimed.

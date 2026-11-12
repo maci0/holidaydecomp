@@ -1482,11 +1482,95 @@ end;
             'native 1:179f: Boolean gate, Word key and signed coordinates; GFX6:1f93 bounds and6:1e62 Word lookup then five board-byte predicates; full169-byte probe agrees outside five DS operands and two far calls; all board pointers checked against Map0; result/flag slots and ret6 literal, near',
         ),
         (
-            'procedure Proc1_1848(A0, A1, A2, A3: Word);',
-            """procedure Proc1_1848;
+            'function Proc1_1848(A0, A1: Integer; var A2: LongInt): Boolean;',
+            """function Proc1_1848(A0, A1: Integer; var A2: LongInt): Boolean;
+type
+  TDesc1 = packed record
+    Pad0: array[0..5] of Byte;
+    F6, F8: Integer;
+    PadA: array[0..5] of Byte;
+  end;
+  TDescs1 = array[0..255] of TDesc1;
+  PDescs1 = ^TDescs1;
+  TPair1 = packed record
+    LowWord, HighWord: Integer;
+  end;
+var
+  Key: Word;
+  X, Y, Radius: Integer;
+  Found: Boolean;
+  StartX, StartY, EndX, EndY: Integer;
 begin
-end;""",
-            'shape only: 141 instructions, 5 call(s), absolute address means it is not expressible, pops 4 word(s), near',
+  StartX := A1;
+  StartY := A0;
+  EndX := PDescs1(Sel10Board)^[MapTileMid^[StartX, StartY]].F6 + StartX - 1;
+  EndY := PDescs1(Sel10Board)^[MapTileMid^[StartX, StartY]].F8 + StartY - 1;
+  Key := Proc6_1E62(StartX, StartY);
+  Found := False;
+  Radius := 1;
+  while (not Found) and (Radius <= 6) do
+  begin
+    X := StartX - Radius;
+    while (not Found) and (X <= EndX + Radius) do
+    begin
+      if not Found then
+      begin
+        Y := StartY - Radius;
+        if Proc1_179F(Key, X, Y) then
+        begin
+          Found := True;
+          Proc1_1848 := True;
+        end;
+      end;
+      if not Found then
+      begin
+        Y := EndY + Radius;
+        if Proc1_179F(Key, X, Y) then
+        begin
+          Found := True;
+          Proc1_1848 := True;
+        end;
+      end;
+      if not Found then
+        Inc(X);
+    end;
+    if not Found then
+      Y := StartY - Radius + 1;
+    while (not Found) and (Y <= EndY + Radius - 1) do
+    begin
+      if not Found then
+      begin
+        X := StartX - Radius;
+        if Proc1_179F(Key, X, Y) then
+        begin
+          Found := True;
+          Proc1_1848 := True;
+        end;
+      end;
+      if not Found then
+      begin
+        X := EndX + Radius;
+        if Proc1_179F(Key, X, Y) then
+        begin
+          Found := True;
+          Proc1_1848 := True;
+        end;
+      end;
+      if not Found then
+        Inc(Y);
+    end;
+    Inc(Radius);
+  end;
+  if not Found then
+    Proc1_1848 := False
+  else
+  begin
+    TPair1(A2).LowWord := X;
+    TPair1(A2).HighWord := Y;
+  end;
+end;
+""",
+            'native 1:1848: Boolean bounded perimeter search, two signed coordinates and four-byte var output; descriptor stride16 words6/8, radii1..6 and four near179f probes per ring edge; output untouched on failure; complete418-byte probe F1 1.00; all bytes outside four DS operands and one far call agree, both distinct globals checked relative to Map0; four near-call displacements literal; generated near binding verified, near',
         ),
         (
             'procedure Proc1_19EA;',
