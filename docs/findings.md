@@ -2010,3 +2010,32 @@ Repeated-call identities, signed grid-reader68/query103/division46 controls
 and animation/totals/modifier pop6/2/14 are checked. Whole build succeeds and
 differs; all 58 focused checks pass. Totals/modifier/animation creation still
 have incomplete providers; no complete byte match or stored EXACT is claimed.
+
+## 2026-11-13: construction buffer allocation and choice-table setup 21:388B
+
+Native 21:0x388B (481 bytes, same reference hash/profile) allocates twenty
+buffers: four seven-Word arrays, three seven-coordinate arrays, seven actor
+byte arrays, a 364-byte actor table, three 84-byte cursor-record arrays, the
+533-byte mode-choice table and the 91-byte rule table. All pointers reuse
+existing MAP storage and local pointer views; sizes and allocation order are
+preserved. Actors two through eight initialize E6 then E2 cursor rows. The
+rule file is read before modes zero through ten collect building IDs zero
+through 126 accepted by 03A6 with rule word +C zero. Each 41-byte row stores
+its count in byte zero, followed by the accepted IDs. Native has no capacity
+check, and this reconstruction adds none. Final 3558 call is retained.
+
+Complete native GFX:0C82 (45 bytes) initializes pointer fields zero/four/eight
+via 0AD2. Complete 0AD2 (32 bytes) allocates 256 bytes, stores the far pointer
+and zeros byte zero. The existing scalar declaration requires a local far
+record ABI bridge; its source provider remains outside this lane. GetMem's
+valid-return twenty-byte entry establishes the Word-size/AX:DX result ABI.
+
+The isolated control measures 152/152 instructions, F1 1.00 and 481 bytes,
+no raw occurrence. `.scratch/check388b.py` verifies forty-one consistent root
+operands, twenty allocation sizes/order, twenty-five call bindings, GetMem20
+outside its heap-manager operand, complete rule-reader177 and predicate381
+outside addresses, and the 0C82 pop4 contract. Four non-address bytes differ
+in two equivalent ADD encodings in the ABI bridge; every other non-address
+byte agrees. Whole build succeeds and differs; all 58 focused checks pass.
+Cursor initialization and final setup still have incomplete providers; no
+complete byte match or linked/stored EXACT claim is made.

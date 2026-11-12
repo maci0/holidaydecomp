@@ -16623,7 +16623,75 @@ end;
         (
             'procedure Proc21_388B;',
             """procedure Proc21_388B;
+type
+  PPointer21 = ^Pointer;
+  TChoices21 = array[0..12, 0..40] of Byte;
+  PChoices21 = ^TChoices21;
+  PPChoices21 = ^PChoices21;
+  TRule21 = packed record Pad: array[0..11] of Byte; W12: Word; Tail: array[0..5] of Byte; end;
+  TRules21 = array[0..126] of TRule21;
+  PRules21 = ^TRules21;
+var
+  Actor, Count, Building: Byte;
+  Mode: ShortInt;
 begin
+  GetMem(PPointer21(@MAP.Pad7080[$32])^, 14);
+  GetMem(PPointer21(@MAP.Pad7080[$36])^, 14);
+  GetMem(PPointer21(@MAP.Pad7080[$3A])^, 14);
+  GetMem(PPointer21(@MAP.Pad7080[$3E])^, 14);
+  GetMem(PPointer21(@MAP.Pad7080[$26])^, 28);
+  GetMem(PPointer21(@MAP.Pad7080[$22])^, 28);
+  GetMem(PPointer21(@MAP.Pad7080[$2A])^, 28);
+  GetMem(PPointer21(@MAP.Pad7080[$2E])^, 7);
+  GetMem(G70C6, 7);
+  GetMem(G70CA, 7);
+  GetMem(G70CE, 7);
+  GetMem(G70D2, 7);
+  GetMem(G70D6, 7);
+  GetMem(G70DA, 7);
+  GetMem(PPointer21(@MAP.Pad64F6[$1C])^, 364);
+  GetMem(G70DE, 84);
+  GetMem(PPointer21(@MAP.Pad70E2[0])^, 84);
+  GetMem(PPointer21(@MAP.Pad70E2[4])^, 84);
+  GetMem(PPointer21(@MAP.Pad70E2[8])^, 533);
+  GetMem(G70EE, 91);
+  for Actor := 2 to 8 do
+  begin
+    { Preserve a far record argument while the shared declaration uses two Words. }
+    asm
+      mov al, Actor
+      xor ah, ah
+      imul ax, ax, $C
+      les di, dword ptr MAP.Pad70E2[4]
+      add di, ax
+      add di, $FFE8
+      push es
+      push di
+      call GFX.Proc6_0C82
+      mov al, Actor
+      xor ah, ah
+      imul ax, ax, $C
+      les di, dword ptr MAP.Pad70E2[0]
+      add di, ax
+      add di, $FFE8
+      push es
+      push di
+      call GFX.Proc6_0C82
+    end;
+  end;
+  Proc21_37DA;
+  for Mode := 0 to 10 do
+  begin
+    Count := 0;
+    for Building := 0 to 126 do
+      if Proc21_03A6(Building, Mode) and (PRules21(G7372)^[Building].W12 = 0) then
+      begin
+        Inc(Count);
+        PPChoices21(@MAP.Pad70E2[8])^^[Mode, Count] := Building;
+      end;
+    PPChoices21(@MAP.Pad70E2[8])^^[Mode, 0] := Count;
+  end;
+  Proc21_3558;
 end;""",
             'shape only: 152 instructions, 25 call(s), absolute address means it is not expressible',
         ),
