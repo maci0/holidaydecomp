@@ -23,6 +23,9 @@ type
     B2: PChar;
   end;
   PThree6 = ^TThree6;
+  TSlot15_6 = String[15];
+  TStrings15_6 = array[1..12] of TSlot15_6;
+  PStrings15_6 = ^TStrings15_6;
   { The cursor record the three field getters 0382/0397/03AC read: +4 and +5
     are the two Byte counters 0x00EB advances, +6 the Word page they report. }
   TCur6 = packed record
@@ -216,7 +219,7 @@ procedure Far1716A(A0, A1: string; A2, A3: Word);
 procedure Far1716B(A0: string; A1, A2: Word);
 procedure Proc6_0FDD(var A0: Pointer; A1: string);
 procedure Proc6_02EF(A0, A1, A2, A3: Word);
-procedure Proc6_032C(A0, A1: Word);
+function Proc6_032C(var P: TCell6): String;
 procedure Proc6_0357(A0, A1: Word);
 function Proc6_0382(P: PCur6): Byte;
 function Proc6_0397(P: PCur6): Byte;
@@ -692,8 +695,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0006032c }
-procedure Proc6_032C;
+function Proc6_032C;
 begin
+  Proc6_032C := PStrings15_6(P.Ptr)^[P.B5];
 end;
 
 { ADDRESS: MAIN 0x00060357 }
