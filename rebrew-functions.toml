@@ -12750,14 +12750,32 @@ updated_at = "2026-11-12T11:59:52+00:00"
 
 ["MAIN.0x001802a2"]
 size = 116
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:10:29+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_02A2"
+symbol = "TLabel24.Proc24_02A2"
+kind = "FUNCTION"
+
+[["MAIN.0x001802a2".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:10:15.512786+00:00"
+counterpart_va = 0
+
+["MAIN.0x001802a2".binding_history.previous]
+size = 116
 kind = "FUNCTION"
 name = "Proc24_02A2"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_02A2"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001802a2".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_02A2"
+symbol = "TLabel24.Proc24_02A2"
+kind = "FUNCTION"
 ["MAIN.0x00180316"]
 size = 135
 note = "Source body: empty stub; not a byte-match verdict."

@@ -157,6 +157,11 @@ type
     destructor Proc24_003E;
     constructor Proc24_0002(T,L,H,W:Integer;E:Byte);
   end;
+  TLabel24 = object(TControl24)
+   Text:string;
+   Mode,Color:Word;
+    constructor Proc24_02A2(S:string;M,C:Word;T,L,H,W:Integer);
+  end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
@@ -197,7 +202,6 @@ procedure Proc24_005C(var R: TRectState24);
 procedure Proc24_0116(C: Pointer; var R);
 procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
 procedure Proc24_01DC(A0: Pointer; var A1);
-procedure Proc24_02A2(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
 procedure Proc24_0316(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11: Word);
 procedure Proc24_039D(A0, A1, A2: Word);
 function Proc24_03CC(A0: Pointer): Boolean;
@@ -244,6 +248,13 @@ var
 implementation
 
 uses WinProcs;
+
+{ ADDRESS: MAIN 0x001802a2 }
+constructor TLabel24.Proc24_02A2(S:string;M,C:Word;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ Text:=S;Mode:=M;Color:=C;
+end;
 
 { ADDRESS: MAIN 0x00180002 }
 constructor TControl24.Proc24_0002(T,L,H,W:Integer;E:Byte);
@@ -528,11 +539,6 @@ begin
  WinProcs.BitBlt(Dest,R.Top,R.Left,
    SmallInt((LongInt(R.Height)*R.Amount) div 100),R.Width,
    Src,0,0,$00CC0020);
-end;
-
-{ ADDRESS: MAIN 0x001802a2 }
-procedure Proc24_02A2;
-begin
 end;
 
 { ADDRESS: MAIN 0x00180316 }
