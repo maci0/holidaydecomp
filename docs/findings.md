@@ -809,3 +809,15 @@ The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
 exact occurrences. The local helper is empty, so near-call placement differs;
 no exact linked match or playback behavior is claimed. The project build
 and native receiver/literal/call-target regression passed.
+
+### Song 6 selector at 12:04b8
+
+Recovered Proc12_04B8 forwarding literal 6 and the receiver Byte at $10f
+to 12:02b7. Read the complete 408-byte helper: its Word at BP+8 is the
+selector, BP+4/+6 is a Byte reference, and its near return discards six
+bytes. The prototype now expresses that existing ABI; the helper body
+remains a scaffold. This restores only the caller's forwarding behavior.
+The isolated probe measured 10/10 shapes, 15/21 raw prefix and 0
+exact occurrences. The local helper is empty, so near-call placement differs;
+no exact linked match or playback behavior is claimed. The project build
+and native receiver/literal/call-target regression passed.
