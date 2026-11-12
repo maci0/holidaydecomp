@@ -738,7 +738,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053d93 }
 procedure Proc5_3D93;
+var A: TAuctionState5 absolute MAP.Pad653E;
 begin
+BAUFEN.Proc3_39B3;
+SOUND.Proc20_1F65(1,A.B65BA,MAP.W605C,MAP.W605A);
 end;
 {$F+}
 

@@ -3816,10 +3816,8 @@ end;""",
         ),
         (
             'procedure Proc5_3D93;',
-            """procedure Proc5_3D93;
-begin
-end;""",
-            'shape only: 11 instructions, 2 call(s), absolute address means it is not expressible, near',
+            'procedure Proc5_3D93;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nbegin\nBAUFEN.Proc3_39B3;\nSOUND.Proc20_1F65(1,A.B65BA,MAP.W605C,MAP.W605A);\nend;',
+            'hand-written: native 5:3D93; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_3DD0;',
