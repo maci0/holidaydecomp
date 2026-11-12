@@ -1745,3 +1745,37 @@ Next action: after G04's coordinator-owned iterated-data repair is
 integrated, regenerate DataVal and bind the logical title/flag views.
 Then implement the already-resolved return views, measure the complete
 caller and retain a candidate only with correct operand identities.
+
+## 2026-11-13: menu presentation at 16:0EA8
+
+Recovered initialization, signed centering, background copy, six object
+paint calls, six text regions, selected-mode redraw and actual Form.Show.
+A far var record receiver preserves native DI liveness: the initial value-
+pointer candidate was760 bytes; the retained candidate is733 versus655.
+The only78 added bytes are six explicit DS-relative dispatch views.
+Native frame256, all String temporaries, parameter offsets and call order
+are preserved. The existing outer view now names width22, height24 and
+bitmap736 without changing its layout. The still-empty145F header is
+corrected to its evidenced four-byte receiver, not claimed recovered.
+
+Logical DGROUP plus expanded selector chains, cross-checked against145F's
+six VMT arguments, show all six paint slots target24:00BA. Its own42-byte
+body confirms retf8. This scratch analysis uses expanded logical bytes;
+it neither repairs the shared loader nor interprets encoded offsets as
+logical addresses. The receipt is .scratch/menu-vmt-logical.json.
+
+Both fresh probes check all733 bytes outside thirteen DS operand sites
+and24 direct far-call operands, with all six global cells anchored to54FC.
+The five-byte literal prefix (length2 plus _%, length1 plus _) and all
+four CS references are separately coupled. The actual near repaint target
+is explicitly rebased. The linked203-byte canvas Draw and29-byte Show
+providers are checked outside their direct far calls; Left/Top setters
+remain literal34-byte bodies. The image Canvas getter has its native
+22-byte prefix and four-byte cleanup checked, not a whole-body claim.
+Whole build and generated calling conventions pass. No raw linked match
+or new managed byte verdict is claimed.
+
+All four published mouse/keyboard checks and sixteen form checks pass
+with this shared view. Three probe fixtures now import Graphics for the
+named bitmap field; their fresh complete-body checks pass after that
+fixture dependency update. The actual MENU unit already imports Graphics.

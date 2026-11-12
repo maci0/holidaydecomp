@@ -31,7 +31,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
-                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1141, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
+                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0xEA8, 0x1141, 0x145F, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -48,6 +48,95 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_menu_presentation_preserves_dispatch_text_background_and_show(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        declaration = 'procedure Proc16_0EA8(var A0:TOuter16);'
+        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
+        painter = next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[6] if decl.startswith('procedure Proc6_23D3('))
+        source = ROOT/'.scratch/g10-menu-presentation-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,ExtCtrls;\n'+
+                          gen_tree._MEASURED_TYPES[16]+'\nprocedure Run;\n'+declaration+'\n'+painter+'\n'
+                          'procedure Proc16_145F(A0:Pointer);\nprocedure Proc16_02D9(A0:Word);\nimplementation\n'
+                          'var W54FC,W54FE:Word;Gap5500:array[0..$1AB3]of Byte;G6FB4:Pointer;G6FB8:Word;\n'
+                          'Pad1826:array[0..3]of Byte;Gap6FBE:array[0..$38F]of Byte;Pad734E:array[0..19]of Byte;Anchor:Word;\n'+
+                          painter+'begin end;\nprocedure Proc16_145F(A0:Pointer);begin end;\n'
+                          'procedure Proc16_02D9(A0:Word);begin end;\n{$F-}\n'
+                          'procedure Proc16_0BFB(A0:Integer);begin end;\n{$F+}\n'+body+
+                          '\nprocedure Run;var State:TOuter16;begin Proc16_0EA8(State);Anchor:=Ofs(W54FC);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-menu-presentation-test','Run;','-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for path in probes:
+            built = decompile.Image(path)
+            segment = built.segments[0]
+            records = read_segment_fixups(built.data,built.native.segment_records[0],segment.data)
+            for function in decompile.discover(segment):
+                if function.size!=733:
+                    continue
+                entry = function.offset
+                actual = segment.data[entry:entry+733]
+                near = [i for i in decompile.engine().disasm(actual,entry) if i.mnemonic=='call']
+                self.assertEqual(len(near),1)
+                command = near[0].operands[0].imm&0xFFFF
+                self.assertEqual(segment.data[command:command+7],bytes.fromhex('5589e5c9c20200'))
+                self.assertEqual(segment.data[entry-5:entry],b'\x02_%\x01_')
+                expected = self.menu_presentation_expected(native.segments[16].data[0xEA8:0x1137],entry,command)
+                adapted = copy(native)
+                adapted.segments = list(native.segments)
+                adapted.segments[16] = copy(native.segments[16])
+                adapted.segments[16].data = native.segments[16].data[:0xEA8]+expected+native.segments[16].data[0x1137:]
+                self.assertIn((0,entry),self.body_matches(adapted,built,16,0xEA8,733))
+                self.assert_anchor_fields(adapted,[path],0xEA8,733,(0x54FC,0x54FE,0x6FB4,0x6FB8,0x6FBA,0x7352),0x54FC,16)
+                calls = [i for i in decompile.engine().disasm(actual,0) if i.mnemonic=='lcall' and len(i.operands)==2]
+                self.assertEqual(len(calls),24)
+                for position,native_segment,native_offset,size in ((4,28,0x1B39,203),(23,30,0x56E1,29)):
+                    target = records[entry+calls[position].address+1]
+                    self.assertIn((target.target1-1,target.target2),self.body_matches(native,built,native_segment,native_offset,size))
+                for position,native_offset in ((1,0x179D),(2,0x177B)):
+                    target = records[entry+calls[position].address+1]
+                    self.assertEqual(built.segments[target.target1-1].data[target.target2:target.target2+34],native.segments[29].data[native_offset:native_offset+34])
+                canvas = records[entry+calls[3].address+1]
+                canvas_code = built.segments[canvas.target1-1].data[canvas.target2:canvas.target2+247]
+                self.assertEqual(canvas_code[:22],native.segments[27].data[0xE60:0xE60+22])
+                self.assertEqual(canvas_code[-4:],bytes.fromhex('c9ca0400'))
+                checked += 1
+        self.assertGreaterEqual(checked,2)
+
+    def menu_presentation_expected(self, raw, entry, command):
+        self.assertEqual(len(raw),655)
+        instructions = list(decompile.engine().disasm(raw,0))
+        fields = {121:0x743,147:0x1C5,173:0x2DB,199:0x3F1,225:0x507,251:0x61D}
+        calls = {125,151,177,203,229,255}
+        strings = {388:(0xEA3,entry-5),450:(0xEA3,entry-5),512:(0xEA6,entry-2),586:(0xEA6,entry-2)}
+        blocks,positions = {},{}
+        position = 0
+        for ins in instructions:
+            if ins.address in fields:
+                self.assertEqual(ins.bytes,bytes.fromhex('268b7d09'))
+                block = bytes.fromhex('8cd88bd0c47e06268b85')+fields[ins.address].to_bytes(2,'little')+bytes.fromhex('89c78ec2')
+            elif ins.address in calls:
+                self.assertEqual(ins.bytes,bytes.fromhex('ff5d0c'))
+                block = b'\x26'+ins.bytes
+            elif ins.address in strings:
+                old,new = strings[ins.address]
+                self.assertEqual(ins.bytes,b'\xbf'+old.to_bytes(2,'little'))
+                block = b'\xbf'+new.to_bytes(2,'little')
+            else:
+                block = ins.bytes
+            positions[ins.address] = position
+            blocks[ins.address] = bytearray(block)
+            position += len(block)
+        self.assertEqual(position,733)
+        near = [i for i in instructions if i.mnemonic=='call']
+        self.assertEqual(len(near),1)
+        ins = near[0]
+        self.assertEqual((0xEA8+ins.operands[0].imm)&0xFFFF,0xBFB)
+        delta = command-entry-positions[ins.address]-ins.size
+        blocks[ins.address][ins.imm_offset:ins.imm_offset+2] = delta.to_bytes(2,'little',signed=True)
+        return b''.join(blocks[ins.address] for ins in instructions)
 
     def test_render_stream_read_preserves_all_thirty_transfers_and_dos_mode(self):
         self.render_stream_probe(0x313A,0xCB7,104,b'\xb3\x3f')
@@ -245,7 +334,7 @@ class LaneBodiesTest(unittest.TestCase):
         key = ('Tumenuform','FormKeyDown')
         self.assertFalse(any('Proc16_202B' in decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[16]))
         source = ROOT/'.scratch/g10-published-keyboard-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms;\n'+
+        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics;\n'+
                           gen_tree._MEASURED_TYPES[16]+'type Tumenuform=class(TForm)public\nprocedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\nprocedure Run;\nprocedure Proc16_0E92(A0:Pointer);\nprocedure Proc16_02D9(A0:Word);\nfunction Proc6_0F53(A,B:LongInt):LongInt;\nimplementation\nvar G6FB4:Pointer;G6FB8:Word;Gap6FBA:array[0..3]of Byte;G6FBE:Word;Gap6FC0:array[0..3]of Byte;G6FC4,Anchor:Word;\nprocedure Proc16_0E92(A0:Pointer);begin end;\nprocedure Proc16_02D9(A0:Word);begin end;\nfunction Proc6_0F53(A,B:LongInt):LongInt;begin if A<B then Proc6_0F53:=A else Proc6_0F53:=B;end;\n{$F-}\nprocedure Proc16_0BFB(A0:Integer);begin end;\n{$F+}\n'+
                           'procedure Tumenuform.FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);\n'+
                           gen_tree._RECOVERED_METHOD_LOCALS[key]+'begin\n'+
@@ -376,7 +465,7 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertFalse(any('Proc16_1C3B' in declaration for declaration,_,_
                              in gen_tree._RECOVERED_FREE_BODIES[16]))
         source = ROOT/'.scratch/g10-published-mouse-down-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,WinTypes,WinProcs;\n' +
+        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,WinTypes,WinProcs;\n' +
                           gen_tree._MEASURED_TYPES[16] + '\ntype Tumenuform=class(TForm) public\n'
                           'procedure BildMouseDown(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);end;\n'
                           'procedure Run;\nprocedure Proc24_0FE3(A0,A1,A2,A3,A4,A5:Word);\n'
@@ -597,7 +686,7 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertIn('Rest: array[0..266] of Byte;',gen_tree._MEASURED_TYPES[16])
         self.assertEqual(9+2+267,278)
         source = ROOT/'.scratch/g10-published-mouse-up-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,WinTypes;\n' +
+        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,WinTypes;\n' +
                           gen_tree._MEASURED_TYPES[16] + '\ntype Tumenuform=class(TForm) public\n'
                           'procedure BildMouseUp(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);end;\n'
                           'procedure Run;\nprocedure Proc24_15F7(A0,A1,A2,A3,A4,A5:Word);\n'

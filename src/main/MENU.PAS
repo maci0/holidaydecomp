@@ -15,7 +15,8 @@ type
   TDisp16 = packed record
     Pad0: array[0..7] of Byte;
     Action: procedure(Data:Pointer);
-    PadC: array[0..7]of Byte;
+    Paint: procedure(Control,Data:Pointer);
+    Pad10: array[0..3]of Byte;
     Update: procedure(Control,Data:Pointer);
     Pad18: array[0..3]of Byte;
     Press: function(A0, A1: Word; A2, A3: Pointer): Boolean;
@@ -33,7 +34,9 @@ type
   end;
   PThing16 = ^TThing16;
   TOuter16 = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0:array[0..$21]of Byte;
+    Width,Height:Integer;
+    Pad26:array[0..$155]of Byte;
     F17C: PThing16;
     Pad180: array[0..59] of Byte;
     Items: array[0..4] of TItem16;
@@ -41,7 +44,7 @@ type
     Pad72B: array[0..7] of Byte;
     W733: Word;
     B735: Byte;
-    Pad736: array[0..3] of Byte;
+    Bitmap736:Graphics.TBitmap;
     Obj73A: Byte;
   end;
   POuter16 = ^TOuter16;
@@ -57,9 +60,9 @@ procedure Proc16_0BE9(A0, A1: Word);
 procedure Proc16_0E8B(A0, A1: Word);
 procedure Far56CE(A0: Pointer);
 procedure Proc16_0E92(A0: Pointer);
-procedure Proc16_0EA8(A0, A1: Word);
+procedure Proc16_0EA8(var A0:TOuter16);
 procedure Proc16_1141(A0:Pointer);
-procedure Proc16_145F(A0, A1: Word);
+procedure Proc16_145F(A0:Pointer);
 procedure Proc16_1B24(A0: Pointer);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Far22C6(var A0);
@@ -343,8 +346,51 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00100ea8 }
-procedure Proc16_0EA8;
+procedure Proc16_0EA8(var A0:TOuter16);
+type
+  TDispatchOffset16=packed record
+    Pad:array[0..8]of Byte;
+    Value:Word;
+  end;
+  PDispatchOffset16=^TDispatchOffset16;
+  TTexts16=array[0..10]of String[255];
+  PTexts16=^TTexts16;
+  TPlayer16=packed record
+    Pad:array[0..3]of Byte;
+    Name:^String;
+  end;
+var
+  Texts:PTexts16 absolute Pad1826;
+  Player:TPlayer16 absolute Pad734E;
+  Mode:Word absolute G6FB8;
+  Menu:Pointer absolute G6FB4;
 begin
+  Proc16_145F(@A0);
+  TForm(@A0).Top:=(Integer(W54FE)-A0.Height) div 2;
+  TForm(@A0).Left:=(Integer(W54FC)-A0.Width) div 2;
+  TImage(A0.F17C).Canvas.Draw(0,0,A0.Bitmap736);
+  PDisp16(Ptr(DSeg,PDispatchOffset16(@A0.Obj73A)^.Value))^.Paint(
+    A0.F17C,@A0.Obj73A);
+  PDisp16(Ptr(DSeg,A0.Items[0].Disp))^.Paint(
+    A0.F17C,@A0.Items[0]);
+  PDisp16(Ptr(DSeg,A0.Items[1].Disp))^.Paint(
+    A0.F17C,@A0.Items[1]);
+  PDisp16(Ptr(DSeg,A0.Items[2].Disp))^.Paint(
+    A0.F17C,@A0.Items[2]);
+  PDisp16(Ptr(DSeg,A0.Items[3].Disp))^.Paint(
+    A0.F17C,@A0.Items[3]);
+  PDisp16(Ptr(DSeg,A0.Items[4].Disp))^.Paint(
+    A0.F17C,@A0.Items[4]);
+  Proc16_0BFB(Mode);
+  Proc6_23D3(A0.F17C,1,16,1,320,0,1,Texts^[0]);
+  Proc6_23D3(A0.F17C,9,8,32,100,0,0,Texts^[1]);
+  Proc6_23D3(A0.F17C,9,80,32,70,0,0,Texts^[2]+'_%');
+  Proc6_23D3(A0.F17C,9,170,32,60,0,0,Texts^[3]+'_%');
+  Proc6_23D3(A0.F17C,9,205,32,100,0,2,Texts^[4]+'_'+Player.Name^);
+  Proc6_23D3(A0.F17C,9,180,249,103,0,1,Texts^[6]+'_'+Texts^[7]);
+  Proc16_02D9(Mode);
+  TControl(A0.F17C).Refresh;
+  TForm(Menu).Show;
 end;
 
 { ADDRESS: MAIN 0x00101141 }
@@ -388,7 +434,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x0010145f }
-procedure Proc16_145F;
+procedure Proc16_145F(A0:Pointer);
 begin
 end;
 
