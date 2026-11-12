@@ -674,3 +674,17 @@ including the 18-byte frame, unused slots and signed comparisons. No existing
 reconstructed caller used the old procedure declaration; the header now
 returns Pointer. Whole build and nine focused tests pass. Raw layout and
 complete execution remain unverified.
+
+### SCHLUSS first binary list reader
+
+`13:$2E05` clears the old 44-byte list, BlockReads its Word count and
+allocations, then relinks them in file order. It preserves the native final
+serialized Next field; no extra nil write is inserted. BlockRead is independently
+bound to runtime `$0CB7`: all 98 non-call/data bytes of its complete 104-byte
+control agree. The native FileRec mode check and DOS read path were reviewed.
+
+The complete near caller control emits 183 bytes/71 instructions, shape
+F1 1.00, 5-byte raw prefix and zero raw matches. All 143 bytes outside
+observed calls/global addresses agree, including count-address immediate,
+allocation sizes, frame slots and traversal order. Whole build and nine
+focused tests pass; complete execution and raw layout remain unverified.

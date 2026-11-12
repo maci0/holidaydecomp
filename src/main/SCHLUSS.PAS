@@ -766,8 +766,31 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000d2e05 }
 procedure Proc13_2E05(P: Pointer);
+type
+  PBinaryFile = ^File;
+var
+  Head: PChain8_13 absolute MAP.W6F10;
+  I: Word;
+  Node, Current: PChain8_13;
+{$I-}
 begin
+  Proc13_2435;
+  BlockRead(PBinaryFile(P)^, MAP.W6F1A, 2);
+  if MAP.W6F1A > 0 then
+  begin
+    GetMem(Head, $2C);
+    BlockRead(PBinaryFile(P)^, Head^, $2C);
+  end;
+  Current := Head;
+  for I := 2 to MAP.W6F1A do
+  begin
+    GetMem(Node, $2C);
+    BlockRead(PBinaryFile(P)^, Node^, $2C);
+    Current^.Next := Node;
+    Current := Node;
+  end;
 end;
+{$I+}
 {$F+}
 
 {$F-}
