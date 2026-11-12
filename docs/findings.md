@@ -1283,3 +1283,26 @@ RET 2 and hidden string-result ABI are preserved. DataVal initialized values,
 the foreign formatter body, live formatting and raw-linked placement remain
 unverified. The raw 33:16e9 char-to-shortstring helper was also checked through
 RETF 2; it writes length 1 followed by the input Char.
+
+## 2026-11-13: queue entry rendering at 9:087f
+
+Recovered background restore, TBitmap creation/file load, the 125-square
+photo blit, Free, optional marker blit, both text calls and final refresh.
+The photo global remains dangling after Free as in the reference. The media
+name rows have stride $27: string[25] at zero and string[12] at $1a; the
+native $db6 allocation proves 90 rows. Queue records retain their $11c
+stride and the $14 string field. Marker coordinates at logical $1a5a/$1a5c
+are views within the existing DataVal block; no values were extracted into
+source. TBitmap identity comes from the code-segment VMT proof above.
+
+Both draw calls bind to GFX 6:23d3. Its complete 1,413-byte body copies the
+input string and returns 20 argument bytes, agreeing with the existing
+Pointer/Word/Integer/Byte/Word/string declaration. The second call uses the
+recovered string-returning 9:03c5. Standard bitmap/image/canvas primitives
+reuse the previously reviewed complete SDK bodies.
+
+The probe measured 161/161 instruction shapes, 454 bytes, six-byte raw
+prefix and no exact occurrence. The whole build and bitmap-lifetime/text
+regression passed. The probe substitutes ABI-compatible empty text helpers;
+linked callee/global operands, decoded initialized data and live rendering
+remain unverified. No game byte verdict was assigned.

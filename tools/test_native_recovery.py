@@ -13,6 +13,21 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_queue_renderer_keeps_bitmap_lifetime_and_text_calls(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_087F('))
+        self.assertIn('Photo := Graphics.TBitmap.Create;', body)
+        self.assertLess(body.index('Photo.LoadFromFile('), body.index('Photo.Free;'))
+        self.assertLess(body.index('Photo.Free;'), body.index('if MAP.B662E = 1 then'))
+        self.assertIn('array[0..89] of TMediaName9;', body)
+        self.assertIn('Image: string[25]; Sound: string[12];', body)
+        self.assertEqual(body.count('WinProcs.BitBlt('), 3)
+        self.assertEqual(body.count('GFX.Proc6_23D3('), 2)
+        self.assertIn('Queue^[Index].Text);', body)
+        self.assertIn('Proc9_03C5(Index));', body)
+        self.assertIn('$36, $48, $7D, $7D', body)
+        self.assertIn('TV.tvimage.Refresh;', body)
+
     def test_house_template_uses_verified_value_formatter_and_marker_consumption(self) -> None:
         import decompile
         import gen_tree

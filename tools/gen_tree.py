@@ -6940,9 +6940,55 @@ end;""",
             'shape only: 82 instructions, 16 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc9_087F(A0: Word);',
-            """procedure Proc9_087F(A0: Word);
+            'procedure Proc9_087F(Index: Word);',
+            """procedure Proc9_087F(Index: Word);
+type
+  TQueueEntry9 = packed record
+    Stamp: LongInt;
+    N0, N1: Word;
+    V0, V1: LongInt;
+    Code: Integer;
+    Kind: Word;
+    Text: string;
+    AX, AY, BX, BY: Word;
+  end;
+  TQueue9 = array[0..25] of TQueueEntry9;
+  PQueue9 = ^TQueue9;
+  TMediaName9 = packed record Image: string[25]; Sound: string[12]; end;
+  TMediaNames9 = array[0..89] of TMediaName9;
+  PMediaNames9 = ^TMediaNames9;
+  THandles9 = packed record Source, Dest, Back: Word; end;
+  TMarkerPos9 = packed record Pad: array[0..$59] of Byte; X, Y: Integer; end;
+  PPath9 = ^string;
+var
+  TV: TFernseher absolute MAP.G6628;
+  Back: Graphics.TBitmap absolute MAP.G6650;
+  Photo: Graphics.TBitmap absolute MAP.Pad6654;
+  Marker: Graphics.TBitmap absolute MAP.G6666;
+  Handles: THandles9 absolute MAP.Pad665C;
+  MarkerHandle: Word absolute MAP.Pad666A;
+  MarkerPos: TMarkerPos9 absolute DataVal.Data1A00_0000;
+  Queue: PQueue9 absolute MAP.G663A;
+  Names: PMediaNames9 absolute MAP.G6630;
 begin
+  MAP.B667C := 0;
+  Handles.Back := Back.Canvas.Handle;
+  Handles.Dest := TV.tvimage.Canvas.Handle;
+  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $13F, Handles.Back, 0, 0, $00CC0020);
+  Photo := Graphics.TBitmap.Create;
+  Photo.LoadFromFile(PPath9(@MAP.G4F98)^ + Names^[Queue^[Index].Kind].Image);
+  Handles.Source := Photo.Canvas.Handle;
+  Handles.Dest := TV.tvimage.Canvas.Handle;
+  WinProcs.BitBlt(Handles.Dest, $36, $48, $7D, $7D, Handles.Source, 0, 0, $00CC0020);
+  Photo.Free;
+  if MAP.B662E = 1 then
+  begin
+    MarkerHandle := Marker.Canvas.Handle;
+    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, $00CC0020);
+  end;
+  GFX.Proc6_23D3(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].Text);
+  GFX.Proc6_23D3(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, Proc9_03C5(Index));
+  TV.tvimage.Refresh;
 end;""",
             'shape only: 161 instructions, 22 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
