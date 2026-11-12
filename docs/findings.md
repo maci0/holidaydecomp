@@ -2067,3 +2067,33 @@ branch order and repeated ratio evaluation remain unmasked. Whole build
 succeeds and differs; all 58 focused checks pass. Immediately preceding full
 check reports the unchanged eight baseline failures and one skip in 133 tests.
 No linked or stored EXACT claim is made.
+
+## 2026-11-13: paid-event queue and fallback dispatch 20:1D5E
+
+Native 20:0x1D5E (501 bytes, same reference hash/profile) takes a Byte actor,
+signed kind byte, two coordinates and a Word delay, with near ret10. It charges
+the negative LongInt amount at +222 of the 562-byte kind row through SEG15:01E7.
+Actor one additionally records account item 106, refreshes that account and
+creates an animation with the positive amount. Two Random(100) decisions
+choose immediate message/rejection feedback or queueing. The first free one
+of five ten-byte slots stores actor/owner/kind, the coordinate pair, delay and
+used byte. A full queue sends message 28; a successful insertion dispatches
+19D2 immediately. The loop increments the index even after setting Done.
+
+The native cost/actor callee639, amount-animation207, account add57 and
+account refresh25 bodies were read to establish argument order and widths.
+The two shared scalar declarations require local ABI bridges; their parameter
+bytes are preserved without editing other units. Existing TSlot5 is reused,
+with its LongInt location as a view of the adjacent coordinate parameters.
+The same-unit rejection helper's prototype is corrected to Byte actor,
+ShortInt kind and coordinate Words so its later body can retain that ABI.
+
+The isolated control measures 171/171 instructions, F1 1.00 and 501 bytes,
+no raw occurrence. `.scratch/check1d5e.py` verifies every byte except four
+consistent roots, ten call operands and four bytes of equivalent ADD encodings
+in the two bridges. All callee pop counts, account-add57 raw bytes,
+account-refresh25 outside its child call, and event-dispatch333 outside
+addresses with all nine case-table targets are checked. Whole build succeeds
+and differs; all 58 focused checks pass. Charging, amount animation, messages
+and rejection still have incomplete providers; no complete byte match or
+linked/stored EXACT claim is made.

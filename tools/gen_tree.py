@@ -14954,16 +14954,94 @@ end;""",
             'shape only: 130 instructions, 8 call(s), indexed absolute means it is not expressible, pops 4 word(s), near',
         ),
         (
-            'procedure Proc20_1B31(A0, A1, A2, A3: Word);',
-            """procedure Proc20_1B31;
+            'procedure Proc20_1B31(Actor: Byte; Kind: ShortInt; Y, X: Integer);',
+            """procedure Proc20_1B31(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 begin
 end;""",
             'shape only: 219 instructions, 10 call(s), absolute address means it is not expressible, pops 4 word(s), near',
         ),
         (
-            'procedure Proc20_1D5E(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc20_1D5E;
+            'procedure Proc20_1D5E(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);',
+            """procedure Proc20_1D5E(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);
+type
+  TAmount20 = packed record
+    Pad0: array[0..$221] of Byte;
+    Amount: LongInt;
+    Tail: array[0..11] of Byte;
+  end;
+  TAmounts20 = array[0..0] of TAmount20;
+  PAmounts20 = ^TAmounts20;
+var
+  I: Integer;
+  Done: Boolean;
+  Buffer5: PSlots5 absolute MAP.G705A;
+  Coord: LongInt absolute X;
 begin
+  { Preserve LongInt/Byte arguments while the shared declaration uses Words. }
+  asm
+    mov al, Kind
+    cbw
+    imul ax, ax, $232
+    les di, dword ptr MAP.G65BC
+    add di, ax
+    mov ax, es:[di+$222]
+    mov dx, es:[di+$224]
+    not dx
+    neg ax
+    sbb dx, -1
+    push dx
+    push ax
+    mov al, Actor
+    push ax
+    call SEG15.Proc15_01E7
+  end;
+  if Actor = 1 then
+  begin
+    GELD.Proc14_1419(106, -PAmounts20(G65BC)^[Kind].Amount, @GELD.PFar14L(G6F04)^);
+    GELD.Proc14_2617(GELD.PFar14L(G6F04)^);
+    asm
+      push Y
+      push X
+      mov al, Kind
+      cbw
+      imul ax, ax, $232
+      les di, dword ptr MAP.G65BC
+      add di, ax
+      push word ptr es:[di+$224]
+      push word ptr es:[di+$222]
+      call ANIM.Proc17_0153
+    end;
+  end;
+  if Random(100) < 30 then
+  begin
+    if Random(100) < 50 then
+      HAUS.Proc9_0A54(28, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0)
+    else
+      Proc20_1B31(Actor, Kind, Y, X);
+  end
+  else
+  begin
+    I := 1;
+    Done := False;
+    while (I <= 5) and (not Done) do
+    begin
+      if Buffer5^[I].Used = 0 then
+      begin
+        Done := True;
+        Buffer5^[I].B0 := Actor;
+        Buffer5^[I].B1 := G5514^[X, Y];
+        Buffer5^[I].Actor := Kind;
+        Buffer5^[I].Location := Coord;
+        Buffer5^[I].W7 := Delay;
+        Buffer5^[I].Used := 1;
+      end;
+      Inc(I);
+    end;
+    if not Done then
+      HAUS.Proc9_0A54(28, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0)
+    else
+      Proc20_19D2(Actor, Kind, Y, X);
+  end;
 end;""",
             'shape only: 171 instructions, 10 call(s), absolute address means it is not expressible, pops 5 word(s), near',
         ),
