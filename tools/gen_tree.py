@@ -2397,11 +2397,12 @@ end;""",
             'shape only: 80 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc3_236C(A0, A1: Word);',
+            'procedure Proc3_236C(var A0);',
             """procedure Proc3_236C;
 begin
+  Proc3_11CE(6, @A0);
 end;""",
-            'shape only: 9 instructions, 1 call(s), pops 2 word(s)',
+            'native 3:236c: push 6, les parameter at bp+6, far call 3:11ce, retf 4; complete 19-byte forwarder; linked operands remain unverified',
         ),
         (
             'procedure Proc3_237F(A0, A1, A2: Word);',

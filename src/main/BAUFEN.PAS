@@ -42,7 +42,7 @@ procedure Proc3_2069(A0, A1: Word);
 procedure Proc3_2171(A0, A1: Word);
 procedure Proc3_2265(var A0);
 procedure Proc3_2278(A0, A1: Word);
-procedure Proc3_236C(A0, A1: Word);
+procedure Proc3_236C(var A0);
 procedure Proc3_237F(A0, A1, A2: Word);
 procedure Proc3_23F8(A0, A1, A2: Word);
 procedure Proc3_26B9(A0: Word; var A1);
@@ -242,6 +242,7 @@ end;
 { ADDRESS: MAIN 0x0003236c }
 procedure Proc3_236C;
 begin
+  Proc3_11CE(6, @A0);
 end;
 
 { ADDRESS: MAIN 0x0003237f }

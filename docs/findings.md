@@ -77,3 +77,16 @@ this change. Next: resolve the rebuilt call operand to the actual provider.
 "not in recognized object file format: Unknown MS-DOS file". No second-view
 result was obtained. Continue using the project's NE-aware disassembler;
 raw-image experiments would need independently established segment mapping.
+
+## Baufen six-mode forwarder, 2026-11-12
+
+**Reproduced (shape):** native `3:0x236c`, complete 19 bytes, same reference
+hash and toolchain as the four-mode forwarder above. `Proc3_236C(var A0)`
+forwards `6, @A0` to `Proc3_11CE`; no generated callers required changes.
+`uv run --frozen python tools/byte_match.py --target 3:0x236c --source
+.scratch/FWD6.PAS --tag g02-236c --call 'Proc3_236C(Ptr(0,0)^);'` gives
+9/9 shapes, F1 1.00, prefix 11/19, zero exact occurrences (`-$S-`).
+The far-call operands differ; final provider and linked placement remain to
+be checked. Full build/compare: file equality false, overlap unchanged at
+198,465/672,992. Receipt: `.scratch/236c-match.log`, `.scratch/236c-build.log`.
+Source tests pass. Next: verify the call's relocation target in the full link.
