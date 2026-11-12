@@ -882,3 +882,30 @@ bodies and vertical drag. Full build passes. Receipts:
 `.scratch/heading-drag-final-build.log`. Reference hash is unchanged. Final
 application placement, global placement and dynamic SetBounds providers remain
 unverified.
+
+## Horizontal inverse mapper dependency, 2026-11-12
+
+**Reproduced (complete body outside runtime calls):** native `23:0x26a8`,
+221 bytes, takes a LongInt at bp+a/+c and the far receiver at bp+6. The old
+source declared the receiver first and LongInt last; no generated callers
+used that declaration. The new signature puts the value first and typed-var
+receiver last before recovering its horizontal-drag caller.
+
+The native geometry rows have stride b0, with signed bounds at +68/+6c.
+The old TRec176 actually occupied only 110 bytes. This mapper now reuses the
+existing canonical TGrid8 cell layout (22 eight-byte cells per row), with
+signed Integer casts on cell 13's W0/W2. It preserves the signed byte row,
+16-bit width subtraction/increment before sign extension, six LongInt locals,
+formula order, eight-byte cleanup and native zero-division behavior. The
+forward mapper's remaining old view is being resolved separately.
+
+All 209 bytes outside exactly three runtime-call operands agree. Native
+fixups identify two System multiplications at 33:14a4 and signed division
+at 33:14e1. Complete actual compiled entries agree on 59/61 and 162/166
+bytes, excluding only the common CPU-byte displacement and the division
+error-handler jump; all CPU references must share one rebase delta. The
+actual generated-body regression passes (2.397s), and full build passes.
+Receipts: `.scratch/26a8-proof.log`, `.scratch/26a8-generated-test.log`,
+`.scratch/26a8-build.log`, `.scratch/native-math-runtime.asm`.
+Reference hash is unchanged. Final placement, geometry allocation extent and
+the nested division-error provider remain unverified.

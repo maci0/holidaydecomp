@@ -18856,20 +18856,9 @@ end;""",
             "hand-written: the twin area arithmetic (77 instructions, enter $1c = 14 Word slots, far retf 4 = one Pointer proved by the callee loading it with les di, ptr [bp+6] before every field read, round seg23 decode): six LongInt locals in declaration order under the function result var - L1@bp-8, L2@bp-$c, L3@bp-$10, L4@bp-$14, L5@bp-$18, Q@bp-$1c, result @bp-4 - each record word widened with cdq, so F1C6/F1C8/F1CA are signed Integers; L4 := 16; L5 := the width PArr176(F20E)^[F213].W6C - .W68 + 1 (imul $b0 = the 176-byte stride, field offsets 0x68 and 0x6c folded into the displacement); Q := ((L3 - L1) * (L5 - L4) + (L2 - L1) * L4) div (L2 - L1). The two lcall 0x14a4 are D1's 32-bit LMUL helper and 0x14e1 its LDIV - the profile reports helpers 32-bit lmul 2 and ldiv 1 - which take AX:DX and CX:BX and never touch the stack; the three pushes are spills D1 makes around them (the divisor first, right-first), popped back before the add and the div",
         ),
         (
-            "function Proc23_26A8(A0: POver23; A1: LongInt): LongInt;",
-            """function Proc23_26A8(A0: POver23; A1: LongInt): LongInt;
-var
-  L1, L2, L3, L4, L5, P: LongInt;
-begin
-  L1 := A0^.F1C8;
-  L2 := A0^.F1C6;
-  P := A1;
-  L4 := 16;
-  L5 := PArr176(A0^.F20E)^[A0^.F213].W6C - PArr176(A0^.F20E)^[A0^.F213].W68 + 1;
-  L3 := ((P - L4) * (L2 - L1) + (L5 - L4) * L1) div (L5 - L4);
-  Proc23_26A8 := L3;
-end;""",
-            "hand-written: the twin's parameterised half (77 instructions, enter $1c, far retf 8 = Pointer at bp+6 proved by les plus a by-value LongInt at [bp+$a]/[bp+$c], round seg23 decode): same six-LongInt frame as Proc23_25CB but the third local is the result and the sixth holds the parameter copied in first (P@bp-$1c), so this half never reads F1CA; L4 := 16 and the same 176-stride width into L5; L3 := ((P - L4) * (L2 - L1) + (L5 - L4) * L1) div (L5 - L4), the divisor being L5 - L4 here rather than L2 - L1; same LMUL/LDIV register spill pattern as 25CB, call sites 0x275a, 0x2767, 0x41c5",
+            'function Proc23_26A8(Value: LongInt; var Obj: TOver23): LongInt;',
+            'function Proc23_26A8(Value: LongInt; var Obj: TOver23): LongInt;\nvar\n  L1, L2, L3, L4, L5, P: LongInt;\nbegin\n  L1 := Obj.F1C8;\n  L2 := Obj.F1C6;\n  P := Value;\n  L4 := 16;\n  L5 := Integer(Obj.F20E^[Obj.F213, 13].W2) - Integer(Obj.F20E^[Obj.F213, 13].W0) + 1;\n  L3 := ((P - L4) * (L2 - L1) + (L5 - L4) * L1) div (L5 - L4);\n  Proc23_26A8 := L3;\nend;',
+            'native 23:26a8: inverse horizontal mapping, LongInt first and var receiver last; canonical grid row176 and signed words at68/6c; six LongInt locals plus result, complete221-byte extent; no added zero-divide guard',
         ),
         (
             'procedure Proc23_2785(var Obj: TOver23);',

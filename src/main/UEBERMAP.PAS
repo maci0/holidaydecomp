@@ -261,7 +261,7 @@ procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_257F(A0, A1, A2: Integer; var Obj: TOver23);
 procedure Proc23_25A8(Value: Integer; var Obj: TOver23);
 function Proc23_25CB(A0: POver23): LongInt;
-function Proc23_26A8(A0: POver23; A1: LongInt): LongInt;
+function Proc23_26A8(Value: LongInt; var Obj: TOver23): LongInt;
 procedure Proc23_2785(var Obj: TOver23);
 procedure Proc23_281C(var Obj: TOver23);
 procedure Proc23_2869(A0: Integer; var Obj: TOver23);
@@ -1170,15 +1170,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001726a8 }
-function Proc23_26A8(A0: POver23; A1: LongInt): LongInt;
+function Proc23_26A8(Value: LongInt; var Obj: TOver23): LongInt;
 var
   L1, L2, L3, L4, L5, P: LongInt;
 begin
-  L1 := A0^.F1C8;
-  L2 := A0^.F1C6;
-  P := A1;
+  L1 := Obj.F1C8;
+  L2 := Obj.F1C6;
+  P := Value;
   L4 := 16;
-  L5 := PArr176(A0^.F20E)^[A0^.F213].W6C - PArr176(A0^.F20E)^[A0^.F213].W68 + 1;
+  L5 := Integer(Obj.F20E^[Obj.F213, 13].W2) - Integer(Obj.F20E^[Obj.F213, 13].W0) + 1;
   L3 := ((P - L4) * (L2 - L1) + (L5 - L4) * L1) div (L5 - L4);
   Proc23_26A8 := L3;
 end;
