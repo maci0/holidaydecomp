@@ -167,6 +167,9 @@ type
   PThingQ = ^TThingQ;
   TCharWq = array[0..0] of Byte;
   PCharWq = ^TCharWq;
+  TNameMap6 = array[0..11] of ShortInt;
+const
+  NameMap6: TNameMap6 = (2, 0, 0, 1, 3, 4, 5, 10, 2, 6, 6, 0);
 function Proc6_0AF2(var Buf: PChar; Ch: Char): Byte;
 function Proc6_0CAF(S: PThree6; C1, C2, C3: Word): Byte;
 function Proc6_0EE7(A: LongInt): LongInt;
@@ -213,7 +216,7 @@ function Proc6_0397(P: PCur6): Byte;
 function Proc6_03AC(P: PCur6): Word;
 procedure Proc6_03C1(var F: File; var P: TCur6);
 procedure Proc6_0413(var F: File; var P: TCur6);
-procedure Proc6_0465(A0: Word);
+function Proc6_0465(N: Byte): String;
 function Proc6_04E3(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;
 procedure Proc6_0AD2(var P: PByte6);
 function Proc6_0B3D(var P: PByte6; N: Byte): Byte;
@@ -711,8 +714,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060465 }
-procedure Proc6_0465;
+function Proc6_0465(N: Byte): String;
+type
+  TNameSlots6 = array[0..7] of String[25];
+  PNameSlots6 = ^TNameSlots6;
 begin
+  if (N >= 2) and (N <> 7) and (N <= 11) then
+    if N <= 10 then
+      Proc6_0465 := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[NameMap6[N]]
+    else
+      Proc6_0465 := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[7];
 end;
 
 { ADDRESS: MAIN 0x000604e3 }

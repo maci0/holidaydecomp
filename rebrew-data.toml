@@ -71,3 +71,15 @@ kind = "STRING"
 note = "Native zero-length Pascal string prefix before Proc6_3C42. Function-local Byte0 is an equivalent empty caption; current candidate places it in DS rather than native CS, a documented placement gap. No byte verdict."
 updated_by = "data"
 updated_at = "2026-11-12T20:11:53+00:00"
+
+["MAIN.0x0022134c"]
+storage_kind = "literal"
+type = "TNameMap6"
+name = "NameMap6"
+size = 12
+section = ".data"
+file = "src/main/GFX.PAS"
+kind = "DATA"
+note = "Public canonical signed map, expanded native bytes020000010304050a02060600, used by GFX6:0465 and DATEN2:2493. Complete all-section read scan and DATEN body confirm read-only mapping; no duplicate literal owner. Existing encoded DATAVAL.Pair134A is a stale layout view, not this logical object; rebind DATEN to GFX.NameMap6 when its owner integrates the loader fix. No placement or byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:14:20+00:00"

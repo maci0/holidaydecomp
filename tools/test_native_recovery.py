@@ -124,6 +124,17 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual([(i, b) for i, b in enumerate(expected) if i not in excluded],
                          [(i, b) for i, b in enumerate(actual) if i not in excluded])
 
+    def test_name_lookup_preserves_native_string_result(self) -> None:
+        import decompile
+        native = _image()
+        body = list(decompile.engine().disasm(native.segments[6].at(0x0465, 92), 0))
+        self.assertEqual((body[2].mnemonic, body[2].op_str), ('cmp', 'byte ptr [bp + 6], 2'))
+        self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
+        self.assertEqual(sum(i.op_str == 'di, ptr [bp + 8]' for i in body), 2)
+        source = (ROOT / 'src/main/GFX.PAS').read_text()
+        self.assertIn('function Proc6_0465(N: Byte): String;', source.split('implementation', 1)[0])
+        self.assertNotIn('procedure Proc6_0465', source)
+
     def test_bitmap_handle_cache_preserves_native_far_return(self) -> None:
         import decompile
         native = _image()

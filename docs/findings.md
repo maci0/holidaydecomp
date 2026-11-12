@@ -1314,3 +1314,15 @@ The locked regenerate/build/NE comparison succeeds with differing files
 The earlier unresolved constructor edge is superseded by the logical
 relocation proof and the callee's own body. This is a behaviorally faithful
 candidate with explicit code/data placement gaps, not raw linked equality.
+
+## G05 restore signed name string lookup (2026-11-13)
+
+**Candidate:** GFX `6:0465`, complete 92-byte / 37-instruction
+body. The former procedure scaffold is a String function with one Byte at BP6, hidden result at BP8 and RETF2; no active Pascal callers require adjustment. The signed twelve-byte NameMap6 is a public canonical literal. Expanded data and the complete DATEN2:2493 reader prove both users, not the stale encoded DATAVAL.Pair134A view. Native TDUMMYFO7:1F69 allocates 0x11E bytes into DS65F8 at22C7, bounding eleven 26-byte String25 slots; this function uses slots0..7. Invalid inputs retain the native unassigned result. The exact map bytes and all78 non-call/non-address bytes agree. This supersedes the earlier name-table storage blocker; DATEN can bind this owner after its integration.
+`uv run --frozen python tools/byte_match.py --target 6:0x0465
+--source .scratch/g05-0465.pas --tag g05-0465b` measures 37/37
+instruction shapes, F1 1.00, 36/92 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/0465b-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/0465-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `f1375c33046bceb09d9c1d5404d2184dae5812cf4054caeb017b56ae3023d382`.
+This is a candidate body, not raw linked equality.
