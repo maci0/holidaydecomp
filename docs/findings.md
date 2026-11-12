@@ -674,3 +674,20 @@ and five far calls; both pointer cells are checked relative to G4C7E.
 Generated near exposure and ten-byte cleanup are checked separately.
 Rounded-bounds and ABI tests pass, as does the locked full build; NE
 comparison still reports whole-image mismatch. No managed verdict.
+
+## 2026-11-12: weighted bounds at 1:0DE9
+
+**Candidate, complete 184 bytes.** Preserve
+`(((Upper-Lower)*A0) + ((Lower*A0*A1) div 50)) div Upper`, then clamp
+0..100. The index is signed; intermediate LongInt evaluation order and
+the unguarded denominator are native behavior. The pointer cells share
+the proven Pad0D94 view used by 0EA1. Native chains resolve the seven
+calls to three System multiplications, two System divisions and the
+GFX Min/Max helpers already reviewed.
+
+Independent probe: 68/68 shapes, F1 1.00, zero raw occurrences. The
+applied-source check agrees over all 184 bytes except four DS operands
+and seven far calls, verifies Lower/Upper relative to G4C7E, and checks
+generated near exposure/ten-byte cleanup independently. Weighted-bounds
+and ABI tests pass. Locked full build succeeds with the expected NE
+mismatch. No raw placement claim or managed byte verdict.

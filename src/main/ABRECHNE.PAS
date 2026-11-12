@@ -405,8 +405,20 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010de9 }
-procedure Proc1_0DE9;
+function Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;
+type
+  TValues1 = array[0..0] of LongInt;
+  PValues1 = ^TValues1;
+  TBounds1 = packed record
+    Pad: array[0..$3B] of Byte;
+    Lower, Upper, PercentLower, PercentUpper: PValues1;
+  end;
+var
+  Bounds: TBounds1 absolute Pad0D94;
 begin
+  Proc1_0DE9 := Proc6_0F19(0, Proc6_0F53(100,
+    (((Bounds.Upper^[A2] - Bounds.Lower^[A2]) * A0)
+      + ((Bounds.Lower^[A2] * A0 * A1) div 50)) div Bounds.Upper^[A2]));
 end;
 {$F+}
 

@@ -1434,11 +1434,23 @@ end;""",
             'shape only: 82 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc1_0DE9(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc1_0DE9;
+            'function Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;',
+            """function Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;
+type
+  TValues1 = array[0..0] of LongInt;
+  PValues1 = ^TValues1;
+  TBounds1 = packed record
+    Pad: array[0..$3B] of Byte;
+    Lower, Upper, PercentLower, PercentUpper: PValues1;
+  end;
+var
+  Bounds: TBounds1 absolute Pad0D94;
 begin
+  Proc1_0DE9 := Proc6_0F19(0, Proc6_0F53(100,
+    (((Bounds.Upper^[A2] - Bounds.Lower^[A2]) * A0)
+      + ((Bounds.Lower^[A2] * A0 * A1) div 50)) div Bounds.Upper^[A2]));
 end;""",
-            'shape only: 68 instructions, 7 call(s), absolute address means it is not expressible, pops 5 word(s), near',
+            'native 1:0de9: signed index, clamp0..100 of (((Upper-Lower)*A0)+((Lower*A0*A1)div50))divUpper; preserve intermediate LongInt order and unguarded denominator; complete184-byte probe F1 1.00; all bytes outside four DS operands and seven far calls agree, both roots checked relative to G4C7E; native System arithmetic and GFX clamps resolved; generated near binding checked, near',
         ),
         (
             'function Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;',
