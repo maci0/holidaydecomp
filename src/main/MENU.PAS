@@ -334,9 +334,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00100e92 }
-procedure Proc16_0E92;
+procedure Proc16_0E92(A0: Pointer);
 begin
-  Far56CE(A0);
+  TForm(A0).Hide;
 end;
 
 { ADDRESS: MAIN 0x00100ea8 }

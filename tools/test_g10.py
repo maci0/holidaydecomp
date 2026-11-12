@@ -31,7 +31,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x21F9, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
-                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
+                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -48,6 +48,31 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_menu_hide_binds_actual_form_provider(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        declaration = 'procedure Proc16_0E92(A0: Pointer);'
+        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
+        source = ROOT/'.scratch/g10-menu-hide-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\nprocedure Run;\n'+declaration+
+                          '\nimplementation\n'+body+'\nprocedure Run;begin Proc16_0E92(nil);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-menu-hide-test','Run;','-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for path in probes:
+            built = decompile.Image(path)
+            wrappers = [(s,o) for s,o in self.body_matches(native,built,16,0xE92,17) if s==0]
+            self.assertEqual(len(wrappers),1)
+            segment,entry = wrappers[0]
+            fixups = read_segment_fixups(built.data,built.native.segment_records[segment],built.segments[segment].data)
+            target = fixups[entry+9]
+            self.assertEqual((target.source,target.flags&3),(3,0))
+            self.assertIn((target.target1-1,target.target2),self.body_matches(native,built,30,0x56CE,19))
+            self.assertEqual(built.segments[target.target1-1].data[target.target2+3:target.target2+5],bytes.fromhex('6a00'))
+            checked += 1
+        self.assertGreaterEqual(checked,2)
 
     def test_published_mouse_down_preserves_selection_drag_and_actual_repaint_target(self):
         from rebrew.formats.import_table import parse_imports

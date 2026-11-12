@@ -12985,11 +12985,11 @@ end;""",
         ),
         (
             'procedure Proc16_0E92(A0: Pointer);',
-            """procedure Proc16_0E92;
+            """procedure Proc16_0E92(A0: Pointer);
 begin
-  Far56CE(A0);
+  TForm(A0).Hide;
 end;""",
-            'hand-written: 17 bytes, 8 instructions, far retf 4 with one far-pointer parameter at bp+6: les di,[bp+6] then push es, push di, lcall 0x56ce, leave, retf 4 - the pointer is passed straight through to the callee with no other work, round 713 decode',
+            'native 16:0e92: actual Forms30:56ce Hide provider, replacing the local no-op56ce alias; complete17-byte wrapper and actual19-byte provider checked except their direct far-call operands; four-byte far argument cleanup, current-pointer pass-through literal',
         ),
         (
             'procedure Proc16_0EA8(A0, A1: Word);',

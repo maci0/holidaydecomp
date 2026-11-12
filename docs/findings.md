@@ -1520,3 +1520,13 @@ Whole build produces325,376 bytes (196,897 code,29,546 data), still NE
 unequal. CLI prologue selection reports626/S+ at F1 .85; the retained
 S-616 candidate has the complete explicit gap check above. No raw linked
 match or managed verdict is claimed.
+
+## 2026-11-13: menu hide wrapper at 16:0E92
+
+Replaced the local no-op alias with TForm.Hide. Native17-byte wrapper
+passes its far pointer unchanged and pops four argument bytes. Complete
+probe bodies agree outside the direct far-call operands; the wrapper's
+actual relocation resolves to the reviewed19-byte Forms30:56CE provider,
+including its literal false visibility argument. This distinguishes Hide
+from the similar Show wrapper without inventing a provider. Whole build
+succeeds with expected NE inequality. No raw linked match is claimed.
