@@ -214,7 +214,7 @@ procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 procedure Proc7_1EE0(A0: Pointer);
 procedure Proc7_1F69(A0, A1: Word);
-procedure Proc7_2302(A0, A1: Word);
+procedure Proc7_2302(A0: TForm);
 procedure Proc7_24D6(A0: ShortInt; var A1: TObj7);
 procedure Proc7_2742(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_27B4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -763,8 +763,40 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00072302 }
-procedure Proc7_2302;
+procedure Proc7_2302(A0: TForm);
+type
+  PFreeView7 = ^TFreeView7;
+  TFreeView7 = packed record
+    Pad0: array[0..$180] of Byte;
+    Buffers: array[0..6] of Pointer;
+    Pad19D: array[0..32] of Byte;
+    Bitmaps: array[0..8] of Graphics.TBitmap;
+  end;
+var
+  View: PFreeView7 absolute A0;
 begin
+  A0.Hide;
+  FreeMem(View^.Buffers[0], 255);
+  FreeMem(View^.Buffers[1], 306);
+  FreeMem(View^.Buffers[2], 2);
+  FreeMem(View^.Buffers[3], 2);
+  FreeMem(View^.Buffers[4], 8704);
+  FreeMem(View^.Buffers[5], 102);
+  FreeMem(View^.Buffers[6], 2560);
+  FreeMem(PPointer7(@MAP.Pad65E8[0])^, 520);
+  FreeMem(PPointer7(@MAP.Pad65E8[4])^, 387);
+  FreeMem(PPointer7(@MAP.Pad65E8[8])^, 72);
+  FreeMem(PPointer7(@MAP.Pad65E8[12])^, 120);
+  FreeMem(PPointer7(@MAP.Pad65E8[16])^, 286);
+  View^.Bitmaps[8].Free;
+  View^.Bitmaps[0].Free;
+  View^.Bitmaps[1].Free;
+  View^.Bitmaps[2].Free;
+  View^.Bitmaps[3].Free;
+  View^.Bitmaps[4].Free;
+  View^.Bitmaps[5].Free;
+  View^.Bitmaps[6].Free;
+  View^.Bitmaps[7].Free;
 end;
 
 {$F-}

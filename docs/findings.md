@@ -1909,3 +1909,29 @@ calls but one original-record lookup, full raw min/max58 providers and the
 unmasked signed conversion. Whole build succeeds and differs; all 58 focused
 checks pass. Shared region/getter control stubs establish ABI only, and the
 linked-record provider remains incomplete; no linked or stored EXACT claim.
+
+## 2026-11-13: infobox buffer and bitmap release 7:2302
+
+Native 7:0x2302 (374 bytes, same reference hash/profile) hides the form, frees
+seven instance buffers at +181..+199 with exact sizes 255/306/2/2/8704/102/2560,
+frees five shared buffers at 65E8..65F8 with sizes 520/387/72/120/286, then frees
+nine bitmap references in order eight followed by zero through seven. A TForm
+value receiver preserves the native four-byte Self ABI. A packed read-only
+minimum view covers the seven pointer fields and bitmap slots +1BE..+1DE;
+its 482-byte extent fits the native infobox instance. Shared pointers reuse
+MAP.Pad65E8, and no instance or global allocation is added. There are no current
+source callers requiring changes; future callers pass the form value.
+
+Hide's complete native nineteen-byte body and System.FreeMem's valid-return
+wrapper were already read. Complete System.TObject.Free at 33:20C4 (27 bytes)
+tests the instance for nil and calls its virtual destructor at VMT -4, with
+retf4, establishing the bitmap release operation without interpreting raw
+DGROUP VMT data.
+
+The isolated control measures 108/108 instructions, F1 1.00 and 374 bytes,
+no raw occurrence. `.scratch/check2302.py` verifies every non-address byte,
+ten consistent pointer halves/family spacing, all twenty-two call bindings,
+all instance offsets/sizes and bitmap order, plus Hide19 and FreeMem26 outside
+calls and complete raw TObject.Free27. Whole build succeeds and differs;
+all 58 focused checks pass. Constructor/caller recovery still governs actual
+runtime ownership setup; no linked or stored EXACT claim is made.

@@ -364,3 +364,13 @@ preceding filename body agrees raw. Hardware volume conversion is division
 by 655, verified against the native arithmetic helper. Builds and all 58
 focused checks pass; device APIs were not executed. Main-image imports remain
 225/241 with no extras because startup is not yet retained by a genuine caller.
+
+## 2026-11-13 - recover bounded walks and resource cleanup
+
+Recovered two bounded actor-coordinate walks (355/365 bytes), actor cleanup
+(358 bytes) and infobox cleanup (374 bytes). The walks and infobox isolated
+bodies agree outside addresses; actor cleanup retains four bytes of equivalent
+ADD encoding differences in its required ABI bridges. Native allocator and
+callee reads establish array extents, pointer results, cursor destruction and
+object-release order. Builds and all 58 focused checks pass. Shared stubs and
+unrecovered genuine callers still limit integration; no linked verdict claimed.
