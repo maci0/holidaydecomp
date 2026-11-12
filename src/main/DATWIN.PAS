@@ -164,7 +164,7 @@ procedure Proc4_0697(var A0: TState4);
 procedure Proc4_06F1(var A0: TState4);
 procedure Proc4_074D(var A0: TState4);
 procedure Proc4_0787(A0, A1: Integer; A2: Pointer);
-procedure Proc4_07DC(A0, A1: Word; A2: Pointer);
+procedure Proc4_07DC(A0, A1: Integer; var A2: TState4);
 procedure Proc4_0A55(A0, A1, A2, A3: Integer; A4: Pointer);
 procedure Proc4_0B0F(A0, A1, A2: Word; var A3: TState4);
 function Proc4_0B38(var A0: TState4): LongInt;
@@ -477,8 +477,44 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000407dc }
-procedure Proc4_07DC;
+procedure Proc4_07DC(A0, A1: Integer; var A2: TState4);
 begin
+  ANIM.Proc17_6C8B;
+  case DataVal.Pred7c of
+    0: begin
+      A2.W408 := A2.W408 + A0;
+      A2.W40A := A2.W40A + A1;
+      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1C4), A2.W1C2));
+      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1BE), A2.W1BC));
+      Proc4_0697(A2);
+      DARSTELL.Proc10_0144(A0, A1);
+    end;
+    1: begin
+      A2.W408 := A2.W408 - A1;
+      A2.W40A := A2.W40A + A0;
+      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1BE), A2.W1BC));
+      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1C4), A2.W1C2));
+      Proc4_0697(A2);
+      DARSTELL.Proc10_0144(-A1, A0);
+    end;
+    2: begin
+      A2.W408 := A2.W408 - A0;
+      A2.W40A := A2.W40A - A1;
+      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1C4), A2.W1C2));
+      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1BE), A2.W1BC));
+      Proc4_0697(A2);
+      DARSTELL.Proc10_0144(-A0, -A1);
+    end;
+    3: begin
+      A2.W408 := A2.W408 + A1;
+      A2.W40A := A2.W40A - A0;
+      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1BE), A2.W1BC));
+      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1C4), A2.W1C2));
+      Proc4_0697(A2);
+      DARSTELL.Proc10_0144(A1, -A0);
+    end;
+  end;
+  ANIM.Proc17_7FB1;
 end;
 
 { ADDRESS: MAIN 0x00040a55 }
@@ -567,7 +603,7 @@ begin
   A1.W1C0 := T;
   Proc4_0BF4(A1);
   Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-  Proc4_07DC(0, Diff, @A1);
+  Proc4_07DC(0, Diff, A1);
   Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
   Far22C6(PObj18C(MAP.G723A)^.F18C^);
 end;
@@ -690,7 +726,7 @@ begin
   A1.W1C6 := T;
   Proc4_137C(A1);
   Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-  Proc4_07DC(Diff, 0, @A1);
+  Proc4_07DC(Diff, 0, A1);
   Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
   Far22C6(PObj18C(MAP.G723A)^.F18C^);
 end;
@@ -1006,7 +1042,7 @@ begin
     if PState2D4C(Receiver)^.B407 = 0 then
     begin
       UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-      Proc4_07DC(A0, A1, @Receiver^);
+      Proc4_07DC(A0, A1, PState2D4C(Receiver)^);
       UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
       TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
       Proc4_05A7(@Receiver^);

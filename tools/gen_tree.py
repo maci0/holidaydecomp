@@ -2806,13 +2806,7 @@ begin
 end;""",
             'hand-written: signed origin update and overview brackets; physical eight-byte arguments; isolated 85B, 31/31 instruction shapes, 51/85 raw bytes, remaining differences only DS and direct-call operands; complete six callee bodies reviewed, no raw match claimed',
         ),
-        (
-            'procedure Proc4_07DC(A0, A1: Word; A2: Pointer);',
-            """procedure Proc4_07DC;
-begin
-end;""",
-            'shape only: 234 instructions, 26 call(s), absolute address means it is not expressible, pops 4 word(s)',
-        ),
+        ('procedure Proc4_07DC(A0, A1: Integer; var A2: TState4);', 'procedure Proc4_07DC(A0, A1: Integer; var A2: TState4);\nbegin\n  ANIM.Proc17_6C8B;\n  case DataVal.Pred7c of\n    0: begin\n      A2.W408 := A2.W408 + A0;\n      A2.W40A := A2.W40A + A1;\n      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1C4), A2.W1C2));\n      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1BE), A2.W1BC));\n      Proc4_0697(A2);\n      DARSTELL.Proc10_0144(A0, A1);\n    end;\n    1: begin\n      A2.W408 := A2.W408 - A1;\n      A2.W40A := A2.W40A + A0;\n      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1BE), A2.W1BC));\n      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1C4), A2.W1C2));\n      Proc4_0697(A2);\n      DARSTELL.Proc10_0144(-A1, A0);\n    end;\n    2: begin\n      A2.W408 := A2.W408 - A0;\n      A2.W40A := A2.W40A - A1;\n      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1C4), A2.W1C2));\n      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1BE), A2.W1BC));\n      Proc4_0697(A2);\n      DARSTELL.Proc10_0144(-A0, -A1);\n    end;\n    3: begin\n      A2.W408 := A2.W408 + A1;\n      A2.W40A := A2.W40A - A0;\n      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1BE), A2.W1BC));\n      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1C4), A2.W1C2));\n      Proc4_0697(A2);\n      DARSTELL.Proc10_0144(A1, -A0);\n    end;\n  end;\n  ANIM.Proc17_7FB1;\nend;', 'hand-written: four signed orientation transforms and clamps, origin recalculation, actual map shift and reserved-animation reset/redraw; var state keeps eight physical argument bytes; isolated 633B, 234/234 shapes, 527/633 raw bytes, only mode DS and direct-call operands differ; no raw match claimed'),
         ('procedure Proc4_0A55(A0, A1, A2, A3: Integer; A4: Pointer);', 'procedure Proc4_0A55(A0, A1, A2, A3: Integer; A4: Pointer);\ntype\n  PState0A55 = ^TState4;\n  PPointer0A55 = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Left := A0;\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Top := A1;\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Width := A2;\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Height := A3;\n  Src := Graphics.TBitmap(PPointer0A55(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n  Dest := TImage(PState0A55(A4)^.Ptr188).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, 0, TImage(PState0A55(A4)^.Ptr188).Width,\n    TImage(PState0A55(A4)^.Ptr188).Height, Src, 0, 0, $00CC0020);\nend;', 'hand-written: vertical scrollbar geometry and background capture; isolated 186B, 63/63 instruction shapes, DS/call-only differences; no raw match claimed'),
         (
             'procedure Proc4_0B0F(A0, A1, A2: Word; var A3: TState4);',
@@ -2845,24 +2839,7 @@ end;""",
         ('procedure Proc4_0C8B(A0: Pointer);', 'procedure Proc4_0C8B(A0: Pointer);\ntype\n  PState0C8B = ^TState4;\n  PPointer0C8B = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer0C8B(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n  Dest := TImage(PState0C8B(A0)^.Ptr188).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, Integer(Proc4_0B38(PState0C8B(A0)^)), 16, 20,\n    Src, 0, Integer(Proc4_0B38(PState0C8B(A0)^)), $00CC0020);\nend;', 'hand-written: existing bitmap/image canvases and GDI BitBlt; complete 0B38 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, only DS and direct calls differ; no raw match claimed'),
         (
             'procedure Proc4_0CF7(A0: Integer; var A1: TState4);',
-            """procedure Proc4_0CF7;
-var
-  T, Diff: Integer;
-begin
-  T := A1.W1C0 + A0;
-  if T < A1.W1BE then
-    T := A1.W1BE
-  else if T > A1.W1BC then
-    T := A1.W1BC;
-  Diff := T - A1.W1C0;
-  Proc4_0C8B(@A1);
-  A1.W1C0 := T;
-  Proc4_0BF4(A1);
-  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-  Proc4_07DC(0, Diff, @A1);
-  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
-  Far22C6(PObj18C(MAP.G723A)^.F18C^);
-end;""",
+            'procedure Proc4_0CF7;\nvar\n  T, Diff: Integer;\nbegin\n  T := A1.W1C0 + A0;\n  if T < A1.W1BE then\n    T := A1.W1BE\n  else if T > A1.W1BC then\n    T := A1.W1BC;\n  Diff := T - A1.W1C0;\n  Proc4_0C8B(@A1);\n  A1.W1C0 := T;\n  Proc4_0BF4(A1);\n  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n  Proc4_07DC(0, Diff, A1);\n  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n  Far22C6(PObj18C(MAP.G723A)^.F18C^);\nend;',
             'hand-written: the clamped ratio tail (51 instructions, FAR enter 4, retf 6 = A0 Word at bp+0xa plus var TState4 A1 at bp+6, round 45 decode): T := A1.W1C0 + A0, clamped up to W1BE and down to W1BC with the else-if chain (the false arm of the first test jumps to the else test and the true arm jumps past it), Diff := T - A1.W1C0, then Proc4_0C8B(@A1), A1.W1C0 := T, Proc4_0BF4(A1), Proc23_1485(MAP.G71F2[18]), Proc4_07DC(0, Diff, A1), Proc23_1349(MAP.G71F2[18]) and Far22C6(PObj18C(MAP.G71F2[18])^.F18C^). T and Diff are Integer: both clamps branch signed (jge/jle) while the + A0 stays a 16-bit add ax with no widening. MAP.G71F2 sits at 0x71f2 in the current image (disp_scan finds four sites on it), so cell 18 is the original 0x723a. Apply with the seg7-8 Far22C6 var-formal patch: the last call needs the deref form, and against the Pointer formal it would push the raw pair instead of les',
         ),
         (
@@ -2938,24 +2915,7 @@ end;""",
         ('procedure Proc4_1413(A0: Pointer);', 'procedure Proc4_1413(A0: Pointer);\ntype\n  PState1413 = ^TState4;\n  PPointer1413 = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer1413(@MAP.Pad5FE4[$3A])^).Canvas.Handle;\n  Dest := TImage(PState1413(A0)^.Ptr18C).Canvas.Handle;\n  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(PState1413(A0)^)), 0, 20, 16,\n    Src, Integer(Proc4_12C0(PState1413(A0)^)), 0, $00CC0020);\nend;', 'hand-written: horizontal scrollbar background; complete 12C0 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, differences only DS/calls; no raw match claimed'),
         (
             'procedure Proc4_147F(A0: Integer; var A1: TState4);',
-            """procedure Proc4_147F;
-var
-  T, Diff: Integer;
-begin
-  T := A1.W1C6 + A0;
-  if T < A1.W1C4 then
-    T := A1.W1C4
-  else if T > A1.W1C2 then
-    T := A1.W1C2;
-  Diff := T - A1.W1C6;
-  Proc4_1413(@A1);
-  A1.W1C6 := T;
-  Proc4_137C(A1);
-  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-  Proc4_07DC(Diff, 0, @A1);
-  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
-  Far22C6(PObj18C(MAP.G723A)^.F18C^);
-end;""",
+            'procedure Proc4_147F;\nvar\n  T, Diff: Integer;\nbegin\n  T := A1.W1C6 + A0;\n  if T < A1.W1C4 then\n    T := A1.W1C4\n  else if T > A1.W1C2 then\n    T := A1.W1C2;\n  Diff := T - A1.W1C6;\n  Proc4_1413(@A1);\n  A1.W1C6 := T;\n  Proc4_137C(A1);\n  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n  Proc4_07DC(Diff, 0, A1);\n  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n  Far22C6(PObj18C(MAP.G723A)^.F18C^);\nend;',
             'hand-written: the twin of 0cf7 (51 instructions, FAR enter 4, retf 6, round 45 decode): same clamped ratio with W1C6 as the base field and W1C4/W1C2 as the clamps, callees in the matching places - Proc4_1413(@A1), A1.W1C6 := T, Proc4_137C(A1), Proc23_1485, Proc4_07DC(Diff, 0, A1) with the two literal arguments swapped against 0cf7, Proc23_1349 and Far22C6(PObj18C(MAP.G71F2[18])^.F18C^). Same Integer clamp evidence, same Far22C6 gate',
         ),
         (
@@ -3285,26 +3245,7 @@ end;""",
         ),
         (
             'procedure Proc4_2D4C(A0, A1, A2: Word);',
-            """procedure Proc4_2D4C(A0, A1, A2: Word);
-type
-  TParent2D4C = packed record
-    Header: array[0..5] of Byte;
-    Receiver: Pointer;
-  end;
-  PParent2D4C = ^TParent2D4C;
-  PState2D4C = ^TState4;
-begin
-  { shortcut: explicit borrowed SS frame; nest this helper when its keyboard parent is recovered. }
-  with PParent2D4C(Ptr(SSeg, A2))^ do
-    if PState2D4C(Receiver)^.B407 = 0 then
-    begin
-      UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-      Proc4_07DC(A0, A1, @Receiver^);
-      UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
-      TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
-      Proc4_05A7(@Receiver^);
-    end;
-end;""",
+            'procedure Proc4_2D4C(A0, A1, A2: Word);\ntype\n  TParent2D4C = packed record\n    Header: array[0..5] of Byte;\n    Receiver: Pointer;\n  end;\n  PParent2D4C = ^TParent2D4C;\n  PState2D4C = ^TState4;\nbegin\n  { shortcut: explicit borrowed SS frame; nest this helper when its keyboard parent is recovered. }\n  with PParent2D4C(Ptr(SSeg, A2))^ do\n    if PState2D4C(Receiver)^.B407 = 0 then\n    begin\n      UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n      Proc4_07DC(A0, A1, PState2D4C(Receiver)^);\n      UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n      TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n      Proc4_05A7(@Receiver^);\n    end;\nend;',
             'shape only: 33 instructions, 5 call(s), caller frame means it is not expressible, pops 3 word(s), near',
         ),
         (

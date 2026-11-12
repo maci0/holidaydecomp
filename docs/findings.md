@@ -1840,3 +1840,32 @@ strict comparison permits DS and proven direct near/far call operands
 only (`7fb1-identity.json`). Locked build/NE comparison and 51 recovered-
 form checks pass before commit. No raw caller verdict or live redraw
 claimed; the larger 17:7A14 population body still needs reconstruction.
+
+## 2026-11-13 - DATWIN 4:07DC oriented map movement
+
+Recovered all four signed coordinate transforms, orientation-specific
+bounds, native max-then-min clamp calls, origin recomputation and map
+shift. Reset reserved animation kinds before the case and run the actual
+animation redraw afterwards, including unsupported orientation values.
+Complete ANIM 6C8B (47B), ANIM 7FB1 (181B), DARSTELL 0144 (1562B), local
+0697 and the max/min bodies establish all six callee identities and the
+physical eight-byte argument contract. The two ANIM dependencies were
+repaired separately before this caller; DARSTELL's source body remains
+outside this lane and incomplete.
+
+Use two Integers plus var TState4. Source-wide review found only three
+callers, all in DATWIN; update their record-address expressions together.
+The two live scrollbar callers are checked against the preceding full
+image with all non-address bytes preserved and their new call targets
+resolved to this complete 633B body. The keyboard helper is currently
+unlinked because its parent is still empty; an isolated before/after
+probe checks that caller separately, retaining its existing 109B/38
+instructions and explicit SS-frame limitation.
+
+Probe `.scratch/07dc/PROGRAM.DPR`: 633B, 234/234 shapes, 527/633 raw
+bytes; only the mode DS displacement and direct-call operands differ
+(`07dc-identity.json`). Caller receipts: `07dc-callers-after.json` and
+`07dc-parent-identity.json`. Locked full build/NE comparison, caller checks
+and 51 recovered-form tests pass before commit. No raw verdict or live
+scrolling claimed; map shift and population implementations still limit
+end-to-end behavior.

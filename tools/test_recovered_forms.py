@@ -189,7 +189,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "procedure Proc4_2D4C(A0, A1, A2: Word);")
         self.assertIn("with PParent2D4C(Ptr(SSeg, A2))^ do", body)
         self.assertIn("if PState2D4C(Receiver)^.B407 = 0 then", body)
-        self.assertIn("Proc4_07DC(A0, A1, @Receiver^);", body)
+        self.assertIn("Proc4_07DC(A0, A1, PState2D4C(Receiver)^);", body)
         self.assertIn("Proc4_05A7(@Receiver^);", body)
         self.assertNotIn("MAP.P6532", body)
 

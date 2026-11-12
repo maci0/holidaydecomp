@@ -406,3 +406,7 @@ Corrected Proc17_6C8B from byte18 to the evidenced kind byte17, reusing the exis
 ## 2026-11-13 - animation redraw refreshes
 
 Bound both Proc17_7FB1 refreshes to the actual inherited VCL method and removed the unused empty placeholders. Probe: 181B, 53/53 shapes, 111/181 raw bytes, DS/call operands only; both complete 19-byte Refresh providers are raw-identical. Locked build and 51 recovered-form checks pass. Live redraw and remaining population logic remain unverified.
+
+## 2026-11-13 - oriented map movement
+
+Recovered Proc4_07DC's four signed transforms, clamping, origin update and actual animation/map dispatch. Native var-record ABI preserves eight argument bytes; all three owned callers were updated and checked, two in the linked image and the currently unlinked keyboard helper in an isolated probe. Body: 633B, 234/234 shapes, 527/633 raw bytes, mode/call operands only. Locked build and 51 recovered-form checks pass; external map shift, population and live scrolling remain unverified.
