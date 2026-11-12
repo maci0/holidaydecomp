@@ -69,10 +69,10 @@ def rows() -> list[dict]:
     result = []
     for native in inventory:
         va = int(native["va"])
-        identity = {
-            "kind": "LIBRARY" if current.get(("MAIN", va), {}).get("kind") == "LIBRARY" else "FUNCTION",
-            "name": native["name"],
-        }
+        identity = {"kind": "FUNCTION", "name": native["name"]}
+        library = current.get(("MAIN", va), {})
+        if library.get("kind") == "LIBRARY":
+            identity.update(kind="LIBRARY", name=library.get("name", native["name"]))
         fields = {"size": int(native["size"]), "note": "No reconstructed definition bound."}
         if va in bindings:
             file, symbol, state = bindings[va]

@@ -23,12 +23,13 @@ class TestProject(unittest.TestCase):
         original.is_file.return_value = False
         inventory = [{"va": va, "size": 5, "name": f"func_{va}"} for va in (1, 2)]
         with mock.patch.object(gen_rebrew_functions, "load_metadata", return_value={
-            ("MAIN", 1): {"kind": "LIBRARY"}
+            ("MAIN", 1): {"kind": "LIBRARY", "name": "StockHelper"}
         }), mock.patch.object(gen_rebrew_functions.gen_tree, "generated_units", return_value=[]), \
                 mock.patch.object(gen_rebrew_functions.gen_tree, "ORIGINAL", original), \
                 mock.patch.object(Path, "read_text", return_value=json.dumps(inventory)):
             rows = gen_rebrew_functions.rows()
         self.assertEqual([row["identity"]["kind"] for row in rows], ["LIBRARY", "FUNCTION"])
+        self.assertEqual(rows[0]["identity"]["name"], "StockHelper")
 
     def test_cleanup_preserves_reconstructed_source(self):
         with tempfile.TemporaryDirectory() as tmp:
