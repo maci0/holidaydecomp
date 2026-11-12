@@ -2439,10 +2439,8 @@ end;""",
         ),
         (
             'procedure Proc3_367E;',
-            """procedure Proc3_367E;
-begin
-end;""",
-            'shape only: 107 instructions, 10 call(s), absolute address means it is not expressible',
+            'procedure Proc3_367E;\ntype\n  TSongView3 = packed record\n    Prefix: array[0..$1D5] of Byte;\n    Names: array[0..6] of string[12];\n  end;\n  TMusicState3 = packed record\n    Prefix: array[0..7] of Byte;\n    Flags: array[0..6] of Byte;\n    Pad0F: Byte;\n    Index: Integer;\n    Position: LongInt;\n  end;\n  TMusicPath3 = packed record\n    Prefix: array[0..$79] of Byte;\n    Root: string[144];\n  end;\nvar\n  Initial: Integer;\n  Songs: TSongView3 absolute DataVal.Data3000;\n  State: TMusicState3 absolute MAP.Pad1751;\n  Path: TMusicPath3 absolute MAP.Pad4E8C;\nbegin\n  if DataVal.Pair005A[1] <> 0 then\n  begin\n    if THintergrund(MAP.P6456).MusikMediaPlayer.Position = State.Position then\n    begin\n      Initial := State.Index;\n      Inc(State.Index);\n      if State.Index > 6 then State.Index := 0;\n      while (State.Flags[State.Index] = 0) and (Initial <> State.Index) do\n      begin\n        Inc(State.Index);\n        if State.Index > 6 then State.Index := 0;\n      end;\n      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then\n        THintergrund(MAP.P6456).MusikMediaPlayer.Stop;\n      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then\n        THintergrund(MAP.P6456).MusikMediaPlayer.Eject;\n      THintergrund(MAP.P6456).MusikMediaPlayer.Close;\n      THintergrund(MAP.P6456).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];\n      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then\n        THintergrund(MAP.P6456).MusikMediaPlayer.Open;\n      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then\n        THintergrund(MAP.P6456).MusikMediaPlayer.Play;\n    end;\n    State.Position := THintergrund(MAP.P6456).MusikMediaPlayer.Position;\n  end;\nend;',
+            'candidate: native3:367E complete352 bytes; active gate, saved-position equality, signed cyclic seven-song search and exact per-operation error guards with unconditional Close; existing logical name/path/state views,102h frame, no new owner or raw identity claim',
         ),
         (
             'procedure Proc3_37DE;',

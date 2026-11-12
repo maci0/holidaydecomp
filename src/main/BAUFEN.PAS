@@ -832,7 +832,53 @@ end;
 
 { ADDRESS: MAIN 0x0003367e }
 procedure Proc3_367E;
+type
+  TSongView3 = packed record
+    Prefix: array[0..$1D5] of Byte;
+    Names: array[0..6] of string[12];
+  end;
+  TMusicState3 = packed record
+    Prefix: array[0..7] of Byte;
+    Flags: array[0..6] of Byte;
+    Pad0F: Byte;
+    Index: Integer;
+    Position: LongInt;
+  end;
+  TMusicPath3 = packed record
+    Prefix: array[0..$79] of Byte;
+    Root: string[144];
+  end;
+var
+  Initial: Integer;
+  Songs: TSongView3 absolute DataVal.Data3000;
+  State: TMusicState3 absolute MAP.Pad1751;
+  Path: TMusicPath3 absolute MAP.Pad4E8C;
 begin
+  if DataVal.Pair005A[1] <> 0 then
+  begin
+    if THintergrund(MAP.P6456).MusikMediaPlayer.Position = State.Position then
+    begin
+      Initial := State.Index;
+      Inc(State.Index);
+      if State.Index > 6 then State.Index := 0;
+      while (State.Flags[State.Index] = 0) and (Initial <> State.Index) do
+      begin
+        Inc(State.Index);
+        if State.Index > 6 then State.Index := 0;
+      end;
+      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
+      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.P6456).MusikMediaPlayer.Eject;
+      THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+      THintergrund(MAP.P6456).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
+      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.P6456).MusikMediaPlayer.Play;
+    end;
+    State.Position := THintergrund(MAP.P6456).MusikMediaPlayer.Position;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000337de }

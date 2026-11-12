@@ -296,3 +296,14 @@ Recovered BAUFEN 3850 using the existing logical song/path/state owners
 query order and invalid-direction deletion. Full builds and dedicated
 complete-body/operand regressions pass. These reuse DataVal initialized
 storage and remain candidates without raw linked or runtime claims.
+
+## 2026-11-13: map dragging, list population and music cycling
+
+Recovered bound overview MapBildMouseMove (206/250 non-binding bytes),
+retargeting its actual 1349/1485 providers to logical DataVal geometry
+(236/316 and 103/127), and retired the duplicate free callback/zero
+geometry allocation. Recovered BAUFEN 1a43 list population (267/283),
+checking all twelve CS entries and the real row renderer. Native 7f00
+allocation establishes 127 names. Recovered 367e music cycling (252/352)
+on the shared song/state/path views. Builds and native regressions pass;
+independent shapes agree fully, without raw linked or runtime claims.

@@ -2786,3 +2786,26 @@ shape receipt: `.scratch/1a43-recovery-byte-match.log`; other receipts:
 `.scratch/list-name-bank-writers.txt`, `.scratch/list-name-allocation.txt`.
 This supersedes the row-limit blocker. Raw linked identity and runtime
 list rendering remain unverified.
+
+## Cyclic music progression on the shared logical bank, 2026-11-13
+
+**Reproduced:** native `3:0x367e`, 352 bytes, gates on the active byte,
+compares live position to saved position, cycles the signed song index
+through seven entries, skips disabled entries until returning to the
+initial index, then uses the native error guards around Stop/Eject and
+Open/Play. Close remains unconditional. Saved position is refreshed even
+when no song change occurs. The Integer initial-index local and implicit
+string temporary preserve the 102h frame.
+
+All 252 bytes outside one hundred call/data operand bytes agree. The
+shared music regression checks all native identities and requires every
+repeated identity, including Position and the operations shared with
+3850, to resolve to one consistent compiled provider. Every state, flag,
+path and filename-bank operand is tied to independent declaration probes;
+the complete existing 1024-byte filename backing is still checked. No
+owner or storage is added. Full build, combined regression (1.596s), Ruff
+and independent byte_match pass (107/107 agreeing shapes, F1 1.00, zero
+raw occurrences). Receipts: `.scratch/367e-recovery-build.log`,
+`.scratch/367e-recovery-test.log`, `.scratch/367e-recovery-byte-match.log`.
+This supersedes the 367e filename-owner blocker. Raw linked identity and
+audio-device execution remain unverified.
