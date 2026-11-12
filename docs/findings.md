@@ -292,3 +292,25 @@ Setter probe (`15:0x0172`, `setter-probe.pas`, tag `g09-0172`): 12/12
 instructions, F1 1.00, 21/31 raw prefix, zero raw matches. Exactly the four
 `$6F8C/$6F8E` displacement bytes are excluded in the stricter check; all
 remaining 27 bytes agree. Whole build and the six focused tests pass.
+
+### SEG15 two-period sine calculation
+
+Native `15:$0692..$075F` takes a LongInt and returns a Byte. Its code
+segment constants at `$0686/$068A/$068E` are Single values `90/127/37`.
+The runtime callees were inspected: `$055F` divides the x87 stack values,
+`$0EE8->$0F2E` is the sine path (zero input stays zero; the cosine entry
+uses mode two and returns one), and `$0EA0` applies `frndint/fistp` to
+produce a LongInt. The expression is
+`Round(Sin(Input/Period1)*90 + 127 + Sin(Input/Period2)*37)`, narrowed to Byte.
+Both periods are signed Integer words at `$6FB0/$6FB2`, converted through
+six-byte Real locals. Their declaration order and the LongInt rounding
+slot are preserved; no host floating-point approximation replaces them.
+
+Probe target `15:0x0692`, `wave-probe.pas`, tag `g09-0692` matches 67/67
+instructions with the complete 54-byte frame: F1 1.00, 11/205 raw prefix,
+zero raw matches. A strict byte assertion includes every stack displacement,
+precision instruction and cleanup operand: all 147 bytes outside the
+observed absolute data/constant addresses and 12 far-call operands agree.
+The actual whole program builds, and all six focused tests pass. Native
+floating-point exception and rounding behavior remains delegated to the
+same compiler/runtime; no broad semantic claim over invalid periods is made.

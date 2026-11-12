@@ -21,7 +21,7 @@ function Proc15_057A(A0: Byte): LongInt;
 function Proc15_05A0(A0: Byte): LongInt;
 procedure Proc15_05C6(A0, A1, A2: Word);
 procedure Proc15_061B(A0, A1, A2: Word);
-procedure Proc15_0692(A0, A1: Word);
+function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_075F;
 procedure Proc15_0780(A0: Pointer);
 procedure Proc15_09F6(A0, A1: Word);
@@ -140,8 +140,23 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f0692 }
-procedure Proc15_0692;
+function Proc15_0692(A0: LongInt): Byte;
+type
+  TRanges = packed record
+    Opaque: array[0..$7F] of Byte;
+    A: Integer;
+    B: Integer;
+  end;
+var
+  Ranges: TRanges absolute MAP.Pad6F30;
+  Period1, Period2, Input: Real;
+  Value: LongInt;
 begin
+  Input := A0;
+  Period1 := Ranges.A;
+  Period2 := Ranges.B;
+  Value := Round(Sin(Input / Period1) * 90 + 127 + Sin(Input / Period2) * 37);
+  Proc15_0692 := Value;
 end;
 
 { ADDRESS: MAIN 0x000f075f }

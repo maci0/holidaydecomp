@@ -11622,11 +11622,26 @@ end;""",
             'shape only: 44 instructions, 4 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc15_0692(A0, A1: Word);',
-            """procedure Proc15_0692;
+            'function Proc15_0692(A0: LongInt): Byte;',
+            """function Proc15_0692(A0: LongInt): Byte;
+type
+  TRanges = packed record
+    Opaque: array[0..$7F] of Byte;
+    A: Integer;
+    B: Integer;
+  end;
+var
+  Ranges: TRanges absolute MAP.Pad6F30;
+  Period1, Period2, Input: Real;
+  Value: LongInt;
 begin
+  Input := A0;
+  Period1 := Ranges.A;
+  Period2 := Ranges.B;
+  Value := Round(Sin(Input / Period1) * 90 + 127 + Sin(Input / Period2) * 37);
+  Proc15_0692 := Value;
 end;""",
-            'shape only: 67 instructions, 12 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'candidate: Byte projection of Round(Sin(N/Real($6FB0))*90+127+Sin(N/Real($6FB2))*37); signed Integer periods, Real temporaries and LongInt rounded result preserve native precision and truncation',
         ),
         (
             'procedure Proc15_075F;',
