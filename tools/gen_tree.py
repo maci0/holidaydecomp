@@ -2515,10 +2515,8 @@ end;""",
         ),
         (
             'procedure Proc3_3814;',
-            """procedure Proc3_3814;
-begin
-end;""",
-            'shape only: 21 instructions, 3 call(s), absolute address means it is not expressible',
+            'procedure Proc3_3814;\nbegin\n  if DataVal.Pair005A[1] <> 0 then begin\n    THintergrund(MAP.P6456).MusikMediaPlayer.Stop;\n    THintergrund(MAP.P6456).MusikMediaPlayer.Eject;\n    THintergrund(MAP.P6456).MusikMediaPlayer.Close;\n  end;\nend;',
+            'native 3:3814: Pair005A[1] gate, P6456+188 player Stop/Eject/Close; complete native25:1ee2/28b5/1b18 bodies read; gate retained, complete60-byte extent',
         ),
         (
             'procedure Proc3_3850;',

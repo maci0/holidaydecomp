@@ -373,6 +373,11 @@ end;
 { ADDRESS: MAIN 0x00033814 }
 procedure Proc3_3814;
 begin
+  if DataVal.Pair005A[1] <> 0 then begin
+    THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
+    THintergrund(MAP.P6456).MusikMediaPlayer.Eject;
+    THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00033850 }

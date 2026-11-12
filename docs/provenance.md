@@ -166,3 +166,7 @@ Recovered the bound overview vertical drag callback, preserving all 120 bytes ou
 ## 2026-11-12 - build-menu reset, refresh and cursor wrappers
 
 Recovered 3:399a with all 19 non-global bytes preserved, 3:29f7 with all 24 non-call bytes preserved, and cursor wrappers 3:3d8d/3dad with all 26/35 non-call bytes preserved. Read their complete immediate callees, resolved USER ordinal 17 through import chains, and corrected the private near helper's eight-byte ABI. The cursor fixture initially exported that helper and produced a far call; keeping it private makes the strict regression pass. All combined checks and full builds pass. The complete 134-test suite after hit/reset retains exactly eight baseline failures and one skip; separate lint, metadata, forms and docs checks pass. Raw application equality and shared helper bodies remain unverified.
+
+## 2026-11-12 - native empty callbacks, reset, text and media helpers
+
+Verified both native seven-byte empty callbacks without adding behavior. Recovered the 54-byte state reset using a local view of existing storage, the two 45-byte text forwarders using the initializer/destructor's full 2,560-byte string-table extent, and the 49/60-byte gated media helpers using the existing background form. Complete-body comparisons pass outside only explicit call/global operands; actual Stop/Eject/Close callees agree outside their nested calls. Combined generated-body checks and full builds pass. No raw linked placement, native caller-provider fixup resolution for media edges, or unrecovered shared helper body was claimed.

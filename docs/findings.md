@@ -693,3 +693,22 @@ Reference hash is unchanged. Native caller fixups do not independently settle
 these two provider edges in the current resolver; complete callee comparison
 supports the API identification, without final linked-provider/placement or
 nested-runtime-call claims.
+
+## Gated background media eject, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `3:0x3814`, 60
+bytes, gates on Pair005A[1], calls Stop, Eject and Close on P6456+188,
+and leaves the gate unchanged. It reuses THintergrund.MusikMediaPlayer.
+The full Eject candidate at unique native entry 25:28b5 (246 bytes) was
+read alongside Stop/Close; its command is 80d with flag 100 and a +1a2
+capability check. The actual compiled Eject callee agrees on all 234 bytes
+outside three nested far-call operands. Stop/Close retain the preceding
+196/236-byte callee comparisons.
+
+All 40 wrapper bytes outside three call operands and four global
+displacements agree, with repeated global references consistent. No player
+field, capability, gate, branch or cleanup bytes were excluded. The combined
+actual generated-body regression passes (2.271s); full build passes.
+Receipts: `.scratch/3814-generated-test.log`, `.scratch/3814-build.log`.
+Reference hash is unchanged. Native caller-provider fixups, nested runtime
+providers and final application placement remain independently unverified.

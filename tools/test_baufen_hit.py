@@ -26,8 +26,10 @@ class BaufenHitTest(unittest.TestCase):
         reset = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_37DE;", source.index("\nimplementation\n"))
         state_reset = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_38C5;", source.index("\nimplementation\n"))
-        music_close = source[start:source.index("\nend;", start) + 5]
+        music_bodies = []
+        for name in ("Proc3_3814", "Proc3_38C5"):
+            start = source.index("procedure " + name + ";", source.index("\nimplementation\n"))
+            music_bodies.append(source[start:source.index("\nend;", start) + 5])
         text_forwards = []
         for name in ("Proc3_1D23", "Proc3_1D50"):
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
@@ -50,7 +52,7 @@ class BaufenHitTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,ExtCtrls;\n" + types + form + body.splitlines()[0]
-            + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\nprocedure Proc3_38C5;\n" + refresh.splitlines()[0]
+            + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\nprocedure Proc3_38C5;\nprocedure Proc3_3814;\n" + refresh.splitlines()[0]
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure Proc3_16C8(var A0);\nvar ProbeObj:TBuildHit3;\n"
@@ -59,7 +61,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
-            + music_close + "\n" + "\n".join(text_forwards + cursors) + "\nend.\n")
+            + "\n".join(music_bodies + text_forwards + cursors) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad7044", "Pad1751", "P6456")]
@@ -86,7 +88,7 @@ class BaufenHitTest(unittest.TestCase):
                            "Proc3_1D50(ProbeObj);\n"
                            "FreeMem(P,SizeOf(TBuildStrings3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
-                           "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nend.\n")
+                           "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -212,30 +214,34 @@ class BaufenHitTest(unittest.TestCase):
                     if all(a == b for i, (a, b) in enumerate(zip(actual, native_text)) if i not in excluded):
                         text_matches.append(function)
                 self.assertEqual(len(text_matches), 1)
-        native_music = original.segments[3].data[0x38C5:0x38F6]
-        calls = [i for i in decompile.engine().disasm(native_music, 0) if i.mnemonic == "lcall"]
-        globals_ = [i for i in decompile.engine().disasm(native_music, 0) if i.disp in (0x5B, 0x6456)]
-        excluded = {j for i in globals_ for j in range(i.address + i.disp_offset,
-                                                      i.address + i.disp_offset + i.disp_size)}
-        excluded |= {j for i in calls for j in range(i.address + 1, i.address + 5)}
-        self.assertEqual(len(excluded), 16)
-        music_matches = []
-        for function in decompile.discover(segment, []):
-            if function.size != len(native_music):
-                continue
-            actual = segment.data[function.offset:function.offset + function.size]
-            if all(a == b for i, (a, b) in enumerate(zip(actual, native_music)) if i not in excluded):
-                music_matches.append(function)
-        self.assertEqual(len(music_matches), 1)
-        actual = segment.data[music_matches[0].offset:music_matches[0].offset + len(native_music)]
-        for displacement in (0x5B, 0x6456):
-            self.assertEqual(len({actual[i.address + i.disp_offset:i.address + i.disp_offset + i.disp_size]
-                                  for i in globals_ if i.disp == displacement}), 1)
-        for call, (offset, size) in zip(calls, ((0x1EE2, 208), (0x1B18, 248)), strict=True):
-            target = targets[(0, music_matches[0].offset + call.address)]
-            native_callee = original.segments[25].data[offset:offset + size]
-            actual_callee = image.segments[target[0]].data[target[1]:target[1] + size]
-            excluded = {j for i in decompile.engine().disasm(native_callee, 0) if i.mnemonic == "lcall"
-                        for j in range(i.address + 1, i.address + 5)}
-            self.assertEqual(len(excluded), 12)
-            self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_callee, native_callee)) if j not in excluded))
+        for offset, size, excluded_size, callees in (
+                (0x3814, 60, 20, ((0x1EE2, 208), (0x28B5, 246), (0x1B18, 248))),
+                (0x38C5, 49, 16, ((0x1EE2, 208), (0x1B18, 248)))):
+            with self.subTest(offset=hex(offset)):
+                native_music = original.segments[3].data[offset:offset + size]
+                calls = [i for i in decompile.engine().disasm(native_music, 0) if i.mnemonic == "lcall"]
+                globals_ = [i for i in decompile.engine().disasm(native_music, 0) if i.disp in (0x5B, 0x6456)]
+                excluded = {j for i in globals_ for j in range(i.address + i.disp_offset,
+                                                              i.address + i.disp_offset + i.disp_size)}
+                excluded |= {j for i in calls for j in range(i.address + 1, i.address + 5)}
+                self.assertEqual(len(excluded), excluded_size)
+                music_matches = []
+                for function in decompile.discover(segment, []):
+                    if function.size != len(native_music):
+                        continue
+                    actual = segment.data[function.offset:function.offset + function.size]
+                    if all(a == b for i, (a, b) in enumerate(zip(actual, native_music)) if i not in excluded):
+                        music_matches.append(function)
+                self.assertEqual(len(music_matches), 1)
+                actual = segment.data[music_matches[0].offset:music_matches[0].offset + len(native_music)]
+                for displacement in (0x5B, 0x6456):
+                    self.assertEqual(len({actual[i.address + i.disp_offset:i.address + i.disp_offset + i.disp_size]
+                                          for i in globals_ if i.disp == displacement}), 1)
+                for call, (offset, size) in zip(calls, callees, strict=True):
+                    target = targets[(0, music_matches[0].offset + call.address)]
+                    native_callee = original.segments[25].data[offset:offset + size]
+                    actual_callee = image.segments[target[0]].data[target[1]:target[1] + size]
+                    excluded = {j for i in decompile.engine().disasm(native_callee, 0) if i.mnemonic == "lcall"
+                                for j in range(i.address + 1, i.address + 5)}
+                    self.assertEqual(len(excluded), 12)
+                    self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_callee, native_callee)) if j not in excluded))
