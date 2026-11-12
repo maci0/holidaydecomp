@@ -28,7 +28,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                  ("TUebersichtsmap2.MenubildMouseMove", 0x2E01, 152),
                  ("Proc23_2869", 0x2869, 114), ("Proc23_3EEE", 0x3EEE, 145),
                  ("Proc23_31F8", 0x31F8, 363),
-                 ("Proc23_303E", 0x303E, 442), ("Proc23_3F7F", 0x3F7F, 44),
+                 ("Proc23_303E", 0x303E, 442), ("Proc23_3363", 0x3363, 263), ("Proc23_3F7F", 0x3F7F, 44),
                  ("Proc23_1A6E", 0x1A6E, 518), ("Proc23_1E25", 0x1E25, 37),
                  ("TUebersichtsmap2.NSScrollBildMouseUp", 0x24A1, 222))
         bodies = []
@@ -51,7 +51,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                 for name in ("TCell8", "TGrid8", "PGrid8", "TTab8", "PTab8", "PPtr23")]
         free_decls = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
-                      for name in ("Proc23_2869", "Proc23_3EEE", "Proc23_31F8", "Proc23_1A6E", "Proc23_1E25", "Proc23_303E", "Proc23_3F7F")]
+                      for name in ("Proc23_2869", "Proc23_3EEE", "Proc23_31F8", "Proc23_1A6E", "Proc23_1E25", "Proc23_303E", "Proc23_3F7F", "Proc23_3363")]
         helper_decls = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
                         for name in ("Proc23_281C", "Proc23_2785", "Proc23_21FA", "Proc23_171B", "Proc23_1E73", "Proc23_25A8", "Proc23_1A49")]
         work = ROOT / ".scratch/overview-interpolation-test"
@@ -93,7 +93,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                            "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
                            "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProc23_26A8(0,ProbeObj);\n"
                            "Proc23_25CB(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
-                           "Proc23_3EEE(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProc23_303E(16,ProbeObj);\nend.\n")
+                           "Proc23_3EEE(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProc23_303E(16,ProbeObj);\nProc23_3363(nil,0,ProbeObj);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]
@@ -105,7 +105,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                 native = original.segments[23].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic in ("lcall", "call")]
                 self.assertEqual(len(calls), {0x1E96: 3, 0x1F52: 3, 0x26A8: 3, 0x25CB: 3,
-                                             0x2421: 2, 0x3C9B: 7, 0x2E01: 2, 0x2869: 3, 0x3EEE: 1, 0x31F8: 5, 0x24A1: 7, 0x4C59: 3, 0x1A6E: 16, 0x1E25: 2, 0x303E: 10, 0x3F7F: 4, 0x4C95: 17, 0x1C74: 9, 0x1D21: 12}[offset])
+                                             0x2421: 2, 0x3C9B: 7, 0x2E01: 2, 0x2869: 3, 0x3EEE: 1, 0x31F8: 5, 0x24A1: 7, 0x4C59: 3, 0x1A6E: 16, 0x1E25: 2, 0x303E: 10, 0x3F7F: 4, 0x4C95: 17, 0x1C74: 9, 0x1D21: 12, 0x3363: 4}[offset])
                 excluded = {j for i in calls for j in range(i.address + 1, i.address + i.size)}
                 globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54FC, 0x54FE, 0x734E, 0x6532)]
                 excluded |= {j for i in globals_ for j in range(i.address + i.disp_offset,
@@ -122,6 +122,16 @@ class OverviewInterpolationTest(unittest.TestCase):
                         matches.append(function)
                 self.assertEqual(len(matches), 1)
                 matched_offsets[offset] = matches[0].offset
+                if offset == 0x3363:
+                    self.assertEqual(len(excluded), 16)
+                    native_targets = decompile.internal_call_address_targets(original)
+                    targets = decompile.internal_call_address_targets(image)
+                    expected = ((29, 0x17BF), (29, 0x17E1), (29, 0x177B), (29, 0x179D))
+                    self.assertEqual([native_targets[(23, offset + call.address)] for call in calls], list(expected))
+                    for call, (seg, entry) in zip(calls, expected, strict=True):
+                        target = targets[(0, matches[0].offset + call.address)]
+                        self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + 34],
+                                         original.segments[seg].data[entry:entry + 34])
                 if offset == 0x1D21:
                     self.assertEqual(len(excluded), 48)
                     native_targets = decompile.internal_call_address_targets(original)

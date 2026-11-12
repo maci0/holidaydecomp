@@ -1645,3 +1645,23 @@ After logical-data regeneration is integrated, bind one eighty-byte owner
 and its interior geometry fields, update the existing 1349/1485 views, then
 recover the bound callback. Do not initialize replacement globals at unit
 startup or retain an out-of-owner array view.
+
+## Overview image bounds, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `23:0x3363`, 263
+bytes, takes a TImage value, signed-byte cell index and var receiver. It
+sets inclusive width, inclusive height, left and top in that exact order
+from the selected 176-byte grid row. No locals or additional guards are
+introduced; ten-byte cleanup is preserved. Native call sites in 3553 pass
+the five known image slots 18c, 17c, 184, 180 and 188 by value, establishing
+the image contract instead of a pointer-slot reference.
+
+Read both complete new Width/Height setters and reused the previously
+reviewed Left/Top bodies. All 247 bytes outside four call operands agree;
+the regression asserts their native identities and compares every byte of
+each 34-byte compiled setter, including the indirect SetBounds slot.
+There are no current generated callers to update. Full build and actual-body
+regression pass (2.380s). Receipts: `.scratch/3363-native.asm`,
+`.scratch/3363-target-slots.asm`, `.scratch/overview-storage-proof.asm`,
+`.scratch/3363-build.log`, `.scratch/3363-test.log`. Final placement and
+runtime layout behavior remain unverified.

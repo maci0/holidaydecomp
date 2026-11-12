@@ -18885,11 +18885,9 @@ end;""",
             'native 23:0x31f8: complete 363-byte rectangle restore; two var pointer slots and both 16-bit dimensions; stock Canvas/Handle and GDI BitBlt bindings.'
         ),
         (
-            'procedure Proc23_3363(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc23_3363;
-begin
-end;""",
-            'shape only: 98 instructions, 4 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
+            'procedure Proc23_3363(Image: TImage; Mode: ShortInt; var Obj: TOver23);',
+            'procedure Proc23_3363;\nbegin\n  Image.Width := Integer(Obj.F20E^[Obj.F213, Mode].W2) -\n    Integer(Obj.F20E^[Obj.F213, Mode].W0) + 1;\n  Image.Height := Integer(Obj.F20E^[Obj.F213, Mode].W3) -\n    Integer(Obj.F20E^[Obj.F213, Mode].W1) + 1;\n  Image.Left := Integer(Obj.F20E^[Obj.F213, Mode].W0);\n  Image.Top := Integer(Obj.F20E^[Obj.F213, Mode].W1);\nend;',
+            'native 23:3363: image value, signed-byte mode and var receiver, inclusive grid width/height followed by left/top; no locals, four stock34-byte setters, cleanup10; complete263-byte extent',
         ),
         (
             "procedure Proc23_346A(A0: PPtr23; A1: ShortInt; A2: PPtr23; A3: POver23);",

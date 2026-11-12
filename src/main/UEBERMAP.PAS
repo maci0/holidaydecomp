@@ -271,7 +271,7 @@ procedure Proc23_2E01(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_303E(A0: ShortInt; var A1: TOver23);
 procedure Proc23_31F8(var A0; A1: ShortInt; var A2; var A3: TOver23);
-procedure Proc23_3363(A0, A1, A2, A3, A4: Word);
+procedure Proc23_3363(Image: TImage; Mode: ShortInt; var Obj: TOver23);
 procedure Proc23_346A(A0: PPtr23; A1: ShortInt; A2: PPtr23; A3: POver23);
 procedure Proc23_3553(A0: Pointer);
 procedure Proc23_37F5(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -1359,6 +1359,12 @@ end;
 { ADDRESS: MAIN 0x00173363 }
 procedure Proc23_3363;
 begin
+  Image.Width := Integer(Obj.F20E^[Obj.F213, Mode].W2) -
+    Integer(Obj.F20E^[Obj.F213, Mode].W0) + 1;
+  Image.Height := Integer(Obj.F20E^[Obj.F213, Mode].W3) -
+    Integer(Obj.F20E^[Obj.F213, Mode].W1) + 1;
+  Image.Left := Integer(Obj.F20E^[Obj.F213, Mode].W0);
+  Image.Top := Integer(Obj.F20E^[Obj.F213, Mode].W1);
 end;
 
 { ADDRESS: MAIN 0x0017346a }
