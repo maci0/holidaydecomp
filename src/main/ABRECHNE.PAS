@@ -25,6 +25,7 @@ type
 procedure Proc1_05D9(A0: Word);
 procedure Proc1_062C;
 procedure Proc1_0660(A0, A1: Word);
+function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
 function Proc1_0829(A0: Byte): LongInt;
 procedure Proc1_0B0B(A0: Word);
 procedure Proc1_0C6E(A0: Word);
@@ -117,13 +118,19 @@ begin
 end;
 {$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010709 }
-function Proc1_0709(A0, A1: Byte): LongInt;
+function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
+type
+  TInterpolation1 = packed record
+    Pad: array[0..$0BFB] of Byte;
+    Lower, Upper: array[0..10] of LongInt;
+  end;
+var
+  State: TInterpolation1 absolute MapShift22;
 begin
-  Proc1_0709 := 0;
+  Proc1_0709 := (LongInt(A0) * (State.Upper[A1] - State.Lower[A1])) div 100
+    + State.Lower[A1];
 end;
-{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010776 }

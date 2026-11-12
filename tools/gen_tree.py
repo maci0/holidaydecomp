@@ -1143,12 +1143,20 @@ end;""",
             'hand-written: percentage clamp 1:0x06B6, the guard reads A1 as a LongInt (A1.hi at [bp+6], A1.lo at [bp+4]) so it is `A1 > 0`; the arm is Min(100, Max(0, (A0 * 50) div A1)): lmul takes DX:AX = A0 against CX:BX = $32, ldiv takes that product against CX:BX = A1, and f19 (Max) is pushed left-to-right as 0 then the product while f53 (Min) is pushed as 100 then the nested result, the first four pushes sitting under both helper calls; the LongInt result truncates into the enter-2 Byte slot (ret 8), near',
         ),
         (
-            'function Proc1_0709(A0, A1: Byte): LongInt;',
-            """function Proc1_0709(A0, A1: Byte): LongInt;
+            'function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;',
+            """function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
+type
+  TInterpolation1 = packed record
+    Pad: array[0..$0BFB] of Byte;
+    Lower, Upper: array[0..10] of LongInt;
+  end;
+var
+  State: TInterpolation1 absolute MapShift22;
 begin
-  Proc1_0709 := 0;
+  Proc1_0709 := (LongInt(A0) * (State.Upper[A1] - State.Lower[A1])) div 100
+    + State.Lower[A1];
 end;""",
-            'shape only: 40 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s), signature retyped from two Words to two Bytes and from procedure to function: its only caller 1:0x0776 pushes each argument with `mov al, [bp+N]` and no zero-extension and reads the DX:AX result back, near',
+            'native 1:0709: LongInt interpolation over two eleven-entry arrays at DS4a96 and DS4ac2, Byte percentage and ShortInt index; complete 109-byte probe agrees excluding six DS words and two runtime calls; tests verify signed extension and table offsets relative to G4aee; near ret 4',
         ),
         (
             'function Proc1_0776(N: LongInt; A0, A1: Byte): Byte;',

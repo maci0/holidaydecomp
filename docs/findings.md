@@ -196,3 +196,27 @@ source provider was invented and no game reversing gain is claimed. The
 original raw link map is unavailable, so the actual linked provider remains
 unresolved. Keep the stock unit linked when recovering genuine game calls;
 these private stock routines do not need replacement game implementations.
+
+## 2026-11-12: signed-index interpolation at 1:0709
+
+**Candidate, complete 109 bytes.** The Byte percentage multiplies the
+difference between two LongInt table values, divides by 100 and adds the
+lower value. The second parameter is ShortInt: all three indexed accesses
+sign-extend it. The existing 0776 caller still passes the same word-sized
+argument slots and consumes DX:AX. No other source callers were found.
+
+The lower table starts at DS:$4A96; the upper table starts at $4AC2. Their
+44-byte separation and shared four-byte stride establish eleven entries
+per view. Together they occupy the final 88 bytes of MAP.MapShift22,
+ending immediately before G4AEE. These are above the logical initialized
+data extent $4A82, so this view does not depend on reading encoded DataVal
+contents. No new storage is allocated.
+
+Same reference hash/profile as above. `uv run --frozen python tools/byte_match.py
+--target 1:0x0709 --source .scratch/0709.pas --tag g10-0709 --call 'Run;'`
+reports 40/40 shapes, 109-byte procedure, F1 1.00, zero raw exact occurrences.
+The complete retained-probe regression excludes six DS operands and two
+runtime-call operands; it independently checks all table references against
+a compiled G4AEE neighbor anchor. It preserves the signed extensions,
+subtraction order, divisor 100 and near cleanup literally. Full build succeeds.
+Next: resolve actual linked placement before a raw-byte claim.

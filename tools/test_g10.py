@@ -45,10 +45,29 @@ class LaneBodiesTest(unittest.TestCase):
                           'begin N := Proc1_0829(1); Anchor := Ofs(G4AEE); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-accounting-test', 'Run;', '-$S-')
         self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x829, 58,
+                                  (0x4A8A, 0x4A8C, 0x4A92, 0x4A94))
+
+    def test_interpolation_preserves_signed_index_and_table_offsets(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;')
+        source = ROOT / '.scratch/g10-interpolation-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
+                          'var MapShift22: array[0..3155] of Byte; G4AEE, Anchor: Word;\n{$F-}\n' + body +
+                          '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n'
+                          'begin N := Proc1_0709(1, 0); Anchor := Ofs(G4AEE); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-interpolation-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x709, 109,
+                                  (0x4A96, 0x4A98, 0x4AC2, 0x4AC4))
+
+    def assert_anchor_fields(self, native, probes, native_offset, size, fields):
         checked = 0
         for p in probes:
             built = decompile.Image(p)
-            for segment, offset in self.body_matches(native, built, 1, 0x829, 58):
+            for segment, offset in self.body_matches(native, built, 1, native_offset, size):
                 functions = list(decompile.discover(built.segments[segment]))
                 run = min((f for f in functions if f.offset > offset), key=lambda f: f.offset)
                 writes = [i for i in decompile.procedure_body(built.segments[segment], run)
@@ -58,14 +77,14 @@ class LaneBodiesTest(unittest.TestCase):
                           and i.operands[1].type == decompile.capstone.CS_OP_IMM]
                 self.assertEqual(len(writes), 1)
                 anchor = writes[0].operands[1].imm
-                original = native.segments[1].data[0x829:0x829 + 58]
-                candidate = built.segments[segment].data[offset:offset + 58]
+                original = native.segments[1].data[native_offset:native_offset + size]
+                candidate = built.segments[segment].data[offset:offset + size]
                 for left, right in zip(decompile.engine().disasm(original, 0),
                                        decompile.engine().disasm(candidate, 0)):
-                    if left.disp in (0x4A8A, 0x4A8C, 0x4A92, 0x4A94):
+                    if left.disp in fields:
                         self.assertEqual(left.disp - 0x4AEE, right.disp - anchor)
                         checked += 1
-        self.assertGreaterEqual(checked, 4)
+        self.assertGreaterEqual(checked, len(fields))
 
     def body_matches(self, native, rebuilt, segment, offset, size):
         raw = native.segments[segment].data[offset:offset + size]
