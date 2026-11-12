@@ -396,7 +396,11 @@ class NativeRecoveryTest(unittest.TestCase):
         decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[9]
                             if row[0].startswith('procedure Proc9_0A54('))
         self.assertIn('A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean', decl)
-        self.assertRegex(body, r'begin\s*end;')
+        self.assertEqual(body.splitlines()[0], decl)
+        for field, parameter in (('N0', 'A1'), ('N1', 'A2'), ('V0', 'A3'),
+                                 ('V1', 'A4'), ('CoordA', 'A5'), ('Kind', 'A0')):
+            self.assertIn(f'Queue^[MAP.W6638].{field} := {parameter};', body)
+        self.assertIn('MAP.B662E := Ord(Flag);', body)
 
 
     def test_house_drag_keeps_cursor_fields_and_longint_clamps(self) -> None:
