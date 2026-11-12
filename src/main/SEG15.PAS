@@ -116,8 +116,29 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f04ce }
-procedure Proc15_04CE;
+procedure Proc15_04CE(Amount: LongInt; Actor: Byte);
+type
+  TInput = packed record
+    Opaque: array[0..$1B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+  TOutput = packed record
+    Opaque: array[0..$3B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+  TParameters = packed record
+    Opaque: array[0..$0F] of Byte;
+    Rate: LongInt;
+  end;
+var
+  Input: TInput absolute MAP.Pad6F30;
+  Output: TOutput absolute MAP.Pad6F30;
+  Parameters: TParameters absolute MAP.Pad64C2;
 begin
+  Input.Values[Actor] := Input.Values[Actor] + Amount;
+  if Input.Values[Actor] < 0 then
+    Input.Values[Actor] := 0;
+  Output.Values[Actor] := ((Input.Values[Actor] div 24) * Parameters.Rate) div 50;
 end;
 {$F+}
 

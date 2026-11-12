@@ -11746,11 +11746,32 @@ end;""",
             'candidate: store the signed amount and compute ((amount div 24) * DS:$64D2) div 50 using signed runtime division and multiplication',
         ),
         (
-            'procedure Proc15_04CE(A0, A1, A2: Word);',
-            """procedure Proc15_04CE;
+            'procedure Proc15_04CE(Amount: LongInt; Actor: Byte);',
+            """procedure Proc15_04CE(Amount: LongInt; Actor: Byte);
+type
+  TInput = packed record
+    Opaque: array[0..$1B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+  TOutput = packed record
+    Opaque: array[0..$3B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+  TParameters = packed record
+    Opaque: array[0..$0F] of Byte;
+    Rate: LongInt;
+  end;
+var
+  Input: TInput absolute MAP.Pad6F30;
+  Output: TOutput absolute MAP.Pad6F30;
+  Parameters: TParameters absolute MAP.Pad64C2;
 begin
+  Input.Values[Actor] := Input.Values[Actor] + Amount;
+  if Input.Values[Actor] < 0 then
+    Input.Values[Actor] := 0;
+  Output.Values[Actor] := ((Input.Values[Actor] div 24) * Parameters.Rate) div 50;
 end;""",
-            'shape only: 59 instructions, 3 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
+            'candidate: add signed amount, clamp negative balance to zero, then recompute the signed debt projection through the existing storage, near',
         ),
         (
             'function Proc15_057A(A0: Byte): LongInt;',

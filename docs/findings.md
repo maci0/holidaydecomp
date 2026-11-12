@@ -613,3 +613,17 @@ four bytes and `retf 4` remain unchanged. The complete control emits
 matches; all 13 non-call/global-address bytes agree. Whole build and nine
 focused tests pass. This is a candidate and retains the documented `$1593`
 receiver-reload gap and other callee limitations.
+
+### SEG15 signed debt adjustment
+
+`15:$04CE` adds a signed LongInt to the existing indexed balance, clamps
+negative totals to zero, and recomputes the projection through signed
+divide/multiply/divide in the same order as `$0466`. The Byte Actor is at
+BP+4 and Amount at BP+6/+8; the helper remains private with `ret 6`.
+The existing bounded MAP storage views are reused without extra allocations.
+
+The complete control emits 172 bytes/59 instructions, shape F1 1.00,
+15/172 raw prefix and zero raw matches. All 132 bytes outside observed call
+and global-address operands agree, including the signed high-word branch
+and low-word comparison. Whole build and nine focused tests pass. No raw
+match or complete program execution is claimed.
