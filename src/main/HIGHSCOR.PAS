@@ -606,7 +606,15 @@ end;
 
 { ADDRESS: MAIN 0x000824a8 }
 procedure Proc8_24A8;
+var F: file; IoStatus: Integer;
 begin
+  {$I-}
+  Assign(F, PString8(@MAP.TileAnchorA[$150])^ + 'highscor.wav');
+  Reset(F, 1);
+  BlockRead(F, PByte8(PPointer8(@MAP.Pad174C)^)^, $1252);
+  IoStatus := IOResult;
+  Close(F);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00082517 }

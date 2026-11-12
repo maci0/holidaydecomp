@@ -6445,7 +6445,15 @@ end;""",
         (
             'procedure Proc8_24A8(A0, A1: Word);',
             """procedure Proc8_24A8;
+var F: file; IoStatus: Integer;
 begin
+  {$I-}
+  Assign(F, PString8(@MAP.TileAnchorA[$150])^ + 'highscor.wav');
+  Reset(F, 1);
+  BlockRead(F, PByte8(PPointer8(@MAP.Pad174C)^)^, $1252);
+  IoStatus := IOResult;
+  Close(F);
+  {$I+}
 end;""",
             'shape only: 40 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
