@@ -658,3 +658,19 @@ The complete control emits 80 bytes/25 instructions, shape F1 1.00,
 7/80 raw prefix and zero raw matches; all 76 non-call bytes agree.
 The hidden with-receiver, field offsets and `retf 8` are preserved.
 Whole build and nine focused tests pass, without a raw-layout claim.
+
+### SEG15 packed placement rectangle lookup
+
+`15:$1995` returns the first 13-byte placement containing the signed input
+coordinates, only when MapTileMid is `$1F`. Fields `$1/$3` are signed
+coordinates, `$7` is the Byte kind, and `$9` is Next. Existing
+GFX.PTileTbl6 supplies the 16-byte Sel10Board record's signed `$6/$8` extents;
+MAP already owns that pointer at `$54F2`. No replacement table or allocation
+is created. Native strict upper bounds and the scan's final Next load remain.
+
+The complete control emits 209 bytes/68 instructions, shape F1 1.00,
+22/209 raw prefix, zero raw matches. All 199 non-global-address bytes agree,
+including the 18-byte frame, unused slots and signed comparisons. No existing
+reconstructed caller used the old procedure declaration; the header now
+returns Pointer. Whole build and nine focused tests pass. Raw layout and
+complete execution remain unverified.

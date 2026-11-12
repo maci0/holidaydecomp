@@ -11985,11 +11985,43 @@ end;""",
             'shape only: 160 instructions, 4 call(s), absolute address means it is not expressible, pops 14 word(s)',
         ),
         (
-            'procedure Proc15_1995(A0, A1: Word);',
-            """procedure Proc15_1995;
+            'function Proc15_1995(A0, A1: SmallInt): Pointer;',
+            """function Proc15_1995(A0, A1: SmallInt): Pointer;
+type
+  PPlacement = ^TPlacement;
+  TPlacement = packed record
+    F0: Byte;
+    F1, F3: SmallInt;
+    F5: Word;
+    Kind, F8: Byte;
+    Next: PPlacement;
+  end;
+var
+  Head: PPlacement absolute MAP.W6F08;
+  Current: PPlacement;
+  I, J: Word;
+  Found: Boolean;
 begin
+  Proc15_1995 := nil;
+  if MAP.MapTileMid^[A1, A0] = $1F then
+  begin
+    Found := False;
+    Current := Head;
+    while (Current <> nil) and not Found do
+    begin
+      with Current^ do
+        if (F1 <= A1) and (F3 <= A0) and
+           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + F1 > A1) and
+           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + F3 > A0) then
+        begin
+          Found := True;
+          Proc15_1995 := Current;
+        end;
+      Current := Current^.Next;
+    end;
+  end;
 end;""",
-            'shape only: 68 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'candidate: return the first packed 13-byte placement containing the signed coordinates only for map subtype $1F; reuse verified GFX tile shape fields',
         ),
         (
             'procedure Proc15_1A66(A0, A1, A2: Word);',

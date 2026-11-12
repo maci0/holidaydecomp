@@ -28,7 +28,7 @@ procedure Proc15_0D00(A0, A1: Word);
 procedure Proc15_1684(A0, A1, A2: Byte);
 procedure Proc15_169A(A0, A1: Word);
 procedure Proc15_17A0(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);
-procedure Proc15_1995(A0, A1: Word);
+function Proc15_1995(A0, A1: SmallInt): Pointer;
 procedure Proc15_1D21(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc15_203D(A0, A1: Word);
 procedure Proc15_2396(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -327,8 +327,40 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f1995 }
-procedure Proc15_1995;
+function Proc15_1995(A0, A1: SmallInt): Pointer;
+type
+  PPlacement = ^TPlacement;
+  TPlacement = packed record
+    F0: Byte;
+    F1, F3: SmallInt;
+    F5: Word;
+    Kind, F8: Byte;
+    Next: PPlacement;
+  end;
+var
+  Head: PPlacement absolute MAP.W6F08;
+  Current: PPlacement;
+  I, J: Word;
+  Found: Boolean;
 begin
+  Proc15_1995 := nil;
+  if MAP.MapTileMid^[A1, A0] = $1F then
+  begin
+    Found := False;
+    Current := Head;
+    while (Current <> nil) and not Found do
+    begin
+      with Current^ do
+        if (F1 <= A1) and (F3 <= A0) and
+           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + F1 > A1) and
+           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + F3 > A0) then
+        begin
+          Found := True;
+          Proc15_1995 := Current;
+        end;
+      Current := Current^.Next;
+    end;
+  end;
 end;
 
 {$F-}
