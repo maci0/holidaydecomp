@@ -636,3 +636,16 @@ shape F1 1.00, 5-byte raw prefix, zero raw matches. All 94 bytes outside
 observed call/global-address operands agree, including the odd field offset.
 Whole build and nine focused tests pass. Normal execution and raw layout
 remain unverified.
+
+### SCHLUSS first nested-list allocation binds to GetMem
+
+`13:$1D05` calls runtime `33:$0182`, the already reviewed Word-size GetMem
+entry, for an eight-byte Data/Next node. The old Far1D5E placeholder returned
+nil. It is removed and the procedure now calls GetMem directly, with an
+actual `with Node^` preserving the hidden receiver instead of a manual Held
+copy. The public parameter types and field order are unchanged.
+
+The complete far control emits 80 bytes/25 instructions, shape F1 1.00,
+7/80 raw prefix, zero raw matches. All 76 non-call bytes agree, including
+all frame, field and argument offsets. Whole build and nine focused tests
+pass. This is a candidate, without raw-link or full execution claims.

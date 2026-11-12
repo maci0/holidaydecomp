@@ -9776,19 +9776,20 @@ end;""",
             'shape only: 42 instructions, 1 call(s), absolute address means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc13_1D05(var Head: PNode13; Data: Pointer);',
-            """procedure Proc13_1D05(var Head: PNode13; Data: Pointer);
+            'procedure Proc13_1D05(var Head: PNode13; Item: Pointer);',
+            """procedure Proc13_1D05(var Head: PNode13; Item: Pointer);
 var
   Node: PNode13;
-  Held: PNode13;
 begin
-  Node := Far1D5E(8);
-  Held := Node;
-  Node^.Data := Data;
-  Held^.Next := Head;
+  GetMem(Node, 8);
+  with Node^ do
+  begin
+    Data := Item;
+    Next := Head;
+  end;
   Head := Node;
 end;""",
-            'hand-written: the 80-byte list pusher (25 instructions, enter 8, retf 8 = four words, round-770 decode): the var head is first declared so its ADDRESS sits at [bp+0xa] and the four-byte Data value at [bp+6], the allocator stub Far1D5E(8) returns the node in dx:ax, then Data into +0, the old head read through [bp+0xa] into +4, and the head written back; the es:di spill to [bp-8] is the compiler keeping the node across the head reload; twin Proc13_1D55',
+            'candidate: prepend an eight-byte node using verified System.GetMem; preserve the native hidden with receiver and data/head ordering',
         ),
         (
             'procedure Proc13_1D55(var Head: PNode13; Data: Pointer);',
@@ -9805,14 +9806,8 @@ begin
 end;""",
             'hand-written: the identical twin of Proc13_1D05 -- same 25 instructions, same frame and parameter slots, only the allocator call site segment word differs (0x1f0e here against 0x1d5e); round 770',
         ),
-        (
-            'function Far1D5E(A0: Word): Pointer;',
-            """function Far1D5E(A0: Word): Pointer;
-begin
-  Far1D5E := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x182 in segment word 0x1d5e (round 770, word1 is the offset)',
-        ),
+
+
         (
             'function Far1F0E(A0: Word): Pointer;',
             """function Far1F0E(A0: Word): Pointer;

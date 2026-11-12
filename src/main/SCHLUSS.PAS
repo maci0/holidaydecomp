@@ -82,9 +82,8 @@ procedure Proc13_19F5(P: PSlot13);
 procedure Proc13_1A08(A0, A1, A2: Word);
 procedure Proc13_1B3E(A0, A1, A2: Word);
 procedure Proc13_1C7D(A0, A1, A2, A3: Word);
-procedure Proc13_1D05(var Head: PNode13; Data: Pointer);
+procedure Proc13_1D05(var Head: PNode13; Item: Pointer);
 procedure Proc13_1D55(var Head: PNode13; Data: Pointer);
-function Far1D5E(A0: Word): Pointer;
 function Far1F0E(A0: Word): Pointer;
 procedure Proc13_1DA5(var Head: PNode13; Item: Pointer);
 procedure Proc13_1E09(var Head: PNode13; Item: Pointer);
@@ -329,15 +328,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d05 }
-procedure Proc13_1D05(var Head: PNode13; Data: Pointer);
+procedure Proc13_1D05(var Head: PNode13; Item: Pointer);
 var
   Node: PNode13;
-  Held: PNode13;
 begin
-  Node := Far1D5E(8);
-  Held := Node;
-  Node^.Data := Data;
-  Held^.Next := Head;
+  GetMem(Node, 8);
+  with Node^ do
+  begin
+    Data := Item;
+    Next := Head;
+  end;
   Head := Node;
 end;
 
@@ -352,11 +352,6 @@ begin
   Node^.Data := Data;
   Held^.Next := Head;
   Head := Node;
-end;
-
-function Far1D5E(A0: Word): Pointer;
-begin
-  Far1D5E := NIL;
 end;
 
 function Far1F0E(A0: Word): Pointer;
