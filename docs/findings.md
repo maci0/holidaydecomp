@@ -49,3 +49,15 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## HIGHSCOR and START review, 2026-11-12
+
+Reference SHA-256: `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`. Source baseline `af155c0`, compiler `rebrew/delphi:1.0-win16`, project `-$S-`, pinned frozen environment. Complete extents below use zero-based segment addresses. Source changes belong to `tools/gen_tree.py` and its two generated units; no new storage or native roots are introduced. Isolated probes establish code shape, not full-program linkage or operand identity.
+
+Kuna NE control: `kuna decompile original/holiday.exe 0x80fb0 --addr --json` rejected this file with “Unknown MS-DOS file”; no functions were returned. Continue with the project NE disassembler.
+
+Native baseline control: rebuilding unchanged `af155c0` and running `uv run --frozen python tools/run_tests.py test_native_recovery` reproduces seven assertion failures: menu receiver, both key/hide subtests, flag refresh `2ADE`/`2AF5`, volume `2453`/`254F`. These are baseline failures for these local inputs, beyond the single failure anticipated in the assignment. No fixes to other units are attempted.
+
+### 8:0x0FB0, 13 bytes
+
+Candidate `HIGHSCOR.Proc8_0FB0` clears words at DGROUP `660A` and `660C`, using word views at offsets 10 and 12 in existing `MAP.Pad6600`. This preserves the native near return and adds no allocation. The complete native body has seven instructions. `uv run --frozen python tools/byte_match.py --target 8:0x0fb0 --source .scratch/0fb0.pas --tag g07-0fb0` measured shape F1 0.93, an extra zeroing instruction, six common prefix bytes and no exact occurrence; the candidate is 15 bytes. Absolute data operands are wildcarded by this tool. `uv run --frozen python tools/regen_build_compare.py` builds successfully; whole files differ. The helper is private and has no new reachability root, so emitted linkage is unverified. Next: test an identifier-based word alias to retain AX between stores, then verify the eventual caller's emitted body.

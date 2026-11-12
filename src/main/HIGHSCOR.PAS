@@ -53,6 +53,7 @@ type
   end;
   PRec8 = ^TRec8;
   PByte8 = ^Byte;
+  PWord8 = ^Word;
   TObj8 = object
     Pad23: array[1..36] of Byte;
     W24: Word;
@@ -361,6 +362,8 @@ end;
 { ADDRESS: MAIN 0x00080fb0 }
 procedure Proc8_0FB0;
 begin
+  PWord8(@MAP.Pad6600[10])^ := 0;
+  PWord8(@MAP.Pad6600[12])^ := 0;
 end;
 {$F+}
 
