@@ -107,3 +107,66 @@ kind = "DATA"
 note = "Public canonical four-row twelve-byte orientation-offset table for EREIGN18:1A25 and ANIM17:0324. All six fields per row and signed orientation index are proven by native loads; complete logical iterated contents checked against probe. Read-only cell, no duplicate owner during DATAVAL regeneration. ANIM should bind this owner at integration; no placement or byte verdict."
 updated_by = "data"
 updated_at = "2026-11-12T20:30:14+00:00"
+
+["MAIN.0x0022645a"]
+storage_kind = "span"
+type = "array[0..95] of Byte"
+name = "Pad645A"
+size = 96
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "DATA"
+note = "Existing MAP-owned 96-byte layout span, not a new game allocation. Native DS645A..64B9 covers the company/tax-bank pointer views at +56/+5A; no standalone duplicate storage is emitted by GELD."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x002264b0"]
+storage_kind = "alias"
+backing = "Pad645A"
+type = "PCompanyNames14"
+name = "CompaniesPointer14"
+size = 4
+section = ".bss"
+file = "src/main/GELD.PAS"
+kind = "GLOBAL"
+note = "Names.Companies is a zero-storage TNameBanks14 view at MAP.Pad645A+86. Complete DATEN2:064A allocator proves168 bytes, eight String[20] rows; DATEN2:0414 reads indices0..7 with21-byte stride and maximum20. Canonical pointer storage remains MAP; no placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x002264b4"]
+storage_kind = "alias"
+backing = "Pad645A"
+type = "PTaxNames14"
+name = "TaxesPointer14"
+size = 4
+section = ".bss"
+file = "src/main/GELD.PAS"
+kind = "GLOBAL"
+note = "Names.Taxes is a zero-storage TNameBanks14 view at MAP.Pad645A+90. Complete DATEN2:064A allocator proves126 bytes, six String[20] rows; DATEN2:0414 reads indices0..5 with21-byte stride and maximum20. Canonical pointer storage remains MAP; no placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x002212ca"]
+storage_kind = "span"
+type = "array[0..127] of Byte"
+name = "PadData1200_00CA"
+size = 128
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing generated logical DATAVAL layout span DS12CA..1349,128 initialized bytes. It is the backing span for the mutable tax-mode byte, not a separate gameplay object. Contents come from the corrected logical NE view."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x00221334"]
+storage_kind = "alias"
+backing = "PadData1200_00CA"
+type = "Byte"
+name = "TaxModeCurrent14"
+size = 1
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "GLOBAL"
+note = "TaxMode.Current is the zero-storage TTaxModeData14 field at logical DATAVAL.PadData1200_00CA+106 (DS1334). Native GELD04D3 mutates this same byte;270F reads it. The source view is exactly128 bytes and adds no allocation; no placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"

@@ -150,6 +150,21 @@ type
     f223: Pointer;
     function Pick(mode: ShortInt): Pointer;
   end;
+  TCompanyNames14 = array[0..7] of String[20];
+  PCompanyNames14 = ^TCompanyNames14;
+  TTaxNames14 = array[0..5] of String[20];
+  PTaxNames14 = ^TTaxNames14;
+  TNameBanks14 = packed record
+    Pad: array[0..$55] of Byte;
+    Companies: PCompanyNames14; Taxes: PTaxNames14; Tail: Word;
+  end;
+  TTaxModeData14 = packed record
+    Pad: array[0..$69] of Byte; Current: Byte; Tail: array[0..20] of Byte;
+  end;
+  TAccountValues14 = array[$52..$6E] of LongInt;
+  TCurrentStats14 = packed record Pad: array[0..$190] of Byte; Values: TAccountValues14; end;
+  PCurrentStats14 = ^TCurrentStats14;
+
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 procedure Proc14_01E8(A0, A1: Word);
 procedure Proc14_01FC(P: Pointer);
@@ -1061,7 +1076,45 @@ end;
 
 { ADDRESS: MAIN 0x000e270f }
 procedure Proc14_270F(var A0: TRec300);
+type
+  TGetLongWord14 = function(N: Word): LongInt;
+  TGetLongWordBits14 = packed record
+    case Byte of 0: (Address: Pointer); 1: (Invoke: TGetLongWord14);
+  end;
+  TSummaryLabels14 = array[0..5] of String;
+  PSummaryLabels14 = ^TSummaryLabels14;
+const
+  BanksSize14 = 1 div Ord(SizeOf(TNameBanks14) = 96);
+  ModeViewSize14 = 1 div Ord(SizeOf(TTaxModeData14) = 128);
+  CompanySize14 = 1 div Ord(SizeOf(TCompanyNames14) = $A8);
+  TaxSize14 = 1 div Ord(SizeOf(TTaxNames14) = $7E);
+  { shortcut: typed return view until the owner exports the native function. }
+  GetTax14: TGetLongWordBits14 = (Address: @ABRECHNE.Proc1_05D9);
+var
+  I: ShortInt;
+  Names: TNameBanks14 absolute MAP.Pad645A;
+  TaxMode: TTaxModeData14 absolute DataVal.PadData1200_00CA;
 begin
+  case A0.F188 of
+    0:
+    begin
+      Proc14_0DEA($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(@A0)^);
+      Proc14_0DEA($1A, 4, GFX.Proc6_11A0(GetTax14.Invoke(1)) + ' ' +
+        PSummaryLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+      Proc14_0DEA($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(@A0)^);
+      for I := $6C to $6E do
+        if PCurrentStats14(@A0)^.Values[I] >= 0 then
+          Proc14_0DEA(I, 4, GFX.Proc6_11A0(PCurrentStats14(@A0)^.Values[I]), PRec0DEA(@A0)^)
+        else
+          Proc14_0DEA(I, 7, GFX.Proc6_11A0(PCurrentStats14(@A0)^.Values[I]), PRec0DEA(@A0)^);
+    end;
+    1:
+      for I := $52 to $6E do
+        if PCurrentStats14(@A0)^.Values[I] >= 0 then
+          Proc14_0DEA(I, 4, GFX.Proc6_11A0(PCurrentStats14(@A0)^.Values[I]), PRec0DEA(@A0)^)
+        else
+          Proc14_0DEA(I, 7, GFX.Proc6_11A0(PCurrentStats14(@A0)^.Values[I]), PRec0DEA(@A0)^);
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e28d3 }

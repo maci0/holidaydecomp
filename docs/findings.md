@@ -105,7 +105,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:16B7` | 1262 | At1A4F/1AA4/1AE3, needs the same G04-owned String formatter declaration. |
 | `14:1D1F` | 460 | At1E59, needs the same G04-owned String formatter declaration. |
 | `14:210A` | 1293 | Needs LongInt returns from SEG15.Proc15_057A/014C and ABRECHNE.Proc1_0C6E; their current declarations are procedures. |
-| `14:270F` | 440 | At2757/27E2/2813/287A/28AB, needs the G04-owned String formatter declaration. |
 | `14:28D3` | 485 | Needs the shared mutable DATWIN-owned pointer at DS737A, allocated/fed as35 String[30] slots. A private GELD copy would disconnect its writer. |
 | `14:2E6C` | 2662 | At31A7, consumes the LongInt returned by SEG15.Proc15_057A, currently declared as a procedure. |
 | `18:0014` | 4667 | At008B and three other sites, consumes Boolean AL from MENU.Proc16_2831, currently a procedure. |
@@ -1603,3 +1602,46 @@ as a Byte;05D9 reads Byte BP6 and returns DX:AX with RETF2. The OBJEKT
 LongInt is a packed pair of16-bit coordinates, not an invented arithmetic
 meaning. The DS737A cell's final single owner is G03's `DATWIN.P737A`, per
 the coordinator; its35 String[30] allocation proof remains recorded above.
+
+## G05 finance summary painting and bounded name banks (2026-11-13)
+
+**Candidate:** GELD14:270F, native440 bytes/168 instructions, candidate439
+bytes/168 instructions. Mode0 paints company/tax labels and entries108..110;
+mode1 paints entries82..110. Nonnegative LongInts use style4 and negative
+values style7. ShortInt indexing preserves CBW and the source lower bound82
+explains the native +49/+4B field displacements. The existing LongInt String
+formatter is called directly. The native suffix is a space at CS270D,
+not the underscore used by01FC.
+
+Complete DATEN2:064A (283 bytes) allocatesA8 at DS64B0 and7E at64B4.
+Complete DATEN2:0414 (566 bytes) reads company indices0..7 and tax indices0..5,
+with21-byte stride and maximum20 characters. Thus the complete banks are
+eight and six String[20] rows, respectively. TNameBanks14 is a96-byte
+zero-storage view of existing MAP.Pad645A: pointers at offsets86 and90.
+TTaxModeData14 is a128-byte zero-storage view of logical
+DataVal.PadData1200_00CA; its Current field at+106 is native DS1334. The
+mutable cell is shared with04D3, never copied into a private initialized
+constant. Compile-time assertions check all four extents. Managed data
+records classify the two backing spans and three interior views separately;
+no storage or data byte verdict is invented.
+
+The native ABRECHNE05D9 return is consumed through a four-byte compiler
+literal overlay of its existing named procedure address and a Word-to-LongInt
+function view. This respects the current Word argument declaration without
+editing the owning unit. Its exact native Byte-to-LongInt declaration and
+83-byte return-body evidence are recorded above for integration. The code
+literal is support for this temporary ABI view, not a native global.
+
+**Measurement:** `.scratch/270fb-measure.txt` reports F1 0.99,167/168
+instruction shapes agreeing (the remaining call changes from immediate to
+indirect),17-byte common prefix and zero exact occurrences. The only code
+size change is that call, one byte shorter. The strict
+`.scratch/check-finance-summary.py` check verifies the real code-pointer
+relocation, unchanged frame102/RETF4, all branch destinations and every
+remaining non-call/non-address byte, including stride, bounds and signed
+comparisons. No normalized/substituted call counts as byte agreement.
+The locked full build succeeds with differing NE files
+(`.scratch/270f-build2.txt`);35 focused tests pass
+(`.scratch/270f-tests.txt`). The native bank allocation/loader receipts are
+`.scratch/g05-2-064a-native.txt` and `.scratch/g05-2-0414-native.txt`.
+This is a caller candidate with a one-byte ABI-view gap, not raw equality.
