@@ -218,6 +218,7 @@ type
     procedure Slot14(C:Pointer); virtual;
     procedure Slot1C; virtual;
     function Slot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean; virtual;
+    destructor Proc24_039D;
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -289,7 +290,6 @@ procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(var R: TRectState24);
 procedure Proc24_0116(C: Pointer; var R);
 procedure Proc24_0316(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11: Word);
-procedure Proc24_039D(A0, A1, A2: Word);
 function Proc24_03CC(A0: Pointer): Boolean;
 function Proc24_03E7(A0: Pointer): Boolean;
 function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;
@@ -328,6 +328,13 @@ var
 implementation
 
 uses WinProcs;
+
+{ ADDRESS: MAIN 0x0018039d }
+destructor TList24.Proc24_039D;
+begin
+ inherited Proc24_003E;
+ FreeMem(Storage,$6400);
+end;
 
 function TList24StaticBridge.CallBaseSlot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
 begin
@@ -898,11 +905,6 @@ end;
 
 { ADDRESS: MAIN 0x00180316 }
 procedure Proc24_0316;
-begin
-end;
-
-{ ADDRESS: MAIN 0x0018039d }
-procedure Proc24_039D;
 begin
 end;
 
