@@ -1671,7 +1671,29 @@ end;""",
         (
             'procedure Proc2_1129(A0, A1: Word);',
             """procedure Proc2_1129;
+type
+ PPointer2=^Pointer;
+ TGrid2=array[0..0,0..250]of Byte;
+ PGrid2=^TGrid2;
+ TLookup2=function(A0:Word):Pointer;
+ TLookupView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TLookup2);end;
+ TCounter2=packed record Pad:array[0..$353]of Byte;Count:Word;end;
+ PCounter2=^TCounter2;
+ TScale2=packed record Pad:array[0..$CB]of Byte;Scale:Word;end;
+ PScale2=^TScale2;
+{ shortcut: use the reviewed pointer return until SCHLUSS.Proc13_2591 is typed. }
+var P:Pointer;NativeCall:TLookupView2;
 begin
+ NativeCall.Address:=@SCHLUSS.Proc13_2591;
+ P:=NativeCall.Invoke(GFX.Proc6_1E62(A1,A0));
+ Inc(PCounter2(P)^.Count);
+ MAP.MapTileMid^[A1,A0]:=$C;
+ GFX.Proc6_1D10(A1,A0,$C,0);
+ MAP.G5510^[A1,A0]:=
+  MAP.G5510^[A1,A0]*PScale2(MAP.Sel10Board)^.Scale+8;
+ DARSTELL.Proc10_21F9(A1,A0,1,1);
+ UEBERMAP.Proc23_1624(A1,A0,1,1,@MAP.G723A^);
 end;""",
             'shape only: 53 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
