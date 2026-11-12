@@ -1496,3 +1496,19 @@ coordinate operand remains unmasked. Full build and actual-body regression
 pass (3.281s). Receipts: `.scratch/3-1E6D.asm`,
 `.scratch/1e6d-build.log`, `.scratch/1e6d-test.log`. Final placement and
 interactive drawing remain unverified.
+
+## Build-menu region four, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x2171`, 244
+bytes, copies bitmap field 1a4 (existing F188[7]) into image 17c's inclusive
+hit-cell-4 rectangle. The complete native diff establishes both the source
+slot and all six changed coordinate displacements. Retains two word locals,
+source (0,0), SRCCOPY and four-byte cleanup. No generated callers or storage
+owners need changing.
+
+All 224 bytes outside five calls agree. The regression retains all field
+and coordinate bytes and asserts the native Canvas/Handle identities.
+Full build and actual-body regression pass (8.793s). Receipts:
+`.scratch/3-2171.asm`, `.scratch/2171-build.log`,
+`.scratch/2171-test.log`. Final placement and runtime drawing remain
+unverified.
