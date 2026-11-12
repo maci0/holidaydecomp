@@ -12888,11 +12888,85 @@ end;""",
             'candidate: normalize coordinates, select the native dispatch class and find the matching coordinate node; retain uninitialized result on no match',
         ),
         (
-            'procedure Proc15_17A0(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);',
-            """procedure Proc15_17A0;
+            'procedure Proc15_17A0(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var Count:SmallInt;var State,Extra:Byte);',
+            """procedure Proc15_17A0(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;
+ var Count:SmallInt;var State,Extra:Byte);
+type
+ PA=^TA;PB=^TB;
+ TA=packed record F0:Word;
+ F2:Byte;
+ X,Y:Word;
+ Kind:Byte;
+ Next:PA;
+ Pad:array[0..3]of Byte;
+ Count:SmallInt;
+ Value:LongInt;
+ Extra:Byte;
+ Rest:array[0..20]of Byte;
+ end;
+ 
+ TB=packed record F0:Word;
+ F2:Byte;
+ X,Y:Word;
+ Kind:Byte;
+ Next:PB;
+ Pad:array[0..8]of Byte;
+ Count:Byte;
+ Value:LongInt;
+ Last:Byte;
+ end;
+ 
+ TPoint=GFX.TCoord6;
+ TTile=packed record Pad:array[0..9]of Byte;ClassID:Word;Rest:array[0..7]of Byte;end;
+ TTiles=array[0..0]of TTile;PTiles=^TTiles;
+ TGrid=array[0..250,0..250]of Byte;PGrid=^TGrid;
+ TDispatch=packed record Pad:array[0..$76]of Byte;Values:array[0..11]of Byte;end;
+var A:PA;B:PB;Found:Boolean;Point:TPoint;
+ First:PA absolute MAP.W6F10;
+ Second:PB absolute MAP.W6F14;
+ Dispatch:TDispatch absolute DataVal.PadData1200_00CA;
 begin
+ Found:=False;
+ GFX.Proc6_154C(X,Y,Point);
+ Count:=0;
+ case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X,Point.Y]].ClassID] of
+  0:begin
+   A:=First;
+   while (A<>nil) and not Found do
+   begin
+    if (A^.X=Point.X) and (A^.Y=Point.Y) then
+    begin
+     Kind:=A^.Kind;
+     Total:=A^.Value*LongInt(A^.Count);
+     Value:=A^.Value;
+     Count:=A^.Count;
+     State:=A^.F2;
+     Extra:=A^.Extra;
+     Found:=True;
+    end;
+    A:=A^.Next;
+   end;
+  end;
+  1,2:begin
+   B:=Second;
+   while (B<>nil) and not Found do
+   begin
+    if (B^.X=Point.X) and (B^.Y=Point.Y) then
+    begin
+     Kind:=B^.Kind;
+     Total:=(B^.Value*LongInt(B^.Count)) div 100;
+     Value:=B^.Value;
+     Count:=B^.Count;
+     State:=B^.F2;
+     Found:=True;
+    end;
+    B:=B^.Next;
+   end;
+  end;
+ end;
+ if not Found then begin Kind:=0;Total:=0;end;
 end;""",
-            'shape only: 160 instructions, 4 call(s), absolute address means it is not expressible, pops 14 word(s)',
+            'candidate: normalize the tile origin, select the native 44/27-byte list, return signed totals and byte state through verified far-reference outputs; preserve untouched outputs when absent',
         ),
         (
             'function Proc15_1995(A0, A1: SmallInt): Pointer;',

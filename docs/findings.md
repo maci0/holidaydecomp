@@ -1821,3 +1821,26 @@ The direct control emits 542 bytes/212 instructions and all 458 non-call/
 global bytes agree, including every indexed shape field and branch. Whole
 build and NE comparison completed; fourteen focused tests pass. No raw match
 is claimed, and data placement and full execution remain unverified.
+
+### SEG15 typed placement inspection
+
+`15:$17A0` has two signed coordinate words followed by six far-reference
+outputs: kind Byte, total LongInt, unit value LongInt, signed count word,
+state Byte and extra Byte. The native RETF $1C agrees. It normalizes the
+tile origin through the existing GFX coordinate record, zeros only count,
+and uses the verified twelve-byte class dispatch to choose the 44-byte or
+27-byte linked list. Both scans advance Next even after finding a match.
+
+The 44-byte record has signed count at +$10, LongInt value +$12 and extra
+Byte +$16; total is their signed product. The 27-byte record uses Byte count
++$15 and LongInt value +$16, with signed product divided by 100. It leaves
+the extra output untouched. Missing records clear kind and total only;
+other outputs retain their native untouched values. No extra initialization
+or range guards are introduced. Local record sizes and all used offsets
+agree with the existing allocation/free and constructor evidence.
+
+The control emits 501 bytes/160 instructions with all 471 non-call/global
+bytes unchanged. It preserves the 14-byte frame, all output-reference stack
+slots, signed multiply/divide sequence and native branch boundaries. Whole
+build/NE comparison and fourteen focused tests completed; images differ.
+No raw equality, initial-data agreement or complete execution is claimed.

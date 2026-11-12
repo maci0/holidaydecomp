@@ -277,3 +277,5 @@ callback-frame gap. [Findings](findings.md) record all extents, callback ABI,
 operand/edge checks and outstanding initialization/layout limits.
 
 - 2026-11-13: Recovered SCHLUSS static ending renderer 13:$1340 from native code and expanded VMT evidence; measured 595-byte/200-instruction agreement and 533 unchanged non-address bytes.
+
+- 2026-11-13: Recovered SCHLUSS parent merge and ending playback selection, plus SEG15 line refresh and typed placement inspection. Direct controls reproduce 646/798/542/501 native bytes respectively; the parent merge retains a measured four-byte code/frame gap for the existing external record-return entry. Literal contents, case targets, native output semantics and focused checks were verified.
