@@ -8587,13 +8587,9 @@ end;""",
             'native 10:264d: signed endpoint minima and inclusive absolute-difference extents forwarded to21f9; four Integer slots preserve far ret8; complete74-byte applied-source probe agrees outside three direct far calls, no DS exclusions; both MIN bindings proven GFX6:0f53 and final call DARSTELL21f9; generated far cleanup checked',
         ),
         (
-            'procedure Proc10_2697(A0: Word);',
-            """procedure Proc10_2697(A0: Word);
-begin
-  if A0 > 0 then
-    StubE68(0, $13, A0);
-end;""",
-            'native 10:0x2697: cmp bp+6,0 jle skip; push 0, $13, [bp+6]; call 0xE68; retf 2',
+            'procedure Proc10_2697(A0: Integer);',
+            'procedure Proc10_2697(A0: Integer);\nbegin\n  if A0 > 0 then\n    Proc10_0E68(0, $13, A0);\nend;',
+            'native 10:2697: actual near0e68 row redraw, signed positive guard and shift argument retained; complete23-byte probe agrees after the verified near call rebase, no global exclusions; far ret2',
         ),
         (
             'procedure Proc10_26AE(A0: Word);',

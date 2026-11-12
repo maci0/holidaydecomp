@@ -30,7 +30,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0xF37, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x4F64, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
-                 10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
+                 10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26C8, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0xEA8, 0x1141, 0x145F, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
@@ -456,6 +456,48 @@ class LaneBodiesTest(unittest.TestCase):
                 self.assert_anchor_fields(adapted,[path],0x5307,153,(0x4A84,0x4A86,0x4A88,0x65D6),0x3E9A)
                 checked += 1
         self.assertGreaterEqual(checked,2)
+
+    def test_positive_row_shift_uses_signed_guard_and_actual_near_redraw(self):
+        self.assert_redraw_helper(0x2697,23)
+
+    def assert_redraw_helper(self, offset, size):
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d.startswith(f'procedure Proc10_{offset:04X}'))
+        source = ROOT/f'.scratch/g10-redraw-helper-{offset:04x}.pas'
+        argument = '' if offset==0x2700 else '(1)'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\nvar Marker:Word;\n'
+                          '{$F-}\nprocedure Proc10_0E68(A,B,C:Word);begin Marker:=$E68;end;\n{$F+}\n'+body+
+                          f'\nprocedure Run;begin Proc10_{offset:04X}{argument};end;\nend.\n')
+        probes = byte_match.compile_probe(source,f'g10-redraw-helper-{offset:04x}','Run;','-$S-')
+        self.assertTrue(probes)
+        raw = native.segments[10].data[offset:offset+size]
+        original, = [i for i in decompile.engine().disasm(raw,0) if i.mnemonic=='call']
+        self.assertEqual((offset+original.operands[0].imm)&0xFFFF,0xE68)
+        checked = 0
+        for path in probes:
+            built = decompile.Image(path)
+            functions = list(decompile.discover(built.segments[0]))
+            for function in functions:
+                if function.size!=size:
+                    continue
+                entry = function.offset
+                actual = built.segments[0].data[entry:entry+size]
+                calls = [i for i in decompile.engine().disasm(actual,entry) if i.mnemonic=='call']
+                if len(calls)!=1:
+                    continue
+                call = calls[0]
+                target = call.operands[0].imm&0xFFFF
+                helpers = [f for f in functions if f.offset==target]
+                self.assertEqual(len(helpers),1)
+                instructions = decompile.procedure_body(built.segments[0],helpers[0])
+                self.assertTrue(any(i.mnemonic=='mov' and i.operands[-1].type==decompile.capstone.CS_OP_IMM
+                                    and i.operands[-1].imm==0xE68 for i in instructions))
+                self.assertEqual((instructions[-1].mnemonic,instructions[-1].operands[0].imm),('ret',6))
+                expected = bytearray(raw)
+                expected[original.address+1:original.address+3] = call.bytes[1:3]
+                self.assertEqual(actual,expected)
+                checked += 1
+        self.assertEqual(checked,2)
 
     def test_weighted_state_update_preserves_native_locals_and_percent_composition(self):
         from rebrew.formats.ne_relocations import read_segment_fixups
