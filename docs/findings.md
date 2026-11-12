@@ -461,3 +461,10 @@ scope. The corrected `, near` marker keeps it private. A source-generation
 check now covers this routine as well as `$273A`; whole build and eight
 focused tests pass. The prior 12-instruction control remains a shape match,
 not raw byte equality.
+
+### SEG15 first state free near scope
+
+`$0903` also needs the generator's comma near marker. The emitted routine
+is now private and near, matching the native return. The 21-byte/8-instruction
+near control remains unchanged; source-generation checks cover its scope.
+Whole build and eight focused tests pass; raw byte equality is not claimed.

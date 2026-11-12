@@ -11739,7 +11739,7 @@ var
 begin
   FreeMem(Storage.Value, $19B);
 end;""",
-            'candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native; near',
+            'candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native, near',
         ),
         (
             'procedure Proc15_0918;',
