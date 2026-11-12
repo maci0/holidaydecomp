@@ -1481,3 +1481,39 @@ and performs the NE comparison (images still differ, expected exit 1).
 Video restoration, queue shift/gates and native options draw-order tests
 all pass on this successful build. The prior isolated measurements remain
 shape results, not raw linked byte identity.
+
+## 2026-11-13: map writer 9:2d72 blocked by absent data owner
+
+**Claim and confidence:** the callable contracts are resolved; the remaining
+blocker is two complete initialized blocks missing from this checkout's
+DATAVAL owner. Native extent is 9:$2d72..$2df3 (129 bytes), reference
+SHA-256 dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07.
+Source remains the empty Proc9_2D72 in tools/gen_tree.py/src/main/HAUS.PAS
+at 98935f3; no body or byte-match verdict is claimed. Delphi profile is
+the pinned delphi-1.0 Win16 Docker compiler and project switches.
+
+**Evidence:** cached `tools/show_body.py 9:0x2d72` identifies AssignFile
+(System 33:$b88, retf8), Rewrite with record size 1 (33:$bd5, retf6),
+two BlockWrite calls (33:$cbe, retf14), THINTERG 0:$0243 (retf4) and
+CloseFile (33:$c4d, retf4). Complete runtime byte ranges and the complete
+235-byte THINTERG callee were read; THINTERG writes the nine map planes
+and final scalar through the same file receiver. The two direct BlockWrite
+buffers are logical DS:$2fd6 and $30d6, each exactly $100 bytes, with null
+result pointers. The native filename is copied by value into a 256-byte
+local and the untyped file occupies 128 bytes (frame $180).
+
+**Interpretation:** these are bounded byte blocks, not unknown callee
+signatures. Current gen_data/DATAVAL stops at the 11,641 encoded bytes
+($2d79), while the separately expanded logical DGROUP is 19,074 bytes.
+Both 256-byte ranges are outside every emitted DATAVAL piece; MAP's
+declarations do not own them. Raw encoded offset reads cannot establish
+these blocks. Adding a root, copying extracted initializers or changing
+another lane's loader/data unit would not establish the existing owner.
+Scratch receipts: .scratch/9-2d72-native.asm, remaining-contracts.log,
+map-file-runtime.asm and g08-logical-data.bin. This is an uncompiled
+blocked body, not a measured mismatch.
+
+**Next action:** integrate the separately owned logical-DGROUP/data emission
+repair, verify that the owning unit exports both complete 256-byte ranges,
+then implement Assign/Rewrite/BlockWrite/THINTERG/BlockWrite/Close with the
+native I/O checking setting and measure the complete 129-byte procedure.
