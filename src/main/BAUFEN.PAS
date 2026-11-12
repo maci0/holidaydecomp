@@ -64,7 +64,7 @@ procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TB
 procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
 procedure Proc3_16C8(var A0);
 procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);
-procedure Proc3_1A43(var A0);
+procedure Proc3_1A43(var Obj: TBuildHit3);
 procedure Proc3_1B5E(var Obj: TBuildHit3);
 procedure Proc3_1CFF(A0: Pointer);
 procedure Proc3_1D12(A0: Pointer);
@@ -434,7 +434,38 @@ end;
 
 { ADDRESS: MAIN 0x00031a43 }
 procedure Proc3_1A43;
+type
+  TLimitView3 = packed record
+    Prefix: array[0..$C9] of Byte;
+    Rows: array[1..2] of Integer;
+  end;
+  TChoices3 = array[9..20, 0..19] of THitCell3;
+  PChoices3 = ^TChoices3;
+  TNames3 = array[0..126] of string[255];
+  PNames3 = ^TNames3;
+var
+  Index, Row: Integer;
+  Limits: TLimitView3 absolute DataVal.Data1400;
 begin
+  case Obj.F1AC of
+    9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
+      begin
+        Row := 0;
+        Index := Obj.F1ED^[Obj.F1AC];
+        while (Limits.Rows[Obj.F1EC] > Row) and
+              (Integer(Obj.F180^[Obj.F1AC]) > Index) do
+        begin
+          if Obj.F1AE[Obj.F1AC] = Index then
+            Proc3_1917(Row, 1,
+              PNames3(MAP.G7366)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj)
+          else
+            Proc3_1917(Row, 0,
+              PNames3(MAP.G7366)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj);
+          Inc(Row);
+          Inc(Index);
+        end;
+      end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00031b5e }

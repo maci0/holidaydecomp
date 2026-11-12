@@ -2281,11 +2281,9 @@ end;""",
             'native 3:1917: signed row times15, byte nonzero selection, by-value short string and var receiver; restore hit-cell8 row rectangle then font10/9 at x+2, y, width200; complete276-byte extent with258-byte frame',
         ),
         (
-            'procedure Proc3_1A43(var A0);',
-            """procedure Proc3_1A43;
-begin
-end;""",
-            'shape only: 98 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_1A43(var Obj: TBuildHit3);',
+            'procedure Proc3_1A43;\ntype\n  TLimitView3 = packed record\n    Prefix: array[0..$C9] of Byte;\n    Rows: array[1..2] of Integer;\n  end;\n  TChoices3 = array[9..20, 0..19] of THitCell3;\n  PChoices3 = ^TChoices3;\n  TNames3 = array[0..126] of string[255];\n  PNames3 = ^TNames3;\nvar\n  Index, Row: Integer;\n  Limits: TLimitView3 absolute DataVal.Data1400;\nbegin\n  case Obj.F1AC of\n    9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:\n      begin\n        Row := 0;\n        Index := Obj.F1ED^[Obj.F1AC];\n        while (Limits.Rows[Obj.F1EC] > Row) and\n              (Integer(Obj.F180^[Obj.F1AC]) > Index) do\n        begin\n          if Obj.F1AE[Obj.F1AC] = Index then\n            Proc3_1917(Row, 1,\n              PNames3(MAP.G7366)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj)\n          else\n            Proc3_1917(Row, 0,\n              PNames3(MAP.G7366)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj);\n          Inc(Row);\n          Inc(Index);\n        end;\n      end;\n  end;\nend;',
+            'candidate: native3:1A43 complete283 bytes; twelve-entry mode switch excludes16, signed row/index while loop and selected row drawing; row limits Data1400+CA/CC and existing127-string7F00 G7366 allocation; native two1917 calls, no new storage or raw identity claim',
         ),
         (
             'procedure Proc3_1B5E(var Obj: TBuildHit3);',

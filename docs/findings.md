@@ -2758,3 +2758,31 @@ interactive dragging remain unverified.
 After the first six unblocked rows and loader integration, `make check`
 ran 147 tests in 35.929s with the same eight baseline failure identities
 and one skip. Receipt: `.scratch/check-after-logical-directions.log`.
+
+## Build-menu list population with real row limits, 2026-11-13
+
+**Reproduced:** native `3:0x1a43`, 283 bytes, uses the initialized 7/11
+row limits from non-owning Data1400 +ca/+cc, starts at the selected
+mode scroll index, and draws each visible choice with the selected flag.
+Two Integer locals retain the four-byte frame; both existing callers
+already pass the typed var receiver. Explicit mode labels reproduce the
+twelve-entry CS jump table (mode 16 exits); equivalent range labels
+produced comparisons and were discarded after measurement.
+
+The name bank bound is independently established: native 6:2e19 pushes
+7f00 to the allocator then installs AX/DX at 7366/7368, hence 127
+string[255] entries. The choice view uses the previously proved 1920-byte
+allocation. No storage, unchecked initializer guess or extra bounds gate
+is introduced. All 267 bytes outside sixteen binding bytes agree. Every
+CS table entry is checked relative to its function entry, not merely
+masked; all global/limit operands have independent declaration probes.
+Both calls reach the actual recovered 1917 provider, whose 264/276
+non-call bytes still agree. The static-label helper now checks that real
+population target instead of its former fixture stub.
+
+Full build, full build-menu regression (2.074s) and Ruff pass. Independent
+shape receipt: `.scratch/1a43-recovery-byte-match.log`; other receipts:
+`.scratch/1a43-recovery-build.log`, `.scratch/1a43-recovery-test.log`,
+`.scratch/list-name-bank-writers.txt`, `.scratch/list-name-allocation.txt`.
+This supersedes the row-limit blocker. Raw linked identity and runtime
+list rendering remain unverified.
