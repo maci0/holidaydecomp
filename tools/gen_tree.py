@@ -10710,13 +10710,8 @@ begin
 end;""",
             'hand-written: the 8-byte empty that still opens a frame (3 instructions, retf $e = seven words, byte-exact probe build/probes/tinysets.pas): the body is empty but the declared Word local is what buys enter 2, and the parameter list is three LongInt plus a Byte so the epilogue pops 14; round 770',
         ),
-        (
-            'procedure Proc14_0ADD(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc14_0ADD;
-begin
-end;""",
-            'shape only: 54 instructions, 7 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
+
+
         (
             'function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;',
             """function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;
@@ -20248,6 +20243,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("TGeldmenuform", "MenuImageMouseUp"): '  if Button = mbLeft then\n  begin\n    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot7(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if PRec300(Self)^.F205 = $F then\n    begin\n      Proc14_1100($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n        Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n    end;\n    PRec300(Self)^.F205 := 0;\n  end;',
     ("TGeldmenuform", "UeberschriftImageMouseUp"): '  if (Button = mbLeft) and (PRec300(Self)^.F205 = 5) then\n  begin\n    Proc14_1100(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.Proc20_30B6($A);\n    if Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then\n      Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n  end;\n  if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then\n    TControl(@GFX.PByte6(MAP.G6F04)^).Height :=\n      GFX.PCur6(PRec0DEA(Self)^.Items)^.W6 + 1;\n  PRec300(Self)^.F205 := 0;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
@@ -21205,6 +21201,8 @@ def main() -> int:
         if index == 6 and "DataVal" not in sibling:
             sibling.append("DataVal")
         if index == 6 and "OPTION" not in sibling:
+            sibling.append("OPTION")
+        if index == 14 and "OPTION" not in sibling:
             sibling.append("OPTION")
         if index == 6:
             for win_unit in ("WinProcs", "WinTypes"):

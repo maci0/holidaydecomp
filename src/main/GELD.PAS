@@ -187,7 +187,6 @@ procedure Proc14_0820(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_08E0(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc14_09F7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
-procedure Proc14_0ADD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;
 function Proc14_0C8B(N: Byte; var P: TRec0DEA): Word;
 function Proc14_0CBD(N: Byte; var P: TRec0DEA): Word;
@@ -311,7 +310,7 @@ type
 
 implementation
 
-uses ABRECHNE, DATEN, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, SEG24, MAP;
+uses ABRECHNE, DATEN, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, SEG24, OPTION, MAP;
 
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 begin
@@ -524,10 +523,6 @@ end;
 procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
 var
   W: Word;
-begin
-end;
-
-procedure Proc14_0ADD;
 begin
 end;
 
@@ -1268,6 +1263,20 @@ end;
 { ADDRESS: MAIN 0x000e0add }
 procedure TGeldmenuform.MenuImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if Button = mbLeft then
+  begin
+    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot7(X, Y, MenuImage) then
+      MenuImage.Refresh
+    else if PRec300(Self)^.F205 = $F then
+    begin
+      Proc14_1100($F, PRec0DEA(Self)^);
+      MenuImage.Refresh;
+      SOUND.Proc20_30B6($A);
+      if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
+        Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
+    end;
+    PRec300(Self)^.F205 := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e39bf }

@@ -16,7 +16,8 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_finance_mouse_release_preserves_native_bytes(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
-        for name, offset, size in (('UeberschriftImageMouseUp', 0x096D, 138),):
+        for name, offset, size in (('UeberschriftImageMouseUp', 0x096D, 138),
+                                   ('MenuImageMouseUp', 0x0ADD, 153)):
             with self.subTest(method=name):
                 matches = [(section, address) for section in rebuilt.segments
                            for method, address in decompile.published_methods(section, 'TGeldmenuform')

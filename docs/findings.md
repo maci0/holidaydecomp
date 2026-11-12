@@ -116,7 +116,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:0820` | 192 | No strict NE callee identity for call at 14:0862 (`0x99e, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:08E0` | 141 | No strict NE callee identity for call at 14:08FA (`0, 0xffff`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:09F7` | 222 | No strict NE callee identity for call at 14:0A21 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:0ADD` | 153 | No strict NE callee identity for call at 14:0B06 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1178` | 461 | No strict NE callee identity for call at 14:119A (`0x11a8, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1BA5` | 376 | No strict NE callee identity for call at 14:1BE6 (`[di + 0x10]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1077,3 +1076,18 @@ retains the left-button gate, selection result, conditional height restoration
 and final state reset. Callees 14:1100 and 14:0294 were read directly; the
 existing canonical Items view supplies field 692. Full locked build succeeds;
 the NE files still differ. This is a candidate, not raw byte equality.
+
+## G05 finance menu mouse release (2026-11-13)
+
+Recovered published `TGeldmenuform.MenuImageMouseUp` at `14:0ADD`, removing
+its unused numeric alias. The complete 153-byte / 54-instruction probe
+measures 54/54 shapes, F1 1.00, 59-byte prefix and zero exact occurrences
+(`.scratch/0add-measure.txt`). Addressing the embedded dispatch object through
+the existing record array at 206 + 49 emits the native ADD DI; pointer
+arithmetic initially emitted nine extra bytes. OPTION's existing nine-field
+object supplies near VMT slot 20 and the typed four-word argument sequence.
+The linked-method regression checks all 127 non-address bytes, including the
+indirect slot and its receiver, and both complete stock Refresh callees.
+It preserves the left-button gate, successful dispatch path, fallback item
+selection and state reset. The full build succeeds; NE comparison still
+reports differing files. This is a candidate, not raw byte equality.
