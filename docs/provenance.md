@@ -250,3 +250,7 @@ Recovered 2:2B4C, 2:2BE1 and 0:2254 using canonical zero-allocation views over e
 ## 2026-11-13 — orientation, categories and transition dispatch
 
 Recovered 2:254D, 2:2493, 2:26FA and 2:2820 after logical owner and callee/VMT review. The category return agrees outside data operands; the three transition/refresh bodies retain measured forwarding differences. Expanded VMT fixup chains resolve the actual draw provider rather than encoded selector words. Whole builds and matching tool checks pass, with foreign source ABI limitations kept explicit in [findings](findings.md).
+
+## 2026-11-13 — arithmetic, membership and name buffers
+
+Recovered 2:0FAA, 2:129E, 2:1AE2, 2:08D7 and 2:0414 from logical owners and complete native bodies. The two growth routines and name loader agree outside address operands; the score and control reader retain explicitly measured ABI/codegen changes. The compact control set is three bytes plus alignment padding. Full string spans and all existing pool bytes are retained. Builds and matching tool checks pass; see [findings](findings.md).

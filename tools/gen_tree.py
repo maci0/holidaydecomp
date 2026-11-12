@@ -1549,7 +1549,45 @@ end;""",
         (
             'procedure Proc2_0414;',
             """procedure Proc2_0414;
+type
+ TPath2=string[144];PPath2=^TPath2;
+ TNames2=array[0..0]of string[20];PNames2=^TNames2;
+ PPointer2=^Pointer;
+var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
+ {$I-}
+ AssignFile(F,PPath2(@MAP.AuktionTxt)^+'MoDatyp.txt');
+ Reset(F);
+ ReadLn(F);
+ for I:=0 to 7 do
+  ReadLn(F,PNames2(PPointer2(@MAP.Pad645A[$56])^)^[I]);
+ ReadLn(F);
+ for I:=0 to 5 do
+  ReadLn(F,PNames2(PPointer2(@MAP.Pad645A[$5A])^)^[I]);
+ CloseFile(F);
+ AssignFile(F,PPath2(@MAP.AuktionTxt)^+'Namen.txt');
+ Reset(F);
+ ReadLn(F,Line);
+ DataVal.D0902[0]:=Line;
+ ReadLn(F,Line);
+ DataVal.D0902[1]:=Line;
+ I:=0;
+ repeat
+  ReadLn(F,Line);
+  Names[I]:=Line;
+  Inc(I);
+ until Line='';
+ N:=I-1;
+ CloseFile(F);
+ Step:=DataVal.D147A[Random(10)];
+ I:=Random(N);
+ for J:=2 to 8 do
+ begin
+  DataVal.D0902[J]:=Names[I];
+  I:=(I+Step)mod N;
+ end;
+ for I:=0 to 7 do DataVal.D0102[I]:=DataVal.D0902[I+1];
+ {$I+}
 end;""",
             'shape only: 202 instructions, 29 call(s), absolute address means it is not expressible',
         ),
