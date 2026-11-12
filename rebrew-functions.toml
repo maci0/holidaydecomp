@@ -7056,13 +7056,13 @@ updated_at = "2026-11-12T13:01:17+00:00"
 
 ["MAIN.0x000c0175"]
 size = 54
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0175"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0175"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:08:48+00:00"
 
 ["MAIN.0x000c01ab"]
 size = 49

@@ -501,7 +501,23 @@ end;
 
 { ADDRESS: MAIN 0x000c0175 }
 procedure Proc12_0175;
+type
+  TFarWords12 = packed record
+    Offset, Selector: Word;
+  end;
+  TOptionsControl12 = packed record
+    Pad: array[0..7] of Byte;
+    Root: TControl;
+  end;
+var
+  SourceParts: TFarWords12 absolute MAP.G6EE0;
+  SourceControl: TControl absolute MAP.G6EE0;
+  Options: TOptionsControl12 absolute MAP.Pad6ED4;
 begin
+  Proc8_2579(SourceParts.Selector, SourceParts.Offset);
+  PChar(SourceControl)[$C8C] := #1;
+  SourceControl.Enabled := True;
+  Options.Root.Enabled := False;
 end;
 
 { ADDRESS: MAIN 0x000c01ab }

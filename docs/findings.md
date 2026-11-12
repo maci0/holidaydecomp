@@ -599,3 +599,25 @@ match. Replacing the existing Word-pair declaration needs a coordinated review
 of 12:0151 and 12:0e80 before attempting the pointer-formal spelling.
 The locked project build and native stack-contract regression passed. The callee
 body remains unrecovered, so end-to-end close behavior is not claimed.
+
+## 2026-11-12: OPTION control handoff at 12:0175
+
+Recovered the $6ee0 receiver handoff to HIGHSCOR 8:2579, the Byte store at
+receiver+$c8c, and the Enabled=True/False calls for that receiver and $6edc.
+The strict native map identifies both setters as Controls 29:1cb8. Its complete
+42-byte/17-instruction stock SDK body was located in the same probe and agrees
+outside direct far-call operands, establishing Enabled rather than Visible.
+The game callee's complete 710-byte native body was reviewed; it reads the far
+receiver at BP+6, clears its $c8c Byte and returns four argument bytes. Its source
+implementation remains HIGHSCOR's responsibility and is still a scaffold here.
+
+`tools/byte_match.py --target 12:0x0175 --source .scratch/g08-0175.pas
+--tag g08-0175 --candidates` identifies the actual -$S- caller at SEG0:$41:
+56 bytes/19 instructions against native 54 bytes/20 instructions, raw prefix
+3, no exact occurrence. The first call's existing two-Word declaration requires
+two direct memory pushes instead of LES/push ES/push DI. The actual emitted
+caller was independently checked for stored high/low word order, the $c8c Byte
+store, and RETF 4. The BSS views allocate no storage and make no claim about the
+receiver's original subclass beyond the evidenced TControl operations. The
+locked full build and native call/flag-contract regression passed. This is an
+ABI/behavior candidate, not a byte match or end-to-end high-score recovery.

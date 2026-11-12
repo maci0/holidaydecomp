@@ -13,6 +13,25 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_control_handoff_keeps_native_byte_and_enabled_calls(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[12])}
+        instructions = decompile.procedure_body(image.segments[12], functions[0x175])
+        self.assertIn('byte ptr es:[di + 0xc8c], 1', [ins.op_str for ins in instructions])
+        targets = decompile.internal_call_address_targets(image)
+        self.assertEqual(targets[(12, 0x17e)], (8, 0x2579))
+        self.assertEqual(targets[(12, 0x195)], (29, 0x1cb8))
+        self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+                    if decl.startswith('procedure Proc12_0175('))
+        self.assertIn('Proc8_2579(SourceParts.Selector, SourceParts.Offset);', body)
+        self.assertIn('PChar(SourceControl)[$C8C] := #1;', body)
+        self.assertIn('SourceControl.Enabled := True;', body)
+        self.assertIn('Options.Root.Enabled := False;', body)
+
+
     def test_option_pointer_forwarder_keeps_native_stack_contract(self) -> None:
         import decompile
         import gen_tree
