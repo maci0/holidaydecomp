@@ -736,7 +736,23 @@ end;
 
 { ADDRESS: MAIN 0x00023006 }
 procedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
+type
+  TRecord2 = packed record
+    State: LongInt;
+    Pad04: array[0..15] of Byte;
+    Value14: LongInt;
+    Pad18: array[0..19] of Byte;
+    Value2C, Value30: LongInt;
+  end;
+  TRecordTable2 = array[0..40] of TRecord2;
+  PRecordTable2 = ^TRecordTable2;
+  PPointer2 = ^Pointer;
+  PLong2 = ^LongInt;
 begin
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].State := $3FFFC;
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value14 := A3;
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value2C := A1;
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value30 := PLong2(@A6)^;
 end;
 
 { ADDRESS: MAIN 0x00023084 }

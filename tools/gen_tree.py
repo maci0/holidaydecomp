@@ -2168,7 +2168,23 @@ end;""",
         (
             'procedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);',
             """procedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
+type
+  TRecord2 = packed record
+    State: LongInt;
+    Pad04: array[0..15] of Byte;
+    Value14: LongInt;
+    Pad18: array[0..19] of Byte;
+    Value2C, Value30: LongInt;
+  end;
+  TRecordTable2 = array[0..40] of TRecord2;
+  PRecordTable2 = ^TRecordTable2;
+  PPointer2 = ^Pointer;
+  PLong2 = ^LongInt;
 begin
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].State := $3FFFC;
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value14 := A3;
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value2C := A1;
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value30 := PLong2(@A6)^;
 end;""",
             'shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 11 word(s), regrouped from eleven Words on five call sites that all push exactly eleven words with the same grouping: 1:0x1BF7 case 100 at rel 0x2FF5, 0x3078, 0x30C6 and 0x310F, plus 21:0x2D5A at +0x1B5. Each site pushes one Word (the lead constant 10, 12, $10, $12, 9), four LongInts (high word first, which is what makes the literals read 100000, 1000000 and 10000000 rather than the pairs 1/$86A0, $F/$4240, $98/$9680), and two Words at the end ([0x5532]/[0x5530] in segment 1, [bp-2]/[bp-4] in segment 21). The stack count alone was ambiguous; the grouping across the five sites is what fixes it. The body stays empty and keeps the matching header so the declaration and the implementation agree',
         ),
