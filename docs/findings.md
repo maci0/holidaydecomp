@@ -201,3 +201,23 @@ including the two-byte frame, byte argument and result, branches and retf E.
 Whole build succeeds and differs; 54 focused checks pass. Next: recover the
 callee's dispatch behavior separately; its current stub does not establish a
 working event path, and this measurement does not claim linked/raw equality.
+
+## 2026-11-12: compass string lookup 7:390D
+
+**Reproduced (isolated masked body):** native 7:0x390D, complete 112 bytes,
+same reference hash/profile. This is a Pascal string-returning function with
+one Integer index, not a procedure taking a borrowed caller frame. Its hidden
+far result destination is at BP+6, while near ret 2 consumes only the index.
+Locals are the Integer traversal count at BP-2 and far node at BP-6. Negative
+indices return the head string; traversal stops at the requested index or nil.
+The nil fallback is the code-segment Pascal literal `Fehler!!` at 7:3904.
+No DGROUP literal interpretation is used here.
+
+`uv run --frozen python tools/byte_match.py --target 7:0x390d --source .scratch/390d.pas --tag g06-390d`
+measures 42/42 shapes, F1 1.00, 112 bytes, prefix 10/112, no raw occurrence.
+`.scratch/check390d.py` checks every byte except the head operands, string
+literal address and two string-copy call operands; it independently verifies
+the emitted literal contents. The native hidden-result stack slots, signed
+loop comparison and near cleanup all agree. Whole build succeeds and differs;
+54 focused checks pass. Next: recover the population caller 7:3A13; no linked
+or raw equality claim is made for this isolated result.

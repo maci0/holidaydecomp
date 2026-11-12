@@ -602,8 +602,25 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0007390d }
-procedure Proc7_390D;
+function Proc7_390D(Index: Integer): string;
+const
+  Missing = 'Fehler!!';
+var
+  I: Integer;
+  Node: PTextNode7;
+  Head: PTextNode7 absolute MAP.Pad6ED4;
 begin
+  I := 0;
+  Node := Head;
+  while (I < Index) and (Node <> nil) do
+  begin
+    Inc(I);
+    Node := Node^.Next;
+  end;
+  if Node <> nil then
+    Proc7_390D := Node^.Text
+  else
+    Proc7_390D := Missing;
 end;
 {$F+}
 
