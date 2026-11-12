@@ -19,7 +19,7 @@ procedure Proc15_01E7(Amount: LongInt; Actor: Byte);
 procedure Proc15_0466(Amount: LongInt; Actor: Byte);
 function Proc15_057A(A0: Byte): LongInt;
 function Proc15_05A0(A0: Byte): LongInt;
-procedure Proc15_05C6(A0, A1, A2: Word);
+procedure Proc15_05C6(Amount: LongInt; Actor: Byte);
 procedure Proc15_061B(A0, A1, A2: Word);
 function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_0780(A0: Pointer);
@@ -169,8 +169,23 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f05c6 }
-procedure Proc15_05C6;
+procedure Proc15_05C6(Amount: LongInt; Actor: Byte);
+type
+  TLimit = packed record
+    Opaque: array[0..$0B] of Byte;
+    Value: LongInt;
+  end;
+var
+  Limit: TLimit absolute MAP.Pad64C2;
+  Flags: array[1..8] of Byte absolute MAP.G6F28;
 begin
+  if Limit.Value - Amount >= Proc15_057A(Actor) then
+  begin
+    Proc15_01E7(Amount, Actor);
+    Proc15_04CE(Amount, Actor);
+  end
+  else
+    Flags[Actor] := 1;
 end;
 
 { ADDRESS: MAIN 0x000f061b }

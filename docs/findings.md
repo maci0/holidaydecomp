@@ -719,3 +719,17 @@ The complete far forwarding control emits 34 bytes/13 instructions, shape
 F1 1.00, 5-byte raw prefix, zero raw matches. All 22 non-call/global-address
 bytes agree, including the component offset. Whole build and nine focused
 tests pass. This is a candidate, without a raw-layout claim.
+
+### SEG15 guarded debt increase
+
+`15:$05C6` compares Limit minus signed Amount with `$057A(Actor)`, calls
+money adjustment then near debt adjustment on success, and sets the actor
+flag on failure. Limit is a bounded LongInt view at `$64CE`, offset 12 in
+MAP.Pad64C2. Flags reuse MAP.G6F28 with native indices 1..8, yielding the
+observed `$6F27 + Actor` operand. No new storage is allocated.
+
+The complete far control emits 85 bytes/33 instructions, shape F1 1.00,
+8-byte raw prefix and zero raw matches. All 69 bytes outside observed calls
+and global-address operands agree. Whole build and nine focused tests pass.
+The money body remains a stub; this result concerns the caller candidate,
+not complete game behavior or raw layout.

@@ -11879,11 +11879,26 @@ end;""",
             'candidate: Byte-indexed LongInt at DGROUP $6F6C, view over MAP.Pad6F30; result arithmetic established from native callers',
         ),
         (
-            'procedure Proc15_05C6(A0, A1, A2: Word);',
-            """procedure Proc15_05C6;
+            'procedure Proc15_05C6(Amount: LongInt; Actor: Byte);',
+            """procedure Proc15_05C6(Amount: LongInt; Actor: Byte);
+type
+  TLimit = packed record
+    Opaque: array[0..$0B] of Byte;
+    Value: LongInt;
+  end;
+var
+  Limit: TLimit absolute MAP.Pad64C2;
+  Flags: array[1..8] of Byte absolute MAP.G6F28;
 begin
+  if Limit.Value - Amount >= Proc15_057A(Actor) then
+  begin
+    Proc15_01E7(Amount, Actor);
+    Proc15_04CE(Amount, Actor);
+  end
+  else
+    Flags[Actor] := 1;
 end;""",
-            'shape only: 33 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s)',
+            'candidate: preserve native signed guards, money/debt call order and indexed flag update; all storage reuses bounded MAP owners',
         ),
         (
             'procedure Proc15_061B(A0, A1, A2: Word);',
