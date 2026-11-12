@@ -1365,6 +1365,9 @@ end;
 { ADDRESS: MAIN 0x00062b7e }
 procedure Proc6_2B7E;
 begin
+  TObject(MAP.G65E2).Free;
+  FreeMem(MAP.G65DE, $100);
+  FreeMem(MAP.G65DA, $100);
 end;
 
 { ADDRESS: MAIN 0x00062bae }

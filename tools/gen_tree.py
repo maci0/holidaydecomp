@@ -5131,8 +5131,11 @@ end;""",
             'procedure Proc6_2B7E;',
             """procedure Proc6_2B7E;
 begin
+  TObject(MAP.G65E2).Free;
+  FreeMem(MAP.G65DE, $100);
+  FreeMem(MAP.G65DA, $100);
 end;""",
-            'shape only: 16 instructions, 3 call(s), absolute address means it is not expressible',
+            'hand-written: native call order and operand identities verified; measurements in docs/findings.md',
         ),
         (
             'procedure Proc6_2BAE(var F: File);',
