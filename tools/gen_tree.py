@@ -14641,9 +14641,12 @@ end;""",
             'shape only: 160 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc21_2CC1(A0, A1: Word);',
-            """procedure Proc21_2CC1;
+            'procedure Proc21_2CC1(A0, A1: Byte);',
+            """procedure Proc21_2CC1(A0, A1: Byte);
 begin
+  PByte21(G70CA)^[A1] := 1;
+  PByte21(G70DA)^[A1] := A0;
+  PByte21(G70C6)^[A1] := 2;
 end;""",
             'shape only: 20 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

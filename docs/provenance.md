@@ -130,3 +130,12 @@ Pinned `rebrew==6.31.0` in `pyproject.toml` (requirement and wheel URL), relocke
 ## 2026-11-12 - bump rebrew 6.31.0 to 6.32.1
 
 Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocked with uv 0.13.6 (`uv lock`: only rebrew changed), updated the README version line. Latest release per `gh release list -R maci0/rebrew` (v6.32.1, 2026-11-11). After a fresh `./build.sh` and `tools/gen_status.py --measure`: overlap 198,465 of 672,992 bytes, same-offset 9,125, rebuild 321,536, identical to 6.31.0. Suite: 130 tests, 1 failure (`test_build_menu_keyboard_binds_its_native_receiver_helper`), same as under 6.31.0.
+
+## 2026-11-12 - recover construction selector byte stores
+
+Recovered BAUEN 21:2CC1 through the generator. The complete 57-byte body agrees
+at all 20 instruction shapes in a Delphi probe; global operands prevent raw
+equality. The whole-program build does not retain this helper, so the probe result
+claims neither linkage nor whole-program operand placement. Unchanged-main
+control reproduces seven native test failures with this local build, recorded
+in findings; status freshness is also expected while lane status files are withheld.

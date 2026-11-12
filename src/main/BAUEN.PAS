@@ -56,7 +56,7 @@ type
 procedure Proc21_0002;
 procedure Proc21_0373(A0, A1: Word);
 procedure Proc21_0523(A0: Word);
-procedure Proc21_2CC1(A0, A1: Word);
+procedure Proc21_2CC1(A0, A1: Byte);
 procedure Proc21_302E;
 procedure Proc21_3080(A0, A1: Word);
 procedure Proc21_32EC(A0, A1: Word);
@@ -510,8 +510,11 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00152cc1 }
-procedure Proc21_2CC1;
+procedure Proc21_2CC1(A0, A1: Byte);
 begin
+  PByte21(G70CA)^[A1] := 1;
+  PByte21(G70DA)^[A1] := A0;
+  PByte21(G70C6)^[A1] := 2;
 end;
 
 {$F-}

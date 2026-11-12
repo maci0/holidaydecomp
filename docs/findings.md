@@ -49,3 +49,30 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## 2026-11-12: construction selector 21:2CC1
+
+**Reproduced (masked body):** native 21:0x2CC1, complete 57-byte extent,
+reference SHA-256 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+`Proc21_2CC1(A0, A1: Byte)` writes 1 to G70CA[A1], A0 to G70DA[A1],
+and 2 to G70C6[A1]. The byte parameters follow AL/DL loads and retf 4;
+all three arrays retain their existing index origin of 2.
+Generator: `tools/gen_tree.py`; snapshot: `src/main/BAUEN.PAS`.
+`uv run --frozen python tools/byte_match.py --target 21:0x2cc1 --source .scratch/2cc1.pas --tag g06-2cc1 --call 'Run(2, 2);'`
+with Delphi 1 and both stack-check settings found 20/20 instruction shapes,
+57 candidate bytes, raw prefix 10/57, zero exact occurrences. Only the three
+absolute global operands differ. The whole-program search does not retain this helper; the measurement is
+limited to the isolated probe, whose globals are declared in probe order.
+No raw equality or managed EXACT verdict is claimed. Next action: establish
+whole-program DGROUP placement before requesting a raw verdict.
+
+Kuna control: `kuna disassemble original/holiday.exe 0x14314c --addr --count 8`
+rejects the NE input as "Unknown MS-DOS file" / unrecognized object format.
+Use the existing NE disassembler for this target. The Rebrew library signature
+scan also cannot classify these procedures locally: no FLIRT signatures loaded.
+
+Baseline control: regenerating/building unchanged main with the copied local
+reference reproduces seven native test failures (menu keyboard, both key/hide
+subtests, both flag-refresh subtests, both volume/activation subtests), rather
+than only the one previously documented. The 2CC1 edit produces the same seven. An added whole-program assertion
+found no retained copy of 2CC1 and was removed; it is not a linked match.
