@@ -1141,8 +1141,8 @@ guard was invented. The var TRecP receiver retains four-byte cleanup; F is
 a 256-byte Text record and the string/concat temporaries reproduce the $300
 frame. I/O checking is disabled as in the native.
 
-Typed fixups bind the primitives to System 33:0625 Assign (90 bytes),
-06ac Reset through 0704 (89 bytes), 0a31 string read (40 bytes), 08ef line
+Typed fixups bind the primitives to System 33:0625 Assign (92 bytes),
+06ac Reset through 0704 (91 bytes), 0a31 string read (40 bytes), 08ef line
 end (35 bytes) and 070b Close (65 bytes). ReadStr returns six bytes and
 borrows the live file pointer consumed by ReadLnEnd, explaining the native
 five-push window without inventing a five-argument string reader. Each
@@ -1152,3 +1152,33 @@ The isolated probe measured 494/494 instruction shapes, 1,315 bytes,
 17-byte raw prefix and no exact occurrence. The whole project build and
 26-destination/copy-width regression passed. Operand placement and actual
 file reading were not executed or claimed as verified.
+
+## 2026-11-12: game load caller at 9:2a19
+
+Recovered the by-value filename copy, untyped file Reset with record size
+1, six-byte header read, all serializer calls in native order, and Close.
+Every non-RTL callee's complete body was decoded into the local contract
+receipt (54 distinct load/save entries, sizes 6..2,364 bytes). RETF cleanup
+and BP+6/+a accesses distinguish four-byte file receivers from the four
+eight-byte file-plus-object receivers. Crucially, the $0c6a edge is
+THINTERG 0:0c6a, not the unrelated interior byte at System 33:0c6a.
+The direct/chained segment-word records bind all callers without an
+offset-only provider guess.
+
+Existing foreign two-Word declarations are forwarded as Seg(F), Ofs(F).
+The BAUFEN and overview four-Word APIs get the file pair followed by the
+verified global receiver pair. Typed DATWIN/HAUS/overview APIs retain var
+file/record references. GELD's first file formal is currently declared as
+a record, so a documented pointer view preserves its native address ABI
+until that unit's owner repairs the declaration. No pointed-to records are
+allocated and no serializer internals were changed. Many callees remain
+scaffolds; this reconstructs the orchestration, not end-to-end load behavior.
+
+The isolated probe emits 409 bytes/156 instructions versus native 405/158:
+66 positional agreements, shape F1 .83, a 40-byte raw prefix and no exact
+occurrence. The two foreign four-Word receiver forwards add four bytes and
+remove two instructions; explicit Seg/Ofs forwarding also changes register
+and push scheduling. The project build and header/serializer-order regression
+passed. Delphi 1 requires unqualified type identifiers after ^; imported
+record types are used without allocating duplicate storage. Actual game-file
+execution, raw call operands and linked placement remain unverified.

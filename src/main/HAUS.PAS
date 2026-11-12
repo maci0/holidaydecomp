@@ -82,7 +82,7 @@ procedure Proc9_2922(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc9_2955(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc9_29E2(A0, A1, A2, A3: Word);
 procedure Proc9_2A05;
-procedure Proc9_2A19(A0, A1: Word);
+procedure Proc9_2A19(FileName: string);
 procedure Proc9_2BAE(A0, A1: Word);
 procedure Proc9_2D72(A0, A1: Word);
 procedure Proc9_2DFF;
@@ -653,9 +653,51 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00092a19 }
-procedure Proc9_2A19;
+procedure Proc9_2A19(FileName: string);
+{$I-}
+type
+  TFarWordsFile9 = packed record Offset, Selector: Word; end;
+  PStateFile9 = ^TState4;
+  { shortcut: GELD types its file formal as a record; remove this view when its owner fixes the declaration. }
+  PMoneyFile9 = ^TRec3B27;
+var
+  F: file;
+  Header: array[0..255] of Byte;
+  MainParts: TFarWordsFile9 absolute MAP.P6516;
+  OverParts: TFarWordsFile9 absolute MAP.G723A;
 begin
+  Assign(F, FileName);
+  Reset(F, 1);
+  BlockRead(F, Header, 6);
+  THINTERG.Proc0_0C6A(Seg(F), Ofs(F));
+  SCHLUSS.Proc13_32B5(@F);
+  DATEN.Proc2_0D4C(Seg(F), Ofs(F));
+  ABRECHNE.Proc1_539F(Seg(F), Ofs(F));
+  ANIM.Proc17_8A07(Seg(F), Ofs(F));
+  AUKTION.Proc5_2506(Seg(F), Ofs(F));
+  BAUFEN.Proc3_34A0(Seg(F), Ofs(F), MainParts.Selector, MainParts.Offset);
+  AUKTION.Proc5_3E41(Seg(F), Ofs(F));
+  DATEN.Proc2_2FEA(Seg(F), Ofs(F));
+  BAUEN.Proc21_32EC(Seg(F), Ofs(F));
+  DARSTELL.Proc10_313A(Seg(F), Ofs(F));
+  HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));
+  DATEN.Proc2_3E8A(Seg(F), Ofs(F));
+  GELD.Proc14_3BF8(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
+  GFX.Proc6_2BC5(Seg(F), Ofs(F));
+  BAUFEN.Proc3_3E46(Seg(F), Ofs(F));
+  BAUFEN.Proc3_38FD(Seg(F), Ofs(F));
+  HAUS.Proc9_25EA(F);
+  THINTERG.Proc0_3B06(Seg(F), Ofs(F));
+  DATWIN.Proc4_2B1D(F, PStateFile9(MAP.P6532)^);
+  SOUND.Proc20_314C(Seg(F), Ofs(F));
+  SEG15.Proc15_34AD(Seg(F), Ofs(F));
+  MENU.Proc16_3C6D(Seg(F), Ofs(F));
+  DATWIN.Proc4_3F4E(Seg(F), Ofs(F));
+  UEBERMAP.Proc23_50DE(Seg(F), Ofs(F), OverParts.Selector, OverParts.Offset);
+  SOUND.Proc20_23C9(Seg(F), Ofs(F));
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x00092bae }
 procedure Proc9_2BAE;
