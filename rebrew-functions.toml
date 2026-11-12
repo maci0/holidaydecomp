@@ -12875,13 +12875,31 @@ updated_at = "2026-11-12T13:05:30+00:00"
 ["MAIN.0x001804ed"]
 size = 101
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:14:40+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_04ED"
+symbol = "TList24.Slot14"
+kind = "FUNCTION"
+
+[["MAIN.0x001804ed".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:14:40.523867+00:00"
+counterpart_va = 0
+
+["MAIN.0x001804ed".binding_history.previous]
+size = 101
 kind = "FUNCTION"
 name = "Proc24_04ED"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_04ED"
-updated_by = "intake"
-updated_at = "2026-11-12T11:55:44+00:00"
 
+["MAIN.0x001804ed".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_04ED"
+symbol = "TList24.Slot14"
+kind = "FUNCTION"
 ["MAIN.0x00180552"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."

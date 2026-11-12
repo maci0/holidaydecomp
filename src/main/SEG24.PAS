@@ -210,6 +210,13 @@ type
     procedure Slot24; virtual;
     constructor Proc24_09EB(I0,I1,I2,I3,I4,I5:POwnedBitmap24;T,L,H,W:Integer);
   end;
+  TList24 = object(TControl24)
+   BitmapRef:POwnedBitmap24;
+   Word0F,Word11,CellWidth,Capacity:Integer;
+   Storage:Pointer;
+   Selected,Count,First:Integer;
+    procedure Slot14(C:Pointer); virtual;
+  end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
@@ -243,6 +250,10 @@ type
     procedure CallBaseSlot24;
   end;
   PTSlider24StaticBridge = ^TSlider24StaticBridge;
+  TList24StaticBridge = object(TList24)
+    procedure CallBaseSlot14(C:Pointer);
+  end;
+  PTList24StaticBridge = ^TList24StaticBridge;
   T74CA = class
     function M6F58: Byte;
   end;
@@ -313,6 +324,19 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TList24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;
+
+{ ADDRESS: MAIN 0x001804ed }
+procedure TList24.Slot14(C:Pointer);
+var Dest,Src:Word;
+begin
+ Dest:=TImage(C).Canvas.Handle;Src:=BitmapRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,Top,Left,Height,Width,Src,0,0,$00CC0020);
+end;
 
 { ADDRESS: MAIN 0x001809eb }
 constructor TSlider24.Proc24_09EB(I0,I1,I2,I3,I4,I5:POwnedBitmap24;T,L,H,W:Integer);
@@ -873,22 +897,10 @@ begin
     end;
 end;
 
-{ ADDRESS: MAIN 0x001804ed }
 procedure Proc24_04ED(A0: Pointer; var A1);
-type
- PBitmapRef=^TBitmap;
- TBlit24=packed record
-  Left,Top,Height,Width:SmallInt;
-  Flag:Byte;
-  Table:Word;
-  BitmapRef:PBitmapRef;
- end;
-var Dest,Src:Word;
- R:TBlit24 absolute A1;
+var Receiver: TList24StaticBridge absolute A1;
 begin
- Dest:=TImage(A0).Canvas.Handle;
- Src:=R.BitmapRef^.Canvas.Handle;
- WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Width,Src,0,0,$00CC0020);
+  Receiver.CallBaseSlot14(A0);
 end;
 
 { ADDRESS: MAIN 0x00180552 }
