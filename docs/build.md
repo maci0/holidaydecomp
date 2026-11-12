@@ -25,11 +25,10 @@ The reference is needed to regenerate native declarations and the local data-onl
 
 ```sh
 make check
-make docs-check
 uv run --frozen rebrew init --check
 ```
 
-These run on an asset-free checkout. Native integration checks skip if their reference/build inputs are absent. A green source-only run does not establish native execution or byte equality.
+`make check` includes the knowledge-base check. These run on an asset-free checkout. Native integration checks skip if their reference/build inputs are absent. A green source-only run does not establish native execution or byte equality.
 
 ## Whole-program reconstruction
 
@@ -42,9 +41,9 @@ make status-measure
 make check
 ```
 
-`make generate` renders the tracked form model and packs local `HOLIDAY.RES`, generates local `POOLS.PAS`, `TABLES.PAS`, `DATAVAL.PAS`, and regenerates the tracked Pascal units. It does not replace edited form source from the reference. `make forms` only refreshes the readable DFM snapshots and callback index.
+`make generate` renders the tracked form model and packs local `HOLIDAY.RES`, generates local `POOLS.PAS`, `TABLES.PAS` and `DATAVAL.PAS`, regenerates the tracked Pascal units and copies [templates/REACH.PAS](../templates/REACH.PAS) to `src/main/REACH.PAS`. It does not replace edited form source from the reference. `make forms` only refreshes the readable DFM snapshots and callback index. `make build` runs [build.sh](../build.sh), which repeats `make generate` before compiling; the separate first step refreshes sources for `make metadata`.
 
-The compiler switch `-$S-` disables stack checking and is passed by [build.sh](../build.sh). Retain it during comparisons. Compile the complete [HOLIDAY.DPR](../src/main/HOLIDAY.DPR); PE/COFF per-function linking is not the target's build convention.
+`build.sh` passes the compiler switch `-$S-` (stack checking off) and writes `bin/main/HOLIDAY.EXE`, the image `make compare` reads. Retain the switch during comparisons. Compile the complete [HOLIDAY.DPR](../src/main/HOLIDAY.DPR); PE/COFF per-function linking is not the target's build convention.
 
 For serialized generation/build/comparison:
 
@@ -60,4 +59,4 @@ The tree is a research build, not a validated playable game. It contains empty c
 
 ## Cleanup
 
-`make clean` removes compiled output, caches, extracted data units and `HOLIDAY.RES`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. Source cleanup has a regression check in [test_project.py](../tools/test_project.py).
+`make clean` removes compiled output (`build`, `bin`, `output`, `dist`), caches (`.rebrew`, ruff, pytest, `__pycache__`), ignored `.scratch/` experiments, extracted data units and `HOLIDAY.RES`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. Source cleanup has a regression check in [test_project.py](../tools/test_project.py).
