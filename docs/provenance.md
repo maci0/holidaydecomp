@@ -246,3 +246,7 @@ Applied the two authorized shared fixes, preserving G04's conflict text in findi
 ## 2026-11-13 — logical mode tables and first form show
 
 Recovered 2:2B4C, 2:2BE1 and 0:2254 using canonical zero-allocation views over expanded DGROUP. Complete linked measurements verify pool-relative operands and preserve the four-byte foreign receiver forwarding gap in 2:2BE1. The other two bodies agree outside explicit address operands. Builds and matching tool checks pass; see [findings](findings.md).
+
+## 2026-11-13 — orientation, categories and transition dispatch
+
+Recovered 2:254D, 2:2493, 2:26FA and 2:2820 after logical owner and callee/VMT review. The category return agrees outside data operands; the three transition/refresh bodies retain measured forwarding differences. Expanded VMT fixup chains resolve the actual draw provider rather than encoded selector words. Whole builds and matching tool checks pass, with foreign source ABI limitations kept explicit in [findings](findings.md).
