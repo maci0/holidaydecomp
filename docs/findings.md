@@ -101,7 +101,6 @@ no independently bound native body and must not acquire an invented identity.
 
 | Native identity | Extent | Necessary integration |
 | --- | ---: | --- |
-| `14:01FC` | 152 | At0218, needs the G04-owned function GFX.Proc6_11A0(LongInt):String and hidden result buffer. |
 | `14:04D3` | 845 | At0715/07D5, needs the same G04-owned String formatter declaration. |
 | `14:16B7` | 1262 | At1A4F/1AA4/1AE3, needs the same G04-owned String formatter declaration. |
 | `14:1D1F` | 460 | At1E59, needs the same G04-owned String formatter declaration. |
@@ -1538,3 +1537,69 @@ occurrences. The strict assertion excludes only runtime call operands, explicitl
 succeeds and reports differing files (`.scratch/11a0-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `6372e7200b1b2113477aa3b8ec5dc4ece8473c4f357dc9c3fe65357ebbddc4b1`.
 This is a candidate body, not raw linked equality.
+
+## G05 price caption callback and current ABI view (2026-11-13)
+
+**Candidate:** GELD14:01FC, native152 bytes/50 instructions, candidate165
+bytes/55 instructions. The Pointer formal retains the native RETF4. The
+callback copies mode Byte+10F to the existing logical DS72 byte view,
+formats ABRECHNE1:062C's LongInt result, appends the exact native underscore
+literal and label at caption-bank+500, stores at form+58E, draws bitmap213,
+then paints the caption object at583. The packed caption extent10F ends
+exactly at692; its text starts at+0B.
+
+The complete52-byte ABRECHNE062C body returns DX:AX and RETF0. The owning
+lane's current declaration is still a procedure. With coordinator approval
+to adapt callers, a four-byte compiler literal overlays its named code
+pointer with a far no-argument LongInt function view. This leaves the owner
+untouched and adds no forwarding procedure. The literal has no invented
+native DS address or data verdict; it replaces an immediate code address
+with a typed indirect reference. The shortcut is marked for removal after
+the owner exports the intended function.
+
+Logical VMT1492 has size271 and slots14 -> DATEN2:152D,18 -> SEG24:011D.
+Both native callees were read completely (69 and100 bytes): RETF8 for image
+plus receiver, RETFC for image/bitmap-reference/receiver. The first call
+uses a packed VMT view and an explicit DS conversion of the receiver's
+near VMT word at58C; the second uses the existing slot4 contract. The two
+native slots are18 and14, confirmed directly from instruction bytes.
+No new object type, fake method body or private VMT is installed.
+
+**Measurement:** `.scratch/01fc-measure.txt` reports shape F1 0.90,13-byte
+prefix and zero exact occurrences. The return view shortens one call by
+one byte; the explicit VMT conversion adds14, for a retained13-byte gap.
+`.scratch/check-price-caption.py` separately checks both ABI adaptations,
+then compares106/152 actual bytes outside those adaptations, direct call
+operands, three mapped globals and the content-checked underscore address.
+The frame remains100 and RETF4 is unchanged. No substituted comparison
+bytes count as byte agreement. The locked full build succeeds and NE files
+differ (`.scratch/01fc-build2.txt`); all35 focused tests pass
+(`.scratch/01fc-tests2.txt`). This supersedes the earlier formatter/prototype
+parking decision for this caller; it is a candidate, not raw linked equality.
+
+### Intended shared declarations after owner integration
+
+The coordinator directed G05 to leave the owners unchanged and adapt callers
+to their current physical Word ABI. Complete native return-frame evidence
+supports these final declarations, recorded in the reviewable local patch
+`.scratch/g05-shared-declarations.json` (not applied):
+
+- `function Proc1_062C: LongInt;`
+- `function Proc1_05D9(A0: Byte): LongInt;`
+- `function Proc1_0C6E(A0: Byte): LongInt;`
+- `function Proc15_057A(A0: Byte): LongInt;`
+- `function Proc15_014C(A0: Byte): LongInt;`
+- `function Proc16_2831(A0, A1: Integer): Boolean;`
+- `function Proc10_245B(A0, A1: Integer): Boolean;`
+- `function Proc19_00EF(A0, A1: Integer): LongInt;`
+- `function Proc17_5386(A0, A1: Word): Boolean;`
+- `function Proc20_0EC8(A0, A1: Word; A2: Byte): Boolean;`
+
+Earlier dependency receipts cover seven; the added ABRECHNE062C/05D9 and
+SOUND0EC8 receipts are `.scratch/g05-1-062c-native.txt` (52 bytes),
+`.scratch/g05-1-05d9-native.txt` (83), and `.scratch/g05-20-0ec8-native.txt`
+(164). SOUND returns AL from BP-1 with RETF6 and reads its final argument
+as a Byte;05D9 reads Byte BP6 and returns DX:AX with RETF2. The OBJEKT
+LongInt is a packed pair of16-bit coordinates, not an invented arithmetic
+meaning. The DS737A cell's final single owner is G03's `DATWIN.P737A`, per
+the coordinator; its35 String[30] allocation proof remains recorded above.

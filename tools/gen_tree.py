@@ -10650,11 +10650,47 @@ end;""",
             'hand-written: native operand identities and parameter cleanup; measured in docs/findings.md',
         ),
         (
-            'procedure Proc14_01FC(A0, A1: Word);',
-            """procedure Proc14_01FC;
+            'procedure Proc14_01FC(P: Pointer);',
+            """procedure Proc14_01FC(P: Pointer);
+type
+  TGetPrice14 = function: LongInt;
+  TGetPriceBits14 = packed record
+    case Byte of 0: (Address: Pointer); 1: (Invoke: TGetPrice14);
+  end;
+  TDrawPrice14 = procedure(Image, BitmapRef, Receiver: Pointer);
+  TVMTPrice14 = packed record Pad: array[0..$17] of Byte; Draw: TDrawPrice14; end;
+  PVMTPrice14 = ^TVMTPrice14;
+  TPriceInput14 = packed record Pad: array[0..$10E] of Byte; Mode: Byte; end;
+  PPriceInput14 = ^TPriceInput14;
+  TPriceCaption14 = packed record
+    Bounds: array[0..8] of Byte; VMT: Word; Text: String; Tail: array[0..3] of Byte;
+  end;
+  TPriceForm14 = packed record
+    Pad0: array[0..$17F] of Byte; Image: TImage;
+    Pad184: array[0..$8E] of Byte; Bitmap213: Graphics.TBitmap;
+    Pad217: array[0..$36B] of Byte; Caption: TPriceCaption14;
+  end;
+  PPriceForm14 = ^TPriceForm14;
+  TPriceLabels14 = array[0..5] of String;
+  PPriceLabels14 = ^TPriceLabels14;
+const
+  CaptionSize14 = 1 div Ord(SizeOf(TPriceCaption14) = $10F);
+  FormSize14 = 1 div Ord(SizeOf(TPriceForm14) = $692);
+  { shortcut: typed return view until the owner exports the native function. }
+  GetPrice14: TGetPriceBits14 = (Address: @ABRECHNE.Proc1_062C);
 begin
+  DataVal.Pair0070[2] := PPriceInput14(P)^.Mode;
+  PPriceForm14(MAP.G6F04)^.Caption.Text :=
+    GFX.Proc6_11A0(GetPrice14.Invoke) + '_' +
+    PPriceLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5];
+  PVMTPrice14(Ptr(DSeg, PPriceForm14(MAP.G6F04)^.Caption.VMT))^.Draw(
+    PPriceForm14(MAP.G6F04)^.Image,
+    @PPriceForm14(MAP.G6F04)^.Bitmap213,
+    @PPriceForm14(MAP.G6F04)^.Caption);
+  OPTION.PDispatch(@PPriceForm14(MAP.G6F04)^.Caption)^.Slot4(
+    PPriceForm14(MAP.G6F04)^.Image);
 end;""",
-            'shape only: 50 instructions, 7 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: resolved no-argument LongInt return view and caption VMT slots18/14; underscore literal and record extents proven; measured gaps in docs/findings.md',
         ),
         (
             'function Proc14_0294(A0: Word; A1: Word; A2: ShortInt; var A3: TRec0DEA): Byte;',
@@ -21790,6 +21826,8 @@ def main() -> int:
                     sibling.append(win_unit)
         if index == 14 and "MAP" not in sibling:
             sibling.append("MAP")
+        if index == 14 and "DataVal" not in sibling:
+            sibling.append("DataVal")
         # Round 713: MAP's six file-backed stand-ins (G008E/G0090/G008A/
         # G0092/G1202/G1226) move to DataVal's interface as absolute aliases,
         # so MAP's bodies need the name (round 627 rule: state the edge).

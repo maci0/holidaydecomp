@@ -152,7 +152,7 @@ type
   end;
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 procedure Proc14_01E8(A0, A1: Word);
-procedure Proc14_01FC(A0, A1: Word);
+procedure Proc14_01FC(P: Pointer);
 function Proc14_0294(A0: Word; A1: Word; A2: ShortInt; var A3: TRec0DEA): Byte;
 function Far6D7(A0, A1, A2, A3, A4, A5: Word): Byte;
 procedure Proc14_0300(A0: Pointer; A1: Byte; A2: Word; A3: Pointer; var A4: TRec300);
@@ -307,7 +307,7 @@ type
 implementation
 
 uses ABRECHNE, DATEN, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, SEG24, OPTION, WinProcs, WinTypes,
-  MAP;
+  MAP, DataVal;
 
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 begin
@@ -322,8 +322,44 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e01fc }
-procedure Proc14_01FC;
+procedure Proc14_01FC(P: Pointer);
+type
+  TGetPrice14 = function: LongInt;
+  TGetPriceBits14 = packed record
+    case Byte of 0: (Address: Pointer); 1: (Invoke: TGetPrice14);
+  end;
+  TDrawPrice14 = procedure(Image, BitmapRef, Receiver: Pointer);
+  TVMTPrice14 = packed record Pad: array[0..$17] of Byte; Draw: TDrawPrice14; end;
+  PVMTPrice14 = ^TVMTPrice14;
+  TPriceInput14 = packed record Pad: array[0..$10E] of Byte; Mode: Byte; end;
+  PPriceInput14 = ^TPriceInput14;
+  TPriceCaption14 = packed record
+    Bounds: array[0..8] of Byte; VMT: Word; Text: String; Tail: array[0..3] of Byte;
+  end;
+  TPriceForm14 = packed record
+    Pad0: array[0..$17F] of Byte; Image: TImage;
+    Pad184: array[0..$8E] of Byte; Bitmap213: Graphics.TBitmap;
+    Pad217: array[0..$36B] of Byte; Caption: TPriceCaption14;
+  end;
+  PPriceForm14 = ^TPriceForm14;
+  TPriceLabels14 = array[0..5] of String;
+  PPriceLabels14 = ^TPriceLabels14;
+const
+  CaptionSize14 = 1 div Ord(SizeOf(TPriceCaption14) = $10F);
+  FormSize14 = 1 div Ord(SizeOf(TPriceForm14) = $692);
+  { shortcut: typed return view until the owner exports the native function. }
+  GetPrice14: TGetPriceBits14 = (Address: @ABRECHNE.Proc1_062C);
 begin
+  DataVal.Pair0070[2] := PPriceInput14(P)^.Mode;
+  PPriceForm14(MAP.G6F04)^.Caption.Text :=
+    GFX.Proc6_11A0(GetPrice14.Invoke) + '_' +
+    PPriceLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5];
+  PVMTPrice14(Ptr(DSeg, PPriceForm14(MAP.G6F04)^.Caption.VMT))^.Draw(
+    PPriceForm14(MAP.G6F04)^.Image,
+    @PPriceForm14(MAP.G6F04)^.Bitmap213,
+    @PPriceForm14(MAP.G6F04)^.Caption);
+  OPTION.PDispatch(@PPriceForm14(MAP.G6F04)^.Caption)^.Slot4(
+    PPriceForm14(MAP.G6F04)^.Image);
 end;
 
 { ADDRESS: MAIN 0x000e0294 }
