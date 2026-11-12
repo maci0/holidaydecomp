@@ -1722,9 +1722,29 @@ end;""",
         (
             'procedure Proc1_57DC;',
             """procedure Proc1_57DC;
+type
+  TBounds1 = packed record
+    Pad: array[0..$3B]of Byte;
+    Lower, Upper, PercentLower, PercentUpper: Pointer;
+  end;
+  TInit1 = packed record
+    Pad: array[0..$BE9]of Byte;
+    Total: LongInt;
+    Flag: Word;
+  end;
+var
+  Bounds: TBounds1 absolute Pad0D94;
+  Init: TInit1 absolute MapShift22;
 begin
+  GetMem(Bounds.Lower, $98);
+  GetMem(Bounds.Upper, $98);
+  GetMem(Bounds.PercentLower, $98);
+  GetMem(Bounds.PercentUpper, $98);
+  Proc1_55EE;
+  Init.Flag := 0;
+  Init.Total := 0;
 end;""",
-            'shape only: 26 instructions, 5 call(s), absolute address means it is not expressible',
+            'native 1:57dc: allocate four152-byte bounds tables, invoke55ee loader, zero Word4a88 then LongInt4a84; preserve pointer store order and far noargs; complete83-byte probe F1 1.00; all bytes outside eleven DS operands and five direct far calls agree; all eleven fields checked relative G4C7E; native System0182 GetMem contract reviewed and55ee far noarg body inspected; generated far binding checked',
         ),
         (
             'procedure Proc1_582F;',

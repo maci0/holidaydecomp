@@ -681,7 +681,27 @@ end;
 
 { ADDRESS: MAIN 0x000157dc }
 procedure Proc1_57DC;
+type
+  TBounds1 = packed record
+    Pad: array[0..$3B]of Byte;
+    Lower, Upper, PercentLower, PercentUpper: Pointer;
+  end;
+  TInit1 = packed record
+    Pad: array[0..$BE9]of Byte;
+    Total: LongInt;
+    Flag: Word;
+  end;
+var
+  Bounds: TBounds1 absolute Pad0D94;
+  Init: TInit1 absolute MapShift22;
 begin
+  GetMem(Bounds.Lower, $98);
+  GetMem(Bounds.Upper, $98);
+  GetMem(Bounds.PercentLower, $98);
+  GetMem(Bounds.PercentUpper, $98);
+  Proc1_55EE;
+  Init.Flag := 0;
+  Init.Total := 0;
 end;
 
 { ADDRESS: MAIN 0x0001582f }

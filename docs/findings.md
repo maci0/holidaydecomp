@@ -723,3 +723,22 @@ and four far calls, checks all eight pointer words relative to G4C7E and
 independently verifies generated far exposure. Bounds-release and ABI
 tests pass; locked full build succeeds with the expected NE mismatch.
 No raw linked equality or managed verdict.
+
+## 2026-11-12: bounds allocation at 1:57DC
+
+**Candidate, complete 83 bytes.** Allocate four $98-byte tables into
+$4C6E/$4C72/$4C76/$4C7A in native order, call 55EE, then clear Word
+$4A88 before LongInt $4A84. The scalar view stays inside MapShift22.
+All four allocation edges resolve to System $0182. Its complete 26-byte
+wrapper consumes a Word size and returns AX:DX with `retf 2`; the source
+GetMem intrinsic emits those stores directly. The full 494-byte 55EE
+body was inspected and its far/noarg contract is established, although
+its text-file loader remains unrecovered. That loader iterates 0..37
+for each four-byte table, independently confirming the 152-byte extent.
+
+Independent probe: 26/26 shapes, F1 1.00, zero raw occurrences. The
+applied-source test agrees over all 83 bytes except eleven DS operands
+and five far calls, checks all eleven distinct root/scalar words relative
+to G4C7E, and checks generated far exposure. Allocation and ABI tests
+pass; locked full build succeeds with the expected NE mismatch. No
+linked byte equality or managed verdict was assigned.
