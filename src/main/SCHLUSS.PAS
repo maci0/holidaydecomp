@@ -87,7 +87,7 @@ procedure Proc13_1D55(var Head: PNode13; Item: Pointer);
 procedure Proc13_1DA5(var Head: PNode13; Item: Pointer);
 procedure Proc13_1E09(var Head: PNode13; Item: Pointer);
 procedure Proc13_1E6D(A0, A1: Byte);
-procedure Proc13_1FE0(A0, A1: Word);
+procedure Proc13_1FE0(A0, A1: Byte);
 procedure Proc13_2153(P: Pointer);
 procedure Proc13_2243(var Head: PNode13; Key: Pointer);
 procedure Proc13_233C(var Head: PNode13; Key: Pointer);
@@ -588,8 +588,56 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1fe0 }
-procedure Proc13_1FE0;
+procedure Proc13_1FE0(A0, A1: Byte);
+type
+  PItem = ^TItem;
+  TItem = packed record
+    Opaque: array[0..2] of Byte;
+    X, Y: Word;
+    F7: Byte;
+    Next: PItem;
+  end;
+var
+  Head: PItem absolute MAP.W6F14;
+  Current, Prev: PItem;
+  Found: Boolean;
+  Parent: PChain364_13;
 begin
+  if Head = nil then Exit;
+  Current := Head;
+  Prev := Head;
+  Found := False;
+  if (A0 = Head^.X) and (A1 = Head^.Y) then
+  begin
+    Parent := Proc13_2591(GFX.Proc6_1E62(Head^.X, Head^.Y));
+    Proc13_233C(Parent^.Second, Head);
+    Head := Head^.Next;
+    FreeMem(Current, $1B);
+    Found := True;
+    Dec(MAP.W6F1C);
+  end
+  else
+  begin
+    Current := Head^.Next;
+    while (Current <> nil) and not Found do
+    begin
+      if (A0 = Current^.X) and (A1 = Current^.Y) then
+        Found := True
+      else
+      begin
+        Prev := Current;
+        Current := Current^.Next;
+      end;
+    end;
+    if Found then
+    begin
+      Parent := Proc13_2591(GFX.Proc6_1E62(Current^.X, Current^.Y));
+      Proc13_233C(Parent^.Second, Current);
+      Prev^.Next := Current^.Next;
+      FreeMem(Current, $1B);
+      Dec(MAP.W6F1C);
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000d2153 }

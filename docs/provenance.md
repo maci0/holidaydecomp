@@ -201,3 +201,12 @@ lookup, packed actor state, placement insertion and both coordinate constructors
 Named controls identify BringToFront and reject Show/SendToBack. Each complete
 control preserves all non-call/global-address bytes; current initial data and
 whole-executable identity remain open. [Receipts](findings.md) give exact scopes.
+
+## 2026-11-13 — coordinate lookup and teardown
+
+Recovered dispatch-selected lookup/flag update and packed placement removal.
+Bound both nested removers directly to FreeMem, rejecting an early-Exit spelling
+that added a receiver reload, then recovered both coordinate removers and their
+parent backreference cleanup. Every retained complete control preserves all
+non-call/global-address bytes. [Findings](findings.md) record the counts,
+uninitialized-result behavior and current initial-data limitation.
