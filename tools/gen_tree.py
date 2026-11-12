@@ -20763,6 +20763,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("THintergrund", "AppOnActivate"): '  if DataVal.D00A0 <> 0 then\n    DATEN.Proc2_2A5A;',
     ("THintergrund", "FilmPanelClick"): '  if Timer1.Tag = $459 then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $460;\n  end;\n  if Timer1.Tag = $19A then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $1A4;\n  end;',
     ("THintergrund", "FormKeyDown"): '  Timer1.Interval := 1;\n  if Timer1.Tag = $459 then Timer1.Tag := $460;\n  if Timer1.Tag = $19A then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $1A4;\n  end;',
     ("TDummyForm", "FormKeyDown"): '  if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then\n    SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)\n  else\n    THINTERG.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);',

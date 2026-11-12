@@ -529,6 +529,8 @@ end;
 { ADDRESS: MAIN 0x00002241 }
 procedure THintergrund.AppOnActivate;
 begin
+  if DataVal.D00A0 <> 0 then
+    DATEN.Proc2_2A5A;
 end;
 
 { ADDRESS: MAIN 0x00002254 }

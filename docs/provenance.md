@@ -238,3 +238,7 @@ Recovered 2:1129, 2:14C1, 2:14F7 and 2:1931 after reading the foreign callees' c
 ## 2026-11-13 — complete lane frontier review
 
 Reconciled all 79 initial empty definitions: 52 recovered bodies, three stock library identities, three measured native empty bodies and 21 documented/managed blockers. The remaining twenty data procedures require the canonical expanded logical owner; the other entry is program startup outside these units. Confirmed the iterated-data representation defect and independent-cell aliasing counterexample without changing the loader. Every implemented procedure has its build, measured probe scope and follow-up recorded in [findings](findings.md). STATUS artifacts are regenerated only for local validation and restored before commits for integration to regenerate.
+
+## 2026-11-13 — resume against expanded logical data
+
+Applied the two authorized shared fixes, preserving G04's conflict text in findings. Regenerated DataVal at 19,074 logical bytes and resumed from the smallest callback. Typed views share existing storage; the first linked callback's operand is verified against the complete byte pool. Findings distinguish the historical blockers from this resumed work.

@@ -580,3 +580,9 @@ Twelve `test_chained_head.py` tests also pass, including explicit direct-record
 precedence, imports, bounds, cycles and zero-offset chains. Same reference hash
 as the logical-segment receipt. This resolves call identities, not raw linkage
 or function match verdicts.
+
+## Logical activation flag, 0:2241 (2026-11-13)
+
+Accepted only the two authorized shared fixes (7060484 and 1e435ed); the first had an append conflict in this file, resolved retaining G04's findings and the existing receipts. No loader-code conflict occurred. Logical-segment tests pass. The DataVal generator now exposes typed zero-allocation views with logical address and complete extent, anchored to the existing byte-pool storage. D00A0 is a one-byte view over Data0000_00A0; its initialized value is zero. The native 19-byte callback compares that byte and calls the already recovered 2:2A5A control restore only when nonzero.
+
+The actual linked published AppOnActivate callback at rebuilt 0:3C6B agrees across all 19 bytes except its global displacement and far-call operand (offsets 5/6 and 11..14). The complete 19,074-byte logical pool occurs once in rebuilt DGROUP at 0040; the flag operand is 00E0 = pool+00A0, proving the storage binding as well as the instruction pattern. The rebuilt direct call resolves to 1:0002, the emitted control-restore body. Receipt `.scratch/activate-logical-measure.json`. Whole build, three logical-data tests and seventeen byte-match tests pass; the new generator regression proves typed views do not change or duplicate the constant pool and rejects out-of-range extents. Cleared the obsolete 0:2241 blocker through the metadata writer. No raw linked verdict is claimed.

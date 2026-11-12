@@ -85,14 +85,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00002241"]
 size = 19
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.AppOnActivate"
 file = "src/main/THINTERG.PAS"
 symbol = "THintergrund.AppOnActivate"
-updated_by = "blocker"
-updated_at = "2026-11-12T16:07:03+00:00"
-blocker = "Logical DS 00A0: current DataVal stores encoded iteration records. Need the expanded logical data owner before binding these reads/writes; no loader or foreign-unit edits in this lane."
+updated_by = "intake"
+updated_at = "2026-11-12T16:55:39+00:00"
 
 ["MAIN.0x00002254"]
 size = 103

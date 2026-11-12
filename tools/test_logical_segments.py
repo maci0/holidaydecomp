@@ -4,8 +4,10 @@ from pathlib import Path
 from types import SimpleNamespace
 import struct
 import unittest
+from unittest import mock
 
 import decompile
+import gen_data
 from rebrew.formats.ne_analysis import NeImage
 from rebrew.formats.ne_loader import NeParseError
 
@@ -14,6 +16,19 @@ ORIGINAL = Path(__file__).resolve().parent.parent / "original/holiday.exe"
 
 
 class LogicalSegmentsTest(unittest.TestCase):
+    def test_typed_views_preserve_the_single_constant_pool(self):
+        image = SimpleNamespace(data_segment=lambda: SimpleNamespace(data=bytes(19074)))
+        source, size = gen_data.unit_source(image)
+        with mock.patch.object(gen_data, "LOGICAL_VIEWS", {}):
+            untyped, untyped_size = gen_data.unit_source(image)
+        self.assertEqual(size, untyped_size)
+        self.assertEqual(source.split("const\n", 1)[1].split("\nvar\n", 1)[0],
+                         untyped.split("const\n", 1)[1].split("\nvar\n", 1)[0])
+        self.assertIn("D00A0: Byte absolute Data0000_00A0;", source)
+        with mock.patch.object(gen_data, "LOGICAL_VIEWS", {19074: ("Bad", "Word", 2)}):
+            with self.assertRaises(AssertionError):
+                gen_data.unit_source(image)
+
     @unittest.skipUnless(ORIGINAL.is_file(), "local reference required")
     def test_real_loader_expands_dgroup_before_vmt_lookup(self):
         physical = NeImage(ORIGINAL)

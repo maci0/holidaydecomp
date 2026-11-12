@@ -26,6 +26,11 @@ ROOT = Path(__file__).resolve().parent.parent
 UNIT = ROOT / "src" / "main" / "DATAVAL.PAS"
 CHUNK = 512
 
+# Logical DS views share the emitted byte pool; they never allocate another copy.
+LOGICAL_VIEWS = {
+    0x00A0: ("D00A0", "Byte", 1),
+}
+
 
 def chunks(image) -> list[tuple[int, bytes]]:
     data = image.data_segment().data
@@ -176,12 +181,14 @@ def unit_source(image) -> tuple[str, int]:
     aliases: list[str] = []
     refs: list[str] = []
     total = 0
+    owners: list[tuple[int, int, str]] = []
     for offset, blob in found:
         total += len(blob)
         name = f"Data{offset:04X}"
         pieces = SPLITS.get(offset)
         if not pieces:
             decls.append(_decl(name, blob))
+            owners.append((offset, len(blob), name))
             refs.append(f"  b := {name}[0];\n  b := {name}[{len(blob) - 1}];")
             continue
         cursor = 0
@@ -194,12 +201,14 @@ def unit_source(image) -> tuple[str, int]:
                 pad_name = f"Pad{name}_{cursor:04X}"
                 pad = blob[cursor:rel]
                 decls.append(_decl(pad_name, pad))
+                owners.append((offset + cursor, len(pad), pad_name))
                 refs.append(f"  b := {pad_name}[0];\n  b := {pad_name}[{len(pad) - 1}];")
             piece = blob[rel : rel + length]
             assert len(piece) % 2 == 0, (piece_name, len(piece))
             if piece_name is None:
                 piece_name = f"{name}_{rel:04X}"
             decls.append(_decl(piece_name, piece))
+            owners.append((start_off, len(piece), piece_name))
             refs.append(f"  b := {piece_name}[0];\n  b := {piece_name}[{length - 1}];")
             if alias:
                 aliases.append(f"  {alias}: {alias_type} absolute {piece_name};")
@@ -222,7 +231,18 @@ def unit_source(image) -> tuple[str, int]:
             pad = blob[cursor:]
             assert len(pad) % 2 == 0, (pad_name, len(pad))
             decls.append(_decl(pad_name, pad))
+            owners.append((offset + cursor, len(pad), pad_name))
             refs.append(f"  b := {pad_name}[0];\n  b := {pad_name}[{len(pad) - 1}];")
+    for address, (name, view_type, size) in LOGICAL_VIEWS.items():
+        assert size > 0 and address + size <= total, (name, address, size)
+        backing = next((start, length, owner) for start, length, owner in owners
+                       if start <= address < start + length)
+        start, length, owner = backing
+        assert address + size <= start + length, (name, backing, size)
+        relative = address - start
+        target = owner if relative == 0 else f"{owner}[${relative:X}]"
+        aliases.append(f"  {{ Logical DS ${address:04X}, {size} byte(s), shared storage. }}")
+        aliases.append(f"  {name}: {view_type} absolute {target};")
     var_block = ("\n".join(aliases) + "\n") if aliases else ""
     text = (
         "unit DataVal;\n"
