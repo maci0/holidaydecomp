@@ -257,3 +257,22 @@ call operands agree, including the final NE zero-filled return byte.
 Builds and dedicated regressions pass; these remain candidates without
 raw linked equality or runtime execution claims. Full suite after the
 preview pair retained the eight baseline failures and one skip.
+
+## 2026-11-13: file loaders and remaining lane audit
+
+Recovered UEBERMAP 41ad (543/715 non-binding bytes) and BAUFEN 080f
+(715/907 non-binding bytes), preserving text records, shortstrings,
+EOF termination, signed loop slots and real SDK conversions/reads.
+Dedicated native regressions and full builds pass; independent shape
+comparisons report F1 1.00 with zero raw occurrences. Recorded concrete
+initialized-owner dependencies for BAUFEN 23f8/26b9/04e7 and OBJEKT
+109f after reading the native operands and actual callees. BAUFEN near
+39c2 additionally needs DARSTELL 075e exposed as the evidenced Byte
+function rather than its current procedure. No other lane or shared
+loader was changed. The remaining empty rows now have specific findings,
+including the already measured intentional no-ops and duplicate private
+close binding. No new EXACT/RELOC verdict or runtime claim was stored.
+
+Final check after the file loaders: 140 tests in 32.156s, eight identical
+baseline failure identities, one skip; Ruff and documentation checks pass.
+The recorded failure receipt is `.scratch/check-after-files.log`.

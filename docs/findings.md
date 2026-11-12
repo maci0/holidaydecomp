@@ -2465,3 +2465,57 @@ Resume with the proper foreign Byte-return API and logical ac owner.
 No candidate or match claim was added. Receipts: `.scratch/3-39C2.asm`,
 `.scratch/near-picker-callee-075e.asm`, `.scratch/near-picker-import.txt`,
 `.scratch/remaining-binding-audit.txt`.
+
+## Object dispatcher requires expanded initialized table owners, 2026-11-13
+
+**Blocked by separately owned initialized backing:** native
+`19:0x109f`, catalog 10556 stored bytes, uses a 79-entry CS jump table
+for states 2..80 on byte +17 of a forty-byte slot. Its three Integer
+locals occupy six bytes; the slot index is one Word, far retf2. Like
+the overview reader, its final return zero byte comes from the NE tail
+(stored segment 14811, minimum allocation 14812), so the complete loaded
+body is 10557 bytes. The CS table itself is code-owned at 1001..109e;
+no table was invented from the decoded switch.
+
+All fifteen direct callee bodies were inspected: main 3d54/3e0d/3e8d
+are bounded grid queries (three Words/two Words/two Words, AX results);
+ANIM 000c returns Byte from two Words; 2df2 consumes one slot Word and
+clears associated occupancy/state; 6cba/6ee7/75de consume one Word and
+update slot drawing fields. Existing OBJEKT 03b3 consumes three words
+and uses bounded random candidate coordinates; 0745/0a14/0ce3/0e6d each
+consume one Word and update offsets. SOUND 30b6 consumes one Word.
+System 1d8c is the real random-range intrinsic (one Word, retf2, AX
+result). No missing callee signature remains as a claimed blocker.
+Receipts retain the complete native bodies and all fifteen callees.
+
+The concrete missing owners include logical DGROUP 3bb2 (word
+animation lookup: the first ten words are 0..9), 3660 (eight signed
+direction pairs, also needed by the four smaller object stubs), byte
+routing at 3792, signed timing at 3c64 and rotation records at 33c0.
+Native sites independently show word indexing at +00ab/+0152/+04da,
+signed direction-pair strides, byte route reads and signed extension
+of timing values. Logical 3bb2 is beyond the current encoded DataVal
+extent 11641, and other named offsets expose encoded records rather
+than the logical table. Scratch expansion has 19074 bytes and confirms
+the disassembly-driven identities. Reusing raw offsets or allocating
+fresh copies would give wrong backing or duplicate the data owner.
+
+Resume after the separately owned expanded-DataVal change supplies
+these initialized owners; the live slot/map pointers and callee
+contracts have already been identified. No partial state machine or
+byte-match verdict was added. Receipts: `.scratch/19-109F.asm`,
+`.scratch/object-dispatch-callees.asm`,
+`.scratch/object-dispatch-operands.txt`,
+`.scratch/remaining-binding-audit.txt`.
+
+Final lane verification: `make check` ran 140 tests in 32.156s after the
+four bitmap/state/file recoveries. Its eight failure identities match
+`.scratch/check-after-preview.log` exactly; one skip remains. Ruff passes,
+including the new regressions. The known status-freshness failure remains
+because coordinator-owned STATUS/status.json are deliberately uncommitted.
+Receipt: `.scratch/check-after-files.log`. Dedicated new-body checks and
+whole-program builds pass; this does not make the eight-failure repository
+suite green. Final source scope against main is exactly BAUFEN, OBJEKT
+and UEBERMAP. Twenty metadata rows remain empty: seventeen documented
+integration dependencies, two previously measured intentional no-ops and
+the duplicate private close binding. No unexplored lane stub remains.
