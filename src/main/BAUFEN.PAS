@@ -227,6 +227,31 @@ begin
 end;
 {$F+}
 begin
+  GFX.Proc6_1418;
+  Dest := Obj.F17C.Canvas.Handle;
+  Kind := Selection;
+  DARSTELL.Proc10_0997(DARSTELL.PRec10(@Kind), 0);
+  FirstTile := Defs^[Kind].FirstTile;
+  Other := Defs^[Kind].Other;
+  ClipWidth := Obj.F1FA^[Obj.F1EC, 9].W4 - Obj.F1FA^[Obj.F1EC, 9].W0 + 1;
+  ClipHeight := Obj.F1FA^[Obj.F1EC, 9].W6 - Obj.F1FA^[Obj.F1EC, 9].W2 + 1;
+  CenterX := Obj.F1FA^[Obj.F1EC, 9].W0 + ClipWidth div 2;
+  CenterY := Obj.F1FA^[Obj.F1EC, 9].W2 + ClipHeight div 2;
+  Cols := Defs^[Kind].Cols;
+  Rows := Defs^[Kind].Rows;
+  Sum := Cols + Rows;
+  WholeWidth := Sum * 31;
+  WholeHeight := Sum * 16 + Frames^[FirstTile].Lift;
+  XBase := (ClipWidth - WholeWidth) div 2;
+  YBase := (ClipHeight - WholeHeight) div 2 + Frames^[FirstTile].Lift;
+  for I := 0 to Cols - 1 do
+    for J := 0 to Rows - 1 do
+    begin
+      Tile := FirstTile + Word(I) + Word(J) * Cols;
+      Proc3_0B9A(Tile, Defs^[Kind].Bank,
+        (Integer(Rows) - 1 - J + I) * 31 + XBase + Frames^[Tile].ShiftX,
+        YBase - Frames^[Tile].Lift + (I + J) * 16);
+    end;
 end;
 
 { ADDRESS: MAIN 0x000310a9 }

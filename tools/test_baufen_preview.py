@@ -22,16 +22,13 @@ class BaufenPreviewTest(unittest.TestCase):
         start = source.index("procedure Proc3_0E4D;", source.index("\nimplementation\n"))
         end = source.index("\n{ ADDRESS: MAIN 0x000310a9 }", start)
         parent = source[start:end].rstrip()
-        self.assertTrue(parent.endswith("begin\nend;"))
-        # Only this isolated fixture calls the unfinished parent to retain its helper.
-        parent = parent[:-len("begin\nend;")] + "begin\n  Proc3_0B9A(0,0,0,0);\nend;"
         declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_0E4D("))
         work = ROOT / ".scratch/baufen-preview-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}\ninterface\nuses Graphics,ExtCtrls;\n" + types + declaration
             + "\nprocedure InspectViews(var A,B,C,D,E,F,G,H,I);\n"
-            + "var ProbeObj:TBuildHit3;\nimplementation\nuses MAP,GFX,WinProcs;\n"
+            + "var ProbeObj:TBuildHit3;\nimplementation\nuses MAP,GFX,WinProcs,DARSTELL;\n"
             + "procedure InspectViews(var A,B,C,D,E,F,G,H,I);begin end;\n" + parent + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("W5FC0", "W5FC2", "Pad5FC4", "W5FCE", "Pad5FD0", "W5FE2", "Pad54F6", "Sel10Board", "Pad6058")
@@ -41,7 +38,14 @@ class BaufenPreviewTest(unittest.TestCase):
         start = gfx.index("function Proc6_0EE7(", gfx.index("\nimplementation\n"))
         clamp = gfx[start:gfx.index("\nend;", start) + 5]
         (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\n" + clamp.splitlines()[0]
-                                      + "\nimplementation\n" + clamp + "\nend.\n")
+                                      + "\nprocedure Proc6_1418;\nimplementation\nprocedure Proc6_1418;begin end;\n" + clamp + "\nend.\n")
+        draw = (ROOT / "src/main/DARSTELL.PAS").read_text()
+        record_start = draw.index("  TRec10 = packed record")
+        record_end = draw.index("\n", draw.index("  PRec10 =", record_start))
+        normalize = next(line for line in draw.splitlines() if line.startswith("function Proc10_0997("))
+        (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\ntype\n"
+                                          + draw[record_start:record_end] + "\n" + normalize
+                                          + "\nimplementation\n" + normalize + "begin Proc10_0997:=0;end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
                            "InspectViews(W5FC0,W5FC2,Pad5FC4,W5FCE,Pad5FD0,W5FE2,Pad54F6,Sel10Board,Pad6058);\n"
@@ -102,3 +106,48 @@ class BaufenPreviewTest(unittest.TestCase):
                         imports[site] = (modules[module - 1].module, ordinal)
                     site = int.from_bytes(candidate.segments[seg].data[site:site + 2], "little")
             self.assertEqual(imports, wanted)
+
+        native_parent = original.segments[3].data[0xE4D:0x10A9]
+        parent_calls = [i for i in decompile.engine().disasm(native_parent, 0) if i.mnemonic in ("lcall", "call")]
+        parent_globals = [i for i in decompile.engine().disasm(native_parent, 0) if i.disp in (0x54F2, 0x54F6, 0x6058)]
+        excluded = {j for i in parent_calls if i.mnemonic == "lcall" for j in range(i.address + 1, i.address + i.size)}
+        excluded |= {j for i in parent_globals for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        self.assertEqual(len(native_parent), 604)
+        self.assertEqual(len(parent_calls), 5)
+        self.assertEqual(len(excluded), 36)
+        parent_matches = []
+        for function in functions:
+            if function.size != 604:
+                continue
+            actual = segment.data[function.offset:function.offset + 604]
+            if all(a == b for j, (a, b) in enumerate(zip(actual, native_parent)) if j not in excluded):
+                parent_matches.append(function)
+        self.assertEqual(len(parent_matches), 1)
+        parent_entry = parent_matches[0].offset
+        self.assertEqual(parent_entry, entry + 691)
+        for instruction in parent_globals:
+            site = parent_entry + instruction.address + instruction.disp_offset
+            self.assertEqual(int.from_bytes(segment.data[site:site + 2], "little"),
+                             addresses[{0x54F2: 7, 0x54F6: 6, 0x6058: 8}[instruction.disp]])
+        self.assertEqual([native_targets[(3, 0xE4D + call.address)] for call in parent_calls[:4]],
+                         [(6, 0x1418), (27, 0xE60), (28, 0x1F2E), (10, 0x997)])
+        bootstrap = targets[(0, parent_entry + parent_calls[0].address)]
+        self.assertEqual(image.segments[bootstrap[0]].data[bootstrap[1]:bootstrap[1] + 5], bytes.fromhex("5589e5c9cb"))
+        normalize = targets[(0, parent_entry + parent_calls[3].address)]
+        self.assertEqual(image.segments[normalize[0]].data[normalize[1]:normalize[1] + 4], bytes.fromhex("c8020000"))
+        normalizer_body = next(f for f in decompile.discover(image.segments[normalize[0]], []) if f.offset == normalize[1])
+        self.assertEqual(image.segments[normalize[0]].data[normalize[1] + normalizer_body.size - 3:normalize[1] + normalizer_body.size],
+                         bytes.fromhex("ca0600"))
+        handle = targets[(0, parent_entry + parent_calls[2].address)]
+        native_handle = original.segments[28].data[0x1F2E:0x1F2E + 45]
+        actual_handle = image.segments[handle[0]].data[handle[1]:handle[1] + 45]
+        relative = {j for i in decompile.engine().disasm(native_handle, 0) if i.mnemonic == "lcall" and i.bytes[0] == 0x9A
+                    for j in range(i.address + 1, i.address + 5)}
+        self.assertEqual(len(relative), 4)
+        self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_handle, native_handle)) if j not in relative))
+        call = parent_calls[-1]
+        actual_relative = int.from_bytes(segment.data[parent_entry + call.address + 1:parent_entry + call.address + 3], "little", signed=True)
+        native_relative = int.from_bytes(native_parent[call.address + 1:call.address + 3], "little", signed=True)
+        self.assertEqual(actual_relative, native_relative)
+        self.assertEqual((parent_entry + call.address + 3 + actual_relative) & 0xFFFF, entry)
+        self.assertEqual((0xE4D + call.address + 3 + native_relative) & 0xFFFF, 0xB9A)

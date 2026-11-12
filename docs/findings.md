@@ -2195,3 +2195,40 @@ build-menu regression (1.990s) pass. Independent `byte_match.py` reports
 `.scratch/0b9a-build.log`, `.scratch/0b9a-test.log`,
 `.scratch/0b9a-byte-match.log`. Raw linked equality and runtime sprite
 rendering remain unverified.
+
+## Isometric preview parent and real nested call, 2026-11-13
+
+**Reproduced (complete body outside unresolved bindings):** native
+`3:0x0e4d`, 604 bytes, initializes the HDC sources, gets the image handle,
+normalizes a local byte copy of selection 6058 and reads the existing
+sixteen-byte object definition. It preserves inclusive clipping extents,
+both otherwise-unused center assignments, the other unused slots, signed
+31/16 isometric geometry, unsigned tile multiplication and both nested
+loops. The real body now invokes 0b9a; the native forty-two-byte frame
+includes the two compiler loop limits and matches in full.
+
+The regression uses the actual enclosing body with no synthetic call.
+It preserves all 568 bytes outside four far-call operands and ten global
+displacements. The two-byte relative call is unmasked and agrees exactly:
+the measured 691-byte child immediately precedes its 604-byte parent,
+and both call targets are checked. All earlier 611 child bytes outside
+bindings continue to agree. Independent declaration probes bind the
+selection byte and both table pointers. The real Canvas handle provider
+agrees on 41/45 bytes outside its one direct call, retaining its indirect
+call bytes. Bootstrap and normalizer fixture stubs check the established
+zero-argument and pointer/byte contracts only; their implementations are
+outside this lane. The normalizer's own native body accesses the pointed
+byte, so the local byte prefix view does not require a larger allocation.
+
+Full build, combined preview regression (2.507s) and prior build-menu
+regression (2.230s) pass. Independent `byte_match.py` reports 209/209
+agreeing shapes, shape F1 1.00 and zero raw occurrences. A separate scan
+did not locate either body in the current whole-image link; the existing
+16c8 caller is still empty and supplies no reference. No whole-image body
+match is claimed. Receipts: `.scratch/3-0E4D.asm`,
+`.scratch/0e4d-build.log`, `.scratch/0e4d-test.log`,
+`.scratch/0e4d-byte-match.log`, `.scratch/preview-full-image.txt`.
+Raw linked equality and runtime preview rendering remain unverified.
+Completed the full 136-test suite after both preview bodies (34.973s):
+the same eight baseline failure identities and one skip remain. Receipt:
+`.scratch/check-after-preview.log`. No new failures were introduced.
