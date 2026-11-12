@@ -203,7 +203,7 @@ procedure Proc12_0278(var A0: TRecP);
 procedure Proc12_028D(var A0: TRecP);
 procedure Proc12_02A2(var A0: TRecP);
 procedure Proc12_044F(var A0: TRecP);
-procedure Proc12_0464(A0, A1: Word);
+procedure Proc12_0464(var A0: TRecP);
 procedure Proc12_0479(A0, A1: Word);
 procedure Proc12_048E(A0, A1: Word);
 procedure Proc12_04A3(A0, A1: Word);
@@ -610,8 +610,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0464 }
-procedure Proc12_0464;
+procedure Proc12_0464(var A0: TRecP);
 begin
+  Proc12_02B7(2, A0.B10F);
 end;
 
 { ADDRESS: MAIN 0x000c0479 }
