@@ -6856,13 +6856,13 @@ updated_at = "2026-11-12T12:09:57+00:00"
 
 ["MAIN.0x000b12f7"]
 size = 215
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc11_12F7"
 file = "src/main/START.PAS"
 symbol = "Proc11_12F7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:13:19+00:00"
 
 ["MAIN.0x000b13ce"]
 size = 215
