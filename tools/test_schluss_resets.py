@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 class SchlussResetTest(unittest.TestCase):
     def test_reset_reuses_map_storage(self):
         text = (ROOT / "src/main/SCHLUSS.PAS").read_text()
-        for offset, head, count in (("19AC", "6F10", "6F1A"),):
+        for offset, head, count in (("19AC", "6F10", "6F1A"), ("19BE", "6F14", "6F1C")):
             with self.subTest(offset=offset):
                 self.assertIn(
                     f"procedure Proc13_{offset};\nvar\n"

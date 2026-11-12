@@ -80,3 +80,13 @@ so library attribution remains unresolved by that scan.
 
 Next: recover the two sibling reset bodies, then resolve the retained cells'
 linked placement before claiming raw equality.
+
+### Second reset receipt
+
+Native `13:0x19BE..0x19D0` has the same nine-instruction, 18-byte
+Pointer/Word reset shape at `$6F14/$6F16/$6F1C`. The source uses an absolute
+Pointer alias over `MAP.W6F14` and clears `MAP.W6F1C`. The same isolated
+reset probe, targeted at `13:0x19be` with tag `g09-19be`, is measured
+separately: 9/9 instructions agree, F1 1.00, 6/18 raw prefix, zero raw
+matches. It does not establish normal program linkage or raw equality.
+The whole build and reset source tests are rerun for this procedure.
