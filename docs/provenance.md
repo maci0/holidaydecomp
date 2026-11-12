@@ -138,3 +138,7 @@ Recovered `2:2FA9` through the generator, retaining the native signed-byte loop 
 ## 2026-11-12 — DATEN flag file I/O pair
 
 Recovered `2:2FCE` and `2:2FEA` with file-reference arguments and 24-byte buffers. Both complete probes have 15/15 instructions, F1 1.00 and 9/28 prefixes; non-operand bytes checked independently. The `{$I+}` writer control adds an I/O-test call absent in the native; local `{$I-}` retains the native error-check behavior. Whole builds succeed, but no native linked verdict is claimed. See [findings](findings.md#daten-flag-block-writer-2026-11-12).
+
+## 2026-11-12 — DATEN flag switch and selection refresh
+
+Recovered `2:2BC4` and `2:2C20` after reviewing callee bodies and rejecting same-offset candidates with incompatible near returns and stack cleanup. Probes match 10/10 and 6/6 instructions respectively; complete non-operand bytes checked. Whole builds succeed. Scope remains source candidates, with no promoted raw verdicts. See [findings](findings.md#daten-flag-switch-2026-11-12).

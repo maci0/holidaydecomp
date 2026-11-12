@@ -666,6 +666,8 @@ end;
 { ADDRESS: MAIN 0x00022c20 }
 procedure Proc2_2C20;
 begin
+  BAUFEN.Proc3_3904;
+  Proc2_2C8B;
 end;
 
 { ADDRESS: MAIN 0x00022c8b }

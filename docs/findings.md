@@ -75,3 +75,9 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 **Candidate:** `MAIN.0x00022BC4`, complete 29-byte extent, stores `$16` in `MAP.W6056`, clears the supplied byte index through `Proc2_2ADE`, then sets index `$16` through `Proc2_2AC7`. Their reviewed complete native bodies sign-extend the byte, write zero/one to `651A[index]`, call `2AF5`, and return far popping two bytes. Reject the other `2ADE` entry in segment 21: it returns near popping six bytes and cannot consume this caller stack. Both targets and the existing ShortInt declarations agree.
 
 Reference hash/profile as above. `uv run --frozen python tools/byte_match.py --target 2:0x2bc4 --source .scratch/SWITCH.PAS --tag g01switch --call 'Run(0);'`: 10/10 instructions, F1 1.00, prefix 5/29. Complete probe bytes agree outside the global displacement at 5–6 and far-call operands at 14–17 and 21–24. Whole build succeeds. Next: verify linked target operands and data placement; no raw byte verdict.
+
+## DATEN selection refresh (2026-11-12)
+
+**Candidate:** `MAIN.0x00022C20`, complete 15 bytes, calls `BAUFEN.Proc3_3904` then `Proc2_2C8B`, with no arguments. Both complete callee bodies were inspected: segment 3's `3904` has no parameters and returns far; segment 22's same-offset candidate reads three parameters and returns near popping six bytes, so it is rejected. `2:2C8B` returns far without cleanup and reads no parameter slots.
+
+`uv run --frozen python tools/byte_match.py --target 2:0x2c20 --source .scratch/REFRESH.PAS --tag g01refresh`: 6/6 instructions, F1 1.00, prefix 4/15. Complete bytes agree outside far-call operands 4–7 and 9–12. Same reference/profile as above; whole build succeeds. Next: verify linked callees and reachability; no raw byte verdict.

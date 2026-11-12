@@ -2082,6 +2082,8 @@ end;""",
             'procedure Proc2_2C20;',
             """procedure Proc2_2C20;
 begin
+  BAUFEN.Proc3_3904;
+  Proc2_2C8B;
 end;""",
             'shape only: 6 instructions, 2 call(s)',
         ),
