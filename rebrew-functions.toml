@@ -302,14 +302,44 @@ updated_at = "2026-11-10T03:09:59+00:00"
 
 ["MAIN.0x00003f59"]
 size = 34
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-11-12T13:18:41+00:00"
+kind = "LIBRARY"
+name = "GlobalAllocPtr"
+symbol = "GlobalAllocPtr"
+file = "src/main/library/WINPROCS.INC"
+analysis = "Complete native body and resolved KERNEL imports match stock WinProcs.GlobalAllocPtr; fresh MEMLIB.MAP assigns the matching body to WinProcs. The empty project stub is not the source provider. Metadata-only Pascal header identifies library origin, not an original linked provider. Original provider remains unresolved without a raw map. No byte verdict recorded."
+
+[["MAIN.0x00003f59".binding_history]]
+action = "retire"
+reason = "Complete native body and resolved KERNEL imports match stock WinProcs.GlobalAllocPtr; fresh MEMLIB.MAP assigns the matching body to WinProcs. The empty project stub is not the source provider."
+changed_at = "2026-11-12T12:59:20.366274+00:00"
+counterpart_va = 0
+
+["MAIN.0x00003f59".binding_history.previous]
+size = 34
 kind = "FUNCTION"
 name = "Proc0_3F59"
 file = "src/main/THINTERG.PAS"
 symbol = "Proc0_3F59"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00003f59".binding_history.replacement]
+
+[["MAIN.0x00003f59".binding_history]]
+action = "rebind"
+reason = "Complete native body and resolved KERNEL imports match stock WinProcs.GlobalAllocPtr; fresh MEMLIB.MAP assigns the matching body to WinProcs. The empty project stub is not the source provider."
+changed_at = "2026-11-12T13:16:58.856325+00:00"
+counterpart_va = 0
+
+["MAIN.0x00003f59".binding_history.previous]
+size = 34
+
+["MAIN.0x00003f59".binding_history.replacement]
+kind = "LIBRARY"
+name = "GlobalAllocPtr"
+symbol = "GlobalAllocPtr"
+file = "src/main/library/WINPROCS.INC"
 ["MAIN.0x00003f7b"]
 size = 49
 note = "Source body: empty stub; not a byte-match verdict."

@@ -1059,13 +1059,7 @@ begin
 end;""",
             'hand-written: body landed following grid_readers pattern: 0:0x3f15 guards signed jle/jge, params and result Integer, access G5514 else sentinel 0, result slot [bp-2]; probe byte_match F1 1.00 23/23 instructions, 40 byte prefix, forms build -$S-',
         ),
-        (
-            'procedure Proc0_3F59(A0, A1, A2: Word);',
-            """procedure Proc0_3F59;
-begin
-end;""",
-            'shape only: 12 instructions, 3 call(s), pops 3 word(s)',
-        ),
+
         (
             'procedure Proc0_3F7B(A0, A1, A2, A3, A4: Word);',
             """procedure Proc0_3F7B;

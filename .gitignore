@@ -18,6 +18,9 @@ src/main/*
 !src/main/function_structure.json
 !src/main/function_merges.toml
 !src/main/forms/
+!src/main/library/
+src/main/library/*
+!src/main/library/WINPROCS.INC
 src/main/DATAVAL.PAS
 src/main/POOLS.PAS
 src/main/TABLES.PAS
