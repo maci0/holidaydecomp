@@ -1182,11 +1182,15 @@ end;""",
             'native 1:05d9: Byte argument, pointer G6f24 with byte at index-1 and LongInt at 3c+index*4, multiplied by LongInt DS64c6; complete 83-byte probe agrees outside four DS operands and two runtime calls; global deltas verified relative to G6f24; far ret2',
         ),
         (
-            'procedure Proc1_062C;',
-            """procedure Proc1_062C;
+            'function Proc1_062C: LongInt;',
+            """function Proc1_062C: LongInt;
 begin
+  if DataVal.Pair0070[2] <> 0 then
+    Proc1_062C := Proc1_0B0B(1) div 120
+  else
+    Proc1_062C := 0;
 end;""",
-            'shape only: 18 instructions, 2 call(s), absolute address means it is not expressible',
+            'native 1:062c: LongInt result gated by initialized Byte72, total0b0b(1) div120 or zero; native flag72 raw/logical individually cross-checked zero; complete52-byte probe F1 1.00, all bytes outside one DS operand and two far calls agree; flag offset +2 checked relative to Pair0070; generated far binding checked; far noargs',
         ),
         (
             'function Proc1_0660(A0, A1: Byte): LongInt;',
@@ -21372,6 +21376,9 @@ def main() -> int:
             sibling.append("DataVal")
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
+        # ABRECHNE 062C uses the individually checked scalar flag at $72.
+        if index == 1 and "DataVal" not in sibling:
+            sibling.append("DataVal")
         # DARSTELL coordinate backing awaits the logical iterated-data owner.
         if index == 20 and "MAP" not in sibling:
             sibling.append("MAP")

@@ -518,3 +518,19 @@ candidate is 52. No raw match or verdict is claimed.
 build succeeds with the expected NE mismatch. Delta 1 is recorded through
 Rebrew. Next: a coordinated typed-pointer API for 1931 can remove the
 with slot; 02D9 remains incomplete.
+
+## 2026-11-12: gated total at 1:062C
+
+**Candidate, complete 52 bytes.** The initialized Byte at $72 gates
+`Proc1_0B0B(1) div 120`; the false branch returns LongInt zero. The
+previously reviewed 355-byte total callee returns AX:DX with `retf 2`.
+The canonical DataVal.Pair0070[2] cell was individually checked against
+logical iteration expansion: encoded and logical values are both zero.
+This does not validate any other encoded initialized-data offsets.
+
+The independent probe gives 18/18 shapes and F1 1.00, zero raw exact
+occurrences. The applied-source test compares all 52 bytes except the
+one DS operand and two far calls, checks flag displacement +2 against a
+compiled Pair0070 anchor and verifies generated far exposure. Test
+`-k gated_total -k generated_interfaces` passes. Locked full build succeeds
+with the expected NE mismatch. No new verdict or raw linked match.

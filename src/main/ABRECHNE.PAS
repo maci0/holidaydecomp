@@ -23,7 +23,7 @@ type
   end;
   PBoard1 = ^TBoard1;
 function Proc1_05D9(A0: Byte): LongInt;
-procedure Proc1_062C;
+function Proc1_062C: LongInt;
 function Proc1_0660(A0, A1: Byte): LongInt;
 function Proc1_0B0B(A0: Byte): LongInt;
 procedure Proc1_0C6E(A0: Word);
@@ -39,7 +39,7 @@ procedure Proc1_582F;
 implementation
 
 uses DATEN, GFX, KOMPASS, HIGHSCOR, DARSTELL, SCHLUSS, GELD, SEG15, MENU, ANIM, BAUEN, MAP,
-  UEBERMAP;
+  UEBERMAP, DataVal;
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -160,8 +160,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0001062c }
-procedure Proc1_062C;
+function Proc1_062C: LongInt;
 begin
+  if DataVal.Pair0070[2] <> 0 then
+    Proc1_062C := Proc1_0B0B(1) div 120
+  else
+    Proc1_062C := 0;
 end;
 
 { ADDRESS: MAIN 0x00010660 }

@@ -27,7 +27,7 @@ var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x5D9, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1848, 0x1A52),
+        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1848, 0x1A52),
                  16: (0x123, 0x14C, 0x1B2, 0xBE9)}
         for segment, offsets in cases.items():
             unit = 'ABRECHNE' if segment == 1 else 'MENU'
@@ -218,6 +218,22 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_gated_total_preserves_flag_and_signed_division(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'function Proc1_062C: LongInt;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration).replace('DataVal.', '')
+        source = ROOT / '.scratch/g10-gated-total-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nfunction Proc1_0B0B(A0: Byte): LongInt;\nimplementation\n'
+                          'var Pair0070: array[0..11]of Byte; Anchor: Word;\n'
+                          'function Proc1_0B0B(A0: Byte): LongInt; begin Proc1_0B0B:=0; end;\n' +
+                          body + '\nprocedure Run;\nvar N:LongInt;\n'
+                          'begin N:=Proc1_062C; Anchor:=Ofs(Pair0070); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-gated-total-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x62C, 52, (0x72,), 0x70)
 
     def test_menu_selection_preserves_gate_and_pointer_payload(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
