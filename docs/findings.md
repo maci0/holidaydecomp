@@ -855,3 +855,30 @@ failures and one skip. All new body/map comparisons pass. Full build, lint,
 metadata, forms and docs checks pass separately. Receipts:
 `.scratch/call-head-emit-test.log`, `.scratch/check-call-head-updated.log`,
 `.scratch/call-head-build.log`. The NE loader was not modified.
+
+## Overview heading drag callback, 2026-11-12
+
+**Reproduced (complete body outside bindings):** bound callback
+`TUebersichtsmap2.UeberschriftbildMouseMove`, native `23:0x3c9b`, 144 bytes.
+It requires ssLeft and F19A=1, obtains the cursor point at +1b8 and clamps
+cursor-minus-stored-offset coordinates through the native signed LongInt
+max/min calls before assigning Left and Top. The upper limits are the
+signed screen words minus the current form dimensions; a negative upper
+limit is retained. A local packed receiver view names the two existing
+four-byte point regions without allocating storage or changing shared fields.
+
+All 112 bytes outside seven call operands and two consistently rebased screen
+word displacements agree. Actual compiled max/min callees agree on all 58
+bytes each; Left/Top dispatchers agree on all 34 bytes each. The compiled
+cursor call binds to USER ordinal 17. No receiver, point, subtraction,
+signed-extension, branch, virtual-slot or callback-cleanup bytes were excluded.
+
+The first full build caught WinTypes.TBitmap hiding Graphics.TBitmap in older
+bodies. Moving WinTypes to the interface before Graphics fixes lookup in this
+unit; the new callback and existing bitmap code now build together. The final
+actual generated-body regression passes (2.386s), including both interpolation
+bodies and vertical drag. Full build passes. Receipts:
+`.scratch/heading-drag-proof.log`, `.scratch/heading-drag-final-test.log`,
+`.scratch/heading-drag-final-build.log`. Reference hash is unchanged. Final
+application placement, global placement and dynamic SetBounds providers remain
+unverified.

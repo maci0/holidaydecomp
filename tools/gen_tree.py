@@ -19965,6 +19965,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TUebersichtsmap2', 'UeberschriftbildMouseMove'): 'type\n  TDrag23 = packed record\n    Pad00: array[0..$1B3] of Byte;\n    Origin, Cursor: TPoint;\n  end;\n  PDrag23 = ^TDrag23;\n',
     ('TUebersichtsmap2', 'NSScrollbildMouseMove'): 'var\n  T: Integer;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
@@ -19973,6 +19974,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TUebersichtsmap2', 'UeberschriftbildMouseMove'): '  if ssLeft in Shift then\n    if State.F19A = 1 then begin\n      WinProcs.GetCursorPos(PDrag23(Self)^.Cursor);\n      Left := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),\n        GFX.Proc6_0F19(0, LongInt(PDrag23(Self)^.Cursor.X - PDrag23(Self)^.Origin.X))));\n      Top := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),\n        GFX.Proc6_0F19(0, LongInt(PDrag23(Self)^.Cursor.Y - PDrag23(Self)^.Origin.Y))));\n    end;',
     ('TUebersichtsmap2', 'NSScrollbildMouseMove'): '  if ssLeft in Shift then\n    if State.F1A5 <> 0 then\n    begin\n      T := Y - Integer(State.F1BE);\n      if T < 0 then\n        T := 0\n      else if NSScrollbild.Height - 14 < T then\n        T := NSScrollbild.Height - 14;\n      Proc23_20F2(Integer(Proc23_1F52(T, POver23(Self)^) - Integer(State.F1B2)),\n                  POver23(Self)^);\n    end;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
@@ -20619,6 +20621,8 @@ def unit_source(
     """
     handlers = handlers or {}
     iface = list(library_uses)
+    if index == 23 and "WinTypes" not in iface:
+        iface.insert(0, "WinTypes")
     if classes and "Forms" not in iface:
         iface.insert(0, "Forms")
     if not iface:
@@ -20972,6 +20976,7 @@ def main() -> int:
             sibling.extend(["WinProcs", "WinTypes", "THINTERG"])
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
+
         if index == 20 and "MAP" not in sibling:
             sibling.append("MAP")
         if index == 20 and "DataVal" not in sibling:

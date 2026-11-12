@@ -9,7 +9,7 @@ unit UEBERMAP;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
   TCell21 = packed record
@@ -1974,7 +1974,21 @@ end;
 
 { ADDRESS: MAIN 0x00173c9b }
 procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  TDrag23 = packed record
+    Pad00: array[0..$1B3] of Byte;
+    Origin, Cursor: TPoint;
+  end;
+  PDrag23 = ^TDrag23;
 begin
+  if ssLeft in Shift then
+    if State.F19A = 1 then begin
+      WinProcs.GetCursorPos(PDrag23(Self)^.Cursor);
+      Left := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),
+        GFX.Proc6_0F19(0, LongInt(PDrag23(Self)^.Cursor.X - PDrag23(Self)^.Origin.X))));
+      Top := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),
+        GFX.Proc6_0F19(0, LongInt(PDrag23(Self)^.Cursor.Y - PDrag23(Self)^.Origin.Y))));
+    end;
 end;
 
 { ADDRESS: MAIN 0x00173d2b }

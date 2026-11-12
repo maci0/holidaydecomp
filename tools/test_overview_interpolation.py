@@ -7,6 +7,7 @@ from pathlib import Path
 
 import decompile
 from rebrew.compiler.delphi16 import compile_ne
+from rebrew.formats import ne_loader
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = ROOT / "original/holiday.exe"
@@ -18,7 +19,8 @@ class OverviewInterpolationTest(unittest.TestCase):
     def test_complete_vertical_scroll_bodies(self):
         source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
         cases = (("Proc23_1E96", 0x1E96, 188), ("Proc23_1F52", 0x1F52, 188),
-                 ("TUebersichtsmap2.NSScrollbildMouseMove", 0x2421, 128))
+                 ("TUebersichtsmap2.NSScrollbildMouseMove", 0x2421, 128),
+                 ("TUebersichtsmap2.UeberschriftbildMouseMove", 0x3C9B, 144))
         bodies = []
         for name, _, _ in cases:
             prefix = "procedure " if "." in name else "function "
@@ -30,31 +32,49 @@ class OverviewInterpolationTest(unittest.TestCase):
             records.append(source[start:source.index("\n  end;", start) + 7])
         start = source.index("  TUebersichtsmap2 = class(TForm)")
         form = source[start:source.index("\n  private", start)]
-        declaration = bodies[-1].splitlines()[0].replace("TUebersichtsmap2.", "")
+        declarations = "\n".join(body.splitlines()[0].replace("TUebersichtsmap2.", "") for body in bodies[2:])
         work = ROOT / ".scratch/overview-interpolation-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Controls,Forms,Classes;\ntype\n"
+            "unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,ExtCtrls,Controls,Forms,Classes;\ntype\n"
             "TThing23=Pointer; PRec18C=Pointer; PTab8=Pointer; PGrid8=Pointer;\n"
             + "\n".join(records) + "\nPOver23=^TOver23;\n" + form
-            + "\n  private State:TOverState23;\n  public " + declaration + "\n  end;\n"
+            + "\n  private State:TOverState23;\n  public " + declarations + "\n  end;\n"
             + "\n".join(body.splitlines()[0] for body in bodies[:2])
             + "\nprocedure Proc23_20F2(A0:Integer;var Obj:TOver23);\n"
-            + "var ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\n"
+            + "var ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs;\n"
             + "procedure Proc23_20F2;begin end;\n" + "\n".join(bodies) + "\nend.\n")
+        graphics = (ROOT / "src/main/GFX.PAS").read_text()
+        math = []
+        for name in ("Proc6_0F19", "Proc6_0F53"):
+            start = graphics.index("function " + name + "(", graphics.index("\nimplementation\n"))
+            math.append(graphics[start:graphics.index("\nend;", start) + 5])
+        (work / "GFX.PAS").write_text("unit GFX;\n{$F+}\ninterface\n"
+                                      + "\n".join(body.splitlines()[0] for body in math)
+                                      + "\nimplementation\n" + "\n".join(math) + "\nend.\n")
+        map_source = (ROOT / "src/main/MAP.PAS").read_text()
+        globals_ = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
+                    for name in ("W54FC", "W54FE")]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_)
+                                      + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses BMATCHU; begin\nProc23_1E96(ProbeObj);\n"
-                           "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\nend.\n")
+                           "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
+                           "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
-        built = decompile.Image(result.exe_path).segments[0]
+        image = decompile.Image(result.exe_path)
+        built = image.segments[0]
         functions = decompile.discover(built, [])
         original = decompile.Image(ORIGINAL)
         for name, offset, size in cases:
             with self.subTest(name=name):
                 native = original.segments[23].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
-                self.assertEqual(len(calls), 2 if offset == 0x2421 else 3)
+                self.assertEqual(len(calls), {0x1E96: 3, 0x1F52: 3, 0x2421: 2, 0x3C9B: 7}[offset])
                 excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+                globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54FC, 0x54FE)]
+                excluded |= {j for i in globals_ for j in range(i.address + i.disp_offset,
+                                                               i.address + i.disp_offset + i.disp_size)}
                 matches = []
                 for function in functions:
                     if function.size != size:
@@ -63,3 +83,30 @@ class OverviewInterpolationTest(unittest.TestCase):
                     if all(a == b for i, (a, b) in enumerate(zip(actual, native)) if i not in excluded):
                         matches.append(function)
                 self.assertEqual(len(matches), 1)
+                if offset != 0x3C9B:
+                    continue
+                self.assertEqual(len(excluded), 32)
+                actual = built.data[matches[0].offset:matches[0].offset + size]
+                self.assertEqual(len({(int.from_bytes(actual[i.address + i.disp_offset:
+                                                             i.address + i.disp_offset + i.disp_size], "little")
+                                       - i.disp) & 0xFFFF for i in globals_}), 1)
+                targets = decompile.internal_call_address_targets(image)
+                expected = ((6, 0xF19, 58), (6, 0xF53, 58), (29, 0x177B, 34),
+                            (6, 0xF19, 58), (6, 0xF53, 58), (29, 0x179D, 34))
+                for call, (seg, entry, length) in zip(calls[1:], expected, strict=True):
+                    target = targets[(0, matches[0].offset + call.address)]
+                    self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + length],
+                                     original.segments[seg].data[entry:entry + length])
+                ne_offset, header = ne_loader.read_ne_header(image.data)
+                modules = ne_loader.parse_imports(image.data, ne_offset, header)
+                imports = []
+                for seg, address_type, relocation_type, site, module, ordinal in decompile.relocation_records(image):
+                    if seg != 0 or (address_type, relocation_type) != (3, 1):
+                        continue
+                    seen = set()
+                    while site != 0xFFFF and site not in seen:
+                        seen.add(site)
+                        if site == matches[0].offset + calls[0].address + 1:
+                            imports.append((modules[module - 1].module, ordinal))
+                        site = int.from_bytes(built.data[site:site + 2], "little")
+                self.assertEqual(imports, [("USER", 17)])
