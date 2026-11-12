@@ -1486,3 +1486,37 @@ emits666/frame264. The CLI's prologue-filtered search selects an unrelated
 candidate. The dedicated complete-body probes select the actual666-byte
 procedure. No interpretation of uninitialized out-of-range label results
 is promoted into a behavioral proof.
+
+## 2026-11-13: published menu mouse press at 16:1C3B
+
+Recovered the actual BildMouseDown binding and removed its unused free
+alias. Clear the drag flag, require the native left-button shift bit,
+handle tab/list coordinates with signed arithmetic, invoke the scrollbar
+and five item press slots, then implement title-bar dragging and the
+stored double-click/height transition. Tab and list checks remain
+independent; inclusive pixel bounds, the skipped mode7 and the native
+LongInt scroll addition/truncated selected index are preserved.
+
+The reviewed973-byte SEG24:0FE3 entry takes twelve argument bytes and
+returns its descriptor+$3D Boolean; a typed view binds that actual entry.
+The existing dispatch view now includes the known press slot at+$1C,
+retaining the release slot at+$20,36-byte view and278-byte item stride.
+No indirect target identity or dispatch-data initializer was invented.
+
+Complete616-byte probes versus native537 account for the79-byte gap:
+callback/frame11, five DS-pointer views65 and one widened branch3.
+Every byte outside six DS operands and six direct far-call operands is
+checked after explicitly rebasing the real near repaint target. Both
+global cells, all receiver/parameter offsets, shift flags and branch
+destinations are checked. Cursor import USER17 and the literal34-byte
+Height setter are verified. The actual rebuilt published entry also
+binds and fully checks the previously private666-byte repaint provider,
+including its filename-independent underscore prefix and return view.
+
+Five fresh targeted tests pass across both probe contexts and rebuilt
+entries, including both earlier mouse handlers, the repaint and return
+conventions. Sixteen form checks, metadata1304 and23 form snapshots pass.
+Whole build produces325,376 bytes (196,897 code,29,546 data), still NE
+unequal. CLI prologue selection reports626/S+ at F1 .85; the retained
+S-616 candidate has the complete explicit gap check above. No raw linked
+match or managed verdict is claimed.

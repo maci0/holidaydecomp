@@ -204,3 +204,7 @@ Recovered ABRECHNE 042B (231 bytes) and0297 (388 executable bytes plus the follo
 ## 2026-11-13 - recover published menu mouse events
 
 Recovered actual Tumenuform.BildMouseMove/BildMouseUp bindings as207/354-byte candidates versus native196/275. Full native-derived checks cover their11/79-byte gaps, callback contracts, real published entries, cursor import and literal window setters. Corrected the item dispatch field to a DS-relative Word while retaining278-byte stride; removed unused free aliases. Rebuilt-unit and probe checks pass, as do sixteen form checks. The prior8073431 tree's185-test receipt reproduces only the seven native baseline failures plus intentional status freshness and one skip. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover selector repaint and published press behavior
+
+Recovered MENU0BFB as666 versus native656 with its actual Byte-to-String label contract, all five globals, underscore prefix, near cleanup and ten-byte callback gap checked. Recovered actual BildMouseDown as616 versus native537, preserving selection, DS press dispatch, dragging and double-click height behavior. Full rebuilt-entry checks bind its actual666-byte repaint target; all three mouse handlers, repaint, conventions and sixteen form checks pass together. Whole builds succeed with expected NE inequality; no raw linked equality or new byte verdict is claimed.

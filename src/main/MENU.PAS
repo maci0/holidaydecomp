@@ -13,7 +13,8 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
   TDisp16 = packed record
-    Pad: array[0..$1F] of Byte;
+    Pad: array[0..$1B] of Byte;
+    Press: function(A0, A1: Word; A2, A3: Pointer): Boolean;
     Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;
   end;
   PDisp16 = ^TDisp16;
@@ -56,7 +57,6 @@ procedure Proc16_0EA8(A0, A1: Word);
 procedure Proc16_1141(A0, A1: Word);
 procedure Proc16_145F(A0, A1: Word);
 procedure Proc16_1B24(A0: Pointer);
-procedure Proc16_1C3B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Far22C6(var A0);
 procedure Far17E1(A0: Word; A1: Pointer);
@@ -386,10 +386,6 @@ begin
   PMenu16(A0)^.Components[13].Free;
   PMenu16(A0)^.Components[14].Free;
   PMenu16(A0)^.F736.Free;
-end;
-
-procedure Proc16_1C3B;
-begin
 end;
 
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
@@ -773,7 +769,71 @@ end;
 
 { ADDRESS: MAIN 0x00101c3b }
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  TDrag16 = packed record
+    Pad: array[0..$72A]of Byte;
+    Offset,Position:TPoint;
+  end;
+  PDrag16 = ^TDrag16;
+  TScroll16 = packed record
+    Pad:array[0..$765]of Byte;
+    Value:LongInt;
+  end;
+  PScroll16 = ^TScroll16;
+  TPress16 = function(X,Y:Integer;Control,Data:Pointer):Boolean;
+  TPressBridge16 = packed record
+    case Boolean of
+      False:(Address:Pointer);
+      True:(Read:TPress16);
+  end;
+var
+  Press:TPressBridge16;
+  Mode:Integer absolute G6FB8;
+  Index:Integer absolute G6FBE;
 begin
+  Press.Address := @Proc24_0FE3;
+  POuter16(Self)^.B72A := 0;
+  if ssLeft in Shift then
+  begin
+    if (X >= 8) and (X <= 283) and (Y >= 287) and (Y <= 312) then
+    begin
+      Mode := (X-8) div 25;
+      if Mode >= 7 then Inc(Mode);
+      Proc16_0BFB(Mode);
+      TControl(POuter16(Self)^.F17C).Refresh;
+    end;
+    if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
+    begin
+      Index := ((Y-48) div 16)+PScroll16(Self)^.Value;
+      Proc16_02D9(Mode);
+      TControl(POuter16(Self)^.F17C).Refresh;
+    end;
+    if Press.Read(X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Obj73A) or
+      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[0].Disp))^.Press(
+        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[0]) or
+      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[1].Disp))^.Press(
+        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[1]) or
+      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[2].Disp))^.Press(
+        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[2]) or
+      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[3].Disp))^.Press(
+        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[3]) or
+      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[4].Disp))^.Press(
+        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[4]) then
+      TControl(POuter16(Self)^.F17C).Refresh
+    else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
+    begin
+      POuter16(Self)^.B72A := 1;
+      GetCursorPos(PDrag16(Self)^.Offset);
+      PDrag16(Self)^.Offset.X := PDrag16(Self)^.Offset.X-Left;
+      PDrag16(Self)^.Offset.Y := PDrag16(Self)^.Offset.Y-Top;
+      if POuter16(Self)^.B735 = 0 then
+      begin
+        POuter16(Self)^.W733 := Height;
+        Height := 16;
+      end;
+      POuter16(Self)^.B735 := Byte(ssDouble in Shift);
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00101e54 }
