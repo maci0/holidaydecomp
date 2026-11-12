@@ -60,6 +60,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_form_restore_enables_timer_before_restoring_height(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_283B(A0: Pointer);")
+        self.assertIn("Data0000_00A0[0] := 1;", body)
+        self.assertIn("TTimer(PTRec6532(A0)^.F190).Enabled := True;", body)
+        self.assertIn("TControl(A0).Height := PHeight283B(@Data1400[$17A])^;", body)
+        self.assertLess(body.index(".Enabled := True"), body.index(".Height :="))
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

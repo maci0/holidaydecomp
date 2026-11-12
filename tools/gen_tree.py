@@ -3217,9 +3217,13 @@ end;""",
             'shape only: 308 instructions, 41 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc4_283B(A0, A1: Word);',
-            """procedure Proc4_283B;
+            'procedure Proc4_283B(A0: Pointer);',
+            """procedure Proc4_283B(A0: Pointer);
+type PHeight283B = ^Integer;
 begin
+  Data0000_00A0[0] := 1;
+  TTimer(PTRec6532(A0)^.F190).Enabled := True;
+  TControl(A0).Height := PHeight283B(@Data1400[$17A])^;
 end;""",
             'shape only: 16 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

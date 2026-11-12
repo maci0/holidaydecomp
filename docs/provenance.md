@@ -222,3 +222,7 @@ Recovered Proc4_2DAA with exact four-byte field save/clear/restore and the exist
 ## 2026-11-12 - heading bitmap reload
 
 Recovered Proc4_1DF3 with its Pointer argument, two control widths and compiler-managed filename concatenation. Probe: 30/30 shapes, 68/92 raw bytes, only verified address operands differ; the 13-byte filename literal is identical. Complete 415-byte TPicture.LoadFromFile, exception descriptor, callback and code-segment exception class establish the library call identity separately. Locked build and 39 recovered-form tests pass. Root allocation extent, file-loading behavior and live retention remain unverified.
+
+## 2026-11-12 - timer enable and restored height
+
+Recovered Proc4_283B through TTimer.Enabled and TControl.Height after rejecting the incompatible TControl.Enabled body. Both complete setters are verified, and the native timer-update callee was read. Probe: 16/16 shapes, 31/43 raw bytes, only DS/call differences. Locked full build and 40 recovered-form tests pass. No other unit changed; runtime timer/layout behavior remains unverified.

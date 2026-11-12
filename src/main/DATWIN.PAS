@@ -200,7 +200,7 @@ procedure Far123D(A0: Word; var A1);
 procedure Proc4_24A0;
 procedure Proc4_24B7;
 procedure Proc4_2501(A0, A1: Word);
-procedure Proc4_283B(A0, A1: Word);
+procedure Proc4_283B(A0: Pointer);
 procedure Proc4_2866(A0, A1, A2, A3: Word);
 procedure Proc4_28BF(var A0: TObj4; var A1: Byte; var A2: Byte);
 procedure Proc4_2909(var A0: file; var A1: TState4);
@@ -738,8 +738,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004283b }
-procedure Proc4_283B;
+procedure Proc4_283B(A0: Pointer);
+type PHeight283B = ^Integer;
 begin
+  Data0000_00A0[0] := 1;
+  TTimer(PTRec6532(A0)^.F190).Enabled := True;
+  TControl(A0).Height := PHeight283B(@Data1400[$17A])^;
 end;
 
 procedure Proc4_2866;

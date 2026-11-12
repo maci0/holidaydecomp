@@ -679,3 +679,30 @@ is claimed. Receipts: `.scratch/1df3-identity.json`,
 `.scratch/1df3-build.log`. Runtime file loading and caller retention
 remain unverified. Next: reuse the established string/library evidence
 for the ending form's keyboard action.
+
+## 2026-11-12: timer enable and restored height
+
+**Reproduced candidate:** `DATWIN.Proc4_283B`, native `4:0x283B`,
+43 bytes; reference/profile as in the preceding records. The two-Word
+placeholder becomes one Pointer with unchanged four-byte far cleanup;
+there are no current Pascal callers. It writes the observed DS $A0 byte,
+enables the TTimer referenced at receiver+$190, then restores Height
+from the existing borrowed DS $157A Integer view. Data contents are not
+inferred from the unexpanded iterated segment.
+
+Read complete native setters 27:123D (33B) and 29:17E1 (34B).
+A TControl.Enabled probe was rejected: its field is $2A and its body
+42 bytes, contradicting native $1A/33B. TTimer.Enabled matches the full
+native body outside its direct call operand; its 107-byte UpdateTimer
+callee was also read, including timer cancellation/creation and failure
+handling. TControl.Height matches all 34 bytes, including virtual slot
+$4C. The native component position independently agrees with the timer.
+
+`uv run --frozen rebrew build delphi .scratch/283b/PROGRAM.DPR
+--output .scratch/283b/PROGRAM.EXE --map .scratch/283b/PROGRAM.MAP
+--work-dir .scratch/283b/dcc-work --dcc-args='-$S-'`: candidate 43B,
+16/16 shapes, F1 1.00, 31/43 raw bytes; differences are DS and the two
+verified calls only. Locked full build and 40 recovered-form tests pass.
+Receipts: `.scratch/283b-identity.json`, `.scratch/283b-build.log`.
+No stored verdict or live timer/layout agreement is claimed. Next:
+recover the form-show message-pump wrapper using the established helper.
