@@ -179,6 +179,13 @@ type
    Word118:Word;
     constructor Proc24_072C(N,P:POwnedBitmap24;S:string;M,C,A:Word;T,L,H,W:Integer);
   end;
+  TText24 = object(TControl24)
+   Word0B,Word0D:Word;
+   Active,Byte10:Byte;
+   Text:string;
+   Cursor,Capacity:Byte;
+    procedure Slot14(C:Pointer); virtual;
+  end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
@@ -196,6 +203,10 @@ type
     procedure CallBaseSlot1C;
   end;
   PTToggle24StaticBridge = ^TToggle24StaticBridge;
+  TText24StaticBridge = object(TText24)
+    procedure CallBaseSlot14(C:Pointer);
+  end;
+  PTText24StaticBridge = ^TText24StaticBridge;
   T74CA = class
     function M6F58: Byte;
   end;
@@ -270,6 +281,15 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TText24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;
+
+{ ADDRESS: MAIN 0x001819c0 }
+procedure TText24.Slot14(C:Pointer);
+begin inherited Slot14(C) end;
 
 { ADDRESS: MAIN 0x0018072c }
 constructor TExtendedToggle24.Proc24_072C(N,P:POwnedBitmap24;S:string;M,C,A:Word;T,L,H,W:Integer);
@@ -1040,10 +1060,10 @@ procedure Proc24_1930;
 begin
 end;
 
-{ ADDRESS: MAIN 0x001819c0 }
 procedure Proc24_19C0(C: Pointer; var R);
+var Receiver: TText24StaticBridge absolute R;
 begin
-  Proc24_0116(C, R);
+  Receiver.CallBaseSlot14(C);
 end;
 
 { ADDRESS: MAIN 0x001819d7 }
