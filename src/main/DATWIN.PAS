@@ -1187,7 +1187,35 @@ end;
 
 { ADDRESS: MAIN 0x00043b5f }
 procedure TEndeform.FormShow;
+type
+  TBitmap3B5F = Graphics.TBitmap;
+  PBitmap3B5F = ^TBitmap3B5F;
+  TRoot3B5F = string;
+  PRoot3B5F = ^TRoot3B5F;
+  PSize3B5F = ^Integer;
+  PReceiver3B5F = ^Byte;
+var Src, Dest: Word;
 begin
+  Proc4_24A0;
+  DATEN.Proc2_2970(3);
+  Enabled := True;
+  Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1800_0000[$C0])^) div 2;
+  Left := (Integer(MAP.W54FC) - PSize3B5F(@Data1800_0000[$BE])^) div 2;
+  Width := PSize3B5F(@Data1800_0000[$BE])^ + 1;
+  Height := PSize3B5F(@Data1800_0000[$C0])^ + 1;
+  EndeImage.Top := 0;
+  EndeImage.Left := 0;
+  EndeImage.Width := PSize3B5F(@Data1800_0000[$BE])^ + 1;
+  EndeImage.Height := PSize3B5F(@Data1800_0000[$C0])^ + 1;
+  PBitmap3B5F(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;
+  PBitmap3B5F(@MAP.Pad6616[0])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'Exitform.BMP');
+  PBitmap3B5F(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;
+  PBitmap3B5F(@MAP.Pad6616[4])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'BilButPr.BMP');
+  Src := PBitmap3B5F(@MAP.Pad6616[0])^.Canvas.Handle;
+  Dest := EndeImage.Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);
+  Proc4_3AAD(@PReceiver3B5F(Self)^);
+  EndeImage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00043d05 }

@@ -1322,3 +1322,45 @@ existing recovered-form tests pass. Receipts:
 No stored verdict or live text-layout agreement claimed. Data contents
 and raw-link placement remain unverified. Next: the owning form-show
 callback, including bitmap construction and file names.
+
+## 2026-11-13: ending form setup and bitmap lifetime
+
+**Reproduced caller candidate with a library gap:** `TEndeform.FormShow`,
+native `4:0x3B5F`, 422 bytes; reference/profile as above. Disables the
+main timer, calls DATEN.Proc2_2970(3), enables Self, centers using the
+native signed sixteen-bit division, and sizes the form and existing
+image from the first rectangle maxima plus one. Creates two actual
+TBitmap instances in the existing $6616/$661A cells and loads
+`Exitform.BMP`/`BilButPr.BMP` from the borrowed root path. Copies the
+background bitmap into the image, draws 3AAD's labels and refreshes.
+The recovered FormHide handler already releases these same objects.
+No assets, substitute receiver or extra storage owner is introduced.
+
+Read the complete native DATEN prelude (2:2970, 92B): one physical Word,
+low-byte selector, snapshot/disable other form Enabled fields. The
+reconstructed external body remains a stub. Complete native Enabled
+setter (42B), Width setter (34B), and TBitmap constructor (91B) were
+compared to the probe outside address operands. Constructor class-name
+pointers identify TBitmap in both images. Two thirteen-byte Pascal
+filename literals are identical. Native stack frame $104 and eight-byte
+callback cleanup are retained.
+
+`uv run --frozen rebrew build delphi .scratch/3b5f/PROGRAM.DPR
+--output .scratch/3b5f/PROGRAM.EXE --map .scratch/3b5f/PROGRAM.MAP
+--work-dir .scratch/3b5f/dcc-work --dcc-args='-$S-'`: caller 422B,
+165/165 shapes, F1 1.00, 288/422 raw bytes; only existing data, verified
+code/string addresses and call operands differ. Locked whole build and
+51 existing recovered-form tests pass. Receipts:
+`.scratch/3b5f-identity.json`, `.scratch/3b5f-audit.py`,
+`.scratch/3b5f-build.log`. No stored verdict claimed.
+
+**Concrete library wall:** virtual slot $30 resolves to native 28:3E42
+and compiled 2:38FC, the complete 92-byte file routine. At method +$0A,
+its stream-open mode is native $40 versus compiled $00. This is a real
+non-address difference, not a relocation. Other differences are address
+operands, including its finally machinery. The caller reproduces the
+original drawing behavior for uncontended bitmap files, but identical
+file-sharing behavior and helper bytes are not established. The stock
+library was not patched and no replacement class/VMT was installed.
+Next: resolve that provider difference within the toolchain's ownership
+rules before claiming whole-game or bitmap file-sharing parity.

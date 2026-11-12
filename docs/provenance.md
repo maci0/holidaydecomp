@@ -310,3 +310,7 @@ Recovered EndeImageMouseUp's feedback, release tests, timer/file actions, drag h
 ## 2026-11-13 - initial ending text
 
 Recovered Proc4_3AAD's two normal button labels and two direct text rows with native colors, positions and widths. Pointer declaration preserves four-byte cleanup; no current external caller changes. Probe: 56/56 shapes, 112/152 raw bytes, only data/call address differences. Locked build and 51 existing recovered-form tests pass. Live layout/data contents remain unverified.
+
+## 2026-11-13 - ending form setup and bitmap lifetime
+
+Recovered FormShow's timer/form prelude, signed centering, bounds, two bitmap lifetimes, file names, background copy and initial labels. Caller probe: 165/165 shapes, 288/422 raw bytes; filename literals and class bindings checked. Complete virtual file-helper comparison exposes a real $40/$00 stream-open mode difference in the pinned library. Locked build and 51 existing recovered-form tests pass. No library was patched; external form suppression, file-sharing parity and live rendering remain unverified.
