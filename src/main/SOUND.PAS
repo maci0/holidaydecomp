@@ -18,6 +18,14 @@ type
   end;
   TRec20Arr = array[1..3] of TRec20Slot;
   PRec20Arr = ^TRec20Arr;
+  TSlot5 = packed record
+    B0, B1, Actor: Byte;
+    Location: LongInt;
+    W7: Word;
+    Used: Byte;
+  end;
+  TSlots5 = array[1..5] of TSlot5;
+  PSlots5 = ^TSlots5;
   TFar4_20 = packed record
     Lo: Word;
     Hi: Word;
@@ -76,7 +84,7 @@ procedure Proc20_0D09;
 procedure Proc20_0D1C;
 procedure Proc20_0DDC;
 procedure Proc20_0E17(A0, A1: Word);
-procedure Proc20_0EC8(A0, A1, A2: Word);
+function Proc20_0EC8(Location: LongInt; Actor: Byte): Boolean;
 procedure Proc20_0F6C;
 procedure Far19C(A0, A1, A2: Word);
 procedure Proc20_0FEC;
@@ -379,19 +387,33 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140ec8 }
-procedure Proc20_0EC8;
+function Proc20_0EC8(Location: LongInt; Actor: Byte): Boolean;
+var
+  I: Integer;
+  Found: Boolean;
+  Coord: TCoord6;
+  CoordValue: LongInt absolute Coord;
+  Input: TFar4_20 absolute Location;
+  Buffer5: PSlots5 absolute MAP.G705A;
 begin
+  if not (MapTileMid^[Input.Lo, Input.Hi] in Set1358) then
+    Proc6_154C(Input.Hi, Input.Lo, Coord)
+  else
+    CoordValue := Location;
+  I := 1;
+  Found := False;
+  while (I <= 5) and not Found do
+  begin
+    if Proc20_0002(Buffer5^[I].Location, CoordValue) and
+      (Buffer5^[I].Actor = Actor) then
+      Found := True;
+    Inc(I);
+  end;
+  Proc20_0EC8 := Found;
 end;
 
 { ADDRESS: MAIN 0x00140f6c }
 procedure Proc20_0F6C;
-type
-  TSlot5 = packed record
-    Pad: array[0..8] of Byte;
-    Used: Byte;
-  end;
-  TSlots5 = array[1..5] of TSlot5;
-  PSlots5 = ^TSlots5;
 var
   I: Integer;
   Buffer5: Pointer absolute MAP.G705A;

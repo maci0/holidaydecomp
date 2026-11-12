@@ -692,3 +692,28 @@ The prospective 0EC8 caller independently resolves its near call to the same
 raw-identical helper. Whole build succeeds and differs; 54 focused tests
 pass. Next: recover 0EC8 and 0E17. This isolated raw equality is not a stored
 or linked EXACT verdict, and does not establish placement at native 0002.
+
+## 2026-11-12: normalized sound-location lookup 20:0EC8
+
+**Reproduced (isolated masked body):** native 20:0x0EC8, complete 164 bytes,
+same reference hash/profile. One four-byte packed location and an actor Byte
+use far ret 6. Unless MapTileMid at its two words belongs to Set1358, 6:154C
+normalizes the location into a local coordinate. The complete 134-byte
+normalizer body confirms its signed coordinate arguments, var output and
+far ret 8. The function scans five 10-byte rows at logical 705A, comparing
+LongInt +3 with the normalized value through near 20:0002 and matching actor
+byte +2. It returns the found Boolean and preserves the ten-byte frame.
+
+The shared TSlot5 now names bytes +0/+1 neutrally, actor +2, location +3,
+Word +7 and trailing byte +9. The recovered allocator uses the same row type
+without changing its 50-byte block or stores; no new storage is allocated.
+`.scratch/0ec8-probe` measures 54/54 instruction counts, 164 bytes, shape
+F1 0.9815, no raw occurrence. The sole shape discrepancy is the tool's decimal
+`call 2` versus relocated hexadecimal near-call formatting, not an opcode
+change. `.scratch/check0ec8.py` compares the entire body outside explicit
+calls and globals and resolves the near call to all 36 raw native helper
+bytes. `.scratch/check-lookup.py` repeats this with the shared-type control
+and rechecks all 128 allocator bytes outside their approved operands.
+Whole build succeeds and differs; 54 focused tests pass. Next: recover 0E17's
+marking caller. Set1358 initialized contents and retained placement remain
+unverified under the data-loader issue; no EXACT verdict is claimed.
