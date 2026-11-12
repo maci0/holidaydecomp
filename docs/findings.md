@@ -134,7 +134,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1BA5` | 376 | No strict NE callee identity for call at 14:1BE6 (`[di + 0x10]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1D1F` | 460 | No strict NE callee identity for call at 14:1D4E (`[di + 0xc]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:1F3F` | 58 | NE callees are 14:0CEF, 14:0DEA and 29:22C6. Native dereferences receiver +$180 and uses a string at DGROUP[$734E]+$E00; the current two-Word receiver has no canonical record/string view. Prove that view and the library formal before forwarding. |
 | `14:1F79` | 366 | No strict NE callee identity for call at 14:1F93 (`0x1fa1, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:210A` | 1293 | No strict NE callee identity for call at 14:2138 (`0x2146, 0x57a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:270F` | 440 | No strict NE callee identity for call at 14:2750 (`0xffff, 0x5d9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -831,4 +830,16 @@ instruction shapes, F1 1.00, 5/18 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3c0f-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/3c0f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `f0b415dd350d9a2b05ec00e784e213e99ece9111bf1fa23f50b528909024264e`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore finance heading refresh (2026-11-12)
+
+**Candidate:** GELD `14:1F3F`, complete 58-byte / 24-instruction
+body. Both native GELD callees were inspected: 0CEF takes a signed byte and pointer, while 0DEA takes two signed bytes, a String and a record reference. The view at MAP.Pad734E supplies String slot fourteen, offset E00; the existing image field 180 is refreshed.
+`uv run --frozen python tools/byte_match.py --target 14:0x1f3f
+--source .scratch/g05-1f3f.pas --tag g05-1f3f` measures 24/24
+instruction shapes, F1 1.00, 11/58 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1f3f-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/1f3f-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `548bbdb5e12d95f9805d95369b56b2a9f213838dd86176d8e1c2556c07df87d6`.
 This is a candidate body, not raw linked equality.

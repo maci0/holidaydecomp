@@ -150,3 +150,5 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 - 2026-11-12: Restored text-buffer cleanup, the loading progress sequence, native cursor transitions, and the finance window collapse path. Strict probes caught the pointer push form and the different numeric value of the stock hourglass constant before landing; corrected sources retain native operands. EREIGN 18:2C1F callees are resolved, but its initialized logical table is outside the current encoded DATAVAL output, a concrete dependency on G04's loader work.
 
 - 2026-11-12: Recovered information/status image clearing and the information String display path using public form fields and stock canvas methods. Complete strict probes preserve all non-call and non-mapped-data bytes, including the BitBlt raster operation and String copy frame.
+
+- 2026-11-12: Recovered status String display, credit resource closing and forwarding, and finance heading refresh. Native callees, fields and call order are verified separately from byte shape; every candidate has a fresh complete whole-program build and selected regression checks.

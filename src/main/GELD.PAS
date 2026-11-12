@@ -234,7 +234,7 @@ procedure Proc14_1BA5(var A0: TRec300);
 procedure Proc14_1D1F(var A0: TRec300);
 procedure Proc14_1EEB(var P: TRec300);
 procedure Far1F73(var A0: TThing300);
-procedure Proc14_1F3F(A0, A1: Word);
+procedure Proc14_1F3F(var P: TRec300);
 procedure Proc14_1F79(P: PFar14L);
 procedure Proc14_20E7(A0: Byte; var P: TRec300);
 procedure Proc14_210A(A0: Pointer);
@@ -892,7 +892,13 @@ end;
 
 { ADDRESS: MAIN 0x000e1f3f }
 procedure Proc14_1F3F;
+type
+  TMessageSlots14 = array[0..14] of String;
+  PMessageSlots14 = ^TMessageSlots14;
 begin
+  Proc14_0CEF(4, PRec0DEA(@P));
+  Proc14_0DEA(7, 3, PMessageSlots14(GFX.PPtr6(@MAP.Pad734E)^)^[14], PRec0DEA(@P)^);
+  TImage(PRec14(@P)^.At180).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000e1f79 }

@@ -11066,11 +11066,17 @@ end;""",
             'hand-written: hand-written: far stub for the original lcall 0x1f73, 0x22c6 in Proc14_1EEB (site word 0x1f73, target offset 0x22c6, no row exists for that target; one var record taking the dereferenced field pointer)',
         ),
         (
-            'procedure Proc14_1F3F(A0, A1: Word);',
+            'procedure Proc14_1F3F(var P: TRec300);',
             """procedure Proc14_1F3F;
+type
+  TMessageSlots14 = array[0..14] of String;
+  PMessageSlots14 = ^TMessageSlots14;
 begin
+  Proc14_0CEF(4, PRec0DEA(@P));
+  Proc14_0DEA(7, 3, PMessageSlots14(GFX.PPtr6(@MAP.Pad734E)^)^[14], PRec0DEA(@P)^);
+  TImage(PRec14(@P)^.At180).Refresh;
 end;""",
-            'shape only: 24 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native operand identities and parameter cleanup; measured in docs/findings.md',
         ),
         (
             'procedure Proc14_1F79(P: PFar14L);',
