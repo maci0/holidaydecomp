@@ -1852,13 +1852,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00032d12"]
 size = 656
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TBaumenue.FormCreate"
 file = "src/main/BAUFEN.PAS"
 symbol = "TBaumenue.FormCreate"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:41:59+00:00"
 
 ["MAIN.0x00032fa2"]
 size = 467

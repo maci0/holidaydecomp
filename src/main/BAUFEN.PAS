@@ -998,7 +998,28 @@ end;
 
 { ADDRESS: MAIN 0x00032d12 }
 procedure TBaumenue.FormCreate;
+type TPath144_3 = string[144];
+{ Native capacity145 includes the existing prefix and following layout padding. }
+var Path: TPath144_3 absolute MAP.G4F98;
 begin
+  PBuildHit3(Self)^.F188[0] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[1] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[2] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[3] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[4] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[5] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[6] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[7] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[8] := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[0]).LoadFromFile(Path + 'backgras.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[1]).LoadFromFile(Path + 'backsand.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[2]).LoadFromFile(Path + 'bauwin1.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[3]).LoadFromFile(Path + 'bauwin2.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[4]).LoadFromFile(Path + 'bmbutpre.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[5]).LoadFromFile(Path + 'bmdrehbu.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[6]).LoadFromFile(Path + 'bmdrbupr.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[7]).LoadFromFile(Path + 'bmuppres.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[8]).LoadFromFile(Path + 'bmdownpr.BMP');
 end;
 
 { ADDRESS: MAIN 0x00033175 }

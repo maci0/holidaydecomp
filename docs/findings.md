@@ -2232,3 +2232,36 @@ Raw linked equality and runtime preview rendering remain unverified.
 Completed the full 136-test suite after both preview bodies (34.973s):
 the same eight baseline failure identities and one skip remain. Receipt:
 `.scratch/check-after-preview.log`. No new failures were introduced.
+
+## Build-menu bitmap initialization and stock loader gap, 2026-11-13
+
+**Reproduced (complete body outside unresolved bindings):** bound
+`TBaumenue.FormCreate`, native `3:0x2d12`, 656 bytes, creates all nine
+bitmaps before loading the nine code-owned filenames. The existing
+4f98 prefix and following layout padding provide a read-only
+`string[144]` view; Master string assignments establish capacity 144,
+and independent compiled declaration probes establish 248 bytes before
+the next named object. No allocation or shared MAP declaration changed.
+The same probes establish the 146-byte spacing of the earlier path
+prefixes. These native paths have capacity 144, correcting the earlier
+unproven string[255] interpretation; the 4f06 view fits inside Pad4E8C
+at offset 122 for 145 bytes. The separate MIDI filename initializer
+integration gap remains.
+
+The isolated regression preserves all 476 bytes outside 180 binding
+bytes: 27 direct-call operands, nine VMT offsets, nine selector words,
+nine path operands and nine filename operands. All nine indirect virtual
+calls stay unmasked. It checks every filename against its native code
+literal, resolves the TBitmap VMT to GRAPHICS code (not encoded DGROUP),
+checks its name and 22-byte instance size, and resolves virtual slot 30.
+The stock constructor preserves 69/91 bytes outside 22 binding bytes.
+The 92-byte file loader preserves 69/70 non-binding bytes: at relative
+10 native `push $40` becomes stock SDK `push 0`, a file-sharing mode
+change. This is a real provider difference, not a relocation; no library
+patch or extra mask conceals it.
+
+Full build and isolated regression pass. Independent byte_match reports
+246/246 agreeing shapes, shape F1 1.00 and zero raw occurrences. Receipts:
+`.scratch/3-2D12.asm`, `.scratch/2d12-build.log`,
+`.scratch/2d12-test.log`, `.scratch/2d12-byte-match.log`.
+Raw linked equality and runtime resource loading remain unverified.
