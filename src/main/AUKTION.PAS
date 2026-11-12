@@ -866,7 +866,29 @@ end;
 
 { ADDRESS: MAIN 0x00052208 }
 procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+A: TAuctionState5 absolute MAP.Pad653E;
+R: TR7352 absolute MAP.Pad734E;
 begin
+if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
+ if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then begin
+ A.Active := True;
+A.H658C := A.B657C.Canvas.Handle;
+A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, 340, 65, A.H658C, 0, 0, $00CC0020);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +
+  R.Currency^);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +
+  R.Currency^);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
+TAuktionsform(A.Form).knopfimage.Refresh;
+ end;
+end else if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then Proc5_15EF(1);
+if Proc5_01D4(X,Y,4) and (A.B6599 = 4) and (Timer1.Tag = 0) then Proc5_0476;
+A.B6599 := 0;
 end;
 
 { ADDRESS: MAIN 0x000526e4 }

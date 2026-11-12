@@ -3132,13 +3132,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00052208"]
 size = 565
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.knopfimageMouseUp"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.knopfimageMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:51:39+00:00"
 
 ["MAIN.0x00052449"]
 size = 168
