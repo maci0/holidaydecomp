@@ -1133,11 +1133,38 @@ end;""",
             'native 1:0134: Byte board selector; head W6f10 via G4c8a, coordinates+3/+5, LongInt+12 >320, signed Integer+10 contribution, Next+8; complete 158-byte probe agrees outside DS operands only; all seven globals verified relative to G4c96; near ret2, near',
         ),
         (
-            'procedure Proc1_01D2;',
-            """procedure Proc1_01D2;
+            'function Proc1_01D2: LongInt;',
+            """function Proc1_01D2: LongInt;
+type
+  PNode1 = ^TNode1;
+  TNode1 = packed record
+    Pad0: array[0..3] of Byte;
+    Count4: Byte;
+    Pad5: array[$5..$351] of Byte;
+    Value352: Word;
+    Pad354: array[$354..$35F] of Byte;
+    Next: PNode1;
+  end;
+var
+  Weighted, CountTotal: LongInt;
+  Head: PNode1 absolute W6F0C;
+  Cursor: PNode1 absolute G4C7E;
 begin
+  Weighted := 0;
+  CountTotal := 0;
+  Cursor := Head;
+  while Cursor <> nil do
+  begin
+    with Cursor^ do
+    begin
+      Weighted := LongInt(Count4) * Value352 + Weighted;
+      CountTotal := LongInt(Value352) + CountTotal;
+    end;
+    Cursor := Cursor^.Next;
+  end;
+  Proc1_01D2 := (Weighted + CountTotal div 2) div CountTotal;
 end;""",
-            'shape only: 58 instructions, 3 call(s), absolute address means it is not expressible, near',
+            'native 1:01d2: weighted ByteCount4 by WordValue352 across Next360 list, rounded division by sumValue352, no zero guard; executable181 bytes, catalog197 also contains16-byte jump table owned by following0297; executable181-byte probe F1 1.00; all executable bytes outside ten DS operands and three far calls agree, four distinct global words checked relative G4C96; following table has eight valid0297 instruction targets and explicit CS jump owner; generated near exposure checked, near',
         ),
         (
             'procedure Proc1_0297;',

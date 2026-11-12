@@ -14,7 +14,8 @@ import gen_tree
 ROOT = Path(__file__).resolve().parent.parent
 
 LIST_GLOBALS = """type TGrid22=array[0..0,0..250] of Byte;PGrid22=^TGrid22;
-var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
+var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
+ G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
  Gap4C9A:array[0..$879]of Byte;G5514:PGrid22;
  Gap5518:array[0..$19EF]of Byte;
  W6F08,W6F0A,W6F0C,W6F0E,W6F10,W6F12,W6F14,W6F16:Word;
@@ -28,7 +29,7 @@ var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x1A52, 0x1A81, 0x57DC, 0x582F),
+        cases = {1: (0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x1A52, 0x1A81, 0x57DC, 0x582F),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -184,6 +185,25 @@ class LaneBodiesTest(unittest.TestCase):
         self.assert_anchor_fields(native, probes, 0x134, 158,
                                   (0x4C8A, 0x4C8C, 0x4C96, 0x4C98, 0x5514, 0x6F10, 0x6F12),
                                   0x4C96)
+
+    def test_weighted_mean_preserves_list_fields_and_executable_extent(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        probes = self.near_list_probes('function Proc1_01D2: LongInt;',
+                                       'Proc1_01D2', 'g10-weighted-mean-test')
+        self.assert_anchor_fields(native, probes, 0x1D2, 181,
+                                  (0x4C7E,0x4C80,0x6F0C,0x6F0E), 0x4C96)
+        segment = native.segments[1]
+        catalog = next(f for f in decompile.discover(segment) if f.offset == 0x1D2)
+        self.assertEqual(catalog.size, 197)
+        self.assertEqual(0x1D2 + 181, 0x287)
+        self.assertEqual(segment.data[0x286], 0xC3)
+        table = segment.data[0x287:0x297]
+        targets = [int.from_bytes(table[i:i+2], 'little') for i in range(0,16,2)]
+        following = list(decompile.engine().disasm(segment.data[0x297:0x42B], 0x297))
+        self.assertTrue(any(i.mnemonic == 'jmp' and 'cs:[bx + 0x287]' in i.op_str
+                            for i in following))
+        self.assertEqual(len(set(targets)), 8)
+        self.assertTrue(set(targets) <= {i.address for i in following})
 
     def near_list_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]

@@ -114,8 +114,35 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000101d2 }
-procedure Proc1_01D2;
+function Proc1_01D2: LongInt;
+type
+  PNode1 = ^TNode1;
+  TNode1 = packed record
+    Pad0: array[0..3] of Byte;
+    Count4: Byte;
+    Pad5: array[$5..$351] of Byte;
+    Value352: Word;
+    Pad354: array[$354..$35F] of Byte;
+    Next: PNode1;
+  end;
+var
+  Weighted, CountTotal: LongInt;
+  Head: PNode1 absolute W6F0C;
+  Cursor: PNode1 absolute G4C7E;
 begin
+  Weighted := 0;
+  CountTotal := 0;
+  Cursor := Head;
+  while Cursor <> nil do
+  begin
+    with Cursor^ do
+    begin
+      Weighted := LongInt(Count4) * Value352 + Weighted;
+      CountTotal := LongInt(Value352) + CountTotal;
+    end;
+    Cursor := Cursor^.Next;
+  end;
+  Proc1_01D2 := (Weighted + CountTotal div 2) div CountTotal;
 end;
 {$F+}
 

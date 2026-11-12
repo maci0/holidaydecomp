@@ -760,3 +760,26 @@ and three far calls, verifies each root relative to G4C8A and checks
 generated near exposure. Random-pair and ABI tests pass; locked full
 build succeeds with the expected NE mismatch. No linked equality or
 managed byte verdict was assigned.
+
+## 2026-11-12: weighted list mean and table boundary at 1:01D2
+
+**Candidate, complete 181 executable bytes; catalog span 197.** Walk the
+W6F0C list through cursor G4C7E, accumulating Byte +4 times Word +$352
+and the sum of Word +$352, following the far link at +$360. Return
+`(Weighted + CountTotal div 2) div CountTotal`, preserving the unguarded
+zero-total case, signed LongInt operations and native 16-byte frame.
+
+The executable ends with RET at $0286. Bytes $0287..$0296 are eight
+Word jump targets consumed by the following procedure's explicit
+`jmp word ptr cs:[bx+$287]`. All eight point to instruction boundaries
+in 0297. The source reconstruction emits 181 executable bytes; it does
+not claim equality for the catalog's 197-byte span or emit the following
+procedure's table prematurely. No inventory extent or loader was changed.
+
+Independent probe: 58/58 shapes, F1 1.00, candidate 181 bytes and zero
+raw occurrences. The applied-source check compares every executable byte
+except ten DS operands and three System arithmetic calls, and verifies
+the four root/cursor words relative to G4C96. Generated near exposure
+is checked independently. Six tests pass, including the existing list
+fixtures affected by their expanded global declarations. Locked full
+build succeeds with the expected NE mismatch. No managed byte verdict.
