@@ -25,6 +25,15 @@ type
   end;
   TTextNames7 = array[1..255] of string[255];
   PTextNames7 = ^TTextNames7;
+  TEntry7 = packed record
+    W0, W2, W4: Integer;
+    Pad6: array[0..32] of Byte;
+    B27, B28: Byte;
+    W29: Integer;
+  end;
+  TEntries7 = array[0..127] of TEntry7;
+  PEntries7 = ^TEntries7;
+  PPointer7 = ^Pointer;
   PInteger7 = ^Integer;
   TObj7 = object
     Pad1D: array[1..30] of Byte;
@@ -280,15 +289,6 @@ end;
 
 { ADDRESS: MAIN 0x00070afe }
 procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
-type
-  TEntry7 = packed record
-    Pad: array[0..38] of Byte;
-    B27, B28: Byte;
-    W29: Integer;
-  end;
-  TEntries7 = array[0..127] of TEntry7;
-  PEntries7 = ^TEntries7;
-  PPointer7 = ^Pointer;
 begin
   with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[A0] do
   begin
@@ -412,8 +412,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00072478 }
-procedure Proc7_2478;
+function Proc7_2478(X, Y: Integer; Entry: ShortInt): Boolean;
 begin
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[Entry] do
+    if (W0 <= X) and (W29 <= Y) and (W0 + W2 >= X) and (W29 + W4 >= Y) then
+      Proc7_2478 := True
+    else
+      Proc7_2478 := False;
 end;
 {$F+}
 

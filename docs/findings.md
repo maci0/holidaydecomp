@@ -652,3 +652,22 @@ and literal-pointer operands, then separately checks all eight literal bytes.
 Long increment, signed modulo, unsigned divisor extension, local slot and
 near/far cleanup agree. Whole build succeeds and differs; 54 focused tests
 pass. Next: recover the compass bounds predicate; no EXACT claim is made.
+
+## 2026-11-12: compass entry bounds predicate 7:2478
+
+**Reproduced (isolated masked body):** native 7:0x2478, complete 76 bytes,
+same reference hash/profile. Two signed Integer coordinates and a signed-byte
+entry index have near ret 6. The existing 43-byte table at logical 65EC
+provides signed left +0, width +2, height +4 and top +29. Both rectangle edges
+are included, with native 16-bit unchecked addition and signed comparisons.
+The with block retains the native six-byte frame and one table address walk.
+
+The row definition is shared with recovered 0AFE, replacing its opaque first
+39 bytes with these three evidenced Words and an opaque 33-byte remainder;
+its flags +27/+28 and height +29 stay at the same offsets. No allocation or
+initialized table-content claim is added. `.scratch/2478-probe` measures
+26/26 shapes, F1 1.00, 76 bytes, no raw occurrence. `.scratch/check2478.py`
+checks all 76 bytes outside the table pointer, and rechecks 0AFE's complete
+66-byte body with the same shared type outside its two address operands.
+Whole build succeeds and differs; 54 focused checks pass. Next: recover
+sound-location lookup. No raw or stored EXACT claim.
