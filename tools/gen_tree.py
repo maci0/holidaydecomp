@@ -2151,9 +2151,29 @@ end;""",
             'shape only: 95 instructions, 8 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc2_1AE2(A0, A1, A2: Word);',
-            """procedure Proc2_1AE2;
+            'function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;',
+            """function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
+type
+ TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
+ TItems2=array[0..0]of TItem2;PItems2=^TItems2;
+ TValue2=packed record Pad:array[0..7]of Byte;Value:LongInt;Tail:array[0..3]of Byte;end;
+ TValues2=array[0..0]of TValue2;PValues2=^TValues2;
+var R:LongInt;
 begin
+ if N<640 then R:=N+40
+ else if N<2560 then R:=N+160
+ else if N<10240 then R:=N+640
+ else if N<40960 then R:=N+2560
+ else if N<163840 then R:=N+10240
+ else R:=GFX.Proc6_0F53(1000000,N+40960);
+ case PItems2(MAP.G7372)^[Kind].Kind of
+  9,10,11:R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value);
+ else
+  if Kind in DataVal.D1418 then
+   R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value)
+  else R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value*3);
+ end;
+ Proc2_1AE2:=R;
 end;""",
             'shape only: 142 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),

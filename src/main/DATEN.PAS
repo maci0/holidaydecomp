@@ -55,7 +55,7 @@ procedure Proc2_1838(A0: Pointer; var A1);
 procedure Proc2_1919(A0, A1: Word);
 procedure Proc2_1931(var A0; A1: Byte);
 procedure Proc2_19F1(var A0; A1: Byte);
-procedure Proc2_1AE2(A0, A1, A2: Word);
+function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
 function Proc2_1C86(A0: LongInt): LongInt;
 function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
 function Proc2_20E0(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
@@ -766,8 +766,28 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }
-procedure Proc2_1AE2;
+function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
+type
+ TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
+ TItems2=array[0..0]of TItem2;PItems2=^TItems2;
+ TValue2=packed record Pad:array[0..7]of Byte;Value:LongInt;Tail:array[0..3]of Byte;end;
+ TValues2=array[0..0]of TValue2;PValues2=^TValues2;
+var R:LongInt;
 begin
+ if N<640 then R:=N+40
+ else if N<2560 then R:=N+160
+ else if N<10240 then R:=N+640
+ else if N<40960 then R:=N+2560
+ else if N<163840 then R:=N+10240
+ else R:=GFX.Proc6_0F53(1000000,N+40960);
+ case PItems2(MAP.G7372)^[Kind].Kind of
+  9,10,11:R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value);
+ else
+  if Kind in DataVal.D1418 then
+   R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value)
+  else R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value*3);
+ end;
+ Proc2_1AE2:=R;
 end;
 
 { ADDRESS: MAIN 0x00021c86 }

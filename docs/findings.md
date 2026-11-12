@@ -644,3 +644,9 @@ DCC evaluates the sum from the other written end. Reversing the written terms pr
 The logical 32-byte set at DS:13B8 supplies the previously blocked membership test. The routine visits thirty random cells, preserves the signed scale division/remainder through the field at +CC, updates the tile/state bytes and forwards row/column arguments in native order. The two-word temporary coordinate pair and every branch remain explicit. D13B8 reuses the existing initialized pool and retains its complete set extent.
 
 The isolated generated-unit root emits all 404 native bytes with agreement outside direct far-call and DS operands, including the set-bound helper sequence, signed IDIVs, loop, stack slots, branches and foreign argument setup. Its set operand equals pool+13B8 against the unique complete pool at 0040. Receipt `.scratch/grid-growth-measure.json` (rebuilt 0:00FC). Whole build and logical-data/byte-match tests pass; no raw linked verdict is claimed.
+
+## LongInt growth limit, 2:1AE2 (2026-11-13)
+
+The native six-byte argument area is a signed LongInt followed by a byte kind, and its DX:AX return is LongInt. No source caller used the former three-word procedure placeholder. The recovered function preserves all five thresholds/increments, the signed million cap, the twenty-byte kind stride and sixteen-byte value stride. The logical 32-byte membership set at DS:1418 supplies the category-dependent cap; D1418 reuses the existing pool without allocating a second set.
+
+The isolated generated-unit root emits all 420 native bytes with agreement outside direct far-call and DS operands. This includes all signed LongInt comparisons, multiplication, branches, stack slots, argument order and result copies. The membership displacement equals pool+1418 against the unique complete pool at 0040. Receipt `.scratch/growth-limit-measure.json` (rebuilt 0:005B). Whole build and logical-data/byte-match tests pass; no raw linked verdict is claimed.
