@@ -480,9 +480,388 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000a0e68 }
-procedure Proc10_0E68(A0, A1, A2: Word);
+procedure Proc10_0E68(First,Last,Shift:Integer);
+type
+  TState10=packed record
+    Tables:array[0..8]of Pointer;
+    Span,HalfWidth:Word;
+    Height:Integer;
+    Parity:Word;
+    ColumnParity,Step,Column:Integer;
+    ScreenX:Word;
+    ScreenY,DestY,LimitY,WorldX,WorldY:Integer;
+    BaseMask:Boolean;
+    LandHeight,LandKind,Tile,Kind,Phase:Byte;
+    Damage,OwnerMarks:Pointer;
+  end;
+  TRects10=packed record
+    Height:Integer;
+    Width2,SourceX,SourceY,MaskX,MaskY:Word;
+    Top:Integer;
+    HalfWidth:Word;
+    Overlay:Integer;
+    Roof,Ground,Reserved:Word;
+  end;
+  TRectsArray10=array[0..0]of TRects10;
+  PRectsArray10=^TRectsArray10;
+  TGroundRect10=packed record
+    Height,SourceX,SourceY,Reserved,MaskX,MaskY:Integer;
+  end;
+  TGroundRects10=array[0..0]of TGroundRect10;
+  PGroundRects10=^TGroundRects10;
+  TKind10=packed record
+    Pad0:array[0..3]of Byte;
+    First:Integer;
+    Pad6:array[6..11]of Byte;
+    Period:Integer;
+    Sheet:Word;
+  end;
+  TKinds10=array[0..0]of TKind10;
+  PKinds10=^TKinds10;
+  TBase10=packed record
+    Reserved:Word;
+    First:Integer;
+  end;
+  TBases10=array[0..0]of TBase10;
+  PBases10=^TBases10;
+  TBytes19x10=array[0..3,0..18]of Byte;
+  PBytes19x10=^TBytes19x10;
+  TBytes40x10=array[0..3,0..39]of Byte;
+  PBytes40x10=^TBytes40x10;
+  TBytes45x10=array[0..3,0..44]of Byte;
+  PBytes45x10=^TBytes45x10;
+  TCoords20x10=array[0..3,0..1,0..19]of Integer;
+  PCoords20x10=^TCoords20x10;
+  TCoords27x10=array[0..3,0..1,0..26]of Integer;
+  PCoords27x10=^TCoords27x10;
+  TSteps10=array[0..3,0..1]of Integer;
+  PSteps10=^TSteps10;
+  TOwnerRects10=array[1..3,1..8]of TRects10;
+  POwnerRects10=^TOwnerRects10;
+  TDamageRects10=array[1..3,0..10]of TRects10;
+  PDamageRects10=^TDamageRects10;
+  TFixed10=packed record
+    Pad0:array[0..$289]of Byte;
+    X,Y:Integer;
+  end;
+  PFixed10=^TFixed10;
+  TRoots10=packed record
+    Pad0:array[0..1]of Byte;
+    Fixed:PFixed10;
+    Base:PGroundRects10;
+  end;
+  TExtra10=packed record
+    A,B:PGroundRects10;
+  end;
+  THeights10=packed record
+    Pad0:array[0..7]of Byte;
+    Values:array[0..16]of Integer;
+  end;
+  TBackground10=packed record
+    Pad0:array[0..1]of Byte;
+    First:array[0..9]of Byte;
+    RoofHeight,Reserved,SourceX,SourceY,MaskX,MaskY,Top:Integer;
+  end;
+  THalfWidths10=packed record
+    Pad0:array[0..137]of Byte;
+    Values:array[0..1]of Integer;
+  end;
+  TPalette10=packed record
+    Pad0:array[0..2]of Byte;
+    Values:array[0..8]of Byte;
+  end;
+  TSize10=packed record
+    Pad0:array[0..19]of Byte;
+    Height:Integer;
+  end;
+  TImage10=packed record
+    Pad0:array[0..$183]of Byte;
+    Image:TImage;
+  end;
+  PImage10=^TImage10;
+  TDcs10=array[0..16]of Word;
+var
+  StartRow:Integer;
+  Palette,Level:Byte;
+  ObjectIndex,GroundIndex:Integer;
+  AllowGround,HasObject:Boolean;
+  R:TState10 absolute G667E;
+  Roots:TRoots10 absolute Pad54DC;
+  Extra:TExtra10 absolute Pad54EA;
+  Objects:PRectsArray10 absolute Pad54F6;
+  Heights:THeights10 absolute DataVal.Pair00A4;
+  Size:TSize10 absolute DataVal.Pair12AA;
+  Background:TBackground10 absolute DataVal.PadData1200_0000;
+  HalfWidths:THalfWidths10 absolute DataVal.Data1A00_0000;
+  Palettes:TPalette10 absolute DataVal.Pair0070;
+  Dcs:TDcs10 absolute W5FC0;
+  Painted:Byte absolute W608A;
+  ObjectSheet:Word absolute W6088;
+  TileIndex:Integer absolute W6076;
+  ImageTop:Integer absolute W6084;
+  ImageHeight:Integer absolute W6086;
 begin
+  DataVal.G0056:=0;
+  Proc6_1418;
+  W5FE2:=PImage10(P6532)^.Image.Canvas.Handle;
+  if Shift<0 then R.LimitY:=(-Shift)*16 else R.LimitY:=Size.Height;
+  if Shift>0 then StartRow:=26-Shift else StartRow:=0;
+  R.ScreenX:=First*32;
+  R.ColumnParity:=((First mod 2)+Integer(W5534)) mod 2;
+  if Shift<0 then
+    BitBlt(W5FE2,R.ScreenX,0,(Last+1-First)*32,(-Shift)*16,W5FE2,0,0,$00000042)
+  else if Shift>0 then
+    BitBlt(W5FE2,R.ScreenX,StartRow*16,(Last+1-First)*32,
+      Size.Height-StartRow*16,W5FE2,0,0,$00000042)
+  else BitBlt(W5FE2,R.ScreenX,0,(Last+1-First)*32,Size.Height,W5FE2,0,0,$00000042);
+  for R.Column:=First to Last do
+  begin
+    R.ScreenY:=StartRow*16+(-16);
+    R.WorldX:=PCoords20x10(R.Tables[5])^[Pred7c,R.ColumnParity,R.Column]+I5530+
+      PCoords27x10(R.Tables[6])^[Pred7c,R.ColumnParity,StartRow];
+    R.WorldY:=PCoords20x10(R.Tables[7])^[Pred7c,R.ColumnParity,R.Column]+I5532+
+      PCoords27x10(R.Tables[8])^[Pred7c,R.ColumnParity,StartRow];
+    R.Parity:=(1-R.ColumnParity+StartRow) mod 2;
+    R.BaseMask:=False;
+    repeat
+      Painted:=0;
+      if (R.WorldX>=0) and (R.WorldY>=0) and (R.WorldX<=250) and (R.WorldY<=250) then
+      begin
+        R.LandHeight:=Proc10_075E(R.WorldX,R.WorldY);
+        R.LandKind:=PBytes19x10(R.Tables[0])^[Pred7c,MapTileC^[R.WorldX,R.WorldY]];
+        R.Tile:=MapTileA^[R.WorldX,R.WorldY];
+        R.Kind:=MapTileMid^[R.WorldX,R.WorldY];
+        R.Phase:=G5510^[R.WorldX,R.WorldY];
+        if DataVal.G0086<>0 then
+          case Proc6_208D(R.WorldX,R.WorldY) of
+            0:begin
+              if R.Tile>=55 then R.Tile:=2;
+              R.LandHeight:=1;
+              case R.LandKind of
+                8,9,11:R.LandKind:=R.LandKind-4;
+                10:begin R.LandKind:=6;Inc(R.LandHeight);end;
+              else R.LandKind:=16;
+              end;
+              if R.Kind<>12 then begin R.Phase:=0;R.Kind:=255;end
+              else R.Phase:=Integer(R.Phase) mod PKinds10(Sel10Board)^[R.Kind].Period;
+            end;
+            1:begin
+              case R.Tile of
+                71:R.Tile:=83;
+                74:R.Tile:=84;
+                77:R.Tile:=85;
+                80:R.Tile:=86;
+              else R.Tile:=2;
+              end;
+              if R.Kind<>12 then begin R.Phase:=0;R.Kind:=255;end
+              else R.Phase:=Integer(R.Phase) mod PKinds10(Sel10Board)^[R.Kind].Period;
+            end;
+          end;
+        if R.Kind=255 then begin AllowGround:=True;HasObject:=False;end
+        else
+        begin
+          HasObject:=True;
+          ObjectIndex:=PKinds10(Sel10Board)^[R.Kind].First+
+            Integer(Proc10_0997(PRec10(@R.Kind),R.Phase)) mod PKinds10(Sel10Board)^[R.Kind].Period;
+          if Objects^[ObjectIndex].Ground=1 then AllowGround:=True else AllowGround:=False;
+        end;
+        if AllowGround then
+          if R.Tile>=10 then
+          begin
+            if R.Tile<55 then
+            begin
+              TileIndex:=PBytes45x10(R.Tables[2])^[Pred7c,R.Tile-10+0];
+              R.DestY:=R.ScreenY-Integer(R.LandHeight)*9-Heights.Values[R.LandKind];
+              if R.DestY<=R.LimitY then
+              begin
+if R.BaseMask then
+          begin
+            BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,
+    Extra.A^[TileIndex].Height),W5FCE,Extra.A^[TileIndex].MaskX+Integer(R.Parity)*32,
+    Extra.A^[TileIndex].MaskY,$008800C6);
+            R.BaseMask:=False;
+          end;
+          BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,
+    Extra.A^[TileIndex].Height),W5FCE,Extra.A^[TileIndex].SourceX+Integer(R.Parity)*32,
+    Extra.A^[TileIndex].SourceY,$00EE0086);
+          Painted:=1;
+              end;
+            end
+            else if R.Tile<=94 then
+            begin
+              TileIndex:=PBytes40x10(R.Tables[1])^[Pred7c,R.Tile-55];
+              R.DestY:=R.ScreenY-Integer(R.LandHeight)*9-Heights.Values[R.LandKind];
+              if R.DestY<=R.LimitY then
+              begin
+if R.BaseMask then
+          begin
+            BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,
+    Extra.B^[TileIndex].Height),W5FCE,Extra.B^[TileIndex].MaskX+Integer(R.Parity)*32,
+    Extra.B^[TileIndex].MaskY,$008800C6);
+            R.BaseMask:=False;
+          end;
+          BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,
+    Extra.B^[TileIndex].Height),W5FCE,Extra.B^[TileIndex].SourceX+Integer(R.Parity)*32,
+    Extra.B^[TileIndex].SourceY,$00EE0086);
+          Painted:=1;
+              end;
+            end;
+          end
+          else
+          begin
+            GroundIndex:=Background.First[R.Tile]+R.LandKind;
+            if R.Kind=255 then TileIndex:=PBases10(Tbl54E6)^[GroundIndex].First+R.Phase
+            else TileIndex:=PBases10(Tbl54E6)^[GroundIndex].First+
+              Integer(R.Phase) div PKinds10(Sel10Board)^[R.Kind].Period;
+            ImageTop:=Integer(R.LandHeight)*9+Heights.Values[R.LandKind];
+            R.DestY:=R.ScreenY-ImageTop;
+            if R.DestY<=R.LimitY then
+            begin
+if R.BaseMask then
+          begin
+            BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
+    Proc6_0F53(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),W5FCE,Roots.Base^[TileIndex].MaskX+
+    Integer(R.Parity)*32,Roots.Base^[TileIndex].MaskY,$008800C6);
+            R.BaseMask:=False;
+          end;
+          BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
+    Proc6_0F53(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),W5FCE,Roots.Base^[TileIndex].SourceX+
+    Integer(R.Parity)*32,Roots.Base^[TileIndex].SourceY,$00EE0086);
+          Painted:=1;
+            end;
+          end;
+        if HasObject then
+        begin
+          R.Height:=Proc6_1FDB(R.WorldX,R.WorldY);
+          if (R.LandKind<>16) and (Objects^[ObjectIndex].Roof=1) then
+          begin
+            ImageTop:=R.Height*9+Background.Top;
+            if R.LandHeight=R.Height then ImageHeight:=Background.RoofHeight-9
+            else ImageHeight:=Background.RoofHeight;
+            R.DestY:=R.ScreenY-ImageTop;
+            if R.DestY<=R.LimitY then
+            begin
+BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,ImageHeight),W5FC2,
+    Integer(R.Parity)*32+Background.MaskX,Background.MaskY,$008800C6);
+BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,ImageHeight),W5FC2,
+    Integer(R.Parity)*32+Background.SourceX,Background.SourceY,$00EE0086);
+              R.BaseMask:=True;
+              Painted:=1;
+            end;
+          end;
+          ObjectSheet:=PKinds10(Sel10Board)^[R.Kind].Sheet;
+          TileIndex:=ObjectIndex;
+          ImageTop:=R.Height*9+Objects^[TileIndex].Top;
+          R.HalfWidth:=Objects^[TileIndex].HalfWidth;
+          R.Span:=(1-R.Parity*2)*(32-R.HalfWidth-Objects^[TileIndex].Width2*R.Parity);
+          R.DestY:=R.ScreenY-ImageTop;
+          if R.DestY<=R.LimitY then
+          begin
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,
+    Objects^[TileIndex].Height),Dcs[ObjectSheet],Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,
+    Objects^[TileIndex].MaskY,$008800C6);
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,
+    Objects^[TileIndex].Height),Dcs[ObjectSheet],Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,
+    Objects^[TileIndex].SourceY,$00660046);
+            Painted:=1;
+          end;
+          if Objects^[TileIndex].Overlay>=1 then
+            if DataVal.G0058<>0 then
+            begin
+              Palette:=Palettes.Values[G5514^[R.WorldX,R.WorldY]];
+              ImageTop:=R.Height*9+POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].Top;
+              R.HalfWidth:=POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].HalfWidth;
+              R.Span:=(1-R.Parity*2)*(32-R.HalfWidth-
+                POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].Width2*R.Parity);
+              ImageHeight:=POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].Height;
+              R.DestY:=R.ScreenY-ImageTop;
+              if R.DestY<=R.LimitY then
+              begin
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,ImageHeight),
+    W5FCE,POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].MaskX+(32-R.HalfWidth)*R.Parity,
+    POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].MaskY,$008800C6);
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,ImageHeight),
+    W5FCE,POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
+    Palette].SourceX+(32-R.HalfWidth)*R.Parity,POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
+    Palette].SourceY,$00EE0086);
+                Painted:=1;
+              end;
+            end
+            else if DataVal.Pair0058[1]<>0 then
+            begin
+              Level:=Proc6_0F53(10,Integer(G5518^[R.WorldX,R.WorldY]) div 10);
+              ImageTop:=R.Height*9+PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].Top;
+              R.HalfWidth:=PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].HalfWidth;
+              R.Span:=(1-R.Parity*2)*(32-R.HalfWidth-
+                PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].Width2*R.Parity);
+              ImageHeight:=PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].Height;
+              R.DestY:=R.ScreenY-ImageTop;
+              if R.DestY<=R.LimitY then
+              begin
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,ImageHeight),
+    W5FCE,PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].MaskX+(32-R.HalfWidth)*R.Parity,
+    PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].MaskY,$008800C6);
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,ImageHeight),
+    W5FCE,PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].SourceX+(32-R.HalfWidth)*R.Parity,
+    PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].SourceY,$00EE0086);
+                Painted:=1;
+              end;
+            end;
+        end;
+      end
+      else
+      begin
+        R.DestY:=R.ScreenY;
+        if DataVal.G0086<>0 then R.DestY:=R.DestY-9;
+        if R.DestY<=R.LimitY then
+        begin
+BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,32),W5FCE,
+    Integer(R.Parity)*32+Roots.Fixed^.X,Roots.Fixed^.Y,$00EE0086);
+          Painted:=1;
+        end;
+      end;
+      R.ScreenY:=R.ScreenY+16;
+      R.WorldX:=R.WorldX+PSteps10(R.Tables[3])^[Pred7c,R.Parity];
+      R.WorldY:=R.WorldY+PSteps10(R.Tables[4])^[Pred7c,R.Parity];
+      R.Parity:=1-R.Parity;
+    until Painted=0;
+    for R.Step:=1 to 15 do
+    begin
+      if (R.WorldX>=0) and (R.WorldY>=0) and (R.WorldX<=250) and (R.WorldY<=250) then
+      begin
+        R.LandHeight:=Map0^[R.WorldX,R.WorldY];
+        R.Kind:=MapTileMid^[R.WorldX,R.WorldY];
+        R.Phase:=G5510^[R.WorldX,R.WorldY];
+        if R.Kind<>255 then
+        begin
+          R.Height:=Proc6_1FDB(R.WorldX,R.WorldY);
+          TileIndex:=PKinds10(Sel10Board)^[R.Kind].First+
+            Integer(Proc10_0997(PRec10(@R.Kind),R.Phase)) mod PKinds10(Sel10Board)^[R.Kind].Period;
+          ImageTop:=R.Height*9+Objects^[TileIndex].Top;
+          R.DestY:=R.ScreenY-ImageTop;
+          if R.DestY<=R.LimitY then
+          begin
+            R.HalfWidth:=Objects^[TileIndex].HalfWidth;
+            R.Span:=(1-R.Parity*2)*(32-R.HalfWidth-Objects^[TileIndex].Width2*R.Parity);
+            ObjectSheet:=PKinds10(Sel10Board)^[R.Kind].Sheet;
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],
+    Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].MaskY,$008800C6);
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],
+    Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].SourceY,$00EE0086);
+          end;
+        end;
+      end;
+      R.ScreenY:=R.ScreenY+16;
+      R.WorldX:=R.WorldX+PSteps10(R.Tables[3])^[Pred7c,R.Parity];
+      R.WorldY:=R.WorldY+PSteps10(R.Tables[4])^[Pred7c,R.Parity];
+      R.Parity:=1-R.Parity;
+    end;
+    R.ScreenX:=R.ScreenX+32;
+    R.ColumnParity:=1-R.ColumnParity;
+  end;
+  DataVal.G0056:=1;
 end;
+
 {$F+}
 
 { ADDRESS: MAIN 0x000a21f9 }

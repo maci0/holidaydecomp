@@ -240,3 +240,7 @@ Repaired DARSTELL2697/26AE/2700 to call native near0E68 with its real six-byte c
 ## 2026-11-13 - recover viewport scrolling and menu rows
 
 Recovered DARSTELL0144 as1562/native1562, checking52 far bindings including15 actual GDI BitBlts, six globals and573/573 shapes. Recovered MENU02D9 as2316/native2320 with complete normalized bodies, eight literal color-table reads,74 far sites and four bound formatter call views; its eight support-data bytes and read-only four-byte color owner are explicit. Fixed an older pair of tests sharing a build tag after the78-check parallel run exposed the race; both affected checks pass after renaming. Fresh targeted checks, metadata1304 and whole builds pass. No raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - recover line editing and complete layered drawing
+
+Recovered MENU3216 as2598/native2598 with its Boolean result, five Byte inputs, three var outputs, six globals and57 bound calls checked;1004/1004 shapes agree. All79 lane checks pass after the earlier fixture-name repair. Recovered DARSTELL0E68 over its full canonical4943 bytes, with1645/1645 shapes,73 global cells, two address immediates, every layer and twenty BitBlts checked. Corrected only the scratch/convention extent used for the known mid-call false prologue; canonical metadata was already4943. Both probes and a complete normalized body in rebuilt HOLIDAY.EXE pass. Whole build succeeds; no raw linked equality or new verdict is claimed.

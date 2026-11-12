@@ -30,7 +30,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0xF37, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x4F64, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
-                 10: (0x144, 0x75E, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26AE, 0x26C8, 0x2700, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
+                 10: (0x144, 0x75E, 0xE68, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26AE, 0x26C8, 0x2700, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0x2D9, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0xEA8, 0x1141, 0x145F, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3216, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
@@ -38,7 +38,11 @@ class LaneBodiesTest(unittest.TestCase):
             functions = {f.offset: f for f in decompile.discover(native.segments[segment])}
             for offset in offsets:
                 with self.subTest(segment=segment, offset=hex(offset)):
-                    body = decompile.procedure_body(native.segments[segment], functions[offset])
+                    function = functions[offset]
+                    if (segment,offset)==(10,0xE68):
+                        function = copy(function)
+                        function.end = 0x21B7  # The false prologue starts inside a far-call operand.
+                    body = decompile.procedure_body(native.segments[segment], function)
                     self.assertIn(body[-1].mnemonic, ('ret', 'retf'))
                     symbol = f'Proc{segment}_{offset:04X}'
                     exposed = bool(re.search(r'\b(?:procedure|function)\s+' + symbol + r'\b', interface))
@@ -456,6 +460,70 @@ class LaneBodiesTest(unittest.TestCase):
                 self.assert_anchor_fields(adapted,[path],0x5307,153,(0x4A84,0x4A86,0x4A88,0x65D6),0x3E9A)
                 checked += 1
         self.assertGreaterEqual(checked,2)
+
+    def test_layered_tile_renderer_preserves_full_extent_tables_and_all_operands(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        from rebrew.formats.import_table import parse_imports
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        raw = native.segments[10].data[0xE68:0x21B7]
+        self.assertEqual(len(raw),4943)
+        self.assertEqual(raw[-3:],bytes.fromhex('c20600'))
+        self.assertEqual(raw[0x1E9D-0xE68],0x9A)
+        instructions = list(decompile.engine().disasm(raw,0))
+        self.assertEqual(sum(i.size for i in instructions),4943)
+        native_records = read_segment_fixups(native.data,native.native.segment_records[10],native.segments[10].data)
+        split = native_records[0x1E9E]
+        self.assertEqual((split.source,split.flags&3,split.target2),(3,1,34))
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure Proc10_0E68(First,Last,Shift:Integer);')
+        source = ROOT/'.scratch/g10-layered-renderer-test.pas'
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\ntype\n  PPChar10 = ^PChar;\n  TRec10 = packed record\n    K: Byte;\n    P1: array[1..5] of Byte;\n    F6: Byte;\n    F7: Byte;\n    F8: Byte;\n    F9: Byte;\n    FA: Byte;\n    FB: Byte;\n    W0C: Integer;\n    Rest: array[0..7] of Byte;\n  end;\n  PRec10 = ^TRec10;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar\nGap0000:array[0..85]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..19]of Byte;\nPair0070:array[0..11]of Byte;\nPredPair:array[0..1]of Byte;\nGap007E:array[0..7]of Byte;\nPair0086:array[0..1]of Byte;\nGap0088:array[0..27]of Byte;\nPair00A4:array[0..93]of Byte;\nGap0102:array[0..4349]of Byte;\nPadData1200_0000:array[0..137]of Byte;\nGap128A:array[0..31]of Byte;\nPair12AA:array[0..31]of Byte;\nGap12CA:array[0..1845]of Byte;\nData1A00_0000:array[0..141]of Byte;\nGap1A8E:array[0..14925]of Byte;\nPad54DC:array[0..9]of Byte;\nTbl54E6:Pointer;\nPad54EA:array[0..7]of Byte;\nSel10Board:Pointer;\nPad54F6:array[0..3]of Byte;\nGap54FA:array[0..5]of Byte;\nMap0:PGrid22;\nMapTileA:PGrid22;\nMapTileMid:PGrid22;\nMapTileC:PGrid22;\nG5510:PGrid22;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nW5534:Word;\nGap5536:array[0..2697]of Byte;\nW5FC0:Word;\nW5FC2:Word;\nGap5FC4:array[0..9]of Byte;\nW5FCE:Word;\nGap5FD0:array[0..17]of Byte;\nW5FE2:Word;\nGap5FE4:array[0..145]of Byte;\nW6076:Word;\nGap6078:array[0..11]of Byte;\nW6084:Word;\nW6086:Word;\nW6088:Word;\nW608A:Word;\nGap608C:array[0..1189]of Byte;\nP6532:Pointer;\nGap6536:array[0..327]of Byte;\nG667E:array[0..75]of Byte;\nAnchor,Marker:Word;\nG0056:ShortInt absolute Pair0056;\nG0058:ShortInt absolute Pair0058;\nG0086:ShortInt absolute Pair0086;\nPred7c:ShortInt absolute PredPair;\nI5530:Integer absolute W5530;I5532:Integer absolute W5532;\nprocedure Proc6_1418;begin Marker:=$1418;end;\nfunction Proc10_075E(A,B:Integer):Byte;begin Marker:=$75E;Proc10_075E:=0;end;\nfunction Proc6_208D(A,B:Integer):Byte;begin Marker:=$208D;Proc6_208D:=0;end;\nfunction Proc6_1FDB(A,B:Integer):Byte;begin Marker:=$1FDB;Proc6_1FDB:=0;end;\nfunction Proc6_0F53(A,B:LongInt):LongInt;begin Marker:=$F53;Proc6_0F53:=0;end;\nfunction Proc10_0997(P:PRec10;X:Byte):Byte;begin Marker:=$997;Proc10_0997:=0;end;\n{$F-}\n'+body.replace('DataVal.','')+
+                          '\n{$F+}\nprocedure Run;begin Proc10_0E68(0,19,0);Anchor:=Ofs(G667E);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
+        self.assertTrue(probes)
+        fields = (86, 88, 89, 115, 124, 134, 172, 4610, 4620, 4624, 4626, 4628, 4630, 4632, 4798, 6794, 21726, 21730, 21734, 21738, 21742, 21746, 21750, 21760, 21764, 21768, 21772, 21776, 21780, 21784, 21808, 21810, 21812, 24512, 24514, 24526, 24546, 24694, 24708, 24710, 24712, 24714, 25906, 26238, 26242, 26246, 26250, 26254, 26258, 26262, 26266, 26270, 26274, 26276, 26278, 26280, 26282, 26284, 26286, 26288, 26290, 26292, 26294, 26296, 26298, 26300, 26301, 26302, 26303, 26304, 26305, 26306, 26310)
+        immediates = (971,4424)
+        contracts = {0x1418:(6,0),0x75E:(10,4),0x208D:(6,4),0xF53:(6,8),0x1FDB:(6,4),0x997:(10,6)}
+        checked = 0
+        for path in probes:
+            built = decompile.Image(path)
+            matches = self.body_matches(native,built,10,0xE68,4943,immediates)
+            self.assertEqual(len(matches),1)
+            self.assert_anchor_fields(native,[path],0xE68,4943,fields,0x667E,10,immediates)
+            segment,entry = matches[0]
+            code = built.segments[segment]
+            records = read_segment_fixups(built.data,built.native.segment_records[segment],code.data)
+            imports = parse_imports(path)
+            counted = {}
+            for ins in instructions:
+                if ins.mnemonic!='lcall':
+                    continue
+                at = ins.address
+                record = native_records.get(0xE68+at+1) or native_records[0xE68+at+3]
+                other = records.get(entry+at+1) or records[entry+at+3]
+                if record.flags&3==1:
+                    self.assertEqual((record.target2,other.source,other.flags&3,other.target2),(34,3,1,34))
+                    self.assertEqual(imports[other.target1-1]['dll'],'GDI')
+                    callee = 'BitBlt'
+                else:
+                    callee = ins.operands[-1].imm
+                    target = self.ne_pointer_target(code.data,records,entry+at+1)
+                    if callee in contracts:
+                        self.assertEqual(record.target1-1,contracts[callee][0])
+                        self.assert_marker_target(built,target,callee,contracts[callee][1])
+                    elif callee==0x1F2E:
+                        self.assertEqual(record.target1-1,28)
+                        self.assertIn(target,self.body_matches(native,built,28,0x1F2E,45))
+                    else:
+                        self.assertEqual((record.target1-1,callee),(27,0xE60))
+                        provider = built.segments[target[0]].data[target[1]:target[1]+247]
+                        self.assertEqual(provider[:22],native.segments[27].data[0xE60:0xE60+22])
+                        self.assertEqual(provider[-4:],bytes.fromhex('c9ca0400'))
+                counted[callee] = counted.get(callee,0)+1
+            self.assertEqual(counted,{'BitBlt':20,0x1418:1,0xE60:1,0x1F2E:1,0x75E:1,0x208D:1,0x997:2,0xF53:16,0x1FDB:2})
+            checked += 1
+        self.assertEqual(checked,2)
+        whole = decompile.Image(ROOT/'bin/main/HOLIDAY.EXE')
+        self.assertEqual(len(self.body_matches(native,whole,10,0xE68,4943,immediates)),1)
 
     def test_owner_line_preserves_boolean_outputs_directions_and_callee_bindings(self):
         from rebrew.formats.ne_relocations import read_segment_fixups

@@ -2011,3 +2011,43 @@ near-call rebases. All physical callee cleanups and literal branches,
 field widths and result stores are checked. Generated far exposure and
 whole build pass after adding DataVal only to MENU's implementation uses.
 No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - complete layered tile renderer
+
+DARSTELL10:0E68..21B7 emits4943 bytes and1645 instructions, equal to the
+canonical native extent and shape count (F1 1.00). The source preserves
+frame12, signed first/last/scroll parameters, near ret6, native terrain,
+roof, object, owner and damage layers, the painted-row repeat and final
+fifteen-row overlay pass. All twenty BitBlt argument sequences and ROPs
+remain literal. Existing MAP/DataVal cells are views, not new allocations.
+
+The24-byte rectangle view retains signed heights and tops, unsigned widths
+and source coordinates. Heap transfer evidence bounds owner overlays as
+[1..3,1..8] rectangles (576 bytes) and damage overlays as[1..3,0..10]
+(792). The one-based owner palette is independently reflected in native
+negative field displacements; logical palette73 contains0 through8.
+The nine table roots and13 Words/six Bytes reuse the76-byte render-state
+span already transferred by the recovered file routines. Height offsets
+at AC fit Pair00A4; two half-width Words at1A8A fit the last four bytes of
+Data1A00_0000; background selectors/roof constants fit PadData1200_0000.
+Height12BE explicitly uses Pair12AA+14, matching0144; the legacy G12BE
+alias points elsewhere and is deliberately not used. Initialized table
+contents still depend on the shared logical-DGROUP repair.
+
+All direct native callee bodies/contracts are reviewed, including GFX1418
+(255/ret0),208D and1FDB (178/ret4 each), real Canvas getters,075E,0997 and
+signed minimum. Complete checks bind every call and its physical cleanup,
+all73 global cells and both MOVDI address immediates across both compiler
+contexts. Full native-derived bytes agree outside those checked operands.
+A complete normalized occurrence also exists in actual HOLIDAY.EXE; the
+whole build now contains207063 code and29558 data bytes (336896-byte file).
+This does not establish raw linked equality or a managed byte verdict.
+
+The existing discovered4150-byte prefix stops before the final import
+call. At1E9D the native opcode is9A; bytes starting1E9E are that call's
+operand, whose apparent ENTER20 is not another procedure. The locked
+metadata already records4943. The full CLI receipt uses the existing
+byte_match API with only this Function.end set from that canonical size
+before invoking main (.scratch/measure-e68.py, output e68-cli2.txt).
+No loader or discovery code is changed. The convention test uses the same
+reviewed end, and a rejecting extent assertion includes the real RET6.
