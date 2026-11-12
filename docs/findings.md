@@ -609,3 +609,26 @@ all other bytes agree outside verified addresses. All109 direct branches
 and60 jump-table entries reach corresponding native instructions
 (`3a19-accounted-identity.json`). Locked full build and59 focused checks
 pass. External formatter body and live rendering remain unchecked.
+
+## 2026-11-13 - ANIM 0324 complete spawn dispatcher
+
+Recovered normal-slot allocation, all79 kind cases, paired vehicle/shadow
+allocation, all sound branches and native high-water updates. The62-Word
+lookup at3BB2, counts3620/3622, coordinate maps and terrain deltas reuse
+existing logical storage. Native vehicle indexing multiplies by18 bytes,
+not10:36A0/36AA are the two coordinate views in an18-byte row. Twelve
+initialized rows have alternating25/31 kinds; the typed DS read span
+33D0..45CF preserves every Byte terrain index including native unchecked
+out-of-domain reads. It is a view of DGROUP, not a new allocation or a
+claim that all256 indexed rows are valid vehicle entries.
+
+Moved the unchanged private near0025 initializer before its first source
+caller. Four local typed views bind actual GFX154C, THINTERG3E51,
+OBJEKT00EF and ANIM000C; grouping existing coordinate words removes16
+redundant slot-base computations. Full linked10410B vs10464,3561 vs3545
+instructions, shape F1 .983394. The complete minus54B gap is48B bindings
+less102B saved by51 indirect calls; frame grows16B. After this explicit
+bridge adjustment and proven address operands, every other byte agrees.
+All153 direct branches,129 jump-table entries and39 near initializer
+calls verified (`0324-accounted-identity.json`). Locked full build and59
+focused checks pass. External providers and live spawning remain unchecked.

@@ -195,9 +195,1317 @@ begin
     end;
 end;
 
+{$F-}
+{ ADDRESS: MAIN 0x00110025 }
+procedure Proc17_0025(Idx: Word; P26, P24, P22, P20, P1E, P1C: Word;
+               P1A, P18, P16, P14: Byte; P12: Word; L10: LongInt;
+               PC, PA, P8, P6, P4: Word);
+begin
+  PSlotArrF17(Slots)^[Idx].W0 := P26;
+  PSlotArrF17(Slots)^[Idx].W1 := P24;
+  PSlotArrF17(Slots)^[Idx].W2 := P22;
+  PSlotArrF17(Slots)^[Idx].W3 := P20;
+  PSlotArrF17(Slots)^[Idx].W4 := P1E;
+  PSlotArrF17(Slots)^[Idx].W5 := P1C;
+  PSlotArrF17(Slots)^[Idx].B14 := P1A;
+  PSlotArrF17(Slots)^[Idx].B15 := P18;
+  PSlotArrF17(Slots)^[Idx].B16 := P16;
+  PSlotArrF17(Slots)^[Idx].B17 := P14;
+  PSlotArrF17(Slots)^[Idx].W18 := P12;
+  PSlotArrF17(Slots)^[Idx].L1A := L10;
+  PSlotArrF17(Slots)^[Idx].W1E := PC;
+  PSlotArrF17(Slots)^[Idx].W20 := PA;
+  PSlotArrF17(Slots)^[Idx].W22 := P8;
+  PSlotArrF17(Slots)^[Idx].W24 := P6;
+  PSlotArrF17(Slots)^[Idx].W26 := P4;
+end;
+{$F+}
+
 { ADDRESS: MAIN 0x00110324 }
 procedure Proc17_0324(A0, A1, A2: Word);
+type
+  TSpawnTrack = packed record Prefix: array[0..$21] of Byte; Position: LongInt; Tail: Word; end;
+  TSpawnTracks = array[0..1600] of TSpawnTrack;
+  PSpawnTracks = ^TSpawnTracks;
+  TSpawnData3A = packed record
+    Prefix: array[0..1] of Byte;
+    case Byte of
+      0: (TerrainDelta: array[0..255] of TDirectionDelta17);
+      1: (Skip: array[0..$1AF] of Byte; Lookup: array[0..61] of Word);
+  end;
+  TSpawnVehicle = packed record X0, Y0, W4, W6, Kind, X1, Y1, WE, W10: Integer; end;
+  TSpawnVehicles = packed record
+    Prefix: array[0..$1CF] of Byte;
+    Rows: array[-40..215] of TSpawnVehicle;
+  end;
+  TSpawnTarget = packed record Prefix: array[0..$1D] of Byte; Position: LongInt; Tail: array[0..5] of Byte; end;
+  TSpawnTargets = array[0..1600] of TSpawnTarget;
+  PSpawnTargets = ^TSpawnTargets;
+  TSpawnAudible = function(Position: LongInt): Byte;
+  TSpawnHeight = function(X, Y: Word): Integer;
+  TSpawnProject = function(Position: LongInt): LongInt;
+var
+  I, J: Integer;
+  Grew: Boolean;
+  Origin: GFX.TCoord6;
+  Terrain: Word;
+  OriginAt: TCoordinateOrigin17;
+  HeightAt: TSpawnHeight;
+  Project: TSpawnProject;
+  Audible: TSpawnAudible;
+  Position: LongInt absolute A1;
+  Maps: TAnimationMaps17 absolute DataVal.Data3200;
+  Data3A: TSpawnData3A absolute DataVal.Data3A00;
+  Vehicles: TSpawnVehicles absolute DataVal.Data3200;
+  Counts: TAnimationCountData17 absolute DataVal.Data3600;
+  Coordinates65: TCoordinate65Span17 absolute DataVal.Data3600;
+  ControlData: TControlData17 absolute DataVal.Data3C00;
+  SavedTrack: LongInt absolute MAP.W7040;
 begin
+  @OriginAt := @GFX.Proc6_154C;
+  @HeightAt := @THINTERG.Proc0_3E51;
+  @Project := @OBJEKT.Proc19_00EF;
+  @Audible := @Proc17_000C;
+  if (A2 <> 7) and (A2 <> 8) and (A2 <> 9) and (A2 <> 46) then
+  begin
+    Grew := False;
+    for I := $2F to Integer(HighMark17) do
+      if (PSlotWArr17(Slots)^[I].B17 = 0) and (I < $578) then
+      begin
+        if DataVal.Data0000_004E[7] <> 0 then
+          case A2 of
+            17, 18, 19, 20, 21, 22:
+            begin
+              if not Proc17_4AE2(A0, A1, A2, I) then
+              begin
+                PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+                PPositionSlots17(Slots)^[I].Position := Position;
+                PSlotWArr17(Slots)^[I].W5 := ((A2 - 17) shl 3) + $9D;
+                PSlotWArr17(Slots)^[I].W4 := 2;
+                PSlotWArr17(Slots)^[I].W18 := 2;
+                PSlotWArr17(Slots)^[I].L1A := 0;
+                PSlotWArr17(Slots)^[I].W2 :=
+                  PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 0];
+                PSlotWArr17(Slots)^[I].W3 :=
+                  PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 1];
+                case THINTERG.Proc0_3E0D(A1, A0) of
+                  10, 12, 14, 16, 25, 27, 29, 31: PSlotWArr17(Slots)^[I].W18 := 2;
+                  11, 13, 15, 26, 28, 30: PSlotWArr17(Slots)^[I].W18 := 0;
+                  17, 32: PSlotWArr17(Slots)^[I].W18 := 4;
+                  18, 33: PSlotWArr17(Slots)^[I].W18 := 6;
+                  19, 34: PSlotWArr17(Slots)^[I].W18 := 8;
+                  20, 35: PSlotWArr17(Slots)^[I].W18 := 10;
+                  21, 36, 51: PSlotWArr17(Slots)^[I].W18 := 12;
+                  22, 37, 52: PSlotWArr17(Slots)^[I].W18 := 14;
+                  23, 38, 53: PSlotWArr17(Slots)^[I].W18 := 17;
+                  24, 39, 54: PSlotWArr17(Slots)^[I].W18 := 18;
+                end;
+                PSlotWArr17(Slots)^[I].B14 := 1;
+                PSlotWArr17(Slots)^[I].B15 := 0;
+                PSlotWArr17(Slots)^[I].B16 := 1;
+                MapTile1^[Integer(A1), Integer(A0)] := Byte(PSlotWArr17(Slots)^[I].W18);
+                Proc17_4C55(I);
+                PSpawnTracks(Slots)^[I].Position := SavedTrack;
+                MAP.W7040 := $FFFF;
+              end;
+            end;
+            2:
+            begin
+              PSlotWArr17(Slots)^[I].W2 := 0;
+              PSlotWArr17(Slots)^[I].W3 := 0;
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PPositionSlots17(Slots)^[I].Position := Position;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 28 - ((PSlotWArr17(Slots)^[I].W0 + PSlotWArr17(Slots)^[I].W1) mod 28);
+              PSlotWArr17(Slots)^[I].L1A := Integer(PSlotWArr17(Slots)^[I].W18) + 700;
+              PSlotWArr17(Slots)^[I].W5 :=
+                Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
+                  PSlotWArr17(Slots)^[I].W1) mod 28 + 22] + 24;
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(1);
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+            end;
+            3:
+            begin
+              PSlotWArr17(Slots)^[I].W2 := 0;
+              PSlotWArr17(Slots)^[I].W3 := 0;
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PPositionSlots17(Slots)^[I].Position := Position;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 255;
+              PSlotWArr17(Slots)^[I].W5 :=
+                Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
+                  PSlotWArr17(Slots)^[I].W1) mod 12 + 10] + 24;
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+            end;
+            4:
+            begin
+              PSlotWArr17(Slots)^[I].W2 := 0;
+              PSlotWArr17(Slots)^[I].W3 := 0;
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PPositionSlots17(Slots)^[I].Position := Position;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 255;
+              PSlotWArr17(Slots)^[I].W5 :=
+                Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
+                  PSlotWArr17(Slots)^[I].W1) mod 10] + 24;
+            end;
+            26:
+            begin
+              OriginAt(Position, Origin);
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);
+              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);
+              PSlotWArr17(Slots)^[I].W2 := 34;
+              PSlotWArr17(Slots)^[I].W3 := $FFF3;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 12;
+              PSlotWArr17(Slots)^[I].W5 := 227;
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(6);
+            end;
+            27:
+            begin
+              OriginAt(Position, Origin);
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);
+              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);
+              PSlotWArr17(Slots)^[I].W2 := 6;
+              PSlotWArr17(Slots)^[I].W3 := $FFF5;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 40;
+              PSlotWArr17(Slots)^[I].W5 := 239;
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(30);
+            end;
+            28:
+            begin
+              OriginAt(Position, Origin);
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
+              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
+              PSlotWArr17(Slots)^[I].W2 := 50;
+              PSlotWArr17(Slots)^[I].W3 := $FFF9;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 8;
+              PSlotWArr17(Slots)^[I].W5 := 259;
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(25);
+            end;
+            29:
+            begin
+              OriginAt(Position, Origin);
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
+              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
+              PSlotWArr17(Slots)^[I].W2 := 55;
+              PSlotWArr17(Slots)^[I].W3 := $FFD9;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 8;
+              PSlotWArr17(Slots)^[I].W5 := 267;
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(7);
+            end;
+            30:
+            begin
+              OriginAt(Position, Origin);
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
+              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
+              PSlotWArr17(Slots)^[I].W2 := $FFDC;
+              PSlotWArr17(Slots)^[I].W3 := $FFDF;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 8;
+              PSlotWArr17(Slots)^[I].W5 := 275;
+            end;
+            31:
+            begin
+              OriginAt(Position, Origin);
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
+              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
+              PSlotWArr17(Slots)^[I].W2 := 9;
+              PSlotWArr17(Slots)^[I].W3 := $FFF8;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 8;
+              PSlotWArr17(Slots)^[I].W5 := 283;
+            end;
+            32:
+            begin
+              PSlotWArr17(Slots)^[I].W2 := 0;
+              PSlotWArr17(Slots)^[I].W3 := 0;
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PPositionSlots17(Slots)^[I].Position := Position;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 0;
+              PSlotWArr17(Slots)^[I].W5 := 291;
+              PSpawnTracks(Slots)^[I].Position := Position;
+              PSlotWArr17(Slots)^[I].W1E := LongInt(PSlotWArr17(Slots)^[I].W0) + LongInt(Word(Random(5))) - 2;
+              PSlotWArr17(Slots)^[I].W20 := LongInt(PSlotWArr17(Slots)^[I].W1) + LongInt(Word(Random(5))) - 2;
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+              PSpawnTracks(Slots)^[I].Position := SavedTrack;
+              MAP.W7040 := $FFFF;
+            end;
+            33:
+            begin
+              PSlotWArr17(Slots)^[I].W2 := 0;
+              PSlotWArr17(Slots)^[I].W3 := 0;
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PPositionSlots17(Slots)^[I].Position := Position;
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 0;
+              PSlotWArr17(Slots)^[I].W5 := 299;
+              PSpawnTracks(Slots)^[I].Position := Position;
+              PSpawnTracks(Slots)^[I].Position := Position;
+              PSlotWArr17(Slots)^[I].W1E := LongInt(PSlotWArr17(Slots)^[I].W0) + LongInt(Word(Random(5))) - 2;
+              PSlotWArr17(Slots)^[I].W20 := LongInt(PSlotWArr17(Slots)^[I].W1) + LongInt(Word(Random(5))) - 2;
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+              PSpawnTracks(Slots)^[I].Position := SavedTrack;
+              MAP.W7040 := $FFFF;
+            end;
+            34, 35, 36:
+            begin
+              PPositionSlots17(Slots)^[I].Position := Project(Position);
+              Terrain := THINTERG.Proc0_3DC9(A1, A0);
+              PSlotWArr17(Slots)^[I].W1E := Integer(A1) + Data3A.TerrainDelta[Terrain].X;
+              PSlotWArr17(Slots)^[I].W20 := Integer(A0) + Data3A.TerrainDelta[Terrain].Y;
+              PSpawnTracks(Slots)^[I].Position := PPositionSlots17(Slots)^[I].Position;
+              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B14 := 1;
+              PSlotWArr17(Slots)^[I].B15 := 0;
+              PSlotWArr17(Slots)^[I].B16 := 1;
+              PSlotWArr17(Slots)^[I].W18 := 0;
+              PSlotWArr17(Slots)^[I].L1A := 0;
+              PSlotWArr17(Slots)^[I].W26 := 0;
+              case A2 of
+                34: PSlotWArr17(Slots)^[I].W5 := $133;
+                35: PSlotWArr17(Slots)^[I].W5 := $13B;
+                36: PSlotWArr17(Slots)^[I].W5 := $143;
+              end;
+              PSlotWArr17(Slots)^[I].W2 := 0;
+              PSlotWArr17(Slots)^[I].W3 := 0;
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+            end;
+            38:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                6,
+                $FFFC,
+                0,
+                339,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                20,
+                0,
+                0,
+                0,
+                0,
+                0);
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+                case Word(Random(5)) of
+                  0: SOUND.Proc20_30B6($13);
+                  1: SOUND.Proc20_30B6($21);
+                  2: SOUND.Proc20_30B6($26);
+                  3: SOUND.Proc20_30B6($27);
+                  4: SOUND.Proc20_30B6($20);
+                end;
+            end;
+            39:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                14,
+                3,
+                0,
+                359,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            40:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                33,
+                5,
+                0,
+                364,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                32,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            41:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                32,
+                3,
+                0,
+                372,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                8,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            48:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                25,
+                15,
+                0,
+                432,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                6,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            49:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                19,
+                $FFFE,
+                0,
+                438,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                9,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            50:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),
+                24,
+                $FFEA,
+                0,
+                447,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                7,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            51:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                Maps.Terrain51[DataVal.Pred7c, THINTERG.Proc0_3DC9(A1, A0)].X + Integer(Origin.X),
+                Maps.Terrain51[DataVal.Pred7c, THINTERG.Proc0_3DC9(A1, A0)].Y + Integer(Origin.Y),
+                26,
+                $FFF9,
+                0,
+                454,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                7,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            52:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),
+                $FFE3,
+                $FFDE,
+                0,
+                461,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                17,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            53:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                $FFFF,
+                12,
+                0,
+                Maps.Sprite53[DataVal.Pred7c, A2],
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                4,
+                MAP.W6FCC,
+                4,
+                0,
+                0,
+                0);
+              OBJEKT.Proc19_0745(I);
+            end;
+            54:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                27,
+                12,
+                0,
+                Maps.Sprite53[DataVal.Pred7c, A2],
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                4,
+                MAP.W6FCC,
+                4,
+                0,
+                0,
+                0);
+              OBJEKT.Proc19_0A14(I);
+            end;
+            55:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                7,
+                11,
+                0,
+                Maps.Sprite53[DataVal.Pred7c, A2],
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                4,
+                MAP.W6FCC,
+                2,
+                0,
+                0,
+                0);
+              OBJEKT.Proc19_0CE3(I);
+            end;
+            56:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                25,
+                11,
+                0,
+                Maps.Sprite53[DataVal.Pred7c, A2],
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                4,
+                MAP.W6FCC,
+                2,
+                0,
+                0,
+                0);
+              OBJEKT.Proc19_0E6D(I);
+            end;
+            57:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                16,
+                7,
+                0,
+                Maps.Sprite53[DataVal.Pred7c, A2],
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                4,
+                MAP.W6FCC,
+                0,
+                0,
+                0,
+                0);
+            end;
+            58:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                16,
+                7,
+                0,
+                Maps.Sprite53[DataVal.Pred7c, A2],
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                4,
+                MAP.W6FCC,
+                0,
+                0,
+                0,
+                0);
+            end;
+            59:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                $FFF0,
+                $FFE3,
+                0,
+                502,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                20,
+                0,
+                0,
+                0,
+                0,
+                0);
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(42);
+            end;
+            60:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),
+                8,
+                $FFA7,
+                0,
+                504,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                20,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            61:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),
+                7,
+                $FFF1,
+                0,
+                514,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                20,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            62:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 2].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 2].Y + Integer(Origin.Y)),
+                54,
+                $FFDF,
+                0,
+                524,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                18,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            63:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                0,
+                2,
+                0,
+                533,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                40,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            64:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),
+                10,
+                2,
+                0,
+                543,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                20,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            65:
+            begin
+              ControlData.Flag42 := 1;
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                Coordinates65.Cells[DataVal.Pred7c, THINTERG.Proc0_3DC9(A1, A0)].X + Integer(Origin.X),
+                Coordinates65.Cells[DataVal.Pred7c, THINTERG.Proc0_3DC9(A1, A0)].Y + Integer(Origin.Y),
+                18,
+                12,
+                0,
+                553,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                255,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            66:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                19,
+                12,
+                0,
+                563,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                255,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            67:
+            begin
+              Proc17_0025(
+                I,
+                A1,
+                A0,
+                25,
+                14,
+                0,
+                573,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                100,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            68:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                2,
+                $FFDD,
+                0,
+                583,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                100,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            69:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                16,
+                $FFF9,
+                0,
+                593,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            71:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                59,
+                2,
+                0,
+                603,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0);
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);
+            end;
+            72:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                $FFF8,
+                $FFFC,
+                0,
+                613,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0);
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);
+            end;
+            73:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                49,
+                $FFF7,
+                0,
+                623,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0);
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);
+            end;
+            74:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                22,
+                0,
+                0,
+                633,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0);
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);
+            end;
+            75:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                27,
+                11,
+                0,
+                643,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0);
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);
+            end;
+            76:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),
+                10,
+                $FFF4,
+                0,
+                653,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0);
+              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);
+            end;
+            77:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),
+                0,
+                $FFC9,
+                0,
+                663,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                60,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            78:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),
+                64,
+                $FFE9,
+                0,
+                673,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                60,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            79:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),
+                0,
+                9,
+                0,
+                663,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                60,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+            80:
+            begin
+              OriginAt(Position, Origin);
+              Proc17_0025(
+                I,
+                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),
+                0,
+                $FFE9,
+                0,
+                663,
+                1,
+                0,
+                1,
+                Byte(A2),
+                0,
+                60,
+                0,
+                0,
+                0,
+                0,
+                0);
+            end;
+          end;
+        case A2 of
+          6: ;
+          25:
+          begin
+            PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+            PPositionSlots17(Slots)^[I].Position := Position;
+            PSlotWArr17(Slots)^[I].B14 := 1;
+            PSlotWArr17(Slots)^[I].B15 := 0;
+            PSlotWArr17(Slots)^[I].B16 := 1;
+            PSlotWArr17(Slots)^[I].W18 := 0;
+            PSlotWArr17(Slots)^[I].L1A := 8;
+            PSlotWArr17(Slots)^[I].W5 := 219;
+            PSlotWArr17(Slots)^[I].W2 := 31 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 1] div 2;
+            PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;
+            if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+              case Word(Random(2)) of
+                0: SOUND.Proc20_30B6(22);
+                1: SOUND.Proc20_30B6(23);
+              end;
+          end;
+          37:
+          begin
+            PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+            PPositionSlots17(Slots)^[I].Position := Position;
+            PSlotWArr17(Slots)^[I].B14 := 1;
+            PSlotWArr17(Slots)^[I].B15 := 0;
+            PSlotWArr17(Slots)^[I].B16 := 1;
+            PSlotWArr17(Slots)^[I].W18 := 0;
+            PSlotWArr17(Slots)^[I].L1A := 8;
+            PSlotWArr17(Slots)^[I].W5 := 331;
+            PSlotWArr17(Slots)^[I].W2 := 31 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 1] div 2;
+            PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;
+            if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+              case Word(Random(2)) of
+                0: SOUND.Proc20_30B6(21);
+                1: SOUND.Proc20_30B6(5);
+              end;
+          end;
+          42:
+          begin
+            Proc17_0025(I, A1, A0, 0, 0, 0, Proc17_4BFA(A1, A0) + $17C, 1, 1, 1, Byte(A2), 0, 10, 0, 0, 0, 0, 0);
+          end;
+          70:
+          begin
+            Proc17_0025(I, A1, A0, 0, 0, 0, Proc17_4BFA(A1, A0) + $17C, 1, 1, 1, Byte(A2), 0, 100, 0, 0, 0, 0, 0);
+          end;
+          43, 44, 45:
+          begin
+            Proc17_0025(I, A1, A0, 0, 0, 0, (A2 - 43) * 3 + $18F, 1, 0, 1, Byte(A2), 0, 30, 0, 0, 0, 0, 0);
+            MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+          end;
+        end;
+        if I = Integer(HighMark17) then Grew := True;
+        I := HighMark17;
+      end;
+    if (Grew = True) and (Integer(HighMark17) < $578) then Inc(HighMark17);
+  end
+  else if DataVal.Data0000_004E[7] <> 0 then
+    for I := $578 to $5DC do
+      if PSlotWArr17(Slots)^[I].B17 = 0 then
+      begin
+        if A2 <> 46 then
+        begin
+          PSlotWArr17(Slots)^[I].W4 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Kind;
+          case PSlotWArr17(Slots)^[I].W4 of
+            25: if Word(Random(2)) = 1 then
+              begin
+                PSlotWArr17(Slots)^[I].W1E :=
+                  (220 - (HeightAt(A1, A0) - 1) * 9) div 24 + Integer(A1) + Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) -
+                    40].X0;
+                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y0 + Integer(A0);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X0 + Integer(A1);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y0 + Integer(A0);
+              end
+              else
+              begin
+                PSlotWArr17(Slots)^[I].W1E :=
+                  (220 - (HeightAt(A1, A0) - 1) * 9) div 24 + Integer(A1) + Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) -
+                    40].X1;
+                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y1 + Integer(A0);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X1 + Integer(A1);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y1 + Integer(A0);
+              end;
+            31: if Word(Random(2)) = 1 then
+              begin
+                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X0 + Integer(A1);
+                PSlotWArr17(Slots)^[I].W20 :=
+                  (220 - (HeightAt(A1, A0) - 1) * 9) div 24 + Integer(A0) + Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) -
+                    40].Y0;
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X0 + Integer(A1);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y0 + Integer(A0);
+              end
+              else
+              begin
+                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X1 + Integer(A1);
+                PSlotWArr17(Slots)^[I].W20 :=
+                  (220 - (HeightAt(A1, A0) - 1) * 9) div 24 + Integer(A0) + Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) -
+                    40].Y1;
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X1 + Integer(A1);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y1 + Integer(A0);
+              end;
+          end;
+          J := I + 100;
+          PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+          PPositionSlots17(Slots)^[I].Position := Project(PSpawnTargets(Slots)^[I].Position);
+          PSlotWArr17(Slots)^[I].W2 := 0;
+          PSlotWArr17(Slots)^[I].W3 := $FFFB;
+          PSlotWArr17(Slots)^[I].B14 := 1;
+          PSlotWArr17(Slots)^[I].B15 := 1;
+          PSlotWArr17(Slots)^[I].B16 := 1;
+          PSlotWArr17(Slots)^[I].W18 := 0;
+          PSlotWArr17(Slots)^[I].L1A := 0;
+          PSlotWArr17(Slots)^[I].W5 := (PSlotWArr17(Slots)^[I].B17 - 7) * 8 + $6B + Integer(PSlotWArr17(Slots)^[I].W18);
+          PSlotWArr17(Slots)^[I].W26 := 220;
+          PSlotWArr17(Slots)^[J].B17 := Byte(A2 + 3);
+          PPositionSlots17(Slots)^[J].Position := PPositionSlots17(Slots)^[I].Position;
+          PSlotWArr17(Slots)^[J].W4 := PSlotWArr17(Slots)^[I].W4;
+          PSlotWArr17(Slots)^[J].W2 := 0;
+          PSlotWArr17(Slots)^[J].W18 := 0;
+          PSlotWArr17(Slots)^[J].W5 := (PSlotWArr17(Slots)^[I].B17 - 7) * 8 + $83 + Integer(PSlotWArr17(Slots)^[I].W18);
+          PSlotWArr17(Slots)^[J].L1A := 0;
+          PSlotWArr17(Slots)^[J].W3 := 0;
+          PSlotWArr17(Slots)^[J].B14 := 1;
+          PSlotWArr17(Slots)^[J].B15 := 1;
+          PSlotWArr17(Slots)^[J].B16 := 1;
+          I := $5DC;
+        end
+        else
+        begin
+          J := I + 100;
+          PSlotWArr17(Slots)^[I].W1E := 3;
+          PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+          PPositionSlots17(Slots)^[I].Position := Position;
+          PSlotWArr17(Slots)^[I].B14 := 1;
+          PSlotWArr17(Slots)^[I].B15 := 1;
+          PSlotWArr17(Slots)^[I].B16 := 1;
+          PSlotWArr17(Slots)^[I].W4 := Word(Random(8));
+          PSlotWArr17(Slots)^[I].W18 := 20;
+          PSlotWArr17(Slots)^[I].L1A := Counts.Rows[PSlotWArr17(Slots)^[I].W4].W2;
+          PSlotWArr17(Slots)^[I].W5 := $198;
+          PSlotWArr17(Slots)^[I].W26 := 0;
+          PSlotWArr17(Slots)^[J].B17 := Byte(A2 + 1);
+          PPositionSlots17(Slots)^[J].Position := PPositionSlots17(Slots)^[I].Position;
+          PSlotWArr17(Slots)^[J].W4 := PSlotWArr17(Slots)^[I].W4;
+          PSlotWArr17(Slots)^[J].W2 := 0;
+          PSlotWArr17(Slots)^[J].W18 := 0;
+          PSlotWArr17(Slots)^[J].L1A := 0;
+          PSlotWArr17(Slots)^[J].W3 := 0;
+          PSlotWArr17(Slots)^[J].B14 := 1;
+          PSlotWArr17(Slots)^[J].B15 := 1;
+          PSlotWArr17(Slots)^[J].B16 := 1;
+          Proc17_75DE(I);
+          I := $5DC;
+          MapTile1^[Integer(A1), Integer(A0)] := 1;
+        end;
+      end;
 end;
 
 { ADDRESS: MAIN 0x00112c04 }
@@ -1916,32 +3224,6 @@ begin
     end;
   end;
 end;
-
-{$F-}
-{ ADDRESS: MAIN 0x00110025 }
-procedure Proc17_0025(Idx: Word; P26, P24, P22, P20, P1E, P1C: Word;
-               P1A, P18, P16, P14: Byte; P12: Word; L10: LongInt;
-               PC, PA, P8, P6, P4: Word);
-begin
-  PSlotArrF17(Slots)^[Idx].W0 := P26;
-  PSlotArrF17(Slots)^[Idx].W1 := P24;
-  PSlotArrF17(Slots)^[Idx].W2 := P22;
-  PSlotArrF17(Slots)^[Idx].W3 := P20;
-  PSlotArrF17(Slots)^[Idx].W4 := P1E;
-  PSlotArrF17(Slots)^[Idx].W5 := P1C;
-  PSlotArrF17(Slots)^[Idx].B14 := P1A;
-  PSlotArrF17(Slots)^[Idx].B15 := P18;
-  PSlotArrF17(Slots)^[Idx].B16 := P16;
-  PSlotArrF17(Slots)^[Idx].B17 := P14;
-  PSlotArrF17(Slots)^[Idx].W18 := P12;
-  PSlotArrF17(Slots)^[Idx].L1A := L10;
-  PSlotArrF17(Slots)^[Idx].W1E := PC;
-  PSlotArrF17(Slots)^[Idx].W20 := PA;
-  PSlotArrF17(Slots)^[Idx].W22 := P8;
-  PSlotArrF17(Slots)^[Idx].W24 := P6;
-  PSlotArrF17(Slots)^[Idx].W26 := P4;
-end;
-{$F+}
 
 { ADDRESS: MAIN 0x00114ae2 }
 function Proc17_4AE2(Col, Row, Kind, Unused: Word): Boolean;

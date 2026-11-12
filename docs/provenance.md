@@ -476,3 +476,13 @@ F1 .957486. The timer's typed tooltip bridge, pointer caches, hide-helper
 inline and date-result ABI adaptation remain explicitly measured gaps.
 Logical menu/hint owners and native callee bodies verified; each locked
 build and59 focused checks pass. Live timer/terrain behavior unchecked.
+
+## 2026-11-13 - final renderer and spawn recovery
+
+Recovered3A19 and0324 in separate commits, clearing the final two logical
+owner blockers. Linked sizes4295 vs4285 and10410 vs10464 have fully
+accounted typed-provider bridge gaps; all other bytes agree outside
+verified addresses. Audited262 direct branches,189 jump-table entries
+and39 near initializer calls across the two bodies. The logical vehicle
+stride is18B, with36AA an interior coordinate view. Each locked build
+and59 focused checks pass. No live rendering/spawning or raw image claim.
