@@ -43,7 +43,7 @@ function Proc17_000C(A0, A1: Word): Byte;
 function Far412B(A1, A0: Word): Byte;
 procedure Proc17_0153(Position, Value: LongInt);
 procedure Proc17_0324(A0, A1, A2: Word);
-procedure Proc17_2C04(A0, A1, A2, A3, A4: Word);
+function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;
 function Proc17_2C3B(A0, A1: Word): Boolean;
 function Proc17_2D2A(A0, A1: Word): Boolean;
 procedure Proc17_2DF2(A0: Word);
@@ -150,8 +150,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00112c04 }
-procedure Proc17_2C04;
+function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;
+type
+  PPair2C04 = ^LongInt;
 begin
+  PPair2C04(@W7040)^ := A0;
+  Proc17_0324(A1, A2, A3);
+  if W7040 = $FFFF then
+    Proc17_2C04 := True
+  else
+    Proc17_2C04 := False;
 end;
 
 { ADDRESS: MAIN 0x00112c3b }

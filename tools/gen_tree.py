@@ -12330,9 +12330,17 @@ end;""",
             'shape only: 3545 instructions, 153 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc17_2C04(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc17_2C04;
+            'function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;',
+            """function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;
+type
+  PPair2C04 = ^LongInt;
 begin
+  PPair2C04(@W7040)^ := A0;
+  Proc17_0324(A1, A2, A3);
+  if W7040 = $FFFF then
+    Proc17_2C04 := True
+  else
+    Proc17_2C04 := False;
 end;""",
             'shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 5 word(s)',
         ),

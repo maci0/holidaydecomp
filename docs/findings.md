@@ -126,3 +126,31 @@ Build: `uv run --frozen python tools/regen_build_compare.py`; source
 regression suite: 19 recovered-form tests pass. Local receipts:
 `.scratch/0153-probe.log`, `.scratch/0153-build.log`. Next action: recover
 the native caller in 0324 and verify production retention and Slots placement.
+
+## 2026-11-12: animation dispatch wrapper
+
+**Reproduced candidate:** `ANIM.Proc17_2C04`, native `17:0x2C04`,
+55 bytes, same reference SHA-256 as the animation records above. Native
+loads one LongInt argument from `[bp+$c/e]` into consecutive words
+$7040/$7042, forwards the other three Words, then returns whether $7040
+is $FFFF. The original atype-2 chain rooted at `17:0x03b7` targets
+segment 18 (one-based); walking `chained_head_call_sites` includes
+call site $2C1E, whose encoded offset is $0324. Thus the callee is
+`ANIM.Proc17_0324`, not merely an offset-based guess. No Pascal callers
+currently use the old five-Word procedure declaration.
+
+`uv run --frozen python tools/byte_match.py --target 17:0x2c04
+--source .scratch/2c04.pas --tag g03-2c04-branch
+--call 'if Proc17_2C04(0,0,0,0) then;' --dcc-args='-$S-'`:
+55 bytes, 17/17 instruction shapes, F1 1.00, raw prefix 11/55. A direct
+Boolean-expression control scored 13/17 shapes, F1 0.82; explicit True/False
+branches reproduce the native result stores. A stricter positional audit
+finds 45/55 raw bytes equal and no differences outside absolute DS
+operands and the four-byte far-call operand. The corresponding stricter
+audits for 3083 and 0153 find respectively 45/55 and 187/207 raw bytes
+equal, with no differences outside absolute DS displacements. These are
+isolated probe comparisons, not managed byte verdicts or global identity proofs.
+
+The locked full build succeeds and 20 recovered-form tests pass. Receipts:
+`.scratch/2c04-branch-probe.log`, `.scratch/2c04-operands.json`,
+`.scratch/2c04-build.log`. Next: recover 0324 before relying on runtime behavior.

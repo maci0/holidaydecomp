@@ -142,3 +142,7 @@ Recovered near Proc17_3083 using the existing SortSlots17 table and Pad7004 back
 ## 2026-11-12 - bounded animation slot initializer
 
 Recovered Proc17_0153's first-free slot initialization over $24..$2E, with two LongInt arguments replacing four Word placeholders at the same stack width. Isolated Delphi probe: 207 bytes, 60/60 instruction shapes, F1 1.00, raw prefix 20/207. The 19 recovered-form tests pass. Absolute operand placement and production retention still need verification; no match verdict assigned.
+
+## 2026-11-12 - animation dispatch wrapper
+
+Recovered Proc17_2C04 with its LongInt argument and Boolean return; preserved ten argument bytes. The native relocation chain resolves the forwarded call to 17:0x0324. Branch-form probe matches 17/17 instruction shapes, 45/55 raw bytes, with only DS/far-call operand differences. Locked full build and 20 recovered-form tests pass. No raw or managed byte verdict assigned.

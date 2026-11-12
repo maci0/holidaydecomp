@@ -60,6 +60,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;")
+        self.assertIn("PPair2C04(@W7040)^ := A0;", body)
+        self.assertIn("Proc17_0324(A1, A2, A3);", body)
+        self.assertIn("if W7040 = $FFFF then", body)
+        self.assertIn("Proc17_2C04 := True", body)
+        self.assertIn("Proc17_2C04 := False", body)
+
     def test_animation_initializer_has_native_extent_and_exit(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure Proc17_0153(Position, Value: LongInt);")
