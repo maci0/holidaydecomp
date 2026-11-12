@@ -107,7 +107,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:2211` | 124 | No strict NE callee identity for call at 6:2231 (`0x2260, 0x213f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:232D` | 43 | No strict NE callee identity for call at 6:2348 (`0x23bd, 0x22de`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:235A` | 121 | No strict NE callee identity for call at 6:239C (`0x23a9, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
@@ -875,3 +874,15 @@ succeeds with differing files and all 20 selected tests pass. Generator
 SHA-256: `87d127f4d1f7b96b47f3748aa54ab3436f78d59bc31e0af48f3aeb9d5d4178af`.
 The current body is behaviorally correct under the native callee contract,
 with an explicit four-byte code-generation gap and no byte-match verdict.
+
+## G05 restore signed information text styling (2026-11-12)
+
+**Candidate:** GFX `6:2211`, complete 124-byte / 47-instruction
+body. The single String value formal preserves the 256-byte copy frame. Its first character selects the two native style constants after the exact information image clearing call. No extra empty-string guard is introduced.
+`uv run --frozen python tools/byte_match.py --target 6:0x2211
+--source .scratch/g05-2211.pas --tag g05-2211` measures 47/47
+instruction shapes, F1 1.00, 33/124 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2211-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2211-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `03e22a62a1dc9130875009682ae0e94d2ae0b757b396497e8d679a17fb3e1f42`.
+This is a candidate body, not raw linked equality.

@@ -4894,11 +4894,16 @@ end;""",
             'hand-written: native image fields and argument protocol; measured in docs/findings.md',
         ),
         (
-            'procedure Proc6_2211(A0, A1: Word);',
+            'procedure Proc6_2211(S: String);',
             """procedure Proc6_2211;
 begin
+  Proc6_213F(0, $98);
+  if S[1] = '-' then
+    Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).InfoImage, $B, 4, 1, $78, 1, 2, S)
+  else
+    Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).InfoImage, $A, 4, 1, $78, 1, 2, S);
 end;""",
-            'shape only: 47 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native String display protocol and branch operands; measurements in docs/findings.md',
         ),
         (
             'procedure Proc6_228D(S: String);',

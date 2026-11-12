@@ -252,7 +252,7 @@ function Proc6_1FDB(A0, A1: SmallInt): Byte;
 function Proc6_208D(A0, A1: SmallInt): Byte;
 procedure Proc6_213F(A0, A1: Word);
 procedure Proc6_21A8(A0, A1: Word);
-procedure Proc6_2211(A0, A1: Word);
+procedure Proc6_2211(S: String);
 procedure Proc6_228D(S: String);
 procedure Proc6_22DE(S: String);
 procedure Proc6_232D(A0: Word);
@@ -1161,6 +1161,11 @@ end;
 { ADDRESS: MAIN 0x00062211 }
 procedure Proc6_2211;
 begin
+  Proc6_213F(0, $98);
+  if S[1] = '-' then
+    Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).InfoImage, $B, 4, 1, $78, 1, 2, S)
+  else
+    Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).InfoImage, $A, 4, 1, $78, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
