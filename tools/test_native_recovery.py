@@ -13,6 +13,25 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_pointer_forwarder_keeps_native_stack_contract(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[12])}
+        caller = decompile.procedure_body(image.segments[12], functions[0x163])
+        callee = decompile.procedure_body(image.segments[12], functions[0xe80])
+        self.assertIn('di, ptr [0x6edc]', [ins.op_str for ins in caller])
+        self.assertIn('di, ptr [bp + 6]', [ins.op_str for ins in callee])
+        self.assertEqual((callee[-1].mnemonic, callee[-1].op_str), ('retf', '4'))
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+                    if decl.startswith('procedure Proc12_0163('))
+        self.assertIn('Pad: array[0..7] of Byte;', body)
+        self.assertIn('Offset, Selector: Word;', body)
+        self.assertIn('absolute MAP.Pad6ED4;', body)
+        self.assertIn('Proc12_0E80(Options.Selector, Options.Offset);', body)
+        self.assertEqual(0x6ed4 + 8, 0x6edc)
+
+
     def test_house_conditional_stop_preserves_recheck_and_word_cleanup(self) -> None:
         import decompile
         import gen_tree

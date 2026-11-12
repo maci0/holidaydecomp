@@ -488,7 +488,15 @@ end;
 
 { ADDRESS: MAIN 0x000c0163 }
 procedure Proc12_0163;
+type
+  TOptionsWords12 = packed record
+    Pad: array[0..7] of Byte;
+    Offset, Selector: Word;
+  end;
+var
+  Options: TOptionsWords12 absolute MAP.Pad6ED4;
 begin
+  Proc12_0E80(Options.Selector, Options.Offset);
 end;
 
 { ADDRESS: MAIN 0x000c0175 }

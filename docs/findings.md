@@ -577,3 +577,25 @@ with local globals and sound-call stubs. This is shape/ABI evidence, not operand
 equality or a stored verdict. Locked whole-project build and house regressions
 passed. Native sound callee bodies were reviewed separately; their source owners
 remain SOUND, and no synthetic reachability root was added.
+
+## 2026-11-12: OPTION pointer forwarding at 12:0163
+
+Recovered the pointer-value handoff through the existing two-Word declaration
+of Proc12_0E80. Native $6edc is the last four bytes of MAP.Pad6ED4; its stored
+selector is pushed before its stored offset. The callee reads the pair at BP+6
+as a far receiver and returns four argument bytes. Neither the pointer slot's
+address nor an invented selector is passed. No existing caller or callee
+signature was changed; the unrelated 12:0151 candidate remains for separate review.
+
+`tools/byte_match.py --target 12:0x0163 --source .scratch/g08-0163.pas
+--tag g08-0163 --candidates` reports no exact occurrence. Its best fuzzy result
+is an unrelated 16-byte library wrapper, and is explicitly rejected as this
+source's measurement. Inspection of the minimal -$S- probe identifies the unique
+actual caller at SEG0:$23: 20 bytes, seven instructions, RETF 4. Its two direct
+memory pushes read adjacent stored words in high/low order. The native caller
+has 18 bytes/eight instructions and uses LES/push ES/push DI instead. This is
+a behavior/ABI candidate with a two-byte code-generation gap, not a shape or raw
+match. Replacing the existing Word-pair declaration needs a coordinated review
+of 12:0151 and 12:0e80 before attempting the pointer-formal spelling.
+The locked project build and native stack-contract regression passed. The callee
+body remains unrecovered, so end-to-end close behavior is not claimed.

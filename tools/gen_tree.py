@@ -9314,7 +9314,15 @@ end;""",
         (
             'procedure Proc12_0163(A0, A1: Word);',
             """procedure Proc12_0163;
+type
+  TOptionsWords12 = packed record
+    Pad: array[0..7] of Byte;
+    Offset, Selector: Word;
+  end;
+var
+  Options: TOptionsWords12 absolute MAP.Pad6ED4;
 begin
+  Proc12_0E80(Options.Selector, Options.Offset);
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
