@@ -350,3 +350,7 @@ Recovered DATWIN Proc4_137C's raster passes and image Refresh with existing stor
 ## 2026-11-13 - orientation scrollbar update
 
 Recovered DATWIN Proc4_05A7 with all local callees resolved and existing Pointer callers preserved. Measured 220B/68 instructions vs native213B/67, F1 .9037037; the remaining structural gap is a four-byte receiver cache. The complete operand/CFG audit checks all nine branches. Locked build and 51 recovered-form checks pass; live orientation and initialized flag values remain unverified.
+
+## 2026-11-13 - vertical scrollbar sizing
+
+Recovered DATWIN Proc4_0A55's four geometry setters and complete background copy through established owners and library calls. The physical twelve-byte signature remains intact. Probe: 186B, 63/63 shapes, 142/186 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; live resizing remains unverified.

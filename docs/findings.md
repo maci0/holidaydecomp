@@ -1565,3 +1565,18 @@ DS/direct-call addresses, and adjusted branch offsets: all nine branch
 destinations and every other operand agree. `.scratch/05a7-identity.json`
 records the gap. Locked full build/NE comparison and 51 recovered-form
 checks pass before commit. No raw match or live orientation check claimed.
+
+## 2026-11-13 - DATWIN 4:0A55 vertical scrollbar sizing
+
+Recovered Left/Top/Width/Height setters on MAP.P6532's image $188,
+then capture that image's entire client bitmap from the existing $601A
+bitmap. The supplied receiver selects the destination canvas and dimensions;
+keep its repeated loads. Four Integers plus Pointer preserve retf 12;
+no current source callers require migration. All four complete setters
+and the bitmap/image canvas, Handle and BitBlt bindings were previously
+verified; no replacement storage or API was introduced.
+
+Probe `.scratch/0a55/PROGRAM.DPR`: 186B, 63/63 shapes, 142/186 raw
+bytes; strict DS/direct-call-only comparison passes (`0a55-identity.json`).
+Locked build/NE comparison and 51 recovered-form tests pass before commit.
+No raw-match verdict or live resizing claim.

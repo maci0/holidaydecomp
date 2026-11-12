@@ -2813,13 +2813,7 @@ begin
 end;""",
             'shape only: 234 instructions, 26 call(s), absolute address means it is not expressible, pops 4 word(s)',
         ),
-        (
-            'procedure Proc4_0A55(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc4_0A55;
-begin
-end;""",
-            'shape only: 63 instructions, 9 call(s), absolute address means it is not expressible, pops 6 word(s)',
-        ),
+        ('procedure Proc4_0A55(A0, A1, A2, A3: Integer; A4: Pointer);', 'procedure Proc4_0A55(A0, A1, A2, A3: Integer; A4: Pointer);\ntype\n  PState0A55 = ^TState4;\n  PPointer0A55 = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Left := A0;\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Top := A1;\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Width := A2;\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Height := A3;\n  Src := Graphics.TBitmap(PPointer0A55(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n  Dest := TImage(PState0A55(A4)^.Ptr188).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, 0, TImage(PState0A55(A4)^.Ptr188).Width,\n    TImage(PState0A55(A4)^.Ptr188).Height, Src, 0, 0, $00CC0020);\nend;', 'hand-written: vertical scrollbar geometry and background capture; isolated 186B, 63/63 instruction shapes, DS/call-only differences; no raw match claimed'),
         (
             'procedure Proc4_0B0F(A0, A1, A2: Word; var A3: TState4);',
             """procedure Proc4_0B0F;
