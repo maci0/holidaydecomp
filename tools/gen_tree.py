@@ -1658,6 +1658,9 @@ end;""",
             'procedure Proc2_0F96;',
             """procedure Proc2_0F96;
 begin
+  DataVal.D1334[0] := 0;
+  DataVal.D133C := 0;
+  DataVal.D133E := 0;
 end;""",
             'shape only: 7 instructions, 0 call(s), absolute address means it is not expressible',
         ),
@@ -21751,7 +21754,7 @@ def main() -> int:
             sibling.append("DataVal")
         if name == "TDUMMYFO" and "THINTERG" not in sibling:
             sibling.append("THINTERG")
-        if index == 0 and "DataVal" not in sibling:
+        if index in (0, 2) and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 665 rule, re-approved: ANIM reads DataVal's file-image cells
         # (Pred7c at 0x7c, Data0000_004E[$6]/[$56]); the addresses already
