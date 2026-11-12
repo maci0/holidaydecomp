@@ -611,3 +611,23 @@ unknown. The complete isolated comparison excludes no bytes; receipt
 `.scratch/empty-proof.txt`. Full build and combined BAUFEN checks pass;
 receipts `.scratch/38fd-build.log`, `.scratch/38fd-check.log`. No stored
 exact verdict or application placement/retention claim was assigned.
+
+## Build-menu state reset, 2026-11-12
+
+**Reproduced (complete body outside globals):** native `3:0x37de`, 54 bytes,
+sets seven bytes at 6ef2..6ef8 to one, clears the word at 6efa and writes
+LongInt 12345 at 6efc. It retains the empty gate on byte 005b. A local packed
+26-byte view aliases existing MAP.Pad1751, the span following G6EE8 and
+preceding G6F04: flags at +9, reset word at +11, long at +13. This is an
+interior view without another storage owner. The gate uses the existing
+DataVal.Pair005A[1]; no initialized data bytes were inferred from the NE
+loader. The full backing span and canonical declarations remain unchanged.
+
+All 44 bytes outside five two-byte global displacements agree, including
+the loop, local slot, two-word LongInt stores and empty conditional branch.
+All four references to the same backing span must share one rebase delta
+in the regression. The actual generated body and canonical backing/gate
+declarations pass (1.414s); the full build passes. Receipts:
+`.scratch/37de-proof.log`, `.scratch/37de-generated-test.log`,
+`.scratch/37de-build.log`. Reference hash is unchanged. Final global placement
+and application retention remain unverified.

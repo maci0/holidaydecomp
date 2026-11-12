@@ -1,4 +1,4 @@
-"""Check the complete hit gate and its rectangle/heap layout against native code."""
+"""Check complete build-menu helpers and their native field, heap and call bindings."""
 
 import shutil
 import tomllib
@@ -24,6 +24,8 @@ class BaufenHitTest(unittest.TestCase):
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_399A;", source.index("\nimplementation\n"))
         reset = source[start:source.index("\nend;", start) + 5]
+        start = source.index("procedure Proc3_37DE;", source.index("\nimplementation\n"))
+        state_reset = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_29F7", source.index("\nimplementation\n"))
         refresh = source[start:source.index("\nend;", start) + 5]
         cursors = []
@@ -40,17 +42,23 @@ class BaufenHitTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,ExtCtrls;\n" + types + form + body.splitlines()[0]
-            + "\nprocedure Proc3_399A;\n" + refresh.splitlines()[0]
+            + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\n" + refresh.splitlines()[0]
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure Proc3_16C8(var A0);\nvar ProbeObj:TBuildHit3;\n"
-            + "implementation\nuses GFX,MAP,WinProcs,WinTypes;\nprocedure Proc3_16C8(var A0);begin end;\n"
+            + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes;\nprocedure Proc3_16C8(var A0);begin end;\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
-            + body + "\n" + reset + "\n" + refresh + "\n" + "\n".join(cursors) + "\nend.\n")
+            + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
+            + "\n".join(cursors) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                        for name in ("B6054", "B6055", "W6056", "Pad7044")]
+                        for name in ("B6054", "B6055", "W6056", "Pad7044", "Pad1751")]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
+        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        start = data.index("  Pair005A:")
+        constant = data[start:data.index(");", start) + 2]
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constant
+                                          + "\nimplementation\nend.\n")
         (work / "GFX.PAS").write_text(
             "unit GFX;\n{$F+}\ninterface\n" + predicate.splitlines()[0]
             + "\nimplementation\n" + predicate + "\nend.\n")
@@ -59,7 +67,7 @@ class BaufenHitTest(unittest.TestCase):
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
                            "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
-                           "Proc3_3DAD(ProbeObj);\nend.\n")
+                           "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -153,3 +161,21 @@ class BaufenHitTest(unittest.TestCase):
                             imports.append((modules[module - 1].module, ordinal))
                         site = int.from_bytes(segment.data[site:site + 2], "little")
                 self.assertEqual(imports, [("USER", 17)])
+        native_state = original.segments[3].data[0x37DE:0x3814]
+        globals_ = [i for i in decompile.engine().disasm(native_state, 0)
+                    if i.disp >= 0x5B and "bp" not in i.op_str]
+        excluded = {j for i in globals_ for j in range(i.address + i.disp_offset,
+                                                      i.address + i.disp_offset + i.disp_size)}
+        self.assertEqual(len(excluded), 10)
+        state_matches = []
+        for function in decompile.discover(segment, []):
+            if function.size != len(native_state):
+                continue
+            actual = segment.data[function.offset:function.offset + function.size]
+            if all(a == b for i, (a, b) in enumerate(zip(actual, native_state)) if i not in excluded):
+                state_matches.append(actual)
+        self.assertEqual(len(state_matches), 1)
+        deltas = {(int.from_bytes(state_matches[0][i.address + i.disp_offset:
+                                                 i.address + i.disp_offset + i.disp_size], "little")
+                   - i.disp) & 0xFFFF for i in globals_[:4]}
+        self.assertEqual(len(deltas), 1)
