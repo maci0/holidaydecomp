@@ -544,3 +544,15 @@ Receipt `.scratch/formatter-callers.txt` was produced by walking native
 procedure bodies and the expanded internal segment-chain map under
 `uv run --frozen python -`. No 6:11A0 source or prototype was changed in this
 lane. Its caller bytes are evidence only; G04 owns that entry.
+
+## G05 correct indexed buffer reference passing (2026-11-12)
+
+**Candidate:** GFX `6:0B3D`, complete 57-byte / 21-instruction
+body. The native LES at BP+8 and six-byte far cleanup require a reference to the buffer pointer. The byte getter retains its unsigned index guard and FF sentinel; its callee reads the length byte through that same pointer reference.
+`uv run --frozen python tools/byte_match.py --target 6:0x0b3d
+--source .scratch/g05-0b3d.pas --tag g05-0b3d` measures 21/21
+instruction shapes, F1 1.00, 10/57 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0b3d-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/0b3d-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `ce4dcd9b8e32932e35503125d6901f14d95a380b2095da7d82d7a17bd32b6f04`.
+This is a candidate body, not raw linked equality.

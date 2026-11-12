@@ -4531,15 +4531,15 @@ end;""",
             'hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md',
         ),
         (
-            'function Proc6_0B3D(P: PPByte6; N: Byte): Byte;',
-            """function Proc6_0B3D(P: PPByte6; N: Byte): Byte;
+            'function Proc6_0B3D(var P: PByte6; N: Byte): Byte;',
+            """function Proc6_0B3D(var P: PByte6; N: Byte): Byte;
 begin
-  if (Proc6_0C01(P) >= N) and (N > 0) then
-    Proc6_0B3D := Ord(PChar(P^)[N])
+  if (Proc6_0C01(@P) >= N) and (N > 0) then
+    Proc6_0B3D := Ord(PChar(P)[N])
   else
     Proc6_0B3D := $FF;
 end;""",
-            'hand-written: the ranged deref (57 bytes, far retf 6, enter 2) -- P sits at bp+8 as the 4-byte far parameter and N at bp+6 read only as a byte; P is the same two-level PPByte6 the 0C01 getter takes, so the call reloads les di,[bp+8] then push es/push di exactly as the original does and the read dereferences P through es:[di] before adding the zero-extended N; the indexed PChar yields Char, so Ord() wraps it back to the Byte result with no instruction of its own; the gate is the recovered 0C01 result compared unsigned (cmp al,[bp+6]; jb) then N > 0 (cmp byte,[bp+6],0; jbe), both false arms landing on the $FF store at +0x2e; the lookup is two les in a row then add di, ax on the zero-extended N; Byte result through bp-1; only original caller is 0x0B76; hand-written this round',
+            'hand-written: native var buffer pointer and Byte index, getter bound through 0C01; strict full-body comparison excluding call operands in docs/findings.md',
         ),
         (
             'procedure Proc6_0B76(A0, A1, A2: Word);',
