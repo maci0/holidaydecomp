@@ -201,7 +201,7 @@ procedure Far164CP(A0: Pointer);
 procedure Far164C0;
 procedure Far764(A0: Pointer; A1: LongInt);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
-procedure Proc6_0263(Dest: PChar; Limit: LongInt; var Obj: TCell6);
+function Proc6_0263(Limit: LongInt; var Obj: TCell6): String;
 procedure Far15E7B(var A0, A1; A2: Word);
 procedure Far16E9(A0: string; A1: Char);
 procedure Far1716A(A0, A1: string; A2, A3: Word);
@@ -571,14 +571,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060263 }
-procedure Proc6_0263(Dest: PChar; Limit: LongInt; var Obj: TCell6);
+function Proc6_0263(Limit: LongInt; var Obj: TCell6): String;
 begin
   if (Obj.W6 - $7CC) * 12 + Obj.B5 > Limit then
-    Far15E7(
-      PChar(@PCell16Grid(Obj.Ptr)^[Integer(((Obj.B5 + $1D4BF - Limit) mod 12) + 1)]) - 16,
-      Dest, $FF)
+    Proc6_0263 := PStrings15_6(Obj.Ptr)^[((Obj.B5 + $1D4BF - Limit) mod 12) + 1]
   else
-    Far15E7(PChar(@PCell16Grid(Obj.Ptr)^[0]), Dest, $FF);
+    Proc6_0263 := PStrings15_6(Obj.Ptr)^[1];
 end;
 
 procedure Far15E7B(var A0, A1; A2: Word);

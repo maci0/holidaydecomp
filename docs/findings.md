@@ -1748,3 +1748,22 @@ all361 non-call bytes and resolved stock Refresh bodies. Full build and35
 focused checks pass (`.scratch/0300-build.txt`, `.scratch/0300-tests.txt`).
 No raw linked equality is claimed; callees owned by other lanes may still
 have unfinished bodies.
+
+## G05 calendar lookback hidden result repair (2026-11-13)
+
+GFX6:0263's existing explicit-destination procedure popped12 bytes, while
+the native140-byte body reads its hidden String buffer at BP+E and returns
+RETF8. GELD16B7 supplies that buffer before Limit120 and Self, then directly
+concatenates the result. A caller search finds no other reconstructed
+source calls. The declaration is now `function Proc6_0263(Limit: LongInt;
+var Obj: TCell6): String`; builtin assignment replaces the empty Far15E7
+copy helper. The twelve String[15] rows reuse the already evidenced calendar
+allocation. The fallback points at row1, matching the native base address.
+
+Native and candidate140 bytes/55 instructions;55 shapes agree, F1 1.00,
+69-byte prefix, zero exact occurrences. Complete strict comparison checks
+128/140 bytes excluding the three resolved compiler-helper call operands
+(`.scratch/0263-measure.txt`). Full build and35 focused checks pass
+(`.scratch/0263-build.txt`, `.scratch/0263-tests.txt`). The corrected hidden
+result and RETF8 remove a real caller stack mismatch; no raw-link match is
+claimed.

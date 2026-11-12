@@ -4213,17 +4213,15 @@ end;""",
             'hand-written: far stub for the original lcall target 33:0x15e7, the shortstring assignment helper (KNOWN_FRAMELESS, five stack words), reached from both string sites of Proc6_0263; callee identity per decode-support, .scratch/decode-6-0263.md section 6. FarXXXX names the TARGET OFFSET, not the segment word: the segment word 0x02e9 at both sites is a chain link, chain head 6:0x0014 with an atype-2 record of target 34, 1-based, so segment 33 SYSTEM. Both sites push exactly push es / push di / push es / push di / push 0xff, five stack words, which fixes the arity at Pointer, Pointer, Word. The stub body exists only so Proc6_0263 compiles; its own bytes are not claimed.',
         ),
         (
-            'procedure Proc6_0263(Dest: PChar; Limit: LongInt; var Obj: TCell6);',
-            """procedure Proc6_0263(Dest: PChar; Limit: LongInt; var Obj: TCell6);
+            'function Proc6_0263(Limit: LongInt; var Obj: TCell6): String;',
+            """function Proc6_0263(Limit: LongInt; var Obj: TCell6): String;
 begin
   if (Obj.W6 - $7CC) * 12 + Obj.B5 > Limit then
-    Far15E7(
-      PChar(@PCell16Grid(Obj.Ptr)^[Integer(((Obj.B5 + $1D4BF - Limit) mod 12) + 1)]) - 16,
-      Dest, $FF)
+    Proc6_0263 := PStrings15_6(Obj.Ptr)^[((Obj.B5 + $1D4BF - Limit) mod 12) + 1]
   else
-    Far15E7(PChar(@PCell16Grid(Obj.Ptr)^[0]), Dest, $FF);
+    Proc6_0263 := PStrings15_6(Obj.Ptr)^[1];
 end;""",
-            'hand-written: PARTIAL, not recovered - the string assign walker over a 16-byte record grid (140 bytes, push bp/mov bp,sp with no enter, far retf 8 in the original; decode .scratch/decode-6-0263.md, probe .scratch/seg6-0263-probe.pas). Three declared parameters, source order LTR: Dest at bp+0xE, ONE LongInt Limit over bp+0xA..bp+0xD (its low word read at bp+0xA and high word at bp+0xC, which is what proves it one LongInt rather than two Words - the body compares dx:ax against that pair with jg/jl then an unsigned jbe on the low word), and the var object pointer last at bp+6. var Obj, not a value PCell6: the original reads B5 at +5 and W6 at +6 off a single les with no reload between them, where a value parameter reloads (the 00EB rule). The helper read is mod 12, not div 12: after lcall 0x14e1 the original moves cx:bx into dx:ax, so the remainder comes back in cx:bx, and div 12 (quotient in dx:ax) omits both moves; decode-support resolves that callee as 33:0x14e1 _LDIV, frame-less, zero stack words, which DCC emits from the mod operator itself and so needs no declaration here; semantics agree, column = index mod 12 and byte offset = column * 16. SOURCE-FORM RESIDUAL: the borrowed destination at bp+0xE has no tested Pascal spelling that keeps retf 8 - four forms failed in the 2:0x2225 dossier, this is the same wall, fifth form untested - so naming it here makes DCC emit retf $c where the original has retf 8, the one differing byte at body+138 (0C against 08). Expected caller-side divergence: when 14:0x16B7 is recovered its argument list will disagree, because the original callee leaves the string pair on the stack for the next call and ours pops it. Clause (c) resolved: both lowerings are reproduced by one spelling, an array index on a pointer-to-grid followed by a PChar subtraction, PChar(@PCell16Grid(base)^[index]) - 16, which keeps the base in es:di (les di, es:[di], add di, ax, add di, then push es and push di) where PChar arithmetic over a Pointer field moved the value through ax:dx; the base-only arm uses ^[0] and reproduces its les / les / push es / push di as well. What remains is the borrowed-destination push at instructions 38-40 and 48-50, where the original does les di / push es / push di on the four bytes above this frame while a value parameter pushes its two words from memory: that is clause (a) at its documented place, not a new defect. Dest: Pointer and Dest: PChar compile byte-identically (probe 9), so the parameter type does not choose the push form. Probe evidence after the grid-index change: 38 of 53 instructions agreeing in shape, F1 0.89, common byte prefix 34 of 140, instructions 0..37 exact through the compare, the mod helper, the index and both pointer arms, against 32 of 54 at F1 0.73 before it and 11 of 87 at F1 0.126 on the first probe. The retf operand byte and the two lcall operand pairs remain. Classified partial, not recovered.',
+            'hand-written: native String-result ABI, bounded calendar String15 grid and compiler assignment; exact return8 and checked current caller evidence in docs/findings.md',
         ),
 
 
