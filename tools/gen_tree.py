@@ -3483,11 +3483,9 @@ end;""",
             'hand-written: native 5:0476; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
-            'procedure Proc5_05A3(A0: Word);',
-            """procedure Proc5_05A3;
-begin
-end;""",
-            'shape only: 264 instructions, 28 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'procedure Proc5_05A3(Bidder: Integer);',
+            "procedure Proc5_05A3(Bidder: Integer);\nvar Tables:TTableViews5 absolute DATAVAL.Data1600;\nNames:TPlayerNames5 absolute DATAVAL.Buf0902;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\nbegin\nif TAuktionsform(A.Form).Timer1.Enabled then Exit;\nA.H658C := A.B657C.Canvas.Handle;\nA.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, $154, $41, A.H658C, 0, 0, $00CC0020);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);\nif (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);\nend else begin\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[3]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 20, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 32, 128, 0, 1, A.Texts^[4] + ' ' + Names[Bidder]);\ncase A.Phase of\n1: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[5]);\n2: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[6]);\n3: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[7]);\nend;\nend;\nTAuktionsform(A.Form).knopfimage.Refresh;\nend;",
+            'hand-written: native 5:05A3; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_08AC(Selector,Amount:LongInt);',

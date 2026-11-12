@@ -281,8 +281,36 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000505a3 }
-procedure Proc5_05A3;
+procedure Proc5_05A3(Bidder: Integer);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+Names:TPlayerNames5 absolute DATAVAL.Buf0902;
+A: TAuctionState5 absolute MAP.Pad653E;
+R: TR7352 absolute MAP.Pad734E;
 begin
+if TAuktionsform(A.Form).Timer1.Enabled then Exit;
+A.H658C := A.B657C.Canvas.Handle;
+A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, $154, $41, A.H658C, 0, 0, $00CC0020);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
+if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);
+end else begin
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +
+  R.Currency^);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[3]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 20, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +
+  R.Currency^);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 32, 128, 0, 1, A.Texts^[4] + ' ' + Names[Bidder]);
+case A.Phase of
+1: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[5]);
+2: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[6]);
+3: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[7]);
+end;
+end;
+TAuktionsform(A.Form).knopfimage.Refresh;
 end;
 {$F+}
 
