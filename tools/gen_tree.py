@@ -5389,8 +5389,11 @@ end;""",
             'procedure Proc6_390E;',
             """procedure Proc6_390E;
 begin
+  Screen.Cursor := -13;
+  MAP.Proc22_52D4;
+  Screen.Cursor := crDefault;
 end;""",
-            'shape only: 15 instructions, 3 call(s), absolute address means it is not expressible',
+            'hand-written: native call order and operand identities verified; measurements in docs/findings.md',
         ),
         (
             'procedure Proc6_3932;',

@@ -122,7 +122,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:2CEB` | 149 | No strict NE callee identity for call at 6:2CF9 (`0x2d0c, 0x19c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:390E` | 36 | No strict NE callee identity for call at 6:3919 (`0x392e, 0x5dbe`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3974` | 398 | No strict NE callee identity for call at 6:397C (`0xffff, 0x24a0`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3C0F` | 18 | No strict NE callee identity for call at 6:3C18 (`0xffff, 0x3e6f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3C42` | 557 | No strict NE callee identity for call at 6:3C51 (`0x3c6a, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -716,4 +715,16 @@ instruction shapes, F1 1.00, 7/66 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3932-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/3932-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `20cef2556bcfa8de98ed88a2376b09aa1f31813369d827701eee8022e720193f`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore loading cursor transitions (2026-11-12)
+
+**Candidate:** GFX `6:390E`, complete 36-byte / 15-instruction
+body. The inspected 30:5DBE setter is expressed by Screen.Cursor around the bound MAP loading root. The source retains the native cursor number minus thirteen explicitly; the standard hourglass constant had a different value and failed the strict check.
+`uv run --frozen python tools/byte_match.py --target 6:0x390e
+--source .scratch/g05-390e.pas --tag g05-390e` measures 15/15
+instruction shapes, F1 1.00, 7/36 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/390e-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/390e-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `5674488ac9117a2c03b0bcfd6726f02a1e601755a4cde35a49b2dc6a39ac10ff`.
 This is a candidate body, not raw linked equality.
