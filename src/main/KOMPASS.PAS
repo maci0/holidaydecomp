@@ -27,7 +27,8 @@ type
   PTextNames7 = ^TTextNames7;
   TEntry7 = packed record
     W0, W2, W4: Integer;
-    Pad6: array[0..32] of Byte;
+    Text: string[30];
+    B25, B26: ShortInt;
     B27, B28: Byte;
     W29: Integer;
   end;
@@ -46,7 +47,8 @@ type
     WidthRef, HeightRef: PInteger7;
     Pad191: array[0..11] of Byte;
     StoredHeight, StoredWidth: Integer;
-    Pad1A1: array[0..64] of Byte;
+    Pad1A1: array[0..28] of Byte;
+    Bitmaps: array[0..8] of Graphics.TBitmap;
     L1E2: LongInt;
     B1E6: Byte;
     procedure SetFlag;
@@ -254,7 +256,7 @@ type
 
 implementation
 
-uses DATEN, DATWIN, GFX, HAUS, SCHLUSS, SEG15, MENU, SOUND, MAP, SEG24;
+uses DATEN, DATWIN, GFX, HAUS, SCHLUSS, SEG15, MENU, SOUND, MAP, SEG24, WinProcs, WinTypes;
 
 procedure Far22C6(var A0);
 begin
@@ -278,8 +280,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0007098d }
-procedure Proc7_098D;
+procedure Proc7_098D(A0: ShortInt; var A1: TObj7);
+var
+  DestDC, SourceDC: HDC;
 begin
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[A0] do
+  begin
+    DestDC := A1.Image.Canvas.Handle;
+    SourceDC := A1.Bitmaps[B25].Canvas.Handle;
+    WinProcs.BitBlt(DestDC, W0, W29, W2, W4, SourceDC, 0, 0, SRCCOPY);
+    Proc6_23D3(Pointer(A1.Image), 9, W0, W29 + 2, W2, 0, 1, Text);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00070a44 }

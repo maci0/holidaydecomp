@@ -803,3 +803,28 @@ complete native-shaped 51-byte 1EE0 body outside its explicit address operands.
 Whole build succeeds and differs; all 55 focused/native checks pass. Next:
 recover 098D/0A44; replace the popup adapter when its owner fixes the prototype.
 No linked or stored EXACT claim is made.
+
+## 2026-11-12: compass entry renderer 7:098D
+
+**Reproduced (isolated masked body):** native 7:0x098D, complete 183 bytes,
+same reference hash/profile. A signed entry index selects the shared 43-byte
+row. Its +6 region is viewed as string[30], followed by signed bitmap indices
++25/+26, preserving flags +27/+28 and top +29. TObj7's existing opaque region
+now exposes nine Graphics.TBitmap pointers at +1BE..+1DE, with the prior
++1E2/+1E6 fields unchanged. These are code-derived views, not new allocations
+or initialized VMT claims. Dest/source HDC locals and the row with temporary
+preserve frame 8. Copy the selected +25 bitmap at row bounds with SRCCOPY,
+then draw its text at left/top+2 through 6:23D3. That callee's string-copy
+prologue, stack-parameter accesses and retf 20 confirm the existing declaration.
+
+`.scratch/renderers-probe` measures 66/66 shapes, F1 1.00, 183 bytes,
+no raw occurrence. `.scratch/check-renderers.py` checks all caller bytes
+outside the row pointer and six calls, follows both complete 45-byte
+TCanvas.GetHandle controls outside their direct call operands, and verifies
+the BitBlt import as GDI ordinal 34. The other getter controls (27:0E60,
+247 bytes; 28:56AC, 143) retain explicit VMT/code-literal binding differences;
+in particular 56CD's 4D2B and callback offsets 3DBE/554B are not silently
+masked into a full-provider claim. Their segment/owner cannot be inferred
+from those literal values alone. Whole build succeeds and differs; all 55
+focused/native checks pass. Next: recover the pressed renderer 0A44 and
+resolve those remaining getter operands; no stored or linked EXACT claim.
