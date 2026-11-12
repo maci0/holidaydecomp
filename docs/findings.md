@@ -195,3 +195,7 @@ The retained candidate is 76 bytes/28 instructions against native 73/27, shape F
 ### Score close forwarder, 8:0x1BA5
 
 The complete native 29-byte body forwards the global 6EE0 receiver to 8:1B5C, then 8:310A, preserving its unused four-byte argument footprint. Both callees have now been recovered; the hide callee retains its documented extra reload. An actual-source temporary root `.scratch/source-1BA5-guard/PROBE.EXE` agrees in all 17 bytes outside the two calls and two global operands, including register-form pointer pushes and retf 4. Main-tree build and 49 focused tests pass. No linked placement or raw-byte verdict is claimed.
+
+### Score close forwarder, 8:0x1BC2
+
+The complete native 29-byte body forwards the global 6EE0 receiver to 8:1B5C, then 8:310A, preserving its unused four-byte argument footprint. Both callees have now been recovered; the hide callee retains its documented extra reload. An actual-source temporary root `.scratch/source-1BC2-guard/PROBE.EXE` agrees in all 17 bytes outside the two calls and two global operands, including register-form pointer pushes and retf 4. Main-tree build and 49 focused tests pass. No linked placement or raw-byte verdict is claimed.

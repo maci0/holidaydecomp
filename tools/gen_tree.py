@@ -6352,6 +6352,8 @@ end;""",
             'procedure Proc8_1BC2(A0, A1: Word);',
             """procedure Proc8_1BC2;
 begin
+  Proc8_1B5C(PBlk8(@PByte8(G6EE0)^));
+  Proc8_310A(PBlk8(@PByte8(G6EE0)^));
 end;""",
             'shape only: 12 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
