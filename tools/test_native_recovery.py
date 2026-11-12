@@ -151,3 +151,33 @@ class NativeRecoveryTest(unittest.TestCase):
                 pattern = b''.join((b'.' if byte in call_operands else re.escape(bytes([value])) for byte, value in enumerate(native)))
                 matches = [(segment.index, match.start()) for segment in rebuilt.segments for match in re.finditer(pattern, segment.data, re.DOTALL)]
                 self.assertEqual(len(matches), 1, matches)
+
+    def test_background_input_timer_transitions(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        setter_targets = set()
+        for method, offset in (("FormKeyDown", 0x3938),):
+            with self.subTest(method=method):
+                methods = [(section, at) for section in rebuilt.segments
+                           for name, at in decompile.published_methods(section, "THintergrund")
+                           if name == method]
+                self.assertEqual(len(methods), 1)
+                section, at = methods[0]
+                reference = native.segments[0].at(offset, 127)
+                body = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in body), 127)
+                calls = [ins for ins in body if ins.mnemonic == "lcall"]
+                operands = {byte for ins in calls for byte in range(ins.address + 1, ins.address + 5)}
+                actual = section.at(at, 127)
+                self.assertEqual(bytes(v for i, v in enumerate(reference) if i not in operands),
+                                 bytes(v for i, v in enumerate(actual) if i not in operands))
+                for call in calls:
+                    target = targets.get((section.index, at + call.address))
+                    self.assertIsNotNone(target)
+                    setter_targets.add(target)
+                    original_setter = native.segments[27].at(0x125E, 33)
+                    actual_setter = rebuilt.segments[target[0]].at(target[1], 33)
+                    self.assertEqual(original_setter[:25] + original_setter[29:],
+                                     actual_setter[:25] + actual_setter[29:])
+        self.assertEqual(len(setter_targets), 1)
