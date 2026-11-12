@@ -1146,3 +1146,28 @@ native switches. Receipts: `.scratch/36ce-identity.json`,
 `.scratch/36ce-build.log`. No stored verdict or live press behavior
 claimed. Rectangle contents and raw-link placement remain unverified.
 Next: wire the native mouse-button callback to these recovered helpers.
+
+## 2026-11-13: bind the timer-disable wrapper to its real callee
+
+**Reproduced candidate repair:** `DATWIN.Proc4_24A0`, native
+`4:0x24A0`, 23 bytes; reference/profile as above. Its old body matched
+the call shape but targeted an empty local Far123D placeholder. The
+complete native callee 27:123D is the already established 33-byte
+TTimer.Enabled setter. The main form's AnimationsTimer field is at
++$190, independently confirmed by RTTI field order and 4:283B's setter.
+Source now uses that existing component directly with Enabled=False.
+No storage, receiver or library stand-in is introduced.
+
+`uv run --frozen rebrew build delphi
+.scratch/timer-wrappers/PROGRAM.DPR
+--output .scratch/timer-wrappers/PROGRAM.EXE
+--map .scratch/timer-wrappers/PROGRAM.MAP
+--work-dir .scratch/timer-wrappers/dcc-work --dcc-args='-$S-'`:
+23B, 10/10 shapes, F1 1.00, 17/23 raw bytes; only DS and the real
+library-call operand differ. The complete setter agrees outside its
+one direct-call operand, whose 107-byte timer-update body was reviewed
+in the earlier timer record. Locked full build and 51 existing
+recovered-form tests pass. Receipt:
+`.scratch/timer-wrappers-identity.json`, `.scratch/24a0-build.log`.
+No stored verdict or live timer-state agreement claimed. Next: fix its
+enable counterpart and remove the now-unneeded local placeholder.

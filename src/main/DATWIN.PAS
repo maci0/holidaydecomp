@@ -749,7 +749,7 @@ end;
 { ADDRESS: MAIN 0x000424a0 }
 procedure Proc4_24A0;
 begin
-  Far123D(0, PObj18C(PTRec6532(P6532)^.F190)^);
+  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := False;
 end;
 
 { ADDRESS: MAIN 0x000424b7 }

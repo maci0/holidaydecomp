@@ -286,3 +286,7 @@ Recovered Proc4_34CA's inclusive rectangle copy through actual bitmap/image canv
 ## 2026-11-13 - ending press bitmap dispatch
 
 Recovered Proc4_36CE with the original source bitmap choices, inclusive copy, zero source coordinates and two pressed-text rows. The byte/Pointer interface and native 1/4/6 caller contract are explicit; no fallback or storage is invented. Probe: 111/111 shapes, 217/271 raw bytes, only address differences. Locked build and 51 existing recovered-form tests pass. Live presses/data contents remain unverified.
+
+## 2026-11-13 - timer-disable callee repair
+
+Replaced Proc4_24A0's empty local callee with the proven TTimer.Enabled=False property on the existing main-form component. Probe: 10/10 shapes, 17/23 raw bytes, only DS/real-call differences; complete setter identity checked. Locked build and 51 existing recovered-form tests pass. Live timer behavior remains unverified.

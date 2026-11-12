@@ -3219,9 +3219,9 @@ end;""",
             'procedure Proc4_24A0;',
             """procedure Proc4_24A0;
 begin
-  Far123D(0, PObj18C(PTRec6532(P6532)^.F190)^);
+  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := False;
 end;""",
-            'hand-written: the Far123D forwarder with literal zero (10 instructions, FAR push-bp frame, retf with no argument pop, round 45 decode): push 0, then the probe-proven deref-into-var chain - les di,[0x6532]; les di, es:[di+0x190]; push es; push di - then the library call. Source shape Far123D(0, PObj18C(PTRec6532(P6532)^.F190)^) copies the START.PAS idiom PThing412F(P6456A(P6456)^.Ptr184)^: cast the untyped Pointer to a record, take the far field, cast to a pointer type, deref, so the address pushed is the field value. Target offset 0x123D resolves to segment 27, a library segment holding the only entry there (decompile.call_targets over atype-2 fixups and the prologue rule), so DATWIN declares its own Far123D stub with an untyped var formal, the Far22C6 pattern three units already carry; START.PAS declared the same stub first for its own call site, cited under the 0x1485 single-unit offset acceptance',
+            'candidate: native 4:24A0 disables the main form timer through proven 27:123D TTimer.Enabled, replacing the old empty Far123D placeholder; 23-byte/10-instruction probe agrees outside DS and real library-call operands; no stored verdict',
         ),
         (
             'procedure Proc4_24B7;',
