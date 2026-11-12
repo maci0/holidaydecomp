@@ -4,8 +4,8 @@ unit AUKTION;
   own  unit (docs/tree.md).
   Evidence: form TAuktionsform (6 components), form TSabowin (1 components).
   `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+  from RTTI and form streams. Known close-handler bodies are recovered;
+  other method bodies remain stubs. }
 {$F+}
 interface
 
@@ -493,7 +493,11 @@ end;
 
 { ADDRESS: MAIN 0x000535ee }
 procedure TSabowin.FormHide;
+var C5: TStateC5 absolute MAP.Pad65C0;
 begin
+  SOUND.Proc20_30B6($E);
+  C5.B65C4.Free;
+  C5.B65CC.Free;
 end;
 
 { ADDRESS: MAIN 0x00052d67 }

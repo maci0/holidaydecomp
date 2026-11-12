@@ -137,7 +137,7 @@ The nine existing no-ops are `5:0x3e3a`, `5:0x3e41`, `24:0x00b3`, `24:0x0116`, `
 
 For indirect-dispatch rows, the existing object model inserts an implicit Self argument; the native code pushes only the explicit arguments, loads a near table pointer from record +9, then calls its slot. The next action is to establish the table entry type and complete receiver extent without that extra argument. For direct-call rows, resolve the indicated call using NE fixups and bind its actual Pascal signature/provider before emitting it; the on-disk selector is a relocation-chain artifact, not provider identity. A known field offset alone does not establish allocation ownership.
 
-| Native identity | Bytes | Concrete blocker and next evidence |
+| Native identity | Bytes | Initial analysis question |
 | --- | ---: | --- |
 | `5:0x01d4` | 77 | resolve `lcall 0x638, 0x1517`. Confirm callee signature and operand ownership. |
 | `5:0x0221` | 597 | Bind DS storage 0x6590, 0x6594, 0x6544; resolve `lcall 0x238, 0x56ac` and 21 other call sites. Confirm callee signature and operand ownership. |
@@ -426,10 +426,27 @@ smart-linked away in a view-only probe: 57 emitted bytes are exactly the
 15-byte flag setter plus 42-byte enable body. No duplicate native body is emitted.
 This limit must be revisited before any construction of that support type.
 
-`.scratch/g04-object/measure-forwarders.py` and the linked map/probe source
+`.scratch/g04-object-abstract/concrete-results.json` and the same-invocation map/probe source
 record the complete comparison; `.scratch/seg24-object-probe.md` records all
 commands and layouts. The only excluded bytes are the direct flag-call operand;
 no field, indirect-call slot, stack argument, branch displacement or return byte
 is masked. A control changing flag offset +8 to +9 fails the same comparison.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
 No raw or main-link equality is claimed. Same reference hash as prior receipts.
+
+### Sabotage window bitmap disposal, 5:35ee
+
+**Candidate, measured:** the actual published `TSabowin.FormHide` now calls
+sound command $0e and frees the TBitmap references at DS:65c4 and DS:65cc.
+Their constructors at 5:34f7/3535, stored AX:DX words, Canvas readers in
+33d0/2c62 and this native destructor chain independently fix object type and
+four-byte extents. The local C5 alias uses existing MAP.Pad65C0 storage;
+TObject.Free is the inspected 33:20c4 nil-guard/destructor dispatch, not FreeMem.
+Unused Sender and Self retain the existing event ABI and retf8.
+
+Isolated `.scratch/auction-35ee-r4.log`: complete 36-byte bodies, 14/14
+normalized instructions, raw prefix 6/36. `.scratch/auction-check-probes.py`
+confirms every byte outside direct call operands and named DS displacements;
+no fields/branches/cleanup are excluded. Main build and fifteen patch-generator
+tests pass; metadata marks the published handler as candidate. No raw equality
+or complete-gameplay claim. Same reference hash as preceding receipts.
