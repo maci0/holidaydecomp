@@ -1124,3 +1124,24 @@ two-byte high-byte clears for the legacy Word arguments. The frame stays
 empty and charge order, signed comparisons and flag offset agree. Whole
 build succeeds and differs; all 56 focused/native checks pass. Next: correct
 the shared getter/actor declarations at integration. No EXACT claim.
+
+## 2026-11-13: construction terrain and neighborhood gates 21:11F7
+
+Native 21:0x11F7 (114 bytes, same reference hash/profile) starts true, rejects
+choice 10 when the coordinate lookup is below 180, and rejects rule tags 11/9
+when the nested neighborhood scan returns true. The parent's +4 static link
+reaches its outer frame, whose +8 actor and -5 kind are distinct from the
+parent's +8/+6 coordinate words. Explicit SS views preserve these slots.
+Complete 6:180D (80 bytes) confirms a bounded byte lookup on a half-resolution
+126-column grid. Complete 21:1098 (351 bytes) confirms a Boolean conflict scan
+with a single static-link word and ret 2. Its otherwise-empty declaration is
+made to consume that word; its body remains pending. A short caller bridge
+pushes the current BP and saves AL in the unused byte of the existing frame.
+`.scratch/11f7-probe` measures 175 versus 114 bytes, 66/38 instructions,
+F1 0.50, no raw occurrence. `.scratch/check11f7.py` verifies all 38 native
+instructions and branch targets after three explicit SS frame bridges, an
+equivalent folded byte comparison and a five-byte result bridge. Frame size
+stays two. In particular, a true conflict result rejects placement. Whole
+build succeeds and differs; all 56 focused/native checks pass. Next: recover
+1098 and restore lexical nesting as the enclosing bodies become available.
+No linked or stored EXACT claim.

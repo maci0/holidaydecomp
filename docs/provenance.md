@@ -269,3 +269,13 @@ non-address agreement. Verified the enumeration literal and DOS search
 providers; signed 16-bit drag bounds and linked min/max/setter controls now
 have a native regression. Builds succeed and all 56 focused/native checks
 pass. Whole images and global placement remain unequal.
+
+## 2026-11-13 - recover nearby effects and construction predicates
+
+Recovered sound-event placement (178 versus 168 bytes), construction choice
+cost checking (112 versus 96), borrowing/repayment (139 versus 126) and terrain
+and neighborhood gates (175 versus 114). Full isolated instruction/branch
+checks account for shared-result, pure-getter and static-frame gaps. Existing
+MAP storage is reused for pointer, charge and flag views. Builds and all 56
+focused/native checks pass; the neighborhood scan body remains pending and
+whole images still differ.

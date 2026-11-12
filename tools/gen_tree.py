@@ -15095,15 +15095,56 @@ end;""",
         ),
         (
             'procedure Proc21_1098(A0: Word);',
-            """procedure Proc21_1098;
+            """procedure Proc21_1098(A0: Word);
 begin
 end;""",
             'shape only: 117 instructions, 2 call(s), caller frame means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc21_11F7(A0: Word);',
-            """procedure Proc21_11F7;
+            'function Proc21_11F7(ParentFrame: Word): Boolean;',
+            """function Proc21_11F7(ParentFrame: Word): Boolean;
+type
+  TCheckFrame21 = packed record
+    SavedBP, ReturnOffset, OuterFrame: Word;
+    Y, X: Integer;
+  end;
+  PCheckFrame21 = ^TCheckFrame21;
+  TActorFrame21 = packed record
+    Pad0: array[0..7] of Byte;
+    Actor: Byte;
+  end;
+  PActorFrame21 = ^TActorFrame21;
+  PKind21 = ^Byte;
+  TRule21 = packed record
+    Pad0: array[0..9] of Byte;
+    Tag: Integer;
+    PadC: array[0..7] of Byte;
+  end;
+  TRules21 = array[0..255] of TRule21;
+  PRules21 = ^TRules21;
+var
+  Nearby: Boolean;
 begin
+  Proc21_11F7 := True;
+  if PByte21(G70CE)^[PActorFrame21(Ptr(SSeg,
+    PCheckFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame))^.Actor] = 10 then
+    if Proc6_180D(PCheckFrame21(Ptr(SSeg, ParentFrame))^.X,
+      PCheckFrame21(Ptr(SSeg, ParentFrame))^.Y) < 180 then
+      Proc21_11F7 := False;
+  case PRules21(G7372)^[PKind21(Ptr(SSeg,
+    PCheckFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame - 5))^].Tag of
+    11, 9:
+      begin
+        { shortcut: forward this static frame until both helpers regain their enclosing lexical scope. }
+        asm
+          push bp
+          call Proc21_1098
+          mov Nearby, al
+        end;
+        if Nearby then
+          Proc21_11F7 := False;
+      end;
+  end;
 end;""",
             'shape only: 38 instructions, 2 call(s), caller frame means it is not expressible, pops 1 word(s), near',
         ),
