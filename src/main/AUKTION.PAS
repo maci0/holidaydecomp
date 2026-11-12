@@ -330,7 +330,96 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000508e7 }
 procedure Proc5_08E7;
+var A: TAuctionState5 absolute MAP.Pad653E;
+DateValue: LongInt;
+DateWords:TWordPair5 absolute DateValue;
+Long5530:LongInt absolute MAP.W5530;
+Record6536: PRecord6536 absolute MAP.Pad6536;
 begin
+DateValue := -A.Amounts[0];
+SEG15.Proc15_01E7(DateWords[1],DateWords[0],Byte(A.Bidder));
+if A.Bidder = 1 then begin
+ GELD.Proc14_1419($67,-A.Amounts[0],@GELD.PFar14L(MAP.G6F04)^);
+ GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+end;
+DateValue := Long5530;
+case A.Selector of
+7: begin
+ HAUS.Proc9_0A54(37,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(113, Byte(A.Bidder));
+end;
+85: begin
+ HAUS.Proc9_0A54(86,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(121, Byte(A.Bidder));
+end;
+10: begin
+ HAUS.Proc9_0A54(11,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(30, Byte(A.Bidder));
+end;
+1: begin
+ HAUS.Proc9_0A54(2,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(29, Byte(A.Bidder));
+end;
+6: begin
+ HAUS.Proc9_0A54(39,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+end;
+8: begin
+ HAUS.Proc9_0A54(40,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(111, Byte(A.Bidder));
+end;
+13: begin
+ HAUS.Proc9_0A54(14,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(60, Byte(A.Bidder));
+end;
+16: begin
+ HAUS.Proc9_0A54(17,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(35, Byte(A.Bidder));
+end;
+21: begin
+ HAUS.Proc9_0A54(41,Record6536^.W200,A.Bidder,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,
+  Record6536^.W206,Record6536^.W204,1);
+ SOUND.Proc20_03CA(Record6536^.W206,Record6536^.W204,Byte(A.Bidder));
+ SEG15.Proc15_01E7(PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],Byte(Record6536^.W200));
+end;
+22: begin
+ HAUS.Proc9_0A54(42,Record6536^.W234,A.Bidder,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,
+  DateWords[1],DateWords[0],0);
+ SOUND.Proc20_0346(Byte(Record6536^.W234),Byte(A.Bidder));
+end;
+60: begin
+ HAUS.Proc9_0A54(61,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(110, Byte(A.Bidder));
+end;
+51: begin
+ HAUS.Proc9_0A54(52,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(108, Byte(A.Bidder));
+end;
+19: begin
+ HAUS.Proc9_0A54(20,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(37, Byte(A.Bidder));
+end;
+57: begin
+ HAUS.Proc9_0A54(58,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(126, Byte(A.Bidder));
+end;
+54: begin
+ HAUS.Proc9_0A54(55,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
+  DateWords[0],0);
+SOUND.Proc20_0691(125, Byte(A.Bidder));
+end;
+end;
 end;
 {$F+}
 
