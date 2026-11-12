@@ -992,3 +992,30 @@ AL spill/reload, and the lookup's absence of heap writes/calls. The eight-byte
 frame remains. This is semantic/ABI recovery, not full masked byte equality.
 Whole build succeeds and differs; all 55 focused/native checks and lint pass.
 Next: recover footer formatting and its hidden result buffers; no EXACT claim.
+
+## 2026-11-13: infobox group footer rendering 7:0C00
+
+**Behavioral recovery with measured ABI gap:** native 7:0x0C00, 314 bytes,
+same reference hash/profile. Group 1 formats selected-record LongInt +12
+ divided by four; group 2 formats (+16 * 100 div 30) divided by the signed
+rule word +6. Both append a space and text block 5 and draw at the layout's
+footer coordinates. Packed variant locals preserve the 264-byte native frame
+and the two lifetime-overlapped string buffers.
+
+Complete formatters 6:11A0 (570 bytes) and 6:13DA (62 bytes) take a LongInt
+and a hidden far string-result destination, returning with retf 4. Their
+shared procedure declarations discard that destination. Explicit caller
+bridges supply it and remove its remaining four stack bytes. Both callees
+only write the destination, allowing its first four bytes to hold the input
+before the call. No callee or other owning unit is changed. In-place Insert
+appends preserve bounded short-string behavior without an extra 256-byte
+temporary; they do not reproduce native concatenation code.
+
+`.scratch/0c00-probe` measures 441 versus 314 bytes, 153/106 instructions,
+F1 0.5637, no raw occurrence. `.scratch/check0c00.py` checks frame and buffer
+slots, hidden-result stack setup/cleanup, signed arithmetic, bounded append
+setup and formatter output-only accesses. This is not masked byte equality.
+Whole build succeeds and differs; all 55 focused/native checks pass. A global
+shape search of the full linked image selects an unrelated 186-byte routine,
+so its score is not attributed to this footer. Next: repair shared formatter
+signatures at integration and reduce the 127-byte isolated gap. No EXACT claim.

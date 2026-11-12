@@ -366,8 +366,80 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
-procedure Proc7_0C00;
+procedure Proc7_0C00(A0: ShortInt; var A1: TObj7);
+type
+  TBuilding7 = packed record
+    Kind: Byte;
+    Pad1: array[0..16] of Byte;
+    L12, L16: LongInt;
+  end;
+  PBuilding7 = ^TBuilding7;
+  TFooterView7 = packed record
+    Pad: array[0..$1B5] of Byte;
+    Data: PBuilding7;
+  end;
+  TValue7 = packed record
+    case Byte of
+      0: (Text: string[255]);
+      1: (Value: LongInt);
+      2: (Lo, Hi: Word);
+  end;
+  TFooterFrame7 = packed record
+    case Byte of
+      0: (Unused: array[0..3] of Byte; A: TValue7; Row: ^TLayout7);
+      1: (B: TValue7; Selected: PBuilding7; RowB: ^TLayout7);
+  end;
+  TRuleFooter7 = packed record
+    Pad0: array[0..5] of Byte;
+    W6: Integer;
+    Pad8: array[0..11] of Byte;
+  end;
+  TRulesFooter7 = array[0..0] of TRuleFooter7;
+  PRulesFooter7 = ^TRulesFooter7;
+  TTextBlocks7 = array[0..5] of string[255];
+  PTextBlocks7 = ^TTextBlocks7;
+var
+  Frame: TFooterFrame7;
+  View: TFooterView7 absolute A1;
 begin
+  Frame.Row := @PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0];
+  if A0 = 1 then
+  begin
+    Frame.A.Value := View.Data^.L12 div 4;
+    { shortcut: supply the hidden string result until the shared formatter declaration returns string. }
+    asm
+      lea di, Frame.A.Text
+      push ss
+      push di
+    end;
+    Proc6_11A0(Frame.A.Hi, Frame.A.Lo);
+    asm
+      add sp, 4
+    end;
+    Insert(' ', Frame.A.Text, Length(Frame.A.Text) + 1);
+    Insert(PTextBlocks7(PPointer7(@MAP.Pad734E[0])^)^[5], Frame.A.Text, Length(Frame.A.Text) + 1);
+    Proc6_23D3(Pointer(A1.Image), 9, Frame.Row^.W3D, A1.StoredHeight, Frame.Row^.W3F,
+      0, 1, Frame.A.Text);
+  end
+  else if A0 = 2 then
+  begin
+    Frame.Selected := View.Data;
+    Frame.B.Value := (Frame.Selected^.L16 * 100 div 30) div
+      PRulesFooter7(G7372)^[Frame.Selected^.Kind].W6;
+    asm
+      lea di, Frame.B.Text
+      push ss
+      push di
+    end;
+    Proc6_13DA(Frame.B.Hi, Frame.B.Lo);
+    asm
+      add sp, 4
+    end;
+    Insert(' ', Frame.B.Text, Length(Frame.B.Text) + 1);
+    Insert(PTextBlocks7(PPointer7(@MAP.Pad734E[0])^)^[5], Frame.B.Text, Length(Frame.B.Text) + 1);
+    Proc6_23D3(Pointer(A1.Image), 9, Frame.RowB^.W3D, A1.StoredHeight, Frame.RowB^.W3F,
+      0, 1, Frame.B.Text);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00070d3a }

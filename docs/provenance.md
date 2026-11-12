@@ -251,3 +251,12 @@ both published mouse callbacks into their actual drawing callees and Refresh.
 Verified the complete MaxLong control after signed-width accumulation. Builds
 and all 55 focused/native checks pass; unresolved mask extents and shared
 callee declarations are recorded explicitly, without raw whole-link claims.
+
+## 2026-11-13 - recover infobox descriptor captions
+
+Recovered descriptor selection (479 versus 476 bytes), group header rendering
+(189 versus 190) and footer rendering (441 versus 314). Native callees establish
+pointer returns, byte lookup results and hidden string-result destinations;
+small caller bridges retain those contracts within this lane. Shared declaration
+and concatenation gaps remain explicit. Isolated assembly checks, whole builds
+and all 55 focused/native checks pass; whole images remain unequal.
