@@ -101,7 +101,6 @@ no independently bound native body and must not acquire an invented identity.
 
 | Native identity | Extent | Unresolved operand / next evidence |
 | --- | ---: | --- |
-| `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
@@ -1112,4 +1111,16 @@ instruction shapes, F1 1.00, 14/461 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1178-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1178-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `f62a0c3dc706e408778e34d97acb36f5307935b95dc88c9e622c6b014ed2e827`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore terrain scaling and refresh (2026-11-13)
+
+**Candidate:** GFX `6:185D`, complete 652-byte / 248-instruction
+body. The 126-byte grid stride reuses MAP.G5524. LongInt loop counters, signed division, Manhattan distance, percentage scaling and inclusive 2..255 clamps preserve every native arithmetic byte. The inspected RTL helpers are the standard signed long multiplication and division routines; UEBERMAP 23:15C4 confirms four Words and one pointer, RETF 12. The unused LongInt local preserves the original 36-byte frame, and the far version refreshes the clipped full-coordinate rectangle.
+`uv run --frozen python tools/byte_match.py --target 6:0x185d
+--source .scratch/g05-185d.pas --tag g05-185d` measures 248/248
+instruction shapes, F1 1.00, 70/652 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/185d-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/185d-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `26f593de48a4d280259f287f912b6ae5c82053682bc1ae4434648850395ba71b`.
 This is a candidate body, not raw linked equality.
