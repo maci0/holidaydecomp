@@ -151,12 +151,14 @@ type
     procedure Slot0C(C:Pointer); virtual;
     procedure Slot10(C:Pointer;var Back:TBitmap); virtual;
     procedure Slot14(C:Pointer); virtual;
+    procedure Slot18(C:Pointer;var Back:TBitmap); virtual;
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
     procedure CallBaseSlot10(C:Pointer;var Back:TBitmap);
     procedure CallBaseSlot14(C:Pointer);
+    procedure CallBaseSlot18(C:Pointer;var Back:TBitmap);
   end;
   PTControl24StaticBridge = ^TControl24StaticBridge;
   T74CA = class
@@ -191,7 +193,6 @@ procedure Proc24_003E(A0, A1, A2: Word);
 procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(var R: TRectState24);
 procedure Proc24_0116(C: Pointer; var R);
-procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
 procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
 procedure Proc24_01DC(A0: Pointer; var A1);
 procedure Proc24_02A2(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
@@ -241,6 +242,19 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TControl24StaticBridge.CallBaseSlot18(C:Pointer;var Back:TBitmap);
+begin
+  inherited Slot18(C,Back);
+end;
+
+{ ADDRESS: MAIN 0x0018011d }
+procedure TControl24.Slot18(C:Pointer;var Back:TBitmap);
+var Dest,Src:Word;
+begin
+ Dest:=TImage(C).Canvas.Handle;Src:=Back.Canvas.Handle;
+ WinProcs.BitBlt(Dest,Top,Left,Height,Width,Src,Top,Left,$00CC0020);
+end;
 
 procedure TControl24StaticBridge.CallBaseSlot14(C:Pointer);
 begin
@@ -325,9 +339,9 @@ begin
 end;
 
 procedure TNative24View.Slot18(C: Pointer; var Back: TBitmap);
-var R: TRectState24 absolute Self;
+var Receiver: TControl24StaticBridge absolute Self;
 begin
-  Proc24_011D(C, Back, R);
+  Receiver.CallBaseSlot18(C,Back);
 end;
 
 function T74CA.M6F58: Byte;
@@ -485,16 +499,6 @@ procedure Proc24_0116(C: Pointer; var R);
 var Receiver: TControl24StaticBridge absolute R;
 begin
   Receiver.CallBaseSlot14(C);
-end;
-
-{ ADDRESS: MAIN 0x0018011d }
-procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
-var Dest, Src: Word;
-begin
-  Dest := TImage(A0).Canvas.Handle;
-  Src := A1.Canvas.Handle;
-  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Height, R.Width,
-    Src, R.Top, R.Left, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00180181 }
