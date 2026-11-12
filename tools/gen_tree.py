@@ -9613,9 +9613,12 @@ end;""",
             'hand-written: shape F1 1.00 11/11 retf4 20/30 prefix per byte_match probe t1, DataVal.Pair0096 long view per Proc0_1EA0 PLong11 precedent, receiver LongInt at +0x2C carved from TRecP.P24, zero raw-exact claim',
         ),
         (
-            'procedure Proc12_0637(A0, A1: Word);',
-            """procedure Proc12_0637;
+            'procedure Proc12_0637(var A0: TRecP);',
+            """procedure Proc12_0637(var A0: TRecP);
 begin
+  Pair0060[5] := A0.B10F;
+  if A0.B10F = 0 then
+    PadData1200_00CA[$72] := 1;
 end;""",
             'shape only: 10 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

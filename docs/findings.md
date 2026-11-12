@@ -621,3 +621,21 @@ store, and RETF 4. The BSS views allocate no storage and make no claim about the
 receiver's original subclass beyond the evidenced TControl operations. The
 locked full build and native call/flag-contract regression passed. This is an
 ABI/behavior candidate, not a byte match or end-to-end high-score recovery.
+
+## 2026-11-12: OPTION conditional Byte update at 12:0637
+
+Recovered the receiver+$10f Byte copy to logical DS $0065 and the conditional
+write of 1 to DS $133c when that receiver Byte is zero. The logical container
+identities are Pair0060[5] and PadData1200_00CA[$72] ($12ca+$72=$133c); both
+widths and the branch are read from code, not inferred from encoded DGROUP
+contents. DATEN 2:0f96 independently writes zero to $1334,$133c,$133e as Bytes.
+No original meaning is assigned to the $133c flag.
+
+`tools/byte_match.py --target 12:0x0637 --source .scratch/g08-0637.pas
+--tag g08-0637` measured 10/10 instruction shapes, a 12/31-byte raw prefix
+and zero exact occurrences. The probe replaces only the two data containers
+with local arrays and retains the same receiver record view. The locked full
+build and native cell/branch regression passed. This resolves the source-body
+work previously held in preliminary triage; actual logical data initialization
+and data placement still require the iterated-data correction and verification.
+No raw/data/semantic verdict is recorded from this probe.

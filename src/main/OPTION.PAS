@@ -223,7 +223,7 @@ procedure Proc12_05A7(var A0: TRecP);
 procedure Proc12_05B9(var A0: TRecP);
 procedure Proc12_05CB(A0, A1: Word);
 procedure Proc12_0619(var A0: TRecP);
-procedure Proc12_0637(A0, A1: Word);
+procedure Proc12_0637(var A0: TRecP);
 procedure Proc12_0656(A0, A1: Word);
 procedure Proc12_06BA(A0, A1: Word);
 procedure Proc12_071E(A0, A1: Word);
@@ -724,8 +724,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0637 }
-procedure Proc12_0637;
+procedure Proc12_0637(var A0: TRecP);
 begin
+  Pair0060[5] := A0.B10F;
+  if A0.B10F = 0 then
+    PadData1200_00CA[$72] := 1;
 end;
 
 { ADDRESS: MAIN 0x000c0656 }

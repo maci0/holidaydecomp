@@ -13,6 +13,24 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_flag_update_keeps_native_byte_cells(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[12])}
+        instructions = decompile.procedure_body(image.segments[12], functions[0x637])
+        operands = [ins.op_str for ins in instructions]
+        self.assertIn('byte ptr [0x65], al', operands)
+        self.assertIn('byte ptr [0x133c], 1', operands)
+        self.assertIn('byte ptr es:[di + 0x10f], 0', operands)
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+                    if decl.startswith('procedure Proc12_0637('))
+        self.assertIn('Pair0060[5] := A0.B10F;', body)
+        self.assertIn('if A0.B10F = 0 then', body)
+        self.assertIn('PadData1200_00CA[$72] := 1;', body)
+        self.assertEqual(0x12ca + 0x72, 0x133c)
+
+
     def test_option_control_handoff_keeps_native_byte_and_enabled_calls(self) -> None:
         import decompile
         import gen_tree
