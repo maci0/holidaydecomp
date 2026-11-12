@@ -2265,3 +2265,24 @@ Full build and isolated regression pass. Independent byte_match reports
 `.scratch/3-2D12.asm`, `.scratch/2d12-build.log`,
 `.scratch/2d12-test.log`, `.scratch/2d12-byte-match.log`.
 Raw linked equality and runtime resource loading remain unverified.
+
+## Overview state reader and zero-filled return byte, 2026-11-13
+
+**Reproduced (complete body outside call operands):** native `23:0x50de`
+reads the 27 ordered buffers mirrored by 4e34, including field 213 ninth,
+the four-byte read spanning 1b0/1b2 and the pad-backed fields. Both
+arguments are var parameters (untyped file and TOver23); no locals or
+I/O-result checks are present. The catalog has 681 stored bytes; the
+final zero byte of `retf 8` comes from the segment zero-filled tail,
+independently checked against NE minimum allocation. The complete loaded
+body is 682 bytes. The regression preserves all 574 bytes outside the
+27 direct-call operands (573 stored bytes plus that loaded zero), checks
+every native edge to System 33:0cb7, and checks every compiled edge to
+the real reader. Its 104-byte runtime body preserves 98 bytes outside
+two relative calls and the I/O-state displacement.
+
+Full build and native regression pass. Independent byte_match shape
+measurement is recorded in `.scratch/50de-byte-match.log`; it is not a
+raw byte-match verdict. Other receipts: `.scratch/23-50DE.asm`,
+`.scratch/50de-build.log`, `.scratch/50de-test.log`.
+Raw linked equality and runtime save restoration remain unverified.

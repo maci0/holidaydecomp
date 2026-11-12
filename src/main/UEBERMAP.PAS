@@ -298,7 +298,7 @@ procedure Far56E1(A0: Pointer);
 procedure Proc23_4B29(var Obj: TOver23);
 procedure Proc23_4C95(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_4E34(var A0: file; var A1: TOver23);
-procedure Proc23_50DE(A0, A1, A2, A3: Word);
+procedure Proc23_50DE(var A0: file; var A1: TOver23);
 procedure Far22C6(var A0);
 function FarE60(A0: Pointer): Pointer;
 function Far1F2E(A0: Pointer): Word;
@@ -1775,10 +1775,39 @@ begin
   BlockWrite(A0, A1.Pad212, 1);
 end;
 
+{$I-}
 { ADDRESS: MAIN 0x001750de }
-procedure Proc23_50DE;
+procedure Proc23_50DE(var A0: file; var A1: TOver23);
 begin
+  BlockRead(A0, A1.F198, 1);
+  BlockRead(A0, A1.F199, 1);
+  BlockRead(A0, A1.F19A, 1);
+  BlockRead(A0, A1.F19B, 2);
+  BlockRead(A0, A1.F19D, 2);
+  BlockRead(A0, A1.F19F, 1);
+  BlockRead(A0, A1.F1A0, 2);
+  BlockRead(A0, A1.F1A2, 2);
+  BlockRead(A0, A1.F213, 1);
+  BlockRead(A0, A1.F1A4, 1);
+  BlockRead(A0, A1.F1A5, 1);
+  BlockRead(A0, A1.F1A6, 1);
+  BlockRead(A0, A1.F1A7, 1);
+  BlockRead(A0, A1.F1B0, 4);
+  BlockRead(A0, A1.Pad1B4[0], 4);
+  BlockRead(A0, A1.Pad1B4[4], 4);
+  BlockRead(A0, A1.F1BC, 2);
+  BlockRead(A0, A1.F1BE, 2);
+  BlockRead(A0, A1.F1C0, 2);
+  BlockRead(A0, A1.F1C2, 2);
+  BlockRead(A0, A1.F1C4, 2);
+  BlockRead(A0, A1.F1C6, 2);
+  BlockRead(A0, A1.F1C8, 2);
+  BlockRead(A0, A1.F1CA, 2);
+  BlockRead(A0, A1.Pad1CC[0], 4);
+  BlockRead(A0, A1.Pad1CC[4], 2);
+  BlockRead(A0, A1.Pad212, 1);
 end;
+{$I+}
 
 procedure Far22C6(var A0);
 begin

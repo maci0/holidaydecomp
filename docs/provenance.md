@@ -242,3 +242,18 @@ Recovered the 411-byte bound menu release with all 347 non-call bytes and exact 
 ## 2026-11-13 - build buffers, press routing and nested sprite clipping
 
 Recovered the 467-byte build-menu initializer with all 399 non-binding bytes and checked allocators, setters and the Show chain. Complete loader evidence corrected the label buffer to ten 256-byte strings while retaining every measured caller offset. Recovered the 601-byte press callback with all 455 non-binding bytes, its independent title-drag branch, existing point/form owners and actual private close helper checked. Recovered the nested 691-byte sprite clipper with all 611 non-binding bytes in its captured stack context, verified heap record counts, the observed HDC prefix, clamp provider and six blit imports. Whole builds and targeted regressions pass. The preview parent is still empty; raw linked equality and runtime interaction/rendering remain unverified.
+
+## 2026-11-13: preview parent, bitmap creation and overview restore
+
+Recovered BAUFEN 0e4d with its real nested 0b9a call: 568/604 parent
+bytes and 611/691 child bytes agree outside documented bindings; the
+near-call displacement is unmasked. Recovered bound FormCreate 2d12:
+476/656 bytes agree outside independently inspected call, VMT, path and
+filename operands. Stock bitmap loading retains a measured file-sharing
+mode difference (0 instead of native 40h). Native path capacity is 144,
+with existing prefix/padding ownership checked by compiler probes.
+Recovered UEBERMAP 50de: all 574/682 loaded-body bytes outside its 27
+call operands agree, including the final NE zero-filled return byte.
+Builds and dedicated regressions pass; these remain candidates without
+raw linked equality or runtime execution claims. Full suite after the
+preview pair retained the eight baseline failures and one skip.

@@ -19091,11 +19091,40 @@ end;""",
             "hand-written: the straight-line record serialiser (328 instructions, push bp frame, far retf 8 = two 4-byte var params, zero branches, round seg23 decode). The header follows Proc4_2909's in-tree row: 'var A0: file; var A1: TState4' becomes var file at bp+0xa (first-declared, highest, pushed straight into BlockWrite) and the record var at bp+6 (les di,[bp+6] then add di,imm16). Twenty-seven BlockWrite calls in dump order; each source line lowers to the observed seven pushes: file far ptr, buffer address, byte count, omitted RecNum as nil far pointer. Counts from the dump: ten ones, the rest 2 or 4 as listed. Addresses land in TOver23's named fields (F198/F199/F19A/F19F/F1A5-F1A7/F1B0/F1BC/F1C6/F1C8/F1CA/F213) or in pad elements at exactly the recorded displacements (F19B/F19D=0x19b/0x19d (Pad19B split into two Integers for 4079's signed reads), F1A0/F1A2/F1A4=0x1a0/0x1a2/0x1a4 (Pad1A0 split by 4538's zeroing run), Pad1B4[0]/[4]=0x1b4/0x1b8, Pad1BE[0,2,4,6]=0x1be-0x1c4, Pad1CC[0]/[4]=0x1cc/0x1d0, Pad212=0x212). Where the original field was wider than our pad element the address and count still reach the byte stream unchanged; only the typed buffer differs and BlockWrite's buffer is untyped, so no size check exists. Offset 0x213 is written ninth, between 0x1a2 and 0x1a4: the order is the dump's, not sorted. Rooted through fragment locals F: file and R: TOver23; roots are never executed (the rebuild is compared, never run). No globals, no new type",
         ),
         (
-            'procedure Proc23_50DE(A0, A1, A2, A3: Word);',
-            """procedure Proc23_50DE;
+            'procedure Proc23_50DE(var A0: file; var A1: TOver23);',
+            """{$I-}
+procedure Proc23_50DE(var A0: file; var A1: TOver23);
 begin
-end;""",
-            'shape only: 328 instructions, 27 call(s), pops 4 word(s)',
+  BlockRead(A0, A1.F198, 1);
+  BlockRead(A0, A1.F199, 1);
+  BlockRead(A0, A1.F19A, 1);
+  BlockRead(A0, A1.F19B, 2);
+  BlockRead(A0, A1.F19D, 2);
+  BlockRead(A0, A1.F19F, 1);
+  BlockRead(A0, A1.F1A0, 2);
+  BlockRead(A0, A1.F1A2, 2);
+  BlockRead(A0, A1.F213, 1);
+  BlockRead(A0, A1.F1A4, 1);
+  BlockRead(A0, A1.F1A5, 1);
+  BlockRead(A0, A1.F1A6, 1);
+  BlockRead(A0, A1.F1A7, 1);
+  BlockRead(A0, A1.F1B0, 4);
+  BlockRead(A0, A1.Pad1B4[0], 4);
+  BlockRead(A0, A1.Pad1B4[4], 4);
+  BlockRead(A0, A1.F1BC, 2);
+  BlockRead(A0, A1.F1BE, 2);
+  BlockRead(A0, A1.F1C0, 2);
+  BlockRead(A0, A1.F1C2, 2);
+  BlockRead(A0, A1.F1C4, 2);
+  BlockRead(A0, A1.F1C6, 2);
+  BlockRead(A0, A1.F1C8, 2);
+  BlockRead(A0, A1.F1CA, 2);
+  BlockRead(A0, A1.Pad1CC[0], 4);
+  BlockRead(A0, A1.Pad1CC[4], 2);
+  BlockRead(A0, A1.Pad212, 1);
+end;
+{$I+}""",
+            'candidate: native 23:50DE, 681 bytes; 27 BlockRead calls mirror the exact native buffer order and byte counts, including F213 ninth; var file and var TOver23, no locals, retf8; I/O checks disabled as native; complete-body and runtime bindings checked by test_overview_state.py, no raw linked equality claim',
         ),
         (
             'procedure Far22C6(var A0);',
