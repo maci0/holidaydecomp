@@ -298,3 +298,7 @@ Replaced Proc4_24B7's placeholder call with TTimer.Enabled=True and removed the 
 ## 2026-11-13 - ending mouse-down feedback
 
 Recovered EndeImageMouseDown's left-button gate, 1/5/7/2 hit priority, press indices, refresh/audio order and relative drag setup. Explicit Self-address forwarding removes the measured three-byte call gap. Final probe: 89/89 shapes, 179/247 raw bytes, only address differences. Locked build and 51 existing recovered-form tests pass. Live clicks, audio and data contents remain unverified.
+
+## 2026-11-13 - ending keyboard actions
+
+Recovered FormKeyDown's busy gate, hide/timer path, Enter file action and final form action. Complete native external callees establish string/Pointer semantics despite their current two-Word declarations. A local typed view preserves the actual symbol and four-byte argument without new storage. Actual probe: 149B vs 135B, F1 0.929293, frame $104 vs $100; no raw match claimed. Locked build and 51 existing recovered-form tests pass. External header corrections and live file behavior remain outstanding.

@@ -1224,3 +1224,40 @@ assertion checks all branch and cleanup bytes. Receipts:
 `.scratch/37dd-build.log`. No stored verdict or live clicks/drag/audio
 claimed. Rectangle contents and raw-link placement remain unverified.
 Next: release and keyboard actions, preserving their proven string ABI.
+
+## 2026-11-13: ending keyboard actions through external ABI views
+
+**Candidate with measured gap:** `TEndeform.FormKeyDown`, native
+`4:0x3D30`, 135 bytes; reference/profile as above. Space/Escape hide
+and resume the main timer only while B180 is zero. Enter hides, marks
+B180, processes messages, passes the borrowed path plus `Last.map` to
+HAUS.Proc9_2BAE, invokes SCHLUSS.Proc13_0F52 on the existing $6EEE
+receiver, then clears B180. No extra exception handling is added.
+
+Both complete native external callees were read: 9:2BAE (452B) copies
+a value string from [bp+6] and performs file writes; 13:F52 (65B) reads
+one Pointer at [bp+6]. Both clean four argument bytes. Their current
+owning declarations still expose two Words. A local typed procedural
+view binds the actual HAUS symbol, with no new global storage or wrapper
+callee. The SCHLUSS call passes the proven selector/offset pair. A
+shortcut comment states when to remove the local view. No other unit
+was changed. Direct procedural-type invocation is rejected by Delphi 1;
+a separate string variable required a $200 frame and an extra string
+copy, so the smaller typed-local view was retained.
+
+`uv run --frozen rebrew build delphi .scratch/3d30/PROGRAM.DPR
+--output .scratch/3d30/PROGRAM.EXE --map .scratch/3d30/PROGRAM.MAP
+--work-dir .scratch/3d30/dcc-work --dcc-args='-$S-'`: actual candidate
+149B/52 instructions versus native 135B/47, F1 0.929293. Four instructions
+initialize the local call pointer; its indirect call replaces the direct
+call, and the SCHLUSS physical interface repeats one LES. The pointer
+adds four frame bytes ($104 versus $100); callback cleanup remains 14.
+No raw body agreement is claimed. Complete Hide (19B) and ProcessMessages
+(23B) helpers agree outside their direct-call operands.
+
+Locked full build and 51 existing recovered-form tests pass. Receipts:
+`.scratch/3d30-actual.json`, `.scratch/3d30-library-identity.json`,
+`.scratch/3d30-build.log`. No stored verdict or live keyboard/file action
+claimed. Next: correct the two external headers in their owning lanes,
+remove the call view/pair split and remeasure; meanwhile recover release
+handling with the same proven physical contracts.

@@ -1238,7 +1238,32 @@ end;
 
 { ADDRESS: MAIN 0x00043d30 }
 procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+type
+  TFileAction3D30 = procedure(S: string);
+  PPointer3D30 = ^Pointer;
+  TRoot3D30 = string;
+  PRoot3D30 = ^TRoot3D30;
+var FileAction: TFileAction3D30;
 begin
+  case Key of
+  $20, $1B:
+    if PRec6612(Self)^.B180 = 0 then
+    begin
+      Hide;
+      Proc4_24B7;
+    end;
+  $0D:
+    begin
+      Hide;
+      PRec6612(Self)^.B180 := 1;
+      Application.ProcessMessages;
+      { shortcut: typed call view until the owning file declaration exposes its proven string argument. }
+      @FileAction := @HAUS.Proc9_2BAE;
+      FileAction(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+      SCHLUSS.Proc13_0F52(Seg(PPointer3D30(@MAP.Pad1751[5])^^), Ofs(PPointer3D30(@MAP.Pad1751[5])^^));
+      PRec6612(Self)^.B180 := 0;
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x0004051d }
