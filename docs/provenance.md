@@ -486,3 +486,13 @@ verified addresses. Audited262 direct branches,189 jump-table entries
 and39 near initializer calls across the two bodies. The logical vehicle
 stride is18B, with36AA an interior coordinate view. Each locked build
 and59 focused checks pass. No live rendering/spawning or raw image claim.
+
+## 2026-11-13 - completed lane verification
+
+All17 logical-owner recovery procedures committed; six native no-ops
+retained and no unclassified empty native bodies. Final full suite169
+checks has the same8 established failures and1skip; corrected chain
+fixture passes. Ruff, metadata/forms/docs freshness and59 focused checks
+pass. All224 baseline imports unchanged, no extras vs reference. Status
+files left frozen and uncommitted. Whole-image bytes differ and live
+play remains unchecked; timer's74B codegen gap stays explicit.

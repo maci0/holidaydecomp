@@ -632,3 +632,23 @@ bridge adjustment and proven address operands, every other byte agrees.
 All153 direct branches,129 jump-table entries and39 near initializer
 calls verified (`0324-accounted-identity.json`). Locked full build and59
 focused checks pass. External providers and live spawning remain unchecked.
+
+## 2026-11-13 - completed logical-owner recovery checkpoint
+
+All17 previously blocked DATWIN/ANIM bodies are now committed individually.
+Twelve agree outside proven address operands; four have fully accounted
+typed-provider bridge differences. The timer retains its measured74B gap.
+The lane has six verified native no-ops and zero unclassified empty native
+bodies (`g03-lane-completed-audit.json`); old owner-blocker notes are superseded.
+
+Final locked image SHA256:
+4129e6e2191c72ed303bc5bfd2cf62f535aa2b4b641ba05f21b5068f79536b62.
+Full make check:169 tests,8 failures,1 skip. All eight failure identities
+match the saved baseline after excluding its archive-only git fixture and
+the now-corrected loader-chain expectation. Seven are existing native
+integration failures; the eighth is deliberately frozen status freshness.
+Ruff, metadata freshness,23 form layouts and documentation checks pass.
+The59 focused checks pass after every recovered body. All224 baseline
+import pairs and12 module entries remain unchanged;17 reference imports
+are still absent, with none added. P7376/P737A remain unchanged. No live
+gameplay or raw whole-image identity claim is made.
