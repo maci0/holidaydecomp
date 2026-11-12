@@ -260,3 +260,14 @@ displacements `$6F8C/$6F8E`): all remaining 34 bytes agree. The same strict
 check for `$057A` also agrees on 34/38 bytes; stack and return operands are
 included, unlike the broader instruction-shape metric. Whole build and four
 focused tests pass.
+
+### SEG15 `$6F6C` getter
+
+`15:$05A0..$05C6` has the same Byte-indexed LongInt return contract.
+Native caller `1:$1D50` divides AX:DX by six through runtime `33:$14E1`;
+that callee's own bytes use `idiv` and signed-negation fallback logic.
+The candidate's packed view consumes 92 of `MAP.Pad6F30`'s 132 bytes.
+Target `15:0x05a0`, getter probe, tag `g09-05a0`: 13/13 instructions,
+F1 1.00, 16/38 raw prefix, zero raw matches. All 34 bytes outside the four
+explicit `$6F6C/$6F6E` table-address displacement bytes agree. Whole build
+and four focused tests pass; no raw or normal-linkage verdict is inferred.

@@ -141,3 +141,15 @@ only its four-byte call operand. Reviewed runtime `33:$019C/$033C` and
 recovered the `$2435` disposal loop (22/22 probe instructions). Native
 integration baseline control reproduces seven existing failures across five
 tests. [Finding receipts](findings.md) retain inputs, limits and next steps.
+
+## 2026-11-12 — nested cleanup and scalar table contracts
+
+Recovered the other two small disposal loops, the parent-list disposal and
+the signed node lookup in SCHLUSS. Complete probes preserve the respective
+22/30/38-instruction bodies; an additional byte check includes stack slots,
+branches and cleanup while excluding only observed data/call operands.
+Recovered SEG15's `$057A/$014C` numeric getters and `$075F` random initializer.
+Caller review used the existing NE chain walker for later sites omitted by
+the direct-head map. No raw segment-34 data was interpreted; integration
+reported iterated DGROUP data as a pending loader issue in another lane.
+[Finding receipts](findings.md) retain the narrower evidence scopes.

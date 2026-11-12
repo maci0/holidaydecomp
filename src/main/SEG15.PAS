@@ -18,7 +18,7 @@ function Proc15_0191(A0: Byte): LongInt;
 procedure Proc15_01E7(A0, A1, A2: Word);
 procedure Proc15_0466(A0, A1, A2: Word);
 function Proc15_057A(A0: Byte): LongInt;
-procedure Proc15_05A0(A0: Word);
+function Proc15_05A0(A0: Byte): LongInt;
 procedure Proc15_05C6(A0, A1, A2: Word);
 procedure Proc15_061B(A0, A1, A2: Word);
 procedure Proc15_0692(A0, A1: Word);
@@ -109,8 +109,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f05a0 }
-procedure Proc15_05A0;
+function Proc15_05A0(A0: Byte): LongInt;
+type
+  TValues = packed record
+    Opaque: array[0..$3B] of Byte;
+    Values: array[0..7] of LongInt;
+  end;
+var
+  Storage: TValues absolute MAP.Pad6F30;
 begin
+  Proc15_05A0 := Storage.Values[A0];
 end;
 
 { ADDRESS: MAIN 0x000f05c6 }
