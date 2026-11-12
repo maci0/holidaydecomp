@@ -1367,3 +1367,25 @@ implements that renderer. Full build and actual-body regression pass
 (9.076s). Receipts: `.scratch/1502-native.asm`,
 `.scratch/1502-build.log`, `.scratch/1502-test.log`. Final placement and
 interactive rendering remain unverified.
+
+## Build-menu list row, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x1917`, 276
+bytes, takes a signed row, byte selection flag, by-value short string and
+var receiver. The native 258-byte frame holds the string copy and one
+signed Y word. Y is hit-cell-8 top plus two plus row times fifteen, with
+native sixteen-bit wrapping. The rectangle restore spans Y+1 through Y+15;
+text starts at left+2, Y with width 200. Any nonzero selection byte chooses
+font 10; zero chooses font 9. No row clamp is introduced.
+
+All 264 bytes outside three calls agree. The regression asserts native
+1468/23d3/23d3 identities and requires the first compiled call to reach
+the complete measured rectangle helper. Both renderer calls use the
+canonical twenty-byte ABI. There are no generated callers to update.
+Full build and actual-body regression pass (12.029s). Receipts:
+`.scratch/3-1917.asm`, `.scratch/1917-build.log`,
+`.scratch/1917-test.log`. A fresh full suite completed: 135 tests in
+193.275s, exactly the same eight baseline failures and one skip. Failure
+identities match `.scratch/check-after-destroy.log`; the current receipt is
+`.scratch/check-after-listrow.log`. Final placement and interactive rendering
+remain unverified.

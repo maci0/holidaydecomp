@@ -2286,11 +2286,9 @@ end;""",
             'shape only: 209 instructions, 15 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc3_1917(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc3_1917;
-begin
-end;""",
-            'shape only: 97 instructions, 3 call(s), indexed absolute means it is not expressible, pops 6 word(s)',
+            'procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);',
+            'procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);\nvar\n  Y: Integer;\nbegin\n  Y := Obj.F1FA^[Obj.F1EC, 8].W2 + 2 + Row * 15;\n  Proc3_1468(Obj.F1FA^[Obj.F1EC, 8].W0, Y + 1,\n    Obj.F1FA^[Obj.F1EC, 8].W4, Y + 15, Obj);\n  if Selected <> 0 then\n    GFX.Proc6_23D3(Pointer(Obj.F17C), 10,\n      Obj.F1FA^[Obj.F1EC, 8].W0 + 2, Y, 200, 0, 0, Text)\n  else\n    GFX.Proc6_23D3(Pointer(Obj.F17C), 9,\n      Obj.F1FA^[Obj.F1EC, 8].W0 + 2, Y, 200, 0, 0, Text);\nend;',
+            'native 3:1917: signed row times15, byte nonzero selection, by-value short string and var receiver; restore hit-cell8 row rectangle then font10/9 at x+2, y, width200; complete276-byte extent with258-byte frame',
         ),
         (
             'procedure Proc3_1A43(var A0);',

@@ -41,7 +41,7 @@ class BaufenHitTest(unittest.TestCase):
         rectangle_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_1468("))
         mode_rect_bodies = []
         mode_rect_decls = []
-        for name in ("Proc3_11CE", "Proc3_1502", "Proc3_1CFF", "Proc3_2265", "Proc3_236C"):
+        for name in ("Proc3_11CE", "Proc3_1502", "Proc3_1917", "Proc3_1CFF", "Proc3_2265", "Proc3_236C"):
             mode_rect_decls.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             mode_rect_bodies.append(source[start:source.index("\nend;", start) + 5])
@@ -140,7 +140,7 @@ class BaufenHitTest(unittest.TestCase):
                            "Proc3_237F(0,ProbeObj);\nFreeMem(P,SizeOf(TModeWords3));\n"
                            "Proc3_1468(0,0,1,1,ProbeObj);\n"
                            "Proc3_1CFF(@ProbeObj);Proc3_2265(ProbeObj);Proc3_236C(ProbeObj);\n"
-                           "Proc3_1502(1,0,9,'x',ProbeObj);\n"
+                           "Proc3_1502(1,0,9,'x',ProbeObj);\nProc3_1917(0,1,'x',ProbeObj);\n"
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
@@ -549,6 +549,7 @@ class BaufenHitTest(unittest.TestCase):
             if all(a == b for j, (a, b) in enumerate(zip(actual, native_rectangle)) if j not in excluded):
                 matches.append(function)
         self.assertEqual(len(matches), 1)
+        rectangle_entry = matches[0].offset
         expected = ((28, 0x56AC), (28, 0x1F2E), (28, 0x56AC),
                     (28, 0x1F2E), (27, 0xE60), (28, 0x1F2E))
         self.assertEqual([native_targets[(3, 0x1468 + call.address)] for call in calls[:6]], list(expected))
@@ -576,12 +577,12 @@ class BaufenHitTest(unittest.TestCase):
             self.assertEqual(imports, [("GDI", 34)])
 
         mode_entry = None
-        for offset, size in ((0x11CE, 422), (0x1502, 223), (0x1CFF, 19), (0x2265, 19), (0x236C, 19)):
+        for offset, size in ((0x11CE, 422), (0x1502, 223), (0x1917, 276), (0x1CFF, 19), (0x2265, 19), (0x236C, 19)):
             with self.subTest(mode_rectangle=hex(offset)):
                 native = original.segments[3].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
                 masked = {j for i in calls for j in range(i.address + 1, i.address + 5)}
-                self.assertEqual(len(masked), {0x11CE: 28, 0x1502: 8}.get(offset, 4))
+                self.assertEqual(len(masked), {0x11CE: 28, 0x1502: 8, 0x1917: 12}.get(offset, 4))
                 matches = []
                 for function in functions:
                     if function.size != size:
@@ -593,6 +594,10 @@ class BaufenHitTest(unittest.TestCase):
                 if offset == 0x11CE:
                     mode_entry = matches[0].offset
                     self.assertEqual([native_targets[(3, offset + call.address)] for call in calls[:6]], list(expected))
+                elif offset == 0x1917:
+                    self.assertEqual([native_targets[(3, offset + call.address)] for call in calls],
+                                     [(3, 0x1468), (6, 0x23D3), (6, 0x23D3)])
+                    self.assertEqual(targets[(0, matches[0].offset + calls[0].address)], (0, rectangle_entry))
                 elif offset == 0x1502:
                     self.assertEqual([native_targets[(3, offset + call.address)] for call in calls], [(3, 0x11CE), (6, 0x23D3)])
                     self.assertEqual(targets[(0, matches[0].offset + calls[0].address)], (0, mode_entry))

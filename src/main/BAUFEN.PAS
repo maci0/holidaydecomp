@@ -61,7 +61,7 @@ procedure Proc3_1468(X0, Y0, X1, Y1: Integer; var Obj: TBuildHit3);
 procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);
 procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
 procedure Proc3_16C8(var A0);
-procedure Proc3_1917(A0, A1, A2, A3, A4, A5: Word);
+procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);
 procedure Proc3_1A43(var A0);
 procedure Proc3_1B5E(A0, A1: Word);
 procedure Proc3_1CFF(A0: Pointer);
@@ -236,8 +236,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031917 }
-procedure Proc3_1917;
+procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);
+var
+  Y: Integer;
 begin
+  Y := Obj.F1FA^[Obj.F1EC, 8].W2 + 2 + Row * 15;
+  Proc3_1468(Obj.F1FA^[Obj.F1EC, 8].W0, Y + 1,
+    Obj.F1FA^[Obj.F1EC, 8].W4, Y + 15, Obj);
+  if Selected <> 0 then
+    GFX.Proc6_23D3(Pointer(Obj.F17C), 10,
+      Obj.F1FA^[Obj.F1EC, 8].W0 + 2, Y, 200, 0, 0, Text)
+  else
+    GFX.Proc6_23D3(Pointer(Obj.F17C), 9,
+      Obj.F1FA^[Obj.F1EC, 8].W0 + 2, Y, 200, 0, 0, Text);
 end;
 
 { ADDRESS: MAIN 0x00031a43 }
