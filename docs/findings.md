@@ -1729,3 +1729,22 @@ frame100 and RETF10 agree. The only code-size gap is two indirect return
 calls, one byte shorter each. Full build and35 focused tests pass
 (`.scratch/04d3-build2.txt`, `.scratch/04d3-tests.txt`). This is a measured
 current-ABI candidate, not raw linked equality.
+
+## G05 published finance image press (2026-11-13)
+
+The earlier14:0300 numeric candidate had generic Pointer formals and empty
+Far helpers while `TGeldmenuform.BildimageMouseDown` remained empty. The
+published method now owns the native body; the numeric alias and its unused
+root call are removed. Complete SEG24:0797 bytes prove X/Y Words, image
+pointer and untyped receiver reference, AL result and RETFC. The existing
+named export supplies exactly that contract. Its receiver is697; ordinary
+item hits use0294, pressed drawing1178, stock Refresh and SOUND30B6.
+Native mode dispatch is preserved as a case to retain the AL compare.
+
+Native and isolated candidate are465 bytes/165 instructions; all165 shapes
+agree, F1 1.00,38-byte prefix and no exact occurrence
+(`.scratch/0300-measure.txt`). The linked published-method regression checks
+all361 non-call bytes and resolved stock Refresh bodies. Full build and35
+focused checks pass (`.scratch/0300-build.txt`, `.scratch/0300-tests.txt`).
+No raw linked equality is claimed; callees owned by other lanes may still
+have unfinished bodies.

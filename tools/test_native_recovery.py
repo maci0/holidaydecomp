@@ -16,7 +16,8 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_finance_mouse_handlers_preserve_native_bytes(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
-        for name, offset, size in (('UeberschriftImageMouseUp', 0x096D, 138),
+        for name, offset, size in (('BildimageMouseDown', 0x0300, 465),
+                                   ('UeberschriftImageMouseUp', 0x096D, 138),
                                    ('MenuImageMouseUp', 0x0ADD, 153),
                                    ('UeberschriftImageMouseMove', 0x08E0, 141),
                                    ('UeberschriftImageMouseDown', 0x0820, 192),

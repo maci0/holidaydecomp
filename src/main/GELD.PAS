@@ -170,7 +170,6 @@ procedure Proc14_01E8(A0, A1: Word);
 procedure Proc14_01FC(P: Pointer);
 function Proc14_0294(A0: Word; A1: Word; A2: ShortInt; var A3: TRec0DEA): Byte;
 function Far6D7(A0, A1, A2, A3, A4, A5: Word): Byte;
-procedure Proc14_0300(A0: Pointer; A1: Byte; A2: Word; A3: Pointer; var A4: TRec300);
 function Far35A6(A0: Pointer; A1: Pointer; A2: Pointer): Boolean;
 procedure Far381(var A0: TThing300);
 procedure Far3C2(var A0: TThing300);
@@ -386,58 +385,6 @@ end;
 function Far6D7(A0, A1, A2, A3, A4, A5: Word): Byte;
 begin
   Far6D7 := 0;
-end;
-
-procedure Proc14_0300(A0: Pointer; A1: Byte; A2: Word; A3: Pointer; var A4: TRec300);
-begin
-  if A1 <> 0 then Exit;
-  if Far35A6(A3, A4.F180, @A4.F697) then begin
-    Far381(A4.F180^);
-    Exit;
-  end;
-  if A4.F188 <> 0 then Exit;
-  if Far372(A3, $17, A4) then begin
-    A4.F205 := $17;
-    Far39D($17, A4);
-    Far3C2(A4.F180^);
-    Far3C9(8);
-    Exit;
-  end;
-  if Far3B3(A3, $18, A4) then begin
-    A4.F205 := $18;
-    Far3DE($18, A4);
-    Far403(A4.F180^);
-    Far40A(8);
-    Exit;
-  end;
-  if Far3F4(A3, $12, A4) then begin
-    A4.F205 := $12;
-    Far41F($12, A4);
-    Far444(A4.F180^);
-    Far44B(8);
-    Exit;
-  end;
-  if Far435(A3, $13, A4) then begin
-    A4.F205 := $13;
-    Far45F($13, A4);
-    Far484(A4.F180^);
-    Far48B(8);
-    Exit;
-  end;
-  if Far475(A3, $14, A4) then begin
-    A4.F205 := $14;
-    Far49F($14, A4);
-    Far4C4(A4.F180^);
-    Far4CB(8);
-    Exit;
-  end;
-  if Far4B5(A3, $15, A4) then begin
-    A4.F205 := $15;
-    Far4FE($15, A4);
-    Far546(A4.F180^);
-    Far54D(8);
-    Exit;
-  end;
 end;
 
 function Far35A6(A0: Pointer; A1: Pointer; A2: Pointer): Boolean;
@@ -1492,6 +1439,55 @@ end;
 { ADDRESS: MAIN 0x000e0300 }
 procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if Button = mbLeft then
+    if SEG24.Proc24_0797(Word(X), Word(Y), PRec300(Self)^.F180, PRec300(Self)^.F697) <> 0 then
+      TImage(PRec300(Self)^.F180).Refresh
+    else
+      case PRec300(Self)^.F188 of
+        0:
+          if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $17;
+            Proc14_1178($17, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $18;
+            Proc14_1178($18, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if Proc14_0294(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $12;
+            Proc14_1178($12, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if Proc14_0294(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $13;
+            Proc14_1178($13, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if Proc14_0294(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $14;
+            Proc14_1178($14, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if Proc14_0294(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $15;
+            Proc14_1178($15, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end;
+      end;
 end;
 
 { ADDRESS: MAIN 0x000e04d3 }
