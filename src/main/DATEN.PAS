@@ -407,7 +407,39 @@ end;
 
 { ADDRESS: MAIN 0x0002129e }
 procedure Proc2_129E;
+type
+ TScale2=packed record Pad:array[0..$CB]of Byte;Scale:Integer;end;
+ PScale2=^TScale2;
+ TPair2=packed record X,Y:Integer;end;
+var Row,Col,I:Integer;P:TPair2;
 begin
+ for I:=1 to 30 do
+ begin
+  Row:=Random(250);
+  Col:=Random(250);
+  if MAP.MapTileMid^[Row,Col]=$C then
+  begin
+   case Integer(MAP.G5510^[Row,Col]) mod PScale2(MAP.Sel10Board)^.Scale of
+    8:Inc(MAP.G5510^[Row,Col]);
+    9:MAP.G5510^[Row,Col]:=MAP.G5510^[Row,Col]-9+Random(8);
+   else
+    if Random(100)<60 then
+    begin
+     MAP.G5510^[Row,Col]:=Integer(MAP.G5510^[Row,Col]) div PScale2(MAP.Sel10Board)^.Scale;
+     MAP.MapTileMid^[Row,Col]:=$FF;
+     GFX.Proc6_1DC6(Row,Col,$C,1);
+    end;
+   end;
+   DARSTELL.Proc10_21F9(Row,Col,1,1);
+  end
+  else if MAP.MapTileMid^[Row,Col]=$FF then
+   if MAP.MapTileA^[Row,Col] in DataVal.D13B8 then
+    if Random(100)<30 then
+    begin
+     P.X:=Row;P.Y:=Col;
+     Proc2_1129(P.Y,P.X);
+    end;
+ end;
 end;
 
 { ADDRESS: MAIN 0x00021432 }
