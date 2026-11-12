@@ -9785,11 +9785,56 @@ end;""",
             'hand-written: the identical twin of Proc13_19E2 -- same eight instructions at 0x19f5, same body, byte-exact probe build/probes/tinysets.pas; round 770',
         ),
         (
-            'procedure Proc13_1A08(A0, A1, A2: Word);',
-            """procedure Proc13_1A08;
+            'procedure Proc13_1A08(A0, A1, A2: Byte);',
+            """procedure Proc13_1A08(A0, A1, A2: Byte);
+type
+  PItem = ^TItem;
+  TItem = packed record
+    F0, F1, F2: Byte;
+    F3, F5: SmallInt;
+    F7: Byte;
+    Next: PItem;
+    FC: LongInt;
+    F10: Word;
+    F12: LongInt;
+    F16: Byte;
+    F17: array[1..5] of Pointer;
+    F2B: Byte;
+  end;
+  TFlags = packed record
+    Opaque: array[0..$12] of Byte;
+    Values: array[0..8] of Byte;
+  end;
+var
+  Head: PItem absolute MAP.W6F10;
+  Flags: TFlags absolute MAP.Pad64F6;
+  Node: PItem;
+  Parent: PChain364_13;
 begin
+  GetMem(Node, $2C);
+  with Node^ do
+  begin
+    F3 := A0;
+    F5 := A1;
+    F7 := $7F;
+    F0 := A2;
+    F12 := GFX.PRecE16(MAP.G736E)^[F0].C;
+    F16 := $50;
+    F2B := 0;
+    F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];
+    F10 := 0;
+    FC := 0;
+    F2 := Flags.Values[GFX.Proc6_1706(F3, F5,
+      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,
+      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];
+    Next := Head;
+  end;
+  Head := Node;
+  Inc(MAP.W6F1A);
+  Parent := Proc13_2591(GFX.Proc6_1E62(Head^.F3, Head^.F5));
+  Proc13_1D05(Parent^.First, Head);
 end;""",
-            'shape only: 96 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
+            'candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent',
         ),
         (
             'procedure Proc13_1B3E(A0, A1, A2: Word);',

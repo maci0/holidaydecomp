@@ -886,3 +886,22 @@ The complete near control emits 262 bytes/95 instructions, shape F1 1.00,
 call/global-address operands agree, including packed fields and frame slots.
 Whole build and ten focused tests pass. Initial data, raw layout and complete
 execution remain unverified.
+
+### SCHLUSS first coordinate node constructor
+
+`13:$1A08` allocates 44 bytes, initializes the three Byte arguments and
+native fields in order, computes the proximity flag, prepends, increments
+W6F1A, and attaches the child to its parent's First list. Callback slots
+remain uninitialized while their count is zero. Existing GFX 16/20-byte
+views supply tile fields; the flag view is bounded by MAP.Pad64F6 and starts
+at `$64F6+$13=$6509`.
+
+GFX `$1706` was read in full: it returns a radius 1..4 or `$FFFF`. The caller
+preserves the unchecked Word-index wrap in the latter case. Its Integer
+coordinate arguments, Word result and `retf 8` agree with the declaration.
+The other callees' own contracts are already reviewed.
+
+The complete far control emits 310 bytes/96 instructions, shape F1 1.00,
+7-byte raw prefix and zero raw matches. All 262 bytes outside observed calls
+and global-address words agree. Whole build and ten focused tests pass;
+raw layout and complete execution remain unverified.
