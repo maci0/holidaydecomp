@@ -906,8 +906,23 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000d3244 }
 procedure Proc13_3244(P: Pointer);
+type
+  PBinaryFile = ^File;
+var
+  Head: PChain364_13 absolute MAP.W6F0C;
+  I: Word;
+  Current: PChain364_13;
+{$I-}
 begin
+  BlockWrite(PBinaryFile(P)^, MAP.W552C, 2);
+  Current := Head;
+  for I := 1 to MAP.W552C do
+  begin
+    BlockWrite(PBinaryFile(P)^, Current^, $364);
+    Current := Current^.Next;
+  end;
 end;
+{$I+}
 {$F+}
 
 { ADDRESS: MAIN 0x000d32b5 }

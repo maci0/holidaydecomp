@@ -697,3 +697,12 @@ complete near control emits 183 bytes/71 instructions, shape F1 1.00,
 5-byte raw prefix and zero raw matches; all 143 non-call/global-address
 bytes agree. Whole build and nine focused tests pass. This is a source
 candidate, without raw-layout or complete-execution claims.
+
+### SCHLUSS parent binary list writer
+
+`13:$3244` writes W552C before loading the head, then writes each complete
+868-byte node and follows Next at `$360`. The existing verified BlockWrite
+contract applies. The complete near control emits 113 bytes/45 instructions,
+shape F1 1.00, 10-byte raw prefix and zero raw matches. All 97 bytes outside
+observed call/global-address operands agree. Whole build and nine focused
+tests pass; raw layout and complete execution remain unverified.
