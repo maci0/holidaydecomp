@@ -13,6 +13,11 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
+  PTextNode7 = ^TTextNode7;
+  TTextNode7 = packed record
+    Text: string[255];
+    Next: PTextNode7;
+  end;
   TObj7 = object
     Pad1D: array[1..30] of Byte;
     W1E: Word;
@@ -562,7 +567,16 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0007385b }
 procedure Proc7_385B;
+var
+  Next: PTextNode7;
+  Head: PTextNode7 absolute MAP.Pad6ED4;
 begin
+  while Head <> nil do
+  begin
+    Next := Head^.Next;
+    FreeMem(Head, SizeOf(TTextNode7));
+    Head := Next;
+  end;
 end;
 {$F+}
 

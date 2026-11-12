@@ -135,3 +135,24 @@ measures 15/15 shapes, F1 1.00, 37 bytes, prefix 5/37, no raw occurrence.
 G6ED0 operands and direct calls. The unused callback arguments retain retf 4.
 Whole build succeeds and differs; focused byte-match/generator/form checks pass.
 Next: recover shared callee 7:3A95; its runtime behavior remains unverified.
+
+## 2026-11-12: compass text-list clear 7:385B
+
+**Reproduced (isolated masked body):** 7:0x385B, complete 66 bytes, same
+reference hash/profile. Its own loop reads the next pointer at +100, frees
+104 hexadecimal bytes, and stores the saved pointer back to DS:6ED4. The
+insertion callee 7:389D independently allocates 104 bytes and copies a 255-byte
+Pascal string before that pointer. `TTextNode7` therefore has string[255] plus
+one far next pointer, size 260; the existing MAP.Pad6ED4 allocation supplies
+its head pointer through a zero-allocation absolute alias.
+The native SYSTEM provider at 33:019C reads a size at BP+6 and a far pointer
+at BP+8/+A, calls its internal heap routine and returns retf 6, agreeing with
+FreeMem(Node, 260). Allocation provider 33:0182 takes a size and returns AX:DX.
+
+`uv run --frozen python tools/byte_match.py --target 7:0x385b --source .scratch/385b.pas --tag g06-385b`
+measures 20/20 shapes, F1 1.00, 66 candidate bytes, prefix 5/66, no raw occurrence.
+`.scratch/check385b.py` asserts all 66 bytes except the 6ED4/6ED6 global operands
+and the FreeMem far-call operand, retaining the near return and complete loop.
+Whole build succeeds with differing images; 54 focused byte-match, patch and
+form tests pass. Next: retain/verify linkage and DGROUP placement before a raw
+claim; the native free routine's heap implementation was not reconstructed.
