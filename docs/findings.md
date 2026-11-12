@@ -1881,3 +1881,33 @@ shape F1 1.00 and zero raw occurrences. Receipts:
 `.scratch/257f-build.log`, `.scratch/257f-test.log`,
 `.scratch/257f-byte-match.log`. Raw linked equality and runtime scrolling
 remain unverified.
+
+## Overview layout refresh, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `23:0x3553`,
+674 bytes, resizes five images, stores the inclusive map extent, clamps
+both offsets with signed minimum helpers, installs both ranges, restores
+eight state-dependent bitmap alternatives, updates the caption and draws
+the existing 256-byte buffer string. It has no local stack frame and one
+var receiver. Named image 17c within the existing packed prefix by
+shortening its opaque padding; every later offset and total extent is
+unchanged. Corrected all four generated calls in 3e73/3fab/4538 to the
+var-receiver declaration.
+
+The actual-body regression preserves all 598 non-call bytes and checks
+all nineteen native destinations. Every image-bounds, bitmap-copy,
+caption and range-setter call must bind its independently measured body;
+both signed minimum providers agree on all 58 bytes. Added the complete
+41-byte vertical range setter to the regression, preserving all 37 bytes
+outside its one call. The final graphics text call uses the existing
+canonical declaration; its implementation is not asserted by that fixture.
+Full build and targeted regression pass (2.125s). Receipts:
+`.scratch/3553-native.asm`, `.scratch/3553-build.log`,
+`.scratch/3553-test.log`. Raw linked equality and interactive layout changes
+remain unverified.
+Independent `byte_match.py` reports 248/248 agreeing instruction shapes,
+shape F1 1.00 and zero raw occurrences (`.scratch/3553-byte-match.log`).
+Completed the full 135-test suite after the layout changes (28.686s):
+exactly the same eight baseline failure identities and one skip remain,
+including intentionally restored generated-status freshness. Receipt:
+`.scratch/check-after-layout.log`. No new failures were introduced.

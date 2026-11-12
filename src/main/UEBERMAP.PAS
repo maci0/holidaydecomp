@@ -128,7 +128,8 @@ type
   TOver23 = packed record
     Pad000: array[0..$23] of Byte;
     F24: Integer;
-    Pad26: array[0..$159] of Byte;
+    Pad26: array[0..$155] of Byte;
+    F17C: TImage;
     F180: Pointer;
     F184: Pointer;
     F188: Pointer;
@@ -273,7 +274,7 @@ procedure Proc23_303E(A0: ShortInt; var A1: TOver23);
 procedure Proc23_31F8(var A0; A1: ShortInt; var A2; var A3: TOver23);
 procedure Proc23_3363(Image: TImage; Mode: ShortInt; var Obj: TOver23);
 procedure Proc23_346A(var Image; Mode: ShortInt; var Bitmap; var Obj: TOver23);
-procedure Proc23_3553(A0: Pointer);
+procedure Proc23_3553(var Obj: TOver23);
 procedure Proc23_37F5(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_39B1(Sender: TObject; A1: Byte; A2, A3: Integer; A4: POver23);
 procedure Proc23_3AAB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -1382,7 +1383,40 @@ end;
 
 { ADDRESS: MAIN 0x00173553 }
 procedure Proc23_3553;
+type
+  TText23 = string[255];
+  PText23 = ^TText23;
 begin
+  Proc23_3363(TImage(Obj.F18C), 9, Obj);
+  Proc23_3363(Obj.F17C, 1, Obj);
+  Proc23_3363(TImage(Obj.F184), 5, Obj);
+  Proc23_3363(TImage(Obj.F180), 4, Obj);
+  Proc23_3363(TImage(Obj.F188), 10, Obj);
+  Obj.F19D := Integer(Obj.F20E^[Obj.F213, 9].W3) - Integer(Obj.F20E^[Obj.F213, 9].W1) + 1;
+  Obj.F19B := Integer(Obj.F20E^[Obj.F213, 9].W2) - Integer(Obj.F20E^[Obj.F213, 9].W0) + 1;
+  Obj.F1B2 := GFX.Proc6_0F53(Integer(Obj.F1B2), 502 - Obj.F19D);
+  Obj.F1B0 := GFX.Proc6_0F53(Integer(Obj.F1B0), 1002 - Obj.F19B);
+  Proc23_1E4A(0, 502 - Obj.F19D, Obj.F1B2, Obj);
+  Proc23_257F(0, 1002 - Obj.F19B, Obj.F1B0, Obj);
+  if Obj.F213 = 0 then
+  begin
+    Proc23_346A(Obj.F17C, 1, Obj.F1DA, Obj);
+    Proc23_346A(Obj.F184, 5, Obj.F206, Obj);
+    Proc23_346A(Obj.F188, 10, Obj.F1FA, Obj);
+  end
+  else
+  begin
+    Proc23_346A(Obj.F17C, 1, Obj.F1DE, Obj);
+    Proc23_346A(Obj.F184, 5, Obj.F20A, Obj);
+    Proc23_346A(Obj.F188, 10, Obj.F1FE, Obj);
+  end;
+  if Obj.F19F = 1 then
+    Proc23_346A(Obj.F180, 4, Obj.F1EE, Obj)
+  else
+    Proc23_346A(Obj.F180, 4, Obj.F1EA, Obj);
+  Proc23_3EEE(Obj);
+  GFX.Proc6_23D3(Pointer(Obj.F17C), 9, 0, 2,
+    Integer(Obj.F20E^[Obj.F213, 1].W2), 1, 1, PText23(Obj.F1AC)^);
 end;
 
 procedure Proc23_37F5;
@@ -1433,7 +1467,7 @@ procedure Proc23_3E73;
 begin
   TUebersichtsmap2(@Obj).Height := 0;
   TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;
-  Proc23_3553(@Obj);
+  Proc23_3553(Obj);
   Proc23_303E($A, Obj);
   Proc23_1E25(Obj);
   TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;
@@ -1473,7 +1507,7 @@ begin
   begin
     TUebersichtsmap2(@Obj).Height := 0;
     TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;
-    Proc23_3553(@Obj);
+    Proc23_3553(Obj);
     Proc23_303E($A, Obj);
     Proc23_1E25(Obj);
     TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;
@@ -1481,7 +1515,7 @@ begin
   else
   begin
     TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;
-    Proc23_3553(@Obj);
+    Proc23_3553(Obj);
     Proc23_303E($A, Obj);
     Proc23_1E25(Obj);
   end;
@@ -1589,7 +1623,7 @@ begin
   A0^.F198 := $0A;
   A0^.F19A := 0;
   A0^.F199 := 5;
-  Proc23_3553(A0);
+  Proc23_3553(A0^);
   Far17E1(0, A0);
   Far17BF(A0^.F20E^[A0^.F213, 0].W2 + 1, A0);
   Far179D(0, A0);
