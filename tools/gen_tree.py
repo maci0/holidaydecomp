@@ -6299,7 +6299,7 @@ end;""",
             'shape only: 158 instructions, 16 call(s), indexed absolute means it is not expressible, pops 7 word(s)',
         ),
         (
-            'procedure Proc8_1853(A0, A1: Word);',
+            'procedure Proc8_1853(P: Pointer);',
             """procedure Proc8_1853;
 var TempScore:LongInt; TempText:string; Pass,I:Integer; C:ShortInt;
 begin
@@ -6347,9 +6347,15 @@ end;""",
             'shape only: 12 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc8_1BDF(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);',
-            """procedure Proc8_1BDF;
+            'procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);',
+            """procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);
 begin
+  G6EE8 := DataVal.Pair006E[0];
+  PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].L2A := Score;
+  PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].F00 := S0;
+  PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].F15 := S1;
+  PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].F2E := S2;
+  Proc8_1853(@PByte8(P)^);
 end;""",
             'shape only: 83 instructions, 4 call(s), absolute address means it is not expressible, pops 10 word(s)',
         ),
@@ -21198,6 +21204,8 @@ def main() -> int:
         # PWord11 views over Data0000_008C and Data0A00[2], Data1400[120]), zero
         # new declarations.
         if index == 11 and "DataVal" not in sibling:
+            sibling.append("DataVal")
+        if index == 8 and "DataVal" not in sibling:
             sibling.append("DataVal")
         if index == 0 and "DataVal" not in sibling:
             sibling.append("DataVal")

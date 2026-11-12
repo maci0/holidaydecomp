@@ -164,11 +164,11 @@ procedure Proc8_154D;
 procedure Proc8_1564(A0, A1: Word);
 procedure Proc8_156B(A0, A1: Word);
 procedure Proc8_1572(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc8_1853(A0, A1: Word);
+procedure Proc8_1853(P: Pointer);
 procedure Proc8_1B5C(A0, A1: Word);
 procedure Proc8_1BA5(A0, A1: Word);
 procedure Proc8_1BC2(A0, A1: Word);
-procedure Proc8_1BDF(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
+procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);
 procedure Proc8_1CA7(A0, A1: Word);
 procedure Proc8_1D49(A0: Pointer);
 procedure Proc8_1F38(A0, A1: Word);
@@ -258,7 +258,7 @@ type
 
 implementation
 
-uses DATEN, DATWIN, GFX, HAUS, SOUND, MAP, SEG24;
+uses DATEN, DATWIN, GFX, HAUS, SOUND, MAP, SEG24, DataVal;
 
 procedure Far22C6(var A0);
 begin
@@ -552,8 +552,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081bdf }
-procedure Proc8_1BDF;
+procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);
 begin
+  G6EE8 := DataVal.Pair006E[0];
+  PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].L2A := Score;
+  PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].F00 := S0;
+  PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].F15 := S1;
+  PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].F2E := S2;
+  Proc8_1853(@PByte8(P)^);
 end;
 
 { ADDRESS: MAIN 0x00081ca7 }
