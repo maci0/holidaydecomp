@@ -587,3 +587,23 @@ new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
 No main-link equality or managed EXACT/RELOC verdict is claimed.
 Same reference SHA-256 as the preceding shared-loader receipt.
+
+### Button release, 24:0998
+
+**Candidate, measured:** native 83 bytes / 30
+instructions; isolated candidate 83 bytes / 30
+instructions, bound by its same-invocation detailed map at 0:03fe.
+Every byte outside the explicitly recorded direct far-call operands agrees; no fields, virtual slots, stack arguments or branches are excluded.
+
+Source and assertions: `.scratch/g04-next/SEG24.PAS`, `NEXTPRB.DPR`,
+`results.json`, `measure.py`, `validate.py`; DCC `-B -$S- -GD`, probe SHA-256
+`1c949b784027da591e94e99b79fc2951b843a7ac4938abd5875b9336149d4e8c`.
+Validation checks complete extents and cleanup, actual canonical 006B/005C
+direct-callee bindings, rejects a wrong-slot control, and verifies no support
+method/VMT code is emitted. Native receiver-family fields and virtual slots
+were independently read from their own callees and expanded DGROUP tables.
+Only non-instantiated typed views and canonical native entries are used; no
+new allocation, storage owner, guessed callee or main-program root is added.
+Whole build and fifteen patch-generator tests pass; metadata refreshed.
+No main-link equality or managed EXACT/RELOC verdict is claimed.
+Same reference SHA-256 as the preceding shared-loader receipt.
