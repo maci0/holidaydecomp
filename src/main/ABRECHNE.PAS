@@ -583,9 +583,136 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010f37 }
-procedure Proc1_0F37;
+procedure Proc1_0F37(A0:Pointer);
+type
+  TStructure1=packed record
+    Kind:Byte;
+    Pad1:array[1..$13]of Byte;
+    Group:Byte;
+    Pad15:array[$15..$19]of Byte;
+    Units:Byte;
+  end;
+  PStructure1=^TStructure1;
+  PLink1=^TLink1;
+  TLink1=packed record
+    Data:PStructure1;
+    Next:PLink1;
+  end;
+  TState1=packed record
+    Pad0:array[0..2]of Byte;
+    Percent3,Percent4:Byte;
+    Percents5:array[0..9]of Byte;
+    PercentF:Byte;
+    Percents10:array[0..9]of Byte;
+    Pad1A:array[$1A..$21]of Byte;
+    Amount22:LongInt;
+    Amounts26:array[0..9]of LongInt;
+    Rows:array[0..2]of TRow1;
+    D2,D6,DA,DE,E2,E6,EA:LongInt;
+    PadEE:array[$EE..$351]of Byte;
+    Count352,First354,Second356:Word;
+    Pad358:array[$358..$35B]of Byte;
+    List:PLink1;
+  end;
+  PState1=^TState1;
+  TKind1=packed record
+    Pad0:array[0..5]of Byte;
+    Weight:Integer;
+    Pad8:array[0..1]of Byte;
+    Category:Word;
+    PadC:array[$C..$13]of Byte;
+  end;
+  TKinds1=array[0..0]of TKind1;
+  PKinds1=^TKinds1;
+  TCategories1=packed record
+    Pad0:array[0..$76]of Byte;
+    Values:array[0..0]of Byte;
+  end;
+var
+  Temp:LongInt;
+  LocalRows:array[0..2]of TRow1;
+  J:ShortInt;
+  Numerator,Denominator:TRow1;
+  I:Integer;
+  Cursor:PLink1 absolute G4C86;
+  Categories:TCategories1 absolute DataVal.PadData1200_00CA;
 begin
+  if A0<>nil then
+    with PState1(A0)^ do
+    begin
+      if Count352>0 then
+      begin
+        Temp:=LongInt(First354)-LongInt(Second356);
+        Temp:=50+(Temp*50) div Count352;
+        Percent3:=Proc6_0F19(Proc6_0F53(Temp,100),0);
+      end
+      else Percent3:=50;
+      Numerator.Pair:=0;
+      Denominator.Pair:=0;
+      for I:=0 to 9 do
+      begin
+        Numerator.Cells[I]:=0;
+        Denominator.Cells[I]:=0;
+      end;
+      Cursor:=List;
+      while Cursor<>nil do
+      begin
+        with Cursor^.Data^ do
+          case Categories.Values[PKinds1(G7372)^[Kind].Category] of
+            1:begin
+                Numerator.Cells[Group]:=Numerator.Cells[Group]+LongInt(Group)*PKinds1(G7372)^[Kind].Weight;
+                Denominator.Cells[Group]:=Denominator.Cells[Group]+PKinds1(G7372)^[Kind].Weight;
+              end;
+            2:begin
+                Numerator.Pair:=Numerator.Pair+LongInt(Units)*PKinds1(G7372)^[Kind].Weight;
+                Denominator.Pair:=Denominator.Pair+PKinds1(G7372)^[Kind].Weight;
+              end;
+          end;
+        Cursor:=Cursor^.Next;
+      end;
+      if Denominator.Pair>0 then PercentF:=Numerator.Pair div Denominator.Pair
+      else PercentF:=50;
+      for I:=0 to 9 do
+        if Denominator.Cells[I]>0 then PercentF:=Numerator.Cells[I] div Denominator.Cells[I]
+        else PercentF:=50;
+      if Amount22>0 then
+        Percent4:=Proc1_0DE9(
+Proc1_0DE9(
+Proc1_0DE9(
+Proc1_0DE9(
+Proc1_0DE9(
+Proc1_0DE9(
+Proc1_0DE9(Proc1_0DE9(50,Percent3,24),Proc1_0D10(PercentF,25),25),
+ Proc1_0D10((D6*50) div Amount22,26),26),
+ Proc1_0D10((D2*50) div Amount22,27),27),
+ Proc1_0D10((DA*50) div Amount22,28),28),
+ Proc1_0D10((E2*50) div Amount22,29),29),
+ Proc1_0D10((E6*50) div Amount22,30),30),
+ Proc1_0D10((EA*50) div Amount22,31),31)
+      else Percent4:=Percent3;
+      if Amount22>0 then
+      begin
+        for J:=0 to 2 do
+        begin
+          LocalRows[J]:=Rows[J];
+          SEG15.Proc15_0780(@LocalRows[J]);
+        end;
+        for I:=0 to 9 do
+          if Amounts26[I]>0 then
+            Percents5[I]:=Proc1_0DE9(
+Proc1_0DE9(
+Proc1_0DE9(
+Proc1_0DE9(50,Proc1_0D10(Percents10[I],32),32),
+ Proc1_0D10((Rows[0].Cells[I]*50) div Amounts26[I],33),33),
+ Proc1_0D10((Rows[1].Cells[I]*50) div Amounts26[I],34),34),
+ Proc1_0D10((Rows[2].Cells[I]*50) div Amounts26[I],35),35)
+          else Percents5[I]:=50;
+      end
+      else
+        for I:=0 to 9 do Percents5[I]:=50;
+    end;
 end;
+
 {$F+}
 
 {$F-}

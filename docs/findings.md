@@ -1878,3 +1878,32 @@ This is the shared iterated-DGROUP initialization gap, not an unknown type
 or missing allocation. The procedure reads the canonical owner faithfully;
 it does not replace the data or force assumed constants. Whole-game initial
 period behavior remains dependent on the loader/data fix owned elsewhere.
+
+## 2026-11-13 - weighted accounting state update
+
+ABRECHNE1:0F37..15DD now emits1702 bytes, equal to native, with frame236
+and near ret4. The nullable receiver view retains signed weighted category
+averages, two44-byte accumulator rows, three44-byte temporary row copies,
+and the exact nested percentage normalization order. Native behavior is
+preserved where the per-group loop overwrites PercentF repeatedly and
+where the final calculation reads original receiver rows rather than the
+redistributed copies. These observations are not silently corrected.
+
+The category Byte view at logical DS1341 uses offset77 of the existing
+DataVal.PadData1200_00CA owner. Logical entries0..8 are0,0,1,1,2,2,2,3,1.
+Initial table contents remain subject to the shared iterated-data repair;
+the body does not allocate or reset that table. Kind descriptors use the
+actual20-byte stride, signed weight6 and category WordA through G7372.
+Global cursor4C86 is advanced from its current value after callbacks.
+
+Own-body review of SEG15:0780 (306 bytes, ret4) establishes its44-byte row
+redistribution contract. Record assignment selects the native24-byte
+System copy provider; explicit Move instead selected a different36-byte
+overlap-aware stock provider and was discarded. Complete checks cover
+all1702 caller bytes after checked rebases of23 near0D10/0DE9 calls,
+all28 far bindings and every DS operand at1341/4C86/4C88/7372.
+Stock arithmetic providers are checked over their full61/166-byte spans,
+including CPU-cell identity and the actual rebased error path/CS table.
+Both compiler contexts pass, as do interface conventions. CLI measures
+576/576 instruction shapes, F1 1.00; whole build succeeds. This routine
+remains unlinked in main. No raw linked equality or new verdict is claimed.

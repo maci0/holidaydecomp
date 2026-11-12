@@ -228,3 +228,7 @@ Recovered MENU0EA8 as733 versus native655, preserving frame256 and explicitly ch
 ## 2026-11-13 - preserve native menu painting dispatch
 
 Replaced six manual menu painting dispatch views with the existing old-object call-view pattern. MENU0EA8 now emits655 versus native655; complete normalized bytes and226/226 instruction shapes agree in both probe contexts. Control builds measure exactly78 fewer code bytes and no added data. Tightened VMT slot checking with a failing-operand negative control; all71 lane checks pass. Whole build succeeds; this routine remains unlinked, with no raw linked equality or new verdict claimed.
+
+## 2026-11-13 - recover weighted accounting updates
+
+Recovered ABRECHNE4F64 as684/native686 with two static call views and51 checked DS sites; its existing period owner retains the documented logical-data initializer gap. Recovered0F37 as1702/native1702 with frame236, complete normalized bytes,23 bound near calls,28 far calls and576/576 shapes checked in both contexts. Record assignment selects the actual native fast-copy provider. Fresh targeted checks, generated conventions, metadata1304 and whole builds pass. No raw linked equality or new verdict is claimed.
