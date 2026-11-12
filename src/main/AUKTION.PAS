@@ -547,8 +547,11 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053c90 }
-procedure Proc5_3C90;
+procedure Proc5_3C90(Actor:Byte);
+var P:TPointValue5;
 begin
+BAUFEN.Proc3_3D8D(P);
+SEG15.Proc15_280B(P.Value,Actor);
 end;
 {$F+}
 

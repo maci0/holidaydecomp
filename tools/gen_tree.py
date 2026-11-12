@@ -3723,11 +3723,9 @@ end;""",
             'shape only: 109 instructions, 12 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc5_3C90(A0: Word);',
-            """procedure Proc5_3C90;
-begin
-end;""",
-            'shape only: 12 instructions, 2 call(s), pops 1 word(s), near',
+            'procedure Proc5_3C90(Actor:Byte);',
+            'procedure Proc5_3C90(Actor:Byte);\nvar P:TPointValue5;\nbegin\nBAUFEN.Proc3_3D8D(P);\nSEG15.Proc15_280B(P.Value,Actor);\nend;',
+            'hand-written: native 5:3C90; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_3CB1(A0: Word);',
