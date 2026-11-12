@@ -173,6 +173,7 @@ type
    Normal,Selected:POwnedBitmap24;
     procedure Slot14(C:Pointer); virtual;
     procedure Slot1C; virtual;
+    constructor Proc24_0559(N,P:POwnedBitmap24;S:string;M,C:Word;T,L,H,W:Integer);
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -228,7 +229,6 @@ function Proc24_03E7(A0: Pointer): Boolean;
 function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;
 procedure Proc24_04ED(A0: Pointer; var A1);
 procedure Proc24_0552(A0, A1: Word);
-procedure Proc24_0559(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14: Word);
 procedure Proc24_05D6(A0: Pointer; var A1);
 function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Proc24_06C7(C: Pointer; var A1);
@@ -267,6 +267,13 @@ var
 implementation
 
 uses WinProcs;
+
+{ ADDRESS: MAIN 0x00180559 }
+constructor TToggle24.Proc24_0559(N,P:POwnedBitmap24;S:string;M,C:Word;T,L,H,W:Integer);
+begin
+ inherited Proc24_02A2(S,M,C,T,L,H,W);
+ Normal:=N;Selected:=P;State:=0;
+end;
 
 procedure TToggle24StaticBridge.CallBaseSlot1C;
 begin
@@ -662,11 +669,6 @@ end;
 
 { ADDRESS: MAIN 0x00180552 }
 procedure Proc24_0552;
-begin
-end;
-
-{ ADDRESS: MAIN 0x00180559 }
-procedure Proc24_0559;
 begin
 end;
 
