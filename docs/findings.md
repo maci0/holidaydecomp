@@ -1795,3 +1795,28 @@ recovered. Full build and targeted regression pass (2.103s). Receipts:
 remain unverified.
 Independent `byte_match.py` reports 80/80 agreeing instruction shapes,
 shape F1 1.00 and zero raw occurrences (`.scratch/2a17-byte-match.log`).
+
+## Build-menu display geometry, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x2b01`,
+368 bytes, performs the mode reset and drawing sequence, sets form width
+and height from the inclusive hit-cell-zero extent, brings it forward,
+sets byte 1fe, clamps form Left with the signed minimum of its old value
+and screen width minus form width minus one, then plays sound 13.
+Retained the zero local frame and var-receiver cleanup. Extended the
+existing packed prefix view by the evidenced byte at 1fe; no allocation
+or initialized data was added. No generated callers needed updating.
+
+The actual-body regression preserves all 306 non-binding bytes. It
+checks all fourteen native destinations, the measured drawing callees,
+every complete 34-byte setter and 19-byte Refresh body, all 58 bytes of
+the signed minimum helper, and 18/22 bytes of BringToFront outside its
+single call. An independent declaration probe binds the three global
+operands to their existing owners. The dynamic-label and sound fixture
+stubs check their canonical contracts only, not their implementations.
+Full build and targeted regression pass (1.704s). Receipts:
+`.scratch/3-2B01.asm`, `.scratch/build-menu-front-proof.txt`,
+`.scratch/2b01-build.log`, `.scratch/2b01-test.log`.
+Raw linked equality and runtime UI/audio behavior remain unverified.
+Independent `byte_match.py` reports 130/130 agreeing instruction shapes,
+shape F1 1.00 and zero raw occurrences (`.scratch/2b01-byte-match.log`).
