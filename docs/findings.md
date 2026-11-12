@@ -1537,3 +1537,26 @@ complete 34-byte height-setter control agrees outside its direct call.
 Whole build succeeds and differs, and all 57 focused checks pass. A strict
 whole-image scan finds no retained complete candidate; no linked or stored
 EXACT claim is made.
+
+## 2026-11-13: construction tile classifier 21:064B
+
+Native 21:0x064B (297 bytes, same reference hash/profile) returns byte codes:
+6 for failed bounds, 3 for a mid tile outside Set1358, 1 for ground two,
+4 for ground 10..58, 2 for ground 59..94 outside Set13F8, 5 for a third-map
+tile outside Set13D8, otherwise zero. Repeated map reads, unsigned bounds and
+both native byte locals are preserved. Complete bounds wrapper 6:1FC2
+(25 bytes) and its signed gate 1F93 (47 bytes) establish reversed Y/X argument
+ordering. The procedure is near and returns AL with ret4.
+
+Set13D8/13F8 are interior views of existing DATAVAL.PadData1200_00CA at +40/+60,
+not allocations. The control compiles the actual current DATAVAL source and
+proves their displacements +80/+A0 from canonical Set1358. Initialized set
+contents remain subject to the shared iterated-data repair; this work does
+not interpret encoded bytes at logical offsets or modify the data owner.
+
+The isolated control measures 95/95 instructions, F1 1.00 and 297 bytes,
+no raw occurrence. `.scratch/check064b.py` checks all non-address bytes,
+six consistent/distinct roots, both set deltas, the bounds wrapper outside
+its call and the complete 32-byte set-bit helper including both returns.
+Whole build succeeds and differs; all 57 focused checks pass. Genuine caller
+recovery and shared data-layout repair remain; no linked or stored EXACT claim.

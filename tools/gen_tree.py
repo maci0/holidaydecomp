@@ -15166,9 +15166,33 @@ end;""",
             'shape only: 37 instructions, 1 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
-            'procedure Proc21_064B(A0, A1: Word);',
-            """procedure Proc21_064B;
+            'function Proc21_064B(Y, X: Word): Byte;',
+            """function Proc21_064B(Y, X: Word): Byte;
+type
+  TTileSets21 = packed record
+    Pad: array[0..$3F] of Byte;
+    Occupied, Special: DataVal.TByteSet;
+  end;
+var
+  Code: Byte;
+  TileSets: TTileSets21 absolute DataVal.PadData1200_00CA;
 begin
+  if not Proc6_1FC2(Y, X) then
+    Code := 6
+  else if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+    Code := 3
+  else if MapTileA^[X, Y] = 2 then
+    Code := 1
+  else if (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) then
+    Code := 4
+  else if (MapTileA^[X, Y] > 58) and (MapTileA^[X, Y] <= 94) and
+    not (MapTileA^[X, Y] in TileSets.Special) then
+    Code := 2
+  else if not (MapTileC^[X, Y] in TileSets.Occupied) then
+    Code := 5
+  else
+    Code := 0;
+  Proc21_064B := Code;
 end;""",
             'shape only: 95 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
