@@ -23,7 +23,6 @@ procedure Proc15_05C6(A0, A1, A2: Word);
 procedure Proc15_061B(A0, A1, A2: Word);
 function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_0780(A0: Pointer);
-procedure Proc15_09E1;
 procedure Proc15_09F6(A0, A1: Word);
 procedure Proc15_0D00(A0, A1: Word);
 procedure Proc15_1684(A0, A1, A2: Byte);
@@ -210,11 +209,13 @@ begin
 end;
 {$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x000f09e1 }
 procedure Proc15_09E1;
 begin
   FreeMem(MAP.G6F24, $88);
 end;
+{$F+}
 
 { ADDRESS: MAIN 0x000f09f6 }
 procedure Proc15_09F6;

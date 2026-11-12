@@ -11754,7 +11754,7 @@ end;""",
 begin
   FreeMem(MAP.G6F24, $88);
 end;""",
-            'candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native; near',
+            'candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native, near',
         ),
         (
             'procedure Proc15_09F6(A0, A1: Word);',

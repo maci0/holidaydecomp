@@ -165,3 +165,11 @@ Form cleanup retains a measured three-byte receiver reload gap. Named
 stock-library controls distinguish Stop/Eject/Close and reject Rewind.
 Current ordinal imports remain identical to the local baseline (224), with
 17 reference imports still missing. [Receipts](findings.md) state each scope.
+
+## 2026-11-12 — tile operand and generated calling scope
+
+Cross-checked the tile gate's `$5508` load against GFX and the contiguous MAP
+pointer declarations; corrected its binding to MapTileMid. Corrected four
+near markers whose separator had caused far declarations in generated source.
+Regression checks cover the native map slot and actual generated scope.
+[Findings](findings.md) distinguish those checks from isolated probe scores.

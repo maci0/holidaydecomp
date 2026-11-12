@@ -468,3 +468,10 @@ not raw byte equality.
 is now private and near, matching the native return. The 21-byte/8-instruction
 near control remains unchanged; source-generation checks cover its scope.
 Whole build and eight focused tests pass; raw byte equality is not claimed.
+
+### SEG15 second state free near scope
+
+`$09E1` now uses the same corrected comma near marker. Its native near return,
+private emitted declaration and preceding `$F-` directive agree. The unchanged
+21-byte/8-instruction control is a shape result only. Whole build and eight
+focused tests pass. This finishes the four known note-separator regressions.
