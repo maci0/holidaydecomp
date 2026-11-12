@@ -1830,7 +1830,54 @@ end;
 
 { ADDRESS: MAIN 0x00063974 }
 procedure Proc6_3974;
+type
+  TPair6 = packed record Lo, Hi: Word; end;
+  PPair6 = ^TPair6;
+  PFinance6 = ^TRec38D2;
 begin
+  DataVal.G0056 := 0;
+  DATWIN.Proc4_24A0;
+  TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
+  AUKTION.Proc5_38F8;
+  BAUFEN.Proc3_3203(PPair6(@MAP.P6516)^.Hi, PPair6(@MAP.P6516)^.Lo);
+  SEG15.Proc15_33C6;
+  ANIM.Proc17_88BB;
+  BAUEN.Proc21_3A6C;
+  HAUS.Proc9_249D;
+  AUKTION.Proc5_24F1;
+  UEBERMAP.Proc23_4B29(PPair6(@MAP.G723A)^.Hi, PPair6(@MAP.G723A)^.Lo);
+  KOMPASS.Proc7_2302(PPair6(@MAP.P65FC)^.Hi, PPair6(@MAP.P65FC)^.Lo);
+  BAUFEN.Proc3_3814;
+  GELD.Proc14_38D2(PFinance6(MAP.G6F04)^);
+  ABRECHNE.Proc1_582F;
+  DATEN.Proc2_3E75;
+  SOUND.Proc20_0FEC;
+  DARSTELL.Proc10_2DF8;
+  HIGHSCOR.Proc8_3DB1(PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Hi, PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Lo);
+  HIGHSCOR.Proc8_315C(PPair6(@MAP.G6EE0)^.Hi, PPair6(@MAP.G6EE0)^.Lo);
+  KOMPASS.Proc7_30B7(KOMPASS.PBlk7(@PByte6(MAP.G6620)^));
+  FreeMem(MAP.G65D6, SizeOf(TCell6G));
+  TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$A])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$E])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$12])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$16])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$1A])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$3E])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$42])^).Free;
+  TObject(MAP.G602A).Free;
+  TObject(MAP.G602E).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$1E])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$2A])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$26])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$22])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$36])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$3A])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$32])^).Free;
+  TObject(PPtr6(@MAP.Pad6032[$C])^).Free;
+  TObject(PPtr6(@MAP.Pad6032[$4])^).Free;
+  Proc6_38DA;
 end;
 
 { ADDRESS: MAIN 0x00063c0f }

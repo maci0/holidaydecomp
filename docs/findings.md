@@ -104,7 +104,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:3974` | 398 | No strict NE callee identity for call at 6:397C (`0xffff, 0x24a0`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3C42` | 557 | No strict NE callee identity for call at 6:3C51 (`0x3c6a, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3EC4` | 94 | No strict NE callee identity for call at 6:3EE4 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1195,3 +1194,25 @@ occurrences. The strict assertion excludes only runtime call operands, explicitl
 succeeds and reports differing files (`.scratch/307a-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `8e45bf33e1a5b1ad06143935873a5855e64d7a1c8fe38f03ec6496b96659b09b`.
 This is a candidate body, not raw linked equality.
+
+## G05 shutdown and bitmap release order (2026-11-13)
+
+Recovered GFX `6:3974` with the native flag clear, form hide, subsystem
+shutdown order, calendar release, twenty bitmap frees and final cleanup.
+Native: 398 bytes / 134 instructions. Probe: 408 bytes / 129 instructions,
+shape F1 0.90, five-byte common prefix and zero exact occurrences
+(`.scratch/3974-measure.txt`). Five existing external declarations take two
+Words instead of one pointer: BAUFEN 3:3203, UEBERMAP 23:4B29, KOMPASS
+7:2302 and HIGHSCOR 8:3DB1/315C. Their native bodies read the pointer at BP+6
+and end RETF 4. Passing high/low Words preserves those argument bytes but
+adds two bytes per call compared with LES/PUSH ES/PUSH DI.
+
+The scratch assertion verifies both absolute pushes and their two-byte
+address relationship before comparison-only stack-argument normalization;
+all 168 remaining non-address bytes then agree. No executable is patched.
+It additionally resolves all twenty frees to the exact 27-byte stock
+TObject.Free body and verifies the Hide/SetVisible implementations. This is
+a behaviorally correct candidate with a measured ten-byte gap, not a byte
+match. Replace each pair with one pointer when its owning unit publishes
+the corrected prototype. Full locked build and 22 focused checks pass;
+whole NE comparison still differs.
