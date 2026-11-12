@@ -66,6 +66,7 @@ def rows() -> list[dict]:
             if module == "MAIN" and "." in name and stored.get("file"):
                 state = "candidate" if stored.get("note") == "Source body: candidate; not a byte-match verdict." else "empty stub"
                 bindings[va] = (stored["file"], name, state)
+    bindings[0x43] = ("src/main/HOLIDAY.DPR", "HOLIDAY", "candidate")
     result = []
     for native in inventory:
         va = int(native["va"])

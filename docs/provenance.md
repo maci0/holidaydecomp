@@ -258,3 +258,7 @@ Recovered 2:0FAA, 2:129E, 2:1AE2, 2:08D7 and 2:0414 from logical owners and comp
 ## 2026-11-13 — state streams, event timing and setup
 
 Recovered 2:0B02, 2:0D4C, 2:3084 and 0:17BC after complete native span, record, callee and logical-cell review. Both 27-span streams and the 1759-byte setup validator agree outside address operands; the event scheduler retains measured foreign argument-setup expansion. Logical flags share one initialized pool, with no copied storage. Builds, matching tool checks and documentation checks pass; see [findings](findings.md).
+
+## 2026-11-13 — complete reader, timer and native startup
+
+Recovered the 111-span main reader, complete timer Tag machine and native HOLIDAY program block. The reader agrees outside address operands; timer retains a measured 47-byte expansion; startup retains only the three explicit pool touches beyond its 512 native bytes. VMT class names, native module imports, shared MAP output slots and the complete logical initialized pool are checked independently. Removed five eager form creations absent from native startup, and kept the dynamically unreachable credit layout in a separate compile-only test fixture. The initial 79 identities now contain 73 candidate bodies, three stock helpers and three native empties, with no active lane blockers. See [findings](findings.md) for measurements and remaining foreign-provider limits.

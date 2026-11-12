@@ -117,15 +117,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TInfobox2", gen_tree.FORM_ORDER)
         self.assertEqual(gen_tree.segment_of_class("TInfobox2"), 7)
         self.assertEqual(gen_tree.form_variable("TInfobox2"), "FInfobox2")
-        variables = "\n".join(
-            f"  {gen_tree.form_variable(cls)}: {cls};" for cls in gen_tree.FORM_ORDER
-        )
-        self.assertIn("  FInfobox2: TInfobox2;", variables)
-        creates = "\n".join(
-            f"  Application.CreateForm({cls}, {gen_tree.form_variable(cls)});"
-            for cls in gen_tree.FORM_ORDER
-        )
-        self.assertIn("  Application.CreateForm(TInfobox2, FInfobox2);", creates)
+        self.assertIn("Application.CreateForm(TInfobox2, MAP.P65FC);", gen_tree.program_source())
 
     def test_information_box_helper_clears_observed_flag(self) -> None:
         cls, method = "TInfobox2", "InfoimageMouseDown"

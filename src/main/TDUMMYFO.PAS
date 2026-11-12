@@ -11,7 +11,6 @@ interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
-procedure Proc0_0043;
 procedure Proc0_0243(var A0: file);
 procedure Proc0_032E(var A0: file);
 procedure Proc0_0C6A(var A0:file);
@@ -70,10 +69,6 @@ implementation
 
 uses DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, START, SCHLUSS, GELD,
   SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, THINTERG, DataVal;
-
-procedure Proc0_0043;
-begin
-end;
 
 procedure Proc0_0243;
 begin

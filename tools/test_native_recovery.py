@@ -98,10 +98,26 @@ class NativeRecoveryTest(unittest.TestCase):
                 pos += 5 + length
             return (size, fields)
         native, rebuilt = (_image(), decompile.Image(REBUILT))
+        # Credit is created by an unrecovered dynamic caller, not native startup.
+        # Compile its current declaration separately without creating it in the game.
+        import shutil
+        import tempfile
+        from rebrew.compiler.delphi16 import compile_ne
+        with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as temporary:
+            work = Path(temporary)
+            for source in (ROOT / 'src/main').iterdir():
+                if source.suffix.upper() in {'.PAS', '.RES'}:
+                    shutil.copyfile(source, work / source.name)
+            probe = work / 'LAYOUT.DPR'
+            probe.write_text('program LAYOUT;\nuses Forms,GFX;\n'
+                             'var Credit:TCreditform;\nbegin\n'
+                             ' Application.CreateForm(TCreditform,Credit);\nend.\n')
+            credit = decompile.Image(compile_ne(probe, workdir=work / 'build',
+                                                extra_args=['-$S-']).exe_path)
         for classes in decompile.form_classes_by_segment(native).values():
             for name in classes:
                 with self.subTest(form=name):
-                    self.assertEqual(layout(native, name), layout(rebuilt, name))
+                    self.assertEqual(layout(native, name), layout(credit if name == "TCreditform" else rebuilt, name))
 
     @unittest.skipUnless(REBUILT.is_file(), 'rebuilt binary missing')
     def test_volume_and_activation_keep_native_code_and_imports(self) -> None:

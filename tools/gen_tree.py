@@ -182,7 +182,8 @@ def form_units() -> dict[int, list[tuple[str, str]]]:
     return out
 
 
-DPR_TEMPLATE = """program HOLIDAY;
+DPR_TEMPLATE = """{{ ADDRESS: MAIN 0x00000043 }}
+program HOLIDAY;
 {{ Reconstructed from original/holiday.exe.  The program links {count} units, in
   the order their code segments appear in the image (segments 0-{last}); the
   VCL follows (segments 25-33) and the linked data segment is 34.
@@ -199,15 +200,63 @@ DPR_TEMPLATE = """program HOLIDAY;
 {uses}
 {{$R *.RES}}
 
-{formvars}\nbegin
-  LoadPools;
-  LoadTables;
-  LoadData;
-  Application.Title := 'Holiday Island';
+{formvars}
+begin
+  ModuleState.Module:=GetModuleHandle(PChar(@DataVal.D0040));
+  if(ModuleState.Module=0)or(GetModuleUsage(ModuleState.Module)<=1)then
+  begin
+    LoadPools;
+    LoadTables;
+    LoadData;
+    Application.Title := 'Holiday Island';
 {formcreates}
-  Application.Run;
+    Application.Run;
+  end;
 end.
 """
+
+DPR_STARTUP_FORMS = (
+    ('THintergrund', 0x6456, 'MAP.P6456'),
+    ('TAuktionsform', 0x6544, 'PPointer0(@MAP.Pad653E[6])^'),
+    ('TBaumenue', 0x6516, 'MAP.P6516'),
+    ('TDateimenue', 0x6600, 'PPointer0(@MAP.Pad6600)^'),
+    ('TDummyForm', 0x6624, 'MAP.G6624'),
+    ('TEndeform', 0x6612, 'MAP.P6612'),
+    ('TGeldmenuform', 0x6F04, 'MAP.G6F04'),
+    ('THelpform', 0x7342, 'PPointer0(@MAP.TileAnchorB[$FC])^'),
+    ('Thighscoreform', 0x6EE0, 'MAP.G6EE0'),
+    ('TInfobox2', 0x65FC, 'MAP.P65FC'),
+    ('TKompassform', 0x6620, 'MAP.G6620'),
+    ('TLadenForm', 0x6ED0, 'MAP.G6ED0'),
+    ('TFernseher', 0x6628, 'MAP.G6628'),
+    ('TSabowin', 0x65C0, 'PPointer0(@MAP.Pad65C0)^'),
+    ('THauptschirm', 0x6532, 'MAP.P6532'),
+    ('TSchlussform', 0x6EEE, 'PPointer0(@MAP.Pad1751[4])^'),
+    ('Tumenuform', 0x6FB4, 'PPointer0(@MAP.G6FB4)^'),
+    ('TUebersichtsmap2', 0x723A, 'MAP.G723A'),
+)
+
+def program_source(units=None) -> str:
+    """Render the native startup order into the owned program file."""
+    units = generated_units() if units is None else units
+    names = ["Forms", "WinProcs", *[name for _, name, _, _ in units],
+             "POOLS", "TABLES", "DATAVAL", "REACH"]
+    creates = []
+    for index, (cls, _address, reference) in enumerate(DPR_STARTUP_FORMS):
+        creates.append(f"    Application.CreateForm({cls}, {reference});")
+        if index == 0:
+            creates.append("    THINTERG.Proc0_17BC;")
+    aliases = ("type\n  PPointer0=^Pointer;\n"
+               "  TModuleState=packed record\n"
+               "    Pad:array[0..$BE7]of Byte;Module:Word;\n  end;\n"
+               "{ Native module word is $6C before G4AEE, inside MapShift22. }\n"
+               "var ModuleState:TModuleState absolute MAP.MapShift22;\n")
+    return DPR_TEMPLATE.format(count=len(units), last=max(UNITS),
+                               uses=wrap_uses(names), formvars=aliases,
+                               formcreates="\n".join(creates))
+
+
+
 
 
 def is_83_safe(name: str) -> bool:
@@ -529,13 +578,6 @@ _MEASURED_VARS: dict[int, str] = {
 }
 
 _RECOVERED_FREE_BODIES: dict[int, list[tuple[str, str, str]]] = {    0: [        (
-            'procedure Proc0_0043;',
-            """procedure Proc0_0043;
-begin
-end;""",
-            'shape only: 227 instructions, 24 call(s), absolute address means it is not expressible',
-        ),
-        (
             'procedure Proc0_0243(var A0: file);',
             """procedure Proc0_0243;
 begin
@@ -22442,31 +22484,7 @@ def main() -> int:
             handlers_by_class,
         )
 
-    unit_line: list[str] = []
-    current = "uses Forms, "
-    for position, (_index, name, _classes, _evidence) in enumerate(units):
-        token = name + ("," if position < len(units) - 1 else ", POOLS, TABLES, DATAVAL, REACH;")
-        if len(current) + len(token) > 90:
-            unit_line.append(current.rstrip())
-            current = "  "
-        current += token + " "
-    unit_line.append(current.rstrip())
-    # The original creates every form it has a stream for, and creating them is
-    # what reaches the VCL's form machinery (streaming, controls, painting).
-    # Delphi 1 wants a variable per form for `Application.CreateForm`.
-    form_classes = [cls for _index, _name, classes, _evidence in units for cls in classes]
-    variables = "\n".join(
-        f"  {form_variable(cls)}: {cls};" for cls in form_classes
-    )
-    creates = "\n".join(
-        f"  Application.CreateForm({cls}, {form_variable(cls)});"
-        for cls in form_classes
-    )
-    files["HOLIDAY.DPR"] = DPR_TEMPLATE.format(
-        count=len(units), last=max(UNITS), uses="\n".join(unit_line),
-        formvars=("var\n" + variables + "\n\n" if variables else ""),
-        formcreates=creates,
-    )
+    files["HOLIDAY.DPR"] = program_source(units)
     from rebrew.metadata.functions import load_metadata
     metadata = load_metadata(REPO)
     files = {name: annotate_addresses(text, f"src/main/{name}", metadata)

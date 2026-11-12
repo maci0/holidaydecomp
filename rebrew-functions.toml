@@ -2,15 +2,33 @@ format = 3
 
 ["MAIN.0x00000043"]
 size = 512
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T19:20:55+00:00"
+kind = "FUNCTION"
+name = "HOLIDAY"
+symbol = "HOLIDAY"
+file = "src/main/HOLIDAY.DPR"
+
+[["MAIN.0x00000043".binding_history]]
+action = "rebind"
+reason = "Native 0:0043 is the 512-byte main program block: module guard, title, 18 CreateForm calls, setup after the background form, and Run. The Pascal generator owns its unique HOLIDAY declaration; the C-definition CLI rejects this language."
+changed_at = "2026-11-12T19:18:32.205793+00:00"
+counterpart_va = 0
+
+["MAIN.0x00000043".binding_history.previous]
+size = 512
 kind = "FUNCTION"
 name = "Proc0_0043"
 file = "src/main/THINTERG.PAS"
 symbol = "Proc0_0043"
-updated_by = "blocker"
-updated_at = "2026-11-12T16:07:06+00:00"
 blocker = "Native 0:0043 is the program startup body (module startup, Application title/CreateForm/Run), not a standalone form procedure. Reconstructing its entry ownership requires HOLIDAY.DPR, outside this unit lane."
 
+["MAIN.0x00000043".binding_history.replacement]
+kind = "FUNCTION"
+name = "HOLIDAY"
+symbol = "HOLIDAY"
+file = "src/main/HOLIDAY.DPR"
 ["MAIN.0x00000243"]
 size = 235
 note = "Source body: candidate; not a byte-match verdict."

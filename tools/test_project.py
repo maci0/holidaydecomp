@@ -49,6 +49,18 @@ class TestProject(unittest.TestCase):
         self.assertIn("| Library-derived procedures | 1 |", text)
         self.assertIn("not a percentage decompiled", text)
 
+    def test_status_accepts_the_program_block_owner(self):
+        with mock.patch.object(gen_status, "source_hash", return_value="receipt"), \
+                mock.patch.object(gen_status.gen_tree, "generated_units", return_value=[]), \
+                mock.patch.object(gen_status, "JSON_PATH") as status_path, \
+                mock.patch.object(gen_status, "load_metadata", return_value={
+                    ("MAIN", 0x43): {"kind": "FUNCTION", "file": "src/main/HOLIDAY.DPR",
+                                    "note": "Source body: candidate; not a byte-match verdict."}}):
+            status_path.exists.return_value = False
+            data = gen_status.report()
+        self.assertEqual(data["procedures"], {"candidate": 1})
+        self.assertEqual(data["units"], [{"file": "src/main/HOLIDAY.DPR", "candidate": 1, "empty_stub": 0}])
+
     def test_cleanup_preserves_reconstructed_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -82,7 +94,11 @@ class TestProject(unittest.TestCase):
                 path = ROOT / row["file"]
                 self.assertTrue(path.is_file())
                 self.assertIn(f"{{ ADDRESS: {module} 0x{va:08x} }}", path.read_text())
-                self.assertRegex(path.read_text(), r"(?im)^\s*(?:procedure|function|constructor|destructor)\s+" + re.escape(row["symbol"]) + r"\b")
+                if path.suffix == ".DPR":
+                    self.assertEqual((va, row["symbol"]), (0x43, "HOLIDAY"))
+                    self.assertRegex(path.read_text(), r"(?im)^program HOLIDAY;")
+                else:
+                    self.assertRegex(path.read_text(), r"(?im)^\s*(?:procedure|function|constructor|destructor)\s+" + re.escape(row["symbol"]) + r"\b")
         self.assertEqual(tomllib.loads((ROOT / "rebrew-functions.toml").read_text())["format"], 3)
         self.assertEqual(tomllib.loads((ROOT / "rebrew-data.toml").read_text())["format"], 2)
         load_data_metadata(ROOT)

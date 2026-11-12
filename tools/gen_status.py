@@ -49,7 +49,7 @@ def report(measure: bool = False) -> dict:
             state = "library"
         elif file:
             state = "candidate" if note == "Source body: candidate; not a byte-match verdict." else "empty_stub"
-            units[file][state] += 1
+            units.setdefault(file, Counter())[state] += 1
         totals[state] += 1
         if entry.get("status") in {"EXACT", "RELOC"}:
             totals[entry["status"].lower()] += 1
