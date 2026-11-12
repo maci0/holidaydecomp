@@ -508,8 +508,20 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x001513f6 }
 function Proc21_13F6(A0: Byte): Boolean;
+type
+  TCoords21 = array[2..2] of TFit21;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+var
+  Coord: TFit21;
+  Found: Boolean;
 begin
-  Proc21_13F6 := False;
+  { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
+  Coord := PPCoords21(@MAP.Pad7080[$22])^^[A0];
+  Found := Proc21_0E30(A0, Coord);
+  if Found then
+    PPCoords21(@MAP.Pad7080[$26])^^[A0] := Coord;
+  Proc21_13F6 := Found;
 end;
 {$F+}
 

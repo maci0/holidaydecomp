@@ -300,3 +300,13 @@ external near call; all four internal near-call operands agree raw. This
 removes 435 bytes of temporary frame-access code. All 56 focused/native checks
 pass and builds succeed. Genuine caller recovery is still needed to retain
 the cluster in the whole image; no raw-link verdict is claimed.
+
+## 2026-11-13 - recover coordinate search transfers and bounded walk
+
+Recovered both coordinate-transfer wrappers (94 bytes each) and the bounded
+random walk (311 bytes). A combined control also includes the existing
+adjacency helper and the nested randomized search. Its full 2044-byte sequence
+agrees outside eleven globals and 21 far calls, preserving all seven near calls
+raw and the coordinate tables' storage relationship. Builds and all 56 focused
+checks pass. These remain isolated measurements until genuine callers retain
+the procedures in the main image.

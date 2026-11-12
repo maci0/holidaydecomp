@@ -1342,3 +1342,23 @@ and eight calls, repeated data aliases, four distinct/paired callee groups,
 frame ten, loop bounds, clamp arithmetic and conditional coordinate writes.
 Whole build succeeds and differs; all 56 focused/native checks pass. Next:
 recover 13F6, its coordinate-transfer caller. No linked or stored EXACT claim.
+
+## 2026-11-13: random-walk coordinate transfer 21:13F6
+
+Native 21:0x13F6 (94 bytes, same reference hash/profile) copies the actor's
+pair from 70A2 into a temporary, calls recovered 0E30, and transfers a successful
+result to 70A6. Existing MAP.Pad7080 pointer views and the four-byte TFit21 pair
+are reused, with the same explicitly unchecked one-row view as 1454.
+`.scratch/13f6-probe` measures 33/33 instructions, F1 1.00 and 94 bytes;
+its check verifies every non-address byte, frame eight, Boolean return and
+the pointer cells' four-byte relationship. Whole build succeeds and differs;
+all 56 focused/native checks pass.
+
+An additional isolated control compiles actual recovered bodies 0CB6, 0E30,
+1309 with its four nested predicates, and both coordinate-transfer wrappers
+in native order. `.scratch/check-build-cluster.py` verifies the complete
+2044-byte nine-procedure cluster outside eleven globals and 21 far calls.
+All seven near-call operands agree raw, including the adjacency call to 0CB6;
+all eleven globals are consistent/distinct and coordinate roots remain four
+bytes apart. This is not a whole-image retention or raw-link verdict. Next:
+continue the remaining initialization and placement bodies. No EXACT claim.
