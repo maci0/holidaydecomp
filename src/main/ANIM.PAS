@@ -110,6 +110,7 @@ procedure Proc17_6C5A(A0, A1: Word);
 procedure Proc17_6C8B;
 procedure Proc17_6CBA(A0: Word);
 procedure Proc17_6EE7(A0: Word);
+procedure Proc17_70AB(A0: Word);
 procedure Proc17_75DE(A0: Word);
 procedure Proc17_7A14;
 procedure Proc17_7EE3;
@@ -906,12 +907,97 @@ begin
     PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Height div 2;
 end;
 
-{$F-}
 { ADDRESS: MAIN 0x001170ab }
 procedure Proc17_70AB(A0: Word);
+var Maps: TAnimationMaps17 absolute DataVal.Data3200;
 begin
+  case PSlotWArr17(Slots)^[A0].W4 of
+    $1B:
+      begin
+        case PSlotWArr17(Slots)^[A0].B17 of
+          7:
+            begin
+              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $6B;
+              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $83;
+            end;
+          8:
+            begin
+              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $6B + 8;
+              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $83 + 8;
+            end;
+          9:
+            begin
+              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $6B + $10;
+              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $83 + $10;
+            end;
+        end;
+      end;
+    $23:
+      begin
+        case PSlotWArr17(Slots)^[A0].B17 of
+          7:
+            begin
+              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $6B;
+              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $83;
+            end;
+          8:
+            begin
+              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $6B + 8;
+              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $83 + 8;
+            end;
+          9:
+            begin
+              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $6B + $10;
+              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $83 + $10;
+            end;
+        end;
+      end;
+    else
+      begin
+        case PSlotWArr17(Slots)^[A0].B17 of
+          7:
+            begin
+              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,
+            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $6B;
+              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,
+            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $83;
+            end;
+          8:
+            begin
+              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,
+            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $6B + 8;
+              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,
+            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $83 + 8;
+            end;
+          9:
+            begin
+              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,
+            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $6B + $10;
+              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,
+                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,
+            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $83 + $10;
+            end;
+        end;
+      end;
+  end;
 end;
-{$F+}
 
 { ADDRESS: MAIN 0x001175de }
 procedure Proc17_75DE(A0: Word);

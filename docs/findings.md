@@ -538,3 +538,13 @@ operands, all other bytes agree (`7a14-accounted-identity.json`). Source
 70AB's private empty definition also needed its already-declared Word
 formal to preserve the native near ret2; its body remains the next task.
 Locked full build and59 focused checks pass. No raw or live dispatch claim.
+
+## 2026-11-13 - ANIM 70AB paired sprite mapping
+
+Recovered all kind7/8/9 branches, special frame banks10/13 at the proven
+six-byte-record offsets748/976, and general bank/frame lookup. Reused the
+logical8-direction map and existing2976B coordinate heap; no storage or
+callee added. The private Word argument retains native near ret2.
+Probe1331B,463/463 shapes,1155/1331 aligned raw bytes; every byte outside
+proven DS absolute/indexed addresses agrees (`70ab-probe-identity.json`).
+Locked full build and59 focused checks pass. Live sprite mapping unchecked.
