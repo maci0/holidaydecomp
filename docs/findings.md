@@ -1682,3 +1682,36 @@ five-byte local span; no meaning is invented for unused native slots.
 No allocation, helper or new storage is added. Whole build and fourteen
 focused tests pass. Initial data, raw placement and full execution remain
 unverified.
+
+### SEG15 completion bookkeeping and notifications
+
+`15:$203D` first completes the footprint, then reads the owner and subtracts
+the signed 20-byte metadata contribution from the owner's 52-byte record
+only for owners 2..count. The packed node's signed Code selects the LongInt
+cell; negative/native out-of-range indices receive no new guard. It invokes
+animation, routes kinds $6F..$7C to sound, otherwise tests the exact 32-byte
+set at `$1458` before increasing the actor-state Byte by 30 capped with the
+existing signed LongInt minimum helper. Finally it unlinks/frees the original
+13-byte node. The two-byte owner slot and with capture remain in native order.
+
+Read views fit existing allocations: 52-byte player records via Pad64F6+$1C,
+136-byte actor state with C at +$30, 20-byte metadata, and the kind set inside
+Data1400+$58 (120 bytes including its prefix, within 512). The native sound
+callee `20:$02AD` reads both complete coordinate words at BP+$A/+8 and Byte
+kind at BP+6, returning six bytes. Its current public first argument is Byte,
+so a direct call would wrongly truncate one coordinate. A local four-byte
+far call view instead uses the same entry and verified word/word/Byte ABI.
+ANIM `17:$6BAC` also reads kind only as Byte; its current SmallInt declaration
+merely adds an ignored high-byte zeroing. Both complete callee bodies and the
+LongInt minimum helper were decoded. No global, helper or substitute entry
+is introduced.
+
+The direct-interface control emits 315 bytes/109 instructions, all shapes
+equal, with all 277 non-call/global bytes equal. The retained control emits
+327 bytes/114 instructions and a ten-byte frame instead of six. A complete
+mapping verifies every original edge and operand, the one capture shift,
+animation's unused high byte and the sound pointer/selector target. The four
+pointer assignments plus widening account for all twelve added code bytes;
+only sound becomes indirect. Raw prefix is one byte, with zero raw matches.
+Whole build and fourteen focused tests pass. Signature unification removes
+the gap; initial data, raw placement and full execution remain unverified.

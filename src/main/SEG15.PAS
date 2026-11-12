@@ -30,7 +30,7 @@ function Proc15_169A(A0, A1: SmallInt): Pointer;
 procedure Proc15_17A0(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);
 function Proc15_1995(A0, A1: SmallInt): Pointer;
 procedure Proc15_1D21(X, Y: Integer; Kind, Actor, Code: Byte; Amount: LongInt);
-procedure Proc15_203D(A0, A1: Word);
+procedure Proc15_203D(P: Pointer);
 procedure Proc15_2396(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc15_280B(A0: Pointer; A1: Byte);
 procedure Proc15_3271;
@@ -890,7 +890,40 @@ end;
 
 { ADDRESS: MAIN 0x000f203d }
 procedure Proc15_203D;
+type
+ TNode=packed record B0:Byte;X,Y:SmallInt;F5:Word;Kind:Byte;Code:ShortInt;Next:Pointer;end;PNode=^TNode;
+ TPlayer=packed record Values:array[0..12]of LongInt;end;
+ TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
+ TMeta=packed record Pad:array[0..5]of Byte;S6:SmallInt;Rest:array[0..11]of Byte;end;
+ TMetas=array[0..0]of TMeta;PMetas=^TMetas;
+ TState=packed record Pad:array[0..$2F]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
+ TPlayerStorage=packed record Opaque:array[0..$1B]of Byte;Data:PPlayers;end;
+ TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:DataVal.TByteSet;end;
+type TNotify=procedure(Y,X:SmallInt;Kind:Byte);
+ TSoundSlot=packed record case Byte of 0:(Call:TNotify);1:(Code:Pointer);end;
+var
+ PlayerStorage:TPlayerStorage absolute MAP.Pad64F6;
+ KindFlags:TKindFlags absolute DataVal.Data1400;
+ Owner:Byte;Audio:TSoundSlot;
 begin
+ Proc15_1DE9(P);
+ with PNode(P)^ do
+ begin
+  Owner:=MAP.G5514^[X,Y];
+  if (Owner>=2) and (Owner<=DataVal.Data1400[$79]) then
+   PlayerStorage.Data^[Owner].Values[Code]:=
+      PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+  ANIM.Proc17_6BAC(Y,X,Kind);
+  if Kind in[$6F..$7C] then
+  begin
+   { shortcut: use direct coordinate words when SOUND declarations are unified. }
+   Audio.Code:=@SOUND.Proc20_02AD;
+   Audio.Call(Y,X,Kind);
+  end
+  else if Kind in KindFlags.Values then
+   PState(MAP.G6F24)^.C[Owner]:=Byte(GFX.Proc6_0F53(100,LongInt(PState(MAP.G6F24)^.C[Owner]+30)));
+ end;
+ SCHLUSS.Proc13_2153(P);
 end;
 
 {$F-}
