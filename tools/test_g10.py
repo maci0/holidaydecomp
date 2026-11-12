@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
+        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -240,6 +240,43 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_balance_predicate_preserves_signed_comparisons_and_field_bindings(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'function Proc1_0002(A0: Byte): Boolean;')
+        getter = next(r for r in gen_tree._RECOVERED_FREE_BODIES[14]
+                      if r[0].startswith('function Proc14_13F1('))
+        source = ROOT / '.scratch/g10-balance-predicate-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
+                          'type TFar14L=packed record Head:array[0..$23]of Byte;\n'
+                          'W24:SmallInt;Tail:array[0..34]of Byte;\n'
+                          'Items:array[0..255]of LongInt;end;PFar14L=^TFar14L;\n'
+                          'function Proc1_0C6E(A0:Byte):LongInt;\n' + getter[0] +
+                          '\nimplementation\nvar Pad64C2:array[0..23]of Byte;\n'
+                          'Gap64DA:array[0..$A29]of Byte;G6F04:PFar14L;\n'
+                          'Gap6F08:array[0..$1B]of Byte;G6F24:Pointer;Anchor:Word;\n'
+                          'function Proc1_0C6E(A0:Byte):LongInt;begin Proc1_0C6E:=0;end;\n' +
+                          getter[1] + '\n{$F-}\n' + body +
+                          '\n{$F+}\nprocedure Run;var B:Boolean;\n'
+                          'begin B:=Proc1_0002(1);Anchor:=Ofs(G6F24);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-balance-predicate-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x2, 160,
+                                  (0x64CE,0x64D0,0x6F04,0x6F24), 0x6F24)
+        reference = native.segments[14].data[0x13F1:0x1419]
+        for probe in probes:
+            built = decompile.Image(probe)
+            for segment, entry in self.body_matches(native, built, 1, 0x2, 160):
+                calls = [i for i in decompile.engine().disasm(
+                    native.segments[1].data[2:162], 0) if i.mnemonic == 'lcall']
+                self.assertEqual(len(calls), 3)
+                records = {r[3]:r for r in decompile.relocation_records(built) if r[0] == segment}
+                destinations = [records[entry+i.address+1][4:6] for i in calls]
+                self.assertEqual(destinations[0], destinations[2])
+                target_segment, target_offset = destinations[1]
+                self.assertEqual(built.segments[target_segment-1].data[target_offset:target_offset+40],
+                                 reference)
 
     def test_capped_total_preserves_used_slots_and_verifies_callback_provider(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

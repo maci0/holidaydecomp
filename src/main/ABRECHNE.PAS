@@ -43,8 +43,28 @@ uses DATEN, GFX, KOMPASS, HIGHSCOR, DARSTELL, SCHLUSS, GELD, SEG15, MENU, ANIM, 
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
-procedure Proc1_0002;
+function Proc1_0002(A0: Byte): Boolean;
+type
+  TState1 = packed record
+    Pad: array[0..$7E]of Byte;
+    Flags: array[0..255]of Byte;
+  end;
+  PState1 = ^TState1;
+  TBalance1 = packed record
+    Pad: array[0..$B]of Byte;
+    Value: LongInt;
+  end;
+var
+  State: PState1 absolute G6F24;
+  Balance: TBalance1 absolute Pad64C2;
 begin
+  if State^.Flags[A0] <> 0 then
+    Proc1_0002 := False
+  else if A0 = 1 then
+    Proc1_0002 := (Proc1_0C6E(A0) < -Balance.Value)
+      and (Proc14_13F1($5E, PFar14L(@G6F04^)) < 0)
+  else
+    Proc1_0002 := Proc1_0C6E(A0) < -Balance.Value;
 end;
 {$F+}
 

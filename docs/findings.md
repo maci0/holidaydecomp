@@ -892,3 +892,23 @@ tests pass; the ordinary locked full build succeeds with the expected
 NE mismatch. Rebrew records delta 10, with no raw equality or verdict.
 Next: replace the view by a direct call once the owning SEG15 declaration
 is correctly typed; the source contract already unlocks callers now.
+
+## 2026-11-12: balance predicate at 1:0002
+
+**Candidate, complete 160 bytes.** Byte selector flags at G6F24+$7F
+gate a Boolean result. Compare capped total 0C6E(A0) against the negated
+LongInt at $64CE; selector one additionally requires GELD 13F1 item
+$5E from G6F04 to be negative. The native 40-byte getter was reviewed:
+ShortInt index, four-byte stride, field base $49, LongInt AX:DX return,
+far cleanup six. Reuse MAP's typed G6F04 owner and explicitly view its
+address as the public GELD pointer type. No duplicate storage is added.
+
+Independent probe: 63/63 shapes, F1 1.00, zero raw occurrences. The
+applied-source check agrees over all 160 bytes except six DS operands
+and three direct far calls, verifies four distinct global cells relative
+to G6F24, verifies the two total calls share one destination, and checks
+the full 40-byte getter literally at its compiled fixup target. Signed
+comparison order, LongInt negation, short circuiting and near cleanup
+remain literal. Balance and generated-interface tests pass; locked full
+build succeeds with the expected NE mismatch. No raw linked equality
+or managed byte verdict was assigned.
