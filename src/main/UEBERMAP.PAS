@@ -2071,6 +2071,31 @@ begin
 end;
 {$F+}
 begin
+  if (Shift = []) or (Shift = [ssShift]) then
+    case Key of
+      $31, $70: Proc23_303E($10, POver23(Self)^);
+      $32, $71: Proc23_303E($11, POver23(Self)^);
+      $33, $72: Proc23_303E($12, POver23(Self)^);
+      $34, $73: Proc23_303E($13, POver23(Self)^);
+      $35, $74: Proc23_303E($14, POver23(Self)^);
+      $23, $61: Proc23_4C59(-20, 20);
+      $28, $62: Proc23_4C59(0, 20);
+      $22, $63: Proc23_4C59(20, 20);
+      $25, $64: Proc23_4C59(-20, 0);
+      $27, $66: Proc23_4C59(20, 0);
+      $24, $67: Proc23_4C59(-20, -20);
+      $26, $68: Proc23_4C59(0, -20);
+      $21, $69: Proc23_4C59(20, -20);
+      $0D, $1B: Proc23_3F7F(POver23(Self)^);
+      $20: TControl(@MAP.P6532^).BringToFront;
+    else
+      DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @MAP.P6532^);
+    end
+  else if Shift = [ssAlt] then
+    if Key = $73 then begin
+      Key := $FF;
+      Proc23_3F7F(POver23(Self)^);
+    end;
 end;
 { Synthetic CallersInit23 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

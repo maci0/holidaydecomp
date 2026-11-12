@@ -26,7 +26,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                  ("TUebersichtsmap2.MenubildMouseMove", 0x2E01, 152),
                  ("Proc23_2869", 0x2869, 114), ("Proc23_3EEE", 0x3EEE, 145),
                  ("Proc23_31F8", 0x31F8, 363),
-                 ("Proc23_303E", 0x303E, 442),
+                 ("Proc23_303E", 0x303E, 442), ("Proc23_3F7F", 0x3F7F, 44),
                  ("Proc23_1A6E", 0x1A6E, 518), ("Proc23_1E25", 0x1E25, 37),
                  ("TUebersichtsmap2.NSScrollBildMouseUp", 0x24A1, 222))
         bodies = []
@@ -36,11 +36,8 @@ class OverviewInterpolationTest(unittest.TestCase):
             bodies.append(source[start:source.index("\nend;", start) + 5])
         start = source.index("procedure TUebersichtsmap2.FormKeyDown", source.index("\nimplementation\n"))
         parent_end = source.index("\nend;", source.index("\n{$F+}", start)) + 5
-        # Retain the currently unused nested helper without changing its real parent ABI.
-        parent = source[start:parent_end]
-        assert parent.endswith("\nbegin\nend;")
-        bodies.append(parent[:-len("\nbegin\nend;")] + "\nbegin\n  Proc23_4C59(0,0);\nend;")
-        cases += (("Proc23_4C59", 0x4C59, 60),)
+        bodies.append(source[start:parent_end])
+        cases += (("Proc23_4C59", 0x4C59, 60), ("TUebersichtsmap2.FormKeyDown", 0x4C95, 415))
         records = []
         for name in ("TOverState23", "TOver23"):
             start = source.index("  " + name + " = packed record")
@@ -52,7 +49,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                 for name in ("TCell8", "TGrid8", "PGrid8", "TTab8", "PTab8", "PPtr23")]
         free_decls = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
-                      for name in ("Proc23_2869", "Proc23_3EEE", "Proc23_31F8", "Proc23_1A6E", "Proc23_1E25", "Proc23_303E")]
+                      for name in ("Proc23_2869", "Proc23_3EEE", "Proc23_31F8", "Proc23_1A6E", "Proc23_1E25", "Proc23_303E", "Proc23_3F7F")]
         helper_decls = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
                         for name in ("Proc23_281C", "Proc23_2785", "Proc23_21FA", "Proc23_171B", "Proc23_1E73", "Proc23_25A8", "Proc23_1A49")]
         work = ROOT / ".scratch/overview-interpolation-test"
@@ -65,7 +62,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             + "\n".join(body.splitlines()[0] for body in bodies if body.startswith("function "))
             + "\n" + "\n".join(free_decls + helper_decls)
             + "\nprocedure Proc23_20F2(A0:Integer;var Obj:TOver23);\n"
-            + "var ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs;\n"
+            + "var ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,DATWIN,DATEN,SOUND;\n"
             + "procedure Proc23_20F2;begin end;\n"
             + "\n".join(header + "begin end;" for header in helper_decls) + "\n"
             + "\n".join(bodies) + "\nend.\n")
@@ -81,9 +78,14 @@ class OverviewInterpolationTest(unittest.TestCase):
                                       + "\n" + draw_decl + "\nbegin end;\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("W54FC", "W54FE", "Pad734E")]
+                    for name in ("W54FC", "W54FE", "Pad734E", "P6532")]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_)
                                       + "\nimplementation\nend.\n")
+        for unit, name in (("DATWIN", "Proc4_2E09"), ("DATEN", "Proc2_2ADE"), ("SOUND", "Proc20_30B6")):
+            dependency = (ROOT / "src/main" / (unit + ".PAS")).read_text()
+            declaration = next(line for line in dependency.splitlines() if line.startswith("procedure " + name + "("))
+            (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls;\n"
+                                                 + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses BMATCHU,Controls; var Key:Word; begin\nProc23_1E96(ProbeObj);\n"
                            "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
@@ -95,14 +97,15 @@ class OverviewInterpolationTest(unittest.TestCase):
         built = image.segments[0]
         functions = decompile.discover(built, [])
         original = decompile.Image(ORIGINAL)
+        matched_offsets = {}
         for name, offset, size in cases:
             with self.subTest(name=name):
                 native = original.segments[23].data[offset:offset + size]
-                calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
+                calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic in ("lcall", "call")]
                 self.assertEqual(len(calls), {0x1E96: 3, 0x1F52: 3, 0x26A8: 3, 0x25CB: 3,
-                                             0x2421: 2, 0x3C9B: 7, 0x2E01: 2, 0x2869: 3, 0x3EEE: 1, 0x31F8: 5, 0x24A1: 7, 0x4C59: 3, 0x1A6E: 16, 0x1E25: 2, 0x303E: 10}[offset])
-                excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
-                globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54FC, 0x54FE, 0x734E)]
+                                             0x2421: 2, 0x3C9B: 7, 0x2E01: 2, 0x2869: 3, 0x3EEE: 1, 0x31F8: 5, 0x24A1: 7, 0x4C59: 3, 0x1A6E: 16, 0x1E25: 2, 0x303E: 10, 0x3F7F: 4, 0x4C95: 17}[offset])
+                excluded = {j for i in calls for j in range(i.address + 1, i.address + i.size)}
+                globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54FC, 0x54FE, 0x734E, 0x6532)]
                 excluded |= {j for i in globals_ for j in range(i.address + i.disp_offset,
                                                                i.address + i.disp_offset + i.disp_size)}
                 dispatches = [i for i in decompile.engine().disasm(native, 0) if "cs:[" in i.op_str]
@@ -116,6 +119,29 @@ class OverviewInterpolationTest(unittest.TestCase):
                     if all(a == b for i, (a, b) in enumerate(zip(actual, native)) if i not in excluded):
                         matches.append(function)
                 self.assertEqual(len(matches), 1)
+                matched_offsets[offset] = matches[0].offset
+                if offset == 0x4C95:
+                    self.assertEqual(len(excluded), 56)
+                    actual = built.data[matches[0].offset:matches[0].offset + size]
+                    near = [i for i in calls if i.mnemonic == "call"]
+                    self.assertEqual(len(near), 8)
+                    destinations = {matches[0].offset + i.address + i.size
+                                    + int.from_bytes(actual[i.address + 1:i.address + i.size], "little", signed=True)
+                                    for i in near}
+                    self.assertEqual(len(destinations), 1)
+                    self.assertEqual(destinations.pop(), matches[0].offset - 60)
+                    self.assertTrue(all((i.operands[0].imm & 0xFFFF) == ((0x4C59 - offset) & 0xFFFF) for i in near))
+                    self.assertEqual(len(globals_), 2)
+                    bindings = {int.from_bytes(actual[i.address + i.disp_offset:
+                                                      i.address + i.disp_offset + i.disp_size], "little") for i in globals_}
+                    self.assertEqual(len(bindings), 1)
+                    compiled_targets = decompile.internal_call_address_targets(image)
+                    far = [call for call in calls if call.mnemonic == "lcall"]
+                    for call, entry in zip(far[:6] + far[8:], [0x303E] * 5 + [0x3F7F] * 2, strict=True):
+                        self.assertEqual(compiled_targets[(0, matches[0].offset + call.address)], (0, matched_offsets[entry]))
+                    native_targets = decompile.internal_call_address_targets(original)
+                    self.assertEqual([native_targets[(23, offset + call.address)] for call in calls if call.mnemonic == "lcall"],
+                                     [(23, 0x303E)] * 5 + [(23, 0x3F7F), (29, 0x201C), (4, 0x2E09), (23, 0x3F7F)])
                 if offset == 0x303E:
                     self.assertEqual(len(excluded), 42)
                     self.assertEqual(len(dispatches), 1)

@@ -12474,13 +12474,13 @@ updated_at = "2026-11-12T17:41:42+00:00"
 
 ["MAIN.0x00174c95"]
 size = 415
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TUebersichtsmap2.FormKeyDown"
 file = "src/main/UEBERMAP.PAS"
 symbol = "TUebersichtsmap2.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:50:46+00:00"
 
 ["MAIN.0x00174e34"]
 size = 682

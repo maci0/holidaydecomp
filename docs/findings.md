@@ -1273,3 +1273,33 @@ regression passes (4.984s). Receipts: `.scratch/overview-key-callees.asm`,
 `.scratch/303e-build.log`. This establishes the caller dependency for the
 keyboard callback; it does not establish final placement or symbol-bank
 allocation bounds.
+
+## Overview keyboard callback, 2026-11-13
+
+**Reproduced (complete body outside explicit bindings):** bound
+`TUebersichtsmap2.FormKeyDown`, native `23:0x4c95`, 415 bytes. Empty or
+Shift-only modifiers select five modes, pan by twenty units through the
+eight native cursor/keypad pairs, close on Enter/Escape, raise the main
+window on Space, and forward other keys with Sender, the key reference,
+Shift and the native main-window receiver. Alt+F4 writes FF before closing;
+other modifier combinations do nothing. The source case order preserves
+the sparse compare chain and fourteen-byte event cleanup.
+
+All 359 bytes outside nine far-call operands, eight near displacements and
+two global references agree. The persistent regression verifies all eight
+near edges to the measured 60-byte nested helper, both main-window global
+references, all native far identities, and compiled calls to the measured
+mode/close bodies. The existing close body also agrees on all 26 of its
+44 bytes outside four calls and one global. DATWIN's complete 1035-byte
+native body was read to establish its actual four-argument contract; the
+fixture uses its canonical declaration without claiming its empty test
+provider is a native implementation.
+
+Removed the helper fixture's temporary synthetic root: the actual parent
+now keeps it alive. Full build and actual-body regression pass (5.327s).
+An independent check of bin/main/HOLIDAY.EXE finds the parent at zero-based
+segment 2:32fa, all 359 non-binding bytes, its preceding helper's 48
+non-call bytes and all eight near edges. Receipts:
+`.scratch/4c95-build.log`, `.scratch/4c95-test.log`,
+`.scratch/check-key-full-image.py`, `.scratch/4c95-full-image-proof.txt`.
+Final layout/raw equality and interactive keyboard behavior remain unverified.
