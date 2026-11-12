@@ -13,6 +13,21 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_release_order_keeps_all_fifteen_fields(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        f = next(f for f in decompile.discover(image.segments[12]) if f.offset == 0x231c)
+        instructions = decompile.procedure_body(image.segments[12], f)
+        offsets = [i.disp for i in instructions if i.mnemonic == 'les' and i.op_str.startswith('di, ptr es:')]
+        expected = [0x18c, 0x1a0, 0x1a4, 0x190, 0x194, 0x198, 0x19c,
+                    0x1a8, 0x1ac, 0x1b0, 0x1b4, 0x1b8, 0x1bc, 0x1c0, 0x1c4]
+        self.assertEqual(offsets, expected)
+        decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[12] if 'Proc12_231C' in row[0])
+        self.assertIn('var A0: TRecP', decl)
+        self.assertEqual(re.findall(r'A0.F([0-9A-F]+).Free;', body), [f'{o:03X}' for o in expected])
+        self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '4'))
+
     def test_option_animation_controls_keep_flags_and_peer_offsets(self) -> None:
         import decompile
         import gen_tree

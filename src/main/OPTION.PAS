@@ -233,7 +233,7 @@ procedure Proc12_0E79(A0, A1, A2, A3: Word);
 procedure Proc12_0E80(A0, A1: Word);
 procedure Proc12_0ED0(A0, A1: Word);
 procedure Proc12_14F1(var A0: TRecP);
-procedure Proc12_231C(A0, A1: Word);
+procedure Proc12_231C(var A0: TRecP);
 procedure Proc12_2404(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc12_29F0(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc12_2B17(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -1000,8 +1000,23 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c231c }
-procedure Proc12_231C;
+procedure Proc12_231C(var A0: TRecP);
 begin
+  A0.F18C.Free;
+  A0.F1A0.Free;
+  A0.F1A4.Free;
+  A0.F190.Free;
+  A0.F194.Free;
+  A0.F198.Free;
+  A0.F19C.Free;
+  A0.F1A8.Free;
+  A0.F1AC.Free;
+  A0.F1B0.Free;
+  A0.F1B4.Free;
+  A0.F1B8.Free;
+  A0.F1BC.Free;
+  A0.F1C0.Free;
+  A0.F1C4.Free;
 end;
 
 procedure Proc12_2404;

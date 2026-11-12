@@ -9927,9 +9927,24 @@ end;""",
             'hand-written: body recovered round 717 from .scratch/seg1112-probe-14f1.pas, byte_match shape F1 0.91 over the whole body (candidate 1449 of 1515 instructions, procedure picked at SEG0:0x2b4, exact occurrences 0) and structural LCS 0.900; the declaration retyped to var A0: TRecP on the same bp+6 far-address evidence as 11:0x27E6, stack shape unchanged. Straight-line chorus of fifteen items: the entry 535A store into the record at 0x18c, the ladder stores, the Far15CD and Far164C cycle (optionen.bmp through Holiday Island and the track-name strings), the Slot12 call per item, the 559-dominated family with A0 field addresses, the finalisation burst (17E1, 17BF, 179D, 177B, the single idiv expression over MAP.W54FC and the field at +0x22) and the closing 0xED0 call. Globals ride the granted edges: MAP.G4F98, MAP.W54FC, MAP.ShutdownObjects and its element 1 as the address argument. Far164C binds GFX; Far17E1 binds this unit own declaration, retyped this round from A1: TObject to the untyped var formal, the only spelling that accepts the pushed record address (a Pointer cast to an object formal is the k23 Error 61 class, and no caller existed for the old formal); ten local stub rows follow. Recorded open classes for the class: the push-1 flag at 15 sites, the class-literal registers at 15 sites, the family word materialisation at 8 sites, the field-value push form against les at the four 0x17c reads, and param-base reload differences',
         ),
         (
-            'procedure Proc12_231C(A0, A1: Word);',
-            """procedure Proc12_231C;
+            'procedure Proc12_231C(var A0: TRecP);',
+            """procedure Proc12_231C(var A0: TRecP);
 begin
+  A0.F18C.Free;
+  A0.F1A0.Free;
+  A0.F1A4.Free;
+  A0.F190.Free;
+  A0.F194.Free;
+  A0.F198.Free;
+  A0.F19C.Free;
+  A0.F1A8.Free;
+  A0.F1AC.Free;
+  A0.F1B0.Free;
+  A0.F1B4.Free;
+  A0.F1B8.Free;
+  A0.F1BC.Free;
+  A0.F1C0.Free;
+  A0.F1C4.Free;
 end;""",
             'shape only: 79 instructions, 15 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

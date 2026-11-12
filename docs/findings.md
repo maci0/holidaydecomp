@@ -901,3 +901,18 @@ probe measured 30/30 instruction shapes, 100 bytes and a 6-byte
 raw prefix. No whole-image/data equality or actual animation was tested.
 The called SEG24 peer-clear body and DATWIN main callback still contain
 scaffolds; this change restores this caller, with that dependency explicit.
+
+## 2026-11-12: options object release at 12:231c
+
+Recovered the fifteen TObject.Free calls in their native order: receiver
+fields $18c, $1a0, $1a4, $190, $194, $198, $19c, $1a8, $1ac, $1b0,
+$1b4, $1b8, $1bc, $1c0, $1c4. The typed selector chain headed at $233b
+binds these calls to System 33:20c4, the same complete Free body reviewed
+for 9:249d. Each loaded field is an object reference, passed as ES:DI.
+The source accepts the original four-byte receiver as a var TRecP.
+
+The full build and release-order regression passed. The isolated probe
+measured 79/79 instruction shapes, a 14/232-byte raw prefix and no exact
+occurrence; only the far-call operand fields differ. The generic class views
+are used only through inherited TObject.Free and add no allocation/VMT.
+This does not establish the concrete subclasses or linked operand equality.
