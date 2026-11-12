@@ -1101,11 +1101,36 @@ end;""",
             'native 1:00a2: Byte selector and LongInt sum, list W6f14 via cursor G4c8e, kind byte6d, board G5514 at +3/+5, amount LongInt+c and Next+8; complete 146-byte probe agrees outside DS operands only; all seven DS fields checked against G4c96; near ret2',
         ),
         (
-            'procedure Proc1_0134(A0: Word);',
-            """procedure Proc1_0134;
+            'function Proc1_0134(A0: Byte): LongInt;',
+            """function Proc1_0134(A0: Byte): LongInt;
+type
+  PNode1 = ^TNode1;
+  TNode1 = packed record
+    K, B1, B2: Byte;
+    X, Y: Integer;
+    B7: Byte;
+    Next: PNode1;
+    Value0C: LongInt;
+    Value10: Integer;
+    Value12: LongInt;
+  end;
+var
+  Head: PNode1 absolute W6F10;
+  Cursor: PNode1 absolute G4C8A;
+  Total: LongInt absolute G4C96;
 begin
+  Total := 0;
+  Cursor := Head;
+  while Cursor <> nil do
+  begin
+    with Cursor^ do
+      if (G5514^[X, Y] = A0) and (Value12 > 320) then
+        Total := LongInt(Value10) + Total;
+    Cursor := Cursor^.Next;
+  end;
+  Proc1_0134 := Total;
 end;""",
-            'shape only: 49 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'native 1:0134: Byte board selector; head W6f10 via G4c8a, coordinates+3/+5, LongInt+12 >320, signed Integer+10 contribution, Next+8; complete 158-byte probe agrees outside DS operands only; all seven globals verified relative to G4c96; near ret2',
         ),
         (
             'procedure Proc1_01D2;',

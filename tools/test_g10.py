@@ -159,6 +159,14 @@ class LaneBodiesTest(unittest.TestCase):
                                   (0x4C8E, 0x4C90, 0x4C96, 0x4C98, 0x5514, 0x6F14, 0x6F16),
                                   0x4C96)
 
+    def test_thresholded_sum_preserves_signed_fields_and_globals(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        probes = self.near_list_probes('function Proc1_0134(A0: Byte): LongInt;',
+                                       'Proc1_0134(1)', 'g10-thresholded-sum-test')
+        self.assert_anchor_fields(native, probes, 0x134, 158,
+                                  (0x4C8A, 0x4C8C, 0x4C96, 0x4C98, 0x5514, 0x6F10, 0x6F12),
+                                  0x4C96)
+
     def near_list_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)

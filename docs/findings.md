@@ -373,3 +373,21 @@ seven distinct global addresses relative to G4C96. Kind, coordinates,
 amount/Next offsets, null gates, addition order, loop branches and near
 cleanup remain literal. Full build succeeds; no byte verdict was assigned.
 Next: verify actual linkage and original DS placement.
+
+## 2026-11-12: thresholded signed-field sum at 1:0134
+
+**Candidate, complete 158 bytes.** Starting at DS:$6F10, traverse Next pointers
+at +8 through shared cursor $4C8A. For nodes whose +3/+5 coordinates select
+the requested Byte in G5514 and whose LongInt at +$12 is greater than 320,
+add the signed Integer at +$10 into total $4C96. The signed word widens before
+the LongInt addition; the predicate uses signed high-word comparison. Unknown
+node bytes remain padding. The native 0297 caller consumes the LongInt result.
+
+Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+--target 1:0x0134 --source .scratch/0134.pas --tag g10-0134 --call 'Run;'`
+gives 49/49 shapes, 158-byte procedure, F1 1.00, zero raw exact occurrences.
+The applied-source retained-probe regression agrees over all 158 bytes except
+DS operands and independently checks all seven unique global addresses relative
+to G4C96. It preserves the 320 threshold, signed widening, coordinate/Next
+offsets, loop branches and near cleanup literally. Full build succeeds. No
+managed byte verdict is assigned; linked placement remains to be verified.
