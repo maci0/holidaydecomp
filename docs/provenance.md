@@ -150,3 +150,7 @@ Recovered Proc17_2C04 with its LongInt argument and Boolean return; preserved te
 ## 2026-11-12 - guarded form show
 
 Recovered Proc4_0480 through the existing P6612 receiver view. Native helper 30:0x56E1 matches compiled TForm.Show over its complete 29 bytes except far-call operands; rejected TControl.Show, which has a different callee despite identical wrapper shape. Wrapper: 11/11 shapes, 22/30 raw bytes, only DS/call operand differences. Locked build and 21 recovered-form tests pass.
+
+## 2026-11-12 - application minimize forwarder
+
+Recovered Proc4_049E using Application.Minimize. The entire 90-byte native helper matches the compiled method outside direct far-call operands. Wrapper: 8/8 shapes and 12/18 raw bytes, with only DS/call operand differences. Locked build and 22 recovered-form tests pass; no match verdict claimed.

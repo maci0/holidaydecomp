@@ -2644,6 +2644,7 @@ end;""",
             'procedure Proc4_049E(A0, A1: Word);',
             """procedure Proc4_049E;
 begin
+  Application.Minimize;
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

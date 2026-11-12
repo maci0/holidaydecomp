@@ -178,3 +178,23 @@ addresses and far-call operand. Receipts: `.scratch/0480-identity.json`,
 Locked full build succeeds; 21 recovered-form tests pass. No raw EXACT
 or stored RELOC verdict claimed. Next: verify production retention and
 receiver placement.
+
+## 2026-11-12: application minimize forwarder
+
+**Reproduced candidate:** `DATWIN.Proc4_049E`, native `4:0x049E`,
+18 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+The native helper resolves through the NE chain to `30:0x6922`. Read
+its complete 90-byte body, including its conditional event dispatch and
+four-byte cleanup. A probe calling `Application.Minimize` emits a callee
+whose entire 90 bytes agree apart from four direct far-call operands.
+The wrapper reads the Application receiver and ignores its own arguments.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x049e
+--source .scratch/049e.pas --tag g03-049e --call 'Candidate(0,0)'
+--dcc-args='-$S-'`: 8/8 instruction shapes, F1 1.00, raw prefix 5/18.
+Stricter positional audit: 12/18 raw bytes equal, only DS displacement
+and far-call operand differ. Fresh locked build succeeds and 22
+recovered-form tests pass. Receipts: `.scratch/049e-identity.json`,
+`.scratch/049e-probe.log`, `.scratch/049e-build.log`. No stored verdict
+claimed. Next: verify production wrapper retention and Application placement.

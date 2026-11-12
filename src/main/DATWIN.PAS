@@ -303,6 +303,7 @@ end;
 { ADDRESS: MAIN 0x0004049e }
 procedure Proc4_049E;
 begin
+  Application.Minimize;
 end;
 
 { ADDRESS: MAIN 0x000404b0 }
