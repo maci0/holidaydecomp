@@ -1012,9 +1012,12 @@ end;""",
             'shape only: local far stub for the single 0x70b site taking the S100 address; body empty.',
         ),
         (
-            'procedure Proc0_3E51(A0, A1: Word);',
-            """procedure Proc0_3E51;
+            'function Proc0_3E51(A0, A1: Integer): Word;',
+            """function Proc0_3E51(A0, A1: Integer): Word;
 begin
+  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3E51 := GFX.Proc6_1FDB(A0, A1)
+  else Proc0_3E51 := 0;
 end;""",
             'shape only: 20 instructions, 1 call(s), pops 2 word(s)',
         ),

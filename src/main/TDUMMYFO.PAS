@@ -50,7 +50,7 @@ procedure Far06AC(A0: Pointer);
 procedure Far0A31(A0, A1: Pointer; A2: Word);
 procedure Far08EF;
 procedure Far070B(A0: Pointer);
-procedure Proc0_3E51(A0, A1: Word);
+function Proc0_3E51(A0, A1: Integer): Word;
 function Proc0_3E8D(A0, A1: Integer): Integer;
 function Proc0_3ED1(A0, A1: Integer): Integer;
 function Proc0_3F15(A0, A1: Integer): Integer;
@@ -446,8 +446,11 @@ procedure Far070B(A0: Pointer);
 begin
 end;
 
-procedure Proc0_3E51;
+function Proc0_3E51(A0, A1: Integer): Word;
 begin
+  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3E51 := GFX.Proc6_1FDB(A0, A1)
+  else Proc0_3E51 := 0;
 end;
 
 function Proc0_3E8D(A0, A1: Integer): Integer;
