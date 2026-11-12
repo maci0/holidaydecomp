@@ -206,6 +206,7 @@ type
    ChangedFlag:Byte;
     procedure Slot14(C:Pointer); virtual;
     procedure Slot1C; virtual;
+    procedure Slot20; virtual;
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -236,6 +237,7 @@ type
   PTButton24StaticBridge = ^TButton24StaticBridge;
   TSlider24StaticBridge = object(TSlider24)
     procedure CallBaseSlot1C;
+    procedure CallBaseSlot20;
   end;
   PTSlider24StaticBridge = ^TSlider24StaticBridge;
   T74CA = class
@@ -309,6 +311,15 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TSlider24StaticBridge.CallBaseSlot20;
+begin
+  inherited Slot20;
+end;
+
+{ ADDRESS: MAIN 0x00181922 }
+procedure TSlider24.Slot20;
+begin end;
 
 procedure TSlider24StaticBridge.CallBaseSlot1C;
 begin
@@ -598,8 +609,10 @@ begin
 end;
 
 procedure TSlider24View.Slot20;
-begin Proc24_1922(Seg(Self), Ofs(Self)) end;
-
+var Receiver: TSlider24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot20;
+end;
 
 procedure TSlider24View.Slot24;
 begin Proc24_1929(Seg(Self), Ofs(Self)) end;
@@ -1127,9 +1140,9 @@ begin
   PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot1C;
 end;
 
-{ ADDRESS: MAIN 0x00181922 }
-procedure Proc24_1922;
+procedure Proc24_1922(A0, A1: Word);
 begin
+  PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot20;
 end;
 
 { ADDRESS: MAIN 0x00181929 }
