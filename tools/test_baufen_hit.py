@@ -41,7 +41,7 @@ class BaufenHitTest(unittest.TestCase):
         rectangle_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_1468("))
         mode_rect_bodies = []
         mode_rect_decls = []
-        for name in ("Proc3_11CE", "Proc3_10A9", "Proc3_1B5E", "Proc3_2A17", "Proc3_2B01", "Proc3_1502", "Proc3_1917", "Proc3_1D7D", "Proc3_1374", "Proc3_1E6D", "Proc3_2171", "Proc3_2278", "Proc3_1F61", "Proc3_2069", "Proc3_1D12", "Proc3_1CFF", "Proc3_2265", "Proc3_236C"):
+        for name in ("Proc3_11CE", "Proc3_10A9", "Proc3_1B5E", "Proc3_2A17", "Proc3_2B01", "Proc3_2FA2", "Proc3_1502", "Proc3_1917", "Proc3_1D7D", "Proc3_1374", "Proc3_1E6D", "Proc3_2171", "Proc3_2278", "Proc3_1F61", "Proc3_2069", "Proc3_1D12", "Proc3_1CFF", "Proc3_2265", "Proc3_236C"):
             mode_rect_decls.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             mode_rect_bodies.append(source[start:source.index("\nend;", start) + 5])
@@ -60,7 +60,7 @@ class BaufenHitTest(unittest.TestCase):
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             text_forwards.append(source[start:source.index("\nend;", start) + 5])
         helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
-                   for name in ("Proc3_1A43",)]
+                   for name in ("Proc3_1A43", "Proc3_080F")]
         start = source.index("procedure Proc3_15E1", source.index("\nimplementation\n"))
         text_draw = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_29F7", source.index("\nimplementation\n"))
@@ -154,7 +154,7 @@ class BaufenHitTest(unittest.TestCase):
                            "Proc3_237F(0,ProbeObj);\nFreeMem(P,SizeOf(TModeWords3));\n"
                            "Proc3_1468(0,0,1,1,ProbeObj);\n"
                            "Proc3_1CFF(@ProbeObj);Proc3_2265(ProbeObj);Proc3_236C(ProbeObj);\n"
-                           "Proc3_1502(1,0,9,'x',ProbeObj);\nProc3_1917(0,1,'x',ProbeObj);\nProc3_1D7D(ProbeObj);\nProc3_1D12(@ProbeObj);\nProc3_1E6D(ProbeObj);\nProc3_2171(ProbeObj);\nProc3_2278(ProbeObj);\nProc3_1F61(ProbeObj);\nProc3_2069(ProbeObj);\nProc3_10A9(ProbeObj);\nProc3_1B5E(ProbeObj);\nProc3_2A17(ProbeObj);\nProc3_2B01(ProbeObj);\n"
+                           "Proc3_1502(1,0,9,'x',ProbeObj);\nProc3_1917(0,1,'x',ProbeObj);\nProc3_1D7D(ProbeObj);\nProc3_1D12(@ProbeObj);\nProc3_1E6D(ProbeObj);\nProc3_2171(ProbeObj);\nProc3_2278(ProbeObj);\nProc3_1F61(ProbeObj);\nProc3_2069(ProbeObj);\nProc3_10A9(ProbeObj);\nProc3_1B5E(ProbeObj);\nProc3_2A17(ProbeObj);\nProc3_2B01(ProbeObj);\nProc3_2FA2(ProbeObj);\n"
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
@@ -651,15 +651,15 @@ class BaufenHitTest(unittest.TestCase):
         mode_entry = None
         text_row_entry = None
         local_entry = None
-        for offset, size in ((0x11CE, 422), (0x10A9, 293), (0x1502, 223), (0x1917, 276), (0x1D7D, 240), (0x1374, 244), (0x1E6D, 244), (0x2171, 244), (0x2278, 244), (0x1F61, 264), (0x2069, 264), (0x1D12, 17), (0x1CFF, 19), (0x2265, 19), (0x236C, 19), (0x1B5E, 417), (0x2A17, 234), (0x2B01, 368)):
+        for offset, size in ((0x11CE, 422), (0x10A9, 293), (0x1502, 223), (0x1917, 276), (0x1D7D, 240), (0x1374, 244), (0x1E6D, 244), (0x2171, 244), (0x2278, 244), (0x1F61, 264), (0x2069, 264), (0x1D12, 17), (0x1CFF, 19), (0x2265, 19), (0x236C, 19), (0x1B5E, 417), (0x2A17, 234), (0x2B01, 368), (0x2FA2, 467)):
             with self.subTest(mode_rectangle=hex(offset)):
                 native = original.segments[3].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
                 masked = {j for i in calls for j in range(i.address + 1, i.address + 5)}
-                globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54BC, 0x6058, 0x7372, 0x7352, 0x6056, 0x5FBE, 0x54FC)]
+                globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x54BC, 0x6058, 0x7372, 0x7352, 0x6056, 0x5FBE, 0x54FC, 0x54FE)]
                 masked |= {j for i in globals_ for j in range(i.address + i.disp_offset,
                                                              i.address + i.disp_offset + i.disp_size)}
-                self.assertEqual(len(masked), {0x11CE: 28, 0x10A9: 32, 0x1B5E: 58, 0x2A17: 36, 0x2B01: 62, 0x1502: 8, 0x1917: 12, 0x1D7D: 22, 0x1374: 20, 0x1E6D: 20, 0x2171: 20, 0x2278: 20, 0x1F61: 24, 0x2069: 24}.get(offset, 4))
+                self.assertEqual(len(masked), {0x11CE: 28, 0x10A9: 32, 0x1B5E: 58, 0x2A17: 36, 0x2B01: 62, 0x2FA2: 68, 0x1502: 8, 0x1917: 12, 0x1D7D: 22, 0x1374: 20, 0x1E6D: 20, 0x2171: 20, 0x2278: 20, 0x1F61: 24, 0x2069: 24}.get(offset, 4))
                 matches = []
                 for function in functions:
                     if function.size != size:
@@ -702,6 +702,48 @@ class BaufenHitTest(unittest.TestCase):
                     self.assertEqual([native_targets[(3, offset + call.address)] for call in calls],
                                      [(3, 0x1468), (6, 0x23D3), (6, 0x23D3)])
                     self.assertEqual(targets[(0, matches[0].offset + calls[0].address)], (0, rectangle_entry))
+                elif offset == 0x2FA2:
+                    expected_targets = [(33, 0x182)] * 5 + [(3, 0x080F), (33, 0x182), (29, 0x17E1), (30, 0x56E1),
+                                        (29, 0x17BF), (29, 0x17E1), (29, 0x177B), (29, 0x179D), (3, 0x11CE), (29, 0x179D), (29, 0x177B)]
+                    self.assertEqual([native_targets[(3, offset + call.address)] for call in calls], expected_targets)
+                    self.assertEqual(targets[(0, matches[0].offset + calls[13].address)], (0, mode_entry))
+                    for n in (0, 1, 2, 3, 4, 6):
+                        target = targets[(0, matches[0].offset + calls[n].address)]
+                        native_alloc = original.segments[33].data[0x182:0x19C]
+                        actual_alloc = image.segments[target[0]].data[target[1]:target[1] + 26]
+                        relative = {j for i in decompile.engine().disasm(native_alloc, 0) if i.mnemonic in ("call", "jmp")
+                                    for j in range(i.address + 1, i.address + i.size)}
+                        self.assertEqual(len(relative), 4)
+                        self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_alloc, native_alloc)) if j not in relative))
+                    for n in (7, 9, 10, 11, 12, 14, 15):
+                        target = targets[(0, matches[0].offset + calls[n].address)]
+                        entry = expected_targets[n][1]
+                        self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + 34],
+                                         original.segments[29].data[entry:entry + 34])
+                    target = targets[(0, matches[0].offset + calls[5].address)]
+                    self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + 7], bytes.fromhex("5589e5c9ca0400"))
+                    target = targets[(0, matches[0].offset + calls[8].address)]
+                    native_show = original.segments[30].data[0x56E1:0x56E1 + 29]
+                    actual_show = image.segments[target[0]].data[target[1]:target[1] + 29]
+                    show_calls = [i for i in decompile.engine().disasm(native_show, 0) if i.mnemonic == "lcall"]
+                    self.assertEqual(len(show_calls), 2)
+                    masked_show = {j for i in show_calls for j in range(i.address + 1, i.address + 5)}
+                    self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_show, native_show)) if j not in masked_show))
+                    self.assertEqual([native_targets[(30, 0x56E1 + call.address)] for call in show_calls],
+                                     [(30, 0x2E80), (29, 0x201C)])
+                    for call, native_seg, entry, length in zip(show_calls, (30, 29), (0x2E80, 0x201C), (57, 22), strict=True):
+                        actual_target = targets[(target[0], target[1] + call.address)]
+                        native_provider = original.segments[native_seg].data[entry:entry + length]
+                        actual_provider = image.segments[actual_target[0]].data[actual_target[1]:actual_target[1] + length]
+                        masked_provider = {j for i in decompile.engine().disasm(native_provider, 0) if i.mnemonic == "lcall" and i.bytes[0] == 0x9A
+                                           for j in range(i.address + 1, i.address + 5)}
+                        self.assertEqual(len(masked_provider), 4)
+                        self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_provider, native_provider)) if j not in masked_provider))
+                    self.assertEqual(len(globals_), 2)
+                    for instruction in globals_:
+                        site = matches[0].offset + instruction.address + instruction.disp_offset
+                        self.assertEqual(int.from_bytes(segment.data[site:site + 2], "little"),
+                                         control_addresses[5 if instruction.disp == 0x54FC else 6])
                 elif offset == 0x2B01:
                     expected_targets = [(29, 0x17BF), (29, 0x17BF), (29, 0x17E1), (29, 0x177B), (29, 0x179D),
                                         (3, 0x11CE), (3, 0x1B5E), (3, 0x16C8), (29, 0x22C6), (29, 0x201C),

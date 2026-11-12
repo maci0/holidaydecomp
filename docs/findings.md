@@ -2081,3 +2081,40 @@ remain unverified.
 Completed the full 135-test suite after the press callbacks (27.062s):
 the same eight baseline failure identities and one skip remain. Receipt:
 `.scratch/check-after-scrollpress.log`. No new failures were introduced.
+
+## Build-menu buffer initialization and complete string capacity, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x2fa2`,
+467 bytes, allocates 12/1920/2560/3072/512 bytes, calls its native loader,
+allocates the final 24-byte mode array, initializes modes 9..20, collapses
+and shows the form, sets image bounds, draws the background, clears the
+open flag and positions it using signed screen arithmetic. Preserved the
+byte loop variable's two-byte frame, all six allocation sizes and order,
+and four-byte receiver cleanup. Retyped the in-lane loader's declaration
+to its established single var-receiver contract; its body remains empty.
+No generated callers of the initializer or loader needed changing.
+
+The complete loader evidence corrects an earlier capacity inference:
+F1F1 holds ten string[255] entries, not twenty string[127] entries. Native
+080f loops 0..9, indexes by 256 and assigns with maximum length 255; its
+allocation/free extent is 2560. Updated the current type, notes and all
+fifteen constant references by halving indices, leaving every address
+unchanged. Earlier findings describing twenty 128-byte strings are
+superseded by this complete-capacity evidence. Split the existing thirteen
+state bytes into the twelve mode-flag bytes at 1de and the byte at 1ea,
+without changing storage. Both state serializers retain their exact
+284-byte non-call portions and native twelve-byte/one-byte block split.
+
+The actual-body regression preserves all 399 non-binding bytes and checks
+all sixteen destinations. Each allocator agrees on 22/26 bytes outside
+its near edges; every complete 34-byte setter agrees; Show agrees on
+21/29 bytes, with its real Visible and BringToFront providers checked on
+53/57 and 18/22 bytes respectively. Independent declaration probes bind
+both screen words. All prior build-menu body checks still pass after the
+view corrections. Full build and targeted regression pass (2.310s).
+Independent `byte_match.py` reports 151/151 agreeing shapes, shape F1 1.00
+and zero raw occurrences. Receipts: `.scratch/3-2FA2.asm`,
+`.scratch/3-080F.asm`, `.scratch/2fa2-build.log`,
+`.scratch/2fa2-test.log`, `.scratch/2fa2-byte-match.log`.
+Raw linked equality, loader execution and runtime window behavior remain
+unverified.

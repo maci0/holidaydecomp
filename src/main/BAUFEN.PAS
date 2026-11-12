@@ -20,7 +20,7 @@ type
   end;
   THitTable3 = array[1..2, 0..31] of THitCell3;
   PHitTable3 = ^THitTable3;
-  TBuildStrings3 = array[0..19] of string[127];
+  TBuildStrings3 = array[0..9] of string[255];
   PBuildStrings3 = ^TBuildStrings3;
   TModeBytes3 = array[9..20] of Byte;
   PModeBytes3 = ^TModeBytes3;
@@ -37,7 +37,8 @@ type
     Pad1AD: Byte;
     F1AE: TModeWords3;
     F1C6: TModeWords3;
-    Pad1DE: array[0..$0C] of Byte;
+    F1DE: TModeBytes3;
+    F1EA: Byte;
     F1EB: Byte;
     F1EC: Byte;
     F1ED: PModeWords3;
@@ -53,7 +54,7 @@ function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean
 procedure Proc3_0208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc3_0461(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_04E7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc3_080F(A0, A1: Word);
+procedure Proc3_080F(var Obj: TBuildHit3);
 procedure Proc3_0E4D(A0, A1: Word);
 procedure Proc3_10A9(var Obj: TBuildHit3);
 procedure Proc3_11CE(A0: ShortInt; var Obj: TBuildHit3);
@@ -85,7 +86,7 @@ procedure Proc3_2A17(var Obj: TBuildHit3);
 procedure Proc3_2B01(var Obj: TBuildHit3);
 procedure Proc3_2C71(A0, A1: Word);
 procedure Proc3_2D12(A0, A1, A2, A3: Word);
-procedure Proc3_2FA2(A0, A1: Word);
+procedure Proc3_2FA2(var Obj: TBuildHit3);
 procedure Proc3_3175(A0, A1, A2, A3: Word);
 procedure Proc3_3203(var Obj: TBuildHit3);
 procedure Proc3_3290(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -309,19 +310,19 @@ begin
   Proc3_1502(3, 1, 1, PModeTexts3(Obj.F1F5)^[Obj.F1AC], Obj);
   Proc3_1502(13, 0, 9, Obj.F1F1^[0], Obj);
   Proc3_1502(15, 0, 9, Labels.Title^, Obj);
-  Proc3_1502(16, 0, 9, Obj.F1F1^[2], Obj);
-  Proc3_1502(19, 0, 9, Obj.F1F1^[4], Obj);
-  Proc3_1502(21, 0, 9, Obj.F1F1^[6], Obj);
-  Proc3_1502(22, 0, 9, Obj.F1F1^[8], Obj);
-  Proc3_1502(24, 0, 9, Obj.F1F1^[10], Obj);
+  Proc3_1502(16, 0, 9, Obj.F1F1^[1], Obj);
+  Proc3_1502(19, 0, 9, Obj.F1F1^[2], Obj);
+  Proc3_1502(21, 0, 9, Obj.F1F1^[3], Obj);
+  Proc3_1502(22, 0, 9, Obj.F1F1^[4], Obj);
+  Proc3_1502(24, 0, 9, Obj.F1F1^[5], Obj);
   case Obj.F1AC of
-    9, 10: Proc3_1502(25, 0, 9, Obj.F1F1^[12], Obj);
+    9, 10: Proc3_1502(25, 0, 9, Obj.F1F1^[6], Obj);
   else
-    Proc3_1502(25, 0, 9, Obj.F1F1^[14], Obj);
+    Proc3_1502(25, 0, 9, Obj.F1F1^[7], Obj);
   end;
-  Proc3_1502(27, 0, 9, Obj.F1F1^[6], Obj);
-  Proc3_15E1(30, Obj.F1F1^[18], Obj);
-  Proc3_15E1(28, Obj.F1F1^[16], Obj);
+  Proc3_1502(27, 0, 9, Obj.F1F1^[3], Obj);
+  Proc3_15E1(30, Obj.F1F1^[9], Obj);
+  Proc3_15E1(28, Obj.F1F1^[8], Obj);
   Proc3_1A43(Obj);
 end;
 
@@ -341,14 +342,14 @@ end;
 procedure Proc3_1D23(var Obj: TBuildHit3);
 begin
   Proc3_11CE($1E, Obj);
-  Proc3_15E1($1E, Obj.F1F1^[18], Obj);
+  Proc3_15E1($1E, Obj.F1F1^[9], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d50 }
 procedure Proc3_1D50(var Obj: TBuildHit3);
 begin
   Proc3_11CE($1C, Obj);
-  Proc3_15E1($1C, Obj.F1F1^[16], Obj);
+  Proc3_15E1($1C, Obj.F1F1^[8], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d7d }
@@ -394,7 +395,7 @@ begin
     Obj.F1FA^[Obj.F1EC, 30].W4 - Obj.F1FA^[Obj.F1EC, 30].W0 + 1,
     Obj.F1FA^[Obj.F1EC, 30].W6 - Obj.F1FA^[Obj.F1EC, 30].W2 + 1,
     Src, 0, 0, $00CC0020);
-  Proc3_15E1($1F, Obj.F1F1^[18], Obj);
+  Proc3_15E1($1F, Obj.F1F1^[9], Obj);
 end;
 
 { ADDRESS: MAIN 0x00032069 }
@@ -410,7 +411,7 @@ begin
     Obj.F1FA^[Obj.F1EC, 28].W4 - Obj.F1FA^[Obj.F1EC, 28].W0 + 1,
     Obj.F1FA^[Obj.F1EC, 28].W6 - Obj.F1FA^[Obj.F1EC, 28].W2 + 1,
     Src, 0, 0, $00CC0020);
-  Proc3_15E1($1D, Obj.F1F1^[16], Obj);
+  Proc3_15E1($1D, Obj.F1F1^[8], Obj);
 end;
 
 { ADDRESS: MAIN 0x00032171 }
@@ -544,7 +545,35 @@ end;
 
 { ADDRESS: MAIN 0x00032fa2 }
 procedure Proc3_2FA2;
+var
+  Index: Byte;
 begin
+  GetMem(Obj.F180, 12);
+  GetMem(Obj.F184, 1920);
+  GetMem(Obj.F1F1, SizeOf(TBuildStrings3));
+  GetMem(Obj.F1F5, 3072);
+  GetMem(Obj.F1FA, SizeOf(THitTable3));
+  Proc3_080F(Obj);
+  GetMem(Obj.F1ED, SizeOf(TModeWords3));
+  for Index := 9 to 20 do
+  begin
+    Obj.F1AE[Index] := 0;
+    Obj.F1DE[Index] := 0;
+    Obj.F1C6[Index] := Obj.F180^[Index];
+    Obj.F1ED^[Index] := 0;
+  end;
+  Obj.F1EB := 0;
+  TBaumenue(@Obj).Height := 0;
+  TBaumenue(@Obj).Show;
+  Obj.F1EC := 2;
+  Obj.F17C.Width := Obj.F1FA^[Obj.F1EC, 0].W4 + 1;
+  Obj.F17C.Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
+  Obj.F17C.Left := 0;
+  Obj.F17C.Top := 0;
+  Proc3_11CE(0, Obj);
+  Obj.F1FE := 0;
+  TBaumenue(@Obj).Top := (Integer(MAP.W54FE) - 480) div 2 + 59;
+  TBaumenue(@Obj).Left := Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1;
 end;
 
 procedure Proc3_3175;
@@ -577,8 +606,8 @@ begin
   BlockWrite(F, Obj.Pad1AD, 1);
   BlockWrite(F, Obj.F1AE, 24);
   BlockWrite(F, Obj.F1C6, 24);
-  BlockWrite(F, Obj.Pad1DE[0], 12);
-  BlockWrite(F, Obj.Pad1DE[12], 1);
+  BlockWrite(F, Obj.F1DE, 12);
+  BlockWrite(F, Obj.F1EA, 1);
   BlockWrite(F, Obj.F1EB, 1);
   BlockWrite(F, Obj.F1EC, 1);
   BlockWrite(F, Obj.F1ED^, 24);
@@ -597,8 +626,8 @@ begin
   BlockRead(F, Obj.Pad1AD, 1);
   BlockRead(F, Obj.F1AE, 24);
   BlockRead(F, Obj.F1C6, 24);
-  BlockRead(F, Obj.Pad1DE[0], 12);
-  BlockRead(F, Obj.Pad1DE[12], 1);
+  BlockRead(F, Obj.F1DE, 12);
+  BlockRead(F, Obj.F1EA, 1);
   BlockRead(F, Obj.F1EB, 1);
   BlockRead(F, Obj.F1EC, 1);
   BlockRead(F, Obj.F1ED^, 24);
