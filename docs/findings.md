@@ -49,3 +49,37 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## 2026-11-12: DARSTELL bitmap blit at 10:0002
+
+**Candidate, complete native extent 114 bytes.** `Proc10_0002(A0: ShortInt)`
+gets the bitmap Canvas.Handle at DGROUP $6006, gets the image Canvas.Handle
+through the pointer at $6532 and field $180, and calls BitBlt with the signed
+index's four-byte coordinate row at $12C0, width/height 25 and SRCCOPY
+($00CC0020). Generator-local packed views alias existing MAP.Pad5FE4,
+MAP.Pad604A and DataVal.Pair12AA storage; they allocate no duplicate cells.
+The coordinate view retains the known early DataVal placement divergence.
+
+Inputs: original/holiday.exe, SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`;
+Delphi 1.0 Docker profile, project pins,
+`-$S-`. Commands: `uv run --frozen python tools/byte_match.py --target
+10:0x0002 --source .scratch/0002.pas --tag g10-0002 --call 'Run(0);'`
+and `uv run --frozen python -m unittest discover -s tools -p test_g10.py -v`.
+Initial shape result: 44/44 instructions, 114-byte candidate, zero exact
+occurrences. That shape comparison hides immediate values: a rejecting
+full-body control caught reversed raster-operation words; the landed constant
+preserves the native pushes $CC then $20. The regression compares all 114 bytes,
+excluding only five far-call operands and seven two-byte DS displacements;
+field offsets, raster constant, signed extension and cleanup stay fixed.
+NE call fixups identify the bitmap getter at segment 28:$56AC and image getter
+at segment 27:$0E60. No raw byte equality or managed EXACT verdict is claimed.
+The corrected complete masked body is also present in the normal smart-linked
+build. Next: resolve DS placement and all call operands before claiming a
+raw linked match.
+
+`kuna disassemble original/holiday.exe 0xa0002 --addr --count 10` rejects
+this NE image as “Unknown MS-DOS file”; no Kuna decoding result was used.
+`rebrew library scan-signatures --va 0xa0002 --json` reports no signatures
+loaded, so it supplies no library attribution. The native body uses game-owned
+cells and the existing DATEN refresh caller; stock accessors remain linked.

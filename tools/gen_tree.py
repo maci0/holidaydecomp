@@ -7583,9 +7583,33 @@ end;""",
         (
             'procedure Proc10_0002(A0: ShortInt);',
             """procedure Proc10_0002;
+type
+  TBitmapSlot10 = packed record
+    Pad: array[0..33] of Byte;
+    Bitmap: TBitmap;
+  end;
+  TImageSlot10 = packed record
+    Pad: array[0..$17F] of Byte;
+    Image: TImage;
+  end;
+  PImageSlot10 = ^TImageSlot10;
+  TCoordTable10 = packed record
+    Pad: array[0..21] of Byte;
+    Rows: array[0..255] of packed record
+      X, Reserved: Integer;
+    end;
+  end;
+var
+  BitmapSlot: TBitmapSlot10 absolute Pad5FE4;
+  Coords: TCoordTable10 absolute Pair12AA;
+  SourceDC: Word absolute Pad604A;
 begin
+  SourceDC := BitmapSlot.Bitmap.Canvas.Handle;
+  W5FE2 := PImageSlot10(P6532)^.Image.Canvas.Handle;
+  BitBlt(W5FE2, Coords.Rows[A0].X, 0, 25, 25,
+    SourceDC, Coords.Rows[A0].X, 0, $00CC0020);
 end;""",
-            'shape only: 44 instructions, 5 call(s), absolute address means it is not expressible, pops 1 word(s)',
+            'native 10:0002: bitmap and image Canvas.Handle, signed four-byte coordinate rows, SRCCOPY $00CC0020; 114-byte retained probe agrees excluding five far-call operands and seven DS displacements, constants and field offsets preserved; same masked body present in normal build; see docs/findings.md',
         ),
         (
             'procedure Proc10_0074(A0: ShortInt);',
@@ -21008,6 +21032,8 @@ def main() -> int:
         if index == 23 and "DataVal" not in sibling:
             sibling.append("DataVal")
         if index == 23 and "WinProcs" not in sibling:
+            sibling.append("WinProcs")
+        if index == 10 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
         if index == 20 and "MAP" not in sibling:
             sibling.append("MAP")
