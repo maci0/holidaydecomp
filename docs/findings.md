@@ -1572,3 +1572,20 @@ retain their explicit native true/false branches; direct comparison
 assignment was rejected because it emitted different instructions. Return
 convention checks and whole build pass. No raw linked equality or new
 managed byte verdict is claimed.
+
+## 2026-11-13: single-tile terrain visibility at 10:245B
+
+Recovered the Boolean result and signed two-coordinate contract. Four
+orientation branches preserve the seven Integer locals,16-byte frame,
+native duplicated terrain reads and final explicit true/false range
+check. No values are invented for the native out-of-range orientation
+path. The existing signed origin/bias views and actual near21B7 helper
+are reused.
+
+Both fresh probe contexts check all498 bytes outside21 DS operand sites
+and eight direct far-call operands after explicitly rebasing the one
+near call. All four global cells are anchored to5530. Each terrain call
+binds the native-derived178-byte provider; all four Map0 references in
+that provider are separately anchored. The complete66-byte range helper
+is literal. Return-convention checks and whole build pass; no raw linked
+match or managed byte verdict is claimed.

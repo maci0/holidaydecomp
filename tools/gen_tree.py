@@ -8458,11 +8458,58 @@ end;""",
             'native 10:21f9: four orientation formulas for signed redraw bounds and endpoint terrain maxima, then native66-byte range gate and corrected26c8 span; preserve seven Integer locals and sixteen-bit wrapping arithmetic with signed views of existing origin/bias words; complete610-byte probe223/223 shapes F1 1.00; all bytes outside21 DS operands and nine far calls agree after checked near gate rebase; four global cells anchoredW5530; full66-byte gate literal, eight terrain destinations bind native-derived178-byte provider with all four Map0 operands anchored, span destination56 bytes verified; frame14 and all locals literal',
         ),
         (
-            'procedure Proc10_245B(A0, A1: Word);',
-            """procedure Proc10_245B;
+            'function Proc10_245B(A0,A1:Integer):Boolean;',
+            """function Proc10_245B(A0,A1:Integer):Boolean;
+var
+  Temp,First,Last,Lower,Upper,Z1,Z2:Integer;
+  ViewX:Integer absolute W5530;
+  ViewY:Integer absolute W5532;
+  ViewBias:Integer absolute W5534;
 begin
+  case DataVal.PredPair[0] of
+    0:begin
+      First:=A0-ViewX-(A1-ViewY)+ViewBias-1;
+      Last:=First+1;
+      Lower:=A0-ViewX+A1-ViewY+1;
+      Upper:=Lower;
+      Z1:=Proc6_1FDB(A0,A1);
+      Z2:=Proc6_1FDB(A0,A1);
+    end;
+    2:begin
+      Temp:=A0-ViewX-(A1-ViewY)+ViewBias-1;
+      First:=19-(Temp+1);
+      Last:=19-Temp;
+      Temp:=A0-ViewX+A1-ViewY+1;
+      Upper:=26-Temp;
+      Lower:=26-Temp;
+      Z1:=Proc6_1FDB(A0,A1);
+      Z2:=Proc6_1FDB(A0,A1);
+    end;
+    1:begin
+      First:=A0-ViewX+(A1-ViewY)-1;
+      Last:=First+1;
+      Temp:=A0-ViewX-(A1-ViewY)+ViewBias-1;
+      Upper:=19-Temp;
+      Lower:=Upper-1;
+      Z1:=Proc6_1FDB(A0,A1);
+      Z2:=Proc6_1FDB(A0,A1);
+    end;
+    3:begin
+      Temp:=A0-ViewX+(A1-ViewY)-1;
+      First:=25-(Temp+1);
+      Last:=25-Temp;
+      Temp:=A0-ViewX-(A1-ViewY)+ViewBias-1;
+      Lower:=Temp;
+      Upper:=Temp+1;
+      Z1:=Proc6_1FDB(A0,A1);
+      Z2:=Proc6_1FDB(A0,A1);
+    end;
+  end;
+  if Proc10_21B7(First,Last,Lower,Upper,Z1,Z2) then
+    Proc10_245B:=True
+  else Proc10_245B:=False;
 end;""",
-            'shape only: 175 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 10:245b: Boolean terrain visibility predicate, four orientation branches, signed sixteen-bit origins/bias and two identical terrain reads per branch; seven Integer locals after Boolean result preserve frame16 and all BP offsets; actual66-byte near21b7 range provider',
         ),
         (
             'procedure Proc10_264D(A0, A1, A2, A3: Integer);',

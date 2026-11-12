@@ -30,7 +30,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
-                 10: (0x75E, 0x21F9, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
+                 10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
@@ -633,6 +633,77 @@ class LaneBodiesTest(unittest.TestCase):
                 delta = positions[ins.operands[0].imm]-positions[ins.address]-len(blocks[ins.address])
                 blocks[ins.address][ins.imm_offset:ins.imm_offset+ins.imm_size] = delta.to_bytes(ins.imm_size,'little',signed=True)
         return b''.join(blocks[ins.address] for ins in instructions)
+
+    def test_tile_visibility_preserves_orientations_result_and_actual_providers(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'function Proc10_245B(A0,A1:Integer):Boolean;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
+                    if decl == declaration)
+        math = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
+                if row[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
+        height = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6] if 'Proc6_1FDB' in row[0])
+        gate = next(row for row in gen_tree._RECOVERED_FREE_BODIES[10] if 'Proc10_21B7' in row[0])
+        source = ROOT / '.scratch/g10-tile-visibility-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
+                          height[0] + '\n' + '\n'.join(row[0] for row in math) +
+                          '\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n'
+                          'var PredPair:array[0..1]of Byte;Gap007E:array[0..$5481]of Byte;\n'
+                          'Map0:PGrid22;Gap5504:array[0..43]of Byte;W5530,W5532,W5534,Anchor:Word;\n' +
+                          '\n'.join(row[1] for row in math) + '\n' + height[1] +
+                          '\n{$F-}\nprocedure Proc10_0E68(A0,A1,A2:Word);begin end;\n' + gate[1] +
+                          '\n{$F+}\n' + body.replace('DataVal.','') +
+                          '\nprocedure Run;var B:Boolean;begin B:=Proc10_245B(0,0);Anchor:=Ofs(W5530);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-tile-visibility-test','Run;','-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for probe in probes:
+            built = decompile.Image(probe)
+            gates = self.body_matches(native,built,10,0x21B7,66)
+            heights = self.body_matches(native,built,6,0x1FDB,178)
+            self.assertEqual(len(gates),1)
+            self.assertEqual(len(heights),1)
+            self.assertEqual(gates[0][0],heights[0][0])
+            segment = built.segments[gates[0][0]]
+            for function in decompile.discover(segment):
+                if function.size != 498:
+                    continue
+                entry = function.offset
+                reference = bytearray(native.segments[10].data[0x245B:0x264D])
+                calls = 0
+                for ins in decompile.engine().disasm(bytes(reference),0):
+                    if ins.mnemonic == 'call':
+                        self.assertEqual((0x245B+ins.operands[0].imm)&0xFFFF,0x21B7)
+                        delta = gates[0][1]-entry-ins.address-ins.size
+                        reference[ins.address+ins.imm_offset:ins.address+ins.imm_offset+ins.imm_size] = delta.to_bytes(2,'little',signed=True)
+                        calls += 1
+                self.assertEqual(calls,1)
+                records = {r[3]:r for r in decompile.relocation_records(built) if r[0] == segment.index}
+                far_calls = [i for i in decompile.engine().disasm(bytes(reference),0) if i.mnemonic == 'lcall']
+                self.assertEqual(len(far_calls),8)
+                targets = [records[entry+i.address+1][4:6] for i in far_calls]
+                self.assertTrue(all(target == (heights[0][0]+1,heights[0][1]) for target in targets))
+                run = min((f for f in decompile.discover(segment) if f.offset > entry),key=lambda f:f.offset)
+                writes = [i for i in decompile.procedure_body(segment,run)
+                          if i.mnemonic == 'mov' and i.op_str.startswith('ax, 0x')]
+                self.assertEqual(len(writes),1)
+                anchor = writes[0].operands[-1].imm
+                original = native.segments[6].data[0x1FDB:0x208D]
+                actual = segment.data[heights[0][1]:heights[0][1]+178]
+                fields = 0
+                for left,right in zip(decompile.engine().disasm(original,0),decompile.engine().disasm(actual,0)):
+                    if left.disp == 0x5500:
+                        self.assertEqual(left.disp-0x5530,right.disp-anchor)
+                        fields += 1
+                self.assertEqual(fields,4)
+                adapted = copy(native)
+                adapted.segments = list(native.segments)
+                adapted.segments[10] = copy(native.segments[10])
+                adapted.segments[10].data = (native.segments[10].data[:0x245B] + reference +
+                                            native.segments[10].data[0x264D:])
+                self.assert_anchor_fields(adapted,[probe],0x245B,498,
+                                          (0x7C,0x5530,0x5532,0x5534),0x5530,10)
+                checked += 1
+        self.assertGreaterEqual(checked,1)
 
     def test_rectangle_redraw_preserves_orientations_slots_and_provider_bindings(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
