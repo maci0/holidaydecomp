@@ -918,3 +918,23 @@ The complete far control emits 319 bytes/98 instructions, shape F1 1.00,
 7-byte raw prefix and zero raw matches. All 271 bytes outside observed calls
 and global-address operands agree. Whole build and ten focused tests pass.
 The source is a candidate; raw layout and complete execution remain unverified.
+
+### SEG15 placement and signed actor-state accumulation
+
+`15:$15D9` preserves the Byte from G5514 before inserting the packed
+placement, then updates the corresponding actor record for values 2 through
+the code-typed actor count. The category is ShortInt: native byte load plus
+`cbw` precedes the four-byte index scale. The tile contribution is a signed
+Word at offset 6 in a 20-byte record, widened to LongInt before addition.
+The four incoming arguments occupy byte slots at BP+$A/$8/$6/$4.
+
+The pointer at `$6512` is an existing view at `$64F6+$1C` in MAP.Pad64F6.
+Actor records have a 52-byte stride and thirteen LongInt entries; the lower
+actor bound two reproduces the native `$68` bias. These are views, not new
+storage allocations. The reviewed `$1C7D` insertion takes the same four bytes.
+
+The complete near control emits 171 bytes/65 instructions, shape F1 1.00,
+22-byte raw prefix and zero raw matches. All 157 non-call/global-address
+bytes agree, including signed extension and record bias. Whole build and
+ten focused tests pass; generated near-scope checks include this helper.
+Initial data, raw layout and complete execution remain unverified.

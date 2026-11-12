@@ -12303,11 +12303,36 @@ end;""",
             'shape only: 341 instructions, 15 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc15_15D9(A0, A1, A2, A3: Word);',
-            """procedure Proc15_15D9;
+            'procedure Proc15_15D9(A0, A1, A2: Byte; A3: ShortInt);',
+            """procedure Proc15_15D9(A0, A1, A2: Byte; A3: ShortInt);
+type
+  TPlayer = packed record
+    Values: array[0..12] of LongInt;
+  end;
+  TPlayers = array[2..8] of TPlayer;
+  PPlayers = ^TPlayers;
+  TStorage = packed record
+    Opaque: array[0..$1B] of Byte;
+    Players: PPlayers;
+  end;
+  TTile = packed record
+    Opaque: array[0..5] of Byte;
+    Value: SmallInt;
+    Rest: array[0..11] of Byte;
+  end;
+  TTiles = array[0..0] of TTile;
+  PTiles = ^TTiles;
+var
+  Storage: TStorage absolute MAP.Pad64F6;
+  Owner: Byte;
 begin
+  Owner := MAP.G5514^[A0, A1];
+  SCHLUSS.Proc13_1C7D(A0, A1, A2, Byte(A3));
+  if (Owner >= 2) and (Owner <= DataVal.Data1400[$79]) then
+    Storage.Players^[Owner].Values[A3] := Storage.Players^[Owner].Values[A3] +
+      PTiles(MAP.G7372)^[A2].Value;
 end;""",
-            'shape only: 65 instructions, 1 call(s), absolute address means it is not expressible, pops 4 word(s), near',
+            'candidate: preserve old owner before placement insertion, then accumulate the signed tile Word into its 52-byte record using a signed Byte category index, near',
         ),
         (
             'procedure Proc15_1684(A0, A1, A2: Byte);',
