@@ -240,7 +240,7 @@ procedure Proc23_171B(A0, A1, A2, A3: Word; var Obj: TOver23);
 procedure Proc23_173E(A0: Byte; A1, A2, A3, A4: Word; A5: Byte; var A6: TOver23);
 procedure Proc23_1765(A0: TSet7; A1, A2, A3, A4: Word; A5, A6: Byte; var A7: TOver23);
 procedure Proc23_17CF(A0: TSet7; A1, A2, A3, A4: Word; A5: Byte; var A6: TOver23);
-procedure Proc23_1A49(A0: Pointer);
+procedure Proc23_1A49(var Obj: TOver23);
 procedure Proc23_1A6E(DX, DY: Integer; var Obj: TOver23);
 procedure Proc23_1C74(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
@@ -924,10 +924,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171a49 }
-procedure Proc23_1A49(A0: Pointer);
+procedure Proc23_1A49(var Obj: TOver23);
 begin
-  Proc23_1765([$0..$5], 0, 0, POver23(A0)^.F19B, POver23(A0)^.F19D,
-              0, 0, POver23(A0)^);
+  Proc23_1765([$0..$5], 0, 0, Obj.F19B, Obj.F19D,
+              0, 0, Obj);
 end;
 
 { ADDRESS: MAIN 0x00171a6e }
@@ -975,7 +975,7 @@ begin
       if Far1517(A4, A5, 0, 0, $10, $10) <> 0 then
       begin
         if A6^.F19F = 1 then A6^.F19F := 0 else A6^.F19F := 1;
-        Proc23_1A49(A6);
+        Proc23_1A49(A6^);
         Far22C6(A6^.F18C^);
       end;
     if A6^.F19F = 1 then
@@ -1327,7 +1327,7 @@ begin
       $CC, $20);
   end;
   Far22C6(A1^.F188^);
-  Proc23_1A49(A1);
+  Proc23_1A49(A1^);
   Far22C6(A1^.F18C^);
 end;
 

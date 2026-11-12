@@ -18714,13 +18714,13 @@ end;""",
             'native 23:0x17cf: set-gated coordinate dispatch with two six-arm jump tables; var object preserves the native register reuse and parameter layout; complete body and twelve table targets require codegen verification.'
         ),
                 (
-            'procedure Proc23_1A49(A0: Pointer);',
-            """procedure Proc23_1A49(A0: Pointer);
+            'procedure Proc23_1A49(var Obj: TOver23);',
+            """procedure Proc23_1A49(var Obj: TOver23);
 begin
-  Proc23_1765([$0..$5], 0, 0, POver23(A0)^.F19B, POver23(A0)^.F19D,
-              0, 0, POver23(A0)^);
+  Proc23_1765([$0..$5], 0, 0, Obj.F19B, Obj.F19D,
+              0, 0, Obj);
 end;""",
-            'native 23:1a49: set mask 3f, full F19B/F19D region and zero flags passed to 23:1765; complete 37-byte extent; pointer reloads require measurement'
+            'native 23:1a49: typed var receiver preserves complete37-byte body and all15 shapes; prefix29; only one call operand differs'
         ),
         (
             'procedure Proc23_1A6E(DX, DY: Integer; var Obj: TOver23);',
@@ -18746,7 +18746,7 @@ begin
       if Far1517(A4, A5, 0, 0, $10, $10) <> 0 then
       begin
         if A6^.F19F = 1 then A6^.F19F := 0 else A6^.F19F := 1;
-        Proc23_1A49(A6);
+        Proc23_1A49(A6^);
         Far22C6(A6^.F18C^);
       end;
     if A6^.F19F = 1 then
@@ -18980,7 +18980,7 @@ end;""",
         ),
                 (
             'procedure Proc23_303E(A0: ShortInt; A1: POver23);',
-            'procedure Proc23_303E(A0: ShortInt; A1: POver23);\nvar\n  TB, TA: Word;\nbegin\n  if A0 <> $A then\n  begin\n    if A1^.F198 = A0 then\n    begin\n      A1^.F198 := $A;\n      A1^.F199 := 5;\n    end\n    else\n    begin\n      A1^.F198 := A0;\n      case A0 of\n        $10: A1^.F199 := 0;\n        $11: A1^.F199 := 1;\n        $12: A1^.F199 := 2;\n        $13: A1^.F199 := 3;\n        $14: A1^.F199 := 4;\n      end;\n    end;\n  end;\n  if A1^.F213 = 0 then\n    Proc23_31F8(A1^.F188, $F, A1^.F1FA, A1^)\n  else\n    Proc23_31F8(A1^.F188, $F, A1^.F1FE, A1^);\n  if A1^.F198 <> $A then\n  begin\n    TA := Far1F2E(Far56AC(A1^.F202));\n    TB := Far1F2E(FarE60(A1^.F188));\n    Far335B(TB,\n      A1^.F20E^[A1^.F213, A1^.F198].W0,\n      A1^.F20E^[A1^.F213, A1^.F198].W1,\n      $20, $20, TA,\n      A1^.F1A8^[A1^.F198].W0,\n      A1^.F1A8^[A1^.F198].W1,\n      $CC, $20);\n  end;\n  Far22C6(A1^.F188^);\n  Proc23_1A49(A1);\n  Far22C6(A1^.F18C^);\nend;',
+            'procedure Proc23_303E(A0: ShortInt; A1: POver23);\nvar\n  TB, TA: Word;\nbegin\n  if A0 <> $A then\n  begin\n    if A1^.F198 = A0 then\n    begin\n      A1^.F198 := $A;\n      A1^.F199 := 5;\n    end\n    else\n    begin\n      A1^.F198 := A0;\n      case A0 of\n        $10: A1^.F199 := 0;\n        $11: A1^.F199 := 1;\n        $12: A1^.F199 := 2;\n        $13: A1^.F199 := 3;\n        $14: A1^.F199 := 4;\n      end;\n    end;\n  end;\n  if A1^.F213 = 0 then\n    Proc23_31F8(A1^.F188, $F, A1^.F1FA, A1^)\n  else\n    Proc23_31F8(A1^.F188, $F, A1^.F1FE, A1^);\n  if A1^.F198 <> $A then\n  begin\n    TA := Far1F2E(Far56AC(A1^.F202));\n    TB := Far1F2E(FarE60(A1^.F188));\n    Far335B(TB,\n      A1^.F20E^[A1^.F213, A1^.F198].W0,\n      A1^.F20E^[A1^.F213, A1^.F198].W1,\n      $20, $20, TA,\n      A1^.F1A8^[A1^.F198].W0,\n      A1^.F1A8^[A1^.F198].W1,\n      $CC, $20);\n  end;\n  Far22C6(A1^.F188^);\n  Proc23_1A49(A1^);\n  Far22C6(A1^.F18C^);\nend;',
             'hand-written: the mode setter (150 instructions, enter 4 = TA@bp-4 TB@bp-2, far retf 6 = ShortInt A0@bp+0xa + POver23 @bp+6, round seg23 decode): when A0 <> $A it syncs A1^.F198 (equal -> F198 := $A and F199 := 5, else F198 := A0 and a five-way case A0 of $10..$14 setting F199 := 0..4; the case range check is sub al,$10 / cmp al,4 / ja and the dispatch cwde so A0 is ShortInt), then the F213 pair of Proc23_31F8 calls with $F and @F1FA vs @F1FE; when F198 <> $A the block runs TA := Far1F2E(Far56AC(A1^.F202)) then TB := Far1F2E(FarE60(A1^.F188)) (TA computed first but pushed sixth, so both are locals) into Far335B(TB, Grid.W0, Grid.W1, $20, $20, TA, Tab.W0, Tab.W1, $CC, $20) with Grid = F20E^[F213, F198] (176/8 strides) and Tab = F1A8^[F198] whose lower bound 16 folds to the -0x80/-0x7e displacements; the tail Far22C6(F188^), Proc23_1A49, Far22C6(F18C^) runs on every path (the F198 = $A case jumps straight to it)'
         ),
                 (

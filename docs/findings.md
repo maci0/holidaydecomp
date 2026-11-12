@@ -280,3 +280,21 @@ four-byte receiver ABI is retained. Full build and source checks pass;
 individual caller bodies and final linked call bindings remain unverified.
 Receipts: `.scratch/1e25-var-match.log`, `.scratch/1e25-var-build.log`.
 Reference hash is unchanged. Next: prove both setter targets in the raw link.
+
+## Whole-region receiver control, 2026-11-12
+
+The typed-var control resolves the 1a49 reload gap. Its complete 37-byte
+probe measures 15/15 shapes, F1 1.00, prefix 29/37 and zero raw occurrences.
+Command: `uv run --frozen python tools/byte_match.py --target 23:0x1a49
+--source .scratch/DISPVAR.PAS --tag g02-1a49-var --call
+'Proc23_1A49(ProbeObj);'`. Both local POver23 callers now pass the existing
+record view. Full build/source checks pass. Receipts:
+`.scratch/1a49-var-match.log`, `.scratch/1a49-var-build.log`.
+
+Complete assert-based checks also verified every byte outside the explicit
+call operands for these controls: 1e4a 37/37 non-call bytes, 1e25 29/29 and
+1a49 33/33. Receipts: `.scratch/1e4a-var-assert.txt`,
+`.scratch/1e25-var-assert.txt`, `.scratch/1a49-var-assert.txt`. No numeric,
+field, stack or branch operands were excluded. These controls keep the same
+reference hash. Raw linked provider/placement remains unverified. Next:
+verify the 1765 target in the final linked image.
