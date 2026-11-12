@@ -11520,11 +11520,19 @@ end;""",
             'shape only: 123 instructions, 9 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
-            'procedure Proc15_014C(A0: Word);',
-            """procedure Proc15_014C;
+            'function Proc15_014C(A0: Byte): LongInt;',
+            """function Proc15_014C(A0: Byte): LongInt;
+type
+  TValues = packed record
+    Opaque: array[0..$5B] of Byte;
+    Values: array[0..7] of LongInt;
+  end;
+var
+  Storage: TValues absolute MAP.Pad6F30;
 begin
+  Proc15_014C := Storage.Values[A0];
 end;""",
-            'shape only: 13 instructions, 0 call(s), indexed absolute means it is not expressible, pops 1 word(s)',
+            'candidate: Byte-indexed LongInt at DGROUP $6F8C, view over MAP.Pad6F30; result arithmetic established from native callers',
         ),
         (
             'procedure Proc15_0172(A0, A1, A2: Word);',

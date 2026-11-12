@@ -12,7 +12,7 @@ uses Classes;
 
 procedure Forward15(A, B, C: Byte);
 procedure Proc15_0002(A0: Word);
-procedure Proc15_014C(A0: Word);
+function Proc15_014C(A0: Byte): LongInt;
 procedure Proc15_0172(A0, A1, A2: Word);
 function Proc15_0191(A0: Byte): LongInt;
 procedure Proc15_01E7(A0, A1, A2: Word);
@@ -56,8 +56,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f014c }
-procedure Proc15_014C;
+function Proc15_014C(A0: Byte): LongInt;
+type
+  TValues = packed record
+    Opaque: array[0..$5B] of Byte;
+    Values: array[0..7] of LongInt;
+  end;
+var
+  Storage: TValues absolute MAP.Pad6F30;
 begin
+  Proc15_014C := Storage.Values[A0];
 end;
 
 { ADDRESS: MAIN 0x000f0172 }

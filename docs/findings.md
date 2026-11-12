@@ -243,3 +243,20 @@ probe using standard `Random` agrees on 12/12 instructions, F1 1.00,
 7/33 raw prefix, zero raw matches (`15:0x075f`, `random-probe.pas`,
 tag `g09-075f`). Its absolute record view occupies exactly the existing
 132-byte `MAP.Pad6F30` backing. Whole build and four focused tests pass.
+
+### SEG15 `$6F8C` getter and chain-resolved callers
+
+Walking the existing segment-word chain helper exposes callers of
+`15:$014C` at `1:$2EAB` and `14:$248F`. The first adds a sign-extended
+Integer field to AX:DX with `add/adc`; this is numeric state, not a pointer.
+The candidate is a Byte-indexed LongInt getter over `$6F8C`, using a
+124-byte packed view within `MAP.Pad6F30`. Its public declaration is corrected
+from a void Word-argument procedure; no reconstructed callers need edits.
+
+Target `15:0x014c`, getter probe, tag `g09-014c`: 13/13 instructions,
+F1 1.00, 16/38 raw prefix, zero raw matches. An additional complete-byte
+check excludes exactly the four table-base displacement bytes (instruction
+displacements `$6F8C/$6F8E`): all remaining 34 bytes agree. The same strict
+check for `$057A` also agrees on 34/38 bytes; stack and return operands are
+included, unlike the broader instruction-shape metric. Whole build and four
+focused tests pass.
