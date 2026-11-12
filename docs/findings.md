@@ -1250,3 +1250,26 @@ Full build passes; the expanded regression passes (3.050s). Receipts:
 `.scratch/4c59-native.asm`, `.scratch/4c59-context.asm`,
 `.scratch/4c59-build.log`, `.scratch/4c59-test.log`. Final linked placement
 and UI behavior remain unverified.
+
+## Overview mode-painter bindings, 2026-11-13
+
+**Reproduced (complete body outside explicit bindings):** dependency
+`23:0x303e`, 442 bytes, toggles modes 16..20, restores region 15, draws the
+selected 32x32 symbol, refreshes the menu and redraws the map. Replaced
+empty local Canvas/Handle/BitBlt/Refresh wrappers with the corresponding
+stock APIs. The original pointer receiver declaration added thirty bytes
+of repeated base loads; an ABI-equivalent var record preserves the native
+alias. Updated all five calls in this unit; no caller exists in another
+unit. No storage or field layout changed.
+
+All 400 bytes outside ten call operands and one two-byte CS dispatch-table
+address agree. The persistent regression also checks all five table entries
+relative to the body, all resolved native call identities, and both complete
+19-byte compiled Refresh targets. The existing canonical row stride,
+signed mode fields and lower-bound-16 symbol view are reused. A separate
+chain assertion verifies GDI ordinal 34 in both images. Actual-body
+regression passes (4.984s). Receipts: `.scratch/overview-key-callees.asm`,
+`.scratch/303e-test.log`, `.scratch/303e-import-proof.txt`,
+`.scratch/303e-build.log`. This establishes the caller dependency for the
+keyboard callback; it does not establish final placement or symbol-bank
+allocation bounds.

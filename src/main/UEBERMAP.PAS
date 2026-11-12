@@ -269,7 +269,7 @@ procedure Proc23_29A2;
 procedure Proc23_2DD3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_2E01(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
-procedure Proc23_303E(A0: ShortInt; A1: POver23);
+procedure Proc23_303E(A0: ShortInt; var A1: TOver23);
 procedure Proc23_31F8(var A0; A1: ShortInt; var A2; var A3: TOver23);
 procedure Proc23_3363(A0, A1, A2, A3, A4: Word);
 procedure Proc23_346A(A0: PPtr23; A1: ShortInt; A2: PPtr23; A3: POver23);
@@ -1277,7 +1277,7 @@ begin
   else if (A6^.F19A >= $10) and (A6^.F19A <= $14) then
   begin
     if Proc23_02E9(A4, A5, A6^.F19A, A6) <> 0 then
-      Proc23_303E(A6^.F19A, A6);
+      Proc23_303E(A6^.F19A, A6^);
   end
   else if A6^.F19A = $15 then
   begin
@@ -1296,48 +1296,48 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017303e }
-procedure Proc23_303E(A0: ShortInt; A1: POver23);
+procedure Proc23_303E(A0: ShortInt; var A1: TOver23);
 var
   TB, TA: Word;
 begin
   if A0 <> $A then
   begin
-    if A1^.F198 = A0 then
+    if A1.F198 = A0 then
     begin
-      A1^.F198 := $A;
-      A1^.F199 := 5;
+      A1.F198 := $A;
+      A1.F199 := 5;
     end
     else
     begin
-      A1^.F198 := A0;
+      A1.F198 := A0;
       case A0 of
-        $10: A1^.F199 := 0;
-        $11: A1^.F199 := 1;
-        $12: A1^.F199 := 2;
-        $13: A1^.F199 := 3;
-        $14: A1^.F199 := 4;
+        $10: A1.F199 := 0;
+        $11: A1.F199 := 1;
+        $12: A1.F199 := 2;
+        $13: A1.F199 := 3;
+        $14: A1.F199 := 4;
       end;
     end;
   end;
-  if A1^.F213 = 0 then
-    Proc23_31F8(A1^.F188, $F, A1^.F1FA, A1^)
+  if A1.F213 = 0 then
+    Proc23_31F8(A1.F188, $F, A1.F1FA, A1)
   else
-    Proc23_31F8(A1^.F188, $F, A1^.F1FE, A1^);
-  if A1^.F198 <> $A then
+    Proc23_31F8(A1.F188, $F, A1.F1FE, A1);
+  if A1.F198 <> $A then
   begin
-    TA := Far1F2E(Far56AC(A1^.F202));
-    TB := Far1F2E(FarE60(A1^.F188));
-    Far335B(TB,
-      A1^.F20E^[A1^.F213, A1^.F198].W0,
-      A1^.F20E^[A1^.F213, A1^.F198].W1,
+    TA := Graphics.TBitmap(A1.F202).Canvas.Handle;
+    TB := TImage(A1.F188).Canvas.Handle;
+    WinProcs.BitBlt(TB,
+      A1.F20E^[A1.F213, A1.F198].W0,
+      A1.F20E^[A1.F213, A1.F198].W1,
       $20, $20, TA,
-      A1^.F1A8^[A1^.F198].W0,
-      A1^.F1A8^[A1^.F198].W1,
-      $CC, $20);
+      A1.F1A8^[A1.F198].W0,
+      A1.F1A8^[A1.F198].W1,
+      $00CC0020);
   end;
-  Far22C6(A1^.F188^);
-  Proc23_1A49(A1^);
-  Far22C6(A1^.F18C^);
+  TImage(A1.F188).Refresh;
+  Proc23_1A49(A1);
+  TImage(A1.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x001731f8 }
@@ -1428,7 +1428,7 @@ begin
   TUebersichtsmap2(@Obj).Height := 0;
   TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;
   Proc23_3553(@Obj);
-  Proc23_303E($A, @Obj);
+  Proc23_303E($A, Obj);
   Proc23_1E25(Obj);
   TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;
 end;
@@ -1468,7 +1468,7 @@ begin
     TUebersichtsmap2(@Obj).Height := 0;
     TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;
     Proc23_3553(@Obj);
-    Proc23_303E($A, @Obj);
+    Proc23_303E($A, Obj);
     Proc23_1E25(Obj);
     TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;
   end
@@ -1476,7 +1476,7 @@ begin
   begin
     TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;
     Proc23_3553(@Obj);
-    Proc23_303E($A, @Obj);
+    Proc23_303E($A, Obj);
     Proc23_1E25(Obj);
   end;
 end;
@@ -1488,7 +1488,7 @@ begin
   A0^.F1B2 := Proc6_0F19(Proc6_0F53(PRec6532(P6532)^.W40A + $D - A0^.F19D div 2, $1F6 - A0^.F19D), 0);
   Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0^);
   Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
-  Proc23_303E($A, A0);
+  Proc23_303E($A, A0^);
   Far201C(A0);
   Proc23_1E25(A0^);
   Proc23_3EEE(A0^);
