@@ -13,6 +13,27 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_music_selector_preserves_receiver_and_literal(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[12])}
+        for ordinal, offset in enumerate((0x44f, 0x464, 0x479, 0x48e, 0x4a3, 0x4b8, 0x4cd), 1):
+            instructions = decompile.procedure_body(image.segments[12], functions[offset])
+            self.assertEqual((instructions[2].mnemonic, instructions[2].op_str), ('push', str(ordinal)))
+            self.assertEqual((instructions[4].mnemonic, instructions[4].op_str), ('add', 'di, 0x10f'))
+            self.assertEqual((instructions[7].mnemonic, instructions[7].op_str), ('call', '0x2b7'))
+            self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '4'))
+            name = f'Proc12_{offset:04X}'
+            decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[12]
+                                if name in row[0])
+            # Later selectors are recovered in separate commits.
+            if f'Proc12_02B7({ordinal}, A0.B10F);' in body:
+                self.assertIn('var A0: TRecP', decl)
+        helper = decompile.procedure_body(image.segments[12], functions[0x2b7])
+        self.assertEqual((helper[-1].mnemonic, helper[-1].op_str), ('ret', '6'))
+        self.assertIn('byte ptr es:[di], 0', [i.op_str for i in helper])
+
     def test_house_reset_sequence_uses_verified_chain_targets(self) -> None:
         import decompile
         import gen_tree

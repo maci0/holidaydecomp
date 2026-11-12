@@ -9460,16 +9460,17 @@ end;""",
             'shape only: 10 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc12_02B7(A0, A1, A2: Word);',
-            """procedure Proc12_02B7;
+            'procedure Proc12_02B7(N: Word; var Flag: Byte);',
+            """procedure Proc12_02B7(N: Word; var Flag: Byte);
 begin
 end;""",
             'shape only: 130 instructions, 15 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc12_044F(A0, A1: Word);',
-            """procedure Proc12_044F;
+            'procedure Proc12_044F(var A0: TRecP);',
+            """procedure Proc12_044F(var A0: TRecP);
 begin
+  Proc12_02B7(1, A0.B10F);
 end;""",
             'shape only: 10 instructions, 1 call(s), pops 2 word(s)',
         ),
