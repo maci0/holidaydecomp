@@ -6140,14 +6140,14 @@ end;""",
             'shape only: 22 instructions, 2 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
-            'procedure Proc8_0E03(A0, A1: Word);',
+            'procedure Proc8_0E03(P: Pointer);',
             """procedure Proc8_0E03;
 begin
 end;""",
             'shape only: 102 instructions, 14 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc8_0F27(A0, A1: Word);',
+            'procedure Proc8_0F27(P: Pointer);',
             """procedure Proc8_0F27;
 begin
 end;""",
@@ -20208,6 +20208,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TCreditform", "FormClose"): "  Action := caFree;",
     ("TLadenForm", "FormClose"): "  Action := caFree;",
     ("TPauseform", "PausebildClick"): "  Proc8_3BAC(Self);",
+    ("TDateimenue", "EditierfensterKeyDown"): '  if Key = $0D then begin\n    if MAP.Pad6600[8] = 1 then\n      Proc8_0E03(@PByte8(Pointer(Self))^)\n    else if MAP.Pad6600[8] = 0 then\n      Proc8_0F27(@PByte8(Pointer(Self))^);\n    Key := $FF;\n  end;',
     ("TPauseform", "FormKeyDown"): "  Proc8_3BAC(Self);",
     ("TPauseform", "FormClose"): "  Action := caFree;",
     ("TOptionenform", "FormClose"): "  Action := caFree;",
@@ -20734,6 +20735,8 @@ def class_block(
         for method in class_methods:
             if (cls, method) in _RECOVERED_NOTIFICATION_METHODS and event_for(class_handlers, method) is None:
                 class_handlers[method] = "OnClick"
+        if cls == "TDateimenue" and "EditierfensterKeyDown" in class_methods:
+            class_handlers["EditierfensterKeyDown"] = "OnKeyDown"
         if cls == "THintergrund" and "AppOnActivate" in class_methods:
             class_handlers["AppOnActivate"] = "OnActivate"
         if cls == "THauptschirm" and "MinimizeButtonClick" in class_methods:

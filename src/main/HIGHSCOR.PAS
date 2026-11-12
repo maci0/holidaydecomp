@@ -147,8 +147,8 @@ procedure Proc8_073C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc8_09CA(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_0A4C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc8_0CD3(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc8_0E03(A0, A1: Word);
-procedure Proc8_0F27(A0, A1: Word);
+procedure Proc8_0E03(P: Pointer);
+procedure Proc8_0F27(P: Pointer);
 procedure Proc8_1175(P: PDate8);
 procedure Proc8_11F2(A0, A1: Word);
 procedure Proc8_12BE(A0, A1, A2, A3: Word);
@@ -214,7 +214,7 @@ type
     procedure DateimenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure DateimenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure DateimenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure EditierfensterKeyDown;
+    procedure EditierfensterKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
   THelpform = class(TForm)
@@ -854,8 +854,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00080cd3 }
-procedure TDateimenue.EditierfensterKeyDown;
+procedure TDateimenue.EditierfensterKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
+  if Key = $0D then begin
+    if MAP.Pad6600[8] = 1 then
+      Proc8_0E03(@PByte8(Pointer(Self))^)
+    else if MAP.Pad6600[8] = 0 then
+      Proc8_0F27(@PByte8(Pointer(Self))^);
+    Key := $FF;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00081572 }
