@@ -104,7 +104,7 @@ class SchlussResetTest(unittest.TestCase):
         native = decompile.Image(ROOT / "original/holiday.exe")
         built = decompile.Image(ROOT / "bin/main/HOLIDAY.EXE")
         targets = decompile.internal_call_address_targets(built)
-        for method, start in (("BildMouseDown", 0x1613),):
+        for method, start in (("BildMouseDown", 0x1613), ("BildMouseUp", 0x16E0)):
             with self.subTest(method=method):
                 matches = [(seg, off) for seg in built.segments
                            for name, off in decompile.published_methods(seg, "TSchlussform")

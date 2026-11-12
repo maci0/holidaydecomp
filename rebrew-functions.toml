@@ -7696,13 +7696,13 @@ updated_at = "2026-11-12T17:59:15+00:00"
 
 ["MAIN.0x000d16e0"]
 size = 205
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSchlussform.BildMouseUp"
 file = "src/main/SCHLUSS.PAS"
 symbol = "TSchlussform.BildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:02:15+00:00"
 
 ["MAIN.0x000d17ad"]
 size = 197

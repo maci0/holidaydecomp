@@ -1264,3 +1264,21 @@ The generated layout inventory currently labels all 35 segments code=false,
 including code segments whose native flags have bit 0 clear. The bounded
 scratch scans used native flags, not that label; the shared loader remains
 untouched in this lane.
+
+### SCHLUSS mouse release dispatch
+
+`13:$16E0` is the published BildMouseUp counterpart of `$1613`, using
+Boolean VMT slot `$20` on the same five embedded objects. Expanded VMT
+relocation chains resolve each entry to DATEN `2:$14F7`; its own body
+forwards the coordinate/pointer payload, returns Boolean and pops twelve
+bytes. The existing OPTION Slot7 declaration supplies that ABI. Bild is
+refreshed only after the first successful short-circuit result. The unused
+numeric alias is removed.
+
+The complete method control emits 205 bytes/70 instructions, all instruction
+shapes equal and all 201 bytes except the final direct-call operands equal.
+Every indirect slot, field, branch and parameter operand is checked. There
+are zero raw matches; raw prefix is 197 bytes. The linked-method regression
+now checks both callbacks and the complete nineteen-byte stock Refresh
+callee. Whole build and thirteen focused tests pass. Initial data, raw
+placement and complete execution remain unverified.

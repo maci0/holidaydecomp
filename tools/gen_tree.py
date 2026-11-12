@@ -9714,13 +9714,8 @@ end;""",
         ),
 
 
-        (
-            'procedure Proc13_16E0(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc13_16E0;
-begin
-end;""",
-            'shape only: 70 instructions, 6 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
+
+
         (
             'procedure Proc13_17AD(P: Pointer);',
             """procedure Proc13_17AD(P: Pointer);
@@ -21142,6 +21137,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TSchlussform', 'BildMouseUp'): '  if DispatchItems[1].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[2].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[3].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[4].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[5].Dispatch.Slot7(X, Y, Bild) then\n    Bild.Refresh;',
     ('TSchlussform', 'BildMouseDown'): '  if DispatchItems[1].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[2].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[3].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[4].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[5].Dispatch.Slot6(X, Y, Bild) then\n    Bild.Refresh;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
