@@ -11368,8 +11368,18 @@ end;""",
             'procedure Proc14_2B3A(var P: TRec300);',
             """procedure Proc14_2B3A(var P: TRec300);
 begin
+  KOMPASS.Proc7_1EE0(@GFX.PByte6(MAP.P65FC)^);
+  TControl(@P).Visible := True;
+  P.Pad3[8] := MAP.B5FBE;
+  P.F205 := $11;
+  Proc14_1452(@P);
+  TControl(@P).BringToFront;
+  TControl(@P).Height := GFX.PCur6(PRec0DEA(@P)^.Items)^.W6 - 1;
+  SOUND.Proc20_30B6($D);
+  if P.F188 = 1 then SOUND.Proc20_30B6($25)
+  else SOUND.Proc20_30B6($D);
 end;""",
-            'shape only: 43 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s), retype receipt: declared var of TRec300 as the one far pointer the shape note already recorded by its two popped words, for the Proc14_2B11 forward whose probe tag p2b11 matched 41 of 41 bytes and 17 of 17 instructions, sweep before the retype found no other caller',
+            'hand-written: native visibility, height, state and sound refresh; measured in docs/findings.md',
         ),
         (
             'procedure Proc14_2BB4(P: Pointer);',

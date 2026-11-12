@@ -1024,6 +1024,16 @@ end;
 { ADDRESS: MAIN 0x000e2b3a }
 procedure Proc14_2B3A(var P: TRec300);
 begin
+  KOMPASS.Proc7_1EE0(@GFX.PByte6(MAP.P65FC)^);
+  TControl(@P).Visible := True;
+  P.Pad3[8] := MAP.B5FBE;
+  P.F205 := $11;
+  Proc14_1452(@P);
+  TControl(@P).BringToFront;
+  TControl(@P).Height := GFX.PCur6(PRec0DEA(@P)^.Items)^.W6 - 1;
+  SOUND.Proc20_30B6($D);
+  if P.F188 = 1 then SOUND.Proc20_30B6($25)
+  else SOUND.Proc20_30B6($D);
 end;
 
 { ADDRESS: MAIN 0x000e2bb4 }

@@ -8572,13 +8572,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000e2b3a"]
 size = 122
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_2B3A"
 file = "src/main/GELD.PAS"
 symbol = "Proc14_2B3A"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:31:24+00:00"
 
 ["MAIN.0x000e2bb4"]
 size = 44

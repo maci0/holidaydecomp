@@ -126,7 +126,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:210A` | 1293 | No strict NE callee identity for call at 14:2138 (`0x2146, 0x57a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:270F` | 440 | No strict NE callee identity for call at 14:2750 (`0xffff, 0x5d9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:28D3` | 485 | The switch uses receiver byte +$188 and pointers at +$189; TRec300 currently pads over +$189. Recover a compatible view of all nine 0DEA arms and the switch table before changing the shared record. |
-| `14:2B3A` | 122 | No strict NE callee identity for call at 14:2B90 (`0x2ba5, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:2BFA` | 438 | Fixups resolve runtime calls to segment 33, but receiver pointers at +$189/+$18D and +$692 lack a formal record in this two-Word declaration. Recover the allocation extent and record views before constructor/initialization calls. |
 | `14:2E6C` | 2662 | No strict NE callee identity for call at 14:3178 (`0x318f, 0x191`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:39BF` | 360 | Native dispatch reads receiver +$188 and calls 20E7 with that receiver; current seven-Word signature does not identify which words are pointer/var arguments. Reconcile native pushes with all callers before a dispatch implementation. |
@@ -1051,4 +1050,16 @@ instruction shapes, F1 1.00, 15/208 common prefix and zero exact
 occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/15d2-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/15d2-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `60a8e2d236c73f703b95326b6e25e6b84e73a0f24c911aad7200015cda6aa53d`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore finance state refresh (2026-11-13)
+
+**Candidate:** GELD `14:2B3A`, complete 122-byte / 43-instruction
+body. The native visibility setter reads field 2A; the Height setter forwards Left, Top, Width and its new argument to SetBounds. Existing record storage supplies bytes 20E and 205 and the nested count at 692 plus six. KOMPASS 7:1EE0 is confirmed as one pointer with RETF 4. All eight direct calls retain their evidenced order.
+`uv run --frozen python tools/byte_match.py --target 14:0x2b3a
+--source .scratch/g05-2b3a.pas --tag g05-2b3a` measures 43/43
+instruction shapes, F1 1.00, 5/122 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2b3a-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2b3a-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `d2350f4e05071afddb2c934730aabf45d5075407c9463983c46ba5e897ab5afa`.
 This is a candidate body, not raw linked equality.
