@@ -1103,3 +1103,24 @@ instructions and branch destinations after replacing two explicit far SS
 pointer constructions with their native near-frame accesses and renaming the
 equivalent scratch registers. The frame remains two bytes. Whole build
 succeeds and differs; all 56 focused/native checks pass. No EXACT claim.
+
+## 2026-11-13: construction borrowing and repayment 21:2A60
+
+Native 21:0x2A60 (126 bytes, same reference hash/profile) repeatedly borrows
+while balance is negative and the player's flag is clear, then repays while
+balance exceeds the charge and the debt is at least the charge. Complete
+15:05C6 (85 bytes) and 15:061B (107 bytes) establish their LongInt amount,
+byte actor and retf 6 contracts. Their existing three-Word declarations are
+retained with explicit high/low amount words. Charge 64CA is an interior
+variant view of MAP.Pad64C2+8; flags at 6F28 reuse MAP.G6F28 as array[1..8].
+The already-inspected pure 15:057A getter reads the player's LongInt at
+6F4C+4*actor; its void shared declaration requires the same explicit inline
+view used by 21:0167. No storage or root is added and no encoded initialized
+data is used to establish these types.
+`.scratch/2a60-probe` measures 139 versus 126 bytes, 50/45 instructions,
+F1 0.9053, no raw occurrence. `.scratch/check2a60.py` checks all 45 native
+instructions and branches after one nine-byte getter expansion and two
+two-byte high-byte clears for the legacy Word arguments. The frame stays
+empty and charge order, signed comparisons and flag offset agree. Whole
+build succeeds and differs; all 56 focused/native checks pass. Next: correct
+the shared getter/actor declarations at integration. No EXACT claim.

@@ -625,7 +625,26 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00152a60 }
 procedure Proc21_2A60(A0: Byte);
+type
+  TValues21 = array[0..8] of LongInt;
+  PValues21 = ^TValues21;
+  TFlags21 = array[1..8] of Byte;
+  TCharge21 = packed record
+    Pad0: array[0..7] of Byte;
+    case Byte of
+      0: (Value: LongInt);
+      1: (Words: TFit21);
+  end;
+var
+  Charge: TCharge21 absolute MAP.Pad64C2;
+  Flags: TFlags21 absolute MAP.G6F28;
 begin
+  while (Proc15_0191(A0) < 0) and (Flags[A0] = 0) do
+    Proc15_05C6(Charge.Words.Hi, Charge.Words.Lo, A0);
+  { shortcut: inline the pure native 15:057A getter until its shared declaration returns LongInt. }
+  while (Proc15_0191(A0) > Charge.Value) and
+    (PValues21(@MAP.Pad6F30[$1C])^[A0] >= Charge.Value) do
+    Proc15_061B(Charge.Words.Hi, Charge.Words.Lo, A0);
 end;
 {$F+}
 
