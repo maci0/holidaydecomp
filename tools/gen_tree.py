@@ -14806,9 +14806,20 @@ end;""",
             'shape only: 725 instructions, 42 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc20_19D2(A0, A1, A2, A3: Word);',
-            """procedure Proc20_19D2;
+            'procedure Proc20_19D2(Actor: Byte; Kind: ShortInt; Y, X: Integer);',
+            """procedure Proc20_19D2(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 begin
+  case Kind of
+    0: HAUS.Proc9_0A54($21, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    3: Proc17_0324(Y, X, 3);
+    1: Proc20_1000(Y, X);
+    2: HAUS.Proc9_0A54($2F, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    4: HAUS.Proc9_0A54($30, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    5: begin end;
+    6: HAUS.Proc9_0A54($18, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    7: HAUS.Proc9_0A54($19, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    8: Proc20_1000(Y, X);
+  end;
 end;""",
             'shape only: 130 instructions, 8 call(s), indexed absolute means it is not expressible, pops 4 word(s), near',
         ),

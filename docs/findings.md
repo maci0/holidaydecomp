@@ -1674,3 +1674,26 @@ sample178 and append113 controls outside calls and the sample's Map0 address.
 Whole build succeeds and differs; all 57 focused checks pass. Initialized
 sets and shared cursor removal/read providers still need integration; no
 linked or stored EXACT claim is made.
+
+## 2026-11-13: local event action dispatcher 20:19D2
+
+Native 20:0x19D2 (333 bytes, same reference hash/profile) dispatches action
+kinds zero through eight. Cases 0/2/4/6/7 enqueue HAUS messages 21/2F/30/18/19
+with actor, tile owner, four zeros, Y/X and a final zero; case three invokes
+ANIM 0324 with code three; cases one/eight clear the tile area through the
+recovered 1000 helper; case five is empty. The native CS table has nine words
+and body order 0,3,1,2,4,5,6,7,8. Kind is ShortInt: native 98 sign extension
+rather than the unsigned draft's two-byte XOR AH is reproduced while the
+unsigned upper-bound gate rejects negative selectors. Actor is Byte and
+coordinate words are Integer; the near routine returns with ret8.
+
+Native HAUS 0A54 stack reads and retf20 establish its existing ten-Word ABI
+(the final flag is read as a byte); no complete 2197-byte provider match is
+claimed. The previously read ANIM 0324 uses three Words/retf6. The isolated
+control measures 130/130 instructions, F1 1.00 and 333 bytes, no raw occurrence.
+`.scratch/check19d2.py` checks all non-address bytes, five consistent owner-root
+uses, all nine rebased CS targets, both near calls to the actual recovered
+198-byte clear helper, five identical message bindings and external pop20/6.
+It also checks the complete clear body outside calls and its globals. External
+scratch stubs establish signatures only. Whole build succeeds and differs;
+all 57 focused checks pass. No linked or stored EXACT claim.
