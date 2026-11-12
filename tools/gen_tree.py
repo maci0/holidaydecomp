@@ -2212,7 +2212,10 @@ end;""",
         (
             'procedure Proc2_3E75;',
             """procedure Proc2_3E75;
+type
+  PPointer2 = ^Pointer;
 begin
+  FreeMem(PPointer2(@MAP.Pad6536)^, $854);
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
         ),

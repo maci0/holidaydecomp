@@ -772,7 +772,10 @@ end;
 
 { ADDRESS: MAIN 0x00023e75 }
 procedure Proc2_3E75;
+type
+  PPointer2 = ^Pointer;
 begin
+  FreeMem(PPointer2(@MAP.Pad6536)^, $854);
 end;
 
 { ADDRESS: MAIN 0x00023e8a }
