@@ -111,7 +111,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:01FC` | 152 | No strict NE callee identity for call at 14:026E (`[di + 0x18]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:0820` | 192 | No strict NE callee identity for call at 14:0862 (`0x99e, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:09F7` | 222 | No strict NE callee identity for call at 14:0A21 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1BA5` | 376 | No strict NE callee identity for call at 14:1BE6 (`[di + 0x10]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1150,3 +1149,16 @@ occurrences. The strict assertion excludes only runtime call operands, explicitl
 succeeds and reports differing files (`.scratch/1ae9-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `a9d2784a46e707d8b195c7a692ff032556bd4acedaf8bb00b65acc3def72b7c9`.
 This is a candidate body, not raw linked equality.
+
+## G05 finance heading mouse-down (2026-11-13)
+
+Recovered published `TGeldmenuform.UeberschriftImageMouseDown` at `14:0820`,
+removing its unused numeric alias. The 192-byte / 65-instruction probe measures
+65/65 shapes, F1 1.00, 23-byte prefix and zero exact occurrences
+(`.scratch/0820-measure.txt`). The linked-method test checks all 158 bytes
+outside call operands and three mapped global displacements, including both
+independent hit tests, button gate, drag-origin subtraction and double-click
+flag. It verifies the USER ordinal 17 import, complete Height/Refresh callees,
+and follows the real call to 14:1178 to check all 399 non-address bytes of that
+now-linked drawing helper. Full locked build and 22 selected checks pass;
+NE files still differ. This is a candidate, not raw byte equality.

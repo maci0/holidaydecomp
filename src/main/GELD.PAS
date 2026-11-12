@@ -183,7 +183,6 @@ procedure Far48B(A0: Byte);
 procedure Far4CB(A0: Byte);
 procedure Far54D(A0: Byte);
 procedure Proc14_04D3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc14_0820(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_09F7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
 function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;
@@ -505,10 +504,6 @@ begin
 end;
 
 procedure Proc14_04D3;
-begin
-end;
-
-procedure Proc14_0820;
 begin
 end;
 
@@ -1243,7 +1238,31 @@ end;
 { ADDRESS: MAIN 0x000e0820 }
 procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
+type
+  TDrag14 = packed record
+    Pad0: array[0..$205] of Byte;
+    X0, Y0, X1, Y1: Integer;
+  end;
+  PDrag14 = ^TDrag14;
+  PPoint = ^TPoint;
 begin
+  if (Button = mbLeft) and
+    (Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then
+  begin
+    PRec300(Self)^.F205 := 5;
+    Proc14_1178(5, PRec0DEA(Self)^);
+    UeberschriftImage.Refresh;
+    SOUND.Proc20_30B6(8);
+  end;
+  if Proc14_0294(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then
+  begin
+    PRec300(Self)^.F205 := 6;
+    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X0)^);
+    PDrag14(Self)^.X0 := PDrag14(Self)^.X0 - TControl(@GFX.PByte6(MAP.G6F04)^).Left;
+    PDrag14(Self)^.Y0 := PDrag14(Self)^.Y0 - TControl(@GFX.PByte6(MAP.G6F04)^).Top;
+    TControl(@GFX.PByte6(MAP.G6F04)^).Height := $10;
+    UnrecoveredState[$50E] := Ord(ssDouble in Shift);
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e08e0 }

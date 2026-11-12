@@ -18,7 +18,8 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         for name, offset, size in (('UeberschriftImageMouseUp', 0x096D, 138),
                                    ('MenuImageMouseUp', 0x0ADD, 153),
-                                   ('UeberschriftImageMouseMove', 0x08E0, 141)):
+                                   ('UeberschriftImageMouseMove', 0x08E0, 141),
+                                   ('UeberschriftImageMouseDown', 0x0820, 192)):
             with self.subTest(method=name):
                 matches = [(section, address) for section in rebuilt.segments
                            for method, address in decompile.published_methods(section, 'TGeldmenuform')
@@ -47,13 +48,25 @@ class NativeRecoveryTest(unittest.TestCase):
                         expected = native.segments[29].at(target, extent)
                         built = rebuilt.segments[row[4] - 1].at(row[5], extent)
                         self.assertEqual(built, expected)
-                if offset == 0x08E0:
+                if offset in (0x08E0, 0x0820):
                     from rebrew.formats import ne_loader
                     ne_offset, header = ne_loader.read_ne_header(rebuilt.data)
                     modules = ne_loader.parse_imports(rebuilt.data, ne_offset, header)
-                    imported = records[start + 27]
+                    imported = records[start + (27 if offset == 0x08E0 else 109)]
                     self.assertEqual(imported[1:3], (3, 1))
                     self.assertEqual((modules[imported[4] - 1].module, imported[5]), ('USER', 17))
+                if offset == 0x0820:
+                    row = records[start + 45]
+                    pressed = rebuilt.segments[row[4] - 1].at(row[5], 461)
+                    expected = native.segments[14].at(0x1178, 461)
+                    code = list(decompile.engine().disasm(expected, 0))
+                    excluded = {b for i in code if i.mnemonic == 'lcall'
+                                for b in range(i.address + 1, i.address + i.size)}
+                    for i in code:
+                        if i.disp == 0x54BC and i.disp_size == 2:
+                            excluded.update((i.address + i.disp_offset, i.address + i.disp_offset + 1))
+                    self.assertEqual([(i, b) for i, b in enumerate(expected) if i not in excluded],
+                                     [(i, b) for i, b in enumerate(pressed) if i not in excluded])
 
     def test_bitmap_handle_cache_preserves_native_far_return(self) -> None:
         import decompile
