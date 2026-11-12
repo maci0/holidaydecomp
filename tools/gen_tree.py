@@ -1729,9 +1729,20 @@ end;""",
         (
             'procedure Proc1_582F;',
             """procedure Proc1_582F;
+type
+  TBounds1 = packed record
+    Pad: array[0..$3B]of Byte;
+    Lower, Upper, PercentLower, PercentUpper: Pointer;
+  end;
+var
+  Bounds: TBounds1 absolute Pad0D94;
 begin
+  FreeMem(Bounds.Lower, $98);
+  FreeMem(Bounds.Upper, $98);
+  FreeMem(Bounds.PercentLower, $98);
+  FreeMem(Bounds.PercentUpper, $98);
 end;""",
-            'shape only: 20 instructions, 4 call(s), absolute address means it is not expressible',
+            'native 1:582f: release four existing bounds pointers4c6e/72/76/7a in native order, each allocation extent152 bytes; complete69-byte probe F1 1.00; all bytes outside eight DS operands and four direct far calls agree; all eight root words checked relative G4C7E; native System019c FreeMem contract reviewed; generated far binding checked; far noargs',
         ),
         (
             'procedure Proc1_09C8(P: PBoard1);',

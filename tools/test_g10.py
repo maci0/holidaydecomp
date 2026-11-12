@@ -28,7 +28,7 @@ var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x1A52),
+        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x1A52, 0x582F),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -220,6 +220,20 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_bounds_release_preserves_allocation_sizes_and_root_order(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc1_582F;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-bounds-release-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nimplementation\nvar Pad0D94:array[0..75]of Byte;G4C7E,Anchor:Word;\n' +
+                          body + '\nprocedure Run;begin Proc1_582F;Anchor:=Ofs(G4C7E);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-bounds-release-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x582F, 69,
+                                  tuple(range(0x4C6E,0x4C7E,2)), 0x4C7E)
 
     def test_rounded_bounds_preserve_arithmetic_and_pointer_cells(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

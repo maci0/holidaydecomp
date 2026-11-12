@@ -707,3 +707,19 @@ six direct far calls, verifies both pointer cells relative to G4C7E, and
 checks generated near exposure/six-byte cleanup. Percentage-bounds and ABI
 tests pass. Locked full build succeeds with the expected NE mismatch.
 No linked equality or managed verdict is claimed.
+
+## 2026-11-12: bounds-table release at 1:582F
+
+**Candidate, complete 69 bytes.** Free the four pointers $4C6E/$4C72/
+$4C76/$4C7A in that order with size $98 (152 bytes) each. All four native
+call operands resolve to the reviewed 32-byte System $019C wrapper, with
+pointer high/low and Word size payload followed by `retf 6`. These are
+the roots used by 0D10/0DE9/0EA1; the matching allocator below confirms
+38 four-byte elements per table. No extra storage or nulling was added.
+
+Independent probe: 20/20 shapes, F1 1.00 and zero raw occurrences. The
+applied-source test agrees over all 69 bytes except eight DS operands
+and four far calls, checks all eight pointer words relative to G4C7E and
+independently verifies generated far exposure. Bounds-release and ABI
+tests pass; locked full build succeeds with the expected NE mismatch.
+No raw linked equality or managed verdict.

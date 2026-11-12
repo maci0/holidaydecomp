@@ -686,7 +686,18 @@ end;
 
 { ADDRESS: MAIN 0x0001582f }
 procedure Proc1_582F;
+type
+  TBounds1 = packed record
+    Pad: array[0..$3B]of Byte;
+    Lower, Upper, PercentLower, PercentUpper: Pointer;
+  end;
+var
+  Bounds: TBounds1 absolute Pad0D94;
 begin
+  FreeMem(Bounds.Lower, $98);
+  FreeMem(Bounds.Upper, $98);
+  FreeMem(Bounds.PercentLower, $98);
+  FreeMem(Bounds.PercentUpper, $98);
 end;
 
 {$F-}
