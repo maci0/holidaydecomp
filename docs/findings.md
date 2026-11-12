@@ -2404,3 +2404,32 @@ confirmed against the disassembly and scratch logical expansion. Resume
 with that owner after the separate loader change. No body or byte-match
 verdict was added. Receipts: `.scratch/3-26B9.asm`,
 `.scratch/remaining-binding-audit.txt`.
+
+## Build-menu release callback needs the logical row-limit owner, 2026-11-13
+
+**Blocked by separately owned initialized backing:** bound
+`TBaumenue.BaumenuebildMouseUp`, native `3:0x04e7`, 784 bytes, reads
+signed row limits at logical 14c8 + 2*row (rows one/two: 14ca=7,
+14cc=11). The corresponding encoded words are text bytes, so the
+current DataVal view cannot supply this initializer. This is the same
+proved owner dependency as 1a43, not an unexplored call signature.
+
+Native calls were resolved to the recovered pressed-state restorers,
+hit predicate, refresh dispatcher, sound, min/max helpers and real
+private close method. The other callee, DATEN 2:2bc4, was read directly:
+29 bytes, byte argument at bp6, retf2, sets mode 6056 to 22 and forwards
+to 2ade/2ac7. Its existing Byte declaration is correct. The final
+30:2e58 is the forty-byte ClientHeight setter (retf6), not a getter;
+its own bytes and 29:1919 base setter were already checked by the drag
+regressions. The callback has no locals and retf16.
+
+Within the left-button branch, actions 1/29 restore and refresh before
+mode dispatch/closing; action 31 closes; action 10 cycles F1DE[Mode]
+modulo four; actions 5/7 page with native min/max and the signed row
+limit. Independently of the button, action 2 without the drag flag
+sets the global build form ClientHeight to hit-cell one bottom plus
+one. It always clears F1EB. Resume with the logical limit owner and
+existing helper contracts; no fabricated limit or partial body was
+introduced. Receipts: `.scratch/3-04E7.asm`,
+`.scratch/mouseup-callee-2bc4.asm`, `.scratch/heading-cursor-evidence.txt`,
+`.scratch/remaining-binding-audit.txt`.
