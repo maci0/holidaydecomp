@@ -132,6 +132,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("R[2] := Cursor.Y - TControl(MAP.P6532).Top;", body)
         self.assertIn("KOMPASS.Proc7_1EAC(R[3], R[2], R[1], R[0], Seg(MAP.P65FC^), Ofs(MAP.P65FC^));", body)
 
+    def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
+        body = gen_tree._RECOVERED_METHOD_BODIES[("TEndeform", "EndeImageMouseMove")]
+        self.assertIn("if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then", body)
+        self.assertIn("TControl(Self).Left :=", body)
+        self.assertIn("TControl(Self).Top :=", body)
+        self.assertNotIn("MAP.P6532", body)
+        self.assertEqual(body.count("GFX.Proc6_0F19(0, LongInt("), 2)
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

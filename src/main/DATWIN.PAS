@@ -1067,7 +1067,19 @@ end;
 
 { ADDRESS: MAIN 0x000438d4 }
 procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PPoint38D4 = ^TPoint;
 begin
+  if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then
+  begin
+    WinProcs.GetCursorPos(PPoint38D4(@MAP.P6042)^);
+    TControl(Self).Left := Integer(GFX.Proc6_0F53(
+      LongInt(Integer(MAP.W54FC) - TControl(Self).Width),
+      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.X - PPoint38D4(@MAP.P6046)^.X))));
+    TControl(Self).Top := Integer(GFX.Proc6_0F53(
+      LongInt(Integer(MAP.W54FE) - TControl(Self).Height),
+      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.Y - PPoint38D4(@MAP.P6046)^.Y))));
+  end;
 end;
 
 { ADDRESS: MAIN 0x0004395f }

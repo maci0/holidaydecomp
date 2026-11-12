@@ -254,3 +254,7 @@ Recovered near Proc4_3DC4 using Text operations, exact blank-line order, one Lon
 ## 2026-11-12 - cursor-to-compass wrapper
 
 Recovered Proc4_04BC's cursor, two-Word grid output, relative coordinates and exact argument order. Read both native callees plus the complete 971-byte output writer. The external compass header still spells its Pointer as two Words; Seg/Ofs preserves the interface but adds one four-byte LES. Actual probe: 83B vs 79B, F1 0.981818; normalized diagnostics earn no byte claim. Locked build and 47 recovered-form tests pass. Header correction and live conversion remain outstanding.
+
+## 2026-11-12 - ending-form drag movement
+
+Recovered EndeImageMouseMove with mode=2 and left-button gates, borrowed cursor cells and its own form geometry. Probe: 56/56 shapes, 90/130 raw bytes, only verified addresses differ. All six complete comparison/setter callees match raw. Locked build and 48 recovered-form tests pass; live drag behavior remains unverified.

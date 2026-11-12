@@ -917,3 +917,24 @@ Locked whole build and 47 recovered-form tests pass. Receipts:
 correct the compass declaration in its owning lane, then remove the
 Seg/Ofs workaround and remeasure this caller. Live cursor-to-grid
 conversion remains unverified while the external converter is a stub.
+
+## 2026-11-12: ending-form drag movement
+
+**Reproduced candidate:** `TEndeform.EndeImageMouseMove`, native
+`4:0x38D4`, 130 bytes; reference/profile as above. Requires the observed
+$661E mode byte to equal 2 and ssLeft to be present. Uses the existing
+P6042/P6046 TPoint views, signed differences, and the same max/min order
+as heading dragging. Geometry and Left/Top setters use Self rather than
+the main-form global. The mode is a byte view within MAP.Pad6616; no
+new storage or assumptions about its initialized value are introduced.
+
+`uv run --frozen rebrew build delphi .scratch/38d4/PROGRAM.DPR
+--output .scratch/38d4/PROGRAM.EXE --map .scratch/38d4/PROGRAM.MAP
+--work-dir .scratch/38d4/dcc-work --dcc-args='-$S-'`: 130B,
+56/56 shapes, F1 1.00, 90/130 raw bytes; only DS, direct-call and cursor
+address operands differ. The six complete max/min and Left/Top callees
+are again raw-identical to native (58/58/34/58/58/34 bytes). Locked
+whole build and 48 recovered-form tests pass. Receipts:
+`.scratch/38d4-identity.json`, `.scratch/38d4-build.log`.
+No stored verdict or live ending-window drag agreement claimed.
+Next: recover the signed-index rectangle helper used by its mouse buttons.

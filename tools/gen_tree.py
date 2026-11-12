@@ -20262,6 +20262,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("TEndeform", "EndeImageMouseMove"): 'type\n  PPoint38D4 = ^TPoint;\n',
     ("THauptschirm", "UeberschriftbildMouseMove"): 'type\n  PPoint1BD9 = ^TPoint;\n',
     ("THauptschirm", "UeberschriftbildMouseDown"): 'type\n  PState1B8E = ^TState4;\n  PPoint1B8E = ^TPoint;\n',
     ("THauptschirm", "FormShow"): 'type\n  TOuter2DAA = packed record\n    Pad0: array[0..$183] of Byte;\n    F184: Pointer;\n  end;\n  POuter2DAA = ^TOuter2DAA;\n  TInner2DAA = packed record\n    Pad0: array[0..$B] of Byte;\n    F0C: Pointer;\n  end;\n  PInner2DAA = ^TInner2DAA;\nvar Saved: Pointer;\n',
@@ -20277,6 +20278,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("TEndeform", "EndeImageMouseMove"): '  if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then\n  begin\n    WinProcs.GetCursorPos(PPoint38D4(@MAP.P6042)^);\n    TControl(Self).Left := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FC) - TControl(Self).Width),\n      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.X - PPoint38D4(@MAP.P6046)^.X))));\n    TControl(Self).Top := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FE) - TControl(Self).Height),\n      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.Y - PPoint38D4(@MAP.P6046)^.Y))));\n  end;',
     ("THauptschirm", "UeberschriftbildMouseMove"): '  if ssLeft in Shift then\n  begin\n    WinProcs.GetCursorPos(PPoint1BD9(@MAP.P6042)^);\n    TControl(MAP.P6532).Left := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width),\n      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.X - PPoint1BD9(@MAP.P6046)^.X))));\n    TControl(MAP.P6532).Top := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height),\n      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));\n  end;',
     ("THauptschirm", "UeberschriftbildMouseDown"): '  PState1B8E(Self)^.B1DA := Byte(ssDouble in Shift);\n  WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);\n  PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.P6532).Left;\n  PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.P6532).Top;\n  TForm(MAP.P6532).ClientHeight := $10;',
     ("THauptschirm", "FormShow"): '  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;\n  Application.ProcessMessages;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;\n  DARSTELL.Proc10_2700;',
