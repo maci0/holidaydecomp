@@ -4502,13 +4502,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00070d3a"]
 size = 181
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_0D3A"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_0D3A"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:32:49+00:00"
 
 ["MAIN.0x00070e13"]
 size = 2528

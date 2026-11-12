@@ -240,3 +240,14 @@ published mouse-down callback into the actual pressed renderer and Refresh.
 All 55 focused/native checks and lint pass; builds succeed and remain unequal.
 Getter VMT/code literals and the documented baseline status-test expectation
 remain open, without attributing either to the newly recovered bodies.
+
+## 2026-11-13 - recover infobox group and surface layout
+
+Recovered mouse-up (151 bytes), shared surface/border layout (317 bytes),
+entry enabling (285 bytes) and button-group layout (181 bytes), all with
+complete isolated non-address agreement. Absolute receiver views preserve
+native stack slots without new storage. The native regression now follows
+both published mouse callbacks into their actual drawing callees and Refresh.
+Verified the complete MaxLong control after signed-width accumulation. Builds
+and all 55 focused/native checks pass; unresolved mask extents and shared
+callee declarations are recorded explicitly, without raw whole-link claims.

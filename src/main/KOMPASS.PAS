@@ -174,8 +174,8 @@ procedure Proc7_014B(A0: ShortInt; var A1: TObj7);
 procedure Proc7_098D(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
-procedure Proc7_0B40(A0, A1, A2: Word);
-procedure Proc7_0C00(A0, A1, A2: Word);
+procedure Proc7_0B40(A0: ShortInt; var A1: TObj7);
+procedure Proc7_0C00(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0E13(A0, A1: Word);
 procedure Proc7_17F3(A0, A1: Word);
@@ -330,8 +330,36 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070d3a }
-procedure Proc7_0D3A;
+procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);
+type
+  { shortcut: mask/layout row counts are unresolved, size views when their initializer is recovered. }
+  TEntryMasks7 = array[0..0, 0..8] of Byte;
+  PEntryMasks7 = ^TEntryMasks7;
+  TLayout7 = packed record
+    W0, W2: Integer;
+    B4: Byte;
+    Text: string[50];
+    W38, W3A: Integer;
+    B3C: Byte;
+    W3D, W3F: Integer;
+  end;
+  TLayouts7 = array[0..0] of TLayout7;
+  PLayouts7 = ^TLayouts7;
+var
+  I: ShortInt;
 begin
+  for I := 0 to 8 do
+    if PEntryMasks7(PPointer7(@MAP.Pad65E8[8])^)^[A0, I] <> 0 then
+      Proc7_0AFE(I, A1);
+  with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do
+  begin
+    if B4 <> 0 then
+      Proc7_0B40(A0, A1);
+    if B3C <> 0 then
+      Proc7_0C00(A0, A1);
+    A1.StoredHeight := A1.StoredHeight + W2;
+    A1.StoredWidth := Proc6_0F19(A1.StoredWidth, W0);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00070e13 }

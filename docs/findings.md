@@ -913,3 +913,24 @@ globals and five calls, including the absolute receiver alias, all index
 strides and signedness, loop endpoints, branches and cleanup. Whole build
 succeeds and differs; all 55 focused/native checks pass. Next: recover 0D3A's
 layout groups and remaining descriptor helpers. No EXACT claim.
+
+## 2026-11-13: infobox button-group layout 7:0D3A
+
+**Reproduced (isolated masked body):** native 7:0x0D3A, complete 181 bytes,
+same reference hash/profile. A signed group selects nine mask columns at
+logical 65F0; nonzero cells call recovered 0AFE. A 65-byte layout row at 65E8
+conditionally calls header/footer helpers for bytes +4/+3C, adds its height
++2 to the stored height, and takes the signed maximum of widths +0/+19F.
+The local index and with pointer preserve frame 6. The byte/receiver arguments
+and retf 6 are confirmed in both complete 0B40/0C00 callees before their
+formal declarations are refined. Their bodies remain open here.
+
+Views use existing MAP.Pad65E8 cells at +0/+8. Row-count uncertainty remains
+explicit; no storage owner or initialized-data content is invented. Layout
+fields preserve the observed offsets through +3F, including the +5 string
+region. `.scratch/0d3a-probe` measures 67/67 shapes, F1 1.00, 181 bytes,
+no raw occurrence. `.scratch/check0d3a.py` checks all bytes outside two global
+pointers and four calls, then resolves the final call to all 58 raw native
+MaxLong bytes at 6:0F19. Whole build succeeds and differs; all 55 focused/native
+checks pass. Next: recover header/footer rendering and descriptor selection.
+No linked or stored EXACT verdict is claimed.
