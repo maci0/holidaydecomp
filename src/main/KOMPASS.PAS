@@ -34,6 +34,16 @@ type
   end;
   TEntries7 = array[0..127] of TEntry7;
   PEntries7 = ^TEntries7;
+  TLayout7 = packed record
+    W0, W2: Integer;
+    B4: Byte;
+    Text: string[50];
+    W38, W3A: Integer;
+    B3C: Byte;
+    W3D, W3F: Integer;
+  end;
+  TLayouts7 = array[0..0] of TLayout7;
+  PLayouts7 = ^TLayouts7;
   PPointer7 = ^Pointer;
   PInteger7 = ^Integer;
   TObj7 = object
@@ -321,8 +331,38 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070b40 }
-procedure Proc7_0B40;
+procedure Proc7_0B40(A0: ShortInt; var A1: TObj7);
+type
+  TKind7 = packed record Kind: Byte; end;
+  PKind7 = ^TKind7;
+  THeaderView7 = packed record
+    Pad: array[0..$1B5] of Byte;
+    Data: PKind7;
+  end;
+  TNames7 = array[0..0] of string[25];
+  PNames7 = ^TNames7;
+var
+  View: THeaderView7 absolute A1;
 begin
+  if A0 = 2 then
+  begin
+    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do
+      with View.Data^ do
+      begin
+        { shortcut: capture the shared lookup's byte result until its declaration returns a value. }
+        Proc2_2493(Kind);
+        asm
+          mov A0, al
+        end;
+        Proc6_23D3(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0,
+          PNames7(PPointer7(@MAP.Pad65E8[16])^)^[A0]);
+      end;
+  end
+  else
+  begin
+    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do
+      Proc6_23D3(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0, Text);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
@@ -336,16 +376,6 @@ type
   { shortcut: mask/layout row counts are unresolved, size views when their initializer is recovered. }
   TEntryMasks7 = array[0..0, 0..8] of Byte;
   PEntryMasks7 = ^TEntryMasks7;
-  TLayout7 = packed record
-    W0, W2: Integer;
-    B4: Byte;
-    Text: string[50];
-    W38, W3A: Integer;
-    B3C: Byte;
-    W3D, W3F: Integer;
-  end;
-  TLayouts7 = array[0..0] of TLayout7;
-  PLayouts7 = ^TLayouts7;
 var
   I: ShortInt;
 begin

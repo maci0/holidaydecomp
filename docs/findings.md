@@ -966,3 +966,29 @@ three returned-pointer stores. The three-byte growth is the receiver reload;
 commutations change bytes but not size. Whole build succeeds and differs;
 all 55 focused/native checks pass. Next: recover group captions and correct
 shared signatures at integration; no linked or stored EXACT claim.
+
+## 2026-11-13: infobox group header rendering 7:0B40
+
+**Behavioral recovery with measured ABI gap:** native 7:0x0B40, 190 bytes,
+same reference hash/profile. The shared 65-byte layout view now names its
++5 string[50], header coordinates +38/+3A and footer flag/coordinates
++3C/+3D/+3F, preserving 0D3A's existing offsets. Normal groups draw their
+stored header. Group 2 selects a string[25] row through the selected record's
+kind and the 2:2493 lookup, with the native image, style 9 and dimensions.
+
+The complete 186-byte lookup reads only its byte argument and tables; its
+only writes are to its own result slot and it calls nothing. Its shared
+procedure declaration discards AL. A short bridge saves AL in the already-dead,
+by-value mode parameter after the layout row is selected. This adds no local
+storage or root and cannot modify the caller's index. It permits evaluating
+the pure lookup before loading drawing arguments; the old selected-pointer
+temporary is no longer needed. Replace this bridge when the lookup owner
+publishes its byte result.
+
+`.scratch/0b40-probe` measures 189 versus 190 bytes, 63/63 instruction counts,
+shape F1 0.9048, no raw occurrence. `.scratch/check0b40.py` verifies both branch
+targets, the unchanged drawing argument block and else path, the explicit
+AL spill/reload, and the lookup's absence of heap writes/calls. The eight-byte
+frame remains. This is semantic/ABI recovery, not full masked byte equality.
+Whole build succeeds and differs; all 55 focused/native checks and lint pass.
+Next: recover footer formatting and its hidden result buffers; no EXACT claim.
