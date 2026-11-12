@@ -20400,6 +20400,7 @@ end;""",
 _RECOVERED_METHOD_PARAMS: dict[tuple[str, str], str] = {('TSabowin', 'ErneuerFenster'): 'I: ShortInt', ('TSabowin', 'Schreibaufunpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Schreibaufpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Malbuttonunpressed'): 'I: ShortInt', ('TSabowin', 'Malbuttonpressed'): 'I: ShortInt'}
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TAuktionsform', 'leisteMouseDown'): 'var A: TAuctionState5 absolute MAP.Pad653E;\nDragOrigin:TPoint absolute MAP.P6046;\n',
     ('TAuktionsform', 'Timer2Timer'): 'var S5:TState5 absolute MAP.Pad653E;\n',
     ('TAuktionsform', 'Timer1Timer'): 'var S5:TState5 absolute MAP.Pad653E;\n',
     ('TSabowin', 'FormKeyDown'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nA:TAuctionState5 absolute MAP.Pad653E;\n',
@@ -20425,6 +20426,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TAuktionsform', 'leisteMouseDown'): 'if Proc5_01D4(X,Y,6) then begin\n A.B6599 := 6;\n A.H658E := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;\n A.H658A := TAuktionsform(A.Form).leiste.Canvas.Handle;\n WinProcs.BitBlt(A.H658A, 0, 0, 16, 16, A.H658E, 0, 0, $00CC0020);\n TAuktionsform(A.Form).leiste.Refresh;\n Proc5_0C82;\nend;\nif Proc5_01D4(X,Y,5) then begin\n A.B6599 := 5;\n GetCursorPos(DragOrigin);\n DragOrigin.X := DragOrigin.X - TAuktionsform(A.Form).Left;\n DragOrigin.Y := DragOrigin.Y - TAuktionsform(A.Form).Top;\n TAuktionsform(A.Form).ClientHeight := 16;\n A.B659A := Byte(ssDouble in Shift);\nend;',
     ('TAuktionsform', 'Timer2Timer'): ' if MAP.B662D=0 then begin\n  TAuktionsform(S5.Form).Timer2.Enabled:=False;\n  Proc5_0DDE(LongInt(S5.Selector),S5.Amounts[0]);\n end;',
     ('TAuktionsform', 'Timer1Timer'): ' TAuktionsform(S5.Form).Timer1.Enabled:=False;\n if Timer1.Tag=0 then Proc5_0476;\n Proc5_08E7;',
     ('TSabowin', 'FormKeyDown'): 'if (Shift = []) or (Shift = [ssShift]) then begin\n case Key of\n  $1B,$20: begin TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22; end;\n  $26: if Tables.Order1730[A.B65BA] > 0 then begin\n   Dec(A.B65BA); Textefestlegen; Saboimage.Refresh;\n  end;\n  $28: if Tables.Order1730[A.B65BA] < 8 then begin\n   Inc(A.B65BA); Textefestlegen; Saboimage.Refresh;\n  end;\n  $0D: begin\n   Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);\n   MAP.W6056 := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;\n  end;\n end;\nend else if (Shift = [ssAlt]) and (Key = $73) then begin\n Key := $FF;\n TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22;\nend;',

@@ -1121,7 +1121,25 @@ end;
 
 { ADDRESS: MAIN 0x00051b77 }
 procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var A: TAuctionState5 absolute MAP.Pad653E;
+DragOrigin:TPoint absolute MAP.P6046;
 begin
+if Proc5_01D4(X,Y,6) then begin
+ A.B6599 := 6;
+ A.H658E := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+ A.H658A := TAuktionsform(A.Form).leiste.Canvas.Handle;
+ WinProcs.BitBlt(A.H658A, 0, 0, 16, 16, A.H658E, 0, 0, $00CC0020);
+ TAuktionsform(A.Form).leiste.Refresh;
+ Proc5_0C82;
+end;
+if Proc5_01D4(X,Y,5) then begin
+ A.B6599 := 5;
+ GetCursorPos(DragOrigin);
+ DragOrigin.X := DragOrigin.X - TAuktionsform(A.Form).Left;
+ DragOrigin.Y := DragOrigin.Y - TAuktionsform(A.Form).Top;
+ TAuktionsform(A.Form).ClientHeight := 16;
+ A.B659A := Byte(ssDouble in Shift);
+end;
 end;
 
 { ADDRESS: MAIN 0x00051c4d }
