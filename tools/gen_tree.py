@@ -1592,9 +1592,21 @@ end;""",
             'shape only: 19 instructions, 2 call(s), pops 6 word(s)',
         ),
         (
-            'procedure Proc2_152D(A0, A1, A2, A3: Word);',
+            'procedure Proc2_152D(A0: Pointer; var A1);',
             """procedure Proc2_152D;
+type
+ TPointerWords2=packed record Lo,Hi:Word;end;
+ TItem=packed record
+  X,Y,W,H:Integer;
+  Pad:array[0..2]of Byte;
+  Text:string;
+  W10B,W10D:Word;
+ end;
+ PItem=^TItem;
 begin
+ SEG24.Proc24_0116(TPointerWords2(A0).Hi,TPointerWords2(A0).Lo,Seg(A1),Ofs(A1));
+ GFX.Proc6_23D3(A0,PItem(@A1)^.W10D,PItem(@A1)^.Y,PItem(@A1)^.X+2,
+      PItem(@A1)^.W,0,PItem(@A1)^.W10B,PItem(@A1)^.Text);
 end;""",
             'shape only: 26 instructions, 2 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
