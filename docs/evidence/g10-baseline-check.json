@@ -47,6 +47,28 @@
       "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
       "method": "unittest discovery with per-test completion receipt on the unchanged source and rebuilt image; prior interrupted make checks are not counted as completed",
       "postchecks": "ruff passed before the interrupted make invocation; metadata/forms freshness checked separately"
+    },
+    {
+      "date": "2026-11-13",
+      "branch_commit": "08e51377a6855c268d5a356995628c8f0721849a",
+      "tests": 211,
+      "seconds": 319.761,
+      "failures": 8,
+      "skipped": 1,
+      "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
+      "method": "make check on the final rebuilt image; ruff passed and unittest discovery completed",
+      "rebuilt_sha256": "2ca9d487e4357324b4b4e425bd38e284247e441a4c35204136cbaf7c5c14da6f",
+      "lane_checks": {
+        "tests": 81,
+        "results": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 73.658
+      },
+      "postchecks": "metadata1304, generated Pascal27, asset-free forms23 and documentation index current; status intentionally stale per coordinator"
     }
   ]
 }

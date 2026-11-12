@@ -248,3 +248,7 @@ Recovered MENU3216 as2598/native2598 with its Boolean result, five Byte inputs, 
 ## 2026-11-13 - recover complete accounting phases
 
 Recovered ABRECHNE1BF7's48 phases,4368 instructions and native frame8/near ret2. Fresh minimal and Forms probes emit13145/native13165 bytes, with20 static far call views and24 support-data bytes. Complete normalized operands, all branches,105 global cells,13 near and30 far provider identities are checked; CLI reports4347/4368 shapes. Existing globals retain the shared logical-data initializer gap. The whole build succeeds, and this body remains smart-linked out; no raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - close lane verification
+
+At08e5137 the lane contains70 recovered game bodies:36 ABRECHNE,11 DARSTELL and23 MENU; eighteen DARSTELL tail routines retain reviewed Printers library origin. All81 lane checks pass. Fresh make check completes211 tests in319.761s with the same seven recorded native baseline failures, intentional status freshness failure and one skip; no new failure. Ruff and separate metadata1304, generated Pascal27, asset-free forms23 and documentation checks pass. Remaining game stubs are1:0512 and10:0002/0074, with resolved callee contracts and concrete shared logical-DGROUP backing blockers recorded in findings. No raw linked equality or new verdict is claimed.
