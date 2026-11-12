@@ -374,3 +374,12 @@ ADD encoding differences in its required ABI bridges. Native allocator and
 callee reads establish array extents, pointer results, cursor destruction and
 object-release order. Builds and all 58 focused checks pass. Shared stubs and
 unrecovered genuine callers still limit integration; no linked verdict claimed.
+
+## 2026-11-13 - recover cleanup and building/coastal choices
+
+Recovered SOUND low-terrain cleanup (389 bytes outside addresses), BAUEN
+building choice (413 bytes outside addresses), and SOUND coastal search
+(470 versus native456, fourteen explicit ABI bridge bytes). Native case-table
+entries, random generator, terrain samplers, signed division and animation
+query controls establish operand and boundary behavior. Whole builds and all
+58 focused checks pass; providers and genuine callers remain incomplete.

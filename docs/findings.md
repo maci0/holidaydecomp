@@ -1981,3 +1981,32 @@ seed-update helper outside seed/literal addresses, and the raw multiplier.
 Whole build succeeds and differs; all 58 focused checks pass. Random state
 placement and genuine caller recovery still govern linked agreement; no linked
 or stored EXACT claim is made.
+
+## 2026-11-13: coastal coordinate search and animation seeding 20:074D
+
+Native 20:0x074D (456 bytes, same reference hash/profile) searches at most
+1001 random coordinates in 0..249 for ground two, third-layer sixteen and a
+zero ground sample two cells away on any cardinal axis. A successful search
+sets the outer counter to 1000 and performs 51 random one-cell steps, retaining
+only ground-two/third-sixteen positions. If ANIM:4B93 finds no active slot,
+Random(3) selects animation 43, 44 or 45. The final coordinate is always copied
+to the caller and existing 7056/7058 cells, including the no-success case.
+The byte at 0072 is saved to 7054; ABRECHNE:0B0B(1)'s LongInt result divided
+by 100 becomes 7050/7052, followed by GFX:185D with constants 50/30/zero.
+
+The four-byte output is an untyped var parameter with a local packed signed
+coordinate view; no existing source callers need changes. Both grid readers'
+complete 68-byte native bodies, animation query103, totals getter355 and
+terrain modifier652 were read to establish signed parameters, result registers
+and pop counts. The totals getter returns AX:DX despite its current procedure
+declaration in ABRECHNE. A local ABI bridge saves and reloads AX:DX through
+the existing total cells; changing that other unit is outside this lane.
+
+The isolated control measures 165 versus 161 instructions, F1 0.98773 and
+470 versus 456 bytes, no raw occurrence. `.scratch/check074d.py` proves that
+the fourteen extra bytes are exactly that four-instruction save/reload bridge;
+all other bytes agree outside six consistent roots and twenty call operands.
+Repeated-call identities, signed grid-reader68/query103/division46 controls
+and animation/totals/modifier pop6/2/14 are checked. Whole build succeeds and
+differs; all 58 focused checks pass. Totals/modifier/animation creation still
+have incomplete providers; no complete byte match or stored EXACT is claimed.

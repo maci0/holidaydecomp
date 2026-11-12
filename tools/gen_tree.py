@@ -14531,9 +14531,58 @@ end;""",
             'shape only: 78 instructions, 10 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc20_074D(A0, A1: Word);',
-            """procedure Proc20_074D;
+            'procedure Proc20_074D(var A0);',
+            """procedure Proc20_074D(var A0);
+type
+  TCoord20 = packed record X, Y: Integer; end;
+var
+  I, J: Integer;
+  Coord, Next: TCoord20;
+  OutCoord: TCoord20 absolute A0;
+  LastCoord: TCoord20 absolute MAP.G7056;
+  L7050: LongInt absolute MAP.G7050;
 begin
+  for I := 0 to 1000 do
+  begin
+    Coord.X := Random(250);
+    Coord.Y := Random(250);
+    if (THINTERG.Proc0_3E0D(Coord.X, Coord.Y) = 2) and
+      (THINTERG.Proc0_3E8D(Coord.X, Coord.Y) = 16) and
+      ((THINTERG.Proc0_3E0D(Coord.X + 2, Coord.Y) = 0) or
+       (THINTERG.Proc0_3E0D(Coord.X - 2, Coord.Y) = 0) or
+       (THINTERG.Proc0_3E0D(Coord.X, Coord.Y + 2) = 0) or
+       (THINTERG.Proc0_3E0D(Coord.X, Coord.Y - 2) = 0)) then
+    begin
+      I := 1000;
+      for J := 0 to 50 do
+      begin
+        Next.X := Coord.X + Random(3) - 1;
+        Next.Y := Coord.Y + Random(3) - 1;
+        if (THINTERG.Proc0_3E0D(Next.X, Next.Y) = 2) and
+          (THINTERG.Proc0_3E8D(Next.X, Next.Y) = 16) then
+        begin
+          Coord := Next;
+          if not ANIM.Proc17_4B93(Coord.Y, Coord.X) then
+            case Random(3) of
+              0: ANIM.Proc17_0324(Coord.Y, Coord.X, 43);
+              1: ANIM.Proc17_0324(Coord.Y, Coord.X, 44);
+              2: ANIM.Proc17_0324(Coord.Y, Coord.X, 45);
+            end;
+        end;
+      end;
+    end;
+  end;
+  OutCoord := Coord;
+  LastCoord := OutCoord;
+  G7054 := DataVal.Pair0070[2];
+  ABRECHNE.Proc1_0B0B(1);
+  { Preserve AX:DX while the shared procedure declaration has no result. }
+  asm
+    mov word ptr L7050, ax
+    mov word ptr L7050+2, dx
+  end;
+  L7050 := L7050 div 100;
+  GFX.Proc6_185D(OutCoord.X, OutCoord.Y, 50, 30, 0);
 end;""",
             'shape only: 161 instructions, 20 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
