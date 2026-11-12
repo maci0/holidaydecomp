@@ -9630,7 +9630,7 @@ end;""",
             'shape only: 688 instructions, 120 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc13_09A5(A0, A1: Word);',
+            'procedure Proc13_09A5(P: Pointer);',
             """procedure Proc13_09A5;
 begin
 end;""",
@@ -9659,11 +9659,18 @@ end;""",
             'shape only: 80 instructions, 15 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc13_0F52(A0, A1: Word);',
+            'procedure Proc13_0F52(P: Pointer);',
             """procedure Proc13_0F52;
 begin
+  DATWIN.Proc4_24A0;
+  HAUS.Proc9_077A;
+  DATEN.Proc2_2970(14);
+  Application.ProcessMessages;
+  Proc13_09A5(@PSlot13(P)^);
+  TSchlussform(P).Show;
+  Proc13_0E68(@PSlot13(P)^);
 end;""",
-            'shape only: 24 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'candidate: disable controls, drain application messages, prepare and show the receiver, then refresh its media state; seven native callees and receiver ABI reviewed',
         ),
         (
             'procedure Proc13_1016(A0, A1: Word);',

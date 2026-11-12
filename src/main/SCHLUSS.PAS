@@ -59,10 +59,10 @@ procedure Proc13_01DF(A0, A1: Word);
 procedure Proc13_0201(A0, A1: Word);
 procedure Proc13_0218(A0, A1: Word);
 procedure Proc13_0288(A0, A1: Word);
-procedure Proc13_09A5(A0, A1: Word);
+procedure Proc13_09A5(P: Pointer);
 procedure Proc13_0E1A(var P: TRec0E1A);
 procedure Proc13_0E68(P: Pointer);
-procedure Proc13_0F52(A0, A1: Word);
+procedure Proc13_0F52(P: Pointer);
 procedure Proc13_1016(A0, A1: Word);
 procedure Proc13_1340(A0, A1: Word);
 procedure Proc13_1593(P: Pointer);
@@ -250,6 +250,13 @@ end;
 { ADDRESS: MAIN 0x000d0f52 }
 procedure Proc13_0F52;
 begin
+  DATWIN.Proc4_24A0;
+  HAUS.Proc9_077A;
+  DATEN.Proc2_2970(14);
+  Application.ProcessMessages;
+  Proc13_09A5(@PSlot13(P)^);
+  TSchlussform(P).Show;
+  Proc13_0E68(@PSlot13(P)^);
 end;
 
 { ADDRESS: MAIN 0x000d1016 }

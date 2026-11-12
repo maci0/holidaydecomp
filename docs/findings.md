@@ -1185,3 +1185,27 @@ with no additional locals. This is a two-byte code gap, not a byte match.
 Whole-program build and twelve focused tests pass. HIGHSCOR prototype
 unification is the next step for closing the gap; initial data, raw layout
 and complete execution remain unverified.
+
+### SCHLUSS form display setup
+
+`13:$0F52` calls DATWIN `$24A0`, HAUS `$077A`, DATEN `$2970(14)`,
+Forms.Application.ProcessMessages, receiver preparation `$09A5`, TForm.Show
+and receiver refresh `$0E68` in native order. The three game callees' own
+bytes establish no-argument/no-argument/one-word cleanup; `$2970` uses the
+argument's low byte. `$09A5` reads a far receiver at BP+6, so its declaration
+now takes Pointer, preserving both existing caller payloads and cleanup.
+
+The native initializer `29:$6E9E` calls `30:$5E6A` with class reference
+`30:$0D6E` and stores its result at `$74CA`. The class reference contains
+TApplication and Forms names. The named ProcessMessages control agrees in
+all 19 non-call bytes of its full 23-byte body; HandleMessage rejects that
+identity. The named Show control agrees in all 21 non-call bytes of its
+complete 29-byte body, including its two distinct calls. Canonical Forms
+storage supplies Application; no new global or substitute library body is
+introduced.
+
+The complete callback control emits 65 bytes/24 instructions, shape F1 1.00,
+four-byte raw prefix and zero raw matches. All 35 non-call/global-operand
+bytes agree. Whole build and twelve focused tests pass. Preparation and
+refresh bodies remain stubs; raw layout, initial data and full execution
+remain unverified.
