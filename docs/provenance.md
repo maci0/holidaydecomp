@@ -246,3 +246,7 @@ Recovered Proc4_3F02's four exact-size releases. Code-wide references and alloca
 ## 2026-11-12 - text buffer allocation and selection
 
 Recovered Proc4_3EA6's four allocation writes, near loader call and sixth-row Pascal-string assignment. Native helper bytes disprove a fixed-byte Move interpretation. A typed 24-row table removes the measured PChar arithmetic gap: 30/30 shapes, 50/92 raw bytes, only address operands differ. Four GetMem callees and the 36-byte string helper match raw. Locked build and 45 recovered-form tests pass; the near loader and live file behavior remain to be recovered.
+
+## 2026-11-12 - miscellaneous text loader
+
+Recovered near Proc4_3DC4 using Text operations, exact blank-line order, one LongInt and 24/35 short-string rows. Complete helper reviews and a private probe establish the retained file argument, I/O mode, near return and $204 frame; an unused byte preserves the observed counter gap. Probe: 81/81 shapes, 158/226 raw bytes, only verified addresses differ; filename literal identical. Locked build and 46 recovered-form tests pass. Assets were not copied, and live loading/path contents remain unverified.

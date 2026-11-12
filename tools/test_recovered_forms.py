@@ -111,6 +111,19 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertLess(body.index("Proc4_3DC4;"), body.index("PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :="))
         self.assertNotIn("Move(", body)
 
+    def test_text_loader_preserves_blank_lines_capacities_and_stack_gap(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_3DC4;")
+        self.assertIn("PShortRows3DC4 = ^TShortRows3DC4;", body)
+        self.assertIn("TShortRows3DC4 = array[0..34] of string[30];", body)
+        self.assertIn("ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);", body)
+        self.assertIn("for I := 0 to 23 do", body)
+        self.assertIn("for J := 0 to 34 do", body)
+        self.assertEqual(body.count("ReadLn(F);"), 3)
+        self.assertIn("Reserved: Byte;", body)
+        self.assertIn("{$I-}", body)
+        self.assertTrue(body.endswith("{$I+}"))
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

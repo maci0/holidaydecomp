@@ -845,3 +845,42 @@ Receipts: `.scratch/3ea6-identity.json`,
 `.scratch/3ea6-table-probe.log`, `.scratch/3ea6-build.log`.
 No stored verdict, raw-link placement or live loading agreement claimed.
 Next: recover the text loader's standard file operations and loops.
+
+## 2026-11-12: miscellaneous text loader
+
+**Reproduced candidate:** near `DATWIN.Proc4_3DC4`, native
+`4:0x3DC4`, 226 bytes; reference/profile as above. Uses standard Text
+operations with the compiler-managed concatenation of the borrowed
+$4E74 path and `Sonstige.txt`. Reads a blank line, a LongInt into the
+existing $7346 view, then 24 strings of capacity 255 (each preceded by
+a blank line), another blank line, then 35 strings of capacity 30.
+The latter 35*31 bytes exactly occupy the $43D allocation. These are
+non-owning typed views of the already established buffers; no text
+assets or raw data are committed.
+
+Complete native helper reviews: AssignText 33:625 (92B), shared
+ResetText entry 33:6AC (91B through the common return), ReadLn 33:8EF
+(35B), integer reader 33:AA2 (58B), short-string reader 33:A31 (40B),
+and CloseText 33:70B (65B). Reader stack behavior explains the
+compiler's retained file-pointer argument before each final ReadLn.
+The native sequence has no I/O-test calls: {$I-} is scoped to this
+procedure, restoring {$I+} afterward. No new failure handling is added.
+
+A public probe would force a far return; the measured probe therefore
+uses a private near candidate with a separate driver. Two packed byte
+counters alone gave frame $202 and second counter -$102. An explicit
+unused byte preserves native counters -$101/-$103 and frame $204,
+including the 256-byte concatenation temporary. Commands use
+`uv run --frozen rebrew build delphi .scratch/3dc4/PROGRAM.DPR
+--output .scratch/3dc4/PROGRAM.EXE --map .scratch/3dc4/PROGRAM.MAP
+--work-dir .scratch/3dc4/dcc-work --dcc-args='-$S-'`.
+
+Result: 226B, 81/81 shapes, F1 1.00, 158/226 raw bytes. Differences
+are only DS, direct-call and the two verified string-address operands;
+the preceding 13-byte Pascal filename literal is identical. Locked full
+build and 46 recovered-form tests pass. Receipts:
+`.scratch/3dc4-identity.json`, `.scratch/3dc4-callee-map.json`,
+`.scratch/3dc4-frame-probe.log`, `.scratch/3dc4-build.log`.
+No stored verdict or actual file-load execution claimed. Path contents,
+raw-link placement and parent retention remain unverified. Next: the
+cursor-to-compass wrapper with its existing external physical interface.

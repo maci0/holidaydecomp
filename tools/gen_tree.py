@@ -3500,8 +3500,37 @@ end;""",
         (
             'procedure Proc4_3DC4;',
             """procedure Proc4_3DC4;
+{$I-}
+type
+  PLong3DC4 = ^LongInt;
+  PPointer3DC4 = ^Pointer;
+  TRoot3DC4 = string;
+  PRoot3DC4 = ^TRoot3DC4;
+  TTextTable3DC4 = array[0..23] of string;
+  PTextTable3DC4 = ^TTextTable3DC4;
+  TShortRows3DC4 = array[0..34] of string[30];
+  PShortRows3DC4 = ^TShortRows3DC4;
+var
+  F: Text;
+  I: ShortInt;
+  Reserved: Byte; { Preserve the native gap before the second counter. }
+  J: ShortInt;
 begin
-end;""",
+  Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
+  Reset(F);
+  ReadLn(F);
+  ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);
+  for I := 0 to 23 do
+  begin
+    ReadLn(F);
+    ReadLn(F, PTextTable3DC4(PPointer3DC4(@MAP.Pad734E[0])^)^[I]);
+  end;
+  ReadLn(F);
+  for J := 0 to 34 do
+    ReadLn(F, PShortRows3DC4(P737A)^[J]);
+  Close(F);
+end;
+{$I+}""",
             'shape only: 81 instructions, 14 call(s), absolute address means it is not expressible, near',
         ),
         (
