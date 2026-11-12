@@ -152,7 +152,7 @@ no independently bound native body and must not acquire an invented identity.
 | `18:0014` | 4667 | No strict NE callee identity for call at 18:00BB (`0x1d9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:1A25` | 2358 | No strict NE callee identity for call at 18:1A3B (`0x1ac9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:2373` | 2220 | No strict NE callee identity for call at 18:2384 (`0x2392, 0x1d8c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `18:2C1F` | 198 | No strict NE callee identity for call at 18:2C3B (`0x3dee, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `18:2C1F` | 198 | Callees now resolved and inspected; logical initialized table DS:36A0..3777 has no storage binding in the current encoded-DGROUP output. See the dated finding below. |
 | `18:2CE5` | 9498 | No strict NE callee identity for call at 18:355E (`0x3975, 0xef`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:5293` | 3851 | No strict NE callee identity for call at 18:52C9 (`0xffff, 0x109f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 
@@ -739,3 +739,30 @@ occurrences. The scratch strict-byte assertion checks all bytes except native ca
 succeeds and reports differing files (`.scratch/2bb4-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `9f3c54d208c033cd79464bacb55224d32a815b7e7cb033c5b3bd59b10e6f1e9f`.
 This is a candidate body, not raw linked equality.
+
+## G05 event boundary predicate storage blocker (2026-11-12)
+
+**Claim and confidence:** Native EREIGN `18:2C1F` is a near Boolean function
+with one two-byte argument and a 12-byte frame (198 bytes, 63 instructions).
+Its 40-byte slot stride and coordinate fields +22/+24 are evidenced by
+code. The native DS:36A0 table is initialized data; this checkout cannot
+bind it through the encoded DATAVAL image, which ends at 2D78.
+
+**Inputs:** Reference SHA-256 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`;
+Delphi 1.0 Win16 profile; current generated source remains the empty scaffold.
+The complete disassembly is `.scratch/ereign-2c1f-native.txt`. Both callees
+were resolved through NE chains and their own bodies inspected:
+`0:3DC9` is the signed-coordinate tile reader, `6:154C` writes two Word
+coordinates (`.scratch/ereign-2c1f-callees.txt`). Neither signature remains
+an unresolved dependency. The table indexes are the tile kind minus 40,
+restricted to 0..11, at stride 18; offsets 0, 2, A, C are read. Its
+minimum evidenced extent is 216 bytes, DS:36A0..3777. The alternate X and
+Y equality checks form separate OR arms; combining them with AND would
+change native behavior.
+
+**Interpretation and next action:** A pointer cast into the current encoded
+segment would select unrelated bytes. Copying extracted table data into
+this lane would also bypass its storage owner. Wait for G04's iterated
+DGROUP loader correction and regenerated DATAVAL, then bind the complete
+logical table view and measure the predicate. No body or byte verdict is
+claimed while that owned storage is unavailable.
