@@ -195,6 +195,7 @@ type
     procedure Slot14(C:Pointer); virtual;
     function Slot1C(Y,X:Word;C:Pointer):Boolean; virtual;
     function Slot20(Y,X:Word;C:Pointer):Boolean; virtual;
+    constructor Proc24_083B(N,P:POwnedBitmap24;S:string;A:Word;T,L,H,W:Integer);
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -267,7 +268,6 @@ procedure Proc24_06FE(A0: LongInt; A1: Pointer);
 procedure Proc24_0725(A0, A1: Word);
 function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;
 procedure Proc24_07FA(C: Pointer; var A1);
-procedure Proc24_083B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);
 procedure Proc24_08CB(A0: Pointer; var A1);
 function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
 function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;
@@ -296,6 +296,13 @@ var
 implementation
 
 uses WinProcs;
+
+{ ADDRESS: MAIN 0x0018083b }
+constructor TButton24.Proc24_083B(N,P:POwnedBitmap24;S:string;A:Word;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ Normal:=N;Selected:=P;Pressed:=0;Text:=S;Word114:=A;
+end;
 
 function TButton24StaticBridge.CallBaseSlot20(Y,X:Word;C:Pointer):Boolean;
 begin
@@ -862,11 +869,6 @@ begin
   R.Slot1C;
   R.Slot08;
   R.Slot14(C);
-end;
-
-{ ADDRESS: MAIN 0x0018083b }
-procedure Proc24_083B;
-begin
 end;
 
 procedure Proc24_08CB(A0: Pointer; var A1);
