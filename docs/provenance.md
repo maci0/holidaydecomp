@@ -250,3 +250,7 @@ Recovered Proc4_3EA6's four allocation writes, near loader call and sixth-row Pa
 ## 2026-11-12 - miscellaneous text loader
 
 Recovered near Proc4_3DC4 using Text operations, exact blank-line order, one LongInt and 24/35 short-string rows. Complete helper reviews and a private probe establish the retained file argument, I/O mode, near return and $204 frame; an unused byte preserves the observed counter gap. Probe: 81/81 shapes, 158/226 raw bytes, only verified addresses differ; filename literal identical. Locked build and 46 recovered-form tests pass. Assets were not copied, and live loading/path contents remain unverified.
+
+## 2026-11-12 - cursor-to-compass wrapper
+
+Recovered Proc4_04BC's cursor, two-Word grid output, relative coordinates and exact argument order. Read both native callees plus the complete 971-byte output writer. The external compass header still spells its Pointer as two Words; Seg/Ofs preserves the interface but adds one four-byte LES. Actual probe: 83B vs 79B, F1 0.981818; normalized diagnostics earn no byte claim. Locked build and 47 recovered-form tests pass. Header correction and live conversion remain outstanding.

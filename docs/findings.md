@@ -884,3 +884,36 @@ build and 46 recovered-form tests pass. Receipts:
 No stored verdict or actual file-load execution claimed. Path contents,
 raw-link placement and parent retention remain unverified. Next: the
 cursor-to-compass wrapper with its existing external physical interface.
+
+## 2026-11-12: cursor-to-compass wrapper
+
+**Candidate with measured gap:** `DATWIN.Proc4_04BC`, native
+`4:0x04BC`, 79 bytes; reference/profile as above. Preserves the unused
+physical four-byte argument and twelve-byte frame: cursor TPoint first,
+then four Integer slots. BAUFEN.Proc3_3D8D fills the first two slots;
+relative cursor X/Y fill the other two before dispatch in native order.
+Its full 32-byte native wrapper and complete 971-byte near writer 3:39C2
+establish that the output is exactly two Words at offsets 0/2, not an
+uninitialized rectangle. Other two slots are explicitly assigned.
+
+The final 52-byte callee 7:1EAC was read completely: four Words plus a
+Pointer receiver, with twelve-byte far cleanup. Its current canonical
+header in KOMPASS instead exposes six Words. Source passes the same
+receiver bits through Seg/Ofs and documents the removal condition; no
+other unit changed. The resulting duplicate receiver LES is the only
+extra instruction. Source-wide search finds no current Pascal callers
+of this wrapper.
+
+`uv run --frozen rebrew build delphi .scratch/04bc/PROGRAM.DPR
+--output .scratch/04bc/PROGRAM.EXE --map .scratch/04bc/PROGRAM.MAP
+--work-dir .scratch/04bc/dcc-work --dcc-args='-$S-'`: actual candidate
+83B/28 instructions versus native 79B/27, F1 0.981818. Removing only
+the duplicate four-byte LES in a diagnostic comparison leaves all
+non-address bytes equal, but that normalized diagnostic is not a byte
+match. Kept the behaviorally correct physical-interface spelling.
+Locked whole build and 47 recovered-form tests pass. Receipts:
+`.scratch/04bc-identity.json`, `.scratch/04bc-call-targets.json`,
+`.scratch/04bc-build.log`. No raw or stored verdict claimed. Next:
+correct the compass declaration in its owning lane, then remove the
+Seg/Ofs workaround and remeasure this caller. Live cursor-to-grid
+conversion remains unverified while the external converter is a stub.

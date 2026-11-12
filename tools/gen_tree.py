@@ -2659,8 +2659,17 @@ end;""",
         ),
         (
             'procedure Proc4_04BC(A0, A1: Word);',
-            """procedure Proc4_04BC;
+            """procedure Proc4_04BC(A0, A1: Word);
+var
+  Cursor: TPoint;
+  R: array[0..3] of Integer;
 begin
+  WinProcs.GetCursorPos(Cursor);
+  BAUFEN.Proc3_3D8D(R);
+  R[3] := Cursor.X - TControl(MAP.P6532).Left;
+  R[2] := Cursor.Y - TControl(MAP.P6532).Top;
+  { shortcut: compass header still has two Words; use Pointer when that declaration is corrected. }
+  KOMPASS.Proc7_1EAC(R[3], R[2], R[1], R[0], Seg(MAP.P65FC^), Ofs(MAP.P65FC^));
 end;""",
             'shape only: 27 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

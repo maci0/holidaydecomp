@@ -124,6 +124,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("{$I-}", body)
         self.assertTrue(body.endswith("{$I+}"))
 
+    def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_04BC(A0, A1: Word);")
+        self.assertIn("BAUFEN.Proc3_3D8D(R);", body)
+        self.assertIn("R[3] := Cursor.X - TControl(MAP.P6532).Left;", body)
+        self.assertIn("R[2] := Cursor.Y - TControl(MAP.P6532).Top;", body)
+        self.assertIn("KOMPASS.Proc7_1EAC(R[3], R[2], R[1], R[0], Seg(MAP.P65FC^), Ofs(MAP.P65FC^));", body)
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")
