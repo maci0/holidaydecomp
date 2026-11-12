@@ -45,16 +45,12 @@ type
     Next: PChain364_13;
   end;
   PSlot13 = ^Pointer;
-  TThing13E = packed record
-    W: Word;
-  end;
-  PThing13E = ^TThing13E;
   TRec0E1A = packed record
     Pad: array[0..$193] of Byte;
-    F194: PThing13E;
-    F198: PThing13E;
-    F19C: PThing13E;
-    F1A0: PThing13E;
+    F194: TObject;
+    F198: TObject;
+    F19C: TObject;
+    F1A0: TObject;
   end;
   PRec0E1A = ^TRec0E1A;
 procedure Proc13_0180(A0, A1: Word);
@@ -67,10 +63,6 @@ procedure Far2A0(A0: Pointer);
 procedure Proc13_0288(A0, A1: Word);
 procedure Proc13_09A5(A0, A1: Word);
 procedure Proc13_0E1A(var P: TRec0E1A);
-procedure Far0E39(var A0: TThing13E);
-procedure Far0E48(var A0: TThing13E);
-procedure Far0E57(var A0: TThing13E);
-procedure Far0EDC(var A0: TThing13E);
 procedure Proc13_0E68(A0, A1: Word);
 procedure Proc13_0F52(A0, A1: Word);
 procedure Proc13_1016(A0, A1: Word);
@@ -196,26 +188,10 @@ end;
 { ADDRESS: MAIN 0x000d0e1a }
 procedure Proc13_0E1A(var P: TRec0E1A);
 begin
-  Far0E39(P.F19C^);
-  Far0E48(P.F1A0^);
-  Far0E57(P.F194^);
-  Far0EDC(P.F198^);
-end;
-
-procedure Far0E39(var A0: TThing13E);
-begin
-end;
-
-procedure Far0E48(var A0: TThing13E);
-begin
-end;
-
-procedure Far0E57(var A0: TThing13E);
-begin
-end;
-
-procedure Far0EDC(var A0: TThing13E);
-begin
+  P.F19C.Free;
+  P.F1A0.Free;
+  P.F194.Free;
+  P.F198.Free;
 end;
 
 { ADDRESS: MAIN 0x000d0e68 }

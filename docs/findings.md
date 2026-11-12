@@ -475,3 +475,19 @@ Whole build and eight focused tests pass; raw byte equality is not claimed.
 private emitted declaration and preceding `$F-` directive agree. The unchanged
 21-byte/8-instruction control is a shape result only. Whole build and eight
 focused tests pass. This finishes the four known note-separator regressions.
+
+### SCHLUSS object cleanup binds to TObject.Free
+
+All four native `$0E1A` calls resolve to runtime `33:$20C4`. Its complete
+27-byte body checks for nil, then dispatches the virtual destructor with
+AL=1 and returns with `retf 4`. A named `TObject.Free` control reproduces
+all 27 bytes at every resolved compiled call target. The fields at
+`$19C/$1A0/$194/$198` are therefore TObject references, not pointers to fake
+one-word records. Four addressless placeholders and their fake type are removed.
+
+The complete caller control emits 67 bytes/24 instructions, shape F1 1.00,
+14/67 raw prefix and zero raw matches. All 51 bytes outside the four call
+operands agree exactly, including the four field offsets and order. The
+callee proof establishes the reconstruction's library method, without
+claiming an original archive provider. Whole build and eight focused tests
+pass. This replaces the older unsupported exact-modulo-relocation note.
