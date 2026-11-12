@@ -7430,8 +7430,30 @@ end;
         (
             'procedure Proc9_341C;',
             """procedure Proc9_341C;
+{$I-}
+type
+  PString9 = ^string;
+  TRows9 = array[0..126, 0..3] of LongInt;
+  PRows9 = ^TRows9;
+var
+  I: Integer;
+  J: ShortInt;
+  F: Text;
+  UnusedLine: string;
+  Rows: PRows9 absolute MAP.G736E;
 begin
-end;""",
+  Assign(F, PString9(@MAP.G4DE2)^ + 'Hausprei.dat');
+  Reset(F);
+  for I := 0 to 126 do
+  begin
+    for J := 0 to 2 do
+      Read(F, Rows^[I, J]);
+    Rows^[I, 3] := Rows^[I, 2];
+    ReadLn(F);
+  end;
+  Close(F);
+end;
+{$I+}""",
             'shape only: 71 instructions, 8 call(s), absolute address means it is not expressible',
         ),
         (

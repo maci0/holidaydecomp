@@ -464,3 +464,14 @@ raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
 in this finding index for semantics and the operand limits. This does not establish main-image
 linkage or a managed byte-match verdict.
+
+### 2026-11-12: HAUS 341c
+
+Recovered `load house price table` at `9:341c` (197 native bytes). The full
+locked project build and house native-contract regressions passed.
+`tools/byte_match.py --target 9:0x341c --source .scratch/g08-341c.pas
+--tag g08-341c` measured 71/71 instruction shapes, a 17/197-byte
+raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
+with local storage replacing MAP addresses; see the shared callee evidence
+in this finding index for semantics and the operand limits. This does not establish main-image
+linkage or a managed byte-match verdict.

@@ -790,8 +790,30 @@ end;
 
 { ADDRESS: MAIN 0x0009341c }
 procedure Proc9_341C;
+{$I-}
+type
+  PString9 = ^string;
+  TRows9 = array[0..126, 0..3] of LongInt;
+  PRows9 = ^TRows9;
+var
+  I: Integer;
+  J: ShortInt;
+  F: Text;
+  UnusedLine: string;
+  Rows: PRows9 absolute MAP.G736E;
 begin
+  Assign(F, PString9(@MAP.G4DE2)^ + 'Hausprei.dat');
+  Reset(F);
+  for I := 0 to 126 do
+  begin
+    for J := 0 to 2 do
+      Read(F, Rows^[I, J]);
+    Rows^[I, 3] := Rows^[I, 2];
+    ReadLn(F);
+  end;
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x000934ee }
 procedure Proc9_34EE;

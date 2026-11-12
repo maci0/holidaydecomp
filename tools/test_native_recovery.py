@@ -13,6 +13,24 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_numeric_tables_keep_native_value_widths(self) -> None:
+        import gen_tree
+        for offset, width, last in ((0x341c, 'LongInt', 2), (0x34ee, 'Word', 9)):
+            body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+                        if decl == f'procedure Proc9_{offset:04X};')
+            if 'Read(F, Rows^[I, J])' not in body:
+                continue
+            self.assertIn(f'of {width};', body)
+            self.assertIn('for I := 0 to 126 do', body)
+            self.assertIn(f'for J := 0 to {last} do', body)
+            self.assertIn('UnusedLine: string;', body)
+            if offset == 0x341c:
+                self.assertIn('Rows^[I, 3] := Rows^[I, 2];', body)
+        data = _image().segments[33].data
+        self.assertEqual(data[0xadb], 0xcb)
+        self.assertEqual(data[0x977:0x97a], bytes.fromhex('ca0400'))
+
+
     def test_house_text_tables_keep_native_loop_limits(self) -> None:
         import decompile
         import gen_tree
