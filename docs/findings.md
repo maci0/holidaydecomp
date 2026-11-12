@@ -456,3 +456,24 @@ and delta 3 are recorded through Rebrew. Next: review the shared coordinate-pair
 parameter representation before attempting the 47-byte spelling. The current
 two-Word interface and its four-byte payload are retained; no out-of-lane unit
 was edited and no byte verdict was assigned.
+
+## 2026-11-12: bounded board predicate at 1:179F
+
+**Candidate, complete 169 bytes.** Preserve the Word key, signed Integer
+coordinates and separate Boolean result/flag slots. GFX 6:$1F93 checks the
+signed coordinate bounds; GFX 6:$1E62 returns the Word key. The remaining
+five byte tests read MapTileA=0, MapTileC=$10, MapTileMid=$FF, G5514=0 and
+Map0=1 at those coordinates. The native relocation chains resolve both
+callees to GFX, not MAP. Their complete 47/305-byte native bodies were
+inspected and the existing Boolean/Word prototypes agree with the caller.
+The new body does not reinterpret encoded initialized-data bytes.
+
+Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+--target 1:0x179f --source .scratch/179f.pas --tag g10-179f --call 'Run;'`
+gives 54/54 shapes, 169-byte procedure, F1 1.00, zero raw exact occurrences.
+The applied-source retained-probe test compares all 169 bytes except five
+DS operands and two direct far calls, verifies all five board-pointer cells
+relative to a compiled Map0 anchor, and preserves every predicate, branch,
+byte value, 251-byte stride and near cleanup literally. Generated near/far
+exposure is checked independently. Full build succeeds; no byte verdict is
+assigned. Next: recover the 1848 search caller and verify actual linkage.

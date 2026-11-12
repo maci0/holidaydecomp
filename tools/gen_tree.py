@@ -1465,11 +1465,21 @@ end;""",
             'shape only: 82 instructions, 3 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc1_179F(A0, A1, A2: Word);',
-            """procedure Proc1_179F;
+            'function Proc1_179F(A0: Word; A1, A2: Integer): Boolean;',
+            """function Proc1_179F(A0: Word; A1, A2: Integer): Boolean;
+var
+  Flag: Boolean;
 begin
-end;""",
-            'shape only: 54 instructions, 2 call(s), absolute address means it is not expressible, pops 3 word(s), near',
+  Flag := False;
+  if Proc6_1F93(A1, A2) and (Proc6_1E62(A1, A2) = A0)
+    and (MapTileA^[A1, A2] = 0) and (MapTileC^[A1, A2] = $10)
+    and (MapTileMid^[A1, A2] = $FF) and (G5514^[A1, A2] = 0)
+    and (Map0^[A1, A2] = 1) then
+    Flag := True;
+  Proc1_179F := Flag;
+end;
+""",
+            'native 1:179f: Boolean gate, Word key and signed coordinates; GFX6:1f93 bounds and6:1e62 Word lookup then five board-byte predicates; full169-byte probe agrees outside five DS operands and two far calls; all board pointers checked against Map0; result/flag slots and ret6 literal, near',
         ),
         (
             'procedure Proc1_1848(A0, A1, A2, A3: Word);',

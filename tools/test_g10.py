@@ -27,7 +27,7 @@ var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x5D9, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x1A52),
+        cases = {1: (0xA2, 0x134, 0x5D9, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1A52),
                  16: (0x123, 0x1B2, 0xBE9)}
         for segment, offsets in cases.items():
             unit = 'ABRECHNE' if segment == 1 else 'MENU'
@@ -271,6 +271,27 @@ class LaneBodiesTest(unittest.TestCase):
                     self.assertEqual(anchors, [instructions[1].disp])
                     checked += 1
         self.assertGreaterEqual(checked, 1)
+
+    def test_board_predicate_preserves_signed_gates_and_all_board_values(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'function Proc1_179F(A0: Word; A1, A2: Integer): Boolean;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-board-predicate-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
+                          'function Proc6_1F93(A,B: Integer): Boolean;\n'
+                          'function Proc6_1E62(A,B: Integer): Word;\nimplementation\n'
+                          'type TGrid22=array[0..0,0..250] of Byte; PGrid22=^TGrid22;\n'
+                          'var Map0,MapTileA,MapTileMid,MapTileC,G5510,G5514: PGrid22; Anchor: Word;\n'
+                          'function Proc6_1F93(A,B: Integer): Boolean; begin Proc6_1F93:=True; end;\n'
+                          'function Proc6_1E62(A,B: Integer): Word; begin Proc6_1E62:=0; end;\n'
+                          '{$F-}\n' + body + '\n{$F+}\nprocedure Run;\nvar B: Boolean;\n'
+                          'begin B:=Proc1_179F(1,2,3); Anchor:=Ofs(Map0); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-board-predicate-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x179F, 169,
+                                  (0x5500, 0x5504, 0x5508, 0x550C, 0x5514), 0x5500)
 
     def clamp_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]

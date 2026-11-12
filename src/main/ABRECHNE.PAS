@@ -436,9 +436,19 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0001179f }
-procedure Proc1_179F;
+function Proc1_179F(A0: Word; A1, A2: Integer): Boolean;
+var
+  Flag: Boolean;
 begin
+  Flag := False;
+  if Proc6_1F93(A1, A2) and (Proc6_1E62(A1, A2) = A0)
+    and (MapTileA^[A1, A2] = 0) and (MapTileC^[A1, A2] = $10)
+    and (MapTileMid^[A1, A2] = $FF) and (G5514^[A1, A2] = 0)
+    and (Map0^[A1, A2] = 1) then
+    Flag := True;
+  Proc1_179F := Flag;
 end;
+
 {$F+}
 
 {$F-}
