@@ -5184,8 +5184,20 @@ end;""",
             'procedure Proc6_2E48;',
             """procedure Proc6_2E48;
 begin
+  HAUS.Proc9_2DFF;
+  HAUS.Proc9_2ED8;
+  HAUS.Proc9_2FBD;
+  HAUS.Proc9_3098;
+  HAUS.Proc9_3172;
+  HAUS.Proc9_3256;
+  HAUS.Proc9_3339;
+  HAUS.Proc9_341C;
+  HAUS.Proc9_34EE;
+  HAUS.Proc9_387C;
+  HAUS.Proc9_358F;
+  HAUS.Proc9_36B2;
 end;""",
-            'shape only: 16 instructions, 12 call(s), near',
+            'hand-written: near root with twelve relocation-proven far calls to unit 9; signatures checked against native returns; measurement in docs/findings.md, near',
         ),
         (
             'procedure Proc6_2E89;',

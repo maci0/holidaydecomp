@@ -1421,6 +1421,18 @@ end;
 { ADDRESS: MAIN 0x00062e48 }
 procedure Proc6_2E48;
 begin
+  HAUS.Proc9_2DFF;
+  HAUS.Proc9_2ED8;
+  HAUS.Proc9_2FBD;
+  HAUS.Proc9_3098;
+  HAUS.Proc9_3172;
+  HAUS.Proc9_3256;
+  HAUS.Proc9_3339;
+  HAUS.Proc9_341C;
+  HAUS.Proc9_34EE;
+  HAUS.Proc9_387C;
+  HAUS.Proc9_358F;
+  HAUS.Proc9_36B2;
 end;
 {$F+}
 

@@ -128,7 +128,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:2C5F` | 140 | No strict NE callee identity for call at 6:2C65 (`0x2c77, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2CEB` | 149 | No strict NE callee identity for call at 6:2CF9 (`0x2d0c, 0x19c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2D80` | 200 | No strict NE callee identity for call at 6:2D86 (`0x2d98, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:2E48` | 65 | No strict NE callee identity for call at 6:2E50 (`0x2e58, 0x2ed8`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:390E` | 36 | No strict NE callee identity for call at 6:3919 (`0x392e, 0x5dbe`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -566,4 +565,16 @@ instruction shapes, F1 1.00, 10/139 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0b76-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0b76-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `88a7e428aa4eceab18111a3262ed538d7f7c0fa5c5f8097b79d3b52f753c0957`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore data loading root calls (2026-11-12)
+
+**Candidate:** GFX `6:2E48`, complete 65-byte / 16-instruction
+body. All twelve far-call targets resolve through native NE chains to the existing HAUS procedures. Their native return cleanup and current declarations agree; the caller retains its near return.
+`uv run --frozen python tools/byte_match.py --target 6:0x2e48
+--source .scratch/g05-2e48.pas --tag g05-2e48` measures 16/16
+instruction shapes, F1 1.00, 5/65 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/2e48-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2e48-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `aa410c046da66000583de3e0d293e05de0d90664bfb829ce560261f133f068f8`.
 This is a candidate body, not raw linked equality.
