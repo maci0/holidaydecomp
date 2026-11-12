@@ -6298,13 +6298,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000a0144"]
 size = 1562
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_0144"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_0144"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:35:56+00:00"
 
 ["MAIN.0x000a075e"]
 size = 179

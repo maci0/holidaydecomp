@@ -30,7 +30,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0xF37, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x4F64, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
-                 10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26AE, 0x26C8, 0x2700, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
+                 10: (0x144, 0x75E, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26AE, 0x26C8, 0x2700, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0xEA8, 0x1141, 0x145F, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
@@ -456,6 +456,60 @@ class LaneBodiesTest(unittest.TestCase):
                 self.assert_anchor_fields(adapted,[path],0x5307,153,(0x4A84,0x4A86,0x4A88,0x65D6),0x3E9A)
                 checked += 1
         self.assertGreaterEqual(checked,2)
+
+    def test_rotated_viewport_scroll_preserves_blits_and_redraw_contracts(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        from rebrew.formats.import_table import parse_imports
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        raw = native.segments[10].data[0x144:0x75E]
+        instructions = list(decompile.engine().disasm(raw,0))
+        native_records = read_segment_fixups(native.data,native.native.segment_records[10],native.segments[10].data)
+        native_imports = parse_imports(native.native.path)
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure Proc10_0144(X,Y:Integer);')
+        source = ROOT/'.scratch/g10-scroll-view-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Prefix:array[0..$7B]of Byte;PredPair:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;Pair12AA:array[0..31]of Byte;\n PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$4C97]of Byte;W5FE2:Word;\n Gap5FE4:array[0..$54D]of Byte;P6532:Pointer;Anchor,Marker:Word;Pred7c:ShortInt absolute PredPair;\n{$F+}\nprocedure Proc10_2700;begin Marker:=$2700;end;\nprocedure Proc10_26C8(A,B:Integer);begin Marker:=$26C8;end;\nprocedure Proc10_2697(A:Integer);begin Marker:=$2697;end;\nprocedure Proc10_26AE(A:Integer);begin Marker:=$26AE;end;\n'+body.replace('DataVal.','')+
+                          '\nprocedure Run;begin Proc10_0144(1,0);Anchor:=Ofs(W5FE2);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-scroll-view-test','Run;','-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for path in probes:
+            built = decompile.Image(path)
+            self.assertEqual(len(self.body_matches(native,built,10,0x144,1562)),1)
+            self.assert_anchor_fields(native,[path],0x144,1562,(0x7C,0x12BC,0x12BE,0x133E,0x5FE2,0x6532),0x5FE2,10)
+            segment,entry = self.body_matches(native,built,10,0x144,1562)[0]
+            code = built.segments[segment]
+            records = read_segment_fixups(built.data,built.native.segment_records[segment],code.data)
+            imports = parse_imports(path)
+            counters = {}
+            for ins in instructions:
+                if ins.mnemonic!='lcall':
+                    continue
+                at = ins.address
+                record = native_records.get(0x144+at+1) or native_records[0x144+at+3]
+                other = records.get(entry+at+1) or records[entry+at+3]
+                if record.flags&3==1:
+                    self.assertEqual((record.target2,other.source,other.flags&3,other.target2),(34,3,1,34))
+                    self.assertEqual(native_imports[record.target1-1]['dll'],'GDI')
+                    self.assertEqual(imports[other.target1-1]['dll'],'GDI')
+                    callee = 'BitBlt'
+                else:
+                    callee = ins.operands[-1].imm
+                    target = self.ne_pointer_target(code.data,records,entry+at+1)
+                    if callee in (0x2697,0x26AE,0x26C8,0x2700):
+                        self.assertEqual(record.target1-1,10)
+                        self.assert_marker_target(built,target,callee,0 if callee==0x2700 else 4 if callee==0x26C8 else 2)
+                    elif callee==0x1F2E:
+                        self.assertEqual(record.target1-1,28)
+                        self.assertIn(target,self.body_matches(native,built,28,0x1F2E,45))
+                    else:
+                        self.assertEqual((record.target1-1,callee),(27,0xE60))
+                        provider = built.segments[target[0]].data[target[1]:target[1]+247]
+                        self.assertEqual(provider[:22],native.segments[27].data[0xE60:0xE60+22])
+                        self.assertEqual(provider[-4:],bytes.fromhex('c9ca0400'))
+                counters[callee] = counters.get(callee,0)+1
+            self.assertEqual(counters,{'BitBlt':15,0xE60:8,0x1F2E:8,0x2697:3,0x26AE:4,0x26C8:8,0x2700:6})
+            checked += 1
+        self.assertEqual(checked,2)
 
     def test_positive_row_shift_uses_signed_guard_and_actual_near_redraw(self):
         self.assert_redraw_helper(0x2697,23)

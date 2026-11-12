@@ -44,7 +44,7 @@ procedure MaybeCall10(N: Word);
 procedure MaybeCallNeg10(N: Integer);
 procedure Proc10_0002(A0: ShortInt);
 procedure Proc10_0074(A0: ShortInt);
-procedure Proc10_0144(A0, A1: Word);
+procedure Proc10_0144(X,Y:Integer);
 function Proc10_075E(A0, A1: Integer): Byte;
 procedure Proc10_21F9(A0, A1, A2, A3: Integer);
 function Proc10_245B(A0,A1:Integer):Boolean;
@@ -79,7 +79,7 @@ procedure StubE68(A, B, C: Word);
 
 implementation
 
-uses GFX, MAP, DataVal;
+uses GFX, MAP, DataVal, WinProcs;
 
 function Hit10(A, B, C, D, E, F: Word): Boolean;
 begin
@@ -311,9 +311,155 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a0144 }
-procedure Proc10_0144;
+procedure Proc10_0144(X,Y:Integer);
+type
+  TView10=packed record
+    Pad0:array[0..$183]of Byte;
+    Image:TImage;
+  end;
+  PView10=^TView10;
+  TDimensions10=packed record
+    Pad0:array[0..$11]of Byte;
+    Width,Height:Integer;
+  end;
+  TDirty10=packed record
+    Pad0:array[0..$73]of Byte;
+    Value:Byte;
+  end;
+var
+  Dimensions:TDimensions10 absolute DataVal.Pair12AA;
+  Dirty:TDirty10 absolute DataVal.PadData1200_00CA;
 begin
+  if Dirty.Value<>0 then
+  begin
+    Dirty.Value:=0;
+    Proc10_2700;
+  end
+  else
+    case Pred7c of
+      0:begin
+        if (Y=0) and (X<>0) and (Abs(X)<18) then
+        begin
+          W5FE2:=PView10(P6532)^.Image.Canvas.Handle;
+          if X>0 then
+          begin
+            WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width-X*32,Dimensions.Height,W5FE2,X*32,0,$00CC0020);
+            Proc10_26C8(21-X-1-1,20);
+          end
+          else
+          begin
+            WinProcs.BitBlt(W5FE2,X*(-32),0,X*32+Dimensions.Width,Dimensions.Height,W5FE2,0,0,$00CC0020);
+            Proc10_26C8(0,-X-1);
+          end;
+        end
+        else if (X=0) and (Y<>0) and (Abs(Y)<23) then
+        begin
+          W5FE2:=PView10(P6532)^.Image.Canvas.Handle;
+          if Y>0 then
+          begin
+            WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width,Dimensions.Height-Y*16,W5FE2,0,Y*16,$00CC0020);
+            Proc10_2697(Y+1);
+          end
+          else
+          begin
+            WinProcs.BitBlt(W5FE2,0,Y*(-16),Dimensions.Width,Y*16+Dimensions.Height,W5FE2,0,0,$00CC0020);
+            Proc10_26AE(-Y);
+          end;
+        end
+        else Proc10_2700;
+      end;
+      1:begin
+        if (X=0) and (Y<>0) and (Abs(Y)<23) then
+        begin
+          W5FE2:=PView10(P6532)^.Image.Canvas.Handle;
+          if Y>0 then
+          begin
+            WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width-Y*32,Dimensions.Height,W5FE2,Y*32,0,$00CC0020);
+            Proc10_26C8(21-Y-1-1,20);
+          end
+          else
+          begin
+            WinProcs.BitBlt(W5FE2,Y*(-32),0,Y*32+Dimensions.Width,Dimensions.Height,W5FE2,0,0,$00CC0020);
+            Proc10_26C8(0,-Y-1);
+          end;
+        end
+        else if (Y=0) and (X<>0) and (Abs(X)<18) then
+        begin
+          W5FE2:=PView10(P6532)^.Image.Canvas.Handle;
+          if X<0 then
+          begin
+            WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width,X*16+Dimensions.Height,W5FE2,0,X*(-16),$00CC0020);
+            Proc10_2697(-X+1);
+          end
+          else
+          begin
+            WinProcs.BitBlt(W5FE2,0,X*16,Dimensions.Width,Dimensions.Height-X*16,W5FE2,0,0,$00CC0020);
+            Proc10_26AE(X);
+          end;
+        end
+        else Proc10_2700;
+      end;
+      2:begin
+        if (Y=0) and (X<>0) and (Abs(X)<18) then
+        begin
+          W5FE2:=PView10(P6532)^.Image.Canvas.Handle;
+          if X<0 then
+          begin
+            WinProcs.BitBlt(W5FE2,0,0,X*32+Dimensions.Width,Dimensions.Height,W5FE2,X*(-32),0,$00CC0020);
+            Proc10_26C8(X+21-1-1,20);
+          end
+          else
+          begin
+            WinProcs.BitBlt(W5FE2,X*32,0,Dimensions.Width-X*32,Dimensions.Height,W5FE2,0,0,$00CC0020);
+            Proc10_26C8(0,X-1);
+          end;
+        end
+        else if (X=0) and (Y<>0) and (Abs(Y)<23) then
+        begin
+          W5FE2:=PView10(P6532)^.Image.Canvas.Handle;
+          if Y<0 then
+          begin
+            WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width,Y*16+Dimensions.Height,W5FE2,0,Y*(-16),$00CC0020);
+            Proc10_2697(-Y+1);
+          end
+          else
+          begin
+            WinProcs.BitBlt(W5FE2,0,Y*16,Dimensions.Width,Dimensions.Height-Y*16,W5FE2,0,0,$00CC0020);
+            Proc10_26AE(Y);
+          end;
+        end
+        else Proc10_2700;
+      end;
+      3:begin
+        if (X=0) and (Y<>0) and (Abs(Y)<23) then
+        begin
+          W5FE2:=PView10(P6532)^.Image.Canvas.Handle;
+          if Y<0 then
+          begin
+            WinProcs.BitBlt(W5FE2,0,0,Y*32+Dimensions.Width,Dimensions.Height,W5FE2,Y*(-32),0,$00CC0020);
+            Proc10_26C8(Y+21-1-1,20);
+          end
+          else
+          begin
+            WinProcs.BitBlt(W5FE2,Y*32,0,Dimensions.Width-Y*32,Dimensions.Height,W5FE2,0,0,$00CC0020);
+            Proc10_26C8(0,Y-1);
+          end;
+        end
+        else if (Y=0) and (X<>0) and (Abs(X)<18) then
+        begin
+          W5FE2:=PView10(P6532)^.Image.Canvas.Handle;
+          if X>0 then Proc10_2700
+          else
+          begin
+            WinProcs.BitBlt(W5FE2,0,X*(-16),Dimensions.Width,X*16+Dimensions.Height,W5FE2,0,0,$00CC0020);
+            Proc10_26AE(-X);
+          end;
+        end
+        else Proc10_2700;
+      end;
+    end;
 end;
+
 
 { ADDRESS: MAIN 0x000a075e }
 function Proc10_075E(A0, A1: Integer): Byte;

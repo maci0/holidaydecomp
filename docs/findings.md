@@ -1919,3 +1919,29 @@ literally after the one checked near-call displacement is rebound; no
 operand masking is needed. CLI measures10/10,12/12 and8/8 instruction
 shapes, F1 1.00. Whole builds and generated return-convention checks pass.
 No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - rotated viewport scrolling
+
+DARSTELL10:0144..075E emits1562 bytes and573 instructions, equal to the
+native extent and shape count (F1 1.00). Signed X/Y parameters preserve
+four rotation cases, axis-only/absolute-distance gates, the dirty redraw
+override, fifteen BitBlt transfers and the final positive-X full-redraw
+branch in rotation3. The source retains native32/16-pixel arithmetic and
+$00CC0020 ROP without folding the two decrements in redraw bounds.
+
+Dimensions12BC/12BE are two signed Word views within Pair12AA at offset12;
+no cross-allocation view is used. Logical initial dimensions are624/405,
+also explicitly established by the existing native early initializer.
+Dirty133E is a Byte at offset74 in PadData1200_00CA; its logical initial0
+still belongs to the shared data-initialization issue. The mutable owner
+is read and cleared faithfully. P6532.image184 and W5FE2 are existing MAP
+owners. WinProcs is added only to DARSTELL's implementation imports.
+
+Complete checks compare both probe bodies outside verified call/global
+operands, bind all six global cells by anchor, and verify52 physical far
+bindings:15 GDI ordinal34 imports,8 image Canvas getters,8 Canvas.Handle
+getters,8 range redraws,3 positive shifts,4 negative shifts and6 full
+redraws. The Handle getter's complete45-byte normalized body and image
+getter entry22/tail4 are checked separately. Native cleanup and generated
+interfaces pass. Whole build succeeds; main still omits this unreferenced
+routine. No raw linked equality or new byte verdict is claimed.
