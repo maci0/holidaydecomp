@@ -99,29 +99,31 @@ For record blockers, establish the named view, complete extent and formal kind
 against the caller pushes before compiling a candidate. Synthetic helpers have
 no independently bound native body and must not acquire an invented identity.
 
-| Native identity | Extent | Unresolved operand / next evidence |
+| Native identity | Extent | Necessary integration |
 | --- | ---: | --- |
-| `6:3EC4` | 94 | No strict NE callee identity for call at 6:3EE4 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:01FC` | 152 | No strict NE callee identity for call at 14:026E (`[di + 0x18]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:1D1F` | 460 | No strict NE callee identity for call at 14:1D4E (`[di + 0xc]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:210A` | 1293 | No strict NE callee identity for call at 14:2138 (`0x2146, 0x57a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:270F` | 440 | No strict NE callee identity for call at 14:2750 (`0xffff, 0x5d9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:28D3` | 485 | The switch uses receiver byte +$188 and pointers at +$189; TRec300 currently pads over +$189. Recover a compatible view of all nine 0DEA arms and the switch table before changing the shared record. |
-| `14:2E6C` | 2662 | No strict NE callee identity for call at 14:3178 (`0x318f, 0x191`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `18:0014` | 4667 | No strict NE callee identity for call at 18:00BB (`0x1d9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `18:2373` | 2220 | No strict NE callee identity for call at 18:2384 (`0x2392, 0x1d8c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `18:2CE5` | 9498 | No strict NE callee identity for call at 18:355E (`0x3975, 0xef`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `18:5293` | 3851 | No strict NE callee identity for call at 18:52C9 (`0xffff, 0x109f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
+| `6:11A0` | 570 | Explicitly owned by G04. Its String-return prototype has not integrated on this branch; leave this entry unchanged. |
+| `14:01FC` | 152 | At0218, needs the G04-owned function GFX.Proc6_11A0(LongInt):String and hidden result buffer. |
+| `14:04D3` | 845 | At0715/07D5, needs the same G04-owned String formatter declaration. |
+| `14:16B7` | 1262 | At1A4F/1AA4/1AE3, needs the same G04-owned String formatter declaration. |
+| `14:1D1F` | 460 | At1E59, needs the same G04-owned String formatter declaration. |
+| `14:210A` | 1293 | Needs LongInt returns from SEG15.Proc15_057A/014C and ABRECHNE.Proc1_0C6E; their current declarations are procedures. |
+| `14:270F` | 440 | At2757/27E2/2813/287A/28AB, needs the G04-owned String formatter declaration. |
+| `14:28D3` | 485 | Needs the shared mutable DATWIN-owned pointer at DS737A, allocated/fed as35 String[30] slots. A private GELD copy would disconnect its writer. |
+| `14:2E6C` | 2662 | At31A7, consumes the LongInt returned by SEG15.Proc15_057A, currently declared as a procedure. |
+| `18:0014` | 4667 | At008B and three other sites, consumes Boolean AL from MENU.Proc16_2831, currently a procedure. |
+| `18:2373` | 2220 | At2B41, consumes Boolean AL from DARSTELL.Proc10_245B, currently a procedure. |
+| `18:2CE5` | 9498 | At3203 and five other sites, consumes packed coordinate AX:DX from OBJEKT.Proc19_00EF, currently a procedure. |
+| `18:5293` | 3851 | At578F and eleven other sites, consumes Boolean AL from ANIM.Proc17_5386, currently a procedure. |
 
-The table records unresolved questions from the initial sweep. `14:0AD5` is already
-an empty native body (8-byte inventory extent), so adding behavior would invent work.
-It is retained unchanged without a new byte verdict. Empty `Far*` declarations
-are existing synthetic call placeholders: their generator notes identify the
-missing target/formal evidence; they are not independent recovered game bodies.
-No units outside this lane were changed.
+This table was refreshed on2026-11-13 after resolving the original callee
+questions. Twelve remaining G05 bodies need declarations or shared mutable
+storage owned by other lanes; GFX11A0 is separately and explicitly G04's.
+The native callees behind these dependencies have been inspected, as
+recorded below. These are known ABI/ownership dependencies, not unresolved
+callee names. `14:0AD5` is already an empty native body (8-byte inventory
+extent), so it remains unchanged without a new byte verdict. The misleading
+GFX canvas placeholders have been removed in favor of stock SDK calls;
+published credit mouse handlers already have their measured bodies.
 
 ### Native regression control
 
@@ -1376,3 +1378,74 @@ previously measured one-byte code-size gap. No branch-normalized result is
 reported as byte equality. The full locked build/NE comparison succeeds
 with differing images (`.scratch/23d3-build2.txt`);26 focused tests pass
 (`.scratch/23d3-tests.txt`). No SDK stand-in remains in this caller.
+
+## G05 external declaration and storage dependencies (2026-11-13)
+
+**Scope and disposition:** The remaining12 G05 native bodies are left empty
+because their required shared declarations/storage live outside the three
+assigned units. GFX6:11A0 remains unchanged under G04's explicit ownership.
+No function-pointer bridge, private copy of a mutable cell, invented callee
+or synthetic startup root is retained to bypass that ownership. All12
+remaining entries are listed in the refreshed table above. Reference hash
+and compiler pin remain those recorded in the initial G05 audit.
+
+**Formatter dependency:** Native6:11A0 has one LongInt argument, hidden
+String result at BP+A and RETF4 (`.scratch/g05-11a0-native.txt`). The current
+branch exports a two-Word procedure. GELD01FC/04D3/16B7/1D1F/270F push a
+result buffer followed by DX:AX at the exact sites listed above
+(`.scratch/g05-formatter-call-sites.txt`). These callers need the already
+assigned G04 function declaration; editing it here would conflict with
+explicit ownership. Their dependency is a resolved String ABI, not a
+request for further unknown callee evidence.
+
+**Numeric return declarations:** The complete38-byte SEG15 functions057A
+and014C read their Byte argument at BP6, scale it by four and return a
+LongInt from DS6F4C/6F8C in DX:AX, with RETF2. ABRECHNE1:0C6E's complete
+162-byte body likewise returns its computed LongInt via BP-4/-2 in AX/DX,
+RETF2. All three currently export procedures. GELD210A uses these results
+at2138/22EC/248F; GELD2E6C uses057A at31A7 and immediately pushes DX:AX.
+Receipts: `.scratch/g05-15-057a-native.txt`,
+`.scratch/g05-15-014c-native.txt`, `.scratch/g05-1-0c6e-native.txt`, and the
+full442-instruction210A dump. Correct prototypes are Byte-to-LongInt
+functions; their owners must export them before these callers compile.
+
+**Mutable String bank:** Expanded data establishes GELD28D3's six-byte
+mode lookup at DS328E as29,30,31,32,33,34. Its bank at DS737A is not an
+immutable literal. The complete DATWIN4:3EA6 allocator pushes043D, calls
+the allocator and stores AX/DX at737A/737C. The complete226-byte near
+DATWIN4:3DC4 loader reads slots0..34 with31-byte stride and maximum30
+characters. Thus the exact allocation is35 String[30] slots (1085 bytes),
+reached through one shared four-byte pointer. DATWIN and HIGHSCOR also read
+that cell. Current DATWIN exports no canonical storage view of737A;
+creating another pointer in GELD would fail to receive its allocator's
+writes. The required owner/export belongs in DATWIN, outside this lane.
+Receipts: `.scratch/g05-4-3ea6-native.txt`,
+`.scratch/g05-4-3dc4-native.txt`, `.scratch/g05-menu-label-xrefs.txt`.
+The only direct GELD callee0DEA already has its typed String/var-record ABI.
+
+**Event dependencies:** Full native bodies were inspected for MENU16:2831
+(423 bytes), DARSTELL10:245B (498 bytes), OBJEKT19:00EF (209 bytes), and
+ANIM17:5386 (920 bytes). The first two finish by loading Boolean AL from
+BP-1 and RETF4; EREIGN0014 and2373 immediately branch on AL. OBJEKT00EF
+returns a selected packed two-coordinate value in AX:DX and RETF4;
+EREIGN2CE5 copies both registers immediately at3203,355E,3972,3C21,4C78
+and4D6D. Its needed scalar return has four bytes, with two16-bit coordinate
+arguments. ANIM5386 reads direction Word at BP8 and slot Word at BP6,
+loads Boolean AL from BP-1 and RETF4; EREIGN5293 immediately tests AL at
+all12 call sites. The current exports are procedures in each case.
+Receipts: `.scratch/g05-16-2831-native.txt`,
+`.scratch/g05-10-245b-native.txt`, `.scratch/g05-19-00ef-native.txt`,
+`.scratch/g05-17-5386-native.txt`, and the exact native argument/result
+windows in `.scratch/g05-blocker-call-windows.txt`. These four owner
+prototype changes are necessary before the caller bodies can be retained.
+
+**Final validation:** The current full `make check` runs140 tests in23s,
+with one skip and eight failure records (`.scratch/g05-final-check.txt`).
+Seven native failure records have exactly the same test/subtest identities
+as the independently reproduced baseline (`.scratch/baseline-native-tests.txt`);
+the eighth is expected generated STATUS freshness because those files are
+restored before commits as instructed. Ruff passes. Metadata1304-function
+freshness,23 form layouts and all27 Markdown pages pass their separate
+checks after the test runner stops. All26 focused byte/ABI tests pass.
+The final locked build emits `bin/main/HOLIDAY.EXE`; NE comparison still
+reports differing files. No whole-image or raw linked byte match is claimed.
