@@ -343,7 +343,33 @@ end;
 
 { ADDRESS: MAIN 0x00140b49 }
 procedure Proc20_0B49;
+var
+  J, I, K: Integer;
+  Coord: Pointer absolute I;
+  L7050: LongInt absolute MAP.G7050;
 begin
+  G7054 := DataVal.Pair0070[2];
+  L7050 := 0;
+  for I := 0 to 250 do
+    for J := 0 to 250 do
+      if not (MapTileMid^[I, J] in DataVal.Set1358) then
+      begin
+        if GFX.Proc6_208D(I, J) <= 1 then
+        begin
+          if G5514^[I, J] = 1 then
+            L7050 := L7050 + GFX.PRecE16(G736E)^[MapTileMid^[I, J]].A div 2;
+          SEG15.Proc15_280B(Coord, 0);
+        end;
+        if (GFX.Proc6_208D(I, J) <= 1) and
+          ((MapTile1^[I, J] <> $FF) or (MapTile2^[I, J] <> $FF)) then
+          for K := 47 to Integer(HighMark17) do
+            if (Slots^[K].W0 = Word(I)) and (Slots^[K].W1 = Word(J)) then
+            begin
+              ANIM.Proc17_2DF2(K);
+              MapTile1^[I, J] := $FF;
+              MapTile2^[I, J] := $FF;
+            end;
+      end;
 end;
 
 procedure Far1E7(A0, A1, A2: Word);

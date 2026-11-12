@@ -1935,3 +1935,25 @@ all instance offsets/sizes and bitmap order, plus Hide19 and FreeMem26 outside
 calls and complete raw TObject.Free27. Whole build succeeds and differs;
 all 58 focused checks pass. Constructor/caller recovery still governs actual
 runtime ownership setup; no linked or stored EXACT claim is made.
+
+## 2026-11-13: low-terrain cleanup and half-cost total 20:0B49
+
+Native 20:0x0B49 (389 bytes, same reference hash/profile) saves the byte at
+DS:0072 to MAP.G7054, zeros the LongInt view of existing words 7050/7052, and
+scans coordinates 0..250. Mid-layer tiles outside Set1358 with terrain minimum
+at most one are cleared through SEG15:280B. Player-one ownership adds half
+the signed LongInt cost from the existing sixteen-byte 736E table. The second
+terrain call is preserved because the first clear may alter its result.
+Matching animation slots 47..signed HighMark17 are removed before both effect
+cells become FF; the loop continues after a match. The snapshot uses canonical
+DataVal.Pair0070[2], without interpreting encoded DGROUP contents.
+
+The existing coordinate value-pair ABI and recovered ANIM:2DF2 body are reused.
+The isolated control measures 127/127 instructions, F1 1.00 and 389 bytes,
+no raw occurrence. `.scratch/check0b49.py` verifies all non-address bytes,
+twelve consistent roots, six call bindings, raw set-helper32/min58 controls,
+terrain178 and animation657 outside addresses, signed division's 46-byte
+valid-386 entry outside its CPU cell, and the coordinate helper's retf6 ABI.
+Whole build succeeds and differs; all 58 focused checks pass. The coordinate
+clear provider remains a stub and the animation child is ABI-only in this
+control; no linked or stored EXACT claim is made.
