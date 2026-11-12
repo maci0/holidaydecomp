@@ -162,6 +162,11 @@ type
    Mode,Color:Word;
     constructor Proc24_02A2(S:string;M,C:Word;T,L,H,W:Integer);
   end;
+  TPercent24 = object(TControl24)
+   BitmapRef,OverlayRef:POwnedBitmap24;
+   Percent:LongInt;
+    procedure Slot14(C:Pointer); virtual;
+  end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
@@ -170,6 +175,10 @@ type
     procedure CallBaseSlot18(C:Pointer;var Back:TBitmap);
   end;
   PTControl24StaticBridge = ^TControl24StaticBridge;
+  TPercent24StaticBridge = object(TPercent24)
+    procedure CallBaseSlot14(C:Pointer);
+  end;
+  PTPercent24StaticBridge = ^TPercent24StaticBridge;
   T74CA = class
     function M6F58: Byte;
   end;
@@ -201,7 +210,6 @@ procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(var R: TRectState24);
 procedure Proc24_0116(C: Pointer; var R);
 procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
-procedure Proc24_01DC(A0: Pointer; var A1);
 procedure Proc24_0316(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11: Word);
 procedure Proc24_039D(A0, A1, A2: Word);
 function Proc24_03CC(A0: Pointer): Boolean;
@@ -248,6 +256,21 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TPercent24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;
+
+{ ADDRESS: MAIN 0x001801dc }
+procedure TPercent24.Slot14(C:Pointer);
+var Dest,Src:Word;
+begin
+ Dest:=TImage(C).Canvas.Handle;Src:=BitmapRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,Top,Left,Height,Width,Src,0,0,$00CC0020);
+ Src:=OverlayRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,Top,Left,LongInt(Height)*Percent div 100,Width,Src,0,0,$00CC0020);
+end;
 
 { ADDRESS: MAIN 0x001802a2 }
 constructor TLabel24.Proc24_02A2(S:string;M,C:Word;T,L,H,W:Integer);
@@ -355,8 +378,9 @@ begin
 end;
 
 procedure TNative24View.Slot14(C: Pointer);
+var Receiver: TPercent24StaticBridge absolute Self;
 begin
-  Proc24_01DC(C, Self);
+  Receiver.CallBaseSlot14(C);
 end;
 
 procedure TNative24View.Slot18(C: Pointer; var Back: TBitmap);
@@ -515,30 +539,6 @@ end;
 { ADDRESS: MAIN 0x00180181 }
 procedure Proc24_0181;
 begin
-end;
-
-{ ADDRESS: MAIN 0x001801dc }
-procedure Proc24_01DC(A0: Pointer; var A1);
-type
- PBitmapRef=^TBitmap;
- TBlit24=packed record
-  Left,Top,Height,Width:SmallInt;
-  Flag:Byte;
-  Table:Word;
-  BitmapRef:PBitmapRef;
-  OverlayRef:PBitmapRef;
-  Amount:LongInt;
- end;
-var Dest,Src:Word;
- R:TBlit24 absolute A1;
-begin
- Dest:=TImage(A0).Canvas.Handle;
- Src:=R.BitmapRef^.Canvas.Handle;
- WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Width,Src,0,0,$00CC0020);
- Src:=R.OverlayRef^.Canvas.Handle;
- WinProcs.BitBlt(Dest,R.Top,R.Left,
-   SmallInt((LongInt(R.Height)*R.Amount) div 100),R.Width,
-   Src,0,0,$00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00180316 }
