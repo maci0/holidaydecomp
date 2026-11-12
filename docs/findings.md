@@ -1911,3 +1911,35 @@ Completed the full 135-test suite after the layout changes (28.686s):
 exactly the same eight baseline failure identities and one skip remain,
 including intentionally restored generated-status freshness. Receipt:
 `.scratch/check-after-layout.log`. No new failures were introduced.
+
+## Dynamic labels require the GFX string-return contract, 2026-11-13
+
+**Blocked by an out-of-lane export after resolving its native signature:**
+`3:0x16c8` (591 bytes) has a 256-byte temporary string frame and one var
+receiver. Its fifteen direct destinations are fully resolved: seven calls
+to the recovered text row 1502, three to GFX 6:11a0, two to SysUtils
+32:0764, and one each to the recovered bitmap 10a9, preview 0e4d and
+bitmap 1374. Their own native bodies have been read. The indexed 1920-byte
+buffer is twelve mode rows of twenty eight-byte entries; selected words,
+mode flags and the existing bank-pointer owners can be viewed without
+adding storage.
+
+The complete 570-byte body at 6:11a0 takes a LongInt at bp+6/+8, writes a
+short string through the hidden result pointer at bp+0a, and returns with
+four-byte cleanup. Its required declaration is a function returning
+string, with one LongInt value parameter. The current GFX export is
+`procedure Proc6_11A0(A0, A1: Word)` with an empty body, so a correctly
+expressed caller cannot compile against that export. This is a concrete
+interface integration dependency in the separately owned GFX unit, not
+an unknown signature. Its currency multiplier at logical 7346/+2,
+negative prefix and rounding/splitting behavior preclude substituting the
+stock integer formatter. The complete 49-byte 32:0764 body separately
+establishes the stock IntToStr(LongInt):string contract used by the other
+two calls. No shim, copied formatter or false callee binding was added.
+
+Resume 16c8 when the GFX owner exports the native string-return signature;
+then implement its temporary string expressions and bind the real preview
+receiver. Receipts: `.scratch/3-16C8.asm`,
+`.scratch/detail-format-callees.asm`, `.scratch/preview-call-bindings.txt`,
+`.scratch/3-0E4D.asm`. The empty body remains explicit and no byte verdict
+is claimed.
