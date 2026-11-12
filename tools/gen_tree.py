@@ -7252,8 +7252,37 @@ end;
         (
             'procedure Proc9_2FBD;',
             """procedure Proc9_2FBD;
+{$I-}
+type
+  PString9 = ^string;
+  TRows9 = array[0..140, 0..5] of Word;
+  PRows9 = ^TRows9;
+  TSlots9 = packed record
+    Pad: array[0..5] of Byte;
+    Rows: PRows9;
+  end;
+var
+  I: Integer;
+  J: Integer;
+  F: Text;
+  S: string;
+  Slots: TSlots9 absolute MAP.Pad54DC;
 begin
-end;""",
+  Assign(F, PString9(@MAP.G4DE2)^ + 'grounpos.dat');
+  Reset(F);
+  for I := 0 to 140 do
+  begin
+    if not Eof(F) then
+      ReadLn(F, S);
+    for J := 0 to 5 do
+    begin
+      Slots.Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
+end;
+{$I+}""",
             'shape only: 79 instructions, 11 call(s), absolute address means it is not expressible',
         ),
         (

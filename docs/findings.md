@@ -409,3 +409,14 @@ shapes, 17/216 raw prefix bytes and zero raw exact occurrences. Locked
 whole-project build and house regressions passed. The same native review
 established fatal EOF for gfxpos, straspos and Flusspos; grounpos and groundNr
 retain the last line on EOF. No main-image linkage or stored verdict is claimed.
+
+### 2026-11-12: HAUS 2fbd
+
+Recovered `load grounpos.dat table` at `9:2fbd` (206 native bytes). The full
+locked project build and house native-contract regressions passed.
+`tools/byte_match.py --target 9:0x2fbd --source .scratch/g08-2fbd.pas
+--tag g08-2fbd` measured 79/79 instruction shapes, a 17/206-byte
+raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
+with local storage replacing MAP addresses; see the shared callee evidence
+in this finding index for semantics and the operand limits. This does not establish main-image
+linkage or a managed byte-match verdict.
