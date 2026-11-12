@@ -1725,3 +1725,31 @@ Full build and expanded actual-body regression pass (1.988s). Receipts:
 `.scratch/3-10A9.asm`, `.scratch/10a9-build.log`,
 `.scratch/10a9-test.log`. Full bank extent, final placement and runtime
 rendering remain unverified.
+
+## Build-menu static labels, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x1b5e`,
+417 bytes, takes one var receiver, has no local stack storage, and draws
+mode text, fixed labels and both bitmap captions before refreshing the list.
+The mode 9/10 branch and every text offset are preserved.
+
+The F1F5 view is twelve string[255] entries indexed 9..20: native 2fa2
+allocates 3072 bytes, 3203 frees that extent, and 080f assigns strings with
+maximum length 255 at `(mode-9)*256`. Existing F1F1 remains twenty
+string[127] entries. The title pointer is a four-byte interior view at
+MAP.Pad734E+4, within its existing twenty-byte owner. No storage or
+initializers were added. No generated callers required updating.
+
+The actual-body regression preserves all 359 bytes outside fourteen call
+operands and the single title displacement. All eleven text-row calls and
+both caption calls bind their independently measured bodies. The final
+list call uses its canonical var-receiver contract; its implementation
+still has the separately recorded logical row-limit ownership blocker.
+An independent declaration probe checks the title field address and +4
+relationship. Full build and targeted regression pass (2.668s).
+Receipts: `.scratch/3-1B5E.asm`, `.scratch/3-2FA2.asm`,
+`.scratch/3-080F.asm`, `.scratch/1b5e-build.log`,
+`.scratch/1b5e-test.log`. Whole-image equality and runtime rendering are
+unverified.
+Independent `byte_match.py` reports 168/168 agreeing instruction shapes,
+shape F1 1.00 and zero raw occurrences (`.scratch/1b5e-byte-match.log`).

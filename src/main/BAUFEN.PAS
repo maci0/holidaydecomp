@@ -63,7 +63,7 @@ procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
 procedure Proc3_16C8(var A0);
 procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);
 procedure Proc3_1A43(var A0);
-procedure Proc3_1B5E(A0, A1: Word);
+procedure Proc3_1B5E(var Obj: TBuildHit3);
 procedure Proc3_1CFF(A0: Pointer);
 procedure Proc3_1D12(A0: Pointer);
 procedure Proc3_1D23(var Obj: TBuildHit3);
@@ -292,7 +292,36 @@ end;
 
 { ADDRESS: MAIN 0x00031b5e }
 procedure Proc3_1B5E;
+type
+  TText3 = string[255];
+  PText3 = ^TText3;
+  TModeTexts3 = array[9..20] of TText3;
+  PModeTexts3 = ^TModeTexts3;
+  TLabelView3 = packed record
+    Pad00: array[0..3] of Byte;
+    Title: PText3;
+    Pad08: array[0..11] of Byte;
+  end;
+var
+  Labels: TLabelView3 absolute MAP.Pad734E;
 begin
+  Proc3_1502(3, 1, 1, PModeTexts3(Obj.F1F5)^[Obj.F1AC], Obj);
+  Proc3_1502(13, 0, 9, Obj.F1F1^[0], Obj);
+  Proc3_1502(15, 0, 9, Labels.Title^, Obj);
+  Proc3_1502(16, 0, 9, Obj.F1F1^[2], Obj);
+  Proc3_1502(19, 0, 9, Obj.F1F1^[4], Obj);
+  Proc3_1502(21, 0, 9, Obj.F1F1^[6], Obj);
+  Proc3_1502(22, 0, 9, Obj.F1F1^[8], Obj);
+  Proc3_1502(24, 0, 9, Obj.F1F1^[10], Obj);
+  case Obj.F1AC of
+    9, 10: Proc3_1502(25, 0, 9, Obj.F1F1^[12], Obj);
+  else
+    Proc3_1502(25, 0, 9, Obj.F1F1^[14], Obj);
+  end;
+  Proc3_1502(27, 0, 9, Obj.F1F1^[6], Obj);
+  Proc3_15E1(30, Obj.F1F1^[18], Obj);
+  Proc3_15E1(28, Obj.F1F1^[16], Obj);
+  Proc3_1A43(Obj);
 end;
 
 { ADDRESS: MAIN 0x00031cff }

@@ -2294,11 +2294,9 @@ end;""",
             'shape only: 98 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc3_1B5E(A0, A1: Word);',
-            """procedure Proc3_1B5E;
-begin
-end;""",
-            'shape only: 168 instructions, 14 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_1B5E(var Obj: TBuildHit3);',
+            'procedure Proc3_1B5E;\ntype\n  TText3 = string[255];\n  PText3 = ^TText3;\n  TModeTexts3 = array[9..20] of TText3;\n  PModeTexts3 = ^TModeTexts3;\n  TLabelView3 = packed record\n    Pad00: array[0..3] of Byte;\n    Title: PText3;\n    Pad08: array[0..11] of Byte;\n  end;\nvar\n  Labels: TLabelView3 absolute MAP.Pad734E;\nbegin\n  Proc3_1502(3, 1, 1, PModeTexts3(Obj.F1F5)^[Obj.F1AC], Obj);\n  Proc3_1502(13, 0, 9, Obj.F1F1^[0], Obj);\n  Proc3_1502(15, 0, 9, Labels.Title^, Obj);\n  Proc3_1502(16, 0, 9, Obj.F1F1^[2], Obj);\n  Proc3_1502(19, 0, 9, Obj.F1F1^[4], Obj);\n  Proc3_1502(21, 0, 9, Obj.F1F1^[6], Obj);\n  Proc3_1502(22, 0, 9, Obj.F1F1^[8], Obj);\n  Proc3_1502(24, 0, 9, Obj.F1F1^[10], Obj);\n  case Obj.F1AC of\n    9, 10: Proc3_1502(25, 0, 9, Obj.F1F1^[12], Obj);\n  else\n    Proc3_1502(25, 0, 9, Obj.F1F1^[14], Obj);\n  end;\n  Proc3_1502(27, 0, 9, Obj.F1F1^[6], Obj);\n  Proc3_15E1(30, Obj.F1F1^[18], Obj);\n  Proc3_15E1(28, Obj.F1F1^[16], Obj);\n  Proc3_1A43(Obj);\nend;',
+            'native 3:1b5e: complete417-byte static label renderer, var receiver and no locals; F1F5 twelve256-byte strings and F1F1 twenty128-byte strings; title pointer aliases existing MAP.Pad734E+4; 14 native drawing/refresh calls, candidate not a byte verdict',
         ),
         (
             'procedure Proc3_1CFF(A0: Pointer);',
