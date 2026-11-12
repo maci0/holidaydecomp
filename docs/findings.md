@@ -1145,3 +1145,27 @@ stays two. In particular, a true conflict result rejects placement. Whole
 build succeeds and differs; all 56 focused/native checks pass. Next: recover
 1098 and restore lexical nesting as the enclosing bodies become available.
 No linked or stored EXACT claim.
+
+## 2026-11-13: sound-triggered tile-area clearing 20:1000
+
+Native 20:0x1000 (198 bytes, same reference hash/profile) saves the tile kind,
+calls 17:6975, 15:280B and 17:6C5A with the original coordinates, then applies
+effect DB across the kind's width/height rectangle when outside Set1358.
+An absolute Pointer view of the adjacent X/Y parameters preserves the existing
+15:280B declaration's four-byte argument without claiming these coordinates
+are a dereferenceable pointer. Callee entry/stack/return evidence establishes
+6975's two words (567 bytes), 280B's two coordinates and byte actor (2662),
+6C5A's unused two-word contract (49) and 0324's three-word/effect contract
+(10464); no claim is made to have reconstructed these shared bodies.
+`.scratch/1000-probe` measures 67/67 instructions, F1 1.00, 198 bytes, no raw
+occurrence. `.scratch/check1000.py` verifies all bytes outside three identified
+globals and five calls, including repeated shape-pointer identity, the ten-byte
+frame, signed bounds and byte effect. Whole build succeeds and differs; all
+56 focused/native checks pass. No linked or stored EXACT claim.
+
+Full `make check` after 21:11F7 ran 132 tests: eight failures and one skip,
+identical to the previously isolated baseline set (menu helper, two key/hide
+subtests, two flag-refresh subtests, volume/activation and generated status).
+Lint passed. The unit-test failure stops the later Makefile check stages;
+managed-source refresh and docs checks are run separately. No new failure
+is attributed to these recovered procedures.

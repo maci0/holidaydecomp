@@ -14616,9 +14616,29 @@ end;""",
             'hand-written: far, no parameters (leave; retf with no operand), no locals, one call: push word ptr [0x705c], push word ptr [0x705a], push 0x32, lcall, leave; retf, round 714 decode of the 20-byte body. The two cells are pushed as single register words, so Word or Byte class and not far pointers, which would have made the count five; that instruction-corroborates data-globals six-run Word reading of G705A and G705C. Eight instructions and one call, so five of the five windows minus the call-poisoned band is all this body can reach',
         ),
         (
-            'procedure Proc20_1000(A0, A1: Word);',
-            """procedure Proc20_1000;
+            'procedure Proc20_1000(Y, X: Integer);',
+            """procedure Proc20_1000(Y, X: Integer);
+type
+  TShape20 = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Integer;
+    PadA: array[0..5] of Byte;
+  end;
+  TShapes20 = array[0..255] of TShape20;
+  PShapes20 = ^TShapes20;
+var
+  I, J: Integer;
+  Kind: Byte;
+  Coord: Pointer absolute X;
 begin
+  Kind := MapTileMid^[X, Y];
+  Proc17_6975(Y, X);
+  Proc15_280B(Coord, 0);
+  Proc17_6C5A(Y, X);
+  if not (Kind in Set1358) then
+    for J := X to PShapes20(Sel10Board)^[Kind].Width + X - 1 do
+      for I := Y to PShapes20(Sel10Board)^[Kind].Height + Y - 1 do
+        Proc17_0324(I, J, $DB);
 end;""",
             'shape only: 67 instructions, 5 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),

@@ -462,8 +462,28 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00141000 }
-procedure Proc20_1000;
+procedure Proc20_1000(Y, X: Integer);
+type
+  TShape20 = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Integer;
+    PadA: array[0..5] of Byte;
+  end;
+  TShapes20 = array[0..255] of TShape20;
+  PShapes20 = ^TShapes20;
+var
+  I, J: Integer;
+  Kind: Byte;
+  Coord: Pointer absolute X;
 begin
+  Kind := MapTileMid^[X, Y];
+  Proc17_6975(Y, X);
+  Proc15_280B(Coord, 0);
+  Proc17_6C5A(Y, X);
+  if not (Kind in Set1358) then
+    for J := X to PShapes20(Sel10Board)^[Kind].Width + X - 1 do
+      for I := Y to PShapes20(Sel10Board)^[Kind].Height + Y - 1 do
+        Proc17_0324(I, J, $DB);
 end;
 {$F+}
 
