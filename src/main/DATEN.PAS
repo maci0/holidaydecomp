@@ -61,7 +61,7 @@ function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
 function Proc2_20E0(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
 function Proc2_2225(A0, A1: TBoard2): TBoard2;
 procedure Proc2_23D6(P: PBoard2);
-procedure Proc2_2493(A0: Word);
+function Proc2_2493(A0: Word): Byte;
 procedure Proc2_254D(A0: Word);
 procedure Proc2_25DC;
 procedure Proc2_26EA;
@@ -941,8 +941,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022493 }
-procedure Proc2_2493;
+function Proc2_2493(A0: Word): Byte;
+type
+ TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
+ TItems2=array[0..255]of TItem2;
+ PItems2=^TItems2;
 begin
+ case DataVal.D1340[PItems2(MAP.G7372)^[Byte(A0)].Kind] of
+  1..2:
+   if (PItems2(MAP.G7372)^[Byte(A0)].Kind >= 2) and
+      (PItems2(MAP.G7372)^[Byte(A0)].Kind <= 10) then
+     Proc2_2493:=DataVal.D134E[PItems2(MAP.G7372)^[Byte(A0)].Kind]
+   else if PItems2(MAP.G7372)^[Byte(A0)].Kind = 11 then
+     case Byte(A0) of
+      28:Proc2_2493:=9;
+      32:Proc2_2493:=7;
+      33:Proc2_2493:=8;
+     else Proc2_2493:=10;
+     end
+   else Proc2_2493:=10;
+ else Proc2_2493:=10;
+ end;
 end;
 
 { ADDRESS: MAIN 0x0002254d }

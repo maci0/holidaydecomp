@@ -2338,9 +2338,28 @@ end;""",
             "hand-written: eleven-by-eleven board initialiser; every loop is one region of the grid: row 0, row 1's first three, the inner ten-by-ten, row 4's first seven, round 532",
         ),
         (
-            'procedure Proc2_2493(A0: Word);',
-            """procedure Proc2_2493;
+            'function Proc2_2493(A0: Word): Byte;',
+            """function Proc2_2493(A0: Word): Byte;
+type
+ TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
+ TItems2=array[0..255]of TItem2;
+ PItems2=^TItems2;
 begin
+ case DataVal.D1340[PItems2(MAP.G7372)^[Byte(A0)].Kind] of
+  1..2:
+   if (PItems2(MAP.G7372)^[Byte(A0)].Kind >= 2) and
+      (PItems2(MAP.G7372)^[Byte(A0)].Kind <= 10) then
+     Proc2_2493:=DataVal.D134E[PItems2(MAP.G7372)^[Byte(A0)].Kind]
+   else if PItems2(MAP.G7372)^[Byte(A0)].Kind = 11 then
+     case Byte(A0) of
+      28:Proc2_2493:=9;
+      32:Proc2_2493:=7;
+      33:Proc2_2493:=8;
+     else Proc2_2493:=10;
+     end
+   else Proc2_2493:=10;
+ else Proc2_2493:=10;
+ end;
 end;""",
             'shape only: 65 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
