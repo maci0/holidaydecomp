@@ -390,3 +390,7 @@ Recovered NSScrollBildMouseDown's arrow/page/thumb branches, exact Shift gate, t
 ## 2026-11-13 - vertical scrollbar drag
 
 Recovered NSScrollbildMouseMove with native signed widths, clamping, scaling and four-byte local. Complete System multiply/divide bodies establish the arithmetic callees. Probe: 276B, 96/96 shapes, 264/276 raw bytes; every non-call byte agrees. Locked build and 51 recovered-form checks pass; live dragging and remaining delta dependencies remain unverified.
+
+## 2026-11-13 - horizontal scrollbar drag
+
+Recovered WOScrollbildMouseMove's Integer local, native padding, signed scaling and shared previous-position update. Probe: 245B, 84/84 shapes, 233/245 raw bytes; every non-call byte agrees. Locked build and 51 recovered-form checks pass. Live dragging and remaining shared movement dependencies remain unverified.

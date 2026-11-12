@@ -1769,3 +1769,21 @@ to the three direct-call operands (`0fa2-identity.json`). Locked full
 build/NE comparison and 51 recovered-form checks pass before commit.
 No raw verdict or live dragging claimed; the shared delta dependency
 still requires its remaining movement implementation.
+
+## 2026-11-13 - DATWIN 4:172A horizontal scrollbar drag
+
+Recovered left-held/interior/drag guards, Integer position clamp and
+LongInt scaled movement through 4:147F. Unlike 4:0FA2, the local position
+is Integer at [bp-2]; an unused Word preserves the native four-byte frame.
+Widen the local only when subtracting shared previous position $1C8.
+Width-minus48 denominator and Integer midpoint division remain native.
+Private views preserve $1B8/$1C2/$1C4 and $1C8, without new storage.
+
+Complete 4:147F and System arithmetic bodies were reviewed; the latter
+are the same multiply/divide providers established for 4:0FA2. Probe
+`.scratch/172a/PROGRAM.DPR`: 245B, 84/84 shapes, 233/245 raw bytes.
+Every non-call byte agrees; the three actual call operands account for
+all twelve differences (`172a-identity.json`). Locked full build/NE
+comparison and 51 recovered-form checks pass before commit. No raw
+verdict or live dragging claimed; remaining shared movement dependencies
+still limit live behavior.

@@ -1671,7 +1671,25 @@ end;
 
 { ADDRESS: MAIN 0x0004172a }
 procedure THauptschirm.WOScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PState172A = ^TState4;
+  PInteger172A = ^Integer;
+  PLongInt172A = ^LongInt;
+var T: Integer; Reserved: Word;
 begin
+  if (ssLeft in Shift) and (UnrecoveredState[$14] <> 0) and
+     (X > 16) and (WOScrollbild.Width - 16 > X) then
+  begin
+    T := X - PInteger172A(@UnrecoveredState[0])^;
+    if T < 0 then
+      T := 0
+    else if T > WOScrollbild.Width - 14 then
+      T := WOScrollbild.Width - 14;
+    Proc4_147F(Integer(((LongInt(T) - PLongInt172A(@UnrecoveredState[$10])^) *
+      LongInt(PInteger172A(@UnrecoveredState[$A])^ - PInteger172A(@UnrecoveredState[$C])^) +
+      LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PState172A(Self)^);
+    PLongInt172A(@UnrecoveredState[$10])^ := T;
+  end;
 end;
 
 { ADDRESS: MAIN 0x0004181f }
