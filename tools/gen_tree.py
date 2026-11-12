@@ -1952,7 +1952,7 @@ end;""",
         ),
         (
             'procedure Proc1_1BF7(A0: Word);',
-            """procedure Proc1_1BF7;
+            """procedure Proc1_1BF7(A0: Word);
 begin
 end;""",
             'shape only: 4368 instructions, 179 call(s), absolute address means it is not expressible, pops 1 word(s), near',
@@ -2020,9 +2020,33 @@ end;""",
         (
             'procedure Proc1_5307;',
             """procedure Proc1_5307;
+type
+  TStream1=packed record
+    Pad:array[0..$BE9]of Byte;
+    Tick:LongInt;
+    Mark:Word;
+  end;
+var
+  Stream:TStream1 absolute MapShift22;
 begin
+  if Proc6_0382(@PCur6(G65D6)^)<>Stream.Mark then
+  begin
+    Proc1_5212(0);
+    Stream.Mark:=Proc6_0382(@PCur6(G65D6)^);
+  end
+  else
+  begin
+    Inc(Stream.Tick);
+    if (Stream.Tick>12) and (Proc6_0382(@PCur6(G65D6)^)=1) then
+    begin
+      Stream.Tick:=0;
+      if Proc6_0397(@PCur6(G65D6)^)=1 then Proc1_4F64;
+    end;
+    if (Proc6_0397(@PCur6(G65D6)^)=1) and (Stream.Tick=5) then Proc1_0512;
+    Proc1_1BF7(Word(Stream.Tick));
+  end;
 end;""",
-            'shape only: 56 instructions, 9 call(s), absolute address means it is not expressible',
+            'native 1:5307: calendar mark change expires nodes; otherwise advance LongInt tick, year/day gates trigger4f64/0512 and pass low tick to1bf7; reuse stream539f/54c0 view and actual Byte calendar getters; zero supplies5212 unused native static-link Word, one added PUSH byte explicitly measured',
         ),
         (
             'procedure Proc1_539F(var A0: File);',

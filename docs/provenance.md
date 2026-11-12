@@ -212,3 +212,7 @@ Recovered MENU0BFB as666 versus native656 with its actual Byte-to-String label c
 ## 2026-11-13 - recover menu keyboard and real hide provider
 
 Bound MENU0E92 to actual TForm.Hide, checking its17-byte wrapper and19-byte stock provider. Recovered published FormKeyDown as730 versus native647 with the full83-byte dispatch/branch gap, four globals, actual near repaint and58-byte minimum provider checked. Fresh full-body probes and rebuilt published entries pass; all three mouse handlers and sixteen form checks remain passing. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover visibility and accounting expiry
+
+Recovered MENU2831 (423 bytes), DARSTELL245B (498 bytes) and ABRECHNE5212 (245 bytes), with complete native-derived bodies, global operands, Boolean returns and real range/terrain or far provider identities checked. Recovered ABRECHNE5307 as153 versus native152; its sole added PUSH byte supplies the proven-unused static-link slot. Fresh probes, generated calling conventions and whole builds pass. No raw linked equality or new byte verdict is claimed.

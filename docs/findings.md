@@ -1611,3 +1611,23 @@ the descriptor root54F2, viewport65FC and both node-root words. All node,
 viewport, descriptor and BP offsets remain literal. CLI measures75/75
 instructions, F1 1.00; calling-convention checks and whole build pass.
 No raw linked match or managed byte verdict is claimed.
+
+## 2026-11-13: calendar-driven accounting dispatch at 1:5307
+
+Recovered mark-change expiry and the alternate LongInt tick path with
+its exact calendar gates, resets and near dispatch. Reuse the stream
+view already checked by539F/54C0. The still-empty1BF7 implementation
+header now retains its declared Word argument and native near ret2;
+this is an ABI correction, not a recovery claim for that large body.
+
+The153-byte candidate versus native152 replaces one PUSH BP with PUSH0.
+The5212 callee's complete native body never reads that static-link word,
+so zero preserves its behavior without inventing a capture. All other
+bytes outside four global cells and five direct far-call operands are
+checked after explicitly rebasing four actual near destinations. Both
+fresh probes bind the recovered245-byte expiry provider and anchor every
+DS operand to the existing stream root. Signed LongInt comparisons,
+carry increment and Byte calendar tests remain literal. CLI measures
+55/56 agreeing shapes, F1 .98; the one-byte gap is explicitly checked.
+Generated calling conventions and whole build pass. No raw linked match
+or managed byte verdict is claimed.

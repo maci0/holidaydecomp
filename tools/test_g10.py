@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x5212, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
+        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -48,6 +48,78 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_calendar_dispatch_preserves_tick_gates_and_actual_near_providers(self):
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        declaration = 'procedure Proc1_5307;'
+        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[1] if decl==declaration)
+        expiry = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[1] if 'Proc1_5212' in decl)
+        getters = [row for row in gen_tree._RECOVERED_FREE_BODIES[6] if row[0].startswith(('function Proc6_0382(', 'function Proc6_0397('))]
+        self.assertEqual(len(getters),2)
+        source = ROOT/'.scratch/g10-calendar-dispatch-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\n'
+                          'type TCur6=packed record Pad:array[0..3]of Byte;B4,B5:Byte;end;PCur6=^TCur6;\n'+
+                          '\n'.join(row[0] for row in getters)+'\n'
+                          'procedure Proc7_1EE0(A0:Pointer);\nprocedure Proc15_203D(A0,A1:Word);\nimplementation\n'
+                          'var MapShift22:array[0..3155]of Byte;Gap4AEE:array[0..$A03]of Byte;Sel10Board:Pointer;\n'
+                          'Gap54F6:array[0..$10DF]of Byte;G65D6:Pointer;Gap65DA:array[0..$21]of Byte;P65FC:Pointer;\n'
+                          'Gap6600:array[0..$907]of Byte;W6F08,W6F0A,Anchor:Word;\n'+
+                          '\n'.join(row[1] for row in getters)+'\n'
+                          'procedure Proc7_1EE0(A0:Pointer);begin end;\nprocedure Proc15_203D(A0,A1:Word);begin end;\n'
+                          '{$F-}\nprocedure Proc1_1BF7(A0:Word);begin end;\n'
+                          'procedure Proc1_4F64;begin end;\nprocedure Proc1_0512;begin end;\n'+
+                          expiry.replace('KOMPASS.','').replace('SEG15.','')+'\n{$F+}\n'+body+
+                          '\nprocedure Run;begin Proc1_5307;Anchor:=Ofs(MapShift22);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-calendar-dispatch-test','Run;','-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for path in probes:
+            built = decompile.Image(path)
+            expiring = self.body_matches(native,built,1,0x5212,245)
+            self.assertEqual(len(expiring),1)
+            segment,offset = expiring[0]
+            functions = list(decompile.discover(built.segments[segment]))
+            prefix = sorted((f for f in functions if f.offset<offset),key=lambda f:f.offset)[-3:]
+            self.assertEqual([f.size for f in prefix],[7,5,5])
+            targets = {0x1BF7:prefix[0].offset,0x4F64:prefix[1].offset,0x512:prefix[2].offset,0x5212:offset}
+            for function in functions:
+                if function.size!=153:
+                    continue
+                entry = function.offset
+                raw = native.segments[1].data[0x5307:0x539F]
+                instructions = list(decompile.engine().disasm(raw,0))
+                blocks,positions = {},{}
+                position = 0
+                for ins in instructions:
+                    block = bytes.fromhex('6a00') if ins.address==22 else ins.bytes
+                    if ins.address==22:
+                        self.assertEqual(ins.bytes,b'\x55')
+                    positions[ins.address] = position
+                    blocks[ins.address] = bytearray(block)
+                    position += len(block)
+                self.assertEqual(position,153)
+                seen = set()
+                for ins in instructions:
+                    if ins.mnemonic=='call':
+                        target = (0x5307+ins.operands[0].imm)&0xFFFF
+                        self.assertIn(target,targets)
+                        delta = targets[target]-entry-positions[ins.address]-ins.size
+                        seen.add(target)
+                    elif ins.mnemonic.startswith('j'):
+                        delta = positions[ins.operands[0].imm]-positions[ins.address]-ins.size
+                    else:
+                        continue
+                    blocks[ins.address][ins.imm_offset:ins.imm_offset+ins.imm_size] = delta.to_bytes(ins.imm_size,'little',signed=True)
+                self.assertEqual(seen,set(targets))
+                expected = b''.join(blocks[ins.address] for ins in instructions)
+                adapted = copy(native)
+                adapted.segments = list(native.segments)
+                adapted.segments[1] = copy(native.segments[1])
+                adapted.segments[1].data = native.segments[1].data[:0x5307]+expected+native.segments[1].data[0x539F:]
+                self.assertIn((segment,entry),self.body_matches(adapted,built,1,0x5307,153))
+                self.assert_anchor_fields(adapted,[path],0x5307,153,(0x4A84,0x4A86,0x4A88,0x65D6),0x3E9A)
+                checked += 1
+        self.assertGreaterEqual(checked,2)
 
     def test_expiry_loop_preserves_nodes_viewport_and_resolved_far_identities(self):
         from rebrew.formats.ne_relocations import read_segment_fixups
