@@ -10173,9 +10173,45 @@ end;""",
         (
             'procedure Proc13_2BBA;',
             """procedure Proc13_2BBA;
+var
+  Head: PChain364_13 absolute MAP.W6F0C;
+  I, J: Integer;
+  Node: PChain364_13;
 begin
+  Head := nil;
+  for I := 1 to MAP.W552C do
+  begin
+    GetMem(Node, $364);
+    Node^.Next := Head;
+    Head := Node;
+    with Head^ do
+    begin
+      F0 := I;
+      F2 := 0;
+      F1A := 0;
+      F1E := 0;
+      DATEN.Proc2_23D6(DATEN.PBoard2(@BoardEE));
+      DATEN.Proc2_23D6(DATEN.PBoard2(@Board22));
+      DATEN.Proc2_23D6(DATEN.PBoard2(@Board1BA));
+      DATEN.Proc2_23D6(DATEN.PBoard2(@Board286));
+      F356 := 0;
+      F354 := 0;
+      F352 := 0;
+      Proc13_19E2(PSlot13(@First));
+      Proc13_19F5(PSlot13(@Second));
+      F3 := $32;
+      F4 := $32;
+      FF := $32;
+      for J := 0 to 9 do
+      begin
+        F5[J] := $32;
+        F10[J] := $32;
+      end;
+    end;
+  end;
+  Proc13_25FD;
 end;""",
-            'shape only: 98 instructions, 8 call(s), absolute address means it is not expressible',
+            'candidate: rebuild the parent list for signed IDs 1 through the native Word count; initialize every field and board then recount tiles',
         ),
         (
             'procedure Proc13_2CE9;',

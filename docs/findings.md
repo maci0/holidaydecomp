@@ -516,3 +516,18 @@ stack-offset/width set and cleanup. No reconstructed source caller uses the
 old three-Word signature. The header now names those arguments; the body
 remains a stub and earns no function match. Whole build and nine focused
 contract tests pass. This independently confirms the other lane's hint.
+
+### SCHLUSS complete parent-list initialization
+
+`13:$2BBA` clears the head, allocates one 868-byte node per signed Integer
+ID from 1 through the existing Word count, initializes the same four boards
+and scalar/byte defaults as `$2698`, then calls near `$25FD` to recount.
+The node starts with zero `$352/$354/$356`, unlike the single-node constructor.
+The signed outer comparison, hidden bound and with-receiver slots are retained.
+
+The corrected private-near recount control emits 303 bytes/98 instructions,
+shape F1 1.00, 7/303 raw prefix, zero raw matches. All 257 bytes outside
+observed data operands and calls agree. An earlier control exposed Recount
+in its interface and emitted a far call (305 bytes); it was rejected.
+Whole build and nine focused tests pass. No raw match or startup execution
+is claimed.
