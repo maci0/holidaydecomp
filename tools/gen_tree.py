@@ -2504,8 +2504,8 @@ end;""",
         ),
         (
             'procedure Proc3_37DE;',
-            'procedure Proc3_37DE;\ntype\n  TReset3 = packed record\n    Pad00: array[0..8] of Byte;\n    Flags: array[0..6] of Byte;\n    Pad10: Byte;\n    W11: Integer;\n    L13: LongInt;\n    Pad17: array[0..2] of Byte;\n  end;\nvar\n  I: Integer;\n  { Interior view of MAP.Pad1751; no additional storage. }\n  State: TReset3 absolute MAP.Pad1751;\nbegin\n  for I := 0 to 6 do State.Flags[I] := 1;\n  State.W11 := 0;\n  State.L13 := 12345;\n  if DataVal.Pair005A[1] <> 0 then begin end;\nend;',
-            'native 3:37de: seven flags6ef2..6ef8=1, word6efa=0, long6efc=12345, retain empty5b gate; local packed view of MAP.Pad1751 at6ee9 extent26, no storage allocation; complete54-byte extent',
+            'procedure Proc3_37DE;\ntype\n  TReset3 = packed record\n    Pad00: array[0..7] of Byte;\n    Flags: array[0..6] of Byte;\n    Pad0F: Byte;\n    W10: Integer;\n    L12: LongInt;\n    Pad16: array[0..3] of Byte;\n  end;\nvar\n  I: Integer;\n  { Pad1751 begins two bytes after G6EE8 because of word alignment. }\n  State: TReset3 absolute MAP.Pad1751;\nbegin\n  for I := 0 to 6 do State.Flags[I] := 1;\n  State.W10 := 0;\n  State.L12 := 12345;\n  if DataVal.Pair005A[1] <> 0 then begin end;\nend;',
+            'native 3:37de: flags6ef2..6ef8=1, word6efa=0, long6efc=12345, retain5b gate; complete26-byte Pad1751 view with offsets8/16/18, aligned base+2 fromG6EE8 and endG6F04 verified; complete54-byte extent',
         ),
         (
             'procedure Proc3_3814;',

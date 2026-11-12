@@ -385,21 +385,21 @@ end;
 procedure Proc3_37DE;
 type
   TReset3 = packed record
-    Pad00: array[0..8] of Byte;
+    Pad00: array[0..7] of Byte;
     Flags: array[0..6] of Byte;
-    Pad10: Byte;
-    W11: Integer;
-    L13: LongInt;
-    Pad17: array[0..2] of Byte;
+    Pad0F: Byte;
+    W10: Integer;
+    L12: LongInt;
+    Pad16: array[0..3] of Byte;
   end;
 var
   I: Integer;
-  { Interior view of MAP.Pad1751; no additional storage. }
+  { Pad1751 begins two bytes after G6EE8 because of word alignment. }
   State: TReset3 absolute MAP.Pad1751;
 begin
   for I := 0 to 6 do State.Flags[I] := 1;
-  State.W11 := 0;
-  State.L13 := 12345;
+  State.W10 := 0;
+  State.L12 := 12345;
   if DataVal.Pair005A[1] <> 0 then begin end;
 end;
 

@@ -1094,3 +1094,28 @@ linked placement remain unverified.
 The full suite after the preceding destroy callback ran 135 tests in
 243.668s with exactly eight baseline failures and one skip. Receipt:
 `.scratch/check-after-destroy.log`. Specific new body comparisons pass.
+
+## Reset-view alignment correction, 2026-11-13
+
+**Corrected operand binding:** the earlier 37de view assumed Pad1751 began
+one byte after G6EE8. A compiler probe of the canonical declarations shows
+word alignment: Pad1751 begins two bytes after G6EE8 and ends at G6F04,
+28 bytes after G6EE8. The old view consequently wrote each reset field one
+byte too high, despite agreeing outside masked global displacements.
+
+The regression now copies that complete declaration block, captures actual
+addresses through an untyped-var probe, and asserts both boundaries and every
+reset field against the native G6EE8-relative offset. It first fails with
+3361 versus 3360. The corrected packed view remains entirely within the
+existing 26-byte Pad1751 owner: flags at +8, word at +16, LongInt at +18.
+No MAP declaration or production storage changed. Its last four bytes remain
+opaque and untouched. The same complete 54-byte body still agrees on all
+44 non-binding bytes, now with independent field-binding assertions.
+
+The combined regression passes (2.080s), and full build passes. Cached the
+immutable compiled function inventory once per fixture. Receipts:
+`.scratch/map-tail-layout-final.log`, `.scratch/reset-layout-red.log`,
+`.scratch/reset-aligned-green.log`, `.scratch/reset-aligned-build.log`.
+This supersedes the earlier Pad1751 offset interpretation; its old masked
+comparison alone did not establish correct storage identity. Final linked
+placement and the separate early-data gate binding remain unverified.

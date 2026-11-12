@@ -83,18 +83,23 @@ class BaufenHitTest(unittest.TestCase):
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
             + "\n" + text_draw.splitlines()[0]
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
-            + "\nprocedure Proc3_16C8(var A0);\nvar ProbeObj:TBuildHit3;ProbeForm:TBaumenue;\n"
+            + "\nprocedure Proc3_16C8(var A0);\nprocedure InspectLayout(var A,B,C);\n"
+            + "var ProbeObj:TBuildHit3;ProbeForm:TBaumenue;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,THINTERG;\n"
             + "procedure Proc3_16C8(var A0);begin end;\n"
+            + "procedure InspectLayout(var A,B,C);begin end;\n"
             + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
             + "\n".join(music_bodies + text_forwards + cursors + file_bodies + [text_draw, selection, drag, release, destroy]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                        for name in ("B6054", "B6055", "W6056", "Pad7044", "Pad1751", "P6456",
+                        for name in ("B6054", "B6055", "W6056", "Pad7044", "P6456",
                                      "P6042", "P6046", "W54FC", "W54FE")]
-        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations)
+        start = map_source.index("  G6EE0:")
+        end = map_source.index("\n", map_source.index("  G6F04:", start))
+        declarations.append(map_source[start:end])
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype PFar22L=Pointer;\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
         start = data.index("  Pair005A:")
@@ -112,7 +117,8 @@ class BaufenHitTest(unittest.TestCase):
             + "\nimplementation\n" + predicate + "\n" + draw_decl + "begin end;\n"
             + "\n".join(math) + "\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE;uses BMATCHU;var P:Pointer;F:file;begin\n"
+        program.write_text("program PROBE;uses BMATCHU,MAP;var P:Pointer;F:file;begin\n"
+                           "InspectLayout(MAP.G6EE8,MAP.Pad1751,MAP.G6F04);\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
                            "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
                            "GetMem(P,SizeOf(TBuildStrings3));\nProbeObj.F1F1:=P;\nProc3_1D23(ProbeObj);\n"
@@ -128,11 +134,12 @@ class BaufenHitTest(unittest.TestCase):
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
+        functions = decompile.discover(segment, [])
         native = original.segments[3].data[0x15F:0x208]
         call = next(i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall")
         excluded = set(range(call.address + 1, call.address + 5))
         matches = []
-        for function in decompile.discover(segment, []):
+        for function in functions:
             if function.size != 169:
                 continue
             actual = segment.data[function.offset:function.offset + 169]
@@ -140,11 +147,21 @@ class BaufenHitTest(unittest.TestCase):
                 matches.append(function)
         self.assertEqual(len(matches), 1)
         targets = decompile.internal_call_address_targets(image)
+        endpoint_sites = [site for (seg, site), target in targets.items() if seg == 0 and site < matches[0].offset
+                          and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca0c00")]
+        self.assertEqual(len(endpoint_sites), 1)
+        endpoint_site = endpoint_sites[0]
+        caller = next(f for f in functions if f.offset <= endpoint_site < f.offset + f.size)
+        instructions = list(decompile.engine().disasm(segment.data[caller.offset:endpoint_site], caller.offset))
+        layout_addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-3:]
+        self.assertEqual(len(layout_addresses), 3)
+        self.assertEqual(layout_addresses[1] - layout_addresses[0], 2)
+        self.assertEqual(layout_addresses[2] - layout_addresses[0], 28)
         target = targets[(0, matches[0].offset + call.address)]
         self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + 53],
                          original.segments[6].data[0x1517:0x154C])
         predecessors = {}
-        for function in decompile.discover(segment, []):
+        for function in functions:
             instructions = list(decompile.engine().disasm(segment.data[function.offset:function.offset + function.size],
                                                           function.offset))
             predecessors.update({current.address: previous for previous, current in zip(instructions, instructions[1:])})
@@ -170,7 +187,7 @@ class BaufenHitTest(unittest.TestCase):
                                                       i.address + i.disp_offset + i.disp_size)}
         self.assertEqual(len(excluded), 6)
         reset_matches = []
-        for function in decompile.discover(segment, []):
+        for function in functions:
             if function.size != len(native_reset):
                 continue
             actual = segment.data[function.offset:function.offset + function.size]
@@ -186,7 +203,7 @@ class BaufenHitTest(unittest.TestCase):
         excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
         self.assertEqual(len(excluded), 8)
         refresh_matches = []
-        for function in decompile.discover(segment, []):
+        for function in functions:
             if function.size != len(native_refresh):
                 continue
             actual = segment.data[function.offset:function.offset + function.size]
@@ -205,7 +222,7 @@ class BaufenHitTest(unittest.TestCase):
                 excluded = {j for i in calls for j in range(i.address + 1, i.address + i.size)}
                 self.assertEqual(len(excluded), 6)
                 cursor_matches = []
-                for function in decompile.discover(segment, []):
+                for function in functions:
                     if function.size != len(native_cursor):
                         continue
                     actual = segment.data[function.offset:function.offset + function.size]
@@ -230,7 +247,7 @@ class BaufenHitTest(unittest.TestCase):
                                                       i.address + i.disp_offset + i.disp_size)}
         self.assertEqual(len(excluded), 10)
         state_matches = []
-        for function in decompile.discover(segment, []):
+        for function in functions:
             if function.size != len(native_state):
                 continue
             actual = segment.data[function.offset:function.offset + function.size]
@@ -241,6 +258,10 @@ class BaufenHitTest(unittest.TestCase):
                                                  i.address + i.disp_offset + i.disp_size], "little")
                    - i.disp) & 0xFFFF for i in globals_[:4]}
         self.assertEqual(len(deltas), 1)
+        for instruction in globals_[:4]:
+            site = instruction.address + instruction.disp_offset
+            actual_address = int.from_bytes(state_matches[0][site:site + instruction.disp_size], "little")
+            self.assertEqual(actual_address, (layout_addresses[0] + instruction.disp - 0x6EE8) & 0xFFFF)
         for offset in (0x1D23, 0x1D50):
             with self.subTest(offset=hex(offset)):
                 native_text = original.segments[3].data[offset:offset + 45]
@@ -248,7 +269,7 @@ class BaufenHitTest(unittest.TestCase):
                             for j in range(i.address + 1, i.address + 5)}
                 self.assertEqual(len(excluded), 8)
                 text_matches = []
-                for function in decompile.discover(segment, []):
+                for function in functions:
                     if function.size != len(native_text):
                         continue
                     actual = segment.data[function.offset:function.offset + function.size]
@@ -267,7 +288,7 @@ class BaufenHitTest(unittest.TestCase):
                 excluded |= {j for i in calls for j in range(i.address + 1, i.address + 5)}
                 self.assertEqual(len(excluded), excluded_size)
                 music_matches = []
-                for function in decompile.discover(segment, []):
+                for function in functions:
                     if function.size != len(native_music):
                         continue
                     actual = segment.data[function.offset:function.offset + function.size]
@@ -300,7 +321,7 @@ class BaufenHitTest(unittest.TestCase):
                 excluded = {j for i in calls + addresses for j in range(i.address + 1, i.address + i.size)}
                 self.assertEqual(len(excluded), 30)
                 save_matches = []
-                for function in decompile.discover(segment, []):
+                for function in functions:
                     if function.size != len(native_save):
                         continue
                     actual = segment.data[function.offset:function.offset + function.size]
@@ -329,7 +350,7 @@ class BaufenHitTest(unittest.TestCase):
                     for j in range(i.address + 1, i.address + 5)}
         self.assertEqual(len(excluded), 4)
         draw_matches = []
-        for function in decompile.discover(segment, []):
+        for function in functions:
             if function.size != len(native_draw):
                 continue
             actual = segment.data[function.offset:function.offset + function.size]
@@ -341,7 +362,7 @@ class BaufenHitTest(unittest.TestCase):
         excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
         self.assertEqual(len(excluded), 8)
         selection_matches = []
-        for function in decompile.discover(segment, []):
+        for function in functions:
             if function.size != len(native_selection):
                 continue
             actual = segment.data[function.offset:function.offset + function.size]
@@ -362,7 +383,7 @@ class BaufenHitTest(unittest.TestCase):
         excluded.update(range(address.address + 1, address.address + 3))
         self.assertEqual(len(excluded), 42)
         drag_matches = []
-        for function in decompile.discover(segment, []):
+        for function in functions:
             if function.size != len(native_drag):
                 continue
             actual = segment.data[function.offset:function.offset + function.size]
@@ -403,7 +424,7 @@ class BaufenHitTest(unittest.TestCase):
         excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
         self.assertEqual(len(excluded), 28)
         release_matches = []
-        for function in decompile.discover(segment, []):
+        for function in functions:
             if function.size != len(native_release):
                 continue
             actual = segment.data[function.offset:function.offset + function.size]
@@ -438,7 +459,7 @@ class BaufenHitTest(unittest.TestCase):
         excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
         self.assertEqual(len(excluded), 36)
         destroy_matches = []
-        for function in decompile.discover(segment, []):
+        for function in functions:
             if function.size != len(native_destroy):
                 continue
             actual = segment.data[function.offset:function.offset + function.size]
