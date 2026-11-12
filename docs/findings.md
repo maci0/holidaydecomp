@@ -745,3 +745,16 @@ The complete far control emits 107 bytes/44 instructions, shape F1 1.00,
 8-byte raw prefix and zero raw matches; all 91 non-call/global-address bytes
 agree. Whole build and nine focused tests pass. Funds/money implementations
 remain stubs, so complete execution and raw equality are not claimed.
+
+### SCHLUSS parent attachment of coordinate lists
+
+`13:$2D49` walks both coordinate lists, asks GFX `$1E62` for each parent
+code, finds the parent node, and prepends the child pointer to First (`$358`)
+or Second (`$35C`). The coordinate Word fields are at 3 and 5, and Next at
+8. Both nested-list allocators now call the verified GetMem provider. The
+12-byte local view fits both native allocation sizes without new storage.
+
+The complete near control emits 188 bytes/61 instructions, shape F1 1.00,
+5-byte raw prefix and zero raw matches. All 156 non-call/global-address bytes
+agree. Whole build and nine focused tests pass. Normal execution and raw
+layout remain unverified.

@@ -182,3 +182,13 @@ state allocator. Each complete control preserves all non-call/data bytes;
 raw images still differ. Verified money argument widths through native caller
 pushes and a separate DCC witness. [Findings](findings.md) retain exact counts
 and explicitly leave the money body as a stub.
+
+## 2026-11-12 — binary list I/O and guarded transfers
+
+Recovered list writers/readers through independently identified BlockWrite and
+BlockRead providers, preserving packed offsets and native I/O behavior. Replaced
+both nil-returning nested-list allocators with GetMem before recovering parent
+attachment. Placement lookup and guarded debt increase/repayment preserve every
+non-call/global-address byte in complete controls. The full check found only the
+seven previously reproduced native failures plus excluded status freshness;
+139 tests ran and Ruff passed. [Findings](findings.md) retain scope and limits.

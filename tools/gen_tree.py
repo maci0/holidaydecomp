@@ -10279,9 +10279,36 @@ end;""",
         (
             'procedure Proc13_2D49;',
             """procedure Proc13_2D49;
+type
+  PTileChain = ^TTileChain;
+  TTileChain = packed record
+    Opaque: array[0..2] of Byte;
+    Row, Col: SmallInt;
+    Other: Byte;
+    Next: PTileChain;
+  end;
+var
+  Head1: PTileChain absolute MAP.W6F10;
+  Head2: PTileChain absolute MAP.W6F14;
+  First, Second: PTileChain;
+  Parent: PChain364_13;
 begin
+  First := Head1;
+  while First <> nil do
+  begin
+    Parent := Proc13_2591(GFX.Proc6_1E62(First^.Row, First^.Col));
+    Proc13_1D05(Parent^.First, First);
+    First := First^.Next;
+  end;
+  Second := Head2;
+  while Second <> nil do
+  begin
+    Parent := Proc13_2591(GFX.Proc6_1E62(Second^.Row, Second^.Col));
+    Proc13_1D55(Parent^.Second, Second);
+    Second := Second^.Next;
+  end;
 end;""",
-            'shape only: 61 instructions, 6 call(s), absolute address means it is not expressible, near',
+            'candidate: map each row/column pair to a parent and prepend it to the corresponding nested list, near',
         ),
         (
             'procedure Proc13_2E05(P: Pointer);',
