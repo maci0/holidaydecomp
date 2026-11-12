@@ -396,8 +396,38 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000405a7 }
-procedure Proc4_05A7;
+procedure Proc4_05A7(A0: Pointer);
+type
+  PState05A7 = ^TState4;
 begin
+  if DataVal.PadData1200_00CA[$74] <> 0 then
+    Proc4_06F1(PState05A7(A0)^)
+  else
+    Proc4_0697(PState05A7(A0)^);
+  Proc4_0C8B(@A0^);
+  Proc4_1413(@A0^);
+  { shortcut: Pointer ABI adds a four-byte with cache; replace when callers permit a var state formal. }
+  with PState05A7(A0)^ do
+    case DataVal.Pred7c of
+      0: begin
+        W1C0 := W40A;
+        W1C6 := W408;
+      end;
+      1: begin
+        W1C0 := W1BC - W408;
+        W1C6 := W40A;
+      end;
+      2: begin
+        W1C0 := W1BC - W40A;
+        W1C6 := W1C2 - W408;
+      end;
+      3: begin
+        W1C0 := W408;
+        W1C6 := W1C2 - W40A;
+      end;
+    end;
+  Proc4_0BF4(PState05A7(A0)^);
+  Proc4_137C(PState05A7(A0)^);
 end;
 
 { ADDRESS: MAIN 0x0004067c }

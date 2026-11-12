@@ -346,3 +346,7 @@ Recovered DATWIN Proc4_0BF4's two bitmap raster passes and Refresh, reusing exis
 ## 2026-11-13 - horizontal scrollbar thumb
 
 Recovered DATWIN Proc4_137C's raster passes and image Refresh with existing storage and established library operands. Probe: 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; live drawing remains unverified.
+
+## 2026-11-13 - orientation scrollbar update
+
+Recovered DATWIN Proc4_05A7 with all local callees resolved and existing Pointer callers preserved. Measured 220B/68 instructions vs native213B/67, F1 .9037037; the remaining structural gap is a four-byte receiver cache. The complete operand/CFG audit checks all nine branches. Locked build and 51 recovered-form checks pass; live orientation and initialized flag values remain unverified.

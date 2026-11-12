@@ -2750,13 +2750,7 @@ begin
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 4 word(s)',
         ),
-        (
-            'procedure Proc4_05A7(A0: Pointer);',
-            """procedure Proc4_05A7;
-begin
-end;""",
-            'shape only: 67 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
+        ('procedure Proc4_05A7(A0: Pointer);', 'procedure Proc4_05A7(A0: Pointer);\ntype\n  PState05A7 = ^TState4;\nbegin\n  if DataVal.PadData1200_00CA[$74] <> 0 then\n    Proc4_06F1(PState05A7(A0)^)\n  else\n    Proc4_0697(PState05A7(A0)^);\n  Proc4_0C8B(@A0^);\n  Proc4_1413(@A0^);\n  { shortcut: Pointer ABI adds a four-byte with cache; replace when callers permit a var state formal. }\n  with PState05A7(A0)^ do\n    case DataVal.Pred7c of\n      0: begin\n        W1C0 := W40A;\n        W1C6 := W408;\n      end;\n      1: begin\n        W1C0 := W1BC - W408;\n        W1C6 := W40A;\n      end;\n      2: begin\n        W1C0 := W1BC - W40A;\n        W1C6 := W1C2 - W408;\n      end;\n      3: begin\n        W1C0 := W408;\n        W1C6 := W1C2 - W40A;\n      end;\n    end;\n  Proc4_0BF4(PState05A7(A0)^);\n  Proc4_137C(PState05A7(A0)^);\nend;', 'hand-written: parity-dependent origin update, scrollbar restore, four orientations and repaint; all six callees reviewed; 220B vs native213, 68 vs67 instructions, F1 .9037037, four-byte receiver cache only structural gap, nine CFG destinations checked; no raw match claimed'),
         (
             'procedure Proc4_067C(A0: Pointer);',
             """procedure Proc4_067C;

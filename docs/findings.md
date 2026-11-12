@@ -1542,3 +1542,26 @@ Isolated `.scratch/137c/PROGRAM.DPR`: 151B, 59/59 shapes, 117/151 raw
 bytes; only DS/direct-call operands differ (`137c-identity.json`).
 Locked full build/NE comparison and 51 recovered-form tests pass before
 commit. No raw verdict or live drawing claim.
+
+## 2026-11-13 - DATWIN 4:05A7 orientation scrollbar update
+
+Recovered parity-dependent origin recalculation, both background restores,
+four coordinate orientations, and both thumb painters. All six callees'
+complete native bodies are reviewed. Existing source callers in DATWIN
+and UEBERMAP retain the Pointer ABI. DS $133E is a Byte use at interior
+$74 of the existing PadData1200_00CA span; no encoded contents are treated
+as logical initialization evidence. State fields retain their signed
+Integer widths and unsupported orientation values only skip assignments.
+
+Pointer dereference spelling produced 262B/83 instructions, F1 .8933333;
+a typed pointer formal produced the same result. A with block reduces
+that to 220B/68 vs native213B/67, F1 .9037037037, retaining a four-byte
+local receiver cache. The native has no frame allocation. Keep this
+behaviorally equivalent version and the explicit shortcut until caller
+contracts permit a canonical var state formal. No other unit is edited.
+
+Audit `.scratch/05a7-audit.py` accounts only for the cache setup/access,
+DS/direct-call addresses, and adjusted branch offsets: all nine branch
+destinations and every other operand agree. `.scratch/05a7-identity.json`
+records the gap. Locked full build/NE comparison and 51 recovered-form
+checks pass before commit. No raw match or live orientation check claimed.
