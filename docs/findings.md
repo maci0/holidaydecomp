@@ -2319,3 +2319,42 @@ regression. Receipts: `.scratch/23-41AD.asm`,
 `.scratch/41ad-build.log`, `.scratch/41ad-test.log`,
 `.scratch/41ad-prior-test.log`. Raw linked equality and runtime file
 loading remain unverified.
+
+## Build-menu captions, choices and hit-file loader, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x080f`,
+907 bytes, reads twelve mode captions and ten labels from Baumenu.txt,
+then twelve sets of twenty four-word choices and two rows of thirty-two
+hit rectangles from Baumenu.dat. The actual columns use Read(Integer)
+for choices and four StrToInt(Copy(...,1,5))/Delete operations for each
+hit. It clears and increments the twelve counts only when the choice first
+word differs from -1. It preserves header/separator reads,
+explicit EOF Halt(0), I/O-check state, unsigned mode versus signed byte
+caption/hit/field indices, word loop variables and the entire 30ah frame.
+All typed views fit previously measured 12/1920/2560/3072/512 allocations.
+The two path views retain the earlier capacity-144 storage proof.
+
+The shared file-loader regression preserves all 715 bytes outside
+46 direct-call operands and four path/literal operands. It checks all
+fifteen provider identities consistently across repeated calls, both
+native/compiled filenames and independently bound path operands. The
+real Read(Integer) entry preserves 50/58 bytes outside eight binding
+bytes; its paired cleanup preserves 28/32 outside four binding bytes.
+The integer reader returns AX/DX without popping its file argument,
+which the cleanup consumes. This native contract was read directly,
+not replaced with a wrapper. The existing StrToInt comparison still
+preserves 71/81 bytes outside its calls.
+
+Full build and both dedicated file-loader regressions pass (3.905s).
+Independent byte_match reports 329/329 agreeing shapes, shape F1 1.00,
+zero raw occurrences. Receipts: `.scratch/3-080F.asm`,
+`.scratch/build-file-integer-runtime.asm`, `.scratch/080f-build.log`,
+`.scratch/080f-test.log`, `.scratch/080f-byte-match.log`.
+Raw linked equality and runtime data-file loading remain unverified.
+
+A separate check of the recurring keyboard baseline failure found
+only global-placement operands outside that test masks:
+native 6532 and 5fbe in the handler, and native 6532 in its real close
+helper. The direct call still resolves to that helper. This finding
+changes neither the test nor its historical failure accounting.
+Receipt: `.scratch/keyboard-baseline-diagnosis.txt`.

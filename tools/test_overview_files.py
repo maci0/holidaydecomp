@@ -16,18 +16,27 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewFilesTest(unittest.TestCase):
     def test_complete_loader_and_paths(self):
-        source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
-        start = source.index("  TOver23 = packed record")
-        record = source[start:source.index("\n  end;", start) + 7]
-        start = source.index("procedure Proc23_41AD;", source.index("\nimplementation\n"))
+        self._check_loader("UEBERMAP", "Proc23_41AD", "TOver23", 23, 0x41AD, 715, 41, 13, b"Uebermap")
+
+    def test_build_menu_loader_and_paths(self):
+        self._check_loader("BAUFEN", "Proc3_080F", "TBuildHit3", 3, 0x080F, 907, 46, 15, b"Baumenu")
+
+    def _check_loader(self, unit, procedure, record_name, native_segment, native_entry, size, call_count, provider_count, stem):
+        source = (ROOT / "src/main" / (unit + ".PAS")).read_text()
+        if unit == "BAUFEN":
+            record = source[source.index("\ntype\n") + 6:source.index("function Proc3_015F(")]
+        else:
+            start = source.index("  TOver23 = packed record")
+            record = source[start:source.index("\n  end;", start) + 7]
+        start = source.index("procedure " + procedure + ";", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
-        declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc23_41AD("))
-        work = ROOT / ".scratch/overview-files-test"
+        declaration = next(line for line in source.splitlines() if line.startswith("procedure " + procedure + "("))
+        work = ROOT / (".scratch/files-test-" + unit.lower())
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\nuses ExtCtrls,SysUtils;\ntype\n"
+            "unit BMATCHU;{$F+}interface\nuses ExtCtrls,SysUtils,Classes,Graphics;\ntype\n"
             "TThing23=Pointer;PRec18C=Pointer;PTab8=Pointer;PGrid8=Pointer;\n" + record + "\n" + declaration
-            + "\nprocedure InspectPaths(var A,B,C,D,E,F);\nvar ProbeObj:TOver23;\nimplementation\nuses MAP;\n"
+            + "\nprocedure InspectPaths(var A,B,C,D,E,F);\nvar ProbeObj:" + record_name + ";\nimplementation\nuses MAP;\n"
             + "procedure InspectPaths(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("G4DE2", "Pad4DE3", "AuktionTxt", "Pad4E8B", "Pad4E8C", "G4F98")
@@ -36,7 +45,7 @@ class OverviewFilesTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
                            "InspectPaths(G4DE2,Pad4DE3,AuktionTxt,Pad4E8B,Pad4E8C,G4F98);\n"
-                           "Proc23_41AD(ProbeObj);end.\n")
+                           + procedure + "(ProbeObj);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -52,18 +61,18 @@ class OverviewFilesTest(unittest.TestCase):
         self.assertEqual([a - addresses[0] for a in addresses], [0, 2, 146, 169, 170, 438])
         self.assertLessEqual(145, addresses[2] - addresses[0])
         self.assertLessEqual(145, addresses[5] - addresses[2])
-        native = original.segments[23].data[0x41AD:0x4478]
+        native = original.segments[native_segment].data[native_entry:native_entry + size]
         instructions = list(decompile.engine().disasm(native, 0))
         calls = [i for i in instructions if i.mnemonic == "lcall"]
         references = [i for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")]
-        self.assertEqual((len(calls), len(references)), (41, 4))
+        self.assertEqual((len(calls), len(references)), (call_count, 4))
         excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
         excluded |= {j for i in references for j in range(i.address + 1, i.address + 3)}
-        self.assertEqual(len(excluded), 172)
+        self.assertEqual(len(excluded), call_count * 4 + 8)
         matches = []
         for function in functions:
-            if function.size == 715:
-                actual = segment.data[function.offset:function.offset + 715]
+            if function.size == size:
+                actual = segment.data[function.offset:function.offset + size]
                 if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded):
                     matches.append(function)
         self.assertEqual(len(matches), 1)
@@ -71,19 +80,34 @@ class OverviewFilesTest(unittest.TestCase):
         for instruction, address in zip((references[0], references[2]), (addresses[2], addresses[0]), strict=True):
             site = entry + instruction.address + 1
             self.assertEqual(int.from_bytes(segment.data[site:site + 2], "little"), address)
-        for instruction, text in zip((references[1], references[3]), (b"Uebermap.txt", b"Uebermap.dat"), strict=True):
+        for instruction, text in zip((references[1], references[3]), (stem + b".txt", stem + b".dat"), strict=True):
             offset = int.from_bytes(segment.data[entry + instruction.address + 1:entry + instruction.address + 3], "little")
             self.assertEqual(segment.data[offset:offset + len(text) + 1], bytes([len(text)]) + text)
             native_offset = instruction.operands[1].imm
-            self.assertEqual(original.segments[23].data[native_offset:native_offset + len(text) + 1], bytes([len(text)]) + text)
+            self.assertEqual(original.segments[native_segment].data[native_offset:native_offset + len(text) + 1], bytes([len(text)]) + text)
         bindings = {}
         for call in calls:
-            original_target = native_targets[(23, 0x41AD + call.address)]
+            original_target = native_targets[(native_segment, native_entry + call.address)]
             target = targets[(0, entry + call.address)]
             bindings.setdefault(original_target, target)
             self.assertEqual(bindings[original_target], target)
-        self.assertEqual(len(bindings), 13)
-        self.assertEqual(len(set(bindings.values())), 13)
+        self.assertEqual(len(bindings), provider_count)
+        self.assertEqual(len(set(bindings.values())), provider_count)
+        if unit == "BAUFEN":
+            for native_offset, length, mask_size in ((0xAA2, 58, 8), (0x95A, 32, 4)):
+                seg, offset = bindings[(33, native_offset)]
+                runtime = original.segments[33].data[native_offset:native_offset + length]
+                actual = image.segments[seg].data[offset:offset + length]
+                excluded = set()
+                for i in decompile.engine().disasm(runtime, 0):
+                    if i.mnemonic == "call":
+                        excluded.update(range(i.address + 1, i.address + i.size))
+                    elif i.disp == 0x4A04:
+                        excluded.update(range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size))
+                    elif i.mnemonic == "mov" and i.op_str == "ax, 0xadc":
+                        excluded.update(range(i.address + 1, i.address + 3))
+                self.assertEqual(len(excluded), mask_size)
+                self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual, runtime)) if j not in excluded))
         seg, offset = bindings[(32, 0x795)]
         native_convert = original.segments[32].data[0x795:0x7E6]
         actual_convert = image.segments[seg].data[offset:offset + 81]

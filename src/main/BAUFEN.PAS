@@ -154,7 +154,67 @@ end;
 
 { ADDRESS: MAIN 0x0003080f }
 procedure Proc3_080F;
+type
+  TPath144_3 = string[144];
+  TModeCaptions3 = array[9..20] of string[255];
+  PModeCaptions3 = ^TModeCaptions3;
+  TChoiceWords3 = array[9..20, 0..19, 0..3] of Integer;
+  PChoiceWords3 = ^TChoiceWords3;
+  THitWords3 = array[1..2, 0..31, 0..3] of Integer;
+  PHitWords3 = ^THitWords3;
+var
+  Mode: Byte;
+  I, J: Integer;
+  Caption, Hit, Field: ShortInt;
+  F: Text;
+  Line: string;
+  TextPath: TPath144_3 absolute MAP.AuktionTxt;
+  DataPath: TPath144_3 absolute MAP.G4DE2;
 begin
+  {$I-}
+  Assign(F, TextPath + 'Baumenu.txt');
+  Reset(F);
+  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  for I := 9 to 20 do
+  begin
+    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    PModeCaptions3(Obj.F1F5)^[I] := Line;
+  end;
+  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  for Caption := 0 to 9 do
+  begin
+    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    Obj.F1F1^[Caption] := Line;
+  end;
+  Close(F);
+  Assign(F, DataPath + 'Baumenu.dat');
+  Reset(F);
+  for Mode := 9 to 20 do
+  begin
+    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    Obj.F180^[Mode] := 0;
+    for I := 0 to 19 do
+    begin
+      for J := 0 to 3 do
+        Read(F, PChoiceWords3(Obj.F184)^[Mode, I, J]);
+      if PChoiceWords3(Obj.F184)^[Mode, I, 0] <> -1 then
+        Inc(Obj.F180^[Mode]);
+      ReadLn(F);
+    end;
+  end;
+  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  for I := 1 to 2 do
+    for Hit := 0 to 31 do
+    begin
+      if not Eof(F) then ReadLn(F, Line) else Halt(0);
+      for Field := 0 to 3 do
+      begin
+        PHitWords3(Obj.F1FA)^[I, Hit, Field] := StrToInt(Copy(Line, 1, 5));
+        Delete(Line, 1, 5);
+      end;
+    end;
+  Close(F);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00030e4d }

@@ -2225,10 +2225,8 @@ end;""",
         ),
         (
             'procedure Proc3_080F(var Obj: TBuildHit3);',
-            """procedure Proc3_080F;
-begin
-end;""",
-            'shape only: 329 instructions, 46 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            "procedure Proc3_080F;\ntype\n  TPath144_3 = string[144];\n  TModeCaptions3 = array[9..20] of string[255];\n  PModeCaptions3 = ^TModeCaptions3;\n  TChoiceWords3 = array[9..20, 0..19, 0..3] of Integer;\n  PChoiceWords3 = ^TChoiceWords3;\n  THitWords3 = array[1..2, 0..31, 0..3] of Integer;\n  PHitWords3 = ^THitWords3;\nvar\n  Mode: Byte;\n  I, J: Integer;\n  Caption, Hit, Field: ShortInt;\n  F: Text;\n  Line: string;\n  TextPath: TPath144_3 absolute MAP.AuktionTxt;\n  DataPath: TPath144_3 absolute MAP.G4DE2;\nbegin\n  {$I-}\n  Assign(F, TextPath + 'Baumenu.txt');\n  Reset(F);\n  if not Eof(F) then ReadLn(F, Line) else Halt(0);\n  for I := 9 to 20 do\n  begin\n    if not Eof(F) then ReadLn(F, Line) else Halt(0);\n    PModeCaptions3(Obj.F1F5)^[I] := Line;\n  end;\n  if not Eof(F) then ReadLn(F, Line) else Halt(0);\n  for Caption := 0 to 9 do\n  begin\n    if not Eof(F) then ReadLn(F, Line) else Halt(0);\n    Obj.F1F1^[Caption] := Line;\n  end;\n  Close(F);\n  Assign(F, DataPath + 'Baumenu.dat');\n  Reset(F);\n  for Mode := 9 to 20 do\n  begin\n    if not Eof(F) then ReadLn(F, Line) else Halt(0);\n    Obj.F180^[Mode] := 0;\n    for I := 0 to 19 do\n    begin\n      for J := 0 to 3 do\n        Read(F, PChoiceWords3(Obj.F184)^[Mode, I, J]);\n      if PChoiceWords3(Obj.F184)^[Mode, I, 0] <> -1 then\n        Inc(Obj.F180^[Mode]);\n      ReadLn(F);\n    end;\n  end;\n  if not Eof(F) then ReadLn(F, Line) else Halt(0);\n  for I := 1 to 2 do\n    for Hit := 0 to 31 do\n    begin\n      if not Eof(F) then ReadLn(F, Line) else Halt(0);\n      for Field := 0 to 3 do\n      begin\n        PHitWords3(Obj.F1FA)^[I, Hit, Field] := StrToInt(Copy(Line, 1, 5));\n        Delete(Line, 1, 5);\n      end;\n    end;\n  Close(F);\n  {$I+}\nend;",
+            'candidate: native 3:080F full 907-byte file loader; nine-byte local prefix with signed caption/hit/field slots and unsigned mode, 30Ah frame, twelve mode captions plus ten labels, twelve by20 choices and two by32 hit rectangles; native read/count/EOF behavior preserved, typed views fit measured allocations, no raw linked equality claim',
         ),
         (
             'procedure Proc3_0B9A(Tile, Bank: Word; X, Y: Integer);',
