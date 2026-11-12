@@ -6197,8 +6197,26 @@ end;""",
         ),
         (
             'procedure Proc8_0E03(P: Pointer);',
-            """procedure Proc8_0E03;
+            """procedure Proc8_0E03(P:Pointer);
+var Save:TMapAction8;
 begin
+ if PDateText8(P)^.Pad0[$18F]<>0 then begin
+  if Proc8_0D0F(PDateText8(P)^.Text) then begin
+   Screen.Cursor:=-11;
+   PPointer8(@@Save)^:=@Proc9_2BAE;
+   Save(PString8(@MAP.TileAnchorA[$2C])^+PDateText8(P)^.Text+'.map');
+   MAP.Pad6600[16]:=0;
+   PScrollVmt8(@PDate8(P)^.Scroll)^.SetImage(POuter8(P)^.F17C,@MAP.Pad6600[4]);
+   Proc8_1175(@PDate8(P)^);
+   PScrollVmt8(@PDate8(P)^.Scroll)^.Draw(POuter8(P)^.F17C);
+   Screen.Cursor:=0;
+  end else MessageDlg('Dateiname ung'#252'ltig',mtError,[mbOK],0);
+ end else begin
+  PDateText8(P)^.Pad0[$18F]:=1;
+  PScrollVmt8(@PDateText8(P)^.Pad0[$180])^.SetImage(POuter8(P)^.F17C,@MAP.Pad6600[4]);
+  PScrollVmt8(@PDateText8(P)^.Pad0[$180])^.Draw(POuter8(P)^.F17C);
+ end;
+ TImage(POuter8(P)^.F17C).Refresh;
 end;""",
             'shape only: 102 instructions, 14 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
@@ -21625,6 +21643,8 @@ def main() -> int:
             sibling.append("DataVal")
         if index == 8 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
+        if index == 8 and "Dialogs" not in sibling:
+            sibling.append("Dialogs")
         if index == 0 and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 665 rule, re-approved: ANIM reads DataVal's file-image cells

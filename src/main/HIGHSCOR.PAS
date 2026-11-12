@@ -291,7 +291,7 @@ type
 
 implementation
 
-uses DATEN, DATWIN, GFX, HAUS, SOUND, MAP, SEG24, DataVal, WinProcs;
+uses DATEN, DATWIN, GFX, HAUS, SOUND, MAP, SEG24, DataVal, WinProcs, Dialogs;
 
 procedure Far22C6(var A0);
 begin
@@ -467,8 +467,26 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00080e03 }
-procedure Proc8_0E03;
+procedure Proc8_0E03(P:Pointer);
+var Save:TMapAction8;
 begin
+ if PDateText8(P)^.Pad0[$18F]<>0 then begin
+  if Proc8_0D0F(PDateText8(P)^.Text) then begin
+   Screen.Cursor:=-11;
+   PPointer8(@@Save)^:=@Proc9_2BAE;
+   Save(PString8(@MAP.TileAnchorA[$2C])^+PDateText8(P)^.Text+'.map');
+   MAP.Pad6600[16]:=0;
+   PScrollVmt8(@PDate8(P)^.Scroll)^.SetImage(POuter8(P)^.F17C,@MAP.Pad6600[4]);
+   Proc8_1175(@PDate8(P)^);
+   PScrollVmt8(@PDate8(P)^.Scroll)^.Draw(POuter8(P)^.F17C);
+   Screen.Cursor:=0;
+  end else MessageDlg('Dateiname ung'#252'ltig',mtError,[mbOK],0);
+ end else begin
+  PDateText8(P)^.Pad0[$18F]:=1;
+  PScrollVmt8(@PDateText8(P)^.Pad0[$180])^.SetImage(POuter8(P)^.F17C,@MAP.Pad6600[4]);
+  PScrollVmt8(@PDateText8(P)^.Pad0[$180])^.Draw(POuter8(P)^.F17C);
+ end;
+ TImage(POuter8(P)^.F17C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00080f27 }
