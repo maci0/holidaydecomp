@@ -7352,7 +7352,109 @@ end;""",
         (
             'procedure Proc9_1B3E;',
             """procedure Proc9_1B3E;
+type
+  TQueueEntry9 = packed record
+    Pad0: array[0..$11] of Byte; Kind: Word; Text: string;
+    AX, AY, BX, BY: Word;
+  end;
+  TQueue9 = array[0..25] of TQueueEntry9;
+  PQueue9 = ^TQueue9;
+  TMediaName9 = packed record Image, Video, Sound: string[12]; end;
+  TMediaNames9 = array[0..89] of TMediaName9;
+  PMediaNames9 = ^TMediaNames9;
+  THandles9 = packed record Source, Dest, Back: Word; end;
+  TWords6670 = packed record Handle: Word; Value: LongInt; end;
+  TFarWords9 = packed record Offset, Selector: Word; end;
+var
+  TV: TFernseher absolute MAP.G6628;
+  Queue: PQueue9 absolute MAP.G663A;
+  Names: PMediaNames9 absolute MAP.G6630;
+  Ticks: LongInt absolute MAP.W6676;
+  Handles: THandles9 absolute MAP.Pad665C;
+  Words: TWords6670 absolute MAP.Pad6670;
+  Sprite: Graphics.TBitmap absolute MAP.G666C;
+  Mixer: TFarWords9 absolute MAP.L6338;
 begin
+  if MAP.B667D = 1 then
+  begin
+    if (WinProcs.GetTickCount - Ticks >= 3000) and (MAP.Pad667A[0] = 0) then
+      if Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein' then
+      begin
+        if MAP.B662D = 1 then
+        begin
+          SOUND.Proc20_2518;
+          SOUND.Proc20_24BC(Mixer.Selector, Mixer.Offset);
+          TV.MediaPlayer2.Play;
+        end;
+        MAP.Pad667A[0] := 1;
+        MAP.Pad667A[1] := 0;
+      end;
+    Handles.Back := TV.tvimage.Canvas.Handle;
+    Words.Handle := Sprite.Canvas.Handle;
+    if MAP.B662D = 1 then
+      if MAP.Pad667A[0] <> 0 then
+        if TV.MediaPlayer2.Position <> TV.MediaPlayer2.Length then
+        begin
+          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, Random(5) * $28, 0, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
+          if Random($14) = 1 then
+            WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, (Random(3) + 1) * $28, $10, $00CC0020);
+          TV.tvimage.Refresh;
+        end
+        else
+        begin
+          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
+          TV.tvimage.Refresh;
+        end
+      else
+      begin
+        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);
+        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
+        TV.tvimage.Refresh;
+      end
+    else
+    begin
+      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
+      TV.tvimage.Refresh;
+    end;
+    if MAP.B662D = 1 then
+    begin
+      if TV.MediaPlayer2.Position = TV.MediaPlayer2.Length then
+      begin
+        if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then
+        begin
+          if Words.Value = 0 then
+            Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);
+          if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
+            if (TV.MediaPlayer1.Position = TV.MediaPlayer1.Length) and (MAP.B662C = 1) then
+            begin
+              Proc9_034F;
+              Proc9_077A;
+            end;
+        end
+        else
+          Proc9_077A;
+      end;
+    end
+    else if WinProcs.GetTickCount - Ticks >= 6000 then
+    begin
+      if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then
+      begin
+        if Words.Value = 0 then
+          Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);
+        if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
+          if (TV.MediaPlayer1.Position = TV.MediaPlayer1.Length) and (MAP.B662C = 1) then
+          begin
+            Proc9_034F;
+            Proc9_077A;
+          end;
+      end
+      else
+        Proc9_077A;
+    end;
+  end;
 end;""",
             'shape only: 381 instructions, 44 call(s), absolute address means it is not expressible',
         ),

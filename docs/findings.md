@@ -1393,3 +1393,20 @@ The isolated probe is 402 bytes/135 instructions with 135/135 instruction
 shapes, a 29-byte raw prefix and no exact occurrence. Full project build,
 NE comparison and state-restoration/order regression pass. Initialized
 paths, linked root placement and live media execution remain unverified.
+
+## 2026-11-13: television media timer at 9:1b3e
+
+Recovered the pending-event gate, signed elapsed-time thresholds (3000 and
+6000 ms), sound start flags, nine native sprite-copy sites, random frames
+and video completion/close paths. The name allocation has 90 rows of 39
+bytes: three string[12] fields at +0, +$d and +$1a. The first sound test uses
++$1a; both video tests and startup calls use +$d. Each compares the native
+CS short-string literal 'kein'. The SDK status getters at 25:2fd7 and
+25:2ea9 request MCI status items 2 (Position) and 1 (Length), respectively.
+Sound 20:24bc ignores its two formal Words but cleans four bytes; forwarding
+the original $633a/$6338 words preserves that ABI without inventing meanings.
+
+The isolated probe measures 1107 bytes/381 instructions with all 381 shapes
+agreeing, five-byte raw prefix and no exact occurrence. Full project build,
+NE comparison and deadline/field/completion regressions pass. Live playback,
+initialized data and raw linked operand identity remain unverified.

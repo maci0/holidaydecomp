@@ -13,6 +13,19 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_media_timer_preserves_deadlines_and_video_sound_fields(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d == 'procedure Proc9_1B3E;')
+        self.assertIn('Image, Video, Sound: string[12]', body)
+        self.assertIn('WinProcs.GetTickCount - Ticks >= 3000', body)
+        self.assertIn('WinProcs.GetTickCount - Ticks >= 6000', body)
+        self.assertEqual(body.count(".Video <> 'kein'"), 2)
+        self.assertEqual(body.count(".Sound <> 'kein'"), 1)
+        self.assertEqual(body.count('WinProcs.BitBlt('), 9)
+        self.assertEqual(body.count('Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);'), 2)
+        self.assertEqual(body.count('(Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1)'), 2)
+        self.assertEqual(body.count('(TV.MediaPlayer1.Position = TV.MediaPlayer1.Length) and (MAP.B662C = 1)'), 2)
+
     def test_house_video_start_restores_timer_and_enabled_state(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_01BD('))
