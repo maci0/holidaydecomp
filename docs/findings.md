@@ -797,3 +797,18 @@ control emits 84 bytes/26 instructions, shape F1 1.00, 6-byte raw prefix and
 zero raw matches; all 76 non-global-address bytes agree. Whole build and ten
 focused tests pass, including native width/storage binding checks. Raw layout,
 initial data correctness and complete game execution remain unverified.
+
+### SEG15 construction-transfer argument widths
+
+`15:$1D21` reads two Word coordinate arguments at BP+$12/+$10, three Bytes
+at BP+$E/+$C/+$A, and a signed LongInt at BP+6/+8, then `retf 14`.
+Native callers `5:$3CE7..$3CFD` and `21:$16A6..$16D8` push exactly those
+seven words, with the three one-byte loads remaining Byte arguments.
+A separate typed DCC witness reproduces every formal offset/width and cleanup.
+Integer coordinates preserve the observed Word ABI; these pushes alone do
+not uniquely prove signedness. Amount's negation proves signed arithmetic.
+
+The header now names X/Y, Kind/Actor/Code and Amount. There are no existing
+reconstructed callers using the old seven-Word declaration. The body is still
+a stub and earns no match. Whole build and ten focused contract tests pass.
+This independently confirms the other lane's prototype hint.

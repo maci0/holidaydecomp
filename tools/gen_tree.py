@@ -12195,7 +12195,7 @@ end;""",
             'shape only: 164 instructions, 8 call(s), absolute address means it is not expressible, pops 5 word(s), near',
         ),
         (
-            'procedure Proc15_1D21(A0, A1, A2, A3, A4, A5, A6: Word);',
+            'procedure Proc15_1D21(X, Y: Integer; Kind, Actor, Code: Byte; Amount: LongInt);',
             """procedure Proc15_1D21;
 begin
 end;""",

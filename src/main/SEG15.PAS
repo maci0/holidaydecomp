@@ -29,7 +29,7 @@ procedure Proc15_1684(A0, A1, A2: Byte);
 procedure Proc15_169A(A0, A1: Word);
 procedure Proc15_17A0(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);
 function Proc15_1995(A0, A1: SmallInt): Pointer;
-procedure Proc15_1D21(A0, A1, A2, A3, A4, A5, A6: Word);
+procedure Proc15_1D21(X, Y: Integer; Kind, Actor, Code: Byte; Amount: LongInt);
 procedure Proc15_203D(A0, A1: Word);
 procedure Proc15_2396(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc15_280B(A0: Pointer; A1: Byte);
