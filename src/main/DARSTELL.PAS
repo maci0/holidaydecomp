@@ -395,6 +395,17 @@ end;
 { ADDRESS: MAIN 0x000a2df8 }
 procedure Proc10_2DF8;
 begin
+  FreeMem(G667E, 76);
+  FreeMem(G6682, 160);
+  FreeMem(G6686, 180);
+  FreeMem(G668A, 16);
+  FreeMem(G668E, 16);
+  FreeMem(G6692, 320);
+  FreeMem(G6696, 432);
+  FreeMem(G669A, 320);
+  FreeMem(G669E, 432);
+  FreeMem(G66C2, 792);
+  FreeMem(G66C6, 576);
 end;
 
 { ADDRESS: MAIN 0x000a2eaa }

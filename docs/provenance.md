@@ -188,3 +188,7 @@ Recovered ABRECHNE 1AEA (97 bytes with traced predecessor-call placement differe
 ## 2026-11-13 - recover board-copy contracts and accounting input
 
 Recovered ABRECHNE 15DD/16BE as 268-byte candidates versus native 225 while preserving all native used locals, with the complete 43-byte return-view/capture/reload gaps checked explicitly. Recovered MENU 3195 (88 bytes) and ABRECHNE 55EE (494 bytes, frame 514), including full filename content, table extents, line handling and all global operands. Strengthened anchor checks to require complete DS-field sets; all 43 lane tests passed against retained binaries after verifying unchanged compiler inputs. Broad checks reproduce the same seven native baseline failures plus intentional status freshness, with metadata and form snapshots current. No raw linked equality or new byte verdict was assigned.
+
+## 2026-11-13 - recover menu adjustment and rendering table lifetime
+
+Recovered MENU 0235 as a 165-byte candidate versus native135 with the full30-byte callback/capture/branch gap explicitly checked. Recovered DARSTELL 2D4C/2DF8 (172/178 bytes) with all eleven allocation roots, native sizes and release order verified. Complete retained-source probes and generated calling conventions pass; whole builds succeed. No raw linked equality or new byte verdict is claimed.

@@ -1141,3 +1141,15 @@ and twelve direct far-call operands. Every root's low/high word is
 checked relative to G667E; sizes, call order and far exposure remain
 literal. Both contexts and the interface test pass. Locked whole build
 succeeds with the expected NE mismatch. No raw linked match is claimed.
+
+## 2026-11-13: rendering table release at 10:2DF8
+
+Recovered the eleven matching FreeMem calls, preserving native release
+order (nine small tables, then the two large tables), pointer values,
+and all allocation sizes. No pointer is cleared after release, as in
+the reference. System 019C's pointer/size contract was reviewed directly.
+Complete 178-byte probes agree outside 22 DS operands and eleven direct
+far-call operands; every pointer half is independently anchored to
+G667E. Both contexts and the generated-interface check pass. Locked
+whole build succeeds with the expected NE mismatch; no raw match or
+managed verdict is claimed.

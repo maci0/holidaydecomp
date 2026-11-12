@@ -8356,8 +8356,19 @@ end;""",
             'procedure Proc10_2DF8;',
             """procedure Proc10_2DF8;
 begin
+  FreeMem(G667E, 76);
+  FreeMem(G6682, 160);
+  FreeMem(G6686, 180);
+  FreeMem(G668A, 16);
+  FreeMem(G668E, 16);
+  FreeMem(G6692, 320);
+  FreeMem(G6696, 432);
+  FreeMem(G669A, 320);
+  FreeMem(G669E, 432);
+  FreeMem(G66C2, 792);
+  FreeMem(G66C6, 576);
 end;""",
-            'shape only: 48 instructions, 11 call(s), absolute address means it is not expressible',
+            'native 10:2df8: release eleven canonical MAP pointer roots at native extents and native order; System0182/019c allocation/free contracts reviewed; complete178-byte native-derived probe agrees outside22 DS operands and11 direct far calls; all22 cells checked relativeG667e; block extents, call order and generated far exposure literal',
         ),
         (
             'procedure Proc10_2EAA(A0, A1: Word);',
