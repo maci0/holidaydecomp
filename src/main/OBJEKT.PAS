@@ -150,7 +150,21 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00130357 }
 function Proc19_0357(A0, A1: Word): Byte;
+type
+  TDirectionView19 = packed record
+    Prefix: array[0..$5F] of Byte;
+    Steps: array[0..7, 0..1] of Integer;
+  end;
+var
+  X, Y: Integer;
+  Directions: TDirectionView19 absolute DataVal.Data3600;
 begin
+  Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];
+  X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
+  if Proc19_01C0(X, Y, A1) then
+    Proc19_0357 := 1
+  else
+    Proc19_0357 := 0;
 end;
 {$F+}
 

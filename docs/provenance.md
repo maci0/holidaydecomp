@@ -276,3 +276,14 @@ close binding. No new EXACT/RELOC verdict or runtime claim was stored.
 Final check after the file loaders: 140 tests in 32.156s, eight identical
 baseline failure identities, one skip; Ruff and documentation checks pass.
 The recorded failure receipt is `.scratch/check-after-files.log`.
+
+## 2026-11-13: expanded logical data and first unblocked rows
+
+Integrated authorized G04 loader/call-chain commits as da2ca28/ef94959.
+Findings conflicts retain both append histories; the code conflict uses
+G04. Logical segment and internal-call tests pass; generated DataVal has
+19074 logical initialized bytes. Read G03 ANIM/generator references before
+reusing non-owning views over the existing DataVal chunks. Recovered
+BAUFEN 3904 (62/74 non-binding bytes), 394e (68/76) and OBJEKT 0357
+(80/92), each with full build and complete-body/operand regression. No
+second initialized storage owner, raw equality verdict or runtime claim.

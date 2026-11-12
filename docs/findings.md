@@ -2636,3 +2636,25 @@ passes. Independent shape receipt: `.scratch/394e-recovery-byte-match.log`.
 Other receipts: `.scratch/394e-recovery-build.log`,
 `.scratch/394e-recovery-test.log`. No raw linked or runtime verdict is
 claimed. This supersedes the earlier 394e logical-owner blocker.
+
+## Near object direction predicate, 2026-11-13
+
+**Reproduced:** native `19:0x0357`, 92 bytes, uses a direction Word and
+slot Word, two Integer coordinate locals and a byte result. It adds the
+eight signed direction pairs at 3660 to the slot coordinates and returns
+one/zero from the existing 01c0 gate. A non-owning packed view references
+DataVal.Data3600 +60, following G03 chunk-based aliases without a second
+initialized owner. Explicit Integer coordinate views prevent Word/Integer
+promotion to LongInt and retain the native wrapping 16-bit additions.
+The generator-required comma-near marker preserves near ret4 and bp4/bp6
+argument slots; it remains private to OBJEKT.
+
+All 80 bytes outside twelve call/data bytes agree. The regression binds
+all four global/table operands through an independent probe, compares
+all 512 existing initialized bytes to the logical reference, checks the
+native gate identity and the compiled fixture gate contract. The fixture
+gate validates only that established signature, not its runtime behavior.
+Full build and native regression (1.123s) pass; prior object regressions
+and independent shape receipts are `.scratch/0357-recovery-prior-test.log`
+and `.scratch/0357-recovery-byte-match.log`. No raw linked equality or
+runtime placement verdict is claimed. This supersedes the 0357 blocker.

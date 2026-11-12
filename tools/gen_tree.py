@@ -13310,10 +13310,8 @@ end;""",
         ),
         (
             'function Proc19_0357(A0, A1: Word): Byte;',
-            """function Proc19_0357(A0, A1: Word): Byte;
-begin
-end;""",
-            'shape only: 29 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+            'function Proc19_0357(A0, A1: Word): Byte;\ntype\n  TDirectionView19 = packed record\n    Prefix: array[0..$5F] of Byte;\n    Steps: array[0..7, 0..1] of Integer;\n  end;\nvar\n  X, Y: Integer;\n  Directions: TDirectionView19 absolute DataVal.Data3600;\nbegin\n  Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];\n  X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];\n  if Proc19_01C0(X, Y, A1) then\n    Proc19_0357 := 1\n  else\n    Proc19_0357 := 0;\nend;',
+            'candidate: native19:0357complete92 bytes; direction Word and slot Word, byte result, two Integer locals and implicit result slot, eight signed direction pairs through non-owning Data3600+60 matching G03 chunk referencing; native gate01C0; no new owner, near',
         ),
         (
             'procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);',
