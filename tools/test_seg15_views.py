@@ -83,3 +83,21 @@ class Seg15ViewTest(unittest.TestCase):
                 self.assertEqual(slots, expected)
                 self.assertEqual(body[-1].mnemonic, "retf")
                 self.assertEqual(body[-1].operands[0].imm, cleanup)
+
+    @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "local reference required")
+    def test_balance_uses_code_typed_existing_data_cells(self):
+        import decompile
+        native = decompile.Image(ROOT / "original/holiday.exe")
+        mode = next(decompile.engine().disasm(native.segments[15].at(0x0195, 5), 0x0195))
+        count = next(decompile.engine().disasm(native.segments[15].at(0x01A5, 4), 0x01A5))
+        for instruction, address in ((mode, 0x70), (count, 0x1479)):
+            self.assertEqual(instruction.disp, address)
+            self.assertEqual(instruction.operands[-1 if address == 0x1479 else 0].size, 1)
+        source = (ROOT / "src/main/SEG15.PAS").read_text()
+        start = source.index("function Proc15_0191(Actor: Byte): LongInt;", source.index("\nimplementation\n"))
+        body = source[start:source.index("\nend;", start)]
+        self.assertIn("DataVal.Pair0070[0]", body)
+        self.assertIn("DataVal.Data1400[$79]", body)
+        self.assertIn("array[1..8] of LongInt absolute MAP.Pad6F30", body)
+        balance = next(decompile.engine().disasm(native.segments[15].at(0x01B5, 4), 0x01B5))
+        self.assertEqual(0x6F30 - 4, balance.disp)

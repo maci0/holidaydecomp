@@ -779,3 +779,21 @@ The complete far control emits 34 bytes/13 instructions, shape F1 1.00,
 5-byte raw prefix and zero raw matches. All 22 non-call/global-address bytes
 agree. Whole build and nine focused tests pass. The refresh callee remains
 a stub, so neither complete behavior nor raw equality is claimed.
+
+### SEG15 balance guard uses existing code-typed data cells
+
+`15:$0191` reads Byte `$70` and Byte `$1479`, returning the actor's signed
+balance only in normal mode for an actor from 1 through the count. The
+fallback is LongInt 100000000. The Byte loads and the startup Byte store at
+`0:$1F14` establish widths independently of segment-34 contents. Existing
+DataVal.Pair0070[0] and DataVal.Data1400[$79] supply these storage views;
+no new global is allocated. Their current initial contents are not evidence:
+DataVal is still generated from the encoded iterated segment pending its
+owner's loader fix. This change makes no assertion about those initial values.
+
+The balances use a 1..8 LongInt view over existing MAP.Pad6F30; the native
+indexed displacement is `$6F2C`, so actor one addresses `$6F30`. The complete
+control emits 84 bytes/26 instructions, shape F1 1.00, 6-byte raw prefix and
+zero raw matches; all 76 non-global-address bytes agree. Whole build and ten
+focused tests pass, including native width/storage binding checks. Raw layout,
+initial data correctness and complete game execution remain unverified.

@@ -14,7 +14,7 @@ procedure Forward15(A, B, C: Byte);
 procedure Proc15_0002(A0: Word);
 function Proc15_014C(A0: Byte): LongInt;
 procedure Proc15_0172(A0: LongInt; A1: Byte);
-function Proc15_0191(A0: Byte): LongInt;
+function Proc15_0191(Actor: Byte): LongInt;
 procedure Proc15_01E7(Amount: LongInt; Actor: Byte);
 procedure Proc15_0466(Amount: LongInt; Actor: Byte);
 function Proc15_057A(A0: Byte): LongInt;
@@ -42,7 +42,8 @@ procedure Stub124E(A, B, C: Byte);
 
 implementation
 
-uses DATEN, BAUFEN, GFX, DARSTELL, SCHLUSS, GELD, MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP;
+uses DATEN, BAUFEN, GFX, DARSTELL, SCHLUSS, GELD, MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
+  DataVal;
 
 procedure Forward15(A, B, C: Byte);
 begin
@@ -81,8 +82,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f0191 }
-function Proc15_0191(A0: Byte): LongInt;
+function Proc15_0191(Actor: Byte): LongInt;
+var
+  Balances: array[1..8] of LongInt absolute MAP.Pad6F30;
 begin
+  if DataVal.Pair0070[0] = 0 then
+  begin
+    if (Actor >= 1) and (Actor <= DataVal.Data1400[$79]) then
+      Proc15_0191 := Balances[Actor]
+    else
+      Proc15_0191 := 100000000;
+  end
+  else
+    Proc15_0191 := 100000000;
 end;
 
 { ADDRESS: MAIN 0x000f01e7 }

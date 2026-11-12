@@ -11834,11 +11834,22 @@ end;""",
             'candidate: writes the LongInt argument at +8/+A to the Byte-indexed $6F8C table; view reuses MAP.Pad6F30',
         ),
         (
-            'function Proc15_0191(A0: Byte): LongInt;',
-            """function Proc15_0191(A0: Byte): LongInt;
+            'function Proc15_0191(Actor: Byte): LongInt;',
+            """function Proc15_0191(Actor: Byte): LongInt;
+var
+  Balances: array[1..8] of LongInt absolute MAP.Pad6F30;
 begin
+  if DataVal.Pair0070[0] = 0 then
+  begin
+    if (Actor >= 1) and (Actor <= DataVal.Data1400[$79]) then
+      Proc15_0191 := Balances[Actor]
+    else
+      Proc15_0191 := 100000000;
+  end
+  else
+    Proc15_0191 := 100000000;
 end;""",
-            'hand-written: retyped from the callee decode and the byte_match probe .scratch/seg1315-retype.pas for seg21s 2D5A staging: enter 4 with the LongInt Result held at [bp-4]/[bp-2], written from ax:dx on one path and from the split immediates $5f5 and $e100 on the other two, then read back into ax:dx before retf 2, which is what makes it a function and not a procedure; the single parameter is read only as a byte (cmp byte ptr [bp+6], 1 and mov al, byte ptr [bp+6], never a word read), so Byte, and seg21s site pushes it with mov al / push ax; body stays empty, the DGROUP byte at 0x70 keeps the row blocked. shape only: 26 instructions, 0 call(s)',
+            'candidate: guarded signed balance lookup with native 100000000 fallback; Byte cells at $70/$1479 are typed by code, and existing DataVal contents remain unverified',
         ),
         (
             'procedure Proc15_01E7(Amount: LongInt; Actor: Byte);',
@@ -21478,6 +21489,8 @@ def main() -> int:
             sibling.extend(["MAP", "DataVal"])
         for target in targets:
             sibling.extend(by_segment.get(target, ()))
+        if index == 15 and "DataVal" not in sibling:
+            sibling.append("DataVal")
         # Round 786: DATWIN (index 4) reads DataVal's file-image cells -
         # Pair006E[1], Pred7c and Pair007E in 4:0x2e09 and its nested 2d31,
         # G0096/G009A/G009E in 4:0x1e9b (round 665/770/780/781 class,
