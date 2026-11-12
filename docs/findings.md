@@ -2358,3 +2358,28 @@ native 6532 and 5fbe in the handler, and native 6532 in its real close
 helper. The direct call still resolves to that helper. This finding
 changes neither the test nor its historical failure accounting.
 Receipt: `.scratch/keyboard-baseline-diagnosis.txt`.
+
+## Build-menu choice insertion needs the logical mode-map owner, 2026-11-13
+
+**Blocked by separately owned initialized backing:** native `3:0x23f8`,
+705 bytes, has no callees. Its first native loads establish a byte object
+ID, a 20-byte record from the 127-record 7372 bank, its word field +0a,
+and a signed word lookup at logical DGROUP ea. That twelve-word map is
+9,10,11,12,13,14,15,-1,17,18,19,20 (logical ea..101); the same encoded
+segment offsets contain string/record bytes. Current DataVal generation
+therefore supplies no correct logical owner for this view. This is an
+initializer-integration dependency, not an unknown parameter signature.
+
+The complete body establishes `(ID: Byte; var Obj: TBuildHit3)`, a
+single Integer local and far retf6. It appends only below twenty choices,
+stores the ID in column zero, gives IDs 113/117/88/92/96/100/104 three
+consecutive variants, otherwise uses definition +2 from the allocated
+127-by-16 bank as alternate/ID/alternate when different from the ID,
+or three -1 values when identical. It increments F180[Mode] and
+F1C6[Mode]. All choice addresses use the proven twelve-by-twenty-by-four
+word allocation. No helper signature remains to discover (zero calls).
+
+Resume after the separately owned DataVal generator consumes expanded
+NE data and owns logical ea..101; do not duplicate the table or alias
+unrelated encoded bytes. No candidate body or match verdict was added.
+Receipts: `.scratch/3-23F8.asm`, `.scratch/remaining-binding-audit.txt`.
