@@ -109,6 +109,8 @@ type
   TRow8 = string;
   TGrid8 = array[0..3] of TRow8;
   PGrid8 = ^TGrid8;
+  TFileRows8 = array[0..15] of string;
+  PFileRows8 = ^TFileRows8;
   TRecLad8 = packed record
     Pad: array[0..281] of Byte;
   end;
@@ -182,7 +184,7 @@ procedure Proc8_23D6(A0, A1: Word);
 procedure Proc8_24A8(A0, A1: Word);
 procedure Proc8_2517(P: Pointer);
 procedure Proc8_2579(A0, A1: Word);
-procedure Proc8_284C(A0, A1: Word);
+procedure Proc8_284C(P: Pointer);
 procedure Proc8_2BF0(A0, A1: Word);
 procedure Proc8_310A(P: PBlk8);
 procedure Proc8_315C(A0, A1: Word);
@@ -716,8 +718,50 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0008284c }
-procedure Proc8_284C;
+procedure Proc8_284C(P: Pointer);
+var
+  F: Text;
+  S: string;
+  IoStatus: Integer;
 begin
+  {$I-}
+  Assign(F, PString8(@MAP.AuktionTxt)^ + 'highscor.txt');
+  Reset(F);
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[0] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[1] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[2] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[3] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[4] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[5] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[6] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[7] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[8] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[9] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[10] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[11] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[12] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[13] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[14] := S;
+  ReadLn(F, S);
+  PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[15] := S;
+  IoStatus := IOResult;
+  Close(F);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00082bf0 }

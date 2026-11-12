@@ -211,3 +211,9 @@ Recovered the 140-byte routine: Assign with the existing logical-4E74 prefix vie
 Recovered ten row updates in the signed selected category: zero LongInt then empty strings at 00, 15 and 2E, save through 2517, then forward to the existing 1D49 renderer. Clearing only each string's length preserves unused tails, matching the native writes. The renderer's own receiver reads and retf 4 were checked; its body remains unrecovered, so this does not establish the complete visible refresh.
 
 The bounded probe `.scratch/1ca7.pas` measures 55/55 shapes and 158 bytes with tools/byte_match.py. The actual-source root `.scratch/source-score-clear-guard/PROBE.EXE` checks all 130 non-operand bytes, including every signed index, stride, field displacement, loop edge and zero-width store. Main-tree build and 49 focused tests pass. Global/call placement and the rendering dependency remain open; no exact verdict is assigned.
+
+### Sixteen highscore text rows, 8:0x284C
+
+Recovered all sixteen explicit ReadLn/string assignments into the 1000-hex-byte heap buffer, preserving native order, temporary strings and the IOResult read before Close. The filename `highscor.txt` comes from code bytes, while the prefix is only a view over existing logical-4E74 storage. Text, string, Integer status and the implicit concatenation temporary reproduce the native 302-hex frame. The receiver is unused and retains four-byte cleanup. The already-read runtime entries establish the pending Text pointer across the ReadString/ReadLn pair.
+
+The bounded control `.scratch/284c.pas` measures 315/315 instruction shapes and 856 bytes. The actual-source root `.scratch/source-score-text-guard/PROBE.EXE` verifies all 604 non-operand bytes and the full length-prefixed filename. Main-tree build and 49 focused tests pass. Original prefix contents, native DATA placement, runtime file I/O and whole-image identity remain unverified.
