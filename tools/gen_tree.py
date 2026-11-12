@@ -5549,8 +5549,96 @@ end;""",
         ),
         (
             'procedure Proc7_1899(var A0: TObj7);',
-            """procedure Proc7_1899;
+            """procedure Proc7_1899(var A0: TObj7);
+type
+  TDescriptor7 = packed record
+    Pad0: array[0..$17F] of Byte;
+    B180: Byte;
+    Pad181: array[0..31] of Byte;
+    Kind, Owner, Tile: Byte;
+    Mode: ShortInt;
+    B1A5, B1A6: Byte;
+    L1A7, L1AB: LongInt;
+    W1AF: Integer;
+    B1B1: Byte;
+    Ref1B2, Ref1B6, Ref1BA: Pointer;
+    Pad1BE: array[0..35] of Byte;
+    X, Y: Integer;
+  end;
+  TRule7 = packed record
+    Pad0: array[0..9] of Byte;
+    W0A: Word;
+    PadC: array[0..7] of Byte;
+  end;
+  TRules7 = array[0..0] of TRule7;
+  PRules7 = ^TRules7;
+  TModeBytes7 = array[0..0] of ShortInt;
+  PModeBytes7 = ^TModeBytes7;
+var
+  View: TDescriptor7 absolute A0;
 begin
+  if Proc6_1FC2(View.Y, View.X) then
+  begin
+    if (View.B180 <> 0) and (Proc6_1E62(View.X, View.Y) <> 0) then
+    begin
+      { shortcut: capture native AX:DX results until shared getter declarations return pointers. }
+      Proc13_2591(Proc6_1E62(View.X, View.Y));
+      asm
+        les di, A0
+        mov word ptr es:[di+$1BA], ax
+        mov word ptr es:[di+$1BC], dx
+      end;
+      View.Mode := 14;
+    end
+    else
+    begin
+      View.Kind := MapTileMid^[View.X, View.Y];
+      View.Tile := MapTileA^[View.X, View.Y];
+      View.Owner := Proc6_1FDB(View.X, View.Y);
+      if View.Kind in Set1378 then
+      begin
+        if ((View.Tile >= 10) and (View.Tile <= 58)) or
+          ((View.Tile >= 95) and (View.Tile <= 100)) then
+          View.Mode := 11
+        else
+          View.Mode := 12;
+      end
+      else
+      begin
+        { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }
+        View.Mode := PModeBytes7(@DataVal.Data1600[$17D])^[PRules7(G7372)^[View.Kind].W0A];
+        if View.Kind <> $1F then
+        begin
+          { shortcut: split output addresses until the shared descriptor declaration groups far references. }
+          Proc15_17A0(View.Y, View.X,
+            Seg(View.B1A6), Ofs(View.B1A6), Seg(View.L1A7), Ofs(View.L1A7),
+            Seg(View.L1AB), Ofs(View.L1AB), Seg(View.W1AF), Ofs(View.W1AF),
+            Seg(View.B1A5), Ofs(View.B1A5), Seg(View.B1B1), Ofs(View.B1B1));
+          Proc15_169A(View.Y, View.X);
+          asm
+            les di, A0
+            mov word ptr es:[di+$1B6], ax
+            mov word ptr es:[di+$1B8], dx
+          end;
+        end
+        else
+        begin
+          Proc15_1995(View.Y, View.X);
+          asm
+            les di, A0
+            mov word ptr es:[di+$1B2], ax
+            mov word ptr es:[di+$1B4], dx
+          end;
+        end;
+      end;
+    end;
+  end
+  else
+  begin
+    View.Mode := 12;
+    View.Tile := 2;
+    View.Owner := 0;
+  end;
 end;""",
             'shape only: 133 instructions, 9 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
@@ -21514,7 +21602,7 @@ def main() -> int:
             sibling.append("WinProcs")
         if index == 20 and "MAP" not in sibling:
             sibling.append("MAP")
-        if index in (20, 21) and "DataVal" not in sibling:
+        if index in (7, 20, 21) and "DataVal" not in sibling:
             sibling.append("DataVal")
         if index == 22 and "OBJEKT" not in sibling:
             sibling.append("OBJEKT")

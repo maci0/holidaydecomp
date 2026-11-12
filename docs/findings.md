@@ -934,3 +934,35 @@ pointers and four calls, then resolves the final call to all 58 raw native
 MaxLong bytes at 6:0F19. Whole build succeeds and differs; all 55 focused/native
 checks pass. Next: recover header/footer rendering and descriptor selection.
 No linked or stored EXACT verdict is claimed.
+
+## 2026-11-13: infobox descriptor selection 7:1899
+
+**Behavioral recovery with measured bridge gap:** native 7:0x1899, 476
+bytes, same reference hash/profile. A packed absolute view names the existing
+receiver's flag +180, kind/owner/tile/mode +1A1..+1A4, descriptor outputs
++1A5..+1B1, three pointer results +1B2/+1B6/+1BA and coordinates +1E2/+1E4.
+The minimum view spans 486 existing bytes; it allocates nothing. Bounded
+coordinates either select a 13:2591 record in mode 14, classify map/tile data,
+or populate descriptor outputs and select 15:169A/1995 records. Invalid
+coordinates retain native mode 12, tile 2 and owner 0.
+
+The complete shared callees were inspected: 13:2591 (108 bytes), 15:169A
+(262) and 15:1995 (209) return AX:DX pointers, while their current declarations
+discard results. Three short inline register-to-field bridges preserve those
+actual calls without new functions, pointer literals or storage. This also
+preserves 169A's uninitialized result on its unmatched paths instead of
+inventing nil. The 501-byte 15:17A0 has two coordinate words plus six far output
+references, retf 28; a direct 14-Word adapter preserves its existing shared
+ABI. Shortcut comments identify the eventual declaration fixes. No other
+unit is edited. DataVal imports expose the intended logical Set1378/177D
+views, with no claim about currently encoded initialized contents.
+
+`.scratch/1899-probe` measures 479 bytes, 134 versus 133 instructions,
+F1 0.9513, no raw occurrence. `.scratch/check1899.py` removes exactly one
+redundant receiver LES and commutes six PUSH ES/ADD DI pairs whose operands
+are independent and whose final flags/stack are identical. All 133 remaining
+instructions and branch targets agree, including every field width and the
+three returned-pointer stores. The three-byte growth is the receiver reload;
+commutations change bytes but not size. Whole build succeeds and differs;
+all 55 focused/native checks pass. Next: recover group captions and correct
+shared signatures at integration; no linked or stored EXACT claim.
