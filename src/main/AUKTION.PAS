@@ -1180,7 +1180,52 @@ end;
 
 { ADDRESS: MAIN 0x00051e23 }
 procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+A: TAuctionState5 absolute MAP.Pad653E;
+R: TR7352 absolute MAP.Pad734E;
 begin
+if TAuktionsform(A.Form).Timer1.Enabled then Exit;
+if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
+ if Proc5_01D4(X,Y,3) then begin
+ A.B6599 := 3;
+A.B6580 := Graphics.TBitmap.Create;
+A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
+A.H658E := A.B6580.Canvas.Handle;
+A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
+A.B6580.Free;
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, A.Texts^[0]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[11]);
+TAuktionsform(A.Form).knopfimage.Refresh;
+end;
+end else if Proc5_01D4(X,Y,3) then begin
+if A.Amounts[0] div 20 + A.Amounts[0] <= A.Amounts[1] then begin
+ A.B6599 := 3;
+A.B6580 := Graphics.TBitmap.Create;
+A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
+A.H658E := A.B6580.Canvas.Handle;
+A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
+A.B6580.Free;
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +
+  R.Currency^);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[2]);
+TAuktionsform(A.Form).knopfimage.Refresh;
+end else GFX.Proc6_232D(14);
+end;
+if Proc5_01D4(X,Y,4) then begin
+ A.B6599 := 4;
+A.B6580 := Graphics.TBitmap.Create;
+A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
+A.H658E := A.B6580.Canvas.Handle;
+A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H658A, Tables.R1654[4].Left, Tables.R1654[4].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
+A.B6580.Free;
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 35, 100, 0, 1, A.Texts^[0]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 46, 100, 0, 1, A.Texts^[1]);
+TAuktionsform(A.Form).knopfimage.Refresh;
+Proc5_0C82;
+end;
 end;
 
 { ADDRESS: MAIN 0x00052208 }
