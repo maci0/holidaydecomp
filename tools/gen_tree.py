@@ -6161,9 +6161,28 @@ end;""",
             'shape only: 88 instructions, 7 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc8_05A4(A0, A1, A2: Word);',
-            """procedure Proc8_05A4;
+            'procedure Proc8_05A4(I: ShortInt; P: POuter8);',
+            """procedure Proc8_05A4(I:ShortInt; P:POuter8);
+var SourceDC,DestDC:Word;
 begin
+ DestDC:=TImage(P^.F17C).Canvas.Handle;
+ case I of
+  1:SourceDC:=TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  8,10,13,15,19,17:SourceDC:=TBitmap(MAP.ShutdownObjects[3]).Canvas.Handle;
+ end;
+ WinProcs.BitBlt(DestDC,PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F04-PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00+1,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F06-PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02+1,
+  SourceDC,0,0,$00CC0020);
+ case I of
+  8:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+  10:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+  13:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+  15:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+  19:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+  17:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+ end;
 end;""",
             'shape only: 171 instructions, 13 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
         ),
