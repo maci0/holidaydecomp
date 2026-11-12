@@ -25,6 +25,22 @@ var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
                      (ROOT / 'bin/main/HOLIDAY.EXE').is_file(),
                      'local reference and rebuilt images required')
 class LaneBodiesTest(unittest.TestCase):
+    def test_generated_interfaces_follow_native_return_conventions(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        cases = {1: (0xA2, 0x134, 0x5D9, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B),
+                 16: (0x123, 0x1B2, 0xBE9)}
+        for segment, offsets in cases.items():
+            unit = 'ABRECHNE' if segment == 1 else 'MENU'
+            interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
+            functions = {f.offset: f for f in decompile.discover(native.segments[segment])}
+            for offset in offsets:
+                with self.subTest(segment=segment, offset=hex(offset)):
+                    body = decompile.procedure_body(native.segments[segment], functions[offset])
+                    self.assertIn(body[-1].mnemonic, ('ret', 'retf'))
+                    symbol = f'Proc{segment}_{offset:04X}'
+                    exposed = bool(re.search(r'\b(?:procedure|function)\s+' + symbol + r'\b', interface))
+                    self.assertEqual(exposed, body[-1].mnemonic == 'retf')
+
     def test_menu_gate_preserves_complete_body(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]

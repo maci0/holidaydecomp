@@ -22,16 +22,9 @@ type
     Tail: array[3..9] of LongInt;
   end;
   PBoard1 = ^TBoard1;
-function Proc1_00A2(A0: Byte): LongInt;
-function Proc1_0134(A0: Byte): LongInt;
 function Proc1_05D9(A0: Byte): LongInt;
 procedure Proc1_062C;
 function Proc1_0660(A0, A1: Byte): LongInt;
-function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
-function Proc1_0829(A0: Byte): LongInt;
-function Proc1_0907(A0: LongInt; A1: ShortInt): Byte;
-function Proc1_097F(A0: LongInt): Byte;
-function Proc1_0A56(A0: Pointer): LongInt;
 function Proc1_0B0B(A0: Byte): LongInt;
 procedure Proc1_0C6E(A0: Word);
 procedure Proc1_1B4B;
@@ -55,6 +48,7 @@ begin
 end;
 {$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x000100a2 }
 function Proc1_00A2(A0: Byte): LongInt;
 type
@@ -84,7 +78,9 @@ begin
   end;
   Proc1_00A2 := Total;
 end;
+{$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x00010134 }
 function Proc1_0134(A0: Byte): LongInt;
 type
@@ -114,6 +110,7 @@ begin
   end;
   Proc1_0134 := Total;
 end;
+{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000101d2 }
@@ -193,6 +190,7 @@ begin
 end;
 {$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x00010709 }
 function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
 type
@@ -206,6 +204,7 @@ begin
   Proc1_0709 := (LongInt(A0) * (State.Upper[A1] - State.Lower[A1])) div 100
     + State.Lower[A1];
 end;
+{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010776 }
@@ -225,6 +224,7 @@ begin
 end;
 {$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x00010829 }
 function Proc1_0829(A0: Byte): LongInt;
 type
@@ -239,6 +239,7 @@ var
 begin
   Proc1_0829 := (LongInt(A0) * State.Rate) div 100 + State.Base;
 end;
+{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010863 }
@@ -260,6 +261,7 @@ begin
 end;
 {$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x00010907 }
 function Proc1_0907(A0: LongInt; A1: ShortInt): Byte;
 type
@@ -273,7 +275,9 @@ begin
   Proc1_0907 := Proc6_0F53(9, Proc6_0F19(0,
     ((A0 - State.Lower[A1]) * 10) div State.Upper[A1] - State.Lower[A1]));
 end;
+{$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x0001097f }
 function Proc1_097F(A0: LongInt): Byte;
 type
@@ -288,7 +292,9 @@ var
 begin
   Proc1_097F := Proc6_0F53(9, Proc6_0F19(0, ((A0 - State.Base) * 10) div State.Rate));
 end;
+{$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x00010a56 }
 function Proc1_0A56(A0: Pointer): LongInt;
 type
@@ -318,6 +324,7 @@ begin
     else
       Proc1_0A56 := (PFactors1(G736E)^[K].Value * B7) div 127;
 end;
+{$F+}
 
 { ADDRESS: MAIN 0x00010b0b }
 function Proc1_0B0B(A0: Byte): LongInt;

@@ -1098,7 +1098,7 @@ begin
   end;
   Proc1_00A2 := Total;
 end;""",
-            'native 1:00a2: Byte selector and LongInt sum, list W6f14 via cursor G4c8e, kind byte6d, board G5514 at +3/+5, amount LongInt+c and Next+8; complete 146-byte probe agrees outside DS operands only; all seven DS fields checked against G4c96; near ret2',
+            'native 1:00a2: Byte selector and LongInt sum, list W6f14 via cursor G4c8e, kind byte6d, board G5514 at +3/+5, amount LongInt+c and Next+8; complete 146-byte probe agrees outside DS operands only; all seven DS fields checked against G4c96; near ret2, near',
         ),
         (
             'function Proc1_0134(A0: Byte): LongInt;',
@@ -1130,7 +1130,7 @@ begin
   end;
   Proc1_0134 := Total;
 end;""",
-            'native 1:0134: Byte board selector; head W6f10 via G4c8a, coordinates+3/+5, LongInt+12 >320, signed Integer+10 contribution, Next+8; complete 158-byte probe agrees outside DS operands only; all seven globals verified relative to G4c96; near ret2',
+            'native 1:0134: Byte board selector; head W6f10 via G4c8a, coordinates+3/+5, LongInt+12 >320, signed Integer+10 contribution, Next+8; complete 158-byte probe agrees outside DS operands only; all seven globals verified relative to G4c96; near ret2, near',
         ),
         (
             'procedure Proc1_01D2;',
@@ -1230,7 +1230,7 @@ begin
   Proc1_0709 := (LongInt(A0) * (State.Upper[A1] - State.Lower[A1])) div 100
     + State.Lower[A1];
 end;""",
-            'native 1:0709: LongInt interpolation over two eleven-entry arrays at DS4a96 and DS4ac2, Byte percentage and ShortInt index; complete 109-byte probe agrees excluding six DS words and two runtime calls; tests verify signed extension and table offsets relative to G4aee; near ret 4',
+            'native 1:0709: LongInt interpolation over two eleven-entry arrays at DS4a96 and DS4ac2, Byte percentage and ShortInt index; complete 109-byte probe agrees excluding six DS words and two runtime calls; tests verify signed extension and table offsets relative to G4aee; near ret 4, near',
         ),
         (
             'function Proc1_0776(N: LongInt; A0, A1: Byte): Byte;',
@@ -1265,7 +1265,7 @@ var
 begin
   Proc1_0829 := (LongInt(A0) * State.Rate) div 100 + State.Base;
 end;""",
-            'native 1:0829: Byte multiplied by signed LongInt at DS4a92, divided by 100, then added to DS4a8a; packed view over MAP.MapShift22, native base 3e9a and offset bf0; complete 58-byte probe agrees excluding four DS words and two runtime calls; near ret 2; test_g10 preserves arithmetic',
+            'native 1:0829: Byte multiplied by signed LongInt at DS4a92, divided by 100, then added to DS4a8a; packed view over MAP.MapShift22, native base 3e9a and offset bf0; complete 58-byte probe agrees excluding four DS words and two runtime calls; near ret 2; test_g10 preserves arithmetic, near',
         ),
         (
             'function Proc1_0863(N: LongInt; B: Byte): Byte;',
@@ -1301,7 +1301,7 @@ begin
   Proc1_0907 := Proc6_0F53(9, Proc6_0F19(0,
     ((A0 - State.Lower[A1]) * 10) div State.Upper[A1] - State.Lower[A1]));
 end;""",
-            'native 1:0907: signed table index; clamp (((A0-Lower[A1])*10) div Upper[A1])-Lower[A1] to 0..9, preserving post-division subtraction; complete 120-byte probe agrees outside six DS operands and four calls, table offsets verified against G4aee; near ret 6',
+            'native 1:0907: signed table index; clamp (((A0-Lower[A1])*10) div Upper[A1])-Lower[A1] to 0..9, preserving post-division subtraction; complete 120-byte probe agrees outside six DS operands and four calls, table offsets verified against G4aee; near ret 6, near',
         ),
         (
             'function Proc1_097F(A0: LongInt): Byte;',
@@ -1318,7 +1318,7 @@ var
 begin
   Proc1_097F := Proc6_0F53(9, Proc6_0F19(0, ((A0 - State.Base) * 10) div State.Rate));
 end;""",
-            'native 1:097f: clamp ((A0 - DS4a8a) * 10) div DS4a92 to 0..9 via GFX 0f19/0f53; complete 73-byte probe agrees excluding four DS operands and four calls; relative DS fields verified against G4aee; relocation chains resolve all callees; near ret 4',
+            'native 1:097f: clamp ((A0 - DS4a8a) * 10) div DS4a92 to 0..9 via GFX 0f19/0f53; complete 73-byte probe agrees excluding four DS operands and four calls; relative DS fields verified against G4aee; relocation chains resolve all callees; near ret 4, near',
         ),
         (
             'function Proc1_0A56(A0: Pointer): LongInt;',
@@ -1350,7 +1350,7 @@ begin
     else
       Proc1_0A56 := (PFactors1(G736E)^[K].Value * B7) div 127;
 end;""",
-            'native 1:0a56: Pointer value in both 0b0b calls, Byte fields 0/1/7, LongInt factor stride16 and signed Integer divisor at +8 stride20; positive divisor else 127; complete 181-byte probe agrees outside four DS operands/four runtime calls; global operands verified relative to G736e; near ret4',
+            'native 1:0a56: Pointer value in both 0b0b calls, Byte fields 0/1/7, LongInt factor stride16 and signed Integer divisor at +8 stride20; positive divisor else 127; complete 181-byte probe agrees outside four DS operands/four runtime calls; global operands verified relative to G736e; near ret4, near',
         ),
         (
             'function Proc1_0B0B(A0: Byte): LongInt;',
@@ -12010,7 +12010,7 @@ begin
     Proc16_02D9(G6FB8);
   end;
 end;""",
-            'native 16:01b2: signed index/limit gate; modes0/1 rewrite LongInt field12 via DATEN1e05, others field16 via DATEN1c86, then02d9; complete131-byte probe agrees except six DS operands and three far calls; all four global deltas checked against G6fb8; field offsets and case branches literal',
+            'native 16:01b2: signed index/limit gate; modes0/1 rewrite LongInt field12 via DATEN1e05, others field16 via DATEN1c86, then02d9; complete131-byte probe agrees except eight DS operands and three far calls; all four global deltas checked against G6fb8; field offsets and case branches literal',
         ),
         (
             'procedure Proc16_0235(A0, A1: Word);',

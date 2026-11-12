@@ -405,8 +405,21 @@ LongInt return protocols were inspected; their existing prototypes agree.
 Same reference/profile as above. `uv run --frozen python tools/byte_match.py
 --target 16:0x01b2 --source .scratch/01b2.pas --tag g10-01b2 --call 'Run(0,0);'`
 gives 40/40 shapes, 131-byte procedure, F1 1.00, zero raw exact occurrences.
-The applied-source retained-probe test agrees over all 131 bytes except six
+The applied-source retained-probe test agrees over all 131 bytes except eight
 DS operands and three far calls, verifies all four distinct global addresses
 relative to a compiled G6FB8 anchor, and keeps the signed gate, case branches,
 field offsets, receiver temporary and far cleanup literal. Full build succeeds.
 02D9 remains incomplete; linkage and raw placement are separate follow-ups.
+
+
+## 2026-11-12: restore annotation-controlled near bindings
+
+Updating measurement notes had removed the literal `, near` generator marker
+from 00A2, 0134, 0709, 0829, 0907, 097F and 0A56. The generator consequently
+emitted these as far interface functions. Isolated probe fixtures forced
+near mode, so their byte checks did not cover this unit-interface mistake.
+Restored the markers and added a regression comparing each recovered body's
+generated interface exposure against its native return instruction. No
+body algorithm or comparison exclusion was changed. Previous probe receipts
+remain scoped to their retained fixtures; generated calling convention is
+now checked separately.
