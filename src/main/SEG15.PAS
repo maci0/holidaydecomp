@@ -610,8 +610,50 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f267e }
-procedure Proc15_267E;
+procedure Proc15_267E(A0, A1: Word);
+type
+  PItem = ^TItem;
+  TItem = packed record
+    F0, F1, F2: Byte;
+    X, Y: Word;
+    F7: Byte;
+    Next: PItem;
+    Opaque: array[0..10] of Byte;
+    Slots: array[1..5] of GFX.TCoord6;
+    Count: Byte;
+  end;
+  TTile = packed record
+    Opaque: array[0..9] of Byte;
+    ClassID: Word;
+    Rest: array[0..7] of Byte;
+  end;
+  TTiles = array[0..0] of TTile;
+  PTiles = ^TTiles;
+var
+  Head: PItem absolute MAP.W6F10;
+  Current: PItem;
+  I: Byte;
 begin
+  case PTiles(MAP.G7372)^[MAP.MapTileMid^[A1, A0]].ClassID of
+    0, 1:
+      begin
+        Current := Head;
+        while Current <> nil do
+        begin
+          with Current^ do
+            if (X = A1) and (Y = A0) then
+            begin
+              { shortcut: use the record ABI when DATEN's declaration is unified. }
+              for I := 1 to Count do
+                with Slots[I] do
+                  DATEN.Proc2_122F(Y, X);
+              Current := nil;
+            end
+            else
+              Current := Current^.Next;
+        end;
+      end;
+  end;
 end;
 {$F+}
 

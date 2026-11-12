@@ -1090,3 +1090,31 @@ emitted control bytes are also raw-equal to the prior constructor control:
 this corrects an unused field's interpretation without changing code.
 Whole build and twelve focused tests pass, including the native coordinate
 payload check. This is not raw equality with the original executable.
+
+### SEG15 coordinate-slot cleanup and record ABI gap
+
+`15:$267E` handles tile classes zero/one, finds the node by coordinates,
+and clears each stored coordinate pair through the reviewed `2:$122F`.
+That callee indexes row BP+6 and column BP+8 as Words and returns four bytes.
+The current DATEN declaration exposes two Words. Passing them separately
+recomputes the slot index and expands branches: 205 bytes/70 instructions
+against native 188/64. Direct procedural casts are rejected by Delphi 1.
+
+The retained nested-with spelling emits 191 bytes/65 instructions, shape
+F1 0.96, a one-byte raw prefix and zero raw matches. It adds one
+`add di,19`, changes the two push offsets from 21/19 to 2/0, and reserves
+four unused frame bytes (16 versus 12). The original local offsets remain
+unchanged. A structural assertion maps every original instruction and branch,
+checks identical coordinate payloads and all remaining operand identities,
+and confirms the extra frame space is never addressed. This assumes valid
+stack space and is not a formal PROVEN verdict. Receipt:
+`.scratch/267e-with-check.json`; control log `.scratch/267e-with-measure.log`.
+
+A rejecting/interface control changes the callee to one four-byte record
+by value. It emits exactly 188 bytes/64 instructions, shape F1 1.00, with all
+176 non-call/global-address bytes agreeing. That declaration belongs to
+DATEN and was not changed in this lane. The retained source calls the existing
+two-Word interface correctly and records the three-byte/four-frame-byte gap.
+Whole build and twelve focused tests pass, including private near scope.
+The bounded follow-up is to unify that coordinate-record declaration and
+remeasure the caller. Initial data and complete execution remain unverified.
