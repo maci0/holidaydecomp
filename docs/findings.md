@@ -70,3 +70,34 @@ helper; do not count it as established game logic.
 **Tool limitation:** `kuna disassemble original/holiday.exe 0x92a05 --addr
 --count 8` rejects this NE image as an unrecognized MS-DOS object format.
 Continue with the existing 16-bit image/disassembly tools.
+
+## 2026-11-12: OPTION flag-controlled building callback
+
+**Candidate:** native `12:0x01dc..0x01f9` (30 bytes), same reference hash
+as the HAUS receipt above. `Proc12_01DC(var A0: TRecP)` selects
+`BAUFEN.Proc3_3850` for nonzero `A0.B10F`, otherwise `BAUFEN.Proc3_38C5`.
+There are no reconstructed callers. The native far-call segment chain passes
+from field `$01ed` to `$01f4` to `$04f3`; the last site calls BAUFEN `$35f0`.
+This rejects SOUND or an offset-only binding. The native recovery regression
+checks those links, the receiver-byte comparison and the generated branch.
+
+`uv run --frozen python tools/byte_match.py --target 12:0x01dc --source
+.scratch/g08-01dc.pas --tag g08-01dc-fixed --call 'Proc12_01DC(R);'`
+measured 10/10 instruction shapes, a 15/30-byte prefix, and zero exact
+occurrences with the Forms harness and `-$S-`. The probe uses the same body,
+a packed 271-byte prefix plus B10F, an interface variable R, and two far
+no-op callees to measure call placement. Shape comparison generalizes call
+operands and addresses; it is not operand equality or a managed RELOC verdict.
+The initial untyped nil probe was rejected by DCC; the typed probe above is
+the successful measurement. The BAUFEN callees remain scaffolds, so this
+recovers selection/forwarding only, not their end-to-end behavior.
+
+The locked whole-program build and NE comparison passed as a pipeline; the
+images remain unequal. The new native regression passed. Native-recovery
+tests produced seven failures both with this edit and in a control rebuilt
+with the edit removed: menu keyboard, two key/hide subcases, close handler
+and three volume/activation subcases. Baseline receipts are local
+`.scratch/baseline-native-build.log` and `.scratch/baseline-native-tests.log`;
+these failures must not be described as passing or caused by this callback.
+The library scanner has no loaded signatures in this checkout; that is
+inconclusive attribution evidence.

@@ -8922,9 +8922,13 @@ end;""",
             'shape only: 19 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc12_01DC(A0, A1: Word);',
-            """procedure Proc12_01DC;
+            'procedure Proc12_01DC(var A0: TRecP);',
+            """procedure Proc12_01DC(var A0: TRecP);
 begin
+  if A0.B10F <> 0 then
+    Proc3_3850
+  else
+    Proc3_38C5;
 end;""",
             'shape only: 10 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

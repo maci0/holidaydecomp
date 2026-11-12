@@ -194,7 +194,7 @@ procedure Proc12_0151(A0, A1: Word);
 procedure Proc12_0163(A0, A1: Word);
 procedure Proc12_0175(A0, A1: Word);
 procedure Proc12_01AB(A0, A1: Word);
-procedure Proc12_01DC(A0, A1: Word);
+procedure Proc12_01DC(var A0: TRecP);
 procedure Proc12_0224(A0, A1: Word);
 procedure Proc12_0239(A0, A1: Word);
 procedure Proc12_024E(A0, A1: Word);
@@ -502,8 +502,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c01dc }
-procedure Proc12_01DC;
+procedure Proc12_01DC(var A0: TRecP);
 begin
+  if A0.B10F <> 0 then
+    Proc3_3850
+  else
+    Proc3_38C5;
 end;
 
 {$F-}

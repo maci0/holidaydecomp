@@ -13,6 +13,18 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_flag_callback_uses_building_call_chain(self) -> None:
+        import gen_tree
+        data = _image().segments[12].data
+        self.assertEqual(data[0x1df:0x1ea], bytes.fromhex('c47e062680bd0f01007407'))
+        # Segment-fixup chain: both branches join the existing BAUFEN volume callback.
+        self.assertEqual(struct.unpack_from('<H', data, 0x1ed)[0], 0x1f4)
+        self.assertEqual(struct.unpack_from('<H', data, 0x1f4)[0], 0x4f3)
+        self.assertEqual(struct.unpack_from('<H', data, 0x4f1)[0], 0x35f0)
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+                    if decl.startswith('procedure Proc12_01DC('))
+        self.assertIn('if A0.B10F <> 0 then\n    Proc3_3850\n  else\n    Proc3_38C5;', body)
+
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
     def test_build_menu_keyboard_binds_its_native_receiver_helper(self) -> None:
         import decompile
