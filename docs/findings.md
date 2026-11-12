@@ -717,3 +717,24 @@ and rechecks all 128 allocator bytes outside their approved operands.
 Whole build succeeds and differs; 54 focused tests pass. Next: recover 0E17's
 marking caller. Set1358 initialized contents and retained placement remain
 unverified under the data-loader issue; no EXACT verdict is claimed.
+
+## 2026-11-12: normalized sound-location marking 20:0E17
+
+**Reproduced (isolated masked body):** native 20:0x0E17, complete 177 bytes,
+same reference hash/profile. A four-byte packed location has far ret 4.
+Normalization uses the same Set1358 membership and 6:154C coordinate output
+as recovered 0EC8. The loop stops at the first of five rows whose location
+matches and actor byte equals 5; it sets that row's Word +7 to 1. A failed
+probe increments the index; a successful one preserves it for the store.
+The native eight-byte frame, Boolean local and signed coordinate words stay
+at their original relative slots.
+
+`.scratch/lookup-probe` compiler/byte_match probe measures 57/57 instruction
+counts, 177 bytes, shape F1 0.9825, no raw occurrence. As for 0EC8, its only
+shape discrepancy is decimal-versus-hex near-call address formatting.
+`.scratch/check-lookup.py` compares the complete 177-byte body outside three
+global operands and its direct calls, verifies the near target's full raw
+36-byte helper body, and rechecks the 164-byte lookup and 128-byte allocator
+with the same shared row definition. Whole build succeeds and differs;
+54 focused tests pass. Next: recover the infobox mouse callbacks. Initialized
+set contents and linked placement remain open; no EXACT verdict is claimed.

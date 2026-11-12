@@ -14180,9 +14180,30 @@ end;""",
             'hand-written: the twin of 0cce, byte for byte the same twenty-one instructions and the same three targets (the selectors differ, the offsets do not, and 0x1e7, 0x1419 and 0x2617 each resolve to one segment), so the body is shared and so is every limitation recorded on the 0cce row: far, no parameters, no locals, six call-free windows of 44, and the G6F04 deref form queued to data-globals',
         ),
         (
-            'procedure Proc20_0E17(A0, A1: Word);',
-            """procedure Proc20_0E17;
+            'procedure Proc20_0E17(Location: LongInt);',
+            """procedure Proc20_0E17(Location: LongInt);
+var
+  I: Integer;
+  Found: Boolean;
+  Coord: TCoord6;
+  CoordValue: LongInt absolute Coord;
+  Input: TFar4_20 absolute Location;
+  Buffer5: PSlots5 absolute MAP.G705A;
 begin
+  if not (MapTileMid^[Input.Lo, Input.Hi] in Set1358) then
+    Proc6_154C(Input.Hi, Input.Lo, Coord)
+  else
+    CoordValue := Location;
+  I := 1;
+  Found := False;
+  while (I <= 5) and not Found do
+    if Proc20_0002(Buffer5^[I].Location, CoordValue) and
+      (Buffer5^[I].Actor = 5) then
+      Found := True
+    else
+      Inc(I);
+  if Found then
+    Buffer5^[I].W7 := 1;
 end;""",
             'shape only: 57 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

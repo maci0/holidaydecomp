@@ -216,3 +216,15 @@ a raw seven-byte isolated no-op control and 314C as six initialized bytes plus
 one allocation-zero byte, preserving both empty native behaviors. Recovered
 0F6C's full 128-byte buffer initializer and complete allocator/FillChar provider
 controls. Whole builds and 54 focused checks pass; whole images still differ.
+
+## 2026-11-12 - recover entry bounds and normalized location lookup
+
+Recovered KOMPASS 0AFE/2478 (66/76 bytes), sharing a code-derived 43-byte row
+layout, and BAUEN 302E's 82-byte actor cycle including its local slot and
+code literal. Grouped SOUND 0002 into two four-byte values; all 36 isolated
+bytes equal native without masking. Recovered SOUND 0EC8/0E17 (164/177 bytes)
+with full non-address agreement and verified near-helper targets. Rechecked
+the 128-byte allocator after sharing its row type. Focused 54 checks pass.
+A full make check ran 130 tests: the same eight verified baseline failures
+(seven native checks plus deliberately restored status freshness), one skip,
+and no new failures; lint passed. No whole-linked EXACT claim is made.
