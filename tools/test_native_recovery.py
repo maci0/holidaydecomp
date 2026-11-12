@@ -44,6 +44,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for field in ('Stamp', 'N0', 'N1', 'V0', 'V1', 'Code', 'Kind', 'CoordA', 'CoordB'):
             self.assertIn(f'Queue^[J].{field} := Queue^[J + 1].{field};', body)
         self.assertIn('Integer(A0 * 3) + LongInt(Random(3))', body)
+        self.assertTrue(all(len(line) <= 126 for line in body.splitlines()))
         self.assertIn('Getter: TGetter9 absolute J;', body)
         self.assertIn('GetterAddress := @GFX.Proc6_0148;', body)
         self.assertEqual(body.count('if Flag then'), 4)

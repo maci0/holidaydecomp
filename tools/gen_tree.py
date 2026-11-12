@@ -7101,7 +7101,8 @@ begin
       begin
         if Flag then
         begin
-          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X, TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
+          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -7122,7 +7123,8 @@ begin
       begin
         if Flag then
         begin
-          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X, TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
+          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -7143,7 +7145,8 @@ begin
       begin
         if Flag then
         begin
-          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X, TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
+          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -7164,7 +7167,8 @@ begin
       begin
         if Flag then
         begin
-          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X, TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
+          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
