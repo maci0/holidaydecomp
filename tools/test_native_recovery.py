@@ -13,6 +13,20 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_image_button_keeps_shared_latch_and_relative_cursor(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_1939('))
+        self.assertIn('if MAP.B662C = 1 then', body)
+        self.assertIn('Proc9_1599(X, Y, 5) and (MAP.B6663 = 1)', body)
+        self.assertIn('Proc9_1599(X, Y, 6) and (MAP.B6663 = 1)', body)
+        self.assertIn('Pictures[1].Canvas.Handle;', body)
+        self.assertIn('TV.tvleiimage.Canvas.Handle;', body)
+        self.assertIn('WinProcs.GetCursorPos(Cursor);', body)
+        self.assertIn('Cursor.X := Cursor.X - TV.Left;', body)
+        self.assertIn('Cursor.Y := Cursor.Y - TV.Top;', body)
+        self.assertIn('TV.ClientHeight := $10;', body)
+        self.assertTrue(body.endswith('  MAP.B6663 := 0;\nend;'))
+
     def test_stock_typinfo_source_claims_stay_retired(self) -> None:
         import gen_rebrew_functions
         from rebrew.metadata.functions import load_metadata

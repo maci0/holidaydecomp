@@ -1108,3 +1108,25 @@ through the reviewed digest API. The generator preserves reviewed retirements.
 The original native row/history remains; no source byte verdict or raw-link
 provider claim was assigned. Stock TypInfo stays linked normally. The project
 build and retirement-preservation regression passed.
+
+## 2026-11-12: television image buttons at 9:1939
+
+Recovered regions 5/6 under the shared $6663 latch, the bitmap-to-image
+BitBlt and refresh, and relative cursor anchoring followed by ClientHeight
+$10. The media cleanup tests exactly 1; the latch clears unconditionally.
+The source bitmap is MAP.ShutdownObjects[1] (logical $54bc); handles occupy
+$665c/$665e inside the existing six-byte pad. The point view uses $6046.
+No storage is allocated by these local views.
+
+Typed call chains identify Graphics 28:56ac (complete 143-byte bitmap
+canvas getter), 28:1f2e (45-byte canvas Handle), ExtCtrls 27:0e60
+(247-byte image canvas getter) and Controls 29:22c6 (Refresh). USER ordinal
+17 and GDI ordinal 34 identify GetCursorPos/BitBlt. The Graphics.TBitmap
+qualification is necessary because WinTypes also exports TBitmap.
+
+The isolated probe measured 92/92 instruction shapes, 274 bytes, five-byte
+raw prefix and no exact occurrence. The project build and latch/cursor
+regression passed. The primitive/library ABI evidence establishes this
+caller's behavior; live display, linked placement and global values remain
+unverified. Bounds read by 9:1599 still depend on the separate logical-data
+owner correction; this change adds no copied initialized data.

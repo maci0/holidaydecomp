@@ -6918,9 +6918,46 @@ end;""",
             'shape only: 126 instructions, 17 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc9_1939(A0, A1: Word);',
-            """procedure Proc9_1939;
+            'procedure Proc9_1939(X, Y: Integer);',
+            """procedure Proc9_1939(X, Y: Integer);
+type
+  TCanvasHandles9 = packed record
+    Source, Dest: Word;
+    Spare: Word;
+  end;
+var
+  TV: TFernseher absolute MAP.G6628;
+  Pictures: array[0..8] of Graphics.TBitmap absolute MAP.ShutdownObjects;
+  Handles: TCanvasHandles9 absolute MAP.Pad665C;
+  Region: Byte absolute MAP.Pad664E;
+  Cursor: TPoint absolute MAP.P6046;
 begin
+  if MAP.B662C = 1 then
+    Proc9_034F;
+  if MAP.B662D = 1 then
+  begin
+    TV.MediaPlayer2.Close;
+    SOUND.Proc20_254F;
+    SOUND.Proc20_2453(MAP.P6334);
+    MAP.B662D := 0;
+  end;
+  if Proc9_1599(X, Y, 5) and (MAP.B6663 = 1) then
+  begin
+    Region := 5;
+    Handles.Source := Pictures[1].Canvas.Handle;
+    Handles.Dest := TV.tvleiimage.Canvas.Handle;
+    WinProcs.BitBlt(Handles.Dest, 0, 0, $10, $10, Handles.Source, 0, 0, $00CC0020);
+    TV.tvleiimage.Refresh;
+  end;
+  if Proc9_1599(X, Y, 6) and (MAP.B6663 = 1) then
+  begin
+    Region := 6;
+    WinProcs.GetCursorPos(Cursor);
+    Cursor.X := Cursor.X - TV.Left;
+    Cursor.Y := Cursor.Y - TV.Top;
+    TV.ClientHeight := $10;
+  end;
+  MAP.B6663 := 0;
 end;""",
             'shape only: 92 instructions, 14 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
