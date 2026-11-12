@@ -59,7 +59,438 @@ uses THINTERG, TDUMMYFO, BAUFEN, GFX, DARSTELL, SEG15, MENU, ANIM, OBJEKT, SOUND
 
 { ADDRESS: MAIN 0x00120014 }
 procedure Proc18_0014;
+label Footprint0014;
+type
+  TActor0014 = MAP.TSlotF17;
+  TActors0014 = array[0..1600] of TActor0014; PActors0014 = ^TActors0014;
+  TPoint0014 = GFX.TCoord6;
+  TPreview0014 = packed record Count, X, Y: Integer; Tail: Word; end;
+  TMoney0014 = packed record Pad: LongInt; Amount: LongInt; end;
+  TKindSet0014 = set of Byte;
+  TExistingSet0014 = packed record Pad: array[0..13] of Byte; Kinds: TKindSet0014; Tail: array[0..17] of Byte; end;
+  TRestrictedSet0014 = packed record Pad: array[0..109] of Byte; Kinds: TKindSet0014; end;
+  TBlueprint0014 = packed record
+    Pad: array[0..$221] of Byte; Cost: LongInt; Allowed: array[0..5] of Word;
+  end;
+  TBlueprints0014 = array[0..8] of TBlueprint0014; PBlueprints0014 = ^TBlueprints0014;
+  TDimensions0014 = packed record Pad: array[0..5] of Byte; Width, Height: Word; Tail: array[0..5] of Byte; end;
+  TDimensionsBank0014 = array[0..126] of TDimensions0014; PDimensionsBank0014 = ^TDimensionsBank0014;
+  TProperty0014 = packed record Pad: array[0..9] of Byte; Kind: Word; Tail: array[0..7] of Byte; end;
+  TProperties0014 = array[0..126] of TProperty0014; PProperties0014 = ^TProperties0014;
+  TSprite0014 = function(X, Y: Word): Byte;
+  TSpriteBits0014 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TSprite0014); end;
+  TLineTest0014 = function(X, Y: Word): Boolean;
+  TLineTestBits0014 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TLineTest0014); end;
+const
+  ActorSize0014 = 1 div Ord(SizeOf(TActors0014) = $FA28);
+  BlueprintSize0014 = 1 div Ord(SizeOf(TBlueprints0014) = $13C2);
+  DimensionsSize0014 = 1 div Ord(SizeOf(TDimensionsBank0014) = $7F0);
+  PropertiesSize0014 = 1 div Ord(SizeOf(TProperties0014) = $9EC);
+  KindSetSize0014 = 1 div Ord(SizeOf(TKindSet0014) = 32);
+  { shortcut: typed return view until the owner exports the native function. }
+  LineTest0014: TLineTestBits0014 = (Address: @MENU.Proc16_2831);
+  Sprite0014: TSpriteBits0014 = (Address: @ANIM.Proc17_4BFA);
+var
+  I, J, N: Integer;
+  Value: LongInt;
+  Invalid: Boolean;
+  K: Integer;
+  StartX: Integer absolute MAP.G6344;
+  StartY: Integer absolute MAP.G6346;
+  Endpoint: TPoint0014 absolute MAP.P6348;
+  Origin: TPoint0014 absolute MAP.SortPad17;
+  SelectedKind: Word absolute MAP.Pad6058;
+  PreviewKind: Word absolute MAP.Pad6FF2;
+  Preview: TPreview0014 absolute MAP.Pad6FCE;
+  Money: TMoney0014 absolute MAP.Pad64EA;
+  Existing: TExistingSet0014 absolute DataVal.Pair134A;
+  Restricted: TRestrictedSet0014 absolute DataVal.PadData1200_018A;
 begin
+  if (MAP.W6056 = $10) and (MAP.G634C = 1) then
+  begin
+    Preview.Count := 0;
+    Endpoint.X := MAP.W605A;
+    Endpoint.Y := MAP.W605C;
+    if (MAP.Pad7044[10] <> 2) and (MAP.Pad7044[10] <> 3) then
+    begin
+      if Abs(Endpoint.X - StartX) > Abs(Endpoint.Y - StartY) then
+      begin
+        if StartX < Endpoint.X then
+        begin
+          I := StartX;
+          while (LineTest0014.Invoke(I, StartY) = True) and (I <= Endpoint.X) do
+          begin
+            if (THINTERG.Proc0_3DC9(I, StartY) = $FF) or (THINTERG.Proc0_3DC9(I, StartY) = $C) then
+            begin
+              N := Preview.Count + 1;
+              PActors0014(MAP.Slots)^[N].W0 := I;
+              PActors0014(MAP.Slots)^[N].W1 := StartY;
+              PActors0014(MAP.Slots)^[N].W2 := 0;
+              PActors0014(MAP.Slots)^[N].W3 := 0;
+              PActors0014(MAP.Slots)^[N].B14 := 1;
+              PActors0014(MAP.Slots)^[N].B15 := 1;
+              PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(I, StartY);
+              Preview.X := PActors0014(MAP.Slots)^[N].W0;
+              Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+              PActors0014(MAP.Slots)^[N].B16 := 1;
+              PActors0014(MAP.Slots)^[N].B17 := 6;
+              ANIM.Proc17_3496(N);
+              Inc(Preview.Count);
+            end;
+            Inc(I);
+          end;
+        end
+        else
+        begin
+          I := StartX;
+          while (LineTest0014.Invoke(I, StartY) = True) and (I >= Endpoint.X) do
+          begin
+            if (THINTERG.Proc0_3DC9(I, StartY) = $FF) or (THINTERG.Proc0_3DC9(I, StartY) = $C) then
+            begin
+              N := Preview.Count + 1;
+              PActors0014(MAP.Slots)^[N].W0 := I;
+              PActors0014(MAP.Slots)^[N].W1 := StartY;
+              PActors0014(MAP.Slots)^[N].W2 := 0;
+              PActors0014(MAP.Slots)^[N].W3 := 0;
+              PActors0014(MAP.Slots)^[N].B14 := 1;
+              PActors0014(MAP.Slots)^[N].B15 := 1;
+              PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(I, StartY);
+              Preview.X := PActors0014(MAP.Slots)^[N].W0;
+              Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+              PActors0014(MAP.Slots)^[N].B16 := 1;
+              PActors0014(MAP.Slots)^[N].B17 := 6;
+              ANIM.Proc17_3496(N);
+              Inc(Preview.Count);
+            end;
+            Dec(I);
+          end;
+        end;
+      end
+      else
+      begin
+        if StartY < Endpoint.Y then
+        begin
+          J := StartY;
+          while (LineTest0014.Invoke(StartX, J) = True) and (J <= Endpoint.Y) do
+          begin
+            if (THINTERG.Proc0_3DC9(StartX, J) = $FF) or (THINTERG.Proc0_3DC9(StartX, J) = $C) then
+            begin
+              N := Preview.Count + 1;
+              PActors0014(MAP.Slots)^[N].W0 := StartX;
+              PActors0014(MAP.Slots)^[N].W1 := J;
+              PActors0014(MAP.Slots)^[N].W2 := 0;
+              PActors0014(MAP.Slots)^[N].W3 := 0;
+              PActors0014(MAP.Slots)^[N].B14 := 1;
+              PActors0014(MAP.Slots)^[N].B15 := 1;
+              PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(StartX, J);
+              Preview.X := PActors0014(MAP.Slots)^[N].W0;
+              Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+              PActors0014(MAP.Slots)^[N].B16 := 1;
+              PActors0014(MAP.Slots)^[N].B17 := 6;
+              ANIM.Proc17_3496(N);
+              Inc(Preview.Count);
+            end;
+            Inc(J);
+          end;
+        end
+        else
+        begin
+          J := StartY;
+          while (LineTest0014.Invoke(StartX, J) = True) and (J >= Endpoint.Y) do
+          begin
+            if (THINTERG.Proc0_3DC9(StartX, J) = $FF) or (THINTERG.Proc0_3DC9(StartX, J) = $C) then
+            begin
+              N := Preview.Count + 1;
+              PActors0014(MAP.Slots)^[N].W0 := StartX;
+              PActors0014(MAP.Slots)^[N].W1 := J;
+              PActors0014(MAP.Slots)^[N].W2 := 0;
+              PActors0014(MAP.Slots)^[N].W3 := 0;
+              PActors0014(MAP.Slots)^[N].B14 := 1;
+              PActors0014(MAP.Slots)^[N].B15 := 1;
+              PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(StartX, J);
+              Preview.X := PActors0014(MAP.Slots)^[N].W0;
+              Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+              PActors0014(MAP.Slots)^[N].B16 := 1;
+              PActors0014(MAP.Slots)^[N].B17 := 6;
+              ANIM.Proc17_3496(N);
+              Inc(Preview.Count);
+            end;
+            Dec(J);
+          end;
+        end;
+      end;
+    end
+    else
+    begin
+      if Abs(Endpoint.X - StartX) > Abs(Endpoint.Y - StartY) then
+      begin
+        if StartX < Endpoint.X then
+        begin
+          I := StartX;
+          while (MENU.Proc16_2A82(I, StartY) = True) and (I <= Endpoint.X) do
+          begin
+            N := Preview.Count + 1;
+            PActors0014(MAP.Slots)^[N].W0 := I;
+            PActors0014(MAP.Slots)^[N].W1 := StartY;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(I, StartY);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+            Inc(I);
+          end;
+        end
+        else
+        begin
+          I := StartX;
+          while (MENU.Proc16_2A82(I, StartY) = True) and (I >= Endpoint.X) do
+          begin
+            N := Preview.Count + 1;
+            PActors0014(MAP.Slots)^[N].W0 := I;
+            PActors0014(MAP.Slots)^[N].W1 := StartY;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(I, StartY);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+            Dec(I);
+          end;
+        end;
+      end
+      else
+      begin
+        if StartY < Endpoint.Y then
+        begin
+          J := StartY;
+          while (MENU.Proc16_2A82(StartX, J) = True) and (J <= Endpoint.Y) do
+          begin
+            N := Preview.Count + 1;
+            PActors0014(MAP.Slots)^[N].W0 := StartX;
+            PActors0014(MAP.Slots)^[N].W1 := J;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(StartX, J);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+            Inc(J);
+          end;
+        end
+        else
+        begin
+          J := StartY;
+          while (MENU.Proc16_2A82(StartX, J) = True) and (J >= Endpoint.Y) do
+          begin
+            N := Preview.Count + 1;
+            PActors0014(MAP.Slots)^[N].W0 := StartX;
+            PActors0014(MAP.Slots)^[N].W1 := J;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(StartX, J);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+            Dec(J);
+          end;
+        end;
+      end;
+    end;
+  end
+  else
+  begin
+    Origin.X := MAP.W605A;
+    Origin.Y := MAP.W605C;
+    if Origin.X < 0 then Origin.X := 0;
+    if Origin.Y < 0 then Origin.Y := 0;
+    if Origin.X > 250 then Origin.X := 250;
+    if Origin.Y > 250 then Origin.Y := 250;
+    if (MAP.W6056 = 8) or (MAP.W6056 = $15) then
+      if (THINTERG.Proc0_3DC9(MAP.W605A, MAP.W605C) < $FF) and
+         (THINTERG.Proc0_3DC9(MAP.W605A, MAP.W605C) <> $C) then
+      begin
+        GFX.Proc6_154C(MAP.W605C, MAP.W605A, Origin);
+        PreviewKind := THINTERG.Proc0_3DC9(Origin.X, Origin.Y);
+      end;
+    Preview.Count := 0;
+    Invalid := False;
+    if (MAP.W6056 <> 8) and (MAP.W6056 <> $10) and (MAP.W6056 <> $15) then
+    begin
+      PreviewKind := SelectedKind;
+      if GFX.Proc6_04E3(Origin.X, Origin.Y, Byte(PreviewKind), 1, Value) = 0 then
+        Invalid := False
+      else
+        Invalid := True;
+    end
+    else if MAP.W6056 = $10 then
+    begin
+      PreviewKind := 0;
+      if GFX.Proc6_1FC2(Origin.Y, Origin.X) then
+      begin
+        if (MENU.Proc16_2A82(Origin.X, Origin.Y) or MENU.Proc16_29D8(Origin.X, Origin.Y)) and
+           not (SEG15.Proc15_0191(1) < Money.Amount) then
+        begin
+          if (MAP.MapTileA^[Origin.X, Origin.Y] >= $37) and
+             (MAP.MapTileA^[Origin.X, Origin.Y] <= $5E) then
+            Invalid := not (MAP.MapTileA^[Origin.X, Origin.Y] in Restricted.Kinds)
+          else
+            Invalid := False;
+        end
+        else Invalid := True;
+      end
+      else Invalid := True;
+    end
+    else if MAP.W6056 = $15 then
+    begin
+      Invalid := True;
+      if GFX.Proc6_1FC2(Origin.Y, Origin.X) then
+        if MAP.G5514^[Origin.X, Origin.Y] <> 1 then
+        begin
+          if Boolean(1) then
+            if PBlueprints0014(MAP.G65BC)^[ShortInt(MAP.Pad653E[$7C])].Cost > SEG15.Proc15_0191(1) then
+              goto Footprint0014;
+          case ShortInt(MAP.Pad653E[$7C]) of
+            0:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then
+              begin
+                K := 0;
+                while K <= 5 do
+                begin
+                  if MAP.MapTileMid^[Origin.X, Origin.Y] =
+                     PBlueprints0014(MAP.G65BC)^[ShortInt(MAP.Pad653E[$7C])].Allowed[K] then
+                  begin
+                    K := 5;
+                    Invalid := False;
+                  end;
+                  Inc(K);
+                end;
+              end;
+            3:
+              if (MAP.MapTileC^[Origin.X, Origin.Y] = $10) and
+                 (MAP.MapTileA^[Origin.X, Origin.Y] = 2) then Invalid := False;
+            1:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+            2:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+            4:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+            5:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) and
+                 (PProperties0014(MAP.G7372)^[MAP.MapTileMid^[Origin.X, Origin.Y]].Kind = 9) then Invalid := False;
+            6:
+              if MAP.MapTileMid^[Origin.X, Origin.Y] = $1F then Invalid := False;
+            7:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+            8:
+              if (MAP.MapTileA^[Origin.X, Origin.Y] >= $A) and
+                 (MAP.MapTileA^[Origin.X, Origin.Y] <= $3A) then Invalid := False;
+          end;
+        end;
+    end;
+  Footprint0014:
+    for I := 0 to PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Width - 1 do
+      for J := 0 to PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Height - 1 do
+      begin
+        N := J + 1 + Integer(PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Height * Word(I));
+        case MAP.W6056 of
+          8, $15:
+            if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then
+            begin
+              if not Invalid then
+              begin
+                PActors0014(MAP.Slots)^[N].W0 := Origin.X + I;
+                PActors0014(MAP.Slots)^[N].W1 := Origin.Y + J;
+                PActors0014(MAP.Slots)^[N].W2 := 0;
+                PActors0014(MAP.Slots)^[N].W3 := 0;
+                PActors0014(MAP.Slots)^[N].B14 := 1;
+                PActors0014(MAP.Slots)^[N].B15 := 1;
+                PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(Origin.X + I, Origin.Y + J);
+                Preview.X := PActors0014(MAP.Slots)^[N].W0;
+                Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+                PActors0014(MAP.Slots)^[N].B16 := 1;
+                PActors0014(MAP.Slots)^[N].B17 := 6;
+                ANIM.Proc17_3496(N);
+                Inc(Preview.Count);
+              end
+              else
+              begin
+                PActors0014(MAP.Slots)^[N].W0 := Origin.X + I;
+                PActors0014(MAP.Slots)^[N].W1 := Origin.Y + J;
+                PActors0014(MAP.Slots)^[N].W2 := 0;
+                PActors0014(MAP.Slots)^[N].W3 := 0;
+                PActors0014(MAP.Slots)^[N].B14 := 1;
+                PActors0014(MAP.Slots)^[N].B15 := 1;
+                PActors0014(MAP.Slots)^[N].W5 := $17C + Sprite0014.Invoke(Origin.X + I, Origin.Y + J);
+                Preview.X := PActors0014(MAP.Slots)^[N].W0;
+                Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+                PActors0014(MAP.Slots)^[N].B16 := 1;
+                PActors0014(MAP.Slots)^[N].B17 := 6;
+                ANIM.Proc17_3496(N);
+                Inc(Preview.Count);
+              end;
+            end
+            else
+            begin
+              I := PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Width - 1;
+              J := PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Height - 1;
+            end;
+        else
+          if not Invalid then
+          begin
+            PActors0014(MAP.Slots)^[N].W0 := Origin.X + I;
+            PActors0014(MAP.Slots)^[N].W1 := Origin.Y + J;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(Origin.X + I, Origin.Y + J);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+          end
+          else
+          begin
+            PActors0014(MAP.Slots)^[N].W0 := Origin.X + I;
+            PActors0014(MAP.Slots)^[N].W1 := Origin.Y + J;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := $17C + Sprite0014.Invoke(Origin.X + I, Origin.Y + J);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+          end;
+        end;
+      end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x0012124f }

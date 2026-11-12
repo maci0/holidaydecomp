@@ -1916,3 +1916,49 @@ excluded from byte agreement. The retained gap is68 bytes, with native
 frameA and far return. Full build and35 focused tests pass
 (`.scratch/5293-build.txt`, `.scratch/5293-tests.txt`). This is a complete
 current-ABI caller candidate, not a raw linked match.
+
+## G05 placement preview actors and logical set views (2026-11-13)
+
+EREIGN18:0014 preserves all eight axis/direction preview loops, successful
+anchor-only PreviewKind updates, clamping, placement eligibility and footprint
+order. Failed anchors retain the previous PreviewKind. The footprint loop
+retains native16-bit unsigned multiplication before narrowing the index;
+its two loop counters may be set to their final values by the native stop
+arm. All twelve repeated actor stores remain explicit, including slot flags,
+frame selection, last-coordinate updates and count increments.
+
+The complete HAUS5:361F loader (729 bytes) allocates13C2 bytes for nine562-byte
+blueprints, reads cost at222 and six allowed-terrain Words at226. Existing
+GFX2D80 allocates7F0 bytes for127 sixteen-byte dimension records and9EC bytes
+for127 twenty-byte property records. Private bounded views and size assertions
+retain all three extents. ANIM868C supplies the existingFA28 actor allocation.
+The selected-kind Word reuses MAP.Pad6058, not an invented shared export.
+
+Native sets1358 and13F8 are32 bytes each. The old generated Set1358 alias
+points at a different logical cell after iterated-data expansion, so this
+body uses exact zero-storage typed views: Pair134A+14 crosses intoPair136A;
+PadData1200_018A+110 crosses intoData1400. The new regression checks the full
+64/142-byte adjoining layouts and both32-byte set contents in the actual
+linked DGROUP. Managed records classify these composite views as layout
+spans, not new allocations or owners. No private mutable copy is introduced.
+The preview itself is currently smart-linked out while its callers remain
+unrecovered; no artificial root was added. Its body comparison is isolated,
+while the current-image data-backing comparison is separate.
+
+A further owning-lane declaration repair is evidenced here:
+`function Proc17_4BFA(A0, A1: Word): Byte;`. The complete45-byte native body
+reads two Word slots, returns AL from BP-1 and RETF4. Its twelve callers use
+a named Byte-return function view of the current procedure; MENU2831's four
+Boolean results use the previously recorded Word-slot view. Other units
+remain untouched. DCC folds the native constant-true six-byte guard; its
+only incoming branch enters MOV AL,1, and its false edge is unreachable.
+
+Native4667 bytes/1453 instructions versus complete candidate4645/1450;
+shape F1 0.99,6-byte prefix and no exact occurrence
+(`.scratch/0014e-measure.txt`). `.scratch/check-event-preview.py` verifies
+3199 actual bytes,168 reachable branch destinations,9 switch entries, both
+complete sets, frame byte and all16 return-view relocations. Native frame12
+and far return agree. Sixteen one-byte-shorter calls plus the folded guard
+leave a22-byte gap. Full build and36 focused checks pass
+(`.scratch/0014-build3.txt`, `.scratch/0014-tests3.txt`). No raw-link or
+gameplay equality is claimed.

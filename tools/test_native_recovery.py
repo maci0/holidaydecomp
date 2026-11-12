@@ -138,6 +138,20 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(implementation.count(signature), 1)
         self.assertNotIn(signature + '\nbegin\nend;', implementation)
 
+    def test_event_preview_reads_complete_logical_sets(self) -> None:
+        import decompile
+        from rebrew.formats import ne_loader
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        _, header = ne_loader.read_ne_header(rebuilt.data)
+        data = rebuilt.segments[header.autodata_segment - 1].data
+        # These set views cross adjacent generated DATAVAL chunks.
+        for base, size, offset in ((0x134A, 64, 14), (0x138A, 142, 110)):
+            backing = native.segments[34].at(base, size)
+            self.assertEqual(data.count(backing), 1)
+            start = data.index(backing)
+            self.assertEqual(data[start + offset:start + offset + 32],
+                             native.segments[34].at(base + offset, 32))
+
     def test_event_spawn_preserves_native_packed_coordinate(self) -> None:
         import decompile
         body = list(decompile.engine().disasm(_image().segments[18].at(0x1A25, 2358), 0))
