@@ -794,3 +794,32 @@ Receipts: `.scratch/3e46-generated-test.log`, `.scratch/3e46-build.log`,
 Reference hash is unchanged. Final file/global placement and nested runtime
 providers remain unverified; loaded instruction agreement is not raw file
 identity.
+
+## Shared build-menu rectangle text forwarding, 2026-11-12
+
+**Reproduced (complete body outside its call):** native `3:0x15e1`, 207
+bytes, copies its by-value short string into the native 256-byte frame and
+forwards the image at +17c, font nine, rectangle W0, W2+1, width W4-W0,
+flags zero/one and the copied string to GFX 6:23d3. Mode is signed byte;
+rectangle row is unsigned byte with the same 256-byte row layout as 015f.
+The existing typed receiver/table views preserve every field and bound.
+Both previously recovered text wrappers now call this recovered body.
+
+The native call fixup resolves to 6:23d3 through the existing segment-word
+chain walker: source3 head1fc, target7, later patch16aa for call16a7. The
+current map API omits later links when the head is already a call; this
+manual chain receipt is `.scratch/gfx-chain-proof.txt`, not an API-map claim.
+That complete 1,413-byte callee
+was decoded; its parameter reads establish string bp+6, word bp+a, byte
+bp+c, signed words bp+e/+10/+12, font bp+14 and image pointer bp+16,
+with twenty-byte far cleanup, agreeing with the existing canonical GFX
+prototype. This is ABI evidence, not a new byte verdict for that callee.
+The isolated fixture supplies only its evidenced call signature.
+
+All 203 bytes outside the one far-call operand agree, including the implicit
+string copy, frame size, image field, rectangle addressing, signed extension,
+width subtraction and cleanup. The actual generated-body regression passes
+(1.460s), and the full build passes. Receipts: `.scratch/15e1-proof.log`,
+`.scratch/15e1-generated-test.log`, `.scratch/15e1-build.log`.
+Reference hash is unchanged. Final application placement and the existing
+GFX callee's byte/provider result remain open.

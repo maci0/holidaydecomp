@@ -39,7 +39,9 @@ class BaufenHitTest(unittest.TestCase):
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             text_forwards.append(source[start:source.index("\nend;", start) + 5])
         helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
-                   for name in ("Proc3_11CE", "Proc3_15E1")]
+                   for name in ("Proc3_11CE",)]
+        start = source.index("procedure Proc3_15E1", source.index("\nimplementation\n"))
+        text_draw = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_29F7", source.index("\nimplementation\n"))
         refresh = source[start:source.index("\nend;", start) + 5]
         cursors = []
@@ -52,6 +54,7 @@ class BaufenHitTest(unittest.TestCase):
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
         start = graphics.index("function Proc6_1517(", graphics.index("\nimplementation\n"))
         predicate = graphics[start:graphics.index("\nend;", start) + 5]
+        draw_decl = next(line for line in graphics.splitlines() if line.startswith("procedure Proc6_23D3("))
         work = ROOT / ".scratch/baufen-hit-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
@@ -59,6 +62,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\nprocedure Proc3_38C5;\nprocedure Proc3_3814;\n" + refresh.splitlines()[0]
             + "\n" + "\n".join(body.splitlines()[0] for body in file_bodies)
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
+            + "\n" + text_draw.splitlines()[0]
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure Proc3_16C8(var A0);\nvar ProbeObj:TBuildHit3;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,THINTERG;\n"
@@ -66,7 +70,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
-            + "\n".join(music_bodies + text_forwards + cursors + file_bodies) + "\nend.\n")
+            + "\n".join(music_bodies + text_forwards + cursors + file_bodies + [text_draw]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad7044", "Pad1751", "P6456")]
@@ -83,8 +87,8 @@ class BaufenHitTest(unittest.TestCase):
         (work / "THINTERG.PAS").write_text("unit THINTERG;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                           + form + "implementation\nend.\n")
         (work / "GFX.PAS").write_text(
-            "unit GFX;\n{$F+}\ninterface\n" + predicate.splitlines()[0]
-            + "\nimplementation\n" + predicate + "\nend.\n")
+            "unit GFX;\n{$F+}\ninterface\n" + predicate.splitlines()[0] + "\n" + draw_decl
+            + "\nimplementation\n" + predicate + "\n" + draw_decl + "begin end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU;var P:Pointer;F:file;begin\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
@@ -289,3 +293,15 @@ class BaufenHitTest(unittest.TestCase):
                              for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
                 self.assertEqual(len(excluded), 6)
                 self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_callee, native_callee)) if j not in excluded))
+        native_draw = original.segments[3].data[0x15E1:0x16B0]
+        excluded = {j for i in decompile.engine().disasm(native_draw, 0) if i.mnemonic == "lcall"
+                    for j in range(i.address + 1, i.address + 5)}
+        self.assertEqual(len(excluded), 4)
+        draw_matches = []
+        for function in decompile.discover(segment, []):
+            if function.size != len(native_draw):
+                continue
+            actual = segment.data[function.offset:function.offset + function.size]
+            if all(a == b for i, (a, b) in enumerate(zip(actual, native_draw)) if i not in excluded):
+                draw_matches.append(function)
+        self.assertEqual(len(draw_matches), 1)

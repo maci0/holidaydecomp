@@ -2281,10 +2281,8 @@ end;""",
         ),
         (
             'procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);',
-            """procedure Proc3_15E1;
-begin
-end;""",
-            'shape only: 76 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
+            'procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);\nbegin\n  GFX.Proc6_23D3(Pointer(TBaumenue(@Obj).Baumenuebild), 9,\n    Obj.F1FA^[Obj.F1EC, A0].W0,\n    Obj.F1FA^[Obj.F1EC, A0].W2 + 1,\n    Obj.F1FA^[Obj.F1EC, A0].W4 - Obj.F1FA^[Obj.F1EC, A0].W0, 0, 1, A1);\nend;',
+            'native 3:15e1: by-value short string copy in256-byte frame; signed mode, unsigned rectangle row; image/text draw9 at W0,W2+1,widthW4-W0,flags0/1; verified GFX23d3 twenty-byte ABI; complete207-byte extent',
         ),
         (
             'procedure Proc3_16C8(var A0);',

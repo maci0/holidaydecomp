@@ -177,8 +177,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000315e1 }
-procedure Proc3_15E1;
+procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
 begin
+  GFX.Proc6_23D3(Pointer(TBaumenue(@Obj).Baumenuebild), 9,
+    Obj.F1FA^[Obj.F1EC, A0].W0,
+    Obj.F1FA^[Obj.F1EC, A0].W2 + 1,
+    Obj.F1FA^[Obj.F1EC, A0].W4 - Obj.F1FA^[Obj.F1EC, A0].W0, 0, 1, A1);
 end;
 
 { ADDRESS: MAIN 0x000316c8 }
