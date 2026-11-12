@@ -1085,3 +1085,21 @@ instructions and branch targets after the two five-byte spill/test bridges.
 Whole build succeeds and differs; all 56 focused/native checks pass. Next:
 repair the shared Boolean declaration at integration to remove the ten bytes.
 No linked or stored EXACT claim.
+
+## 2026-11-13: construction choice affordability 21:0927
+
+Native 21:0x0927 (96 bytes, same reference hash/profile) returns Boolean and
+consumes two LongInts, a signed choice byte and its caller's static-link word.
+It reads the player's 52-byte cost row through DS:6512, adds Extra, compares
+signed against Limit and writes the choice through DS:70CE on success. Caller
+21:0987 pushes the two LongInts, choice and BP explicitly. DS:6512 is the
+existing pointer view at MAP.Pad64F6+1C, not a new global allocation.
+The explicit SS:ParentFrame view preserves the native +4 player slot while
+its enclosing caller remains unrecovered; move it into that caller's lexical
+scope when recovering 0987. No segment-34 initialized bytes were interpreted.
+`.scratch/0927-probe` measures 112 versus 96 bytes, 41/33 instructions,
+F1 0.7027, no raw occurrence. `.scratch/check0927.py` verifies all 33 native
+instructions and branch destinations after replacing two explicit far SS
+pointer constructions with their native near-frame accesses and renaming the
+equivalent scratch registers. The frame remains two bytes. Whole build
+succeeds and differs; all 56 focused/native checks pass. No EXACT claim.

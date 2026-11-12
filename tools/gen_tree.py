@@ -15003,9 +15003,26 @@ end;""",
             'shape only: 147 instructions, 4 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc21_0927(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc21_0927;
+            'function Proc21_0927(Extra, Limit: LongInt; Choice: ShortInt; ParentFrame: Word): Boolean;',
+            """function Proc21_0927(Extra, Limit: LongInt; Choice: ShortInt; ParentFrame: Word): Boolean;
+type
+  TParentFrame21 = packed record
+    Pad0: array[0..3] of Byte;
+    Player: Byte;
+  end;
+  PParentFrame21 = ^TParentFrame21;
+  TChoiceCosts21 = array[0..12] of LongInt;
+  TPlayerCosts21 = array[2..255] of TChoiceCosts21;
+  PPlayerCosts21 = ^TPlayerCosts21;
+  PPPlayerCosts21 = ^PPlayerCosts21;
 begin
+  Proc21_0927 := False;
+  { shortcut: explicit static-link word until the enclosing 0987 body owns this nested helper. }
+  if PPPlayerCosts21(@MAP.Pad64F6[$1C])^^[PParentFrame21(Ptr(SSeg, ParentFrame))^.Player][Choice] + Extra <= Limit then
+  begin
+    PByte21(G70CE)^[PParentFrame21(Ptr(SSeg, ParentFrame))^.Player] := Byte(Choice);
+    Proc21_0927 := True;
+  end;
 end;""",
             'shape only: 33 instructions, 0 call(s), caller frame means it is not expressible, pops 6 word(s), near',
         ),
