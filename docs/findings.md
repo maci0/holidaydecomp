@@ -354,3 +354,24 @@ provider to 33:0CBE, and checks the complete 20-byte FillChar provider against
 FillChar consumes a far buffer, Word size, byte fill and retf 8. Whole build
 succeeds and differs; 54 focused checks pass. Next: validate the file-opening
 caller and retained linkage; record size 1 is not newly enforced by this body.
+
+## 2026-11-12: building eligibility 21:03A6
+
+**Reproduced (isolated masked body):** native 21:0x03A6, all 381 bytes,
+same reference hash/profile. Parameters are an unsigned building byte and
+signed rule-row byte, with near ret 4. G70EE rows have stride 7; G7372 rows
+have stride 20 and Word fields at +8/+A. No original data contents are read
+from encoded DGROUP to infer these layouts. The rule's first byte either
+matches +8 or is FF. Its second/third bytes match +A or are FF. At least
+one of bytes 3..6 must match the building byte or be FF. These groups are
+conjoined with native short-circuit order; unknown field semantics keep
+neutral offset names. The independently read 21:37DA initializer has 13 rule
+rows; the Byte-indexed building view does not claim an allocation owner.
+
+`uv run --frozen python tools/byte_match.py --target 21:0x03a6 --source .scratch/03a6.pas --tag g06-03a6`
+measures 138/138 shapes, F1 1.00, 381 bytes, prefix 13/381, no raw occurrence.
+`.scratch/check03a6.py` compares the complete body excluding only the two
+logical global pointer identities; every field offset, sentinel, branch,
+signed/unsigned extension and cleanup agrees. Whole build succeeds and differs;
+54 focused checks pass. Next: recover 21:0523's eligibility-bucket caller,
+then establish linked global placement; no raw/EXACT verdict is claimed.

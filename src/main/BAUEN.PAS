@@ -95,8 +95,32 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001503a6 }
-procedure Proc21_03A6;
+function Proc21_03A6(Building: Byte; Kind: ShortInt): Boolean;
+type
+  TRule21 = packed record
+    B0, B1, B2, B3, B4, B5, B6: Byte;
+  end;
+  TRules21 = array[0..12] of TRule21;
+  PRules21 = ^TRules21;
+  TBuilding21 = packed record
+    Pad0: array[0..7] of Byte;
+    W8, W10: Word;
+    Pad12: array[0..7] of Byte;
+  end;
+  TBuildings21 = array[0..255] of TBuilding21;
+  PBuildings21 = ^TBuildings21;
 begin
+  Proc21_03A6 :=
+    ((PRules21(G70EE)^[Kind].B0 = $FF) or
+     (PRules21(G70EE)^[Kind].B0 = PBuildings21(G7372)^[Building].W8)) and
+    ((PRules21(G70EE)^[Kind].B1 = $FF) or
+     (PRules21(G70EE)^[Kind].B1 = PBuildings21(G7372)^[Building].W10) or
+     (PRules21(G70EE)^[Kind].B2 = $FF) or
+     (PRules21(G70EE)^[Kind].B2 = PBuildings21(G7372)^[Building].W10)) and
+    ((PRules21(G70EE)^[Kind].B3 = $FF) or (PRules21(G70EE)^[Kind].B3 = Building) or
+     (PRules21(G70EE)^[Kind].B4 = $FF) or (PRules21(G70EE)^[Kind].B4 = Building) or
+     (PRules21(G70EE)^[Kind].B5 = $FF) or (PRules21(G70EE)^[Kind].B5 = Building) or
+     (PRules21(G70EE)^[Kind].B6 = $FF) or (PRules21(G70EE)^[Kind].B6 = Building));
 end;
 {$F+}
 
