@@ -1048,3 +1048,24 @@ the same seven independently reproduced native baseline failures plus
 intentional status freshness; there are no new failing tests. Metadata
 and all 23 asset-free form snapshots also pass their separate freshness
 checks after make check stops at those expected failures.
+
+## 2026-11-13: complete operand inventories in lane probes
+
+Strengthened the shared anchor checker to require its declared global
+set to equal every DS memory displacement in the reference body, and
+to require every selected address-immediate site to exist. Repeated
+uses of one field can no longer satisfy the count for an omitted field.
+Added a regression for an uncovered native DS operand.
+
+All 43 lane tests pass, including the new guard. This assertion-only
+rerun reuses the 40 retained probe pairs after requiring each regenerated
+fixture to be byte-identical to its saved BMATCHU compiler input; code
+was not rebuilt for the test-only change. The preceding full and selected test runs
+compiled those inputs freshly. No comparison exclusions were broadened.
+
+`rebrew data list --json` has no annotated native data extents and no
+G4DE2/G4CAE entries for this Pascal target. Its generic symbol inventory
+does not establish those allocations. Local views continue to use the
+canonical MAP definitions and explicit native access/extent evidence;
+no data row, storage definition or data verdict was invented. The
+iterated-DGROUP loader change remains outside this lane.

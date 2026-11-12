@@ -44,6 +44,11 @@ class LaneBodiesTest(unittest.TestCase):
                     exposed = bool(re.search(r'\b(?:procedure|function)\s+' + symbol + r'\b', interface))
                     self.assertEqual(exposed, body[-1].mnemonic == 'retf')
 
+    def test_anchor_checks_reject_an_uncovered_native_data_operand(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        with self.assertRaises(AssertionError):
+            self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
     def test_menu_gate_preserves_complete_body(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
@@ -913,6 +918,12 @@ class LaneBodiesTest(unittest.TestCase):
 
     def assert_anchor_fields(self, native, probes, native_offset, size, fields, native_anchor=0x4AEE, native_segment=1, address_immediates=()):
         checked = 0
+        reference = list(decompile.engine().disasm(
+            native.segments[native_segment].data[native_offset:native_offset+size], 0))
+        ds_fields = {i.disp for i in reference if i.disp_size and '[' in i.op_str
+                     and all(part not in i.op_str for part in ('bp', 'es:', 'cs:', 'ss:'))}
+        self.assertEqual(set(fields), ds_fields)
+        self.assertLessEqual(set(address_immediates), {i.address for i in reference})
         for p in probes:
             built = decompile.Image(p)
             for segment, offset in self.body_matches(native, built, native_segment, native_offset, size, address_immediates):
