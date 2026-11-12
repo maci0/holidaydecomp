@@ -186,7 +186,7 @@ procedure Proc24_0552(A0, A1: Word);
 procedure Proc24_0559(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14: Word);
 procedure Proc24_05D6(A0: Pointer; var A1);
 function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;
-procedure Proc24_06C7(A0, A1, A2, A3: Word);
+procedure Proc24_06C7(C: Pointer; var A1);
 procedure Proc24_06FE(A0: LongInt; A1: Pointer);
 procedure Proc24_0725(A0, A1: Word);
 procedure Proc24_072C(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15: Word);
@@ -579,8 +579,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001806c7 }
-procedure Proc24_06C7;
+procedure Proc24_06C7(C: Pointer; var A1);
+var R: TToggle24View absolute A1;
 begin
+  R.State := 1;
+  R.Slot1C;
+  R.Slot08;
+  R.Slot14(C);
 end;
 
 { ADDRESS: MAIN 0x001806fe }
