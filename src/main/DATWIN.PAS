@@ -211,10 +211,10 @@ procedure Proc4_324C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_3286(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_32C0(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_32FA(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_34CA(A0, A1, A2: Word);
+procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
 procedure Proc4_3588(A0, A1, A2, A3, A4: Word);
-procedure Proc4_3603(A0, A1, A2, A3, A4: Word);
-procedure Proc4_367C(A0, A1, A2: Word);
+procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
+procedure Proc4_367C(A0: ShortInt; A1: Pointer);
 procedure Proc4_36CE(A0, A1, A2: Word);
 procedure Proc4_37DD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_38D4(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -944,8 +944,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004367c }
-procedure Proc4_367C;
+procedure Proc4_367C(A0: ShortInt; A1: Pointer);
+type
+  PPointer367C = ^Pointer;
+  TTexts367C = array[0..23] of string;
+  PTexts367C = ^TTexts367C;
 begin
+  Proc4_34CA(A0, @A1^);
+  case A0 of
+  6:
+    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[3], @A1^);
+  4:
+    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[4], @A1^);
+  end;
 end;
 
 { ADDRESS: MAIN 0x000436ce }

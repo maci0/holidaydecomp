@@ -262,3 +262,7 @@ Recovered EndeImageMouseMove with mode=2 and left-button gates, borrowed cursor 
 ## 2026-11-12 - signed ending bounds test
 
 Recovered near Proc4_347D as Boolean with two signed coordinates and a signed-byte index. Mouse callers establish an eight-row minimum borrowed view; complete 53-byte inclusive bounds callee matches raw. Row-base spelling removes four extra additions: 28/28 shapes, 65/77 raw bytes, only address operands differ. Locked build and 49 recovered-form tests pass. Rectangle contents remain unverified pending the other lane's iterated-data correction.
+
+## 2026-11-12 - ending button restore dispatch
+
+Recovered Proc4_367C and repaired its local callees' byte/Pointer/value-string declarations from complete native bodies. Case spelling and dereferenced-pointer forwarding remove the measured memory-compare/receiver-forwarding gap. Final probe: 36/36 shapes, 66/82 raw bytes, only DS/call differences. Locked build and 50 recovered-form tests pass. Callee bodies and live button rendering remain unverified.

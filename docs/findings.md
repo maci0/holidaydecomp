@@ -972,3 +972,32 @@ values at $18BA..$18F9 are not inferred from encoded DGROUP: the pending
 loader/data regeneration is required before live hit testing can be
 validated. Next: recover the local restore/draw wrappers with these
 same field widths and string arguments.
+
+## 2026-11-12: ending button restore dispatch
+
+**Reproduced candidate:** `DATWIN.Proc4_367C`, native `4:0x367C`,
+82 bytes; reference/profile as above. Restores the selected rectangle,
+then draws table row 3 for button 6 or row 4 for button 4. Other values
+have no draw call. The observed $734E 24-string allocation supplies a
+borrowed typed view; no storage or text is added.
+
+Complete native local callees 4:34CA (190B) and 4:3603 (121B) were read.
+Their canonical declarations now reflect signed byte index/Pointer and
+signed byte index/value string/Pointer respectively, preserving six/ten
+physical argument bytes. The string copy in 3603's own entry establishes
+value semantics. Neither callee has current external Pascal callers;
+their source bodies remain stubs in this commit. This is a signature
+repair required by the caller, not a claim of recovered callee behavior.
+
+An initial if/else probe forwarded receiver Words and compared memory,
+producing 86B/32 instructions/F1 0.705882. Case spelling and @receiver^
+forwarding reproduce native register comparisons and LES/push-ES/DI.
+`uv run --frozen rebrew build delphi .scratch/367c/PROGRAM.DPR
+--output .scratch/367c/PROGRAM.EXE --map .scratch/367c/PROGRAM.MAP
+--work-dir .scratch/367c/dcc-work --dcc-args='-$S-'`: final 82B,
+36/36 shapes, F1 1.00, 66/82 raw bytes; only DS and direct-call operands
+differ. Locked full build and 50 recovered-form tests pass. Receipts:
+`.scratch/367c-identity.json`, `.scratch/367c-case-probe.log`,
+`.scratch/367c-build.log`. No stored verdict or live button rendering
+claimed. Next: recover the small common title renderer, then these
+local painter bodies using the established field/string contracts.

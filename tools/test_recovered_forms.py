@@ -147,6 +147,18 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(body.count("PBoundsRows347D(@Data1800_0000[$BA])^[A2]."), 4)
         self.assertIn("Proc4_347D := GFX.Proc6_1517(A0, A1,", body)
 
+    def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_367C(A0: ShortInt; A1: Pointer);")
+        self.assertIn("Proc4_34CA(A0, @A1^);", body)
+        self.assertIn("case A0 of", body)
+        self.assertIn("^[3], @A1^);", body)
+        self.assertIn("^[4], @A1^);", body)
+        self.assertIn("  6:", body)
+        self.assertIn("  4:", body)
+        self.assertIn("procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);",
+                      [decl for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[4]])
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

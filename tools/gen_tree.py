@@ -3434,7 +3434,7 @@ end;""",
             'shape only: 28 instructions, 1 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc4_34CA(A0, A1, A2: Word);',
+            'procedure Proc4_34CA(A0: ShortInt; A1: Pointer);',
             """procedure Proc4_34CA;
 begin
 end;""",
@@ -3448,16 +3448,27 @@ end;""",
             'shape only: 52 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
         ),
         (
-            'procedure Proc4_3603(A0, A1, A2, A3, A4: Word);',
+            'procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);',
             """procedure Proc4_3603;
 begin
 end;""",
             'shape only: 52 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
         ),
         (
-            'procedure Proc4_367C(A0, A1, A2: Word);',
-            """procedure Proc4_367C;
+            'procedure Proc4_367C(A0: ShortInt; A1: Pointer);',
+            """procedure Proc4_367C(A0: ShortInt; A1: Pointer);
+type
+  PPointer367C = ^Pointer;
+  TTexts367C = array[0..23] of string;
+  PTexts367C = ^TTexts367C;
 begin
+  Proc4_34CA(A0, @A1^);
+  case A0 of
+  6:
+    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[3], @A1^);
+  4:
+    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[4], @A1^);
+  end;
 end;""",
             'shape only: 36 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
