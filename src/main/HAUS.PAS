@@ -71,7 +71,7 @@ procedure StubA31(var A, B; N: Word);
 procedure Stub8EF;
 procedure Proc9_1FFD;
 procedure Proc9_249D;
-procedure Proc9_2524(A0, A1: Word);
+procedure Proc9_2524(var F: file);
 procedure Proc9_25EA(A0, A1: Word);
 procedure Proc9_26B0(A0, A1, A2, A3: Word);
 procedure Proc9_26F6(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -468,9 +468,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00092524 }
-procedure Proc9_2524;
+procedure Proc9_2524(var F: file);
+{$I-}
 begin
+  BlockWrite(F, MAP.W6664, $2);
+  BlockWrite(F, MAP.B667C, $1);
+  BlockWrite(F, MAP.W6638, $2);
+  BlockWrite(F, PRecArr9(MAP.G663A)^, $1CD8);
+  BlockWrite(F, MAP.W664A, $4);
+  BlockWrite(F, MAP.B662E, $1);
+  BlockWrite(F, MAP.Pad664E[0], $1);
+  BlockWrite(F, MAP.B6662, $1);
+  BlockWrite(F, MAP.B6663, $1);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x000925ea }
 procedure Proc9_25EA;

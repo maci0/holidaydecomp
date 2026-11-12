@@ -13,6 +13,28 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_file_transfers_keep_native_schema(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        for offset, operation, target in ((0x2524, 'BlockWrite', '0xcbe'),
+                                          (0x25ea, 'BlockRead', '0xcb7')):
+            decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[9]
+                                if row[0].startswith(f'procedure Proc9_{offset:04X}('))
+            if operation not in body:
+                continue
+            instructions = decompile.procedure_body(image.segments[9], functions[offset])
+            counts = [int(ins.op_str, 0) for ins in instructions
+                      if ins.mnemonic == 'push' and (ins.op_str.isdigit() or ins.op_str.startswith('0x'))]
+            self.assertEqual(counts, [2, 1, 2, 0x1cd8, 4, 1, 1, 1, 1])
+            self.assertEqual([ins.op_str.split(', ')[-1] for ins in instructions if ins.mnemonic == 'lcall'], [target] * 9)
+            self.assertIn('(var F: file);', decl)
+            self.assertEqual([int(n, 16) for n in re.findall(operation + r'\(F, .*, \$([0-9A-F]+)\);', body)], counts)
+        self.assertEqual(image.segments[33].data[0xcb7:0xcb9], bytes.fromhex('b33f'))
+        self.assertEqual(image.segments[33].data[0xcbe:0xcc0], bytes.fromhex('b340'))
+
+
     def test_house_release_keeps_native_sizes_and_object_order(self) -> None:
         import decompile
         import gen_tree

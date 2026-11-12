@@ -315,3 +315,62 @@ raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
 below for semantics and the operand limits. This does not establish main-image
 linkage or a managed byte-match verdict.
+
+## 2026-11-12: shared HAUS runtime callee evidence
+
+The strict native call map resolves the state-file calls to System segment 33:
+`$0cb7` selects DOS read ($3f), `$0cbe` selects write ($40), and their shared
+body multiplies the requested count by the file record size, performs INT 21h,
+optionally writes a result through the last far pointer, and returns 14 bytes.
+This establishes `BlockRead/BlockWrite(var file, var buffer, count)` with a nil
+optional result, not a pair of arbitrary Word arguments. The nine native counts
+are 2,1,2,$1cd8,4,1,1,1,1. The $1cd8 extent is the existing 26 * 284-byte record
+array; the four-byte transfer at $664a includes the adjacent $664c Word. Source
+uses the existing MAP owners. I/O checking is disabled only within these recovered
+routines and restored afterward, preserving the native absence of added checks.
+
+The allocation cleanup calls System `$019c` with a far allocation and Word size
+(retf 6); `$20c4` checks a nil object then invokes its virtual destructor with flag
+1 (retf 4), the stock TObject.Free convention. The three planes use $5a00 each,
+then $db6, $1cd8 and $1f, followed by objects $6650,$6658,$6666,$666c in that order.
+The source does not clear freed pointers; the native routine does not either.
+
+Text-file paths resolve to System `$0625` (file record/name initialization,
+retf 8), `$06ac` (open for reading, retf 4), and `$070b` (close, retf 4).
+`$0a31` reads the short-string buffer with a Word bound, returns 6 bytes and
+leaves the already pushed file pointer for `$08ef` (retf 4). Numeric `$0aa2`
+returns DX:AX without popping that file pointer, and `$095a` consumes its four
+bytes afterward. Pascal Read/ReadLn generates those intrinsic conventions;
+replacing them with ordinary ten-byte stub calls would corrupt the stack.
+The native table routines use a 256-byte Text record, 256-byte line and compiler
+concatenation temporary. Explicit unused line locals retain the evidenced frame
+in the numeric-reading variants. Copy/Delete operate on five-character fields;
+all transfer, EOF, sentinel and loop details are retained, including short-string
+copies of exactly 255 bytes rather than a whole 256-byte assignment.
+
+The table-loader probes substitute local owners for the same MAP storage views.
+They compare complete body shapes but generalize DS/string/call operands; they
+are not proof of relocated data placement, external file contents or gameplay.
+Paths are read through the native short-string byte-length convention; this does
+not establish the original declaration's maximum string capacity. No extracted
+game data or text content is tracked. The filenames are native code literals.
+
+**Iterated DGROUP limitation:** coordinator evidence says segment 34's 11,641
+encoded bytes expand to 19,074 initialized bytes. No loader changes are made here.
+The GUI probes at initialized DS `$133c` and the HAUS rectangle rows at `$1a52`
+remain tentative until logical storage is checked against the expanded image.
+The recovered MAP views above are BSS addresses beyond $4a82, read directly from
+native instruction operands; no VMT or initialized-data pointer was inferred by
+indexing the encoded segment. Expanded-data ownership and current DATAVAL initial
+values require integration with the loader correction before gameplay claims.
+
+### 2026-11-12: HAUS 2524
+
+Recovered `save house state` at `9:2524` (198 native bytes). The full
+locked project build and house native-contract regressions passed.
+`tools/byte_match.py --target 9:0x2524 --source .scratch/g08-2524.pas
+--tag g08-2524` measured 103/103 instruction shapes, a 9/198-byte
+raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
+with local storage replacing MAP addresses; see the shared callee evidence
+below for semantics and the operand limits. This does not establish main-image
+linkage or a managed byte-match verdict.

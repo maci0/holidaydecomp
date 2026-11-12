@@ -7057,10 +7057,21 @@ end;""",
             'shape only: 43 instructions, 8 call(s), indexed absolute means it is not expressible',
         ),
         (
-            'procedure Proc9_2524(A0, A1: Word);',
-            """procedure Proc9_2524;
+            'procedure Proc9_2524(var F: file);',
+            """procedure Proc9_2524(var F: file);
+{$I-}
 begin
-end;""",
+  BlockWrite(F, MAP.W6664, $2);
+  BlockWrite(F, MAP.B667C, $1);
+  BlockWrite(F, MAP.W6638, $2);
+  BlockWrite(F, PRecArr9(MAP.G663A)^, $1CD8);
+  BlockWrite(F, MAP.W664A, $4);
+  BlockWrite(F, MAP.B662E, $1);
+  BlockWrite(F, MAP.Pad664E[0], $1);
+  BlockWrite(F, MAP.B6662, $1);
+  BlockWrite(F, MAP.B6663, $1);
+end;
+{$I+}""",
             'shape only: 103 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
