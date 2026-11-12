@@ -467,7 +467,7 @@ _MAIN_FORM_CLOSE_OBJECT_COUNT = 4
 #: Without a caller a procedure the generator declares is dropped and its bytes never appear in
 #: the built image, which is what round 249 found (the body compiled and emitted nothing).
 _MEASURED_TYPES: dict[int, str] = {
-    5: 'type\n  TStrings5 = array[0..11] of string[30];\n  PStrings5 = ^TStrings5;\n  TState5 = packed record\n    Prefix: array[0..5] of Byte;\n    Form: Pointer;\n    Gap6548: Word;\n    Amounts: array[0..0] of LongInt;\n    Gap654E: array[0..31] of Byte;\n    Selector: Integer;\n    Gap6570: array[0..43] of Byte;\n    Snapshot: LongInt;\n    Gap65A0: array[0..15] of Byte;\n    Texts: PStrings5;\n  end;\n  TStateC5 = packed record\n    Form: Pointer;\n    B65C4: TBitmap;\n    Gap65C8: LongInt;\n    B65CC: TBitmap;\n    Gap65D0: Word;\n    P65D2: Pointer;\n  end;\n  TState735 = packed record\n    Prefix: array[0..7] of Byte;\n    P7356, P735A, P735E: Pointer;\n  end;\n  TBounds5 = packed record\n    Left, Top, Right, Bottom: Integer;\n  end;\n  TBoundsArray5 = array[0..14] of TBounds5;\n  TAuctionBounds5 = array[0..6] of TBounds5;\n  PAuctionBounds5 = ^TAuctionBounds5;\n  PBoundsArray5 = ^TBoundsArray5;\n',
+    5: 'type\n  TStrings5 = array[0..11] of string[30];\n  PStrings5 = ^TStrings5;\n  TState5 = packed record\n    Prefix: array[0..5] of Byte;\n    Form: Pointer;\n    Gap6548: Word;\n    Amounts: array[0..0] of LongInt;\n    Gap654E: array[0..31] of Byte;\n    Selector: Integer;\n    Gap6570: array[0..43] of Byte;\n    Snapshot: LongInt;\n    Gap65A0: array[0..15] of Byte;\n    Texts: PStrings5;\n  end;\n  TStateC5 = packed record\n    Form: Pointer;\n    B65C4: TBitmap;\n    Gap65C8: LongInt;\n    B65CC: TBitmap;\n    Gap65D0: Word;\n    P65D2: Pointer;\n  end;\n  TState735 = packed record\n    Prefix: array[0..7] of Byte;\n    P7356, P735A, P735E: Pointer;\n  end;\n  TBounds5 = packed record\n    Left, Top, Right, Bottom: Integer;\n  end;\n  TBoundsArray5 = array[0..14] of TBounds5;\n  TAuctionBounds5 = array[0..6] of TBounds5;\n  PAuctionBounds5 = ^TAuctionBounds5;\n  PBoundsArray5 = ^TBoundsArray5;\n\n  PString5 = ^string;\n  PByte5 = ^Byte;\n  TPointValue5 = packed record\n    case Byte of\n      0: (X,Y:Integer);\n      1: (Value:Pointer);\n  end;\n  TAuctionState5 = packed record\n    Prefix: array[0..5] of Byte;\n    Form: Pointer;                         {6544}\n    Bidder: Integer;                            {6548}\n    Amounts: array[0..8] of LongInt;            {654A..656D}\n    Selector: Integer;                         {656E}\n    B6570, B6574, B6578, B657C, B6580: Graphics.TBitmap;\n    H6584, H6586, H6588, H658A, H658C: Word;\n    H658E: Word;\n    B6590: Graphics.TBitmap;\n    H6594: Word;\n    W6596: Word;\n    B6598, B6599: Byte;\n    B659A,Gap659B:Byte;\n    Snapshot: LongInt;                         {659C}\n    Phase: Integer;                            {65A0}\n    Ticks, Limit, TickStamp: LongInt;           {65A2,65A6,65AA}\n    Active: Boolean;                           {65AE}\n    Gap65AF: Byte;\n    Texts: PStrings5;                          {65B0}\n    W65B4, W65B6: Word;\n    B65B8, B65B9: Boolean;\n    B65BA:ShortInt;\n    Gap65BB:Byte;\n  end;\n  TLabels5 = array[0..1] of string[20];\n  PLabels5 = ^TLabels5;\n  TSaboState5 = packed record\n    Form:Pointer;\n    B65C4,B65C8,B65CC:Graphics.TBitmap;\n    Pressed,Gap65D1:Byte;\n    Labels:PLabels5;\n  end;\n  TR7352 = packed record\n    Prefix:array[0..3] of Byte;\n    Currency,P7356,P735A,P735E:PString5;\n  end;\n  TSaboItem5 = packed record\n    Name:string[20];\n    ImageName:string[12];\n    Description,Description2:string;\n    Cost:LongInt;\n    Values:array[0..5] of Integer;\n  end;\n  TSaboItems5 = array[0..8] of TSaboItem5;\n  PSaboItems5 = ^TSaboItems5;\n  TBuildingNames5 = array[0..0] of string[38];\n  PBuildingNames5 = ^TBuildingNames5;\n  TActorMap5 = packed record\n    Prefix:array[0..2] of Byte;\n    Values:array[0..8] of Byte;\n  end;\n  TPlayerNames5 = array[0..8] of string;\n  TTableViews5 = packed record\n    Prefix:array[0..$53] of Byte;\n    R1654:array[0..6] of TBounds5;\n    P168C:array[0..6] of TPoint;\n    P16A8:array[0..3] of TPoint;\n    R16B8:array[0..14] of TBounds5;\n    Order1730:array[0..9] of Byte;\n    Order173A:array[0..8] of Byte;\n  end;\n  PRecord6536 = ^TRecord6536;\n  TRecord6536 = packed record\n    case Byte of\n      0:(Prefix200:array[0..$1FF] of Byte;\n         L200,L204:LongInt;\n         Gap208:array[0..$2B] of Byte;\n         W234:Word);\n      1:(PrefixW200:array[0..$1FF] of Byte;\n         W200,Gap202,W204,W206:Word);\n  end;\n',
     3: 'type\n  { shortcut: byte-index view; table bounds remain to be recovered from callers. }\n  TKeyTable3 = array[0..255] of Byte;\n  PKeyTable3 = ^TKeyTable3;',
     11: "type\n  TThing412F = packed record\n    Pad: array[0..0] of Byte;\n  end;\n"
         "  PThing412F = ^TThing412F;\n"
@@ -3481,10 +3481,8 @@ end;""",
         ),
         (
             'procedure Proc5_0476;',
-            """procedure Proc5_0476;
-begin
-end;""",
-            'shape only: 101 instructions, 19 call(s), absolute address means it is not expressible',
+            'procedure Proc5_0476;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nbegin\nTAuktionsform(A.Form).Timer1.Tag := 1;\nTAuktionsform(A.Form).Timer3.Enabled := False;\nTAuktionsform(A.Form).ClientWidth := 0;\nTAuktionsform(A.Form).ClientHeight := 0;\nTAuktionsform(A.Form).AuktionsImage.Width := 0;\nTAuktionsform(A.Form).AuktionsImage.Height := 0;\nTAuktionsform(A.Form).knopfimage.Width := 0;\nTAuktionsform(A.Form).knopfimage.Height := 0;\nTAuktionsform(A.Form).leiste.Width := 0;\nTAuktionsform(A.Form).leiste.Height := 0;\nTAuktionsform(A.Form).AuktionsImage.Visible := False;\nTAuktionsform(A.Form).leiste.Visible := False;\nTAuktionsform(A.Form).knopfimage.Visible := False;\nTAuktionsform(A.Form).Visible := False;\nTForm(MAP.P6532).Show;\nA.B6574.Free;\nA.B6570.Free;\nA.B6590.Free;\nDATWIN.Proc4_24B7;\nDATEN.Proc2_29CC;\nend;',
+            'hand-written: native 5:0476; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_05A3(A0: Word);',
@@ -21086,6 +21084,8 @@ def unit_source(
     """
     handlers = handlers or {}
     iface = list(library_uses)
+    if index == 5 and "WinTypes" not in iface:
+        iface.insert(0, "WinTypes")
     if classes and "Forms" not in iface:
         iface.insert(0, "Forms")
     if not iface:
@@ -21139,6 +21139,11 @@ def unit_source(
                        "function WaveMix8(A, B, C, D: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 8;\n" + free_bodies)
     measured_vars = _MEASURED_VARS.get(index, "")
+    if index == 5:
+        sibling_uses = list(sibling_uses)
+        for dependency in ("WinProcs", "DATAVAL"):
+            if dependency not in sibling_uses:
+                sibling_uses.append(dependency)
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
     # the header is wrapped: Delphi 1 stops at 126 characters a line, and a unit
     # holding five form classes names them all (round 463 hit Error 11 here)

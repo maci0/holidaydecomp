@@ -9,7 +9,7 @@ unit AUKTION;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
   TStrings5 = array[0..11] of string[30];
@@ -45,6 +45,86 @@ type
   TAuctionBounds5 = array[0..6] of TBounds5;
   PAuctionBounds5 = ^TAuctionBounds5;
   PBoundsArray5 = ^TBoundsArray5;
+
+  PString5 = ^string;
+  PByte5 = ^Byte;
+  TPointValue5 = packed record
+    case Byte of
+      0: (X,Y:Integer);
+      1: (Value:Pointer);
+  end;
+  TAuctionState5 = packed record
+    Prefix: array[0..5] of Byte;
+    Form: Pointer;                         {6544}
+    Bidder: Integer;                            {6548}
+    Amounts: array[0..8] of LongInt;            {654A..656D}
+    Selector: Integer;                         {656E}
+    B6570, B6574, B6578, B657C, B6580: Graphics.TBitmap;
+    H6584, H6586, H6588, H658A, H658C: Word;
+    H658E: Word;
+    B6590: Graphics.TBitmap;
+    H6594: Word;
+    W6596: Word;
+    B6598, B6599: Byte;
+    B659A,Gap659B:Byte;
+    Snapshot: LongInt;                         {659C}
+    Phase: Integer;                            {65A0}
+    Ticks, Limit, TickStamp: LongInt;           {65A2,65A6,65AA}
+    Active: Boolean;                           {65AE}
+    Gap65AF: Byte;
+    Texts: PStrings5;                          {65B0}
+    W65B4, W65B6: Word;
+    B65B8, B65B9: Boolean;
+    B65BA:ShortInt;
+    Gap65BB:Byte;
+  end;
+  TLabels5 = array[0..1] of string[20];
+  PLabels5 = ^TLabels5;
+  TSaboState5 = packed record
+    Form:Pointer;
+    B65C4,B65C8,B65CC:Graphics.TBitmap;
+    Pressed,Gap65D1:Byte;
+    Labels:PLabels5;
+  end;
+  TR7352 = packed record
+    Prefix:array[0..3] of Byte;
+    Currency,P7356,P735A,P735E:PString5;
+  end;
+  TSaboItem5 = packed record
+    Name:string[20];
+    ImageName:string[12];
+    Description,Description2:string;
+    Cost:LongInt;
+    Values:array[0..5] of Integer;
+  end;
+  TSaboItems5 = array[0..8] of TSaboItem5;
+  PSaboItems5 = ^TSaboItems5;
+  TBuildingNames5 = array[0..0] of string[38];
+  PBuildingNames5 = ^TBuildingNames5;
+  TActorMap5 = packed record
+    Prefix:array[0..2] of Byte;
+    Values:array[0..8] of Byte;
+  end;
+  TPlayerNames5 = array[0..8] of string;
+  TTableViews5 = packed record
+    Prefix:array[0..$53] of Byte;
+    R1654:array[0..6] of TBounds5;
+    P168C:array[0..6] of TPoint;
+    P16A8:array[0..3] of TPoint;
+    R16B8:array[0..14] of TBounds5;
+    Order1730:array[0..9] of Byte;
+    Order173A:array[0..8] of Byte;
+  end;
+  PRecord6536 = ^TRecord6536;
+  TRecord6536 = packed record
+    case Byte of
+      0:(Prefix200:array[0..$1FF] of Byte;
+         L200,L204:LongInt;
+         Gap208:array[0..$2B] of Byte;
+         W234:Word);
+      1:(PrefixW200:array[0..$1FF] of Byte;
+         W200,Gap202,W204,W206:Word);
+  end;
 
 procedure Proc5_0476;
 procedure Proc5_08AC(Selector,Amount:LongInt);
@@ -121,7 +201,8 @@ type
 
 implementation
 
-uses DATEN, BAUFEN, DATWIN, GFX, KOMPASS, HAUS, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, DATAVAL;
+uses DATEN, BAUFEN, DATWIN, GFX, KOMPASS, HAUS, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, DATAVAL,
+  WinProcs;
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
@@ -144,7 +225,28 @@ end;
 
 { ADDRESS: MAIN 0x00050476 }
 procedure Proc5_0476;
+var A: TAuctionState5 absolute MAP.Pad653E;
 begin
+TAuktionsform(A.Form).Timer1.Tag := 1;
+TAuktionsform(A.Form).Timer3.Enabled := False;
+TAuktionsform(A.Form).ClientWidth := 0;
+TAuktionsform(A.Form).ClientHeight := 0;
+TAuktionsform(A.Form).AuktionsImage.Width := 0;
+TAuktionsform(A.Form).AuktionsImage.Height := 0;
+TAuktionsform(A.Form).knopfimage.Width := 0;
+TAuktionsform(A.Form).knopfimage.Height := 0;
+TAuktionsform(A.Form).leiste.Width := 0;
+TAuktionsform(A.Form).leiste.Height := 0;
+TAuktionsform(A.Form).AuktionsImage.Visible := False;
+TAuktionsform(A.Form).leiste.Visible := False;
+TAuktionsform(A.Form).knopfimage.Visible := False;
+TAuktionsform(A.Form).Visible := False;
+TForm(MAP.P6532).Show;
+A.B6574.Free;
+A.B6570.Free;
+A.B6590.Free;
+DATWIN.Proc4_24B7;
+DATEN.Proc2_29CC;
 end;
 
 {$F-}
