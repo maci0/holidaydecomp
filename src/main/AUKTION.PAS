@@ -825,7 +825,19 @@ end;
 
 { ADDRESS: MAIN 0x00051c4d }
 procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var A: TAuctionState5 absolute MAP.Pad653E;
+CursorPoint: TPoint absolute MAP.P6042;
+DragOrigin: TPoint absolute MAP.P6046;
 begin
+if (A.B6599 = 5) and (ssLeft in Shift) then begin
+ GetCursorPos(CursorPoint);
+ TAuktionsform(A.Form).Left := Integer(GFX.Proc6_0F53(
+   LongInt(Integer(MAP.W54FC) - TAuktionsform(A.Form).Width),
+   GFX.Proc6_0F19(0, LongInt(CursorPoint.X - DragOrigin.X))));
+ TAuktionsform(A.Form).Top := Integer(GFX.Proc6_0F53(
+   LongInt(Integer(MAP.W54FE) - TAuktionsform(A.Form).Height),
+   GFX.Proc6_0F19(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
+end;
 end;
 
 { ADDRESS: MAIN 0x00051ce0 }
