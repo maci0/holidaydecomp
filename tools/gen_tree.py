@@ -14911,9 +14911,59 @@ end;""",
             'hand-written: native 20:2577 cleanup, 114-byte isolated probe agrees outside global and far-call operands; WAVEMIX ordinals 8, 10 and 11 and wave-table/session offsets checked, not linked or raw-exact',
         ),
         (
-            'procedure Proc20_2824(A0: Word);',
-            """procedure Proc20_2824;
+            'function Proc20_2824(Index: Byte): string;',
+            """function Proc20_2824(Index: Byte): string;
+type
+  { shortcut: read-only directory views; name fields when startup is recovered. }
+  PDirectory20 = ^string;
+var
+  Name: string;
 begin
+  case Index of
+    1: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'waal.wav';
+    2: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'chikli8b.wav';
+    3: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hupe.wav';
+    4: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hupe3.wav';
+    5: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'abris18b.wav';
+    6: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'elektriz.wav';
+    7: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'loewe8b.wav';
+    8: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'butthi8b.wav';
+    9: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'buttmi8b.wav';
+    10: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'buttlo8b.wav';
+    11: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'clicla8b.wav';
+    12: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'duck8b.wav';
+    13: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'auf8b.wav';
+    14: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'zu8b.wav';
+    15: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'bike38b.wav';
+    16: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'brandung.wav';
+    17: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'strasb8b.wav';
+    18: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'brems8b.wav';
+    19: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hammer.wav';
+    20: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'aukha8b.wav';
+    21: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'crashku1.wav';
+    22: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'exploku1.wav';
+    23: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'exploku2.wav';
+    24: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'fliegst2.wav';
+    25: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'elefant.wav';
+    26: Name := PDirectory20(@MAP.TileAnchorA[$274])^ + 'zum1.wav';
+    27: Name := PDirectory20(@MAP.TileAnchorA[$274])^ + 'zum2.wav';
+    28: Name := PDirectory20(@MAP.TileAnchorA[$274])^ + 'zum3.wav';
+    29: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hublop8b.wav';
+    30: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'klaerku.wav';
+    31: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'klonga8b.wav';
+    32: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'kranku.wav';
+    33: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'kreisse.wav';
+    34: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'moew2.wav';
+    35: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'nebel48b.wav';
+    36: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'newskurz.wav';
+    37: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'payedit2.wav';
+    38: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'pressl.wav';
+    39: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'saege.wav';
+    40: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'putt.wav';
+    41: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hole-in.wav';
+    42: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'disco.wav';
+  end;
+  Proc20_2824 := Name;
 end;""",
             'shape only: 733 instructions, 127 call(s), indexed absolute means it is not expressible, pops 1 word(s), near',
         ),

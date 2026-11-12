@@ -1728,3 +1728,30 @@ build succeeds and differs; all 58 focused/native checks, including every form
 instance size/published offset, and ruff pass. Runtime initialization still
 requires the +604 constructor and SEG24 handlers; no linked or stored EXACT
 claim is made.
+
+## 2026-11-13: sound filename selector 20:2824
+
+Native 20:0x2824 (1850 bytes, same reference hash/profile) selects forty-two
+WAV filenames and concatenates a directory into a local short string. Cases
+26..28 use directory 5304; the other thirty-nine use 51E0. All forty-two arms
+have the same directory-copy/CS-literal-concat/local-assignment sequence.
+A final copy writes the hidden string result at BP+6; near ret2 consumes only
+the explicit Byte index. Local Name plus the compiler concat temporary give
+frame 0200. Out-of-range indices retain the original uninitialized-local path;
+no additional default behavior is introduced. The sound initializer calls only
+indices 1..42.
+
+Directory references are read-only short-string views within existing
+MAP.TileAnchorA at +150/+274. Both complete 256-byte read views fit the
+1064-byte owner, and their difference 0124 is preserved. No new allocation or
+assumption about initialized DGROUP contents or exact logical directory
+capacity is made; startup recovery should name these interior fields.
+Filename contents come from native CS literals, independent of iterated data.
+
+The isolated control measures 733/733 instructions, F1 1.00 and 1850 bytes,
+no raw occurrence. `.scratch/check2824.py` verifies every non-address byte,
+all forty-two complete short-string literals, the two consistent directory
+roots/delta, all forty-two rebased CS targets and the repeated three-provider
+pattern of 127 runtime calls. Whole build succeeds and differs; all 58 focused
+checks pass. This is an isolated body measurement, not a linked or stored
+EXACT verdict.
