@@ -13,6 +13,34 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_text_loaders_keep_native_copy_and_eof_contracts(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        for offset in (0x358f, 0x36b2, 0x375e, 0x387c):
+            body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+                        if decl == f'procedure Proc9_{offset:04X};')
+            if 'Move(S,' not in body:
+                continue
+            instructions = decompile.procedure_body(image.segments[9], functions[offset])
+            copies = [index for index, ins in enumerate(instructions)
+                      if ins.mnemonic == 'lcall' and ins.op_str.endswith(', 0x15e7')]
+            self.assertEqual(body.count('Move(S,'), len(copies))
+            self.assertEqual(body.count(', $FF);'), len(copies))
+            for index in copies:
+                self.assertEqual(instructions[index - 1].op_str, '0xff')
+            if offset == 0x387c:
+                self.assertIn('for I := 1 to 31 do', body)
+                self.assertIn('Halt(0);', body)
+                self.assertIn('Delete(S, 1, 3);', body)
+            if offset == 0x358f:
+                self.assertIn('else if I <= 126 then', body)
+                self.assertIn('or (I > 126) then', body)
+                for index in (1, 2, 3):
+                    self.assertEqual(body.count(f"S[{index}] = '*'"), 2)
+
+
     def test_house_numeric_tables_keep_native_value_widths(self) -> None:
         import gen_tree
         for offset, width, last in ((0x341c, 'LongInt', 2), (0x34ee, 'Word', 9)):

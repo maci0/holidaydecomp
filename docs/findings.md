@@ -486,3 +486,14 @@ raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
 in this finding index for semantics and the operand limits. This does not establish main-image
 linkage or a managed byte-match verdict.
+
+### 2026-11-12: HAUS 358f
+
+Recovered `load house names` at `9:358f` (279 native bytes). The full
+locked project build and house native-contract regressions passed.
+`tools/byte_match.py --target 9:0x358f --source .scratch/g08-358f.pas
+--tag g08-358f` measured 98/98 instruction shapes, a 17/279-byte
+raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
+with local storage replacing MAP addresses; see the shared callee evidence
+in this finding index for semantics and the operand limits. This does not establish main-image
+linkage or a managed byte-match verdict.

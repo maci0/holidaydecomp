@@ -7487,8 +7487,48 @@ end;
         (
             'procedure Proc9_358F;',
             """procedure Proc9_358F;
+{$I-}
+type
+  PString9 = ^string;
+  TLines9 = array[0..126] of string;
+  PLines9 = ^TLines9;
+var
+  I: Integer;
+  F: Text;
+  S: string;
+  Done: Boolean;
+  First: PLines9 absolute MAP.G7366;
+  Second: PLines9 absolute MAP.G736A;
 begin
-end;""",
+  Assign(F, PString9(@MAP.AuktionTxt)^ + 'HausName.txt');
+  Reset(F);
+  I := 0;
+  Done := False;
+  repeat
+    ReadLn(F, S);
+    if (S[1] = '*') and (S[2] = '*') and (S[3] = '*') then
+      Done := True
+    else if I <= 126 then
+    begin
+      Move(S, First^[I], $FF);
+      Inc(I);
+    end;
+  until Done;
+  I := 0;
+  Done := False;
+  repeat
+    ReadLn(F, S);
+    if ((S[1] = '*') and (S[2] = '*') and (S[3] = '*')) or (I > 126) then
+      Done := True
+    else
+    begin
+      Move(S, Second^[I], $FF);
+      Inc(I);
+    end;
+  until Done;
+  Close(F);
+end;
+{$I+}""",
             'shape only: 98 instructions, 11 call(s), absolute address means it is not expressible',
         ),
         (
