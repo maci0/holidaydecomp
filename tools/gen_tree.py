@@ -9704,9 +9704,13 @@ end;""",
         (
             'procedure Proc13_19AC;',
             """procedure Proc13_19AC;
+var
+  Head: Pointer absolute MAP.W6F10;
 begin
+  Head := nil;
+  MAP.W6F1A := 0;
 end;""",
-            'shape only: 9 instructions, 0 call(s), absolute address means it is not expressible',
+            'candidate: clears the pointer at DGROUP $6F10 and Word $6F1A; alias reuses MAP storage',
         ),
         (
             'procedure Proc13_19BE;',
@@ -20884,7 +20888,7 @@ def main() -> int:
         # Round 627: the fill bodies reference MAP's measured DGROUP cells; data
         # references never create a sibling edge, so state it (both sides are
         # implementation uses, which Delphi 1 allows as a cycle).
-        if index == 17:
+        if index in (13, 17):
             targets = sorted(set(targets) | {22})
         # Round 665: DARSTELL reads MAP's 0x54F2 board cell and Map0's address;
         # data references never create a sibling edge, so state it (round 627 rule).

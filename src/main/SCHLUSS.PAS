@@ -116,7 +116,7 @@ type
 
 implementation
 
-uses ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HIGHSCOR, HAUS, GELD, SOUND, SEG24;
+uses ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HIGHSCOR, HAUS, GELD, SOUND, MAP, SEG24;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure Proc13_0180;
@@ -245,7 +245,11 @@ end;
 
 { ADDRESS: MAIN 0x000d19ac }
 procedure Proc13_19AC;
+var
+  Head: Pointer absolute MAP.W6F10;
 begin
+  Head := nil;
+  MAP.W6F1A := 0;
 end;
 
 { ADDRESS: MAIN 0x000d19be }

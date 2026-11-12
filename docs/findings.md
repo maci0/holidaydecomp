@@ -49,3 +49,34 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## SCHLUSS reset recovery (2026-11-12)
+
+**Observation:** reference SHA-256 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Native `13:0x19AC..0x19BE` clears the four-byte slot at DGROUP `$6F10`
+and Word `$6F1A`. SCHLUSS aliases MAP's existing storage, without allocating
+another global. The source remains a candidate, with no stored EXACT verdict.
+
+`uv run --frozen python tools/regen_build_compare.py` built the whole program;
+NE file comparison still differs. A scratch copy of the whole source with only
+`SCHLUSS.Proc13_19AC;` added to the program's entry retained the body under
+Delphi 1.0 `-$S-`: one complete 18-byte match at rebuilt segment 1 offset
+`$3A16`, excluding only address bytes 6,7,9,10,14,15. Emitted words are
+`$69AC,$69AE,$69B6`, each the native cell minus `$564`. The normal program's
+linkage is not established by this reachability control.
+
+`uv run --frozen python tools/byte_match.py --target 13:0x19ac --source
+.scratch/reset-probe.pas --tag g09-reset` independently compiled a Pointer/Word
+reset: 9/9 instructions agree in shape, F1 1.00, 6/18 raw-byte prefix,
+zero complete raw matches. This probe excludes absolute addresses and cannot
+establish storage identity. The declaration/control check is
+[the reset test](../tools/test_schluss_resets.py).
+
+Kuna check: `kuna disassemble original/holiday.exe 0xd19ac --addr --count 9`
+rejected this NE image with “not in recognized object file format: Unknown
+MS-DOS file”. The project disassembler handles the image; no raw-image guess
+was used. Rebrew signature scan at `$D19AC` reports “No signatures loaded”,
+so library attribution remains unresolved by that scan.
+
+Next: recover the two sibling reset bodies, then resolve the retained cells'
+linked placement before claiming raw equality.
