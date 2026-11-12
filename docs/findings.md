@@ -314,3 +314,17 @@ observed absolute data/constant addresses and 12 far-call operands agree.
 The actual whole program builds, and all six focused tests pass. Native
 floating-point exception and rounding behavior remains delegated to the
 same compiler/runtime; no broad semantic claim over invalid periods is made.
+
+### SEG15 411-byte state disposal
+
+`15:$0903..$0918` frees the pointer at `$6F20` with size `$19B` and
+leaves the slot unchanged. Its allocator at `$08B2` was reviewed: it requests
+exactly `$19B` bytes and writes the returned AX:DX to `$6F20/$6F22`.
+The segment-15 atype-2 chain binds the disposal call to the already reviewed
+runtime `33:$019C`; no runtime/prologue guess is used.
+
+The candidate uses the existing six-byte `MAP.Pad1786` backing: two opaque
+bytes followed by the pointer. Target `15:0x0903`, `free0903-probe.pas`,
+tag `g09-0903`: 8/8 instructions, F1 1.00, 5/21 raw prefix, zero raw
+matches. Whole build and six focused tests pass. No extra nil guard, slot
+clear or second storage owner is introduced.

@@ -24,6 +24,7 @@ procedure Proc15_061B(A0, A1, A2: Word);
 function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_075F;
 procedure Proc15_0780(A0: Pointer);
+procedure Proc15_0903;
 procedure Proc15_09F6(A0, A1: Word);
 procedure Proc15_0D00(A0, A1: Word);
 procedure Proc15_1684(A0, A1, A2: Byte);
@@ -186,12 +187,18 @@ begin
 end;
 {$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f0903 }
 procedure Proc15_0903;
+type
+  TStorage = packed record
+    Opaque: Word;
+    Value: Pointer;
+  end;
+var
+  Storage: TStorage absolute MAP.Pad1786;
 begin
+  FreeMem(Storage.Value, $19B);
 end;
-{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000f0918 }

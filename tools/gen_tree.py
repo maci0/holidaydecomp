@@ -11677,9 +11677,17 @@ end;""",
         (
             'procedure Proc15_0903;',
             """procedure Proc15_0903;
+type
+  TStorage = packed record
+    Opaque: Word;
+    Value: Pointer;
+  end;
+var
+  Storage: TStorage absolute MAP.Pad1786;
 begin
+  FreeMem(Storage.Value, $19B);
 end;""",
-            'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, near',
+            'candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native; near',
         ),
         (
             'procedure Proc15_0918;',
