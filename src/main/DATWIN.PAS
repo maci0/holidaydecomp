@@ -147,7 +147,7 @@ procedure Proc4_0456(var A0: TState4);
 procedure Proc4_0480(A0, A1: Word);
 procedure Proc4_049E(A0, A1: Word);
 procedure Proc4_04B0(A0: Pointer);
-procedure Proc4_04BC(A0, A1: Word);
+procedure Proc4_04BC(A0: Pointer);
 procedure Proc4_050B(A0: Pointer);
 procedure Proc4_051D(A0, A1: Pointer);
 procedure Proc4_052E(A0, A1: Pointer);
@@ -333,7 +333,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000404bc }
-procedure Proc4_04BC(A0, A1: Word);
+procedure Proc4_04BC(A0: Pointer);
 var
   Cursor: TPoint;
   R: array[0..3] of Integer;
@@ -1822,7 +1822,48 @@ end;
 
 { ADDRESS: MAIN 0x00041984 }
 procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PState1984 = ^TState4;
+  PInteger1984 = ^Integer;
+var Cursor: TPoint;
 begin
+  if Shift = [] then UnrecoveredState[$24F] := 0
+  else UnrecoveredState[$24F] := 1;
+  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
+  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
+  if Shift = [ssLeft] then
+  begin
+    AUKTION.Proc5_3DD0;
+    case MAP.W6056 of
+      $10: Proc16_3195;
+      $16: begin
+        MAP.Pad645A[$5E] := 0;
+        Proc4_04BC(@PState1984(Self)^);
+      end;
+    end;
+  end
+  else if Shift = [ssLeft, ssDouble] then
+  begin
+    case MAP.W6056 of
+      $16: begin
+        MAP.Pad645A[$5E] := 1;
+        Proc4_04BC(@PState1984(Self)^);
+      end;
+    end;
+  end
+  else if Shift = [ssRight] then
+  begin
+    PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.P6532).Left + Hauptbild.Left + Hauptbild.Width div 2;
+    PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.P6532).Top + Hauptbild.Top + Hauptbild.Height div 2;
+    WinProcs.GetCursorPos(Cursor);
+    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+    Proc4_07DC((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,
+      (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);
+    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
+    Proc4_05A7(@PState1984(Self)^);
+  end
+  else Hauptbild.Cursor := 0;
 end;
 
 { ADDRESS: MAIN 0x00041ae6 }

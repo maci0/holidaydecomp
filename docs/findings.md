@@ -1901,3 +1901,38 @@ native baseline failures plus frozen-status freshness. Import audit has
 the same twelve module entries/224 ordinal pairs, no additions; seventeen
 reference imports remain absent. Receipts: `.scratch/g03-check-69.log`,
 `.scratch/g03-check-69-identity.json`, `.scratch/g03-import-69.json`.
+
+## 2026-11-13 - DATWIN 4:1984 main image press
+
+Recovered Shift-empty state normalization, mouse-coordinate stores,
+left/double-left dispatch, compass flag updates, centered right-button
+movement and default cursor reset. Right movement stores signed screen
+center coordinates in the two Integer views of $1D2/$1D4, then preserves
+native negation-before-addition and divisions by32/18. Existing overview
+brackets, image Refresh, var-state movement and scrollbar update use
+established receivers and physical event arguments. No new storage.
+
+Complete AUKTION 5:3DD0 (106B, no args) and MENU 16:3195 (88B, no args)
+were read and resolved through full NE chains. The MENU call is unqualified
+to avoid inherited TForm.Menu shadowing the unit. Cursor, overview and
+local movement/compass callees reuse their complete audits. The four-byte
+TPoint local retains the native frame.
+
+Probe `.scratch/1984/PROGRAM.DPR`: 354B, 119/119 shapes, 290/354 raw
+bytes; strict DS/direct-call-only comparison passes (`1984-identity.json`).
+Locked full build/NE comparison and 51 recovered-form checks pass before
+commit. No raw verdict or live interaction claimed; external dispatch,
+map shift and population source bodies still limit end-to-end behavior.
+
+The 4:1984 integration also consolidates 4:04BC's two unused Word formals
+into one unused Pointer receiver. Both new source calls are in DATWIN;
+no other source callers exist. Native 4:04BC does not read those four
+argument bytes and still retf4. Its existing body/frame and known compass
+header gap are unaffected; this is a declaration binding, not another
+reconstructed body or byte-match claim.
+
+The final linked 4:1984 body independently confirms the same 354B/119
+instructions and 290/354 raw bytes. Both compass call sites resolve to
+one 83B callee that retf4 and never reads its formal arguments, validating
+the receiver-declaration consolidation. Receipts:
+`.scratch/1984-full-identity.json`, `.scratch/1984-callee-identity.json`.

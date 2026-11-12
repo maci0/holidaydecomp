@@ -126,7 +126,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_04BC(A0, A1: Word);")
+                    if decl == "procedure Proc4_04BC(A0: Pointer);")
         self.assertIn("BAUFEN.Proc3_3D8D(R);", body)
         self.assertIn("R[3] := Cursor.X - TControl(MAP.P6532).Left;", body)
         self.assertIn("R[2] := Cursor.Y - TControl(MAP.P6532).Top;", body)

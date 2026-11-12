@@ -414,3 +414,7 @@ Recovered Proc4_07DC's four signed transforms, clamping, origin update and actua
 ## 2026-11-13 - native no-op and regression checkpoint
 
 Verified five DATWIN empty bodies as genuine native no-ops and retained their already-correct Pascal. Four match all seven stored bytes in isolated compiler bodies; the final body matches six stored bytes plus its evidenced zero-filled return immediate. No loader/catalog edits. The completed 168a21b checkpoint runs 165 tests with exactly the prior eight failure identities and one skip; Ruff passes and all 224 baseline import pairs remain unchanged. Live gameplay and whole-file identity remain unverified.
+
+## 2026-11-13 - main image press and centering
+
+Recovered HauptbildMouseDown's actual modifier branches, dispatch providers, compass state and centered right-button movement through the new var-state callee. Probe: 354B, 119/119 shapes, 290/354 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass. Live interaction and external dispatch/render dependencies remain unverified.
