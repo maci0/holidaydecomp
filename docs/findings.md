@@ -1665,3 +1665,34 @@ regression pass (2.380s). Receipts: `.scratch/3363-native.asm`,
 `.scratch/3363-target-slots.asm`, `.scratch/overview-storage-proof.asm`,
 `.scratch/3363-build.log`, `.scratch/3363-test.log`. Final placement and
 runtime layout behavior remain unverified.
+
+## Overview resource release and table extents, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `23:0x4b29`, 304
+bytes, hides the form first, frees fifteen bitmap references in field order
+1d2..20a, then frees buffers at 1a8, 20e and 1ac with sizes 48, 352 and
+256. It introduces no loop, field clearing or locals and retains four-byte
+cleanup. There are no generated callers to update.
+
+Read the allocator contexts in native 4538: GetMem uses those same three
+sizes and stores results in the corresponding fields. This proves complete
+bounds for the existing table views: TTab8 has six eight-byte cells at
+indices 16..21, and TGrid8 has two rows of twenty-two eight-byte cells.
+Replaced their oversized upper bounds without changing field storage or
+row stride. The third buffer remains an opaque pointer with native size
+256. All previously measured overview bodies still pass under these bounds.
+
+All 228 bytes outside nineteen calls agree. The regression asserts every
+native destination, compares each of the fifteen compiled Free targets to
+all 27 native bytes, checks FreeMem on 28/32 bytes outside its near call
+and tail jump, and verifies Hide on 15/19 bytes plus its real Visible setter
+on 53/57 bytes. The fixture uses TObject for the inherited Free contract;
+no concrete bitmap subclass or VMT claim is made.
+
+Full build and expanded actual-body regression pass (2.295s). Independent
+`byte_match.py` reports a 304-byte candidate, 98/98 instruction shapes,
+shape F1 1.00 and zero raw occurrences. Its shape result is separate from
+the stronger operand/body checks. Receipts: `.scratch/4b29-native.asm`,
+`.scratch/overview-storage-proof.asm`, `.scratch/4b29-build.log`,
+`.scratch/4b29-test.log`, `.scratch/4b29-byte-match.log`. Final placement,
+raw equality and runtime resource teardown remain unverified.

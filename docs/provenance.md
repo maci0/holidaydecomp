@@ -218,3 +218,7 @@ Recovered the 244-byte region-4 and region-6 bitmap copies, each preserving all 
 ## 2026-11-13 - paired bitmap captions
 
 Recovered the 264-byte bitmap-and-caption helpers at 1f61 and 2069, each preserving all 240 non-call bytes. Native field, rectangle and caption displacements remain unmasked; the final calls bind the complete measured shared text body rather than a replacement stub. The existing bitmap owner and full hit/string tables remain unchanged. Full builds and targeted regressions pass. Final layout and interactive rendering are not claimed.
+
+## 2026-11-13 - geometry ownership, image bounds and resource teardown
+
+Recorded the map-drag callback's complete initialized geometry dependency after reading its direct callees and expanding native DGROUP in scratch: four twenty-byte records need a complete owner, including nonzero view-zero offsets. Recovered the 263-byte image-bounds helper with all 247 non-call bytes and all four exact 34-byte setter bodies. Recovered the 304-byte resource release with all 228 non-call bytes and verified Free, FreeMem and the nested visibility provider. Matched allocator/deallocator sizes establish six table cells, two twenty-two-cell grid rows and an opaque 256-byte buffer; corrected oversized view bounds and retained all prior body checks. Whole builds and targeted checks pass; independent shape F1 is 1.00 with zero raw occurrences. Runtime behavior and final layout are not claimed.

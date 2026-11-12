@@ -41,9 +41,9 @@ type
   end;
   POuter2 = ^TOuter2;
   TCell8 = packed record W0, W1, W2, W3: Word; end;
-  TGrid8 = array[0..255, 0..21] of TCell8;
+  TGrid8 = array[0..1, 0..21] of TCell8;
   PGrid8 = ^TGrid8;
-  TTab8 = array[16..255] of TCell8;
+  TTab8 = array[16..21] of TCell8;
   PTab8 = ^TTab8;
   PPtr23 = ^Pointer;
   TThing23 = class(TObject)
@@ -294,7 +294,7 @@ function Far182(A0: Word): Pointer;
 procedure Far179D(A0: Word; A1: Pointer);
 procedure Far177B(A0: Word; A1: Pointer);
 procedure Far56E1(A0: Pointer);
-procedure Proc23_4B29(A0, A1: Word);
+procedure Proc23_4B29(var Obj: TOver23);
 procedure Proc23_4C95(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_4E34(var A0: file; var A1: TOver23);
 procedure Proc23_50DE(A0, A1, A2, A3: Word);
@@ -1684,6 +1684,25 @@ end;
 { ADDRESS: MAIN 0x00174b29 }
 procedure Proc23_4B29;
 begin
+  TUebersichtsmap2(@Obj).Hide;
+  Obj.F1D2.Free;
+  Obj.F1D6.Free;
+  Obj.F1DA.Free;
+  Obj.F1DE.Free;
+  Obj.F1E2.Free;
+  Obj.F1E6.Free;
+  Obj.F1EA.Free;
+  Obj.F1EE.Free;
+  Obj.F1F2.Free;
+  Obj.F1F6.Free;
+  Obj.F1FA.Free;
+  Obj.F1FE.Free;
+  Obj.F202.Free;
+  Obj.F206.Free;
+  Obj.F20A.Free;
+  FreeMem(Obj.F1A8, SizeOf(TTab8));
+  FreeMem(Obj.F20E, SizeOf(TGrid8));
+  FreeMem(Obj.F1AC, $100);
 end;
 
 procedure Proc23_4C95;
