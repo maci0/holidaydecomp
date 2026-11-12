@@ -142,7 +142,7 @@ function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24)
 procedure Proc24_04ED(A0: Pointer; var A1);
 procedure Proc24_0552(A0, A1: Word);
 procedure Proc24_0559(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14: Word);
-procedure Proc24_05D6(A0, A1, A2, A3: Word);
+procedure Proc24_05D6(A0: Pointer; var A1);
 function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Proc24_06C7(A0, A1, A2, A3: Word);
 procedure Proc24_06FE(A0: LongInt; A1: Pointer);
@@ -436,8 +436,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001805d6 }
-procedure Proc24_05D6;
+procedure Proc24_05D6(A0: Pointer; var A1);
+type
+  PBitmapRef = ^TBitmap;
+  TBlitState = packed record
+    Left, Top, Height, Width: SmallInt;
+    Flag: Byte;
+    Table: Word;
+    Pad: array[0..$103] of Byte;
+    Flag10F: Byte;
+    Normal, Pressed: PBitmapRef;
+  end;
+var Dest, Src: Word;
+  R: TBlitState absolute A1;
 begin
+  Dest := TImage(A0).Canvas.Handle;
+  if R.Flag10F <> 0 then
+    Src := R.Pressed^.Canvas.Handle
+  else
+    Src := R.Normal^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Width, R.Width,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00180666 }

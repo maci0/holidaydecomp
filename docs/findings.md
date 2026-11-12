@@ -262,3 +262,17 @@ GDI BitBlt chain are the stock callees established for 011d. Source origin is
 Call operands differ; no raw-equality claim. Whole build and fifteen
 patch-generator tests pass. Metadata refreshed through its writer. Same
 reference SHA-256 as preceding receipts.
+
+### State-dependent square transfer, 24:05d6
+
+**Candidate, measured:** complete 144-byte extent, 52/52 normalized instructions
+(shape F1 1.00), raw prefix 10/144 in the Forms -$S- probe. Command:
+`uv run --frozen python tools/byte_match.py --target 24:0x05d6 --source
+.scratch/probe05D6.pas --tag g04-05d6 --call 'Run(nil,B);'`.
+The byte at +10f selects bitmap-reference pointers at +114 or +110, then the
+same VCL accessors and GDI BitBlt established for 011d/04ed are used.
+The native pushes +6 twice for width and height; source retains this square
+extent rather than substituting the +4 field. A packed local absolute view
+keeps its offsets, no storage allocation, and the far retf8 ABI. Whole build
+succeeds; fifteen patch-generator tests pass; metadata refreshed. Call operands
+remain different, so this is not raw equality. Same reference hash as above.
