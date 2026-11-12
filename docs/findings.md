@@ -103,7 +103,6 @@ no independently bound native body and must not acquire an invented identity.
 | --- | ---: | --- |
 | `6:000D` | 222 | No strict NE callee identity for call at 6:0021 (`0x44, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0465` | 92 | No strict NE callee identity for call at 6:049F (`0x4bb, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:13DA` | 62 | No strict NE callee identity for call at 6:13F8 (`0x1412, 0x14a4`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1418` | 255 | No strict NE callee identity for call at 6:142C (`0x143d, 0x1f2e`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -643,4 +642,16 @@ instruction shapes, F1 1.00, 10/23 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bc5-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2bc5-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `c219d8de83145ac0c80dec696074808554409d78ef33b819e653c06f1f46c6c0`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore scaled integer formatting (2026-11-12)
+
+**Candidate:** GFX `6:13DA`, complete 62-byte / 23-instruction
+body. The native factor is the LongInt at DS7346, the final four bytes of MAP.TileAnchorB. The routine multiplies at LongInt width, converts to decimal, then invokes the bound near grouped formatter. No initial value is inferred from encoded DGROUP data.
+`uv run --frozen python tools/byte_match.py --target 6:0x13da
+--source .scratch/g05-13da.pas --tag g05-13da` measures 23/23
+instruction shapes, F1 1.00, 24/62 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/13da-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/13da-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `d8f603c993e1af1a80bbb7be4153fc56c42a1555b3b8e12b73eb1ea4676efd3b`.
 This is a candidate body, not raw linked equality.

@@ -4708,11 +4708,12 @@ end;""",
             'shape only: 205 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc6_13DA(A0, A1: Word);',
-            """procedure Proc6_13DA;
+            'function Proc6_13DA(Value: LongInt): String;',
+            """function Proc6_13DA;
 begin
+  Proc6_13DA := Proc6_0108B(IntToStr(Value * MAP.PLong22(@MAP.TileAnchorB[$100])^));
 end;""",
-            'shape only: 23 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native format scaled integer protocol; measured in docs/findings.md',
         ),
         (
             'procedure Proc6_1418;',

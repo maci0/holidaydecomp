@@ -246,7 +246,7 @@ procedure Proc6_0E6F(var F: File; var P: TThree6);
 procedure Proc6_0EAB(var F: File; var P: TThree6);
 function Proc6_0F8D(A: LongInt): LongInt;
 procedure Proc6_11A0(A0, A1: Word);
-procedure Proc6_13DA(A0, A1: Word);
+function Proc6_13DA(Value: LongInt): String;
 procedure Proc6_1418;
 procedure Proc6_154C(A0, A1: Integer; var P: TCoord6);
 function Proc6_16A2(A0, A1, A2: Integer): Byte;
@@ -1008,8 +1008,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000613da }
-procedure Proc6_13DA;
+function Proc6_13DA;
 begin
+  Proc6_13DA := Proc6_0108B(IntToStr(Value * MAP.PLong22(@MAP.TileAnchorB[$100])^));
 end;
 
 { ADDRESS: MAIN 0x00061418 }
