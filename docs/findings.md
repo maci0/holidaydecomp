@@ -2097,3 +2097,24 @@ addresses with all nine case-table targets are checked. Whole build succeeds
 and differs; all 58 focused checks pass. Charging, amount animation, messages
 and rejection still have incomplete providers; no complete byte match or
 linked/stored EXACT claim is made.
+
+## 2026-11-13: rejected-event feedback and actor rate adjustment 20:1B31
+
+Native 20:0x1B31 (557 bytes, same reference hash/profile) subtracts fifty from
+the actor's byte at 6F24 +2F +actor and passes the signed difference to the
+LongInt maximum helper with zero before storing the low byte. Nine signed
+kind cases send messages 1B/1D/3E/20/3F/40/1E/1F/41 for kinds zero through
+eight. The native case table establishes body order zero, three, one, two,
+four, five, six, seven, eight; checking that table corrected the initial
+sequential-label draft before it was applied. Actor/owner, four zero words,
+Y/X and a final zero form each message's twenty-byte argument list. The local
+read/write view covers the existing +2F actor-byte range without new storage.
+The Byte actor/ShortInt kind prototype was established with the preceding
+queue dispatcher; all source callers use that contract.
+
+The isolated control measures 219/219 instructions, F1 1.00 and 557 bytes,
+no raw occurrence. `.scratch/check1b31.py` verifies all non-address bytes,
+two consistent roots, ten call bindings, every rebased nine-entry case target,
+all message IDs, the raw complete maximum58 provider and message retf20.
+Whole build succeeds and differs; all 58 focused checks pass. The message
+provider remains incomplete; no linked or stored EXACT claim is made.

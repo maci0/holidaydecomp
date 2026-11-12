@@ -651,7 +651,26 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00141b31 }
 procedure Proc20_1B31(Actor: Byte; Kind: ShortInt; Y, X: Integer);
+type
+  TActorValues20 = packed record
+    Pad0: array[0..$2E] of Byte;
+    Rates: array[0..8] of Byte;
+  end;
+  PActorValues20 = ^TActorValues20;
 begin
+  PActorValues20(G6F24)^.Rates[Actor] :=
+    GFX.Proc6_0F19(0, PActorValues20(G6F24)^.Rates[Actor] - 50);
+  case Kind of
+    0: HAUS.Proc9_0A54($1B, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    3: HAUS.Proc9_0A54($20, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    1: HAUS.Proc9_0A54($1D, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    2: HAUS.Proc9_0A54($3E, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    4: HAUS.Proc9_0A54($3F, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    5: HAUS.Proc9_0A54($40, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    6: HAUS.Proc9_0A54($1E, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    7: HAUS.Proc9_0A54($1F, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+    8: HAUS.Proc9_0A54($41, Actor, G5514^[X, Y], 0, 0, 0, 0, Y, X, 0);
+  end;
 end;
 {$F+}
 

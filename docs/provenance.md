@@ -383,3 +383,13 @@ building choice (413 bytes outside addresses), and SOUND coastal search
 entries, random generator, terrain samplers, signed division and animation
 query controls establish operand and boundary behavior. Whole builds and all
 58 focused checks pass; providers and genuine callers remain incomplete.
+
+## 2026-11-13 - recover construction initialization and event decisions
+
+Recovered construction allocation (481 bytes, four equivalent ADD bytes
+differ), linked-list building selection (483 bytes outside addresses), paid
+event queueing (501 bytes, four equivalent ADD bytes differ) and rejection
+feedback (557 bytes outside addresses). Native allocations, packed node/queue
+fields, signed arithmetic, case tables and callee contracts are checked.
+Builds and all 58 focused checks pass; full133 retains eight baseline failures
+and one skip. Shared providers remain incomplete; no linked verdict claimed.
