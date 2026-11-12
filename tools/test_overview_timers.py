@@ -1,14 +1,16 @@
 """Check complete timer bodies, their field offsets and the actual Enabled callee."""
 
 import shutil
+import tomllib
 import unittest
 from pathlib import Path
 
-import byte_match
 import decompile
+from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = ROOT / "original/holiday.exe"
+COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"]["timeout"]
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
@@ -18,28 +20,33 @@ class OverviewTimerTest(unittest.TestCase):
         start = source.index("  TUebersichtsmap2 = class(TForm)")
         form = source[start:source.index("\n  private", start)] + "\n  end;\n"
         original = decompile.Image(ORIGINAL)
-        for name, offset, size, args in (
+        cases = (
             ("Proc23_21C7", 0x21C7, 51, "1,nil"),
             ("Proc23_21FA", 0x21FA, 49, "nil"),
             ("Proc23_293E", 0x293E, 51, "1,nil"),
             ("Proc23_2971", 0x2971, 49, "nil"),
-        ):
+        )
+        declarations, bodies = [], []
+        for name, _, _, _ in cases:
+            start = source.index("procedure " + name + "(")
+            declarations.append(source[start:source.index("\n", start)])
+            start = source.index("procedure " + name, source.index("\nimplementation\n"))
+            bodies.append(source[start:source.index("\nend;", start) + 5])
+        work = ROOT / ".scratch/overview-timer-test"
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "BMATCHU.PAS").write_text(
+            "unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Forms;\ntype\n"
+            + form + "\nvar G723A:Pointer;G0056:ShortInt;\n"
+            + "\n".join(declarations) + "\nimplementation\n" + "\n".join(bodies) + "\nend.\n")
+        program = work / "PROBE.DPR"
+        calls = "\n".join(name + "(" + args + ");" for name, _, _, args in cases)
+        program.write_text("program PROBE; uses BMATCHU; begin\n" + calls + "\nend.\n")
+        result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
+        image = decompile.Image(result.exe_path)
+        segment = image.segments[0]
+        functions = decompile.discover(segment, [])
+        for name, offset, size, _ in cases:
             with self.subTest(name=name):
-                start = source.index("procedure " + name + "(")
-                declaration = source[start:source.index("\n", start)]
-                start = source.index("procedure " + name, source.index("\nimplementation\n"))
-                body = source[start:source.index("\nend;", start) + 5]
-                work = ROOT / ".scratch/overview-timer-test"
-                work.mkdir(parents=True, exist_ok=True)
-                unit = work / "TIMER.PAS"
-                unit.write_text(
-                    "unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Forms;\ntype\n"
-                    + form + "\nvar G723A:Pointer;G0056:ShortInt;\n"
-                    + declaration + "\nimplementation\n" + body + "\nend.\n")
-                paths = byte_match.compile_probe(unit, name.lower() + "-test", name + "(" + args + ");", "-$S-")
-                self.assertTrue(paths, "timer probe must compile")
-                image = decompile.Image(paths[0])
-                segment = image.segments[0]
                 native = original.segments[23].data[offset:offset + size]
                 instructions = list(decompile.engine().disasm(native, 0))
                 calls = [i for i in instructions if i.mnemonic == "lcall"]
@@ -50,7 +57,7 @@ class OverviewTimerTest(unittest.TestCase):
                     excluded.update((site, site + 1))
                 self.assertEqual(len(excluded), 10)
                 matches = []
-                for function in decompile.discover(segment, []):
+                for function in functions:
                     if function.size != size:
                         continue
                     actual = segment.data[function.offset:function.offset + size]

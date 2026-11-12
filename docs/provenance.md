@@ -150,3 +150,7 @@ Resolved receiver reload gaps in 1e4a, 1e25 and 1a49 using typed var receivers a
 ## 2026-11-12 - selector check timeout ownership
 
 The full-suite retry hit an outer selector-test timeout while compiler jobs were taking minutes. Rebrew already bounds the Docker compiler run at 180 seconds; the test's independent 180-second parent timeout could kill Rebrew before its own cleanup/reporting completed. Removed that redundant outer timeout so compiler failure remains a test failure with Rebrew's cleanup and diagnostics. Ruff passes. Earlier complete-body selector/interpolation/timer checks passed; the current full-suite retry is still running and is not reported as verified.
+
+## 2026-11-12 - deterministic native regression harnesses
+
+Correction to the preceding timeout entry: 180 seconds is the public compiler API default; this project's configured compiler budget is 300 seconds. The checks now read that existing budget and call compile_ne directly, retaining fresh sibling inputs and the pinned Docker toolchain. Combined the two mapper bodies into one proven minimal harness and the four timer bodies into another, retaining all seven native body comparisons while reducing compiler starts from thirteen to three. The selector API check passed (82.344s); both combined overview checks passed (151.032s). Ruff and docs checks pass. The interrupted/obsolete full-suite retry remains a partial run, including known failures and the superseded selector outer-timeout error; it is not a successful whole-suite result.

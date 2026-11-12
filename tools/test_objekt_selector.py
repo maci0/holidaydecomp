@@ -1,15 +1,16 @@
 """Compare the generated selector's complete body with only its data base rebased."""
 
 import shutil
-import subprocess
-import sys
+import tomllib
 import unittest
 from pathlib import Path
 
 import decompile
+from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = ROOT / "original/holiday.exe"
+COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"]["timeout"]
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
@@ -27,14 +28,8 @@ class ObjektSelectorTest(unittest.TestCase):
             "implementation\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses SELECTOR; begin Proc19_00EF(1,2); end.\n")
-        output = work / "PROBE.EXE"
-        output.unlink(missing_ok=True)
-        result = subprocess.run(
-            [sys.executable, "-m", "rebrew.app.main", "build", "delphi", str(program),
-             "--output", str(output), "--dcc-args=-$S-"],
-            cwd=ROOT, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        built = decompile.Image(output).segments[0]
+        result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
+        built = decompile.Image(result.exe_path).segments[0]
         candidates = [f for f in decompile.discover(built, []) if f.size == 209]
         self.assertEqual(len(candidates), 1)
         actual = bytearray(built.data[candidates[0].offset:candidates[0].offset + 209])
