@@ -57,7 +57,7 @@ type
     F182: string;
     Buf: Pointer;
     P286: Pointer;
-    Pad28A: array[0..7] of Byte;
+    Bitmap28A, Bitmap28E: TBitmap;
     Sub292: TSub292;
     L2A5: LongInt;
   end;
@@ -1030,8 +1030,32 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0008355f }
-procedure Proc8_355F;
+procedure Proc8_355F(P:PRec8);
+type
+ TVmt=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..4]of Pointer;end;
+ TCtor=procedure(B,O:Pointer;T,L,H,W:Integer;Vmt:Word;Self:Pointer);
+ TBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TCtor);end;
+const
+ Vmt:TVmt=(Size:$17;Neg:-$17;Parent:nil;
+  Slots:(@Proc24_00B3,@Proc24_00BA,@Proc24_00E4,@Proc24_01DC,@Proc24_011D));
+ Init:TBinding=(Code:@Proc24_0181);
 begin
+ GetMem(P^.Buf,$400);
+ Proc8_34AF(@P^);
+ P^.P286:=TBitmap.Create;
+ P^.Bitmap28A:=TBitmap.Create;
+ P^.Bitmap28E:=TBitmap.Create;
+ TBitmap(P^.P286).LoadFromFile(PString8(@MAP.G4F98)^+'WasNun.bmp');
+ TBitmap(P^.Bitmap28A).LoadFromFile(PString8(@MAP.G4F98)^+'Prozent.bmp');
+ TBitmap(P^.Bitmap28E).LoadFromFile(PString8(@MAP.G4F98)^+'Prozentp.bmp');
+ Init.Invoke(@P^.Bitmap28A,@P^.Bitmap28E,50,60,100,20,Ofs(Vmt),@P^.Sub292);
+ P^.F182:='';
+ P^.W180:=0;
+ with TImage(P^.F17C) do begin Height:=100;Width:=200;Top:=0;Left:=0;end;
+ TForm(P).Height:=TImage(P^.F17C).Height;
+ TForm(P).Width:=TImage(P^.F17C).Width;
+ TForm(P).Top:=(Integer(MAP.W54FE)-TForm(P).Height) div 2;
+ TForm(P).Left:=(Integer(MAP.W54FC)-TForm(P).Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x0008372c }
