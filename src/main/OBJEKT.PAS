@@ -15,7 +15,7 @@ function Wrap19(N: Word): Word;
 function Proc19_0002(A0: Word): Word;
 function Proc19_00EF(A0, A1: Word): LongInt;
 function Proc19_01C0(A1, A2, A3: Word): Boolean;
-procedure Proc19_03B3(A0, A1, A2: Word);
+procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);
 procedure Proc19_0745(A0: Word);
 procedure Proc19_0A14(A0: Word);
 procedure Proc19_0CE3(A0: Word);
@@ -155,8 +155,23 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x001303b3 }
-procedure Proc19_03B3;
+procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);
+var
+  I, C2, C0: Integer;
 begin
+  for I := 0 to A2 do
+  begin
+    C0 := Integer(PSlotArrF17(Slots)^[A1].W0) + Random(Word(A0)) - (A0 - 1) div 2;
+    C2 := Integer(PSlotArrF17(Slots)^[A1].W1) + Random(Word(A0)) - (A0 - 1) div 2;
+    if Proc19_01C0(C2, C0, A1) then
+    begin
+      I := A2;
+      PSlotArrF17(Slots)^[A1].W1E := C0;
+      PSlotArrF17(Slots)^[A1].W20 := C2;
+    end
+    else if I = A2 then
+      Proc17_2DF2(A1);
+  end;
 end;
 
 {$F-}

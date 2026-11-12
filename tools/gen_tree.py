@@ -13410,11 +13410,9 @@ end;""",
             'shape only: 29 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
         (
-            'procedure Proc19_03B3(A0, A1, A2: Word);',
-            """procedure Proc19_03B3;
-begin
-end;""",
-            'shape only: 90 instructions, 4 call(s), absolute address means it is not expressible, pops 3 word(s)',
+            'procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);',
+            'procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);\nvar\n  I, C2, C0: Integer;\nbegin\n  for I := 0 to A2 do\n  begin\n    C0 := Integer(PSlotArrF17(Slots)^[A1].W0) + Random(Word(A0)) - (A0 - 1) div 2;\n    C2 := Integer(PSlotArrF17(Slots)^[A1].W1) + Random(Word(A0)) - (A0 - 1) div 2;\n    if Proc19_01C0(C2, C0, A1) then\n    begin\n      I := A2;\n      PSlotArrF17(Slots)^[A1].W1E := C0;\n      PSlotArrF17(Slots)^[A1].W20 := C2;\n    end\n    else if I = A2 then\n      Proc17_2DF2(A1);\n  end;\nend;',
+            'native 19:03b3: inclusive signed attempt loop, two unsigned Word Random calls around signed slot coordinates, candidate gate and target stores; complete228-byte body'
         ),
         (
             'procedure Proc19_04F9(A0: Word);',

@@ -422,3 +422,32 @@ four-byte call operand. Full project build and source checks pass. Receipts:
 `.scratch/39b3-match.log`, `.scratch/39b3-assert.txt`, `.scratch/39b3-build.log`.
 Reference hash is unchanged. Application linkage/provider and the global's
 full storage relationship still require independent verification.
+
+## Object randomized destination search, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `19:0x03b3`, complete
+228 bytes, makes attempts 0 through the signed last-attempt value inclusive.
+Each attempt adds `Random(Word(range)) - (range-1) div 2` to the slot's two
+signed coordinates, checks 19:01c0, and stores a successful pair at +1e/+20.
+Success ends the loop by assigning its final counter; failure on the last
+attempt calls 17:2df2. A negative attempt limit makes no calls. The source
+retains the native signed/unsigned arithmetic and six-byte far cleanup.
+No generated callers exist; application linkage remains unverified.
+
+All immediate callees were read: 19:01c0 (87-byte Boolean gate), 17:2df2
+(657-byte removal procedure), and the complete 29-byte frameless unsigned
+Word random-range entry at 33:1d8c. The actual compiled System.Random(Word)
+call was traced through NE relocations and its 27 non-near-call bytes agree
+with that native entry; the nested seed-helper binding remains open.
+
+The existing slot record's second coordinate is W1 at byte +2. An initial
+compiled spelling used W2 at +4; the strict field comparison rejected it.
+The corrected single-build receipt `.scratch/03b3-final-proof.log` verifies
+all 204 bytes outside exactly four far-call operands and four consistently
+rebased Slots displacements. No field, branch, arithmetic, local or cleanup
+operand was excluded. `test_objekt_selector.py` compiles both actual object
+helper bodies with the actual slot/coordinate declarations in one harness;
+both complete-body subtests pass (72.736s). Full build and source checks
+pass. Receipts: `.scratch/03b3-generated-test.log`, `.scratch/03b3-build.log`.
+Reference hash is unchanged. Next: verify Slots and all call providers in
+the final link, including the random generator's nested helper.
