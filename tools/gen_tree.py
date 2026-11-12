@@ -6176,9 +6176,14 @@ end;""",
             'shape only: 20 instructions, 1 call(s), absolute address means it is not expressible, near',
         ),
         (
-            'procedure Proc8_0FFF(A0, A1: Word);',
-            """procedure Proc8_0FFF;
+            'procedure Proc8_0FFF(S: string);',
+            """procedure Proc8_0FFF(S: string);
+var Node: PNode8;
 begin
+  GetMem(Node, $104);
+  Node^.Next := PHead8(@MAP.Pad6600[10])^;
+  Node^.Text := S;
+  PHead8(@MAP.Pad6600[10])^ := Node;
 end;""",
             'shape only: 36 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),

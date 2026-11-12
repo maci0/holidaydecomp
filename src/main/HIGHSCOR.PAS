@@ -389,8 +389,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00080fff }
-procedure Proc8_0FFF;
+procedure Proc8_0FFF(S: string);
+var Node: PNode8;
 begin
+  GetMem(Node, $104);
+  Node^.Next := PHead8(@MAP.Pad6600[10])^;
+  Node^.Text := S;
+  PHead8(@MAP.Pad6600[10])^ := Node;
 end;
 {$F+}
 
