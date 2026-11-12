@@ -1204,3 +1204,30 @@ by uniquely named probes. The retained, applied-source test uses its
 own tag and freshly compiles both contexts. A two-byte fixture-only
 global alignment error was caught by the path check and corrected;
 no comparison exclusion was broadened.
+
+## 2026-11-13: accounting stream read at 1:539F
+
+Recovered thirteen BlockRead operations on a var File: one mutable
+header byte at $004C, mark2, tick4, three calibration LongInts,
+two44-byte arrays, the existing384-byte span at $4AEE, then four
+152-byte allocated vectors. Total payload is1,099 bytes. The native
+System $0CB7/$0CBE common transfer body was reviewed, including its
+file/buffer/count ABI. The source retains unchecked IO and omits a
+transfer-result argument, as native. Existing MAP spans supply the
+packed views; no storage is allocated or duplicated.
+
+Complete289-byte probes agree outside four DS root operands, nine
+buffer-address immediates and thirteen direct far-call operands. All
+thirteen global addresses are independently checked relative to
+MapShift22. Every payload count, pointer dereference and var File
+stack offset remains literal. Fresh probes and interface checks pass;
+whole build succeeds with expected NE inequality. Independent byte_match
+reports147/147 shapes, F1 1.00, zero raw occurrences. No raw match or
+managed verdict is claimed.
+
+Upstream data limitation: current DataVal.Pair004C[0] initializes to2,
+whereas expanded native DGROUP initializes DS:$004C to80. This body
+correctly transfers that mutable byte and a successful read replaces
+it; a failed initial read can retain the wrong upstream initializer.
+The loader/storage repair belongs to G04. No constant replacement,
+extra owner or data-correctness verdict was introduced here.

@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x55EE, 0x57DC, 0x582F),
+        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x264D, 0x271B, 0x2D4C, 0x2DF8),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -48,6 +48,28 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_accounting_stream_read_preserves_payload_and_all_addresses(self):
+        self.accounting_stream_probe(0x539F)
+
+    def accounting_stream_probe(self, offset):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = f'procedure Proc1_{offset:04X}(var A0: File);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        source = ROOT / f'.scratch/g10-stream-{offset:04x}-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nimplementation\nvar Pair004C:array[0..1]of Byte;\n'
+                          'Gap004E:array[0..$3E4B]of Byte;\n'
+                          'MapShift22:array[0..3155]of Byte;\n'
+                          'G4AEE:Word;Gap4AF0:array[0..321]of Byte;\n'
+                          'Pad0D94:array[0..75]of Byte;Anchor:Word;\n' + body.replace('DataVal.','') +
+                          f'\nprocedure Run;var F:File;begin Proc1_{offset:04X}(F);Anchor:=Ofs(MapShift22);end;\nend.\n')
+        probes = byte_match.compile_probe(source, f'g10-stream-{offset:04x}-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, offset, 289,
+                                  (0x4C6E,0x4C72,0x4C76,0x4C7A), 0x3E9A, 1,
+                                  (8,29,50,71,92,113,134,155,176))
 
     def test_render_text_loader_preserves_full_body_literals_and_table_extents(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

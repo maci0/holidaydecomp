@@ -1923,11 +1923,45 @@ end;""",
             'shape only: 56 instructions, 9 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc1_539F(A0, A1: Word);',
-            """procedure Proc1_539F;
+            'procedure Proc1_539F(var A0: File);',
+            """procedure Proc1_539F(var A0: File);
+type
+  TStream1 = packed record
+    Pad: array[0..$BE9]of Byte;
+    Tick: LongInt;
+    Mark: Word;
+    BaseLower,BaseUpper,Rate: LongInt;
+    Lower,Upper: array[0..10]of LongInt;
+  end;
+  TBlock1 = array[0..383]of Byte;
+  TValues1 = array[0..37]of LongInt;
+  PValues1 = ^TValues1;
+  TBounds1 = packed record
+    Pad: array[0..$3B]of Byte;
+    Lower,Upper,PercentLower,PercentUpper: PValues1;
+  end;
+var
+  Stream: TStream1 absolute MapShift22;
+  Block: TBlock1 absolute G4AEE;
+  Bounds: TBounds1 absolute Pad0D94;
+{$I-}
 begin
-end;""",
-            'shape only: 147 instructions, 13 call(s), absolute address means it is not expressible, pops 2 word(s)',
+  BlockRead(A0, DataVal.Pair004C[0], 1);
+  BlockRead(A0, Stream.Mark, 2);
+  BlockRead(A0, Stream.Tick, 4);
+  BlockRead(A0, Stream.BaseLower, 4);
+  BlockRead(A0, Stream.BaseUpper, 4);
+  BlockRead(A0, Stream.Rate, 4);
+  BlockRead(A0, Stream.Lower, 44);
+  BlockRead(A0, Stream.Upper, 44);
+  BlockRead(A0, Block, 384);
+  BlockRead(A0, Bounds.Lower^, 152);
+  BlockRead(A0, Bounds.Upper^, 152);
+  BlockRead(A0, Bounds.PercentLower^, 152);
+  BlockRead(A0, Bounds.PercentUpper^, 152);
+end;
+{$I+}""",
+            'native 1:539f: thirteen untyped-file block reads, 1099-byte stream with mutable header, mark/tick, calibration fields, opaque384-byte span and four152-byte vectors; existing canonical storage views only, I/O checks disabled; complete289-byte probe147/147 shapes F1 1.00; every byte outside four DS root operands, nine verified buffer-address immediates and13 far calls agrees; all13 global addresses checked relativeMapShift22, payload counts and varFile ABI literal; initialized header004c differs upstream encoded2/logical80, no data verdict',
         ),
         (
             'procedure Proc1_54C0(A0, A1: Word);',
