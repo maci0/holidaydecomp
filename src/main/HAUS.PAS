@@ -222,8 +222,43 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000901bd }
-procedure Proc9_01BD;
+procedure Proc9_01BD(FileName: string);
+type
+  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  PPath9 = ^string;
+var
+  SavedTimer, SavedEnabled: Boolean;
+  TV: TFernseher absolute MAP.G6628;
+  Main: THauptschirm absolute MAP.P6532;
+  Other: TForm absolute MAP.P65FC;
+  App: TApplication absolute SEG24.P74CA;
+  Words: TWords6670 absolute MAP.Pad6670;
 begin
+  if TV.Visible then
+  begin
+    SOUND.Proc20_2518;
+    SavedTimer := Main.AnimationsTimer.Enabled;
+    Main.AnimationsTimer.Enabled := False;
+    SavedEnabled := Main.Enabled;
+    Main.Enabled := True;
+    Main.SetFocus;
+    Main.Enabled := SavedEnabled;
+    App.ProcessMessages;
+    Words.Value := 1;
+    TV.Panel1.Height := 0;
+    TV.Panel1.Show;
+    Other.SetFocus;
+    TV.Panel1.Left := 9;
+    TV.Panel1.Top := $19;
+    TV.Panel1.Width := $14C;
+    MAP.B662C := 1;
+    TV.MediaPlayer1.FileName := PPath9(@MAP.Pad4F9C[$8E])^ + FileName;
+    TV.MediaPlayer1.Open;
+    TV.MediaPlayer1.Play;
+    App.ProcessMessages;
+    TV.Panel1.Height := $100;
+    Main.AnimationsTimer.Enabled := SavedTimer;
+  end;
 end;
 {$F+}
 

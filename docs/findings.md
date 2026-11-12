@@ -1379,3 +1379,17 @@ shape F1 .99, six-byte raw prefix and no exact occurrence. Split coordinate
 formals, the height view and foreign receiver forwarding retain a measured
 gap. Full project build, NE comparison and footprint/gate regression pass.
 Initialized bounds, placement of linked operands and live UI remain unverified.
+
+## 2026-11-13: television video startup at 9:01bd
+
+Recovered the visible-only path, saved main timer and enabled flags, focus
+transfers, message pumping, panel sizing and MediaPlayer1 open/play. The
+by-value filename and the two saved Boolean locals reproduce the $202
+frame. Callees' bodies confirm timer Enabled, control Enabled and the
+ProcessMessages loop. The existing $74ca root remains an application view;
+its upstream provider has not been proved and no replacement root is added.
+
+The isolated probe is 402 bytes/135 instructions with 135/135 instruction
+shapes, a 29-byte raw prefix and no exact occurrence. Full project build,
+NE comparison and state-restoration/order regression pass. Initialized
+paths, linked root placement and live media execution remain unverified.

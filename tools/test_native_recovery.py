@@ -13,6 +13,17 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_video_start_restores_timer_and_enabled_state(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_01BD('))
+        self.assertIn('if TV.Visible then', body)
+        self.assertLess(body.index('SavedTimer := Main.AnimationsTimer.Enabled;'), body.index('Main.AnimationsTimer.Enabled := False;'))
+        self.assertLess(body.index('Main.SetFocus;'), body.index('Main.Enabled := SavedEnabled;'))
+        self.assertEqual(body.count('App.ProcessMessages;'), 2)
+        self.assertIn('PPath9(@MAP.Pad4F9C[$8E])^ + FileName', body)
+        self.assertLess(body.index('TV.MediaPlayer1.Open;'), body.index('TV.MediaPlayer1.Play;'))
+        self.assertTrue(body.endswith('    Main.AnimationsTimer.Enabled := SavedTimer;\n  end;\nend;'))
+
     def test_house_queue_open_preserves_footprint_and_window_gate(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_12E9('))

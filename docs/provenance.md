@@ -278,3 +278,10 @@ Recovered 9:087f, 1a4b and 15e6 with full probe instruction agreement
 foreign-ABI receiver gap. All project builds and focused regressions pass.
 The value-template formatter uses the verified custom GFX function through
 a local ABI view, with its distinct measured gap. See [findings](findings.md).
+
+### 2026-11-13: queue window and video startup
+
+Recovered 9:12e9 with measured 699/688-byte gap and 9:01bd with 135/135
+probe instruction agreement. Verified coordinate and SDK callees against
+their own native bodies. Builds, NE comparisons and focused regressions pass;
+[findings](findings.md) retain initialized-data and root-provider limits.
