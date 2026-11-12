@@ -767,6 +767,15 @@ of file order is preserved. The reviewed BlockRead/GetMem contracts apply;
 I/O checking follows the native caller and is restored after the procedure.
 
 The complete near control emits 129 bytes/50 instructions, shape F1 1.00,
-5-byte raw prefix and zero raw matches; all 99 bytes outside observed calls
+5-byte raw prefix and zero raw matches; all 101 bytes outside observed calls
 and global-address operands agree. Whole build and nine focused tests pass.
 Raw layout and complete execution remain unverified.
+
+### SCHLUSS second image refresh forwarder
+
+`13:$0218` is a separately measured twin of `$01DF`: hide Bild and forward
+the form at `$6EEE` to `$0E68` using its reviewed Pointer receiver contract.
+The complete far control emits 34 bytes/13 instructions, shape F1 1.00,
+5-byte raw prefix and zero raw matches. All 22 non-call/global-address bytes
+agree. Whole build and nine focused tests pass. The refresh callee remains
+a stub, so neither complete behavior nor raw equality is claimed.

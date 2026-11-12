@@ -9565,9 +9565,18 @@ end;""",
         (
             'procedure Proc13_0218(A0, A1: Word);',
             """procedure Proc13_0218;
+type
+  TState = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+var
+  State: TState absolute MAP.Pad1751;
 begin
+  State.Form.Bild.Hide;
+  Proc13_0E68(@PSlot13(State.Form)^);
 end;""",
-            'shape only: 13 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'candidate: forwards the form at DS:$6EEE using reviewed receiver contracts and canonical callees',
         ),
         (
             'procedure Proc13_023A(A: Word; P: Pointer; N: Word);',
