@@ -1099,6 +1099,9 @@ end;
 { ADDRESS: MAIN 0x001721fa }
 procedure Proc23_21FA;
 begin
+  TUebersichtsmap2(G723A).NSScrolltimer.Tag := 0;
+  TUebersichtsmap2(G723A).NSScrolltimer.Enabled := False;
+  G0056 := 1;
 end;
 
 procedure Proc23_222B;

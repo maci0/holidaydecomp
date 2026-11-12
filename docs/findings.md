@@ -321,3 +321,18 @@ Receipts: `.scratch/21c7-match.log`, `.scratch/21c7-assert.txt`,
 `.scratch/timer-callee-proof.txt`, `.scratch/21c7-build.log`. Full build and
 source checks pass; no raw linked equality is claimed. Next: verify G723A
 and G0056 placement against the expanded DGROUP model and raw link.
+
+## Overview vertical timer stop, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `23:0x21fa`, complete
+49 bytes, clears NSScrolltimer.Tag, disables the timer and sets G0056 to 1.
+Its unused Pointer parameter and four-byte cleanup are retained. The real
+Enabled setter was independently checked in the preceding receipt.
+`uv run --frozen python tools/byte_match.py --target 23:0x21fa --source
+.scratch/TIMERSTOP.PAS --tag g02-21fa --call 'Proc23_21FA(nil);'` measures
+16/16 shapes, F1 1.00, prefix 5/49 and zero raw matches (`-$S-`). All 39
+bytes outside the call operand and three named global displacements agree;
+repeated G723A rebases consistently. Full build/source checks pass. Receipts:
+`.scratch/21fa-match.log`, `.scratch/21fa-assert.txt`, `.scratch/21fa-build.log`.
+Reference hash is unchanged. Next: verify the two global bindings in the
+expanded data model/raw link; no final-placement claim is made.

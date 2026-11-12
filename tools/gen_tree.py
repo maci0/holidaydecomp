@@ -18830,10 +18830,8 @@ end;""",
         ),
         (
             'procedure Proc23_21FA(A0: Pointer);',
-            """procedure Proc23_21FA;
-begin
-end;""",
-            'shape only: 16 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'procedure Proc23_21FA;\nbegin\n  TUebersichtsmap2(G723A).NSScrolltimer.Tag := 0;\n  TUebersichtsmap2(G723A).NSScrolltimer.Enabled := False;\n  G0056 := 1;\nend;',
+            'native 23:21fa: global G723A receiver +190, LongInt Tag at +0c, Boolean setter 27:123d, G0056 store; unused receiver parameter retained'
         ),
         (
             'procedure Proc23_222B(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
