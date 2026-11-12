@@ -423,3 +423,20 @@ its full native-shaped 41-byte body against 7:1E83, and follows its call back
 to this implementation. No new native binding or verdict is assigned to that
 already-existing facade. Whole build succeeds and differs; 54 focused checks
 pass. Next: recover 1B92 and the positioning entry 1EAC; no linked/raw claim.
+
+## 2026-11-12: positioning entry 7:1EAC
+
+**Reproduced (isolated masked body):** native 7:0x1EAC, complete 52 bytes,
+same reference hash/profile. Signed coordinate words, a LongInt value and
+mutable TObj7 receiver are forwarded to recovered 1CCF. The entry clears
+receiver byte +180 and conditionally disables other controls through 2:2970
+with selector 7. That callee's complete 92-byte body reads the low parameter
+byte and has far ret 2; its current Word declaration preserves this call.
+
+`.scratch/position-entries` uses the public Delphi compiler with the configured
+S- profile and existing byte_match candidate scoring: 18/18 shapes, F1 1.00,
+52 bytes, no raw occurrence. `.scratch/check-position.py` compares all bytes
+outside the 64B8 flag and two direct call operands; all constants, fields,
+branches and retf 12 agree. Whole build succeeds and differs; 54 focused tests
+pass. Next: recover the collapse entry and establish retained linkage. No
+raw or stored EXACT claim.

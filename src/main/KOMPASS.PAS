@@ -172,7 +172,7 @@ procedure Proc7_1899(A0, A1: Word);
 procedure Proc7_1A75(A0, A1: Word);
 procedure Proc7_1B92(var A0: TObj7);
 procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TObj7);
-procedure Proc7_1EAC(A0, A1, A2, A3, A4, A5: Word);
+procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 procedure Proc7_1EE0(A0: Pointer);
 procedure Proc7_1F69(A0, A1: Word);
 procedure Proc7_2302(A0, A1: Word);
@@ -364,8 +364,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071eac }
-procedure Proc7_1EAC;
+procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 begin
+  A3.B180 := 0;
+  if MAP.Pad645A[$5E] <> 0 then
+    Proc2_2970(7);
+  Proc7_1CCF(A0, A1, A2, A3);
 end;
 
 { ADDRESS: MAIN 0x00071ee0 }

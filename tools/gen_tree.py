@@ -5569,9 +5569,13 @@ end;""",
             'LongInt at +0x1e2 high word first and Self. Original method name not established',
         ),
         (
-            'procedure Proc7_1EAC(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc7_1EAC;
+            'procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);',
+            """procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 begin
+  A3.B180 := 0;
+  if MAP.Pad645A[$5E] <> 0 then
+    Proc2_2970(7);
+  Proc7_1CCF(A0, A1, A2, A3);
 end;""",
             'shape only: 18 instructions, 2 call(s), indexed absolute means it is not expressible, pops 6 word(s)',
         ),
