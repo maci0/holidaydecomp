@@ -6662,9 +6662,10 @@ end;""",
             'shape only: 67 instructions, 11 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc8_3DB1(A0, A1: Word);',
-            """procedure Proc8_3DB1;
+            'procedure Proc8_3DB1(P: PBlk8);',
+            """procedure Proc8_3DB1(P: PBlk8);
 begin
+  TObject(P^.F180).Free;
 end;""",
             'shape only: 9 instructions, 1 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

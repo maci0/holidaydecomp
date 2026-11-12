@@ -134,3 +134,5 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 - 2026-11-12: HIGHSCOR 8:0x0FB0 now clears the two native word cells through existing MAP storage. Frozen Delphi build succeeds; isolated comparison measures shape F1 0.93, not byte identity. Unchanged-source native control reproduces seven failures with these local inputs; see findings.
 
 - 2026-11-12: HIGHSCOR 8:0x154D reset wrapper measures eight-of-eight instruction shape; START 11:0x0DB1 reorder loop measures 21-of-21 with the native 60-byte extent. Both reuse existing storage and retain native return widths. Isolated shapes exclude addresses; neither result claims raw byte identity or full-program linkage.
+
+- 2026-11-12: Recovered all eight START byte-order selection callbacks (0DED through 13CE), one procedure per commit. Each full 215-byte probe has 62/62 instruction shapes; native row omissions were checked independently. A separate build of the complete generated START record confirms all twelve F17C/row field offsets, so the probes are not relying only on reduced scratch records. No raw-byte verdict or new reachability root is claimed.

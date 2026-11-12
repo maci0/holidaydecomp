@@ -176,7 +176,7 @@ procedure Proc8_3BF4(A0, A1: Word; P: Pointer);
 procedure Proc8_3C05(A0, A1, A2, A3, A4: Word; P: Pointer);
 procedure Proc8_3C16(A0, A1: Word; P: PByte8; A4, A5: Word);
 procedure Proc8_3D02(A0, A1: Word);
-procedure Proc8_3DB1(A0, A1: Word);
+procedure Proc8_3DB1(P: PBlk8);
 procedure Proc8_3DC7(A0, A1, A2, A3, A4: Word);
 
 
@@ -728,8 +728,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083db1 }
-procedure Proc8_3DB1;
+procedure Proc8_3DB1(P: PBlk8);
 begin
+  TObject(P^.F180).Free;
 end;
 
 { ADDRESS: MAIN 0x00083dc7 }
