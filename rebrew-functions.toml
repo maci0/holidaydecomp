@@ -3212,13 +3212,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00052b9f"]
 size = 121
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Schreibaufunpressedbutton"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.Schreibaufunpressedbutton"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:52:08+00:00"
 
 ["MAIN.0x00052c18"]
 size = 74

@@ -20413,9 +20413,10 @@ end;""",
 }
 
 
-_RECOVERED_METHOD_PARAMS: dict[tuple[str, str], str] = {('TSabowin', 'ErneuerFenster'): 'I: ShortInt'}
+_RECOVERED_METHOD_PARAMS: dict[tuple[str, str], str] = {('TSabowin', 'ErneuerFenster'): 'I: ShortInt', ('TSabowin', 'Schreibaufunpressedbutton'): 'I: ShortInt; S: string'}
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TSabowin', 'Schreibaufunpressedbutton'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\n',
     ('TSabowin', 'ErneuerFenster'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nSrc,Dest: Word;\n',
     ('TAuktionsform', 'knopfimageMouseUp'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\n',
     ('TAuktionsform', 'leisteMouseUp'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\n',
@@ -20430,6 +20431,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TSabowin', 'Schreibaufunpressedbutton'): 'GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[I].Left + 2, Tables.R16B8[I].Top + 1, Tables.R16B8[I].Right -\n  Tables.R16B8[I].Left, 1, 1, S);',
     ('TSabowin', 'ErneuerFenster'): 'Src := C.B65C4.Canvas.Handle;\nDest := Saboimage.Canvas.Handle;\nWinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,\n  Tables.R16B8[I].Bottom -\n  Tables.R16B8[I].Top, Src, Tables.R16B8[I].Left, Tables.R16B8[I].Top, $00CC0020);',
     ('TAuktionsform', 'knopfimageMouseUp'): "if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin\n if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then begin\n A.Active := True;\nA.H658C := A.B657C.Canvas.Handle;\nA.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, 340, 65, A.H658C, 0, 0, $00CC0020);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);\nTAuktionsform(A.Form).knopfimage.Refresh;\n end;\nend else if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then Proc5_15EF(1);\nif Proc5_01D4(X,Y,4) and (A.B6599 = 4) and (Timer1.Tag = 0) then Proc5_0476;\nA.B6599 := 0;",
     ('TAuktionsform', 'leisteMouseUp'): "if (A.B6599 = 5) and (A.B659A = 0) then TAuktionsform(A.Form).ClientHeight := 316;\nif Proc5_01D4(X,Y,6) and (A.B6599 = 6) and (Timer1.Tag = 0) then Proc5_0476;\nA.B6578 := Graphics.TBitmap.Create;\nA.B6578.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');\nA.H658A := A.B6578.Canvas.Handle;\nA.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;\nWinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H658A, 0, 0, $00CC0020);\nA.B6578.Free;\nGFX.Proc6_23D3(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,\n  A.Texts^[10]);\nTAuktionsform(A.Form).leiste.Refresh;\nA.B6599 := 0;",
