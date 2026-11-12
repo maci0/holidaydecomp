@@ -2383,3 +2383,24 @@ Resume after the separately owned DataVal generator consumes expanded
 NE data and owns logical ea..101; do not duplicate the table or alias
 unrelated encoded bytes. No candidate body or match verdict was added.
 Receipts: `.scratch/3-23F8.asm`, `.scratch/remaining-binding-audit.txt`.
+
+## Build-menu choice removal shares the logical mode-map owner, 2026-11-13
+
+**Blocked by separately owned initialized backing:** complete native
+`3:0x26b9`, 830 bytes, has zero callees and uses exactly the same logical
+ea..101 twelve-word map as 23f8. Its byte ID and var receiver have far
+retf6. Four Integer slots fill the eight-byte frame: mode, found index
+(initially 255), loop index and hidden loop bound. It searches all four
+columns for the ID; on a hit it assigns the loop index to count minus
+one to terminate the native for loop. If found, it shifts all four
+columns of subsequent rows, clears all four columns of the final row
+to -1, decrements the byte count and F1C6[Mode], then zeros F1AE[Mode].
+It does not collapse these stores into a bulk move or add validation.
+
+The 7372 record and 1920-byte choice allocation are already established;
+no missing callee or uncertain pointer signature is cited. The blocker
+is the absent correct initialized logical map owner in current DataVal,
+confirmed against the disassembly and scratch logical expansion. Resume
+with that owner after the separate loader change. No body or byte-match
+verdict was added. Receipts: `.scratch/3-26B9.asm`,
+`.scratch/remaining-binding-audit.txt`.
