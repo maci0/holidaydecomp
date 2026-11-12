@@ -32,7 +32,7 @@ procedure Proc2_0765;
 procedure Proc2_0B02(A0, A1: Word);
 procedure Proc2_0D4C(A0, A1: Word);
 procedure Proc2_0F96;
-procedure Proc2_0FAA(A0: Word);
+function Proc2_0FAA(A0: Word): LongInt;
 procedure Proc2_1129(A0, A1: Word);
 procedure Proc2_11CD(A0, A1, A2: Word);
 procedure Proc2_122F(A0, A1: Word);
@@ -326,8 +326,31 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00020faa }
-procedure Proc2_0FAA;
+function Proc2_0FAA(A0: Word): LongInt;
+type
+ TMoney2=GELD.TRec1345;
+ PMoney2=^TMoney2;
+ TState2=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
+ PState2=^TState2;
+ TTotal2=function(Player:Byte):LongInt;
+ TTotalView2=packed record case Boolean of
+  False:(Address:Pointer);True:(Invoke:TTotal2);end;
+{ shortcut: retain the reviewed LongInt return until ABRECHNE.Proc1_0C6E is typed. }
+var R:LongInt;Total:TTotalView2;
 begin
+ Total.Address:=@ABRECHNE.Proc1_0C6E;
+ R:=GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,
+   (GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,LongInt(PState2(MAP.G6F24)^.Value)))+
+    GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,
+      GELD.Proc14_1345(1,PMoney2(MAP.G6F04)^) div 1800))+
+    GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,Total.Invoke(1) div 90000)))div 3));
+ if DataVal.D133C<>0 then
+  R:=GFX.Proc6_0F53(R div 2,GFX.Proc6_0F19(0,R-10));
+ case DataVal.D008C of
+  0:R:=GFX.Proc6_0F53(R div 2,GFX.Proc6_0F19(0,R-20));
+  1:R:=GFX.Proc6_0F53(R div 2,GFX.Proc6_0F19(0,R-10));
+ end;
+ Proc2_0FAA:=R;
 end;
 
 { ADDRESS: MAIN 0x00021129 }
