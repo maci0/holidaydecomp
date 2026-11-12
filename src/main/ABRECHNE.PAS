@@ -724,7 +724,34 @@ end;
 
 { ADDRESS: MAIN 0x00011b4b }
 procedure Proc1_1B4B;
+type
+  PState1 = ^TState1;
+  TState1 = packed record
+    Pad0: array[0..7]of Byte;
+    Next: PState1;
+    PadC: array[$C..$F]of Byte;
+    Value10: Integer;
+  end;
+var
+  Head: PState1 absolute W6F10;
+  Cursor: PState1 absolute G4C8A;
 begin
+  Cursor := Head;
+  while Cursor <> nil do
+  begin
+    with Cursor^ do
+      if Random(30) = 0 then
+        case Value10 of
+          0..2: Proc1_1AEA(0);
+          3..10: Proc1_1AEA(1);
+          11..30: Proc1_1AEA(2);
+          31..60: Proc1_1AEA(3);
+          61..110: Proc1_1AEA(4);
+        else
+          Proc1_1AEA(5);
+        end;
+    Cursor := Cursor^.Next;
+  end;
 end;
 
 {$F-}

@@ -1755,9 +1755,36 @@ end;""",
         (
             'procedure Proc1_1B4B;',
             """procedure Proc1_1B4B;
+type
+  PState1 = ^TState1;
+  TState1 = packed record
+    Pad0: array[0..7]of Byte;
+    Next: PState1;
+    PadC: array[$C..$F]of Byte;
+    Value10: Integer;
+  end;
+var
+  Head: PState1 absolute W6F10;
+  Cursor: PState1 absolute G4C8A;
 begin
+  Cursor := Head;
+  while Cursor <> nil do
+  begin
+    with Cursor^ do
+      if Random(30) = 0 then
+        case Value10 of
+          0..2: Proc1_1AEA(0);
+          3..10: Proc1_1AEA(1);
+          11..30: Proc1_1AEA(2);
+          31..60: Proc1_1AEA(3);
+          61..110: Proc1_1AEA(4);
+        else
+          Proc1_1AEA(5);
+        end;
+    Cursor := Cursor^.Next;
+  end;
 end;""",
-            'shape only: 63 instructions, 7 call(s), absolute address means it is not expressible',
+            'native 1:1b4b: traverse W6F10 through G4C8A, Random30 gate, signed field10 case ranges to pair counts0..5 through near1aea, next8 reloaded after callbacks; frame4 far noargs; complete172-byte applied-source probe agrees outside ten DS operands and one direct Random far call; all six near1aea displacements literal with actual predecessor bodies; four global words checked relative Map0; generated far binding checked',
         ),
         (
             'procedure Proc1_1BF7(A0: Word);',

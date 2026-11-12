@@ -833,3 +833,22 @@ with traced placement differences, not raw equality.
 Count, insertion and ABI tests pass; the shared probe fixture retains
 actual code for all five predecessor helpers. Locked full build succeeds
 with the expected NE mismatch. No managed byte verdict was assigned.
+
+## 2026-11-12: list pair maintenance at 1:1B4B
+
+**Candidate, complete 172 bytes.** Walk W6F10 through G4C8A, invoke
+maintenance only when Random(30)=0, and map signed word +$10 ranges
+0..2/3..10/11..30/31..60/61..110/else to targets 0/1/2/3/4/5 for
+near 1AEA. Reload the global cursor before following link +8 after
+callbacks, preserving the native cached receiver scope and four-byte frame.
+
+The applied-source probe agrees over all 172 bytes except ten DS
+operands and the one System Random far call. All six near displacements
+are literal by retaining the actual predecessor bodies, including the
+97-byte 1AEA caller. The earlier helper gaps move 1AEA and this caller
+together, so they do not affect these six displacements. All four
+head/cursor words are verified relative to Map0, and generated far
+exposure is checked separately. Six pair-family/ABI tests pass after
+extending their shared fixture with the native list head. Locked full
+build succeeds with the expected NE mismatch. No linked equality or
+managed byte verdict was assigned.

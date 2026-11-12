@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x57DC, 0x582F),
+        cases = {1: (0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -282,13 +282,22 @@ class LaneBodiesTest(unittest.TestCase):
                                     native.segments[1].data[0x1B4B:])
         self.assert_anchor_fields(adapted, probes, 0x1AEA, 97, (0x4C8A,), 0x5500)
 
+    def test_pair_list_maintenance_preserves_signed_ranges_and_callback_targets(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'procedure Proc1_1B4B;')
+        probes = self.pair_chain_probes(body, 'Proc1_1B4B', 'g10-pair-list-test', 0x1B4B)
+        self.assert_anchor_fields(native, probes, 0x1B4B, 172,
+                                  (0x4C8A,0x4C8C,0x6F10,0x6F12), 0x5500)
+
     def pair_chain_probes(self, body, call, tag, offset):
         helpers = [r[1] for r in gen_tree._RECOVERED_FREE_BODIES[1]
                    if (match := re.search(r'Proc1_([0-9A-F]{4})', r[0]))
-                   and int(match[1],16) in {0x179F,0x1848,0x19EA,0x1A52,0x1A81}
+                   and int(match[1],16) in {0x179F,0x1848,0x19EA,0x1A52,0x1A81,0x1AEA}
                    and int(match[1],16) < offset]
         source = ROOT / f'.scratch/{tag}.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
+                          (body.splitlines()[0] + '\n' if offset == 0x1B4B else '') +
                           'procedure Proc2_11CD(A0,A1,A2:Word);\n'
                           'procedure Proc2_122F(A0,A1:Word);\n'
                           'procedure Proc10_21F9(A0,A1,A2,A3:Word);\n'
@@ -297,13 +306,15 @@ class LaneBodiesTest(unittest.TestCase):
                           'type TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n'
                           'var G4C8A,G4C8C:Word;Gap4C8E:array[0..$863]of Byte;\n'
                           'Sel10Board:Pointer;Gap54F6:array[0..9]of Byte;\n'
-                          'Map0,MapTileA,MapTileMid,MapTileC,G5510,G5514:PGrid22;Anchor:Word;\n'
+                          'Map0,MapTileA,MapTileMid,MapTileC,G5510,G5514:PGrid22;\n'
+                          'Gap5518:array[0..$19EF]of Byte;\n'
+                          'W6F08,W6F0A,W6F0C,W6F0E,W6F10,W6F12,W6F14,W6F16,Anchor:Word;\n'
                           'procedure Proc2_11CD(A0,A1,A2:Word);begin end;\n'
                           'procedure Proc2_122F(A0,A1:Word);begin end;\n'
                           'procedure Proc10_21F9(A0,A1,A2,A3:Word);begin end;\n'
                           'function Proc6_1F93(A,B:Integer):Boolean;begin Proc6_1F93:=True;end;\n'
                           'function Proc6_1E62(A,B:Integer):Word;begin Proc6_1E62:=0;end;\n{$F-}\n' +
-                          '\n'.join(helpers) + '\n' + body +
+                          '\n'.join(helpers) + ('\n{$F+}\n' if offset == 0x1B4B else '\n') + body +
                           f'\n{{$F+}}\nprocedure Run;begin {call};Anchor:=Ofs(Map0);end;\nend.\n')
         probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
         self.assertTrue(probes)
