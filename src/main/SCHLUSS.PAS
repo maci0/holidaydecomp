@@ -154,7 +154,16 @@ end;
 
 { ADDRESS: MAIN 0x000d0201 }
 procedure Proc13_0201;
+type
+  TState = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+var
+  State: TState absolute MAP.Pad1751;
 begin
+  Proc13_1593(@PSlot13(State.Form)^);
+  DATEN.Proc2_25DC;
 end;
 
 { ADDRESS: MAIN 0x000d0218 }

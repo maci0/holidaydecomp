@@ -602,3 +602,14 @@ verified BlockWrite contract applies. The complete near control is
 matches. All 94 non-call/global-address bytes agree, including the allocation
 size and Word loop. Whole build and nine focused tests pass; raw equality
 and normal execution remain unverified.
+
+### SCHLUSS cleanup forwarder
+
+`13:$0201` loads the form from `$6EEE`, calls `$1593`, then DATEN `$25DC`.
+The latter's own bytes and no-argument signature were reviewed; the form
+pointer is a bounded view at offset 5 in MAP.Pad1751. The unused incoming
+four bytes and `retf 4` remain unchanged. The complete control emits
+23 bytes/9 instructions, shape F1 1.00, 5-byte raw prefix and zero raw
+matches; all 13 non-call/global-address bytes agree. Whole build and nine
+focused tests pass. This is a candidate and retains the documented `$1593`
+receiver-reload gap and other callee limitations.
