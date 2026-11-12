@@ -2233,3 +2233,31 @@ pop counts. Whole build succeeds and differs; all 58 focused checks pass.
 The preceding full133 run retains eight baseline failures and one skip.
 Node/region lookup and display providers remain incomplete; no linked or
 stored EXACT claim is made.
+
+## 2026-11-13: actor construction defaults 21:3558
+
+Native 21:0x3558 (630 bytes, same reference hash/profile) initializes actors
+two through the captured byte at 1479. Three inline Word arrays and two inline
+Byte arrays use lower bound one, explaining the save spans starting at
+7062/7072/7082/7092/709A while indexed operands use 7060/7070/7080/7091/7099.
+Dynamic seven-actor arrays use lower bound two and retain allocator-proven
+strides four/two/one/twelve/fifty-two. Random coordinates are 25..224, one
+Word is Random(7), another is one, and a third is seven or eight. Coordinates
+and selected words are copied in native order; actor state bytes receive
+9/2/0/FF, thirteen LongInts are zeroed, E6 then E2 cursor records reset, and
+cell bytes four through eleven clear. The inline LongInt at 70C2 is zeroed
+after the outer loop. No actor-count clamp or initialization of other cell
+bytes is added.
+
+Local packed/array views share existing MAP storage, with extents established
+by 388B allocations and 3080/32EC stream sizes. Actor is Byte; the two inner
+indices are ShortInt, preserving CBW and the native four-byte frame. The
+already recovered typed cursor reset calls need no ABI bridge.
+
+The isolated control measures 216/216 instructions, F1 1.00 and 630 bytes,
+no raw occurrence. `.scratch/check3558.py` verifies all non-address bytes,
+twenty-six consistent roots, six call bindings, all lower-bound offsets,
+Random29 entry outside its seed-helper operand, complete reset45 outside
+child calls and complete raw byte-reset17 controls. Whole build succeeds and
+differs; all 58 focused checks pass. Genuine caller/provider integration still
+limits whole-image agreement; no linked or stored EXACT claim is made.

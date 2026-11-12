@@ -17076,7 +17076,65 @@ end;
         (
             'procedure Proc21_3558;',
             """procedure Proc21_3558;
+type
+  TFixed21 = packed record
+    Pad0: array[0..1] of Byte;
+    W0, W1, W2: array[1..8] of Word;
+    B0, B1: array[1..8] of Byte;
+  end;
+  TActorWords21 = array[2..8] of Word;
+  PActorWords21 = ^TActorWords21;
+  PPActorWords21 = ^PActorWords21;
+  TActorCoords21 = array[2..8] of TFit21;
+  PActorCoords21 = ^TActorCoords21;
+  PPActorCoords21 = ^PActorCoords21;
+  TActorBytes21 = array[2..8] of Byte;
+  PActorBytes21 = ^TActorBytes21;
+  PPActorBytes21 = ^PActorBytes21;
+  TActorValues21 = array[2..8, 0..12] of LongInt;
+  PActorValues21 = ^TActorValues21;
+  PPActorValues21 = ^PActorValues21;
+  TQueues21 = array[2..8] of GFX.TThree6Ptr;
+  PQueues21 = ^TQueues21;
+  PPQueues21 = ^PQueues21;
+  TActorCells21 = array[2..8, 0..11] of Byte;
+  PActorCells21 = ^TActorCells21;
+  PLong21 = ^LongInt;
+var
+  Actor: Byte;
+  I, J: ShortInt;
+  Fixed: TFixed21 absolute MAP.G7060;
 begin
+  for Actor := 2 to DataVal.Data1400[$79] do
+  begin
+    Fixed.W0[Actor] := 0;
+    Fixed.W1[Actor] := 0;
+    Fixed.W2[Actor] := 0;
+    Fixed.B0[Actor] := 0;
+    Fixed.B1[Actor] := 0;
+    PPActorCoords21(@MAP.Pad7080[$22])^^[Actor].Lo := Random(200) + 25;
+    PPActorCoords21(@MAP.Pad7080[$22])^^[Actor].Hi := Random(200) + 25;
+    PPActorCoords21(@MAP.Pad7080[$26])^^[Actor] := PPActorCoords21(@MAP.Pad7080[$22])^^[Actor];
+    PPActorWords21(@MAP.Pad7080[$32])^^[Actor] := Random(7);
+    PPActorWords21(@MAP.Pad7080[$36])^^[Actor] := 1;
+    PPActorWords21(@MAP.Pad7080[$3A])^^[Actor] := Random(2) + 7;
+    PPActorWords21(@MAP.Pad7080[$3E])^^[Actor] := PPActorWords21(@MAP.Pad7080[$32])^^[Actor];
+    PActorBytes21(G70C6)^[Actor] := 9;
+    PActorBytes21(G70CA)^[Actor] := 2;
+    PActorBytes21(G70CE)^[Actor] := 0;
+    PActorBytes21(G70DA)^[Actor] := $FF;
+    for J := 0 to 12 do
+      PPActorValues21(@MAP.Pad64F6[$1C])^^[Actor, J] := 0;
+    PActorBytes21(G70D2)^[Actor] := 0;
+    PActorBytes21(G70D6)^[Actor] := 0;
+    GFX.Proc6_0E15(@PPQueues21(@MAP.Pad70E2[4])^^[Actor]);
+    GFX.Proc6_0E15(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
+    PPActorCoords21(@MAP.Pad7080[$2A])^^[Actor] := PPActorCoords21(@MAP.Pad7080[$22])^^[Actor];
+    PPActorBytes21(@MAP.Pad7080[$2E])^^[Actor] := 0;
+    for I := 4 to 11 do
+      PActorCells21(G70DE)^[Actor, I] := 0;
+  end;
+  PLong21(@MAP.Pad7080[$42])^ := 0;
 end;""",
             'shape only: 216 instructions, 6 call(s), absolute address means it is not expressible',
         ),
