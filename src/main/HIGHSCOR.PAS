@@ -99,6 +99,9 @@ type
   { shortcut: twenty observed rows; bind the full native extent when its owner is resolved. }
   TMenuBoundsRows8 = array[0..19] of TMenuBounds8;
   PMenuBounds8 = ^TMenuBoundsRows8;
+  { shortcut: eleven observed text rows; bind the complete allocation at its loader. }
+  TMenuText8 = array[0..10] of string;
+  PMenuText8 = ^TMenuText8;
   TScoreEntry8 = packed record
     F00, F15: string[20];
     L2A: LongInt;
@@ -182,7 +185,7 @@ procedure Proc8_0CD3(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_0E03(P: Pointer);
 procedure Proc8_0F27(P: Pointer);
 procedure Proc8_1175(P: PDate8);
-procedure Proc8_11F2(A0, A1: Word);
+procedure Proc8_11F2(P: POuter8);
 procedure Proc8_12BE(A0, A1, A2, A3: Word);
 procedure Proc8_1525(A0, A1, A2, A3: Word);
 procedure Proc8_154D;
@@ -535,8 +538,18 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000811f2 }
-procedure Proc8_11F2;
+procedure Proc8_11F2(P: POuter8);
 begin
+ Proc8_0460(8,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+ Proc8_0460(10,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+ Proc8_0460(13,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+ Proc8_0460(15,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+ Proc8_0460(19,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+ Proc8_0460(17,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+ Proc6_23D3(P^.F17C,1,PMenuBounds8(@DataVal.Data1800_0000[$12])^[2].F00,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[2].F02+1,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[2].F04-PMenuBounds8(@DataVal.Data1800_0000[$12])^[2].F00,
+  1,1,PMenuText8(PPointer8(@MAP.Pad734E)^)^[6]);
 end;
 
 procedure Proc8_12BE;
