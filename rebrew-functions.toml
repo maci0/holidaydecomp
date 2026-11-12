@@ -33,14 +33,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00000c6a"]
 size = 2364
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_0C6A"
 file = "src/main/THINTERG.PAS"
 symbol = "Proc0_0C6A"
-updated_by = "blocker"
-updated_at = "2026-11-12T16:07:01+00:00"
-blocker = "Logical DS 0067/009E/0054 and later serialized cells: current DataVal stores encoded iteration records. Need the expanded logical data owner before binding these reads/writes; no loader or foreign-unit edits in this lane."
+updated_by = "intake"
+updated_at = "2026-11-12T19:00:51+00:00"
 
 ["MAIN.0x000017bc"]
 size = 1759

@@ -673,9 +673,122 @@ end;""",
             'hand-written: body landed round 715 from .scratch/032e-sites.json, 111 BlockWrite sites walking the original order, direction settled by docs/data-files.md round 63 where 0x0CBE is BlockWrite and 0x0CB7 is BlockRead and segment 0 counts 111 of them, each site the 21-byte group: file var pass-through les di,[bp+6] then push es push di, the buffer address as mov di,imm push ds push di for a DGROUP variable or les from the Map0-family cell for the eleven whole-buffer dumps at counts 63001, 15876 and 63252, one count word, the nil far pointer the intrinsic lowers to xor ax,ax push ax push ax, then the call. Spellings: the named-variable head form proved byte-exact in .scratch/032e-spell.pas and the element-pass form proved byte-exact in .scratch/032e-elem.pas with constant indices folding into the immediate, Ptr(Seg(W),imm) refuted as a four-instruction construct against the original three, so the 25 DATAVAL cells take data-globals element table (Data0000_004E[6] through Pair12AA[18] with the two buffer heads direct and Pred7c), the MAP cells take the names the 09:18 split landed, and 0x605a takes the carved W605A, her swap message replacing the interim pad element, Pad6058 shrunk to array[0..1] with W605A and W605C holding the even-aligned pair against the same 0x605e run end, W605C reserved for any row reading plus 0x02, and the prose slip stays on record: the report said 28 DATAVAL cells and listed 27, which is how the address missed both explicit lists. Intrinsic class: our build lowers one BlockWrite to two consecutive lcall 0,FFFF against the original single call, the landed serialiser rows carry the same class with region 129 of 517 as the precedent, recorded not hidden. Push-bp frame, far retf 4, before-region 0 of 2349, root rides the key0 caller block in the same patch.',
         ),
         (
-            'procedure Proc0_0C6A(A0, A1: Word);',
-            """procedure Proc0_0C6A;
+            'procedure Proc0_0C6A(var A0:file);',
+            """procedure Proc0_0C6A(var A0:file);
 begin
+ {$I-}
+ BlockRead(A0,DataVal.D0054[$13],1);
+ BlockRead(A0,DataVal.D009E,2);
+ BlockRead(A0,MAP.P6330,4);
+ BlockRead(A0,MAP.P6334,4);
+ BlockRead(A0,MAP.L6338,4);
+ BlockRead(A0,DataVal.D0054[$0],1);
+ BlockRead(A0,DataVal.D0054[$1],1);
+ BlockRead(A0,DataVal.D0054[$3],1);
+ BlockRead(A0,DataVal.D0054[$4],1);
+ BlockRead(A0,DataVal.D0054[$5],1);
+ BlockRead(A0,DataVal.D0054[$6],1);
+ BlockRead(A0,DataVal.D0054[$7],1);
+ BlockRead(A0,DataVal.D0054[$D],1);
+ BlockRead(A0,DataVal.D0054[$C],1);
+ BlockRead(A0,DataVal.D0054[$8],1);
+ BlockRead(A0,DataVal.D0054[$9],1);
+ BlockRead(A0,DataVal.D0054[$A],1);
+ BlockRead(A0,DataVal.D0054[$B],1);
+ BlockRead(A0,DataVal.D0054[$F],1);
+ BlockRead(A0,DataVal.D0054[$10],1);
+ BlockRead(A0,DataVal.D0054[$11],1);
+ BlockRead(A0,DataVal.D0054[$12],1);
+ BlockRead(A0,DataVal.D0074,8);
+ BlockRead(A0,DataVal.D007C,1);
+ BlockRead(A0,DataVal.D0086[0],1);
+ BlockRead(A0,DataVal.D0086[1],1);
+ BlockRead(A0,DataVal.D008A,2);
+ BlockRead(A0,DataVal.D008E,2);
+ BlockRead(A0,DataVal.D0090,2);
+ BlockRead(A0,DataVal.D0092,2);
+ BlockRead(A0,DataVal.D0094,2);
+ BlockRead(A0,DataVal.D0096,4);
+ BlockRead(A0,DataVal.D009A,2);
+ BlockRead(A0,DataVal.D00A2,2);
+ BlockRead(A0,DataVal.D00A4[0],2);
+ BlockRead(A0,DataVal.D00A4[2],1);
+ BlockRead(A0,DataVal.D0102,2048);
+ BlockRead(A0,DataVal.D0902,2304);
+ BlockRead(A0,MAP.B54FA,1);
+ BlockRead(A0,MAP.Map0^,63001);
+ BlockRead(A0,MAP.MapTileA^,63001);
+ BlockRead(A0,MAP.MapTileMid^,63001);
+ BlockRead(A0,MAP.MapTileC^,63001);
+ BlockRead(A0,MAP.G5510^,63001);
+ BlockRead(A0,MAP.G5514^,63001);
+ BlockRead(A0,MAP.G5518^,63001);
+ BlockRead(A0,MAP.MapTile1^,63001);
+ BlockRead(A0,MAP.MapTile2^,63001);
+ BlockRead(A0,MAP.G5524^,15876);
+ BlockRead(A0,MAP.HalfMap^,63252);
+ BlockRead(A0,MAP.W552C,2);
+ BlockRead(A0,MAP.Pad552E,1);
+ BlockRead(A0,MAP.W5530,4);
+ BlockRead(A0,MAP.W5534,2);
+ BlockRead(A0,MAP.Pad5536,2684);
+ BlockRead(A0,MAP.W5FB2,1);
+ BlockRead(A0,MAP.W5FB4,2);
+ BlockRead(A0,MAP.W5FB6,2);
+ BlockRead(A0,MAP.W5FB8,2);
+ BlockRead(A0,MAP.W5FBA,2);
+ BlockRead(A0,MAP.W5FBC,2);
+ BlockRead(A0,MAP.W5FBE,1);
+ BlockRead(A0,MAP.P6042,4);
+ BlockRead(A0,MAP.P6046,4);
+ BlockRead(A0,MAP.P604C,4);
+ BlockRead(A0,MAP.P6050,4);
+ BlockRead(A0,MAP.B6054,1);
+ BlockRead(A0,MAP.W6056,2);
+ BlockRead(A0,MAP.Pad6058,2);
+ BlockRead(A0,MAP.W605A,4);
+ BlockRead(A0,MAP.W605E,2);
+ BlockRead(A0,MAP.W6062,2);
+ BlockRead(A0,MAP.W6064,2);
+ BlockRead(A0,MAP.W6066,2);
+ BlockRead(A0,MAP.W6068,2);
+ BlockRead(A0,MAP.W606A,2);
+ BlockRead(A0,MAP.W606C,2);
+ BlockRead(A0,MAP.W606E,2);
+ BlockRead(A0,MAP.W6070,2);
+ BlockRead(A0,MAP.W6072,2);
+ BlockRead(A0,MAP.W6074,2);
+ BlockRead(A0,MAP.W6076,2);
+ BlockRead(A0,MAP.Pad6078,2);
+ BlockRead(A0,MAP.W607A,2);
+ BlockRead(A0,MAP.W607C,2);
+ BlockRead(A0,MAP.W607E,2);
+ BlockRead(A0,MAP.B6080,1);
+ BlockRead(A0,MAP.B6081,1);
+ BlockRead(A0,MAP.Pad6082,1);
+ BlockRead(A0,MAP.W6084,2);
+ BlockRead(A0,MAP.W6086,2);
+ BlockRead(A0,MAP.W6088,2);
+ BlockRead(A0,MAP.W608A,1);
+ BlockRead(A0,MAP.Pad608C,2);
+ BlockRead(A0,MAP.W608E,2);
+ BlockRead(A0,MAP.G6090,671);
+ BlockRead(A0,DataVal.D0054[$2],1);
+ BlockRead(A0,DataVal.D12BC,2);
+ BlockRead(A0,DataVal.D12BE,2);
+ BlockRead(A0,DataVal.D008C,2);
+ BlockRead(A0,MAP.G6344,4);
+ BlockRead(A0,MAP.P6348,4);
+ BlockRead(A0,MAP.G634C,1);
+ BlockRead(A0,MAP.W5530,4);
+ BlockRead(A0,MAP.W5534,2);
+ BlockRead(A0,MAP.W5FBA,2);
+ BlockRead(A0,MAP.W5FBC,2);
+ BlockRead(A0,DataVal.D0054[$1A],1);
+ BlockRead(A0,DataVal.D0054[$1B],1);
+ BlockRead(A0,DataVal.D0054[$1D],1);
+ BlockRead(A0,DataVal.D0054[$1E],1);
+ {$I+}
 end;""",
             'shape only: 1225 instructions, 111 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

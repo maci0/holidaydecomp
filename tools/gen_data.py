@@ -28,6 +28,19 @@ CHUNK = 512
 
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
+    0x009E: ('D009E', 'Word', 2),
+    0x0074: ('D0074', 'array[0..7] of Byte', 8),
+    0x008A: ('D008A', 'Word', 2),
+    0x008E: ('D008E', 'Word', 2),
+    0x0090: ('D0090', 'Word', 2),
+    0x0092: ('D0092', 'Word', 2),
+    0x0094: ('D0094', 'Word', 2),
+    0x0096: ('D0096', 'array[0..3] of Byte', 4),
+    0x009A: ('D009A', 'Word', 2),
+    0x00A2: ('D00A2', 'Word', 2),
+    0x00A4: ('D00A4', 'array[0..3] of Byte', 4),
+    0x12BC: ('D12BC', 'Word', 2),
+    0x12BE: ('D12BE', 'Word', 2),
     0x0054: ("D0054", "array[0..31] of Byte", 32),
     0x0086: ("D0086", "array[0..2] of Byte", 3),
     0x0062: ("D0062", "Byte", 1),
