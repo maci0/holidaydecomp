@@ -1991,3 +1991,30 @@ F1 1.00 and zero raw occurrences. Receipts: `.scratch/23-2E99.asm`,
 `.scratch/2e99-build.log`, `.scratch/2e99-test.log`,
 `.scratch/2e99-timers-test.log`, `.scratch/2e99-byte-match.log`.
 Raw linked equality and runtime menu behavior remain unverified.
+
+## Overview map mouse-down shares the geometry owner blocker, 2026-11-13
+
+**Blocked by the same initialized-owner integration as 39b1:** bound
+`23:0x37f5` (444 bytes) tests Shift exactly for left-only (8) or right-only
+(16); Button is unused. The left path erases the old overlay, subtracts
+the per-view pair at logical 3d90/3d92 with twenty-byte stride, writes the
+main form's signed map center, restores coordinates, redraws and notifies
+DATWIN. The right path stores screen-center words at 1cc/1ce, reads a
+TPoint, pans with 1a6e, updates scroll positions and refreshes. Its frame
+is eight bytes and event cleanup sixteen.
+
+Every direct callee has been resolved and its own body read: overview
+1485/1349, 1a6e/1e25, stock Refresh, DATWIN 05a7/04b0, and the cursor
+import. The import's native relocation chain independently resolves to
+USER ordinal 17, also used by the heading drag callback. No signature or
+DS-cell type remains unknown here. The concrete missing piece is the
+complete initialized eighty-byte logical geometry owner already documented
+for 39b1: the current ten zeroed Words and split views cannot represent
+all four twenty-byte records or their nonzero offsets. Its separately
+assigned loader/data integration must land before these table operands
+can use a correct source backing. No duplicate constants, startup patch
+or partial right-only callback was added.
+
+Receipts: `.scratch/23-37F5.asm`, `.scratch/39b1-callees.asm`,
+`.scratch/heading-cursor-evidence.txt`, `.scratch/map-geometry-records.txt`.
+The bound callback remains empty with no byte verdict.
