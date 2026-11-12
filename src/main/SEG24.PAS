@@ -769,7 +769,24 @@ end;
 
 { ADDRESS: MAIN 0x00181c1b }
 function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;
+var R: TEdit24View absolute A4;
+    Back: TBitmap absolute A3;
 begin
+  if Proc24_006B(A0, A1, A4) and (R.Active = 0) then
+  begin
+    R.Active := 1;
+    R.Slot18(A2, Back);
+    R.Slot14(A2);
+    Proc24_1C1B := True;
+  end
+  else if (R.Active <> 0) and (R.Enabled <> 0) then
+  begin
+    R.Active := 0;
+    R.Slot18(A2, Back);
+    R.Slot14(A2);
+    Proc24_1C1B := True;
+  end
+  else Proc24_1C1B := False;
 end;
 
 { ADDRESS: MAIN 0x00181cc1 }

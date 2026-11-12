@@ -20087,9 +20087,26 @@ end;""",
         (
             'function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;',
             """function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;
+var R: TEdit24View absolute A4;
+    Back: TBitmap absolute A3;
 begin
+  if Proc24_006B(A0, A1, A4) and (R.Active = 0) then
+  begin
+    R.Active := 1;
+    R.Slot18(A2, Back);
+    R.Slot14(A2);
+    Proc24_1C1B := True;
+  end
+  else if (R.Active <> 0) and (R.Enabled <> 0) then
+  begin
+    R.Active := 0;
+    R.Slot18(A2, Back);
+    R.Slot14(A2);
+    Proc24_1C1B := True;
+  end
+  else Proc24_1C1B := False;
 end;""",
-            'hand-written: middle slot corrected to Pointer per seg11-12-so probe evidence: 11:0x3cfd pushes the middle pair straight from one Self les as push word es:[di+0x17e] then push word es:[di+0x17c], the raw word pair of a Pointer value at +0x17c/+0x17e (seg45-formal rule), their probe scores 353/353 with Far1C1B(X, Y, Obj, Item3460, Item3464) under A2: Pointer and under A2: LongInt with a LongInt(Obj) cast, while A2, A3: Word cannot type-check against Obj: PThing (Error 26), and the callee never les-es bp+0xe: it only forwards the middle as push [bp+0x10]; push [bp+0xe] with the high word first to both slot calls, so Pointer is the natural spelling; layout 24:0x1c1b is enter 2 / retf 0x10 (16 bytes): A0, A1 words at bp+0x14 and bp+0x12 forwarded to Proc24_006B as Y and X, A2 the 4-byte middle at bp+0xe..bp+0x11, A3 an untyped var at bp+0xa (callee les and push into the +0x18 slot call, the address at +0x3460), A4 var TRectState24 at bp+6 (forwarded to Proc24_006B var R: TRectState24, the address at +0x3464, plus the byte tests at +0xf and +8 and the near pointer word at +9); caller count eight pushes = 16 bytes with or al,al / je 0x412b after the call so the result is Boolean in [bp-1]; earlier this round the row was a procedure with eight Words, size right and shape wrong; body still empty',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
             'procedure Proc24_1CC1(A0: ShortInt; var A1);',
