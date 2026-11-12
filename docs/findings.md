@@ -49,3 +49,31 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## Baufen four-mode forwarder, 2026-11-12
+
+**Reproduced (shape):** native `3:0x2265`, complete 19-byte extent, forwards
+mode 4 and the far address at `[bp+6]` to `3:0x11ce`, then `retf 4`.
+Reference SHA-256: `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+The generator now declares `Proc3_2265(var A0)` and calls
+`Proc3_11CE(4, @A0)`. No generated callers required changes.
+
+`uv run --frozen python tools/byte_match.py --target 3:0x2265 --source
+.scratch/FWD.PAS --tag g02-2265-var --call 'Proc3_2265(Ptr(0,0)^);'`
+measured 9/9 instruction shapes, F1 1.00, 11/19 common prefix under Delphi 1
+`-$S-`. The four far-call operand bytes differ; this is neither raw equality
+nor proof of final linked placement. A by-value Pointer control emitted two
+memory pushes instead of `les/push es/push di` (F1 0.94 best search result).
+Scratch receipts: `.scratch/2265-var-match.log`, `.scratch/2265-build2.log`.
+The full build succeeds; ne-compare reports 198,465/672,992 content-overlap
+bytes and 9,125 same-offset bytes, file equality false. Source/form/caller
+checks pass (6/16/5 tests). Baseline full suite: 130 tests, eight failures
+(seven native subtest failures and status freshness), one skip; these predate
+this change. Next: resolve the rebuilt call operand to the actual provider.
+
+## NE input unsupported by Kuna, 2026-11-12
+
+`kuna disassemble original/holiday.exe 0x338f6 --count 4 --json` exits 1:
+"not in recognized object file format: Unknown MS-DOS file". No second-view
+result was obtained. Continue using the project's NE-aware disassembler;
+raw-image experiments would need independently established segment mapping.

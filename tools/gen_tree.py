@@ -2382,11 +2382,12 @@ end;""",
             'shape only: 80 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc3_2265(A0, A1: Word);',
+            'procedure Proc3_2265(var A0);',
             """procedure Proc3_2265;
 begin
+  Proc3_11CE(4, @A0);
 end;""",
-            'shape only: 9 instructions, 1 call(s), pops 2 word(s)',
+            'native 3:2265: push 4, les parameter at bp+6, far call 3:11ce, retf 4; complete 19-byte forwarder; linked operands remain unverified',
         ),
         (
             'procedure Proc3_2278(A0, A1: Word);',
