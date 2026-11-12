@@ -1,4 +1,4 @@
-"""Keep both complete vertical mapper bodies equal outside runtime call operands."""
+"""Keep complete vertical scroll bodies equal outside runtime call operands."""
 
 import shutil
 import tomllib
@@ -15,39 +15,51 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewInterpolationTest(unittest.TestCase):
-    def test_complete_vertical_mappers(self):
+    def test_complete_vertical_scroll_bodies(self):
         source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
-        cases = (("Proc23_1E96", 0x1E96, "ProbeObj"), ("Proc23_1F52", 0x1F52, "0,ProbeObj"))
+        cases = (("Proc23_1E96", 0x1E96, 188), ("Proc23_1F52", 0x1F52, 188),
+                 ("TUebersichtsmap2.NSScrollbildMouseMove", 0x2421, 128))
         bodies = []
         for name, _, _ in cases:
-            start = source.index("function " + name + "(", source.index("\nimplementation\n"))
+            prefix = "procedure " if "." in name else "function "
+            start = source.index(prefix + name + "(", source.index("\nimplementation\n"))
             bodies.append(source[start:source.index("\nend;", start) + 5])
-        record_start = source.index("  TOver23 = packed record")
-        record = source[record_start:source.index("\n  end;", record_start) + 7]
+        records = []
+        for name in ("TOverState23", "TOver23"):
+            start = source.index("  " + name + " = packed record")
+            records.append(source[start:source.index("\n  end;", start) + 7])
+        start = source.index("  TUebersichtsmap2 = class(TForm)")
+        form = source[start:source.index("\n  private", start)]
+        declaration = bodies[-1].splitlines()[0].replace("TUebersichtsmap2.", "")
         work = ROOT / ".scratch/overview-interpolation-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls;\ntype\n"
+            "unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Controls,Forms,Classes;\ntype\n"
             "TThing23=Pointer; PRec18C=Pointer; PTab8=Pointer; PGrid8=Pointer;\n"
-            + record + "\n" + "\n".join(body.splitlines()[0] for body in bodies)
-            + "\nvar ProbeObj:TOver23;\nimplementation\n" + "\n".join(bodies) + "\nend.\n")
+            + "\n".join(records) + "\nPOver23=^TOver23;\n" + form
+            + "\n  private State:TOverState23;\n  public " + declaration + "\n  end;\n"
+            + "\n".join(body.splitlines()[0] for body in bodies[:2])
+            + "\nprocedure Proc23_20F2(A0:Integer;var Obj:TOver23);\n"
+            + "var ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\n"
+            + "procedure Proc23_20F2;begin end;\n" + "\n".join(bodies) + "\nend.\n")
         program = work / "PROBE.DPR"
-        calls = "\n".join(name + "(" + args + ");" for name, _, args in cases)
-        program.write_text("program PROBE; uses BMATCHU; begin\n" + calls + "\nend.\n")
+        program.write_text("program PROBE; uses BMATCHU; begin\nProc23_1E96(ProbeObj);\n"
+                           "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         built = decompile.Image(result.exe_path).segments[0]
-        functions = [f for f in decompile.discover(built, []) if f.size == 188]
-        self.assertEqual(len(functions), 2)
+        functions = decompile.discover(built, [])
         original = decompile.Image(ORIGINAL)
-        for name, offset, _ in cases:
+        for name, offset, size in cases:
             with self.subTest(name=name):
-                native = original.segments[23].data[offset:offset + 188]
+                native = original.segments[23].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
-                self.assertEqual(len(calls), 3)
+                self.assertEqual(len(calls), 2 if offset == 0x2421 else 3)
                 excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
                 matches = []
                 for function in functions:
-                    actual = built.data[function.offset:function.offset + 188]
+                    if function.size != size:
+                        continue
+                    actual = built.data[function.offset:function.offset + size]
                     if all(a == b for i, (a, b) in enumerate(zip(actual, native)) if i not in excluded):
                         matches.append(function)
                 self.assertEqual(len(matches), 1)

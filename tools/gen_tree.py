@@ -19995,6 +19995,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TUebersichtsmap2', 'NSScrollbildMouseMove'): 'var\n  T: Integer;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
@@ -20002,6 +20003,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TUebersichtsmap2', 'NSScrollbildMouseMove'): '  if ssLeft in Shift then\n    if State.F1A5 <> 0 then\n    begin\n      T := Y - Integer(State.F1BE);\n      if T < 0 then\n        T := 0\n      else if NSScrollbild.Height - 14 < T then\n        T := NSScrollbild.Height - 14;\n      Proc23_20F2(Integer(Proc23_1F52(T, POver23(Self)^) - Integer(State.F1B2)),\n                  POver23(Self)^);\n    end;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
         "    1: Proc23_2869(-5, POver23(Self)^);\n"

@@ -451,3 +451,27 @@ both complete-body subtests pass (72.736s). Full build and source checks
 pass. Receipts: `.scratch/03b3-generated-test.log`, `.scratch/03b3-build.log`.
 Reference hash is unchanged. Next: verify Slots and all call providers in
 the final link, including the random generator's nested helper.
+
+## Overview vertical drag callback, 2026-11-12
+
+**Reproduced (complete body outside calls):** bound native callback
+`TUebersichtsmap2.NSScrollbildMouseMove`, `23:0x2421`, complete 128 bytes.
+It requires the left-button Shift bit and nonzero F1A5, subtracts the signed
+F1BE drag offset from Y, and clamps the temporary to 0..NSScrollbild.Height-14
+with the native branch order. It converts that position through 1f52,
+subtracts signed F1B2, and forwards the low-word delta to 20f2. The native
+2-byte local and 14-byte callback cleanup are retained. Both direct callees
+were read completely; 20f2 is the 114-byte clamp/restore/redraw/map-scroll
+procedure, and the inverse mapper's body is covered above.
+
+The first isolated fixture omitted Classes (where TShiftState is declared)
+and failed compilation; the production unit already imports Classes.
+The corrected fixture `.scratch/check_drag.py` verifies all 120 bytes outside
+exactly two far-call operands. No fields, guards, signed extensions, branch
+operands or cleanup bytes were excluded. Receipt:
+`.scratch/2421-classes-proof.log`. The generated-body regression now compiles
+both actual mappers and the actual callback with the actual form/record
+declarations in one harness; all three complete-body subtests pass (3.755s).
+Full build and source checks pass. Receipts: `.scratch/2421-generated-test.log`,
+`.scratch/2421-build.log`. Reference hash is unchanged. Final call-provider
+bindings and raw application placement remain open.

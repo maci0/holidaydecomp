@@ -1807,7 +1807,20 @@ end;
 
 { ADDRESS: MAIN 0x00172421 }
 procedure TUebersichtsmap2.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  T: Integer;
 begin
+  if ssLeft in Shift then
+    if State.F1A5 <> 0 then
+    begin
+      T := Y - Integer(State.F1BE);
+      if T < 0 then
+        T := 0
+      else if NSScrollbild.Height - 14 < T then
+        T := NSScrollbild.Height - 14;
+      Proc23_20F2(Integer(Proc23_1F52(T, POver23(Self)^) - Integer(State.F1B2)),
+                  POver23(Self)^);
+    end;
 end;
 
 { ADDRESS: MAIN 0x001724a1 }
