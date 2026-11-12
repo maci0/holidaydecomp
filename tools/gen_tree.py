@@ -7320,8 +7320,39 @@ end;
         (
             'procedure Proc9_3172;',
             """procedure Proc9_3172;
+{$I-}
+type
+  PString9 = ^string;
+  TRows9 = array[0..132, 0..5] of Word;
+  PRows9 = ^TRows9;
+  TSlots9 = packed record
+    Pad: array[0..1] of Byte;
+    Rows: PRows9;
+  end;
+var
+  I: Integer;
+  J: Integer;
+  F: Text;
+  S: string;
+  Slots: TSlots9 absolute MAP.Pad54DC;
 begin
-end;""",
+  Assign(F, PString9(@MAP.G4DE2)^ + 'gfxpos.dat');
+  Reset(F);
+  for I := 0 to 132 do
+  begin
+    if not Eof(F) then
+      ReadLn(F, S)
+    else
+      Halt(0);
+    for J := 0 to 5 do
+    begin
+      Slots.Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
+end;
+{$I+}""",
             'shape only: 82 instructions, 12 call(s), absolute address means it is not expressible',
         ),
         (
