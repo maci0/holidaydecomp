@@ -13,6 +13,19 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_credit_launcher_uses_the_code_vmt_and_existing_pointer_slot(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        self.assertIn(b'TCreditform', image.segments[6].data[0x3b22:0x3c42])
+        record = next(r for r in decompile.relocation_records(image) if r[:4] == (12, 2, 0, 0x1bd))
+        self.assertEqual(record[4] - 1, 6)
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_01AB('))
+        self.assertIn('Credits[16] := TCreditform.Create(TComponent(SEG24.P74CA));', body)
+        self.assertIn('absolute MAP.G71F2;', body)
+        self.assertEqual(0x71f2 + 16 * 4, 0x7232)
+        self.assertIn('GFX.Proc6_3C42(Parts[16].Selector, Parts[16].Offset);', body)
+
     def test_house_close_keeps_visibility_gate_and_unconditional_sound_tail(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d == 'procedure Proc9_077A;')

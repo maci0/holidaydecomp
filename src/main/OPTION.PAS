@@ -524,8 +524,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c01ab }
-procedure Proc12_01AB;
+procedure Proc12_01AB(A0, A1: Word);
+type
+  TFarWords12 = packed record
+    Offset, Selector: Word;
+  end;
+var
+  Credits: array[0..17] of TCreditform absolute MAP.G71F2;
+  Parts: array[0..17] of TFarWords12 absolute MAP.G71F2;
 begin
+  Credits[16] := TCreditform.Create(TComponent(SEG24.P74CA));
+  GFX.Proc6_3C42(Parts[16].Selector, Parts[16].Offset);
 end;
 
 { ADDRESS: MAIN 0x000c01dc }

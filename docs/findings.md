@@ -951,3 +951,30 @@ prefix and no exact occurrence. The project build and visibility/sound-tail
 regression passed. Reused the existing TFernseher field order and MAP cells;
 no new storage, class VMT or simulated media behavior was introduced.
 Linked call/global operands and actual playback remain unverified.
+
+## 2026-11-12: credit launcher at 12:01ab
+
+Recovered TCreditform.Create followed by GFX 6:3c42. The selector fixup
+at 12:01bd targets code segment 6, not DGROUP; VMT $3b22 points into
+that code segment's TCreditform class/RTTI area ($3b9e/$3bf0 names).
+The complete Forms 30:24ba constructor and GFX 6:3c42 helper were reviewed.
+Likewise, the repeated bitmap class literal $083f resolves to code segment
+28, whose class area contains TBitmap. Interpreting either offset as
+segment-34 data was incorrect. This resolves the preliminary class blocker.
+
+The existing SEG24.P74CA owner is cast to TComponent, and the result uses
+MAP.G71F2[16] (logical $7232), with no new allocation for the global. The
+GFX helper's existing two-Word signature is preserved: high selector then
+low offset carry the same four receiver bytes. That signature prevents the
+native LES/push ES/push DI spelling here, and GFX is outside this lane.
+
+The isolated body is 51 bytes/18 instructions against native 49/19, with
+13 positional instruction agreements, shape F1 .86, five-byte raw prefix
+and no exact occurrence. The two memory pushes add two bytes and remove
+one instruction compared with the native receiver forwarding. The full
+build and code-VMT/global-index regression passed. No raw byte match,
+linked VMT placement or actual form initialization was claimed.
+
+Full check before this launcher: 152 tests, eight failures and one skip.
+The failures are exactly the seven independently reproduced native baselines
+and the expected status-freshness failure. No new regression was observed.

@@ -9403,8 +9403,17 @@ end;""",
         ),
         (
             'procedure Proc12_01AB(A0, A1: Word);',
-            """procedure Proc12_01AB;
+            """procedure Proc12_01AB(A0, A1: Word);
+type
+  TFarWords12 = packed record
+    Offset, Selector: Word;
+  end;
+var
+  Credits: array[0..17] of TCreditform absolute MAP.G71F2;
+  Parts: array[0..17] of TFarWords12 absolute MAP.G71F2;
 begin
+  Credits[16] := TCreditform.Create(TComponent(SEG24.P74CA));
+  GFX.Proc6_3C42(Parts[16].Selector, Parts[16].Offset);
 end;""",
             'shape only: 19 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
