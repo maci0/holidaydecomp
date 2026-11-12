@@ -196,3 +196,11 @@ Probes measured 34/34 and 19/19 instruction agreement; the first routine's
 inventory extent includes a two-byte literal after RET, so no complete raw
 118-byte match is claimed. The conditional helper retains its Word cleanup
 and post-call flag recheck. See [findings](findings.md#2026-11-12-conditional-television-stop-at-926b7).
+
+### 2026-11-12: television movement and house reset
+
+Recovered the 9:1599 hit test, 9:2955 cursor dragging and 9:2a05 reset caller
+with complete probe instruction agreement (28/28, 57/57 and 7/7). Checked
+the 9:0a54 grouped argument layout separately; its body remains a scaffold.
+Native chain and stack evidence, probe limits and runtime dependencies are
+recorded in [findings](findings.md).

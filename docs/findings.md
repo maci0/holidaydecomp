@@ -735,3 +735,17 @@ the event-kind dispatch uses logical table $199e and five code-table branches.
 Earlier far-pointer spelling/probe claims in the discarded dossier are historical,
 not fresh measurements. Actual constructor/class bindings and initialized data
 must still be reviewed with the logical data image before body reconstruction.
+
+## 2026-11-12: house reset sequence at 9:2a05
+
+Recovered the three calls to THINTERG 0:1ea0, DATEN 2:0f96 and ANIM
+17:0002 in native order. Reviewed each callee's complete native body
+(301, 20 and 10 bytes); each accepts zero stack arguments. The typed
+segment-word fixup chains distinguish ANIM from the unrelated 21:0002.
+The latter two source callees remain scaffolds, so this restores the caller
+sequence without claiming an end-to-end reset implementation.
+
+The isolated probe measured 7/7 instruction shapes, 20 bytes and a four-byte
+raw prefix, with no exact occurrence. All differences are far-call operands;
+those operands are independently bound by the native relocation chains.
+The full project build and native call-order regression passed.

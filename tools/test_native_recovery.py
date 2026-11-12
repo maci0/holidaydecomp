@@ -13,6 +13,27 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_reset_sequence_uses_verified_chain_targets(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        targets = {}
+        code = image.segments[9].data
+        for segment, atype, rtype, head, target, _ in decompile.relocation_records(image):
+            if segment != 9 or atype != 2 or rtype & 7:
+                continue
+            sites = decompile.chained_head_call_sites(code, head)
+            if head >= 3 and code[head - 3] == 0x9a:
+                sites = [head - 3] + sites
+            for site in sites:
+                if site in (0x2a08, 0x2a0d, 0x2a12):
+                    targets[site] = (target - 1, int.from_bytes(code[site + 1:site + 3], 'little'))
+        self.assertEqual(targets, {0x2a08: (0, 0x1ea0), 0x2a0d: (2, 0xf96), 0x2a12: (17, 2)})
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+                    if decl == 'procedure Proc9_2A05;')
+        self.assertIn('THINTERG.Proc0_1EA0;\n  DATEN.Proc2_0F96;\n  ANIM.Proc17_0002;', body)
+
+
     def test_house_event_signature_preserves_native_twenty_byte_frame(self) -> None:
         import decompile
         import gen_tree

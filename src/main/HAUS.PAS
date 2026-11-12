@@ -587,6 +587,9 @@ end;
 { ADDRESS: MAIN 0x00092a05 }
 procedure Proc9_2A05;
 begin
+  THINTERG.Proc0_1EA0;
+  DATEN.Proc2_0F96;
+  ANIM.Proc17_0002;
 end;
 
 { ADDRESS: MAIN 0x00092a19 }
