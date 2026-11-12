@@ -5866,7 +5866,11 @@ end;""",
         (
             'procedure Proc7_3836(A0, A1: Word);',
             """procedure Proc7_3836;
+type
+  PCheck7 = ^TRec409;
 begin
+  if Proc24_0409(PCheck7(@PObs7(G6ED0)^.Sub180)^) then
+    Proc7_3A95(PObs7(G6ED0)^);
 end;""",
             'shape only: 15 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

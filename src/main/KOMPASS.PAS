@@ -552,7 +552,11 @@ end;
 
 { ADDRESS: MAIN 0x00073836 }
 procedure Proc7_3836;
+type
+  PCheck7 = ^TRec409;
 begin
+  if Proc24_0409(PCheck7(@PObs7(G6ED0)^.Sub180)^) then
+    Proc7_3A95(PObs7(G6ED0)^);
 end;
 
 {$F-}

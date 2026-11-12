@@ -147,3 +147,11 @@ existing-storage views. The isolated Delphi probe has all 34 native instruction
 shapes and 114 bytes; assertions verify all non-address bytes, relative wave
 layout and imported ordinal identities. Native integration failures remain the
 seven reproduced on unchanged main. Whole-file equality remains false.
+
+## 2026-11-12 - recover compass record gates
+
+Recovered KOMPASS 7:3682 and 7:3836, resolving native fixup chains to the
+SEG24 0409 record predicate and KOMPASS 3A95 receiver. Both complete isolated
+bodies agree outside global/direct-call operands (32 and 37 bytes). The
+3A95 declaration now preserves its evidenced far object reference; its body
+is still a stub. Focused byte-match, generator and form tests pass.

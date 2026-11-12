@@ -120,3 +120,18 @@ outside the one G6ED0 operand and two direct call operands. A scalar Pointer
 forwarding control measured F1 0.85; the typed reference retains les/push es/di.
 Whole build succeeds, files differ. Next: recover 7:3A95 and establish linked
 placement; this gate's probe result does not establish that callee's behavior.
+
+## 2026-11-12: compass subobject gate 7:3836
+
+**Reproduced (isolated masked body):** native 7:0x3836, complete 37 bytes,
+same reference SHA-256 and Delphi profile as the gate above. The body uses
+SEG24.Proc24_0409 on the existing G6ED0 object's inline subobject at +180,
+then passes the owning object to 7:3A95 only on true. Native fixup chains at
+3846/3855 resolve to 24:0409/7:3A95. The already-read callee bodies establish
+the same record contracts as 7:3682; no interface dependency was needed.
+`uv run --frozen python tools/byte_match.py --target 7:0x3836 --source .scratch/3836.pas --tag g06-3836 --call 'Run(0, 0);'`
+measures 15/15 shapes, F1 1.00, 37 bytes, prefix 5/37, no raw occurrence.
+`.scratch/check3836.py` asserts complete agreement excluding only the two
+G6ED0 operands and direct calls. The unused callback arguments retain retf 4.
+Whole build succeeds and differs; focused byte-match/generator/form checks pass.
+Next: recover shared callee 7:3A95; its runtime behavior remains unverified.
