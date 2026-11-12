@@ -8541,9 +8541,36 @@ end;""",
             'hand-written: body recovered round 717 from .scratch/seg1112-probe-27e6.pas, byte_match shape F1 0.89 over the whole body (candidate 1905 of 1995 instructions, procedure picked at SEG0:0x351, exact occurrences 0) and structural LCS 0.782; the declaration retyped from the two-Word placeholder to var A0: TRecP because the body reads bp+6 as a far record address before every field access (les di,[bp+6], 198 sites), the same evidence key23 carried for its own record parameter, stack shape unchanged: two words either way, retf 4. Straight-line chorus: the entry 535A store into the bp+6 record, the factory stores into the ladder fields, the stride-17 cycle of Far15CD pairs, Far164C sprite-name strings (start1.bmp through stgruepr.bmp and the three crew names) and the Slot12 call on each stored class field, then the five-to-eleven argument far family (2A2, 559, 72C, 9EB, 83B, 1930, 764) with their trailing A0 field addresses, the init runs writing the sub-records through the add-immediate views, the idiv expression (MAP.W54FC minus the field at +0x24, cdq and mov cx,2), the guard byte store, and the three-branch tail on the byte at 0x8a with its five flag stores, ending on the 15E7 view group. Globals ride the granted edges: MAP.W54FC and MAP.W54FE for the dividends, MAP.G4F98, MAP.ShutdownObjects and its element 1 for the address arguments, MAP.Pad66CA[2052] for the guard store, DataVal.G008A, G008E, G0090 and G0092, the PWord11 views over Data0000_008C and Data0A00[2], Data1400[120] inside the Far764 argument. Far15E7, Far164C and Far764 bind GFX and Far17E1 binds KOMPASS with the record passed as A0 to its untyped var formal (the same four-byte push as the probe form); twelve local stub rows follow. Recorded open classes for the class: the push-1 flag at 27 sites, the class-literal registers at 27 sites, the family word materialisation (push 0x1492 against mov ax,0x1492) at 24 sites, param-base reload differences, and one new sibling site: the odd Far2A2 site whose reference lcall carries segment 0x3340 against the other sibling segments and pushes nine times with no string, seven words plus the far address, against their eleven with the leading string; staged as the suffixed local stub Far2a2B with that formal and the compiled push run now matches the reference push for push, the 0x1492 argument still on the word-literal class; runtime placement claim, not byte-exact: the three views over Data0000_008C, Data0A00[2] and Data1400[120] and the G008A, G008E, G0090 and G0092 aliases beside them carry the accepted +0xCE copy-interior class (their build address is the reference plus 0xCE), so those operands claim the accepted divergence like the class the gen_data SPLITS comment records; record geometry fixed round 718: the emitter sized the four ladder subs at four bytes while DCC sizes them at their content width, so every field and add-di argument after S1E8 sat 44 bytes late per sub (F3460 compiled at 0x3510 against the reference 0x3460, add di 0x7e8 against 0x738); the cursor now uses the sub content width, the probe re-emitted, both sides read add di 0x738, byte_match shape 0.90',
         ),
         (
-            'procedure Proc11_3B61(A0, A1: Word);',
-            """procedure Proc11_3B61;
+            'procedure Proc11_3B61(P: PRecP);',
+            """procedure Proc11_3B61(P: PRecP);
 begin
+  P^.F3460.Free;
+  P^.F180.Free;
+  P^.F184.Free;
+  P^.F188.Free;
+  P^.F18C.Free;
+  P^.F190.Free;
+  P^.F194.Free;
+  P^.F198.Free;
+  P^.F19C.Free;
+  P^.F1A0.Free;
+  P^.F1A4.Free;
+  P^.F1A8.Free;
+  P^.F1AC.Free;
+  P^.F1B0.Free;
+  P^.F1B4.Free;
+  P^.F1B8.Free;
+  P^.F1BC.Free;
+  P^.F1C0.Free;
+  P^.F1C4.Free;
+  P^.F1C8.Free;
+  P^.F1CC.Free;
+  P^.F1D0.Free;
+  P^.F1D4.Free;
+  P^.F1D8.Free;
+  P^.F1DC.Free;
+  P^.F1E0.Free;
+  P^.F1E4.Free;
 end;""",
             'shape only: 139 instructions, 27 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

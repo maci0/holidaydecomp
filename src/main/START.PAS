@@ -398,7 +398,7 @@ procedure Proc11_1A29(A0, A1, A2, A3: Word);
 procedure Proc11_1A30(A0, A1: Word);
 procedure Proc11_1ED0(A0, A1: Word);
 procedure Proc11_27E6(var A0: TRecP);
-procedure Proc11_3B61(A0, A1: Word);
+procedure Proc11_3B61(P: PRecP);
 procedure Proc11_3CFD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;
@@ -1070,8 +1070,35 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b3b61 }
-procedure Proc11_3B61;
+procedure Proc11_3B61(P: PRecP);
 begin
+  P^.F3460.Free;
+  P^.F180.Free;
+  P^.F184.Free;
+  P^.F188.Free;
+  P^.F18C.Free;
+  P^.F190.Free;
+  P^.F194.Free;
+  P^.F198.Free;
+  P^.F19C.Free;
+  P^.F1A0.Free;
+  P^.F1A4.Free;
+  P^.F1A8.Free;
+  P^.F1AC.Free;
+  P^.F1B0.Free;
+  P^.F1B4.Free;
+  P^.F1B8.Free;
+  P^.F1BC.Free;
+  P^.F1C0.Free;
+  P^.F1C4.Free;
+  P^.F1C8.Free;
+  P^.F1CC.Free;
+  P^.F1D0.Free;
+  P^.F1D4.Free;
+  P^.F1D8.Free;
+  P^.F1DC.Free;
+  P^.F1E0.Free;
+  P^.F1E4.Free;
 end;
 
 procedure Proc11_3CFD;
