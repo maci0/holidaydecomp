@@ -666,7 +666,7 @@ type
   PTiles = ^TTiles;
   TDispatch = packed record
     Opaque: array[0..$76] of Byte;
-    Values: array[0..8] of Byte;
+    Values: array[0..11] of Byte;
   end;
 var
   Head1: PItem absolute MAP.W6F10;

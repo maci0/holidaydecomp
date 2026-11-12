@@ -1591,3 +1591,22 @@ The enlarged-view control still emits 262 bytes/89 instructions, all
 shapes equal, and all 244/262 non-call/global bytes agree. Whole build
 and fourteen focused tests pass. The type-bound correction leaves the
 measured algorithm unchanged; full execution and raw identity are unverified.
+
+### SEG15 dispatch extent correction for $1A66
+
+The $1A66 flag update's earlier nine-byte dispatch view covered only classes
+0..8. Reading DATEN `2:$2493` and the placement statistics caller establishes
+class 11 as a native lookup input too. The consumed view now covers bytes
+`$1341..$134C`, without adding storage or a range guard. Its 119-byte opaque
+prefix plus twelve bytes spans all 128 bytes of PadData1200_00CA and the
+first three bytes of adjacent Pair134A; their combined backing spans are
+160 bytes. Expanded logical DGROUP confirms the class values 0..11 are
+`0,0,1,1,2,2,2,3,1,2,2,2`; encoded offsets are not used as logical data.
+This corrects the earlier claim that the complete lookup fit one 128-byte
+fragment. Original allocation semantics of the split data blobs remain
+unspecified, and no initial-data placement claim is added.
+
+The enlarged-view control still emits 248 bytes/83 instructions, all
+shapes equal, and all 230/248 non-call/global bytes agree. Whole build
+and fourteen focused tests pass. The type-bound correction leaves the
+measured algorithm unchanged; full execution and raw identity are unverified.
