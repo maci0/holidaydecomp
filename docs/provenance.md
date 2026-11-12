@@ -232,3 +232,7 @@ Replaced six manual menu painting dispatch views with the existing old-object ca
 ## 2026-11-13 - recover weighted accounting updates
 
 Recovered ABRECHNE4F64 as684/native686 with two static call views and51 checked DS sites; its existing period owner retains the documented logical-data initializer gap. Recovered0F37 as1702/native1702 with frame236, complete normalized bytes,23 bound near calls,28 far calls and576/576 shapes checked in both contexts. Record assignment selects the actual native fast-copy provider. Fresh targeted checks, generated conventions, metadata1304 and whole builds pass. No raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - resolve rendering redraw helper targets
+
+Repaired DARSTELL2697/26AE/2700 to call native near0E68 with its real six-byte cleanup, and restored signed Integer guards in the first two. Complete23/26/14-byte probes agree after only the verified near-call rebase, with10/12/8 matching instruction shapes. Fresh targeted checks, generated conventions and whole builds pass. No raw linked equality or new verdict is claimed.

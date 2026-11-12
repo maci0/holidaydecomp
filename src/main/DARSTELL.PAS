@@ -473,7 +473,7 @@ end;
 { ADDRESS: MAIN 0x000a2700 }
 procedure Proc10_2700;
 begin
-  StubE68(0, $13, 0);
+  Proc10_0E68(0, $13, 0);
 end;
 
 { ADDRESS: MAIN 0x000a271b }

@@ -1907,3 +1907,15 @@ including CPU-cell identity and the actual rebased error path/CS table.
 Both compiler contexts pass, as do interface conventions. CLI measures
 576/576 instruction shapes, F1 1.00; whole build succeeds. This routine
 remains unlinked in main. No raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - redraw helpers use their real near callee
+
+DARSTELL10:2697 (23 bytes),26AE (26) and2700 (14) now call actual
+near0E68, replacing the unrelated far StubE68 placeholder. Own bytes prove
+near ret6 at0E68's canonical end21B7 and the wrappers' far ret2/ret2/ret0.
+Both displacement helpers accept Integer, preserving native signed JLE
+rather than the former unsigned test. Each complete probe body agrees
+literally after the one checked near-call displacement is rebound; no
+operand masking is needed. CLI measures10/10,12/12 and8/8 instruction
+shapes, F1 1.00. Whole builds and generated return-convention checks pass.
+No raw linked equality or new byte verdict is claimed.

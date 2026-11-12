@@ -8607,11 +8607,8 @@ end;""",
         ),
         (
             'procedure Proc10_2700;',
-            """procedure Proc10_2700;
-begin
-  StubE68(0, $13, 0);
-end;""",
-            'native 10:0x2700: push 0, $13, 0; call 0xE68; retf',
+            'procedure Proc10_2700;\nbegin\n  Proc10_0E68(0, $13, 0);\nend;',
+            'native 10:2700: actual near0e68 row redraw, signed positive guard and shift argument retained; complete14-byte probe agrees after the verified near call rebase, no global exclusions; far noargs',
         ),
         (
             'procedure Proc10_271B;',
