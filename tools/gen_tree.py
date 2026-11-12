@@ -6709,6 +6709,13 @@ end;""",
             'procedure Proc8_3BAC(A0: Pointer);',
             """procedure Proc8_3BAC(A0: Pointer);
 begin
+  TForm(A0).Hide;
+  DATEN.Proc2_2ADE(1);
+  DATEN.Proc2_29CC;
+  TObject(PBlk8(A0)^.F180).Free;
+  TWinControl(MAP.P6532).SetFocus;
+  DATWIN.Proc4_24B7;
+  TForm(A0).Close;
 end;""",
             'shape only: 26 instructions, 7 call(s), indexed absolute means it is not expressible, pops 2 word(s); '
             'declaration retyped from two Words by hand-written 8:0x3bf4 and 8:0x3c05, whose bodies read '

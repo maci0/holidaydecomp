@@ -824,6 +824,13 @@ end;
 { ADDRESS: MAIN 0x00083bac }
 procedure Proc8_3BAC(A0: Pointer);
 begin
+  TForm(A0).Hide;
+  DATEN.Proc2_2ADE(1);
+  DATEN.Proc2_29CC;
+  TObject(PBlk8(A0)^.F180).Free;
+  TWinControl(MAP.P6532).SetFocus;
+  DATWIN.Proc4_24B7;
+  TForm(A0).Close;
 end;
 
 procedure Proc8_3BF4(A0, A1: Word; P: Pointer);
