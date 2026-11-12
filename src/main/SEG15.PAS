@@ -36,7 +36,7 @@ procedure Proc15_280B(A0: Pointer; A1: Byte);
 procedure Proc15_3271;
 procedure Proc15_33C6;
 procedure Proc15_33E5(P: Pointer);
-procedure Proc15_34AD(A0, A1: Word);
+procedure Proc15_34AD(P: Pointer);
 procedure Stub124E(A, B, C: Byte);
 
 
@@ -868,8 +868,28 @@ end;
 
 { ADDRESS: MAIN 0x000f34ad }
 procedure Proc15_34AD;
+type
+  PBinaryFile = ^File;
+  PByte = ^Byte;
+  TSlot = packed record
+    Opaque: Word;
+    Data: Pointer;
+  end;
+var
+  Slot: TSlot absolute MAP.Pad1786;
+{$I-}
 begin
+ BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,411);
+ BlockRead(PBinaryFile(P)^,PByte(MAP.G6F24)^,136);
+ BlockRead(PBinaryFile(P)^,MAP.G6F28,8);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[0],32);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$20],32);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$40],32);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$60],32);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$80],2);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$82],2);
 end;
+{$I+}
 
 procedure Stub124E(A, B, C: Byte);
 begin

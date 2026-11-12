@@ -1446,3 +1446,33 @@ All 146 bytes outside calls and independently bound buffer addresses agree.
 Whole build and fourteen focused tests pass.
 
 Initial data, raw placement and complete save/load execution remain unverified.
+
+### SEG15 state block reader
+
+`15:$34AD` performs nine BlockRead transfers in native order: the 411-byte
+state at `$6F20`, 136-byte state at `$6F24`, eight actor flags, four 32-byte
+numeric tables at `$6F30/$6F50/$6F70/$6F90`, then two period words at
+`$6FB0/$6FB2`. The pointer views reuse MAP.Pad1786 and G6F24; every direct
+buffer extent fits G6F28 or the 132-byte Pad6F30 span. The previously reviewed
+allocators establish both pointed-to state extents. There is no allocation,
+new storage, result-variable argument or I/O check inserted. The local
+`{$I-}` scope is restored with `{$I+}`.
+
+All nine native calls resolve to System `$0CB7`;
+all nine control calls share its corresponding named compiler builtin.
+The stock writer agrees in 91/97 non-call/global bytes and the reader in
+98/104. Thus identical caller instruction shapes are not mistaken for a
+read/write identity. The complete game control emits 200 bytes/103
+instructions, all shapes equal, 10-byte raw prefix and zero raw matches.
+All 146 bytes outside calls and independently bound buffer addresses agree.
+Whole build and fourteen focused tests pass.
+
+The original reader has 199 physical bytes and a 200-byte virtual instruction
+extent. NE minimum allocation is 13685 against 13684 encoded code bytes;
+the final RETF high byte is the loader's one zero-filled byte. Comparison
+uses the existing public procedure decoder's virtual tail and checks the
+complete cleanup immediate 4. The two dedicated virtual-tail tests pass,
+including rejection of a nonzero high byte. Physical inventory size remains
+199; neither file nor linked raw identity is claimed.
+
+Initial data, raw placement and complete save/load execution remain unverified.

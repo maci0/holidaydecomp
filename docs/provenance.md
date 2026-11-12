@@ -244,3 +244,13 @@ confirm Open's excluded operands. [Findings](findings.md) distinguish the
 272/306, 143/197 and 166/234 caller comparisons from raw byte equality.
 The broader 143-test run retains the eight documented baseline/status
 failures; no new failure was observed.
+
+## 2026-11-13 — playback timer, event checks and state streams
+
+Recovered the published timer, signed coordinate-based periodic event checks,
+and nine-block state writer/reader. Complete comparisons retain 203/267,
+284/330 and 146/200 bytes respectively outside verified address operands.
+The stream controls independently resolve all nine runtime calls, preserve
+all transfer extents and local I/O-check scope, and include the reader's
+loader-zero-filled return byte. [Findings](findings.md) retain the physical
+199-byte/virtual 200-byte distinction and all execution/layout limitations.

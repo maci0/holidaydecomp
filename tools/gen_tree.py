@@ -12997,11 +12997,31 @@ end;
             'candidate: nine native BlockWrite transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native',
         ),
         (
-            'procedure Proc15_34AD(A0, A1: Word);',
+            'procedure Proc15_34AD(P: Pointer);',
             """procedure Proc15_34AD;
+type
+  PBinaryFile = ^File;
+  PByte = ^Byte;
+  TSlot = packed record
+    Opaque: Word;
+    Data: Pointer;
+  end;
+var
+  Slot: TSlot absolute MAP.Pad1786;
+{$I-}
 begin
-end;""",
-            'shape only: 103 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)',
+ BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,411);
+ BlockRead(PBinaryFile(P)^,PByte(MAP.G6F24)^,136);
+ BlockRead(PBinaryFile(P)^,MAP.G6F28,8);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[0],32);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$20],32);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$40],32);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$60],32);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$80],2);
+ BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$82],2);
+end;
+{$I+}""",
+            'candidate: nine native BlockRead transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native',
         ),
         (
             'procedure Stub124E(A, B, C: Byte);',
