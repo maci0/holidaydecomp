@@ -187,6 +187,13 @@ type
     procedure Slot14(C:Pointer); virtual;
     constructor Proc24_1930(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer);
   end;
+  TButton24 = object(TControl24)
+   Pressed:Byte;
+   Normal,Selected:POwnedBitmap24;
+   Text:string;
+   Word114:Word;
+    procedure Slot14(C:Pointer); virtual;
+  end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
@@ -208,6 +215,10 @@ type
     procedure CallBaseSlot14(C:Pointer);
   end;
   PTText24StaticBridge = ^TText24StaticBridge;
+  TButton24StaticBridge = object(TButton24)
+    procedure CallBaseSlot14(C:Pointer);
+  end;
+  PTButton24StaticBridge = ^TButton24StaticBridge;
   T74CA = class
     function M6F58: Byte;
   end;
@@ -281,6 +292,34 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TButton24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;
+
+{ ADDRESS: MAIN 0x001808cb }
+procedure TButton24.Slot14(C:Pointer);
+type
+  POwnedBitmap24 = ^TBitmap;
+  TBlitState = packed record
+    Left, Top, Height, Width: SmallInt;
+    Flag: Byte;
+    Table: Word;
+    FlagB: Byte;
+    Normal, Pressed: POwnedBitmap24;
+  end;
+var Dest, Src: Word;
+  R: TBlitState absolute Self;
+begin
+  Dest := TImage(C).Canvas.Handle;
+  if R.FlagB <> 0 then
+    Src := R.Pressed^.Canvas.Handle
+  else
+    Src := R.Normal^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Height, R.Width,
+    Src, 0, 0, $00CC0020);
+end;
 
 { ADDRESS: MAIN 0x00181930 }
 constructor TText24.Proc24_1930(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer);
@@ -787,27 +826,10 @@ procedure Proc24_083B;
 begin
 end;
 
-{ ADDRESS: MAIN 0x001808cb }
 procedure Proc24_08CB(A0: Pointer; var A1);
-type
-  PBitmapRef = ^TBitmap;
-  TBlitState = packed record
-    Left, Top, Height, Width: SmallInt;
-    Flag: Byte;
-    Table: Word;
-    FlagB: Byte;
-    Normal, Pressed: PBitmapRef;
-  end;
-var Dest, Src: Word;
-  R: TBlitState absolute A1;
+var Receiver: TButton24StaticBridge absolute A1;
 begin
-  Dest := TImage(A0).Canvas.Handle;
-  if R.FlagB <> 0 then
-    Src := R.Pressed^.Canvas.Handle
-  else
-    Src := R.Normal^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Height, R.Width,
-    Src, 0, 0, $00CC0020);
+  Receiver.CallBaseSlot14(A0);
 end;
 
 { ADDRESS: MAIN 0x00180958 }
