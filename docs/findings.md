@@ -530,3 +530,32 @@ raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
 in this finding index for semantics and the operand limits. This does not establish main-image
 linkage or a managed byte-match verdict.
+
+## 2026-11-12: television close sequence at 9:034f
+
+Recovered the private no-argument helper called by TFernseher.FormHide. It
+writes low/high Words 2/0 at $6672/$6674, hides Panel1, ejects MediaPlayer1,
+clears $662c, closes MediaPlayer1, then conditionally closes MediaPlayer2,
+restores sound and clears $662d. The local packed view of MAP.Pad6670 combines
+the two native Word stores into a four-byte value solely to reproduce DCC's
+literal-store spelling; no original semantic type or extra storage is claimed.
+Native receiver offsets $188,$184,$184,$18c agree with the compiled form fields.
+
+The callee chain resolves $2258 to Controls and $28b5/$1b18 to MPlayer.
+The stock TMediaPlayer.Eject probe (`tools/byte_match.py --target 25:0x28b5
+--source .scratch/g08-eject.pas --tag g08-eject`) matches 64/64 instructions
+and all 246 bytes outside direct far-call operands, including command $80d,
+flag $100 and the receiver field offsets. MPlayer $1b18 uses command $804.
+No library source or bytes were copied into the reconstruction.
+
+The two-Word source prototype was rejected at 5/34 positional agreement because
+DCC emits XOR/store for a standalone zero Word. The four-byte literal view
+(`tools/byte_match.py --target 9:0x034f --source .scratch/g08-034f.pas
+--tag g08-034f-long`) matches 34/34 instruction shapes. Its 116 instruction
+bytes differ only at direct DS operands and direct far-call operands; no
+receiver-field displacement is excluded. Raw prefix: 5/118; raw occurrences: 0.
+The inventory's 118-byte physical extent includes trailing bytes `01 20`
+after RET, a one-character space literal before the following procedure.
+Those two bytes are not reproduced by this standalone helper, so this is not
+a complete 118-byte match or stored verdict. Whole-project build and the house
+regressions passed. Actual gameplay and linked operand placement remain unverified.

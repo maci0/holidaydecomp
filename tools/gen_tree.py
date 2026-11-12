@@ -6791,7 +6791,27 @@ end;""",
         (
             'procedure Proc9_034F;',
             """procedure Proc9_034F;
+type
+  TWords6670 = packed record
+    Pad: Word;
+    Value: LongInt;
+  end;
+var
+  Words: TWords6670 absolute MAP.Pad6670;
+  TV: TFernseher absolute MAP.G6628;
 begin
+  Words.Value := 2;
+  TV.Panel1.Hide;
+  TV.MediaPlayer1.Eject;
+  MAP.B662C := 0;
+  TV.MediaPlayer1.Close;
+  if MAP.B662D = 1 then
+  begin
+    TV.MediaPlayer2.Close;
+    Proc20_254F;
+    Proc20_2453(MAP.P6334);
+    MAP.B662D := 0;
+  end;
 end;""",
             'shape only: 34 instructions, 6 call(s), absolute address means it is not expressible, near',
         ),

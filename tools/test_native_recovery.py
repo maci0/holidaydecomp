@@ -13,6 +13,23 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_tv_close_keeps_native_component_calls(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        instructions = decompile.procedure_body(image.segments[9], functions[0x34f])
+        fields = [ins.disp for ins in instructions if ins.mnemonic == 'les' and 'es:[' in ins.op_str]
+        self.assertEqual(fields, [0x188, 0x184, 0x184, 0x18c])
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+                    if decl == 'procedure Proc9_034F;')
+        self.assertEqual(re.findall(r'TV\.([A-Za-z0-9]+\.[A-Za-z0-9]+);', body),
+                         ['Panel1.Hide', 'MediaPlayer1.Eject', 'MediaPlayer1.Close', 'MediaPlayer2.Close'])
+        self.assertIn('Words.Value := 2;', body)
+        self.assertIn('if MAP.B662D = 1 then', body)
+        self.assertIn('Proc20_2453(MAP.P6334);', body)
+
+
     def test_house_text_loaders_keep_native_copy_and_eof_contracts(self) -> None:
         import decompile
         import gen_tree
