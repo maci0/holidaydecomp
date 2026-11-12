@@ -62,6 +62,20 @@ type
   end;
   PHead8 = ^PNode8;
   PString8 = ^string;
+  { shortcut: one-row native buffer view; bind its extent when the allocator is recovered. }
+  TStringRows8 = array[1..1] of string;
+  PStringRows8 = ^TStringRows8;
+  TScroll8 = packed record
+    Pad0: array[0..$16] of Byte;
+    Rows: PStringRows8;
+    Pad1B: Word;
+    Count, Position: Integer;
+  end;
+  TDate8 = packed record
+    Pad0: array[0..$292] of Byte;
+    Scroll: TScroll8;
+  end;
+  PDate8 = ^TDate8;
   TObj8 = object
     Pad23: array[1..36] of Byte;
     W24: Word;
@@ -135,7 +149,7 @@ procedure Proc8_0A4C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc8_0CD3(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_0E03(A0, A1: Word);
 procedure Proc8_0F27(A0, A1: Word);
-procedure Proc8_1175(A0, A1: Word);
+procedure Proc8_1175(P: PDate8);
 procedure Proc8_11F2(A0, A1: Word);
 procedure Proc8_12BE(A0, A1, A2, A3: Word);
 procedure Proc8_1525(A0, A1, A2, A3: Word);
@@ -437,8 +451,19 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00081175 }
-procedure Proc8_1175;
+procedure Proc8_1175(P: PDate8);
+var I: Integer;
 begin
+  if MAP.Pad6600[16] = 0 then begin
+    Proc8_10E5;
+    MAP.Pad6600[16] := 1;
+  end;
+  with P^.Scroll do begin
+    for I := 1 to Integer(PWord8(@MAP.Pad6600[14])^) do
+      Rows^[I] := Proc8_106F(I - 1);
+    Count := Integer(PWord8(@MAP.Pad6600[14])^);
+    Position := 1;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000811f2 }
