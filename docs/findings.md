@@ -322,3 +322,27 @@ Locked build and 26 recovered-form tests pass. Receipts:
 `.scratch/68f1-identity.json`, `.scratch/68f1-probe.log`,
 `.scratch/68f1-build.log`. No stored byte verdict claimed. Next: recover
 the larger movement callers while retaining the native random-call order.
+
+## 2026-11-12: heading mouse release restores client height
+
+**Reproduced candidate:** `THauptschirm.UeberschriftbildMouseUp`,
+native `4:0x1C58`, 33 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Tests Self's byte $1DA and, when zero, sets the P6532 form's ClientHeight
+from the saved Word at DS:$157A. The native call resolves to
+`30:0x2E58`; the complete 40-byte setter, including its loading-state
+branch and six-byte cleanup, matches compiled TForm.ClientHeight
+except its one direct far-call operand. This independently identifies
+the property. Existing TState4 and Data1400 spans supply views without
+new storage. No initial saved-height value is inferred from raw DGROUP:
+its iterated-data decoding is being corrected separately.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x1c58
+--source .scratch/1c58.pas --tag g03-1c58
+--call 'TProbe(nil).Candidate(nil,0,0,0,0)' --dcc-args='-$S-'`:
+12/12 instruction shapes, F1 1.00, raw prefix 16/33. Positional
+audit agrees outside DS displacements and the far-call operand. Locked
+full build and 27 recovered-form tests pass. Receipts:
+`.scratch/1c58-identity.json`, `.scratch/1c58-probe.log`,
+`.scratch/1c58-build.log`. No stored verdict claimed. Next: recover
+the paired press/drag paths and confirm the decoded saved-height data.

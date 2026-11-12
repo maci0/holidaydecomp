@@ -1055,7 +1055,12 @@ end;
 { ADDRESS: MAIN 0x00041c58 }
 procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
+type
+  PState1C58 = ^TState4;
+  PHeight1C58 = ^Integer;
 begin
+  if PState1C58(Self)^.B1DA = 0 then
+    TForm(MAP.P6532).ClientHeight := PHeight1C58(@Data1400[$17A])^;
 end;
 
 { ADDRESS: MAIN 0x00041e9b }

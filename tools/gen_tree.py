@@ -20128,6 +20128,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("THauptschirm", "UeberschriftbildMouseUp"): "type\n  PState1C58 = ^TState4;\n  PHeight1C58 = ^Integer;\n",
     ("TEndeform", "FormHide"): "type\n  PObject3D05 = ^TObject;\n",
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
@@ -20136,6 +20137,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("THauptschirm", "UeberschriftbildMouseUp"): "  if PState1C58(Self)^.B1DA = 0 then\n    TForm(MAP.P6532).ClientHeight := PHeight1C58(@Data1400[$17A])^;",
     ("TEndeform", "FormHide"): "  PObject3D05(@MAP.Pad6616[0])^.Free;\n  PObject3D05(@MAP.Pad6616[4])^.Free;\n  DATEN.Proc2_29CC;",
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"

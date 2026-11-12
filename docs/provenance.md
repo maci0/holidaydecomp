@@ -170,3 +170,7 @@ Recovered Proc17_868C's nine allocations and complete bounded initialization. Pr
 ## 2026-11-12 - animation removal and sound selection
 
 Recovered Proc17_68F1's random removal and six-kind sound dispatch. Probe: 132 bytes, 46/46 shapes, 92/132 raw bytes; the six relative jump-table destinations also agree. System.Random's entire 29-byte helper matches raw. Locked build and 26 recovered-form tests pass. Removal remains before the kind read; no raw procedure verdict claimed.
+
+## 2026-11-12 - heading client-height restore
+
+Recovered THauptschirm.UeberschriftbildMouseUp with the existing $1DA flag and saved DS:$157A view. Complete native setter matches TForm.ClientHeight outside one far-call operand. Callback: 12/12 instruction shapes, prefix 16/33; locked build and 27 recovered-form tests pass. Saved initial data contents remain subject to the separate iterated-DGROUP loader correction.
