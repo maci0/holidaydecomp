@@ -37,7 +37,6 @@ procedure Proc15_3271;
 procedure Proc15_33C6;
 procedure Proc15_33E5(P: Pointer);
 procedure Proc15_34AD(P: Pointer);
-procedure Stub124E(A, B, C: Byte);
 
 
 implementation
@@ -1548,10 +1547,6 @@ begin
  BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$82],2);
 end;
 {$I+}
-
-procedure Stub124E(A, B, C: Byte);
-begin
-end;
 { Synthetic CallersInit15 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
   genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/

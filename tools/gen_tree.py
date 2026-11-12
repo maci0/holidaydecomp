@@ -13890,13 +13890,8 @@ end;
 {$I+}""",
             'candidate: nine native BlockRead transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native',
         ),
-        (
-            'procedure Stub124E(A, B, C: Byte);',
-            """procedure Stub124E(A, B, C: Byte);
-begin
-end;""",
-            'hand-written: recovered from build-8w7mf6fx/SEG15.PAS, 2 lines',
-        ),
+
+
     ],
     16: [        (
             'procedure Proc16_0123;',

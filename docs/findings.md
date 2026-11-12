@@ -2027,3 +2027,14 @@ eight-byte capture/string temporary shifts. Every original field, argument
 and edge remains unchanged. All VMT source offsets share the measured $40
 placement bias, not raw native equality. Whole build/NE comparison and
 fourteen focused tests pass; no complete execution or raw match is claimed.
+
+### Lane closure: unused addressless aliases
+
+Removed SCHLUSS Far2579/Far26A6 and SEG15 Forward15/Stub124E after a
+whole-tree reference search found no native or external users. The two
+free aliases had already been replaced by the stock allocator; the two
+placement aliases formed only an unused forward-to-empty pair. Their
+removal earns no native coverage or byte-match credit. Each deletion was
+built and checked separately with the fourteen focused tests. All native
+procedure bodies in both assigned units are now nonempty; remaining shared
+initialization and external prototype/body gaps stay documented above.
