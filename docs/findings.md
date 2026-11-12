@@ -160,6 +160,26 @@ The change fixes logical data interpretation; it does not fix those separate
 native reconstruction assertions. Existing allocation-policy interpretation
 is retained; no claim about the complete runtime heap/stack extent is added.
 
+## 2026-11-12 - internal far-call chain tails
+
+**Reproduced:** `internal_call_address_targets` previously skipped a chain walk
+whenever its head itself resolved as a CALL. For address-type 2 the stored
+segment word is also the next chain link; resolving the head does not consume
+the tail. Walk every type-2 chain through the existing validated chain helper.
+Keep the direct type-3 offset/addend rule and direct-record precedence intact.
+Each type-2 landing retains its own encoded offset word, not the head's offset.
+
+`uv run --frozen python -m unittest discover -s tools -p
+'test_internal_call_map.py'`: the new synthetic CALL-head/two-target test and
+real-loader test failed before the fix (one missing mapping assertion and one
+KeyError) and all six pass afterwards. The real test now resolves 24:0141 to
+28:56AC and 24:010D to 24:005C from the native fixups. The synthetic case walks
+a CALL head through a non-CALL word to a second CALL with a different offset.
+Twelve `test_chained_head.py` tests also pass, including explicit direct-record
+precedence, imports, bounds, cycles and zero-offset chains. Same reference hash
+as the logical-segment receipt. This resolves call identities, not raw linkage
+or function match verdicts.
+
 HIGHSCOR `8:0FBD`: recovered candidate, 66 native bytes, 20/20 instruction shapes, F1 1.00 in probe `.scratch/0fbd-view.pas`, command `uv run --frozen python tools/byte_match.py --target 8:0x0fbd --source .scratch/0fbd-view.pas --tag g07-0fbd-view`. Call/data operands excluded; no raw-byte verdict or new root. Generator SHA-256 `011fc2dc6fcb4342e05b4ce46abb785032ebb43e07c923672f22573a125a579c`. Full frozen build and 48 focused tests pass; whole images differ.
 
 HIGHSCOR `8:0FFF`: recovered candidate, 103 native bytes, 36/36 instruction shapes, F1 1.00 in probe `.scratch/0fff-view.pas`, command `uv run --frozen python tools/byte_match.py --target 8:0x0fff --source .scratch/0fff-view.pas --tag g07-0fff-view`. Call/data operands excluded; no raw-byte verdict or new root. Generator SHA-256 `68a5faf04868b678a9f8fb06b29504e631228f6cb76e9737d449804d2d35ebda`. Full frozen build and 48 focused tests pass; whole images differ.
