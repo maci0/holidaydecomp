@@ -290,3 +290,23 @@ addresses checked relative to G736E. All field displacements, strides,
 signed branches, constants, result slots and cleanup remain literal.
 Full build succeeds. Next: recover the 0B0B caller and verify linked operands;
 no managed byte verdict was assigned.
+
+## 2026-11-12: indexed LongInt product at 1:05D9
+
+**Candidate, complete 83 bytes.** The Byte parameter selects a byte at
+`G6F24 + index - 1` and a LongInt at `G6F24 + $3C + index*4`; multiply these
+and the LongInt at DS:$64C6. Local packed views preserve both access formulas.
+The sixty-byte count region establishes the following field offset, not a
+claim that every possible argument is a valid count index. The far return
+cleans the original two-byte argument slot. No source callers needed changes.
+
+The multiplier aliases existing MAP.Pad64C2 at +4. The dynamic pointer is
+MAP.G6F24; neither binding reads the encoded initialized-data stream. Same
+reference/profile as above. `uv run --frozen python tools/byte_match.py --target
+1:0x05d9 --source .scratch/05d9.pas --tag g10-05d9 --call 'Run;'` gives 27/27
+shapes, 83-byte procedure, F1 1.00, zero raw exact occurrences. The complete
+retained-probe check excludes four DS operands and two runtime calls, and
+checks pointer/multiplier address deltas against a compiled G6F24 anchor.
+The byte widening, -1 access, +$3C field, four-byte stride and cleanup are
+compared literally. Full build succeeds. Next: verify genuine linkage and
+raw placement before assigning a byte verdict.

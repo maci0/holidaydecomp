@@ -22,7 +22,7 @@ type
     Tail: array[3..9] of LongInt;
   end;
   PBoard1 = ^TBoard1;
-procedure Proc1_05D9(A0: Word);
+function Proc1_05D9(A0: Byte): LongInt;
 procedure Proc1_062C;
 procedure Proc1_0660(A0, A1: Word);
 function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
@@ -96,8 +96,22 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000105d9 }
-procedure Proc1_05D9;
+function Proc1_05D9(A0: Byte): LongInt;
+type
+  TStats1 = packed record
+    Counts: array[1..60] of Byte;
+    Amounts: array[0..255] of LongInt;
+  end;
+  PStats1 = ^TStats1;
+  TMultiplier1 = packed record
+    Pad: array[0..3] of Byte;
+    Value: LongInt;
+  end;
+var
+  Multiplier: TMultiplier1 absolute Pad64C2;
 begin
+  Proc1_05D9 := PStats1(G6F24)^.Amounts[A0] * PStats1(G6F24)^.Counts[A0]
+    * Multiplier.Value;
 end;
 
 { ADDRESS: MAIN 0x0001062c }

@@ -1111,11 +1111,25 @@ end;""",
             'shape only: 70 instructions, 10 call(s), absolute address means it is not expressible, near',
         ),
         (
-            'procedure Proc1_05D9(A0: Word);',
-            """procedure Proc1_05D9;
+            'function Proc1_05D9(A0: Byte): LongInt;',
+            """function Proc1_05D9(A0: Byte): LongInt;
+type
+  TStats1 = packed record
+    Counts: array[1..60] of Byte;
+    Amounts: array[0..255] of LongInt;
+  end;
+  PStats1 = ^TStats1;
+  TMultiplier1 = packed record
+    Pad: array[0..3] of Byte;
+    Value: LongInt;
+  end;
+var
+  Multiplier: TMultiplier1 absolute Pad64C2;
 begin
+  Proc1_05D9 := PStats1(G6F24)^.Amounts[A0] * PStats1(G6F24)^.Counts[A0]
+    * Multiplier.Value;
 end;""",
-            'shape only: 27 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s)',
+            'native 1:05d9: Byte argument, pointer G6f24 with byte at index-1 and LongInt at 3c+index*4, multiplied by LongInt DS64c6; complete 83-byte probe agrees outside four DS operands and two runtime calls; global deltas verified relative to G6f24; far ret2',
         ),
         (
             'procedure Proc1_062C;',

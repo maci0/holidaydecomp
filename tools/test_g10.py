@@ -91,6 +91,22 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0xA56, 181, (0x736E, 0x7372), 0x736E)
 
+    def test_indexed_long_product_preserves_fields_and_global_offsets(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'function Proc1_05D9(A0: Byte): LongInt;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-indexed-product-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nimplementation\nvar Pad64C2: array[0..23] of Byte;\n'
+                          'Gap64DA: array[0..$A49] of Byte; G6F24: Pointer; Anchor: Word;\n' + body +
+                          '\nprocedure Run;\nvar N: LongInt;\n'
+                          'begin N := Proc1_05D9(1); Anchor := Ofs(G6F24); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-indexed-product-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x5D9, 83, (0x64C6, 0x64C8, 0x6F24), 0x6F24)
+
     def clamp_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
