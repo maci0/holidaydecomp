@@ -4577,9 +4577,10 @@ end;""",
             'hand-written: the double-indirection setter (17 bytes, far retf 4, push bp frame) -- round 549 measured `ClearDeref2(P: PPByte); begin P^^ := 0; end` byte-exact; the same two les as the 0C01 getter with `mov byte ptr es:[di], 0` where the getter loads; hand-written this round',
         ),
         (
-            'procedure Proc6_0C29(A0, A1: Word);',
+            'procedure Proc6_0C29(var P: PByte6);',
             """procedure Proc6_0C29;
 begin
+  FreeMem(P, $100);
 end;""",
             'shape only: 9 instructions, 1 call(s), pops 2 word(s)',
         ),

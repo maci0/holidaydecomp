@@ -230,7 +230,7 @@ function Proc6_0B3D(P: PPByte6; N: Byte): Byte;
 procedure Proc6_0B76(A0, A1, A2: Word);
 function Proc6_0C01(P: PPByte6): Byte;
 procedure Proc6_0C18(P: PPByte6);
-procedure Proc6_0C29(A0, A1: Word);
+procedure Proc6_0C29(var P: PByte6);
 procedure Proc6_0C42(A0, A1, A2, A3: Word);
 procedure Proc6_0C62(A0, A1, A2, A3: Word);
 procedure Proc6_0C82(A0, A1: Word);
@@ -904,6 +904,7 @@ end;
 { ADDRESS: MAIN 0x00060c29 }
 procedure Proc6_0C29;
 begin
+  FreeMem(P, $100);
 end;
 
 { ADDRESS: MAIN 0x00060c42 }
