@@ -1189,3 +1189,22 @@ inner-loop initializer. This is a structural semantic check, not byte equality.
 Whole build succeeds and differs; all 56 focused/native checks pass. Next:
 recover the footprint predicate and restore lexical nesting with its callers.
 No linked or stored EXACT claim.
+
+## 2026-11-13: construction footprint validity 21:0F67
+
+Native 21:0x0F67 (305 bytes, same reference hash/profile) visits every cell of
+the proposed footprint. It rejects out-of-bounds cells, tiles outside Set1358
+and ground bytes at least 10. Kinds 58..6B also require the native repeated
+6:1FDB checks: the second call is retained even after the first returns one.
+The complete 178-byte 1FDB body returns a byte maximum of four map samples
+inside the strict map interior, calling the already-verified MaxLong provider.
+Explicit SS views retain parent coordinates, grandparent kind and all native
+result/index/loop-bound slots in the ten-byte frame.
+`.scratch/0f67-probe` measures 435 versus 305 bytes, 162/100 instructions,
+F1 0.6412, no raw occurrence. `.scratch/check0f67.py` checks all 80 normalized
+operations and branch destinations after eight exact SS-view patterns and
+equivalent evaluation of the two for-loop bounds. The native DI reuse for
+initial coordinates is checked; every-cell traversal and both repeated height
+calls remain. Whole build succeeds and differs; all 56 focused/native checks
+pass. Next: recover the placement predicate and its enclosing search, then
+replace the explicit frame views with native lexical nesting. No EXACT claim.

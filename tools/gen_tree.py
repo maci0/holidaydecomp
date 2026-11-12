@@ -15107,9 +15107,45 @@ end;""",
             'shape only: 115 instructions, 8 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc21_0F67(A0: Word);',
-            """procedure Proc21_0F67;
+            'function Proc21_0F67(ParentFrame: Word): Boolean;',
+            """function Proc21_0F67(ParentFrame: Word): Boolean;
+type
+  TFrame21 = packed record
+    SavedBP, ReturnOffset, OuterFrame: Word;
+    Y, X: Integer;
+  end;
+  PFrame21 = ^TFrame21;
+  PKind21 = ^Byte;
+  TShape21 = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Integer;
+    PadA: array[0..5] of Byte;
+  end;
+  TShapes21 = array[0..255] of TShape21;
+  PShapes21 = ^TShapes21;
+var
+  I, J: Integer;
 begin
+  Proc21_0F67 := True;
+  { shortcut: explicit static-frame views until the enclosing placement helpers regain lexical scope. }
+  for I := PFrame21(Ptr(SSeg, ParentFrame))^.X to PShapes21(Sel10Board)^[PKind21(Ptr(SSeg, PFrame21(Ptr(SSeg,
+      ParentFrame))^.OuterFrame - 5))^].Width + PFrame21(Ptr(SSeg, ParentFrame))^.X - 1 do
+    for J := PFrame21(Ptr(SSeg, ParentFrame))^.Y to PShapes21(Sel10Board)^[PKind21(Ptr(SSeg,
+      PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame - 5))^].Height + PFrame21(Ptr(SSeg, ParentFrame))^.Y - 1 do
+      if not Proc6_1F93(I, J) then
+        Proc21_0F67 := False
+      else if not (MapTileMid^[I, J] in Set1358) then
+        Proc21_0F67 := False
+      else if MapTileA^[I, J] >= 10 then
+        Proc21_0F67 := False
+      else if (PKind21(Ptr(SSeg, PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame - 5))^ >= $58) and
+      (PKind21(Ptr(SSeg, PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame - 5))^ <= $6B) then
+      begin
+        if Proc6_1FDB(I, J) <> 1 then
+          Proc21_0F67 := False
+        else if Proc6_1FDB(I, J) < 1 then
+          Proc21_0F67 := False;
+      end;
 end;""",
             'shape only: 100 instructions, 4 call(s), caller frame means it is not expressible, pops 1 word(s), near',
         ),
