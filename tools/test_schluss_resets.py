@@ -72,10 +72,18 @@ class SchlussResetTest(unittest.TestCase):
         source = (ROOT / "src/main/SCHLUSS.PAS").read_text()
         interface, implementation = source.split("\nimplementation\n", 1)
         self.assertNotIn("procedure Proc13_023A(", interface)
-        declaration = "procedure Proc13_023A(P: Pointer; N, ParentFrame: Word);"
+        declaration = "procedure Proc13_023A(P:Pointer;N:Word);"
         self.assertIn(declaration, implementation)
+        self.assertGreater(implementation.index(declaration),
+                           implementation.index("procedure Proc13_0288(var R:TMovieState13);"))
         prefix = implementation[:implementation.index(declaration)]
         self.assertEqual(prefix.rsplit("{$F", 1)[-1][:1], "-")
+        caller = list(decompile.engine().disasm(native.segments[13].at(0x0288, 1783), 0x0288))
+        calls = [k for k, i in enumerate(caller)
+                 if i.mnemonic == "call" and i.operands[0].imm == 0x023A]
+        self.assertTrue(calls)
+        self.assertTrue(all(caller[k - 1].mnemonic == "push" and caller[k - 1].op_str == "bp"
+                            for k in calls))
         self.assertNotIn("Far2A0", source)
 
     @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "local reference required")

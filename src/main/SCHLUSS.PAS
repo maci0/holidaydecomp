@@ -58,11 +58,15 @@ type
   PRec0E1A = ^TRec0E1A;
   TDispatchBlock13 = packed record
     Dispatch: OPTION.TDispatch;
-    Opaque: array[0..266] of Byte;
+    Flag: Byte;
+    BitmapA, BitmapB: Pointer;
+    Text: string;
+    Tail: Word;
   end;
   TDispatchSmallBlock13 = packed record
     Dispatch: OPTION.TDispatch;
-    Opaque: array[0..259] of Byte;
+    Text: string;
+    A, B: Word;
   end;
   TMovieState13 = packed record
     Opaque: array[0..$17B] of Byte;
@@ -83,7 +87,7 @@ procedure Proc13_01B3(A0, A1: Word);
 procedure Proc13_01DF(A0, A1: Word);
 procedure Proc13_0201(A0, A1: Word);
 procedure Proc13_0218(A0, A1: Word);
-procedure Proc13_0288(A0, A1: Word);
+procedure Proc13_0288(var R:TMovieState13);
 procedure Proc13_09A5(P: Pointer);
 procedure Proc13_0E1A(var P: TRec0E1A);
 procedure Proc13_0E68(var R: TMovieState13);
@@ -232,24 +236,101 @@ begin
 end;
 
 {$F-}
-{ ADDRESS: MAIN 0x000d023a }
-procedure Proc13_023A(P: Pointer; N, ParentFrame: Word);
-type
-  PText13 = ^Text;
-var
-  I: Word;
-{$I-}
-begin
-  for I := 1 to N do
-    ReadLn(PText13(P)^);
-end;
-{$I+}
+{ Proc13_023A is defined in Proc13_0288 below. }
 {$F+}
 
 { ADDRESS: MAIN 0x000d0288 }
-procedure Proc13_0288;
+procedure Proc13_0288(var R:TMovieState13);
+type
+ TPath144=string[144];PPath144=^TPath144;
+ TBalance=function(Actor:Byte):LongInt;
+ TFormat=function(N:LongInt):string;
+ TBalanceSlot=packed record case Byte of 0:(Call:TBalance);1:(Code:Pointer);end;
+ TFormatSlot=packed record case Byte of 0:(Call:TFormat);1:(Code:Pointer);end;
+ TFinance=GELD.TRec1345;PFinance=^TFinance;
+ PLongInt=^LongInt;
+var F:Text;Line:string;BalanceSlot:TBalanceSlot;FormatSlot:TFormatSlot;
+{$F-}
+{ ADDRESS: MAIN 0x000d023a }
+procedure Proc13_023A(P:Pointer;N:Word);
+type PText=^Text;
+var I:Word;
+{$I-}
+begin for I:=1 to N do ReadLn(PText(P)^);end;
+{$F+}
+{$I-}
 begin
+ { shortcut: use canonical return types when the external declarations are unified. }
+ BalanceSlot.Code:=@ABRECHNE.Proc1_0C6E;
+ FormatSlot.Code:=@GFX.Proc6_11A0;
+ Assign(F,PPath144(@MAP.AuktionTxt)^+'Schluss.txt');Reset(F);
+ ReadLn(F,Line);R.OtherDispatchItems[1].Text:=Line;
+ ReadLn(F,Line);R.OtherDispatchItems[2].Text:=Line;
+ if (DataVal.Pair0070[1]<>0) and (DataVal.Pair006E[1]=0) then
+ begin ReadLn(F,Line);R.OtherDispatchItems[3].Text:=Line;ReadLn(F);end
+ else begin ReadLn(F);ReadLn(F,Line);R.OtherDispatchItems[3].Text:=Line;end;
+ if DataVal.Pair006E[1]<>0 then
+ begin ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;Proc13_023A(@F,16);end
+ else
+ begin
+  ReadLn(F);
+  if DataVal.Pair0070[1]=0 then Proc13_023A(@F,8);
+  case ShortInt(DataVal.Pair006E[0]) of
+   0:begin
+    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
+    Proc13_023A(@F,7);
+   end;
+   7:begin
+    ReadLn(F);
+    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
+    Proc13_023A(@F,6);
+   end;
+   1:begin
+    Proc13_023A(@F,2);
+    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
+    Proc13_023A(@F,5);
+   end;
+   2:begin
+    Proc13_023A(@F,3);
+    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
+    Proc13_023A(@F,4);
+   end;
+   3:begin
+    Proc13_023A(@F,4);
+    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
+    Proc13_023A(@F,3);
+   end;
+   4:begin
+    Proc13_023A(@F,5);
+    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
+    Proc13_023A(@F,2);
+   end;
+   5:begin
+    Proc13_023A(@F,6);
+    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
+    Proc13_023A(@F,1);
+   end;
+   6:begin
+    Proc13_023A(@F,7);
+    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
+   end;
+  end;
+  if DataVal.Pair0070[1]<>0 then Proc13_023A(@F,8);
+ end;
+ ReadLn(F,Line);R.OtherDispatchItems[5].Text:=Line+' '+FormatSlot.Call(BalanceSlot.Call(1));
+ ReadLn(F,Line);R.OtherDispatchItems[5].Text:=R.OtherDispatchItems[5].Text+' '+Line;
+ ReadLn(F,Line);R.OtherDispatchItems[6].Text:=Line+' '+IntToStr(GELD.Proc14_1345(1,PFinance(MAP.G6F04)^));
+ ReadLn(F,Line);R.OtherDispatchItems[6].Text:=R.OtherDispatchItems[6].Text+' '+Line;
+ ReadLn(F,Line);R.OtherDispatchItems[7].Text:=Line+' '+IntToStr(PLongInt(@DataVal.Pair0068)^);
+ ReadLn(F,Line);R.OtherDispatchItems[7].Text:=R.OtherDispatchItems[7].Text+' '+Line;
+ ReadLn(F,Line);R.OtherDispatchItems[8].Text:=Line;
+ ReadLn(F,Line);R.DispatchItems[1].Text:=Line;
+ ReadLn(F,Line);R.DispatchItems[2].Text:=Line;
+ ReadLn(F,Line);R.DispatchItems[3].Text:=Line;
+ ReadLn(F,Line);R.DispatchItems[4].Text:=Line;
+ Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x000d09a5 }
 procedure Proc13_09A5;

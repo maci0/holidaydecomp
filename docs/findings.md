@@ -1959,3 +1959,38 @@ independently matches 156 bytes/47 instructions and all 134 non-address
 bytes, including its captured stack offset. Whole build/NE comparison and
 fourteen focused tests pass; images differ. There is no raw byte or execution
 claim: foreign implementations and initial data/placement remain incomplete.
+
+### SCHLUSS ending text loader and lexical skip
+
+`13:$0288` opens the bounded data path plus `Schluss.txt` with native
+unchecked text I/O, loads the embedded label strings, preserves both flag
+branches and the eight-way goal-line selection, then appends the balance,
+finance and LongInt counter strings with the native separating spaces.
+The case table's physical clause order is 0,7,1,2,3,4,5,6. The first skipped
+line in the second clause is a direct ReadLn; subsequent skip counts retain
+the helper calls. No file line is added, omitted or reordered.
+
+The 48-byte `$023A` helper now resides lexically in its actual parent,
+preserving the compiler-pushed parent BP rather than a guessed integer.
+The existing views name the string fields at +$14 in 278-byte objects and
++$B in 271-byte objects, with no layout/allocation change. The path view
+spans AuktionTxt and 122 following padding bytes; complete writer
+`0:$17BC` writes at most $90 characters there. Complete `1:$0C6E` returns
+LongInt from one low-byte actor argument. Local four-byte call views invoke
+it and the existing GFX LongInt-to-money-string entry despite their owning
+units' incomplete prototypes. Finance uses the canonical GELD declaration;
+other conversions use stock IntToStr.
+
+The direct control emits 1783 bytes/688 instructions with all 1299 non-call/
+address bytes equal. An assert-based check compares all literal contents,
+eight case destinations and the 48-byte/18-instruction helper (44 unchanged
+bytes). The retained full-source control is 1809 bytes/696 instructions and
+a 1032-byte rather than 1024-byte frame: eight code-pointer assignments take
+28 bytes at the large stack offsets, and two indirect calls save two bytes.
+A complete mapping verifies all original operands/edges and the two string
+temporary shifts. Its lexical helper still matches independently. The
+focused regression now checks the nested declaration and every native
+caller-pushed parent BP, replacing the obsolete reified-frame spelling.
+Whole build/NE comparison and fourteen focused tests pass; images differ.
+No raw match or full execution is claimed; initial data and foreign bodies
+remain incomplete.
