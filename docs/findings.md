@@ -1965,3 +1965,29 @@ targeted regression pass (1.909s). Independent `byte_match.py` reports
 `.scratch/02e9-build.log`, `.scratch/02e9-test.log`,
 `.scratch/02e9-byte-match.log`. Raw linked equality and runtime hit testing
 remain unverified.
+
+## Bound overview menu release, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `23:0x2e99`,
+411 bytes, dispatches on state 12/14/16..20/21, restores the corresponding
+menu backgrounds, tests hits for mode selection or close, resets the
+state byte and stops the horizontal timer. Sender, Button and Shift are
+unused; no new left-button gate was added. Preserved the four-byte unused
+frame, sixteen-byte event cleanup and exact unsigned case range.
+
+The bound callback uses stock Refresh and the measured hit, mode, copy,
+caption and close bodies. Its final receiver address expression preserves
+the native cached ES/DI push into the existing timer helper; passing Self
+as a value would add four bytes. The actual-body regression preserves all
+347 non-call bytes and checks all sixteen native destinations, three
+complete 19-byte Refresh bodies and every measured game helper binding.
+The timer helper's own existing full-body/Enabled-provider regression
+also passes. The callback fixture checks its canonical contract, while
+the separate timer test checks the actual implementation.
+
+Full build, callback regression (1.752s) and timer regression (1.741s)
+pass. Independent `byte_match.py` reports 161/161 agreeing shapes, shape
+F1 1.00 and zero raw occurrences. Receipts: `.scratch/23-2E99.asm`,
+`.scratch/2e99-build.log`, `.scratch/2e99-test.log`,
+`.scratch/2e99-timers-test.log`, `.scratch/2e99-byte-match.log`.
+Raw linked equality and runtime menu behavior remain unverified.

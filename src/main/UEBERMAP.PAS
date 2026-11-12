@@ -2090,7 +2090,43 @@ end;
 
 { ADDRESS: MAIN 0x00172e99 }
 procedure TUebersichtsmap2.MenubildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var FramePad: LongInt;
 begin
+  case State.F19A of
+    12:
+    begin
+      if State.F213 = 0 then
+        Proc23_31F8(Menubild, 12, State.F1FA, POver23(Self)^)
+      else
+        Proc23_31F8(Menubild, 12, State.F1FE, POver23(Self)^);
+      Menubild.Refresh;
+    end;
+    14:
+    begin
+      if State.F213 = 0 then
+        Proc23_31F8(Menubild, 14, State.F1FA, POver23(Self)^)
+      else
+        Proc23_31F8(Menubild, 14, State.F1FE, POver23(Self)^);
+      Menubild.Refresh;
+    end;
+    16..20:
+      if Proc23_02E9(X, Y, State.F19A, POver23(Self)^) <> 0 then
+        Proc23_303E(State.F19A, POver23(Self)^);
+    21:
+    begin
+      if State.F213 = 0 then
+        Proc23_31F8(Menubild, 21, State.F1FA, POver23(Self)^)
+      else
+        Proc23_31F8(Menubild, 21, State.F1FE, POver23(Self)^);
+      Proc23_3EEE(POver23(Self)^);
+      Menubild.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc23_02E9(X, Y, State.F19A, POver23(Self)^) <> 0 then
+        Proc23_3F7F(POver23(Self)^);
+    end;
+  end;
+  State.F19A := 0;
+  Proc23_2971(@POver23(Self)^);
 end;
 
 { ADDRESS: MAIN 0x00173ac3 }
