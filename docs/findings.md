@@ -254,3 +254,16 @@ and source tests pass. Receipts: `.scratch/200e-match.log`,
 `.scratch/200e-assert.txt`, `.scratch/200e-build.log`. Excluded bindings and
 final placement still require raw-link proof. Next: verify bitmap ownership
 and all nine call targets against the linked image.
+
+## Vertical range receiver control, 2026-11-12
+
+The typed-var control resolves the 1e4a reload gap recorded above. The complete
+41-byte candidate now has 14/14 shapes, F1 1.00 and prefix 33/41; only the
+four-byte call operand differs. Command: `uv run --frozen python
+tools/byte_match.py --target 23:0x1e4a --source .scratch/RANGEVAR.PAS --tag
+g02-1e4a-var --call 'Proc23_1E4A(0,0,0,ProbeObj);'`. The generator uses
+`var Obj: TOver23`, and both local POver23 callers now pass `A0^`. The ABI
+remains ten argument bytes. Full build/source checks pass; no raw linked
+verdict is assigned. Receipts: `.scratch/1e4a-var-match.log`,
+`.scratch/1e4a-var-build.log`. Reference hash is unchanged. Next: prove the
+actual 200e callee binding in the final link.

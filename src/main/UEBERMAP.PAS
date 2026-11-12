@@ -245,7 +245,7 @@ procedure Proc23_1A6E(DX, DY: Integer; var Obj: TOver23);
 procedure Proc23_1C74(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_1E25(A0: Pointer);
-procedure Proc23_1E4A(A0, A1, A2: Word; A3: Pointer);
+procedure Proc23_1E4A(A0, A1, A2: Word; var Obj: TOver23);
 procedure Proc23_1E73(Value: Word; var Obj: TOver23);
 function Proc23_1E96(var Obj: TOver23): LongInt;
 function Proc23_1F52(A1: LongInt; var Obj: TOver23): LongInt;
@@ -1000,10 +1000,10 @@ end;
 { ADDRESS: MAIN 0x00171e4a }
 procedure Proc23_1E4A;
 begin
-  POver23(A3)^.F1C2 := A0;
-  POver23(A3)^.F1C0 := A1;
-  POver23(A3)^.F1C4 := A2;
-  Proc23_200E(POver23(A3)^);
+  Obj.F1C2 := A0;
+  Obj.F1C0 := A1;
+  Obj.F1C4 := A2;
+  Proc23_200E(Obj);
 end;
 
 { ADDRESS: MAIN 0x00171e73 }
@@ -1465,7 +1465,7 @@ procedure Proc23_4079(A0: POver23);
 begin
   A0^.F1B0 := Proc6_0F19(Proc6_0F53((PRec6532(P6532)^.W408 + 10) * 2 - A0^.F19B div 2, $3EA - A0^.F19B), 0);
   A0^.F1B2 := Proc6_0F19(Proc6_0F53(PRec6532(P6532)^.W40A + $D - A0^.F19D div 2, $1F6 - A0^.F19D), 0);
-  Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0);
+  Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0^);
   Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
   Proc23_303E($A, A0);
   Far201C(A0);
@@ -1569,7 +1569,7 @@ begin
   Far177B(0, A0);
   A0^.F1B0 := Proc6_0F19(Proc6_0F53((PRec6532(P6532)^.W408 + 10) * 2 - A0^.F19B div 2, $3EA - A0^.F19B), 0);
   A0^.F1B2 := Proc6_0F19(Proc6_0F53(PRec6532(P6532)^.W40A + $D - A0^.F19D div 2, $1F6 - A0^.F19D), 0);
-  Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0);
+  Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0^);
   Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
   Far56E1(A0);
 end;
