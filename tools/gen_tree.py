@@ -12727,9 +12727,60 @@ end;""",
             'shape only: 22 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc17_30BA(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc17_30BA;
+            'procedure Proc17_30BA(var X, Y: Integer; Index: Word);',
+            """procedure Proc17_30BA(var X, Y: Integer; Index: Word);
 begin
+  case Pred7c of
+  0:
+    begin
+      W6FFC := Integer((Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) -
+        (Integer(PSlotArrF17(Slots)^[Index].W1) - I5532) + 1000) div 2 - 500;
+      W6FFA := (Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) + (Integer(PSlotArrF17(Slots)^[Index].W1) -
+        I5532);
+      W6064 := W6FFA shl 4;
+      W6062 := (W6FFC shl 6) + ((W6FFA and 1) shl 5);
+      X := Integer(PSlotArrF17(Slots)^[Index].W2) + Integer(W6062) - 32 + (Integer(W5534) shl 5);
+      Y := Integer(PSlotArrF17(Slots)^[Index].W3) + Integer(W6064) - 25 - Integer(W6084);
+    end;
+  2:
+    begin
+      W6FFC := Integer((Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) -
+        (Integer(PSlotArrF17(Slots)^[Index].W1) - I5532) + 1000) div 2 - 500;
+      W6FFA := (Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) + (Integer(PSlotArrF17(Slots)^[Index].W1) -
+        I5532);
+      W6FFC := 10 - W6FFC;
+      W6FFA := 26 - W6FFA;
+      W6064 := W6FFA shl 4;
+      W6062 := (W6FFC shl 6) - ((W6FFA and 1) shl 5);
+      X := Integer(PSlotArrF17(Slots)^[Index].W2) + Integer(W6062) - 32 - (Integer(W5534) shl 5);
+      Y := Integer(PSlotArrF17(Slots)^[Index].W3) + Integer(W6064) - 25 - Integer(W6084);
+    end;
+  3:
+    begin
+      W6FFC := Integer((Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) +
+        (Integer(PSlotArrF17(Slots)^[Index].W1) - I5532) + 1000) div 2 - 500;
+      W6FFA := (Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) - (Integer(PSlotArrF17(Slots)^[Index].W1) -
+        I5532);
+      W6FFC := 13 - W6FFC;
+      W6064 := W6FFA shl 4;
+      W6062 := (W6FFC shl 6) - ((W6FFA and 1) shl 5);
+      X := Integer(PSlotArrF17(Slots)^[Index].W2) + Integer(W6062) - 32;
+      Y := Integer(PSlotArrF17(Slots)^[Index].W3) + Integer(W6064) - 25 - Integer(W6084) + (Integer(W5534) shl 4);
+    end;
+  1:
+    begin
+      W6FFC := Integer((Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) +
+        (Integer(PSlotArrF17(Slots)^[Index].W1) - I5532) + 1000) div 2 - 500;
+      W6FFA := (Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) - (Integer(PSlotArrF17(Slots)^[Index].W1) -
+        I5532);
+      W6FFA := 19 - W6FFA;
+      W6064 := W6FFA shl 4;
+      W6062 := (W6FFC shl 6) + ((1 - (W6FFA and 1)) shl 5);
+      X := Integer(PSlotArrF17(Slots)^[Index].W2) + Integer(W6062) - 32;
+      Y := Integer(PSlotArrF17(Slots)^[Index].W3) + Integer(W6064) - 25 - Integer(W6084) + ((1 - Integer(W5534)) shl
+        4);
+    end;
+  end;
 end;""",
             'shape only: 288 instructions, 0 call(s), absolute address means it is not expressible, pops 5 word(s), near',
         ),

@@ -314,3 +314,7 @@ Recovered Proc4_3AAD's two normal button labels and two direct text rows with na
 ## 2026-11-13 - ending form setup and bitmap lifetime
 
 Recovered FormShow's timer/form prelude, signed centering, bounds, two bitmap lifetimes, file names, background copy and initial labels. Caller probe: 165/165 shapes, 288/422 raw bytes; filename literals and class bindings checked. Complete virtual file-helper comparison exposes a real $40/$00 stream-open mode difference in the pinned library. Locked build and 51 existing recovered-form tests pass. No library was patched; external form suppression, file-sharing parity and live rendering remain unverified.
+
+## 2026-11-13 - animation coordinate projection
+
+Recovered near Proc17_30BA's four orientations, shared intermediates and two far var outputs. Integer parity casts remove four unintended LongInt operations: final 288/288 shapes, 692/878 raw bytes, DS displacements only. Locked build and 51 existing recovered-form tests pass. The preceding 165-test checkpoint and import comparison reproduce only known failures and baseline imports. Live projection/context initialization remain unverified.

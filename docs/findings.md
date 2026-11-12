@@ -1364,3 +1364,40 @@ file-sharing behavior and helper bytes are not established. The stock
 library was not patched and no replacement class/VMT was installed.
 Next: resolve that provider difference within the toolchain's ownership
 rules before claiming whole-game or bitmap file-sharing parity.
+
+## 2026-11-13: animation coordinate projection in four orientations
+
+**Reproduced candidate:** near `ANIM.Proc17_30BA`, native
+`17:0x30BA`, 878 bytes; reference/profile as in the animation records.
+Its complete body has no callees. Two far var Integer outputs occupy
+[bp+$0A]/[bp+6], with the slot Word at [bp+4] and ten-byte near cleanup.
+Preserves orientation order 0/2/3/1, every intermediate shared coordinate
+write, the 40-byte slot stride, signed division and parity corrections.
+No output or shared coordinate is written for other orientation values,
+as in native. All cells and slot fields use existing canonical storage.
+
+The first probe mixed signed output arithmetic with the Word parity
+cell and DCC promoted four expressions to LongInt: 906B/304 instructions,
+F1 0.945946. Casting that cell to Integer before the shifts restores the
+native sixteen-bit operations. No temporary/cache variable or factored
+helper is introduced. Current Pascal source has no callers requiring
+conversion; the native renderer's physical var contract is now available.
+
+`uv run --frozen rebrew build delphi .scratch/30ba/PROGRAM.DPR
+--output .scratch/30ba/PROGRAM.EXE --map .scratch/30ba/PROGRAM.MAP
+--work-dir .scratch/30ba/dcc-work --dcc-args='-$S-'`: final 878B,
+288/288 shapes, F1 1.00, 692/878 raw bytes. Every difference is a direct
+DS displacement; all arithmetic, branch bytes, output field widths and
+near cleanup agree. Locked whole build and 51 existing recovered-form
+tests pass; the complete-body assertion checks all four paths. Receipts:
+`.scratch/30ba-identity.json`, `.scratch/30ba-signed-probe.log`,
+`.scratch/30ba-build.log`. No stored verdict or live projection agreement
+claimed. Slot/context initialization and raw-link placement remain
+unverified. Next: the renderer that consumes the projected coordinates.
+
+At revision 08542e3, `make check` runs 165 tests: the same seven native
+clean-baseline failures plus frozen status freshness, one skip, and no
+new failure. Ruff passes. Import comparison still matches the clean
+baseline's twelve module entries and 224 ordinal imports, with no extra
+reference imports; seventeen reference ordinals remain absent. Receipts:
+`.scratch/g03-check-46.log`, `.scratch/g03-import-46.json`.
