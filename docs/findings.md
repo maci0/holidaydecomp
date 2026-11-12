@@ -496,3 +496,25 @@ exact occurrences. Generated near exposure is checked separately.
 -k perimeter_search -k generated_interfaces -v` passes; the locked full
 build and NE comparison complete with the expected whole-image mismatch.
 No byte verdict or linked equality is claimed.
+
+## 2026-11-12: selected entry forwarding at 16:014C
+
+**Candidate 52 bytes versus native 51.** Signed index $6FBE is bounded by
+$6FC4, then the selected four-byte entry from $6FC0 and Byte flag 1 go to
+DATEN 2:$1931 before forwarding mode $6FB8 to 02D9. The complete 192-byte
+1931 callee was reviewed: pointer at BP+8, flag at BP+6, `retf 6`. Its
+existing public API describes the same payload as three Words. That API
+requires a with expression to share the indexed pointer in the caller.
+Delphi reserves an unused four-byte slot: `enter 4` replaces the native
+three-byte push/mov prologue. All remaining 48 bytes agree outside five
+DS operands and two direct far calls; all four distinct global cells
+agree relative to a compiled G6FB8 anchor. The applied-source test also
+checks the complete replacement prologue and far cleanup. No out-of-lane
+API edit was made. The S+ exploratory probe is 62 bytes; the retained S-
+candidate is 52. No raw match or verdict is claimed.
+
+`uv run --frozen python -m unittest discover -s tools -p test_g10.py
+-k menu_selection -k generated_interfaces -v` passes. The locked whole
+build succeeds with the expected NE mismatch. Delta 1 is recorded through
+Rebrew. Next: a coordinated typed-pointer API for 1931 can remove the
+with slot; 02D9 remains incomplete.

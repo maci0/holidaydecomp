@@ -114,9 +114,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0010014c }
-procedure Proc16_014C;
+procedure Proc16_014C(A0, A1: Word);
+{ shortcut: legacy three-Word callee needs a with slot; revisit its pointer API. }
+type
+  TEntry16 = packed record
+    LowWord, HighWord: Word;
+  end;
+  TEntries16 = array[0..0] of TEntry16;
+  PEntries16 = ^TEntries16;
+var
+  Index: Integer absolute G6FBE;
+  Limit: Integer absolute G6FC4;
+  Entries: PEntries16 absolute G6FC0;
 begin
+  if Index <= Limit then
+  begin
+    with Entries^[Index] do
+      Proc2_1931(HighWord, LowWord, 1);
+    Proc16_02D9(G6FB8);
+  end;
 end;
+
 
 { ADDRESS: MAIN 0x0010017f }
 procedure Proc16_017F;

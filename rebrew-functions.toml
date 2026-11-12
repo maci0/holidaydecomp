@@ -9084,13 +9084,15 @@ updated_at = "2026-11-12T11:53:19+00:00"
 
 ["MAIN.0x0010014c"]
 size = 51
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_014C"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_014C"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T14:30:54+00:00"
+blocker = "candidate52/native51: unused four-byte with slot replaces native three-byte frame prologue by ENTER4; typed pointer API for reviewed DATEN1931 removes the legacy three-Word call spelling"
+blocker_delta = 1
 
 ["MAIN.0x0010017f"]
 size = 51

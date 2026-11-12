@@ -28,7 +28,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0xA2, 0x134, 0x5D9, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1848, 0x1A52),
-                 16: (0x123, 0x1B2, 0xBE9)}
+                 16: (0x123, 0x14C, 0x1B2, 0xBE9)}
         for segment, offsets in cases.items():
             unit = 'ABRECHNE' if segment == 1 else 'MENU'
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -217,6 +217,31 @@ class LaneBodiesTest(unittest.TestCase):
         probes = byte_match.compile_probe(source, 'g10-menu-adjustment-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
+                                  (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_menu_selection_preserves_gate_and_pointer_payload(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc16_014C(A0, A1: Word);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-menu-selection-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nprocedure Proc16_02D9(A0: Word);\n'
+                          'procedure Proc2_1931(A0,A1,A2: Word);\nimplementation\n'
+                          'var G6FB8: Word; Gap6FBA: array[0..3] of Byte;\n'
+                          'G6FBE,G6FC0,Gap6FC2,G6FC4,Anchor: Word;\n'
+                          'procedure Proc16_02D9(A0: Word); begin end;\n'
+                          'procedure Proc2_1931(A0,A1,A2: Word); begin end;\n' + body +
+                          '\nprocedure Run;\nbegin Proc16_014C(0,0); Anchor:=Ofs(G6FB8); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-menu-selection-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assertEqual(native.segments[16].data[0x14C:0x14F], bytes.fromhex('5589e5'))
+        for probe in probes:
+            built = decompile.Image(probe)
+            for segment, offset in self.body_matches(native, built, 16, 0x14F, 48):
+                self.assertEqual(built.segments[segment].data[offset-4:offset],
+                                 bytes.fromhex('c8040000'))
+        self.assert_anchor_fields(native, probes, 0x14F, 48,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
 
     def test_pair_forwarding_preserves_index_and_byte_decrement(self):
