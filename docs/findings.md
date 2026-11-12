@@ -323,3 +323,9 @@ The actual-source temporary root `.scratch/source-bounds-guard/PROBE.EXE` agrees
 Recovered the signed table index, by-value string and four-byte receiver. The string retains the native thirteen-instruction copy into a 100-hex frame. The existing 6:23D3 signature accepts the image pointer, font 9, rectangle fields plus offsets 2/1, field-4 minus field-0 width, flags 1/1 and the copied string. No existing nonempty source caller required adaptation.
 
 The actual-source root `.scratch/source-0460-guard/PROBE.EXE` verifies all 109 of 121 non-operand bytes. Four indexed table fields share a required common placement delta; their relative identities and every arithmetic constant remain checked. Main-tree build and 49 focused tests pass. Native rectangle values, call/data placement and runtime rendering remain unverified; no exact verdict is assigned.
+
+### Menu text offset 3/2, 8:0x03E5 (2026-11-13)
+
+Recovered the signed table index, by-value string and four-byte receiver. The string retains the native thirteen-instruction copy into a 100-hex frame. The existing 6:23D3 signature accepts the image pointer, font 9, rectangle fields plus offsets 3/2, field-4 minus field-0 width, flags 1/1 and the copied string. No existing nonempty source caller required adaptation.
+
+The actual-source root `.scratch/source-03E5-guard/PROBE.EXE` verifies all 111 of 123 non-operand bytes. Four indexed table fields share a required common placement delta; their relative identities and every arithmetic constant remain checked. Main-tree build and 49 focused tests pass. Native rectangle values, call/data placement and runtime rendering remain unverified; no exact verdict is assigned.

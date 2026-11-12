@@ -6103,9 +6103,14 @@ end;""",
             'shape only: 75 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc8_03E5(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc8_03E5;
+            'procedure Proc8_03E5(I: ShortInt; S: string; P: POuter8);',
+            """procedure Proc8_03E5(I: ShortInt; S: string; P: POuter8);
 begin
+ Proc6_23D3(P^.F17C,9,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00+3,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02+2,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F04-PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00,
+  1,1,S);
 end;""",
             'shape only: 52 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
         ),
