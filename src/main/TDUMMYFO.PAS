@@ -54,7 +54,6 @@ function Proc0_3E51(A0, A1: Integer): Word;
 function Proc0_3E8D(A0, A1: Integer): Integer;
 function Proc0_3ED1(A0, A1: Integer): Integer;
 function Proc0_3F15(A0, A1: Integer): Integer;
-procedure Proc0_3FAC(A0, A1: Word);
 
 
 type
@@ -478,10 +477,6 @@ begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
     Proc0_3F15 := G5514^[A0, A1]
   else Proc0_3F15 := 0;
-end;
-
-procedure Proc0_3FAC;
-begin
 end;
 
 { ADDRESS: MAIN 0x00003d0c }

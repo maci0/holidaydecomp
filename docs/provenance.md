@@ -174,3 +174,7 @@ Recovered source through the generator after complete native review; latest iden
 ## 2026-11-12 — release graphic and hide form and related procedures
 
 Recovered source through the generator after complete native review; latest identity `0:3CEC`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — stock WinProcs memory helpers
+
+Reviewed complete native bodies and KERNEL imports for 0:3F59, 0:3F7B and 0:3FAC. A fresh compiler probe and same-invocation map identify a matching 117-byte stock WinProcs contribution. Retired the incorrect source claims with digest guards, removed duplicate scaffold bodies and recorded LIBRARY origin through the owner API. Original provider attribution remains unresolved; no game progress or raw verdict is claimed. Metadata refresh now preserves reviewed library origin, with a rejecting regression test. See [findings](findings.md#stock-winprocs-globalallocptr-2026-11-12).

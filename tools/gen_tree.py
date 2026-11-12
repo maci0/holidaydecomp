@@ -1061,13 +1061,7 @@ end;""",
         ),
 
 
-        (
-            'procedure Proc0_3FAC(A0, A1: Word);',
-            """procedure Proc0_3FAC;
-begin
-end;""",
-            'shape only: 12 instructions, 4 call(s), pops 2 word(s)',
-        ),
+
     ],
     1: [        (
             'procedure Proc1_0002(A0: Word);',
