@@ -2045,3 +2045,39 @@ shape F1 1.00 and zero raw occurrences. Receipts:
 `.scratch/3ac3-build.log`, `.scratch/3ac3-test.log`,
 `.scratch/3ac3-byte-match.log`. Raw linked equality and runtime dragging
 remain unverified.
+
+## Bound vertical scrollbar press, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `23:0x222b`,
+502 bytes, draws the pressed arrows and steps by five, pages by thirty,
+or records the thumb drag offset. It selects timer tags 1/4/2/3, plays
+sound 9 and preserves both arrow flags and the drag flag. Sender, Button,
+Shift and X are unused; no extra button gate was introduced. Preserved
+the two Word handle locals, signed comparisons against the LongInt thumb
+position, low-word drag-offset store and sixteen-byte event cleanup.
+
+The bitmap pointers at 6022/6026 are views at offsets 62/66 inside the
+existing seventy-byte MAP.Pad5FE4 owner. Independent declaration probes
+check both offsets and that the second pointer ends exactly at byte 70.
+No storage or initialization was added. The actual-body regression
+preserves all 386 non-binding bytes and checks all twenty-eight call
+identities, including both native/compiled GDI ordinal-34 imports and
+both exact 19-byte Refresh providers. Calls reach the real measured
+thumb mapper and delta updater; timer/sound fixture stubs assert their
+canonical contracts. The timer family's own regression passes separately.
+
+Expanded the same regression with the existing 151-byte thumb painter
+(113 non-binding bytes), 77-byte background restore (69 non-call bytes)
+and 114-byte signed delta updater (102 non-call bytes). Their complete
+bodies and actual helper bindings pass; both painter blits also resolve
+to GDI ordinal 34. No source bodies for those dependencies were changed.
+Full build, callback regression (2.184s) and timer regression (1.323s)
+pass. Independent `byte_match.py` reports 189/189 agreeing shapes, shape
+F1 1.00 and zero raw occurrences. Receipts: `.scratch/23-222B.asm`,
+`.scratch/20f2-native.asm`, `.scratch/222b-build.log`,
+`.scratch/222b-test.log`, `.scratch/222b-timers-test.log`,
+`.scratch/222b-byte-match.log`. Raw linked equality and runtime scrolling
+remain unverified.
+Completed the full 135-test suite after the press callbacks (27.062s):
+the same eight baseline failure identities and one skip remain. Receipt:
+`.scratch/check-after-scrollpress.log`. No new failures were introduced.

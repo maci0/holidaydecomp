@@ -1863,7 +1863,48 @@ end;
 { ADDRESS: MAIN 0x0017222b }
 procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
+var Src, Dest: Word;
 begin
+  if Y < 16 then
+  begin
+    Src := Graphics.TBitmap(PPtr23(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
+    Dest := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    State.F1A6 := 1;
+    NSScrollbild.Refresh;
+    SOUND.Proc20_30B6(9);
+    Proc23_20F2(-5, POver23(Self)^);
+    Proc23_21C7(1, @POver23(Self)^);
+  end
+  else if NSScrollbild.Height - 16 <= Y then
+  begin
+    Src := Graphics.TBitmap(PPtr23(@MAP.Pad5FE4[$42])^).Canvas.Handle;
+    Dest := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
+    State.F1A7 := 1;
+    NSScrollbild.Refresh;
+    SOUND.Proc20_30B6(9);
+    Proc23_20F2(5, POver23(Self)^);
+    Proc23_21C7(4, @POver23(Self)^);
+  end
+  else if Y < Proc23_1E96(POver23(Self)^) then
+  begin
+    Proc23_20F2(-30, POver23(Self)^);
+    SOUND.Proc20_30B6(9);
+    Proc23_21C7(2, @POver23(Self)^);
+  end
+  else if Y > Proc23_1E96(POver23(Self)^) + 15 then
+  begin
+    Proc23_20F2(30, POver23(Self)^);
+    SOUND.Proc20_30B6(9);
+    Proc23_21C7(3, @POver23(Self)^);
+  end
+  else
+  begin
+    State.F1BE := Y - Proc23_1E96(POver23(Self)^);
+    SOUND.Proc20_30B6(9);
+    State.F1A5 := 1;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00172421 }

@@ -12114,13 +12114,13 @@ updated_at = "2026-11-12T12:24:43+00:00"
 
 ["MAIN.0x0017222b"]
 size = 502
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TUebersichtsmap2.NSScrollBildMouseDown"
 file = "src/main/UEBERMAP.PAS"
 symbol = "TUebersichtsmap2.NSScrollBildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T21:04:03+00:00"
 
 ["MAIN.0x00172421"]
 size = 128
