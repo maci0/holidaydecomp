@@ -120,7 +120,6 @@ procedure Proc13_2479;
 procedure Proc13_24BD;
 procedure Proc13_2501(var Head: PNode13);
 procedure Proc13_2549(var Head: PNode13);
-procedure Far2579(A0: Pointer; A1: Word);
 procedure Far26A6(A0: Pointer; A1: Word);
 function Proc13_2591(A0: Word): PChain364_13;
 function Proc13_2698: Word;
@@ -1107,10 +1106,6 @@ begin
     FreeMem(Head, 8);
     Head := Next;
   end;
-end;
-
-procedure Far2579(A0: Pointer; A1: Word);
-begin
 end;
 
 procedure Far26A6(A0: Pointer; A1: Word);

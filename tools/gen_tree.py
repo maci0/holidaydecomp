@@ -10573,13 +10573,8 @@ begin
 end;""",
             'hand-written: the identical twin of Proc13_2501 -- same 23 instructions and the same node size 8, only the free call site segment word differs (0x26a6 against 0x2579)',
         ),
-        (
-            'procedure Far2579(A0: Pointer; A1: Word);',
-            """procedure Far2579(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x2579 (round 770, word1 is the offset)',
-        ),
+
+
         (
             'procedure Far26A6(A0: Pointer; A1: Word);',
             """procedure Far26A6(A0: Pointer; A1: Word);
