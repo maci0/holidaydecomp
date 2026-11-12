@@ -559,3 +559,13 @@ initialized frame counts at3620/3622. Audited all five filename literals,
 Probe1509B,571/571 shapes,1177/1509 aligned raw bytes; every byte outside
 proven addresses agrees (`80a7-probe-identity.json`). Locked full build and
 59 focused checks pass. Live text loading and external providers unchecked.
+
+## 2026-11-13 - ANIM 5F3E terrain restoration
+
+Recovered both vacancy-selected grids and four explicit direction arms,
+using the existing101x4 Byte heap and mutable logical3C2E coordinate pairs.
+Preserved repeated signed terrain calls and the native order that clears
+both current occupancy cells before the final two comparisons. Probe2091B,
+663/663 shapes,1743/2091 aligned raw bytes; only proven DS/call operands
+differ (`5f3e-probe-identity.json`). Locked full build and59 focused checks
+pass. Live terrain restoration unchecked.

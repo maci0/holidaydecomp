@@ -700,8 +700,78 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00115f3e }
-procedure Proc17_5F3E;
+procedure Proc17_5F3E(A0, A1: Word);
+var
+  Reserved: Word;
+  ControlData: TControlData17 absolute DataVal.Data3C00;
+  ByteRows: PAnimationByteRows17 absolute MAP.Pad717E;
 begin
+  if MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] = $FF then
+  begin
+    case A1 of
+      0: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
+        MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(
+              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 0];
+      1: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
+        MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(
+              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 1];
+      2: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
+        MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(
+              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 2];
+      3: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
+        MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(
+              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 3];
+    end;
+  end
+  else if MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] = $FF then
+  begin
+    case A1 of
+      0: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
+        MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(
+              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 0];
+      1: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
+        MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(
+              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 1];
+      2: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
+        MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(
+              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 2];
+      3: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
+        MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(
+              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 3];
+    end;
+  end;
+  MapTile1^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] := $FF;
+  MapTile2^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] := $FF;
+  if MapTile1^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] = PSlotWArr17(Slots)^[A0].W18 then
+    MapTile1^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] := $FF
+  else if MapTile2^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] = PSlotWArr17(Slots)^[A0].W18 then
+    MapTile2^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] := $FF;
 end;
 
 function Far68B9(A0: Word): Word;
