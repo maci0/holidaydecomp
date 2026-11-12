@@ -342,3 +342,7 @@ Recovered DATWIN Proc4_1413 with established bitmap/image owners, LongInt positi
 ## 2026-11-13 - vertical scrollbar thumb
 
 Recovered DATWIN Proc4_0BF4's two bitmap raster passes and Refresh, reusing existing owners and verified library bindings. Probe: 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only. Corrected the preceding getter extent notes to 188B. Locked build and 51 recovered-form checks pass; live drawing remains unverified.
+
+## 2026-11-13 - horizontal scrollbar thumb
+
+Recovered DATWIN Proc4_137C's raster passes and image Refresh with existing storage and established library operands. Probe: 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; live drawing remains unverified.

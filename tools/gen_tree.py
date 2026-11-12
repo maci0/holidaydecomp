@@ -2952,13 +2952,7 @@ begin
 end;""",
             'hand-written: the twin of 0b38 (66 instructions, FAR retf 4 = var TState4 A0@bp+6, function result in DX:AX, round 45 decode): identical frame and formula, reading W1C4/W1C2/W1C6 instead of W1BE/W1BC/W1C0 and Ptr18C^.W22 instead of Ptr188^.W24; V1/V2/V3 widen with cdq, T is W22 - $10 - $13 in 16 bits then widened, C16 := 16 is a real local, and the operand order comes from the byte_match probe on 0b38',
         ),
-        (
-            'procedure Proc4_137C(var A0: TState4);',
-            """procedure Proc4_137C;
-begin
-end;""",
-            'shape only: 59 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s); retyped to a single var TState4 parameter so the recovered setter 1297 can push the record address into it; four stack bytes unchanged',
-        ),
+        ('procedure Proc4_137C(var A0: TState4);', 'procedure Proc4_137C(var A0: TState4);\ntype\n  PPointer137C = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer137C(@MAP.Pad5FE4[$32])^).Canvas.Handle;\n  Dest := TImage(A0.Ptr18C).Canvas.Handle;\n  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(A0)), 0, 20, 16,\n    Src, 0, 0, $008800C6);\n  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(A0)), 0, 20, 16,\n    Src, 20, 0, $00660046);\n  TImage(A0.Ptr18C).Refresh;\nend;', 'hand-written: horizontal thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed'),
         ('procedure Proc4_1413(A0: Pointer);', 'procedure Proc4_1413(A0: Pointer);\ntype\n  PState1413 = ^TState4;\n  PPointer1413 = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer1413(@MAP.Pad5FE4[$3A])^).Canvas.Handle;\n  Dest := TImage(PState1413(A0)^.Ptr18C).Canvas.Handle;\n  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(PState1413(A0)^)), 0, 20, 16,\n    Src, Integer(Proc4_12C0(PState1413(A0)^)), 0, $00CC0020);\nend;', 'hand-written: horizontal scrollbar background; complete 12C0 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, differences only DS/calls; no raw match claimed'),
         (
             'procedure Proc4_147F(A0: Integer; var A1: TState4);',

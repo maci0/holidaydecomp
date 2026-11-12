@@ -1529,3 +1529,16 @@ Isolated `.scratch/0bf4/PROGRAM.DPR`: 151B, 59/59 shapes, 117/151 raw
 bytes; strict comparison permits DS/direct-call operands only. Locked
 full build/NE comparison and 51 recovered-form tests pass before commit.
 Receipt: `.scratch/0bf4-identity.json`. No raw-match or live drawing claim.
+
+## 2026-11-13 - DATWIN 4:137C horizontal thumb painter
+
+Recovered horizontal SRCAND/SRCINVERT passes, 20 by 16 pixels, source
+origins (0,0)/(20,0), and image Refresh. Bitmap $6016 reuses the same
+MAP owner as 4:0BF4; image is state $18C. Both native low-word position
+calls and canonical var state ABI are retained. Complete 4:12C0 and
+previous bitmap/canvas/refresh/import audits establish every callee.
+
+Isolated `.scratch/137c/PROGRAM.DPR`: 151B, 59/59 shapes, 117/151 raw
+bytes; only DS/direct-call operands differ (`137c-identity.json`).
+Locked full build/NE comparison and 51 recovered-form tests pass before
+commit. No raw verdict or live drawing claim.

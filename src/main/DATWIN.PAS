@@ -589,8 +589,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004137c }
-procedure Proc4_137C;
+procedure Proc4_137C(var A0: TState4);
+type
+  PPointer137C = ^Pointer;
+var
+  Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(PPointer137C(@MAP.Pad5FE4[$32])^).Canvas.Handle;
+  Dest := TImage(A0.Ptr18C).Canvas.Handle;
+  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(A0)), 0, 20, 16,
+    Src, 0, 0, $008800C6);
+  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(A0)), 0, 20, 16,
+    Src, 20, 0, $00660046);
+  TImage(A0.Ptr18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00041413 }
