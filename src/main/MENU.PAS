@@ -73,7 +73,7 @@ procedure Proc16_3195;
 procedure Proc16_31ED;
 procedure Proc16_3216(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
 procedure Proc16_3C3C(var A0: File);
-procedure Proc16_3C6D(A0, A1: Word);
+procedure Proc16_3C6D(var A0: File);
 
 
 type
@@ -626,9 +626,20 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00103c6d }
-procedure Proc16_3C6D;
+procedure Proc16_3C6D(var A0: File);
+type
+  TFlags16 = packed record
+    Pad: array[0..9] of Byte;
+    First, Second: Byte;
+  end;
+var
+  Flags: TFlags16 absolute Pad7044;
+{$I-}
 begin
+  BlockRead(A0, Flags.First, 1);
+  BlockRead(A0, Flags.Second, 1);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x00101c3b }
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

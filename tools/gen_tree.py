@@ -12669,11 +12669,22 @@ end;
             'native 16:3c3c: two one-record BlockWrite calls for Byte704e/704f, same untyped File receiver, no implicit IO check; complete49-byte applied-source probe agrees outside two explicitly checked buffer-address immediates and two direct far calls; flags checked as +10/+11 of Pad7044, file forwarding/count1/null result and far cleanup literal; generated far exposure checked',
         ),
         (
-            'procedure Proc16_3C6D(A0, A1: Word);',
-            """procedure Proc16_3C6D;
+            'procedure Proc16_3C6D(var A0: File);',
+            """procedure Proc16_3C6D(var A0: File);
+type
+  TFlags16 = packed record
+    Pad: array[0..9] of Byte;
+    First, Second: Byte;
+  end;
+var
+  Flags: TFlags16 absolute Pad7044;
+{$I-}
 begin
-end;""",
-            'shape only: 26 instructions, 2 call(s), pops 2 word(s)',
+  BlockRead(A0, Flags.First, 1);
+  BlockRead(A0, Flags.Second, 1);
+end;
+{$I+}""",
+            'native 16:3c6d: two one-record BlockRead calls for Byte704e/704f, same var File, no implicit IO check; physical48 bytes plus one NE allocation zero complete retf4 to logical49; complete49-byte logical-body check agrees outside two verified buffer-address immediates and two direct far calls; logical padding limited to the one proven NE allocation byte; +10/+11 buffer offsets and generated far exposure checked',
         ),
     ],
     17: [        (

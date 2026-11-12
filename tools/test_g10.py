@@ -1,4 +1,5 @@
 """Full native-body checks; addresses and call fixups remain separate evidence."""
+from copy import copy
 from pathlib import Path
 import re
 import unittest
@@ -28,7 +29,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1848, 0x1A52),
-                 16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C)}
+                 16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = 'ABRECHNE' if segment == 1 else 'MENU'
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -222,6 +223,9 @@ class LaneBodiesTest(unittest.TestCase):
     def test_menu_flag_write_preserves_file_buffer_and_io_arguments(self):
         self.menu_flag_stream_probes(0x3C3C, 'write')
 
+    def test_menu_flag_read_preserves_logical_tail_and_io_arguments(self):
+        self.menu_flag_stream_probes(0x3C6D, 'read')
+
     def menu_flag_stream_probes(self, offset, tag):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = f'procedure Proc16_{offset:04X}(var A0: File);'
@@ -234,6 +238,15 @@ class LaneBodiesTest(unittest.TestCase):
                           f'begin Proc16_{offset:04X}(F); Anchor:=Ofs(Pad7044); end;\nend.\n')
         probes = byte_match.compile_probe(source, f'g10-menu-flag-{tag}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
+        if offset == 0x3C6D:
+            segment = native.segments[16]
+            self.assertEqual(segment.alloc, len(segment.data) + 1)
+            self.assertEqual(len(segment.data) - offset, 48)
+            self.assertEqual(segment.data[-2:], bytes.fromhex('ca04'))
+            native = copy(native)
+            native.segments = list(native.segments)
+            native.segments[16] = copy(segment)
+            native.segments[16].data += b'\x00'
         raw = native.segments[16].data[offset:offset+49]
         immediate_sites = tuple(i.address for i in decompile.engine().disasm(raw, 0)
                                 if i.mnemonic == 'mov' and i.op_str.startswith('di, 0x'))

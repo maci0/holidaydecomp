@@ -601,3 +601,21 @@ to compiled Pad7044; no other immediate is excluded. File-address loads,
 count one, nil result pushes and cleanup are literal. Tests
 `-k menu_flag_write -k generated_interfaces` pass; locked full build
 succeeds with the expected NE mismatch. No raw linked equality or verdict.
+
+## 2026-11-12: menu flag deserialization at 16:3C6D
+
+**Candidate 49 bytes; native 48 stored bytes plus one allocation zero.**
+The native segment stores 15,517 bytes and allocates 15,518; the final
+stored bytes are `CA 04`. The loader-supplied last zero completes `retf 4`.
+This is a segment-allocation fact, separate from iterated data. No loader
+was edited. The regression explicitly asserts those lengths and final
+bytes before adding exactly one zero to a private image copy for decoding.
+The physical native extent remains 48 and no 49-byte file match is claimed.
+
+The two BlockRead calls are the inverse of 3C3C: flags $704E/$704F, count
+one, nil result pointers and automatic IO checking disabled. The reviewed
+shared System entry $0CB7 selects DOS $3F and returns far 14. All 49
+logical body bytes agree outside two direct far calls and two buffer
+address immediates checked relative to Pad7044 at +10/+11. The read and
+generated-interface tests pass. Locked full build succeeds with the
+expected NE mismatch. No linked equality or managed verdict was assigned.
