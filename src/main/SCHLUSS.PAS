@@ -27,6 +27,14 @@ type
     Opaque: array[0..8] of Byte;
     Next: PChain9_13;
   end;
+  PChain364_13 = ^TChain364_13;
+  TChain364_13 = packed record
+    F0: Integer;
+    Opaque: array[0..$355] of Byte;
+    First: PNode13;
+    Second: PNode13;
+    Next: PChain364_13;
+  end;
   PSlot13 = ^Pointer;
   TThing13E = packed record
     W: Word;
@@ -595,7 +603,18 @@ end;
 
 { ADDRESS: MAIN 0x000d2ce9 }
 procedure Proc13_2CE9;
+var
+  Head: PChain364_13 absolute MAP.W6F0C;
+  Next: PChain364_13;
 begin
+  while Head <> nil do
+  begin
+    Next := Head^.Next;
+    Proc13_2501(Head^.First);
+    Proc13_2549(Head^.Second);
+    FreeMem(Head, $364);
+    Head := Next;
+  end;
 end;
 
 {$F-}

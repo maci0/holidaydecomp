@@ -196,3 +196,18 @@ raw loader view may still be encoded. This pass infers cells and strides
 from code operands and does not read raw segment-34 bytes as VMTs or data.
 The loader correction belongs to another lane; all stored match claims
 remain unchanged pending that integration.
+
+### Parent-list disposal
+
+`13:$2CE9..$2D49` preserves Next at `+$360`, clears the embedded lists
+at `+$358/+$35C` through the already recovered `$2501/$2549` var-parameter
+routines, and frees `$364` bytes through fixup-backed runtime `33:$019C`.
+Both nested callee bodies were reviewed; each preserves the next pointer
+before freeing its eight-byte node. The packed parent view spans `$364`
+bytes and aliases existing `MAP.W6F0C` storage.
+
+Target `13:0x2ce9`, source `.scratch/chain2ce9-probe.pas`, tag `g09-2ce9`
+agrees on all 30 instructions, F1 1.00, 5/96 raw prefix, zero raw matches.
+Whole build and four focused tests pass. The nested callees still contain
+addressless deallocator support stubs, so this restores the parent procedure's
+native calls/fields, not complete executable cleanup behavior.
