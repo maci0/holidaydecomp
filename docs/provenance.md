@@ -454,3 +454,7 @@ Recovered8950 save and8A07 load in separate commits, eight ordered blocks each, 
 ## 2026-11-13 - orientation maps and main initialization
 
 Recovered4C55,6EE7 and6CBA in separate measured commits using typed views of the verified contiguous logical initializer and existing frame heaps. Probes451/452/557B with147/160/195 matching instruction shapes; only proven data/call operands differ. Recovered2501's real mouse VMTs and complete initialization; var receiver removes39B of redundant loads, leaving844B vs826 with an entirely accounted18B typed-constructor bridge gap. VMT fixups, filenames and all other bytes audited. Each locked build and59 focused checks pass; external constructor bodies and live gameplay remain unfinished. P7376/P737A unchanged.
+
+## 2026-11-13 - animation routing and paired projection
+
+Recovered5386,75DE and4F4F in separate commits. Probes920/930/1031B with313/320/325 matching instruction shapes, including all24 route dispatch targets and exact Byte/result ABI. All non-address bytes agree; paired projection retains its native LongInt parity and duplicate branch arms. Corrected the generated line limit before amending75DE. Each locked build and59 focused checks pass. Live routing and external dependencies remain unchecked.

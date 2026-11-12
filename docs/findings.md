@@ -503,3 +503,14 @@ outside proven data addresses and calls agree (`75de-probe-identity.json`).
 Corrected a generated line over Delphi's126-character limit and rebuilt
 before amending the commit. Locked full build and59 focused checks pass.
 Live paired sprites remain unchecked.
+
+## 2026-11-13 - ANIM 4F4F route predicate
+
+Recovered both independent opposite-grid vacancy guards and all twelve
+Byte comparisons, preserving repeated reads and no early exit. The
+Boolean ABI has two Word indices and six Byte values,16 physical bytes;
+its caller5386 already uses this proven signature. Reused mutable3C2E
+pairs and existing occupancy grids, with no allocation or callees.
+Probe1031B,325/325 shapes,891/1031 aligned raw bytes; every byte outside
+proven DS absolute/indexed operands agrees (`4f4f-probe-identity.json`).
+Locked full build and59 focused checks pass. Live route decisions unchecked.

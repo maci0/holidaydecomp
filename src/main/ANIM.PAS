@@ -567,7 +567,41 @@ end;
 
 { ADDRESS: MAIN 0x00114f4f }
 function Proc17_4F4F(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;
+var ControlData: TControlData17 absolute DataVal.Data3C00;
 begin
+  Result := False;
+  if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+      PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = $FF then
+  begin
+    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A2 then Result := True;
+    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A3 then Result := True;
+    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A4 then Result := True;
+    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A5 then Result := True;
+    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A6 then Result := True;
+    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A7 then Result := True;
+  end;
+  if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+      PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = $FF then
+  begin
+    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A2 then Result := True;
+    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A3 then Result := True;
+    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A4 then Result := True;
+    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A5 then Result := True;
+    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A6 then Result := True;
+    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A7 then Result := True;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00115386 }
