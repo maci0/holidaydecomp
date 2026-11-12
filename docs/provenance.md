@@ -232,3 +232,15 @@ both callees. Its 201/205 comparison preserves every indirect operand;
 the remaining four bytes are the direct Refresh call. No raw procedure
 match is claimed. [Findings](findings.md) record the controls, private-field
 geometry and outstanding initialization/layout limitations.
+
+## 2026-11-13 — numeric projection and ending media
+
+Recovered the matrix projection using record assignment after rejecting an
+explicit Move binding to the wrong stock helper. Recovered media finish
+and startup with typed form references and verified native field offsets,
+property setters, virtual focus slot, playback callees, path bound and code
+literal. Expanded relocation-backed device tables and exception names
+confirm Open's excluded operands. [Findings](findings.md) distinguish the
+272/306, 143/197 and 166/234 caller comparisons from raw byte equality.
+The broader 143-test run retains the eight documented baseline/status
+failures; no new failure was observed.

@@ -1335,3 +1335,42 @@ The complete game control emits 197 bytes/66 instructions, all shapes equal,
 and the one current-form address agree. Whole build and thirteen focused
 tests pass. Shutdown/next-state callees remain incomplete; raw layout,
 initial data and complete execution remain unverified.
+
+### SCHLUSS ending movie startup
+
+`13:$0E68` sets Height=330 and Width=442, shows Image1, clears media active
+and selects mode 1, drains messages, focuses/enables the form at `$6624`,
+pauses SOUND, assigns the ending AVI path, opens/plays Filmplayer, marks it
+active, drains messages again, then shows/raises Panel1. Named controls
+prove the complete 34-byte Height and Width setters raw-byte identical;
+reversing their identities was rejected by their argument/field operands.
+Control Show agrees in 54/58 bytes outside its one direct call. The native
+`$6624` CreateForm site passes class reference `0:$3B2D`; its VMT slot `$78`
+resolves to `30:$56FE`. That callee's visible/enabled gates were read, and
+the named TForm.SetFocus control emits the same virtual slot and payload.
+
+The movie view now names Timer1/MusikPlayer/Image1 inside its former opaque
+gap, preserving all offsets and its `$F8D` extent. All three local callers
+pass the same typed receiver reference. The path at `$502A` is a string[144]:
+both native assignments at `0:$1A84/$1AAD` pass limit `$90`. Its complete
+145-byte extent ends at `$50BB`, crossing the generated MAP layout boundary
+from Pad4F9C into the first 43 bytes of TileAnchorA. The read-only pointer
+view uses those existing contiguous layout spans; it allocates no object
+and does not infer native object ownership from their generated names.
+The code literal is exactly the native length-prefixed ABEnde.avi string.
+
+Named MPlayer controls agree in 370/394 bytes for Play outside calls. Open
+agrees in 700/776 outside calls, indexed device-table addresses and the
+exception reference. Logical DGROUP relocation walks prove both complete
+52-byte tables contain the same thirteen device names, from empty through
+WaveAudio; the first string begins exactly after each table. The exception
+reference names EMCIDeviceError in both images. Thus excluded data operands
+have independent contents/provider evidence. The shared loader is untouched.
+
+The complete game control emits 234 bytes/80 instructions, shape agreement
+1.00, thirteen-byte raw prefix and zero raw matches. All 166 bytes outside
+calls/global/code-string operands agree, preserving every virtual slot,
+field, stack offset and flag write. Whole build and thirteen focused tests
+pass. The latest broader check ran 143 tests with the same seven baseline
+native-recovery failures, expected generated-status failure and one skip;
+Ruff passed. Initial data, raw layout and complete execution remain unverified.

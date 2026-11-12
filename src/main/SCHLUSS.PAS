@@ -61,7 +61,10 @@ type
     Opaque: array[0..$17F] of Byte;
     Panel1: TPanel;
     Filmplayer: TMediaPlayer;
-    Gap: array[0..$E02] of Byte;
+    Timer1: TTimer;
+    MusikPlayer: TMediaPlayer;
+    Image1: TImage;
+    Gap: array[0..$DF6] of Byte;
     Mode, Active: Byte;
   end;
   PMovieState13 = ^TMovieState13;
@@ -73,7 +76,7 @@ procedure Proc13_0218(A0, A1: Word);
 procedure Proc13_0288(A0, A1: Word);
 procedure Proc13_09A5(P: Pointer);
 procedure Proc13_0E1A(var P: TRec0E1A);
-procedure Proc13_0E68(P: Pointer);
+procedure Proc13_0E68(var R: TMovieState13);
 procedure Proc13_0F52(P: Pointer);
 procedure Proc13_1016(A0, A1: Word);
 procedure Proc13_1340(P: Pointer);
@@ -188,7 +191,7 @@ var
   State: TState absolute MAP.Pad1751;
 begin
   State.Form.Bild.Hide;
-  Proc13_0E68(@PSlot13(State.Form)^);
+  Proc13_0E68(PMovieState13(State.Form)^);
 end;
 
 { ADDRESS: MAIN 0x000d0201 }
@@ -216,7 +219,7 @@ var
   State: TState absolute MAP.Pad1751;
 begin
   State.Form.Bild.Hide;
-  Proc13_0E68(@PSlot13(State.Form)^);
+  Proc13_0E68(PMovieState13(State.Form)^);
 end;
 
 {$F-}
@@ -255,7 +258,26 @@ end;
 
 { ADDRESS: MAIN 0x000d0e68 }
 procedure Proc13_0E68;
+type
+  TPath144 = string[144];
+  PPath144 = ^TPath144;
 begin
+ TControl(@R).Height:=330;
+ TControl(@R).Width:=442;
+ R.Image1.Show;
+ R.Active:=0;
+ R.Mode:=1;
+ Application.ProcessMessages;
+ TForm(MAP.G6624).SetFocus;
+ TControl(MAP.G6624).Enabled:=True;
+ SOUND.Proc20_2518;
+ R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^ + 'ABEnde.avi';
+ R.Filmplayer.Open;
+ R.Filmplayer.Play;
+ R.Active:=1;
+ Application.ProcessMessages;
+ R.Panel1.Show;
+ R.Panel1.BringToFront;
 end;
 
 { ADDRESS: MAIN 0x000d0f52 }
@@ -267,7 +289,7 @@ begin
   Application.ProcessMessages;
   Proc13_09A5(@PSlot13(P)^);
   TSchlussform(P).Show;
-  Proc13_0E68(@PSlot13(P)^);
+  Proc13_0E68(PMovieState13(P)^);
 end;
 
 { ADDRESS: MAIN 0x000d1016 }
