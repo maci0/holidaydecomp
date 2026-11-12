@@ -41,7 +41,7 @@ class BaufenHitTest(unittest.TestCase):
         rectangle_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_1468("))
         mode_rect_bodies = []
         mode_rect_decls = []
-        for name in ("Proc3_11CE", "Proc3_1502", "Proc3_1917", "Proc3_1CFF", "Proc3_2265", "Proc3_236C"):
+        for name in ("Proc3_11CE", "Proc3_1502", "Proc3_1917", "Proc3_1D7D", "Proc3_1CFF", "Proc3_2265", "Proc3_236C"):
             mode_rect_decls.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             mode_rect_bodies.append(source[start:source.index("\nend;", start) + 5])
@@ -95,11 +95,12 @@ class BaufenHitTest(unittest.TestCase):
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
             + "\n" + text_draw.splitlines()[0]
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
-            + "\nprocedure Proc3_16C8(var A0);\nprocedure InspectLayout(var A,B,C);\n"
+            + "\nprocedure Proc3_16C8(var A0);\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D);\n"
             + "var ProbeObj:TBuildHit3;ProbeForm:TBaumenue;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,THINTERG,MMSystem;\n"
             + "procedure Proc3_16C8(var A0);begin end;\n"
             + "procedure InspectLayout(var A,B,C);begin end;\n"
+            + "procedure InspectBitmapStorage(var A,B,C,D);begin end;\n"
             + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
@@ -110,6 +111,9 @@ class BaufenHitTest(unittest.TestCase):
                                      "P6042", "P6046", "W54FC", "W54FE", "P6330")]
         start = map_source.index("  G6EE0:")
         end = map_source.index("\n", map_source.index("  G6F04:", start))
+        declarations.append(map_source[start:end])
+        start = map_source.index("  TileAnchorA:")
+        end = map_source.index("\n", map_source.index("  Pad54DC:", start))
         declarations.append(map_source[start:end])
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype PFar22L=Pointer;\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
@@ -131,6 +135,8 @@ class BaufenHitTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;var P:Pointer;F:file;begin\n"
                            "InspectLayout(MAP.G6EE8,MAP.Pad1751,MAP.G6F04);\n"
+                           "InspectBitmapStorage(MAP.TileAnchorA,MAP.ShutdownObjects[0],\n"
+                           "  MAP.ShutdownObjects[1],MAP.Pad54DC);\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
                            "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
                            "GetMem(P,SizeOf(TBuildStrings3));\nProbeObj.F1F1:=P;\nProc3_1D23(ProbeObj);\n"
@@ -140,7 +146,7 @@ class BaufenHitTest(unittest.TestCase):
                            "Proc3_237F(0,ProbeObj);\nFreeMem(P,SizeOf(TModeWords3));\n"
                            "Proc3_1468(0,0,1,1,ProbeObj);\n"
                            "Proc3_1CFF(@ProbeObj);Proc3_2265(ProbeObj);Proc3_236C(ProbeObj);\n"
-                           "Proc3_1502(1,0,9,'x',ProbeObj);\nProc3_1917(0,1,'x',ProbeObj);\n"
+                           "Proc3_1502(1,0,9,'x',ProbeObj);\nProc3_1917(0,1,'x',ProbeObj);\nProc3_1D7D(ProbeObj);\n"
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
@@ -576,13 +582,27 @@ class BaufenHitTest(unittest.TestCase):
                     site = int.from_bytes(candidate.segments[seg].data[site:site + 2], "little")
             self.assertEqual(imports, [("GDI", 34)])
 
+        bitmap_probe_sites = [site for (seg, site), target in targets.items() if seg == 0
+                              and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1000")]
+        self.assertEqual(len(bitmap_probe_sites), 1)
+        site = bitmap_probe_sites[0]
+        caller = next(f for f in functions if f.offset <= site < f.offset + f.size)
+        instructions = list(decompile.engine().disasm(segment.data[caller.offset:site], caller.offset))
+        bitmap_addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-4:]
+        self.assertEqual(len(bitmap_addresses), 4)
+        self.assertEqual(bitmap_addresses[1] - bitmap_addresses[0], 1064)
+        self.assertEqual(bitmap_addresses[2] - bitmap_addresses[1], 4)
+        self.assertEqual(bitmap_addresses[3] - bitmap_addresses[1], 36)
         mode_entry = None
-        for offset, size in ((0x11CE, 422), (0x1502, 223), (0x1917, 276), (0x1CFF, 19), (0x2265, 19), (0x236C, 19)):
+        for offset, size in ((0x11CE, 422), (0x1502, 223), (0x1917, 276), (0x1D7D, 240), (0x1CFF, 19), (0x2265, 19), (0x236C, 19)):
             with self.subTest(mode_rectangle=hex(offset)):
                 native = original.segments[3].data[offset:offset + size]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
                 masked = {j for i in calls for j in range(i.address + 1, i.address + 5)}
-                self.assertEqual(len(masked), {0x11CE: 28, 0x1502: 8, 0x1917: 12}.get(offset, 4))
+                globals_ = [i for i in decompile.engine().disasm(native, 0) if i.disp == 0x54BC]
+                masked |= {j for i in globals_ for j in range(i.address + i.disp_offset,
+                                                             i.address + i.disp_offset + i.disp_size)}
+                self.assertEqual(len(masked), {0x11CE: 28, 0x1502: 8, 0x1917: 12, 0x1D7D: 22}.get(offset, 4))
                 matches = []
                 for function in functions:
                     if function.size != size:
@@ -594,6 +614,13 @@ class BaufenHitTest(unittest.TestCase):
                 if offset == 0x11CE:
                     mode_entry = matches[0].offset
                     self.assertEqual([native_targets[(3, offset + call.address)] for call in calls[:6]], list(expected))
+                elif offset == 0x1D7D:
+                    self.assertEqual([native_targets[(3, offset + call.address)] for call in calls[:4]],
+                                     [(28, 0x56AC), (28, 0x1F2E), (27, 0xE60), (28, 0x1F2E)])
+                    self.assertEqual(len(globals_), 1)
+                    instruction = globals_[0]
+                    site = matches[0].offset + instruction.address + instruction.disp_offset
+                    self.assertEqual(int.from_bytes(segment.data[site:site + 2], "little"), bitmap_addresses[2])
                 elif offset == 0x1917:
                     self.assertEqual([native_targets[(3, offset + call.address)] for call in calls],
                                      [(3, 0x1468), (6, 0x23D3), (6, 0x23D3)])

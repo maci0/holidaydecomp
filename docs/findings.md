@@ -1438,3 +1438,27 @@ repair. No conclusion uses raw segment-34 offsets as logical addresses.
 After G04's logical-data regeneration is integrated, bind the canonical
 four-byte owner at 14ca and recover the loop with its mode-16 bypass and
 7/11 row limits. Keep the current body empty until that backing is correct.
+
+## Shared build-menu bitmap region, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x1d7d`, 240
+bytes, obtains the shared bitmap at 54bc, then copies source (0,0) into
+image 17c's inclusive hit-cell-1 rectangle for the current unsigned row.
+Reuses MAP.ShutdownObjects[1], the second slot in the existing nine-reference
+owner, with no additional storage or inferred native array declaration.
+The array grouping remains the documented reconstruction choice. Two word
+locals and four-byte cleanup are retained; there are no generated callers
+to update.
+
+All 218 bytes outside five call operands and one global displacement agree.
+The regression copies the canonical MAP declaration block and independently
+captures its addresses: the 1064-byte preceding span ends at the reference
+array, slot 1 is four bytes after slot 0, and the nine slots end at +36.
+The compiled bitmap operand must equal the captured slot-1 address, rather
+than merely agreeing after masking. Native Canvas/Handle identities are
+also asserted. Full build and actual-body regression pass (9.179s).
+Receipts: `.scratch/3-1D7D.asm`, `.scratch/1d7d-build.log`,
+`.scratch/1d7d-test.log`. The preceding full-suite result is 135 tests,
+the same eight baseline failures and one skip; this new helper has its
+separate targeted check. Final placement and runtime drawing remain
+unverified.
