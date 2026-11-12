@@ -974,9 +974,53 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001521de }
-function Proc21_21DE(A0: Byte): Boolean;
+function Proc21_21DE(Actor: Byte): Boolean;
+type
+  TCoords21 = array[2..2] of TFit21;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+  PLookup21 = ^TLookup21;
+  { Read-only minimum layout from the getter's key and next pointer. }
+  TLookup21 = packed record
+    Key: Integer;
+    Pad2: array[0..$34F] of Byte;
+    W352: Word;
+    Pad354: array[0..11] of Byte;
+    Next: Pointer;
+  end;
+var
+  Coord: TFit21;
+  Region: Word;
+  Attempts: Word;
+  Info: PLookup21;
 begin
-  Proc21_21DE := False;
+  Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
+  Region := GFX.Proc6_1E62(Coord.Lo, Coord.Hi);
+  SCHLUSS.Proc13_2591(Region);
+  asm
+    mov word ptr Info, ax
+    mov word ptr Info+2, dx
+  end;
+  Attempts := 0;
+  while ((GFX.Proc6_1E62(Coord.Lo, Coord.Hi) = 0) or
+    (Region = SmallInt(GFX.Proc6_1E62(Coord.Lo, Coord.Hi))) or
+    (Info^.W352 < 200)) and (Attempts < 50) do
+  begin
+    Inc(Attempts);
+    case Random(4) of
+      0: Coord.Lo := GFX.Proc6_0F53(250, Coord.Lo + Random(15));
+      1: Coord.Lo := GFX.Proc6_0F19(0, Coord.Lo - Random(15));
+      2: Coord.Hi := GFX.Proc6_0F53(250, Coord.Hi + Random(15));
+      3: Coord.Hi := GFX.Proc6_0F19(0, Coord.Hi - Random(15));
+    end;
+  end;
+  if Attempts >= 50 then
+    Proc21_21DE := False
+  else
+  begin
+    Proc21_21DE := True;
+    PPCoords21(@MAP.Pad7080[$22])^^[Actor] := Coord;
+  end;
 end;
 {$F+}
 

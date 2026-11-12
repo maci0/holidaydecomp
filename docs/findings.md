@@ -1882,3 +1882,30 @@ nineteen sizes/order, twenty-one static call bindings, destructor pop4 and the
 build succeeds and differs; all 58 focused checks pass. The shared cursor
 destructor still needs its body; no complete byte match, linked or stored
 EXACT verdict is claimed.
+
+## 2026-11-13: alternate-region coordinate walk 21:21DE
+
+Native 21:0x21DE (365 bytes, same reference hash/profile) saves the original
+coordinate and region, looks up that region's record once, then tries at most
+fifty random zero-through-fourteen steps in four directions, clamped to 0..250.
+The condition preserves both repeated current-region calls and the original
+record pointer: zero current region, equality with the saved region, or original
+record word +352 below 200 continue the walk. The record is not refreshed
+inside the loop. Reaching attempt fifty always fails; earlier success copies
+the coordinate back through 70A2.
+
+Native equality sign-extends the current sixteen-bit return but zero-extends
+the saved Word before a 32-bit compare. The explicit SmallInt cast preserves
+that distinction while keeping GFX's canonical Word return declaration; IDs
+with bit fifteen set therefore differ from a naive Word equality. The same
+read-only 868-byte minimum lookup view and AX:DX result bridge as 207B are
+used without creating storage or changing SCHLUSS. Local order preserves
+frame fourteen and the Word attempt count.
+
+The isolated control measures 136/136 instructions, F1 1.00 and 365 bytes,
+no raw occurrence. `.scratch/check21de.py` verifies all non-address bytes,
+the consistent coordinate root, thirteen call bindings, three static region
+calls but one original-record lookup, full raw min/max58 providers and the
+unmasked signed conversion. Whole build succeeds and differs; all 58 focused
+checks pass. Shared region/getter control stubs establish ABI only, and the
+linked-record provider remains incomplete; no linked or stored EXACT claim.
