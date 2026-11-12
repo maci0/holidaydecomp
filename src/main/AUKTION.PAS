@@ -296,7 +296,14 @@ end;
 
 { ADDRESS: MAIN 0x000538f8 }
 procedure Proc5_38F8;
+var C5:TStateC5 absolute MAP.Pad65C0;
+ R735:TState735 absolute MAP.Pad734E;
 begin
+ FreeMem(R735.P7356,$100);
+ FreeMem(R735.P735A,$100);
+ FreeMem(R735.P735E,$100);
+ FreeMem(MAP.G65BC,$13C2);
+ FreeMem(C5.P65D2,$2A);
 end;
 
 procedure Proc5_394C;

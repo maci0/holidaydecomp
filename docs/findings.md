@@ -465,3 +465,18 @@ entry, replacing its old word-splitting bridge. No other source caller used the
 old all-Word declaration. Whole build and fifteen patch-generator tests pass;
 metadata refreshed. No raw/main-link equality is claimed. Same reference hash
 as prior receipts; support object remains a non-instantiated view.
+
+### Auction allocation cleanup, 5:38f8
+
+**Candidate, measured:** five actual FreeMem calls: DS:7356/735a/735e each
+$100 bytes, existing G65BC $13c2 bytes, and DS:65d2 $2a bytes. Their allocator
+sites in 5:361f and subsequent stride-$232/string-$15 users establish the same
+extents; the three $100 cells alias MAP.Pad734E, and DS:65d2 aliases Pad65C0.
+No new global owns their bytes and no pointer is zeroed after free.
+
+`.scratch/auction-38f8-r4.log` and `.scratch/auction-check-probes.py` establish
+complete native/candidate 84-byte bodies, 24/24 normalized instructions, raw
+prefix 5/84, with only bound DS addresses and direct call operands excluded in
+the strict byte check. Runtime 33:019c is the inspected FreeMem helper.
+Whole build and fifteen patch-generator tests pass; metadata refreshed. No raw
+or linked equality is claimed. Same reference SHA-256 as preceding receipts.

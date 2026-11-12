@@ -160,3 +160,20 @@ conditional bitmap layouts, square extent and signed percentage arithmetic
 remain distinct. Individual commits, native providers and commands are recorded
 in [findings](findings.md). Initial routine-analysis labels for the remaining
 stubs were corrected to a worklist, not accepted blockers.
+
+## 2026-11-12 - logical data and whole-object dispatch
+
+Committed logical iterated-segment expansion and complete internal call-chain
+walks as separate tooling fixes with real-loader and malformed-input tests.
+DGROUP expands 11641 stored bytes to 19074 logical bytes; data extraction and a
+fresh 329216-byte build succeed. The seven baseline native assertions still
+fail, unchanged. Updated the stale chain census after the map resolved 196
+additional chains; all three byte-emission regression tests pass.
+
+Recovered 24:19c0 (23 bytes / ten instructions), 24:00ba (42/17), 24:00e4
+(50/21), and auction 5:24f1 (21/8), 5:35ee (36/14), 5:38f8 (84/24).
+Complete probes agree outside documented call/data operands. Object dispatch
+uses the whole receiver, VMT at +9, with no duplicated explicit Self argument;
+addressless forwarding support remains uninstantiated and smart-linked away.
+Native providers, storage extents, compiler receipts and limits are in
+[findings](findings.md). No function match verdict is inferred from these notes.

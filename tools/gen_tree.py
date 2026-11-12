@@ -3712,10 +3712,8 @@ end;""",
         ),
         (
             'procedure Proc5_38F8;',
-            """procedure Proc5_38F8;
-begin
-end;""",
-            'shape only: 24 instructions, 5 call(s), absolute address means it is not expressible',
+            'procedure Proc5_38F8;\nvar C5:TStateC5 absolute MAP.Pad65C0;\n R735:TState735 absolute MAP.Pad734E;\nbegin\n FreeMem(R735.P7356,$100);\n FreeMem(R735.P735A,$100);\n FreeMem(R735.P735E,$100);\n FreeMem(MAP.G65BC,$13C2);\n FreeMem(C5.P65D2,$2A);\nend;',
+            'hand-written: native 5:0x38f8; isolated DCC probe .scratch/auction-38f8.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md',
         ),
         (
             'procedure Proc5_394C(A0, A1, A2, A3, A4, A5, A6: Word);',
