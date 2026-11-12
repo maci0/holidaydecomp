@@ -7242,9 +7242,10 @@ end;""",
             'shape only: 67 instructions, 11 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc9_392D(A0, A1: Word);',
-            """procedure Proc9_392D;
+            'function Proc9_392D(Root: PChar): PChar;',
+            """function Proc9_392D(Root: PChar): PChar;
 begin
+  Proc9_392D := @Root[Ord(Root[1]) + 2];
 end;""",
             'shape only: 9 instructions, 0 call(s), pops 2 word(s)',
         ),

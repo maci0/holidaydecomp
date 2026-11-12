@@ -49,3 +49,24 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## 2026-11-12: HAUS length-prefixed pointer advance
+
+**Reproduced:** native `9:0x392d..0x3941` (21 bytes), reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`, returns the far pointer `Root + Byte(Root[1]) + 2`.
+The former Word-pair procedure scaffold lost the DX:AX result. The generator now
+declares `function Proc9_392D(Root: PChar): PChar`; no reconstructed callers exist.
+`uv run --frozen python tools/byte_match.py --target 9:0x392d --source
+.scratch/g08-392d.pas --tag g08-392d --call 'Proc9_392D(nil);'` measured
+one exact occurrence, 21/21 byte prefix and 9/9 instructions in the Forms
+harness with `-$S+`. The probe is the interface declaration and body from
+HAUS, wrapped in `unit BMATCHU; {$F+} interface ... implementation ... end.`
+No operands were masked. Whole-program regeneration/build/NE comparison succeeded
+and still reports unequal images; all 17 byte-matcher tests passed.
+This is isolated codegen evidence, not an emitted whole-program binding or a
+managed EXACT verdict. Library provenance remains unresolved for this RTTI-like
+helper; do not count it as established game logic.
+
+**Tool limitation:** `kuna disassemble original/holiday.exe 0x92a05 --addr
+--count 8` rejects this NE image as an unrecognized MS-DOS object format.
+Continue with the existing 16-bit image/disassembly tools.
