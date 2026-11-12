@@ -935,3 +935,19 @@ close routine measures 25/25 instructions, 67 bytes and a nine-byte prefix.
 No exact occurrence was found in any of the three isolated probes.
 The whole project build and call-sequence regression passed. Native
 field/stack offsets agree; linked globals and callee placement still differ.
+
+## 2026-11-12: television close at 9:077a
+
+Recovered the visible-form gate, saved Left/Top, zeroed client/image sizes,
+DATEN flag update, optional media/sound cleanup, Hide, sound $0e and main
+Show. The logical $67 clear and $61-controlled sound restoration remain
+outside the visibility gate. The SDK client-size setters' complete 40-byte
+bodies distinguish field $11e/Controls $18ce from $120/Controls $1919.
+The typed internal chains bind Hide/Show to Forms 30:56ce/56e1 and the
+sound calls to SOUND; all callees' native ABI bodies were reviewed.
+
+The isolated probe measured 82/82 instructions, 261 bytes, five-byte raw
+prefix and no exact occurrence. The project build and visibility/sound-tail
+regression passed. Reused the existing TFernseher field order and MAP cells;
+no new storage, class VMT or simulated media behavior was introduced.
+Linked call/global operands and actual playback remain unverified.

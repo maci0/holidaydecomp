@@ -273,7 +273,40 @@ end;
 
 { ADDRESS: MAIN 0x0009077a }
 procedure Proc9_077A;
+var
+  TV: TFernseher absolute MAP.G6628;
+  Main: TForm absolute MAP.P6532;
 begin
+  if TV.Visible then
+  begin
+    MAP.W664A := TV.Left;
+    MAP.W664C := TV.Top;
+    TV.ClientWidth := 0;
+    TV.ClientHeight := 0;
+    TV.tvleiimage.Height := 0;
+    TV.tvleiimage.Width := 0;
+    TV.tvimage.Height := 0;
+    TV.tvimage.Width := 0;
+    DATEN.Proc2_2ADE(3);
+    if MAP.B662C <> 0 then
+      Proc9_034F;
+    if MAP.B662D = 1 then
+    begin
+      TV.MediaPlayer2.Close;
+      SOUND.Proc20_254F;
+      SOUND.Proc20_2453(MAP.P6334);
+      MAP.B662D := 0;
+    end;
+    TV.Hide;
+    SOUND.Proc20_30B6($E);
+    Main.Show;
+  end;
+  DataVal.Pair0066[1] := 0;
+  if DataVal.Pair0060[1] <> 0 then
+  begin
+    SOUND.Proc20_254F;
+    SOUND.Proc20_2453(MAP.P6334);
+  end;
 end;
 
 {$F-}

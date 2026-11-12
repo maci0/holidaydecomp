@@ -225,3 +225,10 @@ Recovered 12:05cb, 0656, 06ba and 071e in separate measured commits.
 All instruction shapes agree (25/25 or 30/30); source flag and peer offsets
 are checked against native code. SDK refresh and native callee ABI evidence
 and remaining scaffold dependencies are in [findings](findings.md).
+
+### 2026-11-12: options and television closure
+
+Recovered the fifteen-object release at 12:231c (79/79 probe instructions),
+options closure at 12:0e80 (25/25), and television closure at 9:077a (82/82).
+The options ABI repair also corrects both pointer-forwarding callers to
+18 bytes/eight instructions. See [findings](findings.md) for operand limits.

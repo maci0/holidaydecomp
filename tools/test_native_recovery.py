@@ -13,6 +13,19 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_close_keeps_visibility_gate_and_unconditional_sound_tail(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d == 'procedure Proc9_077A;')
+        self.assertIn('if TV.Visible then', body)
+        for field in ('tvimage', 'tvleiimage'):
+            for dimension in ('Height', 'Width'):
+                self.assertIn(f'TV.{field}.{dimension} := 0;', body)
+        self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
+        self.assertIn('if MAP.B662C <> 0 then', body)
+        self.assertIn('SOUND.Proc20_30B6($E);', body)
+        self.assertIn('end;\n  DataVal.Pair0066[1] := 0;\n  if DataVal.Pair0060[1] <> 0 then', body)
+        self.assertEqual(body.count('SOUND.Proc20_2453(MAP.P6334);'), 2)
+
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_0E80('))
