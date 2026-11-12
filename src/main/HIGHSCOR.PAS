@@ -13,6 +13,13 @@ interface
 uses Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
+  TBitmapForm8 = packed record
+    Pad17C: array[0..$17B] of Byte;
+    Image: TImage;
+    Bitmap: TBitmap;
+    Flag: ShortInt;
+  end;
+  PBitmapForm8 = ^TBitmapForm8;
   TBlk8 = packed record
     Pad180: array[0..$17F] of Byte;
     F180: Pointer;
@@ -207,7 +214,7 @@ procedure Proc8_3BAC(A0: Pointer);
 procedure Proc8_3BF4(A0, A1: Word; P: Pointer);
 procedure Proc8_3C05(A0, A1, A2, A3, A4: Word; P: Pointer);
 procedure Proc8_3C16(A0, A1: Word; P: PByte8; A4, A5: Word);
-procedure Proc8_3D02(A0, A1: Word);
+procedure Proc8_3D02(P: PBitmapForm8);
 procedure Proc8_3DB1(P: PBlk8);
 procedure Proc8_3DC7(A0, A1, A2, A3, A4: Word);
 
@@ -931,8 +938,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083d02 }
-procedure Proc8_3D02;
+procedure Proc8_3D02(P: PBitmapForm8);
 begin
+ P^.Bitmap:=TBitmap.Create;
+ P^.Bitmap.LoadFromFile(PString8(@MAP.G4F98)^ + 'Help.bmp');
+ with P^.Image do begin
+  Top:=0;
+  Left:=0;
+  Width:=150;
+  Height:=16;
+ end;
+ TForm(P).Width:=150;
+ TForm(P).Height:=0;
+ TForm(P).Show;
 end;
 
 { ADDRESS: MAIN 0x00083db1 }
