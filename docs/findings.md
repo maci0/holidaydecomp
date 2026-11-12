@@ -484,3 +484,26 @@ including all repeated reads/writes. Locked full build and 33
 recovered-form tests pass. Receipts: `.scratch/1952-identity.json`,
 `.scratch/1952-probe.log`, `.scratch/1952-build.log`. No stored verdict
 claimed. Next: recover the paired main-image movement and BAUFEN reset helper.
+
+## 2026-11-12: main-image mouse history
+
+**Reproduced candidate:** `THauptschirm.HauptbildMouseMove`, native
+`4:0x1AE6`, 75 bytes; reference/profile as in the button-image record.
+The initial branch stores 0 or 1 in Self+$407 according to whether
+the full Shift byte is zero, then repeats the existing coordinate
+history update and the resolved BAUFEN.Proc3_399A call. Promoted the
+button handler's packed history view to a shared DATWIN type without
+allocating storage. The button handler retains its two-byte local;
+the main handler correctly has no local frame.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x1ae6
+--source .scratch/1ae6.pas --tag g03-1ae6
+--call 'TProbe(nil).Candidate(nil,[],0,0)' --dcc-args='-$S-'`:
+24/24 shapes, F1 1.00, raw prefix 33/75. A production RTTI-entry
+audit of the rebuilt image finds both complete callbacks: main 55/75
+and button 30/50 raw bytes agree, with every other byte outside DS
+and direct-call operands identical. Thus sharing the view preserved
+the existing button callback's emitted code. Locked full build and
+34 recovered-form tests pass. Receipts: `.scratch/1ae6-production.json`,
+`.scratch/1ae6-probe.log`, `.scratch/1ae6-build.log`. No stored verdict
+claimed. Next: recover the paired press/release paths and BAUFEN reset helper.

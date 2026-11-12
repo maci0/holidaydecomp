@@ -60,6 +60,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_main_move_uses_same_history_and_shift_presence_flag(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("HauptbildMouseMove",)}, {})
+        self.assertIn("if Byte(Shift) = 0 then", body)
+        self.assertIn("PMain1AE6(Self)^.B407 := 0", body)
+        self.assertIn("PMain1AE6(Self)^.B407 := 1", body)
+        self.assertIn("PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);", body)
+        self.assertIn("BAUFEN.Proc3_399A;", body)
+
     def test_button_move_keeps_history_gate_and_full_shift_byte(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("ButtonImageMouseMove",)}, {})

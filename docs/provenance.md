@@ -198,3 +198,7 @@ Recovered THauptschirm.eckimageMouseDown through the canonical SEG24.Proc24_0797
 ## 2026-11-12 - button-image mouse history
 
 Recovered THauptschirm.ButtonImageMouseMove with its Shift byte, gated coordinate history, and resolved no-argument BAUFEN.Proc3_399A call. Probe: 16/16 shapes, 30/50 raw bytes; history offsets 0/2/4/6/8 are independently checked. Locked build and 33 recovered-form tests pass. The BAUFEN helper source remains a separate dependency.
+
+## 2026-11-12 - main-image mouse history
+
+Recovered THauptschirm.HauptbildMouseMove and shared the existing history view without new storage. Probe: 24/24 shapes. Complete production callback comparison: main 55/75 and button 30/50 raw bytes, only DS/call operands differ; the button frame is preserved. Locked build and 34 recovered-form tests pass.

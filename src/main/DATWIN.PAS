@@ -129,6 +129,12 @@ type
     Disp32C0: TDerived32C0;           { 0x1DB }
   end;
   PView32C0 = ^TView32C0;
+  TMouseHistory4 = packed record
+    X, Y, PrevX, PrevY: Integer;
+    Shift: Byte;
+  end;
+  PMouseHistory4 = ^TMouseHistory4;
+
   { Non-owning close-button view: stored pointer $1A0, inline receiver $2F1. }
   TCloseView324C = packed record
     Pad0: array[0..415] of Byte;
@@ -1038,22 +1044,16 @@ end;
 
 { ADDRESS: MAIN 0x00041952 }
 procedure THauptschirm.ButtonImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  TMouse1952 = packed record
-    X, Y, PrevX, PrevY: Integer;
-    Shift: Byte;
-  end;
-  PMouse1952 = ^TMouse1952;
 var Reserved: Word; { Preserve the native two-byte frame. }
 begin
-  PMouse1952(@MAP.Pad7044[0])^.Shift := Byte(Shift);
+  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);
   if MAP.B6054 = 0 then
   begin
-    PMouse1952(@MAP.Pad7044[0])^.PrevX := PMouse1952(@MAP.Pad7044[0])^.X;
-    PMouse1952(@MAP.Pad7044[0])^.PrevY := PMouse1952(@MAP.Pad7044[0])^.Y;
+    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;
+    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;
   end;
-  PMouse1952(@MAP.Pad7044[0])^.X := X;
-  PMouse1952(@MAP.Pad7044[0])^.Y := Y;
+  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
+  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
   BAUFEN.Proc3_399A;
 end;
 
@@ -1064,7 +1064,22 @@ end;
 
 { ADDRESS: MAIN 0x00041ae6 }
 procedure THauptschirm.HauptbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PMain1AE6 = ^TState4;
 begin
+  if Byte(Shift) = 0 then
+    PMain1AE6(Self)^.B407 := 0
+  else
+    PMain1AE6(Self)^.B407 := 1;
+  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);
+  if MAP.B6054 = 0 then
+  begin
+    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;
+    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;
+  end;
+  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
+  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
+  BAUFEN.Proc3_399A;
 end;
 
 { ADDRESS: MAIN 0x00041b31 }
