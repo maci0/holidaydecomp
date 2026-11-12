@@ -2004,7 +2004,19 @@ end;""",
         (
             'procedure Proc2_2970(A0: Word);',
             """procedure Proc2_2970;
+type
+  TControlTable2 = array[0..16] of TControl;
+  PControlTable2 = ^TControlTable2;
+var
+  I: ShortInt;
 begin
+  for I := 0 to $10 do
+    if (I <> $B) and (I <> $A) then
+    begin
+      MAP.Pad645A[I] := Byte(PControlTable2(@MAP.Pad645A[$12])^[I].Enabled);
+      if I <> ShortInt(A0) then
+        PControlTable2(@MAP.Pad645A[$12])^[I].Enabled := False;
+    end;
 end;""",
             'shape only: 34 instructions, 1 call(s), indexed absolute means it is not expressible, pops 1 word(s)',
         ),

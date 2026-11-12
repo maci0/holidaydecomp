@@ -602,7 +602,19 @@ end;
 
 { ADDRESS: MAIN 0x00022970 }
 procedure Proc2_2970;
+type
+  TControlTable2 = array[0..16] of TControl;
+  PControlTable2 = ^TControlTable2;
+var
+  I: ShortInt;
 begin
+  for I := 0 to $10 do
+    if (I <> $B) and (I <> $A) then
+    begin
+      MAP.Pad645A[I] := Byte(PControlTable2(@MAP.Pad645A[$12])^[I].Enabled);
+      if I <> ShortInt(A0) then
+        PControlTable2(@MAP.Pad645A[$12])^[I].Enabled := False;
+    end;
 end;
 
 { ADDRESS: MAIN 0x000229cc }
