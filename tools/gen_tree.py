@@ -8592,13 +8592,9 @@ end;""",
             'native 10:2697: actual near0e68 row redraw, signed positive guard and shift argument retained; complete23-byte probe agrees after the verified near call rebase, no global exclusions; far ret2',
         ),
         (
-            'procedure Proc10_26AE(A0: Word);',
-            """procedure Proc10_26AE(A0: Word);
-begin
-  if A0 > 0 then
-    StubE68(0, $13, -A0);
-end;""",
-            'native 10:0x26ae: cmp bp+6,0 jle skip; push 0, $13, neg word [bp+6]; call 0xE68; retf 2',
+            'procedure Proc10_26AE(A0: Integer);',
+            'procedure Proc10_26AE(A0: Integer);\nbegin\n  if A0 > 0 then\n    Proc10_0E68(0, $13, -A0);\nend;',
+            'native 10:26ae: actual near0e68 row redraw, signed positive guard and shift argument retained; complete26-byte probe agrees after the verified near call rebase, no global exclusions; far ret2',
         ),
         (
             'procedure Proc10_26C8(A0, A1: Integer);',

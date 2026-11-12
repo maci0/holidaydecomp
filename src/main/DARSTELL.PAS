@@ -50,7 +50,7 @@ procedure Proc10_21F9(A0, A1, A2, A3: Integer);
 function Proc10_245B(A0,A1:Integer):Boolean;
 procedure Proc10_264D(A0, A1, A2, A3: Integer);
 procedure Proc10_2697(A0: Integer);
-procedure Proc10_26AE(A0: Word);
+procedure Proc10_26AE(A0: Integer);
 procedure Proc10_26C8(A0, A1: Integer);
 procedure Proc10_2700;
 procedure Proc10_271B;
@@ -457,10 +457,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a26ae }
-procedure Proc10_26AE(A0: Word);
+procedure Proc10_26AE(A0: Integer);
 begin
   if A0 > 0 then
-    StubE68(0, $13, -A0);
+    Proc10_0E68(0, $13, -A0);
 end;
 
 { ADDRESS: MAIN 0x000a26c8 }
