@@ -19594,9 +19594,10 @@ end;""",
             'shape only: 6 instructions, 0 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc24_005C(A0, A1: Word);',
-            """procedure Proc24_005C;
+            'procedure Proc24_005C(var R: TRectState24);',
+            """procedure Proc24_005C(var R: TRectState24);
 begin
+  R.Valid := 0;
 end;""",
             'shape only: 6 instructions, 0 call(s), pops 2 word(s)',
         ),

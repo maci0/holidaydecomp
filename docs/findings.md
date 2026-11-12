@@ -72,3 +72,14 @@ Kuna was tested once using `kuna disassemble original/holiday.exe 0x18004d
 with the project's NE loader/disassembler. `rebrew library scan-signatures
 --va 0x18004d --json` cannot run because no signatures are installed; library
 attribution remains unestablished by that check.
+
+### Rectangle flag clear, 24:0x005c
+
+**Reproduced:** the complete 15-byte twin of 004d writes zero to +8.
+`Proc24_005C(var R: TRectState24)` keeps the four-byte argument and far return.
+Same reference and compiler as the setter above. Command: `uv run --frozen
+python tools/byte_match.py --target 24:0x005c --source .scratch/flag005C.pas
+--tag g04-005c --call 'Run(R);'`. All 15 bytes agree, six instructions,
+Forms probe, `-$S-`, no masked operands. Whole-program build succeeds; image
+still differs. Fifteen patch-generator tests pass. No source callers use the
+old two-word declaration. Isolated equality does not prove emitted linkage.
