@@ -182,3 +182,7 @@ Reviewed complete native bodies and KERNEL imports for 0:3F59, 0:3F7B and 0:3FAC
 ## 2026-11-12 — enable controls when dialogs allow and related procedures
 
 Recovered source through the generator after complete native review; latest identity `2:2A0C`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — advance animation timer on panel input and related procedures
+
+Recovered source through the generator after complete native review; latest identity `0:39B7`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.

@@ -157,7 +157,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         targets = decompile.internal_call_address_targets(rebuilt)
         setter_targets = set()
-        for method, offset in (("FormKeyDown", 0x3938),):
+        for method, offset in (("FormKeyDown", 0x3938), ("FilmPanelClick", 0x39B7)):
             with self.subTest(method=method):
                 methods = [(section, at) for section in rebuilt.segments
                            for name, at in decompile.published_methods(section, "THintergrund")

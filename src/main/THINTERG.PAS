@@ -544,6 +544,16 @@ end;
 { ADDRESS: MAIN 0x000039b7 }
 procedure THintergrund.FilmPanelClick(Sender: TObject);
 begin
+  if Timer1.Tag = $459 then
+  begin
+    Timer1.Interval := 1;
+    Timer1.Tag := $460;
+  end;
+  if Timer1.Tag = $19A then
+  begin
+    Timer1.Interval := 1;
+    Timer1.Tag := $1A4;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00003a36 }
