@@ -113,7 +113,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:09F7` | 222 | No strict NE callee identity for call at 14:0A21 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:1BA5` | 376 | No strict NE callee identity for call at 14:1BE6 (`[di + 0x10]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1D1F` | 460 | No strict NE callee identity for call at 14:1D4E (`[di + 0xc]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1F79` | 366 | No strict NE callee identity for call at 14:1F93 (`0x1fa1, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:210A` | 1293 | No strict NE callee identity for call at 14:2138 (`0x2146, 0x57a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1162,3 +1161,15 @@ flag. It verifies the USER ordinal 17 import, complete Height/Refresh callees,
 and follows the real call to 14:1178 to check all 399 non-address bytes of that
 now-linked drawing helper. Full locked build and 22 selected checks pass;
 NE files still differ. This is a candidate, not raw byte equality.
+
+## G05 restore finance object text dispatch (2026-11-13)
+
+**Candidate:** GELD `14:1BA5`, complete 376-byte / 125-instruction
+body. The standalone probe contains one complete exact occurrence of all 376 native bytes, including all eight indirect slot-10 calls, mode branches, flag bytes and receiver offsets. OPTION already owns the two-pointer Slot3 contract and near VMT at object offset nine. Existing finance record bytes supply every address; no class, VMT or global storage was added. Full linked equality remains unverified because this free helper can still be removed by smart linking.
+`uv run --frozen python tools/byte_match.py --target 14:0x1ba5
+--source .scratch/g05-1ba5.pas --tag g05-1ba5` measures 125/125
+instruction shapes, F1 1.00, 376/376 common prefix and 1 exact
+occurrence(s) in the isolated probe. The strict assertion checks all 376 bytes without exclusions, including every indirect call and branch. Receipt: `.scratch/1ba5-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/1ba5-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `c2ed11f7bc41854d118d08c101efb18b1a1138b031b38f3eb024f1202e6777a9`.
+This is a candidate body, not raw linked equality.

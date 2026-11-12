@@ -11195,8 +11195,32 @@ end;""",
             'procedure Proc14_1BA5(var A0: TRec300);',
             """procedure Proc14_1BA5(var A0: TRec300);
 begin
+  case A0.F188 of
+    0: ;
+    1: begin
+      if PChar(@A0)[$69F] <> #0 then
+        OPTION.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$11]);
+      if PChar(@A0)[$36D] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$11]);
+      if PChar(@A0)[$47C] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$11]);
+      if PChar(@A0)[$58B] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$11]);
+    end;
+  else
+    begin
+      if PChar(@A0)[$69F] <> #0 then
+        OPTION.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$15]);
+      if PChar(@A0)[$36D] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$15]);
+      if PChar(@A0)[$47C] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$15]);
+      if PChar(@A0)[$58B] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$15]);
+    end;
+  end;
 end;""",
-            'shape only: 125 instructions, 8 call(s), indexed absolute means it is not expressible, pops 2 word(s), retype receipt: declared var of TRec300 for the Proc14_1EEB forward chain whose probe tag p1eeb matched 84 of 84 bytes and 34 of 34 instructions, sweep before the retype found no other caller of this row, and retf 4 keeps it one far pointer',
+            'hand-written: native mode branches, four enabled-byte checks and two-pointer virtual slot 10 dispatch; complete measurement in docs/findings.md',
         ),
         (
             'procedure Proc14_1D1F(var A0: TRec300);',

@@ -868,6 +868,30 @@ end;
 { ADDRESS: MAIN 0x000e1ba5 }
 procedure Proc14_1BA5(var A0: TRec300);
 begin
+  case A0.F188 of
+    0: ;
+    1: begin
+      if PChar(@A0)[$69F] <> #0 then
+        OPTION.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$11]);
+      if PChar(@A0)[$36D] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$11]);
+      if PChar(@A0)[$47C] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$11]);
+      if PChar(@A0)[$58B] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$11]);
+    end;
+  else
+    begin
+      if PChar(@A0)[$69F] <> #0 then
+        OPTION.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$15]);
+      if PChar(@A0)[$36D] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$15]);
+      if PChar(@A0)[$47C] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$15]);
+      if PChar(@A0)[$58B] <> #0 then
+        OPTION.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$15]);
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e1d1f }
