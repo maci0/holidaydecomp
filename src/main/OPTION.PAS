@@ -953,7 +953,8 @@ type
   TTracks12 = packed record
     Pad: array[0..8] of Byte; Enabled: array[0..6] of Byte; Gap: Byte; Selected: Word;
   end;
-  PProbe12 = ^HIGHSCOR.TObj8;
+  TProbe12 = HIGHSCOR.TObj8;
+  PProbe12 = ^TProbe12;
   TProbeCell12 = packed record Pad: array[0..$FB] of Byte; Value: PProbe12; Tail: array[0..3] of Byte; end;
 var
   State: TState12 absolute A0;
