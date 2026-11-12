@@ -16426,7 +16426,54 @@ end;""",
         (
             'procedure Proc21_3A6C;',
             """procedure Proc21_3A6C;
+type
+  PPointer21 = ^Pointer;
+var
+  Actor: Byte;
 begin
+  for Actor := 2 to 8 do
+  begin
+    { Preserve a far record argument while the shared declaration uses two Words. }
+    asm
+      mov al, Actor
+      xor ah, ah
+      imul ax, ax, $C
+      les di, dword ptr MAP.Pad70E2[4]
+      add di, ax
+      add di, $FFE8
+      push es
+      push di
+      call GFX.Proc6_0E42
+      mov al, Actor
+      xor ah, ah
+      imul ax, ax, $C
+      les di, dword ptr MAP.Pad70E2[0]
+      add di, ax
+      add di, $FFE8
+      push es
+      push di
+      call GFX.Proc6_0E42
+    end;
+  end;
+  FreeMem(PPointer21(@MAP.Pad7080[$32])^, 14);
+  FreeMem(PPointer21(@MAP.Pad7080[$36])^, 14);
+  FreeMem(PPointer21(@MAP.Pad7080[$3A])^, 14);
+  FreeMem(PPointer21(@MAP.Pad7080[$3E])^, 14);
+  FreeMem(PPointer21(@MAP.Pad7080[$26])^, 28);
+  FreeMem(PPointer21(@MAP.Pad7080[$22])^, 28);
+  FreeMem(PPointer21(@MAP.Pad7080[$2A])^, 28);
+  FreeMem(PPointer21(@MAP.Pad7080[$2E])^, 7);
+  FreeMem(G70C6, 7);
+  FreeMem(G70CA, 7);
+  FreeMem(G70CE, 7);
+  FreeMem(PPointer21(@MAP.Pad64F6[$1C])^, 364);
+  FreeMem(G70D2, 7);
+  FreeMem(G70D6, 7);
+  FreeMem(G70DA, 7);
+  FreeMem(G70DE, 84);
+  FreeMem(PPointer21(@MAP.Pad70E2[0])^, 84);
+  FreeMem(PPointer21(@MAP.Pad70E2[4])^, 84);
+  FreeMem(PPointer21(@MAP.Pad70E2[8])^, 533);
 end;""",
             'shape only: 102 instructions, 21 call(s), absolute address means it is not expressible',
         ),

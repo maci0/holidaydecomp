@@ -1850,3 +1850,35 @@ min/max58 controls, frame fourteen and pointer-result stores. Scratch region
 and linked-record providers establish signatures only. Whole build succeeds
 and differs; all 58 focused checks pass. The shared linked-record getter is
 still a stub in this checkout; no linked or stored EXACT claim is made.
+
+## 2026-11-13: actor buffer cleanup 21:3A6C
+
+Native 21:0x3A6C (358 bytes, same reference hash/profile) destroys the 70E6
+then 70E2 cursor row for actors 2..8, then frees nineteen buffers in native
+order. Reading allocator 388B confirms the exact corresponding allocations:
+four fourteen-byte arrays, three twenty-eight-byte coordinate arrays, seven
+seven-byte state arrays, a 364-byte cost block, three eighty-four-byte blocks
+and the 533-byte table. The two cursor arrays are seven twelve-byte records.
+Cleanup does not free the separately allocated 70EE rule table or nil globals;
+those native choices are retained without assuming their wider lifetime.
+All pointer cells reuse MAP's declarations/padding views, including 6512 in
+Pad64F6; no extra owner is created.
+
+Complete 6:0E42 (45 bytes, retf4) destroys the three cursor fields by calling
+0C29 at offsets 0/4/8. Complete 0C29 (25 bytes) frees a 256-byte buffer through
+the pointer field. GFX's current 0E42 declaration remains two Words and its
+body is empty, so a narrow argument bridge passes each far record pointer.
+Native FreeMem's valid-return wrapper confirms pointer/value plus Word size
+and retf6. Allocator evidence establishes storage extents without interpreting
+encoded DGROUP contents.
+
+The isolated control measures 102/102 instructions, shape F1 1.00 and 358
+bytes, no raw occurrence. Strict comparison finds four bytes of equivalent
+ADD register encoding differences in the two ABI bridges (01C7 versus 03F8).
+`.scratch/check3a6c.py` checks those alternatives and all remaining non-address
+bytes, thirty-eight consistent pointer halves, pointer-family spacing, all
+nineteen sizes/order, twenty-one static call bindings, destructor pop4 and the
+26-byte FreeMem valid-return wrapper outside its near call operand. Whole
+build succeeds and differs; all 58 focused checks pass. The shared cursor
+destructor still needs its body; no complete byte match, linked or stored
+EXACT verdict is claimed.
