@@ -491,8 +491,80 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f0eda }
-procedure Proc15_0EDA;
+procedure Proc15_0EDA(R, C, Kind: Byte);
+type
+ TGroup=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;
+ TStats=packed record Groups:array[-1..2]of TGroup;Details:array[3..9]of LongInt;end;
+ TParent=packed record
+  F0:SmallInt;F2:Byte;Opaque:array[0..30]of Byte;
+  Stats:TStats;Others:array[0..611]of Byte;
+  F352,F354,F356:Word;First,Second,Next:Pointer;
+ end;
+ PParent=^TParent;
+ TState=packed record Count:Word;First,Second:TStats;Value:Byte;end;PState=^TState;
+ TShape=packed record Count:SmallInt;Pad:array[0..7]of Byte;SA:SmallInt;Rest:array[0..3]of Byte;end;
+ TShapes=array[0..0]of TShape;PShapes=^TShapes;
+ TMeta=packed record Pad:array[0..5]of Byte;S6:SmallInt;Pad8:Word;ClassA:SmallInt;Rest:array[0..7]of Byte;end;
+ TMetas=array[0..0]of TMeta;PMetas=^TMetas;
+ TStorage=packed record Opaque:Word;State:PState;end;
+ TDispatch=packed record
+  Opaque:array[0..$76]of Byte;
+  Values:array[0..11]of Byte;
+ end;
+
+{$F+}
+type TIndexFn=function(Kind:Byte):ShortInt;
+ TIndexSlot=packed record case Byte of 0:(Call:TIndexFn);1:(Code:Pointer);end;
+{$F-}
+var
+ Storage:TStorage absolute MAP.Pad1786;
+ Dispatch:TDispatch absolute DataVal.PadData1200_00CA;
+ Parent:PParent;Owner:Byte;ID:Word;Classifier:TIndexSlot;
 begin
+ { shortcut: call the Byte/ShortInt API directly when DATEN declarations are unified. }
+ Classifier.Code:=@DATEN.Proc2_2493;
+ Owner:=MAP.G5514^[R,C];
+ ID:=GFX.Proc6_1E62(R,C);
+ if ID<>0 then
+ begin
+  Parent:=PParent(SCHLUSS.Proc13_2591(GFX.Proc6_1E62(R,C)));
+  case PMetas(MAP.G7372)^[Kind].ClassA of
+   6:Parent^.F354:=Parent^.F354+LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
+   else Parent^.F356:=Parent^.F356+LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
+  end;
+  case Dispatch.Values[PMetas(MAP.G7372)^[Kind].ClassA] of
+   0:begin
+    SCHLUSS.Proc13_1A08(R,C,Kind);
+    with Parent^ do Stats.Groups[-1].Value:=Stats.Groups[-1].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Groups[-1].Value:=First.Groups[-1].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+   end;
+   1:begin
+    SCHLUSS.Proc13_1B3E(R,C,Kind);
+    with Parent^ do Stats.Groups[Classifier.Call(Kind)].Value:=
+      Stats.Groups[Classifier.Call(Kind)].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Groups[Classifier.Call(Kind)].Value:=
+      First.Groups[Classifier.Call(Kind)].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+   end;
+   2:begin
+    SCHLUSS.Proc13_1B3E(R,C,Kind);
+    with Parent^ do Stats.Details[Classifier.Call(Kind)]:=
+      Stats.Details[Classifier.Call(Kind)]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Details[Classifier.Call(Kind)]:=
+      First.Details[Classifier.Call(Kind)]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+   end;
+  end;
+  case PMetas(MAP.G7372)^[Kind].ClassA of
+   9:begin
+    Inc(Parent^.F2);
+    with Storage.State^ do if Parent^.F2=1 then Inc(Count);
+   end;
+   10:begin
+    Inc(Parent^.F2);
+    with Storage.State^ do if Parent^.F2=1 then Inc(Count);
+   end;
+  end;
+  GFX.Proc6_1D10(R,C,Kind,0);
+ end;
 end;
 {$F+}
 

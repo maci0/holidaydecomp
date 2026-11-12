@@ -1610,3 +1610,46 @@ The enlarged-view control still emits 248 bytes/83 instructions, all
 shapes equal, and all 230/248 non-call/global bytes agree. Whole build
 and fourteen focused tests pass. The type-bound correction leaves the
 measured algorithm unchanged; full execution and raw identity are unverified.
+
+### SEG15 placement statistics registration
+
+`15:$0EDA` preserves the unused owner read, duplicate tile-ID lookups,
+parent counter updates, dispatch-selected 44/27-byte node construction,
+parent/global statistic additions, class-9/10 first-presence counts and final
+draw. Its three arguments are Bytes in near slots BP+8/+6/+4. Word counters
+at parent +$354/+$356 receive the native signed 16-bit shape contribution
+through a LongInt sum, with the native truncation on store.
+
+The allocator-established 204-byte statistic region is represented by four
+44-byte groups (LongInt value plus ten entries), indexed -1..2, followed by
+seven LongInts indexed 3..9. This gives the exact biased category addresses
+parent +$4E/global +$2E and detail addresses parent +$C6/global +$A6. Parent
+views retain the 868-byte extent and the global count/two-region/value view
+retains 411 bytes. All storage stays with SCHLUSS/MAP. Twelve dispatch reads
+cover classes 0..11 over the existing adjacent DataVal spans. No invalid-index
+guard or change to the native default index 10 behavior is introduced.
+
+DATEN `2:$2493` was completely decoded: it reads a Byte kind at BP+6,
+returns a signed Byte in AL and pops two bytes; callers immediately sign
+extend it. Its table and class-11 cases establish grouped indices 0..2 and
+detail indices 3..9, retaining default 10. The foreign public declaration
+is still a one-Word procedure. A four-byte local call view uses that exact
+entry with the verified far function ABI, repeated at all eight native
+sites. Its type is declared under F+ inside the near procedure and F- is
+restored, so it cannot silently become a near callback. No helper code,
+substitute entry or global is added.
+
+The direct-interface control emits 884 bytes/322 instructions, all shapes
+equal, and all 788 bytes outside calls/global operands agree. The retained
+control emits 880 bytes/326 instructions with a sixteen-byte frame instead
+of twelve. Four pointer-initialization instructions replace no native work;
+eight indirect far calls shorten the call sites. A complete edge/operand
+mapping verifies the callback target and selector fixup, all original
+arithmetic/field/argument operands and the one four-byte capture-slot shift.
+The original unused owner local, duplicate queries and repeated index calls
+remain. Raw prefix is one byte and there are zero raw matches.
+
+This four-byte frame/call-form gap is a measured candidate, not a raw match.
+Direct DATEN signature unification removes it. Whole build and fourteen
+focused tests pass; initial data, raw placement and full execution remain
+unverified.

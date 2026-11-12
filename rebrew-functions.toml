@@ -8834,13 +8834,13 @@ updated_at = "2026-11-12T17:50:15+00:00"
 
 ["MAIN.0x000f0eda"]
 size = 884
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc15_0EDA"
 file = "src/main/SEG15.PAS"
 symbol = "Proc15_0EDA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:00:01+00:00"
 
 ["MAIN.0x000f124e"]
 size = 907

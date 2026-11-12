@@ -264,3 +264,14 @@ a measured 20-byte/eight-frame-byte call-view gap; the menu's Word Kind
 formal requires a measured two-byte widening gap. [Findings](findings.md)
 record native callee ABIs, all edge/operand mappings and their integration
 steps. No raw match or completed game execution is claimed.
+
+## 2026-11-13 — complete dispatch span and statistic records
+
+Extended the two placement dispatch views through native class 11 after
+reading the classifier and expanded logical data. Their controls retain
+244/262 and 230/248 non-address bytes. Recovered placement registration with
+the complete 204-byte grouped statistic layout and allocator-bound parent/
+global views. Its direct control retains 788/884 non-address bytes; the
+existing foreign classifier declaration requires a documented four-byte
+callback-frame gap. [Findings](findings.md) record all extents, callback ABI,
+operand/edge checks and outstanding initialization/layout limits.
