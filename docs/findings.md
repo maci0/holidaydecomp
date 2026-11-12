@@ -395,3 +395,14 @@ operand; no remaining byte differs. These are isolated call/data layout
 exclusions, not raw equality or a main-link placement claim. Whole build and
 fifteen patch-generator tests pass; managed metadata refreshed. Same reference
 hash as the shared-loader receipt.
+
+### Complete-chain census regression update
+
+The complete map exposes 969 of the same 1973 native chains, versus 773 with
+the old map. Unknown sibling classifications fall from 203 to 23 and strict
+split pairs from 40 to 20. Updated only the stale census expectations in
+`test_emit_chains.py`; emission code and its independent word/offset assertions
+are unchanged. All three focused tests pass (139.574s). The 134-test broad run
+before this expectation refresh had the seven native baseline failures, expected
+status-freshness failure, and this stale-census failure; the latter is now
+resolved by the focused run. No byte assertion was removed or widened.
