@@ -38,4 +38,4 @@ Read the installed command's `--help` before combining flags. The [packaged work
 
 Use [regen_build_compare.py](../tools/regen_build_compare.py) for the serialized native cycle. Metadata locks protect store writes; they do not make concurrent source edits safe. Keep one build/source writer at a time, and put bounded experiments under ignored `.scratch/`.
 
-`make clean` preserves tracked source and metadata but deletes `.scratch/`; move a receipt worth keeping into `docs/evidence/` first. See [workflow traps](workflow-traps.md) before reviving old worker scripts or cached probes.
+`make clean` deletes `.scratch/` ([cleanup](build.md#cleanup)); move a receipt worth keeping into `docs/evidence/` first. See [workflow traps](workflow-traps.md) before reviving old worker scripts or cached probes.

@@ -13,7 +13,7 @@ uv run --frozen rebrew toolchain pull delphi-1.0
 uv run --frozen rebrew doctor --json
 ```
 
-Existing toolchain installations can be reused: skip the pull when `uv run --frozen rebrew toolchain status delphi-1.0` reports the image is present. Rebrew's optional analysis-tool warnings, and its warning about the absent PE layout package ([workflow](workflow.md#day-to-day-commands)), do not mean those tools are required for the Delphi build.
+Existing toolchain installations can be reused: skip the pull when `uv run --frozen rebrew toolchain status delphi-1.0` reports the image is present. Rebrew's optional analysis-tool warnings, and its warning about the absent PE layout package (`rebrew build layout` is PE-only; see [layout notes](../layout/main/README.md)), do not mean those tools are required for the Delphi build.
 
 ## Local inputs
 

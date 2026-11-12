@@ -4,7 +4,7 @@ Start with [current status](../STATUS.md), [current work](TODO.md) and the [unit
 
 ## Pick one native identity
 
-Choose the metadata row and inspect the bound Pascal definition. Use its `{ ADDRESS: MAIN 0x... }` comment and the [address convention](native-format.md#native-addresses). Confirm the source is a candidate or an empty scaffold, and check whether it is game code, a synthetic helper or library support.
+Choose the metadata row. A bound row has a Pascal definition under its `{ ADDRESS: MAIN 0x... }` comment; an unbound identity has none ([address convention](native-format.md#native-addresses)). Confirm whether the source is a candidate, an empty scaffold or absent, and check whether it is game code, a synthetic helper or library support.
 
 Read the relevant form callback entry or subsystem note. Search the [finding index](findings.md) and [negative results](codegen-walls.md) before repeating probes. Existing names and a matching offset alone do not prove a callee or original unit.
 
