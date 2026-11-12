@@ -618,6 +618,8 @@ var
   G736A: Pointer;
   G736E: Pointer;
   G7372: Pointer;
+  { DGROUP 737A..737D: 4:3EA6 allocates 35 strings[30]; 4:3DC4 reads; 4:3F02 frees. }
+  G737A: Pointer;
 
 implementation
 

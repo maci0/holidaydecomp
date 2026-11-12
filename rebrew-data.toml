@@ -1,1 +1,12 @@
 format = 2
+
+["MAIN.0x0022737a"]
+storage_kind = "object"
+type = "Pointer"
+name = "G737A"
+size = 4
+file = "src/main/MAP.PAS"
+kind = "GLOBAL"
+note = "far pointer cell at DS737A/737C; 4:3EA6 allocates 43D bytes for 35 strings[30], 4:3DC4 reads stride1F/capacity1E, 4:3F02 frees43D; rebuilt placement unverified"
+updated_by = "data"
+updated_at = "2026-11-12T18:29:23+00:00"

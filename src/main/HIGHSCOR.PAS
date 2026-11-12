@@ -72,6 +72,8 @@ type
   end;
   PHead8 = ^PNode8;
   PString8 = ^string;
+  TTipRows8 = array[0..34] of string[30];
+  PTipRows8 = ^TTipRows8;
   { shortcut: one-row native buffer view; bind its extent when the allocator is recovered. }
   TStringRows8 = array[1..1] of string;
   PStringRows8 = ^TStringRows8;
@@ -242,7 +244,7 @@ procedure Proc8_3C05(A0, A1, A2, A3, A4: Word; P: Pointer);
 procedure Proc8_3C16(A0, A1: Word; P: PByte8; A4, A5: Word);
 procedure Proc8_3D02(P: PBitmapForm8);
 procedure Proc8_3DB1(P: PBlk8);
-procedure Proc8_3DC7(A0, A1, A2, A3, A4: Word);
+procedure Proc8_3DC7(X, Y: Integer; Kind: ShortInt; P: Pointer);
 
 
 type
@@ -1163,8 +1165,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083dc7 }
-procedure Proc8_3DC7;
+procedure Proc8_3DC7(X,Y:Integer;Kind:ShortInt;P:Pointer);
 begin
+ if (TForm(P).Height=0) or (PBitmapForm8(P)^.Flag<>Kind) then begin
+ PBitmapForm8(P)^.Flag:=Kind;
+ PBitmapForm8(P)^.Image.Canvas.Draw(0,0,PBitmapForm8(P)^.Bitmap);
+ GFX.Proc6_23D3(POuter8(P)^.F17C,9,0,1,150,1,1,PTipRows8(MAP.G737A)^[Kind]);
+ TForm(P).Top:=Integer(GFX.Proc6_0F53(LongInt(Y),LongInt(Integer(MAP.W54FE)-16)));
+ TForm(P).Left:=Integer(GFX.Proc6_0F53(LongInt(X),LongInt(Integer(MAP.W54FC)-TForm(P).Width)));
+ TForm(P).Enabled:=False;
+ TForm(P).Height:=16;
+ TControl(P).BringToFront;
+ end;
+ PWord8(@DataVal.Pair009C)^:=10;
 end;
 
 procedure TScrollVmt8.Reserved08;
