@@ -687,7 +687,28 @@ end;
 
 { ADDRESS: MAIN 0x00022a5a }
 procedure Proc2_2A5A;
+type
+  TEnableState2 = packed record
+    Pad: array[0..$1E5] of Byte;
+    B1E6: Byte;
+  end;
+  PEnableState2 = ^TEnableState2;
+  TControlTable2 = array[0..16] of TControl;
+  PControlTable2 = ^TControlTable2;
+  PPointer2 = ^Pointer;
+var
+  I: ShortInt;
 begin
+  if (PEnableState2(MAP.P65FC)^.B1E6 = 0) and
+     not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
+  begin
+    Application.Restore;
+    Application.ProcessMessages;
+    for I := 0 to $10 do
+      if (I <> $B) and (I <> $A) then
+        PControlTable2(@MAP.Pad645A[$12])^[I].BringToFront;
+    PControlTable2(@MAP.Pad645A[$12])^[13].BringToFront;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00022ac7 }
