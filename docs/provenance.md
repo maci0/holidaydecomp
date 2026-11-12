@@ -146,3 +146,10 @@ the rebuilt image. Reviewed all remaining empty HAUS/OPTION identities and
 recorded 73 preliminary dependency investigations in [the findings](findings.md#2026-11-12-haus-and-option-remaining-native-dependencies).
 Native-test baseline control reproduced seven failures before the OPTION edit;
 source/layout and byte-matcher checks are separate from those failing native checks.
+
+### 2026-11-12: OPTION flag wrappers through track 3
+
+Recovered the shared near flag helper and the first 3 far callbacks through
+12:024e, preserving the receiver Byte reference and literal ordinal.
+Each wrapper built and measured 10/10 probe instruction shapes; native call
+placement remains distinct from raw equality. See [findings](findings.md#2026-11-12-option-shared-track-flag-helper).

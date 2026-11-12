@@ -249,3 +249,14 @@ is 21 bytes. The locked build and option-track regression passed.
 prefix, and 0 raw exact occurrences. Probe contains the same helper and
 wrapper with local storage in a unit called by Run; its near-call placement
 differs. No stored verdict or actual main-image linkage is claimed.
+
+### Track 3 wrapper at 12:024e
+
+Recovered `Proc12_024E(var A0: TRecP)` forwarding literal 3 and the Byte
+reference `A0.B10F` to the reviewed private `12:01fa` helper. Native extent
+is 21 bytes. The locked build and option-track regression passed.
+`tools/byte_match.py --target 12:0x024e --source .scratch/g08-024e.pas
+--tag g08-024e` measured 10/10 instruction shapes, a 15/21-byte raw
+prefix, and 0 raw exact occurrences. Probe contains the same helper and
+wrapper with local storage in a unit called by Run; its near-call placement
+differs. No stored verdict or actual main-image linkage is claimed.
