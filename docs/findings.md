@@ -1499,3 +1499,44 @@ fifteen-byte raw prefix and zero raw matches. All 199 bytes outside direct
 calls and global operands agree, including case branches, bounds, narrowing
 and the self-assignment. Whole build and fourteen focused tests pass.
 Initial data, raw placement and complete execution remain unverified.
+
+### SEG15 saturated balance updates
+
+`15:$01E7` preserves the mode/actor guards, signed positive/negative saturation
+at LongInt limits, ordinary mixed-sign addition and actor-one display. For
+other actors, negative changes receive the native late mode-1/mode-2 rebate
+using signed division by 6/3, after saturation; no new final clamp is added.
+Balances reuse the 32-byte Pad6F30 prefix, guards use the established Byte
+cells `$70/$1479`, and the mode uses the bounded two-byte `$8C` view.
+The pointer at `$7352` is read through the bounded eight-byte
+Pad734E view (four opaque prefix bytes then its pointer). It supplies the length-prefixed currency text, as proven
+by its direct short-string append operand; no initial contents are inferred.
+
+Both GFX callees' complete own bodies were decoded. `$11A0` is a
+`function(Value: LongInt): string`: it reads BP+6/+8, writes the hidden
+result destination at BP+$A and returns four argument bytes. `$2211` is a
+`procedure(S: string)`: it value-copies the BP+6 string into its 256-byte
+frame and returns four bytes. Current declarations in that foreign unit
+still take two Words. Those entries remain its sole code owners; local
+four-byte variant call views use their exact addresses and the verified
+native string ABIs. No wrapper, substitute callee, global or root is added.
+A direct procedural type cast was rejected by the compiler. The retained
+view explicitly records the integration shortcut beside its assignments.
+
+The direct-interface control emits 639 bytes/223 instructions, all shapes
+equal; all 537 non-call/global/code-string bytes agree. The retained control
+emits 659 bytes/231 instructions with a 264-byte frame instead of 256.
+Its eight added instructions initialize two local code pointers; two far
+indirect calls replace the corresponding direct calls. An assertion maps
+every original control-flow edge and operand, verifies both pointer targets
+and selector fixups against the direct control, checks the single eight-byte
+temporary-buffer shift and exact space literal, and confirms that the extra
+writes stay in the two local pointer slots. All original arithmetic/field/
+argument operands and call payloads are preserved. Raw prefix is one byte;
+there are zero complete raw matches.
+
+This is a measured twenty-byte code/eight-byte frame gap, not byte identity.
+Unifying the GFX string declarations permits direct calls and removes this
+gap; their bodies remain stubs in this branch. Whole build and fourteen
+focused tests pass. Initial data, raw layout and full execution remain
+unverified.

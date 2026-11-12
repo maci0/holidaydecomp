@@ -133,7 +133,51 @@ end;
 
 { ADDRESS: MAIN 0x000f01e7 }
 procedure Proc15_01E7;
+type
+ PString = ^string;
+ TBalances = array[1..8] of LongInt;
+ TCurrencyView = packed record
+  Opaque: array[0..3] of Byte;
+  Text: PString;
+ end;
+ TFormat=function(Value:LongInt):string;
+ TRender=procedure(S:string);
+ TFormatSlot=packed record case Byte of 0:(Call:TFormat);1:(Code:Pointer);end;
+ TRenderSlot=packed record case Byte of 0:(Call:TRender);1:(Code:Pointer);end;
+const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
+var
+ Balance: TBalances absolute MAP.Pad6F30;
+ Currency: TCurrencyView absolute MAP.Pad734E;
+ Level: Word absolute DataVal.Data0000_008C;
+ Format: TFormatSlot;
+ Render: TRenderSlot;
 begin
+ if (DataVal.Pair0070[0]=0) and (Actor>=1) and (Actor<=DataVal.Data1400[$79]) then
+ begin
+  if (Amount>0) and (Balance[Actor]>0) then
+  begin
+   if MaxBalance-Balance[Actor]-Amount<0 then Balance[Actor]:=MaxBalance
+   else Balance[Actor]:=Balance[Actor]+Amount;
+  end
+  else if (Amount<0) and (Balance[Actor]<0) then
+  begin
+   if MinBalance-Balance[Actor]-Amount>0 then Balance[Actor]:=MinBalance
+   else Balance[Actor]:=Balance[Actor]+Amount;
+  end
+  else Balance[Actor]:=Balance[Actor]+Amount;
+  if Actor=1 then
+  begin
+   { shortcut: use direct string calls when GFX declarations are unified. }
+   Format.Code:=@GFX.Proc6_11A0;
+   Render.Code:=@GFX.Proc6_2211;
+   Render.Call(Format.Call(Balance[1])+' '+Currency.Text^);
+  end;
+  if (Actor>1) and (Amount<0) then
+   case Level of
+    1:Balance[Actor]:=Balance[Actor]-Amount div 6;
+    2:Balance[Actor]:=Balance[Actor]-Amount div 3;
+   end;
+ end;
 end;
 
 { ADDRESS: MAIN 0x000f0466 }
