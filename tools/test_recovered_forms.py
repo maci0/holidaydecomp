@@ -60,6 +60,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_1DF3(A0: Pointer);")
+        self.assertIn("GFX.Proc6_213F(0, PScreen1DF3(A0)^.Ref194.Width);", body)
+        self.assertIn("GFX.Proc6_21A8(0, PScreen1DF3(A0)^.Ref198.Width);", body)
+        self.assertIn(".Heading.Picture.LoadFromFile(PRoot1DF3(@MAP.G4F98[0])^ + 'menulei3.bmp');", body)
+        self.assertNotIn("Far15CD", body)
+        self.assertNotIn("Far164C", body)
+
     def test_message_helper_restores_only_the_saved_pointer_field(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_2DAA(A0, A1: Word);")

@@ -3094,11 +3094,24 @@ end;""",
             'shape only: 85 instructions, 11 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc4_1DF3(A0, A1: Word);',
-            """procedure Proc4_1DF3;
+            'procedure Proc4_1DF3(A0: Pointer);',
+            """procedure Proc4_1DF3(A0: Pointer);
+type
+  TScreen1DF3 = packed record
+    Pad0: array[0..$17B] of Byte;
+    Heading: TImage;
+    Pad180: array[0..$13] of Byte;
+    Ref194, Ref198: TControl;
+  end;
+  PScreen1DF3 = ^TScreen1DF3;
+  TRoot1DF3 = string;
+  PRoot1DF3 = ^TRoot1DF3;
 begin
+  GFX.Proc6_213F(0, PScreen1DF3(A0)^.Ref194.Width);
+  GFX.Proc6_21A8(0, PScreen1DF3(A0)^.Ref198.Width);
+  PScreen1DF3(A0)^.Heading.Picture.LoadFromFile(PRoot1DF3(@MAP.G4F98[0])^ + 'menulei3.bmp');
 end;""",
-            'shape only: 30 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'candidate: 92-byte heading picture reload through the existing range helpers and TImage.Picture.LoadFromFile; compiler supplies the native String temporary; source path contents and allocation extent remain unverified',
         ),
         (
             'procedure Proc4_1E4F(A0, A1: Word);',

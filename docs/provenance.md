@@ -218,3 +218,7 @@ Recovered Proc4_2D4C using the caller-proven SS parent frame, retaining the B407
 ## 2026-11-12 - message-pump field save and restore
 
 Recovered Proc4_2DAA with exact four-byte field save/clear/restore and the existing B5FBE byte write. Verified the complete 23-byte Application.ProcessMessages helper outside one far-call operand and the final refresh's zero-argument interface. Probe: 27/27 shapes, 77/95 raw bytes, only DS/call differences. Locked build and 38 recovered-form tests pass; inner object class and live keyboard parent remain unresolved.
+
+## 2026-11-12 - heading bitmap reload
+
+Recovered Proc4_1DF3 with its Pointer argument, two control widths and compiler-managed filename concatenation. Probe: 30/30 shapes, 68/92 raw bytes, only verified address operands differ; the 13-byte filename literal is identical. Complete 415-byte TPicture.LoadFromFile, exception descriptor, callback and code-segment exception class establish the library call identity separately. Locked build and 39 recovered-form tests pass. Root allocation extent, file-loading behavior and live retention remain unverified.

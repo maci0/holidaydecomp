@@ -644,3 +644,38 @@ bytes; only DS and direct-call operands differ. Locked full build and
 `.scratch/2daa-build-probe.log`, `.scratch/2daa-build.log`. No stored
 verdict claimed. Next: recover the keyboard parent and DATEN refresh
 body before claiming live input behavior.
+
+## 2026-11-12: heading bitmap reload
+
+**Reproduced candidate:** `DATWIN.Proc4_1DF3`, native `4:0x1DF3`,
+92 bytes; reference/profile as in the data-window records. Its one
+Pointer argument replaces two physical Words without changing cleanup.
+Observed fields select Width at $194/$198 for the two GFX range calls,
+and TImage at $17C for Picture.LoadFromFile. Both GFX callees
+(6:213F/21A8, 105 bytes each) were read completely and take two Words.
+The compiler-managed Pascal string expression preserves the 256-byte
+stack temporary and runtime concatenation. G4F98 is only a borrowed
+string view: its root contents and backing allocation extent remain
+unverified, and no storage is added from encoded DGROUP data.
+
+Probe via `uv run --frozen rebrew build delphi
+.scratch/1df3/PROGRAM.DPR --output .scratch/1df3/PROGRAM.EXE
+--map .scratch/1df3/PROGRAM.MAP --work-dir .scratch/1df3/dcc-work
+--dcc-args='-$S-'`: 92 bytes, 30/30 instruction shapes, F1 1.00,
+68/92 raw bytes. All remaining differences are five call operands and
+two verified string-address operands. The preceding 13-byte Pascal
+filename literal is identical (`menulei3.bmp`). Locked whole build
+and 39 recovered-form tests pass; whole-image comparison still differs.
+
+The final callee is native 28:4030, the complete 415-byte
+TPicture.LoadFromFile, matching the compiled library body outside
+address operands. Its preceding ten-byte exception descriptor points
+to handler +252; callback +549 has 36 identical raw bytes. The exception
+class is EInvalidGraphic in the code segment, independently checked
+without reading iterated DGROUP. Descriptor, callback, class, DS and
+call operands were checked separately; no raw library or game verdict
+is claimed. Receipts: `.scratch/1df3-identity.json`,
+`.scratch/1df3-library-identity.json`, `.scratch/1df3-actual.json`,
+`.scratch/1df3-build.log`. Runtime file loading and caller retention
+remain unverified. Next: reuse the established string/library evidence
+for the ending form's keyboard action.
