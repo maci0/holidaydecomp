@@ -150,11 +150,13 @@ type
     procedure Slot08; virtual;
     procedure Slot0C(C:Pointer); virtual;
     procedure Slot10(C:Pointer;var Back:TBitmap); virtual;
+    procedure Slot14(C:Pointer); virtual;
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
     procedure CallBaseSlot10(C:Pointer;var Back:TBitmap);
+    procedure CallBaseSlot14(C:Pointer);
   end;
   PTControl24StaticBridge = ^TControl24StaticBridge;
   T74CA = class
@@ -239,6 +241,15 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TControl24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;
+
+{ ADDRESS: MAIN 0x00180116 }
+procedure TControl24.Slot14(C:Pointer);
+begin end;
 
 procedure TControl24StaticBridge.CallBaseSlot10(C:Pointer;var Back:TBitmap);
 begin
@@ -470,9 +481,10 @@ begin
   R.Valid := 0;
 end;
 
-{ ADDRESS: MAIN 0x00180116 }
-procedure Proc24_0116;
+procedure Proc24_0116(C: Pointer; var R);
+var Receiver: TControl24StaticBridge absolute R;
 begin
+  Receiver.CallBaseSlot14(C);
 end;
 
 { ADDRESS: MAIN 0x0018011d }
