@@ -758,3 +758,15 @@ The complete near control emits 188 bytes/61 instructions, shape F1 1.00,
 5-byte raw prefix and zero raw matches. All 156 non-call/global-address bytes
 agree. Whole build and nine focused tests pass. Normal execution and raw
 layout remain unverified.
+
+### SCHLUSS packed binary list reader
+
+`13:$304F` clears the old packed list, reads W6F18, then allocates and reads
+each 13-byte node and prepends it with Next at offset 9. This native reversal
+of file order is preserved. The reviewed BlockRead/GetMem contracts apply;
+I/O checking follows the native caller and is restored after the procedure.
+
+The complete near control emits 129 bytes/50 instructions, shape F1 1.00,
+5-byte raw prefix and zero raw matches; all 99 bytes outside observed calls
+and global-address operands agree. Whole build and nine focused tests pass.
+Raw layout and complete execution remain unverified.

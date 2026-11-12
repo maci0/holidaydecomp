@@ -10417,9 +10417,26 @@ end;
         (
             'procedure Proc13_304F(P: Pointer);',
             """procedure Proc13_304F(P: Pointer);
+type
+  PBinaryFile = ^File;
+var
+  Head: PChain9_13 absolute MAP.W6F08;
+  I: Word;
+  Node: PChain9_13;
+{$I-}
 begin
-end;""",
-            'shape only: 50 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+  Proc13_24BD;
+  BlockRead(PBinaryFile(P)^, MAP.W6F18, 2);
+  for I := 1 to MAP.W6F18 do
+  begin
+    GetMem(Node, $0D);
+    BlockRead(PBinaryFile(P)^, Node^, $0D);
+    Node^.Next := Head;
+    Head := Node;
+  end;
+end;
+{$I+}""",
+            'candidate: clear the packed list, read the Word count, allocate/read each 13-byte node and prepend it with Next at +9, near',
         ),
         (
             'procedure Proc13_30D0(P: Pointer);',

@@ -8086,13 +8086,13 @@ updated_at = "2026-11-12T15:02:52+00:00"
 
 ["MAIN.0x000d304f"]
 size = 129
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc13_304F"
 file = "src/main/SCHLUSS.PAS"
 symbol = "Proc13_304F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:23:18+00:00"
 
 ["MAIN.0x000d30d0"]
 size = 110

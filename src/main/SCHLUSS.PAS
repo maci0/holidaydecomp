@@ -906,8 +906,25 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000d304f }
 procedure Proc13_304F(P: Pointer);
+type
+  PBinaryFile = ^File;
+var
+  Head: PChain9_13 absolute MAP.W6F08;
+  I: Word;
+  Node: PChain9_13;
+{$I-}
 begin
+  Proc13_24BD;
+  BlockRead(PBinaryFile(P)^, MAP.W6F18, 2);
+  for I := 1 to MAP.W6F18 do
+  begin
+    GetMem(Node, $0D);
+    BlockRead(PBinaryFile(P)^, Node^, $0D);
+    Node^.Next := Head;
+    Head := Node;
+  end;
 end;
+{$I+}
 {$F+}
 
 {$F-}
