@@ -1017,16 +1017,6 @@ begin
 end;
 
 {$F-}
-{ ADDRESS: MAIN 0x00042d31 }
-procedure Proc4_2D31(A0, A1: Word);
-begin
-  DATEN.Proc2_254D(Byte(A0));
-  { shortcut: compass has two Word formals; replace this pair when its Pointer declaration is restored. }
-  KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));
-end;
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x00042daa }
 procedure Proc4_2DAA(A0, A1: Word);
 type
@@ -1960,6 +1950,16 @@ end;
 { ADDRESS: MAIN 0x00042e09 }
 procedure THauptschirm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var Reserved: Word;
+
+{$F-}
+{ ADDRESS: MAIN 0x00042d31 }
+procedure Proc4_2D31(A0: Byte);
+begin
+  DATEN.Proc2_254D(Byte(A0));
+  { shortcut: compass has two Word formals; replace this pair when its Pointer declaration is restored. }
+  KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));
+end;
+{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00042d4c }

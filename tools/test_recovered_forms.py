@@ -216,7 +216,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_player_update_preserves_pointer_word_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_2D31(A0, A1: Word);")
+                    if decl == "procedure Proc4_2D31(A0: Byte);")
         self.assertIn("DATEN.Proc2_254D(Byte(A0));", body)
         self.assertIn("KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));", body)
 

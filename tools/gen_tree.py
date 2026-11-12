@@ -3233,16 +3233,7 @@ begin
 end;""",
             'hand-written: the record serialiser (256 instructions, FAR retf 8 = var file A0@bp+0xa then var TState4 A1@bp+6, round 712 decode; 9:0x2bae/9:0x2a19 call the pair with a local file and the far pointer read from 0x6532): BlockRead of twenty-one fields - +0x408(4), nine Words at +0x1b8..+0x1c6, +0x1c8(4), six Bytes at +0x1cc..+0x1d1, +0x1d2(4), +0x1d6(2), +0x1d8(2), +0x1da(1), +0x51b(1) = 40 bytes - each block pushing the file, the field address (les di,[bp+6] then add di,imm16), the byte count and the omitted RecNum the compiler lowers to a nil far pointer, then lcall off 0xcb7 (21 sites, none with a fixup: this rebuild writes FFFF where the file holds the segment word)',
         ),
-        (
-            'procedure Proc4_2D31(A0, A1: Word);',
-            """procedure Proc4_2D31(A0, A1: Word);
-begin
-  DATEN.Proc2_254D(Byte(A0));
-  { shortcut: compass has two Word formals; replace this pair when its Pointer declaration is restored. }
-  KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));
-end;""",
-            'shape only: 11 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
-        ),
+        ('procedure Proc4_2D31(A0: Byte);', 'procedure Proc4_2D31(A0: Byte);\nbegin\n  DATEN.Proc2_254D(Byte(A0));\n  { shortcut: compass has two Word formals; replace this pair when its Pointer declaration is restored. }\n  KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));\nend;', 'near; hand-written: compiler-nested direction helper with Byte argument and hidden BP Word; 33B vs native27, thirteen vs eleven instructions, F1 .9166667; only accounted Word-argument extension and repeated compass-pointer load remain; no raw match claimed'),
         ('procedure Proc4_2D4C(A0, A1: Integer);', 'procedure Proc4_2D4C(A0, A1: Integer);\ntype\n  PState2D4C = ^TState4;\nbegin\n  if Self.UnrecoveredState[$24F] = 0 then\n  begin\n    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n    Proc4_07DC(A0, A1, PState2D4C(Self)^);\n    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n    Proc4_05A7(@PState2D4C(Self)^);\n  end;\nend;', 'near; hand-written: nested keyboard movement helper uses compiler static BP link and captured actual Self; removes explicit SS-frame cache; isolated native94B, 33/33 shapes, 68/94 raw bytes, DS/call operands only; no raw match claimed'),
         (
             'procedure Proc4_2DAA(A0, A1: Word);',
@@ -20362,7 +20353,10 @@ end;""",
 
 # Nested procedures retain the native compiler-supplied BP argument.
 _NESTED_FREE_DECLARATIONS: dict[tuple[str, str], tuple[str, ...]] = {
-    ("THauptschirm", "FormKeyDown"): ("procedure Proc4_2D4C(A0, A1: Integer);",),
+    ("THauptschirm", "FormKeyDown"): (
+        'procedure Proc4_2D31(A0: Byte);',
+        'procedure Proc4_2D4C(A0, A1: Integer);',
+    ),
 }
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {

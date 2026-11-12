@@ -1959,3 +1959,25 @@ helper is emitted exactly once inside its parent and keeps the actual
 receiver. Locked full build/NE comparison and 51 recovered-form checks
 pass before commit. No raw verdict or live keyboard interaction claimed.
 Next migrate the other two existing keyboard helpers, then their parent.
+
+## 2026-11-13 - DATWIN 4:2D31 nested direction helper
+
+Moved the existing direction wrapper into the keyboard handler. Its Byte
+value and compiler-supplied BP Word retain native near ret4; the old second
+visible Word was only the emulated static link. Keep the existing actual
+DATEN/KOMPASS bindings and explicit header-adaptation shortcut. No new
+callee, storage or source definition is introduced.
+
+Nested probe `.scratch/2d31-nested/PROGRAM.DPR`: 33B/13 instructions vs
+native27B/11, F1 .9166667, unchanged from the prior best body. The six-byte
+gap is exactly XOR AH,AH for DATEN's current Word argument and the second
+LES needed by KOMPASS's two-Word receiver header. Removing only those two
+accounted instructions leaves every non-address operand identical to the
+native body. Receipt: `.scratch/2d31-nested-identity.json`; audit:
+`.scratch/nested-key-measure.py`. The logical Byte parameter also avoids
+unnecessary widening in its future keyboard caller.
+
+Locked full build/NE comparison and 51 recovered-form checks pass before
+commit. No raw match or live rotation claimed. Restore the canonical
+external Byte/Pointer declarations at integration to remove the gap;
+the keyboard parent remains unfinished in this commit.

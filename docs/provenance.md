@@ -422,3 +422,7 @@ Recovered HauptbildMouseDown's actual modifier branches, dispatch providers, com
 ## 2026-11-13 - keyboard movement static link
 
 Replaced Proc4_2D4C's explicit SS-frame workaround with a compiler-nested procedure and captured actual Self. The generator retains one source/metadata owner and emits the helper once under the keyboard method. Probe improves 109B/38 instructions to native94B/33, with 68/94 raw bytes and DS/call operands only. Locked build and 51 recovered-form checks pass; the parent keyboard body and live interaction remain unfinished.
+
+## 2026-11-13 - keyboard direction static link
+
+Nested Proc4_2D31 with its Byte argument and implicit BP Word, retaining one generator/metadata owner and actual callees. Best body remains33B vs native27, F1 .9166667; the two accounted external-header adaptations explain all remaining non-address differences. Locked build and 51 recovered-form checks pass. External header convergence and the parent keyboard body remain unfinished.
