@@ -1275,3 +1275,30 @@ Independent byte_match reports87/89 agreeing shapes, F1 .98, because
 the two calls to native address2 have differently formatted relocated
 targets; the stricter coupled-target checks resolve those explicitly.
 No raw linked match or managed verdict is claimed.
+
+## 2026-11-13: completion predicate at 1:0297
+
+Recovered eight native mode conditions: year2056; signed balance at
+least50,000,000; GELD1345 total at least120,000; seven nonzero completion
+bytes with byte$80 still zero; the0134/00A2 totals at least4,000;
+GELD total at least12,000 with weighted mean above70; and signed year
+at least2001 or balance at least1,000,000. The reviewed GELD1345 body
+returns LongInt with a Byte and var-record argument (six-byte cleanup).
+Canonical declarations and existing globals supply every call/view.
+Out-of-range modes retain native undefined-result behavior.
+
+Native executable extent is388 bytes ending at$041B. The catalog's
+following16 bytes are042B's jump table, proven by all eight words
+pointing inside042B and that body's CS dispatch operand. No inventory
+or managed extent was changed. The preceding16-byte table at$0287
+belongs to this predicate, as established when recovering01D2.
+
+Complete388-byte probes agree outside thirteen DS operands and six
+direct far-call operands after explicit near-target and CS-table rebases.
+The three near targets bind complete verified146/158/181-byte providers;
+all their DS operands and all four predicate cells are independently
+anchored to G6F24. Every prefix-table word retains its native relative
+arm target, and every threshold/comparison remains literal. Independent
+byte_match reports142/142 shapes, F1 1.00, zero raw occurrences.
+Fresh applied-source and interface tests pass in both contexts; whole
+build succeeds with expected NE inequality. No raw match is claimed.

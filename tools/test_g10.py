@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
+        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x264D, 0x271B, 0x2D4C, 0x2DF8),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -48,6 +48,89 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_completion_predicate_preserves_tables_thresholds_and_near_providers(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'function Proc1_0297: Boolean;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        offsets = {0xA2:146,0x134:158,0x1D2:181}
+        helpers = [body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                   if re.search(r'Proc1_([0-9A-F]{4})',decl)
+                   and int(re.search(r'Proc1_([0-9A-F]{4})',decl)[1],16) in offsets]
+        self.assertEqual(len(helpers), 3)
+        source = ROOT / '.scratch/g10-completion-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCur6=packed record Pad:array[0..5]of Byte;W6:Word;end;PCur6=^TCur6;\n TRec1345=packed record Pad1:array[0..$24A]of Byte;Ptr24B:PChar;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction Proc1_0C6E(A0:Byte):LongInt;\nfunction Proc6_03AC(P:PCur6):Word;\nfunction Proc14_1345(A0:Byte;var A1:TRec1345):LongInt;\nimplementation\n type TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar Pair006E:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;\n G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;\n Gap4C9A:array[0..$879]of Byte;G5514:PGrid22;\n Gap5518:array[0..$10BD]of Byte;G65D6:Pointer;\n Gap65DA:array[0..$929]of Byte;G6F04:PAny1;\n W6F08,W6F0A,W6F0C,W6F0E,W6F10,W6F12,W6F14,W6F16:Word;\n Gap6F18:array[0..11]of Byte;G6F24:Pointer;Anchor:Word;\nfunction Proc1_0C6E(A0:Byte):LongInt;begin Proc1_0C6E:=0;end;\nfunction Proc6_03AC(P:PCur6):Word;begin Proc6_03AC:=P^.W6;end;\nfunction Proc14_1345(A0:Byte;var A1:TRec1345):LongInt;begin Proc14_1345:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
+                          body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
+                          'begin B:=Proc1_0297;Anchor:=Ofs(G6F24);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-completion-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        helper_fields = {0xA2:(0x4C8E,0x4C90,0x4C96,0x4C98,0x5514,0x6F14,0x6F16),
+                         0x134:(0x4C8A,0x4C8C,0x4C96,0x4C98,0x5514,0x6F10,0x6F12),
+                         0x1D2:(0x4C7E,0x4C80,0x6F0C,0x6F0E)}
+        # The catalog tail is the next procedure's table, not executable0297.
+        tail = native.segments[1].data[0x41B:0x42B]
+        self.assertEqual(len(tail),16)
+        self.assertTrue(all(0x42B <= int.from_bytes(tail[i:i+2],'little') < 0x512
+                            for i in range(0,16,2)))
+        checked = 0
+        for probe in probes:
+            built = decompile.Image(probe)
+            targets = {}
+            for offset, size in offsets.items():
+                matches = self.body_matches(native, built, 1, offset, size)
+                self.assertEqual(len(matches),1)
+                targets[offset] = matches[0]
+            segments = {value[0] for value in targets.values()}
+            self.assertEqual(len(segments),1)
+            segment = built.segments[segments.pop()]
+            for function in decompile.discover(segment):
+                if function.size != 388:
+                    continue
+                entry = function.offset
+                run = min((f for f in decompile.discover(segment) if f.offset > entry),
+                          key=lambda f:f.offset)
+                writes = [i for i in decompile.procedure_body(segment,run)
+                          if i.mnemonic == 'mov' and i.op_str.startswith('ax, 0x')]
+                self.assertEqual(len(writes),1)
+                anchor = writes[0].operands[-1].imm
+                for offset, size in offsets.items():
+                    original = native.segments[1].data[offset:offset+size]
+                    actual_entry = targets[offset][1]
+                    actual = segment.data[actual_entry:actual_entry+size]
+                    seen = set()
+                    for left,right in zip(decompile.engine().disasm(original,0),
+                                          decompile.engine().disasm(actual,0)):
+                        if left.disp in helper_fields[offset]:
+                            self.assertEqual(left.disp-0x6F24,right.disp-anchor)
+                            seen.add(left.disp)
+                    self.assertEqual(seen,set(helper_fields[offset]))
+                reference = bytearray(native.segments[1].data[0x297:0x41B])
+                calls = 0
+                for ins in decompile.engine().disasm(bytes(reference),0):
+                    if ins.mnemonic == 'call':
+                        target = (0x297+ins.operands[0].imm)&0xFFFF
+                        self.assertIn(target, offsets)
+                        delta = targets[target][1] - entry - ins.address - ins.size
+                        reference[ins.address+ins.imm_offset:ins.address+ins.imm_offset+ins.imm_size] = delta.to_bytes(2,'little',signed=True)
+                        calls += 1
+                    if ins.mnemonic == 'jmp' and 'cs:' in ins.op_str:
+                        self.assertEqual(ins.disp,0x287)
+                        reference[ins.address+ins.disp_offset:ins.address+ins.disp_offset+ins.disp_size] = (entry-16).to_bytes(2,'little')
+                self.assertEqual(calls,3)
+                table = native.segments[1].data[0x287:0x297]
+                expected = b''.join((int.from_bytes(table[i:i+2],'little')-0x297+entry).to_bytes(2,'little')
+                                    for i in range(0,16,2))
+                self.assertEqual(segment.data[entry-16:entry], expected)
+                adapted = copy(native)
+                adapted.segments = list(native.segments)
+                adapted.segments[1] = copy(native.segments[1])
+                adapted.segments[1].data = (native.segments[1].data[:0x297] + reference +
+                                            native.segments[1].data[0x41B:])
+                self.assert_anchor_fields(adapted,[probe],0x297,388,
+                                          (0x6E,0x65D6,0x6F04,0x6F24),0x6F24)
+                checked += 1
+        self.assertGreaterEqual(checked,1)
 
     def test_cancellation_predicate_preserves_dispatch_table_and_callees(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

@@ -168,8 +168,38 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010297 }
-procedure Proc1_0297;
+function Proc1_0297: Boolean;
+type
+  TState1 = packed record
+    Pad: array[0..$7F]of Byte;
+    Flags: array[0..7]of Byte;
+  end;
+  PState1 = ^TState1;
+  PRecord1 = ^TRec1345;
+var
+  B: Boolean;
+  State: PState1 absolute G6F24;
 begin
+  case ShortInt(DataVal.Pair006E[0]) of
+    0: B := Proc6_03AC(@PCur6(G65D6)^) = 2056;
+    1: B := Proc1_0C6E(1) >= 50000000;
+    2: B := Proc14_1345(1, PRecord1(@G6F04^)^) >= 120000;
+    3: B := (State^.Flags[0] = 0)
+         and (State^.Flags[1] <> 0)
+         and (State^.Flags[2] <> 0)
+         and (State^.Flags[3] <> 0)
+         and (State^.Flags[4] <> 0)
+         and (State^.Flags[5] <> 0)
+         and (State^.Flags[6] <> 0)
+         and (State^.Flags[7] <> 0);
+    4: B := Proc1_0134(1) >= 4000;
+    5: B := Proc1_00A2(1) >= 4000;
+    6: B := (Proc14_1345(1, PRecord1(@G6F04^)^) >= 12000)
+         and (Proc1_01D2 > 70);
+    7: B := (Integer(Proc6_03AC(@PCur6(G65D6)^)) >= 2001)
+         or (Proc1_0C6E(1) >= 1000000);
+  end;
+  Proc1_0297 := B;
 end;
 {$F+}
 
