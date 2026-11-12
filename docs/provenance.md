@@ -242,3 +242,7 @@ Recovered UeberschriftbildMouseMove with signed 16-bit differences promoted afte
 ## 2026-11-12 - four-buffer release and storage owners
 
 Recovered Proc4_3F02's four exact-size releases. Code-wide references and allocation writes establish the two missing four-byte pointer cells; DATWIN now owns each once, with CLI-managed data rows. A scratch extent-only expansion confirms they are beyond initialized DGROUP; no loader edit or data bytes were copied. Probe: 20/20 shapes, 37/69 raw bytes, four complete FreeMem callees raw-identical. Locked build and 44 recovered-form tests pass. The prior 157-test checkpoint reproduces only the eight known failures; raw-link placement and buffer lifecycle remain unverified.
+
+## 2026-11-12 - text buffer allocation and selection
+
+Recovered Proc4_3EA6's four allocation writes, near loader call and sixth-row Pascal-string assignment. Native helper bytes disprove a fixed-byte Move interpretation. A typed 24-row table removes the measured PChar arithmetic gap: 30/30 shapes, 50/92 raw bytes, only address operands differ. Four GetMem callees and the 36-byte string helper match raw. Locked build and 45 recovered-form tests pass; the near loader and live file behavior remain to be recovered.

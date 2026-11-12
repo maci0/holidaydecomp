@@ -101,6 +101,16 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(owners.count("P7376: Pointer;"), 1)
         self.assertEqual(owners.count("P737A: Pointer;"), 1)
 
+    def test_buffer_initialization_selects_sixth_pascal_string(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_3EA6;")
+        self.assertIn("GetMem(P7376, $4C8);", body)
+        self.assertIn("GetMem(P737A, $43D);", body)
+        self.assertIn("TTextTable3EA6 = array[0..23] of TText3EA6;", body)
+        self.assertIn("PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];", body)
+        self.assertLess(body.index("Proc4_3DC4;"), body.index("PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :="))
+        self.assertNotIn("Move(", body)
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

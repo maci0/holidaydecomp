@@ -816,3 +816,32 @@ At prior revision 3beea39, `make check` runs 157 tests and reproduces
 exactly the known eight failures (seven clean-baseline native cases and
 frozen status freshness), with one skip. Receipt
 `.scratch/g03-check-27.log`. No additional failure appears.
+
+## 2026-11-12: text buffer allocation and selection
+
+**Reproduced candidate:** `DATWIN.Proc4_3EA6`, native `4:0x3EA6`,
+92 bytes; reference/profile as above. Allocates $1800/$100/$4C8/$43D
+bytes into cells $734E/$7352/$7376/$737A in order, calls near 3DC4,
+then assigns table row 5 (offset $500) to the separate 256-byte string.
+The 24-row, 256-byte table view is supported by both its complete
+allocation extent and the text loader's row loop; no storage is copied.
+
+Read the complete final helper 33:15E7 (36B). It reads the source Pascal
+length byte, caps it by the destination's capacity, then copies that
+many characters: this is string assignment, not a fixed 255-byte Move.
+An initial PChar arithmetic spelling is behaviorally equivalent but
+98B/33 instructions/F1 0.888889. The typed table subscript produces the
+native LES/add-$500 address sequence: 92B, 30/30 shapes, F1 1.00,
+50/92 raw bytes, only DS and direct-call/near-call operands differ.
+All four complete 26B GetMem bodies and the complete 36B string helper
+are raw-identical to native. The 226B near loader body has also been
+read; its source remains a stub in this commit.
+
+Probe command: `uv run --frozen rebrew build delphi
+.scratch/3ea6/PROGRAM.DPR --output .scratch/3ea6/PROGRAM.EXE
+--map .scratch/3ea6/PROGRAM.MAP --work-dir .scratch/3ea6/dcc-work
+--dcc-args='-$S-'`. Locked full build and 45 recovered-form tests pass.
+Receipts: `.scratch/3ea6-identity.json`,
+`.scratch/3ea6-table-probe.log`, `.scratch/3ea6-build.log`.
+No stored verdict, raw-link placement or live loading agreement claimed.
+Next: recover the text loader's standard file operations and loops.

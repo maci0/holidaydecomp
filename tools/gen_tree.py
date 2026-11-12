@@ -3507,7 +3507,20 @@ end;""",
         (
             'procedure Proc4_3EA6;',
             """procedure Proc4_3EA6;
+type
+  PPointer3EA6 = ^Pointer;
+  TText3EA6 = string;
+  PText3EA6 = ^TText3EA6;
+  TTextTable3EA6 = array[0..23] of TText3EA6;
+  PTextTable3EA6 = ^TTextTable3EA6;
 begin
+  GetMem(PPointer3EA6(@MAP.Pad734E[0])^, $1800);
+  GetMem(PPointer3EA6(@MAP.Pad734E[4])^, $100);
+  GetMem(P7376, $4C8);
+  GetMem(P737A, $43D);
+  Proc4_3DC4;
+  PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :=
+    PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];
 end;""",
             'shape only: 30 instructions, 6 call(s), absolute address means it is not expressible',
         ),
