@@ -1046,10 +1046,858 @@ begin
 end;
 
 {$F-}
-{ ADDRESS: MAIN 0x00011bf7 }
-procedure Proc1_1BF7(A0: Word);
+{ ADDRESS: MAIN 0x000109c8 }
+procedure Proc1_09C8(P: PBoard1);
+var
+  I: Byte;
+  J: ShortInt;
 begin
+  with P^ do
+  begin
+    for J := 0 to 2 do
+    begin
+      Rows[J].Pair := 0;
+      for I := 0 to 9 do
+        Rows[J].Cells[I] := 0;
+    end;
+    for J := 3 to 9 do
+      Tail[J] := 0;
+  end;
 end;
+{$F+}
+
+{$F-}
+{ ADDRESS: MAIN 0x00011bf7 }
+procedure Proc1_1BF7(A0:Word);
+type
+  PState1=^TState1;PNodeA1=^TNodeA1;PNodeB1=^TNodeB1;
+  PRefA1=^TRefA1;PRefB1=^TRefB1;
+  TBoardView1=packed record
+    case Boolean of False:(Full:TBoard1);True:(Row:TRow1);
+  end;
+  TState1=packed record
+    S00:Byte;Pad1:array[0..1]of Byte;S03,S04:Byte;
+    S05:array[0..9]of Byte;S0F:Byte;S10:array[0..9]of Byte;
+    S1A,S1E:LongInt;Boards:array[0..3]of TBoardView1;
+    S352,S354,S356:Word;S358:PRefA1;S35C:PRefB1;Next:PState1;
+  end;
+  TNodeA1=packed record
+    N00,N01,N02:Byte;NX,NY:Integer;N07:Byte;Next:PNodeA1;
+    N0C:LongInt;N10:Integer;N12:LongInt;N16:Byte;
+  end;
+  TNodeB1=packed record
+    N00,N01,N02:Byte;NX,NY:Integer;N07:Byte;Next:PNodeB1;
+    N0C,N10:LongInt;N14,N15:Byte;N16:LongInt;N1A:Byte;
+  end;
+  TRefA1=packed record Data:PNodeA1;Next:PRefA1;end;
+  TRefB1=packed record Data:PNodeB1;Next:PRefB1;end;
+  TGlobals1=packed record
+    Pad0:array[0..$C4F]of Byte;Rows:array[0..11,0..7]of LongInt;
+    Pad4C6A:array[0..19]of Byte;CurrentState:PState1;
+    RefA:PRefA1;RefB:PRefB1;CurrentA:PNodeA1;CurrentB:PNodeB1;
+    Pad4C92:array[0..3]of Byte;Temp:LongInt;Pad4C9A:array[0..3]of Byte;
+    Remainder:LongInt;Pad4CA2:array[0..3]of Byte;Group:Byte;Pad4CA7:Byte;
+    I,J,K:Integer;Choice:ShortInt;Pad4CAF:Byte;
+    CB0:array[0..2,0..9]of LongInt;Tail:array[3..9]of LongInt;
+    CountA:Integer;Changed:Boolean;Pad4D47:Byte;AccA,AccB:LongInt;
+  end;
+  TInit1=packed record
+    Pad0:array[0..$17]of Byte;Blocked1,Blocked2:set of Byte;
+    Pad1458:array[0..$20]of Byte;Owners:Byte;
+  end;
+  TCategories1=packed record Pad0:array[0..$76]of Byte;Values:array[0..0]of Byte;end;
+  TFinancial1=packed record Pad0:array[0..3]of Byte;Fixed:LongInt;
+    Pad64FE:array[0..15]of Byte;Wear:array[0..3]of Byte;end;
+  TPlayerStats1=packed record
+    Counts:array[1..8]of Byte;Averages:array[1..8]of LongInt;
+    Smoothed:array[1..8]of Byte;Rates:array[1..8]of Byte;
+    Pad38:array[0..7]of Byte;CountA,CountB:array[1..8]of LongInt;
+    Issued:array[1..8]of Byte;
+  end;
+  PPlayerStats1=^TPlayerStats1;
+  TPolicy1=packed record Pad0:array[0..$CD]of Byte;Board:TBoardView1;V19A:Byte;end;
+  PPolicy1=^TPolicy1;
+  TCoeff1=packed record V0,V4,V8,VC:LongInt;end;
+  TCoeffs1=array[0..0]of TCoeff1;PCoeffs1=^TCoeffs1;
+  TKind1=packed record Pad0:array[0..5]of Byte;V6,V8:Integer;Category:Word;
+    PadC:array[0..7]of Byte;end;
+  TKinds1=array[0..0]of TKind1;PKinds1=^TKinds1;
+  TDesc1=packed record Pad0:array[0..5]of Byte;Width,Height:Integer;
+    PadA:array[0..5]of Byte;end;
+  TDescs1=array[0..0]of TDesc1;PDescs1=^TDescs1;
+  TViewport1=packed record Value:Byte;end;PViewport1=^TViewport1;
+  TNotice1=packed record Status:LongInt;Pad4:array[0..47]of Byte;end;
+  TNotices1=array[0..18]of TNotice1;PNotices1=^TNotices1;
+  TPolicyRoot1=packed record Pad0:array[0..1]of Byte;Value:Pointer;end;
+{$F+}
+  TRead1=function(Owner:Byte):LongInt;
+  TWrite1=procedure(Amount:LongInt;Owner:Byte);
+  TClass1=function(Kind:Byte):ShortInt;
+  TAdjust1=function(Amount:LongInt;Kind:Byte):LongInt;
+{$F-}
+  TReadView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TRead1);end;
+  TWriteView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TWrite1);end;
+  TClassView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TClass1);end;
+  TAdjustView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TAdjust1);end;
+const
+  Balance:TReadView1=(Address:@SEG15.Proc15_05A0);
+  Reserve:TReadView1=(Address:@SEG15.Proc15_014C);
+  WriteReserve:TWriteView1=(Address:@SEG15.Proc15_0172);
+  Apply:TWriteView1=(Address:@SEG15.Proc15_01E7);
+  ClassCode:TClassView1=(Address:@DATEN.Proc2_2493);
+  Adjust:TAdjustView1=(Address:@DATEN.Proc2_1AE2);
+var
+  G:TGlobals1 absolute MapShift22;
+  Init:TInit1 absolute DataVal.Data1400;
+  Categories:TCategories1 absolute DataVal.PadData1200_00CA;
+  Financial:TFinancial1 absolute Pad64F6;
+  RootState:PState1 absolute W6F0C;
+  RootA:PNodeA1 absolute W6F10;RootB:PNodeB1 absolute W6F14;
+  PolicyRoot:TPolicyRoot1 absolute Pad1786;
+  Notices:Pointer absolute Pad6536;
+begin
+  case A0 of
+    2:begin
+      for G.I:=1 to Init.Owners do
+      begin
+        G.Rows[0,G.I]:=0;
+        G.Rows[1,G.I]:=0;
+        G.Rows[2,G.I]:=0;
+        G.Rows[3,G.I]:=0;
+        G.Rows[4,G.I]:=0;
+        G.Rows[5,G.I]:=0;
+        G.Rows[6,G.I]:=0;
+        G.Rows[7,G.I]:=0;
+        G.Rows[8,G.I]:=0;
+        G.Rows[9,G.I]:=0;
+        G.Rows[10,G.I]:=0;
+        G.Rows[11,G.I]:=0;
+      end;
+    end;
+    4:begin
+      G.Rows[8,1]:=Proc1_05D9(1);
+      G.Rows[9,1]:=-Proc1_062C;
+      G.Rows[10,1]:=Balance.Invoke(1);
+      for G.I:=2 to Init.Owners do G.Rows[10,G.I]:=Balance.Invoke(Byte(G.I)) div 6;
+      G.Rows[9,1]:=G.Rows[9,1]-Financial.Fixed;
+      for G.I:=1 to Init.Owners do
+      begin
+        G.Temp:=-G.Rows[10,G.I]+G.Rows[9,G.I]-G.Rows[8,G.I];
+        G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
+        Apply.Invoke(G.Temp,Byte(G.I));
+      end;
+      GELD.Proc14_1419($68,-G.Rows[8,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_1419($69,-G.Rows[10,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_1419($6A,G.Rows[9,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_2617(GELD.PFar14L(G6F04)^);
+    end;
+    6:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          Boards[0].Full.Head:=0;
+          for G.I:=0 to 9 do Boards[0].Full.Mid[G.I]:=0;
+          G.RefA:=S358;
+          while G.RefA<>nil do
+          begin
+            with G.RefA^.Data^ do
+              Boards[0].Full.Mid[Proc1_097F(N12)]:=Boards[0].Full.Mid[Proc1_097F(N12)]+PKinds1(G7372)^[N00].V6;
+            G.RefA:=G.RefA^.Next;
+          end;
+          for G.I:=0 to 9 do Boards[0].Full.Head:=Boards[0].Full.Head+Boards[0].Full.Mid[G.I];
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    8:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do Proc1_0F37(G.CurrentState);
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    10:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do begin S1A:=0;S1E:=0;end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    12:begin
+      G.CurrentA:=RootA;
+      while G.CurrentA<>nil do
+      begin
+        with G.CurrentA^ do
+          N01:=Proc1_0DE9(Proc1_0DE9(Proc1_0DE9(PKinds1(G7372)^[N00].V8,
+            Proc1_0D10(LongInt(N07),0),0),Proc1_0D10(LongInt(N02),1),1),
+            Proc1_0D10(LongInt(Proc6_180D(NX,NY)),2),2);
+        G.CurrentA:=G.CurrentA^.Next;
+      end;
+    end;
+    14:begin
+      G.CurrentA:=RootA;
+      while G.CurrentA<>nil do
+      begin
+        with G.CurrentA^ do N16:=Proc1_0863(N12,N01);
+        G.CurrentA:=G.CurrentA^.Next;
+      end;
+    end;
+    16:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          G.RefA:=S358;
+          while G.RefA<>nil do
+          begin
+            with G.RefA^.Data^ do
+            begin
+              G.AccA:=Proc1_0DE9(
+      Proc1_0DE9(
+      Proc1_0DE9(
+      Proc1_0DE9(Proc1_0DE9(50,LongInt(S04),3),LongInt(S05[Proc1_097F(N12)]),4),
+       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),5),5),
+       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),6),6),
+       Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),7),7);
+              G.AccB:=Proc1_0DE9(Proc1_0DE9(LongInt(Byte(DataVal.G004C)),G.AccA,9),LongInt(N16),8);
+              N0C:=Proc6_0F53(PKinds1(G7372)^[N00].V6,
+                (PKinds1(G7372)^[N00].V6*G.AccB+50) div 100);
+            end;
+            G.RefA:=G.RefA^.Next;
+          end;
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    18:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+        G.RefA:=S358;
+        while G.RefA<>nil do
+        begin
+          with G.RefA^.Data^ do G.CurrentState^.S1A:=G.CurrentState^.S1A+N0C;
+          G.RefA:=G.RefA^.Next;
+        end;
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    20:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do S1E:=Proc6_0F53(Boards[0].Full.Tail[6],S1A);
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    22:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          G.RefA:=S358;
+          G.Remainder:=0;
+          while G.RefA<>nil do
+          begin
+            with G.RefA^.Data^ do
+              if S1E<S1A then
+              begin
+                if S1A>0 then
+                begin
+                  G.Temp:=N0C*G.CurrentState^.S1E;
+                  G.Remainder:=G.Remainder+G.Temp mod G.CurrentState^.S1A;
+                  N10:=G.Temp div G.CurrentState^.S1A;
+                  if G.Remainder>=G.CurrentState^.S1A then
+                  begin
+                    Inc(N10);
+                    G.Remainder:=G.Remainder-G.CurrentState^.S1A;
+                  end;
+                  N10:=Proc6_0F53(N10,PKinds1(G7372)^[N00].V6);
+                end
+                else N10:=0;
+              end
+              else N10:=N0C;
+            G.RefA:=G.RefA^.Next;
+          end;
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    24:begin
+      G.CurrentA:=RootA;
+      while G.CurrentA<>nil do
+      begin
+        with G.CurrentA^ do if G5514^[NX,NY]=1 then;
+        G.CurrentA:=G.CurrentA^.Next;
+      end;
+    end;
+    26:begin
+      G.CurrentA:=RootA;
+      while G.CurrentA<>nil do
+      begin
+        with G.CurrentA^ do
+          if PKinds1(G7372)^[N00].Category=0 then
+            G.Rows[0,G5514^[NX,NY]]:=G.Rows[0,G5514^[NX,NY]]+LongInt(N10)*N12
+          else G.Rows[1,G5514^[NX,NY]]:=G.Rows[1,G5514^[NX,NY]]+LongInt(N10)*N12;
+        G.CurrentA:=G.CurrentA^.Next;
+      end;
+    end;
+    28:begin
+      G.CurrentA:=RootA;
+      while G.CurrentA<>nil do
+      begin
+        with G.CurrentA^ do
+          if PKinds1(G7372)^[N00].Category=0 then
+            G.Rows[4,G5514^[NX,NY]]:=G.Rows[4,G5514^[NX,NY]]+PCoeffs1(G736E)^[N00].V4
+          else G.Rows[5,G5514^[NX,NY]]:=G.Rows[5,G5514^[NX,NY]]+PCoeffs1(G736E)^[N00].V4;
+        G.CurrentA:=G.CurrentA^.Next;
+      end;
+    end;
+    29:begin
+      MENU.Proc16_0123;
+    end;
+    30:begin
+      G.CurrentA:=RootA;
+      while G.CurrentA<>nil do
+      begin
+        with G.CurrentA^ do
+        begin
+          G.CountA:=(N10*100) div PKinds1(G7372)^[N00].V6;
+          if G.CountA div 10<>Integer(G5518^[NX,NY]) div 10 then G.Changed:=True
+          else G.Changed:=False;
+          for G.J:=NX to PDescs1(Sel10Board)^[N00].Width+NX-1 do
+            for G.K:=NY to PDescs1(Sel10Board)^[N00].Height+NY-1 do
+              G5518^[G.J,G.K]:=G.CountA;
+          if G.Changed then
+          begin
+            UEBERMAP.Proc23_1534(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+              PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
+            if DataVal.Pair0058[1]<>0 then
+              DARSTELL.Proc10_264D(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+                PDescs1(Sel10Board)^[N00].Height+NY-1);
+          end;
+        end;
+        G.CurrentA:=G.CurrentA^.Next;
+      end;
+    end;
+    32:begin
+      for G.I:=1 to Init.Owners do
+      begin
+        G.Temp:=G.Rows[0,G.I]-G.Rows[4,G.I]+G.Rows[1,G.I]-G.Rows[5,G.I];
+        G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
+        Apply.Invoke(G.Temp,Byte(G.I));
+      end;
+      GELD.Proc14_1419($5F,G.Rows[0,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_1419($63,-G.Rows[4,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_1419($60,G.Rows[1,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_1419($64,-G.Rows[5,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_2617(GELD.PFar14L(G6F04)^);
+    end;
+    34:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          for G.I:=0 to 9 do Boards[1].Full.Mid[G.I]:=0;
+          G.RefA:=S358;
+          while G.RefA<>nil do
+          begin
+            with G.RefA^.Data^ do
+            begin
+              G.Group:=Proc1_097F(N12);
+              G.CurrentState^.Boards[1].Full.Mid[G.Group]:=G.CurrentState^.Boards[1].Full.Mid[G.Group]+N10;
+            end;
+            G.RefA:=G.RefA^.Next;
+          end;
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    36:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^.Boards[1].Row do
+        begin
+          Pair:=0;
+          for G.I:=0 to 9 do Pair:=Pair+Cells[G.I];
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    38:begin
+      with PPolicy1(PolicyRoot.Value)^.Board.Row do
+      begin
+        Pair:=0;
+        for G.I:=0 to 9 do Cells[G.I]:=0;
+      end;
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          PPolicy1(PolicyRoot.Value)^.Board.Full.Head:=PPolicy1(PolicyRoot.Value)^.Board.Full.Head+
+        Boards[1].Full.Head;
+          for G.I:=0 to 9 do
+            PPolicy1(PolicyRoot.Value)^.Board.Full.Mid[G.I]:=
+        PPolicy1(PolicyRoot.Value)^.Board.Full.Mid[G.I]+Boards[1].Full.Mid[G.I];
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    40:begin
+      for G.I:=1 to 8 do WriteReserve.Invoke(0,Byte(G.I));
+      G.CurrentA:=RootA;
+      while G.CurrentA<>nil do
+      begin
+        with G.CurrentA^ do
+          WriteReserve.Invoke(N10+Reserve.Invoke(G5514^[NX,NY]),G5514^[NX,NY]);
+        G.CurrentA:=G.CurrentA^.Next;
+      end;
+    end;
+    50:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do Boards[2].Row:=Boards[1].Row;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    52:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        SEG15.Proc15_0780(@G.CurrentState^.Boards[2]);
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    54:begin
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        with G.CurrentB^ do
+          N01:=Proc1_0DE9(Proc1_0DE9(Proc1_0DE9(PKinds1(G7372)^[N00].V8,
+            Proc1_0D10(LongInt(N07),10),10),Proc1_0D10(LongInt(N02),11),11),
+            Proc1_0D10(LongInt(Proc6_180D(NX,NY)),12),12);
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+    end;
+    56:begin
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        with G.CurrentB^ do
+        begin
+          N1A:=Proc1_0776((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),N01,ClassCode.Invoke(N00));
+          N14:=Proc1_0907((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),ClassCode.Invoke(N00));
+        end;
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+    end;
+    57:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          Proc1_09C8(@Boards[0]);
+          G.RefB:=S35C;
+          while G.RefB<>nil do
+          begin
+            with G.RefB^.Data^ do
+              if Categories.Values[PKinds1(G7372)^[N00].Category]=1 then
+                Boards[0].Full.Rows[ClassCode.Invoke(N00)].Cells[N14]:=
+                  Boards[0].Full.Rows[ClassCode.Invoke(N00)].Cells[N14]+PKinds1(G7372)^[N00].V6
+              else if Categories.Values[PKinds1(G7372)^[N00].Category]=2 then
+                Boards[0].Full.Tail[ClassCode.Invoke(N00)]:=
+                  Boards[0].Full.Tail[ClassCode.Invoke(N00)]+PKinds1(G7372)^[N00].V6;
+            G.RefB:=G.RefB^.Next;
+          end;
+          for G.Choice:=0 to 2 do
+            for G.I:=0 to 9 do
+              Boards[0].Full.Rows[G.Choice].Pair:=Boards[0].Full.Rows[G.Choice].Pair+
+                Boards[0].Full.Rows[G.Choice].Cells[G.I];
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    58:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          G.RefB:=S35C;
+          while G.RefB<>nil do
+          begin
+            with G.RefB^.Data^ do
+            begin
+              if Categories.Values[PKinds1(G7372)^[N00].Category]=1 then G.AccA:=Proc1_0DE9(
+      Proc1_0DE9(
+      Proc1_0DE9(
+      Proc1_0DE9(
+      Proc1_0DE9(50,Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Head,
+        Boards[0].Full.Rows[ClassCode.Invoke(N00)].Pair)),13),13),
+       Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Mid[N14],
+        Boards[0].Full.Rows[ClassCode.Invoke(N00)].Cells[N14])),14),14),
+       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),15),15),
+       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),16),16),
+       Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),17),17)
+              else G.AccA:=Proc1_0DE9(
+      Proc1_0DE9(
+      Proc1_0DE9(
+      Proc1_0DE9(50,Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Head,
+        Boards[0].Full.Tail[ClassCode.Invoke(N00)])),18),18),
+       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),19),19),
+       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),20),20),
+       Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
+              G.AccB:=Proc1_0DE9(Proc1_0DE9(LongInt(Byte(DataVal.G004C)),LongInt(N1A),22),G.AccA,23);
+              N10:=Proc6_0F53(PKinds1(G7372)^[N00].V6,
+                (PKinds1(G7372)^[N00].V6*G.AccB+50) div 100);
+            end;
+            G.RefB:=G.RefB^.Next;
+          end;
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    60:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          Proc1_09C8(@Boards[2]);
+          Proc1_09C8(@Boards[3]);
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    62:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          G.RefB:=S35C;
+          while G.RefB<>nil do
+          begin
+            with G.RefB^.Data^ do
+            begin
+              G.Choice:=ClassCode.Invoke(N00);
+              case Categories.Values[PKinds1(G7372)^[N00].Category] of
+                1:begin
+                  Boards[2].Full.Rows[G.Choice].Pair:=Boards[2].Full.Rows[G.Choice].Pair+N10;
+                  Boards[2].Full.Rows[G.Choice].Cells[N14]:=Boards[2].Full.Rows[G.Choice].Cells[N14]+N10;
+                end;
+                2:Boards[2].Full.Tail[G.Choice]:=Boards[2].Full.Tail[G.Choice]+N10;
+              end;
+            end;
+            G.RefB:=G.RefB^.Next;
+          end;
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    64:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          for G.Choice:=0 to 2 do
+          begin
+            G.Remainder:=0;
+            for G.I:=9 downto 0 do
+            begin
+              Boards[3].Full.Rows[G.Choice].Cells[G.I]:=Proc6_0F53(
+                Boards[2].Full.Rows[G.Choice].Cells[G.I],Boards[2].Full.Mid[G.I]+G.Remainder);
+              G.Remainder:=Boards[2].Full.Mid[G.I]+G.Remainder-Boards[3].Full.Rows[G.Choice].Cells[G.I];
+            end;
+          end;
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    66:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+          for G.Choice:=3 to 9 do
+            case G.Choice of
+              7,9,8,6:Boards[3].Full.Tail[G.Choice]:=Proc6_0F53(Boards[0].Full.Tail[G.Choice],Boards[2].Full.Head);
+            else
+              Boards[3].Full.Tail[G.Choice]:=Proc6_0F53(Boards[2].Full.Tail[G.Choice],Boards[2].Full.Head);
+            end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    68:begin
+      G.CurrentState:=RootState;
+      while G.CurrentState<>nil do
+      begin
+        with G.CurrentState^ do
+        begin
+          for G.Choice:=0 to 2 do
+            for G.I:=0 to 9 do G.CB0[G.Choice,G.I]:=0;
+          for G.Choice:=3 to 9 do G.Tail[G.Choice]:=0;
+          G.RefB:=S35C;
+          while G.RefB<>nil do
+          begin
+            with G.RefB^.Data^ do
+              if not (N00 in Init.Blocked2) and not (N00 in Init.Blocked1) then
+              begin
+                G.Choice:=ClassCode.Invoke(N00);
+                case Categories.Values[PKinds1(G7372)^[N00].Category] of
+                  1:begin
+                    if Boards[2].Full.Rows[G.Choice].Cells[N14]=Boards[3].Full.Rows[G.Choice].Cells[N14] then
+                      N0C:=N10
+                    else if Boards[2].Full.Rows[G.Choice].Cells[N14]>0 then
+                    begin
+                      G.Temp:=Boards[3].Full.Rows[G.Choice].Cells[N14]*N10;
+                      G.CB0[G.Choice,N14]:=G.CB0[G.Choice,N14]+
+                        G.Temp mod Boards[2].Full.Rows[G.Choice].Cells[N14];
+                      N0C:=G.Temp div Boards[2].Full.Rows[G.Choice].Cells[N14];
+                      if G.CB0[G.Choice,N14]>=Boards[2].Full.Rows[G.Choice].Cells[N14] then
+                      begin
+                        Inc(N0C);
+                        G.CB0[G.Choice,N14]:=G.CB0[G.Choice,N14]-Boards[2].Full.Rows[G.Choice].Cells[N14];
+                      end;
+                      N0C:=Proc6_0F53(N0C,PKinds1(G7372)^[N00].V6);
+                    end;
+                  end;
+                  2:begin
+                    if Boards[2].Full.Tail[G.Choice]=Boards[3].Full.Tail[G.Choice] then N0C:=N10
+                    else if Boards[2].Full.Tail[G.Choice]>0 then
+                    begin
+                      G.Temp:=Boards[3].Full.Tail[G.Choice]*N10;
+                      G.Tail[G.Choice]:=G.Tail[G.Choice]+G.Temp mod Boards[2].Full.Tail[G.Choice];
+                      N0C:=G.Temp div Boards[2].Full.Tail[G.Choice];
+                      if G.Tail[G.Choice]>=Boards[2].Full.Tail[G.Choice] then
+                      begin
+                        Inc(N0C);
+                        G.Tail[G.Choice]:=G.Tail[G.Choice]-Boards[2].Full.Tail[G.Choice];
+                      end;
+                      N0C:=Proc6_0F53(N0C,PKinds1(G7372)^[N00].V6);
+                    end;
+                  end;
+                end;
+              end;
+            G.RefB:=G.RefB^.Next;
+          end;
+        end;
+        G.CurrentState:=G.CurrentState^.Next;
+      end;
+    end;
+    70:begin
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        with G.CurrentB^ do N15:=(N0C*100) div PKinds1(G7372)^[N00].V6;
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+    end;
+    71:begin
+      MENU.Proc16_0123;
+    end;
+    72:begin
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        with G.CurrentB^ do
+        begin
+          G.CountA:=N15;
+          if G.CountA div 10<>Integer(G5518^[NX,NY]) div 10 then G.Changed:=True
+          else G.Changed:=False;
+          for G.J:=NX to PDescs1(Sel10Board)^[N00].Width+NX-1 do
+            for G.K:=NY to PDescs1(Sel10Board)^[N00].Height+NY-1 do
+              G5518^[G.J,G.K]:=G.CountA;
+          if G.Changed then
+          begin
+            UEBERMAP.Proc23_1534(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+              PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
+            if DataVal.Pair0058[1]<>0 then
+              DARSTELL.Proc10_264D(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+                PDescs1(Sel10Board)^[N00].Height+NY-1);
+          end;
+        end;
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+
+    end;
+    74:begin
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        with G.CurrentB^ do
+          if PKinds1(G7372)^[N00].Category=2 then
+            G.Rows[2,G5514^[NX,NY]]:=G.Rows[2,G5514^[NX,NY]]+(LongInt(N15)*N16+50) div 100
+          else G.Rows[3,G5514^[NX,NY]]:=G.Rows[3,G5514^[NX,NY]]+(LongInt(N15)*N16+50) div 100;
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+    end;
+    76:begin
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        with G.CurrentB^ do
+          if PKinds1(G7372)^[N00].Category=2 then
+            G.Rows[6,G5514^[NX,NY]]:=G.Rows[6,G5514^[NX,NY]]+PCoeffs1(G736E)^[N00].V4
+          else G.Rows[7,G5514^[NX,NY]]:=G.Rows[7,G5514^[NX,NY]]+PCoeffs1(G736E)^[N00].V4;
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+    end;
+    78:begin
+      for G.I:=1 to Init.Owners do
+      begin
+        G.Temp:=G.Rows[2,G.I]-G.Rows[6,G.I]+G.Rows[3,G.I]-G.Rows[7,G.I];
+        G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
+        Apply.Invoke(G.Temp,Byte(G.I));
+      end;
+      GELD.Proc14_1419($61,G.Rows[2,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_1419($65,-G.Rows[6,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_1419($62,G.Rows[3,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_1419($66,-G.Rows[7,1],@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_2617(GELD.PFar14L(G6F04)^);
+
+    end;
+    80:begin
+      G.CurrentA:=RootA;
+      while G.CurrentA<>nil do
+      begin
+        with G.CurrentA^ do
+          if (N07>0) and (Financial.Wear[0]>Word(Random(100))) then Dec(N07);
+        G.CurrentA:=G.CurrentA^.Next;
+      end;
+    end;
+    82:begin
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        with G.CurrentB^ do
+          if (N07>0) and
+            (Financial.Wear[ShortInt(Categories.Values[PKinds1(G7372)^[N00].Category])]>Word(Random(100)))
+        then Dec(N07);
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+    end;
+    88:begin
+      with PPlayerStats1(G6F24)^ do
+      begin
+        for G.I:=1 to Init.Owners do begin CountA[G.I]:=0;CountB[G.I]:=0;end;
+        G.CurrentA:=RootA;
+        while G.CurrentA<>nil do
+        begin
+          with G.CurrentA^ do CountA[G5514^[NX,NY]]:=CountA[G5514^[NX,NY]]+PKinds1(G7372)^[N00].V6;
+          G.CurrentA:=G.CurrentA^.Next;
+        end;
+        G.CurrentB:=RootB;
+        while G.CurrentB<>nil do
+        begin
+          with G.CurrentB^ do CountB[G5514^[NX,NY]]:=CountB[G5514^[NX,NY]]+PKinds1(G7372)^[N00].V6;
+          G.CurrentB:=G.CurrentB^.Next;
+        end;
+      end;
+    end;
+    90:begin
+      for G.I:=1 to Init.Owners do PPlayerStats1(G6F24)^.Averages[G.I]:=0;
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        with G.CurrentB^ do
+          PPlayerStats1(G6F24)^.Averages[G5514^[NX,NY]]:=PPlayerStats1(G6F24)^.Averages[G5514^[NX,NY]]+
+        LongInt(N1A)*PKinds1(G7372)^[N00].V6;
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+      for G.I:=1 to Init.Owners do
+        if PPlayerStats1(G6F24)^.CountB[G.I]>0 then
+          PPlayerStats1(G6F24)^.Averages[G.I]:=PPlayerStats1(G6F24)^.Averages[G.I] div
+        PPlayerStats1(G6F24)^.CountB[G.I]
+        else PPlayerStats1(G6F24)^.Averages[G.I]:=50;
+    end;
+    92:begin
+      with PPlayerStats1(G6F24)^ do
+        for G.I:=1 to Init.Owners do
+        begin
+          if CountA[G.I]>0 then Smoothed[G.I]:=Proc6_0F19(0,Proc6_0F53(100,(CountB[G.I]*5) div CountA[G.I]))
+          else Smoothed[G.I]:=50;
+          Rates[G.I]:=Proc1_0EA1(Proc1_0EA1(LongInt(Rates[G.I]),Proc1_0D10(Averages[G.I],36),36),
+        LongInt(Smoothed[G.I]),37);
+        end;
+    end;
+    100:begin
+      for G.I:=2 to Init.Owners do
+        if Proc1_0002(Byte(G.I)) and (PPlayerStats1(G6F24)^.Issued[G.I]=0) then
+        begin
+          DATEN.Proc2_3006(10,G.I,0,(Proc1_0B0B(Byte(G.I)) div 5)*3+1000,0,W5532,W5530);
+          PPlayerStats1(G6F24)^.Issued[G.I]:=1;
+        end;
+      if (DataVal.Pair006E[1]=0) and (DataVal.Pair0070[0]=0) then
+      begin
+        G.Temp:=Proc1_0C6E(1);
+        if G.Temp>100000 then
+          if PNotices1(Notices)^[12].Status=1 then DATEN.Proc2_3006(12,1,0,100000,0,W5532,W5530)
+          else if G.Temp>1000000 then
+            if PNotices1(Notices)^[16].Status=1 then DATEN.Proc2_3006(16,1,0,1000000,0,W5532,W5530)
+            else if G.Temp>10000000 then
+              if PNotices1(Notices)^[18].Status=1 then DATEN.Proc2_3006(18,1,0,10000000,0,W5532,W5530);
+      end;
+    end;
+    120:begin
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        case G.CurrentB^.N00 of
+          26:case Random(2) of 0:Proc1_15DD(17);1:Proc1_15DD(18);end;
+          10:case Random(2) of 0:Proc1_15DD(21);1:Proc1_15DD(22);end;
+          27:case Random(2) of 0:Proc1_15DD(19);1:Proc1_15DD(20);end;
+          109:case Random(2) of 0:Proc1_16BE(32);1:Proc1_16BE(33);end;
+        end;
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+    end;
+    130:begin
+      G.CurrentA:=RootA;
+      while G.CurrentA<>nil do
+      begin
+        with G.CurrentA^ do
+          if G5514^[NX,NY]<>1 then
+            if PKinds1(G7372)^[N00].V6=N10 then N12:=DATEN.Proc2_1D62(N12)
+            else if N16<100 then N12:=DATEN.Proc2_1E05(N12);
+        G.CurrentA:=G.CurrentA^.Next;
+      end;
+    end;
+    132:begin
+      G.CurrentB:=RootB;
+      while G.CurrentB<>nil do
+      begin
+        with G.CurrentB^ do
+          if G5514^[NX,NY]<>1 then
+            if N15=100 then N16:=Adjust.Invoke(N16,N00)
+            else if N1A<100 then N16:=DATEN.Proc2_1C86(N16);
+        G.CurrentB:=G.CurrentB^.Next;
+      end;
+    end;
+    139:begin
+      GELD.Proc14_210A(@GELD.PFar14L(G6F04)^);
+      GELD.Proc14_2617(GELD.PFar14L(G6F04)^);
+    end;
+  else
+    if DataVal.Pair0056[1]<>0 then BAUEN.Proc21_302E;
+  end;
+end;
+
 {$F+}
 
 {$F-}
@@ -1391,27 +2239,6 @@ begin
   FreeMem(Bounds.PercentLower, $98);
   FreeMem(Bounds.PercentUpper, $98);
 end;
-
-{$F-}
-{ ADDRESS: MAIN 0x000109c8 }
-procedure Proc1_09C8(P: PBoard1);
-var
-  I: Byte;
-  J: ShortInt;
-begin
-  with P^ do
-  begin
-    for J := 0 to 2 do
-    begin
-      Rows[J].Pair := 0;
-      for I := 0 to 9 do
-        Rows[J].Cells[I] := 0;
-    end;
-    for J := 3 to 9 do
-      Tail[J] := 0;
-  end;
-end;
-{$F+}
 { Synthetic CallersInit1 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
   genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/

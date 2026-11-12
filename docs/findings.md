@@ -1929,7 +1929,7 @@ override, fifteen BitBlt transfers and the final positive-X full-redraw
 branch in rotation3. The source retains native32/16-pixel arithmetic and
 $00CC0020 ROP without folding the two decrements in redraw bounds.
 
-Dimensions12BC/12BE are two signed Word views within Pair12AA at offset12;
+Dimensions12BC/12BE are two signed Word views within Pair12AA at offset$12;
 no cross-allocation view is used. Logical initial dimensions are624/405,
 also explicitly established by the existing native early initializer.
 Dirty133E is a Byte at offset74 in PadData1200_00CA; its logical initial0
@@ -2030,7 +2030,7 @@ The nine table roots and13 Words/six Bytes reuse the76-byte render-state
 span already transferred by the recovered file routines. Height offsets
 at AC fit Pair00A4; two half-width Words at1A8A fit the last four bytes of
 Data1A00_0000; background selectors/roof constants fit PadData1200_0000.
-Height12BE explicitly uses Pair12AA+14, matching0144; the legacy G12BE
+Height12BE explicitly uses Pair12AA+$14, matching0144; the legacy G12BE
 alias points elsewhere and is deliberately not used. Initialized table
 contents still depend on the shared logical-DGROUP repair.
 
@@ -2051,3 +2051,39 @@ byte_match API with only this Function.end set from that canonical size
 before invoking main (.scratch/measure-e68.py, output e68-cli2.txt).
 No loader or discovery code is changed. The convention test uses the same
 reviewed end, and a rejecting extent assertion includes the real RET6.
+
+## 2026-11-13: complete accounting phase dispatcher at 1:1BF7
+
+Recovered all48 phases over the complete native13165-byte extent. The Word
+argument is the phase selector. Two node types retain their different field10
+widths; four contiguous204-byte board views preserve the44-byte prefix copy.
+Owner ledgers, map refreshes, proportionate allocations with carried remainders,
+wear, rate smoothing, notices and random events keep native order and widths.
+The existing board clearer now precedes this near caller in the generator.
+
+Inputs: original SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`;
+Delphi1 Docker profile, S-/R-/I-. The full saved native disassembly and48
+phase slices supply the evidence; every game callee's own bytes establish its
+physical contract. Six static far call views preserve Byte/LongInt returns
+without changing declarations outside this lane;20 call sites cost one byte
+less each and the views add24 support-data bytes. No synthetic provider exists.
+
+Storage views allocate nothing: the scratch accounting region is a view from
+MAP.MapShift22 through4D50; the financial fixed cost and wear bytes fit the
+existing32-byte Pad64F6; the policy root occupies Pad1786+2, and notices use
+Pad6536. Category bytes are PadData1200_00CA+$77. Data1400 supplies the two
+32-byte sets and owner count. The shared encoded-versus-logical initializer
+problem remains; these operand identities do not establish corrected data.
+
+Fresh minimal and Forms probes emit13145 bytes and4368 instructions. The
+complete-body check verifies literal instruction bytes after rebasing every
+branch to its matching instruction,105 DS cells to an explicit anchor, all13
+near providers and30 distinct far providers. It resolves every static pointer
+fixup, validates native cleanup sizes, and checks complete arithmetic, set and
+random providers including random seed state and multiplication constant.
+CLI reports4347/4368 matching shapes; rounded F1 1.00 is not byte equality.
+This body remains smart-linked out of the main image. Whole build and NE
+comparison succeed as measurements; the images differ. No raw linked equality
+or managed byte verdict is claimed. The earlier5307 note's empty1BF7 state is
+historical and superseded here.

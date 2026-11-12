@@ -682,13 +682,13 @@ updated_at = "2026-11-12T15:18:37+00:00"
 
 ["MAIN.0x00011bf7"]
 size = 13165
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_1BF7"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_1BF7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T23:45:23+00:00"
 
 ["MAIN.0x00014f64"]
 size = 686
