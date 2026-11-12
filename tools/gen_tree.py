@@ -8961,9 +8961,10 @@ end;""",
             'shape only: 10 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc12_0239(A0, A1: Word);',
-            """procedure Proc12_0239;
+            'procedure Proc12_0239(var A0: TRecP);',
+            """procedure Proc12_0239(var A0: TRecP);
 begin
+  Proc12_01FA(2, A0.B10F);
 end;""",
             'shape only: 10 instructions, 1 call(s), pops 2 word(s)',
         ),
