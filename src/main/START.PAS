@@ -120,6 +120,9 @@ type
   T6456A = packed record
     Pad: array[0..387] of Byte;   { 0x000 .. 0x183 }
     Ptr184: Pointer;              { 0x184 }
+    Pad188: array[0..7] of Byte;
+    B190: Byte;
+    B191: Boolean;
   end;
   P6456B = ^T6456B;
   T6456B = packed record
@@ -620,6 +623,14 @@ end;
 { ADDRESS: MAIN 0x000b021a }
 procedure Proc11_021A;
 begin
+ PString11(@DataVal.Buf0102)^:=PString11(@PBuf02(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
+ PString11(@DataVal.Data0A00[2])^:=PString11(@PBuf02(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
+ TForm(PPtr02(@MAP.Pad66CA)^).Hide;
+ P6456B(P6456A(MAP.P6456)^.Ptr184)^.L000C:=1000;
+ P6456A(MAP.P6456)^.B190:=0;
+ P6456A(MAP.P6456)^.B191:=MAP.Pad66CA[2052]=1;
+ TTimer(P6456A(MAP.P6456)^.Ptr184).Interval:=1;
+ TTimer(P6456A(MAP.P6456)^.Ptr184).Enabled:=True;
 end;
 
 { ADDRESS: MAIN 0x000b02b0 }
