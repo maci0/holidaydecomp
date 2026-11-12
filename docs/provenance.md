@@ -330,3 +330,14 @@ near-DS VMT ABI without allocating replacement tables. Published callback
 regressions keep all indirect-call bytes unmasked. Whole builds succeed and
 all 57 focused checks pass; embedded-object constructor integration remains
 incomplete and no raw-link verdict is claimed.
+
+## 2026-11-13 - recover queued construction placement
+
+Recovered the tile classifier (297 bytes), queued candidate reader (343),
+placement loop (284) and result wrapper (27), plus the compass full redraw
+(244). Classifier, placement loop and compass control bodies agree outside
+addresses; the 27-byte wrapper agrees raw in its isolated control. The queue
+reader retains twenty bytes of equivalent inline-assembly register encoding
+differences. Complete callee reads establish cursor and placement ABIs;
+shared GFX cursor providers remain unrecovered in this checkout. Whole builds
+and all 57 focused checks pass. No linked or stored EXACT verdict is claimed.

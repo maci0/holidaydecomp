@@ -831,9 +831,12 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00152060 }
-function Proc21_2060(A0: Byte): Boolean;
+function Proc21_2060(Actor: Byte): Boolean;
+var
+  Ok: Boolean;
 begin
-  Proc21_2060 := False;
+  Ok := Proc21_1F44(Actor);
+  Proc21_2060 := Ok;
 end;
 {$F+}
 

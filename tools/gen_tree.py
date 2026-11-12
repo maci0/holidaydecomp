@@ -15745,10 +15745,13 @@ end;""",
             'shape only: 98 instructions, 5 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc21_2060(A0: Word);',
-            """function Proc21_2060(A0: Byte): Boolean;
+            'function Proc21_2060(Actor: Byte): Boolean;',
+            """function Proc21_2060(Actor: Byte): Boolean;
+var
+  Ok: Boolean;
 begin
-  Proc21_2060 := False;
+  Ok := Proc21_1F44(Actor);
+  Proc21_2060 := Ok;
 end;""",
             'shape only: 10 instructions, 1 call(s), pops 1 word(s), near',
         ),

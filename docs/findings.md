@@ -1611,3 +1611,15 @@ provider match is claimed. The scratch MAP provider is a signature-only stub,
 not behavioral evidence. Whole build succeeds and differs; all 57 focused
 checks pass. Shared cursor helpers and initialized data still need integration;
 no linked or stored EXACT claim.
+
+## 2026-11-13: queued placement result wrapper 21:2060
+
+Native 21:0x2060 (27 bytes, same reference hash/profile) takes an actor Byte,
+calls the recovered 1F44 loop, saves its Boolean in the second native byte
+local and copies that to the function result. The near ABI returns AL with
+ret2. The isolated control measures 10/10 instructions, F1 1.00 and 27 bytes;
+all 27 bytes agree raw, including the call to the actual recovered 284-byte
+placement loop immediately before it. This raw isolated agreement earns no
+whole-image or stored EXACT verdict. Whole build succeeds and differs;
+all 57 focused checks pass. The known shared-helper/data integration limits
+of the called placement loop still apply.
