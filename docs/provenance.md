@@ -136,3 +136,13 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 Recovered the return type and body at 9:392d; a Forms probe reproduced all 21
 bytes with no masks. Whole-project build passed; provenance and main-image
 linkage remain separate questions. See [the finding](findings.md#2026-11-12-haus-length-prefixed-pointer-advance).
+
+### 2026-11-12: OPTION selection and lane blocker review
+
+Recovered OPTION 12:01dc selection/forwarding with 10/10 probe instruction
+shapes and no raw equality claim; added a native branch/call-chain regression.
+Confirmed the three native empty callbacks as full seven-byte raw matches in
+the rebuilt image. Reviewed all remaining empty HAUS/OPTION identities and
+recorded 73 concrete dependency blockers in [the findings](findings.md#2026-11-12-haus-and-option-remaining-native-blockers).
+Native-test baseline control reproduced seven failures before the OPTION edit;
+source/layout and byte-matcher checks are separate from those failing native checks.
