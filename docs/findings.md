@@ -115,7 +115,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:270F` | 440 | No strict NE callee identity for call at 14:2750 (`0xffff, 0x5d9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:28D3` | 485 | The switch uses receiver byte +$188 and pointers at +$189; TRec300 currently pads over +$189. Recover a compatible view of all nine 0DEA arms and the switch table before changing the shared record. |
 | `14:2E6C` | 2662 | No strict NE callee identity for call at 14:3178 (`0x318f, 0x191`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:39BF` | 360 | Native dispatch reads receiver +$188 and calls 20E7 with that receiver; current seven-Word signature does not identify which words are pointer/var arguments. Reconcile native pushes with all callers before a dispatch implementation. |
 | `18:0014` | 4667 | No strict NE callee identity for call at 18:00BB (`0x1d9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:1A25` | 2358 | No strict NE callee identity for call at 18:1A3B (`0x1ac9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:2373` | 2220 | No strict NE callee identity for call at 18:2384 (`0x2392, 0x1d8c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1255,3 +1254,15 @@ encoded DATAVAL view. Registered its six-byte literal ownership through
 byte verdict was assigned. Loader regeneration must retain this owner rather
 than allocate a second copy of the same native literal. Full locked build and
 22 focused checks pass; whole NE comparison still differs.
+
+## G05 restore finance keyboard handling (2026-11-13)
+
+**Candidate:** GELD `14:39BF`, complete 360-byte / 135-instruction
+body. Published FormKeyDown retains the Shift and Alt tests, eight mode changes and the forwarded key reference. Its two six-byte cycle literals are owned in GELD and registered separately from placement; all 304 non-call and non-address bytes and both complete literals agree.
+`uv run --frozen python tools/byte_match.py --target 14:0x39bf
+--source .scratch/g05-39bf.pas --tag g05-39bf2` measures 135/135
+instruction shapes, F1 1.00, 40/360 common prefix and 0 exact
+occurrence(s) in the isolated probe. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/39bf2-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/39bf-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `066226b1056794dd62c188cdcc3ddf184be5aa384792f33aed1eae0b821c30f3`.
+This is a candidate body, not raw linked equality.

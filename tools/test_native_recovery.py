@@ -20,7 +20,8 @@ class NativeRecoveryTest(unittest.TestCase):
                                    ('MenuImageMouseUp', 0x0ADD, 153),
                                    ('UeberschriftImageMouseMove', 0x08E0, 141),
                                    ('UeberschriftImageMouseDown', 0x0820, 192),
-                                   ('MenuImageMouseDown', 0x09F7, 222)):
+                                   ('MenuImageMouseDown', 0x09F7, 222),
+                                   ('FormKeyDown', 0x39BF, 360)):
             with self.subTest(method=name):
                 matches = [(section, address) for section in rebuilt.segments
                            for method, address in decompile.published_methods(section, 'TGeldmenuform')
@@ -37,20 +38,29 @@ class NativeRecoveryTest(unittest.TestCase):
                     if i.disp in (0x6F04, 0x54FC, 0x54FE) and i.disp_size == 2:
                         pos = i.address + i.disp_offset
                         excluded.update((pos, pos + 1))
-                if offset == 0x09F7:
+                if offset in (0x09F7, 0x39BF):
                     from rebrew.formats import ne_loader
                     _, header = ne_loader.read_ne_header(rebuilt.data)
                     data = rebuilt.segments[header.autodata_segment - 1].data
-                    indices = []
+                    if offset == 0x09F7:
+                        tables = {0x3235: (9, bytes.fromhex('000102030405'))}
+                    else:
+                        tables = {0x3232: (0, bytes.fromhex('050001020304')),
+                                  0x3238: (0, bytes.fromhex('010203040500'))}
+                    seen = {}
                     for i in instructions:
-                        if i.disp == 0x3235 and i.disp_size == 2:
+                        if i.disp in tables and i.disp_size == 2:
                             pos = i.address + i.disp_offset
-                            indices.append(int.from_bytes(actual[pos:pos + 2], 'little'))
+                            address = int.from_bytes(actual[pos:pos + 2], 'little')
+                            if i.disp in seen:
+                                self.assertEqual(address, seen[i.disp])
+                            seen[i.disp] = address
+                            bias, expected = tables[i.disp]
+                            self.assertEqual(data[address + bias:address + bias + 6], expected)
                             excluded.update((pos, pos + 1))
-                    self.assertEqual(len(indices), 2)
-                    self.assertEqual(indices[0], indices[1])
-                    # Expanded native DS323E; the operand is biased by lower bound nine.
-                    self.assertEqual(data[indices[0] + 9:indices[0] + 15], bytes.fromhex('000102030405'))
+                        if offset == 0x39BF and i.disp == 0x6532 and i.disp_size == 2:
+                            excluded.update((i.address + i.disp_offset, i.address + i.disp_offset + 1))
+                    self.assertEqual(set(seen), set(tables))
                 self.assertEqual([(i, b) for i, b in enumerate(reference) if i not in excluded],
                                  [(i, b) for i, b in enumerate(actual) if i not in excluded])
                 records = {r[3]: r for r in decompile.relocation_records(rebuilt)

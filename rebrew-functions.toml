@@ -8622,13 +8622,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000e39bf"]
 size = 360
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.FormKeyDown"
 file = "src/main/GELD.PAS"
 symbol = "TGeldmenuform.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:05:21+00:00"
 
 ["MAIN.0x000e3b27"]
 size = 209

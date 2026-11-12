@@ -264,7 +264,6 @@ procedure Far399B(var A0: TThing38);
 procedure Far39AA(var A0: TThing38);
 procedure Far39B9(var A0: TThing38);
 procedure Far3B41(var A0: TThing38);
-procedure Proc14_39BF(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc14_3B27(var A0, A1: TRec3B27);
 procedure Far3B5A(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
 procedure Far3B73(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
@@ -1184,10 +1183,6 @@ procedure Far3B41(var A0: TThing38);
 begin
 end;
 
-procedure Proc14_39BF;
-begin
-end;
-
 { ADDRESS: MAIN 0x000e3b27 }
 procedure Proc14_3B27(var A0, A1: TRec3B27);
 begin
@@ -1403,7 +1398,38 @@ end;
 
 { ADDRESS: MAIN 0x000e39bf }
 procedure TGeldmenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+type TModeCycle14 = array[0..5] of Byte;
+const
+  PreviousMode14: TModeCycle14 = (5, 0, 1, 2, 3, 4);
+  NextMode14: TModeCycle14 = (1, 2, 3, 4, 5, 0);
 begin
+  if (Shift = []) or (Shift = [ssShift]) then
+    case Key of
+      $D, $1B: Proc14_2BB4(@PRec300(Self)^);
+      $20: TControl(MAP.P6532).BringToFront;
+      $25: Proc14_20E7(PreviousMode14[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);
+      $27: Proc14_20E7(NextMode14[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);
+      $31: if PRec300(Self)^.F188 <> 0 then
+        Proc14_20E7(0, PRec300(Self)^);
+      $32: if PRec300(Self)^.F188 <> 1 then
+        Proc14_20E7(1, PRec300(Self)^);
+      $33: if PRec300(Self)^.F188 <> 2 then
+        Proc14_20E7(2, PRec300(Self)^);
+      $34: if PRec300(Self)^.F188 <> 3 then
+        Proc14_20E7(3, PRec300(Self)^);
+      $35: if PRec300(Self)^.F188 <> 4 then
+        Proc14_20E7(4, PRec300(Self)^);
+      $36: if PRec300(Self)^.F188 <> 5 then
+        Proc14_20E7(5, PRec300(Self)^);
+    else
+      DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @GFX.PByte6(MAP.P6532)^);
+    end
+  else if Shift = [ssAlt] then
+    if Key = $73 then
+    begin
+      Key := $FF;
+      Proc14_2BB4(@PRec300(Self)^);
+    end;
 end;
 
 { ADDRESS: MAIN 0x000e0ad5 }

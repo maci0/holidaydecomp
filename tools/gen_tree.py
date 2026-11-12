@@ -11766,13 +11766,8 @@ begin
 end;""",
             'hand-written: far stub for the original lcall 0x3b41, 0x20c4 in segment word 0x3b41 (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
         ),
-        (
-            'procedure Proc14_39BF(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc14_39BF;
-begin
-end;""",
-            'shape only: 135 instructions, 12 call(s), absolute address means it is not expressible, pops 7 word(s)',
-        ),
+
+
         (
             'procedure Proc14_3B27(var A0, A1: TRec3B27);',
             """procedure Proc14_3B27(var A0, A1: TRec3B27);
@@ -20485,6 +20480,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("TGeldmenuform", "FormKeyDown"): 'type TModeCycle14 = array[0..5] of Byte;\nconst\n  PreviousMode14: TModeCycle14 = (5, 0, 1, 2, 3, 4);\n  NextMode14: TModeCycle14 = (1, 2, 3, 4, 5, 0);\n',
     ("TGeldmenuform", "MenuImageMouseDown"): 'type TModeByItem14 = array[9..14] of Byte;\nconst ModeByItem14: TModeByItem14 = (0, 1, 2, 3, 4, 5);\nvar I: ShortInt;\n',
     ("TGeldmenuform", "UeberschriftImageMouseDown"): 'type\n  TDrag14 = packed record\n    Pad0: array[0..$205] of Byte;\n    X0, Y0, X1, Y1: Integer;\n  end;\n  PDrag14 = ^TDrag14;\n  PPoint = ^TPoint;\n',
     ("TGeldmenuform", "UeberschriftImageMouseMove"): 'type\n  TDrag14 = packed record\n    Pad0: array[0..$205] of Byte;\n    X0, Y0, X1, Y1: Integer;\n  end;\n  PDrag14 = ^TDrag14;\n  PPoint = ^TPoint;\n',
@@ -20495,6 +20491,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("TGeldmenuform", "FormKeyDown"): '  if (Shift = []) or (Shift = [ssShift]) then\n    case Key of\n      $D, $1B: Proc14_2BB4(@PRec300(Self)^);\n      $20: TControl(MAP.P6532).BringToFront;\n      $25: Proc14_20E7(PreviousMode14[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);\n      $27: Proc14_20E7(NextMode14[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);\n      $31: if PRec300(Self)^.F188 <> 0 then\n        Proc14_20E7(0, PRec300(Self)^);\n      $32: if PRec300(Self)^.F188 <> 1 then\n        Proc14_20E7(1, PRec300(Self)^);\n      $33: if PRec300(Self)^.F188 <> 2 then\n        Proc14_20E7(2, PRec300(Self)^);\n      $34: if PRec300(Self)^.F188 <> 3 then\n        Proc14_20E7(3, PRec300(Self)^);\n      $35: if PRec300(Self)^.F188 <> 4 then\n        Proc14_20E7(4, PRec300(Self)^);\n      $36: if PRec300(Self)^.F188 <> 5 then\n        Proc14_20E7(5, PRec300(Self)^);\n    else\n      DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @GFX.PByte6(MAP.P6532)^);\n    end\n  else if Shift = [ssAlt] then\n    if Key = $73 then\n    begin\n      Key := $FF;\n      Proc14_2BB4(@PRec300(Self)^);\n    end;',
     ("TGeldmenuform", "MenuImageMouseDown"): '  if Button = mbLeft then\n    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot6(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n    begin\n      PRec300(Self)^.F205 := $F;\n      Proc14_1178($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else\n      for I := 9 to $E do\n        if Proc14_0294(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then\n          if ModeByItem14[I] <> PRec300(Self)^.F188 then\n          begin\n            Proc14_20E7(ModeByItem14[I], PRec300(Self)^);\n            SOUND.Proc20_30B6(9);\n          end;',
     ("TGeldmenuform", "UeberschriftImageMouseDown"): '  if (Button = mbLeft) and\n    (Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then\n  begin\n    PRec300(Self)^.F205 := 5;\n    Proc14_1178(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.Proc20_30B6(8);\n  end;\n  if Proc14_0294(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then\n  begin\n    PRec300(Self)^.F205 := 6;\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X0)^);\n    PDrag14(Self)^.X0 := PDrag14(Self)^.X0 - TControl(@GFX.PByte6(MAP.G6F04)^).Left;\n    PDrag14(Self)^.Y0 := PDrag14(Self)^.Y0 - TControl(@GFX.PByte6(MAP.G6F04)^).Top;\n    TControl(@GFX.PByte6(MAP.G6F04)^).Height := $10;\n    UnrecoveredState[$50E] := Ord(ssDouble in Shift);\n  end;',
     ("TGeldmenuform", "UeberschriftImageMouseMove"): '  if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then\n  begin\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);\n    Left := GFX.Proc6_0F53(Integer(MAP.W54FC) - Width,\n      GFX.Proc6_0F19(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));\n    Top := GFX.Proc6_0F53(Integer(MAP.W54FE) - Height,\n      GFX.Proc6_0F19(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));\n  end;',
