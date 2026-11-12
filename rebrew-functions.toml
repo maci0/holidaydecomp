@@ -8814,13 +8814,13 @@ updated_at = "2026-11-12T12:29:36+00:00"
 
 ["MAIN.0x000f09f6"]
 size = 778
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc15_09F6"
 file = "src/main/SEG15.PAS"
 symbol = "Proc15_09F6"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:42:18+00:00"
 
 ["MAIN.0x000f0d00"]
 size = 474

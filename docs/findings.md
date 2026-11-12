@@ -1895,3 +1895,22 @@ a complete assert-based mapping checks every original edge and operand,
 the target selector relocation and the single four-byte capture shift.
 Whole build/NE comparison and fourteen focused tests pass; images differ.
 No raw byte match, initial-data agreement or full execution is claimed.
+
+### SEG15 map-cell parent registration
+
+`15:$09F6` takes two Bytes, reads four guarded cardinal neighbors, and
+creates a new parent when all are zero. Otherwise it replaces present
+neighbors with their native Byte-truncated parent ids and selects their
+maximum through three signed LongInt maximum calls. Equal/zero neighbor
+ids increment one parent's tile count; mixed ids use the three native merge
+calls and repeated current-id lookups before incrementing the final parent.
+Each intermediate result is written to the existing 126 by 251 half-map.
+
+The 778-byte/308-instruction control matches every boundary and all 688
+non-call/global bytes. It retains the ten-byte frame and the original
+difference between guarded neighbor reads and unconditional later merge
+lookups at C-1/C+1. No new guard or id widening changes native behavior.
+All direct callees now have recovered bodies or existing verified helpers,
+including the Word-return parent merge at `13:$27A5`. Whole build/NE
+comparison and fourteen focused tests pass; images still differ. Raw
+placement, initial data and complete execution remain unverified.

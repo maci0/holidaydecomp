@@ -25,7 +25,7 @@ procedure Proc15_05C6(Amount: LongInt; Actor: Byte);
 procedure Proc15_061B(Amount: LongInt; Actor: Byte);
 function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_0780(A0: Pointer);
-procedure Proc15_09F6(A0, A1: Word);
+procedure Proc15_09F6(R,C:Byte);
 procedure Proc15_0D00(Y, X: Byte);
 procedure Proc15_1684(A0, A1, A2: Byte);
 function Proc15_169A(A0, A1: SmallInt): Pointer;
@@ -458,8 +458,34 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f09f6 }
-procedure Proc15_09F6;
+procedure Proc15_09F6(R,C:Byte);
+var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PChain364_13;ID:Word;
 begin
+ if R>=1 then Up:=MAP.Map0^[R-1,C] else Up:=0;
+ if C>=1 then Left:=MAP.Map0^[R,C-1] else Left:=0;
+ if R<=249 then Down:=MAP.Map0^[R+1,C] else Down:=0;
+ if C<=249 then Right:=MAP.Map0^[R,C+1] else Right:=0;
+ if Up+Right+Down+Left=0 then MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_2698
+ else
+ begin
+  if Up>0 then Up:=Byte(GFX.Proc6_1E62(R-1,C));
+  if Right>0 then Right:=Byte(GFX.Proc6_1E62(R,C+1));
+  if Left>0 then Left:=Byte(GFX.Proc6_1E62(R,C-1));
+  if Down>0 then Down:=Byte(GFX.Proc6_1E62(R+1,C));
+  ID:=Word(GFX.Proc6_0F19(GFX.Proc6_0F19(GFX.Proc6_0F19(Up,Down),Right),Left));
+  if ((Up=0) or (Up=ID)) and ((Down=0) or (Down=ID)) and
+     ((Right=0) or (Right=ID)) and ((Left=0) or (Left=ID)) then
+  begin
+   Parent:=SCHLUSS.Proc13_2591(ID);Inc(Parent^.F352);MAP.HalfMap^[R div 2,C]:=ID;
+  end
+  else
+  begin
+   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(Up,Down);
+   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(GFX.Proc6_1E62(R,C),GFX.Proc6_1E62(R,C-1));
+   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(GFX.Proc6_1E62(R,C),GFX.Proc6_1E62(R,C+1));
+   Inc(SCHLUSS.Proc13_2591(GFX.Proc6_1E62(R,C))^.F352);
+  end;
+ end;
 end;
 
 { ADDRESS: MAIN 0x000f0d00 }
