@@ -20191,11 +20191,51 @@ end;""",
             'native-derived complete body; isolated DCC bytes identical except direct far-call operands; actual callees retained; see .scratch/g04-large/results.md',
         ),
         (
-            'procedure Proc24_15F7(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_15F7;
+            'function Proc24_15F7(Y, X: Integer; C: Pointer; var A1): Boolean;',
+            """function Proc24_15F7(Y, X: Integer; C: Pointer; var A1): Boolean;
+var R: TSlider24View absolute A1;
+    Rect: TRectState24 absolute A1;
 begin
+  R.Changed := 0;
+  if Proc24_006B(Y,X,Rect) and (R.Maximum-R.Minimum <> 0) then
+  begin
+    R.PosY := Y-R.Top;
+    R.PosX := X-R.Left;
+    if R.Orientation <> 0 then
+    begin
+      if R.PosY <= R.Width then Proc24_0F10(0,A1)
+      else if R.PosY <= R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0F10(1, A1)
+      else if R.PosY <= 2*R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0F10(2, A1)
+      else if R.PosY <= R.Height-R.Width then Proc24_0F10(3,A1)
+      else Proc24_0F10(4,A1);
+    end
+    else
+    begin
+      if R.PosX <= R.Height then Proc24_0F10(0,A1)
+      else if R.PosX <= R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0F10(1, A1)
+      else if R.PosX <= 2*R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0F10(2, A1)
+      else if R.PosX <= R.Width-R.Height then Proc24_0F10(3,A1)
+      else Proc24_0F10(4,A1);
+    end;
+  end
+  else if (R.Enabled <> 0) and (R.State <> 5) then
+  begin
+    R.State := 5;
+    R.Slot20;
+    R.Changed := 1;
+  end;
+  if R.Changed <> 0 then
+  begin
+    R.Slot14(C);
+    R.Slot08;
+  end;
+  Proc24_15F7 := Boolean(R.Changed);
 end;""",
-            'shape only: 299 instructions, 22 call(s), pops 6 word(s)',
+            'native-derived complete body; isolated DCC bytes identical except direct far-call operands; actual callees retained; see .scratch/g04-large/results.md',
         ),
         (
             'procedure Proc24_191B(A0, A1: Word);',
