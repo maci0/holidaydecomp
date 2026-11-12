@@ -112,7 +112,7 @@ type
 
 implementation
 
-uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes;
+uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, THINTERG;
 
 { ADDRESS: MAIN 0x0003015f }
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
@@ -383,6 +383,11 @@ end;
 { ADDRESS: MAIN 0x000338c5 }
 procedure Proc3_38C5;
 begin
+  if DataVal.Pair005A[1] <> 0 then begin
+    THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
+    THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+    DataVal.Pair005A[1] := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000338f6 }

@@ -1972,13 +1972,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000338c5"]
 size = 49
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc3_38C5"
 file = "src/main/BAUFEN.PAS"
 symbol = "Proc3_38C5"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:57:41+00:00"
 
 ["MAIN.0x000338f6"]
 size = 7

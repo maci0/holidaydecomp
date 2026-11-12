@@ -669,3 +669,27 @@ agree, including the table field and +800 element address. It passes
 (2.608s); full build passes. Receipts: `.scratch/1d50-generated-test.log`,
 `.scratch/1d50-build.log`. Reference hash is unchanged. Final application
 placement and unrecovered callee bodies/providers remain open.
+
+## Gated background music shutdown, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `3:0x38c5`, 49
+bytes, gates on existing Pair005A[1], calls Stop then Close on the player
+at P6456+188, then clears that byte. THintergrund's existing component
+layout places MusikMediaPlayer at +188; its following fields also agree
+with the existing P6456 receiver view. The source reuses that declaration
+and the single existing pointer/gate owners, without new storage.
+
+The native offset inventory has unique entries 25:1ee2 (208 bytes) and
+25:1b18 (248 bytes). Both complete bodies were read; their MCI commands are
+808 and 804. Actual compiled TMediaPlayer.Stop/Close calls are traced from
+the new wrapper and agree on all 196/236 bytes outside their three nested
+far calls each. The wrapper agrees on all 33 bytes outside two call operands
+and four global displacements, with each repeated global binding consistent.
+No player-field, gate, branch or cleanup bytes were excluded.
+
+The actual generated-body regression passes (2.249s); full build passes.
+Receipts: `.scratch/38c5-generated-test.log`, `.scratch/38c5-build.log`.
+Reference hash is unchanged. Native caller fixups do not independently settle
+these two provider edges in the current resolver; complete callee comparison
+supports the API identification, without final linked-provider/placement or
+nested-runtime-call claims.

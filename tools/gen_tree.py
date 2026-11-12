@@ -2529,10 +2529,8 @@ end;""",
         ),
         (
             'procedure Proc3_38C5;',
-            """procedure Proc3_38C5;
-begin
-end;""",
-            'shape only: 17 instructions, 2 call(s), absolute address means it is not expressible',
+            'procedure Proc3_38C5;\nbegin\n  if DataVal.Pair005A[1] <> 0 then begin\n    THintergrund(MAP.P6456).MusikMediaPlayer.Stop;\n    THintergrund(MAP.P6456).MusikMediaPlayer.Close;\n    DataVal.Pair005A[1] := 0;\n  end;\nend;',
+            'native 3:38c5: Pair005A[1] gate, player at P6456+188 stop/close, then clear gate; native25:1ee2 and1b18 complete bodies read; canonical THintergrund music field; complete49-byte extent',
         ),
         (
             'procedure Proc3_38F6(A0, A1: Word);',
@@ -20979,7 +20977,7 @@ def main() -> int:
         if index == 23 and "DataVal" not in sibling:
             sibling.append("DataVal")
         if index == 3:
-            sibling.extend(["WinProcs", "WinTypes"])
+            sibling.extend(["WinProcs", "WinTypes", "THINTERG"])
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
         if index == 20 and "MAP" not in sibling:
