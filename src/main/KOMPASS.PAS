@@ -187,7 +187,7 @@ procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 procedure Proc7_1EE0(A0: Pointer);
 procedure Proc7_1F69(A0, A1: Word);
 procedure Proc7_2302(A0, A1: Word);
-procedure Proc7_24D6(A0, A1, A2: Word);
+procedure Proc7_24D6(A0: ShortInt; var A1: TObj7);
 procedure Proc7_2742(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_27B4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_284B(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -860,7 +860,23 @@ end;
 
 { ADDRESS: MAIN 0x000727b4 }
 procedure TInfobox2.InfoimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PObject7 = ^TObj7;
+var
+  I: ShortInt;
 begin
+  for I := 0 to 8 do
+    if (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B27 <> 0) and
+      (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 <> 0) then
+    begin
+      Proc7_098D(I, PObject7(Self)^);
+      Infoimage.Refresh;
+      Proc20_30B6(10);
+      if Proc7_2478(X, Y, I) then
+        Proc7_24D6(I, PObject7(Self)^);
+      PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 0;
+    end;
+
 end;
 
 { ADDRESS: MAIN 0x0007284b }

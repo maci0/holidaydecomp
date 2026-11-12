@@ -5645,7 +5645,7 @@ end;""",
             'shape only: 26 instructions, 0 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc7_24D6(A0, A1, A2: Word);',
+            'procedure Proc7_24D6(A0: ShortInt; var A1: TObj7);',
             """procedure Proc7_24D6;
 begin
 end;""",
@@ -20417,6 +20417,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TInfobox2', 'InfoimageMouseUp'): 'type\n  PObject7 = ^TObj7;\nvar\n  I: ShortInt;\n',
     ('TInfobox2', 'FormKeyDown'): 'type\n  PObject7 = ^TObj7;\n  TWords7 = packed record Lo, Hi: Word; end;\n  TPopup7 = packed record Pad: array[0..40] of Byte; B29: Byte; end;\n  PPopup7 = ^TPopup7;\nvar\n  RawShift: Byte absolute Shift;\n  SenderWords: TWords7 absolute Sender;\n',
     ('TInfobox2', 'InfoimageMouseDown'): 'type\n  PObject7 = ^TObj7;\nvar\n  I: ShortInt;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
@@ -20426,6 +20427,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TInfobox2', 'InfoimageMouseUp'): '  for I := 0 to 8 do\n    if (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B27 <> 0) and\n      (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 <> 0) then\n    begin\n      Proc7_098D(I, PObject7(Self)^);\n      Infoimage.Refresh;\n      Proc20_30B6(10);\n      if Proc7_2478(X, Y, I) then\n        Proc7_24D6(I, PObject7(Self)^);\n      PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 0;\n    end;\n',
     ('TInfobox2', 'FormKeyDown'): '  if PPopup7(G6628)^.B29 <> 0 then\n  begin\n    { shortcut: split the popup key-handler arguments until its shared declaration groups pointers. }\n    HAUS.Proc9_26F6(SenderWords.Hi, SenderWords.Lo, Seg(Key), Ofs(Key), RawShift,\n      Seg(G6628^), Ofs(G6628^));\n  end\n  else if (RawShift = 0) or (RawShift = 1) then\n  begin\n    case Key of\n      $0D, $1B: Proc7_1EE0(@PObject7(Self)^);\n    end;\n  end\n  else if RawShift = 2 then\n  begin\n    if Key = $73 then\n    begin\n      Key := $FF;\n      Proc7_1EE0(@PObject7(Self)^);\n    end;\n  end;\n',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"

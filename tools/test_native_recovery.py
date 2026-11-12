@@ -13,52 +13,57 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
-    def test_infobox_mouse_down_preserves_native_body_and_refresh(self) -> None:
+    def test_infobox_mouse_callbacks_preserve_native_bodies_and_refresh(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
-        original_start = dict(decompile.published_methods(native.segments[7], 'TInfobox2'))['InfoimageMouseDown']
-        self.assertEqual(original_start, 0x2742)
-        matches = [(section, offset) for section in rebuilt.segments
-                   for name, offset in decompile.published_methods(section, 'TInfobox2')
-                   if name == 'InfoimageMouseDown']
-        self.assertEqual(len(matches), 1)
-        section, start = matches[0]
-        reference = native.segments[7].at(original_start, 114)
-        actual = section.at(start, 114)
-        instructions = list(decompile.engine().disasm(reference, 0))
-        self.assertEqual(sum(ins.size for ins in instructions), 114)
-        addresses = {byte for ins in instructions if ins.mnemonic in ('call', 'lcall')
-                     for byte in range(ins.address + 1, ins.address + ins.size)}
-        table_addresses = []
-        for ins in instructions:
-            if ins.disp == 0x65EC:
-                self.assertEqual(ins.disp_size, 2)
-                operand = ins.address + ins.disp_offset
-                addresses.update(range(operand, operand + 2))
-                table_addresses.append(actual[operand:operand + 2])
-        self.assertEqual(len(table_addresses), 2)
-        self.assertEqual(len(set(table_addresses)), 1)
-        self.assertEqual(bytes(value for byte, value in enumerate(reference) if byte not in addresses),
-                         bytes(value for byte, value in enumerate(actual) if byte not in addresses))
-        calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
-        targets = decompile.internal_call_address_targets(rebuilt)
-        drawing = targets[section.index, start + calls[0].address]
-        drawing_reference = native.segments[7].at(0x0A44, 186)
-        drawing_actual = rebuilt.segments[drawing[0]].at(drawing[1], 186)
-        drawing_addresses = set()
-        for ins in decompile.engine().disasm(drawing_reference, 0):
-            if ins.mnemonic == 'lcall':
-                drawing_addresses.update(range(ins.address + 1, ins.address + ins.size))
-            if ins.disp == 0x65EC:
-                operand = ins.address + ins.disp_offset
-                drawing_addresses.update(range(operand, operand + 2))
-                self.assertEqual(drawing_actual[operand:operand + 2], table_addresses[0])
-        self.assertEqual(bytes(value for byte, value in enumerate(drawing_reference) if byte not in drawing_addresses),
-                         bytes(value for byte, value in enumerate(drawing_actual) if byte not in drawing_addresses))
-        refresh = calls[1]
-        destination = targets[section.index, start + refresh.address]
-        self.assertEqual(rebuilt.segments[destination[0]].at(destination[1], 19),
-                         native.segments[29].at(0x22C6, 19))
+        for method, expected_start, size, renderer_offset, renderer_size, table_uses in (
+            ('InfoimageMouseDown', 0x2742, 114, 0x0A44, 186, 2),
+            ('InfoimageMouseUp', 0x27B4, 151, 0x098D, 183, 3),
+        ):
+            with self.subTest(method=method):
+                original_start = dict(decompile.published_methods(native.segments[7], 'TInfobox2'))[method]
+                self.assertEqual(original_start, expected_start)
+                matches = [(section, offset) for section in rebuilt.segments
+                           for name, offset in decompile.published_methods(section, 'TInfobox2')
+                           if name == method]
+                self.assertEqual(len(matches), 1)
+                section, start = matches[0]
+                reference = native.segments[7].at(original_start, size)
+                actual = section.at(start, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                addresses = {byte for ins in instructions if ins.mnemonic in ('call', 'lcall')
+                             for byte in range(ins.address + 1, ins.address + ins.size)}
+                table_addresses = []
+                for ins in instructions:
+                    if ins.disp == 0x65EC:
+                        self.assertEqual(ins.disp_size, 2)
+                        operand = ins.address + ins.disp_offset
+                        addresses.update(range(operand, operand + 2))
+                        table_addresses.append(actual[operand:operand + 2])
+                self.assertEqual(len(table_addresses), table_uses)
+                self.assertEqual(len(set(table_addresses)), 1)
+                self.assertEqual(bytes(value for byte, value in enumerate(reference) if byte not in addresses),
+                                 bytes(value for byte, value in enumerate(actual) if byte not in addresses))
+                calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+                targets = decompile.internal_call_address_targets(rebuilt)
+                drawing = targets[section.index, start + calls[0].address]
+                drawing_reference = native.segments[7].at(renderer_offset, renderer_size)
+                drawing_actual = rebuilt.segments[drawing[0]].at(drawing[1], renderer_size)
+                drawing_addresses = set()
+                for ins in decompile.engine().disasm(drawing_reference, 0):
+                    if ins.mnemonic == 'lcall':
+                        drawing_addresses.update(range(ins.address + 1, ins.address + ins.size))
+                    if ins.disp == 0x65EC:
+                        operand = ins.address + ins.disp_offset
+                        drawing_addresses.update(range(operand, operand + 2))
+                        self.assertEqual(drawing_actual[operand:operand + 2], table_addresses[0])
+                self.assertEqual(bytes(value for byte, value in enumerate(drawing_reference) if byte not in drawing_addresses),
+                                 bytes(value for byte, value in enumerate(drawing_actual) if byte not in drawing_addresses))
+                refresh = calls[1]
+                destination = targets[section.index, start + refresh.address]
+                self.assertEqual(rebuilt.segments[destination[0]].at(destination[1], 19),
+                                 native.segments[29].at(0x22C6, 19))
 
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
     def test_build_menu_keyboard_binds_its_native_receiver_helper(self) -> None:

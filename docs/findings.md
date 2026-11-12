@@ -848,3 +848,23 @@ regression now follows its actual drawing call to all 186 non-address bytes
 and confirms that caller and renderer use the same table cell, so it cannot
 pass by finding an unrelated copy. All 55 focused/native checks and lint pass.
 Next: recover mouse-up dispatch and its action callee; no EXACT verdict.
+
+## 2026-11-12: infobox mouse-up callback 7:27B4
+
+**Reproduced with stock-provider control:** native 7:0x27B4, complete
+151 bytes, same reference hash/profile. For signed indices 0..8, enabled
+and pressed rows redraw through 098D, refresh, and play sound 10. A point
+inside that row dispatches 24D6; the pressed byte is then cleared. Table
+addresses are recomputed after calls, retaining the native behavior if a
+callee changes the table. Button, modifier and sender remain unused.
+The complete 620-byte 24D6 body confirms byte +A, mutable receiver +6 and
+retf 6 before its declaration is refined; that action body remains a stub.
+
+`.scratch/27b4-probe` measures 55/55 shapes, F1 1.00, 151 bytes, no raw
+occurrence. `.scratch/check27b4.py` checks all non-address bytes and the
+complete 19-byte Refresh provider. The permanent native regression now anchors
+both published mouse callbacks, follows their actual 183/186-byte drawing
+callees, and checks the same table cell throughout each path. Whole build
+succeeds and differs; all 55 focused/native checks and lint pass. Next:
+recover the common 1B92 surface layout and the remaining action helpers.
+No linked or stored EXACT claim.
