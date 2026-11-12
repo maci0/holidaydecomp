@@ -348,6 +348,12 @@ end;
 { ADDRESS: MAIN 0x00080286 }
 procedure Proc8_0286;
 begin
+ with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do begin
+  if Proc24_03E7(@Pad0[0]) then begin
+   Inc(Position);
+   PScrollVmt8(@Pad0[0])^.Draw(Pointer(PBitmapForm8(PPointer8(@MAP.Pad6600)^)^.Image));
+  end;
+ end;
 end;
 
 { ADDRESS: MAIN 0x000802c8 }

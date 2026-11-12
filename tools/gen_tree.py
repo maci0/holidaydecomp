@@ -6066,6 +6066,12 @@ end;""",
             'procedure Proc8_0286(A0, A1: Word);',
             """procedure Proc8_0286;
 begin
+ with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do begin
+  if Proc24_03E7(@Pad0[0]) then begin
+   Inc(Position);
+   PScrollVmt8(@Pad0[0])^.Draw(Pointer(PBitmapForm8(PPointer8(@MAP.Pad6600)^)^.Image));
+  end;
+ end;
 end;""",
             'shape only: 22 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
