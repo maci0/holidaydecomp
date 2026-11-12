@@ -11525,7 +11525,7 @@ end;""",
 type
   TValues = packed record
     Opaque: array[0..$5B] of Byte;
-    Values: array[0..7] of LongInt;
+    Values: array[0..8] of LongInt;
   end;
 var
   Storage: TValues absolute MAP.Pad6F30;
@@ -11535,11 +11535,19 @@ end;""",
             'candidate: Byte-indexed LongInt at DGROUP $6F8C, view over MAP.Pad6F30; result arithmetic established from native callers',
         ),
         (
-            'procedure Proc15_0172(A0, A1, A2: Word);',
-            """procedure Proc15_0172;
+            'procedure Proc15_0172(A0: LongInt; A1: Byte);',
+            """procedure Proc15_0172(A0: LongInt; A1: Byte);
+type
+  TValues = packed record
+    Opaque: array[0..$5B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+var
+  Storage: TValues absolute MAP.Pad6F30;
 begin
+  Storage.Values[A1] := A0;
 end;""",
-            'shape only: 12 instructions, 0 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
+            'candidate: writes the LongInt argument at +8/+A to the Byte-indexed $6F8C table; view reuses MAP.Pad6F30',
         ),
         (
             'function Proc15_0191(A0: Byte): LongInt;',
@@ -11575,7 +11583,7 @@ end;""",
 type
   TValues = packed record
     Opaque: array[0..$1B] of Byte;
-    Values: array[0..7] of LongInt;
+    Values: array[0..8] of LongInt;
   end;
 var
   Storage: TValues absolute MAP.Pad6F30;
@@ -11590,7 +11598,7 @@ end;""",
 type
   TValues = packed record
     Opaque: array[0..$3B] of Byte;
-    Values: array[0..7] of LongInt;
+    Values: array[0..8] of LongInt;
   end;
 var
   Storage: TValues absolute MAP.Pad6F30;

@@ -271,3 +271,24 @@ Target `15:0x05a0`, getter probe, tag `g09-05a0`: 13/13 instructions,
 F1 1.00, 16/38 raw prefix, zero raw matches. All 34 bytes outside the four
 explicit `$6F6C/$6F6E` table-address displacement bytes agree. Whole build
 and four focused tests pass; no raw or normal-linkage verdict is inferred.
+
+### SEG15 numeric table setter and view boundary
+
+`15:$0172..$0191` takes a LongInt at `[bp+8]/[bp+$A]` and Byte index at
+`[bp+6]`, then stores the two words at `$6F8C + 4*index`. Chain-backed callers
+include `1:$2E68/$2ED8` and `15:$3394`. The first loop explicitly includes
+index eight (`1:$2E6D` compares the loop variable with eight).
+
+The candidate exposes those argument widths and stores through the existing
+MAP backing. All four table views now include indices `0..8`; these are
+bounded interior views, not claims that the original arrays started at zero.
+This corrects the initial eight-slot view inference from the 32-byte base
+spacing. Their complete view sizes are 64/96/128 bytes for displacement
+bases `$6F4C/$6F6C/$6F8C`, within the 132-byte backing. Padding, allocations,
+index arithmetic and compiler guards are unchanged. The view test checks
+both the observed native limit and all backing extents.
+
+Setter probe (`15:0x0172`, `setter-probe.pas`, tag `g09-0172`): 12/12
+instructions, F1 1.00, 21/31 raw prefix, zero raw matches. Exactly the four
+`$6F8C/$6F8E` displacement bytes are excluded in the stricter check; all
+remaining 27 bytes agree. Whole build and the six focused tests pass.

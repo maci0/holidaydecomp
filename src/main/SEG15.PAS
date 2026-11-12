@@ -13,7 +13,7 @@ uses Classes;
 procedure Forward15(A, B, C: Byte);
 procedure Proc15_0002(A0: Word);
 function Proc15_014C(A0: Byte): LongInt;
-procedure Proc15_0172(A0, A1, A2: Word);
+procedure Proc15_0172(A0: LongInt; A1: Byte);
 function Proc15_0191(A0: Byte): LongInt;
 procedure Proc15_01E7(A0, A1, A2: Word);
 procedure Proc15_0466(A0, A1, A2: Word);
@@ -60,7 +60,7 @@ function Proc15_014C(A0: Byte): LongInt;
 type
   TValues = packed record
     Opaque: array[0..$5B] of Byte;
-    Values: array[0..7] of LongInt;
+    Values: array[0..8] of LongInt;
   end;
 var
   Storage: TValues absolute MAP.Pad6F30;
@@ -69,8 +69,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f0172 }
-procedure Proc15_0172;
+procedure Proc15_0172(A0: LongInt; A1: Byte);
+type
+  TValues = packed record
+    Opaque: array[0..$5B] of Byte;
+    Values: array[0..8] of LongInt;
+  end;
+var
+  Storage: TValues absolute MAP.Pad6F30;
 begin
+  Storage.Values[A1] := A0;
 end;
 
 { ADDRESS: MAIN 0x000f0191 }
@@ -100,7 +108,7 @@ function Proc15_057A(A0: Byte): LongInt;
 type
   TValues = packed record
     Opaque: array[0..$1B] of Byte;
-    Values: array[0..7] of LongInt;
+    Values: array[0..8] of LongInt;
   end;
 var
   Storage: TValues absolute MAP.Pad6F30;
@@ -113,7 +121,7 @@ function Proc15_05A0(A0: Byte): LongInt;
 type
   TValues = packed record
     Opaque: array[0..$3B] of Byte;
-    Values: array[0..7] of LongInt;
+    Values: array[0..8] of LongInt;
   end;
 var
   Storage: TValues absolute MAP.Pad6F30;
