@@ -93,6 +93,12 @@ type
     procedure Draw(Image: Pointer); virtual;
   end;
   PScrollVmt8 = ^TScrollVmt8;
+  TMenuBounds8 = packed record
+    F00, F02, F04, F06: Integer;
+  end;
+  { shortcut: twenty observed rows; bind the full native extent when its owner is resolved. }
+  TMenuBoundsRows8 = array[0..19] of TMenuBounds8;
+  PMenuBounds8 = ^TMenuBoundsRows8;
   TScoreEntry8 = packed record
     F00, F15: string[20];
     L2A: LongInt;
@@ -364,8 +370,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000802da }
-procedure Proc8_02DA;
+function Proc8_02DA(First, Second: Integer; I: ShortInt): Boolean;
 begin
+ Proc8_02DA := GFX.Proc6_1517(First, Second,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F04,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F06);
 end;
 {$F+}
 
