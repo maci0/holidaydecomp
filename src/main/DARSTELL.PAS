@@ -56,7 +56,7 @@ procedure Proc10_2700;
 procedure Proc10_271B;
 procedure Proc10_2D4C;
 procedure Proc10_2DF8;
-procedure Proc10_2EAA(A0, A1: Word);
+procedure Proc10_2EAA(var A0:File);
 procedure Proc10_313A(A0, A1: Word);
 procedure Proc10_3529(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
 procedure Proc10_35A0(A0, A1, A2: Word);
@@ -627,9 +627,41 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a2eaa }
-procedure Proc10_2EAA;
+procedure Proc10_2EAA(var A0:File);
+{$I-}
 begin
+  BlockWrite(A0,G667E^,76);
+  BlockWrite(A0,G6682^,160);
+  BlockWrite(A0,G6686^,180);
+  BlockWrite(A0,G668A^,16);
+  BlockWrite(A0,G668E^,16);
+  BlockWrite(A0,G6692^,320);
+  BlockWrite(A0,G6696^,432);
+  BlockWrite(A0,G669A^,320);
+  BlockWrite(A0,G669E^,432);
+  BlockWrite(A0,W66A2,2);
+  BlockWrite(A0,W66A4,2);
+  BlockWrite(A0,W66A6,2);
+  BlockWrite(A0,W66A8,2);
+  BlockWrite(A0,W66AA,2);
+  BlockWrite(A0,W66AC,2);
+  BlockWrite(A0,W66AE,2);
+  BlockWrite(A0,W66B0,2);
+  BlockWrite(A0,W66B2,2);
+  BlockWrite(A0,W66B4,2);
+  BlockWrite(A0,W66B6,2);
+  BlockWrite(A0,W66B8,2);
+  BlockWrite(A0,W66BA,2);
+  BlockWrite(A0,B66BC,1);
+  BlockWrite(A0,B66BD,1);
+  BlockWrite(A0,B66BE,1);
+  BlockWrite(A0,B66BF,1);
+  BlockWrite(A0,B66C0,1);
+  BlockWrite(A0,B66C1,1);
+  BlockWrite(A0,G66C2^,792);
+  BlockWrite(A0,G66C6^,576);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x000a313a }
 procedure Proc10_313A;

@@ -30,7 +30,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
-                 10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
+                 10: (0x75E, 0x21F9, 0x245B, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1141, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
@@ -48,6 +48,46 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_render_stream_write_preserves_all_thirty_transfers_and_dos_mode(self):
+        self.render_stream_probe(0x2EAA,0xCBE,97,b'\xb3\x40')
+
+    def render_stream_probe(self, offset, provider, provider_size, opcode):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        declaration = f'procedure Proc10_{offset:04X}(var A0:File);'
+        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[10] if decl==declaration)
+        source = ROOT/f'.scratch/g10-render-stream-{offset:04x}.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
+                          'var G667E,G6682,G6686,G668A,G668E,G6692,G6696,G669A,G669E:Pointer;\n'
+                          'W66A2,W66A4,W66A6,W66A8,W66AA,W66AC,W66AE,W66B0,W66B2,W66B4,W66B6,W66B8,W66BA:Word;\n'
+                          'B66BC,B66BD,B66BE,B66BF,B66C0,B66C1:Byte;G66C2,G66C6:Pointer;Anchor:Word;\n'+body+
+                          f'\nprocedure Run;var F:File;begin Proc10_{offset:04X}(F);Anchor:=Ofs(G667E);end;\nend.\n')
+        probes = byte_match.compile_probe(source,f'g10-render-stream-{offset:04x}','Run;','-$S-')
+        self.assertTrue(probes)
+        original = native.segments[10].data[offset:offset+656]
+        instructions = list(decompile.engine().disasm(original,0))
+        addresses = tuple(i.address for i in instructions if i.mnemonic=='mov' and i.op_str.split(',')[0]=='di')
+        self.assertEqual(len(addresses),19)
+        self.assertEqual({i.operands[-1].imm for i in instructions if i.address in addresses},
+                         set(range(0x66A2,0x66BC,2))|set(range(0x66BC,0x66C2)))
+        self.assert_anchor_fields(native,probes,offset,656,
+                                  (0x667E,0x6682,0x6686,0x668A,0x668E,0x6692,0x6696,0x669A,0x669E,0x66C2,0x66C6),
+                                  0x667E,10,addresses)
+        calls = [i for i in instructions if i.mnemonic=='lcall']
+        self.assertEqual(len(calls),30)
+        for path in probes:
+            built = decompile.Image(path)
+            matches = [(s,o) for s,o in self.body_matches(native,built,10,offset,656,addresses) if s==0]
+            self.assertEqual(len(matches),1)
+            segment,entry = matches[0]
+            records = read_segment_fixups(built.data,built.native.segment_records[segment],built.segments[segment].data)
+            targets = {(records[entry+i.address+1].target1-1,records[entry+i.address+1].target2) for i in calls}
+            self.assertEqual(len(targets),1)
+            target_segment,target_entry = targets.pop()
+            self.assertEqual(built.segments[target_segment].data[target_entry:target_entry+2],opcode)
+            self.assertIn((target_segment,target_entry),self.body_matches(native,built,33,provider,provider_size))
 
     def test_menu_text_loader_preserves_lines_filename_slots_and_addresses(self):
         native = decompile.Image(ROOT/'original/holiday.exe')

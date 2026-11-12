@@ -1676,3 +1676,24 @@ The stock string-read entry33:0A31 was read through its retf6; it fills the
 passed string buffer, leaving the file argument for line finalization.
 CLI measures223/223 instructions at F1 1.00. Return conventions and whole
 build pass; no raw linked match or managed byte verdict is claimed.
+
+## 2026-11-13: calibration stream write at 10:2EAA
+
+Recovered thirty BlockWrite transfers in native order: the first nine
+allocated tables, thirteen Word scalars, six Byte scalars and two larger
+allocated tables. Counts sum to3352 records. The var File argument keeps
+four-byte cleanup; I- preserves the native unchecked I/O behavior.
+Existing MAP fields and allocation roots are reused without storage or
+loader changes.
+
+Both fresh contexts check the complete656-byte caller outside eleven
+DS root displacements, nineteen scalar-address immediates and thirty
+far-call operands. Every global operand is anchored to667E; all counts,
+parameter accesses and null result pointers are literal. All thirty
+calls resolve to the actual stock write entry, whose97-byte shared-tail
+body is separately checked with only its IOResult cells excluded. Its
+literal B3 40 mode selects DOS write; B3 3F belongs to the read entry.
+The shared native body was read through INT21 and retf14. This rejects
+an accidentally swapped read/write operation despite masked call operands.
+Calling conventions and whole build pass. No raw linked equality or new
+managed byte verdict is claimed.
