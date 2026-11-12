@@ -2333,11 +2333,9 @@ end;""",
             'native 3:1e6d: bitmap1a0 is existing F188[6], image17c destination, inclusive hit-cell10 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete244-byte extent',
         ),
         (
-            'procedure Proc3_1F61(A0, A1: Word);',
-            """procedure Proc3_1F61;
-begin
-end;""",
-            'shape only: 90 instructions, 6 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_1F61(var Obj: TBuildHit3);',
+            'procedure Proc3_1F61;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(Obj.F188[4]).Canvas.Handle;\n  Dest := Obj.F17C.Canvas.Handle;\n  WinProcs.BitBlt(Dest,\n    Obj.F1FA^[Obj.F1EC, 30].W0,\n    Obj.F1FA^[Obj.F1EC, 30].W2,\n    Obj.F1FA^[Obj.F1EC, 30].W4 - Obj.F1FA^[Obj.F1EC, 30].W0 + 1,\n    Obj.F1FA^[Obj.F1EC, 30].W6 - Obj.F1FA^[Obj.F1EC, 30].W2 + 1,\n    Src, 0, 0, $00CC0020);\n  Proc3_15E1($1F, Obj.F1F1^[18], Obj);\nend;',
+            'native 3:1f61: bitmap198 is existing F188[4], inclusive hit-cell30 copy to image17c, then shared text row31 with string at F1F1+900 (entry18); frame4 cleanup4; complete264-byte extent',
         ),
         (
             'procedure Proc3_2069(A0, A1: Word);',

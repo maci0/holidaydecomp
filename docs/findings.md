@@ -1553,3 +1553,21 @@ Full build and actual-body regression pass (73.881s). Receipts:
 `.scratch/1d21-test.log`, `.scratch/check-toggle-up-import.py`,
 `.scratch/1d21-import-proof.txt`. Final layout/raw equality and interactive
 mouse behavior remain unverified.
+
+## Build-menu bitmap and caption, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x1f61`, 264
+bytes, copies bitmap field 198 (existing F188[4]) into image 17c's inclusive
+hit-cell-30 rectangle, then draws text row 31 with F1F1 entry 18 at offset
+900. The full measured 20-string table and hit table supply both views.
+Source (0,0), SRCCOPY, two word locals and four-byte cleanup are retained.
+There are no generated callers to update or new storage declarations.
+
+All 240 bytes outside six calls agree. The regression asserts native
+Canvas/Handle identities and the final 15e1 identity; the compiled final
+call must target the full measured 207-byte text helper. The mode constant,
+string displacement, bitmap field and every coordinate operand remain
+unmasked. Full build and actual-body regression pass (83.285s). Receipts:
+`.scratch/3-1F61.asm`, `.scratch/1f61-build.log`,
+`.scratch/1f61-test.log`. Final placement and runtime drawing remain
+unverified.
