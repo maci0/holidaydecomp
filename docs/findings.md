@@ -1164,3 +1164,24 @@ The complete near control emits 451 bytes/164 instructions, shape F1 1.00,
 and global-address operands agree, including loop slots, bounds, random
 record offset and draw order. Whole build and twelve focused tests pass.
 Raw layout, initial data and complete execution remain unverified.
+
+### SCHLUSS highscore activation callback
+
+`13:$01B3` enables the highscore receiver, disables the current form stored
+at `$6EEE`, and forwards the receiver at `$6EE0` to HIGHSCOR `$2579`.
+The latter's own body loads one far receiver from BP+6 and returns four
+bytes. Its current two-Word declaration belongs to another unit; the local
+view passes the same segment/offset payload without allocating storage.
+Both existing form-pointer views remain bounded by their MAP storage.
+
+The named Enabled setter control matches all 38 non-call bytes of the
+42-byte native setter at `29:$1CB8`. The complete pointer-interface callback
+control emits 44 bytes/18 instructions, shape F1 1.00, with all 26 bytes
+outside calls/global operands equal. The retained two-Word interface emits
+46 bytes/17 instructions, a seven-byte raw prefix and zero raw matches.
+Its two direct memory pushes replace the native LES/push pair; an assertion
+checks identical far-pointer payload and remaining instruction operands,
+with no additional locals. This is a two-byte code gap, not a byte match.
+Whole-program build and twelve focused tests pass. HIGHSCOR prototype
+unification is the next step for closing the gap; initial data, raw layout
+and complete execution remain unverified.

@@ -9538,9 +9538,24 @@ end;""",
         (
             'procedure Proc13_01B3(A0, A1: Word);',
             """procedure Proc13_01B3;
+type
+  TState = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+  TReceiverWords = packed record
+    Offset, Segment: Word;
+  end;
+var
+  State: TState absolute MAP.Pad1751;
+  Receiver: TReceiverWords absolute MAP.G6EE0;
 begin
+  TControl(MAP.G6EE0).Enabled := True;
+  State.Form.Enabled := False;
+  { shortcut: use Pointer when HIGHSCOR's receiver declaration is unified. }
+  HIGHSCOR.Proc8_2579(Receiver.Segment, Receiver.Offset);
 end;""",
-            'shape only: 18 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'candidate: enable the highscore receiver, disable the current form and forward its exact far-pointer words through the existing HIGHSCOR interface; pointer unification removes a two-byte gap',
         ),
         (
             'procedure Proc13_01DF(A0, A1: Word);',

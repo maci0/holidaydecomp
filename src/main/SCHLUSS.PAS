@@ -148,7 +148,22 @@ end;
 
 { ADDRESS: MAIN 0x000d01b3 }
 procedure Proc13_01B3;
+type
+  TState = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+  TReceiverWords = packed record
+    Offset, Segment: Word;
+  end;
+var
+  State: TState absolute MAP.Pad1751;
+  Receiver: TReceiverWords absolute MAP.G6EE0;
 begin
+  TControl(MAP.G6EE0).Enabled := True;
+  State.Form.Enabled := False;
+  { shortcut: use Pointer when HIGHSCOR's receiver declaration is unified. }
+  HIGHSCOR.Proc8_2579(Receiver.Segment, Receiver.Offset);
 end;
 
 { ADDRESS: MAIN 0x000d01df }
