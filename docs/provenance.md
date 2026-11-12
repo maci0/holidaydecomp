@@ -236,3 +236,7 @@ Recovered ABRECHNE4F64 as684/native686 with two static call views and51 checked 
 ## 2026-11-13 - resolve rendering redraw helper targets
 
 Repaired DARSTELL2697/26AE/2700 to call native near0E68 with its real six-byte cleanup, and restored signed Integer guards in the first two. Complete23/26/14-byte probes agree after only the verified near-call rebase, with10/12/8 matching instruction shapes. Fresh targeted checks, generated conventions and whole builds pass. No raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - recover viewport scrolling and menu rows
+
+Recovered DARSTELL0144 as1562/native1562, checking52 far bindings including15 actual GDI BitBlts, six globals and573/573 shapes. Recovered MENU02D9 as2316/native2320 with complete normalized bodies, eight literal color-table reads,74 far sites and four bound formatter call views; its eight support-data bytes and read-only four-byte color owner are explicit. Fixed an older pair of tests sharing a build tag after the78-check parallel run exposed the race; both affected checks pass after renaming. Fresh targeted checks, metadata1304 and whole builds pass. No raw linked equality or new verdict is claimed.

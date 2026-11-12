@@ -1945,3 +1945,43 @@ redraws. The Handle getter's complete45-byte normalized body and image
 getter entry22/tail4 are checked separately. Native cleanup and generated
 interfaces pass. Whole build succeeds; main still omits this unreferenced
 routine. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - menu list rows and selected cost
+
+MENU16:02D9..0BE9 now emits2316 versus native2320 bytes, preserving its
+274-byte frame and unused initial Word store. It filters both linked lists
+by owner1 and descriptor category, retains the native501-entry capacity
+and twelve-row viewport, updates scrollbar LongInt28, draws names and two
+percentage atlases, formats balances and displays the selected cost.
+Signed Integer versus Byte arithmetic is retained separately, including
+the second list's16-bit percent-minus-one division. No extra bounds or
+zero-divisor guards are invented. Source still permits the native negative
+selected index when the last-index comparison permits it.
+
+The four-byte native table at logical DS337C is two Words9/7, immediately
+after the already-reconstructed menu VMT rows. A skip-data disassembly
+scan found only eight reads, all in02D9, indexed by Boolean selection;
+no writes or interior references appeared. MENU owns the reconstructed
+Pascal Boolean-indexed constant; the incomplete encoded DataVal ends at
+2D79 and has no overlapping source owner here. Both compiled copies are
+checked literally as09000700. This is source reconstruction, not a new
+data verdict or raw placement claim.
+
+Own-body review proves GFX6:13DA is String(LongInt),62 bytes/ret4, and
+SysUtils32:0764 is the49-byte IntToStr with its hidden String result.
+GFX11A0's previously reviewed String return is used through the same
+static call-view type. Four four-byte indirect calls replace five-byte
+calls, explaining the entire four-byte code gap; their two pointers add
+eight support-data bytes. All actual bridge targets and cleanups are
+checked. Existing GFX declarations and other units are unchanged.
+
+Complete native-derived checks cover both2316-byte bodies,13 global cells,
+eight literal color reads,74 direct far sites and the literal scrollbar
+virtual slot14. The full Handle and IntToStr bodies, arithmetic providers,
+error paths and the explicit CS/branch rebases are checked separately;
+image/bitmap getter entry checks are bounded, not full-provider verdicts.
+CLI measures836/840 agreeing shapes (F1 rounded1.00). Whole build succeeds;
+this routine remains unlinked. No raw linked equality or new verdict is
+claimed. Seventy-seven of78 parallel lane tests passed directly; the one
+error was a shared old fixture name. After splitting its names, both
+related checks pass. The source checks themselves found no new failure.

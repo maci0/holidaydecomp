@@ -36,7 +36,7 @@ type
   TScrollState16=packed record
     Pad0:array[0..$23]of Byte;
     Value24:LongInt;
-    Pad28:array[0..3]of Byte;
+    Value28:LongInt;
     Value2C:LongInt;
     Pad30:array[0..13]of Byte;
   end;
@@ -74,7 +74,7 @@ procedure Proc16_017F(A0, A1: Word);
 procedure Proc16_01B2(A0, A1: Word);
 procedure Proc16_0235(A0, A1: Word);
 procedure Proc16_02BC(A0, A1: Word);
-procedure Proc16_02D9(A0: Word);
+procedure Proc16_02D9(A0:Word);
 procedure Proc16_0BE9(A0, A1: Word);
 procedure Proc16_0E8B(A0:Pointer);
 procedure Far56CE(A0: Pointer);
@@ -292,9 +292,164 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001002d9 }
-procedure Proc16_02D9;
+procedure Proc16_02D9(A0:Word);
+type
+  PNode16=^TNode16;
+  TNode16=packed record
+    Kind:Byte;
+    Pad1:array[0..1]of Byte;
+    X,Y:Integer;
+    State:Byte;
+    Next:PNode16;
+    PadC:array[0..3]of Byte;
+    Value10:Integer;
+    Cost12:LongInt;
+  end;
+  TNodeB16=packed record
+    Kind:Byte;
+    Pad1:array[0..1]of Byte;
+    X,Y:Integer;
+    State:Byte;
+    Next:PNode16;
+    PadC:array[$C..$14]of Byte;
+    Percent15:Byte;
+    Cost16:LongInt;
+  end;
+  PNodeB16=^TNodeB16;
+  TKind16=packed record
+    Pad0:array[0..5]of Byte;
+    Weight:Integer;
+    Pad8:array[0..1]of Byte;
+    Category:Word;
+    PadC:array[$C..$13]of Byte;
+  end;
+  TKinds16=array[0..0]of TKind16;
+  PKinds16=^TKinds16;
+  TFactor16=packed record
+    Pad0:array[0..3]of Byte;
+    Value:LongInt;
+    Pad8:array[8..15]of Byte;
+  end;
+  TFactors16=array[0..0]of TFactor16;
+  PFactors16=^TFactors16;
+  TNames16=array[0..0]of String[255];
+  PNames16=^TNames16;
+  TEntries16=array[0..0]of Pointer;
+  PEntries16=^TEntries16;
+  TMoney16=function(Value:LongInt):String;
+  TMoneyView16=record
+    case Boolean of
+      False:(Address:Pointer);
+      True:(Invoke:TMoney16);
+  end;
+const
+  Colors:array[Boolean]of Word=(9,7);
+  Number:TMoneyView16=(Address:@GFX.Proc6_11A0);
+  Money:TMoneyView16=(Address:@GFX.Proc6_13DA);
+var
+  Unused:Integer;
+  A,B:PNode16;
+  Count,Index:Integer;
+  Menu:POuter16 absolute G6FB4;
+  Mode:Word absolute G6FB8;
+  Selected:Integer absolute G6FBE;
+  Entries:PEntries16 absolute G6FC0;
+  Last:Integer absolute G6FC4;
+  RootA:PNode16 absolute W6F10;
+  RootB:PNode16 absolute W6F14;
 begin
+  Unused:=0;
+  BitBlt(TImage(Menu^.F17C).Canvas.Handle,0,47,290,201,
+    Menu^.Bitmap736.Canvas.Handle,0,47,$00CC0020);
+  BitBlt(TImage(Menu^.F17C).Canvas.Handle,200,265,67,16,
+    Menu^.Bitmap736.Canvas.Handle,200,67,$00CC0020);
+  case Mode of
+    0,1:begin
+      A:=RootA;
+      Count:=0;
+      while A<>nil do
+      begin
+        with A^ do
+          if (Count<=500) and (G5514^[X,Y]=1) and
+            (PKinds16(G7372)^[Kind].Category=Mode) then
+          begin
+            Entries^[Count]:=A;
+            Inc(Count);
+          end;
+        A:=A^.Next;
+      end;
+    end;
+  else
+    B:=RootB;
+    Count:=0;
+    while B<>nil do
+    begin
+      with B^ do
+        if (Count<=500) and (G5514^[X,Y]=1) and
+          (PKinds16(G7372)^[Kind].Category=Mode) then
+        begin
+          Entries^[Count]:=B;
+          Inc(Count);
+        end;
+      B:=B^.Next;
+    end;
+  end;
+  Last:=Count-1;
+  Menu^.Obj73A.Value28:=Proc6_0F19(0,LongInt(Last-11));
+  PWidgetCalls16(@Menu^.Obj73A)^.Slot4(Menu^.F17C);
+  for Count:=0 to 11 do
+  begin
+    Index:=Count+Menu^.Obj73A.Value2C;
+    if Index<=Last then
+      case Mode of
+        0,1:with PNode16(Entries^[Index])^ do
+        begin
+          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],8,Count*16+48,100,0,0,
+            PNames16(G7366)^[Kind]);
+          BitBlt(TImage(Menu^.F17C).Canvas.Handle,108,Count*16+47,32,16,
+            Menu^.Bitmaps[14].Canvas.Handle,
+            (9-(((LongInt(Value10)*100 div PKinds16(G7372)^[Kind].Weight)-1) div 10))*32,0,$00CC0020);
+          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],108,Count*16+48,32,0,1,
+            IntToStr(LongInt(Value10)*100 div PKinds16(G7372)^[Kind].Weight));
+          BitBlt(TImage(Menu^.F17C).Canvas.Handle,180,Count*16+47,32,16,
+            Menu^.Bitmaps[14].Canvas.Handle,
+            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
+          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],180,Count*16+48,32,0,1,
+            IntToStr(LongInt(State)*100 div 127));
+          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],190,Count*16+48,100,0,2,
+            Number.Invoke(LongInt(Value10)*Cost12-PFactors16(G736E)^[Kind].Value));
+        end;
+      else
+        with PNodeB16(Entries^[Index])^ do
+        begin
+          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],8,Count*16+48,100,0,0,
+            PNames16(G7366)^[Kind]);
+          BitBlt(TImage(Menu^.F17C).Canvas.Handle,108,Count*16+47,32,16,
+            Menu^.Bitmaps[14].Canvas.Handle,
+            (9-((Integer(Percent15)-1) div 10))*32,0,$00CC0020);
+          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],108,Count*16+48,32,0,1,
+            IntToStr(LongInt(Percent15)));
+          BitBlt(TImage(Menu^.F17C).Canvas.Handle,180,Count*16+47,32,16,
+            Menu^.Bitmaps[14].Canvas.Handle,
+            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
+          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],180,Count*16+48,32,0,1,
+            IntToStr(LongInt(State)*100 div 127));
+          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],190,Count*16+48,100,0,2,
+            Number.Invoke(LongInt(Percent15)*Cost16 div 100-PFactors16(G736E)^[Kind].Value));
+        end;
+      end;
+  end;
+  if Selected<=Last then
+    case Mode of
+      0,1:with PNode16(Entries^[Selected])^ do
+        Proc6_23D3(Menu^.F17C,9,200,265,67,0,1,Number.Invoke(Cost12 div 4));
+    else
+      with PNodeB16(Entries^[Selected])^ do
+        Proc6_23D3(Menu^.F17C,9,200,265,67,0,1,
+          Money.Invoke(((Cost16*100) div 30) div PKinds16(G7372)^[Kind].Weight));
+    end;
 end;
+
 
 { ADDRESS: MAIN 0x00100be9 }
 procedure Proc16_0BE9;
