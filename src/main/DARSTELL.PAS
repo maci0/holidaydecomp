@@ -45,7 +45,7 @@ procedure MaybeCallNeg10(N: Integer);
 procedure Proc10_0002(A0: ShortInt);
 procedure Proc10_0074(A0: ShortInt);
 procedure Proc10_0144(A0, A1: Word);
-procedure Proc10_075E(A0, A1: Word);
+function Proc10_075E(A0, A1: Integer): Byte;
 procedure Proc10_0E68(A0, A1, A2: Word);
 procedure Proc10_21F9(A0, A1, A2, A3: Word);
 procedure Proc10_245B(A0, A1: Word);
@@ -317,8 +317,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a075e }
-procedure Proc10_075E;
+function Proc10_075E(A0, A1: Integer): Byte;
 begin
+  case DataVal.PredPair[0] of
+    0: Proc10_075E := Map0^[A0,A1];
+    1: if A0 >= 1 then
+         Proc10_075E := Map0^[A0-1,A1]
+       else Proc10_075E := 0;
+    2: if (A0 >= 1) and (A1 >= 1) then
+         Proc10_075E := Map0^[A0-1,A1-1]
+       else Proc10_075E := 0;
+    3: if A1 >= 1 then
+         Proc10_075E := Map0^[A0,A1-1]
+       else Proc10_075E := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000a0e68 }

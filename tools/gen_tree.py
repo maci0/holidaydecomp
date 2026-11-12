@@ -8249,11 +8249,23 @@ end;""",
             'shape only: 573 instructions, 52 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc10_075E(A0, A1: Word);',
-            """procedure Proc10_075E;
+            'function Proc10_075E(A0, A1: Integer): Byte;',
+            """function Proc10_075E(A0, A1: Integer): Byte;
 begin
+  case DataVal.PredPair[0] of
+    0: Proc10_075E := Map0^[A0,A1];
+    1: if A0 >= 1 then
+         Proc10_075E := Map0^[A0-1,A1]
+       else Proc10_075E := 0;
+    2: if (A0 >= 1) and (A1 >= 1) then
+         Proc10_075E := Map0^[A0-1,A1-1]
+       else Proc10_075E := 0;
+    3: if A1 >= 1 then
+         Proc10_075E := Map0^[A0,A1-1]
+       else Proc10_075E := 0;
+  end;
 end;""",
-            'shape only: 66 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 10:075e: Integer coordinates and Byte result, four-byte far cleanup; orientation0 direct terrain,1 previous x,2 previous x/y,3 previous y with signed lower bounds; orientation outside0..3 leaves native result uninitialized; complete179-byte probe66/66 shapes F1 1.00; all bytes outside five DS operands agree, both global cells checked relativePredPair; signed comparisons, stride251, Byte result slot and far cleanup literal; PredPair first byte raw/logical zero cross-checked',
         ),
         # Proc10_0811 removed 2026-10-31: Near0811 supersedes it at the same range
         # (gen_tree Near0811 row, landed 170/177 over 10:0x0811); this shape-only twin

@@ -1153,3 +1153,22 @@ far-call operands; every pointer half is independently anchored to
 G667E. Both contexts and the generated-interface check pass. Locked
 whole build succeeds with the expected NE mismatch; no raw match or
 managed verdict is claimed.
+
+## 2026-11-13: terrain byte reader at 10:075E
+
+Recovered the native Byte-returning function with two signed Integer
+coordinates and four-byte far argument cleanup. Orientations zero
+through three select the current cell, previous x, previous x/y or
+previous y; the latter three preserve signed lower-bound checks. As
+native, orientations outside this range do not initialize the result.
+The orientation byte is an alias of existing PredPair[0], individually
+cross-checked as zero in both encoded and expanded initialization;
+Map0 supplies the existing 251-byte row grid. No data owner was added.
+
+Complete 179-byte probes agree outside five DS operands, with both
+global offsets checked relative to PredPair. All comparisons, stride,
+stack slots and return bytes remain literal. Independent byte_match
+reports 66/66 instruction shapes, F1 1.00, zero raw occurrences; fresh
+applied-source probes verify the result in both build contexts. Interface
+and whole-program build pass, with expected NE inequality. No raw linked
+match or managed verdict is claimed.

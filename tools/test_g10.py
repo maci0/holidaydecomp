@@ -30,7 +30,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x55EE, 0x57DC, 0x582F),
-                 10: (0x264D, 0x2D4C, 0x2DF8),
+                 10: (0x75E, 0x264D, 0x2D4C, 0x2DF8),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
@@ -48,6 +48,21 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_terrain_reader_preserves_signed_bounds_and_byte_return(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'function Proc10_075E(A0, A1: Integer): Byte;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-terrain-reader-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n'
+                          'var PredPair:array[0..1]of Byte;Gap007e:array[0..$5481]of Byte;\n'
+                          'Map0:PGrid22;Anchor:Word;\n' + body.replace('DataVal.','') +
+                          '\nprocedure Run;var B:Byte;begin B:=Proc10_075E(1,2);Anchor:=Ofs(PredPair);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-terrain-reader-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x75E, 179, (0x7C,0x5500), 0x7C, 10)
 
     def test_render_tables_release_preserves_complete_body(self):
         self.render_memory_probe(0x2DF8, 178, False)
