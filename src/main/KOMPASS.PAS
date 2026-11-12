@@ -160,9 +160,9 @@ procedure Far56CE(A0: Pointer);
 procedure Far20C4(A0: Pointer);
 procedure Far17E1(A0: Word; var A1);
 procedure Proc7_014B(A0, A1, A2: Word);
-procedure Proc7_098D(A0, A1, A2: Word);
+procedure Proc7_098D(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0A44(A0, A1, A2: Word);
-procedure Proc7_0AFE(A0, A1, A2: Word);
+procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0B40(A0, A1, A2: Word);
 procedure Proc7_0C00(A0, A1, A2: Word);
 procedure Proc7_0D3A(A0, A1, A2: Word);
@@ -279,8 +279,24 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070afe }
-procedure Proc7_0AFE;
+procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
+type
+  TEntry7 = packed record
+    Pad: array[0..38] of Byte;
+    B27, B28: Byte;
+    W29: Integer;
+  end;
+  TEntries7 = array[0..127] of TEntry7;
+  PEntries7 = ^TEntries7;
+  PPointer7 = ^Pointer;
 begin
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[A0] do
+  begin
+    W29 := A1.StoredHeight;
+    B27 := 1;
+    B28 := 0;
+  end;
+  Proc7_098D(A0, A1);
 end;
 
 { ADDRESS: MAIN 0x00070b40 }

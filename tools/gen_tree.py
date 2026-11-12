@@ -5439,7 +5439,7 @@ end;""",
             'shape only: 757 instructions, 66 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc7_098D(A0, A1, A2: Word);',
+            'procedure Proc7_098D(A0: ShortInt; var A1: TObj7);',
             """procedure Proc7_098D;
 begin
 end;""",
@@ -5453,9 +5453,25 @@ end;""",
             'shape only: 67 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc7_0AFE(A0, A1, A2: Word);',
-            """procedure Proc7_0AFE;
+            'procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);',
+            """procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
+type
+  TEntry7 = packed record
+    Pad: array[0..38] of Byte;
+    B27, B28: Byte;
+    W29: Integer;
+  end;
+  TEntries7 = array[0..127] of TEntry7;
+  PEntries7 = ^TEntries7;
+  PPointer7 = ^Pointer;
 begin
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[A0] do
+  begin
+    W29 := A1.StoredHeight;
+    B27 := 1;
+    B28 := 0;
+  end;
+  Proc7_098D(A0, A1);
 end;""",
             'shape only: 22 instructions, 1 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),

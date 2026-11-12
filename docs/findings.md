@@ -609,3 +609,25 @@ excluding only their internal call operands. Strides, field offsets, loop
 bounds, allocation sizes and returns agree. Whole build succeeds and differs;
 54 focused tests pass. Next: recover state-buffer users; linked/global data
 placement remains open and no EXACT verdict is claimed.
+
+## 2026-11-12: compass entry height/flag update 7:0AFE
+
+**Reproduced (isolated masked body):** native 7:0x0AFE, complete 66 bytes,
+same reference hash/profile. A signed-byte entry index and mutable TObj7
+receiver occupy six argument bytes. The logical table pointer 65EC selects
+43-byte rows. A with block stores receiver height +19D into row Word +29,
+sets row byte +27 to 1 and +28 to 0, then calls 7:098D with the same index
+and receiver. The complete 183-byte 098D body was read before refining its
+formal signature: it likewise sign-extends +A, takes receiver +6 and retf 6.
+No existing source caller used either old three-Word declaration.
+
+The local record leaves the first 39 bytes opaque; the table pointer is a
+view at MAP.Pad65E8+4, with no new allocation or initialized-content claim.
+`.scratch/0afe-probe` compiler/byte_match scoring measures 22/22 shapes,
+F1 1.00, 66 bytes, no raw occurrence. `.scratch/check0afe.py` checks every
+body byte outside the table pointer and direct call, including the four-byte
+with temporary, signed extension, stride, fields and cleanup. Whole build
+succeeds and differs; 54 focused checks pass. Next: recover 098D's drawing
+body; no linked/raw claim is made. The smaller 7:3557 free scaffold is not a
+missing native body: its canonical binding is the already-recovered
+TKompassform.FormKeyDown, so no duplicate implementation was added.
