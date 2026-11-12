@@ -10924,11 +10924,29 @@ end;""",
             'hand-written: full body, byte_match probe .scratch/seg1315-1100.pas reaches 120 of 120 bytes and 51 of 51 instructions on the check-off build, needle confirmed on push bp and retf 6 with the byte parameter at bp+0xa and the var record at bp+6, and every instruction agrees except the four lcall operands and six branch targets that layout decides. The three arms are typed derefs, which is the form decode-support found in the 0xdea caller corpus: F189 is a pointer to an inner record whose String fields sit at +$400 and +$500, so A1.F189^.Str400 gives the chain-les plus add di,$400 plus pair push with a String actual and no conversion, and F18D points at a record whose first field is a String so the deref needs no add and reproduces the single value load at +$18d. Q stays a value String in Proc14_0DEA because its entry copy is the lodsb/stosb/rep movsb block at bp-0x100 that decodes from the reference entry, and retyping it to PChar costs 27 bytes and 14 instructions and loses that copy. Direct Pointer and PChar actuals against that formal are Error 26 in this DCC, recorded as a rejected route rather than used; the typed deref produces the same bytes with a legal actual. The case is a three-way cmp chain on the byte, and Proc14_0CEF is called first with both arguments and its Word result discarded',
         ),
         (
-            'procedure Proc14_1178(A0, A1, A2: Word);',
-            """procedure Proc14_1178;
+            'procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);',
+            """procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);
+type PImages14 = ^TRec38D2;
+var Src, Dst: Word;
 begin
+  Dst := Proc14_0C8B(Byte(N), P);
+  case N of
+    5: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+    $17, $18: Src := Graphics.TBitmap(PImages14(@P)^.F22B).Canvas.Handle;
+    $14, $12: Src := Graphics.TBitmap(PImages14(@P)^.F22F).Canvas.Handle;
+    $15, $13: Src := Graphics.TBitmap(PImages14(@P)^.F237).Canvas.Handle;
+    $F: Src := Graphics.TBitmap(PImages14(@P)^.F233).Canvas.Handle;
+  end;
+  WinProcs.BitBlt(Dst, P.Items^[N].W0, P.Items^[N].W2,
+    P.Items^[N].W4 - P.Items^[N].W0 + 1,
+    P.Items^[N].W6 - P.Items^[N].W2 + 1, Src, 0, 0, SRCCOPY);
+  case N of
+    $17: Proc14_0DEA($20, 8, P.F189^.Str400, P);
+    $18: Proc14_0DEA($21, 8, P.F189^.Str500, P);
+    $F: Proc14_0DEA($10, 8, P.F18D^.Str0, P);
+  end;
 end;""",
-            'shape only: 181 instructions, 15 call(s), absolute address means it is not expressible, pops 3 word(s)',
+            'hand-written: pressed finance item bitmap and text; native ShortInt index and one record pointer, measured in docs/findings.md',
         ),
         (
             'function Proc14_1345(A0: Byte; var A1: TRec1345): LongInt;',

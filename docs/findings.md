@@ -115,7 +115,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:0820` | 192 | No strict NE callee identity for call at 14:0862 (`0x99e, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:09F7` | 222 | No strict NE callee identity for call at 14:0A21 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:1178` | 461 | No strict NE callee identity for call at 14:119A (`0x11a8, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1BA5` | 376 | No strict NE callee identity for call at 14:1BE6 (`[di + 0x10]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1D1F` | 460 | No strict NE callee identity for call at 14:1D4E (`[di + 0xc]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1102,3 +1101,15 @@ USER ordinal 17. The linked-method test verifies all 109 non-address bytes,
 the actual import ordinal and complete stock Left and Top setter bodies.
 No bitmap or pointer storage was added. Full locked build and 22 selected
 checks pass; the NE files still differ. This is a candidate, not raw equality.
+
+## G05 restore pressed finance item drawing (2026-11-13)
+
+**Candidate:** GELD `14:1178`, complete 461-byte / 181-instruction
+body. Native signed index extension establishes a ShortInt followed by one record pointer, RETF 6. A canonical bitmap storage view and existing image fields supply the five source choices. Standard BitBlt preserves inclusive rectangle widths and SRCCOPY; the three String cases retain style eight. Reversed Word local declaration order preserves native stack slots. Existing callers were searched; the published down handlers are still empty and will use this typed prototype next.
+`uv run --frozen python tools/byte_match.py --target 14:0x1178
+--source .scratch/g05-1178.pas --tag g05-1178` measures 181/181
+instruction shapes, F1 1.00, 14/461 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/1178-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/1178-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `f62a0c3dc706e408778e34d97acb36f5307935b95dc88c9e622c6b014ed2e827`.
+This is a candidate body, not raw linked equality.

@@ -205,7 +205,7 @@ procedure Far1085(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
 procedure Far10FA(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
 procedure Far1375(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
 procedure Proc14_1100(A0: Byte; var A1: TRec0DEA);
-procedure Proc14_1178(A0, A1, A2: Word);
+procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);
 function Proc14_1345(A0: Byte; var A1: TRec1345): LongInt;
 function Far19B6(A0: LongInt; A1, A2: Word): Byte;
 function Proc14_13F1(X: ShortInt; P: PFar14L): LongInt;
@@ -685,8 +685,26 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1178 }
-procedure Proc14_1178;
+procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);
+type PImages14 = ^TRec38D2;
+var Src, Dst: Word;
 begin
+  Dst := Proc14_0C8B(Byte(N), P);
+  case N of
+    5: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+    $17, $18: Src := Graphics.TBitmap(PImages14(@P)^.F22B).Canvas.Handle;
+    $14, $12: Src := Graphics.TBitmap(PImages14(@P)^.F22F).Canvas.Handle;
+    $15, $13: Src := Graphics.TBitmap(PImages14(@P)^.F237).Canvas.Handle;
+    $F: Src := Graphics.TBitmap(PImages14(@P)^.F233).Canvas.Handle;
+  end;
+  WinProcs.BitBlt(Dst, P.Items^[N].W0, P.Items^[N].W2,
+    P.Items^[N].W4 - P.Items^[N].W0 + 1,
+    P.Items^[N].W6 - P.Items^[N].W2 + 1, Src, 0, 0, SRCCOPY);
+  case N of
+    $17: Proc14_0DEA($20, 8, P.F189^.Str400, P);
+    $18: Proc14_0DEA($21, 8, P.F189^.Str500, P);
+    $F: Proc14_0DEA($10, 8, P.F18D^.Str0, P);
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e1345 }
