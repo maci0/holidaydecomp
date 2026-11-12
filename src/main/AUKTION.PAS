@@ -842,7 +842,21 @@ end;
 
 { ADDRESS: MAIN 0x00051ce0 }
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+A: TAuctionState5 absolute MAP.Pad653E;
 begin
+if (A.B6599 = 5) and (A.B659A = 0) then TAuktionsform(A.Form).ClientHeight := 316;
+if Proc5_01D4(X,Y,6) and (A.B6599 = 6) and (Timer1.Tag = 0) then Proc5_0476;
+A.B6578 := Graphics.TBitmap.Create;
+A.B6578.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');
+A.H658A := A.B6578.Canvas.Handle;
+A.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;
+WinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H658A, 0, 0, $00CC0020);
+A.B6578.Free;
+GFX.Proc6_23D3(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,
+  A.Texts^[10]);
+TAuktionsform(A.Form).leiste.Refresh;
+A.B6599 := 0;
 end;
 
 { ADDRESS: MAIN 0x00051e23 }
