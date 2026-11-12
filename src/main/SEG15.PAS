@@ -12,7 +12,6 @@ uses Classes;
 
 type
   TLinePoint15 = packed record X,Y:SmallInt;end;
-procedure Forward15(A, B, C: Byte);
 procedure Proc15_0002(Day: SmallInt);
 function Proc15_014C(A0: Byte): LongInt;
 procedure Proc15_0172(A0: LongInt; A1: Byte);
@@ -45,11 +44,6 @@ implementation
 
 uses DATEN, BAUFEN, GFX, DARSTELL, SCHLUSS, GELD, MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
   DataVal;
-
-procedure Forward15(A, B, C: Byte);
-begin
-  Stub124E(A, B, C);
-end;
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure Proc15_0002;

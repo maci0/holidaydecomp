@@ -12333,14 +12333,8 @@ end;""",
             'hand-written: far stub for the original lcall 0xffff, 0xcb7 in Proc14_3BF8 (site word 0xffff, target offset 0xcb7; six stack words: a var record, a var deref, a Word and a far pointer)',
         ),
     ],
-    15: [        (
-            'procedure Forward15(A, B, C: Byte);',
-            """procedure Forward15(A, B, C: Byte);
-begin
-  Stub124E(A, B, C);
-end;""",
-            'hand-written: recovered from build-8w7mf6fx/SEG15.PAS, 3 lines',
-        ),
+    15: [
+
         (
             'procedure Proc15_0002(Day: SmallInt);',
             """procedure Proc15_0002;
