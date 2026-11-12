@@ -1000,7 +1000,60 @@ end;
 
 { ADDRESS: MAIN 0x00053079 }
 procedure TSabowin.Textefestlegen;
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+C: TSaboState5 absolute MAP.Pad65C0;
+A:TAuctionState5 absolute MAP.Pad653E;
+R: TR7352 absolute MAP.Pad734E;
+Items:PSaboItems5 absolute MAP.G65BC;
+I:ShortInt;
+Row:Integer;
+Src,Dest:Word;
 begin
+Schreibaufunpressedbutton(4,R.P735A^);
+Schreibaufunpressedbutton(6,R.P735E^);
+GFX.Proc6_23D3(Saboimage, 1, Tables.R16B8[1].Left, Tables.R16B8[1].Top, Tables.R16B8[1].Right -
+  Tables.R16B8[1].Left, 0, 1, R.P7356^);
+Row := 0;
+for I := 0 to 8 do begin
+ if I = A.B65BA then
+ GFX.Proc6_23D3(Saboimage, 11, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -
+  Tables.R16B8[12].Left, 0,
+  0, Items^[I].Name)
+ else
+ GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -
+  Tables.R16B8[12].Left, 0,
+  0, Items^[I].Name);
+ Inc(Row);
+end;
+ErneuerFenster(13);
+GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[13].Left, Tables.R16B8[13].Top, Tables.R16B8[13].Right -
+  Tables.R16B8[13].Left, 0, 1,
+  Items^[A.B65BA].Name);
+ErneuerFenster(14);
+GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Top, Tables.R16B8[14].Right -
+  Tables.R16B8[14].Left, 0, 1,
+  Items^[A.B65BA].Description);
+GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 56, Tables.R16B8[14].Right -
+  Tables.R16B8[14].Left, 0, 1,
+  C.Labels^[0]);
+GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 42, Tables.R16B8[14].Right -
+  Tables.R16B8[14].Left, 0, 1,
+  Items^[A.B65BA].Description2);
+GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 28, Tables.R16B8[14].Right -
+  Tables.R16B8[14].Left, 0, 1,
+  C.Labels^[1]);
+GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 14, Tables.R16B8[14].Right -
+  Tables.R16B8[14].Left, 0, 1,
+  GFX.Proc6_11A0(Items^[A.B65BA].Cost) + ' ' + R.Currency^);
+C.B65C8 := Graphics.TBitmap.Create;
+C.B65C8.LoadFromFile(PString5(@MAP.G4F98)^ + Items^[A.B65BA].ImageName);
+Src := C.B65C8.Canvas.Handle;
+Dest := Saboimage.Canvas.Handle;
+WinProcs.BitBlt(Dest, Tables.R16B8[3].Left, Tables.R16B8[3].Top, Tables.R16B8[3].Right - Tables.R16B8[3].Left,
+  Tables.R16B8[3].Bottom -
+  Tables.R16B8[3].Top, Src, 0, 0, $00CC0020);
+C.B65C8.Free;
+TSabowin(C.Form).Saboimage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x0005394c }

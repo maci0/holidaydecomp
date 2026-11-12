@@ -217,3 +217,7 @@ Recovered 5:361f, 5:1973, 5:1c4d, 5:2ecc, one procedure per build-verified commi
 ## 2026-11-12 - auction continuation 2b9f
 
 Recovered 5:1ce0, 5:2208, 5:33d0, 5:2b9f, one procedure per build-verified commit. Native storage, stack cleanup and actual called interfaces are retained. Detailed-MAP bounded comparisons and exclusions are documented in [findings](findings.md).
+
+## 2026-11-12 - auction continuation 3079
+
+Recovered 5:2b24, 5:2c18, 5:2c62, 5:3079, one procedure per build-verified commit. Native storage, stack cleanup and actual called interfaces are retained. Detailed-MAP bounded comparisons and exclusions are documented in [findings](findings.md).
