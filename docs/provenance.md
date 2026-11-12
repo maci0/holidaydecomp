@@ -270,3 +270,7 @@ Recovered Proc4_367C and repaired its local callees' byte/Pointer/value-string d
 ## 2026-11-12 - main heading text renderer
 
 Recovered Proc4_1E4F through the main-form image and first existing text row, preserving unused inputs and the native signed-width view. The complete 1,413-byte GFX renderer confirms the existing twenty-byte argument contract. Probe: 17/17 shapes, 36/46 raw bytes, only DS/call differences. Locked build and 51 recovered-form tests pass; live rendering and data contents remain unverified.
+
+## 2026-11-12 - normal ending-button text painter
+
+Recovered Proc4_3603 through the established renderer and borrowed bounds view. Compiler-managed value-string copying reproduces the $100 frame and native ten-byte cleanup. Probe: 52/52 shapes, 109/121 raw bytes, only row/call address differences. Locked build and 51 existing recovered-form tests pass; the full-body assertion checks the ABI without a duplicate source-shape test. Live rendering/data contents remain unverified.

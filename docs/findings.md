@@ -1028,3 +1028,30 @@ Receipts: `.scratch/1e4f-identity.json`,
 No stored verdict or live text rendering claimed. Width/path/table
 contents and raw-link placement remain unverified pending the data work.
 Next: recover the normal ending-button text painter with the same ABI.
+
+## 2026-11-12: normal ending-button text painter
+
+**Reproduced candidate:** `DATWIN.Proc4_3603`, native `4:0x3603`,
+121 bytes; reference/profile as above. Uses the established signed byte
+index and value-string/Pointer interface. The compiler copies the value
+string into the native 256-byte frame, then forwards that local string
+to the existing GFX renderer. Image comes from receiver+$17C; rectangle
+minimums add 2/1, width is signed maximum-minus-minimum, color is 9,
+and both mode arguments are 1. No manual string temporary is introduced.
+
+The four independent rectangle reads use the same minimum eight-row
+borrowed view as 347D, including its explicit pending data-content limit.
+The complete renderer's twenty-byte ABI was checked in the preceding
+heading record. `uv run --frozen rebrew build delphi
+.scratch/3603/PROGRAM.DPR --output .scratch/3603/PROGRAM.EXE
+--map .scratch/3603/PROGRAM.MAP --work-dir .scratch/3603/dcc-work
+--dcc-args='-$S-'`: 121B, 52/52 shapes, F1 1.00, 109/121 raw bytes;
+only four row-address displacements and the renderer call operand differ.
+The full string-copy prologue and ten-byte far cleanup agree.
+
+Locked whole build and all 51 existing recovered-form tests pass;
+the isolated complete-body assertion supplies the byte/ABI check.
+Receipts: `.scratch/3603-identity.json`, `.scratch/3603-build.log`.
+No stored verdict or live text-rendering agreement claimed. Rectangle
+contents and raw-link placement remain unverified. Next: the pressed
+variant, which differs only in its observed drawing offsets.

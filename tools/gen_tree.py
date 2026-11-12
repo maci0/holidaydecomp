@@ -3461,8 +3461,24 @@ end;""",
         ),
         (
             'procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);',
-            """procedure Proc4_3603;
+            """procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
+type
+  TView3603 = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3603 = ^TView3603;
+  TBounds3603 = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3603 = array[0..7] of TBounds3603;
+  PBoundsRows3603 = ^TBoundsRows3603;
 begin
+  GFX.Proc6_23D3(PView3603(A2)^.Image, 9,
+    PBoundsRows3603(@Data1800_0000[$BA])^[A0].AMin + 2,
+    PBoundsRows3603(@Data1800_0000[$BA])^[A0].BMin + 1,
+    PBoundsRows3603(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows3603(@Data1800_0000[$BA])^[A0].AMin,
+    1, 1, A1);
 end;""",
             'shape only: 52 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
         ),
