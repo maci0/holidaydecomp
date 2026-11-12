@@ -1001,3 +1001,30 @@ differ. Locked full build and 50 recovered-form tests pass. Receipts:
 `.scratch/367c-build.log`. No stored verdict or live button rendering
 claimed. Next: recover the small common title renderer, then these
 local painter bodies using the established field/string contracts.
+
+## 2026-11-12: main heading text renderer
+
+**Reproduced candidate:** `DATWIN.Proc4_1E4F`, native `4:0x1E4F`,
+46 bytes; reference/profile as above. Preserves its unused physical
+four-byte input and takes the image at main-form global P6532+$17C.
+Passes the first borrowed $734E string, color 1, position 0/1, the
+observed signed width at DS $158C, and the two native mode arguments.
+All views borrow existing storage; no picture, string or width is copied.
+
+Read the complete native GFX renderer 6:23D3 (1,413B/463 instructions).
+Its parameter accesses confirm image Pointer, Word color, three Integer
+coordinates/width, Byte mode, Word mode and value string, with twenty-byte
+far cleanup. The existing canonical GFX declaration already has these
+widths; no other unit changed. The heading wrapper uses the main global,
+not its otherwise unused input.
+
+`uv run --frozen rebrew build delphi .scratch/1e4f/PROGRAM.DPR
+--output .scratch/1e4f/PROGRAM.EXE --map .scratch/1e4f/PROGRAM.MAP
+--work-dir .scratch/1e4f/dcc-work --dcc-args='-$S-'`: 46B,
+17/17 shapes, F1 1.00, 36/46 raw bytes; only DS and the verified renderer
+call operand differ. Locked full build and 51 recovered-form tests pass.
+Receipts: `.scratch/1e4f-identity.json`,
+`.scratch/g03-text-renderer-abi.json`, `.scratch/1e4f-build.log`.
+No stored verdict or live text rendering claimed. Width/path/table
+contents and raw-link placement remain unverified pending the data work.
+Next: recover the normal ending-button text painter with the same ABI.

@@ -159,6 +159,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);",
                       [decl for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[4]])
 
+    def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_1E4F(A0, A1: Word);")
+        self.assertIn("GFX.Proc6_23D3(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,", body)
+        self.assertIn("PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);", body)
+        self.assertNotIn("PView1E4F(A0)", body)
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

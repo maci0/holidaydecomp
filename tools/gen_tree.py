@@ -3125,8 +3125,20 @@ end;""",
         ),
         (
             'procedure Proc4_1E4F(A0, A1: Word);',
-            """procedure Proc4_1E4F;
+            """procedure Proc4_1E4F(A0, A1: Word);
+type
+  TView1E4F = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView1E4F = ^TView1E4F;
+  TText1E4F = string;
+  PText1E4F = ^TText1E4F;
+  PWidth1E4F = ^Integer;
+  PPointer1E4F = ^Pointer;
 begin
+  GFX.Proc6_23D3(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,
+    PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);
 end;""",
             'shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

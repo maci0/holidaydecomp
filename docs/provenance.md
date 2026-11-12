@@ -266,3 +266,7 @@ Recovered near Proc4_347D as Boolean with two signed coordinates and a signed-by
 ## 2026-11-12 - ending button restore dispatch
 
 Recovered Proc4_367C and repaired its local callees' byte/Pointer/value-string declarations from complete native bodies. Case spelling and dereferenced-pointer forwarding remove the measured memory-compare/receiver-forwarding gap. Final probe: 36/36 shapes, 66/82 raw bytes, only DS/call differences. Locked build and 50 recovered-form tests pass. Callee bodies and live button rendering remain unverified.
+
+## 2026-11-12 - main heading text renderer
+
+Recovered Proc4_1E4F through the main-form image and first existing text row, preserving unused inputs and the native signed-width view. The complete 1,413-byte GFX renderer confirms the existing twenty-byte argument contract. Probe: 17/17 shapes, 36/46 raw bytes, only DS/call differences. Locked build and 51 recovered-form tests pass; live rendering and data contents remain unverified.
