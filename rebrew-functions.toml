@@ -9834,13 +9834,13 @@ updated_at = "2026-11-12T12:03:28+00:00"
 
 ["MAIN.0x00118950"]
 size = 183
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc17_8950"
 file = "src/main/ANIM.PAS"
 symbol = "Proc17_8950"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:38:35+00:00"
 
 ["MAIN.0x00118a07"]
 size = 182

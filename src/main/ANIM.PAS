@@ -83,7 +83,7 @@ procedure Proc17_7F4A;
 procedure Proc17_7FB1;
 procedure Proc17_868C;
 procedure Proc17_88BB;
-procedure Proc17_8950(A0, A1: Word);
+procedure Proc17_8950(var A0: file);
 procedure Proc17_8A07(A0, A1: Word);
 procedure Proc17_571E(Idx: Word);
 procedure Proc17_5E73(Idx: Word);
@@ -872,10 +872,22 @@ begin
   FreeMem(G6FC6, $300);
 end;
 
+{$I-}
 { ADDRESS: MAIN 0x00118950 }
-procedure Proc17_8950;
+procedure Proc17_8950(var A0: file);
+type PPointerSerial17 = ^Pointer;
+var ControlData: TControlData17 absolute DataVal.Data3C00;
 begin
+  BlockWrite(A0, ControlData.Deltas, 20);
+  BlockWrite(A0, Slots^, $FA28);
+  BlockWrite(A0, Table^, $1D60);
+  BlockWrite(A0, PPointerSerial17(@Pad717E[0])^^, $194);
+  BlockWrite(A0, G6FE2^, $BA0);
+  BlockWrite(A0, HighMark17, 2);
+  BlockWrite(A0, G6FEE, 2);
+  BlockWrite(A0, G6FF0, 2);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x00118a07 }
 procedure Proc17_8A07;

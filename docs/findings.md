@@ -373,3 +373,17 @@ Probe:10B,5/5 shapes,8/10 raw bytes, only the DS displacement differs
 (`.scratch/0002-probe-identity.json`). Full locked build/NE comparison and
 recovered-form/logical-segment/internal-call checks pass. No raw linked
 function or live animation claim. Next recover the binary serializers.
+
+## 2026-11-13 - ANIM 8950 binary save
+
+Recovered eight ordered BlockWrite calls: logical direction pairs20B,
+slotsFA28B, table1D60B, direction rows194B, frame banksBA0B, and three
+Word counters6FF4/6FEE/6FF0. Retyped the file parameter to var file,
+retaining four physical bytes; no existing source callers. The194B root
+is the existing Pointer view of MAP.Pad717E (native6FDE), not new storage.
+Preserved native unchecked I/O with a scoped I- directive; I+ added eight
+extra IOCheck calls in the rejecting probe. Final probe183B/92 shapes,
+135/183 raw bytes; all other bytes agree after excluding the eight proven
+calls, DS displacements and four proven DS-address immediates
+(`8950-probe-identity.json`). Full locked build and59 focused checks pass.
+No live file round trip or raw linked match claimed.

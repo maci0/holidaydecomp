@@ -13153,13 +13153,7 @@ begin
 end;""",
             'shape only: 40 instructions, 9 call(s), absolute address means it is not expressible',
         ),
-        (
-            'procedure Proc17_8950(A0, A1: Word);',
-            """procedure Proc17_8950;
-begin
-end;""",
-            'shape only: 92 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
+        ('procedure Proc17_8950(var A0: file);', '{$I-}\nprocedure Proc17_8950(var A0: file);\ntype PPointerSerial17 = ^Pointer;\nvar ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  BlockWrite(A0, ControlData.Deltas, 20);\n  BlockWrite(A0, Slots^, $FA28);\n  BlockWrite(A0, Table^, $1D60);\n  BlockWrite(A0, PPointerSerial17(@Pad717E[0])^^, $194);\n  BlockWrite(A0, G6FE2^, $BA0);\n  BlockWrite(A0, HighMark17, 2);\n  BlockWrite(A0, G6FEE, 2);\n  BlockWrite(A0, G6FF0, 2);\nend;\n{$I+}', 'hand-written: eight native binary serialization blocks over logical3C2E directions and existing heap/counter owners; filevar4, optional result nil, retf4; operand measurement recorded separately'),
         (
             'procedure Proc17_8A07(A0, A1: Word);',
             """procedure Proc17_8A07;
