@@ -58,8 +58,6 @@ procedure Proc13_01B3(A0, A1: Word);
 procedure Proc13_01DF(A0, A1: Word);
 procedure Proc13_0201(A0, A1: Word);
 procedure Proc13_0218(A0, A1: Word);
-procedure Proc13_023A(A: Word; P: Pointer; N: Word);
-procedure Far2A0(A0: Pointer);
 procedure Proc13_0288(A0, A1: Word);
 procedure Proc13_09A5(A0, A1: Word);
 procedure Proc13_0E1A(var P: TRec0E1A);
@@ -195,18 +193,20 @@ begin
   Proc13_0E68(@PSlot13(State.Form)^);
 end;
 
+{$F-}
 { ADDRESS: MAIN 0x000d023a }
-procedure Proc13_023A(A: Word; P: Pointer; N: Word);
+procedure Proc13_023A(P: Pointer; N, ParentFrame: Word);
+type
+  PText13 = ^Text;
 var
-  i: Word;
+  I: Word;
+{$I-}
 begin
-  for i := 1 to N do
-    Far2A0(P);
+  for I := 1 to N do
+    ReadLn(PText13(P)^);
 end;
-
-procedure Far2A0(A0: Pointer);
-begin
-end;
+{$I+}
+{$F+}
 
 { ADDRESS: MAIN 0x000d0288 }
 procedure Proc13_0288;

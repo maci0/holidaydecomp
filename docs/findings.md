@@ -1035,3 +1035,42 @@ The complete far control emits 371 bytes/115 instructions, shape F1 1.00,
 5-byte raw prefix and zero raw matches. All 303 bytes outside observed call
 and global-address operands agree. Whole build and ten focused tests pass;
 raw layout and complete execution remain unverified.
+
+### SCHLUSS near text line-skip helper
+
+#### Claim and confidence
+
+`MAIN 0x000D023A` is a 48-byte near helper that repeats ReadLn. The native
+caller at `$03E1` pushes BP as a lexical-parent frame word. The helper never
+reads that word: its count is BP+6 and Text pointer BP+8, with `ret 8`.
+The source reifies the unused physical word as ParentFrame, rather than
+claiming recovery of the original nested declaration. The old malformed
+near note, far scope and Far2A0 no-op binding are corrected. The existing
+retention-call template uses the corrected argument order; no root is added.
+
+#### Inputs
+
+- Reference: `original/holiday.exe`, SHA-256 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+- Canonical unit: `src/main/SCHLUSS.PAS`, SHA-256 `64f31a7f962adbb7993b519607a8322f536ccd6fca311a58ba6cde64f1b3608c`.
+- Probe: `.scratch/read-lines-probe.pas`, SHA-256 `834eba2f7ab09ad40c4c0b2ce5405dbe97382a9426f5e4f5501d9583200cf42e`.
+- Compiler: pinned Delphi 1.0 Docker profile, `-$S-`, private `{$F-}`, local `{$I-}`.
+
+#### Evidence
+
+`tools/byte_match.py --target 13:0x023a --source .scratch/read-lines-probe.pas
+--tag g09-023a` emits 48 bytes/18 instructions, shape F1 1.00, a 32-byte
+raw prefix and zero raw matches. All 44 non-call bytes agree. The typed
+ReadLn control resolves to the reviewed runtime `33:$08EF`; its 35-byte
+entry agrees in all 29 non-call/code-address bytes. Its line parser agrees
+in 30/34 bytes, and both excluded continuation pointers resolve to the
+corresponding parser entries. Receipts are `.scratch/023a-measure.log` and
+`.scratch/readln-provider.json`. Whole build and eleven focused tests pass.
+
+#### Interpretation and next action
+
+This proves the reconstruction's runtime choice and physical helper ABI,
+not original source nesting, raw linked identity or complete execution.
+Local I/O checking matches native and is restored afterward. When `$0288`
+is reconstructed, retain its observed parent-frame push and measure that
+caller's complete body separately. Current initial-data correctness remains
+an integration dependency.

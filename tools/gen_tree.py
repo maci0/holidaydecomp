@@ -508,7 +508,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     1: "\nvar\n  RowsBoard: TBoard1;\n  ProbeClampB: Byte;\nbegin\n  Proc1_09C8(@RowsBoard);\n\n  ProbeClampB := Proc1_06B6(1, 1);\n  ProbeClampB := Proc1_0776(1, 1, 1);\n  ProbeClampB := Proc1_0863(1, 1);\n",
     7: "var\n  State7: TObj7;\n  Obs3329: TObs3329;\n  Obs34FC: TObs3329;\nbegin\n  Proc7_30B7(nil);\n  State7.SetFlag;\n  Proc7_3243(State7);\n  Proc7_36D5(nil);\n  Proc7_3776(nil);\n  Proc7_2B5B(nil);\n  Proc7_3329(0, 0, 0, 0, 0, 0, Obs3329);\n  Proc7_34FC(0, 0, 0, 0, 0, 0, Obs34FC);\n  Proc7_3E24(0, 0, 0, 0, 0, 0, nil);\n  Proc7_3F9B(0, 0, nil, 0, 0);\n  Proc7_3EF5(0, 0, 0, 0, 0, 0, nil);\n  Proc7_29E3(0, 0);\n  Proc7_2A41(0, 0);\n  Proc7_2A9F(0, 0);\n  Proc7_2AFD(0, 0);\n",
     8: "\nvar\n  CheckName: string;\n  State8: TObj8;\n  Obs31BC: TObs31BC;\nbegin\n  CheckName := 'A';\n  if Proc8_0D0F(CheckName) then\n    CheckName := 'B';\n  Proc8_1564(0, 0);\n  Proc8_156B(0, 0);\n  Proc8_310A(nil);\n  Proc8_372C(nil);\n  Proc8_390F(nil);\n  Proc8_3BF4(0, 0, nil);\n  Proc8_3C05(0, 0, 0, 0, 0, nil);\n  Proc8_3C16(0, 0, nil, 0, 0);\n  State8.Probe;\n  Proc8_31BC(0, 0, 0, 0, 0, 0, Obs31BC);\n  Proc8_3347(0, 0, 0, 0, 0, 0, nil);\n  Proc8_3748(0, nil);\n  Proc8_1F38(0, 0);\n  Proc8_1FFD(0, 0);\n  Proc8_20C2(0, 0);\n  Proc8_2187(0, 0);\n  Proc8_224C(0, 0);\n  Proc8_2311(0, 0);\n  Proc8_23D6(0, 0);\n",
-    13: "\nvar\n  Slot13: PNode13;\n  Item13: Pointer;\n  Head13: PNode13;\n  Ptr13: PSlot13;\n  Box13E: TRec0E1A;\nbegin\n  Slot13 := nil;\n  Item13 := nil;\n  Proc13_1DA5(Slot13, Item13);\n  Proc13_1E09(Slot13, Item13);\n  Head13 := nil;\n  Ptr13 := @Head13;\n  Proc13_19E2(Ptr13);\n  Proc13_19F5(Ptr13);\n  Proc13_1D05(Slot13, Item13);\n  Proc13_1D55(Slot13, Item13);\n  Proc13_2501(Slot13);\n  Proc13_2549(Slot13);\n  Proc13_2243(Slot13, Item13);\n  Proc13_233C(Slot13, Item13);\n  Proc13_023A(0, Item13, 1);\n  Proc13_32B5(Item13);\n  Proc13_32DF(Item13);\n  Proc13_199B(0, 0, Item13);\n  Proc13_198A(0, 0, 0, 0, 0, Item13);\n  Proc13_0E1A(Box13E);\n",
+    13: "\nvar\n  Slot13: PNode13;\n  Item13: Pointer;\n  Head13: PNode13;\n  Ptr13: PSlot13;\n  Box13E: TRec0E1A;\nbegin\n  Slot13 := nil;\n  Item13 := nil;\n  Proc13_1DA5(Slot13, Item13);\n  Proc13_1E09(Slot13, Item13);\n  Head13 := nil;\n  Ptr13 := @Head13;\n  Proc13_19E2(Ptr13);\n  Proc13_19F5(Ptr13);\n  Proc13_1D05(Slot13, Item13);\n  Proc13_1D55(Slot13, Item13);\n  Proc13_2501(Slot13);\n  Proc13_2549(Slot13);\n  Proc13_2243(Slot13, Item13);\n  Proc13_233C(Slot13, Item13);\n  Proc13_023A(Item13, 1, 0);\n  Proc13_32B5(Item13);\n  Proc13_32DF(Item13);\n  Proc13_199B(0, 0, Item13);\n  Proc13_198A(0, 0, 0, 0, 0, Item13);\n  Proc13_0E1A(Box13E);\n",
     17: "var\n  Tick17: Word;\nbegin\n  Tick17 := 0;\n  Proc17_571E(0);\n  Proc17_5E73(0);\n  Proc17_5841(0);\n  Proc17_0025(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);\n  Proc17_3727;\n  Proc17_385D;\n  Proc17_7EE3;\n  Proc17_7F4A;\n  if Proc17_4B93(0, 0) then;\n  Proc17_6BAC(0, 0, 0);\n  if Proc17_4C27(0, 0) = 0 then;\n  if Proc17_4AE2(0, 0, 0, 0) then;\n  Proc17_6769(0, 0, 0);\n  Proc17_7FB1;\n  if Proc17_2C3B(0, 0) then;\n  if Proc17_2D2A(0, 0) then;\n",
     21: "\nvar\n  ClampRec: TFit21;\nbegin\n  ClampRec.Lo := 0;\n  ClampRec.Hi := 0;\n  if Proc21_0582(@ClampRec, 1, 0) then\n    ClampRec.Lo := 1;\n  if Proc21_0CB6(1, 1, 0, 0, 0) then\n    ClampRec.Hi := 1;\n  Proc21_2D5A(1);\n",
     24: "var\n  HitRect24: TRectState24;\n  PredRec409: TRec409;\n  CallerRecord: TRecord24;\nbegin\n  if Past1(@CallerRecord) then CallerRecord.Flag := 0;\n  if HitTest(@CallerRecord, 1, 2) then CallerRecord.Flag := 0;\n  if SpanAtLeast(@CallerRecord) then CallerRecord.Flag := 0;\n  if HasRoom(@CallerRecord) then CallerRecord.Flag := 0;\n  HitRect24.Valid := 0;\n  if Proc24_006B(0, 0, HitRect24) then HitRect24.Valid := 1;\n  if Proc24_0409(PredRec409) then HitRect24.Valid := 1;\n  GuardedCall(0, 0, CallerRecord);\n  GuardedCallEx(0, 0, CallerRecord);\n  ResetAndCall(0, 0, CallerRecord);\n  Proc24_1CC1(0, CallerRecord);\n",
@@ -9591,23 +9591,22 @@ end;""",
             'candidate: forwards the form at DS:$6EEE using reviewed receiver contracts and canonical callees',
         ),
         (
-            'procedure Proc13_023A(A: Word; P: Pointer; N: Word);',
-            """procedure Proc13_023A(A: Word; P: Pointer; N: Word);
+            'procedure Proc13_023A(P: Pointer; N, ParentFrame: Word);',
+            """procedure Proc13_023A(P: Pointer; N, ParentFrame: Word);
+type
+  PText13 = ^Text;
 var
-  i: Word;
+  I: Word;
+{$I-}
 begin
-  for i := 1 to N do
-    Far2A0(P);
-end;""",
-            'hand-written: the 48-byte near forwarder (18 instructions, push bp frame, ret 8 = four words: an unused Word at [bp+12], the far pointer spanning [bp+8]..[bp+11] and the loop bound at [bp+6], round-770 decode): the bound is read once into the enter-4 frame beside the loop variable, the guard is the unsigned ja straight out of the loop, and the body pushes es then di for one far call to the library routine at offset 0x8ef; near',
+  for I := 1 to N do
+    ReadLn(PText13(P)^);
+end;
+{$I+}""",
+            'candidate: repeat System.ReadLn with unchecked I/O; reify the native unused lexical-parent frame Word at BP+4, count at BP+6 and Text pointer at BP+8, near',
         ),
-        (
-            'procedure Far2A0(A0: Pointer);',
-            """procedure Far2A0(A0: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x8ef in segment word 0x02a0 (round 770, word1 is the offset)',
-        ),
+
+
         (
             'procedure Proc13_0288(A0, A1: Word);',
             """procedure Proc13_0288;

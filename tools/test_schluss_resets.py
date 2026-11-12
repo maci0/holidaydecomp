@@ -53,3 +53,25 @@ class SchlussResetTest(unittest.TestCase):
                 self.assertTrue(any(i.mnemonic == "push" and i.operands[0].type == 2
                                     and i.operands[0].imm == allocation for i in body))
                 self.assertTrue(any(i.mnemonic == "mov" and i.disp == next_field for i in body))
+
+    @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "local reference required")
+    def test_line_skip_preserves_the_native_near_frame(self):
+        import decompile
+        import gen_tree
+        from capstone.x86_const import X86_OP_MEM, X86_REG_BP
+        native = decompile.Image(ROOT / "original/holiday.exe")
+        body = list(decompile.engine().disasm(native.segments[13].at(0x023A, 48), 0x023A))
+        self.assertEqual(body[-1].mnemonic, "ret")
+        self.assertEqual(body[-1].operands[0].imm, 8)
+        self.assertFalse(any(o.type == X86_OP_MEM and o.mem.base == X86_REG_BP and o.mem.disp == 4
+                             for i in body for o in i.operands))
+        row = next(r for r in gen_tree._RECOVERED_FREE_BODIES[13] if "Proc13_023A(" in r[0])
+        self.assertTrue(gen_tree._near(row[2]))
+        source = (ROOT / "src/main/SCHLUSS.PAS").read_text()
+        interface, implementation = source.split("\nimplementation\n", 1)
+        self.assertNotIn("procedure Proc13_023A(", interface)
+        declaration = "procedure Proc13_023A(P: Pointer; N, ParentFrame: Word);"
+        self.assertIn(declaration, implementation)
+        prefix = implementation[:implementation.index(declaration)]
+        self.assertEqual(prefix.rsplit("{$F", 1)[-1][:1], "-")
+        self.assertNotIn("Far2A0", source)
