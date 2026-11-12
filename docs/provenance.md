@@ -130,3 +130,14 @@ Pinned `rebrew==6.31.0` in `pyproject.toml` (requirement and wheel URL), relocke
 ## 2026-11-12 - bump rebrew 6.31.0 to 6.32.1
 
 Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocked with uv 0.13.6 (`uv lock`: only rebrew changed), updated the README version line. Latest release per `gh release list -R maci0/rebrew` (v6.32.1, 2026-11-11). After a fresh `./build.sh` and `tools/gen_status.py --measure`: overlap 198,465 of 672,992 bytes, same-offset 9,125, rebuild 321,536, identical to 6.31.0. Suite: 130 tests, 1 failure (`test_build_menu_keyboard_binds_its_native_receiver_helper`), same as under 6.31.0.
+
+## 2026-11-12 — schluss reset and callback pass
+
+Recovered the three pointer/counter resets at `13:$19AC/$19BE/$19D0`,
+reusing MAP storage through absolute aliases. Each complete isolated reset
+probe agrees on 9/9 instructions; none is a raw-byte match. Recovered the
+published `$198A` key callback with a complete 17-byte comparison excluding
+only its four-byte call operand. Reviewed runtime `33:$019C/$033C` and
+recovered the `$2435` disposal loop (22/22 probe instructions). Native
+integration baseline control reproduces seven existing failures across five
+tests. [Finding receipts](findings.md) retain inputs, limits and next steps.

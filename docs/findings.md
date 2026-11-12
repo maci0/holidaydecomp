@@ -148,3 +148,13 @@ Delphi 1.0 `-$S-`: 22/22 instructions agree, F1 1.00, 5/68 raw prefix,
 zero complete raw matches. Excluded absolute operands and the far-call
 operand mean this remains a candidate, not raw equality. The whole program
 build and the native allocator/field contract test are checked separately.
+
+### Second SCHLUSS disposal loop
+
+`13:$2479..$24BD` has the same control flow as `$2435`, with head `$6F14`,
+Next at `+8`, free size `$1B`, and counter `$6F1C`. The call at `$24A2`
+is independently fixup-backed to the reviewed runtime `33:$019C`.
+The probe command substitutes target `13:0x2479`, source
+`.scratch/chain2479-probe.pas`, and tag `g09-2479`: 22/22 instructions,
+F1 1.00, 5/68 raw prefix, zero raw matches. The whole build and four focused
+tests pass; linked placement and normal program reachability remain unverified.
