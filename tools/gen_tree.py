@@ -4389,11 +4389,16 @@ end;""",
             'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
-            'procedure Proc6_0413(A0, A1, A2, A3: Word);',
+            'procedure Proc6_0413(var F: File; var P: TCur6);',
             """procedure Proc6_0413;
 begin
+  {$I-}
+  BlockRead(F, P.B4, 1);
+  BlockRead(F, P.B5, 1);
+  BlockRead(F, P.W6, 2);
+  {$I+}
 end;""",
-            'shape only: 40 instructions, 3 call(s), pops 4 word(s)',
+            'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
             'procedure Proc6_0465(A0: Word);',
