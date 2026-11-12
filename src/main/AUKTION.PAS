@@ -190,7 +190,7 @@ type
     procedure SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure Schreibaufpressedbutton;
+    procedure Schreibaufpressedbutton(I: ShortInt; S: string);
     procedure Schreibaufunpressedbutton(I: ShortInt; S: string);
     procedure Malbuttonunpressed;
     procedure ErneuerFenster(I: ShortInt);
@@ -938,8 +938,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00052b24 }
-procedure TSabowin.Schreibaufpressedbutton;
+procedure TSabowin.Schreibaufpressedbutton(I: ShortInt; S: string);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
 begin
+GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[I].Left + 3, Tables.R16B8[I].Top + 2, Tables.R16B8[I].Right -
+  Tables.R16B8[I].Left, 1, 1, S);
 end;
 
 { ADDRESS: MAIN 0x00052b9f }
