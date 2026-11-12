@@ -13,6 +13,19 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2BAE('))
+        self.assertIn('Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);', body)
+        self.assertIn('THINTERG.Proc0_032E(F);', body)
+        self.assertIn('SCHLUSS.Proc13_32DF(@F);', body)
+        self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
+        self.assertIn('HAUS.Proc9_2524(F);', body)
+        self.assertIn('DATWIN.Proc4_2909(F, PStateFile9(MAP.P6532)^);', body)
+        self.assertEqual(body.count('Close(F);'), 2)
+        self.assertLess(body.index('Seek(F, FileSize(F));'), body.index('HAUS.Proc9_2524(F);'))
+        self.assertNotIn('BlockRead', body)
+
     def test_house_load_sequence_keeps_header_and_file_receiver_order(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2A19('))

@@ -1158,7 +1158,7 @@ file reading were not executed or claimed as verified.
 Recovered the by-value filename copy, untyped file Reset with record size
 1, six-byte header read, all serializer calls in native order, and Close.
 Every non-RTL callee's complete body was decoded into the local contract
-receipt (54 distinct load/save entries, sizes 6..2,364 bytes). RETF cleanup
+receipt (53 distinct load/save entries, sizes 6..2,364 bytes). RETF cleanup
 and BP+6/+a accesses distinguish four-byte file receivers from the four
 eight-byte file-plus-object receivers. Crucially, the $0c6a edge is
 THINTERG 0:0c6a, not the unrelated interior byte at System 33:0c6a.
@@ -1182,3 +1182,30 @@ and push scheduling. The project build and header/serializer-order regression
 passed. Delphi 1 requires unqualified type identifiers after ^; imported
 record types are used without allocating duplicate storage. Actual game-file
 execution, raw call operands and linked placement remain unverified.
+
+## 2026-11-12: game save caller at 9:2bae
+
+Recovered Rewrite(F,1), the six-byte logical $004e header, ordered
+serializer calls, Close/Reset/Seek(FileSize(F)), the appended serializer
+group and final Close. The by-value filename and file record reproduce
+the native $180 frame. No truncation, reopen, append or finalization step
+was removed. FileSize/Seek are the actual System 33:1fa4/0d1f targets;
+the first serializer is THINTERG 0:032e, not an RTL offset-only alias.
+The same complete callee/ABI review and existing foreign declaration
+bridges described for 9:2a19 apply. The six header bytes are a view into
+DataVal.Data0000_004E, not copied initialized data.
+
+The probe emits 454 bytes/176 instructions against native 452/177:
+68 positional agreements, shape F1 .87, 40-byte raw prefix and no exact
+occurrence. The foreign BAUFEN four-Word forwarding adds two bytes and
+removes one instruction; explicit Seg/Ofs bridges change register/push
+scheduling. The whole build and header/reopen/append regression passed.
+Serializer scaffolds and foreign file-formal type repairs remain outside
+this change; no complete save-file behavior or linked equality was claimed.
+
+The optional REA second view was unavailable: direct NE open is rejected
+as unsupported. A scratch DOS COM view keeping original CS offsets above
+$100 was accepted as a format, but the configured Ghidra installation lacks
+its application properties and native decompiler. No provider session
+opened, no tool configuration was changed and no decompiler output was
+used as evidence. Native project decoding remains authoritative.

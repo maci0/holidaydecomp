@@ -83,7 +83,7 @@ procedure Proc9_2955(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc9_29E2(A0, A1, A2, A3: Word);
 procedure Proc9_2A05;
 procedure Proc9_2A19(FileName: string);
-procedure Proc9_2BAE(A0, A1: Word);
+procedure Proc9_2BAE(FileName: string);
 procedure Proc9_2D72(A0, A1: Word);
 procedure Proc9_2DFF;
 procedure Proc9_2ED8;
@@ -700,9 +700,53 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00092bae }
-procedure Proc9_2BAE;
+procedure Proc9_2BAE(FileName: string);
+{$I-}
+type
+  TFarWordsFile9 = packed record Offset, Selector: Word; end;
+  PStateFile9 = ^TState4;
+  { shortcut: GELD types its file formal as a record; remove this view when its owner fixes the declaration. }
+  PMoneyFile9 = ^TRec3B27;
+var
+  F: file;
+  MainParts: TFarWordsFile9 absolute MAP.P6516;
+  OverParts: TFarWordsFile9 absolute MAP.G723A;
 begin
+  Assign(F, FileName);
+  Rewrite(F, 1);
+  BlockWrite(F, DataVal.Data0000_004E[0], 6);
+  THINTERG.Proc0_032E(F);
+  SCHLUSS.Proc13_32DF(@F);
+  DATEN.Proc2_0B02(Seg(F), Ofs(F));
+  ABRECHNE.Proc1_54C0(Seg(F), Ofs(F));
+  ANIM.Proc17_8950(Seg(F), Ofs(F));
+  AUKTION.Proc5_25F4(Seg(F), Ofs(F));
+  BAUFEN.Proc3_3350(Seg(F), Ofs(F), MainParts.Selector, MainParts.Offset);
+  AUKTION.Proc5_3E3A(Seg(F), Ofs(F));
+  DATEN.Proc2_2FCE(Seg(F), Ofs(F));
+  BAUEN.Proc21_3080(Seg(F), Ofs(F));
+  DARSTELL.Proc10_2EAA(Seg(F), Ofs(F));
+  HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));
+  Close(F);
+  Reset(F, 1);
+  Seek(F, FileSize(F));
+  DATEN.Proc2_3EE7(Seg(F), Ofs(F));
+  GELD.Proc14_3B27(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
+  GFX.Proc6_2BAE(Seg(F), Ofs(F));
+  BAUFEN.Proc3_3DD6(Seg(F), Ofs(F));
+  BAUFEN.Proc3_38F6(Seg(F), Ofs(F));
+  HAUS.Proc9_2524(F);
+  THINTERG.Proc0_3AFF(Seg(F), Ofs(F));
+  DATWIN.Proc4_2909(F, PStateFile9(MAP.P6532)^);
+  SOUND.Proc20_3145(Seg(F), Ofs(F));
+  SEG15.Proc15_33E5(Seg(F), Ofs(F));
+  MENU.Proc16_3C3C(Seg(F), Ofs(F));
+  DATWIN.Proc4_3F47(Seg(F), Ofs(F));
+  UEBERMAP.Proc23_4E34(F, POver23(MAP.G723A)^);
+  SOUND.Proc20_232F(Seg(F), Ofs(F));
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x00092d72 }
 procedure Proc9_2D72;

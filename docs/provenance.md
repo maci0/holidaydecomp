@@ -254,3 +254,11 @@ preserving the shared button latch, relative cursor and all 26 text-field
 destinations. The ten RTTI helper source claims were separately retired
 after complete stock SDK comparisons; those are library evidence and do
 not count as game source recovery. See [findings](findings.md).
+
+### 2026-11-12: load and save orchestration
+
+Recovered 9:2a19 and 9:2bae after checking every serializer's native
+cleanup and parameter cells. Probes expose the existing foreign Word-ABI
+forwarding gaps (409/405 and 454/452 bytes) rather than claiming equality.
+Both project builds and file-header/order regressions pass. See
+[findings](findings.md) for serializer and second-view limitations.
