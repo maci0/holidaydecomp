@@ -7592,8 +7592,31 @@ end;
         (
             'procedure Proc9_387C;',
             """procedure Proc9_387C;
+{$I-}
+type
+  PString9 = ^string;
+  TLines9 = array[1..31] of string;
+  PLines9 = ^TLines9;
+var
+  I: Integer;
+  F: Text;
+  S: string;
+  Lines: PLines9 absolute MAP.G734A;
 begin
-end;""",
+  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Fehler.txt');
+  Reset(F);
+  for I := 1 to 31 do
+    if not Eof(F) then
+    begin
+      ReadLn(F, S);
+      Delete(S, 1, 3);
+      Move(S, Lines^[I], $FF);
+    end
+    else
+      Halt(0);
+  Close(F);
+end;
+{$I+}""",
             'shape only: 67 instructions, 11 call(s), absolute address means it is not expressible',
         ),
         (

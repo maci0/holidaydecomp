@@ -181,3 +181,10 @@ Recovered the HAUS allocation/file operations through 9:3339, each in
 a separate build/measurement commit. Native schema/loop regressions check
 the source against reference operands. Probe instruction agreement remains
 separate from raw operand and whole-image equality; see [findings](findings.md).
+
+### 2026-11-12: HAUS recovery through 387c
+
+Recovered the HAUS allocation/file operations through 9:387c, each in
+a separate build/measurement commit. Native schema/loop regressions check
+the source against reference operands. Probe instruction agreement remains
+separate from raw operand and whole-image equality; see [findings](findings.md).

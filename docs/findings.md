@@ -519,3 +519,14 @@ raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
 with local storage replacing MAP addresses; see the shared callee evidence
 in this finding index for semantics and the operand limits. This does not establish main-image
 linkage or a managed byte-match verdict.
+
+### 2026-11-12: HAUS 387c
+
+Recovered `load error text` at `9:387c` (177 native bytes). The full
+locked project build and house native-contract regressions passed.
+`tools/byte_match.py --target 9:0x387c --source .scratch/g08-387c.pas
+--tag g08-387c` measured 67/67 instruction shapes, a 17/177-byte
+raw prefix, and 0 raw exact occurrences. Probe uses the recovered body
+with local storage replacing MAP addresses; see the shared callee evidence
+in this finding index for semantics and the operand limits. This does not establish main-image
+linkage or a managed byte-match verdict.
