@@ -1045,7 +1045,29 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00073983 }
 procedure Proc7_3983;
+type
+  TMapPath7 = string[145];
+  PMapPath7 = ^TMapPath7;
+var
+  Search: TSearchRec;
+  Count: Integer;
+  Store: TTextStore7 absolute MAP.Pad6ED4;
 begin
+  Proc7_385B;
+  Count := 0;
+  if FindFirst(PMapPath7(@MAP.TileAnchorA[$2C])^ + '*.map', $3F, Search) = 0 then
+  begin
+    Delete(Search.Name, Length(Search.Name) - 3, 4);
+    Proc7_389D(Search.Name);
+    Count := 1;
+    while FindNext(Search) = 0 do
+    begin
+      Delete(Search.Name, Length(Search.Name) - 3, 4);
+      Proc7_389D(Search.Name);
+      Inc(Count);
+    end;
+  end;
+  Store.Count := Count;
 end;
 {$F+}
 

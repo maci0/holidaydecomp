@@ -1032,3 +1032,20 @@ reused, without allocating storage or assuming encoded segment-34 contents.
 occurrence. `.scratch/check17f3.py` checks every byte except the nine pointer
 operands and proves those operands all reference one cell. Whole build succeeds
 and differs; all 55 focused/native checks pass. No linked EXACT claim.
+
+## 2026-11-13: map-name enumeration 7:3983
+
+Native 7:0x3983 (144 bytes, same reference hash/profile) frees the old list,
+searches the map-path string plus `*.map` with attribute mask 3F, removes the
+last four filename characters and inserts each name, then stores the count.
+TSearchRec preserves the 44-byte search buffer and name offset 30; the native
+302-byte frame comprises that buffer, a count word and a concatenation string.
+DS:50BC is an interior string[145] view at MAP.TileAnchorA+2C, reusing its
+existing storage. No initialization contents are inferred from segment 34.
+Complete FindFirst 32:0940 (67 bytes) and FindNext 32:0983 (42 bytes) establish
+DOS find-first/next behavior, return status and filename conversion at +30.
+`.scratch/3983-probe` measures 61/61 instructions, F1 1.00, 144 bytes, no raw
+occurrence. `.scratch/check3983.py` verifies all bytes outside actual address
+operands, the owned `*.map` literal and both complete stock provider controls
+outside their near-call operands. Whole build succeeds and differs; all 55
+focused/native checks pass. No raw-link or stored EXACT claim.
