@@ -1660,3 +1660,32 @@ source offsets; no further source-shift exception was found in this lane.
 locked build, NE comparison and queue/category regression pass. The
 previously measured foreign ABI gap remains; no raw operand verdict is
 assigned.
+
+## 2026-11-13: chain-emission fingerprint after the imported resolver fix
+
+The first post-integration full check had one new failure: the chain test
+expected the old resolver's counts (40 strict pairs, 203 siblings, 773
+covered of 1973 chains). A read-only counterfactual on the same logical
+image, restoring only the old direct-head skip, reproduces all four old
+counts exactly. The authorized resolver produces 20 strict pairs, 23
+siblings and 969 covered of the same 1973 chains: 196 existing chains
+now have explicit targets instead of requiring inference. Receipt:
+.scratch/chain-fingerprint-cause.log. The test fingerprint and explanation
+were refreshed; no emission or resolver behavior was changed. All nine
+chain/internal-call tests pass, retaining every addend, successor, skipped
+node, terminal and no-op-original assertion.
+
+A complete logical DGROUP relocation-chain review finds no patch site in
+$2fd6..$3231, so the two header blocks and seven short strings are not
+selector placeholders requiring a second provider. Their complete emitted
+content checks remain applicable. Receipt: .scratch/header-relocation-review.log.
+
+The smart-link recheck still finds no USER #13 import in the full image
+(224 ordinal imports versus native 241), while the retained timer probe
+has USER #13. Exact native incoming sites include 0:2f58 in
+THintergrund.Timer1Timer, 4:23e1 in THauptschirm.AnimationsTimerTimer and
+2:2e3e in DATEN.Proc2_2C8B. None of those outside-lane source units calls
+the new HAUS/OPTION entry names. The logical-data change does not supply
+those source call edges; no substitute entry roots or out-of-lane units
+were introduced. The 65 bodies are measured retained-probe recoveries,
+with full-image retention and runtime behavior still separate.
