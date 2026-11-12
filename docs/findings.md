@@ -1697,3 +1697,20 @@ The shared native body was read through INT21 and retf14. This rejects
 an accidentally swapped read/write operation despite masked call operands.
 Calling conventions and whole build pass. No raw linked equality or new
 managed byte verdict is claimed.
+
+## 2026-11-13: calibration stream read at 10:313A
+
+Recovered the inverse thirty-transfer BlockRead sequence with the same
+3352-record count sum, eleven allocation roots and nineteen scalar
+addresses as2EAA. Keep the actual var File argument and I- mode.
+Both fresh probes check all656 caller bytes outside the thirty direct
+far-call operands and thirty global address/displacement operands; every
+global is anchored to667E. All sizes, order, parameter slots and null
+result pointers remain literal.
+
+All thirty calls bind the real stock read entry with its literal B3 3F
+DOS mode. The104-byte entry/shared-tail span, including the adjacent
+write entry and common retf14 implementation, is checked separately with
+only IOResult cells excluded. B3 40 is rejected as the wrong entry.
+CLI measures334/334 shapes at F1 1.00. Return conventions and whole build
+pass; no raw linked equality or new managed byte verdict is claimed.

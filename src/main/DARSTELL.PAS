@@ -57,7 +57,7 @@ procedure Proc10_271B;
 procedure Proc10_2D4C;
 procedure Proc10_2DF8;
 procedure Proc10_2EAA(var A0:File);
-procedure Proc10_313A(A0, A1: Word);
+procedure Proc10_313A(var A0:File);
 procedure Proc10_3529(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
 procedure Proc10_35A0(A0, A1, A2: Word);
 procedure Proc10_35E2(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -664,9 +664,41 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000a313a }
-procedure Proc10_313A;
+procedure Proc10_313A(var A0:File);
+{$I-}
 begin
+  BlockRead(A0,G667E^,76);
+  BlockRead(A0,G6682^,160);
+  BlockRead(A0,G6686^,180);
+  BlockRead(A0,G668A^,16);
+  BlockRead(A0,G668E^,16);
+  BlockRead(A0,G6692^,320);
+  BlockRead(A0,G6696^,432);
+  BlockRead(A0,G669A^,320);
+  BlockRead(A0,G669E^,432);
+  BlockRead(A0,W66A2,2);
+  BlockRead(A0,W66A4,2);
+  BlockRead(A0,W66A6,2);
+  BlockRead(A0,W66A8,2);
+  BlockRead(A0,W66AA,2);
+  BlockRead(A0,W66AC,2);
+  BlockRead(A0,W66AE,2);
+  BlockRead(A0,W66B0,2);
+  BlockRead(A0,W66B2,2);
+  BlockRead(A0,W66B4,2);
+  BlockRead(A0,W66B6,2);
+  BlockRead(A0,W66B8,2);
+  BlockRead(A0,W66BA,2);
+  BlockRead(A0,B66BC,1);
+  BlockRead(A0,B66BD,1);
+  BlockRead(A0,B66BE,1);
+  BlockRead(A0,B66BF,1);
+  BlockRead(A0,B66C0,1);
+  BlockRead(A0,B66C1,1);
+  BlockRead(A0,G66C2^,792);
+  BlockRead(A0,G66C6^,576);
 end;
+{$I+}
 
 {$F-}
 { ADDRESS: MAIN 0x000a34a9 }

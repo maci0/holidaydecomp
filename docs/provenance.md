@@ -216,3 +216,7 @@ Bound MENU0E92 to actual TForm.Hide, checking its17-byte wrapper and19-byte stoc
 ## 2026-11-13 - recover visibility and accounting expiry
 
 Recovered MENU2831 (423 bytes), DARSTELL245B (498 bytes) and ABRECHNE5212 (245 bytes), with complete native-derived bodies, global operands, Boolean returns and real range/terrain or far provider identities checked. Recovered ABRECHNE5307 as153 versus native152; its sole added PUSH byte supplies the proven-unused static-link slot. Fresh probes, generated calling conventions and whole builds pass. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover menu text and calibration persistence
+
+Recovered MENU1141 (602 bytes, frame768) with eleven intermediate ShortString reads and the literal umenu.txt prefix checked. Recovered DARSTELL2EAA/313A (656 bytes each), checking all thirty transfers, every global address and the actual DOS40 write versus DOS3F read provider entries. Fresh probes, return conventions and whole builds pass. The shared logical-coordinate blocker for0074 is recorded with its resolved drawing contracts. No raw linked equality or new byte verdict is claimed.
