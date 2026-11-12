@@ -35,6 +35,7 @@ procedure Proc15_1995(A0, A1: Word);
 procedure Proc15_1D21(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc15_203D(A0, A1: Word);
 procedure Proc15_2396(A0, A1, A2, A3, A4, A5, A6: Word);
+procedure Proc15_273A(A0, A1: Word);
 procedure Proc15_280B(A0: Pointer; A1: Byte);
 procedure Proc15_3271;
 procedure Proc15_33C6;
@@ -316,12 +317,13 @@ begin
 end;
 {$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x000f273a }
-procedure Proc15_273A;
+procedure Proc15_273A(A0, A1: Word);
 begin
+  case MAP.MapTileA^[A1, A0] of
+    $1A, $0A, $1B, $6D: ANIM.Proc17_2D2A(A0, A1);
+  end;
 end;
-{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000f276f }

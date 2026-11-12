@@ -341,3 +341,19 @@ Probe `15:0x09e1`, `free09e1-probe.pas`, tag `g09-09e1`: 8/8 instructions,
 F1 1.00, 5/21 raw prefix, zero raw matches. Whole build and six focused
 tests pass. Normal execution is not claimed while initialization remains
 incomplete elsewhere in the unit.
+
+### SEG15 tile-type gate
+
+`15:$273A..$276F` reads `$5508 + 251*second + first`, and for tile values
+`$1A/$0A/$1B/$6D` calls chain-backed `ANIM 17:$2D2A` with the two words.
+The callee's own complete body was inspected: it returns a Boolean in AL,
+cleans up four argument bytes, and performs the same coordinate comparisons
+as the existing ANIM declaration. This caller deliberately discards its result.
+
+A set-membership candidate was behaviorally consistent but compiled two range
+branches (`jb/jbe`) rather than native `je/je`. A `case` with the original
+value order produces all 21 instructions, F1 1.00, 13/53 raw prefix, zero
+raw matches (`15:0x273a`, `tile-case-probe.pas`, tag `g09-273a-case`).
+The stricter assertion agrees on all 47 bytes outside the `$5508` data
+address and four-byte call operand, including all values and branches.
+The whole build and six focused tests pass. The MAP backing is reused.

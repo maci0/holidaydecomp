@@ -11826,10 +11826,13 @@ end;""",
         ),
         (
             'procedure Proc15_273A(A0, A1: Word);',
-            """procedure Proc15_273A;
+            """procedure Proc15_273A(A0, A1: Word);
 begin
+  case MAP.MapTileA^[A1, A0] of
+    $1A, $0A, $1B, $6D: ANIM.Proc17_2D2A(A0, A1);
+  end;
 end;""",
-            'shape only: 21 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+            'candidate: tile gate at DS:$5508, row stride 251; discard the Boolean from fixup-chain-backed ANIM 17:$2D2A; near',
         ),
         (
             'procedure Proc15_276F(A0, A1, A2: Word);',
