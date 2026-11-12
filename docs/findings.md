@@ -403,3 +403,22 @@ four subtests pass. Full build and source checks pass. Receipts:
 unchanged. Final global placement, nested UpdateTimer binding and raw-link
 equality remain open. Next: verify these bindings after expanded DGROUP
 integration. Isolated probes establish no application linkage by themselves.
+
+## Baufen state-address forwarder, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `3:0x39b3`, complete
+15 bytes, passes DS:605a by far address to `3:3d8d`, then returns far without
+arguments. The generator now calls the existing `Proc3_3D8D(MAP.W605A)`;
+no allocation or replacement global was added. The complete 32-byte callee
+was read: its caller parameter is a far address at `[bp+6]` and cleanup is
+four bytes, matching the existing untyped-var declaration. No extra extent
+or semantic meaning is claimed for the backing global.
+
+`uv run --frozen python tools/byte_match.py --target 3:0x39b3 --source
+.scratch/WRAPB3.PAS --tag g02-39b3 --call 'Proc3_39B3;'` gives 8/8 shapes,
+F1 1.00, prefix 4/15 and zero raw occurrences (`-$S-`). A complete assert
+checks all nine bytes outside the two-byte named global displacement and
+four-byte call operand. Full project build and source checks pass. Receipts:
+`.scratch/39b3-match.log`, `.scratch/39b3-assert.txt`, `.scratch/39b3-build.log`.
+Reference hash is unchanged. Application linkage/provider and the global's
+full storage relationship still require independent verification.

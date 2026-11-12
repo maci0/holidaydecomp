@@ -2581,10 +2581,8 @@ end;""",
         ),
         (
             'procedure Proc3_39B3;',
-            """procedure Proc3_39B3;
-begin
-end;""",
-            'shape only: 8 instructions, 1 call(s)',
+            'procedure Proc3_39B3;\nbegin\n  Proc3_3D8D(MAP.W605A);\nend;',
+            'native 3:39b3: address of DS605a forwarded to 3:3d8d; zero-argument far wrapper, complete15-byte extent; existing var helper ABI retained'
         ),
         (
             'procedure Proc3_39C2(A0, A1, A2, A3: Word);',

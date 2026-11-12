@@ -370,6 +370,7 @@ end;
 { ADDRESS: MAIN 0x000339b3 }
 procedure Proc3_39B3;
 begin
+  Proc3_3D8D(MAP.W605A);
 end;
 
 {$F-}
