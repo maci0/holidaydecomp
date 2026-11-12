@@ -142,3 +142,7 @@ Recovered `2:2FCE` and `2:2FEA` with file-reference arguments and 24-byte buffer
 ## 2026-11-12 — DATEN flag switch and selection refresh
 
 Recovered `2:2BC4` and `2:2C20` after reviewing callee bodies and rejecting same-offset candidates with incompatible near returns and stack cleanup. Probes match 10/10 and 6/6 instructions respectively; complete non-operand bytes checked. Whole builds succeed. Scope remains source candidates, with no promoted raw verdicts. See [findings](findings.md#daten-flag-switch-2026-11-12).
+
+## 2026-11-12 — withdraw encoded-data reset association
+
+Withdrew the `2:0F96` candidate after the coordinator reported iterated NE initialization data. The probe's instruction shape was valid, but the DataVal view used encoded offsets and did not establish the native storage operands. Restored the stub and removed the now-unused DATEN/DataVal edge through the generator; refreshed managed metadata. The loader correction belongs to another lane. [Correction and exact addresses](findings.md#correction-byte-reset-requires-expanded-initialized-data-2026-11-12).
