@@ -5179,10 +5179,38 @@ end;""",
         ),
         (
             'procedure Proc6_2972;',
-            """procedure Proc6_2972;
+            """{$I-}
+procedure Proc6_2972;
+type PString6 = ^String;
+var I, J: Integer; F: Text; S: String;
 begin
-end;""",
-            'shape only: 157 instructions, 24 call(s), absolute address means it is not expressible, near',
+  Assign(F, PString6(@MAP.G4DE2)^ + 'fontdat1.dat');
+  Reset(F);
+  for I := 0 to 31 do
+  begin
+    if not Eof(F) then ReadLn(F, S) else Halt(0);
+    for J := 0 to 7 do
+    begin
+      PCharWq(MAP.G65DA)^[I * 8 + J] := Byte(StrToInt(Copy(S, 1, 5)));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
+  Assign(F, PString6(@MAP.G4DE2)^ + 'fontdat2.dat');
+  Reset(F);
+  for I := 0 to 31 do
+  begin
+    if not Eof(F) then ReadLn(F, S) else Halt(0);
+    for J := 0 to 7 do
+    begin
+      PCharWq(MAP.G65DE)^[I * 8 + J] := Byte(StrToInt(Copy(S, 1, 5)));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
+end;
+{$I+}""",
+            'hand-written: two unchecked Text files populate 256-byte font tables in fixed five-character fields; native code/literal span measured separately in docs/findings.md, near',
         ),
         (
             'procedure Proc6_2B19;',

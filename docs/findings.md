@@ -107,7 +107,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
-| `6:2972` | 423 | No strict NE callee identity for call at 6:2987 (`0x2994, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3974` | 398 | No strict NE callee identity for call at 6:397C (`0xffff, 0x24a0`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1004,3 +1003,30 @@ occurrences. The scratch strict-byte assertion checks all bytes except native ca
 succeeds and reports differing files (`.scratch/2ceb-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `ca1931d3b0f4e9edf15323cbb8b8b99d44d2c1545769aa09211a6578e8762b8a`.
 This is a candidate body, not raw linked equality.
+
+## G05 font table text loader (2026-11-13)
+
+GFX `6:2972` reads fontdat1.dat and fontdat2.dat through the existing
+String view at MAP.G4DE2. Each file supplies 32 lines of eight fixed
+five-character numbers. Standard Copy, StrToInt and Delete preserve
+numeric validation, low-byte conversion, table order 65DA then 65DE,
+unchecked Text I/O and EOF Halt(0). The native frame is $304 (772 bytes).
+The conversion and String helpers were inspected independently.
+
+The native discovery span is 423 bytes: 414 machine bytes / 157
+instructions followed by the next initializer's nine-byte font.BMP
+literal. The combined probe contains the real initializer, so this pool
+is emitted naturally. `.scratch/font-tables-measure.txt` measures 157/157
+shapes, F1 1.00, 17-byte prefix and zero exact occurrences. Strict
+comparison retains 315/423 bytes, including that trailing pool; it excludes
+24 direct call operands, two mapped table addresses, two path addresses
+and two separately content-checked filename addresses. Both output
+pointer cells are checked to remain distinct.
+
+The locked full build succeeds with differing files
+(`.scratch/font-tables-build.txt`). The native near-return regression now
+covers all eight restored private GFX helpers, including the formatter;
+this protects the actual generated calling conventions independently of
+the probes. Selected byte, ABI and binding tests pass. Generator SHA-256:
+`80760e3ca82fe45e02d4937da91fb0891f7e4a8d96a518e11b65a932a5d9d845`.
+This is candidate agreement, not raw linked equality.

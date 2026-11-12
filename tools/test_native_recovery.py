@@ -84,18 +84,23 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_screen_setup_wrapper_preserves_native_near_return(self) -> None:
         import decompile
+        from rebrew.metadata.functions import load_metadata
         native = _image()
-        function = next(f for f in decompile.discover(native.segments[6], [])
-                        if f.offset == 0x2E89)
-        tail = decompile.procedure_body(native.segments[6], function)[-1]
-        self.assertEqual((tail.mnemonic, tail.op_str), ('ret', ''))
+        functions = {f.offset: f for f in decompile.discover(native.segments[6], [])}
+        metadata = load_metadata(ROOT)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
         interface, implementation = source.split('implementation', 1)
-        declaration = 'procedure Proc6_2E89;'
-        self.assertNotIn(declaration, interface)
-        start = implementation.index(declaration)
-        directive = implementation.rfind('{$F', 0, start)
-        self.assertEqual(implementation[directive:directive + 5], '{$F-}')
+        for offset in (0x108B, 0x2972, 0x2BDC, 0x2C5F, 0x2CEB, 0x2D80, 0x2E48, 0x2E89):
+            with self.subTest(offset=hex(offset)):
+                tail = decompile.procedure_body(native.segments[6], functions[offset])[-1]
+                self.assertEqual((tail.mnemonic, tail.op_str), ('ret', '4' if offset == 0x108B else ''))
+                symbol = metadata[('MAIN', 0x60000 + offset)]['symbol']
+                declaration = r'(?mi)^(?:procedure|function) ' + re.escape(symbol) + r'\b'
+                self.assertNotRegex(interface, declaration)
+                definition = re.search(declaration, implementation)
+                self.assertIsNotNone(definition)
+                directive = implementation.rfind('{$F', 0, definition.start())
+                self.assertEqual(implementation[directive:directive + 5], '{$F-}')
 
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
     def test_build_menu_keyboard_binds_its_native_receiver_helper(self) -> None:
