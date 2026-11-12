@@ -55,7 +55,7 @@ procedure Proc3_0208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc3_0461(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_04E7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc3_080F(var Obj: TBuildHit3);
-procedure Proc3_0E4D(A0, A1: Word);
+procedure Proc3_0E4D(var Obj: TBuildHit3);
 procedure Proc3_10A9(var Obj: TBuildHit3);
 procedure Proc3_11CE(A0: ShortInt; var Obj: TBuildHit3);
 procedure Proc3_1374(var Obj: TBuildHit3);
@@ -157,15 +157,75 @@ procedure Proc3_080F;
 begin
 end;
 
-{$F-}
-{ ADDRESS: MAIN 0x00030b9a }
-procedure Proc3_0B9A;
-begin
-end;
-{$F+}
-
 { ADDRESS: MAIN 0x00030e4d }
 procedure Proc3_0E4D;
+type
+  TFrame24_3 = packed record
+    Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
+    Pad10: array[0..7] of Byte;
+  end;
+  TFrames24_3 = array[0..672] of TFrame24_3;
+  PFrames24_3 = ^TFrames24_3;
+  TDef16_3 = packed record
+    Pad00: array[0..3] of Byte;
+    FirstTile, Cols, Rows, Other: Word;
+    Pad0C: Word;
+    Bank: Word;
+  end;
+  TDefs16_3 = array[0..126] of TDef16_3;
+  PDefs16_3 = ^TDefs16_3;
+  { shortcut: observed read-only prefix; recover the full bank before adding bounds. }
+  TSourceDCs3 = array[0..15] of Word;
+var
+  Dest: Word;
+  CenterX, CenterY, ClipWidth, ClipHeight: Integer;
+  FirstTile, Other, Pad10: Word;
+  I, J: Integer;
+  Cols, Rows: Word;
+  Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
+  Tile: Word;
+  Kind: Byte;
+  Defs: PDefs16_3 absolute MAP.Sel10Board;
+  Frames: PFrames24_3 absolute MAP.Pad54F6;
+  Selection: Byte absolute MAP.Pad6058;
+{$F-}
+{ ADDRESS: MAIN 0x00030b9a }
+procedure Proc3_0B9A(Tile, Bank: Word; X, Y: Integer);
+var
+  LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
+  Frames: PFrames24_3 absolute MAP.Pad54F6;
+  Sources: TSourceDCs3 absolute MAP.W5FC0;
+begin
+  LeftClip := GFX.Proc6_0EE7(-X);
+  TopClip := GFX.Proc6_0EE7(-Y);
+  W := Frames^[Tile].Width;
+  H := Frames^[Tile].Height;
+  RightClip := GFX.Proc6_0EE7(X + W - ClipWidth);
+  BottomClip := GFX.Proc6_0EE7(Y + H - ClipHeight);
+  X := Obj.F1FA^[Obj.F1EC, 9].W0 + X + LeftClip;
+  Y := Obj.F1FA^[Obj.F1EC, 9].W2 + Y + TopClip;
+  W := W - LeftClip - RightClip;
+  H := H - TopClip - BottomClip;
+  if W = 62 then
+  begin
+    WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
+      Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, $008800C6);
+    WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
+      Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, $00660046);
+    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
+      Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, $008800C6);
+    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
+      Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, $00660046);
+  end
+  else if (W > 0) and (H > 0) then
+  begin
+    WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
+      Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, $008800C6);
+    WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
+      Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, $00660046);
+  end;
+end;
+{$F+}
 begin
 end;
 
@@ -177,8 +237,8 @@ type
     W0E: Word;
     Pad10: array[0..3] of Byte;
   end;
-  { shortcut: stride view only; recover the loader count before scanning the bank. }
-  TRows20_3 = array[0..0] of TRow20_3;
+  { Native allocator and release both use 2540 bytes for these 127 records. }
+  TRows20_3 = array[0..126] of TRow20_3;
   PRows20_3 = ^TRows20_3;
 var
   Src, Dest: Word;

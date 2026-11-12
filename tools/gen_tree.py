@@ -2231,22 +2231,18 @@ end;""",
             'shape only: 329 instructions, 46 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc3_0B9A(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc3_0B9A;
-begin
-end;""",
-            'shape only: 229 instructions, 10 call(s), absolute address means it is not expressible, pops 5 word(s), near',
+            'procedure Proc3_0B9A(Tile, Bank: Word; X, Y: Integer);',
+            'procedure Proc3_0B9A(Tile, Bank: Word; X, Y: Integer);\nvar\n  LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;\n  Frames: PFrames24_3 absolute MAP.Pad54F6;\n  Sources: TSourceDCs3 absolute MAP.W5FC0;\nbegin\n  LeftClip := GFX.Proc6_0EE7(-X);\n  TopClip := GFX.Proc6_0EE7(-Y);\n  W := Frames^[Tile].Width;\n  H := Frames^[Tile].Height;\n  RightClip := GFX.Proc6_0EE7(X + W - ClipWidth);\n  BottomClip := GFX.Proc6_0EE7(Y + H - ClipHeight);\n  X := Obj.F1FA^[Obj.F1EC, 9].W0 + X + LeftClip;\n  Y := Obj.F1FA^[Obj.F1EC, 9].W2 + Y + TopClip;\n  W := W - LeftClip - RightClip;\n  H := H - TopClip - BottomClip;\n  if W = 62 then\n  begin\n    WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],\n      Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, $008800C6);\n    WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],\n      Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, $00660046);\n    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],\n      Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, $008800C6);\n    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],\n      Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, $00660046);\n  end\n  else if (W > 0) and (H > 0) then\n  begin\n    WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],\n      Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, $008800C6);\n    WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],\n      Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, $00660046);\n  end;\nend;',
+            'native 3:0b9a: complete691-byte nested clipped sprite blitter, four explicit words plus static link; six Integer locals, captured receiver/destination/clip extents, max0 and six stock AND/XOR blits; near',
         ),
         (
-            'procedure Proc3_0E4D(A0, A1: Word);',
-            """procedure Proc3_0E4D;
-begin
-end;""",
-            'shape only: 209 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_0E4D(var Obj: TBuildHit3);',
+            'procedure Proc3_0E4D;\ntype\n  TFrame24_3 = packed record\n    Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;\n    Pad10: array[0..7] of Byte;\n  end;\n  TFrames24_3 = array[0..672] of TFrame24_3;\n  PFrames24_3 = ^TFrames24_3;\n  TDef16_3 = packed record\n    Pad00: array[0..3] of Byte;\n    FirstTile, Cols, Rows, Other: Word;\n    Pad0C: Word;\n    Bank: Word;\n  end;\n  TDefs16_3 = array[0..126] of TDef16_3;\n  PDefs16_3 = ^TDefs16_3;\n  { shortcut: observed read-only prefix; recover the full bank before adding bounds. }\n  TSourceDCs3 = array[0..15] of Word;\nvar\n  Dest: Word;\n  CenterX, CenterY, ClipWidth, ClipHeight: Integer;\n  FirstTile, Other, Pad10: Word;\n  I, J: Integer;\n  Cols, Rows: Word;\n  Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;\n  Tile: Word;\n  Kind: Byte;\n  Defs: PDefs16_3 absolute MAP.Sel10Board;\n  Frames: PFrames24_3 absolute MAP.Pad54F6;\n  Selection: Byte absolute MAP.Pad6058;\n{ PREVIEW DRAW HELPER }\nbegin\nend;',
+            'native 3:0e4d: parent receiver and captured stack prefix established for nested0b9a; parent body remains empty; heap record counts127/673 from allocator and release, HDC span is an observed prefix only',
         ),
         (
             'procedure Proc3_10A9(var Obj: TBuildHit3);',
-            'procedure Proc3_10A9;\ntype\n  TRow20_3 = packed record\n    Pad00: array[0..13] of Byte;\n    W0E: Word;\n    Pad10: array[0..3] of Byte;\n  end;\n  { shortcut: stride view only; recover the loader count before scanning the bank. }\n  TRows20_3 = array[0..0] of TRow20_3;\n  PRows20_3 = ^TRows20_3;\nvar\n  Src, Dest: Word;\n  Selected: Integer absolute MAP.Pad6058;\n  Bank: PRows20_3 absolute MAP.G7372;\nbegin\n  if Bank^[Selected].W0E = 0 then\n    Src := Graphics.TBitmap(Obj.F188[1]).Canvas.Handle\n  else\n    Src := Graphics.TBitmap(Obj.F188[0]).Canvas.Handle;\n  Dest := Obj.F17C.Canvas.Handle;\n  WinProcs.BitBlt(Dest,\n    Obj.F1FA^[Obj.F1EC, 9].W0,\n    Obj.F1FA^[Obj.F1EC, 9].W2,\n    Obj.F1FA^[Obj.F1EC, 9].W4 - Obj.F1FA^[Obj.F1EC, 9].W0 + 1,\n    Obj.F1FA^[Obj.F1EC, 9].W6 - Obj.F1FA^[Obj.F1EC, 9].W2 + 1,\n    Src, 0, 0, $00CC0020);\nend;',
+            'procedure Proc3_10A9;\ntype\n  TRow20_3 = packed record\n    Pad00: array[0..13] of Byte;\n    W0E: Word;\n    Pad10: array[0..3] of Byte;\n  end;\n  { Native allocator and release both use 2540 bytes for these 127 records. }\n  TRows20_3 = array[0..126] of TRow20_3;\n  PRows20_3 = ^TRows20_3;\nvar\n  Src, Dest: Word;\n  Selected: Integer absolute MAP.Pad6058;\n  Bank: PRows20_3 absolute MAP.G7372;\nbegin\n  if Bank^[Selected].W0E = 0 then\n    Src := Graphics.TBitmap(Obj.F188[1]).Canvas.Handle\n  else\n    Src := Graphics.TBitmap(Obj.F188[0]).Canvas.Handle;\n  Dest := Obj.F17C.Canvas.Handle;\n  WinProcs.BitBlt(Dest,\n    Obj.F1FA^[Obj.F1EC, 9].W0,\n    Obj.F1FA^[Obj.F1EC, 9].W2,\n    Obj.F1FA^[Obj.F1EC, 9].W4 - Obj.F1FA^[Obj.F1EC, 9].W0 + 1,\n    Obj.F1FA^[Obj.F1EC, 9].W6 - Obj.F1FA^[Obj.F1EC, 9].W2 + 1,\n    Src, 0, 0, $00CC0020);\nend;',
             'native 3:10a9: signed index6058 into bank7372 stride20, word0e selects bitmap18c ifzero else188; inclusive hit-cell9 copy to image17c; frame4 cleanup4; complete293-byte extent; bank count remains loader-owned',
         ),
         (
@@ -20549,9 +20545,17 @@ def unit_source(
             "{ ShutdownObjects (nine shutdown references) now lives in MAP's DGROUP row so it\n"
             "  lands at its original 0x54B8; reconstruction choice per close-handler-codegen.md. }\n"
         )
-    # This helper captures Self through the keyboard method's native static link.
+    # Nested helpers belong to their original parent stack frames.
     free = [row for row in _RECOVERED_FREE_BODIES.get(index, [])
-            if not (index == 23 and row[0].startswith('procedure Proc23_4C59('))]
+            if not ((index == 23 and row[0].startswith('procedure Proc23_4C59('))
+                    or (index == 3 and row[0].startswith('procedure Proc3_0B9A(')))]
+    if index == 3:
+        preview_helper = next(body for decl, body, _ in _RECOVERED_FREE_BODIES[3]
+                              if decl.startswith('procedure Proc3_0B9A('))
+        preview_helper = ('{$F-}\n{ ADDRESS: MAIN 0x00030b9a }\n'
+                          + preview_helper + '\n{$F+}')
+        free = [(decl, body.replace('{ PREVIEW DRAW HELPER }', preview_helper), note)
+                for decl, body, note in free]
     callers = wrap_callers(index, _MEASURED_CALLERS.get(index, ""))
     measured = _MEASURED_TYPES.get(index, "")
     # an object method (`TDispatch.Call`) belongs to its type block: naming it in the

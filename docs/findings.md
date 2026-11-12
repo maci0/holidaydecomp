@@ -2152,3 +2152,46 @@ raw occurrences. Receipts: `.scratch/3-0208.asm`,
 `.scratch/0208-build.log`, `.scratch/0208-test.log`,
 `.scratch/0208-byte-match.log`. Raw linked equality and runtime UI behavior
 remain unverified.
+
+## Nested preview clipping and observed handle prefix, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x0b9a`,
+691 bytes, is nested in 0e4d. Its four explicit Word-sized parameters
+are tile, bank, X and Y; the hidden static link accounts for the fifth
+word in its near ten-byte cleanup. Preserved its six Integer locals and
+the captured destination at parent bp-2, clipping extents at bp-8/-0a
+and var receiver at parent bp+6. The helper clips against the existing
+hit-cell-9 destination, preserves the special width-62 four-blit path,
+and otherwise draws positive clipped dimensions with AND/XOR blits.
+The special path retains its native source offsets and height behavior.
+
+The enclosing source still has an empty body and only the required type
+and local declarations. A fixture-only call retains the nested helper
+for comparison; no synthetic call was added to the game. The generator
+emits the canonical helper body only inside its parent with the proper
+near directive and address anchor. No enclosing-body or final-placement
+claim is made by this commit.
+
+Native allocator 6:2d80 and release 6:2e94 establish 16152 bytes for
+673 twenty-four-byte tile records and 2032 bytes for 127 sixteen-byte
+object definitions. They also establish 2540 bytes for the earlier
+7372 bank, so its selected-record view now has the complete 127-record
+bound; its prior 261-byte non-binding body check still passes. The ten
+HDC assignments in complete 6:1418 establish an observed sixteen-slot
+prefix through index 15. Its read-only alias introduces no storage and
+retains the existing individual declarations and padding. A compiled
+probe checks their relative offsets 0/2/4/14/16/34, proving the observed
+32-byte prefix fits the existing span. The complete native bank extent
+remains unknown and no new bounds check was added.
+
+The new regression preserves all 611 non-binding bytes, binds both
+global operands to independent declaration probes, compares the real
+clamp against all 50 native bytes and verifies all six native/compiled
+GDI ordinal-34 imports. Full build, nested regression (2.361s) and prior
+build-menu regression (1.990s) pass. Independent `byte_match.py` reports
+229/229 agreeing shapes, shape F1 1.00 and zero raw occurrences. Receipts:
+`.scratch/3-0B9A.asm`, `.scratch/preview-hdc-bank-native.asm`,
+`.scratch/preview-allocation-proof.txt`, `.scratch/preview-clip-native.asm`,
+`.scratch/0b9a-build.log`, `.scratch/0b9a-test.log`,
+`.scratch/0b9a-byte-match.log`. Raw linked equality and runtime sprite
+rendering remain unverified.
