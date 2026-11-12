@@ -657,3 +657,20 @@ All other tests, including every retained lane probe, pass. Baseline build
 hashes, exact main/branch revisions and failing test identities are in
 [[evidence/g10-baseline-check.json]]. This establishes the failures predate
 the lane; it does not establish native data placement or resolve them.
+
+## 2026-11-12: rounded bounded interpolation at 1:0EA1
+
+**Candidate, complete 150 bytes.** Preserve signed indexing, two LongInt
+inputs and `A0 + (((A1-A0)*Lower + Upper div 2) div Upper)` clamped to
+0..100. Do not reassociate the divisions or add a zero-denominator guard.
+Lower/Upper are pointer cells $4C6E/$4C72 inside MAP.Pad0D94, with
+LongInt elements and four-byte stride. Native relocation chains resolve
+the five calls to System 33:$14E1/$14A4 and GFX 6:$0F53/$0F19; these
+callee implementations and return contracts were already reviewed.
+
+The independent probe gives 57/57 shapes, F1 1.00 and no raw occurrence.
+The applied-source probe agrees over all 150 bytes except three DS operands
+and five far calls; both pointer cells are checked relative to G4C7E.
+Generated near exposure and ten-byte cleanup are checked separately.
+Rounded-bounds and ABI tests pass, as does the locked full build; NE
+comparison still reports whole-image mismatch. No managed verdict.

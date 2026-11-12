@@ -1441,11 +1441,23 @@ end;""",
             'shape only: 68 instructions, 7 call(s), absolute address means it is not expressible, pops 5 word(s), near',
         ),
         (
-            'procedure Proc1_0EA1(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc1_0EA1;
+            'function Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;',
+            """function Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;
+type
+  TValues1 = array[0..0] of LongInt;
+  PValues1 = ^TValues1;
+  TBounds1 = packed record
+    Pad: array[0..$3B] of Byte;
+    Lower, Upper, PercentLower, PercentUpper: PValues1;
+  end;
+var
+  Bounds: TBounds1 absolute Pad0D94;
 begin
+  Proc1_0EA1 := Proc6_0F19(0, Proc6_0F53(100,
+    A0 + (((A1 - A0) * Bounds.Lower^[A2] + (Bounds.Upper^[A2] div 2))
+      div Bounds.Upper^[A2])));
 end;""",
-            'shape only: 57 instructions, 5 call(s), absolute address means it is not expressible, pops 5 word(s), near',
+            'native 1:0ea1: signed index, rounded bounded interpolation A0+(((A1-A0)*Lower+Upper div2)divUpper), clamp0..100; complete150-byte probe F1 1.00, all bytes outside three DS operands and five far calls checked; Lower/Upper roots relative G4C7E; generated near ABI checked; native calls resolve to System33:14a4/14e1 and GFX6:0f53/0f19, near',
         ),
         (
             'procedure Proc1_0F37(A0, A1: Word);',

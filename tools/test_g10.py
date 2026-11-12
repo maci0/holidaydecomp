@@ -28,7 +28,7 @@ var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1848, 0x1A52),
+        cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xEA1, 0x179F, 0x1848, 0x1A52),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -220,6 +220,28 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_rounded_bounds_preserve_arithmetic_and_pointer_cells(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        probes = self.bounds_probes('function Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;',
+                                    'Proc1_0EA1(1,2,0)', 'g10-rounded-bounds-test')
+        self.assert_anchor_fields(native, probes, 0xEA1, 150, (0x4C6E,0x4C72), 0x4C7E)
+
+    def bounds_probes(self, declaration, call, tag):
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
+                   if r[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
+        source = ROOT / f'.scratch/{tag}.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
+                          '\n'.join(r[0] for r in helpers) +
+                          '\nimplementation\nvar Pad0D94: array[0..75]of Byte; G4C7E,Anchor:Word;\n' +
+                          '\n'.join(r[1] for r in helpers) + '\n{$F-}\n' + body +
+                          '\n{$F+}\nprocedure Run; var N:LongInt;\n' +
+                          f'begin N:={call}; Anchor:=Ofs(G4C7E); end;\nend.\n')
+        probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
+        self.assertTrue(probes)
+        return probes
 
     def test_rectangle_wrapper_preserves_signed_minima_and_inclusive_spans(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
