@@ -10019,9 +10019,19 @@ end;""",
         (
             'procedure Proc13_24BD;',
             """procedure Proc13_24BD;
+var
+  Head: PChain9_13 absolute MAP.W6F08;
+  Next: PChain9_13;
 begin
+  while Head <> nil do
+  begin
+    Next := Head^.Next;
+    FreeMem(Head, $0D);
+    Head := Next;
+  end;
+  MAP.W6F18 := 0;
 end;""",
-            'shape only: 22 instructions, 1 call(s), absolute address means it is not expressible',
+            'candidate: walks packed Next at +9, frees $0D-byte nodes through System.FreeMem (native 33:$019C), clears MAP.W6F18',
         ),
         (
             'procedure Proc13_2501(var Head: PNode13);',

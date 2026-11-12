@@ -514,7 +514,17 @@ end;
 
 { ADDRESS: MAIN 0x000d24bd }
 procedure Proc13_24BD;
+var
+  Head: PChain9_13 absolute MAP.W6F08;
+  Next: PChain9_13;
 begin
+  while Head <> nil do
+  begin
+    Next := Head^.Next;
+    FreeMem(Head, $0D);
+    Head := Next;
+  end;
+  MAP.W6F18 := 0;
 end;
 
 { ADDRESS: MAIN 0x000d2501 }

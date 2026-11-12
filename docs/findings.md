@@ -158,3 +158,13 @@ The probe command substitutes target `13:0x2479`, source
 `.scratch/chain2479-probe.pas`, and tag `g09-2479`: 22/22 instructions,
 F1 1.00, 5/68 raw prefix, zero raw matches. The whole build and four focused
 tests pass; linked placement and normal program reachability remain unverified.
+
+### Packed SCHLUSS disposal loop
+
+`13:$24BD..$2501` uses head `$6F08`, an unaligned Next pointer at `+9`,
+a `$0D`-byte allocation and counter `$6F18`. Fixups at `$24E6` bind the
+same reviewed runtime deallocator `33:$019C`. The packed view retains the
+unaligned field; no alignment padding or extra storage is introduced.
+The complete target `13:0x24bd` probe (`chain24bd-probe.pas`, tag
+`g09-24bd`) agrees on 22/22 instructions, F1 1.00, 5/68 raw prefix,
+zero raw matches. Whole build and four focused tests pass.
