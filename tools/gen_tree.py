@@ -18764,10 +18764,8 @@ end;""",
         ),
         (
             'procedure Proc23_1E25(A0: Pointer);',
-            """procedure Proc23_1E25;
-begin
-end;""",
-            'shape only: 14 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc23_1E25;\nbegin\n  Proc23_1E73(POver23(A0)^.F1B2, POver23(A0)^);\n  Proc23_25A8(POver23(A0)^.F1B0, POver23(A0)^);\nend;',
+            'native 23:1e25: forward F1B2 to 23:1e73 then F1B0 to 23:25a8; retf 4; reuse of es:di must be measured'
         ),
         (
             "procedure Proc23_1E4A(A0, A1, A2: Word; A3: Pointer);",

@@ -12004,13 +12004,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00171e25"]
 size = 37
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc23_1E25"
 file = "src/main/UEBERMAP.PAS"
 symbol = "Proc23_1E25"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:02:01+00:00"
 
 ["MAIN.0x00171e4a"]
 size = 41

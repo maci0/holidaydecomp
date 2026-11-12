@@ -993,6 +993,8 @@ end;
 { ADDRESS: MAIN 0x00171e25 }
 procedure Proc23_1E25;
 begin
+  Proc23_1E73(POver23(A0)^.F1B2, POver23(A0)^);
+  Proc23_25A8(POver23(A0)^.F1B0, POver23(A0)^);
 end;
 
 { ADDRESS: MAIN 0x00171e4a }

@@ -170,3 +170,23 @@ The corrected command is `uv run --frozen python tools/byte_match.py --target
 'Proc23_1E73(0,ProbeObj);'`. Its result is retained in
 `.scratch/1e73-fixed-match.log`; raw call operands and final placement remain
 unverified. Source tests pass. Next: preserve receiver reuse at the final call.
+
+## Overview scroll-position refresh, 2026-11-12
+
+**Candidate:** native `23:0x1e25`, complete 37 bytes, forwards `F1B2` to
+`23:1e73` and `F1B0` to `23:25a8`, each with the original receiver. Both
+setter callees were read completely; 25a8 is the horizontal restore/store/
+redraw twin. The existing Pointer ABI and all generated callers are retained.
+Reference hash matches the four-mode receipt above.
+
+`uv run --frozen python tools/byte_match.py --target 23:0x1e25 --source
+.scratch/POSITION.PAS --tag g02-1e25 --call 'Proc23_1E25(nil);'` reports zero
+exact occurrences, F1 0.93, prefix 11/37, with a 43-byte candidate (`-$S-`).
+The two extra receiver loads are the remaining codegen gap. Full build and
+source checks pass; no raw-byte verdict is claimed. Receipts:
+`.scratch/1e25-match.log`, `.scratch/1e25-build.log`. Next: preserve the
+receiver across each field push and var-argument push.
+
+The corrected vertical value-setter probe above measured all 14/14 shapes,
+F1 1.00, prefix 9/35 and zero exact occurrences; only the far-call operands
+differ. Its final provider and placement remain unverified.
