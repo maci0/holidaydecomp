@@ -1875,3 +1875,23 @@ tests: the same seven previously reproduced out-of-lane native failures,
 expected generated-status freshness failure and one skip remain; Ruff passes.
 There is no raw match or complete execution claim. The foreign drawing body,
 initial data and placement remain incomplete.
+
+### SEG15 placement removal statistics
+
+`15:$124E` now implements the near three-Byte removal twin of registration.
+It retains the unused owner read and repeated parent lookup, subtracts the
+signed shape capacity from the class-specific Word counter, removes the
+appropriate 44/27-byte list entry, and subtracts the signed metadata value
+from parent/global statistics. The twelve-byte dispatch and 204-byte board
+views are reused with their verified biased group/detail indices. Class 9
+and 10 decrement the parent byte count and global Word count only when the
+parent reaches zero. The final redraw keeps mode one.
+
+A direct-signature control emits 907 bytes/341 instructions, with all 811
+non-call/global bytes equal. The retained control emits 903 bytes/345
+instructions with a 16-byte rather than 12-byte frame. The same four-byte
+Byte-to-ShortInt classifier slot as registration replaces eight far calls;
+a complete assert-based mapping checks every original edge and operand,
+the target selector relocation and the single four-byte capture shift.
+Whole build/NE comparison and fourteen focused tests pass; images differ.
+No raw byte match, initial-data agreement or full execution is claimed.
