@@ -468,3 +468,15 @@ occurrences. The scratch strict-byte assertion checks every byte except the nati
 succeeds and reports differing files (`.scratch/0357-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `0010e354d1bf62c81b8bfa854b47589b7f0ebd9bd6f0d8ad0f4e7f75a053d41c`.
 This is a candidate body, not raw linked equality.
+
+## G05 bind grouped formatter to its native identity (2026-11-12)
+
+**Candidate:** GFX `6:108B`, complete 273-byte / 99-instruction
+body. The managed source identity is Proc6_0108B. Replaced its old two-parameter procedure with the verified one-String-argument function and built-in Insert body. Removed the unbound Proc6_108B duplicate and updated the inactive synthetic caller to consume a String result. The new native-protocol regression first failed on the duplicate and wrong bound procedure; it now checks exactly one function under the managed symbol with the native hidden-result and ret 4 protocol. Shared helper definitions remain untouched.
+`uv run --frozen python tools/byte_match.py --target 6:0x108b
+--source .scratch/g05-108b.pas --tag g05-108b` measures 99/99
+instruction shapes, F1 1.00, 28/273 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, the mapped mode-byte address, and the separately content-checked Pascal zero literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/108b-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/108b-canonical-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `fbea0a63c5008daa981f5a4644a3e93a1a1cbe04061b5a9bc1318a04c06139b7`.
+This is a candidate body, not raw linked equality.

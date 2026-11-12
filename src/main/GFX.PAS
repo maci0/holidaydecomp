@@ -615,48 +615,29 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0006108b }
-procedure Proc6_0108B(var A0: Pointer; A1: string);
-const
-  C0 = '0';
+function Proc6_0108B(S: String): String;
 var
-  W102, W104: SmallInt;
-  B105, B106: Char;
-  S2: string;
+  I, Sign: Integer;
+  DecimalSep, GroupSep: Char;
 begin
   case MAP.Pad64BE[0] of
-    0:
-    begin
-      B105 := ',';
-      B106 := '.';
-    end;
-    3:
-    begin
-      B105 := '.';
-      B106 := '_';
-    end;
+    0: begin DecimalSep := ','; GroupSep := '.'; end;
+    3: begin DecimalSep := '.'; GroupSep := '_'; end;
   else
-    begin
-      B105 := '.';
-      B106 := ',';
-    end;
+    DecimalSep := '.'; GroupSep := ',';
   end;
-  if A1[1] = '-' then
-    W104 := 1
-  else
-    W104 := 0;
-  while Length(A1) - W104 < 3 do
-    Far1716A(C0, A1, $FF, W104 + 1);
-  W102 := Length(A1) - 1;
-  Far16E9(S2, B105);
-  Far1716B(A1, $FF, W102);
-  W102 := W102 - 5;
-  while W104 + 2 <= W102 do
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Length(S) - Sign < 3 do
+    Insert('0', S, Sign + 1);
+  I := Length(S) - 1;
+  Insert(DecimalSep, S, I);
+  I := I - 5;
+  while Sign + 2 <= I do
   begin
-    Far16E9(S2, B106);
-    Far1716B(A1, $FF, W102);
-    W102 := W102 - 3;
+    Insert(GroupSep, S, I);
+    I := I - 3;
   end;
-  Far15E7B(A1, A0, $FF);
+  Proc6_0108B := S;
 end;
 {$F+}
 
@@ -1004,33 +985,6 @@ function Proc6_0F8D;
 begin
   Proc6_0F8D := A * A;
 end;
-
-{$F-}
-function Proc6_108B(S: String): String;
-var
-  I, Sign: Integer;
-  DecimalSep, GroupSep: Char;
-begin
-  case MAP.Pad64BE[0] of
-    0: begin DecimalSep := ','; GroupSep := '.'; end;
-    3: begin DecimalSep := '.'; GroupSep := '_'; end;
-  else
-    DecimalSep := '.'; GroupSep := ',';
-  end;
-  if S[1] = '-' then Sign := 1 else Sign := 0;
-  while Length(S) - Sign < 3 do
-    Insert('0', S, Sign + 1);
-  I := Length(S) - 1;
-  Insert(DecimalSep, S, I);
-  I := I - 5;
-  while Sign + 2 <= I do
-  begin
-    Insert(GroupSep, S, I);
-    I := I - 3;
-  end;
-  Proc6_108B := S;
-end;
-{$F+}
 
 { ADDRESS: MAIN 0x000611a0 }
 procedure Proc6_11A0;
