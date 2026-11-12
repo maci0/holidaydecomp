@@ -155,3 +155,7 @@ Recovered ABRECHNE 0709 (109 bytes), 097F (73 bytes) and 0907 (120 bytes). Compl
 ## 2026-11-12 - recover record and list accounting
 
 Recovered ABRECHNE 0A56 (181 bytes), 05D9 (83 bytes) and 0B0B (355 bytes). Full retained-probe checks preserve record strides, signed divisor branches, field offsets and list traversal. Neighbor-relative operand checks bind the dynamic pointer cells and shared cursors without copying data. The 0B0B probe also preserves both near-call displacements. No actual linked equality or new verdict is claimed.
+
+## 2026-11-12 - recover filtered totals and menu adjustment
+
+Recovered ABRECHNE 0660 (86 bytes), 00A2 (146 bytes), 0134 (158 bytes) and MENU 01B2 (131 bytes), with complete retained-probe comparisons and neighbor-relative global checks. The MENU change preserves its signed gate, mode order and two distinct LongInt fields. Scalar initialized-data flags were cross-checked individually against logical iteration expansion: $72 agrees at zero, but $71 differs (encoded 9 versus logical 0). No new body relies on the invalid $71 initializer.

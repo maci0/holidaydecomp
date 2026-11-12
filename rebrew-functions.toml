@@ -9102,13 +9102,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001001b2"]
 size = 131
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_01B2"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_01B2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:10:45+00:00"
 
 ["MAIN.0x00100235"]
 size = 135

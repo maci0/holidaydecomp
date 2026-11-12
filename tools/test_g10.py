@@ -180,6 +180,29 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         return probes
 
+    def test_menu_entry_adjustment_preserves_modes_and_fields(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc16_01B2(A0, A1: Word);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
+                    if decl == declaration)
+        helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[2]
+                   if r[0].startswith(('function Proc2_1E05(', 'function Proc2_1C86('))]
+        helpers += [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
+                    if r[0].startswith('function Proc6_0F19(')]
+        source = ROOT / '.scratch/g10-menu-adjustment-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nprocedure Proc16_02D9(A0: Word);\n' + '\n'.join(r[0] for r in helpers) +
+                          '\nimplementation\nvar G6FB8: Word; Gap6FBA: array[0..3] of Byte;\n'
+                          'G6FBE,G6FC0,Gap6FC2,G6FC4,Anchor: Word;\n'
+                          'procedure Proc16_02D9(A0: Word); begin end;\n' +
+                          '\n'.join(r[1] for r in helpers) + '\n' + body +
+                          '\nprocedure Run;\nbegin Proc16_01B2(0, 0); Anchor := Ofs(G6FB8); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-menu-adjustment-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x1B2, 131,
+                                  (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
     def clamp_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
@@ -197,11 +220,11 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         return probes
 
-    def assert_anchor_fields(self, native, probes, native_offset, size, fields, native_anchor=0x4AEE):
+    def assert_anchor_fields(self, native, probes, native_offset, size, fields, native_anchor=0x4AEE, native_segment=1):
         checked = 0
         for p in probes:
             built = decompile.Image(p)
-            for segment, offset in self.body_matches(native, built, 1, native_offset, size):
+            for segment, offset in self.body_matches(native, built, native_segment, native_offset, size):
                 functions = list(decompile.discover(built.segments[segment]))
                 run = min((f for f in functions if f.offset > offset), key=lambda f: f.offset)
                 writes = [i for i in decompile.procedure_body(built.segments[segment], run)
@@ -211,7 +234,7 @@ class LaneBodiesTest(unittest.TestCase):
                           and i.operands[1].type == decompile.capstone.CS_OP_IMM]
                 self.assertEqual(len(writes), 1)
                 anchor = writes[0].operands[1].imm
-                original = native.segments[1].data[native_offset:native_offset + size]
+                original = native.segments[native_segment].data[native_offset:native_offset + size]
                 candidate = built.segments[segment].data[offset:offset + size]
                 for left, right in zip(decompile.engine().disasm(original, 0),
                                        decompile.engine().disasm(candidate, 0)):

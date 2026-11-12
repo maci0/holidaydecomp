@@ -125,7 +125,31 @@ end;
 
 { ADDRESS: MAIN 0x001001b2 }
 procedure Proc16_01B2;
+type
+  TEntry16 = packed record
+    Pad: array[0..$11] of Byte;
+    Value12, Value16: LongInt;
+  end;
+  PEntry16 = ^TEntry16;
+  TEntries16 = array[0..0] of PEntry16;
+  PEntries16 = ^TEntries16;
+var
+  Index: Integer absolute G6FBE;
+  Limit: Integer absolute G6FC4;
+  Entries: PEntries16 absolute G6FC0;
 begin
+  if Index <= Limit then
+  begin
+    case G6FB8 of
+      0, 1:
+        with Entries^[Index]^ do
+          Value12 := Proc2_1E05(Value12);
+    else
+      with Entries^[Index]^ do
+        Value16 := Proc2_1C86(Value16);
+    end;
+    Proc16_02D9(G6FB8);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00100235 }

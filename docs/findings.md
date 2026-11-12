@@ -391,3 +391,22 @@ DS operands and independently checks all seven unique global addresses relative
 to G4C96. It preserves the 320 threshold, signed widening, coordinate/Next
 offsets, loop branches and near cleanup literally. Full build succeeds. No
 managed byte verdict is assigned; linked placement remains to be verified.
+
+## 2026-11-12: mode-specific MENU adjustment at 16:01B2
+
+**Candidate, complete 131 bytes.** Preserve the unused four-byte argument
+and signed comparison between DS:$6FBE and $6FC4. Through the pointer-array
+cell at $6FC0, modes 0/1 update entry LongInt +$12 using DATEN 2:$1E05;
+other modes update entry LongInt +$16 using DATEN 2:$1C86. Then forward
+$6FB8 to 16:$02D9. Local aliases reuse existing MAP cells; unknown entry
+bytes remain padding. Both DATEN callees' complete native bodies and
+LongInt return protocols were inspected; their existing prototypes agree.
+
+Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+--target 16:0x01b2 --source .scratch/01b2.pas --tag g10-01b2 --call 'Run(0,0);'`
+gives 40/40 shapes, 131-byte procedure, F1 1.00, zero raw exact occurrences.
+The applied-source retained-probe test agrees over all 131 bytes except six
+DS operands and three far calls, verifies all four distinct global addresses
+relative to a compiled G6FB8 anchor, and keeps the signed gate, case branches,
+field offsets, receiver temporary and far cleanup literal. Full build succeeds.
+02D9 remains incomplete; linkage and raw placement are separate follow-ups.
