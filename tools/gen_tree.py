@@ -22592,7 +22592,7 @@ def main() -> int:
         # (0x6456..0x6459 Pointer, Pad645A next, no carve).
         if index == 11 and "MAP" not in sibling:
             sibling.append("MAP")
-        if index == 11 and "SEG24" not in sibling:
+        if index in (9, 11) and "SEG24" not in sibling:
             sibling.append("SEG24")
         # Round 717, lead-granted same round-665 class (receipt carried the
         # visibility-only framing): START reads DataVal file-image cells from

@@ -1462,3 +1462,22 @@ six-byte raw prefix and no exact occurrence. Full project build, NE
 comparison and native draw-order/state regression pass. Runtime dispatch
 initialization, live options interaction and raw linked operands remain
 unverified; the existing incomplete initializer is a separate limitation.
+
+## 2026-11-13: full-build correction for recovered procedures
+
+The earlier entries for 9:01bd, 1b3e, 0a54 and 12:0789 incorrectly
+reported full project build success. Their isolated probes and focused
+source regressions passed, but the shell sequence continued after DCC
+failed. The full-build receipts are corrected here: first HAUS lacked
+SEG24 in implementation uses for the existing application root; then four
+qualified queue calls exceeded Delphi 1's 126-character source-line limit;
+finally Delphi 1 rejected ^HIGHSCOR.TObj8 without an intermediate type alias.
+
+HAUS now imports the existing owner. The calls are wrapped and the options
+object alias is declared before its pointer type. No storage or procedure
+behavior changes. The combined fail-fast rerun in
+.scratch/build-compile-final.log successfully builds bin/main/HOLIDAY.EXE
+and performs the NE comparison (images still differ, expected exit 1).
+Video restoration, queue shift/gates and native options draw-order tests
+all pass on this successful build. The prior isolated measurements remain
+shape results, not raw linked byte identity.
