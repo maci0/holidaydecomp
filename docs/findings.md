@@ -2038,3 +2038,32 @@ removal earns no native coverage or byte-match credit. Each deletion was
 built and checked separately with the fourteen focused tests. All native
 procedure bodies in both assigned units are now nonempty; remaining shared
 initialization and external prototype/body gaps stay documented above.
+
+### G09 final lane verification, 2026-11-13
+
+The eleven remaining native empty bodies were committed separately, along
+with the necessary near-forwarder correction. Direct controls match their
+native byte sizes/instruction boundaries: SCHLUSS $0288 1783/688, $09A5
+1141/465, $1016 798/284, $1340 595/200, $27A5 646/214; SEG15 $09F6 778/308,
+$124E 907/341, $17A0 501/160, $2178 542/212, $2396 744/299 and $280B 2662/952.
+These are code-shape/non-address comparisons, not raw byte-match verdicts.
+Five retained call views have separately measured code/frame differences,
+recorded in their findings. No free body in either unit remains empty.
+
+The final whole-program build and NE comparison complete with differing
+images. Fourteen focused tests pass. The final broader run executes 144
+tests with the same seven previously reproduced native failures (build-menu
+keyboard, compass key, television hide, two DATEN flag refreshes and two
+sound volume functions), one expected generated-status freshness failure,
+and one skip; Ruff passes. Metadata reports 1304 current native procedure
+bindings, all 23 form layouts and the 27-page documentation index validate.
+The separate status freshness check fails as expected: generated status
+files are left unchanged for coordinator integration.
+
+Public NE loader/relocation APIs show 224 distinct imported module/ordinal
+pairs, exactly equal to the saved baseline. The reference has 241; all 17
+missing APIs predate this lane continuation, and no new API is introduced.
+Module-only import listing was insufficient and was cross-checked against
+ordinal relocations. No game execution or raw placement/initial-data proof
+is claimed; the shared iterated DGROUP generation and foreign declarations/
+bodies remain integration limits. No stub-recovery blocker remains here.
