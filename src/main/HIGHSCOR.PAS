@@ -674,11 +674,11 @@ end;
 { ADDRESS: MAIN 0x0008310a }
 procedure Proc8_310A(P: PBlk8);
 begin
-  Far20C4(P^.FC88);
-  Far20C4(P^.F180);
-  Far20C4(P^.F184);
-  Far20C4(P^.F188);
-  Far20C4(P^.F18C);
+  TObject(P^.FC88).Free;
+  TObject(P^.F180).Free;
+  TObject(P^.F184).Free;
+  TObject(P^.F188).Free;
+  TObject(P^.F18C).Free;
 end;
 
 { ADDRESS: MAIN 0x0008315c }
