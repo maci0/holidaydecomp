@@ -49,3 +49,28 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## 2026-11-12: data-window button callback
+
+**Reproduced candidate:** `THauptschirm.ButtonImageClick`, native `4:0x1946`
+(12 bytes), now calls `DATEN.Proc2_2C20`. Reference SHA-256:
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+The original atype-2 fixup at `4:0x194c` selects segment 3 (one-based),
+and the encoded offset is `0x2c20`; this establishes the DATEN destination
+independently of its name. The existing free wrapper at the same identity
+already calls it. Changed the generator, regenerated DATWIN and refreshed
+managed source metadata. Delphi profile/switches are unchanged (`./build.sh`).
+
+`uv run --frozen python tools/regen_build_compare.py` rebuilt successfully.
+Published-method lookup in the rebuilt image located the complete 12-byte
+callback: 8/12 raw bytes agree, with all four differences in the far-call
+operand (`9a ffff 0000` before relocation). Its rebuilt internal fixup selects
+segment 1, offset 15803. This is not raw EXACT or a stored RELOC verdict.
+`uv run --frozen python -m unittest discover -s tools -p test_recovered_forms.py`
+passes. Local receipts: `.scratch/button-measure.json`, `.scratch/button-build.log`.
+Next action: verify linked callee bytes and placement once the unit layout is recovered.
+
+**Tool limitation:** `kuna decompile original/holiday.exe 0x41946 --addr
+--max-fn-seconds 10` exits 1: “not in recognized object file format: Unknown
+MS-DOS file”. No Kuna decompilation claim is made; native review uses the
+project NE loader and 16-bit disassembly.

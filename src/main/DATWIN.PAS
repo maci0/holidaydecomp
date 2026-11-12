@@ -1010,6 +1010,7 @@ end;
 { ADDRESS: MAIN 0x00041946 }
 procedure THauptschirm.ButtonImageClick(Sender: TObject);
 begin
+  Proc2_2C20;
 end;
 
 { ADDRESS: MAIN 0x00041952 }

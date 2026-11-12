@@ -60,6 +60,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_main_button_click_forwards_to_data_handler(self) -> None:
+        _, bodies = gen_tree.class_block(("THauptschirm",), {},
+                                        {"THauptschirm": ("ButtonImageClick",)}, {})
+        self.assertIn("  Proc2_2C20;", bodies)
+
     def test_original_empty_callbacks_are_recorded_as_recovered(self) -> None:
         callbacks = [("THauptschirm", "InselboxOkbuttonClick"), ("THauptschirm", "GlobalboxOkbuttonClick"),
                      ("TFernseher", "FormShow"), ("TStartform", "SprachButtonClick"),
