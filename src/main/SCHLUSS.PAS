@@ -57,15 +57,22 @@ type
     Dispatch: OPTION.TDispatch;
     Opaque: array[0..266] of Byte;
   end;
+  TDispatchSmallBlock13 = packed record
+    Dispatch: OPTION.TDispatch;
+    Opaque: array[0..259] of Byte;
+  end;
   TMovieState13 = packed record
-    Opaque: array[0..$17F] of Byte;
+    Opaque: array[0..$17B] of Byte;
+    Bild: TImage;
     Panel1: TPanel;
     Filmplayer: TMediaPlayer;
     Timer1: TTimer;
     MusikPlayer: TMediaPlayer;
     Image1: TImage;
-    Gap: array[0..$DF6] of Byte;
-    Mode, Active: Byte;
+    Bitmaps: array[0..3] of TBitmap;
+    DispatchItems: array[1..5] of TDispatchBlock13;
+    OtherDispatchItems: array[1..8] of TDispatchSmallBlock13;
+    FlagF8A, Mode, Active, MusicActive: Byte;
   end;
   PMovieState13 = ^TMovieState13;
 procedure Proc13_0180(A0, A1: Word);
@@ -79,7 +86,7 @@ procedure Proc13_0E1A(var P: TRec0E1A);
 procedure Proc13_0E68(var R: TMovieState13);
 procedure Proc13_0F52(P: Pointer);
 procedure Proc13_1016(A0, A1: Word);
-procedure Proc13_1340(P: Pointer);
+procedure Proc13_1340(var R: TMovieState13);
 procedure Proc13_1593(P: Pointer);
 procedure Proc13_17AD(var R: TMovieState13);
 procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
@@ -298,7 +305,36 @@ end;
 
 { ADDRESS: MAIN 0x000d1340 }
 procedure Proc13_1340;
+type
+  TPath144 = string[144];
+  PPath144 = ^TPath144;
 begin
+ R.Image1.Hide;
+ TControl(@R).Height:=320;
+ TControl(@R).Width:=432;
+ TControl(@R).Top:=(Integer(MAP.W54FE)-TControl(@R).Height) div 2;
+ TControl(@R).Left:=(Integer(MAP.W54FC)-TControl(@R).Width) div 2;
+ R.Bitmaps[0].LoadFromFile(PPath144(@MAP.G4F98)^ + 'schluss.bmp');
+ R.Bild.Canvas.Draw(0,0,R.Bitmaps[0]);
+ if (DataVal.Pair0070[1]<>0) and (DataVal.Pair006E[1]=0) then
+  R.DispatchItems[1].Dispatch.Slot2(R.Bild);
+ R.DispatchItems[2].Dispatch.Slot2(R.Bild);
+ R.DispatchItems[3].Dispatch.Slot2(R.Bild);
+ R.DispatchItems[4].Dispatch.Slot2(R.Bild);
+ R.DispatchItems[5].Dispatch.Slot2(R.Bild);
+ R.OtherDispatchItems[1].Dispatch.Slot2(R.Bild);
+ R.OtherDispatchItems[2].Dispatch.Slot2(R.Bild);
+ R.OtherDispatchItems[3].Dispatch.Slot2(R.Bild);
+ R.OtherDispatchItems[4].Dispatch.Slot2(R.Bild);
+ R.OtherDispatchItems[5].Dispatch.Slot2(R.Bild);
+ R.OtherDispatchItems[6].Dispatch.Slot2(R.Bild);
+ R.OtherDispatchItems[7].Dispatch.Slot2(R.Bild);
+ if DataVal.Pair0068[4]<>0 then
+  R.OtherDispatchItems[8].Dispatch.Slot2(R.Bild);
+ R.Bild.Show;
+ R.Bild.Enabled:=True;
+ TControl(@R).Enabled:=True;
+ TForm(@R).SetFocus;
 end;
 
 { ADDRESS: MAIN 0x000d1593 }
@@ -344,7 +380,7 @@ begin
     R.Filmplayer.Eject;
     R.Filmplayer.Close;
     R.Panel1.Hide;
-    Proc13_1340(@R);
+    Proc13_1340(R);
    end;
    1:begin
     R.Filmplayer.Stop;

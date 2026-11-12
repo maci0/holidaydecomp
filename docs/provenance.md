@@ -275,3 +275,5 @@ global views. Its direct control retains 788/884 non-address bytes; the
 existing foreign classifier declaration requires a documented four-byte
 callback-frame gap. [Findings](findings.md) record all extents, callback ABI,
 operand/edge checks and outstanding initialization/layout limits.
+
+- 2026-11-13: Recovered SCHLUSS static ending renderer 13:$1340 from native code and expanded VMT evidence; measured 595-byte/200-instruction agreement and 533 unchanged non-address bytes.

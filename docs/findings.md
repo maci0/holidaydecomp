@@ -1715,3 +1715,30 @@ pointer assignments plus widening account for all twelve added code bytes;
 only sound becomes indirect. Raw prefix is one byte, with zero raw matches.
 Whole build and fourteen focused tests pass. Signature unification removes
 the gap; initial data, raw placement and full execution remain unverified.
+
+### SCHLUSS static ending renderer
+
+`13:$1340` hides the overlay, centers the 432 by 320 form using signed
+screen dimensions, loads `schluss.bmp` through the existing bounded path,
+and draws it through the image canvas. It renders five 278-byte and eight
+271-byte embedded dispatch objects, preserving both byte-flag gates, then
+shows/enables the image and focuses the enabled form. The expanded DGROUP
+VMTs at $1492/$2522/$2546/$256A/$258E/$25B2 all resolve slot $0C to
+`24:$00BA`; that complete callee reads one far-pointer argument and receiver
+and returns eight bytes. Native VMT size words prove both object strides.
+
+The form view now names these existing fields, including bitmaps at $194,
+first large object $1A4, first small object $712 and final flags $F8A..$F8D.
+Its 3982-byte extent agrees with the existing form allocation; no storage is
+added. The existing movie-finish caller passes the same reference ABI.
+The path view uses MAP.G4F98 plus the existing following padding; native
+writers cap it at 90 characters, within the 144-character bounded view.
+
+The rebuilt procedure is 595 bytes and 200 instructions, matching every
+instruction boundary and all 533 non-call/address bytes. The four additional
+masked immediate bytes are the verified path and code-string pointers;
+the emitted length-prefixed literal is exactly `schluss.bmp`. Indirect VMT
+operands and all thirteen receiver offsets compare unchanged. Whole-program
+build and NE comparison completed; images differ. Fourteen focused tests
+pass. This is structural agreement, not a raw byte match: data layout,
+absolute call placement and complete execution remain unverified.
