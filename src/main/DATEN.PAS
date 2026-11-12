@@ -1054,7 +1054,49 @@ end;
 
 { ADDRESS: MAIN 0x00023ab4 }
 procedure Proc2_3AB4;
+type
+ TRecord2=packed record Values:array[0..12]of LongInt;end;
+ TRecordTable2=array[0..40]of TRecord2;
+ PRecordTable2=^TRecordTable2;
+ PPointer2=^Pointer;
+ PString2=^string;
+var F:Text;I:ShortInt;S:string;
 begin
+ {$I-}
+ MAP.G653A:=nil;
+ GetMem(PPointer2(@MAP.Pad6536)^,$854);
+ AssignFile(F,PString2(@MAP.G4DE2)^+'ereignis.dat');
+ Reset(F);
+ for I:=0 to 40 do
+ begin
+  if not Eof(F) then ReadLn(F,S) else Halt(0);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[0]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[1]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[2]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[3]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[4]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[5]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[6]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[7]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[8]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[9]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[10]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[11]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+ end;
+ CloseFile(F);
+ {$I+}
 end;
 
 { ADDRESS: MAIN 0x00023e75 }
