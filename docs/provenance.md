@@ -285,3 +285,11 @@ Recovered 9:12e9 with measured 699/688-byte gap and 9:01bd with 135/135
 probe instruction agreement. Verified coordinate and SDK callees against
 their own native bodies. Builds, NE comparisons and focused regressions pass;
 [findings](findings.md) retain initialized-data and root-provider limits.
+
+### 2026-11-13: event dispatch, playback timer and options state
+
+Recovered 9:0a54 with the measured 18-byte foreign-ABI gap, 9:1b3e with
+381/381 probe instruction agreement, and 12:0789 with 525/525 agreement.
+The options VMT contracts were cross-checked using logical expanded data,
+constructor instructions and native slot bodies. Full builds and focused
+regressions pass. [Findings](findings.md) retain data-owner/runtime limits.

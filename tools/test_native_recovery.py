@@ -13,6 +13,28 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_options_setup_preserves_native_draw_order_and_state_widths(self) -> None:
+        import decompile
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_0789('))
+        native = list(decompile.engine().disasm(_image().segments[12].at(0x789, 1776), 0x789))
+        expected = []
+        for i, ins in enumerate(native):
+            if ins.mnemonic == 'lcall' and ins.op_str == '[di + 0xc]':
+                add = native[i - 4]
+                self.assertEqual(add.mnemonic, 'add')
+                expected.append(int(add.op_str.split(', ')[1], 0))
+        actual = [int(x, 16) for x in re.findall(r'PDispatch\(@A0.F([0-9A-F]+)\)\^\.Slot2\(A0.F17C\);', body)]
+        self.assertEqual(len(expected), 45)
+        self.assertEqual(actual, expected)
+        self.assertIn('State: TState12 absolute A0;', body)
+        for i in range(7):
+            self.assertIn(f'State.B{0xFEF + i * 0x118:04X} := Tracks.Selected = {i};', body)
+        self.assertIn('State.L225E := 100 - Speed;', body)
+        self.assertIn('State.L180A := State.L1802;', body)
+        self.assertLess(body.index('Proc12_14F1(A0);'), body.index('State.B072F :='))
+        self.assertTrue(body.endswith('  TForm(@A0).Show;\nend;'))
+
     def test_house_queue_insert_keeps_shift_fields_and_category_gates(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_0A54('))

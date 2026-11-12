@@ -1436,3 +1436,29 @@ canonical DataVal.G199E view is reused, but its generator currently reads
 a source-shifted encoded-data slice ($18d0); logical $199e values must be
 revalidated after the separate DGROUP/data-owner repair. No initialized
 table, raw linked operand or live-event behavior claim is made.
+
+## 2026-11-13: options state and drawing at 12:0789
+
+Recovered all state writes, seven selected-track comparisons, four signed
+LongInt slider ranges/values, bitmap draw and 45 embedded draw dispatches
+in native order. The receiver is a var TRecP at bp+6 with retf4. A packed
+local view aliases the existing receiver; it allocates no second instance.
+The $7342 root lies 252 bytes into the existing 260-byte MAP.TileAnchorB.
+Its callee is HIGHSCOR 8:3ead, whose own body tests +$24 before hiding it.
+Other direct callees' own bodies establish main-timer disable, image canvas
+Draw and TForm.Show; the existing 12:14f1 initializer is retained.
+
+A bounded scratch expansion of iterated DGROUP, cross-checked against the
+constructor literals in 12:14f1 and selector relocation chains, resolves
+all 45 VMT slot+$c entries to 24:00ba. Its complete 42-byte body reads a
+receiver at bp+6 and the image pointer at bp+$a, dispatches slot+$14 and
+cleans eight bytes. This verifies the existing OPTION TDispatch.Slot2
+contract without relying on raw encoded DGROUP offsets or modifying the
+shared loader. The different VMTs and their initialization remain owned
+by the existing initializer/data reconstruction.
+
+The isolated probe is 1776 bytes/525 instructions with 525/525 shapes,
+six-byte raw prefix and no exact occurrence. Full project build, NE
+comparison and native draw-order/state regression pass. Runtime dispatch
+initialization, live options interaction and raw linked operands remain
+unverified; the existing incomplete initializer is a separate limitation.
