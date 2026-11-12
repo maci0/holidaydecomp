@@ -545,3 +545,18 @@ The complete control emits 399 bytes/118 instructions, shape F1 1.00,
 absolute-data operands agree, including branch directions, node offsets,
 map stride and loop bounds. Whole build and nine focused tests pass.
 This is a candidate, with normal execution and raw layout still unverified.
+
+### SEG15 411-byte state allocation
+
+`15:$08B2` allocates `$19B` bytes into the existing `$6F20` pointer slot,
+initializes two 204-byte boards at offsets 2 and `$CE`, zeros the leading
+Word, and stores `$0692(0)` at byte `$19A`. DATEN `$23D6`, GetMem and the
+period function were reviewed before selecting these calls. The packed view
+has exactly 411 bytes; its alias adds no storage. The unused Word slot and
+hidden with-receiver reproduce the six-byte native frame.
+
+The complete near control emits 81 bytes/27 instructions, shape F1 1.00,
+8/81 raw prefix, zero raw matches. All 59 non-call/absolute-address bytes
+agree. Generated-scope checks now include this helper; whole build and nine
+focused tests pass. This remains a source candidate, without raw-layout or
+complete execution claims.

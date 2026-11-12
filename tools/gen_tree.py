@@ -11787,9 +11787,31 @@ end;""",
         (
             'procedure Proc15_08B2;',
             """procedure Proc15_08B2;
+type
+  PState = ^TState;
+  TState = packed record
+    Count: Word;
+    First, Second: array[0..$CB] of Byte;
+    Value: Byte;
+  end;
+  TStorage = packed record
+    Opaque: Word;
+    State: PState;
+  end;
+var
+  Storage: TStorage absolute MAP.Pad1786;
+  I: Word;
 begin
+  GetMem(Storage.State, $19B);
+  with Storage.State^ do
+  begin
+    DATEN.Proc2_23D6(DATEN.PBoard2(@First));
+    DATEN.Proc2_23D6(DATEN.PBoard2(@Second));
+    Count := 0;
+    Value := Proc15_0692(0);
+  end;
 end;""",
-            'shape only: 27 instructions, 4 call(s), absolute address means it is not expressible, near',
+            'candidate: allocate 411-byte state, initialize two 204-byte boards and zero count, seed last byte through period function, near',
         ),
         (
             'procedure Proc15_0903;',

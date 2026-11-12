@@ -173,3 +173,12 @@ pointer declarations; corrected its binding to MapTileMid. Corrected four
 near markers whose separator had caused far declarations in generated source.
 Regression checks cover the native map slot and actual generated scope.
 [Findings](findings.md) distinguish those checks from isolated probe scores.
+
+## 2026-11-12 — parent lists and state allocation
+
+Bound object cleanup to the measured TObject.Free provider, recovered tile
+recount, full parent-list initialization, removal/renumbering and the 411-byte
+state allocator. Each complete control preserves all non-call/data bytes;
+raw images still differ. Verified money argument widths through native caller
+pushes and a separate DCC witness. [Findings](findings.md) retain exact counts
+and explicitly leave the money body as a stub.
