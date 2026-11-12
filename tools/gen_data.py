@@ -35,6 +35,7 @@ LOGICAL_VIEWS = {
     0x00A0: ("D00A0", "Byte", 1),
     0x0102: ("D0102", "array[0..7] of string[255]", 2048),
     0x0902: ("D0902", "array[0..8] of string[255]", 2304),
+    0x1478: ("D1478", "array[0..1] of Byte", 2),
     0x147A: ("D147A", "array[0..9] of Integer", 20),
     0x1320: ("D1320", "Byte", 1),
     0x1334: ("D1334", "array[0..7] of Byte", 8),

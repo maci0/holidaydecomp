@@ -29,7 +29,7 @@ procedure Kick2_2;
 procedure Proc2_0414;
 procedure Proc2_064A;
 procedure Proc2_0765;
-procedure Proc2_0B02(A0, A1: Word);
+procedure Proc2_0B02(var A0:file);
 procedure Proc2_0D4C(A0, A1: Word);
 procedure Proc2_0F96;
 function Proc2_0FAA(A0: Word): LongInt;
@@ -384,8 +384,39 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00020b02 }
-procedure Proc2_0B02;
+procedure Proc2_0B02(var A0:file);
+type PPointer2=^Pointer;
 begin
+ {$I-}
+ BlockWrite(A0,DataVal.D133C,1);
+ BlockWrite(A0,DataVal.D1478[0],1);
+ BlockWrite(A0,DataVal.D1478[1],1);
+ BlockWrite(A0,DataVal.D1334,8);
+ BlockWrite(A0,MAP.G64BF,1);
+ BlockWrite(A0,MAP.G64C0,1);
+ BlockWrite(A0,MAP.Pad64C2[$0],4);
+ BlockWrite(A0,MAP.Pad64C2[$4],4);
+ BlockWrite(A0,MAP.Pad64C2[$8],4);
+ BlockWrite(A0,MAP.Pad64C2[$C],4);
+ BlockWrite(A0,MAP.Pad64C2[$10],4);
+ BlockWrite(A0,MAP.Pad64C2[$14],4);
+ BlockWrite(A0,MAP.L64DA,4);
+ BlockWrite(A0,MAP.L64DE,4);
+ BlockWrite(A0,MAP.L64E2,4);
+ BlockWrite(A0,MAP.L64E6,4);
+ BlockWrite(A0,MAP.Pad64EA[0],4);
+ BlockWrite(A0,MAP.L64F2,4);
+ BlockWrite(A0,MAP.Pad64F6[0],4);
+ BlockWrite(A0,MAP.Pad64F6[4],4);
+ BlockWrite(A0,MAP.Pad64F6[8],4);
+ BlockWrite(A0,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockWrite(A0,MAP.Pad64F6[$10],1);
+ BlockWrite(A0,MAP.Pad64F6[$12],6);
+ BlockWrite(A0,MAP.Pad64F6[$18],3);
+ BlockWrite(A0,PPointer2(@MAP.Pad64F6[$1C])^^,364);
+ BlockWrite(A0,MAP.Pad645A,17);
+ {$I+}
+ Proc2_0799(A0);
 end;
 
 { ADDRESS: MAIN 0x00020d4c }
