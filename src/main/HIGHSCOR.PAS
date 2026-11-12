@@ -84,6 +84,15 @@ type
     Scroll: TScroll8;
   end;
   PDate8 = ^TDate8;
+  { Unconstructed native dispatch view; its reserved methods install no VMT. }
+  TScrollVmt8 = object
+    Pad: array[0..8] of Byte;
+    procedure Reserved08; virtual;
+    procedure Reserved0C; virtual;
+    procedure Reserved10; virtual;
+    procedure Draw(Image: Pointer); virtual;
+  end;
+  PScrollVmt8 = ^TScrollVmt8;
   TScoreEntry8 = packed record
     F00, F15: string[20];
     L2A: LongInt;
@@ -328,6 +337,12 @@ end;
 { ADDRESS: MAIN 0x00080244 }
 procedure Proc8_0244;
 begin
+ with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do begin
+  if Proc24_03CC(@Pad0[0]) then begin
+   Dec(Position);
+   PScrollVmt8(@Pad0[0])^.Draw(Pointer(PBitmapForm8(PPointer8(@MAP.Pad6600)^)^.Image));
+  end;
+ end;
 end;
 
 { ADDRESS: MAIN 0x00080286 }
@@ -961,6 +976,22 @@ end;
 
 { ADDRESS: MAIN 0x00083dc7 }
 procedure Proc8_3DC7;
+begin
+end;
+
+procedure TScrollVmt8.Reserved08;
+begin
+end;
+
+procedure TScrollVmt8.Reserved0C;
+begin
+end;
+
+procedure TScrollVmt8.Reserved10;
+begin
+end;
+
+procedure TScrollVmt8.Draw;
 begin
 end;
 
