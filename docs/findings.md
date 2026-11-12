@@ -1362,3 +1362,35 @@ All seven near-call operands agree raw, including the adjacency call to 0CB6;
 all eleven globals are consistent/distinct and coordinate roots remain four
 bytes apart. This is not a whole-image retention or raw-link verdict. Next:
 continue the remaining initialization and placement bodies. No EXACT claim.
+
+## 2026-11-13: selected-map transfer and loading timer 7:3A95
+
+Native 7:0x3A95 (163 bytes, same reference hash/profile) appends `.map` to the
+selected string at receiver +197/+19B and copies at most 12 characters into
+DS:1322. It hides the form at 66CA, writes Timer.Tag=1000 through the 6456
+receiver's +184 timer, sets the canonical +190/+191 bytes to 1/0, sets interval
+one and enables the timer, then calls recovered 3DFA. Complete native setters
+27:125E/123D (33 bytes each) distinguish Word interval +1C and Boolean enabled
++1A; Tag is the inherited LongInt at +C/+E. Native 30:56CE is Hide (19 bytes,
+including its zero argument), not Show. Provider checks caught that distinction
+before the draft was applied.
+
+The filename is an interior view, not another allocation. Existing DataVal
+PadData1200_0000 owns 138 bytes immediately before canonical Set1358. Code's
+1322 destination is 54 bytes before that anchor, hence offset 84 within the
+span; the 13-byte short-string extent fits. `.scratch/3a95-data-probe` compiles
+the actual current DataVal source with a same-invocation map and an explicit
+Ofs(Set1358) control. Its check proves the compiled destination is likewise
+54 bytes before Set1358 and offset 84 within that owner. No encoded segment-34
+contents or apparent VMTs establish the binding. The overwritten initial
+filename contents are not assumed. Rebind this explicitly named span when
+the shared data-layout work regenerates it; no loader/data unit is edited here.
+
+Both isolated controls measure 52/52 instructions, F1 1.00 and 163 bytes,
+with no raw occurrence. Checks verify every non-address byte, the `.map`
+literal, frame 256, all field widths, Hide's complete control, both timer
+setters outside their calls and their common UpdateTimer target. Whole build
+succeeds and differs; all 56 focused/native checks pass. Import audit via the
+public NE readers finds 225 ordinal imports versus native 241, no extras and
+16 missing; the exact missing set is in `.scratch/import-audit3a95.json`.
+No linked or stored EXACT claim.

@@ -1092,8 +1092,29 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073a95 }
-procedure Proc7_3A95;
+procedure Proc7_3A95(var A0: TObs7);
+type
+  TMapName7 = packed record
+    Pad0: array[0..$53] of Byte;
+    Name: string[12];
+  end;
+  TLoadTimer7 = packed record
+    Pad0: array[0..$183] of Byte;
+    Timer: TTimer;
+  end;
+  PLoadTimer7 = ^TLoadTimer7;
+var
+  { shortcut: rebind this view when the DataVal span ending at Set1358 is regenerated. }
+  MapName: TMapName7 absolute DataVal.PadData1200_0000;
 begin
+  MapName.Name := A0.Sub180.Names^[A0.Sub180.W1B] + '.map';
+  TForm(PPointer7(@MAP.Pad66CA[0])^).Hide;
+  PLoadTimer7(P6456)^.Timer.Tag := 1000;
+  MAP.PTRec6456(P6456)^.B190 := 1;
+  MAP.PTRec6456(P6456)^.B191 := 0;
+  PLoadTimer7(P6456)^.Timer.Interval := 1;
+  PLoadTimer7(P6456)^.Timer.Enabled := True;
+  Proc7_3DFA(A0);
 end;
 
 { ADDRESS: MAIN 0x00073b46 }
