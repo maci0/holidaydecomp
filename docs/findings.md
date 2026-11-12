@@ -1433,3 +1433,29 @@ filename literal, both table-root uses, frame 516 and entry blocks of all seven
 runtime providers. Callback/code addresses within those blocks are normalized;
 this is not complete library-body proof. Whole build succeeds and differs;
 all 56 focused/native checks pass. No linked or stored EXACT claim.
+
+## 2026-11-13: canonical compass release callback 7:34FC
+
+Native 7:0x34FC (91 bytes, same reference hash/profile) calls the +604
+embedded object's virtual slot +20 with X, Y, image and receiver (12 bytes).
+The VMT is a near DS word at instance +9, not the far pointer in the older
+free helper. A short inline dispatch preserves that ABI without invented
+VMT storage or implementations. True refreshes Bild; false restores saved
+height +723 only when active +71A and not latched +725. The published callback
+is now the recovered definition; the obsolete free helper is not its binding.
+
+An ignored scratch expansion of iterated DGROUP has 19074 logical bytes from
+11641 encoded bytes. Constructor 7:2EA9 passes VMT 197A to native 24:083B at
+receiver +604; the call's relocation chain verifies segment 24. Expanded VMT
+197A has size/negative-size 0116/FE EA and slot +20 resolves via its segment
+fixup to 2:14F7. That complete 54-byte callee returns Boolean in AL and retf12;
+its complete underlying 24:0998 handler also returns AL and retf12. This
+cross-check does not use raw encoded offsets and does not alter the loader.
+
+The isolated control measures 31/31 instructions, F1 1.00 and 91 bytes, no
+raw occurrence. The new native regression verifies the retained published
+body's complete non-address bytes, including the unmasked indirect call,
+and complete Refresh/height-setter controls outside direct calls. Whole build
+succeeds and differs; all 57 focused/native checks pass. This does not prove
+constructor integration or initialized embedded objects in the rebuilt game.
+No linked or stored EXACT claim.

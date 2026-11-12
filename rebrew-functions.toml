@@ -4790,13 +4790,13 @@ updated_at = "2026-11-12T17:33:08+00:00"
 
 ["MAIN.0x000734fc"]
 size = 91
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TKompassform.BildMouseUp"
 file = "src/main/KOMPASS.PAS"
 symbol = "TKompassform.BildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:22:10+00:00"
 
 ["MAIN.0x00073557"]
 size = 33

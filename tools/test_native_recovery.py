@@ -47,6 +47,34 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(bytes(v for at, v in enumerate(left) if at not in operands),
                              bytes(v for at, v in enumerate(right) if at not in operands))
 
+    def test_compass_release_preserves_near_vmt_dispatch_and_height(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        matches = [(section, offset) for section in rebuilt.segments
+                   for name, offset in decompile.published_methods(section, 'TKompassform')
+                   if name == 'BildMouseUp']
+        self.assertEqual(len(matches), 1)
+        section, start = matches[0]
+        reference = native.segments[7].at(0x34FC, 91)
+        actual = section.at(start, 91)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        direct = [ins for ins in instructions if ins.bytes[0] == 0x9A]
+        self.assertEqual(len(direct), 2)
+        addresses = {at for ins in direct for at in range(ins.address + 1, ins.address + ins.size)}
+        self.assertEqual(bytes(v for at, v in enumerate(reference) if at not in addresses),
+                         bytes(v for at, v in enumerate(actual) if at not in addresses))
+        # Keep the indirect call's DS addressing, VMT word load and slot bytes unmasked.
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for call, offset, size in ((direct[0], 0x22C6, 19), (direct[1], 0x17E1, 34)):
+            segment, entry = targets[section.index, start + call.address]
+            left = native.segments[29].at(offset, size)
+            right = rebuilt.segments[segment].at(entry, size)
+            operands = {at for ins in decompile.engine().disasm(left, 0)
+                        if ins.bytes[0] == 0x9A
+                        for at in range(ins.address + 1, ins.address + ins.size)}
+            self.assertEqual(bytes(v for at, v in enumerate(left) if at not in operands),
+                             bytes(v for at, v in enumerate(right) if at not in operands))
+
     def test_infobox_mouse_callbacks_preserve_native_bodies_and_refresh(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)

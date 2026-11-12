@@ -1170,7 +1170,41 @@ end;
 
 { ADDRESS: MAIN 0x000734fc }
 procedure TKompassform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+label Unhandled, Done;
+type
+  PDrag7 = ^TDrag7;
+  TDrag7 = packed record
+    Pad: array[0..$719] of Byte;
+    Active: Byte;
+    Origin, Current: TPoint;
+    SavedHeight: Integer;
+    Latched: Byte;
+  end;
+var
+  View: PDrag7 absolute Self;
 begin
+  { The embedded object's VMT is a near DS pointer at +9. }
+  asm
+    push X
+    push Y
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $604
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$20]
+    or al, al
+    jz Unhandled
+  end;
+  Bild.Refresh;
+  goto Done;
+Unhandled:
+  if (View^.Active <> 0) and (View^.Latched = 0) then
+    Height := View^.SavedHeight;
+Done:
+
 end;
 
 { ADDRESS: MAIN 0x0007346f }
