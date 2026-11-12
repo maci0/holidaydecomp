@@ -3082,13 +3082,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00051973"]
 size = 516
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.Timer3Timer"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.Timer3Timer"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:50:30+00:00"
 
 ["MAIN.0x00051b77"]
 size = 214

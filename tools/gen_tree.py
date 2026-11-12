@@ -20414,6 +20414,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TAuktionsform', 'Timer3Timer'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nNames:TPlayerNames5 absolute DATAVAL.Buf0902;\nA:TAuctionState5 absolute MAP.Pad653E;\n  N, Unused: LongInt;\n',
     ('TSabowin', 'FormHide'): 'var C5: TStateC5 absolute MAP.Pad65C0;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
@@ -20422,6 +20423,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TAuktionsform', 'Timer3Timer'): "  if A.Active then begin\n    Inc(A.Ticks);\n    if A.Phase <> $FF then\n      if A.Ticks > A.Limit + 10 then begin\n        if Random(20) = 1 then begin\n          Inc(A.Phase);\n          A.TickStamp := GetTickCount;\n          case A.Phase of\n            1: SOUND.Proc20_30B6($1A);\n            2: SOUND.Proc20_30B6($1B);\n            3: SOUND.Proc20_30B6($1C);\n          end;\n          A.B65B8 := True;\n          Proc5_05A3(A.Bidder);\n          A.Limit := 0;\n          A.Ticks := 0;\n          if A.Phase = 3 then begin\n            A.H658C := A.B657C.Canvas.Handle;\n            A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\n            BitBlt(A.H658A,\n              Tables.R1654[2].Left,\n              Tables.R1654[2].Top,\n              $154, $41, A.H658C, 0, 0, SRCCOPY);\n            GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,\n              Names[A.Bidder]\n              + ' ' + A.Texts^[9]);\n            TAuktionsform(A.Form).Timer1.Enabled := True;\n          end;\n        end;\n        if Random(15) = 1 then\n          if not A.B65B8 then A.B65B9 := True;\n      end;\n    if not TAuktionsform(A.Form).Timer1.Enabled then begin\n      N := Random(7) + 2;\n      if LongInt(A.Bidder) <> N then\n        if A.B6599 = 0 then\n          if Random(30) = 1 then\n            if A.Amounts[Integer(N)] > A.Amounts[0] then\n              Proc5_15EF(Integer(N));\n    end;\n    if TAuktionsform(A.Form).AuktionsImage.Visible = True then Proc5_0221;\n  end;",
     ('TSabowin', 'FormHide'): '  SOUND.Proc20_30B6($E);\n  C5.B65C4.Free;\n  C5.B65CC.Free;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"

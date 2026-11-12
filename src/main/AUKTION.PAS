@@ -769,7 +769,53 @@ end;
 
 { ADDRESS: MAIN 0x00051973 }
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+Names:TPlayerNames5 absolute DATAVAL.Buf0902;
+A:TAuctionState5 absolute MAP.Pad653E;
+  N, Unused: LongInt;
 begin
+  if A.Active then begin
+    Inc(A.Ticks);
+    if A.Phase <> $FF then
+      if A.Ticks > A.Limit + 10 then begin
+        if Random(20) = 1 then begin
+          Inc(A.Phase);
+          A.TickStamp := GetTickCount;
+          case A.Phase of
+            1: SOUND.Proc20_30B6($1A);
+            2: SOUND.Proc20_30B6($1B);
+            3: SOUND.Proc20_30B6($1C);
+          end;
+          A.B65B8 := True;
+          Proc5_05A3(A.Bidder);
+          A.Limit := 0;
+          A.Ticks := 0;
+          if A.Phase = 3 then begin
+            A.H658C := A.B657C.Canvas.Handle;
+            A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+            BitBlt(A.H658A,
+              Tables.R1654[2].Left,
+              Tables.R1654[2].Top,
+              $154, $41, A.H658C, 0, 0, SRCCOPY);
+            GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,
+              Names[A.Bidder]
+              + ' ' + A.Texts^[9]);
+            TAuktionsform(A.Form).Timer1.Enabled := True;
+          end;
+        end;
+        if Random(15) = 1 then
+          if not A.B65B8 then A.B65B9 := True;
+      end;
+    if not TAuktionsform(A.Form).Timer1.Enabled then begin
+      N := Random(7) + 2;
+      if LongInt(A.Bidder) <> N then
+        if A.B6599 = 0 then
+          if Random(30) = 1 then
+            if A.Amounts[Integer(N)] > A.Amounts[0] then
+              Proc5_15EF(Integer(N));
+    end;
+    if TAuktionsform(A.Form).AuktionsImage.Visible = True then Proc5_0221;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00051b77 }
