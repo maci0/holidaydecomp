@@ -7,7 +7,7 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 | Segment | Tracked unit | Form classes | Working role |
 | ---: | --- | --- | --- |
 | 0 | [THINTERG.PAS](../src/main/THINTERG.PAS) | `THintergrund` | start-up, the CD check, the intro and the main form's bitmap |
-| 0 | [TDUMMYFO.PAS](../src/main/TDUMMYFO.PAS) | `TDummyForm` | start-up, the CD check, the intro and the main form's bitmap |
+| 0 | [TDUMMYFO.PAS](../src/main/TDUMMYFO.PAS) | `TDummyForm` | shares segment 0's role with THINTERG.PAS |
 | 1 | [ABRECHNE.PAS](../src/main/ABRECHNE.PAS) | logic-only | the accounting pass over a game's ledger |
 | 2 | [DATEN.PAS](../src/main/DATEN.PAS) | logic-only | loads and saves the game data files and the map |
 | 3 | [BAUFEN.PAS](../src/main/BAUFEN.PAS) | `TBaumenue` | the building window |

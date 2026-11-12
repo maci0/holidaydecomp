@@ -397,7 +397,7 @@ objects does not verify linked placement/data; these checks never earn STATUS.
 # Project rules
 
 - Keep the Python, uv and Rebrew pins. This is a separate tool project from the
-  Python 3.13 game clones in openholiday.
+  Python game clones in openholiday.
 - Run `make check` before publishing. Native integration checks require local
   reference and rebuilt images; do not describe skipped checks as verified.
 - Never commit original game files, extracted forms/data, compiler binaries,

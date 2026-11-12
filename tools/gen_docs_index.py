@@ -24,8 +24,13 @@ def render() -> str:
              "Segment membership and form RTTI are evidence; filenames and subsystem labels remain reconstruction choices.",
              "[Current status](../STATUS.md) owns progress counts. [Native addressing](native-format.md#native-addresses) owns the address convention.", "",
              "| Segment | Tracked unit | Form classes | Working role |", "| ---: | --- | --- | --- |"]
+    first_unit: dict[int, str] = {}
     for segment, name, classes, evidence in gen_tree.generated_units():
-        role = unit_names.JOBS[segment][1]
+        if segment in first_unit:
+            role = f"shares segment {segment}'s role with {first_unit[segment]}.PAS"
+        else:
+            first_unit[segment] = name
+            role = unit_names.JOBS[segment][1]
         owners = ", ".join(f"`{cls}`" for cls in classes) or "logic-only"
         lines.append(f"| {segment} | [{name}.PAS](../src/main/{name}.PAS) | {owners} | {role} |")
     lines += ["", "## Build support", "",
