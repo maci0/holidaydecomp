@@ -600,3 +600,14 @@ verdict was assigned. The isolated compiler receipt `.scratch/empty-proof.txt`
 checks the complete bytes without exclusions. Full build and combined BAUFEN
 checks pass; receipts `.scratch/38f6-build.log`, `.scratch/38f6-check.log`.
 This does not establish its placement or retention in the application link.
+
+## Native empty build-menu callback 38fd, 2026-11-12
+
+**Reproduced (complete isolated raw body):** native `3:0x38fd` has the same
+seven bytes `55 89 e5 c9 ca 04 00`, without work, calls or fixups. The
+generator identifies the native empty body while retaining the existing
+two-word far signature and four-byte cleanup. Argument meanings remain
+unknown. The complete isolated comparison excludes no bytes; receipt
+`.scratch/empty-proof.txt`. Full build and combined BAUFEN checks pass;
+receipts `.scratch/38fd-build.log`, `.scratch/38fd-check.log`. No stored
+exact verdict or application placement/retention claim was assigned.

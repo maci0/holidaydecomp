@@ -2547,10 +2547,8 @@ end;""",
         ),
         (
             'procedure Proc3_38FD(A0, A1: Word);',
-            """procedure Proc3_38FD;
-begin
-end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'procedure Proc3_38FD;\nbegin\n  { Native body is empty; retain the four-byte far argument cleanup. }\nend;',
+            'native 3:38fd: intentionally empty seven-byte body, pushbp/movbp/leave/retf4; complete isolated raw bytes agree without exclusions; parameter meanings unverified',
         ),
         (
             'procedure Proc3_3904;',
