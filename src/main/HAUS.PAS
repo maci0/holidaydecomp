@@ -656,8 +656,33 @@ end;
 
 { ADDRESS: MAIN 0x00093098 }
 procedure Proc9_3098;
+{$I-}
+type
+  PString9 = ^string;
+  TRows9 = array[0..94, 0..1] of Word;
+  PRows9 = ^TRows9;
+var
+  I: Integer;
+  J: ShortInt;
+  F: Text;
+  S: string;
+  Rows: PRows9 absolute MAP.Tbl54E6;
 begin
+  Assign(F, PString9(@MAP.G4DE2)^ + 'groundNr.dat');
+  Reset(F);
+  for I := 0 to 94 do
+  begin
+    if not Eof(F) then
+      ReadLn(F, S);
+    for J := 0 to 1 do
+    begin
+      Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x00093172 }
 procedure Proc9_3172;
