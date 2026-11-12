@@ -1321,3 +1321,19 @@ The isolated probe measured 82/82 instruction shapes, 238 bytes, 12-byte
 raw prefix and no exact occurrence. The full project build and close-gate/
 width/latch regression passed. Initialized bounds, live redraws and raw
 callee/global placement were not verified.
+
+## 2026-11-13: television button press at 9:15e6
+
+Recovered media cleanup, marker/destination handles and the four independent
+hit checks in native order 2,3,1,4. The three sprite copies use source columns
+$24/$48/$6c, 32-square extents and the corresponding logical bounds rows.
+Region 1 refreshes without a sprite copy. Every accepted hit plays sound 8;
+the close flag clears before testing and the input latch clears afterward.
+The checks remain independent rather than changing overlap behavior with
+else-if. Existing SDK/callee identities and the seven-row bounds view are
+reused without new storage or decoded constants.
+
+The probe measured 139/139 instruction shapes, 430 bytes, five-byte raw
+prefix and no exact occurrence. The project build and region/sprite/latch
+regression passed. No initialized-data, linked-operand or live mouse
+behavior claim is made.

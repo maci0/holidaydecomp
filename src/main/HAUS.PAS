@@ -58,7 +58,7 @@ function Proc9_39C2(Key: string; Root: PChar): LongInt;
 procedure Proc9_077A;
 procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
 procedure Proc9_12E9(A0: Word);
-procedure Proc9_15E6(A0, A1: Word);
+procedure Proc9_15E6(X, Y: Integer);
 procedure Proc9_1794(A0, A1: Word);
 procedure Proc9_1939(X, Y: Integer);
 procedure Proc9_1A4B(X, Y: Integer);
@@ -460,8 +460,65 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000915e6 }
-procedure Proc9_15E6;
+procedure Proc9_15E6(X, Y: Integer);
+type
+  TBoundsEntry9 = packed record AX, AY, BX, BY: Integer; end;
+  TBounds9 = packed record
+    Pad: array[0..81] of Byte;
+    Rows: array[0..6] of TBoundsEntry9;
+  end;
+  THandles9 = packed record Source, Dest, Back: Word; end;
+var
+  TV: TFernseher absolute MAP.G6628;
+  Marker: Graphics.TBitmap absolute MAP.G6666;
+  MarkerHandle: Word absolute MAP.Pad666A;
+  Handles: THandles9 absolute MAP.Pad665C;
+  Bounds: TBounds9 absolute DataVal.Data1A00_0000;
+  Region: Byte absolute MAP.Pad664E;
 begin
+  if MAP.B662C = 1 then
+    Proc9_034F;
+  if MAP.B662D = 1 then
+  begin
+    TV.MediaPlayer2.Close;
+    SOUND.Proc20_254F;
+    SOUND.Proc20_2453(MAP.P6334);
+    MAP.B662D := 0;
+  end;
+  MarkerHandle := Marker.Canvas.Handle;
+  Handles.Dest := TV.tvimage.Canvas.Handle;
+  MAP.B6662 := 0;
+  if Proc9_1599(X, Y, 2) and (MAP.B6663 = 1) then
+  begin
+    Region := 2;
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
+      $20, $20, MarkerHandle, $24, 0, $00CC0020);
+    TV.tvimage.Refresh;
+    SOUND.Proc20_30B6(8);
+  end;
+  if Proc9_1599(X, Y, 3) and (MAP.B6663 = 1) then
+  begin
+    Region := 3;
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
+      $20, $20, MarkerHandle, $48, 0, $00CC0020);
+    TV.tvimage.Refresh;
+    SOUND.Proc20_30B6(8);
+  end;
+  if Proc9_1599(X, Y, 1) and (MAP.B6663 = 1) then
+  begin
+    Region := 1;
+    TV.tvimage.Refresh;
+    SOUND.Proc20_30B6(8);
+  end;
+  if Proc9_1599(X, Y, 4) and (MAP.B6663 = 1) then
+  begin
+    Region := 4;
+    WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
+      $20, $20, MarkerHandle, $6C, 0, $00CC0020);
+    TV.tvimage.Refresh;
+    SOUND.Proc20_30B6(8);
+  end;
+  MAP.B6663 := 0;
 end;
 
 { ADDRESS: MAIN 0x00091794 }

@@ -13,6 +13,18 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_button_press_keeps_independent_regions_and_sprite_columns(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_15E6('))
+        self.assertEqual(re.findall(r'if Proc9_1599\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
+        self.assertEqual(body.count('(MAP.B6663 = 1)'), 4)
+        self.assertEqual(body.count('WinProcs.BitBlt('), 3)
+        self.assertEqual(body.count('SOUND.Proc20_30B6(8);'), 4)
+        for column in ('$24', '$48', '$6C'):
+            self.assertIn(f'MarkerHandle, {column}, 0, $00CC0020', body)
+        self.assertNotIn('else if', body)
+        self.assertTrue(body.endswith('  MAP.B6663 := 0;\nend;'))
+
     def test_house_title_release_keeps_close_gate_and_latch(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_1A4B('))
