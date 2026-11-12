@@ -4402,13 +4402,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00063e6f"]
 size = 85
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc6_3E6F"
 file = "src/main/GFX.PAS"
 symbol = "Proc6_3E6F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:19:23+00:00"
 
 ["MAIN.0x00063ec4"]
 size = 94

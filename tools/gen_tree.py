@@ -5445,11 +5445,17 @@ end;""",
             'shape only: 214 instructions, 27 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc6_3E6F(A0, A1: Word);',
+            'procedure Proc6_3E6F(P: Pointer);',
             """procedure Proc6_3E6F;
 begin
+  TCreditform(P).Hide;
+  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := True;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[0])^).Free;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[4])^).Free;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[8])^).Free;
+  TCreditform(P).Close;
 end;""",
-            'shape only: 32 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native credit close path and field offsets; measured in docs/findings.md',
         ),
 
 

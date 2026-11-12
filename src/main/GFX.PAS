@@ -285,7 +285,7 @@ procedure Proc6_3932;
 procedure Proc6_3974;
 procedure Proc6_3C0F(A0, A1: Word);
 procedure Proc6_3C42(A0, A1: Word);
-procedure Proc6_3E6F(A0, A1: Word);
+procedure Proc6_3E6F(P: Pointer);
 procedure SetTwo6(A: Pointer; var P: TFlag6);
 procedure SetTwo6B(A: Pointer; var P: TFlag6);
 var
@@ -1630,6 +1630,12 @@ end;
 { ADDRESS: MAIN 0x00063e6f }
 procedure Proc6_3E6F;
 begin
+  TCreditform(P).Hide;
+  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := True;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[0])^).Free;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[4])^).Free;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[8])^).Free;
+  TCreditform(P).Close;
 end;
 
 procedure SetTwo6(A: Pointer; var P: TFlag6);

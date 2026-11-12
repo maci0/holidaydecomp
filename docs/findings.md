@@ -121,7 +121,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:3974` | 398 | No strict NE callee identity for call at 6:397C (`0xffff, 0x24a0`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3C0F` | 18 | No strict NE callee identity for call at 6:3C18 (`0xffff, 0x3e6f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3C42` | 557 | No strict NE callee identity for call at 6:3C51 (`0x3c6a, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:3E6F` | 85 | No strict NE callee identity for call at 6:3E77 (`0x3ebe, 0x56ce`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3EC4` | 94 | No strict NE callee identity for call at 6:3EE4 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:01E8` | 18 | NE proves callee 16:0EA8, but ANIM exposes two guessed Words and MAP exposes only Word G6FB4 followed by two padding bytes where native loads a far pointer. Canonical pointer/formal recovery reaches units outside this lane. |
@@ -809,4 +808,16 @@ instruction shapes, F1 1.00, 33/79 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/22de-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/22de-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `f5d7851fbea6668d901af2b6c995dde5e08a772dc2a9bc9604bb3b502f7b8383`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore credit resource closing path (2026-11-12)
+
+**Candidate:** GFX `6:3E6F`, complete 85-byte / 32-instruction
+body. Native Hide, Enabled, Free and Close callees were inspected. Three owned pointers occupy the first twelve bytes of existing private state, at fields 180, 184, 188. The enabled receiver is the existing MAP view at 6EDC. The corrected four-byte formal represents the native object pointer.
+`uv run --frozen python tools/byte_match.py --target 6:0x3e6f
+--source .scratch/g05-3e6f.pas --tag g05-3e6f` measures 32/32
+instruction shapes, F1 1.00, 9/85 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/3e6f-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/3e6f-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `b16d9d877d37a0608899eda4c423853b08a116cf88bdf87c5aa8ccac37eb30d0`.
 This is a candidate body, not raw linked equality.
