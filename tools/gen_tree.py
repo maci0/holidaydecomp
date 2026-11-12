@@ -7740,13 +7740,8 @@ end;""",
 
 
 
-        (
-            'procedure Proc9_3D32(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);',
-            """procedure Proc9_3D32;
-begin
-end;""",
-            'shape only: 60 instructions, 4 call(s), indexed absolute means it is not expressible, pops 9 word(s)',
-        ),
+
+
         (
             'procedure Proc9_3DCA(A0, A1, A2, A3: Word);',
             """procedure Proc9_3DCA;
