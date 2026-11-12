@@ -109,3 +109,20 @@ not a byte verdict or a proven final callee binding. Full build succeeds;
 file equality false, overlap unchanged at 198,465/672,992. Source/form tests
 pass. Receipts: `.scratch/1e4a-match.log`, `.scratch/1e4a-build.log`.
 Next: test a receiver view preserving ES:DI across all three stores.
+
+## Overview whole-region dispatch, 2026-11-12
+
+**Candidate:** complete native `23:0x1a49` (37 bytes) forwards set mask `$3f`,
+zero origin, the receiver's signed words at `+19b/+19d`, two zero flags and
+its far address to `23:1765`. The source uses the existing TSet7/TOver23 and
+retains its Pointer ABI and existing callers. Reference hash matches the
+four-mode receipt above.
+
+`uv run --frozen python tools/byte_match.py --target 23:0x1a49 --source
+.scratch/DISPATCH.PAS --tag g02-1a49 --call 'Proc23_1A49(nil);'` measures
+zero exact occurrences and prefix 17/37. The candidate reloads the receiver
+before the second field and the var argument; native ES:DI reuse remains a
+codegen gap. Full build succeeds; comparison reports 198,486/672,992 content
+overlap and 9,116 same-offset bytes, file equality false. Source/form tests
+pass. Receipts: `.scratch/1a49-match.log`, `.scratch/1a49-compare.log`.
+Next: preserve one receiver view through both field pushes and the var push.

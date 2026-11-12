@@ -926,6 +926,8 @@ end;
 { ADDRESS: MAIN 0x00171a49 }
 procedure Proc23_1A49(A0: Pointer);
 begin
+  Proc23_1765([$0..$5], 0, 0, POver23(A0)^.F19B, POver23(A0)^.F19D,
+              0, 0, POver23(A0)^);
 end;
 
 { ADDRESS: MAIN 0x00171a6e }

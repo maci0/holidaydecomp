@@ -18719,8 +18719,10 @@ end;""",
             'procedure Proc23_1A49(A0: Pointer);',
             """procedure Proc23_1A49(A0: Pointer);
 begin
+  Proc23_1765([$0..$5], 0, 0, POver23(A0)^.F19B, POver23(A0)^.F19D,
+              0, 0, POver23(A0)^);
 end;""",
-            'shape only: 15 instructions, 1 call(s), far retf 4 = one Pointer (retyping only: 303E pushes Self; round seg23)',
+            'native 23:1a49: set mask 3f, full F19B/F19D region and zero flags passed to 23:1765; complete 37-byte extent; pointer reloads require measurement'
         ),
         (
             'procedure Proc23_1A6E(DX, DY: Integer; var Obj: TOver23);',
