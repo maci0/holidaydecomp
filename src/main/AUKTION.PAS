@@ -41,7 +41,9 @@ type
   TBounds5 = packed record
     Left, Top, Right, Bottom: Integer;
   end;
-  TBoundsArray5 = array[0..0] of TBounds5;
+  TBoundsArray5 = array[0..14] of TBounds5;
+  TAuctionBounds5 = array[0..6] of TBounds5;
+  PAuctionBounds5 = ^TAuctionBounds5;
   PBoundsArray5 = ^TBoundsArray5;
 
 procedure Proc5_0476;
@@ -119,12 +121,17 @@ type
 
 implementation
 
-uses DATEN, BAUFEN, DATWIN, GFX, KOMPASS, HAUS, GELD, SEG15, ANIM, SOUND, BAUEN, MAP;
+uses DATEN, BAUFEN, DATWIN, GFX, KOMPASS, HAUS, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, DATAVAL;
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
-procedure Proc5_01D4;
+function Proc5_01D4(X,Y:Integer;I:ShortInt):Boolean;
 begin
+ Proc5_01D4:=GFX.Proc6_1517(X,Y,
+ PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Left,
+ PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Top,
+ PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Right,
+ PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Bottom);
 end;
 {$F+}
 

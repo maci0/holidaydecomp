@@ -467,7 +467,7 @@ _MAIN_FORM_CLOSE_OBJECT_COUNT = 4
 #: Without a caller a procedure the generator declares is dropped and its bytes never appear in
 #: the built image, which is what round 249 found (the body compiled and emitted nothing).
 _MEASURED_TYPES: dict[int, str] = {
-    5: 'type\n  TStrings5 = array[0..11] of string[30];\n  PStrings5 = ^TStrings5;\n  TState5 = packed record\n    Prefix: array[0..5] of Byte;\n    Form: Pointer;\n    Gap6548: Word;\n    Amounts: array[0..0] of LongInt;\n    Gap654E: array[0..31] of Byte;\n    Selector: Integer;\n    Gap6570: array[0..43] of Byte;\n    Snapshot: LongInt;\n    Gap65A0: array[0..15] of Byte;\n    Texts: PStrings5;\n  end;\n  TStateC5 = packed record\n    Form: Pointer;\n    B65C4: TBitmap;\n    Gap65C8: LongInt;\n    B65CC: TBitmap;\n    Gap65D0: Word;\n    P65D2: Pointer;\n  end;\n  TState735 = packed record\n    Prefix: array[0..7] of Byte;\n    P7356, P735A, P735E: Pointer;\n  end;\n  TBounds5 = packed record\n    Left, Top, Right, Bottom: Integer;\n  end;\n  TBoundsArray5 = array[0..0] of TBounds5;\n  PBoundsArray5 = ^TBoundsArray5;\n',
+    5: 'type\n  TStrings5 = array[0..11] of string[30];\n  PStrings5 = ^TStrings5;\n  TState5 = packed record\n    Prefix: array[0..5] of Byte;\n    Form: Pointer;\n    Gap6548: Word;\n    Amounts: array[0..0] of LongInt;\n    Gap654E: array[0..31] of Byte;\n    Selector: Integer;\n    Gap6570: array[0..43] of Byte;\n    Snapshot: LongInt;\n    Gap65A0: array[0..15] of Byte;\n    Texts: PStrings5;\n  end;\n  TStateC5 = packed record\n    Form: Pointer;\n    B65C4: TBitmap;\n    Gap65C8: LongInt;\n    B65CC: TBitmap;\n    Gap65D0: Word;\n    P65D2: Pointer;\n  end;\n  TState735 = packed record\n    Prefix: array[0..7] of Byte;\n    P7356, P735A, P735E: Pointer;\n  end;\n  TBounds5 = packed record\n    Left, Top, Right, Bottom: Integer;\n  end;\n  TBoundsArray5 = array[0..14] of TBounds5;\n  TAuctionBounds5 = array[0..6] of TBounds5;\n  PAuctionBounds5 = ^TAuctionBounds5;\n  PBoundsArray5 = ^TBoundsArray5;\n',
     3: 'type\n  { shortcut: byte-index view; table bounds remain to be recovered from callers. }\n  TKeyTable3 = array[0..255] of Byte;\n  PKeyTable3 = ^TKeyTable3;',
     11: "type\n  TThing412F = packed record\n    Pad: array[0..0] of Byte;\n  end;\n"
         "  PThing412F = ^TThing412F;\n"
@@ -3468,11 +3468,9 @@ end;""",
         ),
     ],
     5: [        (
-            'procedure Proc5_01D4(A0, A1, A2: Word);',
-            """procedure Proc5_01D4;
-begin
-end;""",
-            'shape only: 28 instructions, 1 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
+            'function Proc5_01D4(X,Y:Integer;I:ShortInt):Boolean;',
+            'function Proc5_01D4(X,Y:Integer;I:ShortInt):Boolean;\nbegin\n Proc5_01D4:=GFX.Proc6_1517(X,Y,\n PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Left,\n PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Top,\n PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Right,\n PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Bottom);\nend;',
+            'hand-written: native 5:0x01d4; isolated DCC probe .scratch/auction-01d4.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md, near',
         ),
         (
             'procedure Proc5_0221;',
@@ -21439,6 +21437,8 @@ def main() -> int:
         # only: round 713 step-1 measured that these edges cost nothing (round 665 rule).
         if index == 23 and "DataVal" not in sibling:
             sibling.append("DataVal")
+        if index == 5 and "DATAVAL" not in sibling:
+            sibling.append("DATAVAL")
         if index == 24 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
         if index == 23 and "WinProcs" not in sibling:
