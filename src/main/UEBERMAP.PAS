@@ -286,7 +286,7 @@ procedure Proc23_3EEE(var Obj: TOver23);
 procedure Proc23_3F7F(var Obj: TOver23);
 procedure Proc23_3FAB(var Obj: TOver23);
 procedure Proc23_4079(A0: POver23);
-procedure Proc23_41AD(A0: Pointer);
+procedure Proc23_41AD(var Obj: TOver23);
 procedure Proc23_4538(A0: POver23);
 function Far535A(A0: Byte; A1: Pointer): TThing23;
 procedure Far15CD(A0, A1: Pointer);
@@ -1538,7 +1538,56 @@ end;
 
 { ADDRESS: MAIN 0x001741ad }
 procedure Proc23_41AD;
+type
+  TPath144_23 = string[144];
+  TCaption23 = array[1..1] of string[255];
+  PCaption23 = ^TCaption23;
+  TTabWords23 = array[16..21, 0..3] of Integer;
+  PTabWords23 = ^TTabWords23;
+  TGridWords23 = array[0..1, 0..21, 0..3] of Integer;
+  PGridWords23 = ^TGridWords23;
+var
+  I, J, K: ShortInt;
+  F: Text;
+  Line: string;
+  TextPath: TPath144_23 absolute MAP.AuktionTxt;
+  DataPath: TPath144_23 absolute MAP.G4DE2;
 begin
+  {$I-}
+  Assign(F, TextPath + 'Uebermap.txt');
+  Reset(F);
+  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  for J := 1 to 1 do
+  begin
+    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    PCaption23(Obj.F1AC)^[J] := Line;
+  end;
+  Close(F);
+  Assign(F, DataPath + 'Uebermap.dat');
+  Reset(F);
+  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  for J := 16 to 21 do
+  begin
+    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    for K := 0 to 3 do
+    begin
+      PTabWords23(Obj.F1A8)^[J, K] := StrToInt(Copy(Line, 1, 5));
+      Delete(Line, 1, 5);
+    end;
+  end;
+  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  for I := 0 to 1 do
+    for J := 0 to 21 do
+    begin
+      if not Eof(F) then ReadLn(F, Line) else Halt(0);
+      for K := 0 to 3 do
+      begin
+        PGridWords23(Obj.F20E)^[I, J, K] := StrToInt(Copy(Line, 1, 5));
+        Delete(Line, 1, 5);
+      end;
+    end;
+  Close(F);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00174538 }
@@ -1609,7 +1658,7 @@ begin
   A0^.F1A8 := Far182($30);
   A0^.F20E := Far182($160);
   A0^.F1AC := Far182($100);
-  Proc23_41AD(A0);
+  Proc23_41AD(A0^);
   A0^.F19B := 0;
   A0^.F19D := 0;
   A0^.F1A0 := 0;

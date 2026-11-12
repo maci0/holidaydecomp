@@ -2286,3 +2286,36 @@ measurement is recorded in `.scratch/50de-byte-match.log`; it is not a
 raw byte-match verdict. Other receipts: `.scratch/23-50DE.asm`,
 `.scratch/50de-build.log`, `.scratch/50de-test.log`.
 Raw linked equality and runtime save restoration remain unverified.
+
+## Overview text and rectangle file loader, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `23:0x41ad`,
+715 bytes, loads one caption from Uebermap.txt, six tab rectangles and
+two rows of 22 hit rectangles from Uebermap.dat. Each rectangle consumes
+four signed five-character columns through StrToInt(Copy(...)) and
+Delete. Signed byte loop slots, header/separator reads, explicit EOF
+Halt(0), I/O-check state, Text storage and the shared temporary preserve
+the entire 304h frame. Capacity-144 path views reuse existing 4e74 and
+4de2 prefix/padding storage. Their independent compiler probe verifies
+relative addresses 0/2/146/169/170/438 and both 145-byte views fit. The
+caption view fits the native 100h allocation; tab and grid extents match
+the already-proven 48/352-byte allocations. The sole 4538 caller passes
+its existing receiver by var; no synthetic game caller was introduced.
+
+The regression preserves all 543 bytes outside 41 call operands and
+four path/literal operands, checks all thirteen native runtime identities
+map consistently to thirteen distinct compiled providers, verifies both
+code-owned filenames and binds the path operands independently. The real
+81-byte StrToInt provider preserves 71 bytes outside its three call
+operands. Native Assign, Reset, Close, Eof, ReadLn and Halt entry bodies
+were read directly; the latter stores the exit status and reaches DOS
+termination. No guessed EOF fallback or replacement parser is used.
+
+Full build, isolated file-loader regression (1.529s) and prior overview
+regression pass. Independent byte_match measurement is recorded in
+`.scratch/41ad-byte-match.log`, separately from the stronger complete-body
+regression. Receipts: `.scratch/23-41AD.asm`,
+`.scratch/overview-file-runtime.asm`, `.scratch/runtime-0795.asm`,
+`.scratch/41ad-build.log`, `.scratch/41ad-test.log`,
+`.scratch/41ad-prior-test.log`. Raw linked equality and runtime file
+loading remain unverified.
