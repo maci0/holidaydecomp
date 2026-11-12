@@ -170,3 +170,28 @@ kind = "GLOBAL"
 note = "TaxMode.Current is the zero-storage TTaxModeData14 field at logical DATAVAL.PadData1200_00CA+106 (DS1334). Native GELD04D3 mutates this same byte;270F reads it. The source view is exactly128 bytes and adds no allocation; no placement verdict."
 updated_by = "data"
 updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x00223200"]
+storage_kind = "span"
+type = "array[0..511] of Byte"
+name = "Data3200"
+size = 512
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing generated logical initialized layout span DS3200..33FF. Typed GELD mode/name and tax-cycle views add no storage. This span is not a claim that raw copied VMT pointer words provide current linked methods."
+updated_by = "data"
+updated_at = "2026-11-12T22:08:59+00:00"
+
+["MAIN.0x0022328e"]
+storage_kind = "alias"
+backing = "Data3200"
+type = "array[0..5] of ShortInt"
+name = "ModeLabelIndices14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "ModeNames.Indices is the zero-storage six-byte view at DataVal.Data3200+142. Complete logical native bytes29,30,31,32,33,34 index the35-row String30 bank for modes0..5. No copied private literal and no placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T22:08:59+00:00"

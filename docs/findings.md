@@ -1680,3 +1680,26 @@ from that byte count. The locked full build succeeds with differing files
 (`.scratch/1d1f-tests.txt`). This is a behaviorally faithful current-ABI
 candidate; the conversion gap can shrink when the owning lane's complete
 old-object declarations integrate. It is not a raw linked byte match.
+
+## G05 finance label redraw by mode (2026-11-13)
+
+GELD14:28D3 now redraws the native label ranges for modes0 and1 and the
+single indexed heading for modes2..5. Native and candidate are485 bytes and
+189 instructions; `.scratch/28d3d-measure.txt` reports189/189 shapes, F1 1.00,
+27-byte prefix and no exact occurrence. The strict probe checks439/485 actual
+bytes outside direct-call and mapped-address operands, all six jump-table
+destinations, and the complete512 logical bytes backing DataVal.Data3200.
+Its six signed indices at DS328E are29..34, with a zero-storage typed view;
+managed metadata separates that alias from the existing layout span.
+Explicit ShortInt case selection and six individual labels preserve native
+CBW and jump-table selection. Frame2 and RETF4 are unchanged.
+
+The35-row String[30] bank is native DS737A. Pending G03 integration, the
+caller uses a zero-storage12-byte tail view based at MAP.G7372, with the
+pointer at+8. This expresses the native cell relationship without allocating
+a private shadow pointer, but the current linked backing extent beyond the
+four-byte G7372 owner is not proven. Replace that field with
+`PShortLabels14(DATWIN.P737A)` when the single-owner export integrates.
+This provisional source binding is not a verified data provider or raw-link
+match. The full build succeeds (`.scratch/28d3-build.txt`), and35 focused
+checks pass (`.scratch/28d3-tests.txt`).

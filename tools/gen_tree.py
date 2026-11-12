@@ -11729,9 +11729,57 @@ end;""",
         (
             'procedure Proc14_28D3(var A0: TRec300);',
             """procedure Proc14_28D3(var A0: TRec300);
+type
+  TMenuLabels14 = array[28..52] of String;
+  PMenuLabels14 = ^TMenuLabels14;
+  TGlobalLabels14 = array[0..5] of String;
+  PGlobalLabels14 = ^TGlobalLabels14;
+  TShortLabels14 = array[0..34] of String[30];
+  PShortLabels14 = ^TShortLabels14;
+  TModeNames14 = packed record
+    Pad: array[0..$8D] of Byte;
+    Indices: array[0..5] of ShortInt;
+    Tail: array[0..$16B] of Byte;
+  end;
+  TLabelTail14 = packed record Pad: array[0..7] of Byte; Bank: PShortLabels14; end;
+const
+  MenuLabelsSize14 = 1 div Ord(SizeOf(TMenuLabels14) = $1900);
+  ShortLabelsSize14 = 1 div Ord(SizeOf(TShortLabels14) = $43D);
+  ModeNamesSize14 = 1 div Ord(SizeOf(TModeNames14) = 512);
+var
+  I: ShortInt;
+  ModeNames: TModeNames14 absolute DataVal.Data3200;
+  { shortcut: native tail view until G03 DATWIN.P737A is integrated; no storage. }
+  LabelTail: TLabelTail14 absolute MAP.G7372;
 begin
+  case ShortInt(A0.F188) of
+    0:
+    begin
+      for I := 28 to 28 do
+        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+      for I := 30 to 30 do
+        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+      for I := 29 to 29 do
+        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+      for I := 51 to 52 do
+        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+      for I := 79 to 81 do
+        Proc14_0DEA(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+      for I := 32 to 33 do
+        Proc14_0DEA(I, 1, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+    end;
+    1:
+    begin
+      for I := 34 to 52 do
+        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+      for I := 53 to 81 do
+        Proc14_0DEA(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+    end;
+    2, 3, 4, 5:
+      Proc14_0DEA($70, 1, LabelTail.Bank^[ModeNames.Indices[ShortInt(A0.F188)]], PRec0DEA(@A0)^);
+  end;
 end;""",
-            'shape only: 189 instructions, 9 call(s), indexed absolute means it is not expressible, pops 2 word(s), retype receipt: declared var of TRec300 for the Proc14_1EEB forward chain whose probe tag p1eeb matched 84 of 84 bytes and 34 of 34 instructions, sweep before the retype found no other caller of this row, and retf 4 keeps it one far pointer',
+            'hand-written: native menu-label loops, bounded String tables and logical Data3200 mode view; provisional zero-storage737A tail view for G03 integration; measured in docs/findings.md',
         ),
         (
             'procedure Proc14_2AB8(var P: TRec2AB8);',
