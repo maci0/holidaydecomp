@@ -2809,3 +2809,33 @@ raw occurrences). Receipts: `.scratch/367e-recovery-build.log`,
 `.scratch/367e-recovery-test.log`, `.scratch/367e-recovery-byte-match.log`.
 This supersedes the 367e filename-owner blocker. Raw linked identity and
 audio-device execution remain unverified.
+
+## Overview map press and cursor-relative dragging, 2026-11-13
+
+**Reproduced:** bound `TUebersichtsmap2.MapBildMouseDown`, native
+`23:0x37f5`, 444 bytes, routes exact shift set [ssLeft] through the marker
+and viewport update, and [ssRight] through cursor-relative panning. It
+does not inspect Button or add the move callback bounds checks. The
+right branch stores signed anchors in the existing instance bytes
+1cc/1ce, using the middle of hit cell nine plus the global overview
+form/image position. A non-owning prefix view exposes those two words;
+no instance allocation or serialized offsets change. A four-byte unused
+local and the four-byte Win16 TPoint preserve the eight-byte frame and
+native bp-8/bp-6 cursor coordinates.
+
+All 380 bytes outside 64 call/data operand bytes agree. Existing logical
+geometry backing is reused. The regression retains both actual marker
+providers and map move, binds every geometry/orientation/form operand,
+checks all nine native call identities and both native/compiled USER
+ordinal-17 imports. It also includes actual range-refresh 1e25 (29/37
+bytes outside its two calls), validating its two established setter
+contracts. The scroll helper retains its existing Integer/Integer/var
+receiver ABI; its complete body is covered by the prior overview test.
+
+Full build and expanded regression (1.824s), including the earlier
+drag/provider comparisons, pass. Independent shape receipt:
+`.scratch/mapdown-recovery-byte-match.log`; other receipts:
+`.scratch/mapdown-recovery-build.log`, `.scratch/mapdown-recovery-test.log`,
+`.scratch/mapdown-recovery-prior-test.log`. This supersedes the map-down
+geometry-owner blocker. Raw linked identity and cursor interaction are
+unverified.

@@ -12324,13 +12324,13 @@ updated_at = "2026-11-12T20:36:18+00:00"
 
 ["MAIN.0x001737f5"]
 size = 444
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TUebersichtsmap2.MapBildMouseDown"
 file = "src/main/UEBERMAP.PAS"
 symbol = "TUebersichtsmap2.MapBildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T23:38:51+00:00"
 
 ["MAIN.0x001739b1"]
 size = 250

@@ -1893,7 +1893,42 @@ end;
 
 { ADDRESS: MAIN 0x001737f5 }
 procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  TAnchor23 = packed record
+    Prefix: array[0..$1CB] of Byte;
+    X, Y: Integer;
+  end;
+  PAnchor23 = ^TAnchor23;
+var
+  FramePad: LongInt;
+  Cursor: TPoint;
+  Geometry: TGeometry23 absolute DataVal.Data3C00;
 begin
+  if Shift = [ssLeft] then
+  begin
+    Proc23_1485(POver23(Self)^);
+    X := X - Geometry.Rows[DataVal.Pred7c, 8];
+    Y := Y - Geometry.Rows[DataVal.Pred7c, 9];
+    PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
+    PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
+    X := Geometry.Rows[DataVal.Pred7c, 8] + X;
+    Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
+    Proc23_1349(POver23(Self)^);
+    TImage(POver23(Self)^.F18C).Refresh;
+    Proc4_05A7(@MAP.P6532^);
+    Proc4_04B0(@MAP.P6532^);
+  end
+  else if Shift = [ssRight] then
+  begin
+    PAnchor23(Self)^.X := TUebersichtsmap2(MAP.G723A).Left + TImage(POver23(Self)^.F18C).Left +
+      (Integer(State.F20E^[State.F213, 9].W2) - Integer(State.F20E^[State.F213, 9].W0)) div 2;
+    PAnchor23(Self)^.Y := TUebersichtsmap2(MAP.G723A).Top + TImage(POver23(Self)^.F18C).Top +
+      (Integer(State.F20E^[State.F213, 9].W3) - Integer(State.F20E^[State.F213, 9].W1)) div 2;
+    WinProcs.GetCursorPos(Cursor);
+    Proc23_1A6E(-PAnchor23(Self)^.X + Cursor.X, -PAnchor23(Self)^.Y + Cursor.Y, POver23(Self)^);
+    Proc23_1E25(POver23(Self)^);
+    TImage(POver23(Self)^.F18C).Refresh;
+  end;
 end;
 
 { ADDRESS: MAIN 0x001739b1 }
