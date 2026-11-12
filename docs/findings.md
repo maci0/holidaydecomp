@@ -120,7 +120,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:2972` | 423 | No strict NE callee identity for call at 6:2987 (`0x2994, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2B19` | 101 | No strict NE callee identity for call at 6:2B28 (`0x3085, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2B7E` | 48 | No strict NE callee identity for call at 6:2B87 (`0x2b9a, 0x20c4`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:2BAE` | 23 | No strict NE callee identity for call at 6:2BBC (`0x2bd6, 0x3c1`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2BC5` | 23 | No strict NE callee identity for call at 6:2BD3 (`0x370b, 0x413`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2C5F` | 140 | No strict NE callee identity for call at 6:2C65 (`0x2c77, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2CEB` | 149 | No strict NE callee identity for call at 6:2CF9 (`0x2d0c, 0x19c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -621,4 +620,16 @@ instruction shapes, F1 1.00, 14/90 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0d71-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0d71-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `d9303972c553d26b1b560f59bab741af6e08056f232765f851ff26d89c67f6da`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore saved cursor field output (2026-11-12)
+
+**Candidate:** GFX `6:2BAE`, complete 23-byte / 11-instruction
+body. The native global 65D6 is the existing MAP pointer cell. The pointed record and file are passed by reference to the inspected field writer 6:03C1.
+`uv run --frozen python tools/byte_match.py --target 6:0x2bae
+--source .scratch/g05-2bae.pas --tag g05-2bae` measures 11/11
+instruction shapes, F1 1.00, 10/23 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bae-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2bae-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `a24805305fc35d2bb36149a5d11b7a027b5ed2ba8caadbfb525e3543db46b3fb`.
 This is a candidate body, not raw linked equality.

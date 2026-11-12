@@ -273,7 +273,7 @@ function Proc6_E60(var A0): Pointer;
 function Proc6_56AC(var A0): Pointer;
 procedure Proc6_2B19;
 procedure Proc6_2B7E;
-procedure Proc6_2BAE(A0, A1: Word);
+procedure Proc6_2BAE(var F: File);
 procedure Proc6_2BC5(A0, A1: Word);
 procedure Far19C(A0: Pointer; A1: Word);
 procedure Proc6_38A3;
@@ -1393,6 +1393,7 @@ end;
 { ADDRESS: MAIN 0x00062bae }
 procedure Proc6_2BAE;
 begin
+  Proc6_03C1(F, PCur6(MAP.G65D6)^);
 end;
 
 { ADDRESS: MAIN 0x00062bc5 }
