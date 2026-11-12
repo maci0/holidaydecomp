@@ -960,3 +960,44 @@ ABI tests pass; locked full build succeeds with the expected NE mismatch.
 A zero size delta does not imply byte equality; the ordering gap is
 recorded through Rebrew without a byte verdict. Next: a typed var-output
 parameter at the owning callee can restore the native spelling.
+
+## 2026-11-12: first board-copy handler at 1:15DD
+
+**Candidate 268 bytes versus native 225, preserving every used native
+stack slot.** Read the Byte level from MapTile1 at receiver words +3/+5,
+treat $FF as zero, and compare with signed `(B15-1) div 20`. On the upper
+branch DATEN 1F8F searches the 1x1 rectangle with radius ten and writes
+two local Word outputs; a successful ANIM 2C04 copy increments the level.
+The lower branch invokes 2C3B only below Level-1 and above zero.
+
+The complete 337-byte 1F8F and 325-byte 20E0 sibling were reviewed: five
+signed words, two Word output pointers, Word AX result, far cleanup $12.
+The complete 55-byte 2C04 returns Boolean AL with far cleanup ten, although
+its current owning declaration is a five-Word procedure. The full 239-byte
+2C3B body confirms the existing Boolean/two-Word contract; its result is
+unused here. A four-byte local view calls the same proven 2C04 entry with
+the correct return contract without changing its owner.
+
+The explicit saved receiver keeps native X/Y/level slots BP-2/-4/-6 and
+receiver BP-10/-8. The callback occupies BP-14/-12, extending the frame
+from ten to fourteen bytes. Twelve initializer bytes plus a three-byte
+indirect call replacing five add ten code bytes; a three-byte pointer
+capture difference and ten additional three-byte LES reloads add 33.
+The resulting gap is 43 bytes. A natural with spelling is shorter at
+235 bytes but moves the native cached receiver to BP-14/-12; it was
+rejected under the native-slot requirement. Address-of capture is 269
+bytes, one byte worse than the retained direct pointer capture. No
+assembly or compiler-profile change was introduced.
+
+The regression reconstructs the complete 268-byte expectation from the
+225 native bytes using exactly those edits, recomputing relative branches
+to the same native instruction targets. Only four DS operands and two
+remaining direct far calls are excluded; all three distinct global cells
+are checked against G4C8E. The callback selector/offset fixup identifies
+the existing provider and the indirect call is verified far even under
+the caller's near mode. All native used slots, field offsets and payloads
+remain literal. Copy-handler and ABI tests pass; locked full build
+succeeds with the expected NE mismatch. Delta 43 is recorded through
+Rebrew, with no raw equality or byte verdict. Next: the owning Boolean
+function declaration can remove the bridge and restore the native with
+spelling without moving any native locals.

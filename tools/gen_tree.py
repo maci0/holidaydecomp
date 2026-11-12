@@ -1564,10 +1564,43 @@ end;""",
         ),
         (
             'procedure Proc1_15DD(A0: Word);',
-            """procedure Proc1_15DD;
+            """procedure Proc1_15DD(A0: Word);
+{ shortcut: preserve native locals while bridging ANIM return typing, revisit the owning function API. }
+type
+  TState1 = packed record
+    Pad0: array[0..2]of Byte;
+    X3, Y5: Integer;
+    Pad7: array[$7..$14]of Byte;
+    B15: Byte;
+  end;
+  PState1 = ^TState1;
+  TCopy1 = function(A0,A1,A2,A3,A4:Word):Boolean;
+  TBridge1 = packed record
+    case Boolean of
+      False: (Address: Pointer);
+      True: (Read: TCopy1);
+  end;
+var
+  X, Y, Level: Integer;
+  Saved: PState1;
+  Bridge: TBridge1;
+  Root: PState1 absolute G4C8E;
 begin
+  Bridge.Address := @Proc17_2C04;
+  Saved := Root;
+  Level := MapTile1^[Saved^.X3, Saved^.Y5];
+  if Level = $FF then
+    Level := 0;
+  if (Integer(Saved^.B15) - 1) div 20 >= Level then
+  begin
+    if Proc2_1F8F(10, Saved^.X3, Saved^.Y5, Saved^.X3 + 1, Saved^.Y5 + 1, @Y, @X) <> $FFFF then
+      if Bridge.Read(Saved^.Y5, Saved^.X3, X, Y, A0) then
+        MapTile1^[Saved^.X3, Saved^.Y5] := Level + 1;
+  end
+  else if ((Integer(Saved^.B15) - 1) div 20 < Level - 1) and (Level <> 0) then
+    Proc17_2C3B(Saved^.Y5, Saved^.X3);
 end;""",
-            'shape only: 82 instructions, 3 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'native 1:15dd: Byte551c level and signed(B15-1)div20 gate, DATEN1f8f output pair, verified ANIM2c04 Bool return view, update level or invoke2c3b; candidate268/native225 preserves all native used stack slots, adds callback4bytes and explicit receiver reloads; complete268-byte candidate checked against explicit native-derived edits: callback initializer12, indirect call3 replacing5, pointer capture+3 and ten extra LES; branches recomputed to native targets; four DS operands and two direct far calls excluded, roots and callback provider verified; all native used slots retained, near',
         ),
         (
             'procedure Proc1_16BE(A0: Word);',

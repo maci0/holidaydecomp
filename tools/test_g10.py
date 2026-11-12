@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
+        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -240,6 +240,96 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_first_copy_handler_preserves_local_slots_and_callback_contract(self):
+        self.copy_handler_probes(0x15DD, '1F8F', 'first')
+
+    def copy_handler_probes(self, offset, search, tag):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = f'procedure Proc1_{offset:04X}(A0: Word);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        source = ROOT / f'.scratch/g10-copy-{tag}-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype PWord2=^Word;\n' +
+                          f'function Proc2_{search}(A0,A1,A2,A3,A4:SmallInt;P1,P2:PWord2):Word;\n' +
+                          'procedure Proc17_2C04(A0,A1,A2,A3,A4:Word);\n'
+                          'function Proc17_2C3B(A0,A1:Word):Boolean;\nimplementation\n'
+                          'type TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n'
+                          'var G4C8E,G4C90:Word;Gap4C92:array[0..$889]of Byte;MapTile1:PGrid22;Anchor:Word;\n' +
+                          f'function Proc2_{search}(A0,A1,A2,A3,A4:SmallInt;P1,P2:PWord2):Word;'
+                          f'begin Proc2_{search}:=0;end;\n' +
+                          'procedure Proc17_2C04(A0,A1,A2,A3,A4:Word);begin end;\n'
+                          'function Proc17_2C3B(A0,A1:Word):Boolean;begin Proc17_2C3B:=False;end;\n{$F-}\n' +
+                          body + f'\n{{$F+}}\nprocedure Run;begin Proc1_{offset:04X}(1);'
+                          'Anchor:=Ofs(G4C8E);end;\nend.\n')
+        probes = byte_match.compile_probe(source, f'g10-copy-{tag}-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for probe in probes:
+            built = decompile.Image(probe)
+            for segment in built.segments:
+                for function in decompile.discover(segment):
+                    if function.size != 268:
+                        continue
+                    entry = function.offset
+                    data = segment.data
+                    if data[entry:entry+4] != bytes.fromhex('c80e0000'):
+                        continue
+                    record = next(r for r in decompile.relocation_records(built)
+                                  if r[0] == segment.index and r[3] == entry + 8)
+                    self.assertEqual(record[1:3], (2,0))
+                    target = int.from_bytes(data[entry+5:entry+7], 'little')
+                    selector = int.from_bytes(data[entry+8:entry+10], 'little')
+                    self.assertEqual(target, record[5])
+                    self.assertEqual(built.segments[record[4]-1].data[target:target+7],
+                                     bytes.fromhex('5589e5c9ca0a00'))
+                    expected = self.copy_handler_expected(
+                        native.segments[1].data[offset:offset+225], target, selector)
+                    adapted = copy(native)
+                    adapted.segments = list(native.segments)
+                    adapted.segments[1] = copy(native.segments[1])
+                    adapted.segments[1].data = (native.segments[1].data[:offset] + expected +
+                                                native.segments[1].data[offset+225:])
+                    self.assert_anchor_fields(adapted, [probe], offset, 268,
+                                              (0x4C8E,0x4C90,0x551C), 0x4C8E)
+                    checked += 1
+        self.assertGreaterEqual(checked, 1)
+
+    def copy_handler_expected(self, raw, offset, selector):
+        instructions = list(decompile.engine().disasm(raw, 0))
+        extra = {0xE,0x12,0x4B,0x4F,0x53,0x59,0x7A,0x9D,0xD0,0xD4}
+        self.assertEqual(len(raw), 225)
+        self.assertEqual(raw[4:14], bytes.fromhex('c43e8e4c897ef68c46f8'))
+        init = (b'\xb8' + offset.to_bytes(2,'little') + b'\xba' + selector.to_bytes(2,'little') +
+                bytes.fromhex('8946f28956f4'))
+        capture = bytes.fromhex('a18e4c8b16904c8946f68956f8')
+        blocks, positions = {}, {}
+        position = 0
+        for ins in instructions:
+            if ins.address == 0:
+                block = bytes.fromhex('c80e0000') + init
+            elif ins.address == 4:
+                block = capture
+            elif ins.address in (8,11):
+                block = b''
+            elif ins.address == 0x87:
+                self.assertEqual(ins.mnemonic, 'lcall')
+                block = bytes.fromhex('ff5ef2')
+            else:
+                block = (bytes.fromhex('c47ef6') if ins.address in extra else b'') + ins.bytes
+            positions[ins.address] = position
+            blocks[ins.address] = bytearray(block)
+            position += len(block)
+        self.assertEqual(position, 268)
+        for ins in instructions:
+            if ins.mnemonic.startswith('j'):
+                self.assertEqual(ins.operands[0].type, decompile.capstone.CS_OP_IMM)
+                target = ins.operands[0].imm
+                self.assertNotIn(target, (8,11))
+                delta = positions[target] - (positions[ins.address] + len(blocks[ins.address]))
+                blocks[ins.address][ins.imm_offset:ins.imm_offset+ins.imm_size] = delta.to_bytes(
+                    ins.imm_size, 'little', signed=True)
+        return b''.join(blocks[ins.address] for ins in instructions)
 
     def test_balance_predicate_preserves_signed_comparisons_and_field_bindings(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
