@@ -267,3 +267,16 @@ remains ten argument bytes. Full build/source checks pass; no raw linked
 verdict is assigned. Receipts: `.scratch/1e4a-var-match.log`,
 `.scratch/1e4a-var-build.log`. Reference hash is unchanged. Next: prove the
 actual 200e callee binding in the final link.
+
+## Scroll-position receiver control, 2026-11-12
+
+The typed-var control resolves the 1e25 reload gap. Its complete 37-byte
+probe now measures 14/14 shapes, F1 1.00, prefix 14/37 and zero raw matches.
+Command: `uv run --frozen python tools/byte_match.py --target 23:0x1e25
+--source .scratch/POSVAR.PAS --tag g02-1e25-var --call
+'Proc23_1E25(ProbeObj);'`. All four local callers pass their existing record
+view instead of its Pointer value; no other unit calls this routine. The
+four-byte receiver ABI is retained. Full build and source checks pass;
+individual caller bodies and final linked call bindings remain unverified.
+Receipts: `.scratch/1e25-var-match.log`, `.scratch/1e25-var-build.log`.
+Reference hash is unchanged. Next: prove both setter targets in the raw link.

@@ -18763,9 +18763,9 @@ end;""",
             "hand-written: the flag renderer (90 instructions, enter 4 = T1@bp-2 T2@bp-4 assigned in that order, far retf 0x10 = six Words + POver23 at bp+6, round seg23 decode): the gate is A2 (bp+0x10) = 0, else it jumps straight to leave; when A6^.F19A = 4 it calls Far1517(A4, A5, 0, 0, $10, $10) and on a nonzero result toggles A6^.F19F between 0 and 1, runs Proc23_1A49(A6) and Far22C6(A6^.F18C^); both paths then reach the F19F test, which picks Far1F2E(Far56AC(A6^.F1EE)) or Far1F2E(Far56AC(A6^.F1EA)) into T1, then T2 := Far1F2E(FarE60(A6^.F180)); Far206A(T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20) has ten word arguments (the same shape as Far335B), then Far22C6(A6^.F180^), Proc20_30B6($A) and A6^.F19A := 0",
         ),
         (
-            'procedure Proc23_1E25(A0: Pointer);',
-            'procedure Proc23_1E25;\nbegin\n  Proc23_1E73(POver23(A0)^.F1B2, POver23(A0)^);\n  Proc23_25A8(POver23(A0)^.F1B0, POver23(A0)^);\nend;',
-            'native 23:1e25: forward F1B2 to 23:1e73 then F1B0 to 23:25a8; retf 4; reuse of es:di must be measured'
+            'procedure Proc23_1E25(var Obj: TOver23);',
+            'procedure Proc23_1E25;\nbegin\n  Proc23_1E73(Obj.F1B2, Obj);\n  Proc23_25A8(Obj.F1B0, Obj);\nend;',
+            'native 23:1e25: typed var receiver preserves complete37-byte body and all14 shapes; prefix14; only two call operands differ'
         ),
         (
             "procedure Proc23_1E4A(A0, A1, A2: Word; var Obj: TOver23);",
@@ -19057,7 +19057,7 @@ begin
 end;""",
             'shape only: 119 instructions, 12 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
         ),
-        ('procedure Proc23_3E73(var Obj: TOver23);', 'procedure Proc23_3E73;\nbegin\n  TUebersichtsmap2(@Obj).Height := 0;\n  TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;\n  Proc23_3553(@Obj);\n  Proc23_303E($A, @Obj);\n  Proc23_1E25(@Obj);\n  TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;\nend;', 'native Proc23_3E73: frame, field offsets and complete-body codegen require private verification'),
+        ('procedure Proc23_3E73(var Obj: TOver23);', 'procedure Proc23_3E73;\nbegin\n  TUebersichtsmap2(@Obj).Height := 0;\n  TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;\n  Proc23_3553(@Obj);\n  Proc23_303E($A, @Obj);\n  Proc23_1E25(Obj);\n  TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;\nend;', 'native Proc23_3E73: frame, field offsets and complete-body codegen require private verification'),
                 (
             'procedure Proc23_3EEE(A0: Pointer);',
             """procedure Proc23_3EEE(A0: Pointer);
@@ -19066,7 +19066,7 @@ end;""",
             'shape only: 46 instructions, 1 call(s), far retf 4 = one Pointer (retyping only: 2E99 pushes Self; round seg23)',
         ),
                 ('procedure Proc23_3F7F(var Obj: TOver23);', 'procedure Proc23_3F7F;\nbegin\n  Proc20_30B6($E);\n  TUebersichtsmap2(@Obj).Height := 0;\n  DATEN.Proc2_2ADE(5);\n  TControl(@MAP.P6532^).BringToFront;\nend;', 'native 23:3f7f private proposal: real Height/BringToFront APIs; verify complete 44-byte body and library callee before integration'),
-        ('procedure Proc23_3FAB(var Obj: TOver23);', 'procedure Proc23_3FAB;\nbegin\n  Obj.F213 := 0;\n  if Obj.F24 > 0 then\n  begin\n    TUebersichtsmap2(@Obj).Height := 0;\n    TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;\n    Proc23_3553(@Obj);\n    Proc23_303E($A, @Obj);\n    Proc23_1E25(@Obj);\n    TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;\n  end\n  else\n  begin\n    TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;\n    Proc23_3553(@Obj);\n    Proc23_303E($A, @Obj);\n    Proc23_1E25(@Obj);\n  end;\nend;', 'native 23:3fab private recovery: signed current-height branch and actual width/height setters; require full206-byte verification'),
+        ('procedure Proc23_3FAB(var Obj: TOver23);', 'procedure Proc23_3FAB;\nbegin\n  Obj.F213 := 0;\n  if Obj.F24 > 0 then\n  begin\n    TUebersichtsmap2(@Obj).Height := 0;\n    TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;\n    Proc23_3553(@Obj);\n    Proc23_303E($A, @Obj);\n    Proc23_1E25(Obj);\n    TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;\n  end\n  else\n  begin\n    TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;\n    Proc23_3553(@Obj);\n    Proc23_303E($A, @Obj);\n    Proc23_1E25(Obj);\n  end;\nend;', 'native 23:3fab private recovery: signed current-height branch and actual width/height setters; require full206-byte verification'),
         (
             "procedure Proc23_4079(A0: POver23);",
             """procedure Proc23_4079(A0: POver23);
@@ -19077,7 +19077,7 @@ begin
   Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
   Proc23_303E($A, A0);
   Far201C(A0);
-  Proc23_1E25(A0);
+  Proc23_1E25(A0^);
   Proc23_3EEE(A0);
   Far17E1(A0^.F20E^[A0^.F213, 0].W3 + 1, A0);
   Proc20_30B6($D);

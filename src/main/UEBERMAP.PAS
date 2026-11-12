@@ -244,7 +244,7 @@ procedure Proc23_1A49(A0: Pointer);
 procedure Proc23_1A6E(DX, DY: Integer; var Obj: TOver23);
 procedure Proc23_1C74(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
-procedure Proc23_1E25(A0: Pointer);
+procedure Proc23_1E25(var Obj: TOver23);
 procedure Proc23_1E4A(A0, A1, A2: Word; var Obj: TOver23);
 procedure Proc23_1E73(Value: Word; var Obj: TOver23);
 function Proc23_1E96(var Obj: TOver23): LongInt;
@@ -993,8 +993,8 @@ end;
 { ADDRESS: MAIN 0x00171e25 }
 procedure Proc23_1E25;
 begin
-  Proc23_1E73(POver23(A0)^.F1B2, POver23(A0)^);
-  Proc23_25A8(POver23(A0)^.F1B0, POver23(A0)^);
+  Proc23_1E73(Obj.F1B2, Obj);
+  Proc23_25A8(Obj.F1B0, Obj);
 end;
 
 { ADDRESS: MAIN 0x00171e4a }
@@ -1420,7 +1420,7 @@ begin
   TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;
   Proc23_3553(@Obj);
   Proc23_303E($A, @Obj);
-  Proc23_1E25(@Obj);
+  Proc23_1E25(Obj);
   TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;
 end;
 
@@ -1448,7 +1448,7 @@ begin
     TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;
     Proc23_3553(@Obj);
     Proc23_303E($A, @Obj);
-    Proc23_1E25(@Obj);
+    Proc23_1E25(Obj);
     TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;
   end
   else
@@ -1456,7 +1456,7 @@ begin
     TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;
     Proc23_3553(@Obj);
     Proc23_303E($A, @Obj);
-    Proc23_1E25(@Obj);
+    Proc23_1E25(Obj);
   end;
 end;
 
@@ -1469,7 +1469,7 @@ begin
   Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
   Proc23_303E($A, A0);
   Far201C(A0);
-  Proc23_1E25(A0);
+  Proc23_1E25(A0^);
   Proc23_3EEE(A0);
   Far17E1(A0^.F20E^[A0^.F213, 0].W3 + 1, A0);
   Proc20_30B6($D);
