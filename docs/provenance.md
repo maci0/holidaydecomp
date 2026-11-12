@@ -193,3 +193,7 @@ Recovered the individually committed 24:0431, 24:0f10, 24:0e21 entries using nat
 ## 2026-11-12 - segment 24 large controls 3
 
 Recovered 24:0aec, 24:0fe3, 24:13b0, each in its own build-verified commit. Complete-body comparisons and all actual call/import bindings are documented in [findings](findings.md); direct-call operands remain layout dependent.
+
+## 2026-11-12 - segment 24 large controls 5
+
+Recovered 24:15f7, 24:19d7, each in its own build-verified commit. Complete-body comparisons and all actual call/import bindings are documented in [findings](findings.md); direct-call operands remain layout dependent.

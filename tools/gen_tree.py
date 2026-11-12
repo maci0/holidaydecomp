@@ -20276,9 +20276,45 @@ end;""",
         (
             'function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;',
             """function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;
+type TShift24 = set of 0..15;
+var R: TText24View absolute A5;
+    Back: TBitmap absolute A4;
+    C: Pointer absolute A3;
+    Handled: Boolean;
+    Shift: TShift24 absolute A1;
 begin
+  if R.Active <> 0 then
+  begin
+    Handled := True;
+    case A0 of
+      $41..$5A:
+        if 0 in Shift then Proc24_1CC1(ShortInt(A0),A5)
+        else Proc24_1CC1(ShortInt(A0-$41+$61),A5);
+      $DE:
+        if 0 in Shift then Proc24_1CC1(-60,A5) else Proc24_1CC1(-28,A5);
+      $C0:
+        if 0 in Shift then Proc24_1CC1(-42,A5) else Proc24_1CC1(-10,A5);
+      $BA:
+        if 0 in Shift then Proc24_1CC1(-36,A5) else Proc24_1CC1(-4,A5);
+      $DB:
+        if 0 in Shift then Proc24_1CC1(63,A5) else Proc24_1CC1(-33,A5);
+      $30..$39,$20: Proc24_1CC1(ShortInt(A0),A5);
+      $60..$69: Proc24_1CC1(ShortInt(A0+$30-$60),A5);
+      8: if R.Cursor > 0 then begin Delete(R.Text,R.Cursor,1); Dec(R.Cursor) end;
+      $24: R.Cursor := 0;
+      $23: R.Cursor := Length(R.Text);
+      $2E: if R.Cursor < Length(R.Text) then Delete(R.Text,R.Cursor+1,1);
+      $25: if R.Cursor > 0 then Dec(R.Cursor);
+      $27: if R.Cursor < Length(R.Text) then Inc(R.Cursor);
+      $0D: begin R.Slot08; R.Active := 0 end;
+      else Handled := False;
+    end;
+    if Handled then begin R.Slot18(C,Back); R.Slot14(C) end;
+    Proc24_19D7 := Handled;
+  end
+  else Proc24_19D7 := False;
 end;""",
-            'hand-written: retyped from the callee-side decode under the round-713 freeze-lifted queue (the same 9A and fixup search used on 24:0x0aec finds no direct caller of 0x19d7, so the slot layout is the witness): enter 2 / retf 0x10 with six slots, A0 word at bp+0x14 is the character (range-compared 0x41..0x5a then 0xde, 0xc0, 0xba, 0xdb, digits 0x30..0x39, 0x20, 0x60..0x69, 8, 0x24, 0x23, 0x2e, 0x25, 0x27, 0xd), A1 word at bp+0x12 is tested as its low byte (test byte [bp+0x12], 1) inside the case branches, A2 and A3 words at bp+0x10 and bp+0xe go raw into the dispatch tail (push [bp+0x10]; push [bp+0xe]), A4 an untyped var at bp+0xa and A5 an untyped var at bp+6 both forward with les di; push es; push di, the 04ED var-pass form, where a Pointer value would push the raw pair instead; the result is the 0/1 local [bp-1] returned in al so the function is Boolean; the census indexed absolute claim was wrong, di+0x111 is a record-relative field read after les di,[bp+6]; body still empty, full decode in .scratch/19d7-decode.md',
+            'native-derived complete body; isolated DCC bytes identical except direct far-call operands; actual callees retained; see .scratch/g04-large/results.md',
         ),
         (
             'function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;',

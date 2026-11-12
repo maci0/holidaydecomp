@@ -967,7 +967,43 @@ end;
 
 { ADDRESS: MAIN 0x001819d7 }
 function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;
+type TShift24 = set of 0..15;
+var R: TText24View absolute A5;
+    Back: TBitmap absolute A4;
+    C: Pointer absolute A3;
+    Handled: Boolean;
+    Shift: TShift24 absolute A1;
 begin
+  if R.Active <> 0 then
+  begin
+    Handled := True;
+    case A0 of
+      $41..$5A:
+        if 0 in Shift then Proc24_1CC1(ShortInt(A0),A5)
+        else Proc24_1CC1(ShortInt(A0-$41+$61),A5);
+      $DE:
+        if 0 in Shift then Proc24_1CC1(-60,A5) else Proc24_1CC1(-28,A5);
+      $C0:
+        if 0 in Shift then Proc24_1CC1(-42,A5) else Proc24_1CC1(-10,A5);
+      $BA:
+        if 0 in Shift then Proc24_1CC1(-36,A5) else Proc24_1CC1(-4,A5);
+      $DB:
+        if 0 in Shift then Proc24_1CC1(63,A5) else Proc24_1CC1(-33,A5);
+      $30..$39,$20: Proc24_1CC1(ShortInt(A0),A5);
+      $60..$69: Proc24_1CC1(ShortInt(A0+$30-$60),A5);
+      8: if R.Cursor > 0 then begin Delete(R.Text,R.Cursor,1); Dec(R.Cursor) end;
+      $24: R.Cursor := 0;
+      $23: R.Cursor := Length(R.Text);
+      $2E: if R.Cursor < Length(R.Text) then Delete(R.Text,R.Cursor+1,1);
+      $25: if R.Cursor > 0 then Dec(R.Cursor);
+      $27: if R.Cursor < Length(R.Text) then Inc(R.Cursor);
+      $0D: begin R.Slot08; R.Active := 0 end;
+      else Handled := False;
+    end;
+    if Handled then begin R.Slot18(C,Back); R.Slot14(C) end;
+    Proc24_19D7 := Handled;
+  end
+  else Proc24_19D7 := False;
 end;
 
 { ADDRESS: MAIN 0x00181c1b }

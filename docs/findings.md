@@ -841,3 +841,26 @@ non-instantiated views add no allocation or backing storage.
 Whole build, fifteen patch-generator tests and docs checks pass.
 No runtime execution, main-link equality or stored byte verdict is claimed.
 Reference SHA-256 is unchanged from the preceding GFX receipt.
+
+### Text input keys, 24:19d7
+
+**Candidate, measured:** complete native and isolated DCC bodies are both
+580 bytes / 215 instructions. Every byte
+agrees outside direct far-call operands; stack slots, field offsets, indirect
+slots, arithmetic, literal values, branches and return cleanup are included.
+The complete group of five large bodies has 87 excluded direct call/import
+edges, all checked against actual resolved targets, including stock Canvas
+accessors, BitBlt ordinal 34, System long arithmetic/Delete and canonical
+006B/0E21/0F10/1CC1. No placeholder callee is introduced.
+
+Reproduce: `uv run --frozen python .scratch/g04-large/validate.py`. Inputs:
+`.scratch/g04-large/SEG24.PAS`, `LARGEPRB.DPR`, `results.json`,
+`call-bindings.json`, `measure.py`; DCC `-B -$S- -GD`, same-invocation
+detailed MAP binds this body at 0:0f13. Probe SHA-256:
+`b196b1479a981139555b4ed149574be74d1a0c06d9e4fa42c06d0279f3f339aa`.
+Assertions include complete extents/returns and rejecting a wrong virtual
+slot. Source geometry, signedness and receiver storage match native evidence;
+non-instantiated views add no allocation or backing storage.
+Whole build, fifteen patch-generator tests and docs checks pass.
+No runtime execution, main-link equality or stored byte verdict is claimed.
+Reference SHA-256 is unchanged from the preceding GFX receipt.
