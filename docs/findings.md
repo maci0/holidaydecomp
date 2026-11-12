@@ -1449,3 +1449,39 @@ freshness,23 form layouts and all27 Markdown pages pass their separate
 checks after the test runner stops. All26 focused byte/ABI tests pass.
 The final locked build emits `bin/main/HOLIDAY.EXE`; NE comparison still
 reports differing files. No whole-image or raw linked byte match is claimed.
+
+## 2026-11-12 - logical iterated NE segment bytes
+
+**Reproduced:** the native DGROUP (zero-based segment 34, flags $0D59) stores
+11,641 encoded bytes. Its repeated `(count:Word, size:Word, payload[size])`
+records expand to **19,074 logical initialized bytes**. Reading DS offsets
+against the encoded stream was wrong. `decompile.Image` now expands iterated
+segments once using the existing NeImage segment inventory. The pinned Rebrew
+`NeImage.seg_bytes` API explicitly returns physical bytes and is unchanged;
+file comparison and relocation-block positions retain physical file scope.
+The adapter rejects incomplete records and expansions beyond 64 KiB.
+
+`uv run --frozen python -m unittest discover -s tools -p
+'test_logical_segments.py'` passes both tests. The real-loader regression
+asserts physical 11641 versus logical 19074, the VMT header at DS:1492
+`0f 01 f1 fe 00 00 00 00`, and slot +8 at DS:149A, method offset $00B3.
+Before expansion DS:149A contains `0d 44`; after expansion it contains `b3 00`.
+A noniterated code segment is asserted unchanged; malformed payload/size tests
+exercise the validation. Reference SHA-256 is
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+
+Reran `tools/gen_data.py`, `tools/gen_pools.py`, `tools/gen_tables.py` with
+`uv run --frozen python`. Data changes from 23 chunks / 11641 bytes to 38 chunks /
+19074 bytes (the existing console chunk counter prints zero; counted through
+`gen_data.chunks`). Pools stay 113 chains / 5074 bytes; tables stay 0 / 0.
+Those generated asset-bearing outputs remain ignored. `./build.sh` succeeds:
+329216-byte EXE, 193696 bytes code, 36978 bytes data. Loader receipt is local
+`.scratch/logical-receipt.txt`; native test receipt `.scratch/native-logical-final.log`.
+
+Reran all five native test methods after the fresh build. Their seven failing
+subtests are exactly the unchanged baseline set: menu keyboard binding,
+Kompass key handler, Fernseher hide handler, flag refresh 2ade/2af5,
+volume/activation 2453/254f. **None now passes**, and none newly fails.
+The change fixes logical data interpretation; it does not fix those separate
+native reconstruction assertions. Existing allocation-policy interpretation
+is retained; no claim about the complete runtime heap/stack extent is added.
