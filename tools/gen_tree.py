@@ -4613,11 +4613,14 @@ end;""",
             'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
-            'procedure Proc6_0D20(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc6_0D20;
+            'function Proc6_0D20(var P: TThree6; N: Byte; var R: TCoord6): Byte;',
+            """function Proc6_0D20;
 begin
+  R.X := Proc6_0B3D(PPByte6(@P.B1)^, N);
+  R.Y := Proc6_0B3D(PPByte6(@P.B2)^, N);
+  Proc6_0D20 := Proc6_0B3D(PPByte6(@P.B0)^, N);
 end;""",
-            'shape only: 31 instructions, 3 call(s), pops 5 word(s)',
+            'hand-written: typed Byte result and native buffer field/call order; complete strict probe comparison in docs/findings.md',
         ),
         (
             'procedure Proc6_0D71(A0, A1, A2: Word);',
