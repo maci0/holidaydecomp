@@ -1794,3 +1794,26 @@ operand, frame and RETF4; both floating literals and both String suffixes
 are independently compared. Full build and35 focused tests pass
 (`.scratch/16b7-build3.txt`, `.scratch/16b7-tests.txt`). This is a complete
 operand-separated candidate, not a raw linked match.
+
+## G05 four finance history ring updates (2026-11-13)
+
+GELD14:210A now updates all four existingF0A-byte blocks in the3C28 heap
+allocation. Count saturates at120 and First rotates modulo120. The first
+series records SEG15:0191 minus057A, as proven by the native pushed operands
+and SUB/SBB, rather than reversing that subtraction. The second consumes
+ABRECHNE0C6E, the third SEG15:014C with even upward maxima, and the fourth
+reads the eight byte counters at player+30..37. That last record is explicitly
+a minimum56-byte view, not a new allocation or a claim about the player's
+complete size. Symmetric extrema and signed LongInt negation stay native.
+Complete SEG15:0191 bytes prove its Byte-to-LongInt result and RETF2.
+
+Three caller-local function views consume the native results without
+changing other units' current Word declarations; their physical argument
+slots remain two bytes and Byte reads retain native push behavior. Native
+1293 bytes/442 instructions versus candidate1290/442,439 shapes agreeing,
+F1 0.99,19-byte prefix and no exact occurrence (`.scratch/210ab-measure.txt`).
+The strict check verifies1162 actual bytes, all26 branch destinations and
+all three code-pointer relocations; frame8/RETF4 agree. Its bounded self-check
+covers all120 count values and120 ring starts. Full build and35 focused
+checks pass (`.scratch/210a-build.txt`, `.scratch/210a-tests.txt`). The retained
+minus-three-byte indirect-call gap is not a byte-match verdict.

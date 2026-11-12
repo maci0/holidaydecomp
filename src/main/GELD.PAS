@@ -1076,8 +1076,67 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e210a }
-procedure Proc14_210A;
+procedure Proc14_210A(A0: Pointer);
+type
+  PRec1345 = ^TRec1345;
+  TGetHistory14 = function(N: Byte): LongInt;
+  TGetHistoryBits14 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TGetHistory14); end;
+  TPlayerCounters14 = packed record Pad: array[0..$2F] of Byte; Counters: array[1..8] of Byte; end;
+  PPlayerCounters14 = ^TPlayerCounters14;
+const
+  HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory14) = $F0A);
+  HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistories14) = $3C28);
+  { shortcut: physical Word slots retain native Byte reads until owner declarations integrate. }
+  GetLoan14: TGetHistoryBits14 = (Address: @SEG15.Proc15_057A);
+  GetIncome14: TGetHistoryBits14 = (Address: @ABRECHNE.Proc1_0C6E);
+  GetPopulation14: TGetHistoryBits14 = (Address: @SEG15.Proc15_014C);
+var I: Byte;
 begin
+  with PFinanceHistories14(PRec1345(A0)^.Ptr24B)^[2] do
+  begin
+    for I := 1 to DataVal.Data1400[$79] do
+    begin
+      Rows[(First + Count) mod 120, I] := SEG15.Proc15_0191(I) - GetLoan14.Invoke(I);
+      MaxValue := GFX.Proc6_0F19(Rows[(First + Count) mod 120, I], MaxValue);
+      MinValue := GFX.Proc6_0F53(Rows[(First + Count) mod 120, I], MinValue);
+      MaxValue := GFX.Proc6_0F19(-MinValue, MaxValue);
+      MinValue := GFX.Proc6_0F53(MinValue, -MaxValue);
+    end;
+    if Count < 120 then Inc(Count)
+    else First := (First + 1) mod 120;
+  end;
+  with PFinanceHistories14(PRec1345(A0)^.Ptr24B)^[3] do
+  begin
+    for I := 1 to DataVal.Data1400[$79] do
+    begin
+      Rows[(First + Count) mod 120, I] := GetIncome14.Invoke(I);
+      MaxValue := GFX.Proc6_0F19(Rows[(First + Count) mod 120, I], MaxValue);
+      MinValue := GFX.Proc6_0F53(Rows[(First + Count) mod 120, I], MinValue);
+      MaxValue := GFX.Proc6_0F19(-MinValue, MaxValue);
+      MinValue := GFX.Proc6_0F53(MinValue, -MaxValue);
+    end;
+    if Count < 120 then Inc(Count)
+    else First := (First + 1) mod 120;
+  end;
+  with PFinanceHistories14(PRec1345(A0)^.Ptr24B)^[4] do
+  begin
+    for I := 1 to DataVal.Data1400[$79] do
+    begin
+      Rows[(First + Count) mod 120, I] := GetPopulation14.Invoke(I);
+      MaxValue := ((GFX.Proc6_0F19(Rows[(First + Count) mod 120, I], MaxValue) + 1) div 2) * 2;
+    end;
+    if Count < 120 then Inc(Count)
+    else First := (First + 1) mod 120;
+  end;
+  with PFinanceHistories14(PRec1345(A0)^.Ptr24B)^[5] do
+  begin
+    for I := 1 to DataVal.Data1400[$79] do
+    begin
+      Rows[(First + Count) mod 120, I] := PPlayerCounters14(MAP.G6F24)^.Counters[I];
+    end;
+    if Count < 120 then Inc(Count)
+    else First := (First + 1) mod 120;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e2617 }
