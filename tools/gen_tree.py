@@ -18773,8 +18773,12 @@ end;""",
             "procedure Proc23_1E4A(A0, A1, A2: Word; A3: Pointer);",
             """procedure Proc23_1E4A;
 begin
+  POver23(A3)^.F1C2 := A0;
+  POver23(A3)^.F1C0 := A1;
+  POver23(A3)^.F1C4 := A2;
+  Proc23_200E(POver23(A3)^);
 end;""",
-            "shape only: 14 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s); retyped from five Words by Proc23_4079's caller, which pushes 0, a computed word, a field word, then es:di - a value pointer pushed from a live di, not a var address (finding B: our compiler re-loads where the original reuses)",
+            "native 23:1e4a: three word stores at +1c2/+1c0/+1c4 and far call 23:200e; pointer at bp+6, retf 10; repeated receiver loads remain a codegen gap"
         ),
         (
             'procedure Proc23_1E73(A0, A1, A2: Word);',

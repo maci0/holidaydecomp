@@ -90,3 +90,22 @@ The far-call operands differ; final provider and linked placement remain to
 be checked. Full build/compare: file equality false, overlap unchanged at
 198,465/672,992. Receipt: `.scratch/236c-match.log`, `.scratch/236c-build.log`.
 Source tests pass. Next: verify the call's relocation target in the full link.
+
+## Overview vertical range setter, 2026-11-12
+
+**Candidate:** native `23:0x1e4a`, complete 41 bytes, uses words at
+`[bp+0xe]`, `[bp+0xc]`, `[bp+0xa]` and receiver `[bp+6]`. It stores
+`F1C2`, `F1C0`, `F1C4` in that order and calls `23:200e`, then `retf 10`.
+Reference hash and compiler match the four-mode receipt above.
+`Proc23_1E4A` now implements those stores through the existing TOver23 view.
+Its declaration and three existing callers remain compatible.
+
+`uv run --frozen python tools/byte_match.py --target 23:0x1e4a --source
+.scratch/RANGE.PAS --tag g02-1e4a --call 'Proc23_1E4A(0,0,0,nil);'`
+reports zero exact occurrences, F1 0.90 and prefix 17/41 (`-$S-`). The probe
+emits three extra `les` receiver loads, giving a 50-byte body. The native
+reuses ES:DI; no masks were broadened. This is a behavioral translation,
+not a byte verdict or a proven final callee binding. Full build succeeds;
+file equality false, overlap unchanged at 198,465/672,992. Source/form tests
+pass. Receipts: `.scratch/1e4a-match.log`, `.scratch/1e4a-build.log`.
+Next: test a receiver view preserving ES:DI across all three stores.

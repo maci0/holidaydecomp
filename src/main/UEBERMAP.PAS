@@ -996,6 +996,10 @@ end;
 { ADDRESS: MAIN 0x00171e4a }
 procedure Proc23_1E4A;
 begin
+  POver23(A3)^.F1C2 := A0;
+  POver23(A3)^.F1C0 := A1;
+  POver23(A3)^.F1C4 := A2;
+  Proc23_200E(POver23(A3)^);
 end;
 
 { ADDRESS: MAIN 0x00171e73 }
