@@ -258,3 +258,7 @@ Recovered Proc4_04BC's cursor, two-Word grid output, relative coordinates and ex
 ## 2026-11-12 - ending-form drag movement
 
 Recovered EndeImageMouseMove with mode=2 and left-button gates, borrowed cursor cells and its own form geometry. Probe: 56/56 shapes, 90/130 raw bytes, only verified addresses differ. All six complete comparison/setter callees match raw. Locked build and 48 recovered-form tests pass; live drag behavior remains unverified.
+
+## 2026-11-12 - signed ending bounds test
+
+Recovered near Proc4_347D as Boolean with two signed coordinates and a signed-byte index. Mouse callers establish an eight-row minimum borrowed view; complete 53-byte inclusive bounds callee matches raw. Row-base spelling removes four extra additions: 28/28 shapes, 65/77 raw bytes, only address operands differ. Locked build and 49 recovered-form tests pass. Rectangle contents remain unverified pending the other lane's iterated-data correction.

@@ -140,6 +140,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertNotIn("MAP.P6532", body)
         self.assertEqual(body.count("GFX.Proc6_0F19(0, LongInt("), 2)
 
+    def test_private_bounds_test_returns_boolean_with_signed_byte_index(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;")
+        self.assertIn("TBoundsRows347D = array[0..7] of TBounds347D;", body)
+        self.assertEqual(body.count("PBoundsRows347D(@Data1800_0000[$BA])^[A2]."), 4)
+        self.assertIn("Proc4_347D := GFX.Proc6_1517(A0, A1,", body)
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

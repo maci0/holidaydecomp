@@ -938,3 +938,37 @@ whole build and 48 recovered-form tests pass. Receipts:
 `.scratch/38d4-identity.json`, `.scratch/38d4-build.log`.
 No stored verdict or live ending-window drag agreement claimed.
 Next: recover the signed-index rectangle helper used by its mouse buttons.
+
+## 2026-11-12: signed-index ending bounds test
+
+**Reproduced candidate:** near `DATWIN.Proc4_347D`, native
+`4:0x347D`, 77 bytes; reference/profile as above. Replaces an empty
+procedure with its evidenced Boolean return, two Integer coordinates
+and a signed byte index occupying the third physical Word. Four
+independent sign-extended index calculations read four signed Words
+from the eight-byte row at DS $18BA. Observed mouse-button callers
+supply rows 1/2/5/7, establishing a minimum eight-row borrowed view;
+this is not a claim that the native table ends there. The 64-byte view
+starts at Data1800_0000+$BA and spans adjacent generated constant
+fragments (the next is Tbl199E); it allocates no storage. Their values
+and native placement still require the iterated-data correction.
+
+Complete native callee 6:1517 (53B) performs inclusive signed bounds
+checks. Its compiled probe body is raw-identical. An initial byte-array
+address expression added four explicit $BA additions (89B/32 instructions,
+F1 0.80). Taking the existing row base once in the type expression folds
+the offsets correctly: 77B, 28/28 shapes, F1 1.00, 65/77 raw bytes;
+only the four verified row-address displacements and call operand differ.
+The Boolean local, two-byte frame and near six-byte cleanup are retained.
+No current Pascal callers require conversion.
+
+`uv run --frozen rebrew build delphi .scratch/347d/PROGRAM.DPR
+--output .scratch/347d/PROGRAM.EXE --map .scratch/347d/PROGRAM.MAP
+--work-dir .scratch/347d/dcc-work --dcc-args='-$S-'`.
+Locked full build and 49 recovered-form tests pass. Receipts:
+`.scratch/347d-identity.json`, `.scratch/347d-rows-probe.log`,
+`.scratch/347d-build.log`. No stored verdict claimed. Actual rectangle
+values at $18BA..$18F9 are not inferred from encoded DGROUP: the pending
+loader/data regeneration is required before live hit testing can be
+validated. Next: recover the local restore/draw wrappers with these
+same field widths and string arguments.

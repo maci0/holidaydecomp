@@ -912,8 +912,19 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0004347d }
-procedure Proc4_347D;
+function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;
+type
+  TBounds347D = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows347D = array[0..7] of TBounds347D;
+  PBoundsRows347D = ^TBoundsRows347D;
 begin
+  Proc4_347D := GFX.Proc6_1517(A0, A1,
+    PBoundsRows347D(@Data1800_0000[$BA])^[A2].AMin,
+    PBoundsRows347D(@Data1800_0000[$BA])^[A2].BMin,
+    PBoundsRows347D(@Data1800_0000[$BA])^[A2].AMax,
+    PBoundsRows347D(@Data1800_0000[$BA])^[A2].BMax);
 end;
 {$F+}
 
