@@ -60,6 +60,17 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_animation_release_preserves_all_sizes_and_order(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_88BB;")
+        expected = ["FreeMem(Slots, $FA28);", "FreeMem(G6FEA, $3AB2);",
+                    "FreeMem(Table, $1D60);", "FreeMem(MapTile1, $F619);",
+                    "FreeMem(MapTile2, $F619);",
+                    "FreeMem(PPointer88BB(@Pad717E[0])^, $194);",
+                    "FreeMem(G6FE2, $BA0);", "FreeMem(SortSlots17, $258C);",
+                    "FreeMem(G6FC6, $300);"]
+        self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], expected)
+
     def test_end_window_hide_releases_both_existing_references(self) -> None:
         _, bodies = gen_tree.class_block(("TEndeform",), {},
                                         {"TEndeform": ("FormHide",)}, {})

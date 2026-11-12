@@ -224,3 +224,43 @@ Fresh locked full build and 23 recovered-form tests pass. Receipts:
 `.scratch/3d05-identity.json`, `.scratch/3d05-probe.log`,
 `.scratch/3d05-build.log`. No stored raw or relocation verdict claimed.
 Next: recover DATEN.Proc2_29CC and verify complete runtime hide behavior.
+
+## 2026-11-12: animation release sequence
+
+**Reproduced candidate:** `ANIM.Proc17_88BB`, native `17:0x88BB`,
+149 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Nine FreeMem calls preserve native pointer order and sizes: $FA28,
+$3AB2, $1D60, $F619, $F619, $194, $BA0, $258C, $300. The allocator
+at 868C independently stores the corresponding pointer results in the
+same cells. The four-byte view of MAP.Pad717E follows Table in its
+canonical backing sequence and represents native $6FDE; no extra
+allocation is introduced. Other pointers use existing MAP declarations.
+
+All nine native release calls resolve to `33:0x019C`. Read its register
+arguments, six-byte far cleanup, and error tail at $01B6..$01BB. The
+compiled FreeMem helper matches all 32 bytes raw, including that tail.
+`uv run --frozen python tools/byte_match.py --target 17:0x88bb
+--source .scratch/88bb.pas --tag g03-88bb --call Proc17_88BB
+--dcc-args='-$S-'`: 40/40 instruction shapes, F1 1.00, raw prefix
+5/149. Positional audit: 77/149 raw bytes agree, with differences only
+in DS displacements and far-call operands. Receipts:
+`.scratch/88bb-identity.json`, `.scratch/88bb-probe.log`, `.scratch/88bb-build.log`.
+Locked full build and 24 recovered-form tests pass. No stored verdict claimed.
+Next: finish and measure the paired initializer at 868C.
+
+## 2026-11-12: full-suite baseline control
+
+`make check` after the first seven recovered procedures runs 137 tests:
+8 failures and 1 skip. Seven native failures are reproduced by a fresh
+build of clean revision `af155c0` in ignored `.scratch/baseline`, using
+the same local reference and frozen environment. They concern build-menu
+keyboard, key/hide argument bytes, flag-refresh matching, and volume/activation
+matching. The eighth is the expected status-freshness failure while
+STATUS.md/status.json are deliberately reserved for coordinator integration.
+Ruff passes. This local run therefore reproduces more baseline native
+failures than the handoff's one-failure expectation; none of those seven
+is attributed to these procedure changes. Local receipts:
+`.scratch/g03-check.log`, `.scratch/baseline-build.log`,
+`.scratch/baseline-native-tests.log`. Clean baseline rebuilt SHA-256:
+`cdfdd0cb22f03bb835b77e5a1dfdcd35307adf609f5726638c3b9d922905cd31`.

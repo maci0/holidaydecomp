@@ -158,3 +158,7 @@ Recovered Proc4_049E using Application.Minimize. The entire 90-byte native helpe
 ## 2026-11-12 - end-form hide releases
 
 Recovered TEndeform.FormHide using two non-owning views of MAP.Pad6616 and DATEN.Proc2_29CC. Both native releases resolve to a 27-byte TObject.Free helper that is raw-identical in the probe. Callback: 13/13 shapes, 18/34 raw bytes; only DS and call operands differ. Locked build and 23 recovered-form tests pass. The final data refresh callee is still a stub.
+
+## 2026-11-12 - animation shutdown and baseline control
+
+Recovered Proc17_88BB's nine FreeMem calls with native sizes and release order. Probe: 149 bytes, 40/40 shapes, 77/149 raw bytes; only DS/call operands differ. Compiled FreeMem is raw-identical over the entire 32-byte helper. Full check of the earlier seven procedures ran 137 tests with seven native failures reproduced on a clean af155c0 build, plus the expected status-freshness failure; ruff passed. Current recovered-form suite passes 24 tests. Details and baseline receipts are in findings.

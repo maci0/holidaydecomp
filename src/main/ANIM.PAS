@@ -616,7 +616,18 @@ end;
 
 { ADDRESS: MAIN 0x001188bb }
 procedure Proc17_88BB;
+type
+  PPointer88BB = ^Pointer;
 begin
+  FreeMem(Slots, $FA28);
+  FreeMem(G6FEA, $3AB2);
+  FreeMem(Table, $1D60);
+  FreeMem(MapTile1, $F619);
+  FreeMem(MapTile2, $F619);
+  FreeMem(PPointer88BB(@Pad717E[0])^, $194);
+  FreeMem(G6FE2, $BA0);
+  FreeMem(SortSlots17, $258C);
+  FreeMem(G6FC6, $300);
 end;
 
 { ADDRESS: MAIN 0x00118950 }
