@@ -207,3 +207,12 @@ and repeated receiver loads. Recovered 0373's full 51-byte eight-player update.
 The four requested global cells now have code-derived views; initialized
 DGROUP contents and retained placement are still subject to the loader fix.
 Whole builds and 54 focused checks pass; no raw byte-match claim is made.
+
+## 2026-11-12 - recover sound dispatch and buffer initialization
+
+Recovered SOUND 0691's eight-way dispatch with a measured 12-byte shared-ABI
+adapter gap and verified its complete switch destinations. Recorded 3145 as
+a raw seven-byte isolated no-op control and 314C as six initialized bytes plus
+one allocation-zero byte, preserving both empty native behaviors. Recovered
+0F6C's full 128-byte buffer initializer and complete allocator/FillChar provider
+controls. Whole builds and 54 focused checks pass; whole images still differ.

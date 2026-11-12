@@ -588,3 +588,24 @@ The compiled empty four-byte-cleanup control at SEG0:0072 of
 04 00) without masking. This isolated raw control does not establish a native
 identity at the rebuilt whole-program address. Whole build succeeds and
 differs; 54 focused tests pass. Next: recover the state-buffer initializer.
+
+## 2026-11-12: sound state-buffer initialization 20:0F6C
+
+**Reproduced with stock-provider controls:** native 20:0x0F6C, complete
+128 bytes, same reference hash/profile. Allocate 50 and 24 bytes into logical
+705A/705E, clear each block, then clear the last byte of each of five 10-byte
+rows and three 8-byte rows. The redundant post-FillChar stores are native.
+Buffer pointers use existing MAP.G705A/G705E absolute views, spanning the
+already-recorded adjacent words rather than allocating new pointer owners.
+The three-row layout reuses TRec20Arr; the five-row local view names only
+the trailing byte at +9, leaving other meanings unresolved.
+
+`.scratch/0f6c-probe` public compiler/byte_match probe measures 42/42 shapes,
+F1 1.00, 128 bytes, no raw occurrence. `.scratch/check0f6c.py` compares all
+body bytes except its four global words and four direct calls. It follows
+the compiled call fixups and compares both complete 26-byte SYSTEM allocator
+controls at native 33:0182 and both 20-byte FillChar controls at 33:203D,
+excluding only their internal call operands. Strides, field offsets, loop
+bounds, allocation sizes and returns agree. Whole build succeeds and differs;
+54 focused tests pass. Next: recover state-buffer users; linked/global data
+placement remains open and no EXACT verdict is claimed.

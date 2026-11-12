@@ -382,7 +382,26 @@ end;
 
 { ADDRESS: MAIN 0x00140f6c }
 procedure Proc20_0F6C;
+type
+  TSlot5 = packed record
+    Pad: array[0..8] of Byte;
+    Used: Byte;
+  end;
+  TSlots5 = array[1..5] of TSlot5;
+  PSlots5 = ^TSlots5;
+var
+  I: Integer;
+  Buffer5: Pointer absolute MAP.G705A;
+  Buffer3: Pointer absolute MAP.G705E;
 begin
+  GetMem(Buffer5, 50);
+  GetMem(Buffer3, 24);
+  FillChar(Buffer5^, 50, 0);
+  FillChar(Buffer3^, 24, 0);
+  for I := 1 to 5 do
+    PSlots5(Buffer5)^[I].Used := 0;
+  for I := 1 to 3 do
+    PRec20Arr(Buffer3)^[I].Used := 0;
 end;
 
 procedure Far19C(A0, A1, A2: Word);
