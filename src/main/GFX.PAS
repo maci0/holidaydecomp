@@ -238,7 +238,7 @@ procedure Proc6_0C42(var F: File; var P: PByte6);
 procedure Proc6_0C62(var F: File; var P: PByte6);
 procedure Proc6_0C82(var P: TThree6);
 function Proc6_0D20(var P: TThree6; N: Byte; var R: TCoord6): Byte;
-procedure Proc6_0D71(A0, A1, A2: Word);
+function Proc6_0D71(var P: TThree6; N: Byte): Byte;
 function Proc6_0DCB(R: PThree6Ptr): Byte;
 procedure Proc6_0E15(R: PThree6Ptr);
 procedure Proc6_0E42(var P: TThree6);
@@ -940,8 +940,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060d71 }
-procedure Proc6_0D71;
+function Proc6_0D71;
+var V: Byte;
 begin
+  V := Proc6_0B76(PPByte6(@P.B0)^, N);
+  if (V <> $FF) and
+     (Proc6_0B76(PPByte6(@P.B2)^, N) <> $FF) and
+     (Proc6_0B76(PPByte6(@P.B1)^, N) <> $FF) then
+    Proc6_0D71 := V
+  else
+    Proc6_0D71 := $FF;
 end;
 
 { ADDRESS: MAIN 0x00060dcb }

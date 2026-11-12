@@ -103,7 +103,6 @@ no independently bound native body and must not acquire an invented identity.
 | --- | ---: | --- |
 | `6:000D` | 222 | No strict NE callee identity for call at 6:0021 (`0x44, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0465` | 92 | No strict NE callee identity for call at 6:049F (`0x4bb, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:0D71` | 90 | No strict NE callee identity for call at 6:0D7E (`0xd9c, 0xb76`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:13DA` | 62 | No strict NE callee identity for call at 6:13F8 (`0x1412, 0x14a4`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1418` | 255 | No strict NE callee identity for call at 6:142C (`0x143d, 0x1f2e`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -610,4 +609,16 @@ instruction shapes, F1 1.00, 18/81 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0d20-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0d20-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `e169eed86b653e4bd9996c6f7899973403e78908dacad2e08af516efa22189ea`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore three-buffer indexed removal (2026-11-12)
+
+**Candidate:** GFX `6:0D71`, complete 90-byte / 35-instruction
+body. Short circuit evaluation preserves the native mutation order 0, 2, 1 and the FF sentinel. Earlier removals are not rolled back when a later check fails.
+`uv run --frozen python tools/byte_match.py --target 6:0x0d71
+--source .scratch/g05-0d71.pas --tag g05-0d71` measures 35/35
+instruction shapes, F1 1.00, 14/90 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0d71-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/0d71-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `d9303972c553d26b1b560f59bab741af6e08056f232765f851ff26d89c67f6da`.
 This is a candidate body, not raw linked equality.

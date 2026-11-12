@@ -4623,11 +4623,19 @@ end;""",
             'hand-written: typed Byte result and native buffer field/call order; complete strict probe comparison in docs/findings.md',
         ),
         (
-            'procedure Proc6_0D71(A0, A1, A2: Word);',
-            """procedure Proc6_0D71;
+            'function Proc6_0D71(var P: TThree6; N: Byte): Byte;',
+            """function Proc6_0D71;
+var V: Byte;
 begin
+  V := Proc6_0B76(PPByte6(@P.B0)^, N);
+  if (V <> $FF) and
+     (Proc6_0B76(PPByte6(@P.B2)^, N) <> $FF) and
+     (Proc6_0B76(PPByte6(@P.B1)^, N) <> $FF) then
+    Proc6_0D71 := V
+  else
+    Proc6_0D71 := $FF;
 end;""",
-            'shape only: 35 instructions, 3 call(s), pops 3 word(s)',
+            'hand-written: typed Byte result and native buffer field/call order; complete strict probe comparison in docs/findings.md',
         ),
         (
             'function Proc6_0DCB(R: PThree6Ptr): Byte;',
