@@ -511,8 +511,64 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1a66 }
-procedure Proc15_1A66;
+procedure Proc15_1A66(A0, A1: SmallInt; Flag: Byte);
+type
+  PItem = ^TItem;
+  TItem = packed record
+    F0, F1, F2: Byte;
+    X, Y: Word;
+    F7: Byte;
+    Next: PItem;
+  end;
+  TTile = packed record
+    Opaque: array[0..9] of Byte;
+    ClassID: Word;
+    Rest: array[0..7] of Byte;
+  end;
+  TTiles = array[0..0] of TTile;
+  PTiles = ^TTiles;
+  TDispatch = packed record
+    Opaque: array[0..$76] of Byte;
+    Values: array[0..8] of Byte;
+  end;
+var
+  Head1: PItem absolute MAP.W6F10;
+  Head2: PItem absolute MAP.W6F14;
+  Dispatch: TDispatch absolute DataVal.PadData1200_00CA;
+  First, Second: PItem;
+  Found: Boolean;
+  Point: GFX.TCoord6;
 begin
+  Found := False;
+  GFX.Proc6_154C(A0, A1, Point);
+  case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
+    0:
+      begin
+        First := Head1;
+        while (First <> nil) and not Found do
+        begin
+          if (First^.X = Point.X) and (First^.Y = Point.Y) then
+          begin
+            First^.F2 := Flag;
+            Found := True;
+          end;
+          First := First^.Next;
+        end;
+      end;
+    1, 2:
+      begin
+        Second := Head2;
+        while (Second <> nil) and not Found do
+        begin
+          if (Second^.X = Point.X) and (Second^.Y = Point.Y) then
+          begin
+            Second^.F2 := Flag;
+            Found := True;
+          end;
+          Second := Second^.Next;
+        end;
+      end;
+  end;
 end;
 {$F+}
 

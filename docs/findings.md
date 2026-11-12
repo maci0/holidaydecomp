@@ -967,3 +967,18 @@ The complete far control emits 262 bytes/89 instructions, shape F1 1.00,
 bytes agree. Whole build and ten focused tests pass. No previous reconstructed
 caller used the old procedure signature; it now returns Pointer. Raw layout
 and complete execution remain unverified.
+
+### SEG15 dispatch-selected node flag update
+
+`15:$1A66` normalizes coordinates through the reviewed GFX `$154C`, selects
+the existing `$1341` dispatch byte through the tile class Word, and updates
+field 2 of the matching node in the first or second list. The final Next
+load executes even after a match, as native does. Two pointer locals, Boolean
+found slot and the two-Word coordinate record retain the 14-byte frame.
+
+The two coordinate arguments occupy Words and the flag occupies Byte BP+4,
+with unchanged `ret 6`. The complete near control emits 248 bytes/83
+instructions, shape F1 1.00, 20-byte raw prefix and zero raw matches. All
+230 non-call/global-address bytes agree. Whole build and ten focused tests
+pass, including generated near scope. Current initial data, raw layout and
+complete execution remain unverified.
