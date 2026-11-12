@@ -416,6 +416,10 @@ end;
 { ADDRESS: MAIN 0x0008154d }
 procedure Proc8_154D;
 begin
+  MAP.Pad6600[9] := 0;
+  MAP.Pad6600[8] := 2;
+  MAP.Pad6600[16] := 0;
+  Proc8_0FB0;
 end;
 
 { ADDRESS: MAIN 0x00081564 }

@@ -6222,6 +6222,10 @@ end;""",
             'procedure Proc8_154D;',
             """procedure Proc8_154D;
 begin
+  MAP.Pad6600[9] := 0;
+  MAP.Pad6600[8] := 2;
+  MAP.Pad6600[16] := 0;
+  Proc8_0FB0;
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
         ),
