@@ -2579,18 +2579,16 @@ end;""",
             'native 3:39b3: address of DS605a forwarded to 3:3d8d; zero-argument far wrapper, complete15-byte extent; existing var helper ABI retained'
         ),
         (
-            'procedure Proc3_39C2(A0, A1, A2, A3: Word);',
-            """procedure Proc3_39C2;
+            'procedure Proc3_39C2(Y, X: Integer; var A0);',
+            """procedure Proc3_39C2(Y, X: Integer; var A0);
 begin
 end;""",
             'shape only: 350 instructions, 8 call(s), absolute address means it is not expressible, pops 4 word(s), near',
         ),
         (
             'procedure Proc3_3D8D(var A0);',
-            """procedure Proc3_3D8D(var A0);
-begin
-end;""",
-            'shape only: 13 instructions, 2 call(s), pops 2 word(s), regrouped from two Words to one untyped var at seg18-ereign request for 24:0x124F: the callee is enter 4 with les di,[bp+6], one four-byte parameter rather than two, the call site pushes mov di,$605a / push ds / push di which is DCC far-pointer push for a var formal and no expression yields it under value formals, retf 4 is unchanged so the stub keeps its epilogue, and a gen_tree grep found only the two interface declarations with no call sites to re-audit',
+            'procedure Proc3_3D8D(var A0);\nvar P: TPoint;\nbegin\n  WinProcs.GetCursorPos(P);\n  Proc3_39C2(P.Y, P.X, A0);\nend;',
+            'native 3:3d8d: GetCursorPos USER17 into four-byte TPoint local, pass Y then X then var destination to near3:39c2; complete32-byte extent; helper own971-byte body establishes near ret8 ABI',
         ),
         (
             'procedure Proc3_3DAD(var A0);',
@@ -20992,6 +20990,8 @@ def main() -> int:
         # only: round 713 step-1 measured that these edges cost nothing (round 665 rule).
         if index == 23 and "DataVal" not in sibling:
             sibling.append("DataVal")
+        if index == 3:
+            sibling.extend(["WinProcs", "WinTypes"])
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
         if index == 20 and "MAP" not in sibling:

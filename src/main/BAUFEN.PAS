@@ -108,7 +108,7 @@ type
 
 implementation
 
-uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND;
+uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x0003015f }
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
@@ -403,14 +403,17 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000339c2 }
-procedure Proc3_39C2;
+procedure Proc3_39C2(Y, X: Integer; var A0);
 begin
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00033d8d }
 procedure Proc3_3D8D(var A0);
+var P: TPoint;
 begin
+  WinProcs.GetCursorPos(P);
+  Proc3_39C2(P.Y, P.X, A0);
 end;
 
 { ADDRESS: MAIN 0x00033dad }

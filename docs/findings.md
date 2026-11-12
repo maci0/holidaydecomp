@@ -544,3 +544,30 @@ The complete suite after the preceding hit/reset commits ran 134 tests in
 native-recovery assertions plus generated status freshness. Ruff, metadata,
 forms and documentation checks pass separately. Receipt:
 `.scratch/check-after-399a.log`; this is not a clean-suite result.
+
+## Cursor-to-map forwarding, 2026-11-12
+
+**Reproduced (complete body outside calls):** native `3:0x3d8d`, 32 bytes,
+uses a four-byte TPoint local, calls GetCursorPos, then passes Y, X and the
+far destination address to the private near helper 3:39c2. The complete
+971-byte helper was read: bp+8 is X, bp+a is Y, bp+4 is the output pair,
+and its near return pops eight bytes. The prior two-word destination
+wrapper declaration was already var; the helper's four-word placeholder
+is now two signed coordinates and var destination, preserving eight bytes.
+
+The helper is private, so changing its inventory header alone did not change
+its generated declaration; the first full build caught the missing argument
+list. Its implementation declaration now carries the complete signature.
+The helper body remains unrecovered. Both native cursor-wrapper calls resolve
+through the NE import chain to USER ordinal 17; the generated regression
+verifies that same import on the actual compiled wrapper.
+
+All 26 bytes outside exactly one far-call operand and one near-call relative
+operand agree, including local layout, coordinate push order, and far cleanup.
+The initial fixture exported the private helper and forced a far call; its
+strict comparison failed. Keeping that helper private matches the production
+unit and restores the native near call. The corrected combined BAUFEN
+regression passes (1.790s), and the full build passes. Receipts:
+`.scratch/3d8d-private-test.log`, `.scratch/3d8d-final-build.log`.
+Reference hash is unchanged. The near helper body, final application placement
+and actual output semantics beyond this forwarding remain open.
