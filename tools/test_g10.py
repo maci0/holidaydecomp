@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
+        cases = {1: (0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -240,6 +240,52 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_capped_total_preserves_used_slots_and_verifies_callback_provider(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'function Proc1_0C6E(A0: Byte): LongInt;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        helper = next(r for r in gen_tree._RECOVERED_FREE_BODIES[6]
+                      if r[0].startswith('function Proc6_0EE7('))
+        source = ROOT / '.scratch/g10-capped-total-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nprocedure Proc15_057A(A0:Word);\n'
+                          'function Proc15_0191(A0:Byte):LongInt;\n'
+                          'function Proc1_0B0B(A0:Byte):LongInt;\n' + helper[0] +
+                          '\nimplementation\nprocedure Proc15_057A(A0:Word);begin end;\n'
+                          'function Proc15_0191(A0:Byte):LongInt;begin Proc15_0191:=0;end;\n'
+                          'function Proc1_0B0B(A0:Byte):LongInt;begin Proc1_0B0B:=0;end;\n' +
+                          helper[1] + '\n' + body +
+                          '\nprocedure Run;var N:LongInt;begin N:=Proc1_0C6E(1);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-capped-total-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for probe in probes:
+            built = decompile.Image(probe)
+            prefixes = set(self.body_matches(native, built, 1, 0xC72, 26))
+            for segment, suffix in self.body_matches(native, built, 1, 0xC91, 127):
+                entry = suffix - 45
+                data = built.segments[segment].data
+                self.assertEqual(data[entry:entry+4], bytes.fromhex('c8100000'))
+                self.assertEqual(data[entry+4], 0xB8)
+                self.assertEqual(data[entry+7], 0xBA)
+                self.assertEqual(data[entry+10:entry+16], bytes.fromhex('8946f08956f2'))
+                self.assertIn((segment,entry+16), prefixes)
+                self.assertEqual(data[entry+42:entry+45], bytes.fromhex('ff5ef0'))
+                function = next(f for f in decompile.discover(built.segments[segment]) if f.offset == entry)
+                self.assertEqual(function.size, 172)
+                record = next(r for r in decompile.relocation_records(built)
+                              if r[0] == segment and r[3] == entry + 8)
+                self.assertEqual(record[1:3], (2,0))
+                target = int.from_bytes(data[entry+5:entry+7], 'little')
+                self.assertEqual(target, record[5])
+                self.assertEqual(built.segments[record[4]-1].data[target:target+7],
+                                 bytes.fromhex('5589e5c9ca0200'))
+                checked += 1
+        self.assertGreaterEqual(checked, 1)
+        clamp = native.segments[6].data[0xEE7:0xF19]
+        self.assertTrue(any(clamp in s.data for p in probes for s in decompile.Image(p).segments))
 
     def test_pair_insertion_preserves_search_output_and_known_conversion_gap(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

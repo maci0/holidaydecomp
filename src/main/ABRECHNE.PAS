@@ -26,7 +26,7 @@ function Proc1_05D9(A0: Byte): LongInt;
 function Proc1_062C: LongInt;
 function Proc1_0660(A0, A1: Byte): LongInt;
 function Proc1_0B0B(A0: Byte): LongInt;
-procedure Proc1_0C6E(A0: Word);
+function Proc1_0C6E(A0: Byte): LongInt;
 procedure Proc1_1B4B;
 procedure Proc1_5307;
 procedure Proc1_539F(A0, A1: Word);
@@ -419,8 +419,30 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00010c6e }
-procedure Proc1_0C6E;
+function Proc1_0C6E(A0: Byte): LongInt;
+{ shortcut: callback view bridges the verified SEG15 return ABI until its declaration is typed. }
+type
+  TBalance1 = packed record
+    case Boolean of
+      False: (Address: Pointer);
+      True: (Read: function(A0: Byte): LongInt);
+  end;
+var
+  Base, Delta: LongInt;
+  Balance: TBalance1;
 begin
+  Balance.Address := @Proc15_057A;
+  Base := Proc6_0EE7(Proc1_0B0B(A0));
+  Delta := Proc15_0191(A0) - Balance.Read(A0);
+  if Delta > 0 then
+  begin
+    if (MaxLongInt - Delta - Base) < 0 then
+      Proc1_0C6E := MaxLongInt
+    else
+      Proc1_0C6E := Base + Delta;
+  end
+  else
+    Proc1_0C6E := Base + Delta;
 end;
 
 {$F-}

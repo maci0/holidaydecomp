@@ -532,13 +532,15 @@ updated_at = "2026-11-12T12:26:05+00:00"
 
 ["MAIN.0x00010c6e"]
 size = 162
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0C6E"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0C6E"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T15:28:14+00:00"
+blocker = "candidate172/native162: verified Byte-to-LongInt callback view of existing SEG15:057A entry bridges its legacy procedure declaration; initializer12 plus indirect3 replacing direct5 adds10 code bytes and4 stack bytes; native result/base/delta slots preserved"
+blocker_delta = 10
 
 ["MAIN.0x00010d10"]
 size = 217

@@ -852,3 +852,43 @@ exposure is checked separately. Six pair-family/ABI tests pass after
 extending their shared fixture with the native list head. Locked full
 build succeeds with the expected NE mismatch. No linked equality or
 managed byte verdict was assigned.
+
+## 2026-11-12: capped total and verified return bridge at 1:0C6E
+
+**Candidate 172 bytes versus native 162.** Clamp total 0B0B(A0) nonnegative
+through GFX 0EE7, add the signed delta 15:0191(A0)-15:057A(A0), and
+preserve the native positive-delta MaxLongInt overflow test. Native
+057A is a complete 38-byte Byte-to-LongInt table lookup with far cleanup
+two; 0191's complete 84-byte LongInt-return body was reviewed earlier.
+The existing SEG15 public declaration still calls 057A a procedure.
+
+A packed callback view holds the existing `@Proc15_057A` entry as a
+Byte-to-LongInt function. This changes no provider, adds no source
+function or global, and needs no out-of-lane edit. Native result/base/
+delta slots remain BP-4/-8/-12; one four-byte callback slot is added at
+BP-16. Twelve initialization bytes materialize the existing far address,
+and a three-byte indirect far call replaces the native five-byte direct
+call: net ten additional code bytes and four stack bytes. The two-Word
+address spelling is also 172 bytes; a direct record-cast call is rejected
+by DCC Error 122, so the simpler single pointer assignment is retained.
+
+The complete candidate is checked as a changed four-byte prologue, twelve
+verified initialization bytes, the literal native 26-byte prefix, a
+three-byte indirect call and literal native 127-byte suffix. Only the
+three remaining direct far-call operands are excluded. The selector
+fixup and matching offset identify the actual existing SEG15 entry; the
+fixture deliberately retains its legacy procedure declaration. The full
+50-byte GFX nonnegative clamp is also checked literally in the probe.
+No stack-slot or branch differences are hidden. Generic byte_match's
+prologue search misses this enlarged-frame candidate; its reported 0.23
+closest-shape routine is unrelated and is not used as a result.
+
+The same complete checks pass in a separate scratch build retaining the
+actual generated ABRECHNE unit and unchanged siblings, with a
+same-invocation map. [[evidence/g10-c6e-return-bridge.json]] records the
+source/binary/map hashes, slots and real selector fixup. The production
+context confirms the callback call remains far. Capped-total and ABI
+tests pass; the ordinary locked full build succeeds with the expected
+NE mismatch. Rebrew records delta 10, with no raw equality or verdict.
+Next: replace the view by a direct call once the owning SEG15 declaration
+is correctly typed; the source contract already unlocks callers now.

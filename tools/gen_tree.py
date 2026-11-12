@@ -1447,11 +1447,33 @@ end;""",
             'native 1:0b0b: Byte selector, LongInt total; three pointer lists, Next at +8/+8/+9; first two call near 0a56 by pointer value, third adds stride16 factor at byte+7; full 355-byte probe agrees except DS operands, with all 16 unique DS addresses verified relative to G4c96; near call operands preserved; far ret2',
         ),
         (
-            'procedure Proc1_0C6E(A0: Word);',
-            """procedure Proc1_0C6E;
+            'function Proc1_0C6E(A0: Byte): LongInt;',
+            """function Proc1_0C6E(A0: Byte): LongInt;
+{ shortcut: callback view bridges the verified SEG15 return ABI until its declaration is typed. }
+type
+  TBalance1 = packed record
+    case Boolean of
+      False: (Address: Pointer);
+      True: (Read: function(A0: Byte): LongInt);
+  end;
+var
+  Base, Delta: LongInt;
+  Balance: TBalance1;
 begin
+  Balance.Address := @Proc15_057A;
+  Base := Proc6_0EE7(Proc1_0B0B(A0));
+  Delta := Proc15_0191(A0) - Balance.Read(A0);
+  if Delta > 0 then
+  begin
+    if (MaxLongInt - Delta - Base) < 0 then
+      Proc1_0C6E := MaxLongInt
+    else
+      Proc1_0C6E := Base + Delta;
+  end
+  else
+    Proc1_0C6E := Base + Delta;
 end;""",
-            'shape only: 59 instructions, 4 call(s), pops 1 word(s)',
+            'native 1:0c6e: nonnegative list base plus signed191-minus057a delta, native positive-delta MaxLongInt overflow branch; Byte input LongInt return; verified057a entry viewed as Byte-to-LongInt callback over legacy procedure declaration; candidate172/native162, four extra stack bytes and pointer materialization; all172 candidate bytes checked: native26-byte prefix/127-byte suffix agree outside three direct far calls, initializer12 bytes and indirectcall3 bytes verified; NEselector/offset resolve actual057a provider; same result in actual-unit retention build; native used slots unchanged; far ret2',
         ),
         (
             'function Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;',
