@@ -2220,9 +2220,17 @@ end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc2_3E8A(A0, A1: Word);',
-            """procedure Proc2_3E8A;
+            'procedure Proc2_3E8A(var A0: file);',
+            """procedure Proc2_3E8A(var A0: file);
+type
+  PPointer2 = ^Pointer;
 begin
+  {$I-}
+  BlockRead(A0, PPointer2(@MAP.Pad6536)^^, $854);
+  BlockRead(A0, MAP.G653A, 4);
+  BlockRead(A0, MAP.Pad653E[0], 2);
+  BlockRead(A0, MAP.Pad653E[2], 4);
+  {$I+}
 end;""",
             'shape only: 48 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
