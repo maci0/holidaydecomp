@@ -20029,11 +20029,30 @@ end;""",
             'shape only: 290 instructions, 26 call(s), pops 4 word(s)',
         ),
         (
-            'procedure Proc24_0E21(A0, A1, A2: Word);',
-            """procedure Proc24_0E21;
+            'procedure Proc24_0E21(A0: Byte; var A1);',
+            """procedure Proc24_0E21(A0: Byte; var A1);
+var R: TSlider24View absolute A1;
 begin
+  R.State := A0;
+  case R.State of
+    0,4: begin R.Changed := 1; R.Slot1C end;
+    1: begin
+      R.Value := R.Value - R.Page;
+      if R.Value < R.Minimum then R.Value := R.Minimum;
+      R.State := 5;
+      R.Changed := 1;
+      R.Slot24;
+    end;
+    3: begin
+      R.Value := R.Value + R.Page;
+      if R.Value > R.Maximum then R.Value := R.Maximum;
+      R.State := 5;
+      R.Changed := 1;
+      R.Slot24;
+    end;
+  end;
 end;""",
-            'shape only: 76 instructions, 3 call(s), pops 3 word(s)',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
             'procedure Proc24_0F10(A0: Byte; var A1);',

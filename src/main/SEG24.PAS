@@ -198,7 +198,7 @@ function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
 function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;
 procedure Proc24_09EB(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18: Word);
 procedure Proc24_0AEC(A0, A1, A2, A3: Word);
-procedure Proc24_0E21(A0, A1, A2: Word);
+procedure Proc24_0E21(A0: Byte; var A1);
 procedure Proc24_0F10(A0: Byte; var A1);
 procedure Proc24_0FE3(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc24_13B0(A0, A1, A2, A3, A4, A5: Word);
@@ -734,8 +734,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00180e21 }
-procedure Proc24_0E21;
+procedure Proc24_0E21(A0: Byte; var A1);
+var R: TSlider24View absolute A1;
 begin
+  R.State := A0;
+  case R.State of
+    0,4: begin R.Changed := 1; R.Slot1C end;
+    1: begin
+      R.Value := R.Value - R.Page;
+      if R.Value < R.Minimum then R.Value := R.Minimum;
+      R.State := 5;
+      R.Changed := 1;
+      R.Slot24;
+    end;
+    3: begin
+      R.Value := R.Value + R.Page;
+      if R.Value > R.Maximum then R.Value := R.Maximum;
+      R.State := 5;
+      R.Changed := 1;
+      R.Slot24;
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00180f10 }

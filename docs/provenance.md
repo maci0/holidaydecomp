@@ -185,3 +185,7 @@ Recovered the individually committed 24:06fe, 24:06c7, 24:0958, 24:07fa entries 
 ## 2026-11-12 - segment 24 dispatch continuation 8
 
 Recovered the individually committed 24:0998, 24:0666, 24:0797, 24:1c1b entries using native-derived whole-object views. Complete isolated results, two bounded compiler gaps, actual callee/slot assertions and per-procedure build/test receipts are recorded in [findings](findings.md). No linked equality or stored byte verdict is inferred.
+
+## 2026-11-12 - segment 24 dispatch continuation 11
+
+Recovered the individually committed 24:0431, 24:0f10, 24:0e21 entries using native-derived whole-object views. Complete isolated results, two bounded compiler gaps, actual callee/slot assertions and per-procedure build/test receipts are recorded in [findings](findings.md). No linked equality or stored byte verdict is inferred.
