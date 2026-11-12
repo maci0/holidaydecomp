@@ -1634,3 +1634,29 @@ agreeing, 12-byte raw prefix and no exact occurrence. The $100 frame and
 ret6 match. Full locked build, NE comparison and selection/order/complete
 name-span regression pass. The historical track-name owner blocker is
 resolved. Live media execution and raw linked operands remain unverified.
+
+## 2026-11-13: queue category payload corrected after logical expansion
+
+The follow-up audit found that DataVal.G199E deliberately aliases the
+source-shifted Tbl199E payload at logical $18d0. Expansion makes that
+payload readable, but does not turn it into the native category table at
+$199e: 138 of its 180 bytes differ. Native 9:0a54 reads Word entries at
+$199e and branches on 0..4; the logical table contains only 0..4 and the
+no-action sentinel 255. The prior deferred table-content limitation is
+therefore resolved by correcting this consumer, not by changing that
+shared generator or its other users.
+
+Proc9_0A54 now has a nonallocating packed view over Data1800_0184: 26
+prefix bytes followed by 90 Words, covering $1984..$1a52. The complete
+206-byte span occurs exactly once in the rebuilt DGROUP across its
+constant-piece seams. The regression rejects the old $18d0 payload and
+checks the native $199e offset and complete emitted span. All other direct
+DATAVAL views in the recovered HAUS/OPTION bodies use their logical
+source offsets; no further source-shift exception was found in this lane.
+
+`byte_match.py --target 9:0x0a54 --source .scratch/g08-0a54-logical.pas
+--tag g08-0a54-logical` retains 2215 bytes/661 instructions against native
+2197/667, shape F1 .98, six-byte raw prefix and no exact occurrence. Full
+locked build, NE comparison and queue/category regression pass. The
+previously measured foreign ABI gap remains; no raw operand verdict is
+assigned.

@@ -97,6 +97,16 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
         self.assertEqual(body.count('Ticks := WinProcs.GetTickCount;'), 5)
         self.assertEqual(628 + 3 * 145 + 1, 1064)
+        self.assertIn('Categories: TCategories9 absolute DataVal.Data1800_0184;', body)
+        self.assertIn('case Categories.Kind[A0] of', body)
+        self.assertNotIn('DataVal.G199E', body)
+        original = _image().data_segment().data
+        table = original[0x199E:0x1A52]
+        self.assertEqual(len(table), 90 * 2)
+        self.assertNotEqual(table, original[0x18D0:0x1984])
+        self.assertEqual(0x1984 + 26, 0x199E)
+        self.assertEqual(_rebuilt_data().count(original[0x1984:0x1A52]), 1)
+
 
     def test_house_media_timer_preserves_deadlines_and_video_sound_fields(self) -> None:
         import gen_tree

@@ -480,6 +480,10 @@ type
     Pad: array[0..$273] of Byte; Paths: array[0..2] of string[144]; Tail: Byte;
   end;
   TCoord9 = packed record X, Y: Word; end;
+  TCategories9 = packed record
+    Pad1984: array[0..$19] of Byte;
+    Kind: array[0..89] of Word;
+  end;
   TGetter9 = function(P: Pointer): string;
   TFarWords9 = packed record Offset, Selector: Word; end;
 var
@@ -495,6 +499,7 @@ var
   Coord: LongInt absolute MAP.W5530;
   Prefixes: TPrefixes9 absolute MAP.TileAnchorA;
   Ticks: LongInt absolute MAP.W6676;
+  Categories: TCategories9 absolute DataVal.Data1800_0184;
 begin
   MAP.B667C := 0;
   for I := 0 to 25 do
@@ -531,7 +536,7 @@ begin
   Queue^[MAP.W6638].Text := Getter(@PChar(MAP.G65D6)^);
   Queue^[MAP.W6638].CoordB := Coord;
   Queue^[MAP.W6638].CoordA := A5;
-  case DataVal.G199E[A0] of
+  case Categories.Kind[A0] of
     0:
       if DataVal.Pair005C[0] <> 0 then
       begin
