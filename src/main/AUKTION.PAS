@@ -808,6 +808,24 @@ end;
 { ADDRESS: MAIN 0x00053dd0 }
 procedure Proc5_3DD0;
 begin
+case MAP.W6056 of
+ 6: Proc5_3B7C(1);
+ 7: Proc5_3A68(1);
+ 8: Proc5_3C90(1);
+ 9: Proc5_3D25;
+ 10: Proc5_3D2F;
+ 11: Proc5_3D39;
+ 12: Proc5_3D43;
+ 13: Proc5_3D4D;
+ 14: Proc5_3D57;
+ 15: Proc5_3D61;
+ 16: begin end;
+ 17: Proc5_3D6B;
+ 18: Proc5_3D75;
+ 19: Proc5_3D7F;
+ 20: Proc5_3D89;
+ 21: Proc5_3D93;
+end;
 end;
 
 { ADDRESS: MAIN 0x00053e3a }

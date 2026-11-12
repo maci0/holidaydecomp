@@ -3815,10 +3815,8 @@ end;""",
         ),
         (
             'procedure Proc5_3DD0;',
-            """procedure Proc5_3DD0;
-begin
-end;""",
-            'shape only: 44 instructions, 15 call(s), absolute address means it is not expressible',
+            'procedure Proc5_3DD0;\nbegin\ncase MAP.W6056 of\n 6: Proc5_3B7C(1);\n 7: Proc5_3A68(1);\n 8: Proc5_3C90(1);\n 9: Proc5_3D25;\n 10: Proc5_3D2F;\n 11: Proc5_3D39;\n 12: Proc5_3D43;\n 13: Proc5_3D4D;\n 14: Proc5_3D57;\n 15: Proc5_3D61;\n 16: begin end;\n 17: Proc5_3D6B;\n 18: Proc5_3D75;\n 19: Proc5_3D7F;\n 20: Proc5_3D89;\n 21: Proc5_3D93;\nend;\nend;',
+            'hand-written: native 5:3DD0; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_3E3A(A0, A1: Word);',
