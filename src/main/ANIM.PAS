@@ -657,7 +657,7 @@ var
   I: Word;
 begin
   for I := 0 to $23 do
-    PSlotArr22B(Slots)^[I].B18 := 0;
+    PSlotWArr17(Slots)^[I].B17 := 0;
   PWord6C(@Pad6FCE[0])^ := 0;
   PWord6C(@Pad6FF2[0])^ := 0;
 end;

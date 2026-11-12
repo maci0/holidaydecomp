@@ -1805,3 +1805,20 @@ flags, field offsets and branch bytes remain unmasked. Locked full
 build/NE comparison and 51 recovered-form checks pass before commit.
 No raw verdict or live interaction claimed; the shared movement callee
 is the next independent reconstruction.
+
+## 2026-11-13 - ANIM 17:6C8B reserved-slot reset repair
+
+The existing reset used MAP.TSlot22B.B18: two Words plus twenty padding
+bytes place that field at $18. Native 17:6C8B explicitly writes Byte $17
+for reserved indices0..35. Reuse ANIM's existing forty-byte TSlotW17
+view and its B17 field, preserving stride, Word loop index and both
+counter clears. No other storage/type definition changes and no public
+ABI changes. There are no current source callers; the measured 4:07DC
+movement reconstruction will introduce the actual reset dependency.
+
+Probe `.scratch/6c8b/PROGRAM.DPR`: 47B, 17/17 shapes, 41/47 raw bytes.
+Only three DS displacements differ; the field displacement $17 is checked
+without masking (`6c8b-identity.json`). This is a field-identity repair,
+not a shape-only score improvement. Locked build/NE comparison and 51
+recovered-form checks pass before commit. No raw verdict or live reserved
+sprite reset claimed.

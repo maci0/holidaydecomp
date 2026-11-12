@@ -398,3 +398,7 @@ Recovered WOScrollbildMouseMove's Integer local, native padding, signed scaling 
 ## 2026-11-13 - horizontal scrollbar press
 
 Recovered WOScrollBildMouseDown with its actual bitmaps, eighteen-pixel page steps, repeat tags and typed grab state. Probe: 528B, 182/182 shapes, 444/528 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass. Live interaction and remaining shared movement dependencies remain unverified.
+
+## 2026-11-13 - reserved animation kind reset
+
+Corrected Proc17_6C8B from byte18 to the evidenced kind byte17, reusing the existing forty-byte slot view. Probe: 47B, 17/17 shapes, 41/47 raw bytes, DS displacements only; field offsets remain unmasked. Locked build and 51 recovered-form checks pass. Live reserved-slot behavior remains unverified.
