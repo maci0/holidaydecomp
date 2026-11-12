@@ -2458,10 +2458,8 @@ end;""",
         ),
         (
             'procedure Proc3_3850;',
-            """procedure Proc3_3850;
-begin
-end;""",
-            'shape only: 37 instructions, 5 call(s), absolute address means it is not expressible',
+            'procedure Proc3_3850;\ntype\n  TSongView3 = packed record\n    Prefix: array[0..$1D5] of Byte;\n    Names: array[0..6] of string[12];\n  end;\n  TMusicState3 = packed record\n    Prefix: array[0..15] of Byte;\n    Index: Integer;\n    Position: LongInt;\n  end;\n  TMusicPath3 = packed record\n    Prefix: array[0..$79] of Byte;\n    Root: string[144];\n  end;\nvar\n  Songs: TSongView3 absolute DataVal.Data3000;\n  State: TMusicState3 absolute MAP.Pad1751;\n  Path: TMusicPath3 absolute MAP.Pad4E8C;\nbegin\n  if DataVal.Pair005A[1] = 0 then\n  begin\n    State.Position := 12345;\n    THintergrund(MAP.P6456).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];\n    THintergrund(MAP.P6456).MusikMediaPlayer.Open;\n    THintergrund(MAP.P6456).MusikMediaPlayer.Play;\n    DataVal.Pair005A[1] := 1;\n  end;\nend;',
+            'candidate: complete native3:3850 music start117 bytes; active byte5B, signed index6EFA and saved position6EFC through existing Pad1751; seven13-byte shortstrings at31D6 via non-owning Data3000 view crossing into contiguous Data3200; capacity144 music path inside Pad4E8C; stock media filename/Open/Play, no new owner or raw-match claim',
         ),
         (
             'procedure Proc3_38C5;',

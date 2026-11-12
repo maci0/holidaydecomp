@@ -1,0 +1,89 @@
+"""Verify music filenames and state views against existing logical storage."""
+
+import re
+import shutil
+import tomllib
+import unittest
+from pathlib import Path
+
+import decompile
+from rebrew.compiler.delphi16 import compile_ne
+
+ROOT = Path(__file__).resolve().parent.parent
+ORIGINAL = ROOT / "original/holiday.exe"
+TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"]["timeout"]
+
+
+@unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
+class BaufenMusicTest(unittest.TestCase):
+    def test_complete_start_and_existing_owners(self):
+        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        start = source.index("procedure Proc3_3850;", source.index("\nimplementation\n"))
+        body = source[start:source.index("\nend;", start) + 5]
+        work = ROOT / ".scratch/baufen-music-test"
+        work.mkdir(parents=True, exist_ok=True)
+        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        pieces = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0]
+                  for name in ("Pair005A", "Data3000", "Data3200")]
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces) + "\nimplementation\nend.\n")
+        maps = (ROOT / "src/main/MAP.PAS").read_text()
+        names = ("Pad1751", "Pad4E8C", "P6456")
+        declarations = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
+        background = (ROOT / "src/main/THINTERG.PAS").read_text()
+        start = background.index("  THintergrund = class(TForm)")
+        form = background[start:background.index("\n  private", start)] + "\nend;\n"
+        (work / "THINTERG.PAS").write_text("unit THINTERG;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
+                                           + form + "implementation\nend.\n")
+        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure Proc3_3850;\n"
+                                          "procedure Inspect(var A,B,C,D,E,F);\nimplementation\nuses DataVal,MAP,THINTERG;\n"
+                                          "procedure Inspect(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
+        program = work / "PROBE.DPR"
+        program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
+                           "Inspect(DataVal.Data3000,DataVal.Data3200,DataVal.Pair005A,MAP.Pad1751,MAP.Pad4E8C,MAP.P6456);\n"
+                           "Proc3_3850;end.\n")
+        result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
+        image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
+        segment = image.segments[0]
+        functions = decompile.discover(segment, [])
+        targets = decompile.internal_call_address_targets(image)
+        sites = [site for (seg, site), target in targets.items() if seg == 0
+                 and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1800")]
+        self.assertEqual(len(sites), 1)
+        caller = next(f for f in functions if f.offset <= sites[0] < f.offset + f.size)
+        instructions = list(decompile.engine().disasm(segment.data[caller.offset:sites[0]], caller.offset))
+        addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-6:]
+        self.assertEqual(len(addresses), 6)
+        self.assertEqual(addresses[1] - addresses[0], 512)
+        self.assertLessEqual(122 + 145, 268)
+        native = original.segments[3].data[0x3850:0x38C5]
+        instructions = list(decompile.engine().disasm(native, 0))
+        calls = [i for i in instructions if i.mnemonic == "lcall"]
+        references = [i for i in instructions if i.disp in (0x5B, 0x6EFC, 0x6EFE, 0x6EFA, 0x6456)]
+        path = next(i for i in instructions if i.op_str == "di, 0x4f06")
+        names = next(i for i in instructions if i.op_str == "di, 0x31d6")
+        excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+        excluded |= {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        excluded |= {j for i in (path, names) for j in range(i.address + i.imm_offset, i.address + i.imm_offset + i.imm_size)}
+        self.assertEqual((len(calls), len(excluded)), (5, 40))
+        matches = []
+        for f in functions:
+            if f.size == 117:
+                actual = segment.data[f.offset:f.offset + 117]
+                if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded):
+                    matches.append(f)
+        self.assertEqual(len(matches), 1)
+        actual = segment.data[matches[0].offset:matches[0].offset + 117]
+        expected = {0x5B: addresses[2] + 1, 0x6EFA: addresses[3] + 16,
+                    0x6EFC: addresses[3] + 18, 0x6EFE: addresses[3] + 20, 0x6456: addresses[5]}
+        for i in references:
+            position = i.address + i.disp_offset
+            self.assertEqual(int.from_bytes(actual[position:position + 2], "little"), expected[i.disp])
+        for i, address in ((path, addresses[4] + 122), (names, addresses[0] + 0x1D6)):
+            self.assertEqual(int.from_bytes(actual[i.address + i.imm_offset:i.address + i.imm_offset + i.imm_size], "little"), address)
+        native_targets = decompile.internal_call_address_targets(original)
+        self.assertEqual([native_targets[(3, 0x3850 + i.address)] for i in calls],
+                         [(33, 0x15CD), (33, 0x164C), (33, 0x15E7), (25, 0x1810), (25, 0x1C10)])
+        built_targets = [targets[(0, matches[0].offset + i.address)] for i in calls]
+        self.assertEqual(len(set(built_targets)), 5)
+        self.assertEqual(image.segments[-1].data[addresses[0]:addresses[0] + 1024], original.segments[34].data[0x3000:0x3400])

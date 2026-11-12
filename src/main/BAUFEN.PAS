@@ -838,7 +838,33 @@ end;
 
 { ADDRESS: MAIN 0x00033850 }
 procedure Proc3_3850;
+type
+  TSongView3 = packed record
+    Prefix: array[0..$1D5] of Byte;
+    Names: array[0..6] of string[12];
+  end;
+  TMusicState3 = packed record
+    Prefix: array[0..15] of Byte;
+    Index: Integer;
+    Position: LongInt;
+  end;
+  TMusicPath3 = packed record
+    Prefix: array[0..$79] of Byte;
+    Root: string[144];
+  end;
+var
+  Songs: TSongView3 absolute DataVal.Data3000;
+  State: TMusicState3 absolute MAP.Pad1751;
+  Path: TMusicPath3 absolute MAP.Pad4E8C;
 begin
+  if DataVal.Pair005A[1] = 0 then
+  begin
+    State.Position := 12345;
+    THintergrund(MAP.P6456).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
+    THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+    THintergrund(MAP.P6456).MusikMediaPlayer.Play;
+    DataVal.Pair005A[1] := 1;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000338c5 }

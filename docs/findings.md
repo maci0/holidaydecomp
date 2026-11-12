@@ -2658,3 +2658,26 @@ Full build and native regression (1.123s) pass; prior object regressions
 and independent shape receipts are `.scratch/0357-recovery-prior-test.log`
 and `.scratch/0357-recovery-byte-match.log`. No raw linked equality or
 runtime placement verdict is claimed. This supersedes the 0357 blocker.
+
+## Music start on the logical filename bank, 2026-11-13
+
+**Reproduced:** native `3:0x3850`, 117 bytes, gates on byte 5b, records
+position 12345, installs path plus indexed song name, opens and plays
+the canonical background music player, then sets the active byte.
+The seven string[12] entries at 31d6 are a non-owning view across
+DataVal.Data3000/Data3200, preserving their single initialized owner.
+A compiler probe proves the chunks contiguous and checks all 1024 bytes
+against logical native data. G03 uses chunk aliases; no separate song
+owner is introduced. The capacity-144 path fits at Pad4E8C +122 and
+signed index/LongInt position reuse the proved Pad1751 +16/+18 slots.
+
+All 77 bytes outside forty call/data bytes agree, including the 100h
+implicit string frame and MediaPlayer field offsets. Every native call
+identity is checked (three string operations, Open and Play); every data
+operand is tied to independent declaration addresses. Full build and
+regression (1.403s) pass. Independent shape and prior build-menu receipts:
+`.scratch/3850-recovery-byte-match.log`,
+`.scratch/3850-recovery-prior-test.log`. Other receipts:
+`.scratch/3850-recovery-build.log`, `.scratch/3850-recovery-test.log`.
+This supersedes the 3850 filename-owner blocker. Raw linked identity
+and real audio playback remain unverified.
