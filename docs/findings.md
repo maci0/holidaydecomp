@@ -1848,3 +1848,37 @@ native. The only size difference is the one-byte-shorter return-view call.
 Full build and35 focused tests pass (`.scratch/2373-build.txt`,
 `.scratch/2373-tests.txt`). Neither raw equality nor gameplay verification
 is claimed.
+
+## G05 complete finance setup (2026-11-13)
+
+GELD14:2E6C now allocates3B0 item bytes,1900/100 label bytes and3C28 history
+bytes; initializes all four history blocks; loads15 bitmap objects/files in
+native order; constructs the menu button, slider and three captions; then
+sets native geometry and display order. The minimum receiver view is7AF
+bytes, matching the final697+118 embedded slider extent. The native Word-pair
+argument is a single Self pointer; the owned GFX initializer caller now uses
+that pointer declaration, retaining the same four-byte physical argument.
+The initial account values preserve0191 minus057A with native wrapping.
+
+Native VMTs324A/326E/1492 have exact36/32/28-byte extents and object sizes
+116/118/10F. Expanded logical data and selector-fixup chains identify every
+slot. Their current compiler literals use the corresponding existing named
+GELD, SEG24 and DATEN exports, rather than copied native pointer words.
+The slider's final slot is DATEN1715. Complete SEG24:02A2/0559 bytes prove
+String copying, VMT header argument, receiver and RETF16/1E. Existing Word
+exports remain unchanged; constructor caller views preserve their full
+14/15/11-word protocols. The final empty caption retains length zero in a
+DS literal, where the native literal lives in CS; this placement gap remains.
+
+Native2662 bytes/927 instructions versus candidate2710/922, shape F1 0.95,
+17-byte prefix and no exact occurrence (`.scratch/2e6cb-measure.txt`).
+`.scratch/check-finance-setup.py` independently verifies all62 constructor
+argument words,18 VMT pointer relocations,15 bitmap class identities and15
+complete filenames. Outside these adaptations and the two return-view calls,
+2007 actual native bytes agree, including history loops, frame106 and RETF4.
+A redundant unchanged-Self reload before the final button draw is separately
+verified and excluded; substituted comparison bytes never count as agreement.
+The retained48-byte gap comes from current Word constructor contracts,
+return-call views and that reload. Full build and35 focused tests pass
+(`.scratch/2e6c-build3.txt`, `.scratch/2e6c-tests.txt`). No raw-link equality or
+end-to-end resource/gameplay validation is claimed.

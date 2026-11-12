@@ -5544,7 +5544,7 @@ begin
   HIGHSCOR.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);
   KOMPASS.Proc7_1F69(PPair6(@MAP.P65FC)^.Hi, PPair6(@MAP.P65FC)^.Lo);
   HIGHSCOR.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
-  GELD.Proc14_2E6C(PPair6(@MAP.G6F04)^.Hi, PPair6(@MAP.G6F04)^.Lo);
+  GELD.Proc14_2E6C(PPtr6(@MAP.G6F04)^);
   HIGHSCOR.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);
   DATEN.Proc2_3AB4;
   HIGHSCOR.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);
@@ -11959,11 +11959,180 @@ end;""",
             'hand-written: native finance text and coordinate file loading, unchecked I/O and signed byte loop indices; full measurement in docs/findings.md',
         ),
         (
-            'procedure Proc14_2E6C(A0, A1: Word);',
-            """procedure Proc14_2E6C;
+            'procedure Proc14_2E6C(P: Pointer);',
+            """procedure Proc14_2E6C(P: Pointer);
+type
+  TSetup14 = packed record
+    Pad: array[0..$17B] of Byte;
+    Heading, Image, Menu: TImage;
+    Mode: Byte; Labels, ShortLabels: Pointer;
+    Accounts: array[82..110] of LongInt;
+    Pressed: Byte; Drag: array[0..7] of Byte; DragFlag: Byte;
+    Bitmaps: array[0..14] of Graphics.TBitmap;
+    Histories: PFinanceHistories14;
+    Button: array[0..$115] of Byte;
+    Caption1, Caption2, Caption3: array[0..$10E] of Byte;
+    Items: PTItems0DEA; Pad696: Byte; Slider: array[0..$117] of Byte;
+  end;
+  PSetup14 = ^TSetup14;
+  TLabelBank14 = array[0..23] of String; PLabelBank14 = ^TLabelBank14;
+  TMenuLabels14 = array[28..52] of String; PMenuLabels14 = ^TMenuLabels14;
+  PString14 = ^String;
+  TVMT5Setup14 = packed record
+    Size: Word; NegSize: Integer; Reserved: LongInt;
+    Slot1, Slot2, Slot3, Slot4, Slot5: Pointer;
+  end;
+  TVMT6Setup14 = packed record Base: TVMT5Setup14; Slot6: Pointer; end;
+  TVMT7Setup14 = packed record Base: TVMT6Setup14; Slot7: Pointer; end;
+  TGetSetup14 = function(N: Word): LongInt;
+  TGetBitsSetup14 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TGetSetup14); end;
+const
+  SetupSize14 = 1 div Ord(SizeOf(TSetup14) = $7AF);
+  VMT5Size14 = 1 div Ord(SizeOf(TVMT5Setup14) = 28);
+  VMT6Size14 = 1 div Ord(SizeOf(TVMT6Setup14) = 32);
+  VMT7Size14 = 1 div Ord(SizeOf(TVMT7Setup14) = 36);
+  EmptyCaption14: Byte = 0;
+  { shortcut: native VMT headers with current named methods until shared old-object types integrate. }
+  CaptionVMT14: TVMT5Setup14 = (
+    Size: $10F; NegSize: -$10F; Reserved: 0;
+    Slot1: @SEG24.Proc24_00B3; Slot2: @SEG24.Proc24_00BA;
+    Slot3: @SEG24.Proc24_00E4; Slot4: @DATEN.Proc2_152D; Slot5: @SEG24.Proc24_011D);
+  SliderVMT14: TVMT6Setup14 = (Base: (
+    Size: $118; NegSize: -$118; Reserved: 0;
+    Slot1: @Proc14_01FC; Slot2: @SEG24.Proc24_00BA;
+    Slot3: @SEG24.Proc24_00E4; Slot4: @DATEN.Proc2_16B5; Slot5: @SEG24.Proc24_011D);
+    Slot6: @DATEN.Proc2_1715);
+  ButtonVMT14: TVMT7Setup14 = (Base: (Base: (
+    Size: $116; NegSize: -$116; Reserved: 0;
+    Slot1: @Proc14_01E8; Slot2: @SEG24.Proc24_00BA;
+    Slot3: @SEG24.Proc24_00E4; Slot4: @DATEN.Proc2_1432; Slot5: @SEG24.Proc24_011D);
+    Slot6: @DATEN.Proc2_14C1); Slot7: @DATEN.Proc2_14F7);
+  { shortcut: typed return view until the owner exports the native function. }
+  GetLoan14: TGetBitsSetup14 = (Address: @SEG15.Proc15_057A);
+var N, Mode: ShortInt; I, J: Integer;
 begin
+  PSetup14(P)^.Mode := 0;
+  GetMem(PSetup14(P)^.Items, $3B0);
+  GetMem(PSetup14(P)^.Labels, $1900);
+  GetMem(PSetup14(P)^.ShortLabels, $100);
+  GetMem(PSetup14(P)^.Histories, $3C28);
+  for Mode := 2 to 5 do
+    case Mode of
+      2, 3:
+      begin
+        PSetup14(P)^.Histories^[Mode].MinValue := -1;
+        PSetup14(P)^.Histories^[Mode].MaxValue := 1;
+        PSetup14(P)^.Histories^[Mode].Count := 1;
+        PSetup14(P)^.Histories^[Mode].First := 0;
+        for J := 1 to 8 do
+          for I := 0 to 119 do
+            PSetup14(P)^.Histories^[Mode].Rows[I, J] := 0;
+      end;
+      4:
+      begin
+        PSetup14(P)^.Histories^[Mode].MinValue := 0;
+        PSetup14(P)^.Histories^[Mode].MaxValue := 2;
+        PSetup14(P)^.Histories^[Mode].Count := 1;
+        PSetup14(P)^.Histories^[Mode].First := 0;
+        for J := 1 to 8 do
+          for I := 0 to 119 do
+            PSetup14(P)^.Histories^[Mode].Rows[I, J] := 0;
+      end;
+      5:
+      begin
+        PSetup14(P)^.Histories^[Mode].MinValue := 1;
+        PSetup14(P)^.Histories^[Mode].MaxValue := 100;
+        PSetup14(P)^.Histories^[Mode].Count := 1;
+        PSetup14(P)^.Histories^[Mode].First := 0;
+        for J := 1 to 8 do
+          for I := 0 to 119 do
+            PSetup14(P)^.Histories^[Mode].Rows[I, J] := 50;
+      end;
+    end;
+  Proc14_2BFA(PRec0DEA(P)^);
+  for N := 82 to 107 do PSetup14(P)^.Accounts[N] := 0;
+  PSetup14(P)^.Accounts[108] := SEG15.Proc15_0191(1);
+  PSetup14(P)^.Accounts[109] := -GetLoan14.Invoke(1);
+  PSetup14(P)^.Accounts[110] := SEG15.Proc15_0191(1) - GetLoan14.Invoke(1);
+  PSetup14(P)^.Bitmaps[0] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[1] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[2] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[3] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[4] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[5] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[7] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[8] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[9] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[10] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[6] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[0].LoadFromFile(PString14(@MAP.G4F98)^ + 'spieler.bmp');
+  PSetup14(P)^.Bitmaps[1].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldfin.bmp');
+  PSetup14(P)^.Bitmaps[2].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldbil.bmp');
+  PSetup14(P)^.Bitmaps[3].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldstat.bmp');
+  PSetup14(P)^.Bitmaps[4].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldmenu.BMP');
+  PSetup14(P)^.Bitmaps[5].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldueb.BMP');
+  PSetup14(P)^.Bitmaps[7].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldb1pr.BMP');
+  PSetup14(P)^.Bitmaps[8].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldb7pr.BMP');
+  PSetup14(P)^.Bitmaps[9].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldb3pr.BMP');
+  PSetup14(P)^.Bitmaps[10].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldb2pr.BMP');
+  PSetup14(P)^.Bitmaps[6].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldmepr.BMP');
+  PSetup14(P)^.Bitmaps[13] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[14] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[13].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldb5.BMP');
+  PSetup14(P)^.Bitmaps[14].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldb5pr.BMP');
+  SEG24.Proc24_083B(
+    Seg(PSetup14(P)^.Bitmaps[13]), Ofs(PSetup14(P)^.Bitmaps[13]),
+    Seg(PSetup14(P)^.Bitmaps[14]), Ofs(PSetup14(P)^.Bitmaps[14]),
+    Seg(PLabelBank14(GFX.PPtr6(@MAP.Pad734E)^)^[21]),
+    Ofs(PLabelBank14(GFX.PPtr6(@MAP.Pad734E)^)^[21]),
+    9, 8, 5, $70, $20, Ofs(ButtonVMT14),
+    Seg(PSetup14(P)^.Button), Ofs(PSetup14(P)^.Button));
+  PSetup14(P)^.Bitmaps[11] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[12] := Graphics.TBitmap.Create;
+  PSetup14(P)^.Bitmaps[11].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldch.BMP');
+  PSetup14(P)^.Bitmaps[12].LoadFromFile(PString14(@MAP.G4F98)^ + 'geldchpr.BMP');
+  SEG24.Proc24_0559(
+    Seg(PSetup14(P)^.Bitmaps[11]), Ofs(PSetup14(P)^.Bitmaps[11]),
+    Seg(PSetup14(P)^.Bitmaps[12]), Ofs(PSetup14(P)^.Bitmaps[12]),
+    Seg(PMenuLabels14(PSetup14(P)^.Labels)^[31]),
+    Ofs(PMenuLabels14(PSetup14(P)^.Labels)^[31]),
+    0, 9, $F2, $7C, $82, $12, Ofs(SliderVMT14),
+    Seg(PSetup14(P)^.Slider), Ofs(PSetup14(P)^.Slider));
+  SEG24.Proc24_02A2(
+    Seg(PLabelBank14(GFX.PPtr6(@MAP.Pad734E)^)^[22]), Ofs(PLabelBank14(GFX.PPtr6(@MAP.Pad734E)^)^[22]),
+    0, 9, 10, 124, 200, $12, Ofs(CaptionVMT14),
+    Seg(PSetup14(P)^.Caption1), Ofs(PSetup14(P)^.Caption1));
+  SEG24.Proc24_02A2(
+    Seg(PLabelBank14(GFX.PPtr6(@MAP.Pad734E)^)^[23]), Ofs(PLabelBank14(GFX.PPtr6(@MAP.Pad734E)^)^[23]),
+    0, 9, 20, 145, 190, $12, Ofs(CaptionVMT14),
+    Seg(PSetup14(P)^.Caption2), Ofs(PSetup14(P)^.Caption2));
+  SEG24.Proc24_02A2(
+    Seg(EmptyCaption14), Ofs(EmptyCaption14),
+    2, 9, 266, 145, 104, $12, Ofs(CaptionVMT14),
+    Seg(PSetup14(P)^.Caption3), Ofs(PSetup14(P)^.Caption3));
+  TForm(P).Height := PSetup14(P)^.Items^[0].W4 + 1;
+  TForm(P).Top := 0;
+  TForm(P).Left := Integer(MAP.W54FC) - Integer(PSetup14(P)^.Items^[0].W4);
+  PSetup14(P)^.Heading.Height := PSetup14(P)^.Items^[4].W4 + 1;
+  PSetup14(P)^.Heading.Width := PSetup14(P)^.Items^[4].W6 + 1;
+  PSetup14(P)^.Heading.Left := PSetup14(P)^.Items^[1].W0;
+  PSetup14(P)^.Heading.Top := PSetup14(P)^.Items^[1].W2;
+  PSetup14(P)^.Image.Height := PSetup14(P)^.Items^[17].W4 + 1;
+  PSetup14(P)^.Image.Width := PSetup14(P)^.Items^[17].W6 + 1;
+  PSetup14(P)^.Image.Left := PSetup14(P)^.Items^[2].W0;
+  PSetup14(P)^.Image.Top := PSetup14(P)^.Items^[2].W2;
+  PSetup14(P)^.Menu.Height := PSetup14(P)^.Items^[8].W4 + 1;
+  PSetup14(P)^.Menu.Width := PSetup14(P)^.Items^[8].W6 + 1;
+  PSetup14(P)^.Menu.Left := PSetup14(P)^.Items^[3].W0;
+  PSetup14(P)^.Menu.Top := PSetup14(P)^.Items^[3].W2;
+  Proc14_1F3F(PRec300(P)^);
+  Proc14_1EEB(PRec300(P)^);
+  OPTION.PDispatch(@PSetup14(P)^.Button)^.Slot2(PSetup14(P)^.Menu);
+  Proc14_1F79(PRec0DEA(P)^);
+  TForm(P).Width := 0;
+  TForm(P).Show;
 end;""",
-            'shape only: 927 instructions, 95 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: complete finance form allocation, four history initializers, fifteen bitmap resources, three proven VMTs and native control geometry; current-ABI constructor gaps in docs/findings.md',
         ),
         (
             'procedure Proc14_38D2(var P: TRec38D2);',
