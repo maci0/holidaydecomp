@@ -262,3 +262,11 @@ cleanup and parameter cells. Probes expose the existing foreign Word-ABI
 forwarding gaps (409/405 and 454/452 bytes) rather than claiming equality.
 Both project builds and file-header/order regressions pass. See
 [findings](findings.md) for serializer and second-view limitations.
+
+### 2026-11-12: television keyboard and nested media stop
+
+Recovered the wired 9:26f6 callback and moved its existing 9:26b7 helper
+into the correct nested scope. Native BP links, near cleanup and all key
+branches are retained. The helper matches 19/19 probe instructions; the
+callback retains a measured foreign-ABI forwarding gap. Reviewed metadata
+rebinding and Rizin second-view limitations are in [findings](findings.md).

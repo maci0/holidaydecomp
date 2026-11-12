@@ -6864,7 +6864,7 @@ end;""",
         ),
         (
             'procedure Proc9_087F(A0: Word);',
-            """procedure Proc9_087F;
+            """procedure Proc9_087F(A0: Word);
 begin
 end;""",
             'shape only: 161 instructions, 22 call(s), absolute address means it is not expressible, pops 1 word(s), near',
@@ -7202,26 +7202,8 @@ begin
 end;""",
             'shape only: 4 instructions, 0 call(s), pops 4 word(s)',
         ),
-        (
-            'procedure Proc9_26B7(A0: Word);',
-            """procedure Proc9_26B7(A0: Word);
-var
-  TV: TFernseher absolute MAP.G6628;
-begin
-  if MAP.B662C = 1 then
-  begin
-    Proc9_034F;
-    if MAP.B662D = 1 then
-    begin
-      TV.MediaPlayer2.Close;
-      Proc20_254F;
-      Proc20_2453(MAP.P6334);
-      MAP.B662D := 0;
-    end;
-  end;
-end;""",
-            'shape only: 19 instructions, 4 call(s), absolute address means it is not expressible, pops 1 word(s), near',
-        ),
+
+
         (
             'procedure Proc9_26F6(A0, A1, A2, A3, A4, A5, A6: Word);',
             """procedure Proc9_26F6;
@@ -20795,6 +20777,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("TFernseher", "FormKeyDown"): 'type\n  TQueueEntry9 = packed record\n    Pad: array[0..$113] of Byte;\n    AX, AY, BX, BY: Word;\n  end;\n  TQueue9 = array[0..25] of TQueueEntry9;\n  PQueue9 = ^TQueue9;\n  TWords6670 = packed record Pad: Word; Value: LongInt; end;\n  TFarWordsKey9 = packed record Offset, Selector: Word; end;\n  PMainKey9 = ^TMainKey9;\n  TMainKey9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;\nvar\n  Queue: PQueue9 absolute MAP.G663A;\n  Words: TWords6670 absolute MAP.Pad6670;\n  MainParts: TFarWordsKey9 absolute MAP.P6532;\n{$F-}\nprocedure StopTV;\nvar\n  TV: TFernseher absolute MAP.G6628;\nbegin\n  if MAP.B662C = 1 then\n  begin\n    Proc9_034F;\n    if MAP.B662D = 1 then\n    begin\n      TV.MediaPlayer2.Close;\n      Proc20_254F;\n      Proc20_2453(MAP.P6334);\n      MAP.B662D := 0;\n    end;\n  end;\nend;\n{$F+}\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TFernseher", "tvleiimageMouseMove"): 'type\n  TDrag9 = packed record\n    Pad: array[0..$18F] of Byte;\n    Dragging: Byte;\n    Anchor, Cursor: TPoint;\n  end;\n  PDrag9 = ^TDrag9;\n',
     ("TGeldmenuform", "MenuImageMouseMove"):
@@ -20859,6 +20842,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TFernseher", "tvleiimageMouseDown"): '  PChar(Self)[$190] := #0;\n  if (X >= $10) and (X <= Integer(PWord9(PChar(Self) + $22)^)) and (Y >= 0) and (Y < $10) then begin\n    PChar(Self)[$190] := #1;\n    WinProcs.GetCursorPos(PPoint9(PChar(Self) + $191)^);\n    PWord9(PChar(Self) + $191)^ := PWord9(PChar(Self) + $191)^ - PWord9(PChar(Self) + $1E)^;\n    PWord9(PChar(Self) + $193)^ := PWord9(PChar(Self) + $193)^ - PWord9(PChar(Self) + $20)^;\n    if PChar(Self)[$19B] = #0 then begin\n      PWord9(PChar(Self) + $199)^ := PWord9(PChar(Self) + $24)^;\n      Height := 16;\n    end;\n    if ssDouble in Shift then PChar(Self)[$19B] := #1 else PChar(Self)[$19B] := #0;\n  end\n  else\n    Proc9_1939(X, Y);',
     ("TFernseher", "tvleiimageMouseUp"): "  if PChar(Self)[$190] <> #0 then begin\n    if PChar(Self)[$19B] = #0 then\n      Height := Integer(PWord9(PChar(Self) + $199)^);\n  end\n  else\n    Proc9_1A4B(X, Y);",
     ("TFernseher", "FormShow"): "",
+    ("TFernseher", "FormKeyDown"): '  if (Shift = []) or (Shift = [ssShift]) then\n  begin\n    case Key of\n      $1B, $20:\n        begin\n          StopTV;\n          Proc9_077A;\n        end;\n      $25:\n        begin\n          StopTV;\n          if Integer(MAP.W6638) > 0 then\n            Dec(MAP.W6638)\n          else\n            MAP.W6638 := 0;\n          Words.Value := 3;\n          Proc9_087F(MAP.W6638);\n          SOUND.Proc20_30B6(9);\n        end;\n      $27:\n        begin\n          StopTV;\n          if Integer(MAP.W6638) < Integer(MAP.W6664) then\n            Inc(MAP.W6638)\n          else\n            MAP.W6638 := MAP.W6664;\n          Words.Value := 3;\n          Proc9_087F(MAP.W6638);\n          SOUND.Proc20_30B6(9);\n        end;\n      $D:\n        begin\n          StopTV;\n          if MAP.B662E = 1 then\n          begin\n            MAP.B662E := 0;\n            Proc9_087F(MAP.W6638);\n            DATWIN.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,\n              MainParts.Selector, MainParts.Offset);\n            PMainKey9(MAP.P6532)^.Image.Refresh;\n            SOUND.Proc20_30B6(9);\n          end\n          else\n          begin\n            MAP.B662E := 1;\n            Proc9_087F(MAP.W6638);\n            DATWIN.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,\n              MainParts.Selector, MainParts.Offset);\n            PMainKey9(MAP.P6532)^.Image.Refresh;\n            SOUND.Proc20_30B6(9);\n          end;\n        end;\n    end;\n  end\n  else if Shift = [ssAlt] then\n    if Key = $73 then\n    begin\n      Key := $FF;\n      Proc9_077A;\n    end;',
     ("TStartform", "SprachButtonClick"): "",
     ("TStartform", "FormKeyDown"): """begin
   if (Shift = [ssAlt]) and (Key = $73) then begin

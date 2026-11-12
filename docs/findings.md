@@ -1209,3 +1209,40 @@ $100 was accepted as a format, but the configured Ghidra installation lacks
 its application properties and native decompiler. No provider session
 opened, no tool configuration was changed and no decompiler output was
 used as evidence. Native project decoding remains authoritative.
+
+## 2026-11-12: television keyboard at 9:26f6
+
+Recovered Escape/Space close, left/right bounded selection, Enter coordinate
+toggle and Alt-F4 with Key := $ff. Only the empty shift set or [ssShift]
+enter the main key dispatch; exactly [ssAlt] enables F4. Record coordinates
+remain at $114/$116 and $118/$11a in the $11c-stride, 26-entry queue.
+All media-stop calls precede their action, and sound ordinal 9 is retained.
+The complete DATWIN 4:0787 body (85 bytes, RETF 8) confirms coordinate words
+and the four-byte main receiver.
+
+The four native calls to 9:26b7 each push BP, establishing a nested static
+link rather than an arbitrary Word argument. Moved that existing body into
+the callback as near StopTV, with explicit F-/F+ directives. Its complete
+63-byte/19-instruction probe matches all instruction shapes and RET 2, with
+a five-byte raw prefix; it never reads the link. Rebound the helper through
+the locked, digest-checked source-binding API and taught metadata generation
+its nested source name. The previous free Word-formal stand-in is removed.
+The private renderer's definition now includes its already-declared Word
+parameter; its body is still a scaffold.
+
+The callback probe emits 377 bytes/112 instructions versus native 373/114:
+71 positional agreements, shape F1 .96, 16-byte raw prefix and no exact
+occurrence. DATWIN's existing four-Word declaration forces two memory-pair
+receiver forwards in place of LES/push ES/push DI, adding four bytes and
+removing two instructions. The project build and key/static-link/conditional
+stop regressions passed. The native row retains its historical source claim
+and earns no byte verdict. Rendering and the foreign main callback remain
+dependencies; no live keyboard or window behavior was exercised.
+
+Rizin's installed rz-ghidra plugin provides a usable second control-flow
+view despite REA's unavailable provider. The scratch input is native segment
+9 starting at $100, mapped at $100 using `rizin -n -a x86 -b 16 -m 0x100`.
+`af @ 0x3c5; pdgo @ 0x3c5` selects x86:LE:16:Real Mode. This keeps CS offsets
+aligned; DS data and far-selector chains are not mapped, and the decompiler
+warns that argument storage is inaccurate. Those guesses are not operand
+evidence. Native project bytes/fixups continue to determine all call identities.

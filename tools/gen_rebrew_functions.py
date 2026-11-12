@@ -67,6 +67,8 @@ def rows() -> list[dict]:
             if module == "MAIN" and "." in name and stored.get("file"):
                 state = "candidate" if stored.get("note") == "Source body: candidate; not a byte-match verdict." else "empty stub"
                 bindings[va] = (stored["file"], name, state)
+    if "procedure StopTV;" in gen_tree._RECOVERED_METHOD_LOCALS.get(("TFernseher", "FormKeyDown"), ""):
+        bindings[0x926B7] = ("src/main/HAUS.PAS", "StopTV", "candidate")
     result = []
     for native in inventory:
         va = int(native["va"])

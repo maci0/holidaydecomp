@@ -5879,22 +5879,40 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x000926b7"]
 size = 63
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:34:49+00:00"
+kind = "FUNCTION"
+name = "StopTV"
+symbol = "StopTV"
+file = "src/main/HAUS.PAS"
+
+[["MAIN.0x000926b7".binding_history]]
+action = "rebind"
+reason = "Four native TFernseher.FormKeyDown calls push BP as the static link. The complete near callee returns that link with RET 2 and never reads it. Its reviewed generator body is the nested StopTV declaration; replace the top-level Word-parameter stand-in."
+changed_at = "2026-11-12T15:34:49.896787+00:00"
+counterpart_va = 0
+
+["MAIN.0x000926b7".binding_history.previous]
+size = 63
 kind = "FUNCTION"
 name = "Proc9_26B7"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_26B7"
-updated_by = "intake"
-updated_at = "2026-11-12T12:39:49+00:00"
 
+["MAIN.0x000926b7".binding_history.replacement]
+kind = "FUNCTION"
+name = "StopTV"
+symbol = "StopTV"
+file = "src/main/HAUS.PAS"
 ["MAIN.0x000926f6"]
 size = 373
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFernseher.FormKeyDown"
 file = "src/main/HAUS.PAS"
 symbol = "TFernseher.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:40:01+00:00"
 
 ["MAIN.0x0009286b"]
 size = 18

@@ -13,6 +13,26 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_keyboard_keeps_static_links_and_alt_f4_key_value(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        instructions = decompile.procedure_body(image.segments[9], functions[0x26f6])
+        links = [instructions[n - 1].mnemonic + ' ' + instructions[n - 1].op_str
+                 for n, ins in enumerate(instructions) if ins.mnemonic == 'call' and ins.op_str == '0x26b7']
+        self.assertEqual(links, ['push bp'] * 4)
+        self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0xe'))
+        locals_ = gen_tree._RECOVERED_METHOD_LOCALS[('TFernseher', 'FormKeyDown')]
+        body = gen_tree._RECOVERED_METHOD_BODIES[('TFernseher', 'FormKeyDown')]
+        self.assertIn('{$F-}\nprocedure StopTV;', locals_)
+        self.assertEqual(body.count('StopTV;'), 4)
+        self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
+        self.assertIn('else if Shift = [ssAlt] then', body)
+        self.assertIn('Key := $FF;', body)
+        self.assertIn('Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY', body)
+        self.assertIn('Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY', body)
+
     def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2BAE('))
@@ -334,8 +354,7 @@ class NativeRecoveryTest(unittest.TestCase):
         functions = {f.offset: f for f in decompile.discover(image.segments[9])}
         instructions = decompile.procedure_body(image.segments[9], functions[0x26b7])
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('ret', '2'))
-        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
-                    if decl.startswith('procedure Proc9_26B7('))
+        body = gen_tree._RECOVERED_METHOD_LOCALS[('TFernseher', 'FormKeyDown')]
         self.assertIn('if MAP.B662C = 1 then\n  begin\n    Proc9_034F;\n    if MAP.B662D = 1 then', body)
         self.assertIn('TV.MediaPlayer2.Close;', body)
         self.assertIn('MAP.B662D := 0;', body)

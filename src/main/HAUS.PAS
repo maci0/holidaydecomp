@@ -301,7 +301,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0009087f }
-procedure Proc9_087F;
+procedure Proc9_087F(A0: Word);
 begin
 end;
 {$F+}
@@ -595,26 +595,6 @@ end;
 procedure Proc9_26B0;
 begin
 end;
-
-{$F-}
-{ ADDRESS: MAIN 0x000926b7 }
-procedure Proc9_26B7(A0: Word);
-var
-  TV: TFernseher absolute MAP.G6628;
-begin
-  if MAP.B662C = 1 then
-  begin
-    Proc9_034F;
-    if MAP.B662D = 1 then
-    begin
-      TV.MediaPlayer2.Close;
-      Proc20_254F;
-      Proc20_2453(MAP.P6334);
-      MAP.B662D := 0;
-    end;
-  end;
-end;
-{$F+}
 
 procedure Proc9_26F6;
 begin
@@ -1193,7 +1173,101 @@ end;
 
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+type
+  TQueueEntry9 = packed record
+    Pad: array[0..$113] of Byte;
+    AX, AY, BX, BY: Word;
+  end;
+  TQueue9 = array[0..25] of TQueueEntry9;
+  PQueue9 = ^TQueue9;
+  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  TFarWordsKey9 = packed record Offset, Selector: Word; end;
+  PMainKey9 = ^TMainKey9;
+  TMainKey9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
+var
+  Queue: PQueue9 absolute MAP.G663A;
+  Words: TWords6670 absolute MAP.Pad6670;
+  MainParts: TFarWordsKey9 absolute MAP.P6532;
+{$F-}
+{ ADDRESS: MAIN 0x000926b7 }
+procedure StopTV;
+var
+  TV: TFernseher absolute MAP.G6628;
 begin
+  if MAP.B662C = 1 then
+  begin
+    Proc9_034F;
+    if MAP.B662D = 1 then
+    begin
+      TV.MediaPlayer2.Close;
+      Proc20_254F;
+      Proc20_2453(MAP.P6334);
+      MAP.B662D := 0;
+    end;
+  end;
+end;
+{$F+}
+begin
+  if (Shift = []) or (Shift = [ssShift]) then
+  begin
+    case Key of
+      $1B, $20:
+        begin
+          StopTV;
+          Proc9_077A;
+        end;
+      $25:
+        begin
+          StopTV;
+          if Integer(MAP.W6638) > 0 then
+            Dec(MAP.W6638)
+          else
+            MAP.W6638 := 0;
+          Words.Value := 3;
+          Proc9_087F(MAP.W6638);
+          SOUND.Proc20_30B6(9);
+        end;
+      $27:
+        begin
+          StopTV;
+          if Integer(MAP.W6638) < Integer(MAP.W6664) then
+            Inc(MAP.W6638)
+          else
+            MAP.W6638 := MAP.W6664;
+          Words.Value := 3;
+          Proc9_087F(MAP.W6638);
+          SOUND.Proc20_30B6(9);
+        end;
+      $D:
+        begin
+          StopTV;
+          if MAP.B662E = 1 then
+          begin
+            MAP.B662E := 0;
+            Proc9_087F(MAP.W6638);
+            DATWIN.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
+              MainParts.Selector, MainParts.Offset);
+            PMainKey9(MAP.P6532)^.Image.Refresh;
+            SOUND.Proc20_30B6(9);
+          end
+          else
+          begin
+            MAP.B662E := 1;
+            Proc9_087F(MAP.W6638);
+            DATWIN.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
+              MainParts.Selector, MainParts.Offset);
+            PMainKey9(MAP.P6532)^.Image.Refresh;
+            SOUND.Proc20_30B6(9);
+          end;
+        end;
+    end;
+  end
+  else if Shift = [ssAlt] then
+    if Key = $73 then
+    begin
+      Key := $FF;
+      Proc9_077A;
+    end;
 end;
 
 { ADDRESS: MAIN 0x0009286b }
