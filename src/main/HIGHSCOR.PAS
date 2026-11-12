@@ -61,6 +61,7 @@ type
     Next: PNode8;
   end;
   PHead8 = ^PNode8;
+  PString8 = ^string;
   TObj8 = object
     Pad23: array[1..36] of Byte;
     W24: Word;
@@ -418,7 +419,21 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000810e5 }
 procedure Proc8_10E5;
+var Info: TSearchRec; Count: Integer;
 begin
+  Proc8_0FBD;
+  Count := 0;
+  if FindFirst(PString8(@MAP.TileAnchorA[$2C])^ + '*.map', $3F, Info) = 0 then begin
+    Delete(Info.Name, Length(Info.Name) - 3, 4);
+    Proc8_0FFF(Info.Name);
+    Count := 1;
+    while FindNext(Info) = 0 do begin
+      Delete(Info.Name, Length(Info.Name) - 3, 4);
+      Proc8_0FFF(Info.Name);
+      Inc(Count);
+    end;
+  end;
+  PWord8(@MAP.Pad6600[14])^ := Count;
 end;
 {$F+}
 
