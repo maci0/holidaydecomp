@@ -378,6 +378,18 @@ end;
 { ADDRESS: MAIN 0x000a2d4c }
 procedure Proc10_2D4C;
 begin
+  GetMem(G66C2, 792);
+  GetMem(G66C6, 576);
+  GetMem(G667E, 76);
+  GetMem(G6682, 160);
+  GetMem(G6686, 180);
+  GetMem(G668A, 16);
+  GetMem(G668E, 16);
+  GetMem(G6692, 320);
+  GetMem(G6696, 432);
+  GetMem(G669A, 320);
+  GetMem(G669E, 432);
+  Proc10_271B;
 end;
 
 { ADDRESS: MAIN 0x000a2df8 }

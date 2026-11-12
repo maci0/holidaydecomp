@@ -8337,8 +8337,20 @@ end;""",
             'procedure Proc10_2D4C;',
             """procedure Proc10_2D4C;
 begin
+  GetMem(G66C2, 792);
+  GetMem(G66C6, 576);
+  GetMem(G667E, 76);
+  GetMem(G6682, 160);
+  GetMem(G6686, 180);
+  GetMem(G668A, 16);
+  GetMem(G668E, 16);
+  GetMem(G6692, 320);
+  GetMem(G6696, 432);
+  GetMem(G669A, 320);
+  GetMem(G669E, 432);
+  Proc10_271B;
 end;""",
-            'shape only: 49 instructions, 12 call(s), absolute address means it is not expressible',
+            'native 10:2d4c: allocate eleven canonical MAP pointer roots at native extents then initialize271b; System0182/019c allocation/free contracts reviewed; complete172-byte native-derived probe agrees outside22 DS operands and12 direct far calls; all22 cells at eleven roots checked relativeG667e, allocation extents/call order and generated far exposure literal',
         ),
         (
             'procedure Proc10_2DF8;',

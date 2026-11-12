@@ -1126,3 +1126,18 @@ actual NE fixup/provider. The existing-entry fixture pops six bytes.
 Both probe contexts and generated-interface checks pass. Whole-program
 build succeeds; NE comparison still differs. No raw byte match or managed
 verdict is claimed.
+
+## 2026-11-13: rendering table allocation at 10:2D4C
+
+Recovered eleven GetMem calls into canonical MAP pointer roots, with
+native sizes 792, 576, 76, 160, 180, 16, 16, 320, 432, 320 and 432,
+followed by the existing 271B text loader. System 0182 returns the
+allocated pointer in DX:AX; the compiler's GetMem intrinsic emits that
+contract. The loader's complete 1,585-byte body confirms no parameters
+and the table extents subsequently indexed through these roots.
+
+The complete 172-byte retained probe agrees outside its 22 DS operands
+and twelve direct far-call operands. Every root's low/high word is
+checked relative to G667E; sizes, call order and far exposure remain
+literal. Both contexts and the interface test pass. Locked whole build
+succeeds with the expected NE mismatch. No raw linked match is claimed.

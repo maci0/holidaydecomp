@@ -30,7 +30,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x55EE, 0x57DC, 0x582F),
-                 10: (0x264D,),
+                 10: (0x264D, 0x2D4C),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
@@ -48,6 +48,27 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_render_tables_allocation_preserves_complete_body(self):
+        self.render_memory_probe(0x2D4C, 172, True)
+
+    def render_memory_probe(self, offset, size, allocate):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = f'procedure Proc10_{offset:04X};'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
+                    if decl == declaration)
+        source = ROOT / f'.scratch/g10-render-memory-{offset:04x}-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nprocedure Proc10_271B;\nimplementation\nvar '
+                          'G667E,G6682,G6686,G668A,G668E,G6692,G6696,G669A,G669E:Pointer;'
+                          'Gap66A2:array[0..31]of Byte;G66C2,G66C6:Pointer;Anchor:Word;\n'
+                          'procedure Proc10_271B;begin end;\n' + body +
+                          f'\nprocedure Run;begin Proc10_{offset:04X};Anchor:=Ofs(G667E);end;\nend.\n')
+        probes = byte_match.compile_probe(source, f'g10-render-memory-{offset:04x}-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        roots = (0x667E,0x6682,0x6686,0x668A,0x668E,0x6692,0x6696,0x669A,0x669E,0x66C2,0x66C6)
+        fields = tuple(address+d for address in roots for d in (0,2))
+        self.assert_anchor_fields(native, probes, offset, size, fields, 0x667E, 10)
 
     def test_menu_adjustment_preserves_native_slots_and_return_contract(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
