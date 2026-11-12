@@ -220,7 +220,7 @@ procedure Far1716B(A0: string; A1, A2: Word);
 procedure Proc6_0FDD(var A0: Pointer; A1: string);
 procedure Proc6_02EF(A0, A1, A2, A3: Word);
 function Proc6_032C(var P: TCell6): String;
-procedure Proc6_0357(A0, A1: Word);
+function Proc6_0357(var P: TCur6): String;
 function Proc6_0382(P: PCur6): Byte;
 function Proc6_0397(P: PCur6): Byte;
 function Proc6_03AC(P: PCur6): Word;
@@ -700,8 +700,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060357 }
-procedure Proc6_0357;
+function Proc6_0357;
 begin
+  Proc6_0357 := IntToStr(P.W6);
 end;
 
 { ADDRESS: MAIN 0x00060382 }

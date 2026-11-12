@@ -103,7 +103,6 @@ no independently bound native body and must not acquire an invented identity.
 | --- | ---: | --- |
 | `6:000D` | 222 | No strict NE callee identity for call at 6:0021 (`0x44, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:02EF` | 61 | No strict NE callee identity for call at 6:0316 (`0x36f, 0x764`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:0357` | 43 | No strict NE callee identity for call at 6:036C (`0x1233, 0x764`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0465` | 92 | No strict NE callee identity for call at 6:049F (`0x4bb, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0B76` | 139 | No strict NE callee identity for call at 6:0B7F (`0xbaa, 0xc01`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D20` | 81 | No strict NE callee identity for call at 6:0D31 (`0xd4e, 0xb3d`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -456,4 +455,16 @@ instruction shapes, F1 1.00, 28/273 common prefix and zero exact
 occurrences. The strict assertion excludes only runtime call operands, the mapped mode-byte address, and the separately content-checked Pascal zero literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/108b-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/108b-build-retry.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `e08ab5579a4a987b60ce882e4c19e17ebf1b5a9b567e35b8f38d760d009f8672`.
+This is a candidate body, not raw linked equality.
+
+## G05 recover record word formatting (2026-11-12)
+
+**Candidate:** GFX `6:0357`, complete 43-byte / 17-instruction
+body. The Word at receiver offset 6 is zero-extended to a LongInt, converted through the inspected 32:0764 decimal formatter, and copied into the hidden String result. The native 256-byte temporary frame and retf 4 are preserved.
+`uv run --frozen python tools/byte_match.py --target 6:0x0357
+--source .scratch/g05-0357.pas --tag g05-0357` measures 17/17
+instruction shapes, F1 1.00, 22/43 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/0357-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/0357-build.txt`). Targeted byte_match and
+record_layout tests pass. Generator SHA-256: `0010e354d1bf62c81b8bfa854b47589b7f0ebd9bd6f0d8ad0f4e7f75a053d41c`.
 This is a candidate body, not raw linked equality.

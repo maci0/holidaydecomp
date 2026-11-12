@@ -4347,11 +4347,12 @@ end;""",
             'hand-written: String result and var record formal from native hidden-result pointer and cleanup; complete masked probe measurement in docs/findings.md',
         ),
         (
-            'procedure Proc6_0357(A0, A1: Word);',
-            """procedure Proc6_0357;
+            'function Proc6_0357(var P: TCur6): String;',
+            """function Proc6_0357;
 begin
+  Proc6_0357 := IntToStr(P.W6);
 end;""",
-            'shape only: 17 instructions, 2 call(s), pops 2 word(s)',
+            'hand-written: String result and var record formal from native hidden-result pointer and cleanup; complete masked probe measurement in docs/findings.md',
         ),
         (
             'function Proc6_0382(P: PCur6): Byte;',
