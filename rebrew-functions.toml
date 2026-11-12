@@ -972,13 +972,13 @@ updated_at = "2026-11-12T14:37:50+00:00"
 
 ["MAIN.0x0002122f"]
 size = 111
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc2_122F"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_122F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:38:03+00:00"
 
 ["MAIN.0x0002129e"]
 size = 404

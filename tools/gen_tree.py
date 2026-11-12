@@ -1555,6 +1555,11 @@ end;""",
             'procedure Proc2_122F(A0, A1: Word);',
             """procedure Proc2_122F;
 begin
+  MAP.MapTileMid^[A1, A0] := $FF;
+  MAP.G5510^[A1, A0] := Random(1);
+  MAP.G5514^[A1, A0] := 0;
+  DARSTELL.Proc10_21F9(A1, A0, 1, 1);
+  UEBERMAP.Proc23_1564(A1, A0, 1, 1, @MAP.G723A^);
 end;""",
             'shape only: 38 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

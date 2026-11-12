@@ -221,6 +221,11 @@ end;
 { ADDRESS: MAIN 0x0002122f }
 procedure Proc2_122F;
 begin
+  MAP.MapTileMid^[A1, A0] := $FF;
+  MAP.G5510^[A1, A0] := Random(1);
+  MAP.G5514^[A1, A0] := 0;
+  DARSTELL.Proc10_21F9(A1, A0, 1, 1);
+  UEBERMAP.Proc23_1564(A1, A0, 1, 1, @MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x0002129e }
