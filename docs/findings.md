@@ -216,3 +216,13 @@ operands are excluded from that shape claim; their identities are separately
 supported by the NE records. The locked full build succeeds and ne-compare
 reports differing files. 1F79 remains empty, so the complete behavior is still
 blocked by that callee; this is not a runnable-game or raw-byte claim.
+
+### G05 final check receipt
+
+`PATH="$HOME/.local/bin:$PATH" make check` passes frozen environment sync and
+Ruff, then stops at the unittest gate: 130 tests in 138.304 seconds, eight
+failures and one skip. Seven failures are reproduced by the untouched native
+baseline above; the eighth is the expected status source-fingerprint failure,
+since STATUS.md/status.json are deliberately left for integration. No other
+new failures were reported. The earlier 32 targeted byte_match/patch_gen_tree
+tests passed. This is a failed full check, not a successful publishing gate.
