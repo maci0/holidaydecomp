@@ -511,3 +511,18 @@ locations are in `.scratch/02ef-reused-measure.txt`; source is
 The locked full build/compare succeeds (`.scratch/02ef-build.txt`), with
 whole files still differing. All 19 selected measurement and native ABI tests
 pass. No raw linked verdict is recorded. Generator SHA-256: `1f1ce2ddcee2e95a4e3d2ad64fa4ecc8fd0ac19c4b6d967065d7145561a286f7`.
+
+## G05 intentionally empty mouse-move callback (2026-11-12)
+
+**Measured existing body:** 14:0AD5, TGeldmenuform.MenuImageMouseMove, is
+intentionally empty. Its complete native extent is eight bytes. Located the
+rebuilt method through its published RTTI entry (unique match), then compared
+all eight bytes without exclusions: equal at rebuilt segment 1 offset $3C5E.
+Body SHA-256: `cd7f3ef7c523a671d549f146daf72b95ec2f1d5346fe0d2d991db63261b662dc`.
+Rebuilt image SHA-256: `cdfdd0cb22f03bb835b77e5a1dfdcd35307adf609f5726638c3b9d922905cd31`.
+Receipt: `.scratch/empty-mousemove-measure.txt`, measured with
+`decompile.published_methods`, `discover` and the NE segment readers under
+`uv run --frozen python -`. The reserved Integer preserves the native two-byte
+frame; adding behavior would be incorrect. This is full body-byte agreement
+for this existing callback, not a stored Pascal function verdict or whole-file
+equality. Its source remains unchanged.
