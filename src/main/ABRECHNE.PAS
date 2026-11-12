@@ -25,6 +25,7 @@ type
 procedure Proc1_05D9(A0: Word);
 procedure Proc1_062C;
 procedure Proc1_0660(A0, A1: Word);
+function Proc1_0829(A0: Byte): LongInt;
 procedure Proc1_0B0B(A0: Word);
 procedure Proc1_0C6E(A0: Word);
 procedure Proc1_1B4B;
@@ -38,7 +39,8 @@ procedure Proc1_582F;
 
 implementation
 
-uses DATEN, GFX, KOMPASS, HIGHSCOR, DARSTELL, SCHLUSS, GELD, SEG15, MENU, ANIM, BAUEN, UEBERMAP;
+uses DATEN, GFX, KOMPASS, HIGHSCOR, DARSTELL, SCHLUSS, GELD, SEG15, MENU, ANIM, BAUEN, MAP,
+  UEBERMAP;
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -141,13 +143,20 @@ begin
 end;
 {$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00010829 }
 function Proc1_0829(A0: Byte): LongInt;
+type
+  TAccounting1 = packed record
+    Pad: array[0..$0BEF] of Byte;
+    Base: LongInt;
+    Gap: array[0..3] of Byte;
+    Rate: LongInt;
+  end;
+var
+  State: TAccounting1 absolute MapShift22;
 begin
-  Proc1_0829 := 0;
+  Proc1_0829 := (LongInt(A0) * State.Rate) div 100 + State.Base;
 end;
-{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010863 }

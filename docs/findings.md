@@ -118,3 +118,30 @@ calls and three two-byte DS operands. Branches, the +$29 and +$17C field
 accesses, and stack cleanup are compared literally. The normal build succeeds
 but does not retain this body. No raw-byte or managed EXACT claim is made.
 Next: recover the delegated 02D9 body and establish genuine call reachability.
+
+## 2026-11-12: ABRECHNE long arithmetic at 1:0829
+
+**Candidate, complete 58-byte extent.** The Byte argument is widened to a
+LongInt, multiplied by the LongInt at DS:$4A92, divided by 100, then added
+to the LongInt at DS:$4A8A. The existing near return and two-byte parameter
+cleanup remain unchanged; the 1:$0863 caller already consumes DX:AX.
+
+The local packed view uses existing MAP.MapShift22 storage: its native base
+is $4AEE minus 3156 bytes, or $3E9A; offset $BF0 reaches $4A8A, with a
+four-byte gap before $4A92. It allocates no new storage. Base/Rate are
+provisional names for the two observed values. The MAP implementation
+uses edge was added so the generator can resolve that storage owner.
+
+Same reference SHA-256 and compiler inputs as 10:0002 above. Command:
+`uv run --frozen python tools/byte_match.py --target 1:0x0829 --source
+.scratch/0829.pas --tag g10-0829 --call 'Run;'` gives 18/18 shapes,
+58-byte procedure and F1 1.00, zero raw exact occurrences. The stricter
+retained-probe test in test_g10 agrees over all 58 bytes except four two-byte
+DS operands and two four-byte runtime calls; it keeps divisor 100, result
+slots, instruction widths and cleanup literal. A separate compiled `Ofs(G4AEE)`
+anchor checks all four field displacements relative to that neighbor, rather
+than accepting arbitrary masked addresses. This caught the array-bound count:
+`array[0..3155]` occupies 3156 bytes, so the view starts at $3E9A.
+The full build succeeds.
+Next: verify linked storage placement and the emitted caller before a raw
+byte claim. No managed verdict is assigned by these comparisons.

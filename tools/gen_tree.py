@@ -1171,10 +1171,19 @@ end;""",
         (
             'function Proc1_0829(A0: Byte): LongInt;',
             """function Proc1_0829(A0: Byte): LongInt;
+type
+  TAccounting1 = packed record
+    Pad: array[0..$0BEF] of Byte;
+    Base: LongInt;
+    Gap: array[0..3] of Byte;
+    Rate: LongInt;
+  end;
+var
+  State: TAccounting1 absolute MapShift22;
 begin
-  Proc1_0829 := 0;
+  Proc1_0829 := (LongInt(A0) * State.Rate) div 100 + State.Base;
 end;""",
-            'shape only: 18 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s), signature retyped from one Word to one Byte and from procedure to function: its only caller 1:0x0863 pushes the argument with `mov al, [bp+4]` and no zero-extension and reads the DX:AX result back, near',
+            'native 1:0829: Byte multiplied by signed LongInt at DS4a92, divided by 100, then added to DS4a8a; packed view over MAP.MapShift22, native base 3e9a and offset bf0; complete 58-byte probe agrees excluding four DS words and two runtime calls; near ret 2; test_g10 preserves arithmetic',
         ),
         (
             'function Proc1_0863(N: LongInt; B: Byte): Byte;',
@@ -20926,9 +20935,9 @@ def main() -> int:
         # implementation uses, which Delphi 1 allows as a cycle).
         if index == 17:
             targets = sorted(set(targets) | {22})
-        # Round 665: DARSTELL reads MAP's 0x54F2 board cell and Map0's address;
-        # data references never create a sibling edge, so state it (round 627 rule).
-        if index == 10:
+        # DARSTELL and ABRECHNE view MAP-owned DS storage; data references
+        # do not create a relocation-derived sibling edge.
+        if index in (1, 10):
             targets = sorted(set(targets) | {22})
         # DATEN (index 2) reads MAP Pad651A/P6532 in 2:2AC7/2ADE/2AF5; data
         # references never create a sibling edge, so state it (round 627 rule).

@@ -134,3 +134,7 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 ## 2026-11-12 - recover DARSTELL bitmap blit
 
 Recovered 10:0002 through local views of existing storage and stock canvas/BitBlt calls. A full 114-byte probe comparison preserves constants and field offsets while excluding call fixups and DS placements. The broad shape comparison alone missed swapped raster-operation words; the stricter regression caught and corrected them. The ordinary build succeeds and contains the same complete masked body; no raw-match verdict is assigned. Kuna rejects the NE container.
+
+## 2026-11-12 - recover menu forwards and accounting arithmetic
+
+Recovered MENU 0BE9 (16 bytes) and 0123 (41 bytes), plus ABRECHNE 0829 (58 bytes), with complete retained-probe checks distinguishing excluded DS/call operands from literal constants, fields and stack cleanup. Both menu entry points remain unlinked in the ordinary build. Added no synthetic startup roots. Detailed scopes and commands are in findings.md.

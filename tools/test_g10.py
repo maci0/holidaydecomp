@@ -17,7 +17,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_bitmap_blit_preserves_complete_instruction_body(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         rebuilt = decompile.Image(ROOT / 'bin/main/HOLIDAY.EXE')
-        self.assertTrue(self.body_present(native, rebuilt, 10, 2, 114))
+        self.assertTrue(self.body_matches(native, rebuilt, 10, 2, 114))
 
     def test_menu_gate_preserves_complete_body(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
@@ -32,10 +32,44 @@ class LaneBodiesTest(unittest.TestCase):
                           '\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-gate-test', 'Run;', '-$S-')
         self.assertTrue(probes)
-        self.assertTrue(any(self.body_present(native, decompile.Image(p), 16, 0x123, 41)
+        self.assertTrue(any(self.body_matches(native, decompile.Image(p), 16, 0x123, 41)
                             for p in probes))
 
-    def body_present(self, native, rebuilt, segment, offset, size):
+    def test_accounting_calculation_preserves_complete_body(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'function Proc1_0829(A0: Byte): LongInt;')
+        source = ROOT / '.scratch/g10-accounting-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
+                          'var MapShift22: array[0..3155] of Byte; G4AEE, Anchor: Word;\n{$F-}\n' + body +
+                          '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n'
+                          'begin N := Proc1_0829(1); Anchor := Ofs(G4AEE); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-accounting-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for p in probes:
+            built = decompile.Image(p)
+            for segment, offset in self.body_matches(native, built, 1, 0x829, 58):
+                functions = list(decompile.discover(built.segments[segment]))
+                run = min((f for f in functions if f.offset > offset), key=lambda f: f.offset)
+                writes = [i for i in decompile.procedure_body(built.segments[segment], run)
+                          if i.mnemonic == 'mov' and len(i.operands) == 2
+                          and i.operands[0].type == decompile.capstone.CS_OP_REG
+                          and i.reg_name(i.operands[0].reg) == 'ax'
+                          and i.operands[1].type == decompile.capstone.CS_OP_IMM]
+                self.assertEqual(len(writes), 1)
+                anchor = writes[0].operands[1].imm
+                original = native.segments[1].data[0x829:0x829 + 58]
+                candidate = built.segments[segment].data[offset:offset + 58]
+                for left, right in zip(decompile.engine().disasm(original, 0),
+                                       decompile.engine().disasm(candidate, 0)):
+                    if left.disp in (0x4A8A, 0x4A8C, 0x4A92, 0x4A94):
+                        self.assertEqual(left.disp - 0x4AEE, right.disp - anchor)
+                        checked += 1
+        self.assertGreaterEqual(checked, 4)
+
+    def body_matches(self, native, rebuilt, segment, offset, size):
         raw = native.segments[segment].data[offset:offset + size]
         body = list(decompile.engine().disasm(raw, 0))
         self.assertEqual(sum(i.size for i in body), size)
@@ -50,4 +84,4 @@ class LaneBodiesTest(unittest.TestCase):
                            for i, b in enumerate(raw))
         matches = [(s.index, m.start()) for s in rebuilt.segments
                    for m in re.finditer(pattern, s.data, re.DOTALL)]
-        return bool(matches)
+        return matches
