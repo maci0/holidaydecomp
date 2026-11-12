@@ -1526,14 +1526,13 @@ updated_at = "2026-11-12T12:21:26+00:00"
 
 ["MAIN.0x00023084"]
 size = 1652
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc2_3084"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_3084"
-updated_by = "blocker"
-updated_at = "2026-11-12T16:07:00+00:00"
-blocker = "Logical DS 0065/0086/0087/0088: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
+updated_by = "intake"
+updated_at = "2026-11-12T18:29:58+00:00"
 
 ["MAIN.0x000236f8"]
 size = 943
