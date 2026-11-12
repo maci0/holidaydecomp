@@ -1399,3 +1399,28 @@ and independently checked path/literal addresses agree. The linked-method
 regression checks the complete branch/stack/field operands and both literal
 payloads. Whole build and fourteen focused tests pass. Initial data, raw
 layout and complete execution remain unverified.
+
+### SEG15 periodic list event checks
+
+`15:$0002` walks the 44-byte and 27-byte lists rooted at `$6F10/$6F14`.
+The first schedule compares the signed day with `(LongInt(X)+Y) mod 30`;
+its event threshold is `LongInt(F10)*100 div Shape20.S6`. The second uses
+`LongInt(X)*Y mod 30` and Byte F15 against Random(100). F10 and Shape20.S6
+are read as signed 16-bit values. Callback coordinates are pushed Y then X,
+and each Next pointer is read after its possible callback, exactly as native.
+
+Both resolved callbacks target EREIGN `18:$1A25`, not an identically offset
+routine in another unit. Its complete own body was decoded: entry/callers
+use the two coordinate words independently and its far return pops four
+bytes. The existing declaration supplies that ABI. Packed read views retain
+the allocator-established 44/27-byte extents and Next at +8. Heads reuse MAP,
+and the 20-byte shape view reads the existing `$7372` pointer; no allocation
+or substitute callee is introduced. Two pointer locals and the compiler's
+reused with-record slot retain the twelve-byte frame.
+
+The complete control emits 330 bytes/123 instructions, all shapes equal,
+five-byte raw prefix and zero raw matches. All 284 bytes outside direct calls
+and absolute globals agree, including signed extensions, division/remainder,
+threshold order, fields, branches and cleanup. Whole build and fourteen
+focused tests pass. Event dispatch and the larger simulation caller remain
+incomplete; initial data, raw placement and complete execution are unverified.

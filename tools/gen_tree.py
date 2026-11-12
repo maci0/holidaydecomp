@@ -12131,11 +12131,45 @@ end;""",
             'hand-written: recovered from build-8w7mf6fx/SEG15.PAS, 3 lines',
         ),
         (
-            'procedure Proc15_0002(A0: Word);',
+            'procedure Proc15_0002(Day: SmallInt);',
             """procedure Proc15_0002;
+type
+ P44=^T44;
+ T44=packed record
+  Kind:Byte;Flags:array[0..1]of Byte;X,Y:SmallInt;B7:Byte;Next:P44;
+  Gap:array[0..3]of Byte;F10:SmallInt;Rest:array[0..25]of Byte;
+ end;
+ P27=^T27;
+ T27=packed record
+  Kind:Byte;Flags:array[0..1]of Byte;X,Y:SmallInt;B7:Byte;Next:P27;
+  Gap:array[0..8]of Byte;F15:Byte;Rest:array[0..4]of Byte;
+ end;
+ TShape=packed record Opaque:array[0..5]of Byte;S6:SmallInt;Rest:array[0..11]of Byte;end;
+ TShapes=array[0..0]of TShape;PShapes=^TShapes;
+var
+  Head44: P44 absolute MAP.W6F10;
+  Head27: P27 absolute MAP.W6F14;
+ First:P44;Second:P27;
 begin
+ First:=Head44;
+ while First<>nil do
+ begin
+  with First^ do
+   if LongInt(Day)=(LongInt(X)+LongInt(Y)) mod 30 then
+    if Random(100)<(LongInt(F10)*100) div LongInt(PShapes(MAP.G7372)^[Kind].S6) then
+     EREIGN.Proc18_1A25(Y,X);
+  First:=First^.Next;
+ end;
+ Second:=Head27;
+ while Second<>nil do
+ begin
+  with Second^ do
+   if LongInt(Day)=(LongInt(X)*LongInt(Y)) mod 30 then
+    if F15>Random(100) then EREIGN.Proc18_1A25(Y,X);
+  Second:=Second^.Next;
+ end;
 end;""",
-            'shape only: 123 instructions, 9 call(s), absolute address means it is not expressible, pops 1 word(s)',
+            'candidate: signed coordinate-remainder scheduling over the 44-byte and 27-byte lists, native random thresholds and event argument order; local views reuse SCHLUSS-owned nodes and MAP heads',
         ),
         (
             'function Proc15_014C(A0: Byte): LongInt;',
