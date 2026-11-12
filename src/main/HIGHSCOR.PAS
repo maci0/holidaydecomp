@@ -54,6 +54,7 @@ type
   PRec8 = ^TRec8;
   PByte8 = ^Byte;
   PWord8 = ^Word;
+  PPointer8 = ^Pointer;
   TObj8 = object
     Pad23: array[1..36] of Byte;
     W24: Word;
@@ -598,8 +599,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0008315c }
-procedure Proc8_315C;
+procedure Proc8_315C(A0, A1: Word);
 begin
+  FreeMem(PPointer8(@MAP.Pad1751[1])^, $1000);
+  FreeMem(PPointer8(@MAP.Pad174C)^, $1252);
 end;
 
 { ADDRESS: MAIN 0x00083183 }
