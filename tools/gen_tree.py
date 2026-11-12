@@ -1514,26 +1514,34 @@ end;""",
         (
             'procedure Proc2_0799(var A0: file);',
             """procedure Proc2_0799(var A0:file);
-type TControlTable2=array[0..16]of TControl;PControlTable2=^TControlTable2;
-var I:ShortInt;W:Integer;B:Byte;C:TControl;
+type TFields=packed record
+ Pad:array[0..$1D]of Byte;
+ Left,Top,Width,Height:Integer;
+ Pad26:array[0..2]of Byte;
+ Visible,Enabled:Byte;
+ end;PFields=^TFields;
+ TControlTable2=array[0..16]of PFields;PControlTable2=^TControlTable2;
+var I:ShortInt;W:Integer;B:Byte;
 begin
  for I:=0 to 16 do
   if I<>2 then
   begin
-   C:=PControlTable2(@MAP.Pad645A[$12])^[I];
+   with PControlTable2(@MAP.Pad645A[$12])^[I]^ do
+   begin
    W:=0;B:=0;
-   if(I<>11)and(I<>10)then W:=C.Top;
+   if(I<>11)and(I<>10)then W:=Top;
    {$I-} BlockWrite(A0,W,2); {$I+}
-   if(I<>11)and(I<>10)then W:=C.Left;
+   if(I<>11)and(I<>10)then W:=Left;
    {$I-} BlockWrite(A0,W,2); {$I+}
-   if(I<>11)and(I<>10)then W:=C.Width;
+   if(I<>11)and(I<>10)then W:=Width;
    {$I-} BlockWrite(A0,W,2); {$I+}
-   if(I<>11)and(I<>10)then W:=C.Height;
+   if(I<>11)and(I<>10)then W:=Height;
    {$I-} BlockWrite(A0,W,2); {$I+}
-   if(I<>11)and(I<>10)then B:=Byte(C.Visible);
+   if(I<>11)and(I<>10)then B:=Visible;
    {$I-} BlockWrite(A0,B,1); {$I+}
-   if(I<>11)and(I<>10)then B:=Byte(C.Enabled);
+   if(I<>11)and(I<>10)then B:=Enabled;
    {$I-} BlockWrite(A0,B,1); {$I+}
+   end;
   end;
 end;""",
             'shape only: 129 instructions, 6 call(s), indexed absolute means it is not expressible, pops 2 word(s), near',

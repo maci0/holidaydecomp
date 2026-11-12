@@ -214,3 +214,7 @@ Recovered source through the generator after complete native review; latest iden
 ## 2026-11-12 — initialize the fixed-width event table and related procedures
 
 Recovered source through the generator after complete native review; latest identity `2:3AB4`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — preserve the native control receiver while saving and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:0799`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
