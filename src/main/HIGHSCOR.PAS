@@ -88,7 +88,7 @@ type
   TScrollVmt8 = object
     Pad: array[0..8] of Byte;
     procedure Reserved08; virtual;
-    procedure Reserved0C; virtual;
+    procedure Show(Image: Pointer); virtual;
     procedure Reserved10; virtual;
     procedure Draw(Image: Pointer); virtual;
   end;
@@ -214,7 +214,7 @@ procedure Proc8_3183(P: Pointer);
 procedure Proc8_31BC(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs31BC);
 procedure Proc8_3347(A0, A1, A2, A3, A4, A5: Word; P: POuter8);
 procedure Proc8_34AF(P: PRec8);
-procedure Proc8_355F(A0, A1: Word);
+procedure Proc8_355F(P: PRec8);
 procedure Proc8_372C(P: PRec8);
 procedure Proc8_3748(A0: ShortInt; A1: PRec8);
 procedure Proc8_376E(A0: Word; A1: Pointer);
@@ -222,7 +222,7 @@ procedure Proc8_37D8(A0: string; A1: Word; A2: PRec8);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
 function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
 procedure Far1B39(A0: Pointer);
-procedure Proc8_38A1(A0, A1: Word);
+procedure Proc8_38A1(P: PRec8);
 procedure Proc8_390F(P: PRec8);
 procedure Proc8_3A45(A0, A1: Word);
 procedure Proc8_3BAC(A0: Pointer);
@@ -943,8 +943,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000838a1 }
-procedure Proc8_38A1;
+procedure Proc8_38A1(P: PRec8);
 begin
+ Proc8_355F(@P^);
+ TImage(P^.F17C).Canvas.Draw(0,0,TBitmap(P^.P286));
+ PScrollVmt8(@P^.Sub292)^.Show(Pointer(P^.F17C));
+ Proc8_37D8('',0,@P^);
+ TForm(P).Show;
 end;
 
 { ADDRESS: MAIN 0x0008390f }
@@ -1017,7 +1022,7 @@ procedure TScrollVmt8.Reserved08;
 begin
 end;
 
-procedure TScrollVmt8.Reserved0C;
+procedure TScrollVmt8.Show;
 begin
 end;
 
