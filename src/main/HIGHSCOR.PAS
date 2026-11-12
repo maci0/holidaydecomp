@@ -31,6 +31,8 @@ type
     BC8C: Byte;
   end;
   PBlk8 = ^TBlk8;
+  TScoreBytes8 = array[0..$C8C] of Byte;
+  PScoreBytes8 = ^TScoreBytes8;
   TBlob8 = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -214,9 +216,9 @@ procedure Proc8_2311(A0, A1: Word);
 procedure Proc8_23D6(A0, A1: Word);
 procedure Proc8_24A8(P: Pointer);
 procedure Proc8_2517(P: Pointer);
-procedure Proc8_2579(A0, A1: Word);
+procedure Proc8_2579(P: Pointer);
 procedure Proc8_284C(P: Pointer);
-procedure Proc8_2BF0(A0, A1: Word);
+procedure Proc8_2BF0(P: Pointer);
 procedure Proc8_310A(P: PBlk8);
 procedure Proc8_315C(A0, A1: Word);
 procedure Proc8_3183(P: Pointer);
@@ -872,8 +874,34 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00082579 }
-procedure Proc8_2579;
+procedure Proc8_2579(P:Pointer);
 begin
+ Proc8_2BF0(@PBlk8(P)^);
+ TForm(P).Top:=(Integer(MAP.W54FE)-TForm(P).Height) div 2;
+ TForm(P).Left:=(Integer(MAP.W54FC)-TForm(P).Width) div 2;
+ TImage(POuter8(P)^.F17C).Canvas.Draw(0,0,TBitmap(PBlk8(P)^.FC88));
+ PScrollVmt8(@PScoreBytes8(P)^[$190])^.Show(POuter8(P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(P)^[$2A6])^.Show(POuter8(P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(P)^[$3BC])^.Show(POuter8(P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(P)^[$4D2])^.Show(POuter8(P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(P)^[$5EC])^.Show(POuter8(P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(P)^[$706])^.Show(POuter8(P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(P)^[$820])^.Show(POuter8(P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(P)^[$93A])^.Show(POuter8(P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(P)^[$A54])^.Show(POuter8(P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(P)^[$B6E])^.Show(POuter8(P)^.F17C);
+ GFX.Proc6_23D3(POuter8(P)^.F17C,1,16,0,624,0,1,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[0]);
+ GFX.Proc6_23D3(POuter8(P)^.F17C,9,0,220,640,0,1,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[3]);
+ GFX.Proc6_23D3(POuter8(P)^.F17C,11,0,32,128,0,1,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[11]);
+ GFX.Proc6_23D3(POuter8(P)^.F17C,11,128,32,128,0,1,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[12]);
+ GFX.Proc6_23D3(POuter8(P)^.F17C,11,256,32,128,0,1,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[13]);
+ GFX.Proc6_23D3(POuter8(P)^.F17C,11,384,32,128,0,1,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[14]);
+ GFX.Proc6_23D3(POuter8(P)^.F17C,11,512,32,128,0,1,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[15]);
+ Proc8_1D49(@POuter8(P)^);
+ TImage(POuter8(P)^.F17C).Refresh;
+ TForm(MAP.G6EE0).Show;
+ TForm(P).Enabled:=True;
+ PBlk8(P)^.BC8C:=0;
 end;
 
 { ADDRESS: MAIN 0x0008284c }
