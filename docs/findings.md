@@ -248,3 +248,25 @@ branch destinations, wave/session-relative offsets and WAVEMIX ordinal 7.
 Whole build succeeds and differs; 54 focused checks pass. Next: try a justified
 request-field declaration to recover the immediate-zero store, then check linked
 operand placement. No raw, EXACT or whole-runtime claim is made.
+
+## 2026-11-12: compass form close helper 7:3DFA
+
+**Reproduced with callee controls:** native 7:0x3DFA, all 42 bytes, same
+reference hash/profile. Native segment fixup chains identify 30:56CE,
+33:20C4, 30:54BD. Their own complete bodies identify form Hide, nil-safe
+TObject.Free and form Close. The helper hides the receiver, frees its child
+object pointer at +5F9, then closes the form. The public declaration takes
+one far TObs7 reference (retf 4); a local field view adds no allocation.
+The same far receiver is converted to TForm for its stock methods.
+
+`uv run --frozen python tools/byte_match.py --target 7:0x3dfa --source .scratch/3dfa-var.pas --tag g06-3dfa-var --call 'Run(Obj);'`
+measures 17/17 shapes, F1 1.00, 42 bytes, prefix 9/42, no raw occurrence.
+`.scratch/check3dfa-var.py` checks all wrapper bytes outside three direct
+call operands, follows each emitted fixup, and compares complete provider
+bodies against native Hide (17 bytes), Free (27), Close (242), excluding
+only their own call/global operands. This distinguishes the callees from
+unrelated wrappers with matching push shapes. The class-by-value spelling
+has the same helper body but gives its caller a different pointer-push form;
+the reference spelling agrees with both native receiver contracts.
+Whole build succeeds and differs; 54 focused checks pass. Next: recover the
+close callback 7:3817 and verify retained linkage; no raw/EXACT claim is made.

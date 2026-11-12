@@ -5955,9 +5955,18 @@ end;""",
             'shape only: 269 instructions, 30 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc7_3DFA(A0, A1: Word);',
-            """procedure Proc7_3DFA;
+            'procedure Proc7_3DFA(var A0: TObs7);',
+            """procedure Proc7_3DFA(var A0: TObs7);
+type
+  PClose7 = ^TClose7;
+  TClose7 = packed record
+    Pad: array[0..$5F8] of Byte;
+    Child: TObject;
+  end;
 begin
+  TForm(@A0).Hide;
+  PClose7(@A0)^.Child.Free;
+  TForm(@A0).Close;
 end;""",
             'shape only: 17 instructions, 3 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

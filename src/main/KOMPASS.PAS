@@ -188,7 +188,7 @@ procedure Proc7_3836(A0, A1: Word);
 procedure Proc7_3A13(A0, A1: Word);
 procedure Proc7_3A95(var A0: TObs7);
 procedure Proc7_3B46(A0, A1: Word);
-procedure Proc7_3DFA(A0, A1: Word);
+procedure Proc7_3DFA(var A0: TObs7);
 procedure Proc7_3E24(A0, A1, A2: Word; A3: Byte; A4, A5: Word; A6: PObs7);
 procedure Proc7_3EF5(A0, A1, A2, A3, A4, A5: Word; P: POuter7);
 procedure Proc7_3F9B(A0, A1: Word; P: PByte7; A4, A5: Word);
@@ -647,8 +647,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073dfa }
-procedure Proc7_3DFA;
+procedure Proc7_3DFA(var A0: TObs7);
+type
+  PClose7 = ^TClose7;
+  TClose7 = packed record
+    Pad: array[0..$5F8] of Byte;
+    Child: TObject;
+  end;
 begin
+  TForm(@A0).Hide;
+  PClose7(@A0)^.Child.Free;
+  TForm(@A0).Close;
 end;
 
 procedure Proc7_3E24(A0, A1, A2: Word; A3: Byte; A4, A5: Word; A6: PObs7);
