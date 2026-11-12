@@ -138,8 +138,8 @@ type
 implementation
 
 uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR,
-  DARSTELL, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, BAUEN, MAP, UEBERMAP, OBJEKT, WinProcs,
-  WinTypes;
+  DARSTELL, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, BAUEN, MAP, UEBERMAP, DataVal, OBJEKT,
+  WinProcs, WinTypes;
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -295,8 +295,21 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00091599 }
-procedure Proc9_1599;
+function Proc9_1599(X, Y: Integer; Region: ShortInt): Boolean;
+type
+  TBounds9 = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsView9 = packed record
+    Pad: array[0..81] of Byte;
+    Rows: array[0..6] of TBounds9;
+  end;
+var
+  Bounds: TBoundsView9 absolute DataVal.Data1A00_0000;
 begin
+  Proc9_1599 := Proc6_1517(X, Y,
+    Bounds.Rows[Region].AMin, Bounds.Rows[Region].BMin,
+    Bounds.Rows[Region].AMax, Bounds.Rows[Region].BMax);
 end;
 {$F+}
 

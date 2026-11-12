@@ -13,6 +13,26 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_hit_test_keeps_signed_index_and_native_bounds_words(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        instructions = decompile.procedure_body(image.segments[9], functions[0x1599])
+        self.assertIn('al, byte ptr [bp + 4]', [ins.op_str for ins in instructions])
+        addresses = [ins.disp for ins in instructions if ins.mnemonic == 'push' and ins.disp >= 0x1a00]
+        self.assertEqual(addresses, [0x1a52, 0x1a54, 0x1a56, 0x1a58])
+        self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('ret', '6'))
+        decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[9]
+                            if row[0].startswith('function Proc9_1599('))
+        self.assertIn('Region: ShortInt): Boolean;', decl)
+        self.assertIn('Pad: array[0..81] of Byte;', body)
+        self.assertIn('Rows: array[0..6] of TBounds9;', body)
+        self.assertIn('AMin, BMin, AMax, BMax: Integer;', body)
+        self.assertIn('absolute DataVal.Data1A00_0000;', body)
+        self.assertLessEqual(82 + 7 * 8, 142)
+
+
     def test_option_flag_update_keeps_native_byte_cells(self) -> None:
         import decompile
         import gen_tree

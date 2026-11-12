@@ -6851,9 +6851,22 @@ end;""",
             'shape only: 233 instructions, 33 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
-            'procedure Proc9_1599(A0, A1, A2: Word);',
-            """procedure Proc9_1599;
+            'function Proc9_1599(X, Y: Integer; Region: ShortInt): Boolean;',
+            """function Proc9_1599(X, Y: Integer; Region: ShortInt): Boolean;
+type
+  TBounds9 = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsView9 = packed record
+    Pad: array[0..81] of Byte;
+    Rows: array[0..6] of TBounds9;
+  end;
+var
+  Bounds: TBoundsView9 absolute DataVal.Data1A00_0000;
 begin
+  Proc9_1599 := Proc6_1517(X, Y,
+    Bounds.Rows[Region].AMin, Bounds.Rows[Region].BMin,
+    Bounds.Rows[Region].AMax, Bounds.Rows[Region].BMax);
 end;""",
             'shape only: 28 instructions, 1 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
         ),
@@ -21436,7 +21449,8 @@ def main() -> int:
             sibling.append("DataVal")
         # Round 665 class, lead-approved: the landings are read from OPTION
         # (segment 12) and the program unit (segment 0), visibility only.
-        if index == 12 and "DataVal" not in sibling:
+        # HAUS reads opcode-identified rectangle words in the logical data image.
+        if index in (9, 12) and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Lead-approved 2026-10-31 (round-627/665/770/780 class): 29F0 reads
         # W54FC/W54FE landed in key 22. Implementation clause, visibility only,

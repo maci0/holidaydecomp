@@ -639,3 +639,23 @@ build and native cell/branch regression passed. This resolves the source-body
 work previously held in preliminary triage; actual logical data initialization
 and data placement still require the iterated-data correction and verification.
 No raw/data/semantic verdict is recorded from this probe.
+
+## 2026-11-12: television hit testing at 9:1599
+
+Recovered the near Boolean wrapper with two signed 16-bit coordinates and a
+signed Byte region index (six stack bytes). The four Word operands are read
+from logical $1a52 + Region*8, then $1a54,$1a56,$1a58, and passed to the reviewed
+GFX 6:1517 signed inclusive bounds test. Native callers use region ids 1..6 and
+test AL. The packed local view uses 82 padding bytes and seven eight-byte rows
+within the existing 142-byte Data1A00_0000 container; no allocation or initial
+coordinate values were invented. HAUS now imports that existing owner directly.
+
+`tools/byte_match.py --target 9:0x1599 --source .scratch/g08-1599.pas
+--tag g08-1599` measured 28/28 instruction shapes, a 21/77-byte raw prefix
+and zero raw exact occurrences. The probe uses the same view and bounds wrapper
+with local storage and the canonical signed comparison spelling. The full build
+and native index/word-layout regression passed. All type and offset deductions
+come from code and the callee, not the encoded data bytes. This resolves the
+source-body work formerly held in preliminary triage; current initialized table
+contents still require the expanded-DGROUP data-generation correction. No data
+agreement, linked placement, gameplay or managed byte verdict is claimed.
