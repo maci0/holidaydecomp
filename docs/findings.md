@@ -1839,3 +1839,26 @@ existing typed-callee proposals are not used as proof for this raw-Word build.
 Whole regeneration/build/NE comparison, fifteen patch-generator tests and
 docs checks pass. Gameplay, raw-link equality and managed byte verdicts are
 not claimed. Reference SHA-256 remains unchanged.
+
+### Auction setup timer, 5:1940
+
+**Candidate, measured:** native code 49 bytes /
+19 instructions; isolated candidate
+49 bytes / 19 instructions.
+All code bytes agree after excluding call operands and DS/CS addresses; field widths, stack slots, branches and return cleanup are included.
+
+Native inventory extent is49 bytes; code extent
+is distinguished from trailing literals/tables. Return instructions agree:
+`retf 8`. The two timer fixtures use the complete-return checker `.scratch/auction-check-probes.py` and r4 compiler logs; they preserve the actual published owner and Sender/Self ABI. Their own isolated executable hash follows.
+Probe SHA-256: `f8de935fcfc48283b122b4e41f91c6c43e297b3adb043d70e925f2b27a1b36b5`.
+
+The raw-Word probe compiles against the actual locked external PAS snapshot,
+whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+The two Word-pair types are zero-storage aliases; high/low word ordering
+follows the native little-endian LongInt call ABI. No guessed callee,
+new allocation, external signature edit or helper provider is introduced.
+The five exact code members and six bounded codegen gaps are kept distinct;
+existing typed-callee proposals are not used as proof for this raw-Word build.
+Whole regeneration/build/NE comparison, fifteen patch-generator tests and
+docs checks pass. Gameplay, raw-link equality and managed byte verdicts are
+not claimed. Reference SHA-256 remains unchanged.

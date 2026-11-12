@@ -1060,7 +1060,12 @@ end;
 
 { ADDRESS: MAIN 0x00051940 }
 procedure TAuktionsform.Timer2Timer(Sender: TObject);
+var S5:TState5 absolute MAP.Pad653E;
 begin
+ if MAP.B662D=0 then begin
+  TAuktionsform(S5.Form).Timer2.Enabled:=False;
+  Proc5_0DDE(LongInt(S5.Selector),S5.Amounts[0]);
+ end;
 end;
 
 { ADDRESS: MAIN 0x00051973 }

@@ -20400,6 +20400,7 @@ end;""",
 _RECOVERED_METHOD_PARAMS: dict[tuple[str, str], str] = {('TSabowin', 'ErneuerFenster'): 'I: ShortInt', ('TSabowin', 'Schreibaufunpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Schreibaufpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Malbuttonunpressed'): 'I: ShortInt', ('TSabowin', 'Malbuttonpressed'): 'I: ShortInt'}
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TAuktionsform', 'Timer2Timer'): 'var S5:TState5 absolute MAP.Pad653E;\n',
     ('TAuktionsform', 'Timer1Timer'): 'var S5:TState5 absolute MAP.Pad653E;\n',
     ('TSabowin', 'FormKeyDown'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nA:TAuctionState5 absolute MAP.Pad653E;\n',
     ('TSabowin', 'SaboimageMouseUp'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\n',
@@ -20424,6 +20425,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TAuktionsform', 'Timer2Timer'): ' if MAP.B662D=0 then begin\n  TAuktionsform(S5.Form).Timer2.Enabled:=False;\n  Proc5_0DDE(LongInt(S5.Selector),S5.Amounts[0]);\n end;',
     ('TAuktionsform', 'Timer1Timer'): ' TAuktionsform(S5.Form).Timer1.Enabled:=False;\n if Timer1.Tag=0 then Proc5_0476;\n Proc5_08E7;',
     ('TSabowin', 'FormKeyDown'): 'if (Shift = []) or (Shift = [ssShift]) then begin\n case Key of\n  $1B,$20: begin TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22; end;\n  $26: if Tables.Order1730[A.B65BA] > 0 then begin\n   Dec(A.B65BA); Textefestlegen; Saboimage.Refresh;\n  end;\n  $28: if Tables.Order1730[A.B65BA] < 8 then begin\n   Inc(A.B65BA); Textefestlegen; Saboimage.Refresh;\n  end;\n  $0D: begin\n   Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);\n   MAP.W6056 := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;\n  end;\n end;\nend else if (Shift = [ssAlt]) and (Key = $73) then begin\n Key := $FF;\n TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22;\nend;',
     ('TSabowin', 'SaboimageMouseUp'): 'if Button <> mbLeft then Exit;\nif C.Pressed = 2 then begin\n Malbuttonunpressed(2); Saboimage.Refresh; SOUND.Proc20_30B6(10);\n if Proc5_2AD7(X,Y,2) then begin TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22; end;\nend else if C.Pressed = 4 then begin\n Malbuttonunpressed(4); Saboimage.Refresh; SOUND.Proc20_30B6(10);\n if Proc5_2AD7(X,Y,4) then begin TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22; end;\nend else if C.Pressed = 6 then begin\n Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);\n MAP.W6056 := 21;\n MAP.B54FA := 1;\n if Proc5_2AD7(X,Y,6) then TSabowin(C.Form).Hide;\nend else if C.Pressed = 1 then TSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;',
