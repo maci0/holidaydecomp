@@ -49,3 +49,22 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## G05 screen setup wrapper and NE decoder (2026-11-12)
+
+**Candidate:** GFX `6:2E89`, complete native extent 11 bytes, calls the
+unit-private near entries `2D80` then `2E48`. The generated Pascal now preserves
+that order and the near return; both callees remain empty scaffolds.
+`uv run --frozen python tools/byte_match.py --target 6:0x2e89 --source
+.scratch/g05-2e89.pas --tag g05-2e89` measured 11 bytes / 6 instructions,
+6/6 shape agreement, F1 1.00, 4/11 common byte prefix and zero exact occurrences.
+The isolated probe excludes near-call placement from shape comparison; it does
+not establish callee implementation or raw linked equality. The full locked
+regenerate/build/compare succeeds and reports differing images. The 32 tests
+selected by `tools/run_tests.py byte_match patch_gen_tree` pass.
+
+`kuna disassemble original/holiday.exe 0x62e89 --addr --count 6` rejects the
+NE file as an unrecognized object format ("Unknown MS-DOS file"). This is a
+container-format limitation; no Kuna decompilation result is used. Continue
+with the project's NE loader and 16-bit disassembler. The next bounded work is
+recovering the two near callees before treating the wrapper as operational.

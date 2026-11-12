@@ -5176,8 +5176,10 @@ end;""",
             'procedure Proc6_2E89;',
             """procedure Proc6_2E89;
 begin
+  Proc6_2D80;
+  Proc6_2E48;
 end;""",
-            'shape only: 6 instructions, 2 call(s), near',
+            'hand-written: native 6:2E89, 11 bytes, two near calls to 2D80 and 2E48; callees remain scaffolds, no raw equality claim',
         ),
         (
             'procedure Proc6_2E94;',

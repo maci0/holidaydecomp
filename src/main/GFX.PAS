@@ -272,6 +272,7 @@ procedure Proc6_2B19;
 procedure Proc6_2B7E;
 procedure Proc6_2BAE(A0, A1: Word);
 procedure Proc6_2BC5(A0, A1: Word);
+procedure Proc6_2E89;
 procedure Far19C(A0: Pointer; A1: Word);
 procedure Proc6_38A3;
 procedure Proc6_38DA;
@@ -1406,12 +1407,12 @@ begin
 end;
 {$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x00062e89 }
 procedure Proc6_2E89;
 begin
+  Proc6_2D80;
+  Proc6_2E48;
 end;
-{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00062e94 }
