@@ -1005,8 +1005,29 @@ begin
 end;
 
 {$F-}
-procedure Proc6_108B;
+function Proc6_108B(S: String): String;
+var
+  I, Sign: Integer;
+  DecimalSep, GroupSep: Char;
 begin
+  case MAP.Pad64BE[0] of
+    0: begin DecimalSep := ','; GroupSep := '.'; end;
+    3: begin DecimalSep := '.'; GroupSep := '_'; end;
+  else
+    DecimalSep := '.'; GroupSep := ',';
+  end;
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Length(S) - Sign < 3 do
+    Insert('0', S, Sign + 1);
+  I := Length(S) - 1;
+  Insert(DecimalSep, S, I);
+  I := I - 5;
+  while Sign + 2 <= I do
+  begin
+    Insert(GroupSep, S, I);
+    I := I - 3;
+  end;
+  Proc6_108B := S;
 end;
 {$F+}
 

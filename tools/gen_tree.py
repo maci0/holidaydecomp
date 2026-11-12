@@ -4702,11 +4702,32 @@ end;""",
             'hand-written: recovered LongInt square using the inspected runtime multiply; native measurement in docs/findings.md',
         ),
         (
-            'procedure Proc6_108B(A0, A1: Word);',
-            """procedure Proc6_108B;
+            'function Proc6_108B(S: String): String;',
+            """function Proc6_108B(S: String): String;
+var
+  I, Sign: Integer;
+  DecimalSep, GroupSep: Char;
 begin
+  case MAP.Pad64BE[0] of
+    0: begin DecimalSep := ','; GroupSep := '.'; end;
+    3: begin DecimalSep := '.'; GroupSep := '_'; end;
+  else
+    DecimalSep := '.'; GroupSep := ',';
+  end;
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Length(S) - Sign < 3 do
+    Insert('0', S, Sign + 1);
+  I := Length(S) - 1;
+  Insert(DecimalSep, S, I);
+  I := I - 5;
+  while Sign + 2 <= I do
+  begin
+    Insert(GroupSep, S, I);
+    I := I - 3;
+  end;
+  Proc6_108B := S;
 end;""",
-            'shape only: 99 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+            'hand-written: near String formatter using built-in Insert, preserving the hidden string result and $206-byte native frame; call and data operands remain excluded from strict probe equality, recorded in docs/findings.md, near',
         ),
         (
             'procedure Proc6_11A0(A0, A1: Word);',

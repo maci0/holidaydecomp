@@ -108,8 +108,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:0B76` | 139 | No strict NE callee identity for call at 6:0B7F (`0xbaa, 0xc01`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D20` | 81 | No strict NE callee identity for call at 6:0D31 (`0xd4e, 0xb3d`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D71` | 90 | No strict NE callee identity for call at 6:0D7E (`0xd9c, 0xb76`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:108B` | 273 | No strict NE callee identity for call at 6:110B (`0x112b, 0x1716`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:11A0` | 570 | No strict NE callee identity for call at 6:11BE (`0x11f1, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:13DA` | 62 | No strict NE callee identity for call at 6:13F8 (`0x1412, 0x14a4`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1418` | 255 | No strict NE callee identity for call at 6:142C (`0x143d, 0x1f2e`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -173,7 +171,7 @@ no independently bound native body and must not acquire an invented identity.
 | `18:2CE5` | 9498 | No strict NE callee identity for call at 18:355E (`0x3975, 0xef`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:5293` | 3851 | No strict NE callee identity for call at 18:52C9 (`0xffff, 0x109f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 
-71 native-named empty definitions need further callee/layout investigation above. `14:0AD5` is already
+The table records unresolved questions from the initial sweep. `14:0AD5` is already
 an empty native body (8-byte inventory extent), so adding behavior would invent work.
 It is retained unchanged without a new byte verdict. Empty `Far*` declarations
 are existing synthetic call placeholders: their generator notes identify the
@@ -441,3 +439,21 @@ runs the same assertion over the previously committed GFX snapshot and fails
 specifically on the far interface declaration. Subsequent scratch procedure
 checks also compare generated near/far scope with the native return before
 accepting probe measurements. No new raw-byte verdict is recorded.
+
+### G05 lane ownership update
+
+6:11A0 is assigned to G04 for its typed LongInt-to-String prototype and body.
+It is excluded from this lane; its generator entry and Pascal body remain
+unchanged here. Shared 16E9/1716 wrapper definitions are also left untouched.
+
+## G05 recover grouped decimal string formatting (2026-11-12)
+
+**Candidate:** GFX `6:108B`, complete 273-byte / 99-instruction
+body. The native near function copies its value String argument, chooses separators from the Byte mode at $64BE, pads to three digits excluding a leading minus sign, and inserts decimal/group separators. Built-in Insert reproduces the hidden temporary-buffer ABI of RTL 33:16E9 and 33:1716. Both callee bodies were inspected: the Char conversion returns with retf 2 and leaves the buffer address, while Insert consumes twelve bytes. The strict check preserves 245 of 273 bytes and verifies the Pascal zero-literal contents separately. No shared wrapper definitions were edited. The first full build timed out at 300 seconds under host load above 400; the serialized retry succeeded.
+`uv run --frozen python tools/byte_match.py --target 6:0x108b
+--source .scratch/g05-108b.pas --tag g05-108b` measures 99/99
+instruction shapes, F1 1.00, 28/273 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, the mapped mode-byte address, and the separately content-checked Pascal zero literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/108b-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/108b-build-retry.txt`). Targeted byte_match and
+record_layout tests pass. Generator SHA-256: `e08ab5579a4a987b60ce882e4c19e17ebf1b5a9b567e35b8f38d760d009f8672`.
+This is a candidate body, not raw linked equality.
