@@ -47,6 +47,7 @@ class TestProject(unittest.TestCase):
         text = gen_status.render(data)
         self.assertIn("2 native procedures", text)
         self.assertIn("| Library-derived procedures | 1 |", text)
+        self.assertIn("not a percentage decompiled", text)
 
     def test_cleanup_preserves_reconstructed_source(self):
         with tempfile.TemporaryDirectory() as tmp:

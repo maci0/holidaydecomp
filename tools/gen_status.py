@@ -111,12 +111,12 @@ def render(data: dict) -> str:
             f"Same-offset bytes: {measurement['same_offset_bytes']:,}/{size:,}. "
             f"Rebuild size: {measurement['rebuilt_bytes']:,} bytes. "
             f"Complete-file equality: **{'yes' if measurement['raw_exact'] else 'no'}**.", "",
-            "This includes library code, data and resources; it is **not a percentage decompiled**.",
             "Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).", "",
         ]
     else:
         lines += ["No build measurement for these sources. Build locally, then run `make status-measure`.", ""]
     lines += [
+        "Binary overlap includes library code, data and resources; it is **not a percentage decompiled**.", "",
         "## By source unit", "", "| Unit | Non-empty candidates | Empty stubs |",
         "| --- | ---: | ---: |",
     ]
