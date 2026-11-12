@@ -1007,3 +1007,17 @@ The complete far control emits 249 bytes/79 instructions, shape F1 1.00,
 102-byte raw prefix and zero raw matches. All 241 non-call bytes agree.
 Whole build and ten focused tests pass; raw layout and complete execution
 remain unverified.
+
+### SCHLUSS first coordinate node removal
+
+`13:$1E6D` removes a child by its two Byte coordinates, deletes its
+parent's First backreference using the now-bound nested remover, then
+unlinks and frees the 44-byte allocation. It decrements W6F1A once on
+a match and preserves the native head/non-head branches and found slot.
+All eight direct callees resolve to the reviewed GFX lookup, parent lookup,
+nested removal and runtime free identities.
+
+The complete far control emits 371 bytes/115 instructions, shape F1 1.00,
+5-byte raw prefix and zero raw matches. All 303 bytes outside observed call
+and global-address operands agree. Whole build and ten focused tests pass;
+raw layout and complete execution remain unverified.

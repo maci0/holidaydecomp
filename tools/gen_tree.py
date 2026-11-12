@@ -10000,11 +10000,59 @@ end;""",
             'hand-written: identical twin of Proc13_1DA5 -- the original compiles both to the same 32 instructions at 0x1da5 and 0x1e09; round 561',
         ),
         (
-            'procedure Proc13_1E6D(A0, A1: Word);',
-            """procedure Proc13_1E6D;
+            'procedure Proc13_1E6D(A0, A1: Byte);',
+            """procedure Proc13_1E6D(A0, A1: Byte);
+type
+  PItem = ^TItem;
+  TItem = packed record
+    Opaque: array[0..2] of Byte;
+    X, Y: Word;
+    F7: Byte;
+    Next: PItem;
+  end;
+var
+  Head: PItem absolute MAP.W6F10;
+  Current, Prev: PItem;
+  Found: Boolean;
+  Parent: PChain364_13;
 begin
+  if Head = nil then Exit;
+  Current := Head;
+  Prev := Head;
+  Found := False;
+  if (A0 = Head^.X) and (A1 = Head^.Y) then
+  begin
+    Parent := Proc13_2591(GFX.Proc6_1E62(Head^.X, Head^.Y));
+    Proc13_2243(Parent^.First, Head);
+    Head := Head^.Next;
+    FreeMem(Current, $2C);
+    Found := True;
+    Dec(MAP.W6F1A);
+  end
+  else
+  begin
+    Current := Head^.Next;
+    while (Current <> nil) and not Found do
+    begin
+      if (A0 = Current^.X) and (A1 = Current^.Y) then
+        Found := True
+      else
+      begin
+        Prev := Current;
+        Current := Current^.Next;
+      end;
+    end;
+    if Found then
+    begin
+      Parent := Proc13_2591(GFX.Proc6_1E62(Current^.X, Current^.Y));
+      Proc13_2243(Parent^.First, Current);
+      Prev^.Next := Current^.Next;
+      FreeMem(Current, $2C);
+      Dec(MAP.W6F1A);
+    end;
+  end;
 end;""",
-            'shape only: 115 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'candidate: unlink by two Byte coordinates, remove the parent backreference, free the native allocation and decrement count exactly once',
         ),
         (
             'procedure Proc13_1FE0(A0, A1: Word);',
