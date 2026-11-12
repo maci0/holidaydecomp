@@ -1486,9 +1486,29 @@ end;""",
             'shape only: 16 instructions, 3 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc2_0799(A0, A1: Word);',
-            """procedure Proc2_0799;
+            'procedure Proc2_0799(var A0: file);',
+            """procedure Proc2_0799(var A0:file);
+type TControlTable2=array[0..16]of TControl;PControlTable2=^TControlTable2;
+var I:ShortInt;W:Integer;B:Byte;C:TControl;
 begin
+ for I:=0 to 16 do
+  if I<>2 then
+  begin
+   C:=PControlTable2(@MAP.Pad645A[$12])^[I];
+   W:=0;B:=0;
+   if(I<>11)and(I<>10)then W:=C.Top;
+   {$I-} BlockWrite(A0,W,2); {$I+}
+   if(I<>11)and(I<>10)then W:=C.Left;
+   {$I-} BlockWrite(A0,W,2); {$I+}
+   if(I<>11)and(I<>10)then W:=C.Width;
+   {$I-} BlockWrite(A0,W,2); {$I+}
+   if(I<>11)and(I<>10)then W:=C.Height;
+   {$I-} BlockWrite(A0,W,2); {$I+}
+   if(I<>11)and(I<>10)then B:=Byte(C.Visible);
+   {$I-} BlockWrite(A0,B,1); {$I+}
+   if(I<>11)and(I<>10)then B:=Byte(C.Enabled);
+   {$I-} BlockWrite(A0,B,1); {$I+}
+  end;
 end;""",
             'shape only: 129 instructions, 6 call(s), indexed absolute means it is not expressible, pops 2 word(s), near',
         ),
