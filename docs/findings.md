@@ -2008,3 +2008,23 @@ bytes. Fifteen return views remove15 bytes. These adaptations are excluded
 from byte agreement, leaving a165-byte gap with native frameA and RETF2.
 Full build and37 focused checks pass (`.scratch/2ce5-build3.txt`,
 `.scratch/2ce5-tests.txt`); no raw linked match or gameplay validation is claimed.
+
+## G05 named picker binding and final lane census (2026-11-13)
+
+The final native-inventory audit found14:0BE5 unbound because its existing
+source symbol is TObj14.Pick rather than a numeric Proc name. Its complete
+166-byte body selects pointer fields213/217/21B/21F/223 using signed mode
+ranges and the kind byte188; no source body change was required. A fresh
+isolated probe finds one exact166-byte occurrence and all51 instructions
+(`.scratch/0be5-measure.txt`). An explicit named-method mapping now preserves
+that reviewed identity during metadata generation, and a regression checks
+the166-byte native extent, GELD owner and qualified symbol. Regeneration
+adds only its ADDRESS annotation; no match verdict is assigned.
+
+The resulting150 native entries are all bound: GFX91 non-empty candidates,
+GELD48 candidates plus the previously verified8-byte no-op14:0AD5, and
+EREIGN10 candidates. There are no remaining empty recovery bodies or parked
+body blockers in this lane. These are source-body counts, not byte-match
+counts. The shared value-return declarations, DATWIN737A pointer export and
+MAP visible-grid backing extent remain integration dependencies documented
+above; other lanes' units were not edited.

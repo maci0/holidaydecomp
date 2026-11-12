@@ -71,6 +71,13 @@ class TestProject(unittest.TestCase):
         self.assertEqual(gen_rebrew_functions.body_state("procedure P; begin { pending } end;"), "empty stub")
         self.assertEqual(gen_rebrew_functions.body_state("procedure P; begin Value := 1; end;"), "candidate")
 
+    def test_named_finance_picker_keeps_its_native_binding(self):
+        row = next(row for row in gen_rebrew_functions.rows() if row['va'] == 0xE0BE5)
+        self.assertEqual(row['identity']['file'], 'src/main/GELD.PAS')
+        self.assertEqual(row['identity']['symbol'], 'TObj14.Pick')
+        self.assertEqual(row['fields']['size'], 166)
+        self.assertEqual(row['fields']['note'], 'Source body: candidate; not a byte-match verdict.')
+
     def test_git_keeps_code_but_ignores_extracted_inputs(self):
         tracked = set(subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True).splitlines())
         for path in gen_status.source_paths():

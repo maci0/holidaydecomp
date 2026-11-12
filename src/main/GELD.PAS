@@ -523,6 +523,7 @@ begin
     Result := P^.At17C;
 end;
 
+{ ADDRESS: MAIN 0x000e0be5 }
 function TObj14.Pick(mode: ShortInt): Pointer;
 begin
   if (mode >= 17) and (mode <= 117) then

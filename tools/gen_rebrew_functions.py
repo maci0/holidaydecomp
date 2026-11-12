@@ -13,6 +13,7 @@ from rebrew.config import load_config
 from rebrew.metadata.functions import load_metadata, record_function_rows
 
 ROOT = Path(__file__).resolve().parent.parent
+NAMED_NATIVE_BODIES = {(14, "TObj14.Pick"): 0x0BE5}
 
 
 def layout() -> dict:
@@ -48,6 +49,10 @@ def rows() -> list[dict]:
             if match and int(match[2]) == segment:
                 va = segment * 0x10000 + int(match[3], 16)
                 bindings.setdefault(va, (file, match[1].rsplit(".", 1)[-1], match[1], body_state(body)))
+            else:
+                named = re.search(r"\b([A-Za-z_]\w*\.[A-Za-z_]\w*)\s*\(", declaration)
+                if named and (offset := NAMED_NATIVE_BODIES.get((segment, named[1]))) is not None:
+                    bindings[segment * 0x10000 + offset] = (file, named[1], named[1], body_state(body))
     if gen_tree.ORIGINAL.is_file():
         import decompile
         image = decompile.Image(gen_tree.ORIGINAL)

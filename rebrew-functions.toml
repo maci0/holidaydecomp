@@ -8284,11 +8284,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000e0be5"]
 size = 166
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_000e0be5"
+name = "TObj14.Pick"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T23:41:39+00:00"
+file = "src/main/GELD.PAS"
+symbol = "TObj14.Pick"
 
 ["MAIN.0x000e0c8b"]
 size = 50
