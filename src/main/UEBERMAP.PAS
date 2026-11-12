@@ -253,7 +253,7 @@ procedure Proc23_200E(var Obj: TOver23);
 procedure Proc23_20A5(var Obj: TOver23);
 procedure Proc23_20F2(A0: Integer; var Obj: TOver23);
 procedure Proc23_216E(A, B: Word; R: POuter);
-procedure Proc23_21C7(A0, A1, A2: Word);
+procedure Proc23_21C7(A0: Integer; A1: Pointer);
 procedure Proc23_21FA(A0: Pointer);
 procedure Proc23_222B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_2421(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -1091,6 +1091,9 @@ end;
 { ADDRESS: MAIN 0x001721c7 }
 procedure Proc23_21C7;
 begin
+  TUebersichtsmap2(G723A).NSScrolltimer.Tag := A0;
+  TUebersichtsmap2(G723A).NSScrolltimer.Enabled := True;
+  G0056 := 0;
 end;
 
 { ADDRESS: MAIN 0x001721fa }

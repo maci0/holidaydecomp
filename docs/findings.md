@@ -298,3 +298,26 @@ call operands for these controls: 1e4a 37/37 non-call bytes, 1e25 29/29 and
 field, stack or branch operands were excluded. These controls keep the same
 reference hash. Raw linked provider/placement remains unverified. Next:
 verify the 1765 target in the final linked image.
+
+## Overview vertical timer start, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `23:0x21c7`, complete
+51 bytes, sign-extends the mode at `[bp+0xa]` into the NSScrolltimer Tag,
+enables that timer, and clears G0056. The receiver comes from global G723A;
+the passed Pointer is unused but retained for six-byte cleanup. The source
+uses the existing TUebersichtsmap2 fields and real TTimer.Tag/Enabled APIs.
+Reference hash matches the four-mode receipt above.
+
+`uv run --frozen python tools/byte_match.py --target 23:0x21c7 --source
+.scratch/TIMER.PAS --tag g02-21c7 --call 'Proc23_21C7(1,nil);'` gives 17/17
+shapes, F1 1.00 and prefix 9/51 (`-$S-`). A full comparison checks all 41
+bytes outside the one call operand and three named global displacements;
+the repeated G723A binding has one consistent rebase. The actual compiled
+Enabled call was traced through the relocation map to its 33-byte setter:
+all 29 non-call bytes agree with native `27:123d`, including the Boolean
+field at +1a and conditional update. Thus Enabled identity is based on its
+own body, not only its offset. Its nested UpdateTimer target remains open.
+Receipts: `.scratch/21c7-match.log`, `.scratch/21c7-assert.txt`,
+`.scratch/timer-callee-proof.txt`, `.scratch/21c7-build.log`. Full build and
+source checks pass; no raw linked equality is claimed. Next: verify G723A
+and G0056 placement against the expanded DGROUP model and raw link.

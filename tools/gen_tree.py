@@ -18824,11 +18824,9 @@ end;""",
             'hand-written: native 23:0x216e (36 instr, 89 bytes, far retf 8): case on R^.Inner^.Sel, four DIRECT lcalls to Proc23_20F2 with -5/-30/30/5 and R as TOver23 var-arg; no Arm216E stand-in',
         ),
         (
-            'procedure Proc23_21C7(A0, A1, A2: Word);',
-            """procedure Proc23_21C7;
-begin
-end;""",
-            'shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 3 word(s)',
+            'procedure Proc23_21C7(A0: Integer; A1: Pointer);',
+            'procedure Proc23_21C7;\nbegin\n  TUebersichtsmap2(G723A).NSScrolltimer.Tag := A0;\n  TUebersichtsmap2(G723A).NSScrolltimer.Enabled := True;\n  G0056 := 0;\nend;',
+            'native 23:21c7: global G723A receiver +190, LongInt Tag at +0c, Boolean setter 27:123d, G0056 store; unused receiver parameter retained'
         ),
         (
             'procedure Proc23_21FA(A0: Pointer);',
