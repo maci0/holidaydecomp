@@ -102,6 +102,7 @@ type
   { shortcut: eleven observed text rows; bind the complete allocation at its loader. }
   TMenuText8 = array[0..10] of string;
   PMenuText8 = ^TMenuText8;
+  TMapAction8 = procedure(S: string);
   TScoreEntry8 = packed record
     F00, F15: string[20];
     L2A: LongInt;
@@ -456,8 +457,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00080f27 }
-procedure Proc8_0F27;
+procedure Proc8_0F27(P:Pointer);
+var Load:TMapAction8;
 begin
+ if (Integer(PDate8(P)^.Scroll.Pad1B)<=PDate8(P)^.Scroll.Count) and
+    (Integer(PDate8(P)^.Scroll.Pad1B)>=1) then begin
+  Screen.Cursor:=-11;
+  DATEN.Proc2_26EA;
+  PPointer8(@@Load)^:=@Proc9_2A19;
+  Load(PString8(@MAP.TileAnchorA[$2C])^+
+    PDate8(P)^.Scroll.Rows^[Integer(PDate8(P)^.Scroll.Pad1B)]+'.map');
+  Screen.Cursor:=0;
+  DATEN.Proc2_26FA;
+ end;
+ TControl(P).BringToFront;
 end;
 
 {$F-}
