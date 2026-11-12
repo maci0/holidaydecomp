@@ -11710,7 +11710,7 @@ begin
   Ranges.A := Random($7D0) + $7D0;
   Ranges.B := Random($C8) + $12C;
 end;""",
-            'candidate: initializes signed words at $6FB0/$6FB2 from System.Random($7D0)+$7D0 and Random($C8)+$12C; near',
+            'candidate: initializes signed words at $6FB0/$6FB2 from System.Random($7D0)+$7D0 and Random($C8)+$12C, near',
         ),
         (
             'procedure Proc15_0780(A0: Pointer);',

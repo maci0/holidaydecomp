@@ -22,7 +22,6 @@ function Proc15_05A0(A0: Byte): LongInt;
 procedure Proc15_05C6(A0, A1, A2: Word);
 procedure Proc15_061B(A0, A1, A2: Word);
 function Proc15_0692(A0: LongInt): Byte;
-procedure Proc15_075F;
 procedure Proc15_0780(A0: Pointer);
 procedure Proc15_0903;
 procedure Proc15_09E1;
@@ -161,6 +160,7 @@ begin
   Proc15_0692 := Value;
 end;
 
+{$F-}
 { ADDRESS: MAIN 0x000f075f }
 procedure Proc15_075F;
 type
@@ -175,6 +175,7 @@ begin
   Ranges.A := Random($7D0) + $7D0;
   Ranges.B := Random($C8) + $12C;
 end;
+{$F+}
 
 { ADDRESS: MAIN 0x000f0780 }
 procedure Proc15_0780;

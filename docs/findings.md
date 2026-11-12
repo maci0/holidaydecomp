@@ -452,3 +452,12 @@ The generator's near marker requires `, near`; restoring it keeps this
 helper private with a near return. The existing 53-byte control still
 matches all 21 instructions and 47 bytes outside observed data/call operands;
 it is not raw equality. Whole build and eight focused tests pass.
+
+### SEG15 random initializer near scope
+
+`$075F` ends in a native near return. Its isolated 33-byte control used near
+scope, but the canonical note used the wrong separator and generated far
+scope. The corrected `, near` marker keeps it private. A source-generation
+check now covers this routine as well as `$273A`; whole build and eight
+focused tests pass. The prior 12-instruction control remains a shape match,
+not raw byte equality.
