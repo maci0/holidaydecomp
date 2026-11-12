@@ -560,3 +560,19 @@ The complete near control emits 81 bytes/27 instructions, shape F1 1.00,
 agree. Generated-scope checks now include this helper; whole build and nine
 focused tests pass. This remains a source candidate, without raw-layout or
 complete execution claims.
+
+### SCHLUSS first binary list writer
+
+`13:$2F73` writes W6F1A as a two-byte count, then each 44-byte allocation,
+following Next at offset 8 with a Word loop. Runtime `33:$0CBE` selects DOS
+write `$40`, multiplies the count by FileRec record size and returns `retf 14`;
+`$0CB7` selects read `$3F`. The common body and file-mode check were read.
+A named BlockWrite control matches all 91 non-call/absolute-data bytes in
+the 97-byte runtime entry. No archive-provider claim is made.
+
+The complete writer control emits 110 bytes/45 instructions, shape F1 1.00,
+5/110 raw prefix, zero raw matches; all 94 bytes outside two call operands,
+absolute global operands and the immediate count-address word agree.
+The latter is `mov di,$6F1A`, independently the Word passed by reference.
+Local I/O checking is disabled to preserve the native error behavior, then
+restored for following procedures. Whole build and nine focused tests pass.

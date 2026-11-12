@@ -781,8 +781,23 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000d2f73 }
 procedure Proc13_2F73(P: Pointer);
+type
+  PBinaryFile = ^File;
+var
+  Head: PChain8_13 absolute MAP.W6F10;
+  I: Word;
+  Current: PChain8_13;
+{$I-}
 begin
+  Current := Head;
+  BlockWrite(PBinaryFile(P)^, MAP.W6F1A, 2);
+  for I := 1 to MAP.W6F1A do
+  begin
+    BlockWrite(PBinaryFile(P)^, Current^, $2C);
+    Current := Current^.Next;
+  end;
 end;
+{$I+}
 {$F+}
 
 {$F-}
