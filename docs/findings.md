@@ -1714,3 +1714,34 @@ write entry and common retf14 implementation, is checked separately with
 only IOResult cells excluded. B3 40 is rejected as the wrong entry.
 CLI measures334/334 shapes at F1 1.00. Return conventions and whole build
 pass; no raw linked equality or new managed byte verdict is claimed.
+
+## 2026-11-13: shared logical data blocks score submission at 1:0512
+
+Claim and confidence: the199-byte near body at1:0512..05D9 has resolved
+call contracts, but its title and initial submission flag still bind to
+incorrect encoded DGROUP bytes. Keep the stub until the shared loader
+repair supplies the logical backing. No score/reporting behavior is
+claimed from a mismatched initializer.
+
+Inputs: original SHA-256
+dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07;
+Proc1_0512 in src/main/ABRECHNE.PAS at1efc2fc; Delphi1 Docker profile.
+The complete caller is .scratch/lane-1-0512.asm. Own-body review resolved
+DATEN2:0FAA(Byte):LongInt (383 bytes), GFX6:11A0(LongInt):ShortString
+(570), HIGHSCOR8:1BDF(three value Strings,LongInt,Pointer), retf20 (200),
+and SCHLUSS13:1016(Pointer), retf4 (798). SysUtils32:1142 returns Date
+as Double and32:1808 consumes that Double and writes a hidden String
+result. The actual0297/042B predicates and0C6E balance function are
+already recovered. This is not a missing-signature blocker.
+
+Evidence: .scratch/0512-logical-check.json records11641 encoded versus
+19074 logical bytes. At DS0071 the encoded initializer is9 versus logical0;
+at DS0A02 the logical eight-byte ShortString is length7 plus Holiday,
+while the encoded stream contains unrelated bytes. The caller gates on
+0071 and passes0A02 directly to the value-String report argument. Forcing
+a literal or guessing an interior owner would conceal that discrepancy.
+
+Next action: after G04's coordinator-owned iterated-data repair is
+integrated, regenerate DataVal and bind the logical title/flag views.
+Then implement the already-resolved return views, measure the complete
+caller and retain a candidate only with correct operand identities.
