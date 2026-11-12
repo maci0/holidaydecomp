@@ -1208,3 +1208,25 @@ initial coordinates is checked; every-cell traversal and both repeated height
 calls remain. Whole build succeeds and differs; all 56 focused/native checks
 pass. Next: recover the placement predicate and its enclosing search, then
 replace the explicit frame views with native lexical nesting. No EXACT claim.
+
+## 2026-11-13: construction placement predicate 21:1269
+
+Native 21:0x1269 (160 bytes, same reference hash/profile) compares the proposed
+coordinate's region against the parent search's saved region, validates the
+footprint, then accepts an active override or requires owner adjacency and
+the terrain/neighborhood gates. Complete 6:1E62 (305 bytes) returns a Word
+region value. This caller explicitly sign-extends that result while the saved
+parent Word is zero-extended; `LongInt(SmallInt(...))` preserves the distinction
+for values above 7FFF. Complete 21:0CB6 (378 bytes) confirms its byte actor,
+two signed coordinates, two byte dimensions, Boolean result and ret 10.
+Both recovered nested predicates receive the current BP through short ABI
+bridges, saving their Boolean returns in the unused frame byte. Explicit SS
+views preserve the parent's -4 region, -5 kind and +8 actor slots.
+`.scratch/1269-probe` measures 228 versus 160 bytes, 88/59 instructions,
+F1 0.6122, no raw occurrence. `.scratch/check1269.py` verifies all 55 normalized
+operations and branch destinations after five exact frame-view patterns,
+two return bridges and branch expansion. It checks the native reused DI for
+the first kind read, the signed/unsigned comparison, byte dimensions and
+short-circuit call order. Frame size remains two. Whole build succeeds and
+differs; all 56 focused/native checks pass. Next: recover the enclosing search
+and restore lexical nesting to remove these frame bridges. No EXACT claim.

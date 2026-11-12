@@ -470,8 +470,52 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151269 }
-procedure Proc21_1269;
+function Proc21_1269(X, Y: Integer; ParentFrame: Word): Boolean;
+type
+  PWord21 = ^Word;
+  PKind21 = ^Byte;
+  TActor21 = packed record
+    Pad0: array[0..7] of Byte;
+    Actor: Byte;
+  end;
+  PActor21 = ^TActor21;
+  TShape21 = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Integer;
+    PadA: array[0..5] of Byte;
+  end;
+  TShapes21 = array[0..255] of TShape21;
+  PShapes21 = ^TShapes21;
+var
+  Fits: Boolean;
 begin
+  Proc21_1269 := False;
+  if LongInt(SmallInt(Proc6_1E62(X, Y))) = LongInt(PWord21(Ptr(SSeg, ParentFrame - 4))^) then
+  begin
+    { shortcut: forward this frame until the placement helpers regain their enclosing lexical scope. }
+    asm
+      push bp
+      call Proc21_0F67
+      mov Fits, al
+    end;
+    if Fits then
+    begin
+      if PByte21(G70D2)^[PActor21(Ptr(SSeg, ParentFrame))^.Actor] <> 0 then
+        Proc21_1269 := True
+      else if Proc21_0CB6(PActor21(Ptr(SSeg, ParentFrame))^.Actor, X, Y,
+        Byte(PShapes21(Sel10Board)^[PKind21(Ptr(SSeg, ParentFrame - 5))^].Width),
+        Byte(PShapes21(Sel10Board)^[PKind21(Ptr(SSeg, ParentFrame - 5))^].Height)) then
+      begin
+        asm
+          push bp
+          call Proc21_11F7
+          mov Fits, al
+        end;
+        if Fits then
+          Proc21_1269 := True;
+      end;
+    end;
+  end;
 end;
 {$F+}
 
