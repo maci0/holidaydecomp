@@ -6096,9 +6096,16 @@ end;""",
             'shape only: 28 instructions, 1 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc8_0327(A0, A1, A2: Word);',
-            """procedure Proc8_0327;
+            'procedure Proc8_0327(I: ShortInt; P: POuter8);',
+            """procedure Proc8_0327(I: ShortInt; P: POuter8);
+var SourceDC,DestDC:Word;
 begin
+ SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;
+ DestDC:=TImage(P^.F17C).Canvas.Handle;
+ WinProcs.BitBlt(DestDC,PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00,PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F04-PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00+1,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F06-PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02+1,
+  SourceDC,PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00,PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02,$00CC0020);
 end;""",
             'shape only: 75 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
@@ -21523,6 +21530,8 @@ def main() -> int:
             sibling.append("DataVal")
         if index == 8 and "DataVal" not in sibling:
             sibling.append("DataVal")
+        if index == 8 and "WinProcs" not in sibling:
+            sibling.append("WinProcs")
         if index == 0 and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 665 rule, re-approved: ANIM reads DataVal's file-image cells

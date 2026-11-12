@@ -170,7 +170,7 @@ procedure Proc8_0192(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_0244(A0, A1: Word);
 procedure Proc8_0286(A0, A1: Word);
 procedure Proc8_02C8(A0, A1: Word);
-procedure Proc8_0327(A0, A1, A2: Word);
+procedure Proc8_0327(I: ShortInt; P: POuter8);
 procedure Proc8_03E5(I: ShortInt; S: string; P: POuter8);
 procedure Proc8_0460(I: ShortInt; S: string; P: POuter8);
 procedure Proc8_04D9(A0, A1, A2: Word);
@@ -283,7 +283,7 @@ type
 
 implementation
 
-uses DATEN, DATWIN, GFX, HAUS, SOUND, MAP, SEG24, DataVal;
+uses DATEN, DATWIN, GFX, HAUS, SOUND, MAP, SEG24, DataVal, WinProcs;
 
 procedure Far22C6(var A0);
 begin
@@ -381,8 +381,15 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00080327 }
-procedure Proc8_0327;
+procedure Proc8_0327(I: ShortInt; P: POuter8);
+var SourceDC,DestDC:Word;
 begin
+ SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;
+ DestDC:=TImage(P^.F17C).Canvas.Handle;
+ WinProcs.BitBlt(DestDC,PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00,PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F04-PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00+1,
+  PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F06-PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02+1,
+  SourceDC,PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F00,PMenuBounds8(@DataVal.Data1800_0000[$12])^[I].F02,$00CC0020);
 end;
 
 { ADDRESS: MAIN 0x000803e5 }
