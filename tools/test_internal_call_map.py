@@ -3,6 +3,7 @@
 Covers record(0,3,0,0x41,5,0x54C8) with call at 0x40 and FFFF payload
 -> (4, 0x54C8), plus non-head and import/additive negatives.
 """
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -23,6 +24,24 @@ def _run(image, records, fn):
 
 
 class InternalCallMapTest(unittest.TestCase):
+    def test_type2_call_head_walks_tail_with_each_landing_offset(self) -> None:
+        data = bytearray(128)
+        data[0x20:0x25] = b"\x9a\x17\x15\x50\x00"
+        data[0x50:0x52] = (0x73).to_bytes(2, "little")
+        data[0x70:0x75] = b"\x9a\xac\x56\xff\xff"
+        image = _image([bytes(data)])
+        records = [(0, 2, 0, 0x23, 5, 0)]
+        self.assertEqual(_run(image, records, decompile.internal_call_address_targets),
+                         {(0, 0x20): (4, 0x1517), (0, 0x70): (4, 0x56AC)})
+
+    @unittest.skipUnless((Path(__file__).resolve().parent.parent / "original/holiday.exe").is_file(),
+                         "local reference required")
+    def test_real_call_head_chain_resolves_bitmap_and_flag_callees(self) -> None:
+        image = decompile.Image(Path(__file__).resolve().parent.parent / "original/holiday.exe")
+        targets = decompile.internal_call_address_targets(image)
+        self.assertEqual(targets[(24, 0x141)], (28, 0x56AC))
+        self.assertEqual(targets[(24, 0x10D)], (24, 0x005C))
+
     def test_type3_direct_ffff_payload_uses_addend(self) -> None:
         data = bytearray(128)
         data[0x40] = 0x9A

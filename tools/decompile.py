@@ -416,8 +416,7 @@ def internal_call_address_targets(
         if got is not None:
             out.setdefault(got[0], got[1])
     for source, atype, offset, target, addend in records:
-        # A type2 call head is also a chain link; its later calls still need resolution.
-        if atype != 2 and resolved(source, atype, offset, target, addend) is not None:
+        if atype == 3 and resolved(source, atype, offset, target, addend) is not None:
             continue
         for chained in chained_head_call_sites(data[source], offset):
             buf = data[source]
