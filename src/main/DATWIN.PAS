@@ -1017,7 +1017,9 @@ begin
 end;
 
 procedure Proc4_2E09;
+type PKey2E09 = ^Word;
 begin
+  THauptschirm(A3).FormKeyDown(TObject(A0), PKey2E09(A1)^, A2);
 end;
 
 procedure Proc4_3214;
@@ -1924,6 +1926,9 @@ end;
 
 { ADDRESS: MAIN 0x00042e09 }
 procedure THauptschirm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+type
+  TDirectionKeys2E09 = array[0..3] of Byte;
+  PDirectionKeys2E09 = ^TDirectionKeys2E09;
 var Reserved: Word;
 
 {$F-}
@@ -1978,6 +1983,73 @@ begin
 end;
 {$F+}
 begin
+  if (Shift = []) or (Shift = [ssShift]) then
+    case Key of
+      $1B, $51: if PRec6612(MAP.P6612)^.B180 = 0 then
+        TForm(MAP.P6612).Show;
+      $31, $44: Proc4_2DAA(0);
+      $32, $13, $50: Proc4_2DAA(1);
+      $33, $4F: Proc4_2DAA(2);
+      $34, $4E: Proc4_2DAA(3);
+      $35, $47: Proc4_2DAA(4);
+      $36, $55, $BA: Proc4_2DAA(5);
+      $37, $48: Proc4_2DAA(6);
+      $38, $53: Proc4_2DAA(7);
+      $39, $41: Proc4_2DAA(8);
+      $30, $59: Proc4_2DAA(21);
+      $DB, $49: Proc4_2DAA(22);
+      $70: Proc4_2DAA(9);
+      $71: Proc4_2DAA(10);
+      $72: Proc4_2DAA(11);
+      $73: Proc4_2DAA(12);
+      $74: Proc4_2DAA(13);
+      $75: Proc4_2DAA(14);
+      $76: Proc4_2DAA(15);
+      $77: Proc4_2DAA(16);
+      $78: Proc4_2DAA(17);
+      $79: Proc4_2DAA(18);
+      $7A: Proc4_2DAA(19);
+      $7B: Proc4_2DAA(20);
+      $23, $61: Proc4_2D4C(-2, 2);
+      $28, $62: Proc4_2D4C(0, 2);
+      $22, $63: Proc4_2D4C(2, 2);
+      $25, $64: Proc4_2D4C(-2, 0);
+      $27, $66: Proc4_2D4C(2, 0);
+      $24, $67: Proc4_2D4C(-2, -2);
+      $26, $68: Proc4_2D4C(0, -2);
+      $21, $69: Proc4_2D4C(2, -2);
+      $2D, $60: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[0])^[DataVal.Pred7c]);
+      $2E, $6E: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[4])^[DataVal.Pred7c]);
+    end
+  else if Shift = [ssCtrl] then
+    case Key of
+      $23, $61: Proc4_2D4C(-6, 6);
+      $28, $62: Proc4_2D4C(0, 6);
+      $22, $63: Proc4_2D4C(6, 6);
+      $25, $64: Proc4_2D4C(-6, 0);
+      $27, $66: Proc4_2D4C(6, 0);
+      $24, $67: Proc4_2D4C(-6, -6);
+      $26, $68: Proc4_2D4C(0, -6);
+      $21, $69: Proc4_2D4C(6, -6);
+    end
+  else if Shift = [ssAlt] then
+  begin
+    if Key = $73 then
+    begin
+      Key := $FF;
+      if PRec6612(MAP.P6612)^.B180 = 0 then
+        TForm(MAP.P6612).Show;
+    end;
+  end
+  else if Shift = [ssShift, ssAlt, ssCtrl] then
+    case Key of
+      $47: begin
+        SEG15.Proc15_01E7($3B9A, $CA00, 1);
+        DataVal.Pair006E[1] := 1;
+      end;
+      $4E: AnimationsTimer.Interval := Word(GFX.Proc6_0F19(10, LongInt(Word(AnimationsTimer.Interval - 10))));
+      $4D: AnimationsTimer.Interval := Word(GFX.Proc6_0F53(200, LongInt(Word(AnimationsTimer.Interval + 10))));
+    end;
 end;
 
 { ADDRESS: MAIN 0x00043214 }

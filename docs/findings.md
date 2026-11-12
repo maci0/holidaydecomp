@@ -1998,3 +1998,30 @@ Application.ProcessMessages and DATEN 2:2C8B bodies were already reviewed.
 Locked full build/NE comparison and 51 recovered-form checks pass before
 commit. No raw verdict or live mode change claimed. Next implement the
 parent against these now-correct static-link contracts.
+
+## 2026-11-13 - DATWIN 4:2E09 main keyboard dispatch
+
+Recovered the published keyboard method with its native two-byte frame,
+three compiler-nested helpers, complete modifier/key ladders, direction
+banks and debug arms. Direction banks are four-byte views of the existing
+eight-byte Pair007E owner; the debug flag is Pair006E[1]. No iterated-data
+contents or new storage were inferred. Timer adjustments preserve Word
+wrap before widening and the native signed maximum/minimum calls.
+The existing addressless Proc4_2E09 dispatcher forwards to the method so
+BAUFEN/KOMPASS callers retain their public interface.
+
+Complete native extent: 1035B, 423 instructions, retf14. Probe and linked
+body both have 1035B/423 shapes; full image segment2:2631 has 992/1035 raw
+bytes equal. Strict comparison excludes only absolute DS operands, the
+two proven indexed direction-bank bases and direct call operands; every
+other byte agrees. Receipts: `.scratch/2e09-probe-identity.json`,
+`.scratch/2e09-full-identity.json`. The call audit resolves all three near
+helpers and five distinct far providers, verifies the complete linked
+nested bodies (including the already-accounted six-byte direction-helper
+gap), and compares complete Show/timer-setter/bounds providers outside
+calls: `.scratch/2e09-callees-identity.json`.
+
+Locked full build/NE comparison and 51 recovered-form checks pass.
+This is operand-checked structural agreement, not raw function or whole
+image identity. Debug/provider game semantics and live keyboard use are
+unverified. Next recover the timer and initialization bodies.

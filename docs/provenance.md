@@ -430,3 +430,7 @@ Nested Proc4_2D31 with its Byte argument and implicit BP Word, retaining one gen
 ## 2026-11-13 - keyboard mode static link
 
 Nested Proc4_2DAA with a Byte mode and implicit BP Word, preserving its callback save/pump/restore behavior and actual redraw binding. Probe: 95B, 27/27 shapes, 77/95 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass. The parent keyboard body and live mode changes remain unfinished.
+
+## 2026-11-13 - main keyboard dispatch
+
+Recovered FormKeyDown with its native static-link helpers, exact modifier/key groups, guarded ending window, direction-bank owners and Word-wrapped timer adjustments. Probe and full linked body: 1035B, 423/423 shapes; linked raw agreement992/1035, only proven DS/table bases and direct-call operands excluded. Complete nested and library-provider audits pass. Locked build and 51 recovered-form checks pass. Live keyboard/debug behavior and raw image identity remain unverified.
