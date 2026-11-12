@@ -1353,3 +1353,13 @@ occurrence. The two foreign four-Word receiver forwards account for the
 four-byte/two-instruction difference. Project build and signed-bound/
 coordinate/latch regression passed. Actual mouse interaction and raw
 linked operands remain unverified.
+
+## 2026-11-13: template formatter local frame correction
+
+The verified GFX string-function ABI pointer now aliases the first four
+unused bytes of the formatter's existing 16-byte scratch record. Native
+reads never use those bytes. This restores the native $312 frame without
+allocating another local. The probe remains 961 bytes/346 instructions
+against native 949/342, shape F1 .99; its raw prefix improves to 32 bytes.
+There is no exact occurrence. Project build and formatter regression pass.
+The remaining gap is the local indirect ABI bridge to the foreign owner.

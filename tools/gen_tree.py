@@ -6850,7 +6850,7 @@ var
   S: string;
   I: Integer;
   Unused: TUnused9;
-  ValueText: TValueText9;
+  ValueText: TValueText9 absolute Unused;
   ValueTextAddress: Pointer absolute ValueText;
   Queue: PQueue9 absolute MAP.G663A;
   Texts: array[0..2] of PText9 absolute MAP.G663E;

@@ -81,6 +81,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets, {0x5ae: (6, 0x11a0), 0x5fa: (6, 0x11a0)})
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('function Proc9_03C5('))
         self.assertIn('ValueTextAddress := @GFX.Proc6_11A0;', body)
+        self.assertIn('ValueText: TValueText9 absolute Unused;', body)
         self.assertNotIn('IntToStr(', body)
         self.assertEqual(body.count('Inc(I);'), 8)
         self.assertEqual(body.count("S := S + ' ';"), 3)
