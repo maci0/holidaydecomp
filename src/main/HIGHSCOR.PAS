@@ -552,6 +552,8 @@ end;
 { ADDRESS: MAIN 0x00081ba5 }
 procedure Proc8_1BA5;
 begin
+  Proc8_1B5C(PBlk8(@PByte8(G6EE0)^));
+  Proc8_310A(PBlk8(@PByte8(G6EE0)^));
 end;
 
 { ADDRESS: MAIN 0x00081bc2 }
