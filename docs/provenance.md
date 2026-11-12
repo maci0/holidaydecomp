@@ -254,3 +254,7 @@ Recovered 2:254D, 2:2493, 2:26FA and 2:2820 after logical owner and callee/VMT r
 ## 2026-11-13 — arithmetic, membership and name buffers
 
 Recovered 2:0FAA, 2:129E, 2:1AE2, 2:08D7 and 2:0414 from logical owners and complete native bodies. The two growth routines and name loader agree outside address operands; the score and control reader retain explicitly measured ABI/codegen changes. The compact control set is three bytes plus alignment padding. Full string spans and all existing pool bytes are retained. Builds and matching tool checks pass; see [findings](findings.md).
+
+## 2026-11-13 — state streams, event timing and setup
+
+Recovered 2:0B02, 2:0D4C, 2:3084 and 0:17BC after complete native span, record, callee and logical-cell review. Both 27-span streams and the 1759-byte setup validator agree outside address operands; the event scheduler retains measured foreign argument-setup expansion. Logical flags share one initialized pool, with no copied storage. Builds, matching tool checks and documentation checks pass; see [findings](findings.md).

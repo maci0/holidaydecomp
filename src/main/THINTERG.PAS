@@ -8,7 +8,7 @@ unit THINTERG;
 {$F+}
 interface
 
-uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
 procedure Proc0_0043;
 procedure Proc0_0243(var A0: file);
@@ -231,7 +231,88 @@ end;
 
 { ADDRESS: MAIN 0x000017bc }
 procedure Proc0_17BC;
+type PWord2=^Word;
+ TPath2=string[144];PPath2=^TPath2;
+ TCDPaths2=array[0..2]of TPath2;PCDPaths2=^TCDPaths2;
+const
+ MsgMissing='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
+ MsgFiles='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
+var F:Text;S:string;
 begin
+ if not FileExists('setup.dat')then
+ begin
+  THintergrund(MAP.P6456).Timer1.Enabled:=False;
+  if MessageDlg(MsgMissing,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
+ end;
+ {$I-}
+ AssignFile(F,'setup.dat');
+ Reset(F);
+ ReadLn(F,S);
+ PPath2(@MAP.Pad4D50)^:=S;
+ PPath2(@MAP.G4DE2)^:=PPath2(@MAP.Pad4D50)^+'Data\';
+ PPath2(@MAP.AuktionTxt)^:=PPath2(@MAP.Pad4D50)^+'Texte\';
+ PPath2(@MAP.TileAnchorA[$2C])^:='Maps\';
+ PPath2(@MAP.TileAnchorA[$BE])^:=PPath2(@MAP.Pad4D50)^+'Szenario\';
+ PPath2(@MAP.TileAnchorA[$150])^:='Sound\';
+ PPath2(@MAP.Pad4E8C[$7A])^:='Musik\';
+ ReadLn(F,S);
+ if S='0' then
+ begin
+  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:='spradeu1\';
+  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:='spradeu2\';
+  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:='spradeu3\';
+ end
+ else
+ begin
+  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:=PPath2(@MAP.Pad4D50)^+'spradeu1\';
+  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:=PPath2(@MAP.Pad4D50)^+'spradeu2\';
+  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:=PPath2(@MAP.Pad4D50)^+'spradeu3\';
+ end;
+ ReadLn(F,S);
+ if S='0' then PPath2(@MAP.G4F98)^:='Grafik\'
+ else PPath2(@MAP.G4F98)^:=PPath2(@MAP.Pad4D50)^+'Grafik\';
+ ReadLn(F,S);
+ if S='L' then PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmlo\'
+ else PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmhi\';
+ ReadLn(F,S);
+ DataVal.D0062:=Ord(S<>'N');
+ MAP.Pad54DC[0]:=0;
+ if DataVal.D0062<>0 then
+  if S='L' then
+  begin
+   PPath2(@MAP.TileAnchorA[$150])^:='SoundLo\';
+   MAP.Pad54DC[0]:=1;
+  end;
+ CloseFile(F);
+ {$I+}
+ if not(
+  FileExists(PPath2(@MAP.G4DE2)^+'Modatyp.dat') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abende.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abking.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ableute.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abluxus.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'aboeko.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abpleite.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'absurfer.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'haitauch.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'miss.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'oel.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'piranhas.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'pleite.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ratten.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'saufbier.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'spreng.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'stink.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'surfwm.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tennis.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tuschel.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then
+ begin
+  THintergrund(MAP.P6456).Timer1.Enabled:=False;
+  if MessageDlg(MsgFiles,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
+ end;
+ PWord2(@MAP.Pad6058)^:=0;
 end;
 
 { ADDRESS: MAIN 0x00001e9b }
