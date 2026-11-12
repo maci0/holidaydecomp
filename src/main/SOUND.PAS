@@ -61,7 +61,7 @@ procedure Empty20B;
 procedure Proc20_02AD(A0: Byte; A1, A2: Word);
 procedure Proc20_0346(A0, A1: Byte);
 procedure Proc20_03CA(A0, A1, A2: Word);
-procedure Proc20_0691(A0, A1: Word);
+procedure Proc20_0691(Code, Actor: Byte);
 procedure Proc20_074D(A0, A1: Word);
 procedure Far185D(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Far2DF2(A0: Word);
@@ -219,8 +219,35 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140691 }
-procedure Proc20_0691;
+procedure Proc20_0691(Code, Actor: Byte);
 begin
+  case Actor of
+    0:
+      begin
+        { shortcut: split the receiver until the shared selector declaration accepts a far pointer. }
+        Proc3_23F8(Code, Seg(P6516^), Ofs(P6516^));
+        case Code of
+          $60, $64, $68:
+            begin
+              Proc21_0523(Code);
+              Proc21_0523(Code + 1);
+              Proc21_0523(Code + 2);
+              Proc21_0523(Code + 3);
+            end;
+          $2C, $2E, $30, $32:
+            begin
+              Proc21_0523(Code);
+              Proc21_0523(Code + 1);
+            end;
+        else
+          Proc21_0523(Code);
+        end;
+      end;
+    1:
+      Proc3_23F8(Code, Seg(P6516^), Ofs(P6516^));
+    2, 3, 4, 5, 6, 7:
+      Proc21_2CC1(Code, Actor);
+  end;
 end;
 
 { ADDRESS: MAIN 0x0014074d }

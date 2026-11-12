@@ -13980,9 +13980,36 @@ end;""",
             'shape only: 246 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc20_0691(A0, A1: Word);',
-            """procedure Proc20_0691;
+            'procedure Proc20_0691(Code, Actor: Byte);',
+            """procedure Proc20_0691(Code, Actor: Byte);
 begin
+  case Actor of
+    0:
+      begin
+        { shortcut: split the receiver until the shared selector declaration accepts a far pointer. }
+        Proc3_23F8(Code, Seg(P6516^), Ofs(P6516^));
+        case Code of
+          $60, $64, $68:
+            begin
+              Proc21_0523(Code);
+              Proc21_0523(Code + 1);
+              Proc21_0523(Code + 2);
+              Proc21_0523(Code + 3);
+            end;
+          $2C, $2E, $30, $32:
+            begin
+              Proc21_0523(Code);
+              Proc21_0523(Code + 1);
+            end;
+        else
+          Proc21_0523(Code);
+        end;
+      end;
+    1:
+      Proc3_23F8(Code, Seg(P6516^), Ofs(P6516^));
+    2, 3, 4, 5, 6, 7:
+      Proc21_2CC1(Code, Actor);
+  end;
 end;""",
             'shape only: 78 instructions, 10 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

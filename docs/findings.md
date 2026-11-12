@@ -531,3 +531,28 @@ bytes except the near call and two adjacent result displacements, including
 loop bounds, byte conversion, stride, amount pushes and cleanup. Whole build
 succeeds and differs; 54 focused tests pass. Next: recover sound dispatch;
 0221/0167's recorded gaps and logical DGROUP placement remain unresolved.
+
+## 2026-11-12: sound building-selection dispatch 20:0691
+
+**Behavioral recovery with measured gap:** native 20:0x0691, 188-byte body
+and owned 16-byte switch table at 0681, same reference hash/profile. The
+coordinator's Code/Actor Byte hint is independently confirmed by the low-byte
+reads at +8/+6 and auction 5:08E7 calls (096F, 09A3, 09D7, 0A0B, 0A68,
+0A9C, 0AD0, 0BAD, 0BE1, 0C15, 0C48, 0C7B): code literal then actor 6548.
+Actor 0 selects via 3:23F8 and updates eligibility: codes 60/64/68 update
+four consecutive codes, 2C/2E/30/32 update two, others one. Actor 1 selects
+only; actors 2..7 call recovered 21:2CC1. Other actor bytes return directly.
+
+The complete 705-byte 3:23F8 body reads Byte +A and far receiver +6, retf 6.
+Its out-of-lane declaration currently has three Words. Direct Seg/Ofs
+arguments preserve that ABI and avoid adding any non-native function-pointer
+literal/root. They add an AH clear and redundant receiver LES at each of two
+selector calls. The other callees, 21:0523 and 2CC1, were already recovered.
+
+`.scratch/0691-direct` compiler/byte_match probe measures 200 bytes,
+82 versus 78 instructions, F1 0.975, no raw occurrence. `.scratch/check0691.py`
+removes exactly those four unobserved adapter instructions and compares all
+78 instructions, branch targets and all eight switch destinations. All agree;
+constants, field widths and retf 4 stay checked. Whole build succeeds and
+differs; 54 focused checks pass. Next: replace the adapter when the selector's
+owner fixes its prototype; no raw or managed EXACT claim is made.
