@@ -1822,3 +1822,31 @@ The animation control uses a signature stub only for its 5841 child. Whole
 build succeeds and differs; all 58 focused checks pass. Initialized data and
 shared remaining providers still limit integration; no linked or stored EXACT
 claim is made.
+
+## 2026-11-13: bounded actor coordinate walk 21:207B
+
+Native 21:0x207B (355 bytes, same reference hash/profile) starts at the actor's
+70A2 coordinate, looks up a region and its linked record, and tries up to one
+hundred random moves until a nonzero region's word +352 is at least 200.
+Each move selects one of four axes/directions and clamps a zero-through-nineteen
+step into 0..250 with the existing LongInt min/max helpers. Mixed Integer
+coordinates and Word Random results retain native 32-bit arithmetic. The
+Word attempt counter causes failure at 100 even if that final move qualifies;
+only earlier success copies the coordinate back. Region lookup still runs
+for zero regions; short circuit avoids dereferencing the returned record then.
+
+Complete 13:2591 (108 bytes) traverses root 6F0C, compares a signed key at zero
+to the Word argument, follows a far next pointer at +360 and returns AX:DX with
+retf2. SCHLUSS still declares it as a procedure, so two native-result stores
+capture the pointer without changing the other lane. The local read-only
+minimum layout is 868 bytes, including known key/+352/+360 fields; no actual
+allocation extent beyond that minimum or semantic name for +352 is asserted.
+Existing coordinate storage and the GFX Word region result are reused.
+
+The isolated control measures 129/129 instructions, F1 1.00 and 355 bytes,
+no raw occurrence. `.scratch/check207b.py` checks all non-address bytes, the
+single consistent coordinate root, thirteen repeated call bindings, full raw
+min/max58 controls, frame fourteen and pointer-result stores. Scratch region
+and linked-record providers establish signatures only. Whole build succeeds
+and differs; all 58 focused checks pass. The shared linked-record getter is
+still a stub in this checkout; no linked or stored EXACT claim is made.

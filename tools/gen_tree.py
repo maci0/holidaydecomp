@@ -15968,10 +15968,59 @@ end;""",
             'shape only: 10 instructions, 1 call(s), pops 1 word(s), near',
         ),
         (
-            'procedure Proc21_207B(A0: Word);',
-            """function Proc21_207B(A0: Byte): Boolean;
+            'function Proc21_207B(Actor: Byte): Boolean;',
+            """function Proc21_207B(Actor: Byte): Boolean;
+type
+  TCoords21 = array[2..2] of TFit21;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+  PLookup21 = ^TLookup21;
+  { Read-only minimum layout from the getter's key and next pointer. }
+  TLookup21 = packed record
+    Key: Integer;
+    Pad2: array[0..$34F] of Byte;
+    W352: Word;
+    Pad354: array[0..11] of Byte;
+    Next: Pointer;
+  end;
+var
+  Coord: TFit21;
+  Attempts: Word;
+  Info: PLookup21;
+  Region: Word;
 begin
-  Proc21_207B := False;
+  Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
+  Attempts := 0;
+  Region := GFX.Proc6_1E62(Coord.Lo, Coord.Hi);
+  SCHLUSS.Proc13_2591(Region);
+  { Capture the native AX:DX pointer until the shared getter declaration returns it. }
+  asm
+    mov word ptr Info, ax
+    mov word ptr Info+2, dx
+  end;
+  while ((Region = 0) or (Info^.W352 < 200)) and (Attempts < 100) do
+  begin
+    Inc(Attempts);
+    case Random(4) of
+      0: Coord.Lo := GFX.Proc6_0F53(250, Coord.Lo + Random(20));
+      1: Coord.Lo := GFX.Proc6_0F19(0, Coord.Lo - Random(20));
+      2: Coord.Hi := GFX.Proc6_0F53(250, Coord.Hi + Random(20));
+      3: Coord.Hi := GFX.Proc6_0F19(0, Coord.Hi - Random(20));
+    end;
+    Region := GFX.Proc6_1E62(Coord.Lo, Coord.Hi);
+    SCHLUSS.Proc13_2591(Region);
+    asm
+      mov word ptr Info, ax
+      mov word ptr Info+2, dx
+    end;
+  end;
+  if Attempts >= 100 then
+    Proc21_207B := False
+  else
+  begin
+    Proc21_207B := True;
+    PPCoords21(@MAP.Pad7080[$22])^^[Actor] := Coord;
+  end;
 end;""",
             'shape only: 129 instructions, 13 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
