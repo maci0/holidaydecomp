@@ -22,6 +22,6 @@ Archived headline scores and old assertion strings do not define the current met
 
 ## Checks and caches
 
-Run the actual project gate and read which tests executed. A `-k` expression matching zero tests does not validate the change. A missing input that causes skips is a reported limitation. Use fresh images and their matching map files; do not compare a stale probe while editing a different source.
+Run the actual project gate and read which tests executed. A `-k` expression matching zero tests does not validate the change. A missing input that causes skips is a reported limitation. Use fresh images, plus the map from the same invocation when a probe build writes one; do not compare a stale probe while editing a different source.
 
 Keep metadata writes, source edits and builds serialized. Retire bounded probes after recording their results, and preserve unique research rather than deleting it as a cache.

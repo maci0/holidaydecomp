@@ -34,7 +34,7 @@ Read the installed command's `--help` before combining flags. The [packaged work
 
 ## Edits and locking
 
-Edit generator-owned bodies in `gen_tree.py`, then regenerate the source and refresh metadata. Address comments reference managed bindings; an unresolved helper receives no invented identity. A binding rename must be reviewed in the managed store before a generator can annotate its new definition.
+[Source layout](source-layout.md#generator-and-snapshots) owns the generator edit flow; refresh metadata after regenerating. Address comments reference managed bindings; an unresolved helper receives no invented identity. A binding rename must be reviewed in the managed store before a generator can annotate its new definition.
 
 Use [regen_build_compare.py](../tools/regen_build_compare.py) for the serialized native cycle. Metadata locks protect store writes; they do not make concurrent source edits safe. Keep one build/source writer at a time, and put bounded experiments under ignored `.scratch/`.
 

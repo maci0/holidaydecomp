@@ -18,7 +18,7 @@ Use the [finding template](templates/finding.md). Record:
 - The result, its scope and a rejecting control if operand identity is claimed.
 - The next concrete action and any missing input.
 
-Do not overwrite generator-owned Pascal by hand. Change [gen_tree.py](../tools/gen_tree.py), regenerate and commit the changed snapshots. Edit form structure in [layouts.json](../src/main/forms/layouts.json), then render it with `make forms`.
+Do not overwrite generator-owned Pascal by hand; follow the [generator edit flow](source-layout.md#generator-and-snapshots), and edit form structure as [forms](forms.md#edit-and-rebuild) describes.
 
 ## Finish the bounded task
 

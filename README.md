@@ -42,7 +42,7 @@ Source checks run without the game; native integration checks skip when the refe
 
 ## Build and update progress
 
-Place your reference at `original/holiday.exe` and configure the stock Delphi 1 toolchain for Rebrew.
+Place your reference at `original/holiday.exe` and set up the stock Delphi 1 toolchain as the [build prerequisites](docs/build.md#prerequisites) describe.
 
 ```sh
 make generate       # regenerate code, compile tracked forms and derive local data

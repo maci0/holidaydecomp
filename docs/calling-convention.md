@@ -41,7 +41,7 @@ For `MouseMove` (`retf 0xE`):
 
 The native `9:0x286B`/`9:0x287D` bodies push `[bp+0xC]` then `[bp+0xA]`: X then Y, not Sender, whose slots are never read there. The forwarded pair is a two-word value whose callee-side kind (two Words, LongInt, or pointer-shaped) is not settled by the push order; the callee contract is a separate question from the event frame layout.
 
-A VCL close notification has `Sender: TObject; var Action: TCloseAction`. Together with Self, the two far arguments explain the reviewed `retf 12` close-handler frame. The Action reference and enum width matter; a Sender-only declaration changes the ABI.
+A VCL close notification has `Sender: TObject; var Action: TCloseAction`. Together with Self, the two far arguments explain the reviewed `retf 0xC` (12-byte) close-handler frame. The Action reference and enum width matter; a Sender-only declaration changes the ABI.
 
 Integer, LongInt and Boolean results can reserve hidden local slots and be reloaded into AX, DX:AX or AL. `enter K,0` includes compiler-created temporaries/results; do not choose source locals from K alone.
 
