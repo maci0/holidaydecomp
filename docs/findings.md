@@ -982,3 +982,17 @@ instructions, shape F1 1.00, 20-byte raw prefix and zero raw matches. All
 230 non-call/global-address bytes agree. Whole build and ten focused tests
 pass, including generated near scope. Current initial data, raw layout and
 complete execution remain unverified.
+
+### SCHLUSS first nested removal binds to FreeMem
+
+Both `$2243` frees resolve to the reviewed runtime `33:$019C` and release
+eight-byte Data/Next nodes. Two addressless no-op placeholders are removed.
+An outer nonempty guard retains the original receiver across the initial
+branch; the earlier Exit spelling emitted an extra three-byte LES reload
+(252 bytes/80 instructions) and was rejected.
+
+The complete corrected far control emits 249 bytes/79 instructions, shape
+F1 1.00, 102-byte raw prefix and zero raw matches. Every one of the 241
+non-call bytes agrees, including all frame/field offsets, pointer comparisons
+and branches. Whole build and ten focused tests pass. Raw equality and
+complete execution remain unverified.

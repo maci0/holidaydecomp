@@ -10065,37 +10065,39 @@ var
   Prev: PNode13;
   Found: Boolean;
 begin
-  if Head = nil then Exit;
-  Node := Head;
-  Prev := Head;
-  Found := False;
-  if Head^.Data = Key then
+  if Head <> nil then
   begin
-    Head := Head^.Next;
-    Far2336(Node, 8);
-    Found := True;
-  end
-  else
-  begin
-    Node := Head^.Next;
-    while (Node <> nil) and not Found do
+    Node := Head;
+    Prev := Head;
+    Found := False;
+    if Head^.Data = Key then
     begin
-      if Node^.Data = Key then
-        Found := True
-      else
+      Head := Head^.Next;
+      FreeMem(Node, 8);
+      Found := True;
+    end
+    else
+    begin
+      Node := Head^.Next;
+      while (Node <> nil) and not Found do
       begin
-        Prev := Node;
-        Node := Node^.Next;
+        if Node^.Data = Key then
+          Found := True
+        else
+        begin
+          Prev := Node;
+          Node := Node^.Next;
+        end;
       end;
-    end;
-    if Found then
-    begin
-      Prev^.Next := Node^.Next;
-      Far23A4(Node, 8);
+      if Found then
+      begin
+        Prev^.Next := Node^.Next;
+        FreeMem(Node, 8);
+      end;
     end;
   end;
 end;""",
-            'hand-written: the 249-byte list deleter (79 instructions, enter $a, retf 8, round-770 decode): the var head is first declared at [bp+0xa] and the four-byte Key at [bp+6]; `if Head = nil then Exit` is the jne-over-jmp pair at the top, Node and Prev both start as Head and Found is the Byte at [bp-9], the head-match arm rewrites Head with Head^.Next and frees the saved Node, the else arm walks with `while (Node <> nil) and not Found` and both arms join on the loop bottom, and the tail links Prev^.Next over the found node before freeing it; the twin Proc13_233C is byte-identical apart from the two call-site segment words',
+            'candidate: remove the nested node by its Data key using verified System.FreeMem at both native call sites; preserve head and non-head branch structure',
         ),
         (
             'procedure Proc13_233C(var Head: PNode13; Key: Pointer);',
@@ -10137,20 +10139,10 @@ begin
 end;""",
             'hand-written: the 249-byte list deleter (79 instructions, enter $a, retf 8, round-770 decode): the var head is first declared at [bp+0xa] and the four-byte Key at [bp+6]; `if Head = nil then Exit` is the jne-over-jmp pair at the top, Node and Prev both start as Head and Found is the Byte at [bp-9], the head-match arm rewrites Head with Head^.Next and frees the saved Node, the else arm walks with `while (Node <> nil) and not Found` and both arms join on the loop bottom, and the tail links Prev^.Next over the found node before freeing it; the twin Proc13_233C is byte-identical apart from the two call-site segment words',
         ),
-        (
-            'procedure Far2336(A0: Pointer; A1: Word);',
-            """procedure Far2336(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x2336 (round 770, word1 is the offset)',
-        ),
-        (
-            'procedure Far23A4(A0: Pointer; A1: Word);',
-            """procedure Far23A4(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x23a4 (round 770, word1 is the offset)',
-        ),
+
+
+
+
         (
             'procedure Far242F(A0: Pointer; A1: Word);',
             """procedure Far242F(A0: Pointer; A1: Word);
