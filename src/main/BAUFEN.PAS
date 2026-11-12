@@ -20,11 +20,15 @@ type
   end;
   THitTable3 = array[1..2, 0..31] of THitCell3;
   PHitTable3 = ^THitTable3;
+  TBuildStrings3 = array[0..19] of string[127];
+  PBuildStrings3 = ^TBuildStrings3;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildHit3 = packed record
     Pad000: array[0..$1EB] of Byte;
     F1EC: Byte;
-    Pad1ED: array[0..$0C] of Byte;
+    Pad1ED: array[0..3] of Byte;
+    F1F1: PBuildStrings3;
+    Pad1F5: array[0..4] of Byte;
     F1FA: PHitTable3;
   end;
 
@@ -39,14 +43,14 @@ procedure Proc3_11CE(A0: Word; A1: Pointer);
 procedure Proc3_1374(A0: Pointer);
 procedure Proc3_1468(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc3_1502(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc3_15E1(A0, A1, A2, A3, A4: Word);
+procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
 procedure Proc3_16C8(var A0);
 procedure Proc3_1917(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc3_1A43(A0, A1: Word);
 procedure Proc3_1B5E(A0, A1: Word);
 procedure Proc3_1CFF(A0: Pointer);
 procedure Proc3_1D12(A0: Pointer);
-procedure Proc3_1D23(A0, A1: Word);
+procedure Proc3_1D23(var Obj: TBuildHit3);
 procedure Proc3_1D50(A0, A1: Word);
 procedure Proc3_1D7D(A0, A1: Word);
 procedure Proc3_1E6D(A0, A1: Word);
@@ -210,8 +214,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031d23 }
-procedure Proc3_1D23;
+procedure Proc3_1D23(var Obj: TBuildHit3);
 begin
+  Proc3_11CE($1E, @Obj);
+  Proc3_15E1($1E, Obj.F1F1^[18], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d50 }

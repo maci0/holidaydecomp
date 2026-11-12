@@ -26,6 +26,10 @@ class BaufenHitTest(unittest.TestCase):
         reset = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_37DE;", source.index("\nimplementation\n"))
         state_reset = source[start:source.index("\nend;", start) + 5]
+        start = source.index("procedure Proc3_1D23", source.index("\nimplementation\n"))
+        text_forward = source[start:source.index("\nend;", start) + 5]
+        helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
+                   for name in ("Proc3_11CE", "Proc3_15E1")]
         start = source.index("procedure Proc3_29F7", source.index("\nimplementation\n"))
         refresh = source[start:source.index("\nend;", start) + 5]
         cursors = []
@@ -43,12 +47,14 @@ class BaufenHitTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,ExtCtrls;\n" + types + form + body.splitlines()[0]
             + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\n" + refresh.splitlines()[0]
+            + "\n" + text_forward.splitlines()[0] + "\n" + "\n".join(helpers)
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure Proc3_16C8(var A0);\nvar ProbeObj:TBuildHit3;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes;\nprocedure Proc3_16C8(var A0);begin end;\n"
+            + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
-            + "\n".join(cursors) + "\nend.\n")
+            + text_forward + "\n" + "\n".join(cursors) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad7044", "Pad1751")]
@@ -66,6 +72,8 @@ class BaufenHitTest(unittest.TestCase):
         program.write_text("program PROBE;uses BMATCHU;var P:Pointer;begin\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
                            "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
+                           "GetMem(P,SizeOf(TBuildStrings3));\nProbeObj.F1F1:=P;\nProc3_1D23(ProbeObj);\n"
+                           "FreeMem(P,SizeOf(TBuildStrings3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
@@ -91,7 +99,7 @@ class BaufenHitTest(unittest.TestCase):
             if segment_index != 0 or site >= matches[0].offset:
                 continue
             preceding = list(decompile.engine().disasm(segment.data[max(site - 3, 0):site], max(site - 3, 0)))
-            if [(i.mnemonic, i.op_str) for i in preceding] != [("push", "0x200")]:
+            if len(preceding) != 1 or preceding[0].mnemonic != "push" or preceding[0].op_str not in ("0x200", "0xa00"):
                 continue
             for offset, size in ((0x182, 26), (0x19C, 32)):
                 native_heap = original.segments[33].data[offset:offset + size]
@@ -100,8 +108,8 @@ class BaufenHitTest(unittest.TestCase):
                             if i.mnemonic in ("call", "jmp") for j in range(i.address + 1, i.address + i.size)}
                 self.assertEqual(len(relative), 4)
                 if all(a == b for j, (a, b) in enumerate(zip(native_heap, actual_heap)) if j not in relative):
-                    heap.add(offset)
-        self.assertEqual(heap, {0x182, 0x19C})
+                    heap.add((offset, preceding[0].op_str))
+        self.assertEqual(heap, {(offset, size) for offset in (0x182, 0x19C) for size in ("0x200", "0xa00")})
         native_reset = original.segments[3].data[0x399A:0x39B3]
         globals_ = [i for i in decompile.engine().disasm(native_reset, 0) if i.disp_size]
         excluded = {j for i in globals_ for j in range(i.address + i.disp_offset,
@@ -179,3 +187,15 @@ class BaufenHitTest(unittest.TestCase):
                                                  i.address + i.disp_offset + i.disp_size], "little")
                    - i.disp) & 0xFFFF for i in globals_[:4]}
         self.assertEqual(len(deltas), 1)
+        native_text = original.segments[3].data[0x1D23:0x1D50]
+        excluded = {j for i in decompile.engine().disasm(native_text, 0) if i.mnemonic == "lcall"
+                    for j in range(i.address + 1, i.address + 5)}
+        self.assertEqual(len(excluded), 8)
+        text_matches = []
+        for function in decompile.discover(segment, []):
+            if function.size != len(native_text):
+                continue
+            actual = segment.data[function.offset:function.offset + function.size]
+            if all(a == b for i, (a, b) in enumerate(zip(actual, native_text)) if i not in excluded):
+                text_matches.append(function)
+        self.assertEqual(len(text_matches), 1)

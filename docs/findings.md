@@ -631,3 +631,26 @@ declarations pass (1.414s); the full build passes. Receipts:
 `.scratch/37de-proof.log`, `.scratch/37de-generated-test.log`,
 `.scratch/37de-build.log`. Reference hash is unchanged. Final global placement
 and application retention remain unverified.
+
+## Build-menu mode30 text forwarding, 2026-11-12
+
+**Reproduced (complete body outside calls):** native `3:0x1d23`, 45 bytes,
+initializes mode 30 through 3:11ce, then passes mode 30, the string at
+receiver.F1F1+900 and that same receiver to 3:15e1. The complete 207-byte
+text callee copies a short string through bp+a into its 256-byte local,
+sign-extends the mode byte at bp+e and uses the far receiver at bp+6,
+returning with ten-byte far cleanup. Its declaration now expresses that
+signed-byte/string/var ABI; its body remains unrecovered. No other generated
+callers used the old five-word placeholder. The initialization callee's
+receiver ABI was established for the earlier mode forwarders.
+
+Saved initializer/destructor disassembly establishes F1F1 allocation and
+free at 2,560 bytes (calls at 3:2fd2 and 3:3253). Twenty string[127] elements
+therefore cover the full table; element 18 is +900. The existing receiver
+prefix view now names F1F1 without changing F1FA or allocating any storage.
+The regression compiles actual declarations, verifies the 2,560-byte heap
+calls as well as the existing 512-byte table, and checks all 37 wrapper bytes
+outside its two far-call operands. It passes (2.358s); the full build passes.
+Receipts: `.scratch/1d23-generated-test.log`,
+`.scratch/1d23-recovered-build.log`. Reference hash is unchanged. Final
+application placement and the two callee bodies/providers remain open.
