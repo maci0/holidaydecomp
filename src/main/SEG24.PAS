@@ -155,6 +155,7 @@ type
     procedure Slot14(C:Pointer); virtual;
     procedure Slot18(C:Pointer;var Back:TBitmap); virtual;
     destructor Proc24_003E;
+    constructor Proc24_0002(T,L,H,W:Integer;E:Byte);
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -191,7 +192,6 @@ procedure ForwardedTarget(Second, First: Word; var P: TRecord24);
 procedure GuardedCall(Second, First: Word; var P: TRecord24);
 procedure GuardedCallEx(Second, First: Word; var P: TRecord24);
 procedure MakeNine(A, B, C: Word);
-procedure Proc24_0002(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(var R: TRectState24);
 procedure Proc24_0116(C: Pointer; var R);
@@ -244,6 +244,10 @@ var
 implementation
 
 uses WinProcs;
+
+{ ADDRESS: MAIN 0x00180002 }
+constructor TControl24.Proc24_0002(T,L,H,W:Integer;E:Byte);
+begin Left:=L;Top:=T;Height:=H;Width:=W;Enabled:=E end;
 
 { ADDRESS: MAIN 0x0018003e }
 destructor TControl24.Proc24_003E;
@@ -477,11 +481,6 @@ procedure MakeNine(A, B, C: Word);
 var P: PRecord24;
 begin
   New(P);
-end;
-
-{ ADDRESS: MAIN 0x00180002 }
-procedure Proc24_0002;
-begin
 end;
 
 { ADDRESS: MAIN 0x0018004d }
