@@ -111,7 +111,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:0B76` | 139 | No strict NE callee identity for call at 6:0B7F (`0xbaa, 0xc01`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D20` | 81 | No strict NE callee identity for call at 6:0D31 (`0xd4e, 0xb3d`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D71` | 90 | No strict NE callee identity for call at 6:0D7E (`0xd9c, 0xb76`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:0E42` | 45 | No strict NE callee identity for call at 6:0E4A (`0xe5b, 0xc29`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0E6F` | 60 | No strict NE callee identity for call at 6:0E7C (`0xe92, 0xc42`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0EAB` | 60 | No strict NE callee identity for call at 6:0EB8 (`0xece, 0xc62`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0F8D` | 37 | No strict NE callee identity for call at 6:0F9D (`0x1051, 0x14a4`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -180,7 +179,7 @@ no independently bound native body and must not acquire an invented identity.
 | `18:2CE5` | 9498 | No strict NE callee identity for call at 18:355E (`0x3975, 0xef`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:5293` | 3851 | No strict NE callee identity for call at 18:52C9 (`0xffff, 0x109f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 
-78 native-named empty definitions need further callee/layout investigation above. `14:0AD5` is already
+77 native-named empty definitions need further callee/layout investigation above. `14:0AD5` is already
 an empty native body (8-byte inventory extent), so adding behavior would invent work.
 It is retained unchanged without a new byte verdict. Empty `Far*` declarations
 are existing synthetic call placeholders: their generator notes identify the
@@ -311,4 +310,43 @@ native call operand bytes; no constants, fields, frame slots or cleanup bytes
 are excluded. Receipt: `.scratch/0c82-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0c82-build.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `8cbdceab168b54f4233b4f6e5a549d4d4d01b89c8ada839ab6bf7938595f16fe`.
+This is a candidate body, not raw linked equality.
+
+## G05 direct-head segment chains (2026-11-12)
+
+**Reproduced:** `internal_call_address_targets` resolves a direct relocation
+head, then skips that record's chained walk. Thus the earlier strict-map triage
+table describes an incomplete projection, not missing native target evidence.
+The binary-specific `.scratch/g05-resolve-chains.py` composes the public
+`relocation_records` and `chained_head_call_sites` APIs for every internal,
+non-additive atype-2 record, including direct heads. It checks that no result
+contradicts a direct identity before adding it. No shared tooling is changed.
+
+For example, walking the chain from the relocation covering 6:2E4B proves all
+12 calls in 6:2E48 target segment 9, preserving each call's own offset.
+6:0C59 resolves to 33:0CBE; 6:0C79 resolves to 33:0CB7; 6:2BBC resolves to
+6:03C1 and 6:2BD3 to 6:0413. The prior ambiguous-CBE analysis is now backed by
+native relocation evidence in addition to rejecting return-convention controls.
+Receipt: `.scratch/g05-chain-targets.json`. Continue inspecting callee bodies;
+do not treat the earlier table as established blockers.
+
+The library signature check `uv run --frozen rebrew library scan-signatures
+--va 0x00060c42 --json` reports no signatures loaded (no local FLIRT signature
+checkout). This is inconclusive. The runtime attribution above instead uses
+native segment-chain identities, inspected complete callee stack/return
+conventions, heap operations and DOS transfer opcodes. It does not assign an
+unverified archive provider or count runtime bodies as recovered game code.
+
+## G05 recover three buffer release (2026-11-12)
+
+**Candidate:** GFX `6:0E42`, complete 45-byte / 18-instruction
+body. The receiver is the existing TThree6 pointer record. Three calls release fields at offsets 0, 4 and 8 in native order through the inspected fixed-buffer free routine. No pointer is cleared afterward because the native body does not do so.
+`uv run --frozen python tools/byte_match.py --target 6:0x0e42
+--source .scratch/g05-0e42.pas --tag g05-0e42` measures 18/18
+instruction shapes, F1 1.00, 9/45 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks every byte except the
+native call operand bytes; no constants, fields, frame slots or cleanup bytes
+are excluded. Receipt: `.scratch/0e42-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/0e42-build.txt`). Targeted byte_match and
+record_layout tests pass. Generator SHA-256: `a5106de23ce399b27d411298752e510307e024e4dc5ed2b8f9341ba9f4be4767`.
 This is a candidate body, not raw linked equality.

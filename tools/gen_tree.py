@@ -4653,11 +4653,14 @@ end;""",
             'hand-written: the three-slot clearer (45 bytes, far retf 4, push bp frame, no locals) -- three calls to the recovered 0C18 setter with no arithmetic of its own: each statement reloads les di,[bp+6] and the +4/+8 displacement comes from the record field, so the argument is @R^.P0/P1/P2; twin of 0C82 over 0AD2; hand-written this round',
         ),
         (
-            'procedure Proc6_0E42(A0, A1: Word);',
+            'procedure Proc6_0E42(var P: TThree6);',
             """procedure Proc6_0E42;
 begin
+  Proc6_0C29(PPByte6(@P.B0)^);
+  Proc6_0C29(PPByte6(@P.B1)^);
+  Proc6_0C29(PPByte6(@P.B2)^);
 end;""",
-            'shape only: 18 instructions, 3 call(s), pops 2 word(s)',
+            'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
             'procedure Proc6_0E6F(A0, A1, A2, A3: Word);',
