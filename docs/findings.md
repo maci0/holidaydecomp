@@ -1914,3 +1914,15 @@ All direct callees now have recovered bodies or existing verified helpers,
 including the Word-return parent merge at `13:$27A5`. Whole build/NE
 comparison and fourteen focused tests pass; images still differ. Raw
 placement, initial data and complete execution remain unverified.
+
+### SEG15 removal forwarder ABI annotation
+
+The existing `15:$1684` body was already decoded correctly, but its note
+used a semicolon before `near`; the generator recognizes comma-near and
+had therefore exported/emitted a far procedure. The demolition caller at
+`15:$2997` uses a near call. No external reconstructed unit references this
+forwarder. Correcting the annotation retains the same body and makes its
+three byte slots BP+8/+6/+4 with RET 6, as the native requires. A standalone
+near control reproduces all 22 bytes except the two call-displacement bytes:
+20 unchanged bytes and eleven identical instructions. Whole build and
+fourteen focused tests pass; absolute placement remains unverified.

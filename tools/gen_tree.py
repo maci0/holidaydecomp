@@ -12919,7 +12919,7 @@ end;""",
 begin
   Proc15_124E(A0, A1, A2);
 end;""",
-            'hand-written: the 22-byte near forwarder (11 instructions, push bp frame, ret 6, round-770 decode): three Byte parameters sit at [bp+4], [bp+6] and [bp+8] with the first declared highest, each loaded with mov al and pushed in that order, then one NEAR call to 15:0x124e, its only caller in the image, and the near epilogue pops six; near',
+            'hand-written: the 22-byte near forwarder (11 instructions, push bp frame, ret 6, round-770 decode): three Byte parameters sit at [bp+4], [bp+6] and [bp+8] with the first declared highest, each loaded with mov al and pushed in that order, then one NEAR call to 15:0x124e, its only caller in the image, and the near epilogue pops six, near',
         ),
         (
             'function Proc15_169A(A0, A1: SmallInt): Pointer;',

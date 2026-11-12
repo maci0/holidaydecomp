@@ -27,7 +27,6 @@ function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_0780(A0: Pointer);
 procedure Proc15_09F6(R,C:Byte);
 procedure Proc15_0D00(Y, X: Byte);
-procedure Proc15_1684(A0, A1, A2: Byte);
 function Proc15_169A(A0, A1: SmallInt): Pointer;
 procedure Proc15_17A0(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var Count:SmallInt;var State,Extra:Byte);
 function Proc15_1995(A0, A1: SmallInt): Pointer;
@@ -707,11 +706,13 @@ begin
 end;
 {$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x000f1684 }
 procedure Proc15_1684(A0, A1, A2: Byte);
 begin
   Proc15_124E(A0, A1, A2);
 end;
+{$F+}
 
 { ADDRESS: MAIN 0x000f169a }
 function Proc15_169A(A0, A1: SmallInt): Pointer;
