@@ -4,8 +4,8 @@ unit MENU;
   (docs/tree.md).
   Evidence: form Tumenuform, 1 components.
   `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+  from RTTI and form streams. Known close-handler bodies are recovered;
+  other method bodies remain stubs. }
 {$F+}
 interface
 
@@ -57,7 +57,6 @@ procedure Proc16_1141(A0, A1: Word);
 procedure Proc16_145F(A0, A1: Word);
 procedure Proc16_1B24(A0: Pointer);
 procedure Proc16_1C3B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc16_1E54(A0, A1, A2, A3, A4, A5, A6: Word);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Far22C6(var A0);
 procedure Far17E1(A0: Word; A1: Pointer);
@@ -91,7 +90,7 @@ type
 
 implementation
 
-uses THINTERG, TDUMMYFO, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24;
+uses THINTERG, TDUMMYFO, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs;
 
 { ADDRESS: MAIN 0x00100123 }
 procedure Proc16_0123;
@@ -322,10 +321,6 @@ begin
 end;
 
 procedure Proc16_1C3B;
-begin
-end;
-
-procedure Proc16_1E54;
 begin
 end;
 
@@ -728,7 +723,33 @@ end;
 
 { ADDRESS: MAIN 0x00101e54 }
 procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  TDrag16 = packed record
+    Pad: array[0..$72A]of Byte;
+    Offset,Position: TPoint;
+  end;
+  PDrag16 = ^TDrag16;
+  TMove16 = function(X,Y:Integer;Control,Data:Pointer):Boolean;
+  TMoveBridge16 = packed record
+    case Boolean of
+      False: (Address:Pointer);
+      True: (Read:TMove16);
+  end;
+var
+  Move: TMoveBridge16;
 begin
+  Move.Address := @Proc24_13B0;
+  if (Shift = [ssLeft]) and Move.Read(X,Y,POuter16(Self)^.F17C,
+    @POuter16(Self)^.Obj73A) then
+    TControl(POuter16(Self)^.F17C).Refresh;
+  if (POuter16(Self)^.B72A <> 0) and (ssLeft in Shift) then
+  begin
+    GetCursorPos(PDrag16(Self)^.Position);
+    Left := Proc6_0F53(Integer(W54FC)-Width,
+      Proc6_0F19(0,PDrag16(Self)^.Position.X-PDrag16(Self)^.Offset.X));
+    Top := Proc6_0F53(Integer(W54FE)-Height,
+      Proc6_0F19(0,PDrag16(Self)^.Position.Y-PDrag16(Self)^.Offset.Y));
+  end;
 end;
 
 { ADDRESS: MAIN 0x00101f18 }

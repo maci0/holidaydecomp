@@ -36,6 +36,17 @@
       "skipped": 1,
       "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
       "postchecks": "metadata1304 and asset-free forms23 current"
+    },
+    {
+      "date": "2026-11-13",
+      "branch_commit": "807343168abad5f861b896604b2de56a773f230c",
+      "tests": 185,
+      "seconds": 1174.171,
+      "failures": 8,
+      "skipped": 1,
+      "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
+      "method": "unittest discovery with per-test completion receipt on the unchanged source and rebuilt image; prior interrupted make checks are not counted as completed",
+      "postchecks": "ruff passed before the interrupted make invocation; metadata/forms freshness checked separately"
     }
   ]
 }

@@ -12986,13 +12986,7 @@ begin
 end;""",
             'shape only: 173 instructions, 13 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
         ),
-        (
-            'procedure Proc16_1E54(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc16_1E54;
-begin
-end;""",
-            'shape only: 75 instructions, 9 call(s), indexed absolute means it is not expressible, pops 7 word(s)',
-        ),
+        # Native 1E54 is the published mouse-move handler below.
         (
             'function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;',
             """function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
@@ -21168,6 +21162,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("Tumenuform", "BildMouseMove"): 'type\n  TDrag16 = packed record\n    Pad: array[0..$72A]of Byte;\n    Offset,Position: TPoint;\n  end;\n  PDrag16 = ^TDrag16;\n  TMove16 = function(X,Y:Integer;Control,Data:Pointer):Boolean;\n  TMoveBridge16 = packed record\n    case Boolean of\n      False: (Address:Pointer);\n      True: (Read:TMove16);\n  end;\nvar\n  Move: TMoveBridge16;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
@@ -21175,6 +21170,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("Tumenuform", "BildMouseMove"): '  Move.Address := @Proc24_13B0;\n  if (Shift = [ssLeft]) and Move.Read(X,Y,POuter16(Self)^.F17C,\n    @POuter16(Self)^.Obj73A) then\n    TControl(POuter16(Self)^.F17C).Refresh;\n  if (POuter16(Self)^.B72A <> 0) and (ssLeft in Shift) then\n  begin\n    GetCursorPos(PDrag16(Self)^.Position);\n    Left := Proc6_0F53(Integer(W54FC)-Width,\n      Proc6_0F19(0,PDrag16(Self)^.Position.X-PDrag16(Self)^.Offset.X));\n    Top := Proc6_0F53(Integer(W54FE)-Height,\n      Proc6_0F19(0,PDrag16(Self)^.Position.Y-PDrag16(Self)^.Offset.Y));\n  end;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
         "    1: Proc23_2869(-5, POver23(Self)^);\n"
@@ -22171,6 +22167,10 @@ def main() -> int:
             sibling.append("DataVal")
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
+        if index == 16:
+            for support in ("WinTypes", "WinProcs"):
+                if support not in sibling:
+                    sibling.append(support)
         # ABRECHNE 062C uses the individually checked scalar flag at $72.
         if index == 1 and "DataVal" not in sibling:
             sibling.append("DataVal")

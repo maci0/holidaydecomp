@@ -1352,3 +1352,55 @@ terrain provider; the final destination is the corrected56-byte span.
 Fresh probes and generated-interface checks pass in both contexts;
 whole build succeeds with expected NE inequality. No raw linked match
 or verdict for the unrecovered0E68 body is claimed.
+
+## 2026-11-13: published menu mouse move at 16:1E54
+
+Recovered Tumenuform.BildMouseMove in the existing method override maps,
+removing its unused free-procedure alias. With exactly the left-button
+shift set, call the actual SEG24:13B0 slider entry and refresh on change.
+Dragging additionally reads the cursor into receiver+$72F, then clamps
+Left/Top to the screen bounds minus Width/Height using the native signed
+arithmetic. Shift equality and membership tests remain distinct.
+
+SEG24:13B0's reviewed583-byte body takes two coordinates, the control
+pointer and descriptor pointer (retf12), and returns the descriptor's
++$3D Boolean in AL. Its legacy declaration is a six-Word procedure; a
+local typed view of that same entry recovers the return contract. The
+62-byte descriptor at receiver+$73A fits the existing private allocation.
+The view adds four frame bytes, twelve initialization bytes and replaces
+a five-byte call with three bytes: total11-byte gap, candidate207 versus
+native196. No replacement callee or global storage was introduced; the
+other unit's body remains unrecovered.
+
+Complete207-byte native-derived checks cover all bytes outside two DS
+operands and eight direct far-call operands, with the callback's actual
+NE target and cleanup checked separately. All branches, receiver fields,
+shift bits and parameter slots remain literal. Both global cells are
+anchored in the probes and retain their two-byte separation in the real
+unit. Expanded public relocation APIs verify the original and rebuilt
+cursor call as USER ordinal17. Both34-byte stock window setters compare
+literally to the reference. The test also resolves the real published
+method table and verifies that entry, rather than an unbound free alias.
+
+Both fresh probe contexts and the rebuilt executable pass these checks;
+generated calling conventions and sixteen form-source checks pass.
+Metadata1304 and all23 form snapshots are current. Whole build produces
+321,792 bytes (193,781 code,29,546 data), with expected NE inequality.
+The byte_match CLI's prologue heuristic selects the217-byte S+ version
+at F1 .94; the retained S-207-byte body has the complete explicit11-byte
+gap check described above. No raw linked equality or verdict is claimed.
+
+The preceding unchanged8073431 tree completed185 discovered tests in
+1,174.171 seconds: exactly the seven independently reproduced native
+baseline failures plus intentional status freshness, and one skip. Its
+asset-free receipt records that scope; interrupted earlier runs were
+not counted as complete. The new handler has the fresh targeted checks
+above, not a claim that this later tree reran that entire suite.
+
+## 2026-11-13: secondary native analysis route
+
+The Ghidra-backed artifact route rejects the original with
+`unsupported NE executable in MZ image` before opening an analysis
+session. No decompilation or load-image evidence was obtained through
+that route, and no provider configuration or original bytes were changed.
+Project NE disassembly and compiler probes remain the evidence source.

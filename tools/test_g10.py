@@ -49,6 +49,124 @@ class LaneBodiesTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
 
+    def test_published_mouse_move_preserves_receiver_fields_and_actual_import(self):
+        from rebrew.formats.import_table import parse_imports
+        from rebrew.formats.ne_relocations import read_segment_fixups
+
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        key = ('Tumenuform','BildMouseMove')
+        self.assertFalse(any('Proc16_1E54' in declaration for declaration,_,_
+                             in gen_tree._RECOVERED_FREE_BODIES[16]))
+        locals_decl = gen_tree._RECOVERED_METHOD_LOCALS[key]
+        statements = gen_tree._RECOVERED_METHOD_BODIES[key]
+        math = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
+                if row[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
+        source = ROOT / '.scratch/g10-published-mouse-move-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,WinTypes,WinProcs;\n'
+                          'type TOuter16=packed record Pad:array[0..$17B]of Byte;F17C:Pointer;\n'
+                          'Pad180:array[0..$5A9]of Byte;B72A:Byte;\n'
+                          'Pad72B:array[0..14]of Byte;Obj73A:Byte;end;POuter16=^TOuter16;\n'
+                          'Tumenuform=class(TForm) public\n'
+                          'procedure BildMouseMove(Sender:TObject;Shift:TShiftState;X,Y:Integer);end;\n'
+                          'procedure Run;\nprocedure Proc24_13B0(A0,A1,A2,A3,A4,A5:Word);\n' +
+                          '\n'.join(row[0] for row in math) + '\nimplementation\n'
+                          'var W54FC,W54FE,Anchor:Word;\n'
+                          'procedure Proc24_13B0(A0,A1,A2,A3,A4,A5:Word);begin end;\n' +
+                          '\n'.join(row[1] for row in math) +
+                          '\nprocedure Tumenuform.BildMouseMove(Sender:TObject;Shift:TShiftState;X,Y:Integer);\n' +
+                          locals_decl + 'begin\n' + statements + '\nend;\n'
+                          'procedure Run;var F:Tumenuform;begin F:=nil;\n'
+                          'F.BildMouseMove(nil,[],0,0);Anchor:=Ofs(W54FC);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-published-mouse-move-test','Run;','-$S-')
+        self.assertTrue(probes)
+        native_imports = parse_imports(native.native.path)
+        native_fixups = read_segment_fixups(native.data,native.native.segment_records[16],native.segments[16].data)
+        cursor = native_fixups[0x1EA6]
+        self.assertEqual((cursor.source,cursor.flags&3,cursor.target2),(3,1,17))
+        self.assertEqual(native_imports[cursor.target1-1]['dll'],'USER')
+        checked = 0
+        images = [(probe,False) for probe in probes] + [(ROOT/'bin/main/HOLIDAY.EXE',True)]
+        for path, whole in images:
+            built = decompile.Image(path)
+            imports = parse_imports(path)
+            published = {(segment.index,offset) for segment in built.segments
+                         for method,offset in decompile.published_methods(segment,'Tumenuform')
+                         if method == 'BildMouseMove'} if whole else set()
+            if whole:
+                self.assertEqual(len(published),1)
+            matches = 0
+            for segment in built.segments:
+                if not whole and segment.index != 0:
+                    continue
+                fixups = read_segment_fixups(built.data,built.native.segment_records[segment.index],segment.data)
+                for function in decompile.discover(segment):
+                    if function.size != 207 or (whole and (segment.index,function.offset) not in published):
+                        continue
+                    entry = function.offset
+                    callback = fixups[entry+8]
+                    self.assertEqual((callback.source,callback.flags&3),(2,0))
+                    offset = int.from_bytes(segment.data[entry+5:entry+7],'little')
+                    selector = int.from_bytes(segment.data[entry+8:entry+10],'little')
+                    self.assertEqual(offset,callback.target2)
+                    target = built.segments[callback.target1-1].data[offset:offset+7]
+                    self.assertEqual(target,bytes.fromhex('5589e5c9ca0c00'))
+                    expected = self.mouse_move_expected(native.segments[16].data[0x1E54:0x1F18],offset,selector)
+                    adapted = copy(native)
+                    adapted.segments = list(native.segments)
+                    adapted.segments[16] = copy(native.segments[16])
+                    adapted.segments[16].data = (native.segments[16].data[:0x1E54] + expected +
+                                                native.segments[16].data[0x1F18:])
+                    self.assertIn((segment.index,entry),self.body_matches(adapted,built,16,0x1E54,207))
+                    calls = [i for i in decompile.engine().disasm(expected,0)
+                             if i.mnemonic == 'lcall' and len(i.operands) == 2]
+                    self.assertEqual(len(calls),8)
+                    cursor = fixups[entry+calls[1].address+1]
+                    self.assertEqual((cursor.source,cursor.flags&3,cursor.target2),(3,1,17))
+                    self.assertEqual(imports[cursor.target1-1]['dll'],'USER')
+                    for position,native_offset in ((4,0x177B),(7,0x179D)):
+                        target = fixups[entry+calls[position].address+1]
+                        self.assertEqual(built.segments[target.target1-1].data[target.target2:target.target2+34],
+                                         native.segments[29].data[native_offset:native_offset+34])
+                    if whole:
+                        ds = [i.disp for i in decompile.engine().disasm(segment.data[entry:entry+207],0)
+                              if i.disp_size and '[' in i.op_str and all(part not in i.op_str for part in ('bp','es:','cs:','ss:'))]
+                        self.assertEqual(len(ds),2)
+                        self.assertEqual(ds[1]-ds[0],2)
+                    else:
+                        self.assert_anchor_fields(adapted,[path],0x1E54,207,(0x54FC,0x54FE),0x54FC,16)
+                    matches += 1
+            self.assertEqual(matches,1)
+            checked += matches
+        self.assertGreaterEqual(checked,3)
+
+    def mouse_move_expected(self, raw, offset, selector):
+        self.assertEqual(len(raw),196)
+        self.assertEqual(raw[:3],bytes.fromhex('5589e5'))
+        instructions = list(decompile.engine().disasm(raw,0))
+        init = (b'\xb8' + offset.to_bytes(2,'little') + b'\xba' + selector.to_bytes(2,'little') +
+                bytes.fromhex('8946fc8956fe'))
+        blocks,positions = {},{}
+        position = 0
+        for ins in instructions:
+            if ins.address == 0:
+                block = bytes.fromhex('c8040000')+init
+            elif ins.address == 1:
+                block = b''
+            elif ins.address == 34:
+                self.assertEqual(ins.mnemonic,'lcall')
+                block = bytes.fromhex('ff5efc')
+            else:
+                block = ins.bytes
+            positions[ins.address] = position
+            blocks[ins.address] = bytearray(block)
+            position += len(block)
+        self.assertEqual(position,207)
+        for ins in instructions:
+            if ins.mnemonic.startswith('j'):
+                delta = positions[ins.operands[0].imm]-positions[ins.address]-len(blocks[ins.address])
+                blocks[ins.address][ins.imm_offset:ins.imm_offset+ins.imm_size] = delta.to_bytes(ins.imm_size,'little',signed=True)
+        return b''.join(blocks[ins.address] for ins in instructions)
+
     def test_rectangle_redraw_preserves_orientations_slots_and_provider_bindings(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure Proc10_21F9(A0, A1, A2, A3: Integer);'
