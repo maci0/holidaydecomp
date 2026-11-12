@@ -254,3 +254,13 @@ The stream controls independently resolve all nine runtime calls, preserve
 all transfer extents and local I/O-check scope, and include the reader's
 loader-zero-filled return byte. [Findings](findings.md) retain the physical
 199-byte/virtual 200-byte distinction and all execution/layout limitations.
+
+## 2026-11-13 — finance initialization and purchase effects
+
+Recovered ordered finance/list initialization, saturating balance changes
+and purchase dispatch. Complete controls retain 199/341, 537/639 and 158/200
+bytes outside verified address operands. Foreign string interfaces require
+a measured 20-byte/eight-frame-byte call-view gap; the menu's Word Kind
+formal requires a measured two-byte widening gap. [Findings](findings.md)
+record native callee ABIs, all edge/operand mappings and their integration
+steps. No raw match or completed game execution is claimed.

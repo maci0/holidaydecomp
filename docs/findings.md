@@ -1540,3 +1540,35 @@ Unifying the GFX string declarations permits direct calls and removes this
 gap; their bodies remain stubs in this branch. Whole build and fourteen
 focused tests pass. Initial data, raw layout and full execution remain
 unverified.
+
+### SEG15 placement purchase dispatch
+
+`15:$1D21` dispatches kind `$0C` to DATEN `$1129`, all other kinds to the
+reviewed private footprint helper, then debits the supplied amount. Actor
+one receives the negative nominal metadata price message and finance refresh,
+followed by ANIM `17:$0153` with coordinates and the original amount words.
+The latter's own body stores the two packed coordinate words at entity +0
+and the LongInt amount at +$1A, returning eight bytes. A parameter alias
+preserves those exact four words without stack locals or a new wrapper.
+The DATEN callee's own body independently reads both coordinate words and
+returns four bytes. Every call target was resolved by its segment fixup.
+
+A Word metadata flag at +$0C in the established 20-byte record controls the
+actor-one BAUFEN `3:$26B9` update, action Byte `$16` and DATEN redraw.
+The BAUFEN callee's complete body reads Kind only as Byte at BP+$A and its
+receiver by reference at BP+6, returning six bytes. Its current public Kind
+declaration is Word. The retained caller therefore adds `xor ah,ah`; the
+high argument byte is never read, and the callee's own first flag-setting
+instruction precedes any conditional branch. Existing P6516/G6F04 storage,
+GFX's canonical 16-byte price type and a bounded 20-byte flag view supply
+all operands. No storage, helper or frame is added.
+
+The direct Byte-interface control emits 200 bytes/74 instructions, all
+shapes equal, with all 158 non-call/global bytes equal. The retained Word
+interface emits 202 bytes/75 instructions. A complete instruction/edge
+mapping proves the sole insertion is the two-byte widening, with every
+other field, argument, branch and call payload preserved. Raw prefix is
+sixteen bytes and there are zero complete raw matches. Whole build and
+fourteen focused tests pass. The two-byte gap closes when BAUFEN's Kind
+formal is unified; raw placement, initial data and full execution remain
+unverified.

@@ -750,7 +750,34 @@ end;
 
 { ADDRESS: MAIN 0x000f1d21 }
 procedure Proc15_1D21;
+type
+  PByte = ^Byte;
+  TWords = packed record Lo, Hi: Word; end;
+  TInfo = packed record
+    Opaque: array[0..11] of Byte;
+    FC: Word;
+    Rest: array[0..5] of Byte;
+  end;
+  TInfos = array[0..0] of TInfo;
+  PInfos = ^TInfos;
+var AmountWords:TWords absolute Amount;
 begin
+ if Kind=$0C then DATEN.Proc2_1129(X,Y) else Proc15_1B5E(Kind,X,Y,Actor,Code);
+ Proc15_01E7(-Amount,Actor);
+ if Actor=1 then
+ begin
+  GELD.Proc14_1419($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
+    @GELD.PFar14L(MAP.G6F04)^);
+  GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+  ANIM.Proc17_0153(X,Y,AmountWords.Hi,AmountWords.Lo);
+ end;
+ if (PInfos(MAP.G7372)^[Kind].FC=1) and (Actor=1) then
+ begin
+  { shortcut: BAUFEN widening disappears when its Kind formal is unified as Byte. }
+  BAUFEN.Proc3_26B9(Kind,PByte(MAP.P6516)^);
+  MAP.B5FBE:=$16;
+  DATEN.Proc2_2C8B;
+ end;
 end;
 
 {$F-}
