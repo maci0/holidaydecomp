@@ -253,8 +253,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00052ad7 }
-procedure Proc5_2AD7;
+function Proc5_2AD7(X,Y:Integer;I:ShortInt):Boolean;
 begin
+ Proc5_2AD7:=GFX.Proc6_1517(X,Y,
+ PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Left,
+ PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Top,
+ PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Right,
+ PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Bottom);
 end;
 {$F+}
 

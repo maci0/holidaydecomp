@@ -3616,11 +3616,9 @@ end;""",
             'shape only: 183 instructions, 24 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
-            'procedure Proc5_2AD7(A0, A1, A2: Word);',
-            """procedure Proc5_2AD7;
-begin
-end;""",
-            'shape only: 28 instructions, 1 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
+            'function Proc5_2AD7(X,Y:Integer;I:ShortInt):Boolean;',
+            'function Proc5_2AD7(X,Y:Integer;I:ShortInt):Boolean;\nbegin\n Proc5_2AD7:=GFX.Proc6_1517(X,Y,\n PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Left,\n PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Top,\n PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Right,\n PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Bottom);\nend;',
+            'hand-written: native 5:0x2ad7; isolated DCC probe .scratch/auction-2ad7.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md, near',
         ),
         (
             'procedure Proc5_2B24(A0, A1, A2, A3, A4: Word);',

@@ -197,3 +197,7 @@ Recovered 24:0aec, 24:0fe3, 24:13b0, each in its own build-verified commit. Comp
 ## 2026-11-12 - segment 24 large controls 5
 
 Recovered 24:15f7, 24:19d7, each in its own build-verified commit. Complete-body comparisons and all actual call/import bindings are documented in [findings](findings.md); direct-call operands remain layout dependent.
+
+## 2026-11-12 - auction selection and bounds
+
+Recovered 5:08AC, 5:01D4 and 5:2AD7, one procedure per commit. Native signed table indexing, existing DS backing views and actual timer/callee signatures are retained. Complete isolated comparisons and main build receipts are in [findings](findings.md).
