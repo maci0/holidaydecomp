@@ -20140,6 +20140,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("THauptschirm", "ButtonImageMouseMove"): "type\n  TMouse1952 = packed record\n    X, Y, PrevX, PrevY: Integer;\n    Shift: Byte;\n  end;\n  PMouse1952 = ^TMouse1952;\nvar Reserved: Word; { Preserve the native two-byte frame. }\n",
     ("THauptschirm", "eckimageMouseDown"): "type\n  PEck3214 = ^TState4;\n",
     ("THauptschirm", "UeberschriftbildMouseUp"): "type\n  PState1C58 = ^TState4;\n  PHeight1C58 = ^Integer;\n",
     ("TEndeform", "FormHide"): "type\n  PObject3D05 = ^TObject;\n",
@@ -20150,6 +20151,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("THauptschirm", "ButtonImageMouseMove"): "  PMouse1952(@MAP.Pad7044[0])^.Shift := Byte(Shift);\n  if MAP.B6054 = 0 then\n  begin\n    PMouse1952(@MAP.Pad7044[0])^.PrevX := PMouse1952(@MAP.Pad7044[0])^.X;\n    PMouse1952(@MAP.Pad7044[0])^.PrevY := PMouse1952(@MAP.Pad7044[0])^.Y;\n  end;\n  PMouse1952(@MAP.Pad7044[0])^.X := X;\n  PMouse1952(@MAP.Pad7044[0])^.Y := Y;\n  BAUFEN.Proc3_399A;",
     ("THauptschirm", "eckimageMouseDown"): "  if Proc24_0797(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0 then\n    TControl(PEck3214(Self)^.Ptr19C).Refresh;",
     ("THauptschirm", "CloseBildMouseUp"): "  if PCloseView324C(Self)^.Disp324C.Release32C0(X, Y, PCloseView324C(Self)^.Stored324C) then\n    TControl(PCloseView324C(Self)^.Stored324C).Refresh;",
     ("THauptschirm", "CloseBildMouseDown"): "  if PCloseView324C(Self)^.Disp324C.Hit32C0(X, Y, PCloseView324C(Self)^.Stored324C) then\n    TControl(PCloseView324C(Self)^.Stored324C).Refresh;",

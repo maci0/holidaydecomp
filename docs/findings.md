@@ -461,3 +461,26 @@ bytes, only the two direct call operands differing. Locked full build
 and 32 recovered-form tests pass. Receipts: `.scratch/3214-identity.json`,
 `.scratch/3214-probe.log`, `.scratch/3214-build.log`. No stored verdict
 claimed. Next: recover SEG24.Proc24_0797 before asserting live hit behavior.
+
+## 2026-11-12: button-image mouse history
+
+**Reproduced candidate:** `THauptschirm.ButtonImageMouseMove`, native
+`4:0x1952`, 50 bytes; reference/profile as in the adjacent mouse records.
+Uses a nine-byte view of MAP.Pad7044: current X/Y, previous X/Y, and
+the complete Shift byte at relative offsets 0/2/4/6/8. Previous
+coordinates are copied only when B6054 is zero, before writing the
+new coordinates. A reserved Word retains the native two-byte frame.
+The final NE chain resolves to `3:0x399A`; reviewed its complete
+25-byte body, which resets B6054 and takes no arguments. Reuses
+BAUFEN.Proc3_399A; that other lane's source body is still unrecovered.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x1952
+--source .scratch/1952.pas --tag g03-1952
+--call 'TProbe(nil).Candidate(nil,[],0,0)' --dcc-args='-$S-'`:
+16/16 shapes, F1 1.00, raw prefix 8/50; positional audit 30/50 raw
+bytes, only DS and call operands differing. The stricter audit also
+checks that every history address retains its native relative offset,
+including all repeated reads/writes. Locked full build and 33
+recovered-form tests pass. Receipts: `.scratch/1952-identity.json`,
+`.scratch/1952-probe.log`, `.scratch/1952-build.log`. No stored verdict
+claimed. Next: recover the paired main-image movement and BAUFEN reset helper.

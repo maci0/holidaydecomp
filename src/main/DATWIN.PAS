@@ -1038,7 +1038,23 @@ end;
 
 { ADDRESS: MAIN 0x00041952 }
 procedure THauptschirm.ButtonImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  TMouse1952 = packed record
+    X, Y, PrevX, PrevY: Integer;
+    Shift: Byte;
+  end;
+  PMouse1952 = ^TMouse1952;
+var Reserved: Word; { Preserve the native two-byte frame. }
 begin
+  PMouse1952(@MAP.Pad7044[0])^.Shift := Byte(Shift);
+  if MAP.B6054 = 0 then
+  begin
+    PMouse1952(@MAP.Pad7044[0])^.PrevX := PMouse1952(@MAP.Pad7044[0])^.X;
+    PMouse1952(@MAP.Pad7044[0])^.PrevY := PMouse1952(@MAP.Pad7044[0])^.Y;
+  end;
+  PMouse1952(@MAP.Pad7044[0])^.X := X;
+  PMouse1952(@MAP.Pad7044[0])^.Y := Y;
+  BAUFEN.Proc3_399A;
 end;
 
 { ADDRESS: MAIN 0x00041984 }

@@ -194,3 +194,7 @@ Recovered THauptschirm.CloseBildMouseUp with the press handler's existing non-ow
 ## 2026-11-12 - corner-image press
 
 Recovered THauptschirm.eckimageMouseDown through the canonical SEG24.Proc24_0797 declaration after reviewing its complete 99-byte native body. Uses the existing $19C pointer and borrowed $40C record, then TControl.Refresh. Probe: 20/20 shapes, 48/56 raw bytes, only direct-call operands differ. Locked build and 32 recovered-form tests pass; the SEG24 helper body remains unrecovered.
+
+## 2026-11-12 - button-image mouse history
+
+Recovered THauptschirm.ButtonImageMouseMove with its Shift byte, gated coordinate history, and resolved no-argument BAUFEN.Proc3_399A call. Probe: 16/16 shapes, 30/50 raw bytes; history offsets 0/2/4/6/8 are independently checked. Locked build and 33 recovered-form tests pass. The BAUFEN helper source remains a separate dependency.
