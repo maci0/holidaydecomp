@@ -241,7 +241,7 @@ procedure Proc6_0E15(R: PThree6Ptr);
 procedure Proc6_0E42(var P: TThree6);
 procedure Proc6_0E6F(var F: File; var P: TThree6);
 procedure Proc6_0EAB(var F: File; var P: TThree6);
-procedure Proc6_0F8D(A0, A1: Word);
+function Proc6_0F8D(A: LongInt): LongInt;
 procedure Proc6_11A0(A0, A1: Word);
 procedure Proc6_13DA(A0, A1: Word);
 procedure Proc6_1418;
@@ -996,8 +996,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060f8d }
-procedure Proc6_0F8D;
+function Proc6_0F8D;
 begin
+  Proc6_0F8D := A * A;
 end;
 
 {$F-}

@@ -4550,7 +4550,7 @@ begin
   GetMem(P, $100);
   P^ := 0;
 end;""",
-            'shape only: 11 instructions, 1 call(s), pops 2 word(s)',
+            'hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md',
         ),
         (
             'function Proc6_0B3D(P: PPByte6; N: Byte): Byte;',
@@ -4592,7 +4592,7 @@ end;""",
 begin
   FreeMem(P, $100);
 end;""",
-            'shape only: 9 instructions, 1 call(s), pops 2 word(s)',
+            'hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md',
         ),
         (
             'procedure Proc6_0C42(var F: File; var P: PByte6);',
@@ -4602,7 +4602,7 @@ begin
   BlockWrite(F, P^, $100);
   {$I+}
 end;""",
-            'shape only: 16 instructions, 1 call(s), pops 4 word(s)',
+            'hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md',
         ),
         (
             'procedure Proc6_0C62(var F: File; var P: PByte6);',
@@ -4612,7 +4612,7 @@ begin
   BlockRead(F, P^, $100);
   {$I+}
 end;""",
-            'shape only: 16 instructions, 1 call(s), pops 4 word(s)',
+            'hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md',
         ),
         (
             'procedure Proc6_0C82(var P: TThree6);',
@@ -4693,11 +4693,12 @@ end;""",
             'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
-            'procedure Proc6_0F8D(A0, A1: Word);',
-            """procedure Proc6_0F8D;
+            'function Proc6_0F8D(A: LongInt): LongInt;',
+            """function Proc6_0F8D;
 begin
+  Proc6_0F8D := A * A;
 end;""",
-            'shape only: 12 instructions, 1 call(s), pops 2 word(s)',
+            'hand-written: recovered LongInt square using the inspected runtime multiply; native measurement in docs/findings.md',
         ),
         (
             'procedure Proc6_108B(A0, A1: Word);',
