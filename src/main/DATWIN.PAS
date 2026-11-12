@@ -174,7 +174,7 @@ procedure Proc4_0CF7(A0: Integer; var A1: TState4);
 procedure Proc4_0D92(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_0FA2(A0, A1: Word; A2: TFlagSet4; A3: Word; A4: Integer; var A5: TState4);
 procedure Proc4_10B6(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_11DD(A0, A1, A2, A3, A4, A5: Word);
+procedure Proc4_11DD(A0, A1, A2, A3: Integer; A4: Pointer);
 procedure Proc4_1297(A0, A1, A2: Word; var A3: TState4);
 function Proc4_12C0(var A0: TState4): LongInt;
 procedure Proc4_137C(var A0: TState4);
@@ -604,8 +604,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000411dd }
-procedure Proc4_11DD;
+procedure Proc4_11DD(A0, A1, A2, A3: Integer; A4: Pointer);
+type
+  PState11DD = ^TState4;
+  PPointer11DD = ^Pointer;
+var
+  Src, Dest: Word;
 begin
+  TImage(PState11DD(MAP.P6532)^.Ptr18C).Left := A0;
+  TImage(PState11DD(MAP.P6532)^.Ptr18C).Top := A1;
+  TImage(PState11DD(MAP.P6532)^.Ptr18C).Width := A2;
+  TImage(PState11DD(MAP.P6532)^.Ptr18C).Height := A3;
+  Src := Graphics.TBitmap(PPointer11DD(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
+  Dest := TImage(PState11DD(A4)^.Ptr18C).Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, 0, TImage(PState11DD(A4)^.Ptr18C).Width,
+    TImage(PState11DD(A4)^.Ptr18C).Height, Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00041297 }

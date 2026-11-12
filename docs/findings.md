@@ -1580,3 +1580,16 @@ Probe `.scratch/0a55/PROGRAM.DPR`: 186B, 63/63 shapes, 142/186 raw
 bytes; strict DS/direct-call-only comparison passes (`0a55-identity.json`).
 Locked build/NE comparison and 51 recovered-form tests pass before commit.
 No raw-match verdict or live resizing claim.
+
+## 2026-11-13 - DATWIN 4:11DD horizontal scrollbar sizing
+
+Recovered the four geometry setters on the main image $18C and a full
+background copy from existing bitmap $601E. Supplied receiver still owns
+the destination image/dimensions. Four Integers plus Pointer preserve
+native retf 12, with no current source caller changes. Complete setter,
+canvas/handle and BitBlt evidence is shared with 4:0A55.
+
+Probe `.scratch/11dd/PROGRAM.DPR`: 186B, 63/63 shapes, 142/186 raw
+bytes; only DS and direct-call operands differ (`11dd-identity.json`).
+Locked build/NE comparison and 51 recovered-form tests pass before commit.
+No raw-match verdict or live resizing claim.

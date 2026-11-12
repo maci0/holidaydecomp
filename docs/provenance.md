@@ -354,3 +354,7 @@ Recovered DATWIN Proc4_05A7 with all local callees resolved and existing Pointer
 ## 2026-11-13 - vertical scrollbar sizing
 
 Recovered DATWIN Proc4_0A55's four geometry setters and complete background copy through established owners and library calls. The physical twelve-byte signature remains intact. Probe: 186B, 63/63 shapes, 142/186 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; live resizing remains unverified.
+
+## 2026-11-13 - horizontal scrollbar sizing
+
+Recovered DATWIN Proc4_11DD's geometry and background capture with established bitmap/image owners and library calls. Probe: 186B, 63/63 shapes, 142/186 raw bytes; only DS/call operands differ. Locked build and 51 recovered-form checks pass. Live resizing remains unverified.
