@@ -64,7 +64,7 @@ function Far68B9(A0: Word): Word;
 function Far68F9(A0: Word): Word;
 procedure Proc17_6769(A0, A1, A2: Word);
 procedure Proc17_68F1(A0: Word);
-procedure Proc17_6975(A0, A1: Word);
+procedure Proc17_6975(A0, A1: Integer);
 procedure Proc17_6BAC(A0, A1, A2: SmallInt);
 procedure Proc17_6C5A(A0, A1: Word);
 procedure Proc17_6C8B;
@@ -598,8 +598,46 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116975 }
-procedure Proc17_6975;
+procedure Proc17_6975(A0, A1: Integer);
+type PWord6975 = ^Word;
+var
+  I: Word;
+  Spot: GFX.TCoord6;
+  Y, X: Integer;
+  J, K: Integer;
 begin
+  for I := $24 to $640 do
+    if (PSlotWArr17(Slots)^[I].W0 = A1) and
+       (PSlotWArr17(Slots)^[I].W1 = A0) then
+      Proc17_2DF2(I);
+  if (Proc0_3DC9(A1, A0) < $FF) and (Proc0_3DC9(A1, A0) <> $C) then
+  begin
+    GFX.Proc6_154C(A0, A1, Spot);
+    PWord6975(@Pad6FF2[0])^ := Proc0_3DC9(Spot.X, Spot.Y);
+    for J := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W6 - 1 do
+      for K := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W8 - 1 do
+      begin
+        X := Integer(Spot.X) + J;
+        Y := Integer(Spot.Y) + K;
+        Proc17_0324(Y, X, $25);
+        MapTile1^[X, Y] := $FF;
+        MapTile2^[X, Y] := $FF;
+        for I := $24 to $640 do
+          if (PSlotWArr17(Slots)^[I].W0 = Integer(Spot.X) + J) and
+             (PSlotWArr17(Slots)^[I].W1 = Integer(Spot.Y) + K) then
+            case PSlotWArr17(Slots)^[I].B17 of
+              7, $A, 8, $B, 9, $C:
+                if PSlotWArr17(Slots)^[I].B15 = 0 then
+                begin
+                  PSlotWArr17(Slots)^[I].B17 := 0;
+                  MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := $FF;
+                  MapTile2^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := $FF;
+                end;
+              $19, $25, 1: ;
+              else PSlotWArr17(Slots)^[I].B17 := 0;
+            end;
+      end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00116bac }

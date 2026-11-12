@@ -434,3 +434,7 @@ Nested Proc4_2DAA with a Byte mode and implicit BP Word, preserving its callback
 ## 2026-11-13 - main keyboard dispatch
 
 Recovered FormKeyDown with its native static-link helpers, exact modifier/key groups, guarded ending window, direction-bank owners and Word-wrapped timer adjustments. Probe and full linked body: 1035B, 423/423 shapes; linked raw agreement992/1035, only proven DS/table bases and direct-call operands excluded. Complete nested and library-provider audits pass. Locked build and 51 recovered-form checks pass. Live keyboard/debug behavior and raw image identity remain unverified.
+
+## 2026-11-13 - animation footprint cleanup
+
+Recovered ANIM6975 with signed coordinate ABI, footprint traversal and exact ordered kind exceptions. Complete direct callee bodies/signatures reviewed; reused existing owners. Isolated probe:567B,189/189 shapes,501/567 raw bytes, DS/direct-call operands only. Full build and51 recovered-form checks pass; current incomplete caller chain does not link this provider, so no full-image or live occupancy claim is made.

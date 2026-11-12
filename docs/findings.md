@@ -2025,3 +2025,29 @@ Locked full build/NE comparison and 51 recovered-form checks pass.
 This is operand-checked structural agreement, not raw function or whole
 image identity. Debug/provider game semantics and live keyboard use are
 unverified. Next recover the timer and initialization bodies.
+
+## 2026-11-13 - ANIM 17:6975 footprint cleanup
+
+Recovered the complete 567B coordinate cleanup: remove matching slots,
+reject terrain FF/C, derive the footprint origin, traverse its signed
+width/height bounds, create kind25 entries, clear both occupancy grids,
+and apply the native ordered kind exceptions to overlapping slots.
+The two coordinate formals are Integer (same four physical bytes),
+matching the native 16-bit comparisons with signed slot coordinates.
+Existing callers need no interface adaptation. Reused existing slot,
+tile-table, coordinate and grid declarations; no storage added.
+
+Complete direct callees reviewed: ANIM 2DF2 (657B/retf2), THINTERG 3DC9
+(68B/Integer/retf4), GFX 154C (134B/var coordinate/retf8), and the already
+cached ANIM 0324 body (8565B/retf6). Probe
+`.scratch/6975/PROGRAM.DPR`: 567B, 189/189 shapes, 501/567 raw bytes;
+every byte outside proven absolute DS and direct-call operands agrees
+(`.scratch/6975-probe-identity.json`). The full image builds, but this
+routine is not linked by the current incomplete timer/caller chain; no
+full-image provider measurement is claimed. The nearest generic scan
+candidate is unrelated and is not accepted as evidence.
+
+Locked build/NE comparison and 51 recovered-form checks pass. Native
+callee bodies remaining stubs and live occupancy behavior are unverified.
+Next recover independent routines or resolve their exact initialized
+owner dependencies before retaining blockers.

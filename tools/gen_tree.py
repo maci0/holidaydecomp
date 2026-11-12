@@ -12946,11 +12946,9 @@ end;""",
             'shape only: 46 instructions, 9 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
-            'procedure Proc17_6975(A0, A1: Word);',
-            """procedure Proc17_6975;
-begin
-end;""",
-            'shape only: 189 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'procedure Proc17_6975(A0, A1: Integer);',
+            'procedure Proc17_6975(A0, A1: Integer);\ntype PWord6975 = ^Word;\nvar\n  I: Word;\n  Spot: GFX.TCoord6;\n  Y, X: Integer;\n  J, K: Integer;\nbegin\n  for I := $24 to $640 do\n    if (PSlotWArr17(Slots)^[I].W0 = A1) and\n       (PSlotWArr17(Slots)^[I].W1 = A0) then\n      Proc17_2DF2(I);\n  if (Proc0_3DC9(A1, A0) < $FF) and (Proc0_3DC9(A1, A0) <> $C) then\n  begin\n    GFX.Proc6_154C(A0, A1, Spot);\n    PWord6975(@Pad6FF2[0])^ := Proc0_3DC9(Spot.X, Spot.Y);\n    for J := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W6 - 1 do\n      for K := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W8 - 1 do\n      begin\n        X := Integer(Spot.X) + J;\n        Y := Integer(Spot.Y) + K;\n        Proc17_0324(Y, X, $25);\n        MapTile1^[X, Y] := $FF;\n        MapTile2^[X, Y] := $FF;\n        for I := $24 to $640 do\n          if (PSlotWArr17(Slots)^[I].W0 = Integer(Spot.X) + J) and\n             (PSlotWArr17(Slots)^[I].W1 = Integer(Spot.Y) + K) then\n            case PSlotWArr17(Slots)^[I].B17 of\n              7, $A, 8, $B, 9, $C:\n                if PSlotWArr17(Slots)^[I].B15 = 0 then\n                begin\n                  PSlotWArr17(Slots)^[I].B17 := 0;\n                  MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := $FF;\n                  MapTile2^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := $FF;\n                end;\n              $19, $25, 1: ;\n              else PSlotWArr17(Slots)^[I].B17 := 0;\n            end;\n      end;\n  end;\nend;',
+            'hand-written: coordinate cleanup with native signed coordinate formals, six callee sites, 40-byte slot traversal and tile-footprint bounds; operand comparison required, no raw match claimed',
         ),
         (
             'procedure Proc17_6BAC(A0, A1, A2: SmallInt);',
