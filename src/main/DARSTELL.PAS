@@ -46,7 +46,7 @@ procedure Proc10_0002(A0: ShortInt);
 procedure Proc10_0074(A0: ShortInt);
 procedure Proc10_0144(A0, A1: Word);
 function Proc10_075E(A0, A1: Integer): Byte;
-procedure Proc10_21F9(A0, A1, A2, A3: Word);
+procedure Proc10_21F9(A0, A1, A2, A3: Integer);
 procedure Proc10_245B(A0, A1: Word);
 procedure Proc10_264D(A0, A1, A2, A3: Integer);
 procedure Proc10_2697(A0: Word);
@@ -340,8 +340,54 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000a21f9 }
-procedure Proc10_21F9;
+procedure Proc10_21F9(A0, A1, A2, A3: Integer);
+var
+  Temp,First,Last,Lower,Upper,Z1,Z2: Integer;
+  ViewX: Integer absolute W5530;
+  ViewY: Integer absolute W5532;
+  ViewBias: Integer absolute W5534;
 begin
+  case DataVal.PredPair[0] of
+    0: begin
+         First := A0-ViewX-(A1-ViewY)+ViewBias-A3;
+         Last := First+A2+A3-1;
+         Lower := A0-ViewX+A1-ViewY+1;
+         Upper := Lower+A2+A3-1-1;
+         Z1 := Proc6_1FDB(A0,A1);
+         Z2 := Proc6_1FDB(A0+A2-1,A1+A3-1);
+       end;
+    2: begin
+         Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
+         First := 19-(Temp+A2+A3-1);
+         Last := 19-Temp;
+         Temp := A0-ViewX+A1-ViewY+1;
+         Upper := 26-Temp;
+         Lower := 26-(Temp+A2+A3-1-1);
+         Z1 := Proc6_1FDB(A0+A2-1,A1+A3-1);
+         Z2 := Proc6_1FDB(A0,A1);
+       end;
+    1: begin
+         First := A0-ViewX+(A1-ViewY)-1;
+         Last := First+A2+A3-1;
+         Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
+         Upper := 19-Temp;
+         Lower := Upper-A2-A3+1;
+         Z1 := Proc6_1FDB(A0+A2-1,A1);
+         Z2 := Proc6_1FDB(A0,A1+A3-1);
+       end;
+    3: begin
+         Temp := A0-ViewX+(A1-ViewY)-1;
+         First := 25-(Temp+A2+A3-1);
+         Last := 25-Temp;
+         Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
+         Lower := Temp;
+         Upper := Temp+A2+A3-1;
+         Z1 := Proc6_1FDB(A0+A2-1,A1);
+         Z2 := Proc6_1FDB(A0,A1+A3-1);
+       end;
+  end;
+  if Proc10_21B7(First,Last,Lower,Upper,Z1,Z2) then
+    Proc10_26C8(First,Last);
 end;
 
 { ADDRESS: MAIN 0x000a245b }

@@ -8405,11 +8405,57 @@ end;""",
         # by rebrew binary repair-extents --merge 0xa0e68=0xa1e9e, inventory func_000a0e68 now
         # 4943 bytes with an extent_history entry. Evidence lives in the Proc10_0E68 row note.
         (
-            'procedure Proc10_21F9(A0, A1, A2, A3: Word);',
-            """procedure Proc10_21F9;
+            'procedure Proc10_21F9(A0, A1, A2, A3: Integer);',
+            """procedure Proc10_21F9(A0, A1, A2, A3: Integer);
+var
+  Temp,First,Last,Lower,Upper,Z1,Z2: Integer;
+  ViewX: Integer absolute W5530;
+  ViewY: Integer absolute W5532;
+  ViewBias: Integer absolute W5534;
 begin
+  case DataVal.PredPair[0] of
+    0: begin
+         First := A0-ViewX-(A1-ViewY)+ViewBias-A3;
+         Last := First+A2+A3-1;
+         Lower := A0-ViewX+A1-ViewY+1;
+         Upper := Lower+A2+A3-1-1;
+         Z1 := Proc6_1FDB(A0,A1);
+         Z2 := Proc6_1FDB(A0+A2-1,A1+A3-1);
+       end;
+    2: begin
+         Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
+         First := 19-(Temp+A2+A3-1);
+         Last := 19-Temp;
+         Temp := A0-ViewX+A1-ViewY+1;
+         Upper := 26-Temp;
+         Lower := 26-(Temp+A2+A3-1-1);
+         Z1 := Proc6_1FDB(A0+A2-1,A1+A3-1);
+         Z2 := Proc6_1FDB(A0,A1);
+       end;
+    1: begin
+         First := A0-ViewX+(A1-ViewY)-1;
+         Last := First+A2+A3-1;
+         Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
+         Upper := 19-Temp;
+         Lower := Upper-A2-A3+1;
+         Z1 := Proc6_1FDB(A0+A2-1,A1);
+         Z2 := Proc6_1FDB(A0,A1+A3-1);
+       end;
+    3: begin
+         Temp := A0-ViewX+(A1-ViewY)-1;
+         First := 25-(Temp+A2+A3-1);
+         Last := 25-Temp;
+         Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
+         Lower := Temp;
+         Upper := Temp+A2+A3-1;
+         Z1 := Proc6_1FDB(A0+A2-1,A1);
+         Z2 := Proc6_1FDB(A0,A1+A3-1);
+       end;
+  end;
+  if Proc10_21B7(First,Last,Lower,Upper,Z1,Z2) then
+    Proc10_26C8(First,Last);
 end;""",
-            'shape only: 223 instructions, 10 call(s), absolute address means it is not expressible, pops 4 word(s)',
+            'native 10:21f9: four orientation formulas for signed redraw bounds and endpoint terrain maxima, then native66-byte range gate and corrected26c8 span; preserve seven Integer locals and sixteen-bit wrapping arithmetic with signed views of existing origin/bias words; complete610-byte probe223/223 shapes F1 1.00; all bytes outside21 DS operands and nine far calls agree after checked near gate rebase; four global cells anchoredW5530; full66-byte gate literal, eight terrain destinations bind native-derived178-byte provider with all four Map0 operands anchored, span destination56 bytes verified; frame14 and all locals literal',
         ),
         (
             'procedure Proc10_245B(A0, A1: Word);',

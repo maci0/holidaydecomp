@@ -196,3 +196,7 @@ Recovered MENU 0235 as a 165-byte candidate versus native135 with the full30-byt
 ## 2026-11-13 - recover terrain and calibration streams
 
 Recovered DARSTELL 075E (179 bytes) with its actual Byte return and signed coordinate contract, and 271B (1,585 bytes, frame524) with all eleven table dimensions, read temporaries and filename literal checked. Recovered ABRECHNE 539F/54C0 (289 bytes each) with the full1,099-byte stream layout and all thirteen addresses verified. Recorded the shared DS004C initializer discrepancy without changing the loader or inventing storage. Fresh probes, interfaces and whole builds pass; no raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover mode conditions and rectangle redraw
+
+Recovered ABRECHNE 042B (231 bytes) and0297 (388 executable bytes plus the following sixteen-byte table owned by042B), checking complete dispatch tables and actual near providers. Corrected DARSTELL 26C8 (56 bytes) to use native signed clamps and the actual near0E68 contract, then recovered21F9 (610 bytes, frame14) with four orientation formulas and verified terrain/range/span targets. Fresh full-body, global, calling-convention and whole-build checks pass; no raw linked equality or new byte verdict is claimed.

@@ -1324,3 +1324,31 @@ order and third-argument zero remain literal. Independent byte_match
 reports26/26 shapes, F1 1.00, zero raw occurrences. Fresh body/near-contract
 and interface tests pass in both contexts; whole build succeeds with
 expected NE inequality. No raw linked match is claimed.
+
+## 2026-11-13: rectangle redraw bounds at 10:21F9
+
+Recovered all four orientation arms in their native order0,2,1,3,
+including distinct endpoint selection,19/25/26 transforms, repeated
+single decrements, terrain maxima and the final range/span calls.
+Seven Integer locals preserve every native slot in the14-byte frame.
+Coordinates, dimensions and existing origin/bias words require signed
+16-bit views: the initial mixed Word/Integer candidate promoted some
+expressions to LongInt and emitted849 bytes. Signed views retain the
+native16-bit wrapping calculations and produce610 bytes. No storage,
+range guard or out-of-range orientation fallback was invented.
+
+Reviewed complete callees: the66-byte near21B7 gate, signed56-byte
+26C8 span, and178-byte GFX1FDB four-corner maximum. The corrected span
+calls the actual still-unrecovered0E68 entry; no local zero-return
+placeholder stands in for the native redraw provider.
+
+Independent byte_match reports223/223 shapes, F1 1.00, candidate610,
+zero raw occurrences. Complete applied-source checks cover all bytes
+outside21 DS operands and nine direct far-call operands, with the near
+gate displacement rebased to its complete literal66-byte provider.
+All four caller global cells and all four terrain-provider Map0 uses
+are anchored to W5530. Eight far destinations bind the reviewed178-byte
+terrain provider; the final destination is the corrected56-byte span.
+Fresh probes and generated-interface checks pass in both contexts;
+whole build succeeds with expected NE inequality. No raw linked match
+or verdict for the unrecovered0E68 body is claimed.
