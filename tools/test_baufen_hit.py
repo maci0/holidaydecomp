@@ -46,7 +46,9 @@ class BaufenHitTest(unittest.TestCase):
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             mode_rect_bodies.append(source[start:source.index("\nend;", start) + 5])
         file_bodies = []
-        for name in ("Proc3_3DD6", "Proc3_3E46"):
+        file_decls = []
+        for name in ("Proc3_3DD6", "Proc3_3E46", "Proc3_3350"):
+            file_decls.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             file_bodies.append(source[start:source.index("\nend;", start) + 5])
         music_bodies = []
@@ -91,7 +93,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\n" + selection.splitlines()[0]
             + "\n" + release.splitlines()[0]
             + "\n" + volume.splitlines()[0] + "\n" + rectangle_decl + "\n" + "\n".join(mode_rect_decls)
-            + "\n" + "\n".join(body.splitlines()[0] for body in file_bodies)
+            + "\n" + "\n".join(file_decls)
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
             + "\n" + text_draw.splitlines()[0]
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
@@ -156,7 +158,7 @@ class BaufenHitTest(unittest.TestCase):
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
-                           "Proc3_3DD6(F);\nProc3_3E46(F);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\n"
+                           "Proc3_3DD6(F);\nProc3_3E46(F);\nProc3_3350(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\n"
                            "Proc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nProc3_35F0(50);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
@@ -335,6 +337,7 @@ class BaufenHitTest(unittest.TestCase):
                                 for j in range(i.address + 1, i.address + 5)}
                     self.assertEqual(len(excluded), 12)
                     self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_callee, native_callee)) if j not in excluded))
+        runtime_entries = {}
         for offset, runtime_offset in ((0x3DD6, 0xCBE), (0x3E46, 0xCB7)):
             with self.subTest(offset=hex(offset)):
                 native_save = original.segments[3].data[offset:offset + 112]
@@ -366,6 +369,7 @@ class BaufenHitTest(unittest.TestCase):
                 callees = {targets[(0, function.offset + call.address)] for call in calls}
                 self.assertEqual(len(callees), 1)
                 target = callees.pop()
+                runtime_entries[runtime_offset] = target
                 actual_callee = image.segments[target[0]].data[target[1]:target[1] + len(native_callee)]
                 excluded = {j for i in decompile.engine().disasm(native_callee, 0) if i.mnemonic == "call"
                             for j in range(i.address + 1, i.address + i.size)}
@@ -588,6 +592,26 @@ class BaufenHitTest(unittest.TestCase):
                         imports.append((modules[module - 1].module, ordinal))
                     site = int.from_bytes(candidate.segments[seg].data[site:site + 2], "little")
             self.assertEqual(imports, [("GDI", 34)])
+
+        for offset, runtime_offset in ((0x3350, 0xCBE),):
+            with self.subTest(serializer=hex(offset)):
+                native = original.segments[3].data[offset:offset + 336]
+                calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
+                self.assertEqual(len(calls), 13)
+                self.assertEqual([native_targets[(3, offset + call.address)] for call in calls], [(33, runtime_offset)] * 13)
+                masked = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+                self.assertEqual(len(masked), 52)
+                matches = []
+                for function in functions:
+                    if function.size != 336:
+                        continue
+                    actual = segment.data[function.offset:function.offset + 336]
+                    if (all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in masked)
+                            and targets[(0, function.offset + calls[0].address)] == runtime_entries[runtime_offset]):
+                        matches.append(function)
+                self.assertEqual(len(matches), 1)
+                self.assertEqual([targets[(0, matches[0].offset + call.address)] for call in calls],
+                                 [runtime_entries[runtime_offset]] * 13)
 
         bitmap_probe_sites = [site for (seg, site), target in targets.items() if seg == 0
                               and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1800")]

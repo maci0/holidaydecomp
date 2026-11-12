@@ -1820,3 +1820,25 @@ Full build and targeted regression pass (1.704s). Receipts:
 Raw linked equality and runtime UI/audio behavior remain unverified.
 Independent `byte_match.py` reports 130/130 agreeing instruction shapes,
 shape F1 1.00 and zero raw occurrences (`.scratch/2b01-byte-match.log`).
+
+## Build-menu state writer, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x3350`,
+336 bytes, writes thirteen blocks from the existing receiver and heap
+buffers with sizes 12/1920/1/1/24/24/12/1/1/1/24/1/1. The file and receiver
+are var parameters with eight-byte cleanup and no local frame. Preserved
+native unchecked I/O with the same scoped compiler directives as the
+existing state-file helpers. No serialization layout or buffer storage
+was changed, and no generated callers required updating.
+
+The actual-body regression preserves all 284 non-call bytes, including
+every block size and address calculation. All thirteen native destinations
+resolve to System BlockWrite at 33:0cbe; every compiled call must bind the
+same stock provider already measured by the existing state-file check.
+That provider check compares its full extent outside its near call and
+I/O-status displacement. Full build and targeted regression pass (2.560s).
+Receipts: `.scratch/3-3350.asm`, `.scratch/3350-build.log`,
+`.scratch/3350-test.log`. Whole-image equality and runtime file round trips
+remain unverified.
+Independent `byte_match.py` reports 160/160 agreeing instruction shapes,
+shape F1 1.00 and zero raw occurrences (`.scratch/3350-byte-match.log`).

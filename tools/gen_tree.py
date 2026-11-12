@@ -2433,11 +2433,9 @@ end;""",
             'shape only: 72 instructions, 7 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
-            'procedure Proc3_3350(A0, A1, A2, A3: Word);',
-            """procedure Proc3_3350;
-begin
-end;""",
-            'shape only: 160 instructions, 13 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
+            'procedure Proc3_3350(var F: file; var Obj: TBuildHit3);',
+            'procedure Proc3_3350;\nbegin\n  {$I-}\n  BlockWrite(F, Obj.F180^, 12);\n  BlockWrite(F, Obj.F184^, 1920);\n  BlockWrite(F, Obj.F1AC, 1);\n  BlockWrite(F, Obj.Pad1AD, 1);\n  BlockWrite(F, Obj.F1AE, 24);\n  BlockWrite(F, Obj.F1C6, 24);\n  BlockWrite(F, Obj.Pad1DE[0], 12);\n  BlockWrite(F, Obj.Pad1DE[12], 1);\n  BlockWrite(F, Obj.F1EB, 1);\n  BlockWrite(F, Obj.F1EC, 1);\n  BlockWrite(F, Obj.F1ED^, 24);\n  BlockWrite(F, Obj.Pad1F9, 1);\n  BlockWrite(F, Obj.F1FE, 1);\n  {$I+}\nend;',
+            'native 3:3350: complete336-byte thirteen-block state writer; var file and receiver, no local frame, cleanup8; native block order and extents12/1920/1/1/24/24/12/1/1/1/24/1/1 retained through stock BlockWrite',
         ),
         (
             'procedure Proc3_34A0(A0, A1, A2, A3: Word);',
