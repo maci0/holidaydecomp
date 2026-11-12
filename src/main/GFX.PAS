@@ -230,7 +230,7 @@ procedure Proc6_0465(A0: Word);
 function Proc6_04E3(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;
 procedure Proc6_0AD2(var P: PByte6);
 function Proc6_0B3D(var P: PByte6; N: Byte): Byte;
-procedure Proc6_0B76(A0, A1, A2: Word);
+function Proc6_0B76(var P: PByte6; N: Byte): Byte;
 function Proc6_0C01(P: PPByte6): Byte;
 procedure Proc6_0C18(P: PPByte6);
 procedure Proc6_0C29(var P: PByte6);
@@ -875,8 +875,18 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060b76 }
-procedure Proc6_0B76;
+function Proc6_0B76;
+var I: Byte;
 begin
+  if (Proc6_0C01(@P) >= N) and (N > 0) then
+  begin
+    Proc6_0B76 := Ord(PChar(P)[N]);
+    for I := N to Proc6_0C01(@P) - 1 do
+      PChar(P)[I] := PChar(P)[I + 1];
+    Dec(P^);
+  end
+  else
+    Proc6_0B76 := $FF;
 end;
 
 { ADDRESS: MAIN 0x00060c01 }

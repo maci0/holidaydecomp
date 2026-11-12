@@ -4542,11 +4542,21 @@ end;""",
             'hand-written: native var buffer pointer and Byte index, getter bound through 0C01; strict full-body comparison excluding call operands in docs/findings.md',
         ),
         (
-            'procedure Proc6_0B76(A0, A1, A2: Word);',
-            """procedure Proc6_0B76;
+            'function Proc6_0B76(var P: PByte6; N: Byte): Byte;',
+            """function Proc6_0B76;
+var I: Byte;
 begin
+  if (Proc6_0C01(@P) >= N) and (N > 0) then
+  begin
+    Proc6_0B76 := Ord(PChar(P)[N]);
+    for I := N to Proc6_0C01(@P) - 1 do
+      PChar(P)[I] := PChar(P)[I + 1];
+    Dec(P^);
+  end
+  else
+    Proc6_0B76 := $FF;
 end;""",
-            'shape only: 53 instructions, 2 call(s), pops 3 word(s)',
+            'hand-written: removes the indexed byte when 1 <= N <= length, shifts the tail, decrements length, and returns the removed Byte or $FF; complete native comparison in docs/findings.md',
         ),
         (
             'function Proc6_0C01(P: PPByte6): Byte;',
