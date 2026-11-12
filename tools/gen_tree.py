@@ -12380,11 +12380,69 @@ end;""",
             'hand-written: the 22-byte near forwarder (11 instructions, push bp frame, ret 6, round-770 decode): three Byte parameters sit at [bp+4], [bp+6] and [bp+8] with the first declared highest, each loaded with mov al and pushed in that order, then one NEAR call to 15:0x124e, its only caller in the image, and the near epilogue pops six; near',
         ),
         (
-            'procedure Proc15_169A(A0, A1: Word);',
-            """procedure Proc15_169A;
+            'function Proc15_169A(A0, A1: SmallInt): Pointer;',
+            """function Proc15_169A(A0, A1: SmallInt): Pointer;
+type
+  PItem = ^TItem;
+  TItem = packed record
+    F0, F1, F2: Byte;
+    X, Y: Word;
+    F7: Byte;
+    Next: PItem;
+  end;
+  TTile = packed record
+    Opaque: array[0..9] of Byte;
+    ClassID: Word;
+    Rest: array[0..7] of Byte;
+  end;
+  TTiles = array[0..0] of TTile;
+  PTiles = ^TTiles;
+  TDispatch = packed record
+    Opaque: array[0..$76] of Byte;
+    Values: array[0..8] of Byte;
+  end;
+var
+  Head1: PItem absolute MAP.W6F10;
+  Head2: PItem absolute MAP.W6F14;
+  Dispatch: TDispatch absolute DataVal.PadData1200_00CA;
+  Current: PItem;
+  Found: Boolean;
+  Point: GFX.TCoord6;
 begin
+  Found := False;
+  GFX.Proc6_154C(A0, A1, Point);
+  case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
+    0:
+      begin
+        Current := Head1;
+        while (Current <> nil) and not Found do
+        begin
+          if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
+          begin
+            Proc15_169A := Current;
+            Found := True;
+          end
+          else
+            Current := Current^.Next;
+        end;
+      end;
+    1, 2:
+      begin
+        Current := Head2;
+        while (Current <> nil) and not Found do
+        begin
+          if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
+          begin
+            Proc15_169A := Current;
+            Found := True;
+          end
+          else
+            Current := Current^.Next;
+        end;
+      end;
+  end;
 end;""",
-            'shape only: 89 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'candidate: normalize coordinates, select the native dispatch class and find the matching coordinate node; retain uninitialized result on no match',
         ),
         (
             'procedure Proc15_17A0(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);',

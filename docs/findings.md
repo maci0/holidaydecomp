@@ -951,3 +951,19 @@ The complete far control emits 240 bytes/75 instructions, shape F1 1.00,
 5-byte raw prefix and zero raw matches. All 204 non-call/global-address bytes
 agree, including frame offsets and branch directions. Whole build and ten
 focused tests pass; complete execution and raw layout remain unverified.
+
+### SEG15 dispatch-selected coordinate lookup
+
+`15:$169A` normalizes the coordinates through the fully reviewed GFX `$154C`
+contract, reads the tile class Word at `$A` of its 20-byte record, and scans
+the first list for dispatch byte zero or the second for bytes one/two. The
+native result remains uninitialized if no match is found; no nil default is
+invented. The existing DataVal span at `$12CA` supplies a bounded nine-byte
+view at `$1341` (offset `$77` in its 128 bytes). Logical scratch expansion
+cross-checks the dispatch bytes; current generated initial data is still open.
+
+The complete far control emits 262 bytes/89 instructions, shape F1 1.00,
+20-byte raw prefix and zero raw matches. All 244 non-call/global-address
+bytes agree. Whole build and ten focused tests pass. No previous reconstructed
+caller used the old procedure signature; it now returns Pointer. Raw layout
+and complete execution remain unverified.

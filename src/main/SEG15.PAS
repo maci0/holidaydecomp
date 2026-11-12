@@ -26,7 +26,7 @@ procedure Proc15_0780(A0: Pointer);
 procedure Proc15_09F6(A0, A1: Word);
 procedure Proc15_0D00(A0, A1: Word);
 procedure Proc15_1684(A0, A1, A2: Byte);
-procedure Proc15_169A(A0, A1: Word);
+function Proc15_169A(A0, A1: SmallInt): Pointer;
 procedure Proc15_17A0(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);
 function Proc15_1995(A0, A1: SmallInt): Pointer;
 procedure Proc15_1D21(X, Y: Integer; Kind, Actor, Code: Byte; Amount: LongInt);
@@ -405,8 +405,66 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f169a }
-procedure Proc15_169A;
+function Proc15_169A(A0, A1: SmallInt): Pointer;
+type
+  PItem = ^TItem;
+  TItem = packed record
+    F0, F1, F2: Byte;
+    X, Y: Word;
+    F7: Byte;
+    Next: PItem;
+  end;
+  TTile = packed record
+    Opaque: array[0..9] of Byte;
+    ClassID: Word;
+    Rest: array[0..7] of Byte;
+  end;
+  TTiles = array[0..0] of TTile;
+  PTiles = ^TTiles;
+  TDispatch = packed record
+    Opaque: array[0..$76] of Byte;
+    Values: array[0..8] of Byte;
+  end;
+var
+  Head1: PItem absolute MAP.W6F10;
+  Head2: PItem absolute MAP.W6F14;
+  Dispatch: TDispatch absolute DataVal.PadData1200_00CA;
+  Current: PItem;
+  Found: Boolean;
+  Point: GFX.TCoord6;
 begin
+  Found := False;
+  GFX.Proc6_154C(A0, A1, Point);
+  case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
+    0:
+      begin
+        Current := Head1;
+        while (Current <> nil) and not Found do
+        begin
+          if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
+          begin
+            Proc15_169A := Current;
+            Found := True;
+          end
+          else
+            Current := Current^.Next;
+        end;
+      end;
+    1, 2:
+      begin
+        Current := Head2;
+        while (Current <> nil) and not Found do
+        begin
+          if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
+          begin
+            Proc15_169A := Current;
+            Found := True;
+          end
+          else
+            Current := Current^.Next;
+        end;
+      end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000f17a0 }
