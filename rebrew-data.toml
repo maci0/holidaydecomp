@@ -1,1 +1,13 @@
 format = 2
+
+["MAIN.0x0022323e"]
+storage_kind = "literal"
+type = "TModeByItem14"
+name = "ModeByItem14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Function-local literal in TGeldmenuform.MenuImageMouseDown. Expanded native DGROUP bytes 000102030405; lower bound 9 explains operand 3235. Only GELD reads it. Logical initialized bytes exceed the current encoded NE loader view; no placement or byte verdict is claimed."
+updated_by = "data"
+updated_at = "2026-11-12T19:59:43+00:00"

@@ -19,7 +19,8 @@ class NativeRecoveryTest(unittest.TestCase):
         for name, offset, size in (('UeberschriftImageMouseUp', 0x096D, 138),
                                    ('MenuImageMouseUp', 0x0ADD, 153),
                                    ('UeberschriftImageMouseMove', 0x08E0, 141),
-                                   ('UeberschriftImageMouseDown', 0x0820, 192)):
+                                   ('UeberschriftImageMouseDown', 0x0820, 192),
+                                   ('MenuImageMouseDown', 0x09F7, 222)):
             with self.subTest(method=name):
                 matches = [(section, address) for section in rebuilt.segments
                            for method, address in decompile.published_methods(section, 'TGeldmenuform')
@@ -36,6 +37,20 @@ class NativeRecoveryTest(unittest.TestCase):
                     if i.disp in (0x6F04, 0x54FC, 0x54FE) and i.disp_size == 2:
                         pos = i.address + i.disp_offset
                         excluded.update((pos, pos + 1))
+                if offset == 0x09F7:
+                    from rebrew.formats import ne_loader
+                    _, header = ne_loader.read_ne_header(rebuilt.data)
+                    data = rebuilt.segments[header.autodata_segment - 1].data
+                    indices = []
+                    for i in instructions:
+                        if i.disp == 0x3235 and i.disp_size == 2:
+                            pos = i.address + i.disp_offset
+                            indices.append(int.from_bytes(actual[pos:pos + 2], 'little'))
+                            excluded.update((pos, pos + 1))
+                    self.assertEqual(len(indices), 2)
+                    self.assertEqual(indices[0], indices[1])
+                    # Expanded native DS323E; the operand is biased by lower bound nine.
+                    self.assertEqual(data[indices[0] + 9:indices[0] + 15], bytes.fromhex('000102030405'))
                 self.assertEqual([(i, b) for i, b in enumerate(reference) if i not in excluded],
                                  [(i, b) for i, b in enumerate(actual) if i not in excluded])
                 records = {r[3]: r for r in decompile.relocation_records(rebuilt)

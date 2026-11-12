@@ -10872,13 +10872,8 @@ end;""",
 
 
 
-        (
-            'procedure Proc14_09F7(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc14_09F7;
-begin
-end;""",
-            'shape only: 80 instructions, 9 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
+
+
         (
             'procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);',
             """procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
@@ -20490,6 +20485,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("TGeldmenuform", "MenuImageMouseDown"): 'type TModeByItem14 = array[9..14] of Byte;\nconst ModeByItem14: TModeByItem14 = (0, 1, 2, 3, 4, 5);\nvar I: ShortInt;\n',
     ("TGeldmenuform", "UeberschriftImageMouseDown"): 'type\n  TDrag14 = packed record\n    Pad0: array[0..$205] of Byte;\n    X0, Y0, X1, Y1: Integer;\n  end;\n  PDrag14 = ^TDrag14;\n  PPoint = ^TPoint;\n',
     ("TGeldmenuform", "UeberschriftImageMouseMove"): 'type\n  TDrag14 = packed record\n    Pad0: array[0..$205] of Byte;\n    X0, Y0, X1, Y1: Integer;\n  end;\n  PDrag14 = ^TDrag14;\n  PPoint = ^TPoint;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
@@ -20499,6 +20495,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("TGeldmenuform", "MenuImageMouseDown"): '  if Button = mbLeft then\n    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot6(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n    begin\n      PRec300(Self)^.F205 := $F;\n      Proc14_1178($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else\n      for I := 9 to $E do\n        if Proc14_0294(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then\n          if ModeByItem14[I] <> PRec300(Self)^.F188 then\n          begin\n            Proc14_20E7(ModeByItem14[I], PRec300(Self)^);\n            SOUND.Proc20_30B6(9);\n          end;',
     ("TGeldmenuform", "UeberschriftImageMouseDown"): '  if (Button = mbLeft) and\n    (Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then\n  begin\n    PRec300(Self)^.F205 := 5;\n    Proc14_1178(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.Proc20_30B6(8);\n  end;\n  if Proc14_0294(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then\n  begin\n    PRec300(Self)^.F205 := 6;\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X0)^);\n    PDrag14(Self)^.X0 := PDrag14(Self)^.X0 - TControl(@GFX.PByte6(MAP.G6F04)^).Left;\n    PDrag14(Self)^.Y0 := PDrag14(Self)^.Y0 - TControl(@GFX.PByte6(MAP.G6F04)^).Top;\n    TControl(@GFX.PByte6(MAP.G6F04)^).Height := $10;\n    UnrecoveredState[$50E] := Ord(ssDouble in Shift);\n  end;',
     ("TGeldmenuform", "UeberschriftImageMouseMove"): '  if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then\n  begin\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);\n    Left := GFX.Proc6_0F53(Integer(MAP.W54FC) - Width,\n      GFX.Proc6_0F19(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));\n    Top := GFX.Proc6_0F53(Integer(MAP.W54FE) - Height,\n      GFX.Proc6_0F19(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));\n  end;',
     ("TGeldmenuform", "MenuImageMouseUp"): '  if Button = mbLeft then\n  begin\n    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot7(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if PRec300(Self)^.F205 = $F then\n    begin\n      Proc14_1100($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n        Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n    end;\n    PRec300(Self)^.F205 := 0;\n  end;',

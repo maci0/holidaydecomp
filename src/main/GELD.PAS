@@ -183,7 +183,6 @@ procedure Far48B(A0: Byte);
 procedure Far4CB(A0: Byte);
 procedure Far54D(A0: Byte);
 procedure Proc14_04D3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc14_09F7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
 function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;
 function Proc14_0C8B(N: Byte; var P: TRec0DEA): Word;
@@ -504,10 +503,6 @@ begin
 end;
 
 procedure Proc14_04D3;
-begin
-end;
-
-procedure Proc14_09F7;
 begin
 end;
 
@@ -1363,7 +1358,28 @@ end;
 
 { ADDRESS: MAIN 0x000e09f7 }
 procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type TModeByItem14 = array[9..14] of Byte;
+const ModeByItem14: TModeByItem14 = (0, 1, 2, 3, 4, 5);
+var I: ShortInt;
 begin
+  if Button = mbLeft then
+    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot6(X, Y, MenuImage) then
+      MenuImage.Refresh
+    else if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
+    begin
+      PRec300(Self)^.F205 := $F;
+      Proc14_1178($F, PRec0DEA(Self)^);
+      MenuImage.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else
+      for I := 9 to $E do
+        if Proc14_0294(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then
+          if ModeByItem14[I] <> PRec300(Self)^.F188 then
+          begin
+            Proc14_20E7(ModeByItem14[I], PRec300(Self)^);
+            SOUND.Proc20_30B6(9);
+          end;
 end;
 
 { ADDRESS: MAIN 0x000e0add }

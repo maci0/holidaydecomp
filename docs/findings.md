@@ -108,7 +108,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:01FC` | 152 | No strict NE callee identity for call at 14:026E (`[di + 0x18]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:09F7` | 222 | No strict NE callee identity for call at 14:0A21 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:16B7` | 1262 | No strict NE callee identity for call at 14:19B3 (`0x19d5, 0x263`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1D1F` | 460 | No strict NE callee identity for call at 14:1D4E (`[di + 0xc]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1F79` | 366 | No strict NE callee identity for call at 14:1F93 (`0x1fa1, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1236,3 +1235,23 @@ The native near return is now included in the calling-convention regression.
 Full locked build and focused checks pass; whole NE comparison still differs.
 Replace pair arguments with one pointer as owning units correct their public
 prototypes.
+
+## G05 finance menu mouse-down and mode literal (2026-11-13)
+
+Recovered published `TGeldmenuform.MenuImageMouseDown`, removing its unused
+numeric alias. Native/probe: 222 bytes, 80/80 instruction shapes, F1 1.00,
+60-byte prefix and zero exact occurrences (`.scratch/09f7-measure.txt`).
+Strict comparison verifies 186 non-address bytes, including slot 1C, all
+receiver offsets and the signed byte loop. The actual linked-method test
+checks the same bytes and the compiled six-byte mode literal.
+
+Expanded native DGROUP 323E..3243 is `00 01 02 03 04 05`. Its biased operand
+3235 is the array base minus lower bound nine, not another allocation.
+Cross-reference scanning found only the two reads in this method; candidate
+immediates in segments 6, 9 and 27 are code selectors or CS references.
+Restored the literal in its owning handler, independently of the incorrect
+encoded DATAVAL view. Registered its six-byte literal ownership through
+`rebrew data set`, reviewed preview and guarded apply. No data placement or
+byte verdict was assigned. Loader regeneration must retain this owner rather
+than allocate a second copy of the same native literal. Full locked build and
+22 focused checks pass; whole NE comparison still differs.
