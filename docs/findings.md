@@ -104,108 +104,32 @@ inconclusive attribution evidence.
 
 ## 2026-11-12: HAUS and OPTION remaining native dependencies
 
-**Observation:** reviewed all 78 initially empty, managed native definitions in
-HAUS/OPTION at branch base `af155c0`. The review used the configured inventory
-and complete `decompile.procedure_body` extents, retained locally in
-`.scratch/lane.json`; the two callbacks with semicolons in their formal lists
-were also reviewed with `tools/show_body.py 9:0x26f6` and `9:0x2955`.
-Reference SHA-256 is the same as the HAUS receipt above. The unit source owners
-are `tools/gen_tree.py`, `src/main/HAUS.PAS` and `src/main/OPTION.PAS`.
-These are preliminary dependency records, not established blockers or assertions that
-Pascal cannot express the bodies. No guessed callees, roots, assembly or
-copied native bodies were added. No managed byte-match verdicts were assigned.
+The preliminary offset-only dependency table is superseded by the completed
+2026-11-13 lane audit. Of the 78 initially empty native identities (including
+the two wired mouse/key callbacks), 63 now have recovered game bodies,
+10 stock Delphi TypInfo claims were retired, three native no-ops need no
+behavior added, and two retain concrete data-owner blockers. Synthetic
+Far/Stub methods and unbound duplicate callback scaffolds are excluded.
+Per-procedure receipts below distinguish instruction shapes from raw bytes.
+No isolated shape result earns an EXACT or RELOC verdict.
 
-Two bodies were committed separately (receipts above). Three already-empty
-callbacks need no behavior added: TFernseher.FormShow `9:26b0`,
-TOptionenform.FormShow `12:0782`, TOptionenform.FormHide `12:0e79`.
-Each has the complete native body `push bp; mov bp,sp; leave; retf 8`.
-Published-method lookup in the rebuilt image located them at `1:3107`,
-`1:020f`, `1:0216` respectively, and direct comparison of all seven bytes
-returned true for each. This verifies those emitted callback bodies only.
+The three native no-ops are TFernseher.FormShow at 9:26b0 and
+TOptionenform.FormShow/FormHide at 12:0782/0e79. Their complete bodies are
+`push bp; mov bp,sp; leave; retf 8`. Published-method lookup in the final
+rebuilt image locates one of each; all seven bytes equal their references.
 
-The 73 remaining native definitions require the dependency investigations below. Each extent is complete
-and half-open. A call shown as unresolved is absent from the existing strict
-internal-call address map; an offset-only or inherited historical name does
-not prove its callable provider. Next actions describe the evidence needed
-before forwarding through that edge. Synthetic Far/Stub methods and duplicate
-free-procedure callback scaffolds without native bindings are not additional
-native procedures and must not be counted as progress.
+Remaining work is bounded to the initialized owner, after the callees and
+storage extents have been resolved:
 
-| Native extent | Dependency evidence and bounded next action |
+| Native extent | Concrete blocker |
 | --- | --- |
-| `9:01bd..034f` (402 B) | Unresolved far edge at `9:0230` (`es:[di + 0x78]`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:034f..03c5` (118 B) | Unresolved far edge at `9:03aa` (`0x3ba, 0x254f`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:03c5..077a` (949 B) | Unresolved far edge at `9:05fa` (`0xa02, 0x11a0`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:077a..087f` (261 B) | Unresolved far edge at `9:082b` (`0x83b, 0x254f`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:087f..0a45` (454 B) | Unresolved far edge at `9:0899` (`0x8ba, 0x1f2e`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:0a54..12e9` (2197 B) | Unresolved far edge at `9:0d09` (`0x1375, 0x148`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:12e9..1599` (688 B) | Unresolved far edge at `9:1313` (`0x1593, 0x2ac7`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:1599..15e6` (77 B) | Unresolved far edge at `9:15d7` (`0x1b10, 0x1517`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:15e6..1794` (430 B) | Unresolved far edge at `9:160a` (`0x161a, 0x254f`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:1794..1939` (421 B) | Unresolved far edge at `9:17db` (`0x182a, 0x30b6`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:1939..1a4b` (274 B) | Unresolved far edge at `9:195d` (`0x196d, 0x254f`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:1a4b..1b39` (238 B) | Unresolved far edge at `9:1a97` (`0x1aa5, 0x56ac`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:1b3e..1f91` (1107 B) | Unresolved far edge at `9:1b4b` (`0, 0x1eb7`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:249d..2524` (135 B) | First dependency at `9:24bc` (`lcall 0x24d5, 0x19c`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:2524..25ea` (198 B) | First dependency at `9:2537` (`lcall 0x254f, 0xcbe`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:25ea..26b0` (198 B) | First dependency at `9:25fd` (`lcall 0x2615, 0xcb7`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:26b7..26f6` (63 B) | Unresolved far edge at `9:26db` (`0x26eb, 0x254f`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:26f6..286b` (373 B) | Key branches call private `9:26b7` and `9:087f` and operate on the `$663a` record tail `+$114/+$118`; finish those helpers and verify record-index/keyboard call contracts before wiring them. |
-| `9:2955..29e2` (141 B) | Cursor call at `9:296f` has stored target `0:$ffff`; clamps use `$0f19/$0f53` then `$177b/$179d`. Resolve the import and LongInt clamp arities/return widths before reusing the similarly named OPTION helpers. |
-| `9:2a05..2a19` (20 B) | Unresolved far edge at `9:2a08` (`0x2a72, 0x1ea0`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:2a19..2bae` (405 B) | Unresolved far edge at `9:2a6f` (`0x2b44, 0xc6a`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:2bae..2d72` (452 B) | Unresolved far edge at `9:2c03` (`0x2d08, 0x32e`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:2d72..2df3` (129 B) | Unresolved far edge at `9:2dc8` (`0xffff, 0x243`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:2dff..2ecd` (206 B) | First dependency at `9:2e14` (`lcall 0x2e21, 0x15cd`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:2ed8..2fb0` (216 B) | Unresolved far edge at `9:2f65` (`0x3045, 0x795`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:2fbd..308b` (206 B) | Unresolved far edge at `9:3042` (`0x311f, 0x795`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:3098..3167` (207 B) | Unresolved far edge at `9:311c` (`0x3203, 0x795`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:3172..3249` (215 B) | Unresolved far edge at `9:3200` (`0x32e7, 0x795`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:3256..332c` (214 B) | Unresolved far edge at `9:32e4` (`0x33ca, 0x795`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:3339..340f` (214 B) | Unresolved far edge at `9:33c7` (`0xffff, 0x795`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `9:341c..34e1` (197 B) | First dependency at `9:3431` (`lcall 0x343e, 0x15cd`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:34ee..3582` (148 B) | First dependency at `9:3503` (`lcall 0x3510, 0x15cd`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:358f..36a6` (279 B) | First dependency at `9:35a4` (`lcall 0x35b1, 0x15cd`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:36b2..3751` (159 B) | First dependency at `9:36c7` (`lcall 0x36d4, 0x15cd`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:375e..3871` (275 B) | First dependency at `9:3773` (`lcall 0x3780, 0x15cd`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:387c..392d` (177 B) | First dependency at `9:3891` (`lcall 0x389e, 0x15cd`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `9:3a96..3ae1` (75 B) | Indirect `es:[di + ...]` / `es:[bx + di]` dispatch with RTTI-dependent offsets; recover receiver/VMT layout and argument/result contracts and establish library provenance before replacing the Word-only scaffold. |
-| `9:3ae1..3b71` (144 B) | Indirect `es:[di + ...]` / `es:[bx + di]` dispatch with RTTI-dependent offsets; recover receiver/VMT layout and argument/result contracts and establish library provenance before replacing the Word-only scaffold. |
-| `9:3b71..3bf1` (128 B) | Indirect `es:[di + ...]` / `es:[bx + di]` dispatch with RTTI-dependent offsets; recover receiver/VMT layout and argument/result contracts and establish library provenance before replacing the Word-only scaffold. |
-| `9:3bf1..3c4b` (90 B) | Indirect `es:[di + ...]` / `es:[bx + di]` dispatch with RTTI-dependent offsets; recover receiver/VMT layout and argument/result contracts and establish library provenance before replacing the Word-only scaffold. |
-| `9:3c4b..3cba` (111 B) | Indirect `es:[di + ...]` / `es:[bx + di]` dispatch with RTTI-dependent offsets; recover receiver/VMT layout and argument/result contracts and establish library provenance before replacing the Word-only scaffold. |
-| `9:3cba..3d32` (120 B) | Indirect `es:[di + ...]` / `es:[bx + di]` dispatch with RTTI-dependent offsets; recover receiver/VMT layout and argument/result contracts and establish library provenance before replacing the Word-only scaffold. |
-| `9:3d32..3dca` (152 B) | Indirect `es:[di + ...]` / `es:[bx + di]` dispatch with RTTI-dependent offsets; recover receiver/VMT layout and argument/result contracts and establish library provenance before replacing the Word-only scaffold. |
-| `9:3dca..3e2a` (96 B) | Indirect `es:[di + ...]` / `es:[bx + di]` dispatch with RTTI-dependent offsets; recover receiver/VMT layout and argument/result contracts and establish library provenance before replacing the Word-only scaffold. |
-| `9:3e2a..3e90` (102 B) | Indirect `es:[di + ...]` / `es:[bx + di]` dispatch with RTTI-dependent offsets; recover receiver/VMT layout and argument/result contracts and establish library provenance before replacing the Word-only scaffold. |
-| `12:0163..0175` (18 B) | Forwards far pointer loaded from `$6edc` to `12:0e80`; existing callee is a two-Word scaffold and existing `0151` aliases `Pad66CA`, not the containing `Pad6ED4 + 8`. Reconcile the pointer ABI and both callers before installing another incompatible view. |
-| `12:0175..01ab` (54 B) | Loads `$6ee0`, writes receiver byte `+$c8c`, and forwards to `$2579`/`$1cb8`; establish the actual form class and inherited-method receiver contracts before a typed call or private-field store. |
-| `12:01ab..01dc` (49 B) | Construction uses class literal `$3b22:$01d6`, parent `$74ca`, result `$7232`, then `$3c42`; recover native class identity and constructor ABI, including the byte flag materialization, before allocating a guessed class. |
-| `12:01fa..0224` (42 B) | Reads Word `$6efa`, writes indexed bytes `$6ef2 + N - 1`, or forces the caller byte to 1; prove the backing slice within `MAP.Pad1751` (starts `$6ee9`), seven-byte array extent, and selected-word relationship before installing a shared storage view. |
-| `12:0224..0239` (21 B) | Calls private `12:01fa` with ordinal 1 and receiver byte `+$10f`; first establish the shared flag-array backing/extent described below, then retype the receiver and measure this wrapper. |
-| `12:0239..024e` (21 B) | Calls private `12:01fa` with ordinal 2 and receiver byte `+$10f`; first establish the shared flag-array backing/extent described below, then retype the receiver and measure this wrapper. |
-| `12:024e..0263` (21 B) | Calls private `12:01fa` with ordinal 3 and receiver byte `+$10f`; first establish the shared flag-array backing/extent described below, then retype the receiver and measure this wrapper. |
-| `12:0263..0278` (21 B) | Calls private `12:01fa` with ordinal 4 and receiver byte `+$10f`; first establish the shared flag-array backing/extent described below, then retype the receiver and measure this wrapper. |
-| `12:0278..028d` (21 B) | Calls private `12:01fa` with ordinal 5 and receiver byte `+$10f`; first establish the shared flag-array backing/extent described below, then retype the receiver and measure this wrapper. |
-| `12:028d..02a2` (21 B) | Calls private `12:01fa` with ordinal 6 and receiver byte `+$10f`; first establish the shared flag-array backing/extent described below, then retype the receiver and measure this wrapper. |
-| `12:02a2..02b7` (21 B) | Calls private `12:01fa` with ordinal 7 and receiver byte `+$10f`; first establish the shared flag-array backing/extent described below, then retype the receiver and measure this wrapper. |
-| `12:02b7..044f` (408 B) | Unresolved far edge at `12:0309` (`0x32a, 0x6fe`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `12:044f..0464` (21 B) | Calls private `12:02b7` with ordinal 1 and receiver byte `+$10f`; recover that helper’s refresh/resource-call contracts before adding a callback that invokes it. |
-| `12:0464..0479` (21 B) | Calls private `12:02b7` with ordinal 2 and receiver byte `+$10f`; recover that helper’s refresh/resource-call contracts before adding a callback that invokes it. |
-| `12:0479..048e` (21 B) | Calls private `12:02b7` with ordinal 3 and receiver byte `+$10f`; recover that helper’s refresh/resource-call contracts before adding a callback that invokes it. |
-| `12:048e..04a3` (21 B) | Calls private `12:02b7` with ordinal 4 and receiver byte `+$10f`; recover that helper’s refresh/resource-call contracts before adding a callback that invokes it. |
-| `12:04a3..04b8` (21 B) | Calls private `12:02b7` with ordinal 5 and receiver byte `+$10f`; recover that helper’s refresh/resource-call contracts before adding a callback that invokes it. |
-| `12:04b8..04cd` (21 B) | Calls private `12:02b7` with ordinal 6 and receiver byte `+$10f`; recover that helper’s refresh/resource-call contracts before adding a callback that invokes it. |
-| `12:04cd..04e2` (21 B) | Calls private `12:02b7` with ordinal 7 and receiver byte `+$10f`; recover that helper’s refresh/resource-call contracts before adding a callback that invokes it. |
-| `12:05cb..0619` (78 B) | Unresolved far edge at `12:05e7` (`0x5f6, 0x7ee3`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `12:0637..0656` (31 B) | Copies receiver byte `+$10f` to `$0065`, then writes 1 to `$133c` only for zero; establish the native `$133c` storage owner/view before mutating it. `Pair0060[5]` alone does not establish that second destination. |
-| `12:0656..06ba` (100 B) | Unresolved far edge at `12:067e` (`0x699, 0x6fe`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `12:06ba..071e` (100 B) | Unresolved far edge at `12:06e2` (`0x6fd, 0x6fe`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `12:071e..0782` (100 B) | Unresolved far edge at `12:0746` (`0x761, 0x6fe`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `12:0789..0e79` (1776 B) | Unresolved far edge at `12:0799` (`0xffff, 0x3ead`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `12:0e80..0ec3` (67 B) | Unresolved far edge at `12:0e8d` (`0xe97, 0x29cc`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
-| `12:0ed0..13f3` (1315 B) | First dependency at `12:0ee5` (`lcall 0xef2, 0x15cd`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
-| `12:231c..2404` (232 B) | First dependency at `12:2329` (`lcall 0x233b, 0x20c4`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
+| `9:2d72..2df3` (129 B) | [Two missing 256-byte header blocks](#2026-11-13-map-writer-92d72-blocked-by-absent-data-owner) at logical DS $2fd6 and $30d6; all file/map callee contracts are resolved. |
+| `12:02b7..044f` (408 B) | [Missing seven-row filename table](#2026-11-13-track-selector-1202b7-blocked-by-absent-name-table) at logical DS $31d6..$3231; deselection and media contracts are resolved. |
+
+The current DATAVAL generator emits encoded DGROUP bytes only through
+$2d79, so neither range has a backing declaration in this checkout. The
+separate logical-DGROUP/data-owner repair must provide complete exports;
+this lane does not modify its loader or create substitute allocations.
 
 ## 2026-11-12: OPTION shared track flag helper
 
@@ -1560,3 +1484,33 @@ The corrected probe retains 454 bytes/161 instructions, 161/161 shapes,
 six-byte raw prefix and no exact occurrence. Full project build, NE
 comparison and renderer lifetime/order regression pass. No new storage
 or raw operand identity claim is made.
+
+## 2026-11-13: final lane verification and linked-retention limits
+
+The final image builds successfully and NE comparison still differs. Its
+import audit finds 224 ordinal imports versus the native 241, with no
+rebuilt-only ordinal imports and no by-name imports. Seventeen native
+imports remain absent. USER #13 is among them, although the retained
+isolated 9:1b3e probe imports USER #13 as expected. Thus full-build success
+does not establish that every recovered free body survives smart linking
+in the current program; the per-procedure measurements refer to retained
+isolated probes. No new entry roots are invented to alter that fact.
+
+The three no-op callbacks were rechecked in the final image: each complete
+seven-byte body equals native bytes. Native storage initialization, actual
+UI/media/file execution and raw linked operand agreement remain unverified.
+The lane's 63 recovered game bodies, ten retired stock helpers, three
+no-ops and two data-owner blockers reconcile to all 78 starting identities.
+The old preliminary dependency table above was replaced by this audited
+disposition and the two concrete owner receipts.
+
+Final `make check` receipt: .scratch/check-g08-reviewed.log, 169 tests,
+eight failures and one skip. The failure identities equal the earlier
+.scratch/check-before-library.log baseline set exactly: seven native
+placement/code mismatches plus intentionally stale restored status
+snapshots. The only new failure in the first final run was the old ABI
+test requiring an empty 9:0a54 body; it now checks the exact implementation
+prototype and formal-to-record field mappings while retaining all native
+stack-read/retf20 assertions. The rerun adds no baseline failure. Ruff,
+managed-metadata freshness, forms freshness and documentation checks pass;
+`gen_status.py --check` confirms the expected two stale snapshots.

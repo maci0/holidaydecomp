@@ -293,3 +293,18 @@ Recovered 9:0a54 with the measured 18-byte foreign-ABI gap, 9:1b3e with
 The options VMT contracts were cross-checked using logical expanded data,
 constructor instructions and native slot bodies. Full builds and focused
 regressions pass. [Findings](findings.md) retain data-owner/runtime limits.
+
+### 2026-11-13: completed HAUS/OPTION lane audit
+
+All 78 starting native identities are accounted for: 63 recovered game
+bodies, ten retired stock helpers, three raw-equal native no-ops and two
+concrete initialized-data owner blockers (9:2d72 and 12:02b7). Their
+callee bodies, logical data extents and bounded follow-ups are in
+[findings](findings.md#2026-11-12-haus-and-option-remaining-native-dependencies).
+The successful combined build supersedes the initially misreported full
+build receipts; the missing uses edge and Delphi source constraints were
+fixed in separate commits. Final make check runs 169 tests with exactly
+the prior eight baseline/expected failures and one skip; no new failure
+remains. Metadata, forms, lint and docs checks pass. Some bodies are
+smart-linked out of the current program, so isolated shape measurements
+remain separate from linked identity and live execution.
