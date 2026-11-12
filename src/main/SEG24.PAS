@@ -207,6 +207,7 @@ type
     procedure Slot14(C:Pointer); virtual;
     procedure Slot1C; virtual;
     procedure Slot20; virtual;
+    procedure Slot24; virtual;
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -238,6 +239,7 @@ type
   TSlider24StaticBridge = object(TSlider24)
     procedure CallBaseSlot1C;
     procedure CallBaseSlot20;
+    procedure CallBaseSlot24;
   end;
   PTSlider24StaticBridge = ^TSlider24StaticBridge;
   T74CA = class
@@ -311,6 +313,15 @@ var
 implementation
 
 uses WinProcs;
+
+procedure TSlider24StaticBridge.CallBaseSlot24;
+begin
+  inherited Slot24;
+end;
+
+{ ADDRESS: MAIN 0x00181929 }
+procedure TSlider24.Slot24;
+begin end;
 
 procedure TSlider24StaticBridge.CallBaseSlot20;
 begin
@@ -615,8 +626,10 @@ begin
 end;
 
 procedure TSlider24View.Slot24;
-begin Proc24_1929(Seg(Self), Ofs(Self)) end;
-
+var Receiver: TSlider24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot24;
+end;
 
 procedure TList24View.Slot1C;
 begin Proc24_0552(Seg(Self), Ofs(Self)) end;
@@ -1145,9 +1158,9 @@ begin
   PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot20;
 end;
 
-{ ADDRESS: MAIN 0x00181929 }
-procedure Proc24_1929;
+procedure Proc24_1929(A0, A1: Word);
 begin
+  PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot24;
 end;
 
 procedure Proc24_19C0(C: Pointer; var R);
