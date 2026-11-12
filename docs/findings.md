@@ -1593,3 +1593,24 @@ Probe `.scratch/11dd/PROGRAM.DPR`: 186B, 63/63 shapes, 142/186 raw
 bytes; only DS and direct-call operands differ (`11dd-identity.json`).
 Locked build/NE comparison and 51 recovered-form tests pass before commit.
 No raw-match verdict or live resizing claim.
+
+## 2026-11-13 - DATWIN near 4:1C79 indexed control layout
+
+Recovered four setters from ten-byte rows at DS $1572, followed by
+Show for row word zero and Hide otherwise. Pointer plus signed row Index
+preserve the private near ret 6 ABI. Native 4:1CE9's constant indices
+reach row ten, bounding an eleven-row borrowed view wholly inside the
+existing Data1400 span. Contents remain unverified pending DGROUP
+expansion; no initialized values or second storage owner are introduced.
+
+Complete native Controls.Show 29:226B is 58B (parent notification plus
+visibility True), Hide 29:2258 is 19B (visibility False), and shared
+SetVisible 29:1C77 is 65B. All three compiled bodies agree outside calls:
+54/58, 15/19 and 53/65 raw bytes. Their compiled Show/Hide edges resolve
+to the same actual setter. Four geometry setters reuse earlier raw audits.
+Receipt: `.scratch/1c79-library-identity.json`.
+
+Isolated private near probe `.scratch/1c79/PROGRAM.DPR`: 112B, 40/40
+shapes, 78/112 raw bytes; only row-base displacements and calls differ.
+Locked full build/NE comparison and 51 recovered-form checks pass before
+commit. No raw-match verdict or live layout claim. Next: 4:1CE9 caller.

@@ -3057,13 +3057,7 @@ begin
 end;""",
             'shape only: 12 instructions, 1 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
         ),
-        (
-            'procedure Proc4_1C79(A0, A1, A2: Word);',
-            """procedure Proc4_1C79;
-begin
-end;""",
-            'shape only: 40 instructions, 6 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
-        ),
+        ('procedure Proc4_1C79(A0: Pointer; A1: Integer);', 'procedure Proc4_1C79(A0: Pointer; A1: Integer);\ntype\n  TLayout1C79 = packed record\n    W0, Left, Top, Width, Height: Integer;\n  end;\n  TLayouts1C79 = array[0..10] of TLayout1C79;\n  PLayouts1C79 = ^TLayouts1C79;\nbegin\n  TControl(A0).Left := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Left;\n  TControl(A0).Top := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Top;\n  TControl(A0).Width := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Width;\n  TControl(A0).Height := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Height;\n  if PLayouts1C79(@DataVal.Data1400[$172])^[A1].W0 = 0 then\n    TControl(A0).Show\n  else\n    TControl(A0).Hide;\nend;', 'near; hand-written: ten-byte layout rows, four setters and zero-to-Show/nonzero-to-Hide; complete library bodies checked; isolated 112B, 40/40 shapes, 78/112 raw bytes, only table addresses and calls differ; no raw match claimed'),
         (
             'procedure Proc4_1CE9(A0, A1: Word);',
             """procedure Proc4_1CE9;

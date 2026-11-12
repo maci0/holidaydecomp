@@ -191,6 +191,7 @@ procedure Proc4_1B31(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_1B8E(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_1BD9(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc4_1C58(A0, A1, A2, A3, A4, A5, A6, A7: Word);
+procedure Proc4_1C79(A0: Pointer; A1: Integer);
 procedure Proc4_1CE9(A0, A1: Word);
 procedure Proc4_1DF3(A0: Pointer);
 procedure Proc4_1E4F(A0, A1: Word);
@@ -760,12 +761,24 @@ procedure Proc4_1C58;
 begin
 end;
 
-{$F-}
 { ADDRESS: MAIN 0x00041c79 }
-procedure Proc4_1C79;
+procedure Proc4_1C79(A0: Pointer; A1: Integer);
+type
+  TLayout1C79 = packed record
+    W0, Left, Top, Width, Height: Integer;
+  end;
+  TLayouts1C79 = array[0..10] of TLayout1C79;
+  PLayouts1C79 = ^TLayouts1C79;
 begin
+  TControl(A0).Left := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Left;
+  TControl(A0).Top := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Top;
+  TControl(A0).Width := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Width;
+  TControl(A0).Height := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Height;
+  if PLayouts1C79(@DataVal.Data1400[$172])^[A1].W0 = 0 then
+    TControl(A0).Show
+  else
+    TControl(A0).Hide;
 end;
-{$F+}
 
 { ADDRESS: MAIN 0x00041ce9 }
 procedure Proc4_1CE9;

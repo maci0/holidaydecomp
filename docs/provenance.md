@@ -358,3 +358,7 @@ Recovered DATWIN Proc4_0A55's four geometry setters and complete background copy
 ## 2026-11-13 - horizontal scrollbar sizing
 
 Recovered DATWIN Proc4_11DD's geometry and background capture with established bitmap/image owners and library calls. Probe: 186B, 63/63 shapes, 142/186 raw bytes; only DS/call operands differ. Locked build and 51 recovered-form checks pass. Live resizing remains unverified.
+
+## 2026-11-13 - indexed control layout
+
+Recovered private near DATWIN Proc4_1C79, preserving six argument bytes, signed row index and zero-to-Show rule. All three complete visibility library bodies and their shared setter edge were verified outside calls. Probe: 112B, 40/40 shapes, 78/112 raw bytes, table/call operands only. Locked build and 51 recovered-form checks pass; initialized rows and live layout remain unverified.
