@@ -9651,11 +9651,30 @@ end;""",
             'shape only: 200 instructions, 27 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc13_1593(A0, A1: Word);',
-            """procedure Proc13_1593;
+            'procedure Proc13_1593(P: Pointer);',
+            """procedure Proc13_1593(P: Pointer);
+type
+  TState = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+var
+  State: TState absolute MAP.Pad1751;
 begin
+  TSchlussform(P).Hide;
+  TSchlussform(P).Timer1.Enabled := False;
+  if TSchlussform(P).UnrecoveredState[$DF9] <> 0 then
+  begin
+    TSchlussform(P).MusikPlayer.Stop;
+    TSchlussform(P).MusikPlayer.Eject;
+    TSchlussform(P).MusikPlayer.Close;
+    TSchlussform(P).UnrecoveredState[$DF9] := 0;
+  end;
+  DATEN.Proc2_29CC;
+  State.Form.Bild.Hide;
+  Proc13_0E1A(PRec0E1A(State.Form)^);
 end;""",
-            'shape only: 43 instructions, 8 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'candidate: form Hide, timer disable, flagged music Stop/Eject/Close, DATEN cleanup, image Hide and four-pointer cleanup; native library bodies checked against named stock calls',
         ),
         (
             'procedure Proc13_1613(A0, A1, A2, A3, A4, A5, A6, A7: Word);',

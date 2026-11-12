@@ -7676,13 +7676,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000d1593"]
 size = 128
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc13_1593"
 file = "src/main/SCHLUSS.PAS"
 symbol = "Proc13_1593"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:12:43+00:00"
 
 ["MAIN.0x000d1613"]
 size = 205

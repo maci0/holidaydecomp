@@ -75,7 +75,7 @@ procedure Proc13_0E68(A0, A1: Word);
 procedure Proc13_0F52(A0, A1: Word);
 procedure Proc13_1016(A0, A1: Word);
 procedure Proc13_1340(A0, A1: Word);
-procedure Proc13_1593(A0, A1: Word);
+procedure Proc13_1593(P: Pointer);
 procedure Proc13_1613(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc13_16E0(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc13_17AD(P: Pointer);
@@ -239,8 +239,27 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1593 }
-procedure Proc13_1593;
+procedure Proc13_1593(P: Pointer);
+type
+  TState = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+var
+  State: TState absolute MAP.Pad1751;
 begin
+  TSchlussform(P).Hide;
+  TSchlussform(P).Timer1.Enabled := False;
+  if TSchlussform(P).UnrecoveredState[$DF9] <> 0 then
+  begin
+    TSchlussform(P).MusikPlayer.Stop;
+    TSchlussform(P).MusikPlayer.Eject;
+    TSchlussform(P).MusikPlayer.Close;
+    TSchlussform(P).UnrecoveredState[$DF9] := 0;
+  end;
+  DATEN.Proc2_29CC;
+  State.Form.Bild.Hide;
+  Proc13_0E1A(PRec0E1A(State.Form)^);
 end;
 
 procedure Proc13_1613;

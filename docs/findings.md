@@ -406,3 +406,37 @@ retains all frame offsets, fields, loop bounds and constants: every byte
 outside observed absolute data addresses and seven far-call operands agrees.
 Whole build and six focused tests pass. This is a complete emitted control
 probe, not proof that normal program startup retains or executes the body.
+
+### SCHLUSS form cleanup and receiver reload gap
+
+`13:$1593..$1613` hides the form, disables its timer, conditionally stops,
+ejects and closes MusikPlayer when byte `$F8D` is nonzero, clears that byte,
+then calls DATEN `$29CC`, hides Bild and invokes `$0E1A`. Published component
+field offsets and the existing private-byte span supply the receiver layout.
+The pointer parameter is now exposed as Pointer, replacing two unrelated Words.
+
+Named stock-library controls independently reproduce the native method bodies:
+Stop at `25:$1EE2` (196/208 non-call/data bytes), Close at `25:$1B18`
+(236/248), Form.Hide at `30:$56CE` (15/19), and Timer.Enabled at `27:$123D`
+(29/33). A seven-method control identifies `25:$28B5` as Eject with zero
+non-address byte differences; Next, Previous, Back, Step, Pause and Rewind
+are rejecting controls. This establishes reconstruction method choices, not
+an original archive provider without its raw link map.
+
+The best cleanup probe is 131 bytes/44 instructions against native
+128/43: one extra `les di,[bp+6]` after the flag test. It has shape F1 0.99,
+9/128 raw prefix and zero raw matches. An absolute receiver alias does not
+remove the reload; an outer `with` is worse (145 bytes/48 instructions).
+The retained spelling preserves the flag, calls, field accesses and order;
+no fake class method or altered comparison mask is added to remove three bytes.
+The source is a candidate with this explicit codegen gap. Whole build and
+six focused tests pass. The DATEN callee and remaining object-cleanup support
+still limit complete execution behavior; normal reachability is unverified.
+
+### Import comparison after the new links
+
+`rebrew binary imports list ... --json` and public NE relocation records
+show the current rebuild has the same 224 ordinal API imports as the unchanged
+baseline: none added or removed. The reference has 241, so 17 pre-existing
+missing imports remain. There are no name-based import records. This is an
+import-set check, not equality of the NE import table or the executable.

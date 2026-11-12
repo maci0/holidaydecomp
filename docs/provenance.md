@@ -153,3 +153,15 @@ Caller review used the existing NE chain walker for later sites omitted by
 the direct-head map. No raw segment-34 data was interpreted; integration
 reported iterated DGROUP data as a pending loader issue in another lane.
 [Finding receipts](findings.md) retain the narrower evidence scopes.
+
+## 2026-11-12 — scalar ABI and cleanup dependencies
+
+Completed the remaining numeric getter/setter, corrected the storage views
+for observed index eight, and recovered the two-period Real/Sin/Round
+calculation. Both SEG15 state frees and the tile gate were measured; the
+nested SCHLUSS lists now call the runtime free directly. Parent-node
+initialization matches all 84 instructions and 225 non-data/call bytes.
+Form cleanup retains a measured three-byte receiver reload gap. Named
+stock-library controls distinguish Stop/Eject/Close and reject Rewind.
+Current ordinal imports remain identical to the local baseline (224), with
+17 reference imports still missing. [Receipts](findings.md) state each scope.
