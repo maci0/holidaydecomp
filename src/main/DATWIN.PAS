@@ -129,6 +129,15 @@ type
     Disp32C0: TDerived32C0;           { 0x1DB }
   end;
   PView32C0 = ^TView32C0;
+  { Non-owning close-button view: stored pointer $1A0, inline receiver $2F1. }
+  TCloseView324C = packed record
+    Pad0: array[0..415] of Byte;
+    Stored324C: Pointer;
+    Pad1A4: array[0..332] of Byte;
+    Disp324C: TDerived32C0;
+  end;
+  PCloseView324C = ^TCloseView324C;
+
 procedure Proc4_0456(var A0: TState4);
 procedure Proc4_0480(A0, A1: Word);
 procedure Proc4_049E(A0, A1: Word);
@@ -1102,6 +1111,8 @@ end;
 { ADDRESS: MAIN 0x0004324c }
 procedure THauptschirm.CloseBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if PCloseView324C(Self)^.Disp324C.Hit32C0(X, Y, PCloseView324C(Self)^.Stored324C) then
+    TControl(PCloseView324C(Self)^.Stored324C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00043286 }

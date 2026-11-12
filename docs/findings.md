@@ -398,3 +398,25 @@ tests pass. Receipts: `.scratch/32fa-identity.json`,
 `.scratch/32fa-probe.log`, `.scratch/32fa-build.log`. No stored byte
 verdict claimed. Next: trace actual slot-$20 callee after decoded VMT
 data is available; preserve this caller's exact dispatch contract.
+
+## 2026-11-12: close-button press dispatch
+
+**Reproduced candidate:** `THauptschirm.CloseBildMouseDown`, native
+`4:0x324C`, complete 58 bytes; reference/profile as in the small-image
+release record. Added a non-owning view with the stored pointer at
+Self+$1A0 and inline dispatch receiver at Self+$2F1. It reuses the
+existing slot-$1C Hit contract and refreshes the stored control when
+the low-byte result is nonzero. The actual virtual callee and receiver
+class remain unknown; no synthetic object or VMT is installed.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x324c
+--source .scratch/324c.pas --tag g03-324c
+--call 'TProbe(nil).Candidate(nil,0,0,0,0)' --dcc-args='-$S-'`:
+21/21 shapes, F1 1.00, raw prefix 50/58. Complete positional audit:
+54/58 raw bytes equal, with only the direct Refresh operand differing.
+The shared 19-byte Refresh helper was independently checked raw in
+the paired small-image record. Locked full build and 30 recovered-form
+tests pass. Receipts: `.scratch/324c-identity.json`,
+`.scratch/324c-probe.log`, `.scratch/324c-build.log`. No stored verdict
+claimed. Next: recover the paired release through slot $20 and trace
+the real receiver initialization once decoded VMT data is available.

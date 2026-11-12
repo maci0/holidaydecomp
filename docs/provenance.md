@@ -182,3 +182,7 @@ Recovered Proc17_4BFA as a Byte function with signed Pred7c row indexing and 19-
 ## 2026-11-12 - small-image mouse release
 
 Recovered THauptschirm.KleinbildMouseUp through the existing non-owning receiver view, adding the observed virtual slot $20 without constructing a synthetic game object. Probe: 21/21 shapes, 54/58 raw bytes, only the Refresh operand differs. Its 19-byte TControl.Refresh helper matches raw. Locked build and 29 recovered-form tests pass; the actual virtual callee identity remains unknown.
+
+## 2026-11-12 - close-button press dispatch
+
+Recovered THauptschirm.CloseBildMouseDown with a non-owning view of receiver $2F1 and stored pointer $1A0, reusing the evidenced slot-$1C contract. Probe: 21/21 shapes, 54/58 raw bytes, only Refresh operand differs. Locked build and 30 recovered-form tests pass. Actual receiver initialization and virtual callee identity remain unresolved.
