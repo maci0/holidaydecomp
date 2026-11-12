@@ -872,3 +872,17 @@ The complete callback control emits 51 bytes/17 instructions, shape F1 1.00,
 agree. Whole build and ten focused tests pass. Existing game callee stubs
 and the cleanup reload gap still limit complete execution; raw layout is
 not claimed.
+
+### SCHLUSS parent binary list reader
+
+`13:$313E` clears the old parents, reads W552C and the complete 868-byte
+allocations, resets each node's nested list heads, relinks in file order,
+and clears the final Next at `$360`. The native zero-count dereference is
+preserved; no invented guard changes its behavior. BlockRead/GetMem and the
+head reset contracts were reviewed before selecting those calls.
+
+The complete near control emits 262 bytes/95 instructions, shape F1 1.00,
+5-byte raw prefix and zero raw matches. All 202 bytes outside observed
+call/global-address operands agree, including packed fields and frame slots.
+Whole build and ten focused tests pass. Initial data, raw layout and complete
+execution remain unverified.
