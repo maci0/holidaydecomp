@@ -2582,11 +2582,9 @@ end;""",
             'native 3:3dad: USER17 cursor point, signed Y minus16, Y/X/var output to near3:39c2; complete41-byte extent; four-byte local and near helper ABI retained',
         ),
         (
-            'procedure Proc3_3DD6(A0, A1: Word);',
-            """procedure Proc3_3DD6;
-begin
-end;""",
-            'shape only: 59 instructions, 5 call(s), pops 2 word(s)',
+            'procedure Proc3_3DD6(var F: file);',
+            'procedure Proc3_3DD6(var F: file);\nbegin\n  {$I-}\n  BlockWrite(F, MAP.Pad7044[0], 2);\n  BlockWrite(F, MAP.Pad7044[2], 2);\n  BlockWrite(F, MAP.Pad7044[4], 2);\n  BlockWrite(F, MAP.Pad7044[6], 2);\n  BlockWrite(F, MAP.Pad7044[8], 1);\n  {$I+}\nend;',
+            'native 3:3dd6: five System.BlockWrite calls for DS7044/46/48/4a two bytes and4c one byte; var untyped file, scoped I- and I+ restore; complete112-byte extent; runtime33:0cbe shared ret14 ABI read',
         ),
         (
             'procedure Proc3_3E46(A0, A1: Word);',

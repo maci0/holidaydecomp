@@ -712,3 +712,59 @@ actual generated-body regression passes (2.271s); full build passes.
 Receipts: `.scratch/3814-generated-test.log`, `.scratch/3814-build.log`.
 Reference hash is unchanged. Native caller-provider fixups, nested runtime
 providers and final application placement remain independently unverified.
+
+## Range selector data integration dependency, 2026-11-12
+
+Native 3:3904 (74 bytes) and 3:394e (76 bytes) scan exactly 23 signed
+four-byte lower/upper pairs at logical DS12c0..131b, compare signed DS7044,
+and choose the first inclusive match (23 if none). Their counters are signed
+bytes and success assigns counter 22. Neither body has callees. The first
+writes B5FBE; the second returns a byte with the native two-byte result/local
+frame. These types and bounds come from the complete instruction bodies.
+
+The old Data1200 name is not present: the current generated source contains
+split padding and set objects. gen_data.py also documents source shifts and
+the early block's CE relocation class; the encoded segment data shown in
+those pieces is not an independent logical-table witness. The scratch probe
+stopped before compilation when the nonexistent Data1200 lookup failed;
+no production body or new storage was written. Recovering a contiguous
+backing view by assuming that old chunk name would cross unrelated current
+owners and rely on the known unexpanded iterated-data model. This is a data
+integration dependency on the separately owned loader/data repair, not an
+unresolved callee signature or a claim that the signed table type is unknown.
+No table constants or conclusions were inferred from encoded DGROUP offsets.
+Receipt: `.scratch/3904-proof.log`; resume with a verified logical table owner.
+
+## Build-menu five-field save, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `3:0x3dd6`, 112
+file-backed bytes, writes two bytes each at DS7044/46/48/4a and one byte at
+DS704c through the same untyped file. Existing MAP.Pad7044 owns all nine
+bytes. All five native call edges resolve to System 33:0cbe. The complete
+shared block-I/O implementation was read: file pointer bp+10, buffer bp+c,
+count bp+a, optional result pointer bp+6, far cleanup 14; no fake parameters
+or replacement runtime were introduced.
+
+Default I/O checking emits five extra IOTest calls and grows the initial
+probe to 137 bytes. Scoped I- removes those calls, then I+ restores the
+unit's prior checking mode. This preserves the native unchecked behavior.
+The corrected complete body agrees on all 82 bytes outside five runtime-call
+operands and five consistently rebased buffer addresses. Its actual compiled
+BlockWrite entry/common body agrees on all 91 of 97 bytes outside the one
+nested near call and two IOResult displacements. The combined actual-body
+regression passes (2.218s), and the full build passes. Receipts:
+`.scratch/3dd6-io-proof.log`, `.scratch/3dd6-generated-test.log`,
+`.scratch/3dd6-build.log`. Reference hash is unchanged. Final file/global
+placement and nested runtime providers remain unverified.
+
+The sibling 3:3e46 boundary is not an inventory error: its segment has 16,053
+file bytes and minimum allocation 16,054. Its 111 file-backed bytes end with
+CA04; the final return-immediate byte is supplied by one-byte loader zero
+fill. The public extent-repair preview rejected a 112-byte file-backed claim;
+no inventory or managed extent was changed. Receipt:
+`.scratch/3e46-extent-check.txt`. A future comparison must distinguish loaded
+instruction agreement from raw file-backed bytes.
+
+The complete suite after media recovery ran 134 tests in 39.709s, retaining
+exactly eight baseline failures and one skip. Receipt:
+`.scratch/check-after-3814.log`; new helper comparisons pass separately.
