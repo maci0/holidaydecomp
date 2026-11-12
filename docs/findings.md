@@ -310,3 +310,27 @@ checks pointer/multiplier address deltas against a compiled G6F24 anchor.
 The byte widening, -1 access, +$3C field, four-byte stride and cleanup are
 compared literally. Full build succeeds. Next: verify genuine linkage and
 raw placement before assigning a byte verdict.
+
+## 2026-11-12: three-list accounting total at 1:0B0B
+
+**Candidate, complete 355 bytes.** The Byte selector filters nodes by the
+byte in MAP.G5514's 251-byte-stride board at each node's two Word coordinates.
+Two lists start at DS:$6F10/$6F14, use coordinates +3/+5 and Next pointers +8,
+and add the near 0A56 calculation using the node's pointer value. The third
+list starts at $6F08, uses coordinates +1/+3, a factor selector byte +7 and
+Next pointer +9, and adds the LongInt factor from the 16-byte table at G736E.
+Native scratch cursors are $4C8A/$4C8E/$4C92 and total is $4C96. Generator-local
+aliases reuse the existing MAP owners, including Pad0DF4 for the third cursor.
+Unknown node bytes remain padding. No roots or new allocations were added.
+
+Same reference/profile as above. Initial `byte_match.py --target 1:0x0b0b
+--source .scratch/0b0b.pas --tag g10-0b0b --call 'Run;'` found a 363-byte
+candidate with two extra pointer reloads. Narrow with scopes on the first
+two node coordinate reads remove those reloads. The final retained probes
+and applied-source regression agree over the entire 355 bytes excluding DS
+operands only. Both near-call displacements to the complete 181-byte 0A56
+helper remain literal. The regression also verifies every one of the sixteen
+unique DS operands relative to a compiled G4C96 anchor; loop branches,
+null gates, coordinates, strides, Next offsets, stack slots and cleanup are
+compared literally. The full build succeeds; no managed byte verdict is
+assigned. Next: establish genuine linkage and original global placement.

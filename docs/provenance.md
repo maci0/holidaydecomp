@@ -151,3 +151,7 @@ Classified eighteen DARSTELL tail stubs as library-derived using complete-body c
 ## 2026-11-12 - recover accounting table and scalar clamps
 
 Recovered ABRECHNE 0709 (109 bytes), 097F (73 bytes) and 0907 (120 bytes). Complete retained-probe checks preserve signed indexing, clamp constants and the native subtraction after division, and check DS field offsets relative to G4AEE. Bounded native relocation-chain walks resolve the System arithmetic and GFX min/max callees. The whole program builds; retained-probe agreement is separate from linkage and no managed byte verdict was assigned.
+
+## 2026-11-12 - recover record and list accounting
+
+Recovered ABRECHNE 0A56 (181 bytes), 05D9 (83 bytes) and 0B0B (355 bytes). Full retained-probe checks preserve record strides, signed divisor branches, field offsets and list traversal. Neighbor-relative operand checks bind the dynamic pointer cells and shared cursors without copying data. The 0B0B probe also preserves both near-call displacements. No actual linked equality or new verdict is claimed.

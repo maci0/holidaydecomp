@@ -1293,11 +1293,67 @@ end;""",
             'native 1:0a56: Pointer value in both 0b0b calls, Byte fields 0/1/7, LongInt factor stride16 and signed Integer divisor at +8 stride20; positive divisor else 127; complete 181-byte probe agrees outside four DS operands/four runtime calls; global operands verified relative to G736e; near ret4',
         ),
         (
-            'procedure Proc1_0B0B(A0: Word);',
-            """procedure Proc1_0B0B;
+            'function Proc1_0B0B(A0: Byte): LongInt;',
+            """function Proc1_0B0B(A0: Byte): LongInt;
+type
+  PNode1 = ^TNode1;
+  TNode1 = packed record
+    K, B1, B2: Byte;
+    X, Y: Integer;
+    B7: Byte;
+    Next: PNode1;
+  end;
+  PNode2 = ^TNode2;
+  TNode2 = packed record
+    B0: Byte;
+    X, Y: Integer;
+    Pad5: array[0..1] of Byte;
+    K7, B8: Byte;
+    Next: PNode2;
+  end;
+  TFactor1 = packed record
+    Value: LongInt;
+    Pad: array[4..15] of Byte;
+  end;
+  TFactors1 = array[0..255] of TFactor1;
+  PFactors1 = ^TFactors1;
+var
+  HeadA: PNode1 absolute W6F10;
+  HeadB: PNode1 absolute W6F14;
+  HeadC: PNode2 absolute W6F08;
+  CursorA: PNode1 absolute G4C8A;
+  CursorB: PNode1 absolute G4C8E;
+  CursorC: PNode2 absolute Pad0DF4;
+  Total: LongInt absolute G4C96;
 begin
+  Total := 0;
+  CursorA := HeadA;
+  while CursorA <> nil do
+  begin
+    with CursorA^ do
+      if G5514^[X, Y] = A0 then
+        Total := Proc1_0A56(CursorA) + Total;
+    CursorA := CursorA^.Next;
+  end;
+  CursorB := HeadB;
+  while CursorB <> nil do
+  begin
+    with CursorB^ do
+      if G5514^[X, Y] = A0 then
+        Total := Proc1_0A56(CursorB) + Total;
+    CursorB := CursorB^.Next;
+  end;
+  CursorC := HeadC;
+  while CursorC <> nil do
+  begin
+    with CursorC^ do
+      if G5514^[X, Y] = A0 then
+        Total := PFactors1(G736E)^[K7].Value + Total;
+    CursorC := CursorC^.Next;
+  end;
+  Proc1_0B0B := Total;
 end;""",
-            'shape only: 106 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s)',
+            'native 1:0b0b: Byte selector, LongInt total; three pointer lists, Next at +8/+8/+9; first two call near 0a56 by pointer value, third adds stride16 factor at byte+7; full 355-byte probe agrees except DS operands, with all 16 unique DS addresses verified relative to G4c96; near call operands preserved; far ret2',
         ),
         (
             'procedure Proc1_0C6E(A0: Word);',

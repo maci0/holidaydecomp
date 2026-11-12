@@ -30,7 +30,7 @@ function Proc1_0829(A0: Byte): LongInt;
 function Proc1_0907(A0: LongInt; A1: ShortInt): Byte;
 function Proc1_097F(A0: LongInt): Byte;
 function Proc1_0A56(A0: Pointer): LongInt;
-procedure Proc1_0B0B(A0: Word);
+function Proc1_0B0B(A0: Byte): LongInt;
 procedure Proc1_0C6E(A0: Word);
 procedure Proc1_1B4B;
 procedure Proc1_5307;
@@ -262,8 +262,64 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00010b0b }
-procedure Proc1_0B0B;
+function Proc1_0B0B(A0: Byte): LongInt;
+type
+  PNode1 = ^TNode1;
+  TNode1 = packed record
+    K, B1, B2: Byte;
+    X, Y: Integer;
+    B7: Byte;
+    Next: PNode1;
+  end;
+  PNode2 = ^TNode2;
+  TNode2 = packed record
+    B0: Byte;
+    X, Y: Integer;
+    Pad5: array[0..1] of Byte;
+    K7, B8: Byte;
+    Next: PNode2;
+  end;
+  TFactor1 = packed record
+    Value: LongInt;
+    Pad: array[4..15] of Byte;
+  end;
+  TFactors1 = array[0..255] of TFactor1;
+  PFactors1 = ^TFactors1;
+var
+  HeadA: PNode1 absolute W6F10;
+  HeadB: PNode1 absolute W6F14;
+  HeadC: PNode2 absolute W6F08;
+  CursorA: PNode1 absolute G4C8A;
+  CursorB: PNode1 absolute G4C8E;
+  CursorC: PNode2 absolute Pad0DF4;
+  Total: LongInt absolute G4C96;
 begin
+  Total := 0;
+  CursorA := HeadA;
+  while CursorA <> nil do
+  begin
+    with CursorA^ do
+      if G5514^[X, Y] = A0 then
+        Total := Proc1_0A56(CursorA) + Total;
+    CursorA := CursorA^.Next;
+  end;
+  CursorB := HeadB;
+  while CursorB <> nil do
+  begin
+    with CursorB^ do
+      if G5514^[X, Y] = A0 then
+        Total := Proc1_0A56(CursorB) + Total;
+    CursorB := CursorB^.Next;
+  end;
+  CursorC := HeadC;
+  while CursorC <> nil do
+  begin
+    with CursorC^ do
+      if G5514^[X, Y] = A0 then
+        Total := PFactors1(G736E)^[K7].Value + Total;
+    CursorC := CursorC^.Next;
+  end;
+  Proc1_0B0B := Total;
 end;
 
 { ADDRESS: MAIN 0x00010c6e }

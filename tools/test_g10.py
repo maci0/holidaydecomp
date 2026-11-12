@@ -107,6 +107,31 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x5D9, 83, (0x64C6, 0x64C8, 0x6F24), 0x6F24)
 
+    def test_accounting_list_total_preserves_traversal_and_globals(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'function Proc1_0B0B(A0: Byte): LongInt;')
+        helper = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                      if decl == 'function Proc1_0A56(A0: Pointer): LongInt;')
+        source = ROOT / '.scratch/g10-list-total-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
+                          'function Proc1_0B0B(A0: Byte): LongInt;\nimplementation\n'
+                          'type TGrid22 = array[0..0,0..250] of Byte; PGrid22 = ^TGrid22;\n'
+                          'var G4C8A,G4C8C,G4C8E,G4C90: Word; Pad0DF4: array[0..3] of Byte;\n'
+                          'G4C96,G4C98: Word; Gap4C9A: array[0..$879] of Byte; G5514: PGrid22;\n'
+                          'Gap5518: array[0..$19EF] of Byte;\n'
+                          'W6F08,W6F0A,W6F0C,W6F0E,W6F10,W6F12,W6F14,W6F16: Word;\n'
+                          'Gap6F18: array[0..$455] of Byte; G736E,G7372: Pointer; Anchor: Word;\n'
+                          '{$F-}\n' + helper + '\n{$F+}\n' + body +
+                          '\nprocedure Run;\nvar N: LongInt;\n'
+                          'begin N := Proc1_0B0B(1); Anchor := Ofs(G4C96); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-list-total-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        fields = (0x4C8A, 0x4C8C, 0x4C8E, 0x4C90, 0x4C92, 0x4C94, 0x4C96, 0x4C98,
+                  0x5514, 0x6F08, 0x6F0A, 0x6F10, 0x6F12, 0x6F14, 0x6F16, 0x736E)
+        self.assert_anchor_fields(native, probes, 0xB0B, 355, fields, 0x4C96)
+
     def clamp_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
