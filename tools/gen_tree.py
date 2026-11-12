@@ -18936,10 +18936,8 @@ end;""",
         ),
         (
             'procedure Proc23_293E(A0: Integer; A1: Pointer);',
-            """procedure Proc23_293E;
-begin
-end;""",
-            'shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 3 word(s)',
+            'procedure Proc23_293E;\nbegin\n  TUebersichtsmap2(G723A).WOScrolltimer.Tag := A0;\n  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := True;\n  G0056 := 0;\nend;',
+            'native 23:293e: global G723A receiver +194, LongInt Tag at +0c, Boolean setter 27:123d, G0056 store; unused receiver parameter retained'
         ),
                 (
             'procedure Proc23_2971(A0: Pointer);',

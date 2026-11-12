@@ -336,3 +336,19 @@ repeated G723A rebases consistently. Full build/source checks pass. Receipts:
 `.scratch/21fa-match.log`, `.scratch/21fa-assert.txt`, `.scratch/21fa-build.log`.
 Reference hash is unchanged. Next: verify the two global bindings in the
 expanded data model/raw link; no final-placement claim is made.
+
+## Overview horizontal timer start, 2026-11-12
+
+**Reproduced (complete body outside bindings):** native `23:0x293e`, complete
+51 bytes, is the vertical start routine's twin at the existing WOScrolltimer
+field (+194). It sign-extends the mode into Tag, enables the timer and clears
+G0056. The existing `(Integer, Pointer)` signature is retained, including the
+unused Pointer and six-byte cleanup. `uv run --frozen python
+tools/byte_match.py --target 23:0x293e --source .scratch/WTIMER.PAS --tag
+g02-293e --call 'Proc23_293E(1,nil);'` gives 17/17 shapes, F1 1.00, prefix
+9/51 and zero raw matches (`-$S-`). All 41 bytes outside one call operand
+and three global displacements agree; the repeated G723A binding is
+consistent. The Enabled setter proof above applies. Full build/source
+checks pass. Receipts: `.scratch/293e-match.log`, `.scratch/293e-assert.txt`,
+`.scratch/293e-build.log`. Reference hash is unchanged. Next: raw-link
+verification of the two named globals and the Enabled provider.

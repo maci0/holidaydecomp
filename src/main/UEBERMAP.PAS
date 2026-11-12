@@ -1232,6 +1232,9 @@ end;
 { ADDRESS: MAIN 0x0017293e }
 procedure Proc23_293E;
 begin
+  TUebersichtsmap2(G723A).WOScrolltimer.Tag := A0;
+  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := True;
+  G0056 := 0;
 end;
 
 { ADDRESS: MAIN 0x00172971 }
