@@ -607,3 +607,23 @@ new allocation, storage owner, guessed callee or main-program root is added.
 Whole build and fifteen patch-generator tests pass; metadata refreshed.
 No main-link equality or managed EXACT/RELOC verdict is claimed.
 Same reference SHA-256 as the preceding shared-loader receipt.
+
+### Guarded toggle hit, 24:0666
+
+**Candidate, measured:** native 97 bytes / 35
+instructions; isolated candidate 103 bytes / 37
+instructions, bound by its same-invocation detailed map at 0:0254.
+The candidate adds two LES reloads of the immutable by-value receiver; other operations and projected branch targets agree. Pointer ABI is retained; not a byte match.
+
+Source and assertions: `.scratch/g04-next/SEG24.PAS`, `NEXTPRB.DPR`,
+`results.json`, `measure.py`, `validate.py`; DCC `-B -$S- -GD`, probe SHA-256
+`1c949b784027da591e94e99b79fc2951b843a7ac4938abd5875b9336149d4e8c`.
+Validation checks complete extents and cleanup, actual canonical 006B/005C
+direct-callee bindings, rejects a wrong-slot control, and verifies no support
+method/VMT code is emitted. Native receiver-family fields and virtual slots
+were independently read from their own callees and expanded DGROUP tables.
+Only non-instantiated typed views and canonical native entries are used; no
+new allocation, storage owner, guessed callee or main-program root is added.
+Whole build and fifteen patch-generator tests pass; metadata refreshed.
+No main-link equality or managed EXACT/RELOC verdict is claimed.
+Same reference SHA-256 as the preceding shared-loader receipt.

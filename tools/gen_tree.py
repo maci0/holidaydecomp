@@ -19846,8 +19846,17 @@ end;""",
             'function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;',
             """function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;
 begin
+  if Proc24_006B(A0, A1, PRectState24View(A3)^) and (PToggle24View(A3)^.State = 0) then
+  begin
+    PToggle24View(A3)^.State := 1;
+    PToggle24View(A3)^.Slot1C;
+    PToggle24View(A3)^.Slot08;
+    PToggle24View(A3)^.Slot14(A2);
+    Proc24_0666 := True;
+  end
+  else Proc24_0666 := False;
 end;""",
-            'hand-written: retyped under the round-714 queue insert from both sides: the callee 24:0x0666 is enter 2 / retf 0xc (12 stack bytes) with A0 word at bp+0x10 and A1 word at bp+0xe pushed first into the Proc24_006B forward (Y and X with the record third through les di,[bp+6]; push es; push di), the 4-byte middle at bp+0xa..bp+0xd forwarded as two raw words high word first (push [bp+0xc]; push [bp+0xa]) into the [di+0x14] slot call, which is the seg45 value-from-memory rule so it is a Pointer rather than two Words or a var, the same middle-slot shape seg11-12-so settled as Pointer on 1C1B and the same bytes a LongInt would push, and the far address at bp+6 with four les loads, the byte test at +0x10f, the near word at +9 feeding [di+0x1c], [di+8] and [di+0x14], pushed es:di at every site (the var-pass form; seg7-8-kh compute their actual with add di and push the pair, which both spellings compile the same); their four identical sites at 7:0x3329 push twelve bytes as two words, a high-first pair from +0x17c/+0x17e and a computed record address, which matches their four-argument arithmetic against the old six-Word guess; the result is the [bp-1] flag returned in al so the function is Boolean; the census indexed absolute claim was wrong, +0x10f is record-relative after the les; body still empty, full decode held for the body step',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained ABI preserved; measured 103 versus native 97 bytes: two redundant receiver LES loads; all remaining operations and projected control flow agree',
         ),
         (
             'procedure Proc24_06C7(C: Pointer; var A1);',

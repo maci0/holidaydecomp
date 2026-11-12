@@ -576,6 +576,15 @@ end;
 { ADDRESS: MAIN 0x00180666 }
 function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;
 begin
+  if Proc24_006B(A0, A1, PRectState24View(A3)^) and (PToggle24View(A3)^.State = 0) then
+  begin
+    PToggle24View(A3)^.State := 1;
+    PToggle24View(A3)^.Slot1C;
+    PToggle24View(A3)^.Slot08;
+    PToggle24View(A3)^.Slot14(A2);
+    Proc24_0666 := True;
+  end
+  else Proc24_0666 := False;
 end;
 
 { ADDRESS: MAIN 0x001806c7 }
