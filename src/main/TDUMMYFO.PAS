@@ -4,8 +4,8 @@ unit TDUMMYFO;
   (docs/tree.md).
   Evidence: form TDummyForm, 1 components.
   `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+  from RTTI and form streams. Known close-handler bodies are recovered;
+  other method bodies remain stubs. }
 {$F+}
 interface
 
@@ -72,7 +72,7 @@ type
 implementation
 
 uses DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, START, SCHLUSS, GELD,
-  SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, DataVal;
+  SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, THINTERG, DataVal;
 
 procedure Proc0_0043;
 begin
@@ -476,7 +476,12 @@ end;
 
 { ADDRESS: MAIN 0x00003d0c }
 procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+type PPointer0 = ^Pointer;
 begin
+  if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then
+    SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)
+  else
+    THINTERG.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);
 end;
 { Synthetic CallersInit0 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

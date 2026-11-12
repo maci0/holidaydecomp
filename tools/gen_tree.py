@@ -20043,6 +20043,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("TDummyForm", "FormKeyDown"): "type PPointer0 = ^Pointer;\n",
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
@@ -20050,6 +20051,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("TDummyForm", "FormKeyDown"): '  if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then\n    SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)\n  else\n    THINTERG.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
         "    1: Proc23_2869(-5, POver23(Self)^);\n"
@@ -21032,6 +21034,8 @@ def main() -> int:
         # new declarations.
         if index == 11 and "DataVal" not in sibling:
             sibling.append("DataVal")
+        if name == "TDUMMYFO" and "THINTERG" not in sibling:
+            sibling.append("THINTERG")
         if index == 0 and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 665 rule, re-approved: ANIM reads DataVal's file-image cells

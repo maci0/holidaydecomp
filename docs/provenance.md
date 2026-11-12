@@ -146,3 +146,11 @@ Recovered `2:2BC4` and `2:2C20` after reviewing callee bodies and rejecting same
 ## 2026-11-12 — withdraw encoded-data reset association
 
 Withdrew the `2:0F96` candidate after the coordinator reported iterated NE initialization data. The probe's instruction shape was valid, but the DataVal view used encoded offsets and did not establish the native storage operands. Restored the stub and removed the now-unused DATEN/DataVal edge through the generator; refreshed managed metadata. The loader correction belongs to another lane. [Correction and exact addresses](findings.md#correction-byte-reset-requires-expanded-initialized-data-2026-11-12).
+
+## 2026-11-12 — DATEN wrappers 15D2, 169D and 1715
+
+Recovered the three four-byte forwarders to native empty `24:0725` followed by sound 9. Complete callee bytes and original atype-2 chains establish both providers. The two-Word source API keeps argument values but lowers to two pushes rather than LES/PUSH ES/PUSH DI: 25 compiled bytes versus 24 native, actual wrapper shape F1 0.7368. An unrelated library routine selected by the automatic shape search is explicitly rejected as the source measurement. Whole builds and tool tests pass.
+
+## 2026-11-12 — DATEN wrappers 17F0 through 1919
+
+Recovered `17F0`, `1808`, `1820`, `1919` with their chain-bound segment-24 empty callees and sound codes 8, 10, 9, 9. The same measured pointer-load codegen gap remains; complete parameter cleanup and both provider identities are preserved. Each procedure has its own build, test and source commit; no byte verdicts were promoted.
