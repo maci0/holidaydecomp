@@ -687,6 +687,9 @@ end;
 { ADDRESS: MAIN 0x000b0d6a }
 procedure Proc11_0D6A;
 begin
+  DataVal.G008A := 2;
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F1F91);
 end;
 
 {$F-}
