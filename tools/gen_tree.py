@@ -20104,6 +20104,7 @@ end;""",
       Host622.Slot7(X, Y, Obj)
   then
     Far22C6(Obj^);""",
+    ('TSchlussform', 'FormKeyDown'): '  Proc13_17AD(@PSlot13(Self)^);',
     ('TSchlussform', 'Panel1Click'): '  Proc13_17AD(Self);',
     ("TStartform", "BildMouseDown"): """  if ssLeft in Shift then
   if

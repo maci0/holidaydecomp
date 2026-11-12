@@ -658,6 +658,7 @@ end;
 { ADDRESS: MAIN 0x000d198a }
 procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
+  Proc13_17AD(@PSlot13(Self)^);
 end;
 
 { ADDRESS: MAIN 0x000d199b }

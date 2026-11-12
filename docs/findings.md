@@ -109,3 +109,21 @@ one storage owner. Its isolated Pointer/Word probe uses target `13:0x19d0`
 and tag `g09-19d0`: 9/9 instructions agree, F1 1.00, 6/18 raw prefix,
 zero raw matches. The whole build and source contracts pass separately.
 No normal-linkage or raw-byte verdict is inferred from the shared shape.
+
+### SCHLUSS key callback (2026-11-12)
+
+Native `13:$198A..$199B` loads Self from `[bp+6]`, forwards the far pointer
+to fixup-backed `13:$17AD`, and returns with `$0E` bytes of argument cleanup.
+The published `TSchlussform.FormKeyDown` now forwards that receiver. The
+address expression `@PSlot13(Self)^` preserves the native `les` load without
+reading or allocating a pointer slot. Plain `Self` compiled as two memory
+pushes, differing from the native `les; push es; push di` sequence.
+
+The actual whole-program published callback is checked by
+`tools/test_schluss_resets.py`: all 13 bytes outside its four-byte far-call
+operand agree over the complete 17-byte body. Native fixups independently
+bind that call to `13:$17AD`; its body remains a stub. This is a forwarding
+recovery, not recovery of the transition logic or a raw-byte verdict.
+The isolated class probe selected an unrelated `retf 8` routine (7/8 shape
+instructions); it is rejected as evidence for this callback. The whole-program
+callback lookup is the decisive comparison.
