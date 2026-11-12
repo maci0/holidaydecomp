@@ -636,8 +636,114 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151ded }
-procedure Proc21_1DED;
+function Proc21_1DED(Actor: Byte): Boolean;
+type
+  TQueues21 = array[2..2] of GFX.TThree6Ptr;
+  PQueues21 = ^TQueues21;
+  PPQueues21 = ^PQueues21;
+var
+  Count, Choice: Byte;
 begin
+  if PByte21(G70D6)^[Actor] <> 0 then
+  begin
+    Count := GFX.Proc6_0DCB(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
+    if Count > 0 then
+    begin
+      Choice := Random(Count) + 1;
+      { The shared scalar declarations omit the read helper's AL result. }
+      asm
+        mov al, Actor
+        xor ah, ah
+        imul ax, ax, $C
+        les di, dword ptr MAP.Pad70E2[0]
+        add di, ax
+        add di, $FFE8
+        push es
+        push di
+        mov al, Choice
+        push ax
+        mov al, Actor
+        xor ah, ah
+        shl ax, 2
+        les di, dword ptr MAP.Pad7080[$2A]
+        add di, ax
+        add di, $FFF8
+        push es
+        push di
+        call GFX.Proc6_0D20
+        mov dl, al
+        mov al, Actor
+        xor ah, ah
+        les di, dword ptr MAP.Pad7080[$2E]
+        add di, ax
+        mov byte ptr es:[di-2], dl
+        mov al, Actor
+        xor ah, ah
+        imul ax, ax, $C
+        les di, dword ptr MAP.Pad70E2[0]
+        add di, ax
+        add di, $FFE8
+        push es
+        push di
+        mov al, Choice
+        push ax
+        call GFX.Proc6_0D71
+      end;
+      Proc21_1DED := True;
+    end
+    else
+      Proc21_1DED := False;
+  end
+  else
+  begin
+    Count := GFX.Proc6_0DCB(@PPQueues21(@MAP.Pad70E2[4])^^[Actor]);
+    if Count > 0 then
+    begin
+      Choice := Random(Count) + 1;
+      { The shared scalar declarations omit the read helper's AL result. }
+      asm
+        mov al, Actor
+        xor ah, ah
+        imul ax, ax, $C
+        les di, dword ptr MAP.Pad70E2[4]
+        add di, ax
+        add di, $FFE8
+        push es
+        push di
+        mov al, Choice
+        push ax
+        mov al, Actor
+        xor ah, ah
+        shl ax, 2
+        les di, dword ptr MAP.Pad7080[$2A]
+        add di, ax
+        add di, $FFF8
+        push es
+        push di
+        call GFX.Proc6_0D20
+        mov dl, al
+        mov al, Actor
+        xor ah, ah
+        les di, dword ptr MAP.Pad7080[$2E]
+        add di, ax
+        mov byte ptr es:[di-2], dl
+        mov al, Actor
+        xor ah, ah
+        imul ax, ax, $C
+        les di, dword ptr MAP.Pad70E2[4]
+        add di, ax
+        add di, $FFE8
+        push es
+        push di
+        mov al, Choice
+        push ax
+        call GFX.Proc6_0D71
+      end;
+      Proc21_1DED := True;
+    end
+    else
+      Proc21_1DED := False;
+  end;
 end;
 {$F+}
 

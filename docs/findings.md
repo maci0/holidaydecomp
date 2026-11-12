@@ -1560,3 +1560,29 @@ six consistent/distinct roots, both set deltas, the bounds wrapper outside
 its call and the complete 32-byte set-bit helper including both returns.
 Whole build succeeds and differs; all 57 focused checks pass. Genuine caller
 recovery and shared data-layout repair remain; no linked or stored EXACT claim.
+
+## 2026-11-13: queued construction candidate extraction 21:1DED
+
+Native 21:0x1DED (343 bytes, same reference hash/profile) selects queue 70E2
+or 70E6 by the actor's 70D6 flag. A common three-cursor count gates Random(count)
+plus one; byte wrapping, including count FF, is retained. It reads a coordinate
+and direction through 6:0D20, stores them through 70AA/70AE, then removes that
+queue entry with 6:0D71. Complete callee reads establish 0D20's 81-byte body,
+far cursor record/index/output-pointer arguments, AL result and retf10; 0D71's
+90-byte body uses a far cursor record/index, AL and retf6; 0DCB's complete
+74-byte body counts three four-byte cursors and returns AL with retf4.
+The public GFX 0D20/0D71 declarations remain scalar procedures in the other
+lane, so two narrow assembly bridges preserve the actual ABI and result.
+No replacement provider or storage is created. The canonical GFX cursor
+record, existing MAP padding views and unchecked twelve-byte row views are used.
+
+The isolated control measures 126/126 instructions, shape F1 1.00 and 343
+bytes, no raw occurrence. Strict comparison finds 20 different bytes in ten
+equivalent register encodings: inline assembly emits 01C7 for eight native
+03F8 additions and 88C2 for two native 8AD0 moves. `.scratch/check1ded.py`
+checks those exact alternatives, all other non-address bytes, five consistent
+roots, queue/coordinate-code deltas four, all eight repeated call bindings,
+the count provider outside its calls, and current shared stub pop counts.
+Whole build succeeds and differs; all 57 focused checks pass. This is not a
+complete byte match. Runtime integration also requires the GFX owner to
+recover 0D20/0D71, currently empty providers. No linked or stored EXACT claim.
