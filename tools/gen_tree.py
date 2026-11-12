@@ -1214,11 +1214,20 @@ end;""",
             'hand-written: percentage clamp 1:0x0863, N is the LongInt pair (hi [bp+8], lo [bp+6]) and B the Byte at [bp+4]; `N = 0` lowers to `mov ax, lo; or ax, hi; jne` with the true arm storing 100 into the Byte result and jumping past everything, the false arm runs 1:0x0829(B), multiplies the DX:AX result by lmul with CX:BX = $32 and divides it by N through ldiv, then `U >= 50` picks Min(100, Max(0, U)) against Min(100, Max(0, (U - 25) * 2)); the ten-byte frame holds the Byte result at [bp-1] above U and T, near (ret 6)',
         ),
         (
-            'procedure Proc1_0907(A0, A1, A2: Word);',
-            """procedure Proc1_0907;
+            'function Proc1_0907(A0: LongInt; A1: ShortInt): Byte;',
+            """function Proc1_0907(A0: LongInt; A1: ShortInt): Byte;
+type
+  TInterpolation1 = packed record
+    Pad: array[0..$0BFB] of Byte;
+    Lower, Upper: array[0..10] of LongInt;
+  end;
+var
+  State: TInterpolation1 absolute MapShift22;
 begin
+  Proc1_0907 := Proc6_0F53(9, Proc6_0F19(0,
+    ((A0 - State.Lower[A1]) * 10) div State.Upper[A1] - State.Lower[A1]));
 end;""",
-            'shape only: 47 instructions, 4 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
+            'native 1:0907: signed table index; clamp (((A0-Lower[A1])*10) div Upper[A1])-Lower[A1] to 0..9, preserving post-division subtraction; complete 120-byte probe agrees outside six DS operands and four calls, table offsets verified against G4aee; near ret 6',
         ),
         (
             'function Proc1_097F(A0: LongInt): Byte;',

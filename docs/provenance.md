@@ -147,3 +147,7 @@ The iterated-data report was cross-checked: native DS:$12C0 has coordinate pairs
 ## 2026-11-12 - identify stock Printers bodies
 
 Classified eighteen DARSTELL tail stubs as library-derived using complete-body comparisons against a stock PRINTERS.DCU probe and its same-invocation Printers CODE map range. Twelve preserve every byte outside DS and far-call operands; the other six retain the reviewed address/near-call differences documented in the origin receipt. Preserved library origin during metadata regeneration. No verdict or original linked-provider claim was added.
+
+## 2026-11-12 - recover accounting table and scalar clamps
+
+Recovered ABRECHNE 0709 (109 bytes), 097F (73 bytes) and 0907 (120 bytes). Complete retained-probe checks preserve signed indexing, clamp constants and the native subtraction after division, and check DS field offsets relative to G4AEE. Bounded native relocation-chain walks resolve the System arithmetic and GFX min/max callees. The whole program builds; retained-probe agreement is separate from linkage and no managed byte verdict was assigned.

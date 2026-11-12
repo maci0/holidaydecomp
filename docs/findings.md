@@ -245,3 +245,24 @@ The retained-probe test compares all bytes except four DS operands and four
 far calls, and checks the four DS fields relative to a compiled G4AEE anchor.
 Full build succeeds; no raw-byte verdict is assigned. Next: retain through a
 genuine caller and verify linked placement.
+
+## 2026-11-12: table accounting clamp at 1:0907
+
+**Candidate, complete 120 bytes.** `Proc1_0907(LongInt, ShortInt): Byte`
+computes `(((value - Lower[index]) * 10) div Upper[index]) - Lower[index]`,
+then clamps to 0..9 using GFX 0F19/0F53. The subtraction after division is
+observed in the native stack/register sequence. It was not changed into a
+division by `(Upper - Lower)`. Division-by-zero behavior is also retained.
+The two eleven-entry tables use the same storage view as 0709; their values
+are not read from the encoded initialized-data stream. No source callers
+needed changes. Native cleanup is near `ret 6`.
+
+Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+--target 1:0x0907 --source .scratch/0907.pas --tag g10-0907 --call 'Run;'`
+gives 47/47 shapes, 120-byte procedure, F1 1.00, zero raw exact occurrences.
+The complete retained-probe test excludes six DS operands and four far calls,
+checks each table offset against a compiled G4AEE anchor, and retains all
+arithmetic, signed extensions and cleanup literally. The native relocation
+chains described under 097F resolve both System and both GFX calls. Full
+build succeeds. Next: establish genuine linkage and raw operand placement;
+no byte verdict was assigned.
