@@ -88,7 +88,7 @@ procedure Proc13_1DA5(var Head: PNode13; Item: Pointer);
 procedure Proc13_1E09(var Head: PNode13; Item: Pointer);
 procedure Proc13_1E6D(A0, A1: Word);
 procedure Proc13_1FE0(A0, A1: Word);
-procedure Proc13_2153(A0, A1: Word);
+procedure Proc13_2153(P: Pointer);
 procedure Proc13_2243(var Head: PNode13; Key: Pointer);
 procedure Proc13_233C(var Head: PNode13; Key: Pointer);
 procedure Far2336(A0: Pointer; A1: Word);
@@ -549,8 +549,45 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2153 }
-procedure Proc13_2153;
+procedure Proc13_2153(P: Pointer);
+var
+  Head: PChain9_13 absolute MAP.W6F08;
+  Current, Prev: PChain9_13;
+  Found: Boolean;
 begin
+  if Head <> nil then
+  begin
+    Current := Head;
+    Prev := Head;
+    Found := False;
+    if Head = PChain9_13(P) then
+    begin
+      Head := Head^.Next;
+      FreeMem(Current, $0D);
+      Found := True;
+      Dec(MAP.W6F18);
+    end
+    else
+    begin
+      Current := Head^.Next;
+      while (Current <> nil) and not Found do
+      begin
+        if Current = PChain9_13(P) then
+          Found := True
+        else
+        begin
+          Prev := Current;
+          Current := Current^.Next;
+        end;
+      end;
+      if Found then
+      begin
+        Prev^.Next := Current^.Next;
+        FreeMem(Current, $0D);
+        Dec(MAP.W6F18);
+      end;
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000d2243 }

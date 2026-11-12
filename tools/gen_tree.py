@@ -10014,11 +10014,48 @@ end;""",
             'shape only: 115 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc13_2153(A0, A1: Word);',
-            """procedure Proc13_2153;
+            'procedure Proc13_2153(P: Pointer);',
+            """procedure Proc13_2153(P: Pointer);
+var
+  Head: PChain9_13 absolute MAP.W6F08;
+  Current, Prev: PChain9_13;
+  Found: Boolean;
 begin
+  if Head <> nil then
+  begin
+    Current := Head;
+    Prev := Head;
+    Found := False;
+    if Head = PChain9_13(P) then
+    begin
+      Head := Head^.Next;
+      FreeMem(Current, $0D);
+      Found := True;
+      Dec(MAP.W6F18);
+    end
+    else
+    begin
+      Current := Head^.Next;
+      while (Current <> nil) and not Found do
+      begin
+        if Current = PChain9_13(P) then
+          Found := True
+        else
+        begin
+          Prev := Current;
+          Current := Current^.Next;
+        end;
+      end;
+      if Found then
+      begin
+        Prev^.Next := Current^.Next;
+        FreeMem(Current, $0D);
+        Dec(MAP.W6F18);
+      end;
+    end;
+  end;
 end;""",
-            'shape only: 75 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'candidate: unlink the matching packed placement, preserving native head/non-head branches and Byte found slot, free 13 bytes and decrement count once',
         ),
         (
             'procedure Proc13_2243(var Head: PNode13; Key: Pointer);',

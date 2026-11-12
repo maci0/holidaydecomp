@@ -938,3 +938,16 @@ The complete near control emits 171 bytes/65 instructions, shape F1 1.00,
 bytes agree, including signed extension and record bias. Whole build and
 ten focused tests pass; generated near-scope checks include this helper.
 Initial data, raw layout and complete execution remain unverified.
+
+### SCHLUSS packed placement unlink and disposal
+
+`13:$2153` removes the matching pointer from the packed list, retaining the
+native head/non-head branches and Boolean found slot. It follows unaligned
+Next at 9, frees exactly 13 bytes through the reviewed runtime, and decrements
+W6F18 once on a match. Nil heads and missing pointers remain no-ops.
+The incoming four bytes are now exposed as Pointer.
+
+The complete far control emits 240 bytes/75 instructions, shape F1 1.00,
+5-byte raw prefix and zero raw matches. All 204 non-call/global-address bytes
+agree, including frame offsets and branch directions. Whole build and ten
+focused tests pass; complete execution and raw layout remain unverified.
