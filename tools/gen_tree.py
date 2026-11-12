@@ -2257,11 +2257,9 @@ end;""",
             'native 3:11ce: signed-byte mode and var receiver, select bitmap190/194, image17c destination, inclusive rectangle from full512-byte hit table; preserve frame4 and unspecified source outside mode1/2; complete422-byte extent',
         ),
         (
-            'procedure Proc3_1374(A0: Pointer);',
-            """procedure Proc3_1374;
-begin
-end;""",
-            'shape only: 80 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_1374(var Obj: TBuildHit3);',
+            'procedure Proc3_1374;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(Obj.F188[5]).Canvas.Handle;\n  Dest := Obj.F17C.Canvas.Handle;\n  WinProcs.BitBlt(Dest,\n    Obj.F1FA^[Obj.F1EC, 10].W0,\n    Obj.F1FA^[Obj.F1EC, 10].W2,\n    Obj.F1FA^[Obj.F1EC, 10].W4 - Obj.F1FA^[Obj.F1EC, 10].W0 + 1,\n    Obj.F1FA^[Obj.F1EC, 10].W6 - Obj.F1FA^[Obj.F1EC, 10].W2 + 1,\n    Src, 0, 0, $00CC0020);\nend;',
+            'native 3:1374: bitmap19c is existing F188[5], image17c destination, inclusive hit-cell10 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete244-byte extent',
         ),
         (
             'procedure Proc3_1468(X0, Y0, X1, Y1: Integer; var Obj: TBuildHit3);',
@@ -2311,10 +2309,7 @@ end;""",
         ),
         (
             'procedure Proc3_1D12(A0: Pointer);',
-            """procedure Proc3_1D12;
-begin
-  Proc3_1374(A0);
-end;""",
+            'procedure Proc3_1D12;\nbegin\n  Proc3_1374(PBuildHit3(A0)^);\nend;',
             'hand-written: forwarder (8 instructions, push bp frame, retf 4 = one far pointer A0@bp+6, byte_match probe .scratch/probe_1d12.pas tag 1d12-r1 shape F1 1.00 8/8 prefix 9/17): les di,[bp+6], push es, push di, lcall 3:0x1374 = Proc3_1374(A0), leave, retf 4; declaration retyped to the single far-pointer parameter on this body evidence (les di,[bp+6], retf 4), 1D12 counted as two Words before, stack bytes unchanged',
         ),
         (

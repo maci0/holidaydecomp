@@ -1462,3 +1462,20 @@ Receipts: `.scratch/3-1D7D.asm`, `.scratch/1d7d-build.log`,
 the same eight baseline failures and one skip; this new helper has its
 separate targeted check. Final placement and runtime drawing remain
 unverified.
+
+## Private build-menu bitmap region, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x1374`, 244
+bytes, copies bitmap field 19c (existing F188[5]) to image 17c's inclusive
+hit-cell-10 rectangle, with source (0,0) and SRCCOPY. Reuses the measured
+nine-reference receiver prefix and full hit table; no allocation changes.
+Both word locals and four-byte cleanup are preserved. The one current
+caller at 1d12 now passes the receiver through a typed var view.
+
+All 224 bytes outside five calls agree. The regression asserts native
+Canvas/Handle targets and verifies the complete 17-byte wrapper on all
+13 non-call bytes, including its destination at the measured helper.
+Full build and actual-body regression pass (6.449s). Receipts:
+`.scratch/3-1374.asm`, `.scratch/1374-build.log`,
+`.scratch/1374-test.log`. Final placement and interactive drawing remain
+unverified.
