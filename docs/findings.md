@@ -2509,3 +2509,37 @@ whole-program DCC build and NE comparison, fifteen anchored-patch tests,
 four qualified-binding regressions and the unchanged1304-row full-symbol
 binding assertion. Raw main-link identity, runtime gameplay and stored byte
 verdicts are not claimed.
+
+### Native owner TButton24.Slot1C, 24:0958
+
+**Reviewed source ownership; candidate, measured.** The native display label
+`Proc24_0958` and native extent remain unchanged. Its sole source Symbol
+is now `TButton24.Slot1C` in SEG24.PAS. A fresh public
+`change_source_binding` preview/apply used its current metadata digest plus
+source, generator, original, claim, probe EXE/MAP and verification hashes.
+The staged Pascal definition was unique; the managed writer preserves
+binding history and clears any old verdict. Review/apply receipts are
+`.scratch/owned-18-0958-review.json` and `-applied.json`.
+
+The complete canonical body is 64 bytes, agreeing with
+native outside direct-call operands in the final measured ownership probe.
+`uv run --frozen python .scratch/g04-migration-sequence/verify.py` checks
+all33 native bodies, nine canonical owning VMTs, actual internal/import
+edges and13 direct legacy/helper/ancestor paths; no view or bridge VMT is
+retained. Empty destructor source uses the compiler lifecycle protocol;
+ordinary native no-ops retain empty bodies. The retained legacy path adds 36 wrapper bytes and 36 helper bytes in the final isolated build; both are unmatched/addressless and preserve cleanup 0xc.
+
+Steps1..5 never construct the partial root inherited from its layout view.
+Step6 detaches that staging ancestor and installs the real nine field bytes;
+all five slot providers are canonical before the first owning constructor.
+Every derived constructor is gated on all inherited/new native providers.
+All eleven obsolete all-Word constructor/destructor free APIs have no
+source consumers and disappear individually; bridges add no fields or
+virtual slots and are never instantiated. Native getters/flag setters
+remain canonical free definitions.
+
+This individual stage/rebind/finish passed the full locked regeneration,
+whole-program DCC build and NE comparison, fifteen anchored-patch tests,
+four qualified-binding regressions and the unchanged1304-row full-symbol
+binding assertion. Raw main-link identity, runtime gameplay and stored byte
+verdicts are not claimed.
