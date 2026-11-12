@@ -596,7 +596,15 @@ end;
 
 { ADDRESS: MAIN 0x000229cc }
 procedure Proc2_29CC;
+type
+  TControlTable2 = array[0..16] of TControl;
+  PControlTable2 = ^TControlTable2;
+var
+  I: ShortInt;
 begin
+  for I := 0 to $10 do
+    if (I <> $B) and (I <> $A) then
+      PControlTable2(@MAP.Pad645A[$12])^[I].Enabled := Boolean(MAP.Pad645A[I]);
 end;
 
 { ADDRESS: MAIN 0x00022a0c }

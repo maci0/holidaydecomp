@@ -87,3 +87,9 @@ Reference hash/profile as above. `uv run --frozen python tools/byte_match.py --t
 **Candidate:** `MAIN.0x00020F96`, complete 20 bytes, writes zero to native bytes `1334`, `133C`, `133E`. `gen_data.py` owns the initialized-data slicing: these addresses lie in the existing `PadData1200_00CA` span at offsets `$6A`, `$72`, `$74`. No new allocation or semantic flag names are introduced. The DataVal implementation-use edge is added only to DATEN.
 
 `uv run --frozen python tools/byte_match.py --target 2:0x0f96 --source .scratch/ZERO.PAS --tag g01zero`: 7/7 instructions, F1 1.00, prefix 5/20. Complete probe agrees except the three global displacements (5–6, 10–11, 15–16); relative offsets +8 and +10 are checked. Whole build succeeds. The existing initialized-data placement shift remains; no raw byte verdict. Next: verify linked storage placement and a native caller. Reference/profile as above.
+
+## DATEN restore control states (2026-11-12)
+
+**Candidate:** `MAIN.0x000229CC`, complete 64 bytes, restores Enabled for controls 0..16 except 10 and 11 from saved byte states. Pointer-table view starts 18 bytes into the existing 96-byte `MAP.Pad645A` BSS allocation; its 17 pointers occupy 68 bytes entirely inside that backing. The reviewed native setter `29:1CB8` compares/stores field `2A`, sends `$F0C`, and returns far popping six bytes. The probe's linked TControl.Enabled setter matches its complete 42 bytes outside its one far-call operand, supporting the API binding.
+
+`uv run --frozen python tools/byte_match.py --target 2:0x29cc --source .scratch/RESTORE.PAS --tag g01restore`: 25/25 instructions, F1 1.00, prefix 33/64. Complete bytes agree outside globals 33–34/47–48 and call operand 52–55; the +18 displacement relationship is checked. Reference/profile as above. Whole build succeeds. Next: verify linked storage/operands; no raw byte verdict. This BSS view is based on disassembly addresses, not reads from encoded segment-34 data.
