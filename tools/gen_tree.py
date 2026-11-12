@@ -5396,8 +5396,15 @@ end;""",
             'procedure Proc6_3932;',
             """procedure Proc6_3932;
 begin
+  HIGHSCOR.Proc8_376E(1, @PByte6(MAP.G71F2[15])^);
+  Proc6_2E48;
+  HIGHSCOR.Proc8_376E(7, @PByte6(MAP.G71F2[15])^);
+  Proc6_307A;
+  HIGHSCOR.Proc8_376E($32, @PByte6(MAP.G71F2[15])^);
+  Proc6_36E5;
+  HIGHSCOR.Proc8_376E($64, @PByte6(MAP.G71F2[15])^);
 end;""",
-            'shape only: 27 instructions, 7 call(s), absolute address means it is not expressible',
+            'hand-written: native call order and operand identities verified; measurements in docs/findings.md',
         ),
         (
             'procedure Proc6_3974;',
