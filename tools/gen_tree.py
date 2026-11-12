@@ -15554,9 +15554,40 @@ end;""",
             'shape only: 33 instructions, 1 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc21_14B2(Direction: Byte; Coord: TFit21; Actor: Byte);',
-            """procedure Proc21_14B2(Direction: Byte; Coord: TFit21; Actor: Byte);
+            'procedure Proc21_14B2(Kind: Byte; Coord: TFit21; Actor: Byte);',
+            """procedure Proc21_14B2(Kind: Byte; Coord: TFit21; Actor: Byte);
+type
+  TShape21 = packed record
+    Pad: array[0..5] of Byte;
+    Width, Height: Integer;
+    Tail: array[0..5] of Byte;
+  end;
+  TShapes21 = array[0..255] of TShape21;
+  PShapes21 = ^TShapes21;
+  TQueues21 = array[2..2] of GFX.TThree6Ptr;
+  PQueues21 = ^TQueues21;
+  PPQueues21 = ^PQueues21;
+  TTileSets21 = packed record
+    Pad: array[0..$3F] of Byte;
+    Occupied: DataVal.TByteSet;
+  end;
+var
+  MaxY, MaxX, J, I: Integer;
+  TileSets: TTileSets21 absolute DataVal.PadData1200_00CA;
 begin
+  GFX.Proc6_0E15(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
+  MaxX := PShapes21(Sel10Board)^[Kind].Width + Coord.Lo - 1;
+  MaxY := PShapes21(Sel10Board)^[Kind].Height + Coord.Hi - 1;
+  for I := Coord.Lo - 2 to MaxX + 2 do
+    for J := Coord.Hi - 2 to MaxY + 2 do
+      if (MapTileMid^[I, J] in DataVal.Set1358) and
+        (MapTileC^[I, J] in TileSets.Occupied) and (GFX.Proc6_208D(I, J) > 0) then
+      begin
+        GFX.Proc6_0CAF(GFX.PThree6(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 0);
+        GFX.Proc6_0CAF(GFX.PThree6(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 1);
+        GFX.Proc6_0CAF(GFX.PThree6(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 2);
+        GFX.Proc6_0CAF(GFX.PThree6(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 3);
+      end;
 end;""",
             'shape only: 144 instructions, 8 call(s), absolute address means it is not expressible, pops 4 word(s), near',
         ),

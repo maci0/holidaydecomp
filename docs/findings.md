@@ -1650,3 +1650,27 @@ providers verify signatures only. Whole build succeeds and differs; all 57
 focused checks pass. Full check after 2060 ran 133 tests with the same eight
 baseline failures and one skip. No complete byte match, linked or stored
 EXACT verdict is claimed; shared-provider integration remains incomplete.
+
+## 2026-11-13: construction candidate queue rebuild 21:14B2
+
+Native 21:0x14B2 (393 bytes, same reference hash/profile) clears actor queue
+70E2, computes the footprint from the 16-byte 54F2 shape rows, then scans its
+two-cell margin. Mid-map membership in Set1358, third-map membership in
+Set13D8 and a positive minimum ground sample qualify a tile. Four calls append
+that coordinate with codes zero through three in native order. The footprint
+coordinate is a by-value TFit21, consistent with the recovered caller's paired
+pushes. Local order and compiler loop bounds preserve frame twelve. The first
+Byte is the building kind used to index shape dimensions. Existing MAP roots,
+canonical GFX three-cursor types and the already evidenced DATAVAL set view
+are reused without new storage or additional bounds guards.
+
+Complete callees establish 6:0E15 reset (45 bytes, far record/retf4), 6:208D
+minimum sampling (178 bytes, Integer pair/AL/retf4) and previously read 6:0CAF
+append (113 bytes, far record/three Words/AL/retf10). The isolated control
+measures 144/144 instructions, F1 1.00 and 393 bytes, no raw occurrence.
+`.scratch/check14b2.py` verifies all non-address bytes, six consistent roots,
+set delta +80 and eight call bindings, plus complete reset45, set-helper32,
+sample178 and append113 controls outside calls and the sample's Map0 address.
+Whole build succeeds and differs; all 57 focused checks pass. Initialized
+sets and shared cursor removal/read providers still need integration; no
+linked or stored EXACT claim is made.
