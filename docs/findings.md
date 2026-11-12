@@ -309,3 +309,29 @@ pointer-local controls emitted 131 and 128 bytes; the natural with block
 reproduces the native frame and pointer setup. Whole build succeeds and differs;
 54 focused checks pass. Next: recover 7:3983 and verify retained linkage; this
 caller does not establish correct initial list contents or a raw match.
+
+## 2026-11-12: sound state read 20:23C9
+
+**Reproduced with stock-provider checks:** native 20:0x23C9, complete 138
+bytes, same reference hash/profile. The far parameter is a file reference.
+Six BlockRead operations cover the 50-byte slot buffer, a 350-byte reserved
+local, state at logical 7050 (4 bytes), 7054 (1), 7056 (4), and the 24-byte
+slot buffer. Existing MAP.G705A/G705C and G705E/G7060[0] supply the native far
+buffer pointers through non-allocating aliases. These are existing split
+storage views, not new global owners. The valid native file contract needs
+record size 1; its opening caller has not been validated here.
+
+The SYSTEM callee at 33:0CB7 selects DOS read 3F and shares the block-I/O body
+through retf E at 0D1C; its own bytes establish the far file/buffer pointers,
+Word count and optional result pointer. Native calls pass nil for the result
+and have no compiler I/O checks. A local I- directive preserves that behavior
+and restores I+ after the routine; no new error-suppression policy is inferred.
+The default I+ control emitted six additional check calls and 168 bytes.
+
+`uv run --frozen python tools/byte_match.py --target 20:0x23c9 --source .scratch/23c9-io.pas --tag g06-23c9-io --call 'Run(Handle);'`
+measures 69/69 shapes, F1 1.00, 138 bytes, prefix 11/138, no raw occurrence.
+`.scratch/check23c9.py` checks every wrapper byte outside global/call operands,
+follows all six emitted fixups, and compares each complete 104-byte BlockRead
+provider against the native body outside its internal call/global operands.
+Whole build succeeds and differs; 54 focused checks pass. Next: recover the
+write counterpart and verify the caller's file setup; no linked/raw verdict.

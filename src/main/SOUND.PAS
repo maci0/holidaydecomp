@@ -83,7 +83,7 @@ procedure Proc20_0FEC;
 procedure Proc20_117E;
 procedure Proc20_1F65(A0, A1, A2, A3: Word);
 procedure Proc20_232F(A0, A1: Word);
-procedure Proc20_23C9(A0, A1: Word);
+procedure Proc20_23C9(var F: File);
 procedure Proc20_2453(A0: LongInt);
 procedure Proc20_24BC(A0, A1: Word);
 procedure Proc20_2518;
@@ -419,9 +419,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001423c9 }
-procedure Proc20_23C9;
+procedure Proc20_23C9(var F: File);
+{$I-}
+var
+  Padding: array[0..349] of Byte;
+  Buffer5: Pointer absolute MAP.G705A;
+  Buffer3: Pointer absolute MAP.G705E;
 begin
+  BlockRead(F, Buffer5^, $32);
+  BlockRead(F, Padding, SizeOf(Padding));
+  BlockRead(F, G7050, 4);
+  BlockRead(F, G7054, 1);
+  BlockRead(F, G7056, 4);
+  BlockRead(F, Buffer3^, $18);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x00142453 }
 procedure Proc20_2453;

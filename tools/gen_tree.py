@@ -14190,10 +14190,22 @@ end;""",
             'shape only: 75 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc20_23C9(A0, A1: Word);',
-            """procedure Proc20_23C9;
+            'procedure Proc20_23C9(var F: File);',
+            """procedure Proc20_23C9(var F: File);
+{$I-}
+var
+  Padding: array[0..349] of Byte;
+  Buffer5: Pointer absolute MAP.G705A;
+  Buffer3: Pointer absolute MAP.G705E;
 begin
-end;""",
+  BlockRead(F, Buffer5^, $32);
+  BlockRead(F, Padding, SizeOf(Padding));
+  BlockRead(F, G7050, 4);
+  BlockRead(F, G7054, 1);
+  BlockRead(F, G7056, 4);
+  BlockRead(F, Buffer3^, $18);
+end;
+{$I+}""",
             'shape only: 69 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         ('procedure Proc20_2453(A0: LongInt);', 'procedure Proc20_2453;\nvar R: Word;\nbegin\n  if DataVal.Pair0060[2] <> 0 then\n  begin\n    MAP.P6334 := A0;\n    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=\n      MAP.P6334 * $28F + (MAP.P6334 * $28F) * $10000;\n    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);\n  end;\nend;', 'hand-written:105 native bytes; three LongInt multiplies and MMSYSTEM ordinal416 verified; all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
