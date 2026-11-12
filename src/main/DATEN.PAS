@@ -205,7 +205,17 @@ end;
 
 { ADDRESS: MAIN 0x000211cd }
 procedure Proc2_11CD;
+type
+  TUpper2 = packed record
+    Pad: array[0..$23F] of Byte;
+    W240: Word;
+  end;
+  PUpper2 = ^TUpper2;
 begin
+  MAP.MapTileMid^[A1, A0] := $24;
+  MAP.G5510^[A1, A0] := Random(PUpper2(MAP.Sel10Board)^.W240);
+  DARSTELL.Proc10_21F9(A1, A0, 1, 1);
+  UEBERMAP.Proc23_1624(A1, A0, 1, 1, @MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x0002122f }
