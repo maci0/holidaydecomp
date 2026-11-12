@@ -4884,9 +4884,14 @@ end;""",
         (
             'procedure Proc6_21A8(A0, A1: Word);',
             """procedure Proc6_21A8;
+var Dst, Src: Word;
 begin
+  Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).Canvas.Handle;
+  Dst := DATWIN.THauptschirm(MAP.P6532).Statusimage.Canvas.Handle;
+  BitBlt(Dst, A0, 0, A1, DATWIN.THauptschirm(MAP.P6532).Statusimage.Height,
+    Src, A0, 0, SRCCOPY);
 end;""",
-            'shape only: 37 instructions, 5 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native image fields and argument protocol; measured in docs/findings.md',
         ),
         (
             'procedure Proc6_2211(A0, A1: Word);',

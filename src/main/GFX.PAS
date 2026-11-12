@@ -1150,7 +1150,12 @@ end;
 
 { ADDRESS: MAIN 0x000621a8 }
 procedure Proc6_21A8;
+var Dst, Src: Word;
 begin
+  Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).Canvas.Handle;
+  Dst := DATWIN.THauptschirm(MAP.P6532).Statusimage.Canvas.Handle;
+  BitBlt(Dst, A0, 0, A1, DATWIN.THauptschirm(MAP.P6532).Statusimage.Height,
+    Src, A0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00062211 }

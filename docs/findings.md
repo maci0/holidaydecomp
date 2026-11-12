@@ -107,7 +107,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:21A8` | 105 | No strict NE callee identity for call at 6:21B2 (`0x21c0, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2211` | 124 | No strict NE callee identity for call at 6:2231 (`0x2260, 0x213f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:228D` | 81 | No strict NE callee identity for call at 6:22AE (`0x22d8, 0x213f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:22DE` | 79 | No strict NE callee identity for call at 6:22FE (`0x2327, 0x21a8`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -776,4 +775,16 @@ instruction shapes, F1 1.00, 6/105 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/213f-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/213f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `78a0272e686127cd19bb3a007b076c3f5e338c85f09976679270cdd020b9f46a`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore status image clearing (2026-11-12)
+
+**Candidate:** GFX `6:21A8`, complete 105-byte / 37-instruction
+body. The same inspected stock canvas methods clear THauptschirm.Statusimage at native field 198. MAP.Pad5FE4 plus 2E is the source bitmap pointer view. Stack slots, raster operation and dimensions remain native.
+`uv run --frozen python tools/byte_match.py --target 6:0x21a8
+--source .scratch/g05-21a8.pas --tag g05-21a8` measures 37/37
+instruction shapes, F1 1.00, 6/105 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/21a8-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/21a8-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `12c57a82e0cf307fcd9f1a54dcdbe7d50910bdbd0320db890b8707d949319c46`.
 This is a candidate body, not raw linked equality.
