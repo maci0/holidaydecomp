@@ -185,6 +185,7 @@ type
    Text:string;
    Cursor,Capacity:Byte;
     procedure Slot14(C:Pointer); virtual;
+    constructor Proc24_1930(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer);
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -265,7 +266,6 @@ function Proc24_15F7(Y, X: Integer; C: Pointer; var A1): Boolean;
 procedure Proc24_191B(A0, A1: Word);
 procedure Proc24_1922(A0, A1: Word);
 procedure Proc24_1929(A0, A1: Word);
-procedure Proc24_1930(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11: Word);
 procedure Proc24_19C0(C: Pointer; var R);
 function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;
 function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;
@@ -281,6 +281,14 @@ var
 implementation
 
 uses WinProcs;
+
+{ ADDRESS: MAIN 0x00181930 }
+constructor TText24.Proc24_1930(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ Word0D:=B;Active:=0;Word0B:=A;Byte10:=0;Text:=S;
+ Capacity:=Cap;Cursor:=Length(Text);
+end;
 
 procedure TText24StaticBridge.CallBaseSlot14(C:Pointer);
 begin
@@ -1052,11 +1060,6 @@ end;
 
 { ADDRESS: MAIN 0x00181929 }
 procedure Proc24_1929;
-begin
-end;
-
-{ ADDRESS: MAIN 0x00181930 }
-procedure Proc24_1930;
 begin
 end;
 
