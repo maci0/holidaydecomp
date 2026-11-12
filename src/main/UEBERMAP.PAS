@@ -1138,9 +1138,9 @@ end;
 { ADDRESS: MAIN 0x0017257f }
 procedure Proc23_257F(A0, A1, A2: Integer; var Obj: TOver23);
 begin
-  Obj.F1C8 := A2;
+  Obj.F1C8 := A0;
   Obj.F1C6 := A1;
-  Obj.F1CA := A0;
+  Obj.F1CA := A2;
   Proc23_2785(Obj);
 end;
 

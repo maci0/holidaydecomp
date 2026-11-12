@@ -18770,12 +18770,12 @@ end;""",
             'procedure Proc23_257F(A0, A1, A2: Integer; var Obj: TOver23);',
             """procedure Proc23_257F(A0, A1, A2: Integer; var Obj: TOver23);
 begin
-  Obj.F1C8 := A2;
+  Obj.F1C8 := A0;
   Obj.F1C6 := A1;
-  Obj.F1CA := A0;
+  Obj.F1CA := A2;
   Proc23_2785(Obj);
 end;""",
-            'hand-written: native 23:0x257f (14 instr, 41 bytes, far retf 0xa = A0 at bp+a, A1 at bp+c, A2 at bp+e plus var TOver23 far ptr at bp+6): les di,[bp+6], store bp+e word to es:[di+1c8], bp+c to +1c6, bp+a to +1ca, call Proc23_2785(ptr); Delphi1 Integer is 16-bit so three 2-byte stores; offsets match current TOver23 (F1C6/8/A at 1c6/1c8/1ca). Shape 14/14 per byte_match probe257f_new; semantic candidate not EXACT (lcall operand and les-reload allowed). Callers 4079/4538 pass A0^ (POver23 deref) as var Obj, preserving the same far address; var-param push is les di,[bp+6]/push es/push di, the native value-pointer form',
+            'native 23:257f: complete41-byte horizontal range setter; first declared argument A0 at bp+e goes to1c8, A1 at bp+c to1c6, A2 at bp+a to1ca, then2785; all37 non-call bytes measured, var receiver with cleanup10; fixes the old minimum/position swap',
         ),
         (
             'procedure Proc23_25A8(Value: Integer; var Obj: TOver23);',

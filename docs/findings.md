@@ -1862,3 +1862,22 @@ writer. Full build and targeted regression pass (1.813s). Receipts:
 Raw linked equality and runtime file round trips remain unverified.
 Independent `byte_match.py` reports 160/160 agreeing instruction shapes,
 shape F1 1.00 and zero raw occurrences (`.scratch/34a0-byte-match.log`).
+
+## Horizontal range setter argument order, 2026-11-13
+
+**Corrected from complete native evidence:** existing `23:0x257f`,
+41 bytes, stored its first and third Pascal arguments in reverse fields.
+The first declared argument is at bp+0e and belongs in 1c8; the middle
+argument at bp+0c belongs in 1c6; the last at bp+0a belongs in 1ca.
+Corrected the assignments and the old evidence note, which mislabeled
+Pascal argument positions despite listing the native stores correctly.
+Existing callers already supply (minimum, maximum, current position), so
+their declarations and argument values are unchanged.
+
+The actual-body regression preserves all 37 non-call bytes and verifies
+the single native destination 2785. Full build and targeted regression
+pass (1.663s). Independent `byte_match.py` reports 14/14 agreeing shapes,
+shape F1 1.00 and zero raw occurrences. Receipts:
+`.scratch/257f-build.log`, `.scratch/257f-test.log`,
+`.scratch/257f-byte-match.log`. Raw linked equality and runtime scrolling
+remain unverified.
