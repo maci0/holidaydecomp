@@ -10266,8 +10266,10 @@ end;""",
             'procedure Proc14_01E8(A0, A1: Word);',
             """procedure Proc14_01E8;
 begin
+  MENU.Proc16_0EA8(Seg(PChar(GFX.PPtr6(@MAP.G6FB4)^)^),
+    Ofs(PChar(GFX.PPtr6(@MAP.G6FB4)^)^));
 end;""",
-            'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native operand identities and parameter cleanup; measured in docs/findings.md',
         ),
         (
             'procedure Proc14_01FC(A0, A1: Word);',

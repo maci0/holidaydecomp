@@ -122,7 +122,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:3C42` | 557 | No strict NE callee identity for call at 6:3C51 (`0x3c6a, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3EC4` | 94 | No strict NE callee identity for call at 6:3EE4 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:01E8` | 18 | NE proves callee 16:0EA8, but ANIM exposes two guessed Words and MAP exposes only Word G6FB4 followed by two padding bytes where native loads a far pointer. Canonical pointer/formal recovery reaches units outside this lane. |
 | `14:01FC` | 152 | No strict NE callee identity for call at 14:026E (`[di + 0x18]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:0820` | 192 | No strict NE callee identity for call at 14:0862 (`0x99e, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -843,3 +842,36 @@ occurrences. The scratch strict-byte assertion checks all bytes except native ca
 succeeds and reports differing files (`.scratch/1f3f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `548bbdb5e12d95f9805d95369b56b2a9f213838dd86176d8e1c2556c07df87d6`.
 This is a candidate body, not raw linked equality.
+
+## G05 finance shared-menu forwarder with residual (2026-11-12)
+
+**Candidate:** GELD `14:01E8`, native 18 bytes / eight instructions. Its
+callee `16:0EA8` was inspected (655 bytes, 226 instructions): the four
+bytes at BP+6 are a far object pointer and its cleanup is four bytes.
+The existing declaration belongs to MENU and spells the same four bytes
+as two Words. This lane retains that external declaration and passes the
+segment and offset of the existing pointer view at MAP.G6FB4/Pad1822.
+
+The complete actual-source probe is 22 bytes / nine instructions, F1 0.94,
+five-byte common prefix, zero exact occurrences
+(`.scratch/01e8-measure.txt`). The sole extra instruction is a second
+identical LES between PUSH ES and PUSH DI. The residual assertion verifies
+the duplicate bytes and both pushes, then removes only that four-byte load:
+all twelve remaining non-address bytes agree after excluding the direct
+call address and mapped data displacement
+(`.scratch/01e8-residual-check.txt`). This structured check is not byte
+equality. The pointer remains unchanged between the two reads; no call
+or store intervenes.
+
+**Rejecting control and next action:** A separate one-pointer callee probe
+reproduces the complete native 18-byte / eight-instruction shape at F1 1.00
+(`.scratch/01e8-pointer-measure.txt`). It verifies that the cross-unit
+prototype causes the extra load. A direct procedural cast expression is
+rejected by Delphi 1 with Error 122
+(`.scratch/01e8-cast-measure.txt`). When MENU's owner adopts the evidenced
+pointer prototype, change this caller to pass the pointer directly and
+remeasure it. No MENU source was changed here. The locked full build
+succeeds with differing files and all 20 selected tests pass. Generator
+SHA-256: `87d127f4d1f7b96b47f3748aa54ab3436f78d59bc31e0af48f3aeb9d5d4178af`.
+The current body is behaviorally correct under the native callee contract,
+with an explicit four-byte code-generation gap and no byte-match verdict.
