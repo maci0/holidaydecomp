@@ -1495,3 +1495,25 @@ raw occurrence. The native callback regression now also checks this retained
 published body, keeping its five indirect calls and Shift width unmasked.
 Whole build succeeds and differs; all 57 focused checks pass. Reconstructed
 constructor integration remains incomplete; no linked or stored EXACT claim.
+
+## 2026-11-13: compass mode indicator redraw 7:3256
+
+Native 7:0x3256 (211 bytes, same reference hash/profile) clears the four
+selected bytes +2B3/+3CB/+4E3/+5FB, maps mode 0/3/2/1 to buttons 0/1/2/3,
+redraws all four via near VMT slot +14, then refreshes the image. The mode
+uses canonical DataVal.Pred7c, the existing ShortInt absolute alias over
+PredPair; no storage is added. Rebrew data-list does not inventory that Pascal
+absolute alias, so its owning declaration and generator carve at 007C were
+checked directly. The shared iterated-data layout repair remains separate.
+A var record receiver, with 280-byte button stride and selected byte +10F,
+preserves the native single LES across the flag clears and first case arm.
+The first Pointer-alias draft added four LES instructions and was discarded.
+
+Constructor-selected VMTs 18FA/191A/193A/195A all resolve logical +14 to
+2:1572 (complete 96-byte callee read), with image and receiver and retf8.
+The isolated control measures 65/65 instructions, F1 1.00 and 211 bytes,
+no raw occurrence. `.scratch/check3256.py` checks all bytes outside the mode
+address and direct Refresh address, leaving the four indirect slots intact;
+Refresh's complete 19 bytes agree raw in that control. Whole build succeeds
+and differs; all 57 focused checks pass. This remains an isolated measurement
+until a genuine caller retains it; no linked or stored EXACT claim.

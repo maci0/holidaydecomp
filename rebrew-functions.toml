@@ -4760,13 +4760,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00073256"]
 size = 211
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_3256"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_3256"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:29:01+00:00"
 
 ["MAIN.0x00073329"]
 size = 326

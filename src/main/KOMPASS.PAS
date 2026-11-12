@@ -13,6 +13,18 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
+  TModeButton7 = packed record
+    Pad: array[0..$10E] of Byte;
+    Selected: Byte;
+    Tail: array[0..7] of Byte;
+  end;
+  PModeView7 = ^TModeView7;
+  TModeView7 = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: TImage;
+    Pad180: array[0..$23] of Byte;
+    Buttons: array[0..3] of TModeButton7;
+  end;
   PTextNode7 = ^TTextNode7;
   TTextNode7 = packed record
     Text: string[255];
@@ -210,7 +222,7 @@ procedure Proc7_2C04(A0, A1: Word);
 procedure Proc7_30B7(P: PBlk7);
 procedure Proc7_314F(var A0);
 procedure Proc7_3243(var A0);
-procedure Proc7_3256(A0, A1: Word);
+procedure Proc7_3256(var A0: TModeView7);
 procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);
 procedure Far348A(A0: Pointer);
 procedure Proc7_346F(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -864,8 +876,54 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073256 }
-procedure Proc7_3256;
+procedure Proc7_3256(var A0: TModeView7);
 begin
+  A0.Buttons[0].Selected := 0;
+  A0.Buttons[1].Selected := 0;
+  A0.Buttons[2].Selected := 0;
+  A0.Buttons[3].Selected := 0;
+  case DataVal.Pred7c of
+    0: A0.Buttons[0].Selected := 1;
+    3: A0.Buttons[1].Selected := 1;
+    2: A0.Buttons[2].Selected := 1;
+    1: A0.Buttons[3].Selected := 1;
+  end;
+  { Near VMT +14 redraws each button with the owning image. }
+  asm
+    les di, A0
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $1A4
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$14]
+    les di, A0
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $2BC
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$14]
+    les di, A0
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $3D4
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$14]
+    les di, A0
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $4EC
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$14]
+  end;
+  A0.Image.Refresh;
 end;
 
 procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);

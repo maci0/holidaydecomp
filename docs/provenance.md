@@ -320,3 +320,13 @@ Hide from Show, twelve-byte cursor rows from byte triples, and Read from
 Readln. Whole builds succeed and all 56 focused checks pass. The complete
 check still has the eight documented baseline failures; no linked verdict is
 claimed for these isolated measurements.
+
+## 2026-11-13 - recover compass and load-window mouse dispatch
+
+Recovered three published mouse callbacks (91, 166 and 209 bytes) and the
+211-byte compass mode redraw. Scratch expansion of iterated DGROUP ties the
+constructor VMT arguments to actual virtual callees; source uses the native
+near-DS VMT ABI without allocating replacement tables. Published callback
+regressions keep all indirect-call bytes unmasked. Whole builds succeed and
+all 57 focused checks pass; embedded-object constructor integration remains
+incomplete and no raw-link verdict is claimed.
