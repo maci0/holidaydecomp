@@ -12157,10 +12157,16 @@ end;""",
         ),
         (
             'procedure Proc16_02BC(A0, A1: Word);',
-            """procedure Proc16_02BC;
+            """procedure Proc16_02BC(A0, A1: Word);
+type
+  PByte16 = ^Byte;
+var
+  Menu: Pointer absolute G6FB4;
 begin
+  Proc16_0E92(@PByte16(Menu)^);
+  Proc16_1B24(@PByte16(Menu)^);
 end;""",
-            'shape only: 12 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 16:02bc: same pointer receiver from G6FB4 forwarded first to0e92 then1b24, unused four-byte formal retained; complete29-byte applied-source probe agrees outside two DS operands and two direct far calls; root displacement verified relative to G6FB4; explicit address-of-dereference retains native LES materialization; generated far contract checked',
         ),
         (
             'procedure Proc16_02D9(A0: Word);',

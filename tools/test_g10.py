@@ -28,7 +28,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1848, 0x1A52),
-                 16: (0x123, 0x14C, 0x1B2, 0xBE9, 0xE8B, 0x1B24)}
+                 16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24)}
         for segment, offsets in cases.items():
             unit = 'ABRECHNE' if segment == 1 else 'MENU'
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -218,6 +218,23 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_menu_close_forwards_same_receiver_in_native_order(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc16_02BC(A0, A1: Word);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-menu-close-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nprocedure Proc16_0E92(A0: Pointer);\n'
+                          'procedure Proc16_1B24(A0: Pointer);\nimplementation\n'
+                          'var G6FB4,G6FB6,Anchor: Word;\n'
+                          'procedure Proc16_0E92(A0: Pointer); begin end;\n'
+                          'procedure Proc16_1B24(A0: Pointer); begin end;\n' + body +
+                          '\nprocedure Run; begin Proc16_02BC(0,0); Anchor:=Ofs(G6FB4); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-menu-close-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x2BC, 29, (0x6FB4,), 0x6FB4, 16)
 
     def test_menu_release_preserves_sizes_fields_and_free_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')

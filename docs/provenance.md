@@ -168,3 +168,7 @@ Restored the generator's literal near markers on seven recovered ABRECHNE bodies
 ## 2026-11-12 - recover bounded coordinate search
 
 Recovered ABRECHNE 179F (169 bytes) and 1848 (418 bytes), and retained the behaviorally correct 1A52 pair forwarder with its measured 50-versus-47-byte compiler gap. Complete retained-probe comparisons cover signed bounds, descriptor strides, ring order and conditional output stores, with relative global checks and independent generated calling-convention checks. The 1848 probe retains the four near calls literally. No raw linked equality is claimed.
+
+## 2026-11-12 - recover menu cleanup and scalar gate
+
+Recovered MENU 014C (52 versus native 51, documented unused local-frame gap), 1B24 (279 bytes) and 02BC (29 bytes), and identified the intentional 0E8B no-op with seven literal probe bytes. Recovered ABRECHNE 062C (52 bytes) using an individually cross-checked initialized flag. Complete retained probes verify pointer fields, block sizes, call order and relative global operands. Stock TObject.Free is also checked literally. Whole builds pass; no raw linked equality or new byte verdict is claimed.

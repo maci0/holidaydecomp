@@ -567,3 +567,18 @@ word relative to G6FBA. All sizes, component offsets, unrolled order and
 far cleanup remain literal. Tests `-k menu_release -k generated_interfaces`
 pass; the locked full build succeeds with the expected NE mismatch.
 No raw placement claim or managed verdict was assigned.
+
+## 2026-11-12: menu close caller at 16:02BC
+
+**Candidate, complete 29 bytes.** Reload the receiver at $6FB4 for 0E92
+and then 1B24, preserving the unused four-byte formal. Both complete
+callees were inspected: 0E92 is a 17-byte pointer forwarder; 1B24 is the
+279-byte release body above. Explicit address-of-dereference in the caller
+retains native LES materialization without reading an extra byte. A direct
+pointer-value spelling pushes the two memory words instead and was dropped.
+
+The retained-source test agrees over all 29 bytes except two DS operands
+and two direct far calls; it checks the common receiver cell relative to
+a compiled G6FB4 anchor and independently checks generated far exposure.
+Tests `-k menu_close -k generated_interfaces` pass and the locked full
+build succeeds with the expected NE mismatch. No raw match or verdict.

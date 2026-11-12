@@ -176,8 +176,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001002bc }
-procedure Proc16_02BC;
+procedure Proc16_02BC(A0, A1: Word);
+type
+  PByte16 = ^Byte;
+var
+  Menu: Pointer absolute G6FB4;
 begin
+  Proc16_0E92(@PByte16(Menu)^);
+  Proc16_1B24(@PByte16(Menu)^);
 end;
 
 { ADDRESS: MAIN 0x001002d9 }
