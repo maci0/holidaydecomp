@@ -127,7 +127,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:2BDC` | 131 | Native writes an $F4-stride coordinate grid at DGROUP $5536/$5538 and $604C/$604E. MAP exposes a byte padding span rather than that complete grid; establish extent and ownership before a typed view. Native frame reserves $18 bytes with counters at bp-$E/bp-$C. |
 | `6:2C5F` | 140 | No strict NE callee identity for call at 6:2C65 (`0x2c77, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2CEB` | 149 | No strict NE callee identity for call at 6:2CF9 (`0x2d0c, 0x19c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:2D80` | 200 | No strict NE callee identity for call at 6:2D86 (`0x2d98, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:307A` | 1643 | No strict NE callee identity for call at 6:3089 (`0x309c, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:390E` | 36 | No strict NE callee identity for call at 6:3919 (`0x392e, 0x5dbe`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -577,4 +576,16 @@ instruction shapes, F1 1.00, 5/65 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks every byte except the native call operand bytes; no constants, fields, frame slots or cleanup bytes are excluded. Receipt: `.scratch/2e48-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2e48-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `aa410c046da66000583de3e0d293e05de0d90664bfb829ce560261f133f068f8`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore setup buffer allocations (2026-11-12)
+
+**Candidate:** GFX `6:2D80`, complete 200-byte / 56-instruction
+body. Thirteen inspected GetMem calls retain their native allocation sizes and order. Existing MAP storage owns every pointer cell; the source uses views over those cells and creates no duplicate allocation globals.
+`uv run --frozen python tools/byte_match.py --target 6:0x2d80
+--source .scratch/g05-2d80.pas --tag g05-2d80-view` measures 56/56
+instruction shapes, F1 1.00, 7/200 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2d80-measure-view.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2d80-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `9a88b369412bb5d5fe256175aa319acb0f1be3f989191cba3e5671207272bb9f`.
 This is a candidate body, not raw linked equality.

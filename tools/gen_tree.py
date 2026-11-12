@@ -5177,6 +5177,19 @@ end;""",
             'procedure Proc6_2D80;',
             """procedure Proc6_2D80;
 begin
+  GetMem(PPtr6(@MAP.Pad54F6)^, $3F18);
+  GetMem(MAP.Sel10Board, $7F0);
+  GetMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
+  GetMem(MAP.Tbl54E6, $17C);
+  GetMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
+  GetMem(PPtr6(@MAP.Pad54EA)^, $21C);
+  GetMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
+  GetMem(MAP.G736E, $7F0);
+  GetMem(MAP.G7372, $9EC);
+  GetMem(MAP.G734A, $1F00);
+  GetMem(MAP.G7366, $7F00);
+  GetMem(MAP.G736A, $7F00);
+  GetMem(MAP.G7362, $800);
 end;""",
             'shape only: 56 instructions, 13 call(s), absolute address means it is not expressible, near',
         ),
