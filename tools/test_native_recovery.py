@@ -13,6 +13,33 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_credit_mouse_dispatch_preserves_native_slots(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        for method, offset in (('BildMouseDown', 0x3EC4),):
+            with self.subTest(method=method):
+                matches = [(section, address) for section in rebuilt.segments
+                           for name, address in decompile.published_methods(section, 'TCreditform')
+                           if name == method]
+                self.assertEqual(len(matches), 1)
+                section, start = matches[0]
+                reference = native.segments[6].at(offset, 94)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                direct = [ins for ins in instructions if ins.mnemonic == 'lcall'
+                          and ins.bytes[0] == 0x9A]
+                self.assertEqual(len(direct), 1)
+                excluded = {byte for ins in direct
+                            for byte in range(ins.address + 1, ins.address + 5)}
+                actual = section.at(start, len(reference))
+                self.assertEqual([(i, b) for i, b in enumerate(reference) if i not in excluded],
+                                 [(i, b) for i, b in enumerate(actual) if i not in excluded])
+                records = {row[3]: row for row in decompile.relocation_records(rebuilt)
+                           if row[0] == section.index}
+                call = records[start + direct[0].address + 1]
+                self.assertEqual(call[1:3], (3, 0))
+                self.assertEqual(rebuilt.segments[call[4] - 1].at(call[5], 19),
+                                 native.segments[29].at(0x22C6, 19))
+
     def test_grouped_formatter_matches_bound_string_protocol(self) -> None:
         import decompile
         from rebrew.metadata.functions import load_metadata

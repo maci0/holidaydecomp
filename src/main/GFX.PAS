@@ -211,7 +211,6 @@ procedure Far764(A0: Pointer; A1: LongInt);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
 procedure Proc6_0263(Dest: PChar; Limit: LongInt; var Obj: TCell6);
 procedure Far22C6(var A0);
-procedure Proc6_03EC4(A0, A1, A2, A3, A4, A5: Word; P: POut6A);
 procedure Proc6_03F22(A0, A1, A2, A3, A4, A5: Word; P: POut6B);
 procedure Far15E7B(var A0, A1; A2: Word);
 procedure Far16E9(A0: string; A1: Char);
@@ -294,7 +293,6 @@ procedure Proc6_3974;
 procedure Proc6_3C0F(A0, A1: Word);
 procedure Proc6_3C42(A0, A1: Word);
 procedure Proc6_3E6F(A0, A1: Word);
-procedure Proc6_3EC4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc6_3F22(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure SetTwo6(A: Pointer; var P: TFlag6);
 procedure SetTwo6B(A: Pointer; var P: TFlag6);
@@ -317,7 +315,7 @@ type
 implementation
 
 uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, KOMPASS, HIGHSCOR, HAUS,
-  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal;
+  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTION;
 
 { ADDRESS: MAIN 0x00060af2 }
 function Proc6_0AF2(var Buf: PChar; Ch: Char): Byte;
@@ -581,13 +579,6 @@ end;
 
 procedure Far22C6(var A0);
 begin
-end;
-
-procedure Proc6_03EC4(A0, A1, A2, A3, A4, A5: Word; P: POut6A);
-begin
-  if P^.Sub2.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub2) or
-     P^.Sub1.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub1) then
-    Far22C6(P^.F17C^);
 end;
 
 procedure Proc6_03F22(A0, A1, A2, A3, A4, A5: Word; P: POut6B);
@@ -1628,10 +1619,6 @@ procedure Proc6_3E6F;
 begin
 end;
 
-procedure Proc6_3EC4;
-begin
-end;
-
 procedure Proc6_3F22;
 begin
 end;
@@ -1649,6 +1636,9 @@ end;
 { ADDRESS: MAIN 0x00063ec4 }
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if OPTION.PDispatch(@POut6A(Self)^.Sub2)^.Slot6(X, Y, POut6A(Self)^.F17C) or
+     OPTION.PDispatch(@POut6A(Self)^.Sub1)^.Slot6(X, Y, POut6A(Self)^.F17C) then
+    Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00063f22 }

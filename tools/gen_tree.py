@@ -495,7 +495,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     4: "var\n  SaveFile4: file;\n  SaveB4: Byte;\n  SaveState4: TState4;\n  SaveObj4: TObj4;\n  R0B38, R12C0: LongInt;\nbegin\n  Proc4_2909(SaveFile4, SaveState4);\n  Proc4_2B1D(SaveFile4, SaveState4);\n  Proc4_0B0F(0, 0, 0, SaveState4);\n  Proc4_1297(0, 0, 0, SaveState4);\n  Proc4_28BF(SaveObj4, SaveB4, SaveB4);\n  Proc4_04B0(nil);\n  Proc4_051D(nil, nil);\n  Proc4_052E(nil, nil);\n  Proc4_0566(nil, nil);\n  Proc4_067C(nil);\n  Proc4_1946(0, 0, 0, 0);\n  Proc4_0549(0, 0, 0, 0);\n  Proc4_0558(0, 0, 0, 0);\n  Proc4_3F47(0, 0);\n  Proc4_3F4E(0, 0);\n  R0B38 := Proc4_0B38(SaveState4);\n  R12C0 := Proc4_12C0(SaveState4);\n  Proc4_0FA2(0, 0, [], 0, 0, SaveState4);\n  Proc4_172A(0, 0, [], 0, 0, SaveState4);\n  Proc4_3214(0, 0, 0, 0, 0, 0, SaveState4);\n  Proc4_0456(SaveState4);\n  Proc4_24A0;\n  Proc4_24B7;\n",
     5: "begin\n  Proc5_3D25;\n  Proc5_3D2F;\n  Proc5_3D39;\n  Proc5_3D43;\n  Proc5_3D4D;\n  Proc5_3D57;\n  Proc5_3D61;\n  Proc5_3D6B;\n  Proc5_3D75;\n  Proc5_3D7F;\n  Proc5_3D89;\n  Proc5_3E3A(0, 0);\n  Proc5_3E41(0, 0);\n",
     2: "\nvar\n  ProbeBoard: TBoard2;\n  ProbeFee: LongInt;\n  ProbePrice: LongInt;\n  ProbeWalk: Word;\nbegin\n  Proc2_23D6(@ProbeBoard);\n\n  ProbeFee := Proc2_1E05(500);\n\n  ProbePrice := Proc2_1D62(100);\n\n  ProbePrice := Proc2_1C86(1);\n\n  ProbeWalk := Proc2_20E0(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if Proc2_1EFA(1, 2, 3) then;\n\n  ProbeWalk := Proc2_1F8F(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if ProbeWalk = $FFFF then Proc2_1838(nil, ProbeBoard);\n",
-    6: "var\n  Three6: TThree6;\n  CallerFlag6: TFlag6;\n  AppendBuf: PChar;\n  Coord6: TCoord6;\n  Cur6: TCur6;\n  Obj6: TCell6;\n  Ptr108: Pointer;\n  Text108: String;\nbegin\n\n  AppendBuf := nil;\n  if Proc6_0AF2(AppendBuf, 'A') = $FF then AppendBuf := nil;\n  if Proc6_0F53(0, 1) = 0 then AppendBuf := nil;\n  if Proc6_0F19(0, 1) = 0 then AppendBuf := nil;\n  if Proc6_1517(0, 0, 0, 0, 0, 0) then AppendBuf := AppendBuf;\n  if Proc6_0EE7(1) = 0 then AppendBuf := nil;\n  if Proc6_1F93(0, 0) then AppendBuf := AppendBuf;\n  if Proc6_0FB2(0, 1) = 0 then AppendBuf := nil;\n  if Proc6_0CAF(@Three6, 1, 2, 3) = $FF then AppendBuf := AppendBuf;\n  if Proc6_1E62(0, 0) > 0 then AppendBuf := nil;\n  if Proc6_0382(nil) = 0 then AppendBuf := nil;\n  if Proc6_0397(nil) = 0 then AppendBuf := nil;\n  if Proc6_03AC(nil) = 0 then AppendBuf := nil;\n  if Proc6_0C01(nil) = 0 then AppendBuf := nil;\n  Proc6_0C18(nil);\n  if Proc6_16A2(0, 0, 0) <> 0 then AppendBuf := AppendBuf;\n  if Proc6_180D(0, 0) = 0 then AppendBuf := nil;\n  if Proc6_0B3D(nil, 1) = 0 then AppendBuf := nil;\n  if Proc6_0DCB(nil) = 0 then AppendBuf := nil;\n  Proc6_0E15(nil);\n  Proc6_154C(0, 0, Coord6);\n  Proc6_00EB(Cur6);\n  if Proc6_1706(0, 0, 0, 0) = 0 then AppendBuf := nil;\n  Proc6_0263(nil, 0, Obj6);\n  Proc6_03EC4(0, 0, 0, 0, 0, 0, nil);\n  Proc6_03F22(0, 0, 0, 0, 0, 0, nil);\n  Text108 := Proc6_0108B('x');\n  Text108 := Proc6_0FDD('y');\n  Proc6_0148(Ptr108, Obj6);\n  Proc6_3F80(nil, nil, nil);\n  Proc6_38A3;\n  Proc6_38DA;\n  if Proc6_1FDB(1, 1) = 0 then AppendBuf := nil;\n  if Proc6_208D(1, 1) = 0 then AppendBuf := nil;\n  Proc6_1DC6(0, 0, 0, 0);\n  Proc6_1D10(0, 0, 0, 0);\n  if Proc6_04E3(1, 1, 1, 0, L64F2) = 0 then AppendBuf := nil;\n",
+    6: "var\n  Three6: TThree6;\n  CallerFlag6: TFlag6;\n  AppendBuf: PChar;\n  Coord6: TCoord6;\n  Cur6: TCur6;\n  Obj6: TCell6;\n  Ptr108: Pointer;\n  Text108: String;\nbegin\n\n  AppendBuf := nil;\n  if Proc6_0AF2(AppendBuf, 'A') = $FF then AppendBuf := nil;\n  if Proc6_0F53(0, 1) = 0 then AppendBuf := nil;\n  if Proc6_0F19(0, 1) = 0 then AppendBuf := nil;\n  if Proc6_1517(0, 0, 0, 0, 0, 0) then AppendBuf := AppendBuf;\n  if Proc6_0EE7(1) = 0 then AppendBuf := nil;\n  if Proc6_1F93(0, 0) then AppendBuf := AppendBuf;\n  if Proc6_0FB2(0, 1) = 0 then AppendBuf := nil;\n  if Proc6_0CAF(@Three6, 1, 2, 3) = $FF then AppendBuf := AppendBuf;\n  if Proc6_1E62(0, 0) > 0 then AppendBuf := nil;\n  if Proc6_0382(nil) = 0 then AppendBuf := nil;\n  if Proc6_0397(nil) = 0 then AppendBuf := nil;\n  if Proc6_03AC(nil) = 0 then AppendBuf := nil;\n  if Proc6_0C01(nil) = 0 then AppendBuf := nil;\n  Proc6_0C18(nil);\n  if Proc6_16A2(0, 0, 0) <> 0 then AppendBuf := AppendBuf;\n  if Proc6_180D(0, 0) = 0 then AppendBuf := nil;\n  if Proc6_0B3D(nil, 1) = 0 then AppendBuf := nil;\n  if Proc6_0DCB(nil) = 0 then AppendBuf := nil;\n  Proc6_0E15(nil);\n  Proc6_154C(0, 0, Coord6);\n  Proc6_00EB(Cur6);\n  if Proc6_1706(0, 0, 0, 0) = 0 then AppendBuf := nil;\n  Proc6_0263(nil, 0, Obj6);\n\n  Proc6_03F22(0, 0, 0, 0, 0, 0, nil);\n  Text108 := Proc6_0108B('x');\n  Text108 := Proc6_0FDD('y');\n  Proc6_0148(Ptr108, Obj6);\n  Proc6_3F80(nil, nil, nil);\n  Proc6_38A3;\n  Proc6_38DA;\n  if Proc6_1FDB(1, 1) = 0 then AppendBuf := nil;\n  if Proc6_208D(1, 1) = 0 then AppendBuf := nil;\n  Proc6_1DC6(0, 0, 0, 0);\n  Proc6_1D10(0, 0, 0, 0);\n  if Proc6_04E3(1, 1, 1, 0, L64F2) = 0 then AppendBuf := nil;\n",
     9: "var\n  Buf9: TFar9;\n  LookupTable: PChar;\n  LookupAt: PChar;\n  Bucket9: PArr9;\nbegin\n  Buf9.Len := 0;\n  if FieldAddr9(@Buf9) = nil then Buf9.Len := 1;\n\n  LookupTable := nil;\n  LookupAt := nil;\n  if Proc9_39C2('A', LookupTable) <> 0 then Buf9.Len := 1;\n\n  Proc9_3A30(@Bucket9, LookupAt);\n  LookupAt := Proc9_3942(LookupAt, 1);\n",
     10: "var\n  SplitAt: PChar;\n  SplitCursor: PPChar10;\nbegin\n  if Hit10(1, 2, 3, 4, 5, 6) then Hit10(0, 0, 0, 0, 0, 0);\n  CallE68Const;\n  SplitAt := nil;\n  SplitCursor := @SplitAt;\n  if Proc10_341C(SplitCursor) = nil then SplitAt := nil;\n  if Proc10_21B7(1, 0, 0, 0, 0, 0) then SplitAt := SplitAt;\n  Proc10_0997(@Map0, 0);\n",
     14: "var\n  Cells14L: TFar14L;\n  Cells14: TFar14;\n  Rec14: TFar14;\n  Item14: TFour14;\n  RecPick14: TRec14;\n  PtrPick14: PRec14;\n  Res14: LongInt;\n  ResW14: Word;\n  ResW14b: Word;\n  Obj14: TObj14;\n  ObjRes14: Pointer;\n  Str14: String;\n  Box14: TRec0DEA;\n  Box300: TRec300;\n  Ptr300: Pointer;\n  Box38: TRec38D2;\n  Box3Ba: TRec3B27;\n  Box3Bb: TRec3B27;\n  Box3Fa: TRec3B27;\n  Box3Fb: TRec3B27;\n  Box1345: TRec1345;\n  ResL1345: LongInt;\n  Box14B4: TRec14B4;\n  Box1452: TAcc1452;\n  Box2AB8: TRec2AB8;\nbegin\n  Item14 := ItemAt14(@Rec14, 0);\n  Proc14_2653(@Cells14);\n  Proc14_1419(0, 0, @Cells14L);\n  Proc14_0AD5(0, 0, 0, 0);\n  PtrPick14 := Proc14_0B76(0, @RecPick14);\n  Res14 := Proc14_13F1(0, @Cells14L);\n  ResW14 := Proc14_0C8B(0, Box14);\n  ResW14 := Proc14_0294(0, 0, 0, Box14);\n  ResW14b := Proc14_0CBD(0, Box14);\n  Obj14.kind := 0;\n  ObjRes14 := Obj14.Pick(0);\n  Proc14_269D(@Cells14);\n  Proc14_2630(Cells14L);\n  Proc14_151B(0, 2, 0, 1, 0, Cells14);\n  Proc14_0DEA(0, 10, Str14, Box14);\n  Proc14_0300(Ptr300, 0, 0, Ptr300, Box300);\n  Proc14_38D2(Box38);\n  Proc14_3B27(Box3Ba, Box3Bb);\n  Proc14_3BF8(Box3Fa, Box3Fb);\n  ResL1345 := Proc14_1345(0, Box1345);\n  Proc14_1100(0, Box14);\n  Proc14_14B4(0, 0, 0, Box14B4);\n  Proc14_1452(@Box1452);\n  Proc14_1EEB(Box300);\n  Proc14_2B11(0, Box300);\n  Proc14_2AB8(Box2AB8);\n",
@@ -4206,16 +4206,8 @@ begin
 end;""",
             'hand-written: far stub for the original lcall target 0x22C6, the repaint-path helper, called by both dispatch twins in their guarded tail with the deref form Far22C6(P^.F17C^), which against an untyped var formal pushes the stored pointer value exactly like the TKOMPASS row that declares the same stub. Each site carries its own chain-link segment word (0x3f7a for 03ec4, 0xFFFF for 03f22), so the lcall operands of this GFX row will not equal the originals until layout converges. Local declaration, legally hiding TKOMPASSs imported one. Body empty, bytes not claimed.',
         ),
-        (
-            'procedure Proc6_03EC4(A0, A1, A2, A3, A4, A5: Word; P: POut6A);',
-            """procedure Proc6_03EC4(A0, A1, A2, A3, A4, A5: Word; P: POut6A);
-begin
-  if P^.Sub2.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub2) or
-     P^.Sub1.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub1) then
-    Far22C6(P^.F17C^);
-end;""",
-            'hand-written: PARTIAL, not recovered - the guarded dispatch twin (94 bytes, 33 instructions, push bp frame with no locals, retf 0x10 = six Words from bp+0x14 down to bp+0xa where only A4 at bp+0xc and A5 at bp+0xa are read, record pointer at bp+6; probe .scratch/seg6-ec4-probe.pas: F1 0.83, 37 candidate instructions against 33, byte-exact prefix 22 of 94 through the F17C field pushes). Flow: short-circuit or of two dispatches, receiver Sub2 at +0x2a2 first then Sub1 at +0x18c, each loading the dispatch-table pointer at receiver+9 and calling table slot 0x1c twice, then the Far22C6(P^.F17C^) tail through the +0x17c far-pointer field (les di [bp+6], les di es:[di+$17c], push, push). KNOWN DIVERGENCE, the dispatch form: the original loads the near two-byte pointer at +9 with mov di, word and calls DS:[di+0x1c], while this body loads a four-byte field with les and calls es:[di+0x1c], plus the two les di,[bp+6] reloads the far field forces where the original keeps di alive across the pushes; the four extra instructions are exactly those two arms. Root cause is the declaration of the near pointer: the P-minus switch around PDisp1C = ^TDisp1C was tried inside the type section and before it, and both builds left the field four bytes (measured by the sub2 offset: +0x2a4 with the near-sized Rest, +0x2a2 only with the far one), so this is the same wall as docs/codegen-patterns.md 24:0x00BA, which has not been reproduced past twelve bytes. Callability: DEAD in the original per the decode-support census in .scratch/decode-6-03ec4-invocation.md - one stored copy at 6:0x3BAC in segment 6 own name-plus-pointer block (Creditform, then 0x3EC4, then BildMouseDown), zero DGROUP copies, zero relocation addends, no instruction reads it or writes it, and no dispatcher table carries its offset, so the region number never comes for this row and nobody waits on an unlock. The init-section call below exists only to keep the row from linker-dropping. Classified partial, not recovered.',
-        ),
+
+
         (
             'procedure Proc6_03F22(A0, A1, A2, A3, A4, A5: Word; P: POut6B);',
             """procedure Proc6_03F22(A0, A1, A2, A3, A4, A5: Word; P: POut6B);
@@ -5440,13 +5432,8 @@ begin
 end;""",
             'shape only: 32 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
-        (
-            'procedure Proc6_3EC4(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc6_3EC4;
-begin
-end;""",
-            'shape only: 33 instructions, 3 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
+
+
         (
             'procedure Proc6_3F22(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
             """procedure Proc6_3F22;
@@ -20131,6 +20118,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("THintergrund", "FormClose"): "\n".join(
         f"  ShutdownObjects[{index}].Free;" for index in range(_SHUTDOWN_OBJECT_COUNT)
     ) + "\n  Action := caFree;",
+    ("TCreditform", "BildMouseDown"): '  if OPTION.PDispatch(@POut6A(Self)^.Sub2)^.Slot6(X, Y, POut6A(Self)^.F17C) or\n     OPTION.PDispatch(@POut6A(Self)^.Sub1)^.Slot6(X, Y, POut6A(Self)^.F17C) then\n    Bild.Refresh;',
     ("TCreditform", "FormClose"): "  Action := caFree;",
     ("TLadenForm", "FormClose"): "  Action := caFree;",
     ("TPauseform", "PausebildClick"): "  Proc8_3BAC(Self);",
@@ -21044,6 +21032,8 @@ def main() -> int:
         # (round 665 rule, lead-approved for this body).
         if index == 6 and "DataVal" not in sibling:
             sibling.append("DataVal")
+        if index == 6 and "OPTION" not in sibling:
+            sibling.append("OPTION")
         # Round 713: MAP's six file-backed stand-ins (G008E/G0090/G008A/
         # G0092/G1202/G1226) move to DataVal's interface as absolute aliases,
         # so MAP's bodies need the name (round 627 rule: state the edge).

@@ -655,3 +655,24 @@ occurrences. The scratch strict-byte assertion checks all bytes except native ca
 succeeds and reports differing files (`.scratch/13da-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `d8f603c993e1af1a80bbb7be4153fc56c42a1555b3b8e12b73eb1ea4676efd3b`.
 This is a candidate body, not raw linked equality.
+
+## G05 credit mouse-down dispatch (2026-11-12)
+
+GFX `6:3EC4` is the published `TCreditform.BildMouseDown` method, not
+a dead free procedure. The old unbound aliases and their incorrect far-VMT
+implementation are removed. The method reuses `OPTION.PDispatch`: nine
+instance bytes followed by a near VMT pointer, with Slot6 at VMT+1C. It
+tries the embedded receiver at +2A2 before +18C, short circuits their Boolean
+results, and refreshes the image at +17C when either succeeds.
+
+The isolated complete 94-byte / 33-instruction probe measures F1 1.00,
+86-byte common prefix, zero exact occurrences, and 90/94 strict bytes; only
+the direct Refresh address is excluded, never either indirect slot operand.
+Receipt: `.scratch/credit-down-measure.txt`. The published method in the
+whole-program build passes the same 90-byte assertion and its actual NE
+callee resolves to a 19-byte body identical to native `29:22C6` (Refresh).
+The regression fails against the preceding empty method and passes now
+(`.scratch/credit-before.txt`, `.scratch/credit-down-tests.txt`; 20 tests).
+Locked regeneration/build/compare succeeds, with differing files. Generator
+SHA-256: `2fdf1f508b6e4741e497a83c8db790e7591d9710770974e87bab5f945c75d9a3`.
+This is relocation-aware candidate agreement, not raw linked equality.
