@@ -130,3 +130,7 @@ Pinned `rebrew==6.31.0` in `pyproject.toml` (requirement and wheel URL), relocke
 ## 2026-11-12 - bump rebrew 6.31.0 to 6.32.1
 
 Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocked with uv 0.13.6 (`uv lock`: only rebrew changed), updated the README version line. Latest release per `gh release list -R maci0/rebrew` (v6.32.1, 2026-11-11). After a fresh `./build.sh` and `tools/gen_status.py --measure`: overlap 198,465 of 672,992 bytes, same-offset 9,125, rebuild 321,536, identical to 6.31.0. Suite: 130 tests, 1 failure (`test_build_menu_keyboard_binds_its_native_receiver_helper`), same as under 6.31.0.
+
+## 2026-11-12 — DATEN flag initializer
+
+Recovered `2:2FA9` through the generator, retaining the native signed-byte loop and flag index 22. Isolated Delphi probe: 13/13 instructions, F1 1.00, 21/37 prefix; complete non-address bytes and the +22 displacement relationship checked. Whole build succeeds but the procedure is unlinked. Native suite has seven failures reproduced with the unchanged baseline; status freshness is also expected to fail while coordinator-owned status stays untouched. See [findings](findings.md#daten-flag-initializer-2026-11-12).

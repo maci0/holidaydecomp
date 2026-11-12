@@ -49,3 +49,11 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## DATEN flag initializer (2026-11-12)
+
+**Candidate:** `MAIN.0x00022FA9`, complete extent 37 bytes, clears `MAP.Pad651A[0..23]` then writes one at index 22 (native `6530`). `ShortInt` preserves the native sign extension and two-byte frame. Reference SHA-256: `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`. Source: `tools/gen_tree.py`, `DATEN.Proc2_2FA9`.
+
+`uv run --frozen python tools/byte_match.py --target 2:0x2fa9 --source .scratch/G01INIT.PAS --tag g01init` gives 13/13 instructions, shape F1 1.00, prefix 21/37 under Delphi 1 `-$S-` with Forms. Complete probe bytes agree outside global displacements at body bytes 21–22 and 32–33; their difference is independently checked as 22. No calls or library operands occur. Whole `./build.sh` succeeds; no emitted initializer is found because no reconstructed caller reaches it. No byte verdict is claimed. Next action: recover a native caller and verify its linked storage operands.
+
+**Tool limitation:** `kuna disassemble original/holiday.exe 0x1e9b --addr --count 4` rejects this NE image as an unrecognized object format (Unknown MS-DOS file). Project `show_body.py`/Rebrew NE decoding remains usable.

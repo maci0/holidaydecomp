@@ -672,7 +672,11 @@ end;
 
 { ADDRESS: MAIN 0x00022fa9 }
 procedure Proc2_2FA9;
+var
+  I: ShortInt;
 begin
+  for I := 0 to $17 do MAP.Pad651A[I] := 0;
+  MAP.Pad651A[$16] := 1;
 end;
 
 { ADDRESS: MAIN 0x00022fce }

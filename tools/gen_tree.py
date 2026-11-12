@@ -2092,9 +2092,13 @@ end;""",
         (
             'procedure Proc2_2FA9;',
             """procedure Proc2_2FA9;
+var
+  I: ShortInt;
 begin
+  for I := 0 to $17 do MAP.Pad651A[I] := 0;
+  MAP.Pad651A[$16] := 1;
 end;""",
-            'shape only: 13 instructions, 0 call(s), indexed absolute means it is not expressible',
+            'native 2:2fa9 clears Pad651A[0..23] then sets index 22; ShortInt loop; probe g01init: 37 bytes, 13/13 instructions, F1 1.00, prefix 21/37; unlinked in whole build, no raw byte verdict',
         ),
         (
             'procedure Proc2_2FCE(A0, A1: Word);',
