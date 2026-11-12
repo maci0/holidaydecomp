@@ -1104,3 +1104,25 @@ branch is excluded. Generated far exposure is checked independently.
 Loader and ABI tests pass in both retained contexts; locked full build
 succeeds with the expected NE mismatch. No raw linked equality, data
 verdict or managed function verdict was assigned.
+
+## 2026-11-13: menu adjustment at 16:0235
+
+Candidate 165 bytes versus native 135. Resolve DATEN 1D62 as a
+LongInt-to-LongInt transform and 1AE2 as (LongInt, Byte):LongInt from
+their complete native bodies. The latter's existing public declaration
+is a three-Word procedure, so a local procedural view of that same entry
+preserves the six-byte argument ABI and native result. It adds no callee
+or storage definition. Modes zero/one rewrite field $12; other modes
+rewrite $16 with the entry's kind byte. Signed index/limit gating and
+subsequent 02D9 dispatch remain intact.
+
+The 30-byte gap consists of ten bytes for the callback initialization,
+indirect call and larger frame, seventeen for explicit pointer capture
+and reloads, and three for widening the outer conditional. Native used
+receiver slots BP-4/-2 remain literal. The complete native-derived
+165-byte expectation checks all branch destinations, eight DS operands
+covering all four global cells, two direct far calls and the callback's
+actual NE fixup/provider. The existing-entry fixture pops six bytes.
+Both probe contexts and generated-interface checks pass. Whole-program
+build succeeds; NE comparison still differs. No raw byte match or managed
+verdict is claimed.

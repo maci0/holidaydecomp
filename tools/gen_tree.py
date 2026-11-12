@@ -12506,10 +12506,46 @@ end;""",
         ),
         (
             'procedure Proc16_0235(A0, A1: Word);',
-            """procedure Proc16_0235;
+            """procedure Proc16_0235(A0, A1: Word);
+type
+  TEntry16 = packed record
+    K0: Byte;
+    Pad1: array[$1..$11]of Byte;
+    F12, F16: LongInt;
+  end;
+  PEntry16 = ^TEntry16;
+  TEntries16 = array[0..0]of PEntry16;
+  PEntries16 = ^TEntries16;
+  TAdjust16 = function(N:LongInt;K:Byte):LongInt;
+  TBridge16 = packed record
+    case Boolean of
+      False: (Address:Pointer);
+      True: (Read:TAdjust16);
+  end;
+var
+  Saved: PEntry16;
+  Bridge: TBridge16;
+  Index: Integer absolute G6FBE;
+  Limit: Integer absolute G6FC4;
+  Entries: PEntries16 absolute G6FC0;
 begin
+  Bridge.Address := @Proc2_1AE2;
+  if Index <= Limit then
+  begin
+    case G6FB8 of
+      0,1:
+        begin
+          Saved := Entries^[Index];
+          Saved^.F12 := Proc2_1D62(Saved^.F12);
+        end;
+    else
+      Saved := Entries^[Index];
+      Saved^.F16 := Bridge.Read(Saved^.F16, Saved^.K0);
+    end;
+    Proc16_02D9(G6FB8);
+  end;
 end;""",
-            'shape only: 42 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 16:0235: signed selected-index gate; modes0/1 adjust LongInt field12 via DATEN1d62, others field16 with Byte kind via DATEN1ae2; existing-entry typed return view preserves native six-byte argument ABI; candidate165/native135, delta30 is callback frame/init/indirect call10, explicit receiver capture/reloads17 and outer branch widening3; full native-derived probe and all four DS cells checked',
         ),
         (
             'procedure Proc16_02BC(A0, A1: Word);',

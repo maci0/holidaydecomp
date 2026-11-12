@@ -31,7 +31,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x55EE, 0x57DC, 0x582F),
                  10: (0x264D,),
-                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
+                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -48,6 +48,80 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_menu_adjustment_preserves_native_slots_and_return_contract(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc16_0235(A0, A1: Word);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-menu-adjustment-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nprocedure Proc16_02D9(A0:Word);\nprocedure Proc2_1AE2(A0,A1,A2:Word);\n'
+                          'function Proc2_1D62(N:LongInt):LongInt;\nimplementation\n'
+                          'var G6FB8:Word;Gap6FBA:array[0..3]of Byte;'
+                          'G6FBE,G6FC0,Gap6FC2,G6FC4,Anchor:Word;\n'
+                          'procedure Proc16_02D9(A0:Word);begin end;\n'
+                          'procedure Proc2_1AE2(A0,A1,A2:Word);begin end;\n'
+                          'function Proc2_1D62(N:LongInt):LongInt;begin Proc2_1D62:=N;end;\n' + body +
+                          '\nprocedure Run;begin Proc16_0235(0,0);Anchor:=Ofs(G6FB8);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-menu-adjustment-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        checked = 0
+        for probe in probes:
+            built = decompile.Image(probe)
+            for segment in built.segments:
+                for function in decompile.discover(segment):
+                    if function.size != 165:
+                        continue
+                    entry = function.offset
+                    record = next(r for r in decompile.relocation_records(built)
+                                  if r[0] == segment.index and r[3] == entry + 8)
+                    self.assertEqual(record[1:3], (2,0))
+                    target = int.from_bytes(segment.data[entry+5:entry+7], 'little')
+                    selector = int.from_bytes(segment.data[entry+8:entry+10], 'little')
+                    self.assertEqual(target, record[5])
+                    self.assertEqual(built.segments[record[4]-1].data[target:target+7],
+                                     bytes.fromhex('5589e5c9ca0600'))
+                    raw = native.segments[16].data[0x235:0x2BC]
+                    instructions = list(decompile.engine().disasm(raw, 0))
+                    blocks, positions = {}, {}
+                    position = 0
+                    for ins in instructions:
+                        if ins.address == 0:
+                            block = (bytes.fromhex('c8080000b8') + target.to_bytes(2,'little') + b'\xba' +
+                                     selector.to_bytes(2,'little') + bytes.fromhex('8946f88956fa'))
+                        elif ins.address == 0xB:
+                            block = bytes.fromhex('7e03e90000')
+                        elif ins.address in (0x26,0x55):
+                            block = bytes.fromhex('268b05268b55028946fc8956fe')
+                        elif ins.address in (0x29,0x2C,0x58,0x5B):
+                            block = b''
+                        elif ins.address == 0x6A:
+                            block = bytes.fromhex('ff5ef8')
+                        else:
+                            block = (bytes.fromhex('c47efc') if ins.address in (0x2F,0x5E,0x66) else b'') + ins.bytes
+                        positions[ins.address] = position
+                        blocks[ins.address] = bytearray(block)
+                        position += len(block)
+                    self.assertEqual(position, 165)
+                    for ins in instructions:
+                        if ins.mnemonic.startswith('j'):
+                            destination = positions[ins.operands[0].imm]
+                            if ins.address == 0xB:
+                                blocks[ins.address][3:5] = (destination-positions[ins.address]-5).to_bytes(2,'little',signed=True)
+                            else:
+                                delta = destination - positions[ins.address] - len(blocks[ins.address])
+                                blocks[ins.address][ins.imm_offset:ins.imm_offset+ins.imm_size] = delta.to_bytes(ins.imm_size,'little',signed=True)
+                    expected = b''.join(blocks[ins.address] for ins in instructions)
+                    adapted = copy(native)
+                    adapted.segments = list(native.segments)
+                    adapted.segments[16] = copy(native.segments[16])
+                    adapted.segments[16].data = (native.segments[16].data[:0x235] + expected +
+                                                native.segments[16].data[0x2BC:])
+                    self.assert_anchor_fields(adapted, [probe], 0x235, 165,
+                                              (0x6FB8,0x6FBE,0x6FC0,0x6FC4), 0x6FB8, 16)
+                    checked += 1
+        self.assertGreaterEqual(checked, 1)
 
     def test_menu_gate_preserves_complete_body(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
