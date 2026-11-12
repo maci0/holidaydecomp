@@ -49,3 +49,26 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 ## Overview gate index
 
 **Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+
+## 2026-11-12 - segment 24 rectangle flag setter
+
+**Reproduced:** `24:0x004d`, complete 15-byte extent, writes byte 1 at record
++8 and returns far with four argument bytes. `Proc24_004D(var R:
+TRectState24)` preserves that ABI; no existing source callers required edits.
+Reference SHA-256: `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Generator and snapshot: `tools/gen_tree.py`, `src/main/SEG24.PAS`.
+
+`uv run --frozen python tools/byte_match.py --target 24:0x004d --source
+.scratch/flag004D.pas --tag g04-004d --call 'Run(R);'` measured all 15 bytes
+identical, six instructions, one occurrence in the Forms probe with `-$S-`.
+The probe declares a nine-byte packed rectangle and a global R. No operands
+were masked. This establishes isolated emission, not linkage or a stored EXACT
+verdict. `tools/regen_build_compare.py` builds successfully and reports whole
+image differences. Fifteen patch-generator tests pass. Next: recover the clear
+setter and the two record predicates.
+
+Kuna was tested once using `kuna disassemble original/holiday.exe 0x18004d
+--count 8`; it rejects this NE file as an unrecognized object format. Continue
+with the project's NE loader/disassembler. `rebrew library scan-signatures
+--va 0x18004d --json` cannot run because no signatures are installed; library
+attribution remains unestablished by that check.

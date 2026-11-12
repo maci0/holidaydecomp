@@ -124,7 +124,7 @@ procedure GuardedCallEx(Second, First: Word; var P: TRecord24);
 procedure MakeNine(A, B, C: Word);
 procedure Proc24_0002(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc24_003E(A0, A1, A2: Word);
-procedure Proc24_004D(A0, A1: Word);
+procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(A0, A1: Word);
 procedure Proc24_00B3(A0, A1: Word);
 procedure Proc24_00BA(A0, A1, A2, A3: Word);
@@ -322,8 +322,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0018004d }
-procedure Proc24_004D;
+procedure Proc24_004D(var R: TRectState24);
 begin
+  R.Valid := 1;
 end;
 
 { ADDRESS: MAIN 0x0018005c }
