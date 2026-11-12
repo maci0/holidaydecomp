@@ -32,6 +32,8 @@ class BaufenHitTest(unittest.TestCase):
         release = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure TBaumenue.BaumenuebildMouseMove", source.index("\nimplementation\n"))
         drag = source[start:source.index("\nend;", start) + 5]
+        start = source.index("procedure TBaumenue.FormDestroy", source.index("\nimplementation\n"))
+        destroy = source[start:source.index("\nend;", start) + 5]
         file_bodies = []
         for name in ("Proc3_3DD6", "Proc3_3E46"):
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
@@ -58,7 +60,10 @@ class BaufenHitTest(unittest.TestCase):
         start = source.index("  TBaumenue = class(TForm)")
         form = source[start:source.index("\n  private", start)]
         state = next(line for line in source.splitlines() if line.strip().startswith("UnrecoveredState:"))
-        form += "\n  private\n" + state + "\n  public " + drag.splitlines()[0].replace("TBaumenue.", "") + "\n  end;\n"
+        form += "\n  private\n" + state + "\n  public "
+        declarations = [next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure " + name + "("))
+                        for name in ("BaumenuebildMouseMove", "FormDestroy")]
+        form += "\n".join(declarations) + "\n  end;\n"
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
         start = graphics.index("function Proc6_1517(", graphics.index("\nimplementation\n"))
         predicate = graphics[start:graphics.index("\nend;", start) + 5]
@@ -84,7 +89,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
-            + "\n".join(music_bodies + text_forwards + cursors + file_bodies + [text_draw, selection, drag, release]) + "\nend.\n")
+            + "\n".join(music_bodies + text_forwards + cursors + file_bodies + [text_draw, selection, drag, release, destroy]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad7044", "Pad1751", "P6456",
@@ -119,7 +124,7 @@ class BaufenHitTest(unittest.TestCase):
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
                            "Proc3_3DD6(F);\nProc3_3E46(F);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\n"
-                           "Proc3_3203(ProbeObj);\nend.\n")
+                           "Proc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -428,3 +433,21 @@ class BaufenHitTest(unittest.TestCase):
         actual_setter = image.segments[setter[0]].data[setter[1]:setter[1] + 57]
         self.assertEqual(len(actual_setter), 57)
         self.assertEqual(actual_setter[:49] + actual_setter[53:], native_setter[:49] + native_setter[53:])
+        native_destroy = original.segments[3].data[0x3175:0x3203]
+        calls = [i for i in decompile.engine().disasm(native_destroy, 0) if i.mnemonic == "lcall"]
+        excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+        self.assertEqual(len(excluded), 36)
+        destroy_matches = []
+        for function in decompile.discover(segment, []):
+            if function.size != len(native_destroy):
+                continue
+            actual = segment.data[function.offset:function.offset + function.size]
+            if all(a == b for i, (a, b) in enumerate(zip(actual, native_destroy)) if i not in excluded):
+                destroy_matches.append(function)
+        self.assertEqual(len(destroy_matches), 1)
+        self.assertEqual([native_targets[(3, 0x3175 + call.address)] for call in calls], [(33, 0x20C4)] * 9)
+        free_targets = {targets[(0, destroy_matches[0].offset + call.address)] for call in calls}
+        self.assertEqual(len(free_targets), 1)
+        target = free_targets.pop()
+        self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + 27],
+                         original.segments[33].data[0x20C4:0x20DF])

@@ -1042,3 +1042,27 @@ Receipts: `.scratch/3203-generated-test.log`, `.scratch/3203-build.log`,
 `.scratch/form-hide-native.asm`, `.scratch/hide-set-visible-native.asm`.
 Reference hash is unchanged. Final placement and the heap/visibility setters'
 nested providers remain independently unverified.
+
+## Build-menu destroy callback, 2026-11-13
+
+**Reproduced (complete body outside calls):** bound `TBaumenue.FormDestroy`,
+native `3:0x3175`, 142 bytes, releases nine object references at 188..1a8.
+The receiver prefix now names that existing 36-byte region as nine TObject
+references. Concrete bitmap classes are not inferred from encoded VMT data;
+the native calls all bind to the generic System33:20c4 object-free routine.
+The callback retains nine explicit calls, no loop/local frame, no pointer
+clearing and the native eight-byte event cleanup.
+
+All 106 bytes outside nine far-call operands agree. All actual compiled
+calls share one target whose complete 27 bytes agree without exclusions,
+including the nil check and virtual destructor slot minus four. Dynamic
+destructor providers remain separate from this code agreement.
+
+The initial fixture copied the shorthand implementation header and omitted
+its inherited Sender parameter. Copying the actual class declarations fixes
+the fixture; production already inherited that correct event signature.
+The final combined generated-body regression passes (5.191s), and full build
+passes. Receipts: `.scratch/baufen-destroy-final-test.log`,
+`.scratch/baufen-destroy-build.log`, `.scratch/object-free-native.asm`.
+Reference hash is unchanged. Original instance allocation extent, resource
+construction and final linked placement remain unverified.

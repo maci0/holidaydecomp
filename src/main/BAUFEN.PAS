@@ -31,7 +31,7 @@ type
     Pad000: array[0..$17F] of Byte;
     F180: PModeBytes3;
     F184: Pointer;
-    Pad188: array[0..$23] of Byte;
+    F188: array[0..8] of TObject;
     F1AC: Byte;
     Pad1AD: Byte;
     F1AE: TModeWords3;
@@ -576,6 +576,15 @@ end;
 { ADDRESS: MAIN 0x00033175 }
 procedure TBaumenue.FormDestroy;
 begin
+  PBuildHit3(Self)^.F188[0].Free;
+  PBuildHit3(Self)^.F188[1].Free;
+  PBuildHit3(Self)^.F188[2].Free;
+  PBuildHit3(Self)^.F188[3].Free;
+  PBuildHit3(Self)^.F188[4].Free;
+  PBuildHit3(Self)^.F188[5].Free;
+  PBuildHit3(Self)^.F188[6].Free;
+  PBuildHit3(Self)^.F188[7].Free;
+  PBuildHit3(Self)^.F188[8].Free;
 end;
 
 procedure TBaumenue.M2C71;
