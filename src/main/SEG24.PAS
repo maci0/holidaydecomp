@@ -144,6 +144,15 @@ type
     Cursor, Capacity: Byte;
   end;
   PBitmap24Ref = ^TBitmap;
+  { Owning types: no construction until all native VMT providers are migrated. }
+  POwnedBitmap24 = ^TBitmap;
+  TControl24 = object(TNative24View)
+    procedure Slot08; virtual;
+  end;
+  TControl24StaticBridge = object(TControl24)
+    procedure CallBaseSlot08;
+  end;
+  PTControl24StaticBridge = ^TControl24StaticBridge;
   T74CA = class
     function M6F58: Byte;
   end;
@@ -175,7 +184,6 @@ procedure Proc24_0002(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc24_003E(A0, A1, A2: Word);
 procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(var R: TRectState24);
-procedure Proc24_00B3(A0, A1: Word);
 procedure Proc24_00BA(C: Pointer; var A1);
 procedure Proc24_00E4(C: Pointer; var Back: TBitmap; var A1);
 procedure Proc24_0116(C: Pointer; var R);
@@ -230,6 +238,15 @@ implementation
 
 uses WinProcs;
 
+procedure TControl24StaticBridge.CallBaseSlot08;
+begin
+  inherited Slot08;
+end;
+
+{ ADDRESS: MAIN 0x001800b3 }
+procedure TControl24.Slot08;
+begin end;
+
 procedure TToggle24View.Slot1C;
 begin
   Proc24_0725(Seg(Self), Ofs(Self));
@@ -252,8 +269,9 @@ procedure TList24View.Slot1C;
 begin Proc24_0552(Seg(Self), Ofs(Self)) end;
 
 procedure TNative24View.Slot08;
+var Receiver: TControl24StaticBridge absolute Self;
 begin
-  Proc24_00B3(Seg(Self), Ofs(Self));
+  Receiver.CallBaseSlot08;
 end;
 
 procedure TNative24View.Slot0C(C: Pointer);
@@ -426,11 +444,6 @@ end;
 procedure Proc24_005C(var R: TRectState24);
 begin
   R.Valid := 0;
-end;
-
-{ ADDRESS: MAIN 0x001800b3 }
-procedure Proc24_00B3;
-begin
 end;
 
 { ADDRESS: MAIN 0x001800ba }
