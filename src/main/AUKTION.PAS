@@ -193,7 +193,7 @@ type
     procedure Schreibaufpressedbutton;
     procedure Schreibaufunpressedbutton;
     procedure Malbuttonunpressed;
-    procedure ErneuerFenster;
+    procedure ErneuerFenster(I: ShortInt);
     procedure Malbuttonpressed;
     procedure Textefestlegen;
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -953,8 +953,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000533d0 }
-procedure TSabowin.ErneuerFenster;
+procedure TSabowin.ErneuerFenster(I: ShortInt);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+C: TSaboState5 absolute MAP.Pad65C0;
+Src,Dest: Word;
 begin
+Src := C.B65C4.Canvas.Handle;
+Dest := Saboimage.Canvas.Handle;
+WinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,
+  Tables.R16B8[I].Bottom -
+  Tables.R16B8[I].Top, Src, Tables.R16B8[I].Left, Tables.R16B8[I].Top, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00052c62 }

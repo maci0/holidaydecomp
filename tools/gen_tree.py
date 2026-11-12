@@ -20413,7 +20413,10 @@ end;""",
 }
 
 
+_RECOVERED_METHOD_PARAMS: dict[tuple[str, str], str] = {('TSabowin', 'ErneuerFenster'): 'I: ShortInt'}
+
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TSabowin', 'ErneuerFenster'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nSrc,Dest: Word;\n',
     ('TAuktionsform', 'knopfimageMouseUp'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\n',
     ('TAuktionsform', 'leisteMouseUp'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\n',
     ('TSabowin', 'SaboimageMouseMove'): 'var C: TSaboState5 absolute MAP.Pad65C0;\nCursorPoint: TPoint absolute MAP.P6042;\nDragOrigin: TPoint absolute MAP.P6046;\n',
@@ -20427,6 +20430,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TSabowin', 'ErneuerFenster'): 'Src := C.B65C4.Canvas.Handle;\nDest := Saboimage.Canvas.Handle;\nWinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,\n  Tables.R16B8[I].Bottom -\n  Tables.R16B8[I].Top, Src, Tables.R16B8[I].Left, Tables.R16B8[I].Top, $00CC0020);',
     ('TAuktionsform', 'knopfimageMouseUp'): "if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin\n if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then begin\n A.Active := True;\nA.H658C := A.B657C.Canvas.Handle;\nA.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, 340, 65, A.H658C, 0, 0, $00CC0020);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);\nTAuktionsform(A.Form).knopfimage.Refresh;\n end;\nend else if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then Proc5_15EF(1);\nif Proc5_01D4(X,Y,4) and (A.B6599 = 4) and (Timer1.Tag = 0) then Proc5_0476;\nA.B6599 := 0;",
     ('TAuktionsform', 'leisteMouseUp'): "if (A.B6599 = 5) and (A.B659A = 0) then TAuktionsform(A.Form).ClientHeight := 316;\nif Proc5_01D4(X,Y,6) and (A.B6599 = 6) and (Timer1.Tag = 0) then Proc5_0476;\nA.B6578 := Graphics.TBitmap.Create;\nA.B6578.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');\nA.H658A := A.B6578.Canvas.Handle;\nA.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;\nWinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H658A, 0, 0, $00CC0020);\nA.B6578.Free;\nGFX.Proc6_23D3(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,\n  A.Texts^[10]);\nTAuktionsform(A.Form).leiste.Refresh;\nA.B6599 := 0;",
     ('TSabowin', 'SaboimageMouseMove'): 'if (C.Pressed = 1) and (ssLeft in Shift) then begin\n GetCursorPos(CursorPoint);\n Self.Left := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FC) - Self.Width),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.X - DragOrigin.X))));\n Self.Top := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FE) - Self.Height),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.Y - DragOrigin.Y))));\nend;',
@@ -21014,6 +21018,7 @@ def class_block(
                 params = (
                     _EVENT_SIGNATURES.get(event, _DEFAULT_SIGNATURE) if event else None
                 )
+                params = _RECOVERED_METHOD_PARAMS.get((cls, method), params)
                 decl = (
                     f"procedure {method};"
                     if not params
@@ -21024,6 +21029,7 @@ def class_block(
         for method in class_methods:
             event = event_for(class_handlers, method)
             params = _EVENT_SIGNATURES.get(event) if event else None
+            params = _RECOVERED_METHOD_PARAMS.get((cls, method), params)
             decl = _impl_header(cls, method, params)
             statements = _RECOVERED_METHOD_BODIES.get((cls, method), "")
             if cls in ("TStartform", "TOptionenform"):
