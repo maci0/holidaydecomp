@@ -174,3 +174,7 @@ Recovered Proc17_68F1's random removal and six-kind sound dispatch. Probe: 132 b
 ## 2026-11-12 - heading client-height restore
 
 Recovered THauptschirm.UeberschriftbildMouseUp with the existing $1DA flag and saved DS:$157A view. Complete native setter matches TForm.ClientHeight outside one far-call operand. Callback: 12/12 instruction shapes, prefix 16/33; locked build and 27 recovered-form tests pass. Saved initial data contents remain subject to the separate iterated-DGROUP loader correction.
+
+## 2026-11-12 - animation row lookup
+
+Recovered Proc17_4BFA as a Byte function with signed Pred7c row indexing and 19-byte stride. The complete native grid callee identifies THINTERG.Proc0_3E8D's Integer result; the Boolean-shaped far stub is not used. Probe: 16/16 shapes, 37/45 raw bytes, only DS/call differences. Locked build and 28 recovered-form tests pass. No allocation count or table contents inferred.

@@ -346,3 +346,28 @@ full build and 27 recovered-form tests pass. Receipts:
 `.scratch/1c58-identity.json`, `.scratch/1c58-probe.log`,
 `.scratch/1c58-build.log`. No stored verdict claimed. Next: recover
 the paired press/drag paths and confirm the decoded saved-height data.
+
+## 2026-11-12: animation row lookup
+
+**Reproduced candidate:** `ANIM.Proc17_4BFA`, native `17:0x4BFA`,
+45 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Corrected the procedure scaffold to a Byte function, preserving its
+four-byte argument cleanup. The native fixup chain resolves the grid
+call to `0:0x3E8D`. Reviewed its complete 68 bytes: signed coordinate
+guards, zero-extension of a grid Byte to Integer, sentinel 16, AX result,
+and four-byte cleanup. It is the existing THINTERG.Proc0_3E8D, not the
+unrelated Boolean-shaped Far4DD6 scaffold. The lookup sign-extends
+Pred7c, multiplies it by 19, and adds the Integer grid result before
+reading a Byte through G667E. The zero-bound row view establishes stride,
+not an allocation count. No current Pascal callers required updating.
+
+`uv run --frozen python tools/byte_match.py --target 17:0x4bfa
+--source .scratch/4bfa.pas --tag g03-4bfa
+--call 'if Candidate(0,0)=0 then;' --dcc-args='-$S-'`:
+16/16 shapes, F1 1.00, raw prefix 11/45. Positional audit: 37/45
+raw bytes agree; only DS displacements and the far-call operand differ.
+Locked full build and 28 recovered-form tests pass. Receipts:
+`.scratch/4bfa-identity.json`, `.scratch/4bfa-probe.log`,
+`.scratch/4bfa-build.log`. No stored verdict claimed. Next: recover
+the callers' use of the returned byte without guessing G667E contents.

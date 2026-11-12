@@ -12551,9 +12551,13 @@ end;""",
             'hand-written: 17:0x4b93 (103 bytes, FAR retf 4, 34 instructions) from probe .scratch/seg17-b93 (B1 shape, byte-identical apart from the global addresses): the object-table scan for a live cell at (Row, Col); Boolean result spilled at [bp-1] (the target ends `mov al,[bp-1]` and all four call sites test `or al,al`), for I := $2F to HighMark17 with the bound cached at [bp-6] and the signed jg guard, three short-circuit tests each recomputing the 40-byte base, sets the result to True on the first hit; params renamed (Col, Row) because Delphi 1 puts the first formal at the HIGHEST slot, so Row lands at [bp+6] against W0 and Col at [bp+8] against W1, matching 4AE2\'s W0=Row/W1=Col; round 712',
         ),
         (
-            'procedure Proc17_4BFA(A0, A1: Word);',
-            """procedure Proc17_4BFA;
+            'function Proc17_4BFA(A0, A1: Word): Byte;',
+            """function Proc17_4BFA(A0, A1: Word): Byte;
+type
+  TKind4BFA = array[0..0, 0..18] of Byte;
+  PKind4BFA = ^TKind4BFA;
 begin
+  Proc17_4BFA := PKind4BFA(G667E)^[Pred7c, THINTERG.Proc0_3E8D(A0, A1)];
 end;""",
             'shape only: 16 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

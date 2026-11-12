@@ -52,7 +52,7 @@ procedure Proc17_385D;
 procedure Proc17_38C4;
 procedure Proc17_3A19(A0, A1, A2, A3, A4, A5, A6: Word);
 function Proc17_4B93(Col, Row: Word): Boolean;
-procedure Proc17_4BFA(A0, A1: Word);
+function Proc17_4BFA(A0, A1: Word): Byte;
 function Far4DD6(A0, A1: Word): Boolean;
 function StubFFFF75E(A0, A1: Word): Byte;
 function Proc17_4C27(A0, A1: Word): Byte;
@@ -350,8 +350,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114bfa }
-procedure Proc17_4BFA;
+function Proc17_4BFA(A0, A1: Word): Byte;
+type
+  TKind4BFA = array[0..0, 0..18] of Byte;
+  PKind4BFA = ^TKind4BFA;
 begin
+  Proc17_4BFA := PKind4BFA(G667E)^[Pred7c, THINTERG.Proc0_3E8D(A0, A1)];
 end;
 
 function Far4DD6(A0, A1: Word): Boolean;
