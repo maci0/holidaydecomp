@@ -44,10 +44,10 @@ def rows() -> list[dict]:
     for segment, unit, classes, _ in gen_tree.generated_units():
         file = f"src/main/{unit}.PAS"
         for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES.get(segment, []):
-            match = re.search(r"\b(Proc(\d+)_([0-9A-F]+))\b", declaration, re.I)
+            match = re.search(r"\b((?:[A-Za-z_]\w*\.)?Proc(\d+)_([0-9A-F]+))\b", declaration, re.I)
             if match and int(match[2]) == segment:
                 va = segment * 0x10000 + int(match[3], 16)
-                bindings.setdefault(va, (file, match[1], body_state(body)))
+                bindings.setdefault(va, (file, match[1].rsplit(".", 1)[-1], match[1], body_state(body)))
     if gen_tree.ORIGINAL.is_file():
         import decompile
         image = decompile.Image(gen_tree.ORIGINAL)
@@ -57,7 +57,7 @@ def rows() -> list[dict]:
                     body = gen_tree._RECOVERED_METHOD_BODIES.get((owner, method), "")
                     state = "candidate" if body.strip() else "empty stub"
                     bindings[segment * 0x10000 + offset] = (
-                        f"src/main/{unit}.PAS", f"{owner}.{method}", state,
+                        f"src/main/{unit}.PAS", f"{owner}.{method}", f"{owner}.{method}", state,
                     )
     else:
         # RTTI addresses were imported with the local reference; preserve them on asset-free clones.
@@ -65,15 +65,15 @@ def rows() -> list[dict]:
             name = stored.get("name", "")
             if module == "MAIN" and "." in name and stored.get("file"):
                 state = "candidate" if stored.get("note") == "Source body: candidate; not a byte-match verdict." else "empty stub"
-                bindings[va] = (stored["file"], name, state)
+                bindings[va] = (stored["file"], name, stored.get("symbol", name), state)
     result = []
     for native in inventory:
         va = int(native["va"])
         identity = {"kind": "FUNCTION", "name": native["name"]}
         fields = {"size": int(native["size"]), "note": "No reconstructed definition bound."}
         if va in bindings:
-            file, symbol, state = bindings[va]
-            identity.update(file=file, name=symbol, symbol=symbol)
+            file, name, symbol, state = bindings[va]
+            identity.update(file=file, name=name, symbol=symbol)
             fields["note"] = f"Source body: {state}; not a byte-match verdict."
         result.append({"module": "MAIN", "va": va, "identity": identity, "fields": fields})
     return result

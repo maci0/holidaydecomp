@@ -13,6 +13,27 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_calendar_constructor_matches_native_protocol(self) -> None:
+        import decompile
+        import gen_rebrew_functions
+        from rebrew.metadata.functions import load_metadata
+        native = _image()
+        function = next(f for f in decompile.discover(native.segments[6], [])
+                        if f.offset == 0xD)
+        instructions = decompile.procedure_body(native.segments[6], function)
+        self.assertEqual((instructions[1].mnemonic, instructions[1].op_str), ('mov', 'di, 8'))
+        self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '6'))
+        symbol = 'TCell6G.Proc6_000D'
+        self.assertEqual(load_metadata(ROOT)[('MAIN', 0x6000D)]['symbol'], symbol)
+        generated = next(row for row in gen_rebrew_functions.rows() if row['va'] == 0x6000D)
+        self.assertEqual(generated['identity']['name'], 'Proc6_000D')
+        self.assertEqual(generated['identity']['symbol'], symbol)
+        source = (ROOT / 'src/main/GFX.PAS').read_text()
+        interface, implementation = source.split('implementation', 1)
+        self.assertNotIn('procedure Proc6_000D', interface)
+        self.assertRegex(interface, r'TCell6G = object\s+Grid: PStrings15_6;')
+        self.assertEqual(implementation.count('constructor ' + symbol + ';'), 1)
+
     def test_credit_mouse_dispatch_preserves_native_slots(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)

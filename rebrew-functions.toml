@@ -3532,14 +3532,32 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0006000d"]
 size = 222
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T15:54:08+00:00"
+file = "src/main/GFX.PAS"
+name = "Proc6_000D"
+symbol = "TCell6G.Proc6_000D"
+kind = "FUNCTION"
+
+[["MAIN.0x0006000d".binding_history]]
+action = "rebind"
+reason = "Native 6:000D is an object constructor: DI8 VMT install, hidden self return and RETF6; caller 6:3708 passes VMT1744, whose logical header has size10. Complete compiler probe preserves all 170 non-address bytes and the filename literal."
+changed_at = "2026-11-12T15:53:44.786405+00:00"
+counterpart_va = 0
+
+["MAIN.0x0006000d".binding_history.previous]
+size = 222
 kind = "FUNCTION"
 name = "Proc6_000D"
 file = "src/main/GFX.PAS"
 symbol = "Proc6_000D"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0006000d".binding_history.replacement]
+file = "src/main/GFX.PAS"
+name = "Proc6_000D"
+symbol = "TCell6G.Proc6_000D"
+kind = "FUNCTION"
 ["MAIN.0x000600eb"]
 size = 77
 note = "Source body: candidate; not a byte-match verdict."

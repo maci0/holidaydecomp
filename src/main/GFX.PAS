@@ -150,18 +150,12 @@ type
   end;
   TRecE16Arr = array[0..0] of TRecE16;
   PRecE16 = ^TRecE16Arr;
-  TGrid6 = packed record
-    Pad: array[0..191] of Byte;
-  end;
-  PGrid6 = ^TGrid6;
-  { The cell Proc6_000D initialises: Grid at +0 takes New (192 bytes = 12
-    16-byte cells) and the helper writes the near pointer at +8, while
-    B4/B5/W6 at +4/+5/+6 sit where TCur6 and TCell6 put them. Kept apart
-    from TCell6 so Proc6_0148's var record keeps its untyped Pointer. }
-  TCell6G = packed record
-    Grid: PGrid6;
+  { The native object has eight data bytes followed by its constructor VMT word. }
+  TCell6G = object
+    Grid: PStrings15_6;
     B4, B5: Byte;
     W6: Word;
+    constructor Proc6_000D;
   end;
   PCell6G = ^TCell6G;
   TPair2 = packed record
@@ -184,7 +178,6 @@ function Proc6_1E62(Row, Col: SmallInt): Word;
 function Proc6_1F93(A, B: Integer): Boolean;
 function Proc6_1FC2(A0, A1: Word): Boolean;
 procedure Clear6(P: PPByte6);
-procedure Proc6_000D(A0: Word; A1: PCell6G);
 procedure Far0468;
 procedure Far15CDB(A0, A1, A2: string);
 procedure Far625;
@@ -425,10 +418,29 @@ begin
   P^^ := 0;
 end;
 
+{$I-}
 { ADDRESS: MAIN 0x0006000d }
-procedure Proc6_000D(A0: Word; A1: PCell6G);
+constructor TCell6G.Proc6_000D;
+type PString6 = ^String;
+var I: Byte; F: Text; S: String;
 begin
+  GetMem(Grid, $C0);
+  Assign(F, PString6(@MAP.AuktionTxt)^ + 'Monate.txt');
+  Reset(F);
+  for I := 1 to 12 do
+    if not Eof(F) then
+    begin
+      ReadLn(F, S);
+      Grid^[I] := S;
+    end
+    else
+      Halt(0);
+  Close(F);
+  B4 := 1;
+  B5 := 1;
+  W6 := $7CC;
 end;
+{$I+}
 
 procedure Far0468;
 begin

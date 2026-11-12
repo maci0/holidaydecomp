@@ -101,7 +101,6 @@ no independently bound native body and must not acquire an invented identity.
 
 | Native identity | Extent | Unresolved operand / next evidence |
 | --- | ---: | --- |
-| `6:000D` | 222 | No strict NE callee identity for call at 6:0021 (`0x44, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1418` | 255 | No strict NE callee identity for call at 6:142C (`0x143d, 0x1f2e`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -929,3 +928,46 @@ change is committed. The native signed-byte type is resolved; the concrete
 dependency is G04's loader correction and regenerated logical table storage.
 After that integration, bind the existing DATAVAL owner and recover the
 String function. Until then no behaviorally incorrect body is retained.
+
+## G05 native calendar object constructor (2026-11-12)
+
+**Candidate:** GFX `6:000D`, complete 222-byte / 78-instruction constructor.
+The sole native caller at `6:3708` pushes near VMT address 1744 and a nil
+self pointer, then stores returned AX:DX at 65D6. Iterated-data expansion
+finds an eight-byte VMT header at logical DS:1744 with instance size ten
+and its negative. There are no invented virtual slots: the adjacent
+month-day table starts at 174C, independently referenced by the existing
+`6:00EB` instruction at 010E using DS:174B plus month/year index. The
+constructor helper installs the VMT at self+8. A compiler assertion verifies
+that the reconstructed nonvirtual Pascal object's size is ten.
+
+The real `TCell6G.Proc6_000D` constructor replaces the incorrect ordinary
+procedure scaffold. Its eight data bytes retain Grid, B4, B5 and W6; the
+compiler supplies the near VMT word. Standard Text I/O reads twelve
+String[15] values from the native `Monate.txt` filename and preserves the
+EOF Halt(0), unchecked I/O, 770-byte ($302) frame, 192-byte allocation and default
+1/1/1996 fields. The String view at native DS:4E74 reuses the existing MAP
+AuktionTxt/padding span and allocates no duplicate path storage.
+
+**Measurement:** `.scratch/calendar-view-measure.txt` reports 77/78 shapes,
+F1 0.99, eight-byte prefix and zero exact occurrences. The sole shape
+difference is the filename literal's code address. The strict assertion
+retains 170/222 bytes, excluding twelve direct call addresses, the mapped
+path address and separately content-checked eleven-byte filename literal
+address. All fields, branches, frame bytes and return cleanup remain
+checked. A fresh full locked build succeeds and files differ
+(`.scratch/calendar-constructor-build.txt`).
+
+**Binding and validation:** The CLI rebind preview only recognizes C
+definitions and rejected the Pascal constructor. Its public locked owner,
+`rebrew.metadata.binding_history.change_source_binding`, applied the
+reviewed rebind with input hashes and the preview digest
+(`.scratch/calendar-binding-preview.json`,
+`.scratch/calendar-binding-apply.json`). The stable name remains Proc6_000D
+and the symbol is now TCell6G.Proc6_000D; native extent and binding history
+are preserved. The project binder now recognizes qualified declarations;
+an audit found no other existing declaration affected. The native-protocol
+regression rejects the old free-procedure binding and passes the corrected
+constructor; all 28 selected ABI, binding and form-source checks pass.
+Generator SHA-256: `288b1d5ab5bdf22a0628d8688a9681280e444f12ca04ac2d4fa82d76518f2c87`.
+No raw linked equality or function byte verdict is claimed.
