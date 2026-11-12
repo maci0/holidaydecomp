@@ -9994,13 +9994,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001302c3"]
 size = 148
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc19_02C3"
 file = "src/main/OBJEKT.PAS"
 symbol = "Proc19_02C3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T23:11:12+00:00"
 
 ["MAIN.0x00130357"]
 size = 92

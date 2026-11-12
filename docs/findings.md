@@ -2681,3 +2681,23 @@ regression (1.403s) pass. Independent shape and prior build-menu receipts:
 `.scratch/3850-recovery-build.log`, `.scratch/3850-recovery-test.log`.
 This supersedes the 3850 filename-owner blocker. Raw linked identity
 and real audio playback remain unverified.
+
+## Near direction collision query, 2026-11-13
+
+**Reproduced:** native `19:0x02c3`, 148 bytes, takes a signed direction
+and a slot Word, returning a byte. Valid directions 0..7 use the same
+non-owning Data3600 +60 delta view as 0357. It returns zero only when
+all three native map queries agree (terrain two, kind sixteen, tile
+255); otherwise one. Invalid directions call the existing ANIM slot
+release and return zero. Two Integer locals plus implicit byte result
+retain the six-byte frame and near ret4.
+
+All 124 bytes outside four call operands and four data operands agree.
+The expanded regression retains the 0357 comparison, binds all data
+references and uses distinct compiler fixture contracts to check each
+compiled query target and the one-Word release ABI. Every native target
+identity is checked. Full build and regression (1.177s) pass. Independent
+shape receipt: `.scratch/02c3-recovery-byte-match.log`; build/test receipts:
+`.scratch/02c3-recovery-build.log`, `.scratch/02c3-recovery-test.log`.
+This supersedes the 02c3 logical-owner blocker; no raw linked equality or
+runtime collision claim is made.

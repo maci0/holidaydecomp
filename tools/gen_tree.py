@@ -13300,11 +13300,9 @@ end;""",
             'shape only: 54 instructions, 5 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
         (
-            'procedure Proc19_02C3(A0, A1: Word);',
-            """procedure Proc19_02C3;
-begin
-end;""",
-            'shape only: 46 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+            'function Proc19_02C3(A0: Integer; A1: Word): Byte;',
+            'function Proc19_02C3(A0: Integer; A1: Word): Byte;\ntype\n  TDirectionView19 = packed record\n    Prefix: array[0..$5F] of Byte;\n    Steps: array[0..7, 0..1] of Integer;\n  end;\nvar\n  X, Y: Integer;\n  Directions: TDirectionView19 absolute DataVal.Data3600;\nbegin\n  if (A0 >= 0) and (A0 <= 7) then\n  begin\n    Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];\n    X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];\n    if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = $10) and\n       (Proc0_3DC9(Y, X) = $FF) then\n      Proc19_02C3 := 0\n    else\n      Proc19_02C3 := 1;\n  end\n  else\n  begin\n    Proc17_2DF2(A1);\n    Proc19_02C3 := 0;\n  end;\nend;',
+            'candidate: native19:02C3full148 bytes; signed direction0..7 and slot Word, byte result, native invalid-direction delete path; same non-owning Data3600 signed delta view as0357, no new owner; complete direction helper regression, near',
         ),
         (
             'function Proc19_0357(A0, A1: Word): Byte;',
