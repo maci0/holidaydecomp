@@ -195,7 +195,7 @@ procedure Proc12_0163(A0, A1: Word);
 procedure Proc12_0175(A0, A1: Word);
 procedure Proc12_01AB(A0, A1: Word);
 procedure Proc12_01DC(var A0: TRecP);
-procedure Proc12_0224(A0, A1: Word);
+procedure Proc12_0224(var A0: TRecP);
 procedure Proc12_0239(A0, A1: Word);
 procedure Proc12_024E(A0, A1: Word);
 procedure Proc12_0263(A0, A1: Word);
@@ -531,8 +531,9 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000c0224 }
-procedure Proc12_0224;
+procedure Proc12_0224(var A0: TRecP);
 begin
+  Proc12_01FA(1, A0.B10F);
 end;
 
 { ADDRESS: MAIN 0x000c0239 }

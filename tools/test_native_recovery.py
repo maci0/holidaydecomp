@@ -13,6 +13,23 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_track_wrappers_preserve_native_ordinal_and_flag(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[12])}
+        bodies = {decl.split('(')[0].split()[-1]: body
+                  for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]}
+        for offset in (0x224, 0x239, 0x24e, 0x263, 0x278, 0x28d, 0x2a2):
+            body = bodies[f'Proc12_{offset:04X}']
+            if 'Proc12_01FA(' not in body:
+                continue
+            instructions = decompile.procedure_body(image.segments[12], functions[offset])
+            ordinal = next(ins.op_str for ins in instructions if ins.mnemonic == 'push' and ins.op_str.isdigit())
+            self.assertIn(f'Proc12_01FA({ordinal}, A0.B10F);', body)
+            self.assertIn('di, 0x10f', [ins.op_str for ins in instructions])
+            self.assertIn('0x1fa', [ins.op_str for ins in instructions if ins.mnemonic == 'call'])
+
     def test_option_track_flag_view_matches_native_operands(self) -> None:
         import decompile
         import gen_tree

@@ -226,3 +226,15 @@ complete selected 42-byte body allows only the two DS address words, at
 relative bytes 9..10 and 36..37, to differ. No call or stack operands are
 excluded. This is relocation-sensitive body evidence, not a stored RELOC or
 whole-program placement verdict. The seven wrappers are the next callers.
+
+### Track 1 wrapper at 12:0224
+
+Recovered `Proc12_0224(var A0: TRecP)`, forwarding literal 1 and the Byte
+reference A0.B10F to the reviewed private flag helper. The whole-project
+build and option-track regressions passed. `tools/byte_match.py --target
+12:0x0224 --source .scratch/g08-0224.pas --tag g08-0224` reproduced one
+complete 21/21-byte occurrence (10/10 instructions, Forms harness, -$S-).
+The relative placement of the 42-byte helper also matches in this probe;
+this is isolated byte equality, not actual main-image linkage or a managed
+EXACT verdict. The ordinal regression uses the native immediate push;
+the initial test accidentally selected the prologue push BP and was corrected.

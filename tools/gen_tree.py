@@ -8953,9 +8953,10 @@ end;""",
             'shape only: 17 instructions, 0 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc12_0224(A0, A1: Word);',
-            """procedure Proc12_0224;
+            'procedure Proc12_0224(var A0: TRecP);',
+            """procedure Proc12_0224(var A0: TRecP);
 begin
+  Proc12_01FA(1, A0.B10F);
 end;""",
             'shape only: 10 instructions, 1 call(s), pops 2 word(s)',
         ),
