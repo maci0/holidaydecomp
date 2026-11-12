@@ -335,3 +335,22 @@ follows all six emitted fixups, and compares each complete 104-byte BlockRead
 provider against the native body outside its internal call/global operands.
 Whole build succeeds and differs; 54 focused checks pass. Next: recover the
 write counterpart and verify the caller's file setup; no linked/raw verdict.
+
+## 2026-11-12: sound state write 20:232F
+
+**Reproduced with stock-provider checks:** native 20:0x232F, all 154 bytes,
+same reference hash/profile and file contract as 20:23C9. Six BlockWrite calls
+serialize the same buffers/fields in order. The 350-byte reserved local is
+zeroed by FillChar before its write; no uninitialized padding is serialized.
+The local I- / restored I+ pair reproduces the native lack of automatic I/O
+checks. Default I+ emitted 184 bytes, six extra checks; that control is rejected.
+
+`uv run --frozen python tools/byte_match.py --target 20:0x232f --source .scratch/232f-io.pas --tag g06-232f-io --call 'Run(Handle);'`
+measures 75/75 shapes, F1 1.00, 154 bytes, prefix 11/154, no raw occurrence.
+`.scratch/check232f.py` checks the entire body outside globals/direct calls,
+follows all seven emitted fixups, compares each complete 97-byte BlockWrite
+provider to 33:0CBE, and checks the complete 20-byte FillChar provider against
+33:203D. Those native providers were read directly: write uses DOS 40, and
+FillChar consumes a far buffer, Word size, byte fill and retf 8. Whole build
+succeeds and differs; 54 focused checks pass. Next: validate the file-opening
+caller and retained linkage; record size 1 is not newly enforced by this body.

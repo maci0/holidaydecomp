@@ -179,3 +179,12 @@ Recovered 7:3DFA (42 bytes) and 7:3817 (31 bytes), including complete stock
 callee controls for Hide, TObject.Free, Close and SetEnabled. Both isolated
 wrappers agree outside their explicit address operands, and focused checks
 pass. These are source/body and provider comparisons, not whole-link matches.
+
+## 2026-11-12 - recover list population and sound serialization
+
+Recovered KOMPASS 7:3A13 with the native with-block temporary and 125-byte
+isolated body. Recovered SOUND 20:23C9 and 20:232F with the native six-field
+block I/O order and reserved 350-byte area. All complete isolated bodies
+agree outside explicit address operands; file-I/O and FillChar providers were
+checked separately. Source directives preserve native I/O error-checking
+behavior. Whole builds and 54 focused checks pass; files remain unequal.

@@ -14183,10 +14183,23 @@ end;""",
             'shape only: 341 instructions, 36 call(s), absolute address means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc20_232F(A0, A1: Word);',
-            """procedure Proc20_232F;
+            'procedure Proc20_232F(var F: File);',
+            """procedure Proc20_232F(var F: File);
+{$I-}
+var
+  Padding: array[0..349] of Byte;
+  Buffer5: Pointer absolute MAP.G705A;
+  Buffer3: Pointer absolute MAP.G705E;
 begin
-end;""",
+  BlockWrite(F, Buffer5^, $32);
+  FillChar(Padding, SizeOf(Padding), 0);
+  BlockWrite(F, Padding, SizeOf(Padding));
+  BlockWrite(F, G7050, 4);
+  BlockWrite(F, G7054, 1);
+  BlockWrite(F, G7056, 4);
+  BlockWrite(F, Buffer3^, $18);
+end;
+{$I+}""",
             'shape only: 75 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
