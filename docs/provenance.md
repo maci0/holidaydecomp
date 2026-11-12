@@ -130,3 +130,22 @@ Pinned `rebrew==6.31.0` in `pyproject.toml` (requirement and wheel URL), relocke
 ## 2026-11-12 - bump rebrew 6.31.0 to 6.32.1
 
 Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocked with uv 0.13.6 (`uv lock`: only rebrew changed), updated the README version line. Latest release per `gh release list -R maci0/rebrew` (v6.32.1, 2026-11-11). After a fresh `./build.sh` and `tools/gen_status.py --measure`: overlap 198,465 of 672,992 bytes, same-offset 9,125, rebuild 321,536, identical to 6.31.0. Suite: 130 tests, 1 failure (`test_build_menu_keyboard_binds_its_native_receiver_helper`), same as under 6.31.0.
+
+## 2026-11-12 - rectangle flags and signed record predicates
+
+G04 reviewed the 90 initially empty AUKTION/SEG24 bindings on `work/hd-g04`.
+Recovered SEG24 004d (15/15 raw probe bytes), 005c (15/15), 03cc (27/27), and
+03e7 (33/34, ENTER reserves six bytes rather than two). Each procedure has its
+own commit and measurement in [findings](findings.md). These are isolated probe
+results, not managed EXACT verdicts or whole-image equality. Nine native no-ops
+were retained; all 77 remaining stubs have address-specific ABI/provider
+blockers in the same findings entry. No other Pascal unit changed.
+
+The frozen Delphi build succeeds. Ruff, the 15 patch-generator tests, metadata
+freshness and docs checks pass. The final full suite ran 130 tests with eight
+failures and one skip: seven native subtest failures also reproduced with the
+unchanged af155c0 SEG24 baseline, plus the expected generated status-freshness
+failure. A final native-only run after the last build reproduces the same seven
+failures. STATUS.md and status.json were restored for coordinator regeneration.
+Kuna rejects the NE file; signature scanning has no installed signatures.
+No gameplay check or whole-file equality is claimed.
