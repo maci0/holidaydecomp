@@ -63,6 +63,25 @@ class LaneBodiesTest(unittest.TestCase):
         self.assert_anchor_fields(native, probes, 0x709, 109,
                                   (0x4A96, 0x4A98, 0x4AC2, 0x4AC4))
 
+    def test_accounting_clamp_preserves_complete_body_and_fields(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'function Proc1_097F(A0: LongInt): Byte;')
+        helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
+                   if r[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
+        source = ROOT / '.scratch/g10-clamp-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
+                          '\n'.join(r[0] for r in helpers) +
+                          '\nimplementation\nvar MapShift22: array[0..3155] of Byte; G4AEE, Anchor: Word;\n' +
+                          '\n'.join(r[1] for r in helpers) + '\n{$F-}\n' + body +
+                          '\n{$F+}\nprocedure Run;\nvar N: Byte;\n'
+                          'begin N := Proc1_097F(1); Anchor := Ofs(G4AEE); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-clamp-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native, probes, 0x97F, 73,
+                                  (0x4A8A, 0x4A8C, 0x4A92, 0x4A94))
+
     def assert_anchor_fields(self, native, probes, native_offset, size, fields):
         checked = 0
         for p in probes:

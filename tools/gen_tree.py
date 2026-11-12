@@ -1221,11 +1221,21 @@ end;""",
             'shape only: 47 instructions, 4 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc1_097F(A0, A1: Word);',
-            """procedure Proc1_097F;
+            'function Proc1_097F(A0: LongInt): Byte;',
+            """function Proc1_097F(A0: LongInt): Byte;
+type
+  TAccounting1 = packed record
+    Pad: array[0..$0BEF] of Byte;
+    Base: LongInt;
+    Gap: array[0..3] of Byte;
+    Rate: LongInt;
+  end;
+var
+  State: TAccounting1 absolute MapShift22;
 begin
+  Proc1_097F := Proc6_0F53(9, Proc6_0F19(0, ((A0 - State.Base) * 10) div State.Rate));
 end;""",
-            'shape only: 25 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+            'native 1:097f: clamp ((A0 - DS4a8a) * 10) div DS4a92 to 0..9 via GFX 0f19/0f53; complete 73-byte probe agrees excluding four DS operands and four calls; relative DS fields verified against G4aee; relocation chains resolve all callees; near ret 4',
         ),
         (
             'procedure Proc1_0A56(A0, A1: Word);',

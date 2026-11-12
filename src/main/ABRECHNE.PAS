@@ -27,6 +27,7 @@ procedure Proc1_062C;
 procedure Proc1_0660(A0, A1: Word);
 function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
 function Proc1_0829(A0: Byte): LongInt;
+function Proc1_097F(A0: LongInt): Byte;
 procedure Proc1_0B0B(A0: Word);
 procedure Proc1_0C6E(A0: Word);
 procedure Proc1_1B4B;
@@ -192,12 +193,20 @@ begin
 end;
 {$F+}
 
-{$F-}
 { ADDRESS: MAIN 0x0001097f }
-procedure Proc1_097F;
+function Proc1_097F(A0: LongInt): Byte;
+type
+  TAccounting1 = packed record
+    Pad: array[0..$0BEF] of Byte;
+    Base: LongInt;
+    Gap: array[0..3] of Byte;
+    Rate: LongInt;
+  end;
+var
+  State: TAccounting1 absolute MapShift22;
 begin
+  Proc1_097F := Proc6_0F53(9, Proc6_0F19(0, ((A0 - State.Base) * 10) div State.Rate));
 end;
-{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010a56 }

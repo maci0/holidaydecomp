@@ -220,3 +220,28 @@ runtime-call operands; it independently checks all table references against
 a compiled G4AEE neighbor anchor. It preserves the signed extensions,
 subtraction order, divisor 100 and near cleanup literally. Full build succeeds.
 Next: resolve actual linked placement before a raw-byte claim.
+
+## 2026-11-12: scalar accounting clamp at 1:097F
+
+**Candidate, complete 73 bytes.** `Proc1_097F(LongInt): Byte` computes
+`((value - DS:$4A8A) * 10) div DS:$4A92`, then applies signed maximum with
+zero and signed minimum with nine. The native routine has no divide-by-zero
+guard; the source preserves that behavior. No existing source callers needed
+changes. The packed view is shared in layout with 0829, without new storage.
+
+The complete 58-byte bodies of GFX 6:$0F19 and 6:$0F53 were reviewed: they
+compare signed high words, then unsigned low words, and return a LongInt.
+A bounded walk from the native atype-2 chain heads resolves calls $099E/$09AB
+to System 33:$14A4/$14E1 and $09B2/$09B9 to GFX 6:$0F19/$0F53. The shared
+helper's map omits chain tails when a head is itself a direct call; this
+scratch check includes the head and every bounded typed chain word. Record
+heads are $021D (System) and $02B8 (GFX); no new parser or loader change was
+introduced. The same chains settle 0907's four direct callees.
+
+Same reference/profile as above. `uv run --frozen python tools/byte_match.py
+--target 1:0x097f --source .scratch/097f.pas --tag g10-097f --call 'Run;'`
+gives 25/25 shapes, 73-byte procedure, F1 1.00, zero raw exact occurrences.
+The retained-probe test compares all bytes except four DS operands and four
+far calls, and checks the four DS fields relative to a compiled G4AEE anchor.
+Full build succeeds; no raw-byte verdict is assigned. Next: retain through a
+genuine caller and verify linked placement.
