@@ -1194,7 +1194,24 @@ end;
 
 { ADDRESS: MAIN 0x0006235a }
 procedure Proc6_235A;
+type
+  TTileMessages6 = array[0..126] of String;
+  PTileMessages6 = ^TTileMessages6;
+var N: Byte;
 begin
+  N := MAP.MapTileMid^[A1, A0];
+  if N < $7F then
+  begin
+    if N <> $C then
+    begin
+      DataVal.G009A := $14;
+      Proc6_22DE(PTileMessages6(MAP.G7366)^[N] + ' ' +
+        PMessageSlots6(MAP.G734A)^[30]);
+      SOUND.Proc20_30B6($C);
+    end;
+  end
+  else
+    Proc6_232D(1);
 end;
 
 { ADDRESS: MAIN 0x000623d3 }

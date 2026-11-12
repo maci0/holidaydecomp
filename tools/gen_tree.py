@@ -4936,9 +4936,26 @@ end;""",
         (
             'procedure Proc6_235A(A0, A1: Word);',
             """procedure Proc6_235A;
+type
+  TTileMessages6 = array[0..126] of String;
+  PTileMessages6 = ^TTileMessages6;
+var N: Byte;
 begin
+  N := MAP.MapTileMid^[A1, A0];
+  if N < $7F then
+  begin
+    if N <> $C then
+    begin
+      DataVal.G009A := $14;
+      Proc6_22DE(PTileMessages6(MAP.G7366)^[N] + ' ' +
+        PMessageSlots6(MAP.G734A)^[30]);
+      SOUND.Proc20_30B6($C);
+    end;
+  end
+  else
+    Proc6_232D(1);
 end;""",
-            'shape only: 41 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native String display protocol and branch operands; measurements in docs/findings.md',
         ),
         (
             'procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer; A5: Byte; A6: Word; A7: string);',

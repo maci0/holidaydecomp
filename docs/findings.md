@@ -107,7 +107,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:235A` | 121 | No strict NE callee identity for call at 6:239C (`0x23a9, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:2972` | 423 | No strict NE callee identity for call at 6:2987 (`0x2994, 0x15cd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -896,4 +895,16 @@ instruction shapes, F1 1.00, 5/43 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/232d-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/232d-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `04e0afeaf37b9eab5abc813cdb697b97fec672f27bcd53dd9d368c21e7cf7771`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore tile status message selection (2026-11-12)
+
+**Candidate:** GFX `6:235A`, complete 121-byte / 41-instruction
+body. The unsigned tile kind selects a zero-based String table only below 127. Kind twelve leaves the message alone; kinds at or above 127 invoke message one. Native allocation bounds the 127-slot String view. Built-in concatenation preserves the inspected copy/append protocol and the space literal is checked against native CS2358.
+`uv run --frozen python tools/byte_match.py --target 6:0x235a
+--source .scratch/g05-235a.pas --tag g05-235a` measures 41/41
+instruction shapes, F1 1.00, 14/121 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/235a-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/235a-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `38e87c613ebccc1f5e758f23d97b1dabc8e95079e4ca7e13b75b9835b1712937`.
 This is a candidate body, not raw linked equality.
