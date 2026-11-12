@@ -348,8 +348,51 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000515ef }
-procedure Proc5_15EF;
+procedure Proc5_15EF(Bidder: Integer);
+var ActorMap:TActorMap5 absolute DATAVAL.Pair0070;
+A: TAuctionState5 absolute MAP.Pad653E;
+Stamp: LongInt;
+Y: Integer;
 begin
+TAuktionsform(A.Form).Timer3.Enabled := False;
+A.W6596 := ActorMap.Values[Bidder];
+A.Phase := 0;
+A.Amounts[0] := A.Amounts[0] div 20 + A.Amounts[0];
+A.Snapshot := A.Amounts[0];
+A.Bidder := Bidder;
+Proc5_05A3(Bidder);
+A.H6584 := A.B6570.Canvas.Handle;
+A.H6586 := A.B6574.Canvas.Handle;
+A.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;
+Stamp := GetTickCount;
+Y := $EB;
+while Y > $A7 do begin
+ A.H6584 := A.B6570.Canvas.Handle;
+ A.H6586 := A.B6574.Canvas.Handle;
+ A.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;
+WinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, $A7, 24, 68, A.H6586, A.W6596 * 40 - 20, $A7, $00CC0020);
+WinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, 0, 0, $008800C6);
+WinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, A.W6596 * 24, 0, $00660046);
+TAuktionsform(A.Form).AuktionsImage.Refresh;
+repeat until Stamp + 25 <= LongInt(GetTickCount);
+Stamp := GetTickCount;
+Y := Y - 4;
+end;
+Y := $A7;
+while Y < $EE do begin
+ A.H6584 := A.B6570.Canvas.Handle;
+ A.H6586 := A.B6574.Canvas.Handle;
+ A.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;
+WinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, $A7, 24, 68, A.H6586, A.W6596 * 40 - 20, $A7, $00CC0020);
+WinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, 0, 0, $008800C6);
+WinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, A.W6596 * 24, 0, $00660046);
+TAuktionsform(A.Form).AuktionsImage.Refresh;
+repeat until Stamp + 25 <= LongInt(GetTickCount);
+Stamp := GetTickCount;
+Y := Y + 4;
+end;
+Proc5_05A3(Bidder);
+TAuktionsform(A.Form).Timer3.Enabled := True;
 end;
 {$F+}
 

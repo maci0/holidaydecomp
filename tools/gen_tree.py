@@ -3514,11 +3514,9 @@ end;""",
             'shape only: 739 instructions, 111 call(s), absolute address means it is not expressible, pops 4 word(s), near',
         ),
         (
-            'procedure Proc5_15EF(A0: Word);',
-            """procedure Proc5_15EF;
-begin
-end;""",
-            'shape only: 276 instructions, 36 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'procedure Proc5_15EF(Bidder: Integer);',
+            'procedure Proc5_15EF(Bidder: Integer);\nvar ActorMap:TActorMap5 absolute DATAVAL.Pair0070;\nA: TAuctionState5 absolute MAP.Pad653E;\nStamp: LongInt;\nY: Integer;\nbegin\nTAuktionsform(A.Form).Timer3.Enabled := False;\nA.W6596 := ActorMap.Values[Bidder];\nA.Phase := 0;\nA.Amounts[0] := A.Amounts[0] div 20 + A.Amounts[0];\nA.Snapshot := A.Amounts[0];\nA.Bidder := Bidder;\nProc5_05A3(Bidder);\nA.H6584 := A.B6570.Canvas.Handle;\nA.H6586 := A.B6574.Canvas.Handle;\nA.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;\nStamp := GetTickCount;\nY := $EB;\nwhile Y > $A7 do begin\n A.H6584 := A.B6570.Canvas.Handle;\n A.H6586 := A.B6574.Canvas.Handle;\n A.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, $A7, 24, 68, A.H6586, A.W6596 * 40 - 20, $A7, $00CC0020);\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, 0, 0, $008800C6);\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, A.W6596 * 24, 0, $00660046);\nTAuktionsform(A.Form).AuktionsImage.Refresh;\nrepeat until Stamp + 25 <= LongInt(GetTickCount);\nStamp := GetTickCount;\nY := Y - 4;\nend;\nY := $A7;\nwhile Y < $EE do begin\n A.H6584 := A.B6570.Canvas.Handle;\n A.H6586 := A.B6574.Canvas.Handle;\n A.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, $A7, 24, 68, A.H6586, A.W6596 * 40 - 20, $A7, $00CC0020);\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, 0, 0, $008800C6);\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, A.W6596 * 24, 0, $00660046);\nTAuktionsform(A.Form).AuktionsImage.Refresh;\nrepeat until Stamp + 25 <= LongInt(GetTickCount);\nStamp := GetTickCount;\nY := Y + 4;\nend;\nProc5_05A3(Bidder);\nTAuktionsform(A.Form).Timer3.Enabled := True;\nend;',
+            'hand-written: native 5:15EF; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_190D(A0, A1, A2, A3: Word);',

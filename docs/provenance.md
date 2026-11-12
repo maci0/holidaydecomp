@@ -201,3 +201,7 @@ Recovered 24:15f7, 24:19d7, each in its own build-verified commit. Complete-body
 ## 2026-11-12 - auction selection and bounds
 
 Recovered 5:08AC, 5:01D4 and 5:2AD7, one procedure per commit. Native signed table indexing, existing DS backing views and actual timer/callee signatures are retained. Complete isolated comparisons and main build receipts are in [findings](findings.md).
+
+## 2026-11-12 - auction display and animation
+
+Recovered 5:0476, 5:0221, 5:05A3 and 5:15EF, each in its own build-verified commit. Full Detailed-MAP bounded isolated bodies agree after explicit address/call exclusions. Existing storage ownership and native timer/bitmap transitions are preserved; measurements are in [findings](findings.md).
