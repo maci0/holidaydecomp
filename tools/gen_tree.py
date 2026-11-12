@@ -7744,13 +7744,8 @@ end;""",
 
 
 
-        (
-            'procedure Proc9_3E2A(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc9_3E2A;
-begin
-end;""",
-            'shape only: 39 instructions, 2 call(s), pops 6 word(s)',
-        ),
+
+
     ],
     10: [        (
             'function Hit10(A, B, C, D, E, F: Word): Boolean;',

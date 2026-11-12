@@ -239,3 +239,10 @@ Fresh SDK probes establish the native RTTI helper bodies, including complete
 inline float tables. Removed duplicate HAUS placeholders and retired their
 source claims through locked, digest-checked metadata writes. These are
 library evidence, not game source recovery. See [findings](findings.md).
+
+### 2026-11-12: stock TypInfo review through SetMethodProp
+
+Fresh SDK probes establish the native RTTI helper bodies, including complete
+inline float tables. Removed duplicate HAUS placeholders and retired their
+source claims through locked, digest-checked metadata writes. These are
+library evidence, not game source recovery. See [findings](findings.md).
