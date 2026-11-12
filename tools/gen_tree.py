@@ -8085,6 +8085,9 @@ end;""",
             'procedure Proc11_0CDD(A0, A1: Word);',
             """procedure Proc11_0CDD;
 begin
+  DataVal.G008A := 0;
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F20AB);
 end;""",
             'shape only: 22 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

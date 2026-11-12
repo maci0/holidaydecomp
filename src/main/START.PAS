@@ -671,6 +671,9 @@ end;
 { ADDRESS: MAIN 0x000b0cdd }
 procedure Proc11_0CDD;
 begin
+  DataVal.G008A := 0;
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5);
+  Proc24_06FE(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F20AB);
 end;
 
 { ADDRESS: MAIN 0x000b0d23 }
