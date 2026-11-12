@@ -1631,3 +1631,28 @@ carry increment and Byte calendar tests remain literal. CLI measures
 55/56 agreeing shapes, F1 .98; the one-byte gap is explicitly checked.
 Generated calling conventions and whole build pass. No raw linked match
 or managed byte verdict is claimed.
+
+## 2026-11-13: logical coordinate owner also blocks 10:0074
+
+Claim and confidence: the208-byte blit at10:0074..0144 uses the same
+logical DS12C0 coordinate pairs as the withdrawn10:0002 body. The special
+index23 path copies640 by25 pixels; other indices copy25 by25 at the
+coordinate-table origin. This binding is concretely blocked by the
+shared iterated-DGROUP decoding defect, not by an unresolved callee ABI.
+
+Inputs: original/holiday.exe, with the same reference SHA-256 as the
+10:0002 logical-coordinate finding above; unchanged Proc10_0074 stub in
+src/main/DARSTELL.PAS at a26a07e; Delphi1 Docker profile with S-/R-/I-.
+Evidence: the full native body is retained in .scratch/lane-10-0074.asm.
+Its bitmap600A, source DC604A, target DC5FE2 and main-image180 accesses
+are explicit. Canvas/handle providers28:56AC,28:1F2E and27:0E60 were read
+for0002; the imported GDI34 BitBlt uses its ten-word argument contract
+and SRCCOPY00CC0020. No replacement drawing provider is needed.
+
+The logical table starts with0,24,25,49,50,74; its encoded-stream bytes
+are different. The generated DataVal still owns the encoded stream and
+cannot supply this interior view correctly. A256-entry allocation is
+not established by a byte-sized index. No candidate is retained against
+that false owner. After the coordinator integrates G04's loader repair,
+regenerate DataVal and bind an unallocated point-table view to its logical
+backing, then rerun complete208-byte probes and the real build.
