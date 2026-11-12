@@ -146,7 +146,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:270F` | 440 | No strict NE callee identity for call at 14:2750 (`0xffff, 0x5d9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:28D3` | 485 | The switch uses receiver byte +$188 and pointers at +$189; TRec300 currently pads over +$189. Recover a compatible view of all nine 0DEA arms and the switch table before changing the shared record. |
 | `14:2B3A` | 122 | No strict NE callee identity for call at 14:2B90 (`0x2ba5, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:2BB4` | 44 | No strict NE callee identity for call at 14:2BB9 (`0xffff, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:2BFA` | 438 | Fixups resolve runtime calls to segment 33, but receiver pointers at +$189/+$18D and +$692 lack a formal record in this two-Word declaration. Recover the allocation extent and record views before constructor/initialization calls. |
 | `14:2E6C` | 2662 | No strict NE callee identity for call at 14:3178 (`0x318f, 0x191`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:39BF` | 360 | Native dispatch reads receiver +$188 and calls 20E7 with that receiver; current seven-Word signature does not identify which words are pointer/var arguments. Reconcile native pushes with all callers before a dispatch implementation. |
@@ -727,4 +726,16 @@ instruction shapes, F1 1.00, 7/36 common prefix and zero exact
 occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/390e-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/390e-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `5674488ac9117a2c03b0bcfd6726f02a1e601755a4cde35a49b2dc6a39ac10ff`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore finance window collapse path (2026-11-12)
+
+**Candidate:** GELD `14:2BB4`, complete 44-byte / 17-instruction
+body. The resolved SOUND and DATEN calls precede the native Height setter and BringToFront method. The sole four-byte formal is the control pointer; the existing MAP 6532 cell supplies the foreground receiver.
+`uv run --frozen python tools/byte_match.py --target 14:0x2bb4
+--source .scratch/g05-2bb4.pas --tag g05-2bb4` measures 17/17
+instruction shapes, F1 1.00, 6/44 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/2bb4-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/2bb4-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `9f3c54d208c033cd79464bacb55224d32a815b7e7cb033c5b3bd59b10e6f1e9f`.
 This is a candidate body, not raw linked equality.

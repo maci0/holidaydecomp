@@ -11211,11 +11211,15 @@ end;""",
             'shape only: 43 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s), retype receipt: declared var of TRec300 as the one far pointer the shape note already recorded by its two popped words, for the Proc14_2B11 forward whose probe tag p2b11 matched 41 of 41 bytes and 17 of 17 instructions, sweep before the retype found no other caller',
         ),
         (
-            'procedure Proc14_2BB4(A0, A1: Word);',
+            'procedure Proc14_2BB4(P: Pointer);',
             """procedure Proc14_2BB4;
 begin
+  SOUND.Proc20_30B6($E);
+  DATEN.Proc2_2ADE(4);
+  TControl(P).Height := 0;
+  TControl(MAP.P6532).BringToFront;
 end;""",
-            'shape only: 17 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native call order and operand identities verified; measurements in docs/findings.md',
         ),
         (
             'procedure Proc14_2BFA(A0, A1: Word);',
@@ -21035,6 +21039,8 @@ def main() -> int:
             sibling.append("DataVal")
         if index == 6 and "OPTION" not in sibling:
             sibling.append("OPTION")
+        if index == 14 and "MAP" not in sibling:
+            sibling.append("MAP")
         # Round 713: MAP's six file-backed stand-ins (G008E/G0090/G008A/
         # G0092/G1202/G1226) move to DataVal's interface as absolute aliases,
         # so MAP's bodies need the name (round 627 rule: state the edge).

@@ -251,7 +251,7 @@ function Far2AF8(A0: Word): LongInt;
 function Far317B(A0: Word): LongInt;
 procedure Proc14_2B11(A0: Byte; var P: TRec300);
 procedure Proc14_2B3A(var P: TRec300);
-procedure Proc14_2BB4(A0, A1: Word);
+procedure Proc14_2BB4(P: Pointer);
 procedure Proc14_2BFA(A0, A1: Word);
 procedure Proc14_2E6C(A0, A1: Word);
 procedure Proc14_38D2(var P: TRec38D2);
@@ -312,7 +312,7 @@ type
 
 implementation
 
-uses ABRECHNE, DATEN, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, SEG24;
+uses ABRECHNE, DATEN, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, SEG24, MAP;
 
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 begin
@@ -1021,6 +1021,10 @@ end;
 { ADDRESS: MAIN 0x000e2bb4 }
 procedure Proc14_2BB4;
 begin
+  SOUND.Proc20_30B6($E);
+  DATEN.Proc2_2ADE(4);
+  TControl(P).Height := 0;
+  TControl(MAP.P6532).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x000e2bfa }
