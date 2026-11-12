@@ -9792,30 +9792,25 @@ end;""",
             'candidate: prepend an eight-byte node using verified System.GetMem; preserve the native hidden with receiver and data/head ordering',
         ),
         (
-            'procedure Proc13_1D55(var Head: PNode13; Data: Pointer);',
-            """procedure Proc13_1D55(var Head: PNode13; Data: Pointer);
+            'procedure Proc13_1D55(var Head: PNode13; Item: Pointer);',
+            """procedure Proc13_1D55(var Head: PNode13; Item: Pointer);
 var
   Node: PNode13;
-  Held: PNode13;
 begin
-  Node := Far1F0E(8);
-  Held := Node;
-  Node^.Data := Data;
-  Held^.Next := Head;
+  GetMem(Node, 8);
+  with Node^ do
+  begin
+    Data := Item;
+    Next := Head;
+  end;
   Head := Node;
 end;""",
-            'hand-written: the identical twin of Proc13_1D05 -- same 25 instructions, same frame and parameter slots, only the allocator call site segment word differs (0x1f0e here against 0x1d5e); round 770',
+            'candidate: prepend an eight-byte node using verified System.GetMem; preserve the native hidden with receiver and data/head ordering',
         ),
 
 
-        (
-            'function Far1F0E(A0: Word): Pointer;',
-            """function Far1F0E(A0: Word): Pointer;
-begin
-  Far1F0E := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x182 in segment word 0x1f0e (round 770, word1 is the offset)',
-        ),
+
+
         (
             'procedure Proc13_1DA5(var Head: PNode13; Item: Pointer);',
             """procedure Proc13_1DA5(var Head: PNode13; Item: Pointer);

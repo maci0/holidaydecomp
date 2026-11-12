@@ -649,3 +649,12 @@ The complete far control emits 80 bytes/25 instructions, shape F1 1.00,
 7/80 raw prefix, zero raw matches. All 76 non-call bytes agree, including
 all frame, field and argument offsets. Whole build and nine focused tests
 pass. This is a candidate, without raw-link or full execution claims.
+
+### SCHLUSS second nested-list allocation binds to GetMem
+
+`13:$1D55` is the measured twin of `$1D05`: runtime `33:$0182` allocates
+an eight-byte Data/Next node. The nil-returning Far1F0E placeholder is removed.
+The complete control emits 80 bytes/25 instructions, shape F1 1.00,
+7/80 raw prefix and zero raw matches; all 76 non-call bytes agree.
+The hidden with-receiver, field offsets and `retf 8` are preserved.
+Whole build and nine focused tests pass, without a raw-layout claim.
