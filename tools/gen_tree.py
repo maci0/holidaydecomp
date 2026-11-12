@@ -1930,9 +1930,22 @@ end;""",
             'hand-written: perimeter walk 2:0x20E0, byte_match 111 of 111 instructions in shape - nine stack words are five SmallInt coordinates plus two far word pointers (the two `les di` parameter loads at [bp+$a] and [bp+6]); `T := Proc6_1E62(A1, A2)` stores into the [bp-4] slot and is never read again, which the shape confirms; the radius I walks 1..A0 with the outer `(Done = 0) and (I <= A0)` short-circuit, the top and bottom edges run U from A1-I while `A3 + I >= U` and probe (U, A2-I) then (U, A4+I), the left and right edges run V from A2-I+1 while `A4 + I - 1 >= V` and probe (A1-I, V) then (A3+I, V), every probe guarded by `if Done = 0` so a hit stops the walk; the tail assigns $FFFF on the way out and otherwise stores U and V through the two pointers, with the `Done = 0` arm inline and the stores as the jump target; far (retf $12)',
         ),
         (
-            'procedure Proc2_2225(A0, A1, A2, A3: Word);',
-            """procedure Proc2_2225;
+            'function Proc2_2225(A0, A1: TBoard2): TBoard2;',
+            """function Proc2_2225(A0, A1: TBoard2): TBoard2;
+var
+  I: Byte;
+  J: ShortInt;
 begin
+  A0.Head := A0.Head + A1.Head;
+  for I := 0 to 9 do A0.Mid[I] := A0.Mid[I] + A1.Mid[I];
+  for J := 0 to 2 do
+  begin
+    A0.Rows[J].Pair := A0.Rows[J].Pair + A1.Rows[J].Pair;
+    for I := 0 to 9 do
+      A0.Rows[J].Cells[I] := A0.Rows[J].Cells[I] + A1.Rows[J].Cells[I];
+  end;
+  for J := 3 to 9 do A0.Tail[J] := A0.Tail[J] + A1.Tail[J];
+  Proc2_2225 := A0;
 end;""",
             'shape only: 148 instructions, 1 call(s), pops 4 word(s)',
         ),

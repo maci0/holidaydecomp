@@ -59,7 +59,7 @@ procedure Proc2_1AE2(A0, A1, A2: Word);
 function Proc2_1C86(A0: LongInt): LongInt;
 function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
 function Proc2_20E0(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
-procedure Proc2_2225(A0, A1, A2, A3: Word);
+function Proc2_2225(A0, A1: TBoard2): TBoard2;
 procedure Proc2_23D6(P: PBoard2);
 procedure Proc2_2493(A0: Word);
 procedure Proc2_254D(A0: Word);
@@ -549,8 +549,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022225 }
-procedure Proc2_2225;
+function Proc2_2225(A0, A1: TBoard2): TBoard2;
+var
+  I: Byte;
+  J: ShortInt;
 begin
+  A0.Head := A0.Head + A1.Head;
+  for I := 0 to 9 do A0.Mid[I] := A0.Mid[I] + A1.Mid[I];
+  for J := 0 to 2 do
+  begin
+    A0.Rows[J].Pair := A0.Rows[J].Pair + A1.Rows[J].Pair;
+    for I := 0 to 9 do
+      A0.Rows[J].Cells[I] := A0.Rows[J].Cells[I] + A1.Rows[J].Cells[I];
+  end;
+  for J := 3 to 9 do A0.Tail[J] := A0.Tail[J] + A1.Tail[J];
+  Proc2_2225 := A0;
 end;
 
 { ADDRESS: MAIN 0x000223d6 }
