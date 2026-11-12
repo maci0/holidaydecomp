@@ -54,8 +54,7 @@ type
     F18C: PThing18C;                 { 0x18c .. 0x18f }
   end;
   PObj18C = ^TObj18C;
-  { What MAP.P6532 points at, for the two Far123D callers at 4:0x24A0 and
-    4:0x24B7: the far pointer at +0x190 is the second argument each pushes. }
+  { Borrowed main-form view for the observed timer reference at +0x190. }
   TRec6532 = packed record
     Pad: array[0..399] of Byte;      { 0x000 .. 0x18f }
     F190: Pointer;                   { 0x190 .. 0x193 }
@@ -196,7 +195,6 @@ procedure Proc4_1CE9(A0, A1: Word);
 procedure Proc4_1DF3(A0: Pointer);
 procedure Proc4_1E4F(A0, A1: Word);
 procedure Proc4_1E9B(A0, A1, A2, A3: Word);
-procedure Far123D(A0: Word; var A1);
 procedure Proc4_24A0;
 procedure Proc4_24B7;
 procedure Proc4_2501(A0, A1: Word);
@@ -742,10 +740,6 @@ begin
   Release32C0 := False;
 end;
 
-procedure Far123D(A0: Word; var A1);
-begin
-end;
-
 { ADDRESS: MAIN 0x000424a0 }
 procedure Proc4_24A0;
 begin
@@ -755,7 +749,7 @@ end;
 { ADDRESS: MAIN 0x000424b7 }
 procedure Proc4_24B7;
 begin
-  Far123D(1, PObj18C(PTRec6532(P6532)^.F190)^);
+  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x00042501 }

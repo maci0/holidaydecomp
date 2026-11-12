@@ -1171,3 +1171,23 @@ recovered-form tests pass. Receipt:
 `.scratch/timer-wrappers-identity.json`, `.scratch/24a0-build.log`.
 No stored verdict or live timer-state agreement claimed. Next: fix its
 enable counterpart and remove the now-unneeded local placeholder.
+
+## 2026-11-13: bind timer enable and remove the unused placeholder
+
+**Reproduced candidate repair:** `DATWIN.Proc4_24B7`, native
+`4:0x24B7`, 23 bytes; reference/profile as above. Enables the existing
+main-form AnimationsTimer through the same proven 33-byte VCL setter
+as 24A0. The previous empty local Far123D definition and declaration
+are removed after source-wide search confirms no remaining DATWIN
+caller. START's independent definition is outside this lane and is
+unchanged. The existing +$190 record view remains for its other user;
+its comment now states the actual timer contract.
+
+The shared timer probe (command in the preceding record) measures this
+wrapper independently: 23B, 10/10 shapes, F1 1.00, 17/23 raw bytes;
+only DS and the real library-call operand differ. The complete native
+setter agrees outside its one call operand. Locked full build and 51
+existing recovered-form tests pass. Receipts:
+`.scratch/timer-wrappers-identity.json`, `.scratch/24b7-build.log`.
+No stored verdict or live timer behavior claimed. Next: the ending
+mouse-button callback, now with its actual bitmap and timer callees bound.

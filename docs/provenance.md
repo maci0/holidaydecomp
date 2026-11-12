@@ -290,3 +290,7 @@ Recovered Proc4_36CE with the original source bitmap choices, inclusive copy, ze
 ## 2026-11-13 - timer-disable callee repair
 
 Replaced Proc4_24A0's empty local callee with the proven TTimer.Enabled=False property on the existing main-form component. Probe: 10/10 shapes, 17/23 raw bytes, only DS/real-call differences; complete setter identity checked. Locked build and 51 existing recovered-form tests pass. Live timer behavior remains unverified.
+
+## 2026-11-13 - timer-enable callee repair
+
+Replaced Proc4_24B7's placeholder call with TTimer.Enabled=True and removed the unused DATWIN support stub after checking all source callers. The independent START definition is unchanged. Probe: 10/10 shapes, 17/23 raw bytes, only DS/real-call differences. Locked build and 51 existing recovered-form tests pass; live timer behavior remains unverified.
