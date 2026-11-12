@@ -40,7 +40,7 @@ procedure Proc3_1374(A0: Pointer);
 procedure Proc3_1468(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc3_1502(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_15E1(A0, A1, A2, A3, A4: Word);
-procedure Proc3_16C8(A0, A1: Word);
+procedure Proc3_16C8(var A0);
 procedure Proc3_1917(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc3_1A43(A0, A1: Word);
 procedure Proc3_1B5E(A0, A1: Word);
@@ -59,7 +59,7 @@ procedure Proc3_236C(var A0);
 procedure Proc3_237F(A0, A1, A2: Word);
 procedure Proc3_23F8(A0, A1, A2: Word);
 procedure Proc3_26B9(A0: Word; var A1);
-procedure Proc3_29F7(A0, A1: Word);
+procedure Proc3_29F7(var A0);
 procedure Proc3_2A17(A0, A1: Word);
 procedure Proc3_2B01(A0, A1: Word);
 procedure Proc3_2C71(A0, A1: Word);
@@ -277,8 +277,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000329f7 }
-procedure Proc3_29F7;
+procedure Proc3_29F7(var A0);
 begin
+  Proc3_16C8(A0);
+  TBaumenue(@A0).Baumenuebild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00032a17 }

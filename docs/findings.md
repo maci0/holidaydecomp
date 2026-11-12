@@ -520,3 +520,27 @@ operand; correcting it to use Capstone's displacement offsets verifies the
 compiles the actual generated body with canonical declarations from MAP and
 also retains the hit-gate/heap comparisons. Final application placement and
 global addresses remain unverified.
+
+## Build-menu update and image refresh, 2026-11-12
+
+**Reproduced (complete body outside calls):** native `3:0x29f7`, 32 bytes,
+forwards its receiver to 3:16c8 and calls Refresh on Baumenuebild at +17c.
+The complete 591-byte first callee reads its far receiver at bp+6 and pops
+four bytes; its declaration now uses untyped var rather than two unrelated
+words. No other generated callers use that declaration. The second callee,
+29:22c6, is the 19-byte virtual Refresh dispatcher (VMT slot +48).
+
+The regression compiles the actual generated wrapper and actual form field
+layout: all 24 bytes outside its two far-call operands agree, and its actual
+Refresh callee agrees on all 19 bytes. The first callee remains an existing
+unrecovered body; its provider is not claimed by this probe. Full build and
+combined hit/reset/refresh regression pass (1.504s). Receipts:
+`.scratch/29f7-generated-test.log`, `.scratch/29f7-recovered-build.log`.
+Reference hash is unchanged. Final application placement and the first
+callee's implementation remain open.
+
+The complete suite after the preceding hit/reset commits ran 134 tests in
+27.111s: eight failures and one skip, exactly the previously captured seven
+native-recovery assertions plus generated status freshness. Ruff, metadata,
+forms and documentation checks pass separately. Receipt:
+`.scratch/check-after-399a.log`; this is not a clean-suite result.

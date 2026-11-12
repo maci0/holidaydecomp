@@ -23,15 +23,21 @@ class BaufenHitTest(unittest.TestCase):
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_399A;", source.index("\nimplementation\n"))
         reset = source[start:source.index("\nend;", start) + 5]
+        start = source.index("procedure Proc3_29F7", source.index("\nimplementation\n"))
+        refresh = source[start:source.index("\nend;", start) + 5]
+        start = source.index("  TBaumenue = class(TForm)")
+        form = source[start:source.index("\n  private", start)] + "\n  end;\n"
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
         start = graphics.index("function Proc6_1517(", graphics.index("\nimplementation\n"))
         predicate = graphics[start:graphics.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baufen-hit-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\n" + types + body.splitlines()[0]
-            + "\nprocedure Proc3_399A;\nvar ProbeObj:TBuildHit3;\nimplementation\nuses GFX,MAP;\n"
-            + body + "\n" + reset + "\nend.\n")
+            "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,ExtCtrls;\n" + types + form + body.splitlines()[0]
+            + "\nprocedure Proc3_399A;\n" + refresh.splitlines()[0]
+            + "\nprocedure Proc3_16C8(var A0);\nvar ProbeObj:TBuildHit3;\n"
+            + "implementation\nuses GFX,MAP;\nprocedure Proc3_16C8(var A0);begin end;\n"
+            + body + "\n" + reset + "\n" + refresh + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad7044")]
@@ -44,7 +50,7 @@ class BaufenHitTest(unittest.TestCase):
         program.write_text("program PROBE;uses BMATCHU;var P:Pointer;begin\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
                            "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
-                           "Proc3_399A;\nend.\n")
+                           "Proc3_399A;\nProc3_29F7(ProbeObj);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -96,3 +102,18 @@ class BaufenHitTest(unittest.TestCase):
                                                    i.address + i.disp_offset + i.disp_size], "little")
                     for i in globals_]
         self.assertEqual((bindings[2] - bindings[0]) & 0xFFFF, 2)
+        native_refresh = original.segments[3].data[0x29F7:0x2A17]
+        calls = [i for i in decompile.engine().disasm(native_refresh, 0) if i.mnemonic == "lcall"]
+        excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+        self.assertEqual(len(excluded), 8)
+        refresh_matches = []
+        for function in decompile.discover(segment, []):
+            if function.size != len(native_refresh):
+                continue
+            actual = segment.data[function.offset:function.offset + function.size]
+            if all(a == b for i, (a, b) in enumerate(zip(actual, native_refresh)) if i not in excluded):
+                refresh_matches.append(function)
+        self.assertEqual(len(refresh_matches), 1)
+        target = targets[(0, refresh_matches[0].offset + calls[-1].address)]
+        self.assertEqual(image.segments[target[0]].data[target[1]:target[1] + 19],
+                         original.segments[29].data[0x22C6:0x22D9])

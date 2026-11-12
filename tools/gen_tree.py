@@ -2287,7 +2287,7 @@ end;""",
             'shape only: 76 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
         ),
         (
-            'procedure Proc3_16C8(A0, A1: Word);',
+            'procedure Proc3_16C8(var A0);',
             """procedure Proc3_16C8;
 begin
 end;""",
@@ -2424,11 +2424,9 @@ end;""",
             'shape only: 269 instructions, 0 call(s), absolute address means it is not expressible, pops 3 word(s), regrouped from three Words on the callee own bytes (seg0-24): enter 8 and retf 6, the first formal read as a byte at [bp+$a] in five sites, the second formal loaded with les di, ptr [bp+6] and then field-read in twelve or more sites, so a two-byte char-class formal plus a four-byte record address, which is still six bytes or three words and changes no stack count. Called as Proc3_26B9($XX, P6516^) at TDUMMYFO.PAS:91 onward, and the round-715 body at 0:0x21a0, owned by seg0-24, measured the three spellings with .scratch/21a0-body-r5.pas: the var-of-pointee form emits the single les plus both pushes and reaches F1 0.98 with 63 of 64 instructions and an exact 161 bytes, Seg/Ofs of the deref adds twelve instructions and falls to 0.90, and passing a pointer by value never emits the les and falls to 0.51. That body landed with its call sites behind the retype on this row, so what the 0 of 815 here owes is a body write for this row itself, a direct transport with the probe-first method and no lane gating it',
         ),
         (
-            'procedure Proc3_29F7(A0, A1: Word);',
-            """procedure Proc3_29F7;
-begin
-end;""",
-            'shape only: 13 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_29F7(var A0);',
+            'procedure Proc3_29F7(var A0);\nbegin\n  Proc3_16C8(A0);\n  TBaumenue(@A0).Baumenuebild.Refresh;\nend;',
+            'native 3:29f7: var receiver to 3:16c8, then image at17c Refresh; complete32-byte extent; 16c8 own bytes establish four-byte var ABI',
         ),
         (
             'procedure Proc3_2A17(A0, A1: Word);',
