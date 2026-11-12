@@ -137,7 +137,19 @@ uses ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HIGHSCOR, HAUS, GELD, SOUND, MAP, SEG
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure Proc13_0180;
+type
+  TState = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+var
+  State: TState absolute MAP.Pad1751;
 begin
+  Proc13_1593(@PSlot13(State.Form)^);
+  TControl(MAP.P6532).BringToFront;
+  DATWIN.Proc4_24B7;
+  if State.Form.UnrecoveredState[$DF6] <> 0 then
+    BAUFEN.Proc3_3850;
 end;
 
 { ADDRESS: MAIN 0x000d01b3 }

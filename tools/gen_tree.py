@@ -9519,9 +9519,21 @@ end;""",
     13: [        (
             'procedure Proc13_0180(A0, A1: Word);',
             """procedure Proc13_0180;
+type
+  TState = packed record
+    Opaque: array[0..4] of Byte;
+    Form: TSchlussform;
+  end;
+var
+  State: TState absolute MAP.Pad1751;
 begin
+  Proc13_1593(@PSlot13(State.Form)^);
+  TControl(MAP.P6532).BringToFront;
+  DATWIN.Proc4_24B7;
+  if State.Form.UnrecoveredState[$DF6] <> 0 then
+    BAUFEN.Proc3_3850;
 end;""",
-            'shape only: 17 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'candidate: clean up the form, bring the $6532 control to front, run DATWIN reset, conditionally refresh BAUFEN from the native private flag',
         ),
         (
             'procedure Proc13_01B3(A0, A1: Word);',

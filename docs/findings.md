@@ -853,3 +853,22 @@ The complete far control emits 136 bytes/42 instructions, shape F1 1.00,
 bytes agree, including the packed fields and mode branch. Whole build and
 ten focused tests pass. Raw layout, initial data correctness and complete
 execution remain unverified.
+
+### SCHLUSS cleanup and activation callback
+
+`13:$0180` cleans up the form, brings the control at `$6532` to front,
+calls DATWIN `$24B7`, then calls BAUFEN `$3850` when form byte `$F8A` is
+nonzero. The flag is an existing private-byte view at `$DF6`. The two game
+callees' own bytes and no-argument contracts were reviewed.
+
+A named-method control identifies native `29:$201C` as BringToFront: all
+18 non-call bytes of its complete 22-byte body agree. Show is rejected;
+SendToBack differs in the Boolean argument. The resolved runtime dynamic
+dispatch entry `33:$21AF` also matches all 11 bytes. No VMT contents are
+inferred from encoded DGROUP data.
+
+The complete callback control emits 51 bytes/17 instructions, shape F1 1.00,
+5-byte raw prefix and zero raw matches; all 29 non-call/global-address bytes
+agree. Whole build and ten focused tests pass. Existing game callee stubs
+and the cleanup reload gap still limit complete execution; raw layout is
+not claimed.
