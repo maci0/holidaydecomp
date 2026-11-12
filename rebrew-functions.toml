@@ -13008,14 +13008,32 @@ symbol = "TToggle24.Slot1C"
 kind = "FUNCTION"
 ["MAIN.0x0018072c"]
 size = 107
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:11:57+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_072C"
+symbol = "TExtendedToggle24.Proc24_072C"
+kind = "FUNCTION"
+
+[["MAIN.0x0018072c".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:11:44.371100+00:00"
+counterpart_va = 0
+
+["MAIN.0x0018072c".binding_history.previous]
+size = 107
 kind = "FUNCTION"
 name = "Proc24_072C"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_072C"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0018072c".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_072C"
+symbol = "TExtendedToggle24.Proc24_072C"
+kind = "FUNCTION"
 ["MAIN.0x00180797"]
 size = 99
 note = "Source body: candidate; not a byte-match verdict."
