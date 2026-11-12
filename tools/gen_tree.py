@@ -7358,8 +7358,35 @@ end;
         (
             'procedure Proc9_3256;',
             """procedure Proc9_3256;
+{$I-}
+type
+  PString9 = ^string;
+  TRows9 = array[0..44, 0..5] of Word;
+  PRows9 = ^TRows9;
+var
+  I: Integer;
+  J: Integer;
+  F: Text;
+  S: string;
+  Rows: PRows9 absolute MAP.Pad54EA;
 begin
-end;""",
+  Assign(F, PString9(@MAP.G4DE2)^ + 'straspos.dat');
+  Reset(F);
+  for I := 0 to 44 do
+  begin
+    if not Eof(F) then
+      ReadLn(F, S)
+    else
+      Halt(0);
+    for J := 0 to 5 do
+    begin
+      Rows^[I, J] := StrToInt(Copy(S, 1, 5));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
+end;
+{$I+}""",
             'shape only: 82 instructions, 12 call(s), absolute address means it is not expressible',
         ),
         (
