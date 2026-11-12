@@ -152,3 +152,5 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 - 2026-11-12: Recovered information/status image clearing and the information String display path using public form fields and stock canvas methods. Complete strict probes preserve all non-call and non-mapped-data bytes, including the BitBlt raster operation and String copy frame.
 
 - 2026-11-12: Recovered status String display, credit resource closing and forwarding, and finance heading refresh. Native callees, fields and call order are verified separately from byte shape; every candidate has a fresh complete whole-program build and selected regression checks.
+
+- 2026-11-12: Recovered signed information styling and indexed/tile status messages, preserving the tile-kind twelve skip, unsigned 127 boundary and separately checked space literal. Complete probes retain all non-call/non-mapped-data bytes. The finance shared-menu caller is behaviorally correct but four bytes longer due to MENU's existing two-Word pointer declaration. Full suite: 133 tests, the same seven independently reproduced native baseline failures plus expected generated-status freshness; no additional failures.

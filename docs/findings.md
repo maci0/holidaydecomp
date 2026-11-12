@@ -102,7 +102,6 @@ no independently bound native body and must not acquire an invented identity.
 | Native identity | Extent | Unresolved operand / next evidence |
 | --- | ---: | --- |
 | `6:000D` | 222 | No strict NE callee identity for call at 6:0021 (`0x44, 0x182`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:0465` | 92 | No strict NE callee identity for call at 6:049F (`0x4bb, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1418` | 255 | No strict NE callee identity for call at 6:142C (`0x143d, 0x1f2e`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -908,3 +907,25 @@ occurrences. The strict assertion excludes only runtime call operands, explicitl
 succeeds and reports differing files (`.scratch/235a-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `38e87c613ebccc1f5e758f23d97b1dabc8e95079e4ca7e13b75b9835b1712937`.
 This is a candidate body, not raw linked equality.
+
+## G05 signed name-table storage blocker (2026-11-12)
+
+GFX `6:0465` is a String-return function with one Byte argument, hidden
+result at BP+8 and RETF 2, not the existing one-Word procedure scaffold.
+The complete native body is 92 bytes / 37 instructions
+(`.scratch/g05-next-native.txt`). It accepts 2..11 except 7, uses a signed
+byte lookup at DS:134C for 2..10, multiplies by 26 for String[25] slots,
+and uses fixed slot seven for 11. The shared pointer is at DS:65F8.
+The sole callee, runtime `33:15E7`, was inspected: it copies a length-prefixed
+String with an explicit maximum and ten-byte cleanup
+(`.scratch/g05-string-concat-callees.txt`).
+
+A scratch expansion of the supplied NE iterated records gives exactly
+19,074 logical bytes from 11,641 encoded bytes. At DS:134F, the logical
+lookup entry is 1 while the current encoded DATAVAL view is -22. This is
+a rejecting control for binding the encoded table by offset
+(`.scratch/g05-dgroup-rejecting-sample.json`). No raw table data or loader
+change is committed. The native signed-byte type is resolved; the concrete
+dependency is G04's loader correction and regenerated logical table storage.
+After that integration, bind the existing DATAVAL owner and recover the
+String function. Until then no behaviorally incorrect body is retained.
