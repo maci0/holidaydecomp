@@ -467,7 +467,7 @@ _MAIN_FORM_CLOSE_OBJECT_COUNT = 4
 #: Without a caller a procedure the generator declares is dropped and its bytes never appear in
 #: the built image, which is what round 249 found (the body compiled and emitted nothing).
 _MEASURED_TYPES: dict[int, str] = {
-    18: 'type\n  TEventSite18 = packed record\n    X, Y, Field4, Field6, Kind, AltX, AltY, FieldE, Field10: Word;\n  end;\n  TEventSites18 = array[0..11] of TEventSite18;\nconst\n  EventSitesSize18 = 1 div Ord(SizeOf(TEventSites18) = 216);\n  EventSites18: TEventSites18 = (\n    (X: 2; Y: 1; Field4: 3; Field6: 5; Kind: 25; AltX: 2; AltY: 1; FieldE: 3; Field10: 5),\n    (X: 1; Y: 2; Field4: 1; Field6: 5; Kind: 31; AltX: 1; AltY: 2; FieldE: 1; Field10: 5),\n    (X: 3; Y: 2; Field4: 8; Field6: 11; Kind: 25; AltX: 3; AltY: 0; FieldE: 0; Field10: 3),\n    (X: 2; Y: 3; Field4: 2; Field6: 11; Kind: 31; AltX: 0; AltY: 3; FieldE: 0; Field10: 9),\n    (X: 3; Y: 1; Field4: 4; Field6: 7; Kind: 25; AltX: 3; AltY: 1; FieldE: 4; Field10: 7),\n    (X: 1; Y: 3; Field4: 1; Field6: 7; Kind: 31; AltX: 1; AltY: 3; FieldE: 1; Field10: 7),\n    (X: 5; Y: 2; Field4: 12; Field6: 17; Kind: 25; AltX: 5; AltY: 0; FieldE: 0; Field10: 5),\n    (X: 2; Y: 5; Field4: 2; Field6: 17; Kind: 31; AltX: 0; AltY: 5; FieldE: 0; Field10: 15),\n    (X: 4; Y: 2; Field4: 10; Field6: 14; Kind: 25; AltX: 4; AltY: 2; FieldE: 10; Field10: 14),\n    (X: 2; Y: 4; Field4: 2; Field6: 14; Kind: 31; AltX: 2; AltY: 4; FieldE: 2; Field10: 14),\n    (X: 6; Y: 4; Field4: 28; Field6: 34; Kind: 25; AltX: 6; AltY: 0; FieldE: 0; Field10: 6),\n    (X: 4; Y: 6; Field4: 4; Field6: 34; Kind: 31; AltX: 0; AltY: 6; FieldE: 0; Field10: 30));',
+    18: 'type\n  TEventSite18 = packed record\n    X, Y, Field4, Field6, Kind, AltX, AltY, FieldE, Field10: Word;\n  end;\n  TEventSites18 = array[0..11] of TEventSite18;\nconst\n  EventSitesSize18 = 1 div Ord(SizeOf(TEventSites18) = 216);\n  EventSites18: TEventSites18 = (\n    (X: 2; Y: 1; Field4: 3; Field6: 5; Kind: 25; AltX: 2; AltY: 1; FieldE: 3; Field10: 5),\n    (X: 1; Y: 2; Field4: 1; Field6: 5; Kind: 31; AltX: 1; AltY: 2; FieldE: 1; Field10: 5),\n    (X: 3; Y: 2; Field4: 8; Field6: 11; Kind: 25; AltX: 3; AltY: 0; FieldE: 0; Field10: 3),\n    (X: 2; Y: 3; Field4: 2; Field6: 11; Kind: 31; AltX: 0; AltY: 3; FieldE: 0; Field10: 9),\n    (X: 3; Y: 1; Field4: 4; Field6: 7; Kind: 25; AltX: 3; AltY: 1; FieldE: 4; Field10: 7),\n    (X: 1; Y: 3; Field4: 1; Field6: 7; Kind: 31; AltX: 1; AltY: 3; FieldE: 1; Field10: 7),\n    (X: 5; Y: 2; Field4: 12; Field6: 17; Kind: 25; AltX: 5; AltY: 0; FieldE: 0; Field10: 5),\n    (X: 2; Y: 5; Field4: 2; Field6: 17; Kind: 31; AltX: 0; AltY: 5; FieldE: 0; Field10: 15),\n    (X: 4; Y: 2; Field4: 10; Field6: 14; Kind: 25; AltX: 4; AltY: 2; FieldE: 10; Field10: 14),\n    (X: 2; Y: 4; Field4: 2; Field6: 14; Kind: 31; AltX: 2; AltY: 4; FieldE: 2; Field10: 14),\n    (X: 6; Y: 4; Field4: 28; Field6: 34; Kind: 25; AltX: 6; AltY: 0; FieldE: 0; Field10: 6),\n    (X: 4; Y: 6; Field4: 4; Field6: 34; Kind: 31; AltX: 0; AltY: 6; FieldE: 0; Field10: 30));\ntype\n  TSpawnOffset18 = packed record X1, Y1, X2, Y2, X3, Y3: Integer; end;\n  TSpawnOffsets18 = array[0..3] of TSpawnOffset18;\nconst\n  SpawnOffsetsSize18 = 1 div Ord(SizeOf(TSpawnOffsets18) = 48);\n  SpawnOffsets18: TSpawnOffsets18 = (\n    (X1: 1; Y1: 1; X2: 2; Y2: 2; X3: 3; Y3: 3),\n    (X1: 0; Y1: 1; X2: 0; Y2: 2; X3: 0; Y3: 3),\n    (X1: 0; Y1: 0; X2: 0; Y2: 0; X3: 0; Y3: 0),\n    (X1: 1; Y1: 0; X2: 2; Y2: 0; X3: 3; Y3: 0));',
     3: 'type\n  { shortcut: byte-index view; table bounds remain to be recovered from callers. }\n  TKeyTable3 = array[0..255] of Byte;\n  PKeyTable3 = ^TKeyTable3;',
     11: "type\n  TThing412F = packed record\n    Pad: array[0..0] of Byte;\n  end;\n"
         "  PThing412F = ^TThing412F;\n"
@@ -13844,11 +13844,228 @@ end;""",
             'hand-written: 256 bytes, enter 4, far retf, no parameters, 90 instructions (byte_match .scratch/seg18-bm1919.txt: F1 1.00, 90 of 90 shapes, zero mismatches, first attempt). Guard is a signed compare, cmp word [SortCount17], 0 with jg, which is what SmallInt buys: a Word cell would give ja. The for takes SortCount17 as its bound directly, no Count + 1 - 1, and the bound lands in bp-4 with I in bp-2. SortSlots17 is ANIM PCell17, three 2-byte fields so a six-byte cell, and the index arithmetic shl, mov si, shl, add is 6*I; each element then does imul ax, word ptr es:[di], 0x28, a forty-byte slot index, before Slots^[index]. Four argument groups plus two reuse the same slot: +0xc, +0xe, +0x10, +0x12 then CellB then +0xc, +0xe again, then $CC and $20, which is Far190B list for list as 18:0x1836, so this row calls the same ten-Word stub. CellA is W5FE2 and CellB is Pad5FE4[0], both MAP. The lcall itself carries 0xffff:0xffff in the reference, a placeholder with no resolved offset, so the operand cannot match and the target is chosen by argument shape'
         ),
         (
-            'procedure Proc18_1A25(A0, A1: Word);',
-            """procedure Proc18_1A25;
+            'procedure Proc18_1A25(Coord: LongInt);',
+            """procedure Proc18_1A25(Coord: LongInt);
+type
+  TCoordPair18 = packed record
+    case Word of
+      0: (Value: LongInt);
+      1: (X, Y: Integer);
+  end;
+var Reserved0, P, Q, Reserved1: LongInt; Reserved2: Word;
 begin
+  P := Coord;
+  case THINTERG.Proc0_3DC9(TCoordPair18(Coord).X, TCoordPair18(Coord).Y) of
+    $7:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $4, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $4);
+    $3A:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $42, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $42);
+    $6:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $43, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $43);
+    $49:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if Random(2) = 1 then
+        begin
+          if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $44, 0) then
+            ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $44);
+        end
+        else
+        begin
+          if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $45, 0) then
+            ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $45);
+        end;
+      end;
+    $57:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $30, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $30);
+    $4E:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $31, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $31);
+      end;
+    $50:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $32, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $32);
+      end;
+    $46:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $34, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $34);
+      end;
+    $41:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        case Random(6) of
+          0:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $47, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $47);
+          1:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $48, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $48);
+          2:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $49, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $49);
+          3:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4A, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $4A);
+          4:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4B, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $4B);
+          5:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4C, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $4C);
+        end;
+      end;
+    $4A:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3B, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3B);
+      end;
+    $37:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3C, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3C);
+      end;
+    $26:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3D, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3D);
+      end;
+    $38:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X3 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y3 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3E, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3E);
+      end;
+    $27:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $40, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $40);
+      end;
+    $40:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3F, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3F);
+      end;
+    $20:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1A, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1A);
+      end;
+    $21:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1B, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1B);
+      end;
+    $14:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $27, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $27);
+    $17:
+      if THINTERG.Proc0_3D54(0, TCoordPair18(P).Y, TCoordPair18(P).X) = $FF then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $2E);
+    $48:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $28, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $28);
+      end;
+    $39:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $29, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $29);
+    $45:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        case Random(4) of
+          0:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1C, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1C);
+          1:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1D, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1D);
+          2:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1E, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1E);
+          3:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1F, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1F);
+        end;
+      end;
+    $28..$33:
+      if Random($23) = 12 then
+        if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+          case Random(3) of
+            0:
+              if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $7, 0) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $7);
+            1:
+              if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $8, 0) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $8);
+            2:
+              if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $9, 0) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $9);
+          end;
+    $58..$6B:
+      if Random($1E) < 1 then
+        if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+          case Random(3) of
+            0:
+              if not ANIM.Proc17_4B93(TCoordPair18(P).Y, TCoordPair18(P).X) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $22);
+            1:
+              if not ANIM.Proc17_4B93(TCoordPair18(P).Y, TCoordPair18(P).X) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $23);
+            2:
+              if not ANIM.Proc17_4B93(TCoordPair18(P).Y, TCoordPair18(P).X) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $24);
+          end;
+  end;
 end;""",
-            'shape only: 820 instructions, 99 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: packed coordinate scalar, native case/random order and orientation offsets; measured full body in docs/findings.md',
         ),
         (
             'procedure Proc18_2373;',

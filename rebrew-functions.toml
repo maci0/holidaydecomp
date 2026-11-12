@@ -9922,13 +9922,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00121a25"]
 size = 2358
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc18_1A25"
 file = "src/main/EREIGN.PAS"
 symbol = "Proc18_1A25"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:31:25+00:00"
 
 ["MAIN.0x00122373"]
 size = 2220

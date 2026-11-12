@@ -114,7 +114,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:28D3` | 485 | The switch uses receiver byte +$188 and pointers at +$189; TRec300 currently pads over +$189. Recover a compatible view of all nine 0DEA arms and the switch table before changing the shared record. |
 | `14:2E6C` | 2662 | No strict NE callee identity for call at 14:3178 (`0x318f, 0x191`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:0014` | 4667 | No strict NE callee identity for call at 18:00BB (`0x1d9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `18:1A25` | 2358 | No strict NE callee identity for call at 18:1A3B (`0x1ac9, 0x3dc9`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:2373` | 2220 | No strict NE callee identity for call at 18:2384 (`0x2392, 0x1d8c`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:2CE5` | 9498 | No strict NE callee identity for call at 18:355E (`0x3975, 0xef`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:5293` | 3851 | No strict NE callee identity for call at 18:52C9 (`0xffff, 0x109f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1336,4 +1335,16 @@ instruction shapes, F1 1.00, 10/198 common prefix and zero exact
 occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/2c1fb-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/2c1f-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `ca77a7a01114d2b5b5379fbff3beb9b2804c2a74500ae5fbd1ca89043ffb9925`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore event spawn selection (2026-11-13)
+
+**Candidate:** EREIGN `18:1A25`, complete 2358-byte / 820-instruction
+body. A packed coordinate LongInt replaces the two-Word scaffold, with no active callers to adjust. Native AX/DX copying, eighteen-byte frame and reserved slots are preserved. Case and Random call order are unchanged, including Random2 equals1 selecting kind44 and its else45. Alternate coordinates are used for the occupancy check while the original point reaches actor creation, as native code requires. Four complete orientation rows are canonical public EREIGN data. The orientation byte uses existing DataVal.PredPair[0], whose logical and encoded first bytes are both0; no inference relies on its incorrect encoded second byte. The strict receipt checks all1840 non-call/non-address bytes, all48 table bytes, all6 jump-table destinations and27/29 stock Random wrapper bytes. Complete tile/layer/occupancy callee bodies and actor-creation argument frame/RETF6 were inspected before binding.
+`uv run --frozen python tools/byte_match.py --target 18:0x1a25
+--source .scratch/g05-1a25.pas --tag g05-1a25b` measures 820/820
+instruction shapes, F1 1.00, 23/2358 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1a25b-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/1a25-build2.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `5437d4ae2a6928a5453c10131adffb77344196658f87ac50b271d824952857ef`.
 This is a candidate body, not raw linked equality.

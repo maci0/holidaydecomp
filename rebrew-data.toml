@@ -95,3 +95,15 @@ kind = "DATA"
 note = "Public canonical initialized event-site table: twelve packed eighteen-byte rows. Complete logical iterated DGROUP contents, ANIM17:0324 and EREIGN18:2C1F/2CE5 reads establish row/field extents; scan finds no stores or escaped data pointer. This owner is shared with future EREIGN/ANIM recovery; do not duplicate during logical DATAVAL regeneration. No placement or byte verdict."
 updated_by = "data"
 updated_at = "2026-11-12T20:17:26+00:00"
+
+["MAIN.0x002234b0"]
+storage_kind = "literal"
+type = "TSpawnOffsets18"
+name = "SpawnOffsets18"
+size = 48
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Public canonical four-row twelve-byte orientation-offset table for EREIGN18:1A25 and ANIM17:0324. All six fields per row and signed orientation index are proven by native loads; complete logical iterated contents checked against probe. Read-only cell, no duplicate owner during DATAVAL regeneration. ANIM should bind this owner at integration; no placement or byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:30:14+00:00"

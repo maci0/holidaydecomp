@@ -124,6 +124,19 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual([(i, b) for i, b in enumerate(expected) if i not in excluded],
                          [(i, b) for i, b in enumerate(actual) if i not in excluded])
 
+    def test_event_spawn_preserves_native_packed_coordinate(self) -> None:
+        import decompile
+        body = list(decompile.engine().disasm(_image().segments[18].at(0x1A25, 2358), 0))
+        self.assertEqual((body[0].mnemonic, body[0].op_str), ('enter', '0x12, 0'))
+        self.assertEqual([(i.mnemonic, i.op_str) for i in body[1:5]],
+                         [('mov', 'ax, word ptr [bp + 6]'),
+                          ('mov', 'dx, word ptr [bp + 8]'),
+                          ('mov', 'word ptr [bp - 8], ax'),
+                          ('mov', 'word ptr [bp - 6], dx')])
+        self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '4'))
+        source = (ROOT / 'src/main/EREIGN.PAS').read_text()
+        self.assertIn('procedure Proc18_1A25(Coord: LongInt);', source.split('\nimplementation\n', 1)[0])
+
     def test_event_site_check_preserves_native_near_abi(self) -> None:
         import decompile
         body = list(decompile.engine().disasm(_image().segments[18].at(0x2C1F, 198), 0))
@@ -131,7 +144,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('ret', '2'))
         self.assertEqual((body[-3].mnemonic, body[-3].op_str), ('mov', 'al, byte ptr [bp - 1]'))
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
-        interface, implementation = source.split('implementation', 1)
+        interface, implementation = source.split('\nimplementation\n', 1)
         self.assertNotIn('Proc18_2C1F', interface)
         signature = 'function Proc18_2C1F(N: Word): Boolean;'
         self.assertEqual(implementation.count(signature), 1)
@@ -147,7 +160,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
         self.assertEqual(sum(i.op_str == 'di, ptr [bp + 8]' for i in body), 2)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
-        self.assertIn('function Proc6_0465(N: Byte): String;', source.split('implementation', 1)[0])
+        self.assertIn('function Proc6_0465(N: Byte): String;', source.split('\nimplementation\n', 1)[0])
         self.assertNotIn('procedure Proc6_0465', source)
 
     def test_bitmap_handle_cache_preserves_native_far_return(self) -> None:
@@ -176,7 +189,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(generated['identity']['name'], 'Proc6_000D')
         self.assertEqual(generated['identity']['symbol'], symbol)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
-        interface, implementation = source.split('implementation', 1)
+        interface, implementation = source.split('\nimplementation\n', 1)
         self.assertNotIn('procedure Proc6_000D', interface)
         self.assertRegex(interface, r'TCell6G = object\s+Grid: PStrings15_6;')
         self.assertEqual(implementation.count('constructor ' + symbol + ';'), 1)
@@ -236,7 +249,7 @@ class NativeRecoveryTest(unittest.TestCase):
         functions = {f.offset: f for f in decompile.discover(native.segments[6], [])}
         metadata = load_metadata(ROOT)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
-        interface, implementation = source.split('implementation', 1)
+        interface, implementation = source.split('\nimplementation\n', 1)
         for offset in (0x108B, 0x1AE9, 0x2972, 0x2BDC, 0x2C5F, 0x2CEB, 0x2D80, 0x2E48, 0x2E89, 0x307A, 0x36E5):
             with self.subTest(offset=hex(offset)):
                 tail = decompile.procedure_body(native.segments[6], functions[offset])[-1]
