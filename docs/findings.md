@@ -627,3 +627,12 @@ The complete control emits 172 bytes/59 instructions, shape F1 1.00,
 and global-address operands agree, including the signed high-word branch
 and low-word comparison. Whole build and nine focused tests pass. No raw
 match or complete program execution is claimed.
+
+### SCHLUSS packed binary list writer
+
+`13:$30D0` writes W6F18 and each 13-byte packed node, following the unaligned
+Next at offset 9. The complete near control emits 110 bytes/45 instructions,
+shape F1 1.00, 5-byte raw prefix, zero raw matches. All 94 bytes outside
+observed call/global-address operands agree, including the odd field offset.
+Whole build and nine focused tests pass. Normal execution and raw layout
+remain unverified.

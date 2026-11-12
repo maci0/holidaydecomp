@@ -10352,9 +10352,24 @@ end;""",
         (
             'procedure Proc13_30D0(P: Pointer);',
             """procedure Proc13_30D0(P: Pointer);
+type
+  PBinaryFile = ^File;
+var
+  Head: PChain9_13 absolute MAP.W6F08;
+  I: Word;
+  Current: PChain9_13;
+{$I-}
 begin
-end;""",
-            'shape only: 45 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+  Current := Head;
+  BlockWrite(PBinaryFile(P)^, MAP.W6F18, 2);
+  for I := 1 to MAP.W6F18 do
+  begin
+    BlockWrite(PBinaryFile(P)^, Current^, $0D);
+    Current := Current^.Next;
+  end;
+end;
+{$I+}""",
+            'candidate: BlockWrite the Word count and each complete native allocation; preserve unchecked I/O and traversal order, near',
         ),
         (
             'procedure Proc13_313E(P: Pointer);',
