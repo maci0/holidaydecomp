@@ -154,3 +154,7 @@ Recovered the three four-byte forwarders to native empty `24:0725` followed by s
 ## 2026-11-12 — DATEN wrappers 17F0 through 1919
 
 Recovered `17F0`, `1808`, `1820`, `1919` with their chain-bound segment-24 empty callees and sound codes 8, 10, 9, 9. The same measured pointer-load codegen gap remains; complete parameter cleanup and both provider identities are preserved. Each procedure has its own build, test and source commit; no byte verdicts were promoted.
+
+## 2026-11-12 — recover indexed grid reader and related procedures
+
+Recovered source through the generator after complete native review; latest identity `0:3D54`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.

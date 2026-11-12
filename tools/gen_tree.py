@@ -878,9 +878,15 @@ end;""",
             'shape only: 30 instructions, 2 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
-            'function Proc0_3D54(A0, A1, A2: Word): Word;',
-            """function Proc0_3D54(A0, A1, A2: Word): Word;
+            'function Proc0_3D54(A0: Word; A1, A2: Integer): Word;',
+            """function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
+type
+  TGridPointers0 = array[0..0] of MAP.PGrid22;
+  PGridPointers0 = ^TGridPointers0;
 begin
+  if (A2 > 0) and (A2 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3D54 := PGridPointers0(@MAP.MapTile1)^[A0]^[A2, A1]
+  else Proc0_3D54 := 0;
 end;""",
             'hand-written: retyped to a function per round-712 lead order (seg19 callee-kind evidence) - 0:0x3d54 is `enter 2` with one 2-byte slot at [bp-2] that both arms store the result into and `mov ax,[bp-2]` before `leave; retf 6` (profile_proc: 3 params at bp+6/8/a, 1 local slot deepest 0x2), so callers read the result in AX; the indexed layer reader of docs/grid-readers-codegen.md, body still empty, pops 3 word(s)',
         ),

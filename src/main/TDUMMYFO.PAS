@@ -33,7 +33,7 @@ procedure Proc0_3B06(A0, A1: Word);
 procedure Proc0_3C01(var A0);
 procedure Proc0_3CEC(A0, A1: Word);
 procedure Proc0_3D0C(A0, A1, A2, A3, A4, A5, A6: Word);
-function Proc0_3D54(A0, A1, A2: Word): Word;
+function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
 procedure Proc0_3D9E(A0, A1: Word);
 function Proc0_3DC9(A0, A1: Integer): Integer;
 function Proc0_3E0D(A0, A1: Integer): Integer;
@@ -363,8 +363,14 @@ procedure Proc0_3D0C;
 begin
 end;
 
-function Proc0_3D54(A0, A1, A2: Word): Word;
+function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
+type
+  TGridPointers0 = array[0..0] of MAP.PGrid22;
+  PGridPointers0 = ^TGridPointers0;
 begin
+  if (A2 > 0) and (A2 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3D54 := PGridPointers0(@MAP.MapTile1)^[A0]^[A2, A1]
+  else Proc0_3D54 := 0;
 end;
 
 procedure Proc0_3D9E;
