@@ -19703,7 +19703,20 @@ end;""",
         (
             'procedure Proc24_04ED(A0: Pointer; var A1);',
             """procedure Proc24_04ED(A0: Pointer; var A1);
+type
+ PBitmapRef=^TBitmap;
+ TBlit24=packed record
+  Left,Top,Height,Width:SmallInt;
+  Flag:Byte;
+  Table:Word;
+  BitmapRef:PBitmapRef;
+ end;
+var Dest,Src:Word;
+ R:TBlit24 absolute A1;
 begin
+ Dest:=TImage(A0).Canvas.Handle;
+ Src:=R.BitmapRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Width,Src,0,0,$00CC0020);
 end;""",
             'hand-written: retyped per lead order with seg2-3-dat as witness: 24:0x04ed is enter 4 / retf 8 with parameters only at bp+6 and bp+0xa, both loaded with les di, so both hold far addresses (4 + 4 = 8 bytes); the caller 2:0x1838 pushes its own pointer parameter as the raw word pair [bp+0xc] then [bp+0xa] for A0, then les di,[bp+6]; push es; push di for A1, which is the var pass form, so A0 is a Pointer value (raw pair rule, .scratch/seg45-formal.pas) and A1 is an untyped var (Far17E1 and Far22C6 precedent in this tree); the caller never tests AL, so it stays a procedure; body still empty',
         ),

@@ -244,3 +244,21 @@ native rectangle order, including source coordinates from +2 and +0.
 this is not raw equality. Whole build succeeds and still differs from the
 reference. Fifteen patch-generator tests pass; metadata records a candidate,
 not EXACT. Same reference SHA-256 as the preceding receipts.
+
+### Referenced-bitmap transfer, 24:04ed
+
+**Candidate, measured:** complete 101-byte extent, 37 instructions. Keeps
+`Proc24_04ED(A0: Pointer; var A1)` and the DATEN caller unchanged. The
+receiver's +0b is a far pointer to a TBitmap reference: native loads the receiver,
+then +0b, then the reference at +0 before calling 28:56ac. A local packed view
+with a `^TBitmap` field at +0b and `absolute A1` preserves these three loads
+without allocating storage or a new global. Destination Canvas/Handle and the
+GDI BitBlt chain are the stock callees established for 011d. Source origin is
+(0,0), unlike 011d; destination/extent words remain +2,+0,+4,+6.
+
+`uv run --frozen python tools/byte_match.py --target 24:0x04ed --source
+.scratch/probe04ed.pas --tag g04-04ed --call 'Run(nil,B);'`: complete candidate
+101 bytes, 37/37 normalized instructions, shape F1 1.00, raw prefix 10/101.
+Call operands differ; no raw-equality claim. Whole build and fifteen
+patch-generator tests pass. Metadata refreshed through its writer. Same
+reference SHA-256 as preceding receipts.

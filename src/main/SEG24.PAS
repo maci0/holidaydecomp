@@ -409,7 +409,20 @@ end;
 
 { ADDRESS: MAIN 0x001804ed }
 procedure Proc24_04ED(A0: Pointer; var A1);
+type
+ PBitmapRef=^TBitmap;
+ TBlit24=packed record
+  Left,Top,Height,Width:SmallInt;
+  Flag:Byte;
+  Table:Word;
+  BitmapRef:PBitmapRef;
+ end;
+var Dest,Src:Word;
+ R:TBlit24 absolute A1;
 begin
+ Dest:=TImage(A0).Canvas.Handle;
+ Src:=R.BitmapRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Width,Src,0,0,$00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00180552 }
