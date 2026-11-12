@@ -663,6 +663,9 @@ end;
 { ADDRESS: MAIN 0x000b0cbb }
 procedure Proc11_0CBB;
 begin
+  TForm(PPtr02(@MAP.Pad66CA)^).Hide;
+  GFX.Proc6_38DA;
+  Application.Terminate;
 end;
 
 { ADDRESS: MAIN 0x000b0cdd }

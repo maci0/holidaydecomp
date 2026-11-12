@@ -8075,6 +8075,9 @@ end;""",
             'procedure Proc11_0CBB(A0, A1: Word);',
             """procedure Proc11_0CBB;
 begin
+  TForm(PPtr02(@MAP.Pad66CA)^).Hide;
+  GFX.Proc6_38DA;
+  Application.Terminate;
 end;""",
             'shape only: 13 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
