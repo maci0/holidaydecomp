@@ -6500,9 +6500,24 @@ end;""",
             'shape only: 55 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc8_1D49(A0: Pointer);',
-            """procedure Proc8_1D49(A0: Pointer);
+            'procedure Proc8_1D49(P: Pointer);',
+            """procedure Proc8_1D49(P:Pointer);
+var UnusedDC:Word; I:Integer;
 begin
+ WinProcs.BitBlt(TImage(POuter8(P)^.F17C).Canvas.Handle,0,$30,$280,$A0,
+  TBitmap(PBlk8(P)^.FC88).Canvas.Handle,0,$30,$00CC0020);
+ for I:=0 to 9 do begin
+  if I<>9 then GFX.Proc6_23D3(POuter8(P)^.F17C,9,0,I*16+$30,$80,0,1,IntToStr(I+1))
+  else GFX.Proc6_23D3(POuter8(P)^.F17C,9,0,I*16+$30,$80,0,1,'...');
+  GFX.Proc6_23D3(POuter8(P)^.F17C,9,$80,I*16+$30,$80,0,1,
+   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].F00);
+  GFX.Proc6_23D3(POuter8(P)^.F17C,9,$100,I*16+$30,$80,0,1,
+   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].F15);
+  GFX.Proc6_23D3(POuter8(P)^.F17C,9,$180,I*16+$30,$80,0,1,
+   IntToStr(PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].L2A));
+  GFX.Proc6_23D3(POuter8(P)^.F17C,9,$200,I*16+$30,$80,0,1,
+   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].F2E);
+ end;
 end;""",
             'shape only: 180 instructions, 13 call(s), indexed absolute means it is not expressible, pops 2 word(s); '
             'declaration retyped from two Words by hand-written 8:0x1f38, which reads [bp+6] with `les di` '

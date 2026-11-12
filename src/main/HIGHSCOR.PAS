@@ -204,7 +204,7 @@ procedure Proc8_1BA5(A0, A1: Word);
 procedure Proc8_1BC2(A0, A1: Word);
 procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);
 procedure Proc8_1CA7(A0, A1: Word);
-procedure Proc8_1D49(A0: Pointer);
+procedure Proc8_1D49(P: Pointer);
 procedure Proc8_1F38(A0, A1: Word);
 procedure Proc8_1FFD(A0, A1: Word);
 procedure Proc8_20C2(A0, A1: Word);
@@ -735,8 +735,23 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081d49 }
-procedure Proc8_1D49(A0: Pointer);
+procedure Proc8_1D49(P:Pointer);
+var UnusedDC:Word; I:Integer;
 begin
+ WinProcs.BitBlt(TImage(POuter8(P)^.F17C).Canvas.Handle,0,$30,$280,$A0,
+  TBitmap(PBlk8(P)^.FC88).Canvas.Handle,0,$30,$00CC0020);
+ for I:=0 to 9 do begin
+  if I<>9 then GFX.Proc6_23D3(POuter8(P)^.F17C,9,0,I*16+$30,$80,0,1,IntToStr(I+1))
+  else GFX.Proc6_23D3(POuter8(P)^.F17C,9,0,I*16+$30,$80,0,1,'...');
+  GFX.Proc6_23D3(POuter8(P)^.F17C,9,$80,I*16+$30,$80,0,1,
+   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].F00);
+  GFX.Proc6_23D3(POuter8(P)^.F17C,9,$100,I*16+$30,$80,0,1,
+   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].F15);
+  GFX.Proc6_23D3(POuter8(P)^.F17C,9,$180,I*16+$30,$80,0,1,
+   IntToStr(PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].L2A));
+  GFX.Proc6_23D3(POuter8(P)^.F17C,9,$200,I*16+$30,$80,0,1,
+   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].F2E);
+ end;
 end;
 
 { ADDRESS: MAIN 0x00081f38 }
