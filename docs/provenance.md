@@ -204,3 +204,10 @@ with complete probe instruction agreement (28/28, 57/57 and 7/7). Checked
 the 9:0a54 grouped argument layout separately; its body remains a scaffold.
 Native chain and stack evidence, probe limits and runtime dependencies are
 recorded in [findings](findings.md).
+
+### 2026-11-12: OPTION song selectors through 3
+
+Recovered the far song callbacks through 12:0479, preserving the
+Word ordinal and receiver Byte reference. Each measured 10/10 probe
+instruction shapes. The shared 12:02b7 ABI is checked; its body is still
+a scaffold. See [findings](findings.md).
