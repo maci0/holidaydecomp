@@ -1829,3 +1829,24 @@ sixteen form checks,23 snapshots and metadata1304. Whole build succeeds;
 this initializer is still unlinked in the current main image, and no root
 was invented to retain it. No raw linked equality or managed byte/data
 verdict is claimed.
+
+## 2026-11-13 - menu painting emits native virtual dispatch
+
+MENU16:0EA8 now emits655 bytes, equal to the native extent, after using
+an old-object call view with the same nine-byte prefix as the existing
+HAUS/OPTION dispatch views. No instance or VMT of this support type is
+constructed. Six Slot2 calls preserve the literal VMT offset0C and the
+native Self/Control stack order. Both probe contexts lose exactly78 code
+bytes and zero initialized-data bytes against the preceding spelling.
+
+Complete-body checks now agree outside verified global/call operands,
+four rebased CS string references and the actual near0BFB displacement.
+All24 direct far providers, six global cells and thirteen DS operand
+sites remain checked. CLI shape agreement is226/226, F1 1.00. This is
+normalized agreement, not raw linked equality or a managed byte verdict;
+the main image still does not retain this routine.
+
+The checker now distinguishes register-based virtual calls from absolute
+DS references: their slot displacements are never masked as globals.
+A negative control changes native slot0C to14 and must reject the body.
+All71 lane checks pass in four independent groups (68.824 seconds).

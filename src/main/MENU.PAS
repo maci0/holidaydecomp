@@ -55,6 +55,18 @@ type
     Obj73A:TScrollState16;
   end;
   POuter16 = ^TOuter16;
+  { Call view only: no instance or VMT of this type is constructed. }
+  TWidgetCalls16=object
+    F0,F1,F2,F3,F4,F5,F6,F7,F8:Byte;
+    procedure Slot1;virtual;
+    procedure Slot2(Control:Pointer);virtual;
+    procedure Slot3(Control,Bitmap:Pointer);virtual;
+    procedure Slot4(Control:Pointer);virtual;
+    procedure Slot5(Control,Bitmap:Pointer);virtual;
+    function Slot6(X,Y:Integer;Control:Pointer):Boolean;virtual;
+    function Slot7(X,Y:Integer;Control:Pointer):Boolean;virtual;
+  end;
+  PWidgetCalls16=^TWidgetCalls16;
 
 procedure Proc16_0123;
 procedure Proc16_014C(A0, A1: Word);
@@ -103,6 +115,36 @@ type
 implementation
 
 uses THINTERG, TDUMMYFO, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs;
+
+procedure TWidgetCalls16.Slot1;
+begin
+end;
+
+procedure TWidgetCalls16.Slot2(Control:Pointer);
+begin
+end;
+
+procedure TWidgetCalls16.Slot3(Control,Bitmap:Pointer);
+begin
+end;
+
+procedure TWidgetCalls16.Slot4(Control:Pointer);
+begin
+end;
+
+procedure TWidgetCalls16.Slot5(Control,Bitmap:Pointer);
+begin
+end;
+
+function TWidgetCalls16.Slot6(X,Y:Integer;Control:Pointer):Boolean;
+begin
+  Slot6:=False;
+end;
+
+function TWidgetCalls16.Slot7(X,Y:Integer;Control:Pointer):Boolean;
+begin
+  Slot7:=False;
+end;
 
 { ADDRESS: MAIN 0x00100123 }
 procedure Proc16_0123;
@@ -354,11 +396,6 @@ end;
 { ADDRESS: MAIN 0x00100ea8 }
 procedure Proc16_0EA8(var A0:TOuter16);
 type
-  TDispatchOffset16=packed record
-    Pad:array[0..8]of Byte;
-    Value:Word;
-  end;
-  PDispatchOffset16=^TDispatchOffset16;
   TTexts16=array[0..10]of String[255];
   PTexts16=^TTexts16;
   TPlayer16=packed record
@@ -375,18 +412,12 @@ begin
   TForm(@A0).Top:=(Integer(W54FE)-A0.Height) div 2;
   TForm(@A0).Left:=(Integer(W54FC)-A0.Width) div 2;
   TImage(A0.F17C).Canvas.Draw(0,0,A0.Bitmap736);
-  PDisp16(Ptr(DSeg,PDispatchOffset16(@A0.Obj73A)^.Value))^.Paint(
-    A0.F17C,@A0.Obj73A);
-  PDisp16(Ptr(DSeg,A0.Items[0].Disp))^.Paint(
-    A0.F17C,@A0.Items[0]);
-  PDisp16(Ptr(DSeg,A0.Items[1].Disp))^.Paint(
-    A0.F17C,@A0.Items[1]);
-  PDisp16(Ptr(DSeg,A0.Items[2].Disp))^.Paint(
-    A0.F17C,@A0.Items[2]);
-  PDisp16(Ptr(DSeg,A0.Items[3].Disp))^.Paint(
-    A0.F17C,@A0.Items[3]);
-  PDisp16(Ptr(DSeg,A0.Items[4].Disp))^.Paint(
-    A0.F17C,@A0.Items[4]);
+  PWidgetCalls16(@A0.Obj73A)^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[0])^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[1])^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[2])^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[3])^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[4])^.Slot2(A0.F17C);
   Proc16_0BFB(Mode);
   Proc6_23D3(A0.F17C,1,16,1,320,0,1,Texts^[0]);
   Proc6_23D3(A0.F17C,9,8,32,100,0,0,Texts^[1]);

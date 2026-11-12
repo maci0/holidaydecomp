@@ -44,10 +44,30 @@ class LaneBodiesTest(unittest.TestCase):
                     exposed = bool(re.search(r'\b(?:procedure|function)\s+' + symbol + r'\b', interface))
                     self.assertEqual(exposed, body[-1].mnemonic == 'retf')
 
+    def test_near_vmt_slot_is_never_masked_as_a_global_address(self):
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        altered = copy(native)
+        altered.segments = list(native.segments)
+        altered.segments[16] = copy(native.segments[16])
+        data = bytearray(native.segments[16].data)
+        self.assertEqual(data[0xEA8+125:0xEA8+128],bytes.fromhex('ff5d0c'))
+        data[0xEA8+127] = 0x14
+        altered.segments[16].data = bytes(data)
+        self.assertNotIn((16,0xEA8),self.body_matches(native,altered,16,0xEA8,655))
+
     def test_anchor_checks_reject_an_uncovered_native_data_operand(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def compile_widget_probe(self, source, tag, call, dcc_args):
+        implementations = [body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16]
+                           if 'TWidgetCalls16.' in decl]
+        self.assertEqual(len(implementations),7)
+        text = source.read_text()
+        self.assertTrue(text.endswith('end.\n'))
+        source.write_text(text[:-5]+'\n'+'\n'.join(implementations)+'\nend.\n')
+        return byte_match.compile_probe(source,tag,call,dcc_args)
 
     def test_menu_initialization_preserves_bitmap_arguments_and_vmt_bindings(self):
         import hashlib
@@ -82,7 +102,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'G6FBE,G6FC0,G6FC2,Anchor,Marker:Word;\n'+'\n'.join(stubs)+'\n'+
                           body.replace('DATEN.','').replace('SEG24.','')+
                           '\nprocedure Run;var State:TOuter16;begin Proc16_145F(State);Anchor:=Ofs(G6FB8);end;\nend.\n')
-        probes = byte_match.compile_probe(source,'g10-menu-initialization-test','Run;','-$S-')
+        probes = self.compile_widget_probe(source,'g10-menu-initialization-test','Run;','-$S-')
         self.assertTrue(probes)
         literal = native.segments[16].data[0x139B:0x145F]
         self.assertEqual(len(literal),196)
@@ -233,7 +253,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure Proc16_02D9(A0:Word);begin end;\n{$F-}\n'
                           'procedure Proc16_0BFB(A0:Integer);begin end;\n{$F+}\n'+body+
                           '\nprocedure Run;var State:TOuter16;begin Proc16_0EA8(State);Anchor:=Ofs(W54FC);end;\nend.\n')
-        probes = byte_match.compile_probe(source,'g10-menu-presentation-test','Run;','-$S-')
+        probes = self.compile_widget_probe(source,'g10-menu-presentation-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
         for path in probes:
@@ -241,10 +261,10 @@ class LaneBodiesTest(unittest.TestCase):
             segment = built.segments[0]
             records = read_segment_fixups(built.data,built.native.segment_records[0],segment.data)
             for function in decompile.discover(segment):
-                if function.size!=733:
+                if function.size!=655:
                     continue
                 entry = function.offset
-                actual = segment.data[entry:entry+733]
+                actual = segment.data[entry:entry+655]
                 near = [i for i in decompile.engine().disasm(actual,entry) if i.mnemonic=='call']
                 self.assertEqual(len(near),1)
                 command = near[0].operands[0].imm&0xFFFF
@@ -255,8 +275,8 @@ class LaneBodiesTest(unittest.TestCase):
                 adapted.segments = list(native.segments)
                 adapted.segments[16] = copy(native.segments[16])
                 adapted.segments[16].data = native.segments[16].data[:0xEA8]+expected+native.segments[16].data[0x1137:]
-                self.assertIn((0,entry),self.body_matches(adapted,built,16,0xEA8,733))
-                self.assert_anchor_fields(adapted,[path],0xEA8,733,(0x54FC,0x54FE,0x6FB4,0x6FB8,0x6FBA,0x7352),0x54FC,16)
+                self.assertIn((0,entry),self.body_matches(adapted,built,16,0xEA8,655))
+                self.assert_anchor_fields(adapted,[path],0xEA8,655,(0x54FC,0x54FE,0x6FB4,0x6FB8,0x6FBA,0x7352),0x54FC,16)
                 calls = [i for i in decompile.engine().disasm(actual,0) if i.mnemonic=='lcall' and len(i.operands)==2]
                 self.assertEqual(len(calls),24)
                 for position,native_segment,native_offset,size in ((4,28,0x1B39,203),(23,30,0x56E1,29)):
@@ -274,36 +294,18 @@ class LaneBodiesTest(unittest.TestCase):
 
     def menu_presentation_expected(self, raw, entry, command):
         self.assertEqual(len(raw),655)
-        instructions = list(decompile.engine().disasm(raw,0))
-        fields = {121:0x743,147:0x1C5,173:0x2DB,199:0x3F1,225:0x507,251:0x61D}
-        calls = {125,151,177,203,229,255}
+        expected = bytearray(raw)
         strings = {388:(0xEA3,entry-5),450:(0xEA3,entry-5),512:(0xEA6,entry-2),586:(0xEA6,entry-2)}
-        blocks,positions = {},{}
-        position = 0
-        for ins in instructions:
-            if ins.address in fields:
-                self.assertEqual(ins.bytes,bytes.fromhex('268b7d09'))
-                block = bytes.fromhex('8cd88bd0c47e06268b85')+fields[ins.address].to_bytes(2,'little')+bytes.fromhex('89c78ec2')
-            elif ins.address in calls:
-                self.assertEqual(ins.bytes,bytes.fromhex('ff5d0c'))
-                block = b'\x26'+ins.bytes
-            elif ins.address in strings:
-                old,new = strings[ins.address]
-                self.assertEqual(ins.bytes,b'\xbf'+old.to_bytes(2,'little'))
-                block = b'\xbf'+new.to_bytes(2,'little')
-            else:
-                block = ins.bytes
-            positions[ins.address] = position
-            blocks[ins.address] = bytearray(block)
-            position += len(block)
-        self.assertEqual(position,733)
-        near = [i for i in instructions if i.mnemonic=='call']
+        for address,(old,new) in strings.items():
+            self.assertEqual(raw[address:address+3],b'\xbf'+old.to_bytes(2,'little'))
+            expected[address+1:address+3] = new.to_bytes(2,'little')
+        near = [i for i in decompile.engine().disasm(raw,0) if i.mnemonic=='call']
         self.assertEqual(len(near),1)
         ins = near[0]
         self.assertEqual((0xEA8+ins.operands[0].imm)&0xFFFF,0xBFB)
-        delta = command-entry-positions[ins.address]-ins.size
-        blocks[ins.address][ins.imm_offset:ins.imm_offset+2] = delta.to_bytes(2,'little',signed=True)
-        return b''.join(blocks[ins.address] for ins in instructions)
+        delta = command-entry-ins.address-ins.size
+        expected[ins.address+ins.imm_offset:ins.address+ins.imm_offset+2] = delta.to_bytes(2,'little',signed=True)
+        return bytes(expected)
 
     def test_render_stream_read_preserves_all_thirty_transfers_and_dos_mode(self):
         self.render_stream_probe(0x313A,0xCB7,104,b'\xb3\x3f')
@@ -506,7 +508,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure Tumenuform.FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);\n'+
                           gen_tree._RECOVERED_METHOD_LOCALS[key]+'begin\n'+
                           gen_tree._RECOVERED_METHOD_BODIES[key]+'\nend;\n'+'procedure Run;var F:Tumenuform;K:Word;begin F:=nil;F.FormKeyDown(nil,K,[]);Anchor:=Ofs(G6FB4);end;\nend.\n')
-        probes = byte_match.compile_probe(source,'g10-published-keyboard-test','Run;','-$S-')
+        probes = self.compile_widget_probe(source,'g10-published-keyboard-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
         for path,whole in [(p,False) for p in probes]+[(ROOT/'bin/main/HOLIDAY.EXE',True)]:
@@ -646,7 +648,7 @@ class LaneBodiesTest(unittest.TestCase):
                           gen_tree._RECOVERED_METHOD_BODIES[key] + '\nend;\n'
                           'procedure Run;var F:Tumenuform;begin F:=nil;\n'
                           'F.BildMouseDown(nil,mbLeft,[],0,0);Anchor:=Ofs(G6FB8);end;\nend.\n')
-        probes = byte_match.compile_probe(source,'g10-published-mouse-down-test','Run;','-$S-')
+        probes = self.compile_widget_probe(source,'g10-published-mouse-down-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
         for path,whole in [(p,False) for p in probes]+[(ROOT/'bin/main/HOLIDAY.EXE',True)]:
@@ -862,7 +864,7 @@ class LaneBodiesTest(unittest.TestCase):
                           gen_tree._RECOVERED_METHOD_LOCALS[key] + 'begin\n' +
                           gen_tree._RECOVERED_METHOD_BODIES[key] + '\nend;\n'
                           'procedure Run;var F:Tumenuform;begin F:=nil;F.BildMouseUp(nil,mbLeft,[],0,0);end;\nend.\n')
-        probes = byte_match.compile_probe(source,'g10-published-mouse-up-test','Run;','-$S-')
+        probes = self.compile_widget_probe(source,'g10-published-mouse-up-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
         for path,whole in [(p,False) for p in probes]+[(ROOT/'bin/main/HOLIDAY.EXE',True)]:
@@ -2495,12 +2497,17 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         return probes
 
+    def is_ds_address(self, ins):
+        return (ins.disp_size and '[' in ins.op_str and
+                all(part not in ins.op_str for part in ('bp','es:','cs:','ss:')) and
+                not (ins.mnemonic=='lcall' and any(op.type==decompile.capstone.CS_OP_MEM and
+                     (op.mem.base or op.mem.index) for op in ins.operands)))
+
     def assert_anchor_fields(self, native, probes, native_offset, size, fields, native_anchor=0x4AEE, native_segment=1, address_immediates=()):
         checked = 0
         reference = list(decompile.engine().disasm(
             native.segments[native_segment].data[native_offset:native_offset+size], 0))
-        ds_fields = {i.disp for i in reference if i.disp_size and '[' in i.op_str
-                     and all(part not in i.op_str for part in ('bp', 'es:', 'cs:', 'ss:'))}
+        ds_fields = {i.disp for i in reference if self.is_ds_address(i)}
         self.assertEqual(set(fields), ds_fields)
         self.assertLessEqual(set(address_immediates), {i.address for i in reference})
         for p in probes:
@@ -2543,8 +2550,7 @@ class LaneBodiesTest(unittest.TestCase):
             if (ins.mnemonic == 'lcall' and len(ins.operands) == 2
                     and all(op.type == decompile.capstone.CS_OP_IMM for op in ins.operands)):
                 excluded.update(range(ins.address + 1, ins.address + 5))
-            elif (ins.disp_size and '[' in ins.op_str and 'bp' not in ins.op_str and 'es:' not in ins.op_str
-                  and 'cs:' not in ins.op_str and 'ss:' not in ins.op_str):
+            elif self.is_ds_address(ins):
                 excluded.update(range(ins.address + ins.disp_offset,
                                       ins.address + ins.disp_offset + ins.disp_size))
         pattern = b''.join(b'.' if i in excluded else re.escape(bytes([b]))

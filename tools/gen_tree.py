@@ -480,7 +480,7 @@ _MEASURED_TYPES: dict[int, str] = {
     10: "type\n  PPChar10 = ^PChar;\n  TRec10 = packed record\n    K: Byte;\n    P1: array[1..5] of Byte;\n    F6: Byte;\n    F7: Byte;\n    F8: Byte;\n    F9: Byte;\n    FA: Byte;\n    FB: Byte;\n    W0C: Integer;\n    Rest: array[0..7] of Byte;\n  end;\n  PRec10 = ^TRec10;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;",
     13: "type\n  PNode13 = ^TNode13;\n  TNode13 = packed record\n    Data: Pointer;\n    Next: Pointer;\n  end;\n  PSlot13 = ^Pointer;\n  TThing13E = packed record\n    W: Word;\n  end;\n  PThing13E = ^TThing13E;\n  TRec0E1A = packed record\n    Pad: array[0..$193] of Byte;\n    F194: PThing13E;\n    F198: PThing13E;\n    F19C: PThing13E;\n    F1A0: PThing13E;\n  end;\n  PRec0E1A = ^TRec0E1A;",
     14: "type\n  PFar14 = ^TFar14;\n  TFour14 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TFar14 = packed record\n    Pad: array[0..$48] of Byte;\n    Items: array[0..255] of TFour14;\n  end;\n  TFar14L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar14L = ^TFar14L;\n  TRec14 = record\n    Filler: array[0..379] of Byte;\n    At17C: Pointer;\n    At180: Pointer;\n    At184: Pointer;\n  end;\n  PRec14 = ^TRec14;\n  TItem0DEA = packed record\n    W0: Word;\n    W2: Word;\n    W4: Word;\n    W6: Word;\n  end;\n  PTItems0DEA = ^TItems0DEA;\n  TItems0DEA = array[0..255] of TItem0DEA;\n  TInner0DEA = packed record\n    Pad: array[0..$3FF] of Byte;\n    Str400: String;\n    Str500: String;\n  end;\n  PInner0DEA = ^TInner0DEA;\n  TInner3 = packed record\n    Str0: String;\n  end;\n  PInner3 = ^TInner3;\n  TRec0DEA = packed record\n    Pad: array[0..$188] of Byte;\n    F189: PInner0DEA;\n    F18D: PInner3;\n    PadB: array[0..$500] of Byte;\n    Items: PTItems0DEA;\n  end;\n  PRec0DEA = ^TRec0DEA;\n  TThing38 = packed record W: Word; end;\n  PThing38 = ^TThing38;\n  TThing300 = packed record W: Word; end;\n  PThing300 = ^TThing300;\n  TThing3B27 = packed record W: Word; end;\n  PThing3B27 = ^TThing3B27;\n  TRec2AB8 = packed record\n    Pad: array[0..$1F8] of Byte;\n    A: LongInt;\n    B: LongInt;\n    C: LongInt;\n  end;\n  T2D1345 = array[0..119, 1..8] of LongInt;\n  TTab1345 = packed record\n    Tab: T2D1345;\n    Gap: array[0..7] of Byte;\n    F08: Byte;\n    F09: Byte;\n  end;\n  PTab1345 = ^TTab1345;\n  TRec1345 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PChar;\n  end;\n  TThing14B4 = packed record\n    W: Word;\n  end;\n  PThing14B4 = ^TThing14B4;\n  TRec14B4 = packed record\n    Pad1: array[0..$17F] of Byte;\n    F180: PThing14B4;\n    Pad2: array[0..$8A] of Byte;\n    F20F: PThing14B4;\n  end;\n    TAcc1452 = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..$6A] of LongInt;\n    Acc: LongInt;\n  end;\n  PAcc1452 = ^TAcc1452;\n  TRec3B27 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PThing3B27;\n    Pad2: array[0..$448] of Byte;\n  end;\n  TRec300 = packed record\n    Pad0: array[0..$17F] of Byte;\n    F180: PThing300;\n    Pad1: array[0..3] of Byte;\n    F188: Byte;\n    Pad2: array[0..$7B] of Byte;\n    F205: Byte;\n    Pad3: array[0..$490] of Byte;\n    F697: Byte;\n  end;\n  PRec300 = ^TRec300;\n  TRec38D2 = packed record\n    Pad0: array[0..$188] of Byte;\n    F189: Pointer;\n    F18D: Pointer;\n    Pad1: array[0..$7d] of Byte;\n    F20F: PThing38;\n    F213: PThing38;\n    F217: PThing38;\n    F21B: PThing38;\n    PadGap: array[0..$7] of Byte;\n    F227: PThing38;\n    F22B: PThing38;\n    F22F: PThing38;\n    F233: PThing38;\n    F237: PThing38;\n    Pad2: array[0..$f] of Byte;\n    F24B: Pointer;\n    Pad3: array[0..$442] of Byte;\n    F692: Pointer;\n  end;\n  TObj14 = object\n    pad: array[1..392] of Byte;\n    kind: Byte;\n    gap: array[1..138] of Byte;\n    f213: Pointer;\n    f217: Pointer;\n    f21B: Pointer;\n    f21F: Pointer;\n    f223: Pointer;\n    function Pick(mode: ShortInt): Pointer;\n  end;",
-    16: "type\n  TDisp16 = packed record\n    Pad0: array[0..7] of Byte;\n    Action: procedure(Data:Pointer);\n    Paint: procedure(Control,Data:Pointer);\n    Pad10: array[0..3]of Byte;\n    Update: procedure(Control,Data:Pointer);\n    Pad18: array[0..3]of Byte;\n    Press: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp16 = ^TDisp16;\n  TItem16 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: Word;\n    Rest: array[0..266] of Byte;\n  end;\n  PItem16 = ^TItem16;\n  TThing16 = packed record\n    Pad: array[0..1] of Byte;\n  end;\n  PThing16 = ^TThing16;\n  TScrollState16=packed record\n    Pad0:array[0..$23]of Byte;\n    Value24:LongInt;\n    Pad28:array[0..3]of Byte;\n    Value2C:LongInt;\n    Pad30:array[0..13]of Byte;\n  end;\n  TOuter16 = packed record\n    Pad0:array[0..$21]of Byte;\n    Width,Height:Integer;\n    Pad26:array[0..$155]of Byte;\n    F17C: PThing16;\n    Bitmaps:array[0..14]of Graphics.TBitmap;\n    Items: array[0..4] of TItem16;\n    B72A: Byte;\n    Pad72B: array[0..7] of Byte;\n    W733: Word;\n    B735: Byte;\n    Bitmap736:Graphics.TBitmap;\n    Obj73A:TScrollState16;\n  end;\n  POuter16 = ^TOuter16;\n",
+    16: "type\n  TDisp16 = packed record\n    Pad0: array[0..7] of Byte;\n    Action: procedure(Data:Pointer);\n    Paint: procedure(Control,Data:Pointer);\n    Pad10: array[0..3]of Byte;\n    Update: procedure(Control,Data:Pointer);\n    Pad18: array[0..3]of Byte;\n    Press: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp16 = ^TDisp16;\n  TItem16 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: Word;\n    Rest: array[0..266] of Byte;\n  end;\n  PItem16 = ^TItem16;\n  TThing16 = packed record\n    Pad: array[0..1] of Byte;\n  end;\n  PThing16 = ^TThing16;\n  TScrollState16=packed record\n    Pad0:array[0..$23]of Byte;\n    Value24:LongInt;\n    Pad28:array[0..3]of Byte;\n    Value2C:LongInt;\n    Pad30:array[0..13]of Byte;\n  end;\n  TOuter16 = packed record\n    Pad0:array[0..$21]of Byte;\n    Width,Height:Integer;\n    Pad26:array[0..$155]of Byte;\n    F17C: PThing16;\n    Bitmaps:array[0..14]of Graphics.TBitmap;\n    Items: array[0..4] of TItem16;\n    B72A: Byte;\n    Pad72B: array[0..7] of Byte;\n    W733: Word;\n    B735: Byte;\n    Bitmap736:Graphics.TBitmap;\n    Obj73A:TScrollState16;\n  end;\n  POuter16 = ^TOuter16;\n  { Call view only: no instance or VMT of this type is constructed. }\n  TWidgetCalls16=object\n    F0,F1,F2,F3,F4,F5,F6,F7,F8:Byte;\n    procedure Slot1;virtual;\n    procedure Slot2(Control:Pointer);virtual;\n    procedure Slot3(Control,Bitmap:Pointer);virtual;\n    procedure Slot4(Control:Pointer);virtual;\n    procedure Slot5(Control,Bitmap:Pointer);virtual;\n    function Slot6(X,Y:Integer;Control:Pointer):Boolean;virtual;\n    function Slot7(X,Y:Integer;Control:Pointer):Boolean;virtual;\n  end;\n  PWidgetCalls16=^TWidgetCalls16;\n",
     17: "type\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  THold17 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PHold17 = ^THold17;\n  TRec6532 = packed record\n    Pad: array[0..$183] of Byte;\n    P184: PHold17;\n  end;\n  PRec6532 = ^TRec6532;\n  TSlotW17 = packed record\n    W0, W1: SmallInt;\n    W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotWArr17 = array[0..0] of TSlotW17;\n  PSlotWArr17 = ^TSlotWArr17;",
     7: "type\n  TObj7 = object\n    Pad1D: array[1..30] of Byte;\n    W1E: Word;\n    W20: Word;\n    Pad22: array[1..350] of Byte;\n    B180: Byte;\n    Pad181: array[1..97] of Byte;\n    L1E2: LongInt;\n    procedure SetFlag;\n  end;\n  TBlk7 = packed record\n    Pad180: array[0..$17F] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: Pointer;\n    F190: Pointer;\n    F194: Pointer;\n    F198: Pointer;\n    F19C: Pointer;\n    F1A0: Pointer;\n  end;\n  PBlk7 = ^TBlk7;\n  PByte7 = ^Byte;\n  TDisp7 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp7 = ^TDisp7;\n  TItem7 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp7;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..32] of Byte;\n    Items: array[0..3] of TItem7;\n  end;\n  POuter7 = ^TOuter7;\n  TRecLad7 = packed record\n    Pad: array[0..279] of Byte;\n  end;\n  TLad7 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TRecLad7;\n  end;\n  PLad7 = ^TLad7;\n  TDispO7 = packed record\n    Pad0: array[0..11] of Byte;\n    H0C: procedure(A0, A1: Pointer);\n    H10: procedure(A0, A1, A2: Pointer);\n    H14: procedure(A0, A1: Pointer);\n    Pad18: array[0..3] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2: Byte; A3, A4: Pointer): Boolean;\n  end;\n  PDispO7 = ^TDispO7;\n  TSub7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Pad1: array[0..17] of Byte;\n    W1F: Word;\n  end;\n  PSub7 = ^TSub7;\n  TItemO7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Rest: array[0..264] of Byte;\n  end;\n  TBlob7 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob7 = ^TBlob7;\n  PObs7 = ^TObs7;\n  TObs7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PBlob7;\n    Sub180: TSub7;\n    Items: array[0..3] of TItemO7;\n    Sub5F9: TSub7;\n  end;\n  PSeg7 = ^TSeg7;\n  TSeg7 = packed record\n    Pad0: array[0..$19B] of Byte;\n    F19C: PBlob7;\n    Pad1A0: array[0..619] of Byte;\n    Sub40C: TSub7;\n  end;\n  TDisp1C7 = packed record\n    Pad0: array[0..27] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp1C7 = ^TDisp1C7;\n  TItemD7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp1C7;\n    Rest: array[0..264] of Byte;\n  end;\n  TObs3329 = packed record\n    Pad1C: array[0..$1D] of Byte;\n    W1E: Word;\n    W20: Word;\n    W22: SmallInt;\n    W24: Word;\n    Pad26: array[0..341] of Byte;\n    F17C: PBlob7;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TItem7;\n    Sub604: TItemD7;\n    B71A: Byte;\n    W71B: Word;\n    W71D: Word;\n    Pad71F: array[0..3] of Byte;\n    W723: Word;\n    B725: Byte;\n  end;",
     8: "type\n  TBlk8 = packed record\n    Pad180: array[0..$17F] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: Pointer;\n    Pad190: array[0..$AF7] of Byte;\n    FC88: Pointer;\n  end;\n  PBlk8 = ^TBlk8;\n  TBlob8 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob8 = ^TBlob8;\n  TDisp14 = packed record\n    Pad0: array[0..19] of Byte;\n    H14: procedure(A0, A1: Pointer);\n  end;\n  PDisp14 = ^TDisp14;\n  TSub292 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp14;\n    Rest: array[0..5] of Byte;\n  end;\n  TRec8 = packed record\n    Pad22: array[0..$21] of Byte;\n    W22: Word;\n    W24: Word;\n    Pad26: array[0..$155] of Byte;\n    F17C: PBlob8;\n    W180: Word;\n    F182: string;\n    Buf: Pointer;\n    P286: Pointer;\n    Pad28A: array[0..7] of Byte;\n    Sub292: TSub292;\n    L2A5: LongInt;\n  end;\n  PRec8 = ^TRec8;\n  PByte8 = ^Byte;\n  TObj8 = object\n    Pad23: array[1..36] of Byte;\n    W24: Word;\n    procedure Probe;\n  end;\n  TDisp8 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp8 = ^TDisp8;\n  TItem8 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp8;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter8 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..15] of Byte;\n    Items: array[0..2] of TItem8;\n  end;\n  POuter8 = ^TOuter8;\n  TRow8 = string;\n  TGrid8 = array[0..3] of TRow8;\n  PGrid8 = ^TGrid8;\n  TRecLad8 = packed record\n    Pad: array[0..281] of Byte;\n  end;\n  THLad8 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad184: array[0..$351] of Byte;\n    Items: array[0..6] of TRecLad8;\n  end;\n  PHLad8 = ^THLad8;\n  TDisp1C8 = packed record\n    Pad0: array[0..27] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp1C8 = ^TDisp1C8;\n  TItemD8 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp1C8;\n    Rest: array[0..264] of Byte;\n  end;\n  TObs31BC = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PBlob8;\n    Pad180: array[0..15] of Byte;\n    Items: array[0..2] of TItemD8;\n    Cells: array[0..6] of TRecLad8;\n  end;",
@@ -12902,6 +12902,57 @@ end;""",
         ),
     ],
     16: [        (
+            'procedure TWidgetCalls16.Slot1;',
+            """procedure TWidgetCalls16.Slot1;
+begin
+end;""",
+            'compiler support: required implementation for the uninstantiated nine-byte-prefix call view; no native address or progress claim',
+        ),
+        (
+            'procedure TWidgetCalls16.Slot2(Control:Pointer);',
+            """procedure TWidgetCalls16.Slot2(Control:Pointer);
+begin
+end;""",
+            'compiler support: required implementation for the uninstantiated nine-byte-prefix call view; no native address or progress claim',
+        ),
+        (
+            'procedure TWidgetCalls16.Slot3(Control,Bitmap:Pointer);',
+            """procedure TWidgetCalls16.Slot3(Control,Bitmap:Pointer);
+begin
+end;""",
+            'compiler support: required implementation for the uninstantiated nine-byte-prefix call view; no native address or progress claim',
+        ),
+        (
+            'procedure TWidgetCalls16.Slot4(Control:Pointer);',
+            """procedure TWidgetCalls16.Slot4(Control:Pointer);
+begin
+end;""",
+            'compiler support: required implementation for the uninstantiated nine-byte-prefix call view; no native address or progress claim',
+        ),
+        (
+            'procedure TWidgetCalls16.Slot5(Control,Bitmap:Pointer);',
+            """procedure TWidgetCalls16.Slot5(Control,Bitmap:Pointer);
+begin
+end;""",
+            'compiler support: required implementation for the uninstantiated nine-byte-prefix call view; no native address or progress claim',
+        ),
+        (
+            'function TWidgetCalls16.Slot6(X,Y:Integer;Control:Pointer):Boolean;',
+            """function TWidgetCalls16.Slot6(X,Y:Integer;Control:Pointer):Boolean;
+begin
+  Slot6:=False;
+end;""",
+            'compiler support: required implementation for the uninstantiated nine-byte-prefix call view; no native address or progress claim',
+        ),
+        (
+            'function TWidgetCalls16.Slot7(X,Y:Integer;Control:Pointer):Boolean;',
+            """function TWidgetCalls16.Slot7(X,Y:Integer;Control:Pointer):Boolean;
+begin
+  Slot7:=False;
+end;""",
+            'compiler support: required implementation for the uninstantiated nine-byte-prefix call view; no native address or progress claim',
+        ),
+        (
             'procedure Proc16_0123;',
             """procedure Proc16_0123;
 type
@@ -13175,11 +13226,6 @@ end;""",
             'procedure Proc16_0EA8(var A0:TOuter16);',
             """procedure Proc16_0EA8(var A0:TOuter16);
 type
-  TDispatchOffset16=packed record
-    Pad:array[0..8]of Byte;
-    Value:Word;
-  end;
-  PDispatchOffset16=^TDispatchOffset16;
   TTexts16=array[0..10]of String[255];
   PTexts16=^TTexts16;
   TPlayer16=packed record
@@ -13196,18 +13242,12 @@ begin
   TForm(@A0).Top:=(Integer(W54FE)-A0.Height) div 2;
   TForm(@A0).Left:=(Integer(W54FC)-A0.Width) div 2;
   TImage(A0.F17C).Canvas.Draw(0,0,A0.Bitmap736);
-  PDisp16(Ptr(DSeg,PDispatchOffset16(@A0.Obj73A)^.Value))^.Paint(
-    A0.F17C,@A0.Obj73A);
-  PDisp16(Ptr(DSeg,A0.Items[0].Disp))^.Paint(
-    A0.F17C,@A0.Items[0]);
-  PDisp16(Ptr(DSeg,A0.Items[1].Disp))^.Paint(
-    A0.F17C,@A0.Items[1]);
-  PDisp16(Ptr(DSeg,A0.Items[2].Disp))^.Paint(
-    A0.F17C,@A0.Items[2]);
-  PDisp16(Ptr(DSeg,A0.Items[3].Disp))^.Paint(
-    A0.F17C,@A0.Items[3]);
-  PDisp16(Ptr(DSeg,A0.Items[4].Disp))^.Paint(
-    A0.F17C,@A0.Items[4]);
+  PWidgetCalls16(@A0.Obj73A)^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[0])^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[1])^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[2])^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[3])^.Slot2(A0.F17C);
+  PWidgetCalls16(@A0.Items[4])^.Slot2(A0.F17C);
   Proc16_0BFB(Mode);
   Proc6_23D3(A0.F17C,1,16,1,320,0,1,Texts^[0]);
   Proc6_23D3(A0.F17C,9,8,32,100,0,0,Texts^[1]);
