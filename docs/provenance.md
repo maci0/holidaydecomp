@@ -362,3 +362,7 @@ Recovered DATWIN Proc4_11DD's geometry and background capture with established b
 ## 2026-11-13 - indexed control layout
 
 Recovered private near DATWIN Proc4_1C79, preserving six argument bytes, signed row index and zero-to-Show rule. All three complete visibility library bodies and their shared setter edge were verified outside calls. Probe: 112B, 40/40 shapes, 78/112 raw bytes, table/call operands only. Locked build and 51 recovered-form checks pass; initialized rows and live layout remain unverified.
+
+## 2026-11-13 - main form geometry
+
+Recovered DATWIN Proc4_1CE9's signed centering and all child/scrollbar layout calls through established receivers. The native body's 253B excludes the following thirteen-byte filename literal. Probe: 85/85 shapes, 187/253 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; live layout and initialized rows remain unverified.

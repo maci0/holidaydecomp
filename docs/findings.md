@@ -1614,3 +1614,19 @@ Isolated private near probe `.scratch/1c79/PROGRAM.DPR`: 112B, 40/40
 shapes, 78/112 raw bytes; only row-base displacements and calls differ.
 Locked full build/NE comparison and 51 recovered-form checks pass before
 commit. No raw-match verdict or live layout claim. Next: 4:1CE9 caller.
+
+## 2026-11-13 - DATWIN 4:1CE9 main geometry
+
+Recovered main Width and signed screen centering, six private near layout
+calls (rows 2,4,5,6,8,10), and both scrollbar sizing/capture calls (rows
+7,9). Pointer formal preserves native retf 4, including current 4:2501
+caller. Borrowed component fields and eleven ten-byte rows reuse existing
+MAP/Data1400 storage. Complete setters and all three local callees were
+resolved before this caller; no encoded DGROUP values are interpreted.
+
+The native inventory extent includes the following thirteen-byte
+menulei3.bmp literal. Compare the actual body only: 253B/85 instructions,
+not 266B. Probe `.scratch/1ce9/PROGRAM.DPR` matches all 85 shapes and
+187/253 raw bytes; only DS and near/far call operands differ. Receipt:
+`.scratch/1ce9-identity.json`. Locked full build/NE comparison and 51
+recovered-form tests pass before commit. No raw match or live layout claim.

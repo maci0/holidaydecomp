@@ -192,7 +192,7 @@ procedure Proc4_1B8E(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_1BD9(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc4_1C58(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_1C79(A0: Pointer; A1: Integer);
-procedure Proc4_1CE9(A0, A1: Word);
+procedure Proc4_1CE9(A0: Pointer);
 procedure Proc4_1DF3(A0: Pointer);
 procedure Proc4_1E4F(A0, A1: Word);
 procedure Proc4_1E9B(A0, A1, A2, A3: Word);
@@ -781,8 +781,38 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00041ce9 }
-procedure Proc4_1CE9;
+procedure Proc4_1CE9(A0: Pointer);
+type
+  TLayout1CE9 = packed record
+    W0, Left, Top, Width, Height: Integer;
+  end;
+  TLayouts1CE9 = array[0..10] of TLayout1CE9;
+  PLayouts1CE9 = ^TLayouts1CE9;
+  TMain1CE9 = packed record
+    Pad: array[0..$17B] of Byte;
+    F17C, F180, F184: Pointer;
+    Pad188: array[0..11] of Byte;
+    F194, F198, F19C: Pointer;
+  end;
+  PMain1CE9 = ^TMain1CE9;
 begin
+  TControl(A0).Width := PLayouts1CE9(@DataVal.Data1400[$172])^[0].Width;
+  TControl(A0).Left := Integer(MAP.W54FC) div 2 - PLayouts1CE9(@DataVal.Data1400[$172])^[0].Width div 2;
+  TControl(A0).Top := Integer(MAP.W54FE) div 2 - PLayouts1CE9(@DataVal.Data1400[$172])^[0].Height div 2;
+  Proc4_1C79(PMain1CE9(MAP.P6532)^.F17C, 2);
+  Proc4_1C79(PMain1CE9(MAP.P6532)^.F194, 4);
+  Proc4_1C79(PMain1CE9(MAP.P6532)^.F180, 5);
+  Proc4_1C79(PMain1CE9(MAP.P6532)^.F184, 6);
+  Proc4_0A55(PLayouts1CE9(@DataVal.Data1400[$172])^[7].Left,
+    PLayouts1CE9(@DataVal.Data1400[$172])^[7].Top,
+    PLayouts1CE9(@DataVal.Data1400[$172])^[7].Width,
+    PLayouts1CE9(@DataVal.Data1400[$172])^[7].Height, @A0^);
+  Proc4_1C79(PMain1CE9(MAP.P6532)^.F198, 8);
+  Proc4_11DD(PLayouts1CE9(@DataVal.Data1400[$172])^[9].Left,
+    PLayouts1CE9(@DataVal.Data1400[$172])^[9].Top,
+    PLayouts1CE9(@DataVal.Data1400[$172])^[9].Width,
+    PLayouts1CE9(@DataVal.Data1400[$172])^[9].Height, @A0^);
+  Proc4_1C79(PMain1CE9(MAP.P6532)^.F19C, 10);
 end;
 
 { ADDRESS: MAIN 0x00041df3 }
