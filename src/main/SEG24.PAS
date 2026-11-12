@@ -392,6 +392,8 @@ end;
 { ADDRESS: MAIN 0x001803e7 }
 function Proc24_03E7(A0: Pointer): Boolean;
 begin
+  with PRecord24(A0)^ do
+    Proc24_03E7 := (Field1D - Field15) >= Field1F;
 end;
 
 { ADDRESS: MAIN 0x00180431 }

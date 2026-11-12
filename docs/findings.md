@@ -103,3 +103,28 @@ seven native subtest failures: menu keyboard binding, Kompass key handler,
 Fernseher hide handler, flag refresh 2ade/2af5, volume/activation 2453/254f.
 The full 130-test run after 004d has those same seven failures plus the expected
 status-freshness failure, and one skip. No additional native failure appeared.
+
+### Signed span predicate, 24:0x03e7
+
+**Candidate, measured:** `(Field1D - Field15) >= Field1F` uses signed 16-bit
+fields at +1d, +15 and +1f. The existing Pointer ABI and KOMPASS callers remain
+unchanged. Ordinary pointer casts emit two redundant LES instructions: a 40-byte
+candidate versus 34 native bytes (byte_match shape F1 0.92, not equality).
+The `with PRecord24(A0)^ do` spelling retains the native single LES and all
+subsequent instructions. Its only byte difference is ENTER's allocation:
+`enter 6,0` instead of `enter 2,0`.
+
+Probe command: `uv run --frozen python tools/byte_match.py --target 24:0x03e7
+--source .scratch/pred03E7-with.pas --tag g04-03e7-with --call 'Run(nil);'`.
+Its prologue-anchored search selected an unrelated Forms routine, so its best
+window is not evidence for this candidate. Independently decoded the complete
+minimal-probe procedure at zero-based segment 0:0020, size 34, and compared it
+to reference segment 24:03e7, size 34 through `decompile.Image/Segment.at`:
+exactly one difference, byte 1, native 2 versus compiled 6; 33/34 raw bytes
+agree without masking. Probe SHA-256:
+`26a2d0de7ffc2ef6f592fed875687b8dfec8008a711b85dbea5f432564b9dc41`.
+Same reference hash as above. Receipt/assertion: `.scratch/with-bound.txt`.
+The extra unused stack reservation does not change the signed comparison or
+far cleanup. Next action: establish a source spelling with the same Pointer
+ABI and two-byte frame, keeping callers and field widths intact. No exact or
+relocation verdict is claimed.

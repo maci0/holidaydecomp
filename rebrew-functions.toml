@@ -12534,13 +12534,13 @@ updated_at = "2026-11-12T11:42:05+00:00"
 
 ["MAIN.0x0018005c"]
 size = 15
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_005C"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_005C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:45:30+00:00"
 
 ["MAIN.0x0018006b"]
 size = 72
@@ -12654,23 +12654,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001803cc"]
 size = 27
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_03CC"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_03CC"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:45:30+00:00"
 
 ["MAIN.0x001803e7"]
 size = 34
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_03E7"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_03E7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:45:30+00:00"
 
 ["MAIN.0x00180409"]
 size = 40

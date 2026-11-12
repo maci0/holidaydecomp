@@ -19683,8 +19683,10 @@ end;""",
             'function Proc24_03E7(A0: Pointer): Boolean;',
             """function Proc24_03E7(A0: Pointer): Boolean;
 begin
+  with PRecord24(A0)^ do
+    Proc24_03E7 := (Field1D - Field15) >= Field1F;
 end;""",
-            'hand-written: retyped per seg7-8-kh request, twin of 03cc with both sides decoded: 24:0x03e7 is enter 2 / retf 4 with ONE parameter slot at bp+6 loaded by les di, ptr, then field reads at +0x1d, +0x15 and +0x1f (TRecord24 tail fields), so the parameter is one far pointer of four stack bytes; the caller 7:0x3776 pushes the same freshly computed es:di (les di,[0x6ed0]; add di,0x180) and does or al,al / je after the lcall, so it is a value Pointer and the result is Boolean returned in [bp-1]; stack size unchanged, body still empty',
+            'hand-written: retyped per seg7-8-kh request, twin of 03cc with both sides decoded: 24:0x03e7 is enter 2 / retf 4 with ONE parameter slot at bp+6 loaded by les di, ptr, then field reads at +0x1d, +0x15 and +0x1f (TRecord24 tail fields), so the parameter is one far pointer of four stack bytes; the caller 7:0x3776 pushes the same freshly computed es:di (les di,[0x6ed0]; add di,0x180) and does or al,al / je after the lcall, so it is a value Pointer and the result is Boolean returned in [bp-1]; stack size unchanged, body recovered 2026-11-12; with spelling has 33/34 raw bytes equal in the isolated minimal probe, enter reserves six instead of two bytes',
         ),
         (
             'function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;',
