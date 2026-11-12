@@ -1984,6 +1984,7 @@ end;""",
             'procedure Proc2_26EA;',
             """procedure Proc2_26EA;
 begin
+  DATWIN.Proc4_067C(@MAP.P6532^);
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
         ),
