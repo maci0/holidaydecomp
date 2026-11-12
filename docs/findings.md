@@ -2433,3 +2433,35 @@ existing helper contracts; no fabricated limit or partial body was
 introduced. Receipts: `.scratch/3-04E7.asm`,
 `.scratch/mouseup-callee-2bc4.asm`, `.scratch/heading-cursor-evidence.txt`,
 `.scratch/remaining-binding-audit.txt`.
+
+## Near map picker requires the foreign height query and logical table, 2026-11-13
+
+**Blocked by foreign API and initialized-owner integration:** native
+`3:0x39c2`, 971 bytes, is an ordinary near procedure, `(Y,X: Integer;
+var result pair)`, ret8, with a 1ch local frame. It translates coordinates
+relative to global 6532 and its image +184, clamps both with the real
+GFX min/max helpers, initializes HDCs, and walks isometric rows while
+sampling a bitmap. The sole import resolves independently to GDI
+ordinal 83 (GetPixel), consuming HDC and two Integer coordinates and
+returning a LongInt tested as AX or DX.
+
+Every direct callee body is now known: GFX 0f19/0f53 are the already
+measured LongInt clamps; 6:1418 is the already-read HDC bootstrap;
+DARSTELL `10:0x075e` was read in full (179 bytes). That query returns
+AL through a byte local and retf4, choosing a byte from the 251-stride
+5500 map according to signed byte rotation 7c, with the native edge
+fallbacks. Current DARSTELL still exports it as a void procedure with
+two Words. A caller cannot consume its actual Byte result through that
+API without changing the separately owned unit; no fake local function
+or far shim was added.
+
+The picker also reads signed lookup words at logical ac indexed by
+the terrain byte, adding nine times the queried height. The logical
+values (9,-9,-9,9,9,0,-9,0,18,...) differ from encoded ac, so its backing
+must come from the separate expanded-DataVal integration. It uses
+existing pointer banks 6692/6696/669a/669e and 668a/668e, plus the 667e
+terrain map; their record arithmetic is explicit in the native body.
+Resume with the proper foreign Byte-return API and logical ac owner.
+No candidate or match claim was added. Receipts: `.scratch/3-39C2.asm`,
+`.scratch/near-picker-callee-075e.asm`, `.scratch/near-picker-import.txt`,
+`.scratch/remaining-binding-audit.txt`.
