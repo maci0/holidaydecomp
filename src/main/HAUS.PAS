@@ -57,7 +57,7 @@ function Proc9_396E(Key: string; Root: PChar): LongInt;
 function Proc9_39C2(Key: string; Root: PChar): LongInt;
 procedure Proc9_077A;
 procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
-procedure Proc9_12E9(A0: Word);
+procedure Proc9_12E9(Index: Word);
 procedure Proc9_15E6(X, Y: Integer);
 procedure Proc9_1794(X, Y: Integer);
 procedure Proc9_1939(X, Y: Integer);
@@ -435,8 +435,83 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000912e9 }
-procedure Proc9_12E9;
+procedure Proc9_12E9(Index: Word);
+type
+  TQueueEntry9 = packed record
+    Pad0: array[0..$11] of Byte;
+    Kind: Word;
+    Text: string;
+    AX, AY, BX, BY: Word;
+  end;
+  TQueue9 = array[0..25] of TQueueEntry9;
+  PQueue9 = ^TQueue9;
+  PIntegerTile9 = ^Integer;
+  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  THandles9 = packed record Source, Dest, Back: Word; end;
+  TLabelBounds9 = packed record Pad: array[0..$81] of Byte; Left, Top, Right, Bottom: Integer; end;
+  TLabelText9 = string[30];
+  PLabelText9 = ^TLabelText9;
+var
+  Base, Pos: TCoord6;
+  Kind, I, J: Integer;
+  TV: TFernseher absolute MAP.G6628;
+  Queue: PQueue9 absolute MAP.G663A;
+  Words: TWords6670 absolute MAP.Pad6670;
+  Back: Graphics.TBitmap absolute MAP.G6658;
+  Marker: Graphics.TBitmap absolute MAP.G6666;
+  MarkerHandle: Word absolute MAP.Pad666A;
+  Handles: THandles9 absolute MAP.Pad665C;
+  Bounds: TLabelBounds9 absolute DataVal.Data1A00_0000;
+  Ticks: LongInt absolute MAP.W6676;
 begin
+  if MAP.B667C = 0 then
+  begin
+    TV.Panel1.Hide;
+    DataVal.Pair0066[1] := 1;
+    MAP.B667D := 0;
+    DATEN.Proc2_2AC7(3);
+    MAP.Pad667A[0] := 0;
+    Words.Value := 0;
+    TV.Top := Integer(MAP.W664C);
+    TV.Left := Integer(MAP.W664A);
+    if Queue^[Index].Kind = $15 then
+    begin
+      GFX.Proc6_154C(Integer(Queue^[Index].AY), Integer(Queue^[Index].AX), Base);
+      Kind := THINTERG.Proc0_3DC9(Integer(Base.X), Integer(Base.Y));
+      for I := 0 to GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1 do
+        for J := 0 to PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1 do
+        begin
+          Pos.X := Integer(Base.X) + I;
+          Pos.Y := Integer(Base.Y) + J;
+          ANIM.Proc17_0324(Pos.Y, Pos.X, $46);
+        end;
+      TV.Left := 0;
+    end;
+    TV.ClientWidth := $160;
+    TV.ClientHeight := $14F;
+    TV.tvimage.Top := $10;
+    TV.tvimage.Left := 0;
+    TV.tvleiimage.Width := $160;
+    TV.tvleiimage.Height := $10;
+    TV.tvleiimage.Top := 0;
+    TV.tvleiimage.Left := 0;
+    TV.tvimage.Width := $160;
+    TV.tvimage.Height := $13F;
+    Proc9_087F(Index);
+    Handles.Source := Back.Canvas.Handle;
+    Handles.Dest := TV.tvleiimage.Canvas.Handle;
+    WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
+    GFX.Proc6_23D3(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
+      0, 1, PLabelText9(MAP.G6634)^);
+    MarkerHandle := Marker.Canvas.Handle;
+    KOMPASS.Proc7_1EE0(@PChar(MAP.P65FC)^);
+    TV.Enabled := True;
+    TV.Show;
+    SOUND.Proc20_30B6($D);
+    Ticks := WinProcs.GetTickCount;
+  end
+  else
+    DATEN.Proc2_2ADE(3);
 end;
 
 {$F-}

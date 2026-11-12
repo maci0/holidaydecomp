@@ -7000,9 +7000,84 @@ end;""",
             'ABI only: three Word slots, three four-byte value slots, and a low-Byte Boolean flag; native BP+18h/16h/14h, BP+10h/0Ch/08h, BP+06h, RETF 14h. Typed capture probe verifies identical offsets and cleanup. Body remains empty and has no byte verdict. The old missing-terminal-callee list was based on import-chain link words: 0FB8/10DD/1202/12DA/1581 are not distinct callees; resolved imports and remaining evidence are recorded in docs/findings.md. Four-byte copies alone do not establish pointer types for the record fields.',
         ),
         (
-            'procedure Proc9_12E9(A0: Word);',
-            """procedure Proc9_12E9;
+            'procedure Proc9_12E9(Index: Word);',
+            """procedure Proc9_12E9(Index: Word);
+type
+  TQueueEntry9 = packed record
+    Pad0: array[0..$11] of Byte;
+    Kind: Word;
+    Text: string;
+    AX, AY, BX, BY: Word;
+  end;
+  TQueue9 = array[0..25] of TQueueEntry9;
+  PQueue9 = ^TQueue9;
+  PIntegerTile9 = ^Integer;
+  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  THandles9 = packed record Source, Dest, Back: Word; end;
+  TLabelBounds9 = packed record Pad: array[0..$81] of Byte; Left, Top, Right, Bottom: Integer; end;
+  TLabelText9 = string[30];
+  PLabelText9 = ^TLabelText9;
+var
+  Base, Pos: TCoord6;
+  Kind, I, J: Integer;
+  TV: TFernseher absolute MAP.G6628;
+  Queue: PQueue9 absolute MAP.G663A;
+  Words: TWords6670 absolute MAP.Pad6670;
+  Back: Graphics.TBitmap absolute MAP.G6658;
+  Marker: Graphics.TBitmap absolute MAP.G6666;
+  MarkerHandle: Word absolute MAP.Pad666A;
+  Handles: THandles9 absolute MAP.Pad665C;
+  Bounds: TLabelBounds9 absolute DataVal.Data1A00_0000;
+  Ticks: LongInt absolute MAP.W6676;
 begin
+  if MAP.B667C = 0 then
+  begin
+    TV.Panel1.Hide;
+    DataVal.Pair0066[1] := 1;
+    MAP.B667D := 0;
+    DATEN.Proc2_2AC7(3);
+    MAP.Pad667A[0] := 0;
+    Words.Value := 0;
+    TV.Top := Integer(MAP.W664C);
+    TV.Left := Integer(MAP.W664A);
+    if Queue^[Index].Kind = $15 then
+    begin
+      GFX.Proc6_154C(Integer(Queue^[Index].AY), Integer(Queue^[Index].AX), Base);
+      Kind := THINTERG.Proc0_3DC9(Integer(Base.X), Integer(Base.Y));
+      for I := 0 to GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1 do
+        for J := 0 to PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1 do
+        begin
+          Pos.X := Integer(Base.X) + I;
+          Pos.Y := Integer(Base.Y) + J;
+          ANIM.Proc17_0324(Pos.Y, Pos.X, $46);
+        end;
+      TV.Left := 0;
+    end;
+    TV.ClientWidth := $160;
+    TV.ClientHeight := $14F;
+    TV.tvimage.Top := $10;
+    TV.tvimage.Left := 0;
+    TV.tvleiimage.Width := $160;
+    TV.tvleiimage.Height := $10;
+    TV.tvleiimage.Top := 0;
+    TV.tvleiimage.Left := 0;
+    TV.tvimage.Width := $160;
+    TV.tvimage.Height := $13F;
+    Proc9_087F(Index);
+    Handles.Source := Back.Canvas.Handle;
+    Handles.Dest := TV.tvleiimage.Canvas.Handle;
+    WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
+    GFX.Proc6_23D3(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
+      0, 1, PLabelText9(MAP.G6634)^);
+    MarkerHandle := Marker.Canvas.Handle;
+    KOMPASS.Proc7_1EE0(@PChar(MAP.P65FC)^);
+    TV.Enabled := True;
+    TV.Show;
+    SOUND.Proc20_30B6($D);
+    Ticks := WinProcs.GetTickCount;
+  end
+  else
+    DATEN.Proc2_2ADE(3);
 end;""",
             'shape only: 233 instructions, 33 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),

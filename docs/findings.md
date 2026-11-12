@@ -1363,3 +1363,19 @@ allocating another local. The probe remains 961 bytes/346 instructions
 against native 949/342, shape F1 .99; its raw prefix improves to 32 bytes.
 There is no exact occurrence. Project build and formatter regression pass.
 The remaining gap is the local indirect ABI bridge to the foreign owner.
+
+## 2026-11-13: queue window opening at 9:12e9
+
+Recovered the busy-window gate, saved placement, bitmap handles, title draw,
+show/sound/tick sequence and category-$15 footprint animation. GFX 6:154c
+reads Y then X and writes the two-word coordinate; THINTERG 0:3dc9 returns
+the tile kind. The existing 16-byte GFX selection row supplies signed width
+at +6 and signed height at +8 (the current owner exposes the latter as two
+bytes, so this procedure uses a word view without allocating storage).
+Native callees' own bodies establish those contracts and cleanup sizes.
+
+The probe measures 699 bytes/236 instructions against native 688/233,
+shape F1 .99, six-byte raw prefix and no exact occurrence. Split coordinate
+formals, the height view and foreign receiver forwarding retain a measured
+gap. Full project build, NE comparison and footprint/gate regression pass.
+Initialized bounds, placement of linked operands and live UI remain unverified.

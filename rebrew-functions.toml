@@ -5758,13 +5758,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000912e9"]
 size = 688
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_12E9"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_12E9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:42:32+00:00"
 
 ["MAIN.0x00091599"]
 size = 77

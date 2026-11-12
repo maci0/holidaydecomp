@@ -13,6 +13,17 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_queue_open_preserves_footprint_and_window_gate(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_12E9('))
+        self.assertIn('if MAP.B667C = 0 then', body)
+        self.assertIn('GFX.Proc6_154C(Integer(Queue^[Index].AY), Integer(Queue^[Index].AX), Base);', body)
+        self.assertIn('GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1', body)
+        self.assertIn('PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1', body)
+        self.assertIn('ANIM.Proc17_0324(Pos.Y, Pos.X, $46);', body)
+        self.assertLess(body.index('TV.Show;'), body.index('Ticks := WinProcs.GetTickCount;'))
+        self.assertTrue(body.endswith('  else\n    DATEN.Proc2_2ADE(3);\nend;'))
+
     def test_house_button_release_keeps_signed_bounds_and_post_close_recheck(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_1794('))
