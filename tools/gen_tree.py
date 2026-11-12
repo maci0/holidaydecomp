@@ -10042,11 +10042,11 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    Far2579(Head, 8);
+    FreeMem(Head, 8);
     Head := Next;
   end;
 end;""",
-            'hand-written: the 72-byte teardown (23 instructions, enter 4, retf 4, round-453 read closed round 770): a while loop over the var head at [bp+6], the node tested with or over +0/+2, Next taken from +4/+6 into the enter-4 slot, the free stub Far2579(Head, 8) pushed head-hi, head-lo, 8, then the head written back from that slot; the test reloads [bp+6] first so the loop jmp lands on the reload',
+            'hand-written: the 72-byte teardown (23 instructions, enter 4, retf 4, round-453 read closed round 770): a while loop over the var head at [bp+6], the node tested with or over +0/+2, Next taken from +4/+6 into the enter-4 slot, the verified System.FreeMem(Head, 8) call pushes head-hi, head-lo, 8, then the head written back from that slot; the test reloads [bp+6] first so the loop jmp lands on the reload',
         ),
         (
             'procedure Proc13_2549(var Head: PNode13);',

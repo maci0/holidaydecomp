@@ -357,3 +357,17 @@ raw matches (`15:0x273a`, `tile-case-probe.pas`, tag `g09-273a-case`).
 The stricter assertion agrees on all 47 bytes outside the `$5508` data
 address and four-byte call operand, including all values and branches.
 The whole build and six focused tests pass. The MAP backing is reused.
+
+### First nested-list runtime binding
+
+The actual native call in `13:$2501..$2549` is at `$252E`, bound by NE
+fixups to runtime `33:$019C`. `Far2579` was named after the next fixup-chain
+word, not an independent function. The recovered loop now calls the
+canonical `FreeMem(Head, 8)` directly, completing deallocation through this
+nested-list path rather than forwarding to an empty support stub.
+
+Target `13:0x2501`, `sublist-probe.pas`, tag `g09-2501`: 23/23 instructions,
+F1 1.00, 46/72 raw prefix, zero raw matches. A strict assertion excludes
+only the four-byte far-call operand: all remaining 68 bytes agree. The
+actual whole program builds and all six focused tests pass. The native
+allocator contract test now includes this call site and its Next-at-4 view.

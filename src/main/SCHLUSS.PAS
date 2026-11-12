@@ -543,7 +543,7 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    Far2579(Head, 8);
+    FreeMem(Head, 8);
     Head := Next;
   end;
 end;
