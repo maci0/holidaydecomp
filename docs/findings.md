@@ -423,3 +423,36 @@ generated interface exposure against its native return instruction. No
 body algorithm or comparison exclusion was changed. Previous probe receipts
 remain scoped to their retained fixtures; generated calling convention is
 now checked separately.
+
+## 2026-11-12: indexed pair forwarding at 1:1A52
+
+**Candidate with measured codegen gap: native 47 bytes, candidate 50.** The
+pointer in MAP.G4C8A addresses a prefix containing six four-byte pairs at
++$13 and a Byte count at +$2B. Forward the selected pair's high/low words
+to DATEN 2:$122F, then decrement the original receiver's count. The full
+111-byte native callee was reviewed: it consumes four argument bytes,
+uses the two coordinate words separately and returns with `retf 4`.
+The retained outer receiver slot remains at BP-4/BP-2 across that call.
+
+Same reference/profile as above. The nested-with spelling emits `enter 8`
+against native `enter 4`, materializes pair base +$13, then pushes fields
++2/+0 instead of native +$15/+$13. Those address expressions select the
+same argument words. The extra four stack bytes are unused. The complete
+candidate is 50 bytes and its only additional instruction is the materialized
+base adjustment. A direct-field spelling is 61 bytes because it repeats the
+index calculation. A packed procedural cast is rejected by DCC with Error
+122; it was not retained. No compiler flags or comparison exclusions were
+changed to hide these differences.
+
+Commands: `uv run --frozen python -m unittest discover -s tools -p test_g10.py
+-k pair_forwarding -v`, the corresponding `byte_match.compile_probe` experiments
+under `.scratch/pair-direct.pas` and `.scratch/pair-spellings.pas`, and
+`uv run --frozen python tools/regen_build_compare.py`. The regression checks
+the complete 50-byte candidate against a native-derived instruction sequence
+with exactly the known differences, preserves all used stack slots and
+field operations, and verifies its root address through a compiled G4C8A
+anchor. It is not a 47-byte match assertion. Full build succeeds; the blocker
+and delta 3 are recorded through Rebrew. Next: review the shared coordinate-pair
+parameter representation before attempting the 47-byte spelling. The current
+two-Word interface and its four-byte payload are retained; no out-of-lane unit
+was edited and no byte verdict was assigned.

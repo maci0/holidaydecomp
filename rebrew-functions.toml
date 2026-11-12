@@ -632,13 +632,15 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00011a52"]
 size = 47
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_1A52"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_1A52"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T14:05:43+00:00"
+blocker = "Native 47-byte body versus 50-byte candidate: ENTER 8 versus 4 and materialized +0x13 pair base under current two-Word DATEN.Proc2_122F interface. Used root slots and four-byte argument payload are preserved. See docs/findings.md."
+blocker_delta = 3
 
 ["MAIN.0x00011a81"]
 size = 105

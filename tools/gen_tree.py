@@ -1488,9 +1488,29 @@ end;""",
         (
             'procedure Proc1_1A52;',
             """procedure Proc1_1A52;
+{ shortcut: nested with adds an unused four-byte slot, revisit when the shared pair parameter is recovered. }
+type
+  TPair1 = packed record
+    LowWord, HighWord: Word;
+  end;
+  TState1 = packed record
+    Pad: array[0..$12] of Byte;
+    Pairs: array[0..5] of TPair1;
+    Count: Byte;
+  end;
+  PState1 = ^TState1;
+var
+  State: PState1 absolute G4C8A;
 begin
-end;""",
-            'shape only: 15 instructions, 1 call(s), absolute address means it is not expressible, near',
+  with State^ do
+  begin
+    with Pairs[Count] do
+      Proc2_122F(HighWord, LowWord);
+    Dec(Count);
+  end;
+end;
+""",
+            'native 1:1a52: payload from six pairs+13 indexed by Byte+2b to DATEN2:122f, then byte decrement; native47 bytes, best candidate50 with ENTER8 versus4 and materialized pair address; used root slots unchanged; direct fields61 bytes, procedure cast rejected; current two-Word interface retained, near',
         ),
         (
             'procedure Proc1_1A81;',

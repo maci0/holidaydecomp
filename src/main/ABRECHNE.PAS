@@ -458,8 +458,28 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00011a52 }
 procedure Proc1_1A52;
+{ shortcut: nested with adds an unused four-byte slot, revisit when the shared pair parameter is recovered. }
+type
+  TPair1 = packed record
+    LowWord, HighWord: Word;
+  end;
+  TState1 = packed record
+    Pad: array[0..$12] of Byte;
+    Pairs: array[0..5] of TPair1;
+    Count: Byte;
+  end;
+  PState1 = ^TState1;
+var
+  State: PState1 absolute G4C8A;
 begin
+  with State^ do
+  begin
+    with Pairs[Count] do
+      Proc2_122F(HighWord, LowWord);
+    Dec(Count);
+  end;
 end;
+
 {$F+}
 
 {$F-}

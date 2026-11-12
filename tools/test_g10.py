@@ -27,7 +27,7 @@ var G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0xA2, 0x134, 0x5D9, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B),
+        cases = {1: (0xA2, 0x134, 0x5D9, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x1A52),
                  16: (0x123, 0x1B2, 0xBE9)}
         for segment, offsets in cases.items():
             unit = 'ABRECHNE' if segment == 1 else 'MENU'
@@ -219,6 +219,59 @@ class LaneBodiesTest(unittest.TestCase):
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
 
+    def test_pair_forwarding_preserves_index_and_byte_decrement(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == 'procedure Proc1_1A52;')
+        source = ROOT / '.scratch/g10-pair-forward-test.pas'
+        source.parent.mkdir(exist_ok=True)
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
+                          'procedure Proc2_122F(A0,A1: Word);\nimplementation\n'
+                          'var G4C8A,G4C8C,Anchor: Word;\n'
+                          'procedure Proc2_122F(A0,A1: Word); begin end;\n{$F-}\n' + body +
+                          '\n{$F+}\nprocedure Run;\n'
+                          'begin Proc1_1A52; Anchor := Ofs(G4C8A); end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-pair-forward-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        reference = list(decompile.engine().disasm(native.segments[1].data[0x1A52:0x1A81], 0))
+
+        def operations(instructions):
+            return [(i.mnemonic, '<callee>' if i.mnemonic == 'lcall' and len(i.operands) == 2
+                     and all(op.type == decompile.capstone.CS_OP_IMM for op in i.operands) else
+                     'di, ptr [<root>]' if i.mnemonic == 'les'
+                     and re.fullmatch(r'di, ptr \[0x[0-9a-f]+\]', i.op_str) else i.op_str)
+                    for i in instructions]
+
+        expected = operations(reference)
+        self.assertEqual(expected[0], ('enter', '4, 0'))
+        expected[0] = ('enter', '8, 0')
+        at = expected.index(('add', 'di, ax')) + 1
+        self.assertEqual(expected[at:at + 2],
+                         [('push', 'word ptr es:[di + 0x15]'), ('push', 'word ptr es:[di + 0x13]')])
+        expected[at:at + 2] = [('add', 'di, 0x13'), ('push', 'word ptr es:[di + 2]'),
+                               ('push', 'word ptr es:[di]')]
+        checked = 0
+        for p in probes:
+            built = decompile.Image(p)
+            for segment in built.segments:
+                functions = list(decompile.discover(segment))
+                for f in functions:
+                    if f.size != 50:
+                        continue
+                    instructions = decompile.procedure_body(segment, f)
+                    if operations(instructions) != expected:
+                        continue
+                    self.assertEqual(sum(i.size for i in instructions), 50)
+                    run = min((g for g in functions if g.offset > f.offset), key=lambda g: g.offset)
+                    anchors = [i.operands[1].imm for i in decompile.procedure_body(segment, run)
+                               if i.mnemonic == 'mov' and len(i.operands) == 2
+                               and i.operands[0].type == decompile.capstone.CS_OP_REG
+                               and i.reg_name(i.operands[0].reg) == 'ax'
+                               and i.operands[1].type == decompile.capstone.CS_OP_IMM]
+                    self.assertEqual(anchors, [instructions[1].disp])
+                    checked += 1
+        self.assertGreaterEqual(checked, 1)
+
     def clamp_probes(self, declaration, call, tag):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
@@ -265,9 +318,11 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual(sum(i.size for i in body), size)
         excluded = set()
         for ins in body:
-            if ins.mnemonic == 'lcall':
+            if (ins.mnemonic == 'lcall' and len(ins.operands) == 2
+                    and all(op.type == decompile.capstone.CS_OP_IMM for op in ins.operands)):
                 excluded.update(range(ins.address + 1, ins.address + 5))
-            elif ins.disp_size and '[' in ins.op_str and 'bp' not in ins.op_str and 'es:' not in ins.op_str:
+            elif (ins.disp_size and '[' in ins.op_str and 'bp' not in ins.op_str and 'es:' not in ins.op_str
+                  and 'cs:' not in ins.op_str and 'ss:' not in ins.op_str):
                 excluded.update(range(ins.address + ins.disp_offset,
                                       ins.address + ins.disp_offset + ins.disp_size))
         pattern = b''.join(b'.' if i in excluded else re.escape(bytes([b]))
