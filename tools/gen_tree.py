@@ -6373,7 +6373,16 @@ end;""",
         (
             'procedure Proc8_1CA7(A0, A1: Word);',
             """procedure Proc8_1CA7;
+var I: Integer;
 begin
+  for I := 0 to 9 do begin
+    PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I, ShortInt(G6EE8)].L2A := 0;
+    PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I, ShortInt(G6EE8)].F00 := '';
+    PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I, ShortInt(G6EE8)].F15 := '';
+    PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I, ShortInt(G6EE8)].F2E := '';
+  end;
+  Proc8_2517(@PByte8(G6EE0)^);
+  Proc8_1D49(@PByte8(G6EE0)^);
 end;""",
             'shape only: 55 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
