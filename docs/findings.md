@@ -2039,7 +2039,7 @@ tile-table, coordinate and grid declarations; no storage added.
 
 Complete direct callees reviewed: ANIM 2DF2 (657B/retf2), THINTERG 3DC9
 (68B/Integer/retf4), GFX 154C (134B/var coordinate/retf8), and the already
-cached ANIM 0324 body (8565B/retf6). Probe
+cached ANIM 0324 body (10464B/retf6). Probe
 `.scratch/6975/PROGRAM.DPR`: 567B, 189/189 shapes, 501/567 raw bytes;
 every byte outside proven absolute DS and direct-call operands agrees
 (`.scratch/6975-probe-identity.json`). The full image builds, but this
@@ -2082,3 +2082,120 @@ height callee is `3496-callee-6-1fdb.asm`. No byte score or implementation
 verdict is claimed. The blocker is an out-of-lane initialized storage
 owner, not an unresolved callee signature. Next inspect the remaining
 callers and recover the independent main timer.
+
+## 2026-11-13 - remaining ANIM initialized owners
+
+Resolved direct call sites with the public NE fixup-chain API, decoded
+all discovered direct-callee bodies completely, and audited their BP
+operands/return cleanup against source declarations. Complete decoded
+bytes, hashes and argument uses are retained in
+`.scratch/remainder-callee-audit.json`; game-body disassembly is in
+`.scratch/callee-SEG-OFF.asm`. Nonstandard System entries are separate:
+previous Text assignment/reset/read/readln/close receipts plus the bounded
+System string-copy/concat/delete, EOF, Halt, multiply and Random reads.
+The six renderer imports resolve to GDI ordinal34 (BitBlt), not game
+callees. No raw iterated DGROUP bytes were treated as logical tables.
+
+Four remaining ANIM bodies have these concrete out-of-lane dependencies:
+
+- 0324: complete executable extent10464B, 3545 instructions, retf6.
+  Direct initialized reads include Word lookup3BB2; orientation coordinate
+  pairs34B0/34B2/34B4/34B6/34B8/34BA (row stride12); ten-byte rows36A0
+  and36AA; count3622. None has a canonical initialized source owner in
+  this checkout. The 19-argument near slot writer0025 is resolved from
+  its full302B body (four Byte formals, one LongInt, remainder Words,
+  ret38); helper000C is Byte/retf4. Game callees4AE2/4C55/4BFA/75DE,
+  terrain readers, GFX154C, the four FAHRZEUG motion helpers and sound
+  dispatch all have complete native BP/return evidence. No call edge is
+  being left unresolved as the blocker.
+- 3A19: 4285B, 1397 instructions, retf14. Reads orientation row maps at
+  37A2/37A4/37A6/37A8, with signed orientation and row strides240/8.
+  These initialized words have no canonical owner. Existing heap bitmap
+  and canvas roots are available. Complete actual game/library callees
+  were decoded, including image Canvas247B/retf4, Canvas.Handle45B/retf4,
+  height178B/Byte/retf4 and renderer GFX23D3/retf20. Bitmap allocation or
+  a synthetic zero table cannot replace the missing row-map contents.
+- 7A14: 1231B, 405 instructions, near return, frame10. Requires coordinate
+  tables34B0..34BA (stride12), kind-indexed3356 (stride12), terrain maps
+  31E0/31E2 (stride16), and3A58/3A5A (stride8). These are initialized
+  data, not heap roots. Every direct game callee has BP/return evidence;
+  the four FAHRZEUG leaf callees are719/719/394/394B, each retf2.
+  The already-recorded orientation helpers also depend on missing owners.
+- 80A7: 1509B, 571 instructions, near return, frame776. The five text-table
+  passes and destinations are resolved: 683x11 Words at6FEA;
+  40x47x4 Bytes at6FDA; 101x4 Bytes at6FDE; sixteen 31-record banks of
+  six-byte frames at6FE2; eight16-record banks at6FC6. The fourth pass
+  bounds each bank with a signed Word from initialized3620, stride4;
+  its companion3622 is also used by0324. A zero bound changes the read
+  count and file position. Canonical initialized3620 rows must come from
+  the data-owner regeneration; all Text/String/StrToInt contracts are
+  resolved (StrToInt32:0795 returns AX:DX, retf4). No loader patch made.
+
+The concrete next step for these four is integration of the coordinator's
+iterated-DGROUP fix and canonical initialized data regeneration. Then bind
+views to those owners and implement one body per measured commit. The
+current Pascal stubs are retained; no match, runtime correctness or source
+completion is claimed for them.
+
+## 2026-11-13 - remaining DATWIN owner dependencies
+
+Timer4:1E9B (1541B/retf8) requires the complete initialized menu rectangle
+bank at12C0: BAUFEN3:394E's full76B body proves indices0..22, two signed
+Words per four-byte row, total92B. The timer reads the left Word and hint
+lookup banks1626/1627/163C. No complete12C0 owner exists: extending a
+view from the current14B PadData1000_01F2 or from138B
+PadData1200_0000 would cross separately generated encoded chunks; their
+old CE address bias does not establish logical initialized contents.
+Restore the canonical92B table after the iterated-data fix, rather than
+read beyond one source object or allocate another zero-filled table.
+
+The timer's complete game/library callee BP/return audit is included in
+`remainder-callee-audit.json`; all three cursor imports resolve USER17.
+Hit gates14:0294 and23:02E9 both return AL and pop10 bytes; tooltip8:3DC7
+pops10 and consumes a signed Byte selector plus coordinates and receiver;
+8:3EAD pops4. Native date formatter6:0148 has a hidden string-result
+pointer but retf4, whereas its current out-of-lane source procedure pops8.
+That ABI is resolved, not the primary blocker; a typed function cast alone
+would not repair the current provider's cleanup. The remaining timer
+branches, signed thresholds and Word timer-tag dispatch are already read.
+
+Initializer4:2501 (826B/retf4) installs three inline mouse objects at
+Self+40C/2F1/1DB. The actual constructors24:0559 (125B/retf30) and24:083B
+(144B/retf28) are fully read: each sets DI=9 before System468. The complete
+74B constructor helper stores the supplied near VMT Word at Self+9.
+The caller supplies native initialized VMTs150A/152A/154E. There is no
+canonical relocated VMT/type provider for these objects in the current
+mouse unit; DATWIN's existing synthetic TDerived32C0 has empty slot bodies
+and explicitly never installs a VMT. Passing a raw native table offset or
+installing that synthetic type would introduce incorrect dispatch.
+The other direct callees (geometry, heading, origin, bounds, DATEN2B3B,
+bitmap constructor, four control setters, Show and System strings) all
+have complete native BP/return evidence. Resolve the actual mouse object
+VMT/type owners after logical data/fixup integration; do not treat the
+current all-Word constructor placeholders as those providers.
+
+These two bodies remain empty with concrete owner dependencies. No partial
+body is retained or measured as complete. No timer or initialization
+runtime check is claimed.
+
+## 2026-11-13 - sixth native no-op and checkpoint75
+
+DATWIN0550 is also a genuine no-op, with an unused four-byte local and
+retf4. Its existing Spare550:LongInt declaration is already correct.
+The isolated compiler probe `.scratch/0550/PROGRAM.DPR` matches all8
+stored native bytes and all3 instructions (`0550-probe-identity.json`).
+Together with the five prior no-ops, this settles all six empty native
+no-op bodies without adding statements or counting them as new work.
+
+Completed `make check` checkpoint at ce4846c: 165 tests in21.148s,
+exactly the same eight failure identities as checkpoint69, and one skip;
+Ruff passes. This includes the deliberately frozen generated-status
+failure. The other seven native failures already reproduced at the clean
+baseline; no new failure identity appears (`g03-check-75-identity.json`).
+The post-test import census retains all224 baseline ordinal pairs and the
+same17 missing reference imports, with no extras (`g03-import-75.json`).
+Metadata1304 bindings and23 asset-free form layouts pass their freshness
+checks; docs validation passes. The keyboard body was remeasured against
+the current full image and retains1035B/423 shapes/992 raw bytes equal.
+Live gameplay, raw image identity and the remaining blocked bodies are
+unverified. STATUS.md/status.json remain uncommitted for integration.

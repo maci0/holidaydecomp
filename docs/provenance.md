@@ -438,3 +438,7 @@ Recovered FormKeyDown with its native static-link helpers, exact modifier/key gr
 ## 2026-11-13 - animation footprint cleanup
 
 Recovered ANIM6975 with signed coordinate ABI, footprint traversal and exact ordered kind exceptions. Complete direct callee bodies/signatures reviewed; reused existing owners. Isolated probe:567B,189/189 shapes,501/567 raw bytes, DS/direct-call operands only. Full build and51 recovered-form checks pass; current incomplete caller chain does not link this provider, so no full-image or live occupancy claim is made.
+
+## 2026-11-13 - lane ownership audit and checkpoint75
+
+Resolved the remaining direct-call fixups and decoded complete game/library callee extents, BP operands and return cleanup. Fifteen ANIM stubs need canonical initialized tables after the iterated-DGROUP fix; the main timer needs the92B menu rectangle owner, and initialization needs the real mouse near-VMT/type providers. Exact dependencies and follow-ups are in findings. The lane census has seventeen recorded blockers, six verified native no-ops, and zero unclassified empty native bodies. Existing DATWIN0550 matches all8 native bytes in a probe. Full checkpoint:165tests, same8 baseline failure identities,1skip; Ruff, metadata/form freshness and docs pass. All224 baseline import pairs remain unchanged. No live gameplay or raw whole-image claim; status files remain frozen for integration.
