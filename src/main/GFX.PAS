@@ -307,7 +307,8 @@ type
 implementation
 
 uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, KOMPASS, HIGHSCOR, HAUS,
-  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTION;
+  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTION, WinProcs,
+  WinTypes;
 
 { ADDRESS: MAIN 0x00060af2 }
 function Proc6_0AF2(var Buf: PChar; Ch: Char): Byte;
@@ -1139,7 +1140,12 @@ end;
 
 { ADDRESS: MAIN 0x0006213f }
 procedure Proc6_213F;
+var Dst, Src: Word;
 begin
+  Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).Canvas.Handle;
+  Dst := DATWIN.THauptschirm(MAP.P6532).InfoImage.Canvas.Handle;
+  BitBlt(Dst, A0, 0, A1, DATWIN.THauptschirm(MAP.P6532).InfoImage.Height,
+    Src, A0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000621a8 }

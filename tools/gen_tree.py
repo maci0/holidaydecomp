@@ -4872,9 +4872,14 @@ end;""",
         (
             'procedure Proc6_213F(A0, A1: Word);',
             """procedure Proc6_213F;
+var Dst, Src: Word;
 begin
+  Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).Canvas.Handle;
+  Dst := DATWIN.THauptschirm(MAP.P6532).InfoImage.Canvas.Handle;
+  BitBlt(Dst, A0, 0, A1, DATWIN.THauptschirm(MAP.P6532).InfoImage.Height,
+    Src, A0, 0, SRCCOPY);
 end;""",
-            'shape only: 37 instructions, 5 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'hand-written: native image fields and argument protocol; measured in docs/findings.md',
         ),
         (
             'procedure Proc6_21A8(A0, A1: Word);',
@@ -21039,6 +21044,10 @@ def main() -> int:
             sibling.append("DataVal")
         if index == 6 and "OPTION" not in sibling:
             sibling.append("OPTION")
+        if index == 6:
+            for win_unit in ("WinProcs", "WinTypes"):
+                if win_unit not in sibling:
+                    sibling.append(win_unit)
         if index == 14 and "MAP" not in sibling:
             sibling.append("MAP")
         # Round 713: MAP's six file-backed stand-ins (G008E/G0090/G008A/

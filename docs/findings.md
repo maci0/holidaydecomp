@@ -107,7 +107,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:213F` | 105 | No strict NE callee identity for call at 6:2149 (`0x2157, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:21A8` | 105 | No strict NE callee identity for call at 6:21B2 (`0x21c0, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:2211` | 124 | No strict NE callee identity for call at 6:2231 (`0x2260, 0x213f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:228D` | 81 | No strict NE callee identity for call at 6:22AE (`0x22d8, 0x213f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -766,3 +765,15 @@ this lane would also bypass its storage owner. Wait for G04's iterated
 DGROUP loader correction and regenerated DATAVAL, then bind the complete
 logical table view and measure the predicate. No body or byte verdict is
 claimed while that owned storage is unavailable.
+
+## G05 restore information image clearing (2026-11-12)
+
+**Candidate:** GFX `6:213F`, complete 105-byte / 37-instruction
+body. The inspected bitmap canvas getter, image canvas getter and canvas handle getter are expressed through stock Graphics and ExtCtrls methods. DATWIN.THauptschirm.InfoImage is the native field at 194. The native source bitmap pointer is the view at MAP.Pad5FE4 plus 2A; BitBlt keeps the native dimensions and raster operation.
+`uv run --frozen python tools/byte_match.py --target 6:0x213f
+--source .scratch/g05-213f.pas --tag g05-213f` measures 37/37
+instruction shapes, F1 1.00, 6/105 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/213f-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/213f-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `78a0272e686127cd19bb3a007b076c3f5e338c85f09976679270cdd020b9f46a`.
+This is a candidate body, not raw linked equality.
