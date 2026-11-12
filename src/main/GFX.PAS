@@ -202,7 +202,6 @@ procedure Far164C0;
 procedure Far764(A0: Pointer; A1: LongInt);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
 procedure Proc6_0263(Dest: PChar; Limit: LongInt; var Obj: TCell6);
-procedure Far22C6(var A0);
 procedure Far15E7B(var A0, A1; A2: Word);
 procedure Far16E9(A0: string; A1: Char);
 procedure Far1716A(A0, A1: string; A2, A3: Word);
@@ -256,11 +255,6 @@ procedure Proc6_22DE(S: String);
 procedure Proc6_232D(A0: Word);
 procedure Proc6_235A(A0, A1: Word);
 procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer; A5: Byte; A6: Word; A7: string);
-procedure Far28EA(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure FarFFFF(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-function Far1F2E(A0: Pointer): Word;
-function Proc6_E60(var A0): Pointer;
-function Proc6_56AC(var A0): Pointer;
 procedure Proc6_2B19;
 procedure Proc6_2B7E;
 procedure Proc6_2BAE(var F: File);
@@ -585,10 +579,6 @@ begin
       Dest, $FF)
   else
     Far15E7(PChar(@PCell16Grid(Obj.Ptr)^[0]), Dest, $FF);
-end;
-
-procedure Far22C6(var A0);
-begin
 end;
 
 procedure Far15E7B(var A0, A1; A2: Word);
@@ -1309,8 +1299,8 @@ procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer;
             begin
               if Length(A7) <= 0 then
                 goto Done;
-              W102 := Far1F2E(Proc6_E60(PThingQ(A0)^));
-              MAP.W65E6 := Far1F2E(Proc6_56AC(PThingQ(MAP.G65E2)^));
+              W102 := TImage(@PByte6(A0)^).Canvas.Handle;
+              MAP.W65E6 := Graphics.TBitmap(MAP.G65E2).Canvas.Handle;
               Idx := 0;
               goto Check1;
               repeat
@@ -1438,10 +1428,10 @@ procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer;
               begin
                 for Idx := Slot[Cnt - 1].X + 1 to Slot[Cnt].X do
                 begin
-                  Far28EA(W102, Sum, A3, $C, $E, MAP.W65E6,
-                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, 0, $88, $C6);
-                  FarFFFF(W102, Sum, A3, $C, $E, MAP.W65E6,
-                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, A1 * 14, $66, $46);
+                  WinProcs.BitBlt(W102, Sum, A3, $C, $E, MAP.W65E6,
+                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, 0, SRCAND);
+                  WinProcs.BitBlt(W102, Sum, A3, $C, $E, MAP.W65E6,
+                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, A1 * 14, SRCINVERT);
                   Sum := Sum + PCharWq(MAP.G65DE)^[Ord(A7[Idx])];
                 end;
                 Inc(Cnt);
@@ -1450,28 +1440,8 @@ procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer;
               end;
             Final:
               if A5 <> 0 then
-                Far22C6(PThingQ(A0)^);
+                TImage(@PByte6(A0)^).Refresh;
             Done:
-            end;
-
-            procedure Far28EA(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-            begin
-            end;
-
-            procedure FarFFFF(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-            begin
-            end;
-
-            function Far1F2E(A0: Pointer): Word;
-            begin
-            end;
-
-            function Proc6_E60(var A0): Pointer;
-            begin
-            end;
-
-            function Proc6_56AC(var A0): Pointer;
-            begin
             end;
 
 {$F-}

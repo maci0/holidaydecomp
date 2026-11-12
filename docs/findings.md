@@ -101,8 +101,6 @@ no independently bound native body and must not acquire an invented identity.
 
 | Native identity | Extent | Unresolved operand / next evidence |
 | --- | ---: | --- |
-| `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
-| `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:3EC4` | 94 | No strict NE callee identity for call at 6:3EE4 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:01FC` | 152 | No strict NE callee identity for call at 14:026E (`[di + 0x18]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1348,3 +1346,33 @@ occurrences. The strict assertion excludes only runtime call operands, explicitl
 succeeds and reports differing files (`.scratch/1a25-build2.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `5437d4ae2a6928a5453c10131adffb77344196658f87ac50b271d824952857ef`.
 This is a candidate body, not raw linked equality.
+
+## G05 text renderer stock bindings (2026-11-13)
+
+**Candidate:** GFX `6:23D3`, native1413 bytes/463 instructions, rebuilt probe
+1412 bytes/463 instructions. The six empty stand-ins used by the existing
+body are removed. Native call chains resolve `6:23FD` to stock TImage.Canvas
+`27:0E60`, `6:2417` to TBitmap.Canvas `28:56AC`, both handle calls to
+TCanvas.Handle `28:1F2E`, and the final call to TControl.Refresh `29:22C6`.
+The full247-byte TImage getter was inspected, including its lazy bitmap
+creation and Pointer result. These SDK entries are library bodies, not
+independent game procedures at the misleading GFX placeholder offsets.
+
+Both raster call operand chains (`6:28B0` and `6:28EA`) terminate at NE
+import GDI ordinal34, BitBlt. Their final words0088/00C6 and0066/0046 are
+native SRCAND and SRCINVERT LongInts. Direct WinProcs.BitBlt calls preserve
+all ten physical argument words. Typed SDK calls replace the empty canvas,
+handle and Refresh wrappers without adding forwarding bodies.
+
+**Measurement:** `.scratch/23d3-measure.txt` reports463/463 instruction
+shapes, F1 1.00,35-byte common prefix and zero exact occurrences. The strict
+`.scratch/check-text-sdk.py` assertion checks1208 non-branch/non-call/non-data
+operand bytes, all64 branch destinations, consistent mappings for four DS
+addresses, actual stock getter field accesses/result tails,41/45 handle
+bytes and the full19-byte Refresh body. Both compiled raster calls resolve
+to GDI34. One original near JMP is a short JMP in the candidate; every
+branch still reaches the corresponding instruction. This preserves the
+previously measured one-byte code-size gap. No branch-normalized result is
+reported as byte equality. The full locked build/NE comparison succeeds
+with differing images (`.scratch/23d3-build2.txt`);26 focused tests pass
+(`.scratch/23d3-tests.txt`). No SDK stand-in remains in this caller.

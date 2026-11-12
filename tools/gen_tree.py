@@ -4225,13 +4225,8 @@ begin
 end;""",
             'hand-written: PARTIAL, not recovered - the string assign walker over a 16-byte record grid (140 bytes, push bp/mov bp,sp with no enter, far retf 8 in the original; decode .scratch/decode-6-0263.md, probe .scratch/seg6-0263-probe.pas). Three declared parameters, source order LTR: Dest at bp+0xE, ONE LongInt Limit over bp+0xA..bp+0xD (its low word read at bp+0xA and high word at bp+0xC, which is what proves it one LongInt rather than two Words - the body compares dx:ax against that pair with jg/jl then an unsigned jbe on the low word), and the var object pointer last at bp+6. var Obj, not a value PCell6: the original reads B5 at +5 and W6 at +6 off a single les with no reload between them, where a value parameter reloads (the 00EB rule). The helper read is mod 12, not div 12: after lcall 0x14e1 the original moves cx:bx into dx:ax, so the remainder comes back in cx:bx, and div 12 (quotient in dx:ax) omits both moves; decode-support resolves that callee as 33:0x14e1 _LDIV, frame-less, zero stack words, which DCC emits from the mod operator itself and so needs no declaration here; semantics agree, column = index mod 12 and byte offset = column * 16. SOURCE-FORM RESIDUAL: the borrowed destination at bp+0xE has no tested Pascal spelling that keeps retf 8 - four forms failed in the 2:0x2225 dossier, this is the same wall, fifth form untested - so naming it here makes DCC emit retf $c where the original has retf 8, the one differing byte at body+138 (0C against 08). Expected caller-side divergence: when 14:0x16B7 is recovered its argument list will disagree, because the original callee leaves the string pair on the stack for the next call and ours pops it. Clause (c) resolved: both lowerings are reproduced by one spelling, an array index on a pointer-to-grid followed by a PChar subtraction, PChar(@PCell16Grid(base)^[index]) - 16, which keeps the base in es:di (les di, es:[di], add di, ax, add di, then push es and push di) where PChar arithmetic over a Pointer field moved the value through ax:dx; the base-only arm uses ^[0] and reproduces its les / les / push es / push di as well. What remains is the borrowed-destination push at instructions 38-40 and 48-50, where the original does les di / push es / push di on the four bytes above this frame while a value parameter pushes its two words from memory: that is clause (a) at its documented place, not a new defect. Dest: Pointer and Dest: PChar compile byte-identically (probe 9), so the parameter type does not choose the push form. Probe evidence after the grid-index change: 38 of 53 instructions agreeing in shape, F1 0.89, common byte prefix 34 of 140, instructions 0..37 exact through the compare, the mod helper, the index and both pointer arms, against 32 of 54 at F1 0.73 before it and 11 of 87 at F1 0.126 on the first probe. The retf operand byte and the two lcall operand pairs remain. Classified partial, not recovered.',
         ),
-        (
-            'procedure Far22C6(var A0);',
-            """procedure Far22C6(var A0);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target 0x22C6, the repaint-path helper, called by both dispatch twins in their guarded tail with the deref form Far22C6(P^.F17C^), which against an untyped var formal pushes the stored pointer value exactly like the TKOMPASS row that declares the same stub. Each site carries its own chain-link segment word (0x3f7a for 03ec4, 0xFFFF for 03f22), so the lcall operands of this GFX row will not equal the originals until layout converges. Local declaration, legally hiding TKOMPASSs imported one. Body empty, bytes not claimed.',
-        ),
+
+
 
 
 
@@ -5064,8 +5059,8 @@ end;""",
             begin
               if Length(A7) <= 0 then
                 goto Done;
-              W102 := Far1F2E(Proc6_E60(PThingQ(A0)^));
-              MAP.W65E6 := Far1F2E(Proc6_56AC(PThingQ(MAP.G65E2)^));
+              W102 := TImage(@PByte6(A0)^).Canvas.Handle;
+              MAP.W65E6 := Graphics.TBitmap(MAP.G65E2).Canvas.Handle;
               Idx := 0;
               goto Check1;
               repeat
@@ -5193,10 +5188,10 @@ end;""",
               begin
                 for Idx := Slot[Cnt - 1].X + 1 to Slot[Cnt].X do
                 begin
-                  Far28EA(W102, Sum, A3, $C, $E, MAP.W65E6,
-                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, 0, $88, $C6);
-                  FarFFFF(W102, Sum, A3, $C, $E, MAP.W65E6,
-                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, A1 * 14, $66, $46);
+                  WinProcs.BitBlt(W102, Sum, A3, $C, $E, MAP.W65E6,
+                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, 0, SRCAND);
+                  WinProcs.BitBlt(W102, Sum, A3, $C, $E, MAP.W65E6,
+                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, A1 * 14, SRCINVERT);
                   Sum := Sum + PCharWq(MAP.G65DE)^[Ord(A7[Idx])];
                 end;
                 Inc(Cnt);
@@ -5205,46 +5200,21 @@ end;""",
               end;
             Final:
               if A5 <> 0 then
-                Far22C6(PThingQ(A0)^);
+                TImage(@PByte6(A0)^).Refresh;
             Done:
             end;""",
-            'shape only, retyped on three converging lines of evidence: pops 10 words = retf 0x14, byte count 4+12+4 = 20. Call side (seg2-3-dat): both sites in 2:0x1838, byte offsets 90 and 148, push the same ten words, grouped one Pointer pushed high-word-first, six plain Words, then one far pointer as es:di, and the caller declares its own A0 Pointer and passes it straight through, with the last argument les di off an untyped var parameter field. Callee side (seg13-15 14:0x0DEA work, verified in this body at .scratch/seg6-23d3.asm): the entry is the value-string copy, enter 0x13a, mov bx,ss / mov es,bx, lea di,[bp-0x100], lds si,[bp+6], lodsb / stosb / rep movsb, then cmp byte [bp-0x100],0, and only a value string parameter emits that copy, which separates A7 from Pointer: the two push identical bytes but only string copies at entry. Slot reads confirm the split: the string pointer at bp+6 (the lds si), the six Words at bp+0xa through bp+0x14 all read, A0 at bp+0x16..bp+0x19 with only its low word read (twice) and bp+0x18 never read. the body now lands; the hand-written evidence follows. hand-written body evidence: byte_match tag seg23d3ap scores shape F1 1.00 with 463 of 463 instructions agreeing, closest procedure SEG0:0x8b at 1412 bytes, the dump pairs equal length 463/463 with zero mnemonic-level differences, frame enter 0x13a and retf 0x14 both match; the ten slots are A0 the far pair at bp+0x16..0x19 read twice with les di,[bp+0x16], A1 the row at bp+0x14 pushed fourth into both draw calls and scaled by $e with imul, A2 the base at bp+0x12 added into Sum as a 16-bit add (Word widens it to cdq/mov cx/adc dx, Integer keeps add ax,[bp+di-0x132], so A2 is Integer), A3 the cursor at bp+0x10 incremented by $e and pushed third, A4 the width at bp+0xe tested signed with jg/jle so it is Integer, A5 the flag at bp+0xc read with cmp byte, A6 the mode at bp+0xa dispatched by case (an if chain reloads cmp word[bp+0xa],imm per arm while case loads mov ax,[bp+0xa] once), and A7 the value string at bp+6 whose mov bx,ss..rep movsb entry copy only a string parameter emits; the guards are single-cond gotos with far targets (empty guard: ja to the copy, jmp to Done; Length<=1: ja to the walk, jmp to Single1) because the if-else and sequential spellings each add a dead join jump or a third jump (six spellings measured at the Seg2 dispatch: single-cond fallthrough staged, both-goto, sequential, then-inline/else-goto, then-goto/else-inline, case); the Body1 walker is one or-chain so jg and jle both jump direct to Seg1 (two separate ifs share a stub instead), the init loop is repeat with goto Check1, the six mode chains are case A6 of (elsif reloads the selector), Cnt increments with Inc(Cnt) (Cnt := Cnt + 1 emits mov/inc/mov), Single1 stores through Slot[Cnt] (Slot[1] writes [bp-0x12e] directly and drops the di/shl pair), both draw calls read the glyph width through G65DA (les di,[0x65da]; imul $c; the first draft used Ord(A0[Idx])*12 directly and lost the table read), and the render loop is for LastSp := 0 to Tmp: DCC materializes the bound with mov ax,[bp-0x10c]; mov [bp-0x138],ax, guards it with xor ax,ax; cmp ax,mem; jle, and reuses that ax for LastSp := 0, which is why no SavedCnt local exists (declaring one adds mov ax,[bp-0x138]; mov [bp-0x13a],ax and pushes the frame to enter 0x13c); the inner for Idx := Slot[Cnt-1].X+1 to Slot[Cnt].X materializes its bound at [bp-0x13a]; the var order is the six Integers, then the Slot array, then the two Byte flags, so the array lands at [bp-0x134] and Flag1/Flag2 at [bp-0x135]/[bp-0x136] exactly as the original reads them; callees: Proc6_E60 and Proc6_56AC are untyped-var local stubs (the PThingQ(x)^ cast-deref pushes the address the original les loads), Far1F2E takes its Pointer formal as a value so Far1F2E(Proc6_E60(...)) emits mov di,ax; mov es,dx; push es; push di like the original, Far22C6 reuses this segment var row, and Far28EA/FarFFFF are ten-Word local stubs; residual: one jmp is eb 7d where the original has e9 7d 00 at the Seg2 dispatch (target minus start 127 against 128, a DCC emission-order tie no spelling resolved), which shifts the displacements of the four jumps straddling it (empty-guard to Done, walk to TmpSet, TmpSet to RenderSetup, guard to Single1); everything else is byte-identical modulo the operands the dump gates: 64 jump-coordinate rows where the original prints segment-absolute and the probe row-relative, 21 lcall/les/mov-abs relocations, and the two push [0x65e6].',
+            'hand-written: native value-String copy, frame13A, RETF14, signed width arithmetic and glyph layout; stock TImage/TBitmap Canvas getters, TCanvas.Handle, Refresh and GDI34 BitBlt replace empty stand-ins. Current probe has463/463 instruction shapes and1208 non-branch/non-call/non-address bytes with all64 branch destinations checked; one near-versus-short JMP leaves1412 candidate bytes versus1413 native. See docs/findings.md; no raw linked match.',
         ),
-        (
-            'procedure Far28EA(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);',
-            """            procedure Far28EA(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-            begin
-            end;""",
-            'hand-written: local stub for the first draw call at original 0x4dc (lcall offset 0x28ea); ten Word arguments verified by the ten pushes at both sites: W102, Sum, A3, $c, $e, W65E6, the G65DA glyph width times $c, zero, $88, $c6, with the second site y row A1 times $e and $66, $46 at the tail. Body empty, lcall operands gated until layout converges.',
-        ),
-        (
-            'procedure FarFFFF(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);',
-            """            procedure FarFFFF(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-            begin
-            end;""",
-            'hand-written: local stub for the second draw call at original 0x516 (lcall offset 0xffff); the same ten Word arguments as Far28EA with the y row A1 times $e in slot eight and $66, $46 at the tail. Body empty, lcall operands gated until layout converges.',
-        ),
-        (
-            'function Far1F2E(A0: Pointer): Word;',
-            """            function Far1F2E(A0: Pointer): Word;
-            begin
-            end;""",
-            'hand-written: local stub for the two far calls at original 0x24 and 0x4f (offset 0x1f2e); Pointer formal taken as a value so Far1F2E(Proc6_E60(...)) passes the dx:ax result straight through as mov di,ax; mov es,dx; push es; push di, the far-forward push the round-23 decode verified, and the Word result stores to W102 and MAP.W65E6. Body empty.',
-        ),
-        (
-            'function Proc6_E60(var A0): Pointer;',
-            """            function Proc6_E60(var A0): Pointer;
-            begin
-            end;""",
-            'hand-written: local stub for the far call at original 0x2a (lcall segment word 0x3bed, offset 0xe60); untyped var formal so the cast-deref argument PThingQ(A0)^ type-checks and pushes the far pointer the original loads with les di,[bp+0x16]; push es; push di; returns Pointer in dx:ax for Far1F2E. Body empty.',
-        ),
-        (
-            'function Proc6_56AC(var A0): Pointer;',
-            """            function Proc6_56AC(var A0): Pointer;
-            begin
-            end;""",
-            'hand-written: local stub for the far call at original 0x44 (offset 0x56ac); untyped var formal so PThingQ(MAP.G65E2)^ type-checks and pushes the map far pointer the original loads with les di,[0x65e2]; push es; push di; returns Pointer in dx:ax for Far1F2E. Body empty.',
-        ),
+
+
+
+
+
+
+
+
+
+
         (
             'procedure Proc6_2972;',
             """{$I-}
