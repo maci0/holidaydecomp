@@ -536,9 +536,21 @@ end;""",
             'shape only: 227 instructions, 24 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc0_0243(A0, A1: Word);',
+            'procedure Proc0_0243(var A0: file);',
             """procedure Proc0_0243;
 begin
+ {$I-}
+ BlockWrite(A0,MAP.Map0^,$F619);
+ BlockWrite(A0,MAP.MapTileA^,$F619);
+ BlockWrite(A0,MAP.MapTileMid^,$F619);
+ BlockWrite(A0,MAP.MapTileC^,$F619);
+ BlockWrite(A0,MAP.G5510^,$F619);
+ BlockWrite(A0,MAP.G5514^,$F619);
+ BlockWrite(A0,MAP.G5518^,$F619);
+ BlockWrite(A0,MAP.G5524^,$3E04);
+ BlockWrite(A0,MAP.HalfMap^,$F714);
+ BlockWrite(A0,MAP.W552C,2);
+ {$I+}
 end;""",
             'shape only: 114 instructions, 10 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
