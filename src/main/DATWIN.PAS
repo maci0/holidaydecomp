@@ -120,6 +120,7 @@ type
     procedure Virt3; virtual;
     procedure Virt4; virtual;
     function Hit32C0(X, Y: Word; S: Pointer): Boolean; virtual;
+    function Release32C0(X, Y: Word; S: Pointer): Boolean; virtual;
   end;
   TView32C0 = packed record
     Pad0: array[0..419] of Byte;      { 0x000 .. 0x1A3 }
@@ -682,6 +683,11 @@ begin
   Hit32C0 := False;
 end;
 
+function TDerived32C0.Release32C0(X, Y: Word; S: Pointer): Boolean;
+begin
+  Release32C0 := False;
+end;
+
 procedure Far123D(A0: Word; var A1);
 begin
 end;
@@ -1113,6 +1119,8 @@ end;
 { ADDRESS: MAIN 0x000432fa }
 procedure THauptschirm.KleinbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if PView32C0(Self)^.Disp32C0.Release32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then
+    TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;
 end;
 
 procedure THauptschirm.GlobalInfo;

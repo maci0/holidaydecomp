@@ -60,6 +60,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_small_image_release_uses_paired_dispatch_slot(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("KleinbildMouseUp",)}, {})
+        self.assertIn("Disp32C0.Release32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0)", body)
+        self.assertIn("TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;", body)
+
     def test_animation_lookup_uses_integer_grid_reader_and_byte_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "function Proc17_4BFA(A0, A1: Word): Byte;")

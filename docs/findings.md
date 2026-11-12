@@ -371,3 +371,30 @@ Locked full build and 28 recovered-form tests pass. Receipts:
 `.scratch/4bfa-identity.json`, `.scratch/4bfa-probe.log`,
 `.scratch/4bfa-build.log`. No stored verdict claimed. Next: recover
 the callers' use of the returned byte without guessing G667E contents.
+
+## 2026-11-12: small-image mouse release
+
+**Reproduced candidate:** `THauptschirm.KleinbildMouseUp`, native
+`4:0x32FA`, 58 bytes, reference SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+Uses the same non-owning inline receiver view at Self+$1DB and stored
+far pointer at Self+$1A4 as the existing press handler. The release
+call reads the near VMT at receiver+9 and dispatches through slot $20
+with X, Y, and that stored pointer. Its low-byte result gates Refresh.
+Extended the existing opaque object view by one virtual slot; its
+required support body is never installed as a game VMT or called
+directly. The original receiver class and virtual callee semantics
+remain unknown. No VMT bytes are inferred from encoded DGROUP.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x32fa
+--source .scratch/32fa.pas --tag g03-32fa
+--call 'TProbe(nil).Candidate(nil,0,0,0,0)' --dcc-args='-$S-'`:
+21/21 instruction shapes, F1 1.00, raw prefix 50/58. Positional audit
+finds 54/58 raw bytes equal; the only differences are the direct
+Refresh call operand. Its resolved native helper `29:0x22C6` matches
+compiled TControl.Refresh over all 19 raw bytes, including virtual
+slot $48 and four-byte cleanup. Locked build and 29 recovered-form
+tests pass. Receipts: `.scratch/32fa-identity.json`,
+`.scratch/32fa-probe.log`, `.scratch/32fa-build.log`. No stored byte
+verdict claimed. Next: trace actual slot-$20 callee after decoded VMT
+data is available; preserve this caller's exact dispatch contract.

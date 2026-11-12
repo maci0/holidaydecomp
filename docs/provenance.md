@@ -178,3 +178,7 @@ Recovered THauptschirm.UeberschriftbildMouseUp with the existing $1DA flag and s
 ## 2026-11-12 - animation row lookup
 
 Recovered Proc17_4BFA as a Byte function with signed Pred7c row indexing and 19-byte stride. The complete native grid callee identifies THINTERG.Proc0_3E8D's Integer result; the Boolean-shaped far stub is not used. Probe: 16/16 shapes, 37/45 raw bytes, only DS/call differences. Locked build and 28 recovered-form tests pass. No allocation count or table contents inferred.
+
+## 2026-11-12 - small-image mouse release
+
+Recovered THauptschirm.KleinbildMouseUp through the existing non-owning receiver view, adding the observed virtual slot $20 without constructing a synthetic game object. Probe: 21/21 shapes, 54/58 raw bytes, only the Refresh operand differs. Its 19-byte TControl.Refresh helper matches raw. Locked build and 29 recovered-form tests pass; the actual virtual callee identity remains unknown.
