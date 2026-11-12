@@ -127,3 +127,24 @@ recovery, not recovery of the transition logic or a raw-byte verdict.
 The isolated class probe selected an unrelated `retf 8` routine (7/8 shape
 instructions); it is rejected as evidence for this callback. The whole-program
 callback lookup is the decisive comparison.
+
+### First SCHLUSS disposal loop (2026-11-12)
+
+Native `13:$2435..$2479` walks the list at `$6F10`, preserving Next from
+node offset `+8`, frees `$2C` bytes and then clears `$6F1A`. The source aliases
+MAP's existing head; the packed record describes only the observed prefix
+and Next view. It allocates no new global or node storage.
+
+The callee's own bytes were reviewed: NE fixups at `$245E` bind
+`33:$019C`, which loads size from `[bp+6]`, pointer offset from `[bp+8]`,
+selector from `[bp+$A]`, calls `$033C`, and returns with six-byte cleanup.
+`33:$033C` checks the heap's `$5054` signature, rounds the freed size, links
+the block into the free list, updates the free-byte count, and coalesces
+adjacent blocks. This is the runtime `FreeMem(Pointer, Word)` contract.
+
+`uv run --frozen python tools/byte_match.py --target 13:0x2435 --source
+.scratch/chain-probe.pas --tag g09-2435` compiles the complete loop with
+Delphi 1.0 `-$S-`: 22/22 instructions agree, F1 1.00, 5/68 raw prefix,
+zero complete raw matches. Excluded absolute operands and the far-call
+operand mean this remains a candidate, not raw equality. The whole program
+build and the native allocator/field contract test are checked separately.

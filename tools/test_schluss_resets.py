@@ -39,3 +39,16 @@ class SchlussResetTest(unittest.TestCase):
                          bytes(v for i, v in enumerate(actual) if i not in range(9, 13)))
         self.assertEqual(decompile.internal_call_address_targets(native)[(13, 0x1992)],
                          (13, 0x17AD))
+
+    @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(),
+                         "local reference required")
+    def test_disposal_uses_native_allocator_contract(self):
+        import decompile
+        native = decompile.Image(ROOT / "original/holiday.exe")
+        fixups = decompile.internal_call_address_targets(native)
+        for start, size, call, allocation, next_field in ((0x2435, 68, 0x245E, 44, 8),):
+            with self.subTest(start=start):
+                self.assertEqual(fixups[(13, call)], (33, 0x19C))
+                body = list(decompile.engine().disasm(native.segments[13].at(start, size), start))
+                self.assertIn(("push", hex(allocation)), [(i.mnemonic, i.op_str) for i in body])
+                self.assertTrue(any(i.mnemonic == "mov" and i.disp == next_field for i in body))
