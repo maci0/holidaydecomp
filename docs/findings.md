@@ -1689,3 +1689,23 @@ the new HAUS/OPTION entry names. The logical-data change does not supply
 those source call edges; no substitute entry roots or out-of-lane units
 were introduced. The 65 bodies are measured retained-probe recoveries,
 with full-image retention and runtime behavior still separate.
+
+## 2026-11-13: completed logical-data follow-up verification
+
+Final receipt .scratch/check-g08-logical-reviewed.log runs 175 tests with
+eight failures and one skip. Comparing failure identities against the
+pre-integration .scratch/check-before-library.log gives exactly the same
+set: seven native baseline mismatches plus the intentionally restored
+status snapshots. The imported chain-fingerprint test is fixed and every
+new logical-data/header/name/category regression passes. Ruff, managed
+metadata freshness, form freshness and documentation checks pass. The
+locked full build and NE comparison completed successfully; the full
+image still differs from native.
+
+All former data-owner blockers in this lane are resolved. The audited
+disposition is 65 recovered game bodies, ten retired stock TypInfo source
+claims and three native no-ops, covering all 78 starting identities.
+Measured probe shapes, raw no-op bytes, linked storage contents and full
+program retention are kept distinct. Live game/media/file execution and
+raw linked operand identity remain unverified. No STATUS.md/status.json,
+extracted data, substitute roots or out-of-lane Pascal units were committed.

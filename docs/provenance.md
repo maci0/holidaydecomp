@@ -322,3 +322,23 @@ locked builds, NE comparisons and focused regressions pass; no raw linked
 byte identity or live I/O/media execution is claimed. All 78 starting
 identities now reconcile to 65 bodies, ten retired stock helpers and three
 native no-ops. See [findings](findings.md) for the exact receipts.
+
+### 2026-11-13: logical category and final follow-up validation
+
+The logical view exposed the deferred 9:0a54 category-content mismatch:
+its old shared alias used $18d0 rather than native $199e. Landed a typed
+view over the actual DATAVAL payload, verified the full 206-byte span in
+the linked DGROUP and rejected the old payload. The measured 2215/2197-byte
+foreign-ABI gap remains. No other direct DATAVAL source-shift exception
+was found in the lane. Rechecked smart-link removal through exact native
+caller identities; the missing source edges are outside HAUS/OPTION, and
+no replacement entry roots were added.
+
+The imported resolver legitimately changes chain coverage from 773 to 969
+of the same 1973 chains. A same-image counterfactual reproduced the old
+fingerprint, then the test was updated without dropping any operand/link
+assertions. Final make check: 175 tests, the exact eight earlier baseline/
+expected failures and one skip, no new failure. Build, logical segments,
+focused native contracts, metadata, forms, lint and docs checks pass. The
+65/10/3 disposition covers all 78 initial identities with no remaining
+empty game body. [Findings](findings.md) contains measurements and limits.
