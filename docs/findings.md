@@ -1692,3 +1692,23 @@ Receipts remain in ignored `.scratch/17-*.asm`,
 is claimed for these seven stubs. Resume by integrating the loader fix,
 regenerating the single DATAVAL owner, then using borrowed views at the
 logical offsets and repeating the normal build/measurement loop.
+
+## 2026-11-13 - DATWIN 4:10B6 vertical scrollbar release
+
+Recovered independent lower/upper arrow restoration from the existing
+$601A bitmap, two flag clears/Refresh calls, unconditional drag clear
+and LongInt timer Tag reset. Canonical private byte array begins at
+$1B8, so indices $19/$18/$15 retain fields $1D1/$1D0/$1CD without extra
+receiver reloads. Timer receiver is the existing MAP.P6532 field $190;
+Tag's two stores are $0C/$0E. All canvas/handle/GDI/Refresh callees reuse
+the complete library audits. No new storage or message call is added.
+
+Probe `.scratch/10b6/PROGRAM.DPR`: 295B, 101/101 shapes, 245/295 raw
+bytes; strict DS/direct-call-only comparison passes (`10b6-identity.json`).
+Locked build/NE comparison and 51 recovered-form checks pass before commit.
+The c7c4b98 import audit retains the baseline twelve module entries and
+224 ordinal pairs, no additions; seventeen reference imports remain
+missing. Receipt: `.scratch/g03-import-60.json`, using declared relocation
+records rather than encoded data offsets. The full checkpoint was again
+interrupted before completion; its partial eight failures are not a passed
+run. No raw verdict or live scrollbar interaction claimed.

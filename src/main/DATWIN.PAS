@@ -1576,7 +1576,29 @@ end;
 
 { ADDRESS: MAIN 0x000410b6 }
 procedure THauptschirm.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PPointer10B6 = ^Pointer;
+var Src, Dest: Word;
 begin
+  if UnrecoveredState[$19] <> 0 then
+  begin
+    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;
+    Dest := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
+      Src, 0, NSScrollbild.Height - 16, $00CC0020);
+    UnrecoveredState[$19] := 0;
+    NSScrollbild.Refresh;
+  end;
+  if UnrecoveredState[$18] <> 0 then
+  begin
+    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;
+    Dest := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    UnrecoveredState[$18] := 0;
+    NSScrollbild.Refresh;
+  end;
+  UnrecoveredState[$15] := 0;
+  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;
 end;
 
 { ADDRESS: MAIN 0x0004151a }

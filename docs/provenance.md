@@ -374,3 +374,7 @@ Recovered HauptbildMouseUp's shift normalization, real cursor setter, MENU actio
 ## 2026-11-13 - initialized animation storage dependency
 
 Resolved the leaf/frame/movement types and complete terrain/file callees for ANIM 0002, 4C55, 4F4F, 6CBA, 6EE7, 8950 and 8A07. Their remaining shared blocker is the missing single initialized owner for logical DS 33F0/34E0/3C2E/3C42 in the current encoded-only extraction. No duplicate globals or raw encoded values were introduced. Resume those seven after the separately owned loader fix is integrated and DATAVAL regenerated. Other lane procedures continue independently.
+
+## 2026-11-13 - vertical scrollbar release
+
+Recovered NSScrollBildMouseUp's two arrow restores, drag state clears and timer Tag reset. Probe: 295B, 101/101 shapes, 245/295 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass. The preceding committed image preserves all 224 baseline ordinal pairs; full-suite completion and live interaction remain unverified after interruption.
