@@ -1584,3 +1584,29 @@ Twelve `test_chained_head.py` tests also pass, including explicit direct-record
 precedence, imports, bounds, cycles and zero-offset chains. Same reference hash
 as the logical-segment receipt. This resolves call identities, not raw linkage
 or function match verdicts.
+
+## 2026-11-13: resolved map writer header blocks at 9:2d72
+
+The authorized logical-DGROUP commits provide both formerly absent header
+blocks. The DATAVAL storage owner now emits Data2E00/Data3000 contiguously.
+A zero-storage packed view in Proc9_2D72 covers logical $2e00..$31d6,
+with a 470-byte prefix and two 256-byte Byte arrays at $2fd6/$30d6. The
+complete 982-byte span occurs exactly once in the rebuilt DGROUP, proving
+that the header views cross the emitted chunk seam without a gap. The
+NE header selects the rebuilt data segment, rather than assuming native
+segment numbering. No extracted initializer or second allocation is added.
+
+Recovered Assign, Rewrite(record size 1), first BlockWrite, THINTERG
+0:0243, second BlockWrite and Close, with native I/O checking disabled and
+the by-value filename/local-file $180 frame. The existing THINTERG Word
+ABI receives the file segment then offset; its complete body and all
+runtime callees were read in the earlier blocker investigation.
+
+`byte_match.py --target 9:0x2d72 --source .scratch/g08-2d72-logical.pas
+--tag g08-2d72-logical` measures 129 bytes/57 instructions, 55 positional
+agreements, shape F1 .98, 40-byte raw prefix and no exact occurrence. The
+Word-pair bridge swaps the independent LEA/PUSH SS order of two native
+instructions without changing size or arguments. Full locked build, NE
+comparison and header-span/file-order regression pass. The historical
+map-header storage blocker is resolved; live file writes and raw linked
+operand identity remain unverified.

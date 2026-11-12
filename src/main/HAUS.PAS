@@ -84,7 +84,7 @@ procedure Proc9_29E2(A0, A1, A2, A3: Word);
 procedure Proc9_2A05;
 procedure Proc9_2A19(FileName: string);
 procedure Proc9_2BAE(FileName: string);
-procedure Proc9_2D72(A0, A1: Word);
+procedure Proc9_2D72(FileName: string);
 procedure Proc9_2DFF;
 procedure Proc9_2ED8;
 procedure Proc9_2FBD;
@@ -1381,9 +1381,27 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00092d72 }
-procedure Proc9_2D72;
+procedure Proc9_2D72(FileName: string);
+{$I-}
+type
+  TMapHeader9 = packed array[0..$FF] of Byte;
+  TMapHeaders9 = packed record
+    Pad2E00: array[0..$1D5] of Byte;
+    BeforeMap, AfterMap: TMapHeader9;
+  end;
+var
+  F: file;
+  { Logical $2e00..$31d6 spans adjacent DATAVAL chunks; no second storage. }
+  Headers: TMapHeaders9 absolute DataVal.Data2E00;
 begin
+  Assign(F, FileName);
+  Rewrite(F, 1);
+  BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));
+  THINTERG.Proc0_0243(Seg(F), Ofs(F));
+  BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x00092dff }
 procedure Proc9_2DFF;

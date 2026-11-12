@@ -8016,10 +8016,28 @@ end;
             'shape only: 177 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc9_2D72(A0, A1: Word);',
-            """procedure Proc9_2D72;
+            'procedure Proc9_2D72(FileName: string);',
+            """procedure Proc9_2D72(FileName: string);
+{$I-}
+type
+  TMapHeader9 = packed array[0..$FF] of Byte;
+  TMapHeaders9 = packed record
+    Pad2E00: array[0..$1D5] of Byte;
+    BeforeMap, AfterMap: TMapHeader9;
+  end;
+var
+  F: file;
+  { Logical $2e00..$31d6 spans adjacent DATAVAL chunks; no second storage. }
+  Headers: TMapHeaders9 absolute DataVal.Data2E00;
 begin
-end;""",
+  Assign(F, FileName);
+  Rewrite(F, 1);
+  BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));
+  THINTERG.Proc0_0243(Seg(F), Ofs(F));
+  BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));
+  Close(F);
+end;
+{$I+}""",
             'shape only: 57 instructions, 6 call(s), pops 2 word(s)',
         ),
         (

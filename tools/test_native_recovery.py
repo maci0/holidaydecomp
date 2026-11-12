@@ -10,8 +10,33 @@ def _image():
     import decompile
     return decompile.Image(ORIGINAL)
 
+def _rebuilt_data():
+    import decompile
+    from rebrew.formats import ne_loader
+    image = decompile.Image(REBUILT)
+    _, header = ne_loader.read_ne_header(image.data)
+    return image.segments[header.autodata_segment - 1].data
+
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
+
+    def test_house_map_writer_keeps_header_extents_and_file_order(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2D72('))
+        self.assertIn('TMapHeader9 = packed array[0..$FF] of Byte;', body)
+        self.assertIn('Headers: TMapHeaders9 absolute DataVal.Data2E00;', body)
+        self.assertEqual(0x2E00 + 0x1D6, 0x2FD6)
+        self.assertEqual(0x2FD6 + 256, 0x30D6)
+        operations = ['Assign(F, FileName);', 'Rewrite(F, 1);',
+                      'BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));',
+                      'THINTERG.Proc0_0243(Seg(F), Ofs(F));',
+                      'BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));', 'Close(F);']
+        self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
+        self.assertIn('{$I-}', body)
+        original = _image().data_segment().data
+        built = _rebuilt_data()
+        span = original[0x2E00:0x31D6]
+        self.assertEqual(built.count(span), 1, 'complete header span must survive DATAVAL chunk seams')
 
     def test_options_setup_preserves_native_draw_order_and_state_widths(self) -> None:
         import decompile
