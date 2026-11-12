@@ -11,6 +11,39 @@ interface
 
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
+type
+  TStrings5 = array[0..11] of string[30];
+  PStrings5 = ^TStrings5;
+  TState5 = packed record
+    Prefix: array[0..5] of Byte;
+    Form: Pointer;
+    Gap6548: Word;
+    Amounts: array[0..0] of LongInt;
+    Gap654E: array[0..31] of Byte;
+    Selector: Integer;
+    Gap6570: array[0..43] of Byte;
+    Snapshot: LongInt;
+    Gap65A0: array[0..15] of Byte;
+    Texts: PStrings5;
+  end;
+  TStateC5 = packed record
+    Form: Pointer;
+    B65C4: TBitmap;
+    Gap65C8: LongInt;
+    B65CC: TBitmap;
+    Gap65D0: Word;
+    P65D2: Pointer;
+  end;
+  TState735 = packed record
+    Prefix: array[0..7] of Byte;
+    P7356, P735A, P735E: Pointer;
+  end;
+  TBounds5 = packed record
+    Left, Top, Right, Bottom: Integer;
+  end;
+  TBoundsArray5 = array[0..0] of TBounds5;
+  PBoundsArray5 = ^TBoundsArray5;
+
 procedure Proc5_0476;
 procedure Proc5_08AC(A0, A1, A2, A3: Word);
 procedure Proc5_190D(A0, A1, A2, A3: Word);
@@ -186,7 +219,9 @@ end;
 
 { ADDRESS: MAIN 0x000524f1 }
 procedure Proc5_24F1;
+var S5:TState5 absolute MAP.Pad653E;
 begin
+ FreeMem(S5.Texts, $174);
 end;
 
 { ADDRESS: MAIN 0x00052506 }

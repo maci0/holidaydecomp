@@ -374,3 +374,24 @@ callers use the old four-Word declaration. Retains the call even though the
 callee does nothing. Only the direct-call operand differs in the probe.
 Whole build and fifteen patch-generator tests pass; metadata refreshed. No raw
 or linked verdict is claimed. Same reference hash as the preceding receipts.
+
+### Auction string-pool disposal, 5:24f1
+
+**Candidate, measured:** the native allocation/free pair is 5:2449 GetMem($174)
+and 5:24f1 FreeMem($174). Allocation writes twelve string[30] cells at stride
+$1f through DS:65b0, including cell nine read by Timer3. Runtime 33:019c was
+read through its pointer/size stack loads and retf6: actual FreeMem, not object
+Free. S5 is a zero-storage local absolute view of MAP.Pad653E, with Texts at
++72 (DS:65b0); its type is pointer to twelve string[30] cells. No duplicate
+global or allocation is added. Native does not clear the freed pointer.
+
+`.scratch/auction-24f1-r4.log`, generated with `uv run --frozen python
+.scratch/auction-byte_match.py --target 5:0x24f1 --source
+.scratch/auction-24f1.pas --tag 24f1-r4 --call Run --dcc-args='-$S-'`, records
+complete 21-byte native/candidate bodies, 8/8 normalized instructions, raw
+prefix 5/21. Independent `.scratch/auction-check-probes.py` compares the whole
+bound extent and masks only the evidenced DS displacement and direct call
+operand; no remaining byte differs. These are isolated call/data layout
+exclusions, not raw equality or a main-link placement claim. Whole build and
+fifteen patch-generator tests pass; managed metadata refreshed. Same reference
+hash as the shared-loader receipt.

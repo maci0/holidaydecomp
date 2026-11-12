@@ -467,6 +467,7 @@ _MAIN_FORM_CLOSE_OBJECT_COUNT = 4
 #: Without a caller a procedure the generator declares is dropped and its bytes never appear in
 #: the built image, which is what round 249 found (the body compiled and emitted nothing).
 _MEASURED_TYPES: dict[int, str] = {
+    5: 'type\n  TStrings5 = array[0..11] of string[30];\n  PStrings5 = ^TStrings5;\n  TState5 = packed record\n    Prefix: array[0..5] of Byte;\n    Form: Pointer;\n    Gap6548: Word;\n    Amounts: array[0..0] of LongInt;\n    Gap654E: array[0..31] of Byte;\n    Selector: Integer;\n    Gap6570: array[0..43] of Byte;\n    Snapshot: LongInt;\n    Gap65A0: array[0..15] of Byte;\n    Texts: PStrings5;\n  end;\n  TStateC5 = packed record\n    Form: Pointer;\n    B65C4: TBitmap;\n    Gap65C8: LongInt;\n    B65CC: TBitmap;\n    Gap65D0: Word;\n    P65D2: Pointer;\n  end;\n  TState735 = packed record\n    Prefix: array[0..7] of Byte;\n    P7356, P735A, P735E: Pointer;\n  end;\n  TBounds5 = packed record\n    Left, Top, Right, Bottom: Integer;\n  end;\n  TBoundsArray5 = array[0..0] of TBounds5;\n  PBoundsArray5 = ^TBoundsArray5;\n',
     3: 'type\n  { shortcut: byte-index view; table bounds remain to be recovered from callers. }\n  TKeyTable3 = array[0..255] of Byte;\n  PKeyTable3 = ^TKeyTable3;',
     11: "type\n  TThing412F = packed record\n    Pad: array[0..0] of Byte;\n  end;\n"
         "  PThing412F = ^TThing412F;\n"
@@ -3594,10 +3595,8 @@ end;""",
         ),
         (
             'procedure Proc5_24F1;',
-            """procedure Proc5_24F1;
-begin
-end;""",
-            'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
+            'procedure Proc5_24F1;\nvar S5:TState5 absolute MAP.Pad653E;\nbegin\n FreeMem(S5.Texts, $174);\nend;',
+            'hand-written: native 5:0x24f1; isolated DCC probe .scratch/auction-24f1.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md',
         ),
         (
             'procedure Proc5_2506(A0, A1: Word);',
