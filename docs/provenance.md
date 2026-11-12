@@ -241,3 +241,7 @@ Recovered 5:0dde, 5:1940, 5:1b77, 5:26e4, 5:1e23, one native procedure per build
 ## 2026-11-12 - native object ownership 5
 
 Migrated 24:00B3, 24:00BA, 24:00E4, 24:0116, 24:011D, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
+
+## 2026-11-12 - native object ownership 10
+
+Migrated 24:003E, 24:0002, 24:02A2, 24:01DC, 24:0181, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.

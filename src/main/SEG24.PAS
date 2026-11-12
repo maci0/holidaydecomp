@@ -166,6 +166,7 @@ type
    BitmapRef,OverlayRef:POwnedBitmap24;
    Percent:LongInt;
     procedure Slot14(C:Pointer); virtual;
+    constructor Proc24_0181(B,O:POwnedBitmap24;T,L,H,W:Integer);
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -209,7 +210,6 @@ procedure MakeNine(A, B, C: Word);
 procedure Proc24_004D(var R: TRectState24);
 procedure Proc24_005C(var R: TRectState24);
 procedure Proc24_0116(C: Pointer; var R);
-procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
 procedure Proc24_0316(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11: Word);
 procedure Proc24_039D(A0, A1, A2: Word);
 function Proc24_03CC(A0: Pointer): Boolean;
@@ -256,6 +256,13 @@ var
 implementation
 
 uses WinProcs;
+
+{ ADDRESS: MAIN 0x00180181 }
+constructor TPercent24.Proc24_0181(B,O:POwnedBitmap24;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ BitmapRef:=B;OverlayRef:=O;Percent:=0;
+end;
 
 procedure TPercent24StaticBridge.CallBaseSlot14(C:Pointer);
 begin
@@ -534,11 +541,6 @@ procedure Proc24_0116(C: Pointer; var R);
 var Receiver: TControl24StaticBridge absolute R;
 begin
   Receiver.CallBaseSlot14(C);
-end;
-
-{ ADDRESS: MAIN 0x00180181 }
-procedure Proc24_0181;
-begin
 end;
 
 { ADDRESS: MAIN 0x00180316 }

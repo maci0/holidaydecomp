@@ -12730,14 +12730,32 @@ symbol = "TControl24.Slot18"
 kind = "FUNCTION"
 ["MAIN.0x00180181"]
 size = 91
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:10:59+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0181"
+symbol = "TPercent24.Proc24_0181"
+kind = "FUNCTION"
+
+[["MAIN.0x00180181".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:10:45.944146+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180181".binding_history.previous]
+size = 91
 kind = "FUNCTION"
 name = "Proc24_0181"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0181"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180181".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0181"
+symbol = "TPercent24.Proc24_0181"
+kind = "FUNCTION"
 ["MAIN.0x001801dc"]
 size = 198
 note = "Source body: candidate; not a byte-match verdict."
