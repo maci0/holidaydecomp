@@ -188,7 +188,7 @@ procedure Proc7_0B40(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0C00(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0E13(A0, A1: Word);
-procedure Proc7_17F3(A0, A1: Word);
+procedure Proc7_17F3(A0: Pointer);
 procedure Proc7_1899(var A0: TObj7);
 procedure Proc7_1A75(var A0: TObj7);
 procedure Proc7_1B92(var A0: TObj7);
@@ -471,8 +471,53 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000717f3 }
-procedure Proc7_17F3;
+procedure Proc7_17F3(A0: Pointer);
 begin
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[0] do
+  begin
+    B25 := 0;
+    B26 := 1;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[1] do
+  begin
+    B25 := 2;
+    B26 := 3;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[2] do
+  begin
+    B25 := 4;
+    B26 := 5;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[3] do
+  begin
+    B25 := 0;
+    B26 := 1;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[4] do
+  begin
+    B25 := 0;
+    B26 := 1;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[5] do
+  begin
+    B25 := 6;
+    B26 := 7;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[6] do
+  begin
+    B25 := 6;
+    B26 := 7;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[7] do
+  begin
+    B25 := 6;
+    B26 := 7;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[8] do
+  begin
+    B25 := 6;
+    B26 := 7;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00071899 }

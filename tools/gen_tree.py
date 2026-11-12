@@ -5633,9 +5633,54 @@ end;""",
             'shape only: 906 instructions, 140 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc7_17F3(A0, A1: Word);',
-            """procedure Proc7_17F3;
+            'procedure Proc7_17F3(A0: Pointer);',
+            """procedure Proc7_17F3(A0: Pointer);
 begin
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[0] do
+  begin
+    B25 := 0;
+    B26 := 1;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[1] do
+  begin
+    B25 := 2;
+    B26 := 3;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[2] do
+  begin
+    B25 := 4;
+    B26 := 5;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[3] do
+  begin
+    B25 := 0;
+    B26 := 1;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[4] do
+  begin
+    B25 := 0;
+    B26 := 1;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[5] do
+  begin
+    B25 := 6;
+    B26 := 7;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[6] do
+  begin
+    B25 := 6;
+    B26 := 7;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[7] do
+  begin
+    B25 := 6;
+    B26 := 7;
+  end;
+  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[8] do
+  begin
+    B25 := 6;
+    B26 := 7;
+  end;
 end;""",
             'shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

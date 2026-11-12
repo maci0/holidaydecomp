@@ -1019,3 +1019,16 @@ Whole build succeeds and differs; all 55 focused/native checks pass. A global
 shape search of the full linked image selects an unrelated 186-byte routine,
 so its score is not attributed to this footer. Next: repair shared formatter
 signatures at integration and reduce the 127-byte isolated gap. No EXACT claim.
+
+## 2026-11-13: infobox bitmap pair initialization 7:17F3
+
+Native 7:0x17F3 (166 bytes, same reference hash/profile) writes the nine
+43-byte entry rows through DS:65EC, setting signed-byte offsets +25/+26 to
+(0,1), (2,3), (4,5), (0,1), (0,1), then four (6,7) pairs. The caller at
+7:22DD passes one unused far receiver; the recovered Pointer parameter keeps
+that retf 4 contract. Existing TEntry7 and the MAP interior pointer view are
+reused, without allocating storage or assuming encoded segment-34 contents.
+`.scratch/17f3-probe` measures 38/38 instructions, F1 1.00, 166 bytes, no raw
+occurrence. `.scratch/check17f3.py` checks every byte except the nine pointer
+operands and proves those operands all reference one cell. Whole build succeeds
+and differs; all 55 focused/native checks pass. No linked EXACT claim.
