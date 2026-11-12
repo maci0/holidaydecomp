@@ -3182,13 +3182,13 @@ updated_at = "2026-11-12T13:50:02+00:00"
 
 ["MAIN.0x000526e4"]
 size = 540
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.FormKeyDown"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:05:37+00:00"
 
 ["MAIN.0x00052ad7"]
 size = 77
