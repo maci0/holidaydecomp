@@ -134,3 +134,7 @@ Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocke
 ## 2026-11-12 — DATEN flag initializer
 
 Recovered `2:2FA9` through the generator, retaining the native signed-byte loop and flag index 22. Isolated Delphi probe: 13/13 instructions, F1 1.00, 21/37 prefix; complete non-address bytes and the +22 displacement relationship checked. Whole build succeeds but the procedure is unlinked. Native suite has seven failures reproduced with the unchanged baseline; status freshness is also expected to fail while coordinator-owned status stays untouched. See [findings](findings.md#daten-flag-initializer-2026-11-12).
+
+## 2026-11-12 — DATEN flag file I/O pair
+
+Recovered `2:2FCE` and `2:2FEA` with file-reference arguments and 24-byte buffers. Both complete probes have 15/15 instructions, F1 1.00 and 9/28 prefixes; non-operand bytes checked independently. The `{$I+}` writer control adds an I/O-test call absent in the native; local `{$I-}` retains the native error-check behavior. Whole builds succeed, but no native linked verdict is claimed. See [findings](findings.md#daten-flag-block-writer-2026-11-12).

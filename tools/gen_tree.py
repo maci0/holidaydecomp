@@ -2111,9 +2111,12 @@ end;""",
             'shape only: 15 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc2_2FEA(A0, A1: Word);',
-            """procedure Proc2_2FEA;
+            'procedure Proc2_2FEA(var A0: file);',
+            """procedure Proc2_2FEA(var A0: file);
 begin
+  {$I-}
+  BlockRead(A0, MAP.Pad651A, $18);
+  {$I+}
 end;""",
             'shape only: 15 instructions, 1 call(s), pops 2 word(s)',
         ),

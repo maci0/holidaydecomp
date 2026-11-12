@@ -63,3 +63,9 @@ No raw byte verdict is claimed. Whole-build ne-compare and the native recovery s
 **Candidate:** `MAIN.0x00022FCE`, complete extent 28 bytes, writes the 24-byte `MAP.Pad651A` buffer through a `var file` parameter (same four stack bytes as the prior two Words). Reference SHA-256 is recorded in the flag initializer finding. Source: `tools/gen_tree.py`, `DATEN.Proc2_2FCE`. The native `0CBE` call family is the same BlockWrite intrinsic used by existing serializers.
 
 `uv run --frozen python tools/byte_match.py --target 2:0x2fce --source .scratch/WRITE.PAS --tag g01writeio` measures 15/15 instructions, F1 1.00 and prefix 9/28 with Delphi 1 `-$S-` (Forms). Complete probe bytes agree except buffer displacement bytes 9–10 and far-call bytes 20–23. A rejecting `{$I+}` control emits an additional I/O-check call; a local `{$I-}` restored immediately after the statement reproduces the native single-call sequence. Whole build succeeds; the routine remains unlinked. Next: reconstruct a native caller and resolve the linked runtime provider and data operand; no raw byte verdict.
+
+## DATEN flag block reader (2026-11-12)
+
+**Candidate:** `MAIN.0x00022FEA`, complete extent 28 bytes, reads 24 bytes into `MAP.Pad651A` through a `var file` parameter. Same reference and Delphi 1 profile as the writer above. Source: `tools/gen_tree.py`, `DATEN.Proc2_2FEA`. The native `0CB7` family is the BlockRead intrinsic used by existing deserializers.
+
+`uv run --frozen python tools/byte_match.py --target 2:0x2fea --source .scratch/READ.PAS --tag g01readio`: 15/15 instructions, F1 1.00, 9/28 prefix. Complete 28-byte probe agrees outside the buffer displacement (bytes 9–10) and far-call operand (20–23). Local `{$I-}` preserves the single native I/O call, restored to `{$I+}` afterward. Whole build succeeds; native linkage/provider and data placement remain unverified. Next: recover the native file-I/O caller; no raw byte verdict.
