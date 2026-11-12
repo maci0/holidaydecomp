@@ -394,3 +394,7 @@ Recovered NSScrollbildMouseMove with native signed widths, clamping, scaling and
 ## 2026-11-13 - horizontal scrollbar drag
 
 Recovered WOScrollbildMouseMove's Integer local, native padding, signed scaling and shared previous-position update. Probe: 245B, 84/84 shapes, 233/245 raw bytes; every non-call byte agrees. Locked build and 51 recovered-form checks pass. Live dragging and remaining shared movement dependencies remain unverified.
+
+## 2026-11-13 - horizontal scrollbar press
+
+Recovered WOScrollBildMouseDown with its actual bitmaps, eighteen-pixel page steps, repeat tags and typed grab state. Probe: 528B, 182/182 shapes, 444/528 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass. Live interaction and remaining shared movement dependencies remain unverified.

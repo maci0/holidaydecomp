@@ -1666,7 +1666,51 @@ end;
 
 { ADDRESS: MAIN 0x0004151a }
 procedure THauptschirm.WOScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PState151A = ^TState4;
+  PInteger151A = ^Integer;
+  PLongInt151A = ^LongInt;
+var Src, Dest: Word;
 begin
+  if Shift = [ssLeft] then
+  begin
+    if X <= 16 then
+    begin
+      Src := Graphics.TBitmap(MAP.G602A).Canvas.Handle;
+      Dest := WOScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      UnrecoveredState[$16] := 1;
+      WOScrollbild.Refresh;
+      Proc4_147F(-1, PState151A(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 5;
+    end
+    else if WOScrollbild.Width - 16 <= X then
+    begin
+      Src := Graphics.TBitmap(MAP.G602E).Canvas.Handle;
+      Dest := WOScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, $00CC0020);
+      UnrecoveredState[$17] := 1;
+      WOScrollbild.Refresh;
+      Proc4_147F(1, PState151A(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 8;
+    end
+    else if LongInt(X) < Proc4_12C0(PState151A(Self)^) then
+    begin
+      Proc4_147F(-18, PState151A(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 6;
+    end
+    else if LongInt(X) > Proc4_12C0(PState151A(Self)^) + 15 then
+    begin
+      Proc4_147F(18, PState151A(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 7;
+    end
+    else
+    begin
+      PInteger151A(@UnrecoveredState[0])^ := LongInt(X) - Proc4_12C0(PState151A(Self)^);
+      UnrecoveredState[$14] := 1;
+      PLongInt151A(@UnrecoveredState[$10])^ := X - PInteger151A(@UnrecoveredState[0])^;
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x0004172a }

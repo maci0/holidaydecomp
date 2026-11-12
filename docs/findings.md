@@ -1787,3 +1787,21 @@ all twelve differences (`172a-identity.json`). Locked full build/NE
 comparison and 51 recovered-form checks pass before commit. No raw
 verdict or live dragging claimed; remaining shared movement dependencies
 still limit live behavior.
+
+## 2026-11-13 - DATWIN 4:151A horizontal scrollbar press
+
+Recovered exact left-Shift gate, left/right arrow blits, unit/page deltas,
+repeat Tags 5/8/6/7 and thumb grab state. Horizontal page steps are
+18, not the vertical sixteen. Existing MAP.G602A/G602E own the two arrow
+bitmap pointers; private-array views retain flags $1CE/$1CF/$1CC,
+Integer grab offset $1B8 and shared LongInt previous coordinate $1C8.
+No globals or external declarations are added.
+
+Complete 4:12C0/4:147F and the existing VCL/GDI bodies establish the
+callees. Probe `.scratch/151a/PROGRAM.DPR`: 528B, 182/182 shapes,
+444/528 raw bytes; strict DS/direct-call-only comparison passes
+(`151a-identity.json`). All signed comparisons, page-step literals,
+flags, field offsets and branch bytes remain unmasked. Locked full
+build/NE comparison and 51 recovered-form checks pass before commit.
+No raw verdict or live interaction claimed; the shared movement callee
+is the next independent reconstruction.
