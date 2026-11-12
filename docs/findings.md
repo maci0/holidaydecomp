@@ -1231,3 +1231,24 @@ correctly transfers that mutable byte and a successful read replaces
 it; a failed initial read can retain the wrong upstream initializer.
 The loader/storage repair belongs to G04. No constant replacement,
 extra owner or data-correctness verdict was introduced here.
+
+## 2026-11-13: accounting stream write at 1:54C0
+
+Recovered the inverse thirteen BlockWrite calls with the same1,099-byte
+layout established by539F. Each source buffer aliases its canonical
+mutable storage; no copy, guessed header constant or new storage owner
+was added. IO checking, var File passing and absence of a result-count
+argument follow the native System transfer contract.
+
+Independent byte_match reports147/147 shapes, F1 1.00, candidate289,
+zero raw occurrences. Complete applied-source checks verify every byte
+outside four DS operands, nine buffer-address immediates and thirteen
+far-call operands; all thirteen data addresses are anchored to
+MapShift22 and all counts remain literal. Fresh probe contexts,
+interface check and whole build pass, with expected NE inequality.
+No raw linked match or managed verdict is claimed.
+
+The shared encoded/expanded initializer error at DS:$004C remains:
+serializing the initial state before a load writes2 instead of native80.
+This is an upstream data limitation, not grounds to replace a mutable
+byte with a constant. G04 owns that loader/storage repair.
