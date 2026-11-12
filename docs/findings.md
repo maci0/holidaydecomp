@@ -868,3 +868,24 @@ callees, and checks the same table cell throughout each path. Whole build
 succeeds and differs; all 55 focused/native checks and lint pass. Next:
 recover the common 1B92 surface layout and the remaining action helpers.
 No linked or stored EXACT claim.
+
+## 2026-11-12: infobox surface and border layout 7:1B92
+
+**Reproduced (isolated masked body):** native 7:0x1B92, complete 317 bytes,
+same reference hash/profile. Copy bitmap pointer +1DE (existing Bitmaps[8])
+to the image using width/height references +189/+18D, refresh the descriptor
+through 1899, reset stored width/height to 0/3, call 1A75, and add two to
+height. Two further SRCCOPY calls copy the right/bottom four-pixel border
+strips from source x=11B and y=CB before Refresh. Dest/source HDC locals
+preserve frame 4. Both complete 1899/1A75 bodies were read before refining
+their four-byte receiver declarations; no other source caller used those
+old two-Word signatures. Their bodies remain open in this commit.
+
+`.scratch/1b92-probe` measures 112/112 shapes, F1 1.00, 317 bytes,
+no raw occurrence. `.scratch/check1b92.py` compares every byte outside the
+14 direct calls, retaining every pointer/member offset, signed dimension,
+border coordinate, raster operation, local slot and retf 4. It also resolves
+the final call to all 19 raw native Refresh bytes. Explicit qualifications
+avoid adding a with temporary. Whole build succeeds and differs; all 55
+focused/native checks pass. Next: recover descriptor selection 1899 and
+entry enabling 1A75. No linked or stored EXACT verdict is claimed.

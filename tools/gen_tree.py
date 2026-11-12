@@ -5520,14 +5520,14 @@ end;""",
             'shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc7_1899(A0, A1: Word);',
+            'procedure Proc7_1899(var A0: TObj7);',
             """procedure Proc7_1899;
 begin
 end;""",
             'shape only: 133 instructions, 9 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc7_1A75(A0, A1: Word);',
+            'procedure Proc7_1A75(var A0: TObj7);',
             """procedure Proc7_1A75;
 begin
 end;""",
@@ -5535,8 +5535,23 @@ end;""",
         ),
         (
             'procedure Proc7_1B92(var A0: TObj7);',
-            """procedure Proc7_1B92;
+            """procedure Proc7_1B92(var A0: TObj7);
+var
+  DestDC, SourceDC: HDC;
 begin
+  SourceDC := A0.Bitmaps[8].Canvas.Handle;
+  DestDC := A0.Image.Canvas.Handle;
+  WinProcs.BitBlt(DestDC, 0, 0, A0.WidthRef^, A0.HeightRef^, SourceDC, 0, 0, SRCCOPY);
+  Proc7_1899(A0);
+  A0.StoredWidth := 0;
+  A0.StoredHeight := 3;
+  Proc7_1A75(A0);
+  A0.StoredHeight := A0.StoredHeight + 2;
+  DestDC := A0.Image.Canvas.Handle;
+  SourceDC := A0.Bitmaps[8].Canvas.Handle;
+  WinProcs.BitBlt(DestDC, A0.StoredWidth - 3, 0, 4, A0.StoredHeight, SourceDC, $11B, 0, SRCCOPY);
+  WinProcs.BitBlt(DestDC, 0, A0.StoredHeight - 3, A0.StoredWidth - 1, 4, SourceDC, 0, $CB, SRCCOPY);
+  A0.Image.Refresh;
 end;""",
             'shape only: 112 instructions, 14 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
