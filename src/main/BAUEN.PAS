@@ -316,46 +316,7 @@ end;
 {$F+}
 
 {$F-}
-{ ADDRESS: MAIN 0x00150f67 }
-function Proc21_0F67(ParentFrame: Word): Boolean;
-type
-  TFrame21 = packed record
-    SavedBP, ReturnOffset, OuterFrame: Word;
-    Y, X: Integer;
-  end;
-  PFrame21 = ^TFrame21;
-  PKind21 = ^Byte;
-  TShape21 = packed record
-    Pad0: array[0..5] of Byte;
-    Width, Height: Integer;
-    PadA: array[0..5] of Byte;
-  end;
-  TShapes21 = array[0..255] of TShape21;
-  PShapes21 = ^TShapes21;
-var
-  I, J: Integer;
-begin
-  Proc21_0F67 := True;
-  { shortcut: explicit static-frame views until the enclosing placement helpers regain lexical scope. }
-  for I := PFrame21(Ptr(SSeg, ParentFrame))^.X to PShapes21(Sel10Board)^[PKind21(Ptr(SSeg, PFrame21(Ptr(SSeg,
-      ParentFrame))^.OuterFrame - 5))^].Width + PFrame21(Ptr(SSeg, ParentFrame))^.X - 1 do
-    for J := PFrame21(Ptr(SSeg, ParentFrame))^.Y to PShapes21(Sel10Board)^[PKind21(Ptr(SSeg,
-      PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame - 5))^].Height + PFrame21(Ptr(SSeg, ParentFrame))^.Y - 1 do
-      if not Proc6_1F93(I, J) then
-        Proc21_0F67 := False
-      else if not (MapTileMid^[I, J] in Set1358) then
-        Proc21_0F67 := False
-      else if MapTileA^[I, J] >= 10 then
-        Proc21_0F67 := False
-      else if (PKind21(Ptr(SSeg, PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame - 5))^ >= $58) and
-      (PKind21(Ptr(SSeg, PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame - 5))^ <= $6B) then
-      begin
-        if Proc6_1FDB(I, J) <> 1 then
-          Proc21_0F67 := False
-        else if Proc6_1FDB(I, J) < 1 then
-          Proc21_0F67 := False;
-      end;
-end;
+
 {$F+}
 
 {$F-}
@@ -494,17 +455,35 @@ var
 function Proc21_1269(X, Y: Integer): Boolean;
 var
   Fits: Boolean;
+
+{ ADDRESS: MAIN 0x00150f67 }
+function Proc21_0F67: Boolean;
+var
+  I, J: Integer;
+begin
+  Proc21_0F67 := True;
+  for I := X to PShapes21(Sel10Board)^[Kind].Width + X - 1 do
+    for J := Y to PShapes21(Sel10Board)^[Kind].Height + Y - 1 do
+      if not Proc6_1F93(I, J) then
+        Proc21_0F67 := False
+      else if not (MapTileMid^[I, J] in Set1358) then
+        Proc21_0F67 := False
+      else if MapTileA^[I, J] >= 10 then
+        Proc21_0F67 := False
+      else if (Kind >= $58) and (Kind <= $6B) then
+      begin
+        if Proc6_1FDB(I, J) <> 1 then
+          Proc21_0F67 := False
+        else if Proc6_1FDB(I, J) < 1 then
+          Proc21_0F67 := False;
+      end;
+end;
+
 begin
   Proc21_1269 := False;
   if LongInt(SmallInt(Proc6_1E62(X, Y))) = LongInt(TileId) then
   begin
-    { shortcut: forward this frame until the remaining predicates regain lexical scope. }
-    asm
-      push bp
-      call Proc21_0F67
-      mov Fits, al
-    end;
-    if Fits then
+    if Proc21_0F67 then
     begin
       if PByte21(G70D2)^[Actor] <> 0 then
         Proc21_1269 := True

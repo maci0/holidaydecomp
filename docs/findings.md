@@ -1264,3 +1264,16 @@ branch. This removes 55 of the previous 68 extra bytes. Independently,
 agreement for 1309. Both native frame sizes and parameter layouts remain.
 Whole build succeeds and differs; all 56 focused/native checks pass. Next:
 nest 0F67 and 11F7, then 1098, and measure each changed caller. No EXACT claim.
+
+## 2026-11-13: restore footprint scan lexical scope 21:0F67
+
+Moved 0F67 into 1269. Compiler-generated static links now reach coordinates
+and the enclosing kind directly, and the caller uses the Boolean result
+without a bridge. `.scratch/nest0f67-probe` measures 100/100 instructions,
+F1 1.00 and 305 bytes, eliminating the previous 130-byte gap. Its check verifies
+every byte outside four globals/four calls, repeated pointer identity and the
+two height calls' common provider. Separate predicate/parent controls measure
+165 versus 160 bytes (one remaining result bridge) and 237 native bytes;
+their complete operation/branch and non-address checks pass respectively.
+Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+nest 11F7 and 1098. No linked or stored EXACT claim.
