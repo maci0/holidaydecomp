@@ -218,3 +218,7 @@ Recovered source through the generator after complete native review; latest iden
 ## 2026-11-12 — preserve the native control receiver while saving and related procedures
 
 Recovered source through the generator after complete native review; latest identity `2:0799`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — read the native text configuration and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:000E`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.

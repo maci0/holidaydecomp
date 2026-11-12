@@ -140,7 +140,82 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0002000e }
 procedure Proc2_000E;
+type
+ PString2=^string;
+ PByte2=^Byte;
+ PLong2=^LongInt;
+ PPointer2=^Pointer;
+ TGrid=array[0..9,0..9]of Integer;
+ PGrid=^TGrid;
+ TKeys=array[-1..4]of Byte;
+ PKeys=^TKeys;
+ TButtons=array[0..2]of Byte;
+ PButtons=^TButtons;
+var F:Text;C:Char;I,J:Integer;K:ShortInt;
 begin
+ {$I-}
+ AssignFile(F,PString2(@MAP.G4DE2)^+'MoDatyp.dat');
+ Reset(F);
+ ReadLn(F);
+ ReadLn(F,C);
+ case C of
+  'E':MAP.Pad64BE[0]:=2;
+  'A':MAP.Pad64BE[0]:=1;
+  'F':MAP.Pad64BE[0]:=3;
+ else MAP.Pad64BE[0]:=0;
+ end;
+ ReadLn(F);
+ ReadLn(F,MAP.G64BF);
+ ReadLn(F);
+ ReadLn(F,PByte2(@MAP.G64C0)^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$0])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$4])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$8])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$C])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$10])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$14])^);
+ ReadLn(F);
+ ReadLn(F,MAP.L64DA);
+ ReadLn(F);
+ ReadLn(F,MAP.L64DE);
+ ReadLn(F);
+ ReadLn(F,MAP.L64E2);
+ ReadLn(F);
+ ReadLn(F,MAP.L64E6);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64EA[0])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64EA[4])^);
+ ReadLn(F);
+ ReadLn(F,MAP.L64F2);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64F6[0])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64F6[4])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64F6[8])^);
+ ReadLn(F);
+ for I:=0 to 9 do
+ begin
+  for J:=0 to 9 do Read(F,PGrid(PPointer2(@MAP.Pad64F6[$C])^)^[I,J]);
+  ReadLn(F);
+ end;
+ ReadLn(F);
+ ReadLn(F,MAP.Pad64F6[$10]);
+ ReadLn(F);
+ for I:=-1 to 4 do Read(F,PKeys(@MAP.Pad64F6[$12])^[I]);
+ ReadLn(F);
+ ReadLn(F);
+ for K:=0 to 2 do Read(F,PButtons(@MAP.Pad64F6[$18])^[K]);
+ ReadLn(F);
+ CloseFile(F);
+ {$I+}
 end;
 {$F+}
 
