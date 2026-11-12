@@ -988,3 +988,28 @@ as the existing 512/2,560-byte cases. Full build passes. Receipts:
 `.scratch/237f-generated-test.log`, `.scratch/237f-build.log`.
 Reference hash is unchanged. Final placement and the unrecovered redraw/update
 callee bodies remain open.
+
+## Build-menu window drag callback, 2026-11-13
+
+**Reproduced (complete body outside bindings):** bound callback
+`TBaumenue.BaumenuebildMouseMove`, native `3:0x0461`, 134 bytes. It checks
+F1EB=2 before ssLeft, obtains the cursor position and clamps cursor-minus-
+offset coordinates through signed LongInt max/min before assigning Left/Top.
+The original negative-upper-limit behavior and fourteen-byte cleanup remain.
+The receiver prefix now names only the previously opaque F1EB byte.
+
+Local TPoint absolute views reuse MAP.P6042 and MAP.P6046, each an existing
+four-byte owner. No storage was added. The cursor call's address must equal
+the X read address, X/Y stay two bytes apart, and both point owners preserve
+their common rebase relationship. The screen-word pair has its own consistent
+rebase. All 92 bytes outside seven call operands and seven address/displacement
+words agree; no guard, point field, signed extension, form field or branch
+bytes were excluded.
+
+Actual compiled max/min bodies agree on all 58 bytes each and Left/Top
+setters on all 34 each. The cursor import is USER ordinal 17. The actual
+class component and private-state declarations are retained in the fixture.
+The combined generated-body regression passes (4.753s); full build passes.
+Receipts: `.scratch/baufen-drag-generated-test.log`,
+`.scratch/baufen-drag-build.log`. Reference hash is unchanged. Final placement,
+dynamic SetBounds providers and the unrecovered mouse-down setup remain open.

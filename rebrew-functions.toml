@@ -1512,13 +1512,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00030461"]
 size = 134
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TBaumenue.BaumenuebildMouseMove"
 file = "src/main/BAUFEN.PAS"
 symbol = "TBaumenue.BaumenuebildMouseMove"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:20:10+00:00"
 
 ["MAIN.0x000304e7"]
 size = 784

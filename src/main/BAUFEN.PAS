@@ -31,13 +31,15 @@ type
     Pad1AD: Byte;
     F1AE: TModeWords3;
     F1C6: TModeWords3;
-    Pad1DE: array[0..$0D] of Byte;
+    Pad1DE: array[0..$0C] of Byte;
+    F1EB: Byte;
     F1EC: Byte;
     F1ED: PModeWords3;
     F1F1: PBuildStrings3;
     Pad1F5: array[0..4] of Byte;
     F1FA: PHitTable3;
   end;
+  PBuildHit3 = ^TBuildHit3;
 
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
 procedure Proc3_0208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -511,7 +513,18 @@ end;
 
 { ADDRESS: MAIN 0x00030461 }
 procedure TBaumenue.BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  CursorPos: TPoint absolute MAP.P6042;
+  DragOffset: TPoint absolute MAP.P6046;
 begin
+  if PBuildHit3(Self)^.F1EB = 2 then
+    if ssLeft in Shift then begin
+      WinProcs.GetCursorPos(CursorPos);
+      Left := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),
+        GFX.Proc6_0F19(0, LongInt(CursorPos.X - DragOffset.X))));
+      Top := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),
+        GFX.Proc6_0F19(0, LongInt(CursorPos.Y - DragOffset.Y))));
+    end;
 end;
 
 { ADDRESS: MAIN 0x000304e7 }
