@@ -5759,11 +5759,73 @@ end;""",
             'hand-written: native credit close path and field offsets; measured in docs/findings.md',
         ),
         (
-            'procedure Proc6_3C42(A0, A1: Word);',
-            """procedure Proc6_3C42;
+            'procedure Proc6_3C42(P: Pointer);',
+            """procedure Proc6_3C42(P: Pointer);
+type
+  PCreditSetup6 = ^TCreditSetup6;
+  TCreditSetup6 = packed record
+    Pad0: array[0..$17B] of Byte;
+    Bild: TImage;
+    Bitmap0, Bitmap1, Bitmap2: Graphics.TBitmap;
+    Sub1, Sub2: array[0..$115] of Byte;
+  end;
+  PCaption6 = ^TCaption6;
+  TCaption6 = packed record Pad0: array[0..$CFF] of Byte; S: String; end;
+  PString6 = ^String;
+  TCreditVMT6 = packed record
+    Size: Word;
+    NegSize: Integer;
+    Reserved: LongInt;
+    Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7: Pointer;
+  end;
+const
+  SetupSizeCheck6 = 1 div Ord(SizeOf(TCreditSetup6) = $3B8);
+  VMTSizeCheck6 = 1 div Ord(SizeOf(TCreditVMT6) = 36);
+  EmptyCaptionLength6: Byte = 0;
+  { shortcut: explicit native VMT until the shared object types are recovered. }
+  CreditVMT6: TCreditVMT6 = (
+    Size: $116; NegSize: -$116; Reserved: 0;
+    Slot1: @Proc6_3C0F;
+    Slot2: @SEG24.Proc24_00BA;
+    Slot3: @SEG24.Proc24_00E4;
+    Slot4: @DATEN.Proc2_1432;
+    Slot5: @SEG24.Proc24_011D;
+    Slot6: @DATEN.Proc2_14C1;
+    Slot7: @DATEN.Proc2_14F7);
 begin
+  PCreditSetup6(P)^.Bitmap0 := Graphics.TBitmap.Create;
+  PCreditSetup6(P)^.Bitmap1 := Graphics.TBitmap.Create;
+  PCreditSetup6(P)^.Bitmap2 := Graphics.TBitmap.Create;
+  PCreditSetup6(P)^.Bitmap0.LoadFromFile(PString6(@MAP.G4F98)^ + 'credits.bmp');
+  PCreditSetup6(P)^.Bitmap1.LoadFromFile(PString6(@MAP.G4F98)^ + 'stkn.bmp');
+  PCreditSetup6(P)^.Bitmap2.LoadFromFile(PString6(@MAP.G4F98)^ + 'stknpr.bmp');
+  SEG24.Proc24_083B(
+    Seg(PCreditSetup6(P)^.Bitmap1), Ofs(PCreditSetup6(P)^.Bitmap1),
+    Seg(PCreditSetup6(P)^.Bitmap2), Ofs(PCreditSetup6(P)^.Bitmap2),
+    Seg(PCaption6(PPtr6(@MAP.Pad734E)^)^.S),
+    Ofs(PCaption6(PPtr6(@MAP.Pad734E)^)^.S),
+    9, $F8, $1C4, $90, $16, Ofs(CreditVMT6),
+    Seg(PCreditSetup6(P)^.Sub1), Ofs(PCreditSetup6(P)^.Sub1));
+  SEG24.Proc24_083B(
+    Seg(MAP.ShutdownObjects[0]), Ofs(MAP.ShutdownObjects[0]),
+    Seg(MAP.ShutdownObjects[1]), Ofs(MAP.ShutdownObjects[1]),
+    Seg(EmptyCaptionLength6), Ofs(EmptyCaptionLength6),
+    9, 0, 0, $10, $10, Ofs(CreditVMT6),
+    Seg(PCreditSetup6(P)^.Sub2), Ofs(PCreditSetup6(P)^.Sub2));
+  PCreditSetup6(P)^.Bild.Height := 480;
+  PCreditSetup6(P)^.Bild.Width := 640;
+  PCreditSetup6(P)^.Bild.Top := 0;
+  PCreditSetup6(P)^.Bild.Left := 0;
+  PCreditSetup6(P)^.Bild.Canvas.Draw(0, 0, PCreditSetup6(P)^.Bitmap0);
+  TForm(P).Height := 480;
+  TForm(P).Width := 640;
+  TForm(P).Top := (Integer(MAP.W54FE) - 480) div 2;
+  TForm(P).Left := (Integer(MAP.W54FC) - 640) div 2;
+  OPTION.PDispatch(@PCreditSetup6(P)^.Sub2)^.Slot2(PCreditSetup6(P)^.Bild);
+  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := False;
+  TForm(P).Show;
 end;""",
-            'shape only: 214 instructions, 27 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'hand-written: native credit setup, verified 278-byte button VMT and existing fourteen-Word constructor ABI; measured gaps in docs/findings.md',
         ),
         (
             'procedure Proc6_3E6F(P: Pointer);',

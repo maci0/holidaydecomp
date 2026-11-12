@@ -47,3 +47,27 @@ kind = "DATA"
 note = "Function-local typed literal in Proc14_1F79, complete expanded native bytes 090a0b0c0d0e. Mode 0..5 selects item 9..14; all-section xrefs find only GELD reads. This is the canonical literal owner, not a second allocation in generated DATAVAL. Placement and byte verdict remain unverified."
 updated_by = "data"
 updated_at = "2026-11-12T20:08:17+00:00"
+
+["MAIN.0x00223d5c"]
+storage_kind = "literal"
+type = "TCreditVMT6"
+name = "CreditVMT6"
+size = 36
+section = ".data"
+file = "src/main/GFX.PAS"
+kind = "VTABLE"
+note = "Function-local native credit button VMT in Proc6_3C42; header size278, negative size-278, reserved0. Logical iterated DGROUP relocation chains prove slots6:3C0F,24:00BA,24:00E4,2:1432,24:011D,2:14C1,2:14F7. Explicit canonical owner until the shared object type is recovered; do not duplicate during DATAVAL regeneration. No placement or byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:11:53+00:00"
+
+["MAIN.0x00063c41"]
+storage_kind = "literal"
+type = "Byte"
+name = "EmptyCaptionLength6"
+size = 1
+section = ".text"
+file = "src/main/GFX.PAS"
+kind = "STRING"
+note = "Native zero-length Pascal string prefix before Proc6_3C42. Function-local Byte0 is an equivalent empty caption; current candidate places it in DS rather than native CS, a documented placement gap. No byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:11:53+00:00"

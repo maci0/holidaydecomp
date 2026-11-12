@@ -103,7 +103,6 @@ no independently bound native body and must not acquire an invented identity.
 | --- | ---: | --- |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
-| `6:3C42` | 557 | No strict NE callee identity for call at 6:3C51 (`0x3c6a, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3EC4` | 94 | No strict NE callee identity for call at 6:3EE4 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:01FC` | 152 | No strict NE callee identity for call at 14:026E (`[di + 0x18]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1277,3 +1276,41 @@ occurrence(s) in the isolated probe. The scratch strict-byte assertion checks al
 succeeds and reports differing files (`.scratch/1f79-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `4efd8d3e2791ecea6658a0ed9f9da162342fd4d896b81bdac412866a4b28de94`.
 This is a candidate body, not raw linked equality.
+
+## G05 credit bitmap and native button setup (2026-11-13)
+
+**Candidate:** GFX `6:3C42`, native 557 bytes / 214 instructions, candidate
+579 bytes / 221 instructions. The corrected Pointer formal has the native
+four-byte Self and RETF 4. Three standard TBitmap constructors preserve AL=1;
+three file loads use the native credits.bmp, stkn.bmp and stknpr.bmp strings.
+Image/form dimensions, centered coordinates, Canvas.Draw, slot 0C binding,
+parent Enabled=False and Show follow the disassembly. The complete 144-byte
+SEG24 `24:083B` constructor was read: String source at BP16, two pointer
+references at BP1E/1A, DI=9 old-object initialization and RETF 1C prove the
+existing fourteen-Word physical interface. Its prototype remains untouched.
+
+Expanded logical DGROUP and its relocation chains establish the 36-byte
+button VMT at DS3D5C: header 278,-278,0; slots GFX3C0F, SEG24 00BA/00E4,
+DATEN1432, SEG24 011D, DATEN14C1/14F7. The function-local typed VMT owns this
+native literal, registered through `rebrew data set`; it must not acquire a
+second owner when shared object types or DATAVAL are regenerated.
+
+**Measurement:** `.scratch/3c42-measure.txt` reports shape F1 0.93, 11-byte
+common prefix, no exact occurrence. `.scratch/check-credit-setup.py` checks
+all 28 constructor argument words symbolically against both native call
+frames, all three filename contents, the 36-byte VMT layout and seven far
+procedure entries. Outside the constructor preparations, direct calls and
+mapped data operands, 343/557 bytes agree after comparison-only removal of
+two redundant Self reloads. Four duplicated address loads in the first
+constructor add 13 bytes, one in the second adds three, and Canvas.Draw and
+slot binding add three each: the retained code gap is 22 bytes. The empty
+caption has the same zero length but is emitted as a DS Byte literal rather
+than native CS3C41. No image bytes were patched and neither normalization
+nor equivalent argument values earn a byte verdict. The shortcut is marked
+in source; typed shared constructors can replace the explicit ABI later.
+
+The locked regenerate/build/NE comparison succeeds with differing files
+(`.scratch/3c42-build.txt`); 23 focused tests pass (`.scratch/3c42-tests.txt`).
+The earlier unresolved constructor edge is superseded by the logical
+relocation proof and the callee's own body. This is a behaviorally faithful
+candidate with explicit code/data placement gaps, not raw linked equality.
