@@ -46,13 +46,12 @@ procedure Proc10_0002(A0: ShortInt);
 procedure Proc10_0074(A0: ShortInt);
 procedure Proc10_0144(A0, A1: Word);
 function Proc10_075E(A0, A1: Integer): Byte;
-procedure Proc10_0E68(A0, A1, A2: Word);
 procedure Proc10_21F9(A0, A1, A2, A3: Word);
 procedure Proc10_245B(A0, A1: Word);
 procedure Proc10_264D(A0, A1, A2, A3: Integer);
 procedure Proc10_2697(A0: Word);
 procedure Proc10_26AE(A0: Word);
-procedure Proc10_26C8(A0, A1: Word);
+procedure Proc10_26C8(A0, A1: Integer);
 procedure Proc10_2700;
 procedure Proc10_271B;
 procedure Proc10_2D4C;
@@ -333,10 +332,12 @@ begin
   end;
 end;
 
+{$F-}
 { ADDRESS: MAIN 0x000a0e68 }
 procedure Proc10_0E68(A0, A1, A2: Word);
 begin
 end;
+{$F+}
 
 { ADDRESS: MAIN 0x000a21f9 }
 procedure Proc10_21F9;
@@ -370,10 +371,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a26c8 }
-procedure Proc10_26C8(A0, A1: Word);
+procedure Proc10_26C8(A0, A1: Integer);
 begin
-  if (A0 >= 0) and (A1 <= $13) then
-    StubE68(0, StubF19(A1), StubF53(A0));
+  if (A1 >= 0) and (A0 <= 19) then
+    Proc10_0E68(Word(Proc6_0F19(A0, 0)), Word(Proc6_0F53(A1, 19)), 0);
 end;
 
 { ADDRESS: MAIN 0x000a2700 }

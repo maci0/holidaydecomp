@@ -1302,3 +1302,25 @@ arm target, and every threshold/comparison remains literal. Independent
 byte_match reports142/142 shapes, F1 1.00, zero raw occurrences.
 Fresh applied-source and interface tests pass in both contexts; whole
 build succeeds with expected NE inequality. No raw match is claimed.
+
+## 2026-11-13: redraw span prerequisite at 10:26C8
+
+Replaced the prior placeholder-based body with the actual signed guard
+(last>=0, first<=19), Max(first,0), Min(last,19), then the native near
+0E68(first,last,0) entry. The old body tested the wrong endpoints,
+used unsigned formals, called zero-return local math placeholders and
+reversed the redraw arguments. No new provider was introduced.
+
+The recovered0E68 contract is three Word arguments with near ret6.
+Its old note ended in a period before near, which the generator's literal
+marker did not recognize; the note now carries the required comma marker.
+A regression checks both the native ending and private generated exposure.
+Its4,943-byte body remains unrecovered; this is contract repair, not an
+implementation or byte verdict for0E68.
+
+Complete56-byte probes agree outside two math far-call operands after
+explicitly rebasing the actual near target. Native signed guards, argument
+order and third-argument zero remain literal. Independent byte_match
+reports26/26 shapes, F1 1.00, zero raw occurrences. Fresh body/near-contract
+and interface tests pass in both contexts; whole build succeeds with
+expected NE inequality. No raw linked match is claimed.

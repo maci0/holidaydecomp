@@ -8399,7 +8399,7 @@ end;""",
             """procedure Proc10_0E68(A0, A1, A2: Word);
 begin
 end;""",
-            'shape only: the recorded extent was repaired on 2026-10-31, 4150 bytes plus the 793 bytes formerly booked as func_000a1e9e giving one procedure of 4943 bytes at 0xa0e68..0xa21b7; the recorded cut sits one byte into the lcall at 0x1e9d (9a c8 20 00 00) and decoding past it runs 256 instructions to leave at 0x21b3 and ret 6 at 0x21b7, so the tail was never a separate procedure. Signature comes from reads rather than from the stub: ret 6 with direct reads of bp+4, bp+6 and bp+8 and nothing at bp+0xa gives three Word parameters, which the truncated row could not show, and the tail row had independently measured pops 3 word(s) and near. The recorded part holds 1389 instructions and 40 call(s), the tail adds 256 and 4, absolute address means it is not expressible, and Proc10_1E9E was removed here with its evidence folded into this note. The callee of the truncating lcall stays unknown: segment word 0, no fixup record at site+1 or site+3, same class as 0x8ef. near',
+            'shape only: the recorded extent was repaired on 2026-10-31, 4150 bytes plus the 793 bytes formerly booked as func_000a1e9e giving one procedure of 4943 bytes at 0xa0e68..0xa21b7; the recorded cut sits one byte into the lcall at 0x1e9d (9a c8 20 00 00) and decoding past it runs 256 instructions to leave at 0x21b3 and ret 6 at 0x21b7, so the tail was never a separate procedure. Signature comes from reads rather than from the stub: ret 6 with direct reads of bp+4, bp+6 and bp+8 and nothing at bp+0xa gives three Word parameters, which the truncated row could not show, and the tail row had independently measured pops 3 word(s) and near. The recorded part holds 1389 instructions and 40 call(s), the tail adds 256 and 4, absolute address means it is not expressible, and Proc10_1E9E was removed here with its evidence folded into this note. The callee of the truncating lcall stays unknown: segment word 0, no fixup record at site+1 or site+3, same class as 0x8ef. near, near',
         ),
         # Proc10_1E9E removed 2026-10-31: its 793 bytes are the tail of Proc10_0E68, folded in
         # by rebrew binary repair-extents --merge 0xa0e68=0xa1e9e, inventory func_000a0e68 now
@@ -8446,13 +8446,13 @@ end;""",
             'native 10:0x26ae: cmp bp+6,0 jle skip; push 0, $13, neg word [bp+6]; call 0xE68; retf 2',
         ),
         (
-            'procedure Proc10_26C8(A0, A1: Word);',
-            """procedure Proc10_26C8(A0, A1: Word);
+            'procedure Proc10_26C8(A0, A1: Integer);',
+            """procedure Proc10_26C8(A0, A1: Integer);
 begin
-  if (A0 >= 0) and (A1 <= $13) then
-    StubE68(0, StubF19(A1), StubF53(A0));
+  if (A1 >= 0) and (A0 <= 19) then
+    Proc10_0E68(Word(Proc6_0F19(A0, 0)), Word(Proc6_0F53(A1, 19)), 0);
 end;""",
-            'native 10:0x26c8: cmp bp+6,0 jl skip; cmp bp+8,$13 jg skip; push F19(bp+8), F53(bp+6), 0; call 0xE68; retf 4',
+            'native 10:26c8: signed last>=0 and first<=19 gate, Max(first,0)/Min(last,19) then actual near0e68(first,last,0); removes zero-return placeholder math and wrong argument ordering; complete56-byte probe26/26 shapes F1 1.00; all bytes outside two math far-call operands agree after explicitly rebasing the actual0e68 near target; signed guards, argument order and zero third argument literal; native0e68 ret6 and generated private exposure checked',
         ),
         (
             'procedure Proc10_2700;',

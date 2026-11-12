@@ -30,7 +30,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
-                 10: (0x75E, 0x264D, 0x271B, 0x2D4C, 0x2DF8),
+                 10: (0x75E, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
@@ -48,6 +48,56 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_redraw_span_preserves_clamps_and_native_near_contract(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc10_26C8(A0, A1: Integer);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
+                    if decl == declaration)
+        helpers = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
+                   if row[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
+        self.assertEqual(len(helpers),2)
+        source = ROOT / '.scratch/g10-redraw-span-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
+                          '\n'.join(row[0] for row in helpers) + '\nimplementation\n' +
+                          '\n'.join(row[1] for row in helpers) +
+                          '\n{$F-}\nprocedure Proc10_0E68(A0,A1,A2:Word);begin end;\n{$F+}\n' +
+                          body + '\nprocedure Run;begin Proc10_26C8(0,19);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-redraw-span-test','Run;','-$S-')
+        self.assertTrue(probes)
+        interface = (ROOT/'src/main/DARSTELL.PAS').read_text().split('\nimplementation',1)[0]
+        self.assertNotIn('procedure Proc10_0E68',interface)
+        self.assertEqual(native.segments[10].data[0x21B4:0x21B7],bytes.fromhex('c20600'))
+        checked = 0
+        for probe in probes:
+            built = decompile.Image(probe)
+            for segment in built.segments:
+                targets = [f for f in decompile.discover(segment)
+                           if segment.data[f.offset:f.offset+7] == bytes.fromhex('5589e5c9c20600')]
+                if not targets:
+                    continue
+                self.assertEqual(len(targets),1)
+                for function in decompile.discover(segment):
+                    if function.size != 56:
+                        continue
+                    entry = function.offset
+                    reference = bytearray(native.segments[10].data[0x26C8:0x2700])
+                    calls = 0
+                    for ins in decompile.engine().disasm(bytes(reference),0):
+                        if ins.mnemonic == 'call':
+                            self.assertEqual((0x26C8+ins.operands[0].imm)&0xFFFF,0xE68)
+                            delta = targets[0].offset-entry-ins.address-ins.size
+                            reference[ins.address+ins.imm_offset:ins.address+ins.imm_offset+ins.imm_size] = delta.to_bytes(2,'little',signed=True)
+                            calls += 1
+                    self.assertEqual(calls,1)
+                    adapted = copy(native)
+                    adapted.segments = list(native.segments)
+                    adapted.segments[10] = copy(native.segments[10])
+                    adapted.segments[10].data = (native.segments[10].data[:0x26C8] + reference +
+                                                native.segments[10].data[0x2700:])
+                    self.assertIn((segment.index,entry),self.body_matches(adapted,built,10,0x26C8,56))
+                    checked += 1
+        self.assertGreaterEqual(checked,1)
 
     def test_completion_predicate_preserves_tables_thresholds_and_near_providers(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
