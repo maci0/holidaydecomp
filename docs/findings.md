@@ -2039,3 +2039,31 @@ in two equivalent ADD encodings in the ABI bridge; every other non-address
 byte agrees. Whole build succeeds and differs; all 58 focused checks pass.
 Cursor initialization and final setup still have incomplete providers; no
 complete byte match or linked/stored EXACT claim is made.
+
+## 2026-11-13: lowest-rate owned building selection 21:2ADE
+
+Native 21:0x2ADE (483 bytes, same reference hash/profile) scans linked lists
+rooted at 6F10 and 6F14, keeping the lowest qualifying rate below 100 for the
+requested owner. The first layout has signed Weight at +10 and LongInt Value
+at +12, compared against the LongInt limit at cost-table +4. Its rate uses
+signed sixteen-bit multiplication by 100 and signed division by rule capacity
++6. The second layout has Percent byte +15 and LongInt Value +16; its cost
+comparison divides their product by 100 and excludes rule mode +C equal to
+one. Both use coordinate +3/+5 and next pointer +8. The output is updated only
+for a new minimum; ties retain the earlier candidate. No new guards or list
+termination policy are added.
+
+Local packed views cover the twenty-two/twenty-six-byte minimum node fields,
+sixteen-byte cost stride and twenty-byte rule stride. Roots are pointer views
+of existing MAP Word pairs, without duplicate storage. The actor is a Byte;
+the existing caller already supplies that width. A with statement preserves
+the shared four-byte compiler temporary and native sixteen-byte frame.
+
+The isolated control measures 160/160 instructions, F1 1.00 and 483 bytes,
+no raw occurrence. `.scratch/check2ade.py` verifies all non-address bytes,
+seven consistent roots, three call bindings, complete multiplication61 and
+the valid-386 division46 entry outside the CPU cell. Signed IDIV, field offsets,
+branch order and repeated ratio evaluation remain unmasked. Whole build
+succeeds and differs; all 58 focused checks pass. Immediately preceding full
+check reports the unchanged eight baseline failures and one skip in 133 tests.
+No linked or stored EXACT claim is made.

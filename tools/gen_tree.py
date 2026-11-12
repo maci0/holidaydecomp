@@ -16450,10 +16450,83 @@ end;""",
             'shape only: 45 instructions, 5 call(s), indexed absolute means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'function Proc21_2ADE(var X: TFit21; A0: Word): Boolean;',
-            """function Proc21_2ADE(var X: TFit21; A0: Word): Boolean;
+            'function Proc21_2ADE(var X: TFit21; Actor: Byte): Boolean;',
+            """function Proc21_2ADE(var X: TFit21; Actor: Byte): Boolean;
+type
+  PFirst21 = ^TFirst21;
+  TFirst21 = packed record
+    Kind: Byte;
+    Pad1: array[0..1] of Byte;
+    Coord: TFit21;
+    Pad7: Byte;
+    Next: PFirst21;
+    PadC: array[0..3] of Byte;
+    Weight: Integer;
+    Value: LongInt;
+  end;
+  PSecond21 = ^TSecond21;
+  TSecond21 = packed record
+    Kind: Byte;
+    Pad1: array[0..1] of Byte;
+    Coord: TFit21;
+    Pad7: Byte;
+    Next: PSecond21;
+    PadC: array[0..8] of Byte;
+    Percent: Byte;
+    Value: LongInt;
+  end;
+  TCost21 = packed record
+    Pad0: array[0..3] of Byte;
+    Limit: LongInt;
+    Pad8: array[0..7] of Byte;
+  end;
+  TCosts21 = array[0..255] of TCost21;
+  PCosts21 = ^TCosts21;
+  TRule21 = packed record
+    Pad0: array[0..5] of Byte;
+    Capacity: Integer;
+    Pad8: array[0..3] of Byte;
+    Mode: Word;
+    PadE: array[0..5] of Byte;
+  end;
+  TRules21 = array[0..255] of TRule21;
+  PRules21 = ^TRules21;
+  PPFirst21 = ^PFirst21;
+  PPSecond21 = ^PSecond21;
+var
+  Best: Integer;
+  First: PFirst21;
+  Second: PSecond21;
 begin
-  Proc21_2ADE := False;
+  Best := 100;
+  First := PPFirst21(@MAP.W6F10)^;
+  while First <> nil do
+  begin
+    with First^ do
+      if G5514^[Coord.Lo, Coord.Hi] = Actor then
+        if PCosts21(G736E)^[Kind].Limit > Weight * Value then
+          if Weight * 100 div PRules21(G7372)^[Kind].Capacity < Best then
+          begin
+            X := Coord;
+            Best := Weight * 100 div PRules21(G7372)^[Kind].Capacity;
+          end;
+    First := First^.Next;
+  end;
+  Second := PPSecond21(@MAP.W6F14)^;
+  while Second <> nil do
+  begin
+    with Second^ do
+      if G5514^[Coord.Lo, Coord.Hi] = Actor then
+        if PCosts21(G736E)^[Kind].Limit > Percent * Value div 100 then
+          if Percent < Best then
+            if PRules21(G7372)^[Kind].Mode <> 1 then
+            begin
+              X := Coord;
+              Best := Percent;
+            end;
+    Second := Second^.Next;
+  end;
+  Proc21_2ADE := Best < 100;
 end;""",
             'shape only: 160 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
