@@ -219,7 +219,37 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00050221 }
 procedure Proc5_0221;
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+A: TAuctionState5 absolute MAP.Pad653E;
 begin
+A.H6594 := A.B6590.Canvas.Handle;
+A.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;
+if A.TickStamp + 800 < LongInt(GetTickCount) then
+ WinProcs.BitBlt(A.H6588, 240, 77, 20, 18, A.H6594, 0, 0, $00CC0020)
+else
+ WinProcs.BitBlt(A.H6588, 240, 77, 20, 18, A.H6594, Random(7) * 20, 0, $00CC0020);
+if Random(20) = 1 then
+ WinProcs.BitBlt(A.H6588, 237, 53, 24, 8, A.H6594, (Random(4) + 1) * 24, 18, $00CC0020)
+else
+ WinProcs.BitBlt(A.H6588, 237, 53, 24, 8, A.H6594, 0, 18, $00CC0020);
+if Random(20) = 1 then
+ WinProcs.BitBlt(A.H6588, 234, 37, 32, 15, A.H6594, (Random(4) + 1) * 32, 26, $00CC0020)
+else
+ WinProcs.BitBlt(A.H6588, 234, 37, 32, 15, A.H6594, 0, 26, $00CC0020);
+if A.B65B8 = True then begin
+ WinProcs.BitBlt(A.H6588, 194, 124, 54, 34, A.H6594, Tables.P168C[A.W65B4].X, Tables.P168C[A.W65B4].Y, $00CC0020);
+ Inc(A.W65B4);
+if A.W65B4 = 5 then SOUND.Proc20_30B6(20);
+if A.W65B4 = 7 then begin A.W65B4 := 0; A.B65B8 := False; end;
+end else
+ WinProcs.BitBlt(A.H6588, 194, 124, 54, 34, A.H6594, Tables.P168C[0].X, Tables.P168C[0].Y, $00CC0020);
+if A.B65B9 = True then begin
+ WinProcs.BitBlt(A.H6588, 282, 149, 52, 30, A.H6594, Tables.P16A8[A.W65B6].X, Tables.P16A8[A.W65B6].Y, $00CC0020);
+ Inc(A.W65B6);
+if A.W65B6 = 4 then begin A.W65B6 := 0; A.B65B9 := False; end;
+end else
+ WinProcs.BitBlt(A.H6588, 282, 149, 52, 30, A.H6594, Tables.P16A8[0].X, Tables.P16A8[0].Y, $00CC0020);
+TAuktionsform(A.Form).AuktionsImage.Refresh;
 end;
 {$F+}
 
