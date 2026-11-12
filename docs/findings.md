@@ -593,3 +593,12 @@ operands and absolute/indexed global-address words agree. Stack argument
 widths and `retf 6` agree; there are no existing reconstructed source callers.
 Whole build and nine focused tests pass. No raw layout or complete execution
 claim is made.
+
+### SCHLUSS second binary list writer
+
+`13:$2FE1` writes W6F1C and each 27-byte node, following offset 8. The same
+verified BlockWrite contract applies. The complete near control is
+110 bytes/45 instructions, shape F1 1.00, 5-byte raw prefix and zero raw
+matches. All 94 non-call/global-address bytes agree, including the allocation
+size and Word loop. Whole build and nine focused tests pass; raw equality
+and normal execution remain unverified.
