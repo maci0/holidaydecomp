@@ -1842,3 +1842,23 @@ Receipts: `.scratch/3-3350.asm`, `.scratch/3350-build.log`,
 remain unverified.
 Independent `byte_match.py` reports 160/160 agreeing instruction shapes,
 shape F1 1.00 and zero raw occurrences (`.scratch/3350-byte-match.log`).
+
+## Build-menu state reader, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x34a0`,
+336 bytes, reads the same thirteen blocks and sizes as 3350 into their
+existing buffers and state fields. Both native bodies have identical
+284-byte non-call portions; only the BlockRead destinations differ.
+Preserved scoped unchecked I/O, var file/receiver arguments, eight-byte
+cleanup and the absence of locals. No generated callers needed updating.
+
+The shared actual-body regression preserves every non-call byte and
+requires all thirteen native destinations to resolve to System BlockRead
+at 33:0cb7. Every compiled call must reach the stock reader already
+measured by the existing file-state regression, separately from the
+writer. Full build and targeted regression pass (1.813s). Receipts:
+`.scratch/3-34A0.asm`, `.scratch/34a0-native-proof.txt`,
+`.scratch/34a0-build.log`, `.scratch/34a0-test.log`.
+Raw linked equality and runtime file round trips remain unverified.
+Independent `byte_match.py` reports 160/160 agreeing instruction shapes,
+shape F1 1.00 and zero raw occurrences (`.scratch/34a0-byte-match.log`).

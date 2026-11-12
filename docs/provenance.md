@@ -226,3 +226,7 @@ Recorded the map-drag callback's complete initialized geometry dependency after 
 ## 2026-11-13 - record bitmap, static labels and origin copy
 
 Recovered the 293-byte record-selected bitmap body with all 261 non-binding bytes and independent checks of its existing bank and index owners. Recovered the 417-byte static label renderer with all 359 non-binding bytes, allocator/assignment-proven string extents, measured drawing callees and an interior title pointer view. Replaced empty SDK wrappers in the 233-byte overview origin copy and corrected its var slot contracts, preserving all 213 non-call bytes and proving its GDI import. Full builds and targeted regressions pass. No raw linked equality or runtime behavior claim is made.
+
+## 2026-11-13 - build-menu display and state files
+
+Recovered the 234-byte mode reset and 368-byte display sequence with all 198 and 306 non-binding bytes preserved, canonical global owners, measured VCL setters, signed minimum and drawing callees. Recovered the paired 336-byte state writer/reader, each preserving all 284 non-call bytes and binding all thirteen calls to the separately checked stock I/O provider. Native block sizes, order and unchecked I/O policy remain unchanged. Whole builds and targeted regressions pass; raw linked equality, interactive UI/audio and runtime file round trips remain unverified.

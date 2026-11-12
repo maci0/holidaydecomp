@@ -2438,11 +2438,9 @@ end;""",
             'native 3:3350: complete336-byte thirteen-block state writer; var file and receiver, no local frame, cleanup8; native block order and extents12/1920/1/1/24/24/12/1/1/1/24/1/1 retained through stock BlockWrite',
         ),
         (
-            'procedure Proc3_34A0(A0, A1, A2, A3: Word);',
-            """procedure Proc3_34A0;
-begin
-end;""",
-            'shape only: 160 instructions, 13 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
+            'procedure Proc3_34A0(var F: file; var Obj: TBuildHit3);',
+            'procedure Proc3_34A0;\nbegin\n  {$I-}\n  BlockRead(F, Obj.F180^, 12);\n  BlockRead(F, Obj.F184^, 1920);\n  BlockRead(F, Obj.F1AC, 1);\n  BlockRead(F, Obj.Pad1AD, 1);\n  BlockRead(F, Obj.F1AE, 24);\n  BlockRead(F, Obj.F1C6, 24);\n  BlockRead(F, Obj.Pad1DE[0], 12);\n  BlockRead(F, Obj.Pad1DE[12], 1);\n  BlockRead(F, Obj.F1EB, 1);\n  BlockRead(F, Obj.F1EC, 1);\n  BlockRead(F, Obj.F1ED^, 24);\n  BlockRead(F, Obj.Pad1F9, 1);\n  BlockRead(F, Obj.F1FE, 1);\n  {$I+}\nend;',
+            'native 3:34a0: complete336-byte thirteen-block state reader; var file/receiver with cleanup8, no locals; same native block order and extents as3350, stock BlockRead and scoped I/O setting preserved',
         ),
         (
             'procedure Proc3_35F0(Value: LongInt);',

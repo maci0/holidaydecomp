@@ -90,7 +90,7 @@ procedure Proc3_3175(A0, A1, A2, A3: Word);
 procedure Proc3_3203(var Obj: TBuildHit3);
 procedure Proc3_3290(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_3350(var F: file; var Obj: TBuildHit3);
-procedure Proc3_34A0(A0, A1, A2, A3: Word);
+procedure Proc3_34A0(var F: file; var Obj: TBuildHit3);
 procedure Proc3_35F0(Value: LongInt);
 procedure Proc3_367E;
 procedure Proc3_37DE;
@@ -590,6 +590,21 @@ end;
 { ADDRESS: MAIN 0x000334a0 }
 procedure Proc3_34A0;
 begin
+  {$I-}
+  BlockRead(F, Obj.F180^, 12);
+  BlockRead(F, Obj.F184^, 1920);
+  BlockRead(F, Obj.F1AC, 1);
+  BlockRead(F, Obj.Pad1AD, 1);
+  BlockRead(F, Obj.F1AE, 24);
+  BlockRead(F, Obj.F1C6, 24);
+  BlockRead(F, Obj.Pad1DE[0], 12);
+  BlockRead(F, Obj.Pad1DE[12], 1);
+  BlockRead(F, Obj.F1EB, 1);
+  BlockRead(F, Obj.F1EC, 1);
+  BlockRead(F, Obj.F1ED^, 24);
+  BlockRead(F, Obj.Pad1F9, 1);
+  BlockRead(F, Obj.F1FE, 1);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x000335f0 }

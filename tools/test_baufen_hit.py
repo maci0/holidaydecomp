@@ -47,7 +47,7 @@ class BaufenHitTest(unittest.TestCase):
             mode_rect_bodies.append(source[start:source.index("\nend;", start) + 5])
         file_bodies = []
         file_decls = []
-        for name in ("Proc3_3DD6", "Proc3_3E46", "Proc3_3350"):
+        for name in ("Proc3_3DD6", "Proc3_3E46", "Proc3_3350", "Proc3_34A0"):
             file_decls.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             file_bodies.append(source[start:source.index("\nend;", start) + 5])
@@ -158,7 +158,7 @@ class BaufenHitTest(unittest.TestCase):
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
-                           "Proc3_3DD6(F);\nProc3_3E46(F);\nProc3_3350(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\n"
+                           "Proc3_3DD6(F);\nProc3_3E46(F);\nProc3_3350(F,ProbeObj);\nProc3_34A0(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\n"
                            "Proc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nProc3_35F0(50);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
@@ -593,7 +593,7 @@ class BaufenHitTest(unittest.TestCase):
                     site = int.from_bytes(candidate.segments[seg].data[site:site + 2], "little")
             self.assertEqual(imports, [("GDI", 34)])
 
-        for offset, runtime_offset in ((0x3350, 0xCBE),):
+        for offset, runtime_offset in ((0x3350, 0xCBE), (0x34A0, 0xCB7)):
             with self.subTest(serializer=hex(offset)):
                 native = original.segments[3].data[offset:offset + 336]
                 calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
