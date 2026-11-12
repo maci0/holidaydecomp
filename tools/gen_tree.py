@@ -8933,9 +8933,22 @@ end;""",
             'shape only: 10 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc12_01FA(A0, A1, A2: Word);',
-            """procedure Proc12_01FA;
+            'procedure Proc12_01FA(N: Word; var Flag: Byte);',
+            """procedure Proc12_01FA(N: Word; var Flag: Byte);
+type
+  TTrackFlags12 = packed record
+    Pad: array[0..8] of Byte;
+    Enabled: array[0..6] of Byte;
+    Gap: Byte;
+    Selected: Word;
+  end;
+var
+  Tracks: TTrackFlags12 absolute MAP.Pad1751;
 begin
+  if N - 1 = Tracks.Selected then
+    Flag := 1
+  else
+    Tracks.Enabled[N - 1] := Flag;
 end;""",
             'shape only: 17 instructions, 0 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),

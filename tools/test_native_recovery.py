@@ -13,6 +13,25 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_track_flag_view_matches_native_operands(self) -> None:
+        import decompile
+        import gen_tree
+        functions = {f.offset: f for f in decompile.discover(_image().segments[12])}
+        instructions = decompile.procedure_body(_image().segments[12], functions[0x1fa])
+        operands = [ins.op_str for ins in instructions]
+        self.assertIn('ax, word ptr [0x6efa]', operands)
+        self.assertIn('byte ptr [di + 0x6ef2], dl', operands)
+        self.assertEqual(instructions[-1].mnemonic, 'ret')
+        self.assertEqual(instructions[-1].op_str, '6')
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
+                    if decl.startswith('procedure Proc12_01FA('))
+        self.assertIn('TTrackFlags12 absolute MAP.Pad1751', body)
+        self.assertIn('Pad: array[0..8] of Byte;', body)
+        self.assertIn('Enabled: array[0..6] of Byte;', body)
+        self.assertIn('Gap: Byte;\n    Selected: Word;', body)
+        self.assertEqual(0x6ee9 + 9, 0x6ef2)
+        self.assertEqual(0x6ee9 + 9 + 7 + 1, 0x6efa)
+
     def test_option_flag_callback_uses_building_call_chain(self) -> None:
         import gen_tree
         data = _image().segments[12].data

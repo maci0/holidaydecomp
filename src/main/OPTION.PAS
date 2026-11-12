@@ -512,8 +512,21 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000c01fa }
-procedure Proc12_01FA;
+procedure Proc12_01FA(N: Word; var Flag: Byte);
+type
+  TTrackFlags12 = packed record
+    Pad: array[0..8] of Byte;
+    Enabled: array[0..6] of Byte;
+    Gap: Byte;
+    Selected: Word;
+  end;
+var
+  Tracks: TTrackFlags12 absolute MAP.Pad1751;
 begin
+  if N - 1 = Tracks.Selected then
+    Flag := 1
+  else
+    Tracks.Enabled[N - 1] := Flag;
 end;
 {$F+}
 

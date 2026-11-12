@@ -7086,13 +7086,13 @@ updated_at = "2026-11-12T11:46:19+00:00"
 
 ["MAIN.0x000c01fa"]
 size = 42
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_01FA"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_01FA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:54:07+00:00"
 
 ["MAIN.0x000c0224"]
 size = 21

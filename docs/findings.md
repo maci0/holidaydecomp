@@ -206,3 +206,23 @@ native procedures and must not be counted as progress.
 | `12:0e80..0ec3` (67 B) | Unresolved far edge at `12:0e8d` (`0xe97, 0x29cc`); trace its NE relocation chain/import record and confirm complete callee parameter/return contract before a forwarding implementation. |
 | `12:0ed0..13f3` (1315 B) | First dependency at `12:0ee5` (`lcall 0xef2, 0x15cd`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
 | `12:231c..2404` (232 B) | First dependency at `12:2329` (`lcall 0x233b, 0x20c4`) still lacks a recovered receiver/storage or callee body contract; review that dependency’s full native body and callers before composing it here. |
+
+## 2026-11-12: OPTION shared track flag helper
+
+**Reproduced codegen, candidate semantics:** `12:01fa..0224` is a near
+procedure taking a Word at BP+8 and a far Byte reference at BP+4. If N-1
+is the selected Word at $6efa it forces the referenced flag to 1; otherwise
+it copies that Byte into $6ef2[N-1]. MAP.Pad1751 starts after G6EE8, at
+$6ee9; a local packed view puts the seven flags at +9 and Selected at +17.
+The view uses the existing 26-byte owner and allocates no storage.
+The native contract regression checks both operand widths, offsets and ret 6.
+
+The whole-project locked build passed. `tools/byte_match.py --target
+12:0x01fa --source .scratch/g08-01fa.pas --tag g08-01fa-resume` measured
+17/17 instruction shapes, a 9/42-byte raw prefix, and zero raw exact
+occurrences (Forms, -$S-). The probe substitutes a 26-byte Storage variable
+for MAP.Pad1751 and calls the same private helper from Run. Comparing the
+complete selected 42-byte body allows only the two DS address words, at
+relative bytes 9..10 and 36..37, to differ. No call or stack operands are
+excluded. This is relocation-sensitive body evidence, not a stored RELOC or
+whole-program placement verdict. The seven wrappers are the next callers.
