@@ -1488,6 +1488,15 @@ end;
 { ADDRESS: MAIN 0x00062ceb }
 procedure Proc6_2CEB;
 begin
+  FreeMem(MAP.Map0, $F619);
+  FreeMem(MAP.MapTileC, $F619);
+  FreeMem(MAP.MapTileA, $F619);
+  FreeMem(MAP.MapTileMid, $F619);
+  FreeMem(MAP.G5510, $F619);
+  FreeMem(MAP.G5514, $F619);
+  FreeMem(MAP.G5518, $F619);
+  FreeMem(MAP.HalfMap, $F714);
+  FreeMem(MAP.G5524, $3E04);
 end;
 {$F+}
 

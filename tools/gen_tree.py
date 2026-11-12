@@ -5269,8 +5269,17 @@ end;""",
             'procedure Proc6_2CEB;',
             """procedure Proc6_2CEB;
 begin
+  FreeMem(MAP.Map0, $F619);
+  FreeMem(MAP.MapTileC, $F619);
+  FreeMem(MAP.MapTileA, $F619);
+  FreeMem(MAP.MapTileMid, $F619);
+  FreeMem(MAP.G5510, $F619);
+  FreeMem(MAP.G5514, $F619);
+  FreeMem(MAP.G5518, $F619);
+  FreeMem(MAP.HalfMap, $F714);
+  FreeMem(MAP.G5524, $3E04);
 end;""",
-            'shape only: 40 instructions, 9 call(s), absolute address means it is not expressible, near',
+            'hand-written: native allocations, releases and call order; complete strict comparison in docs/findings.md, near',
         ),
         (
             'procedure Proc6_2D80;',
