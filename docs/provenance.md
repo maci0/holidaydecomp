@@ -274,3 +274,7 @@ Recovered Proc4_1E4F through the main-form image and first existing text row, pr
 ## 2026-11-12 - normal ending-button text painter
 
 Recovered Proc4_3603 through the established renderer and borrowed bounds view. Compiler-managed value-string copying reproduces the $100 frame and native ten-byte cleanup. Probe: 52/52 shapes, 109/121 raw bytes, only row/call address differences. Locked build and 51 existing recovered-form tests pass; the full-body assertion checks the ABI without a duplicate source-shape test. Live rendering/data contents remain unverified.
+
+## 2026-11-12 - pressed ending-button text painter
+
+Recovered Proc4_3588 with its byte/value-string/Pointer contract, compiler-managed copy and native 3/2 offsets. Probe: 52/52 shapes, 111/123 raw bytes, only row/call address differences. Locked build and 51 existing recovered-form tests pass; live rendering/data contents remain unverified. The preceding 165-test checkpoint reproduces only the eight known failures, with ruff passing.

@@ -3453,9 +3453,25 @@ end;""",
             'shape only: 75 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc4_3588(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc4_3588;
+            'procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);',
+            """procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
+type
+  TView3588 = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3588 = ^TView3588;
+  TBounds3588 = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3588 = array[0..7] of TBounds3588;
+  PBoundsRows3588 = ^TBoundsRows3588;
 begin
+  GFX.Proc6_23D3(PView3588(A2)^.Image, 9,
+    PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMin + 3,
+    PBoundsRows3588(@Data1800_0000[$BA])^[A0].BMin + 2,
+    PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMin,
+    1, 1, A1);
 end;""",
             'shape only: 52 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
         ),

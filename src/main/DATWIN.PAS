@@ -212,7 +212,7 @@ procedure Proc4_3286(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_32C0(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_32FA(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
-procedure Proc4_3588(A0, A1, A2, A3, A4: Word);
+procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
 procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
 procedure Proc4_367C(A0: ShortInt; A1: Pointer);
 procedure Proc4_36CE(A0, A1, A2: Word);
@@ -946,8 +946,24 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043588 }
-procedure Proc4_3588;
+procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
+type
+  TView3588 = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3588 = ^TView3588;
+  TBounds3588 = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3588 = array[0..7] of TBounds3588;
+  PBoundsRows3588 = ^TBoundsRows3588;
 begin
+  GFX.Proc6_23D3(PView3588(A2)^.Image, 9,
+    PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMin + 3,
+    PBoundsRows3588(@Data1800_0000[$BA])^[A0].BMin + 2,
+    PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMin,
+    1, 1, A1);
 end;
 
 { ADDRESS: MAIN 0x00043603 }

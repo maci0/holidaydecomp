@@ -1055,3 +1055,31 @@ Receipts: `.scratch/3603-identity.json`, `.scratch/3603-build.log`.
 No stored verdict or live text-rendering agreement claimed. Rectangle
 contents and raw-link placement remain unverified. Next: the pressed
 variant, which differs only in its observed drawing offsets.
+
+## 2026-11-12: pressed ending-button text painter
+
+**Reproduced candidate:** `DATWIN.Proc4_3588`, native `4:0x3588`,
+123 bytes; reference/profile as above. Repairs the five-Word placeholder
+to the evidenced signed-byte index/value string/Pointer interface,
+retaining ten physical argument bytes. Complete native entry copying
+establishes value-string semantics and the $100 stack frame. The body
+uses the same image, signed bounds, width, color and mode arguments as
+3603, with observed offsets 3/2 instead of 2/1. No current external
+Pascal caller requires conversion; local press dispatch remains a stub.
+
+`uv run --frozen rebrew build delphi .scratch/3588/PROGRAM.DPR
+--output .scratch/3588/PROGRAM.EXE --map .scratch/3588/PROGRAM.MAP
+--work-dir .scratch/3588/dcc-work --dcc-args='-$S-'`: 123B,
+52/52 shapes, F1 1.00, 111/123 raw bytes; only row-address displacements
+and the established renderer call operand differ. Locked whole build
+and 51 existing recovered-form tests pass. The isolated full-body
+assertion checks the copy, arithmetic and cleanup without a duplicate
+source-shape test. Receipts: `.scratch/3588-identity.json`,
+`.scratch/3588-build.log`. No stored verdict or live rendering claimed;
+rectangle contents and raw-link placement remain unverified. Next:
+restore the button rectangles through the verified canvas properties.
+
+At preceding revision 1e9fef1, `make check` runs 165 tests: exactly the
+seven clean-baseline native failures plus frozen status freshness, one
+skip, and no new failure. Ruff passes. Receipt:
+`.scratch/g03-check-36.log`.
