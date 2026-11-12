@@ -1703,3 +1703,29 @@ four-byte G7372 owner is not proven. Replace that field with
 This provisional source binding is not a verified data provider or raw-link
 match. The full build succeeds (`.scratch/28d3-build.txt`), and35 focused
 checks pass (`.scratch/28d3-tests.txt`).
+
+## G05 published finance image release (2026-11-13)
+
+Recovered the actual published `TGeldmenuform.BildimageMouseUp` at14:04D3
+and removed its unused eight-Word numeric alias. The method's native stack
+slots prove Sender, Button, Shift, X, Y and Self with RETF10. Six pressed-item
+paths clear the item, test release coordinates, perform the native transfer
+or selector action, then refresh and sound even when the hit test fails.
+Only left-button handling clears205. Full85/107-byte SEG15:05C6/061B bodies
+prove the two three-Word transfer calls and RETF6. The amount at64CA/CC is
+a zero-storage field view of MAP.Pad64C2+8, preserving its24-byte backing.
+
+Tax-cycle tables3294/329A are live views of logical DataVal.Data3200,
+not copied mutable state. Their complete native values are5,1,1,2,3,4 and
+0,2,3,4,5,0; the unusual entries are intentional evidence. Existing typed
+company/tax banks and the1334 cell are reused. The temporary ABRECHNE05D9
+return view follows the previously recorded ownership decision.
+
+Native845 bytes/315 instructions versus candidate843/315; shape F1 0.99,
+313 agreeing shapes,11-byte prefix, no exact occurrence. The strict probe
+`.scratch/check-finance-release.py` checks552 actual bytes, all23 branch
+destinations, both return-view pointer relocations and all12 table bytes;
+frame100 and RETF10 agree. The only code-size gap is two indirect return
+calls, one byte shorter each. Full build and35 focused tests pass
+(`.scratch/04d3-build2.txt`, `.scratch/04d3-tests.txt`). This is a measured
+current-ABI candidate, not raw linked equality.

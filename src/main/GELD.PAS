@@ -197,7 +197,6 @@ procedure Far44B(A0: Byte);
 procedure Far48B(A0: Byte);
 procedure Far4CB(A0: Byte);
 procedure Far54D(A0: Byte);
-procedure Proc14_04D3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
 function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;
 function Proc14_0C8B(N: Byte; var P: TRec0DEA): Word;
@@ -549,10 +548,6 @@ begin
 end;
 
 procedure Far54D(A0: Byte);
-begin
-end;
-
-procedure Proc14_04D3;
 begin
 end;
 
@@ -1501,7 +1496,106 @@ end;
 
 { ADDRESS: MAIN 0x000e04d3 }
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PRec2AB8 = ^TRec2AB8;
+  TGetLong14 = function(N: Word): LongInt;
+  TGetBits14 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TGetLong14); end;
+  TGlobalLabels14 = array[0..5] of String; PGlobalLabels14 = ^TGlobalLabels14;
+  TTaxCycles14 = packed record
+    Pad: array[0..$93] of Byte; Previous, Next: array[0..5] of Byte;
+    Tail: array[0..$15F] of Byte;
+  end;
+  TTransferAmount14 = packed record Pad: array[0..7] of Byte; Words: array[0..1] of Word; Tail: array[0..11] of Byte; end;
+const
+  CyclesSize14 = 1 div Ord(SizeOf(TTaxCycles14) = 512);
+  AmountSize14 = 1 div Ord(SizeOf(TTransferAmount14) = 24);
+  { shortcut: typed return view until the owner exports the native function. }
+  GetTax14: TGetBits14 = (Address: @ABRECHNE.Proc1_05D9);
+var
+  Names: TNameBanks14 absolute MAP.Pad645A;
+  TaxMode: TTaxModeData14 absolute DataVal.PadData1200_00CA;
+  TaxCycles: TTaxCycles14 absolute DataVal.Data3200;
+  Amount: TTransferAmount14 absolute MAP.Pad64C2;
 begin
+  if Button = mbLeft then
+  begin
+    case PRec300(Self)^.F188 of
+      0:
+        if PRec300(Self)^.F205 = $17 then
+        begin
+          Proc14_1100($17, PRec0DEA(Self)^);
+          if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
+          begin
+            SEG15.Proc15_05C6(Amount.Words[1], Amount.Words[0], 1);
+            Proc14_2AB8(PRec2AB8(Self)^);
+            Proc14_270F(PRec300(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $18 then
+        begin
+          Proc14_1100($18, PRec0DEA(Self)^);
+          if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
+          begin
+            SEG15.Proc15_061B(Amount.Words[1], Amount.Words[0], 1);
+            Proc14_2AB8(PRec2AB8(Self)^);
+            Proc14_270F(PRec300(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $12 then
+        begin
+          Proc14_1100($12, PRec0DEA(Self)^);
+          if Proc14_0294(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
+          begin
+            TaxMode.Current := TaxCycles.Next[TaxMode.Current];
+            Proc14_0DEA($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $13 then
+        begin
+          Proc14_1100($13, PRec0DEA(Self)^);
+          if Proc14_0294(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
+          begin
+            TaxMode.Current := TaxCycles.Previous[TaxMode.Current];
+            Proc14_0DEA($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $14 then
+        begin
+          Proc14_1100($14, PRec0DEA(Self)^);
+          if Proc14_0294(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
+          begin
+            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.Proc6_0F19(0, Integer(GFX.PByte6(MAP.G6F24)^) - 1));
+            Proc14_0DEA($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
+            Proc14_0DEA($1A, 4, GFX.Proc6_11A0(GetTax14.Invoke(1)) + ' ' +
+              PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $15 then
+        begin
+          Proc14_1100($15, PRec0DEA(Self)^);
+          if Proc14_0294(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
+          begin
+            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.Proc6_0F53(7, Integer(GFX.PByte6(MAP.G6F24)^) + 1));
+            Proc14_0DEA($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
+            Proc14_0DEA($1A, 4, GFX.Proc6_11A0(GetTax14.Invoke(1)) + ' ' +
+              PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end;
+    end;
+    PRec300(Self)^.F205 := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e0820 }

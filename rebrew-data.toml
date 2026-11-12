@@ -195,3 +195,29 @@ kind = "DATA"
 note = "ModeNames.Indices is the zero-storage six-byte view at DataVal.Data3200+142. Complete logical native bytes29,30,31,32,33,34 index the35-row String30 bank for modes0..5. No copied private literal and no placement verdict."
 updated_by = "data"
 updated_at = "2026-11-12T22:08:59+00:00"
+
+["MAIN.0x00223294"]
+storage_kind = "alias"
+backing = "Data3200"
+type = "array[0..5] of Byte"
+name = "PreviousTaxModes14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Zero-storage TaxCycles.Previous view of existing logical Data3200+148; native 04D3 indexes all six initialized bytes5,1,1,2,3,4. No new allocation or data verdict."
+updated_by = "data"
+updated_at = "2026-11-12T22:11:32+00:00"
+
+["MAIN.0x0022329a"]
+storage_kind = "alias"
+backing = "Data3200"
+type = "array[0..5] of Byte"
+name = "NextTaxModes14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Zero-storage TaxCycles.Next view of existing logical Data3200+154; six initialized bytes0,2,3,4,5,0 from native04D3. No copied private mutable state."
+updated_by = "data"
+updated_at = "2026-11-12T22:11:32+00:00"
