@@ -507,3 +507,38 @@ the existing button callback's emitted code. Locked full build and
 34 recovered-form tests pass. Receipts: `.scratch/1ae6-production.json`,
 `.scratch/1ae6-probe.log`, `.scratch/1ae6-build.log`. No stored verdict
 claimed. Next: recover the paired press/release paths and BAUFEN reset helper.
+
+## 2026-11-12: selected-player and compass update
+
+**Candidate with measured gap:** `DATWIN.Proc4_2D31`, native
+`4:0x2D31`, 27 bytes; reference/profile as in the adjacent data-window
+records. Native consumes the low byte at [bp+6], then passes G6620's
+far pointer as selector followed by offset. Reviewed the complete
+DATEN.Proc2_254D body: only the parameter's low byte is read, and
+cleanup is two bytes. Reviewed all 211 bytes of KOMPASS.Proc7_3256:
+its nine parameter accesses are all LES [bp+6], and cleanup is four
+bytes. Thus its native argument is one far pointer, while the current
+canonical source declaration still has two Words.
+
+Within this lane, preserve the canonical declarations by narrowing the
+first call to Byte and passing Seg(G6620^) then Ofs(G6620^) to the
+second. These preserve the callee-observed argument bits. The source
+comment names the limit: switch the compass call to one Pointer after
+its owning declaration changes. No other unit was edited.
+
+`uv run --frozen python tools/byte_match.py --target 4:0x2d31
+--source .scratch/2d31.pas --tag g03-2d31 --call Run --dcc-args='-$S-'`:
+33-byte candidate, 13 instructions versus native 11, shape F1
+0.9166667, raw prefix 6/27. Removing exactly the harmless AH clear
+and redundant LES leaves the full native instruction sequence under
+address masking. This is neither exact nor a full raw-body match.
+The near implementation needs its explicit parameter list because it
+has no interface declaration; the full build caught and corrected that.
+
+The first completed Docker retry succeeds after a transient 300-second
+compiler timeout (host load above 400). Locked full build and 35
+recovered-form tests pass; metadata check is current. Receipts:
+`.scratch/2d31-adapter.json`, `.scratch/2d31-probe.log`,
+`.scratch/2d31-retry-build.log`. Next: restore Byte/Pointer canonical
+callee declarations in their owning lanes, then remove both adapters
+and remeasure the 27-byte native shape. No stored verdict claimed.

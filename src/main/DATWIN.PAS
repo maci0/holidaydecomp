@@ -796,8 +796,11 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00042d31 }
-procedure Proc4_2D31;
+procedure Proc4_2D31(A0, A1: Word);
 begin
+  DATEN.Proc2_254D(Byte(A0));
+  { shortcut: compass has two Word formals; replace this pair when its Pointer declaration is restored. }
+  KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));
 end;
 {$F+}
 

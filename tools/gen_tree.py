@@ -3287,8 +3287,11 @@ end;""",
         ),
         (
             'procedure Proc4_2D31(A0, A1: Word);',
-            """procedure Proc4_2D31;
+            """procedure Proc4_2D31(A0, A1: Word);
 begin
+  DATEN.Proc2_254D(Byte(A0));
+  { shortcut: compass has two Word formals; replace this pair when its Pointer declaration is restored. }
+  KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));
 end;""",
             'shape only: 11 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),

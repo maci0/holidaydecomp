@@ -202,3 +202,7 @@ Recovered THauptschirm.ButtonImageMouseMove with its Shift byte, gated coordinat
 ## 2026-11-12 - main-image mouse history
 
 Recovered THauptschirm.HauptbildMouseMove and shared the existing history view without new storage. Probe: 24/24 shapes. Complete production callback comparison: main 55/75 and button 30/50 raw bytes, only DS/call operands differ; the button frame is preserved. Locked build and 34 recovered-form tests pass.
+
+## 2026-11-12 - selected-player and compass update
+
+Recovered near Proc4_2D31 after reviewing both native callees. Current shared declarations require a Byte-to-Word conversion and selector/offset pair; argument bits match native, while two extra instructions leave a 33-byte candidate against 27 native bytes, F1 0.9166667, prefix 6/27. The exact gap and removal condition are recorded at the call and in findings. Full build retry, 35 recovered-form tests, and metadata check pass. No other unit changed.
