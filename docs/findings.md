@@ -103,7 +103,6 @@ no independently bound native body and must not acquire an invented identity.
 | --- | ---: | --- |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
 | `6:56AC` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
-| `6:36E5` | 446 | No strict NE callee identity for call at 6:3708 (`0x38cc, 0xd`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3C42` | 557 | No strict NE callee identity for call at 6:3C51 (`0x3c6a, 0x535a`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3EC4` | 94 | No strict NE callee identity for call at 6:3EE4 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:3F22` | 94 | No strict NE callee identity for call at 6:3F42 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1216,3 +1215,24 @@ a behaviorally correct candidate with a measured ten-byte gap, not a byte
 match. Replace each pair with one pointer when its owning unit publishes
 the corrected prototype. Full locked build and 22 focused checks pass;
 whole NE comparison still differs.
+
+## G05 calendar and subsystem loading stages (2026-11-13)
+
+Recovered private GFX `6:36E5`: native cursor -13, mode 22, data setup,
+calendar construction, nineteen progress updates with subsystem calls,
+and cursor reset. Native: 446 bytes / 159 instructions. The actual probe is
+458 bytes / 153 instructions, shape F1 0.90, seven-byte prefix and zero exact
+occurrences (`.scratch/36e5-measure.txt`). Six existing external declarations
+encode pointers as two Words: BAUFEN 3:2FA2, KOMPASS 7:1F69/2C04, GELD
+14:2E6C and HIGHSCOR 8:3D02/3183. Their own native bodies confirm BP+6
+pointer reads and RETF 4. Actual argument Words and their adjacent addresses
+are checked; each alternative adds two bytes. After comparison-only stack
+normalization, all 214 non-address bytes agree. This is a measured twelve-byte
+gap, not a byte match. No image is patched.
+
+The actual constructor call uses the canonical ten-byte TCell6G object;
+the probe VMT header independently contains size 10 and negative size -10.
+The native near return is now included in the calling-convention regression.
+Full locked build and focused checks pass; whole NE comparison still differs.
+Replace pair arguments with one pointer as owning units correct their public
+prototypes.

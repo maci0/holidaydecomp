@@ -5519,9 +5519,55 @@ end;""",
         (
             'procedure Proc6_36E5;',
             """procedure Proc6_36E5;
+type
+  TPair6 = packed record Lo, Hi: Word; end;
+  PPair6 = ^TPair6;
 begin
+  Screen.Cursor := -13;
+  MAP.W6056 := 22;
+  DATEN.Proc2_2FA9;
+  MAP.G65D6 := New(PCell6G, Proc6_000D);
+  HIGHSCOR.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);
+  ABRECHNE.Proc1_57DC;
+  HIGHSCOR.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);
+  ANIM.Proc17_868C;
+  HIGHSCOR.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);
+  BAUEN.Proc21_388B;
+  HIGHSCOR.Proc8_376E(62, @PByte6(MAP.G71F2[15])^);
+  AUKTION.Proc5_361F;
+  HIGHSCOR.Proc8_376E(65, @PByte6(MAP.G71F2[15])^);
+  HIGHSCOR.Proc8_154D;
+  HIGHSCOR.Proc8_376E(67, @PByte6(MAP.G71F2[15])^);
+  SEG15.Proc15_3271;
+  HIGHSCOR.Proc8_376E(70, @PByte6(MAP.G71F2[15])^);
+  HAUS.Proc9_1FFD;
+  HIGHSCOR.Proc8_376E(72, @PByte6(MAP.G71F2[15])^);
+  AUKTION.Proc5_2449;
+  HIGHSCOR.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);
+  BAUFEN.Proc3_2FA2(PPair6(@MAP.P6516)^.Hi, PPair6(@MAP.P6516)^.Lo);
+  HIGHSCOR.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);
+  UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^));
+  HIGHSCOR.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);
+  KOMPASS.Proc7_1F69(PPair6(@MAP.P65FC)^.Hi, PPair6(@MAP.P65FC)^.Lo);
+  HIGHSCOR.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
+  GELD.Proc14_2E6C(PPair6(@MAP.G6F04)^.Hi, PPair6(@MAP.G6F04)^.Lo);
+  HIGHSCOR.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);
+  DATEN.Proc2_3AB4;
+  HIGHSCOR.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);
+  DARSTELL.Proc10_2D4C;
+  HIGHSCOR.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);
+  SOUND.Proc20_0F6C;
+  HIGHSCOR.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);
+  BAUFEN.Proc3_37DE;
+  HIGHSCOR.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);
+  HIGHSCOR.Proc8_3D02(PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Hi, PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Lo);
+  HIGHSCOR.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);
+  HIGHSCOR.Proc8_3183(PPair6(@MAP.G6EE0)^.Hi, PPair6(@MAP.G6EE0)^.Lo);
+  HIGHSCOR.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);
+  KOMPASS.Proc7_2C04(PPair6(@MAP.G6620)^.Hi, PPair6(@MAP.G6620)^.Lo);
+  Screen.Cursor := crDefault;
 end;""",
-            'shape only: 159 instructions, 42 call(s), absolute address means it is not expressible, near',
+            'hand-written: native loading stage order, calendar construction and cursor transitions; legacy external Word-pair prototypes measured separately in docs/findings.md, near',
         ),
         (
             'procedure Proc6_38A3;',
