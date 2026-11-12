@@ -103,14 +103,13 @@ updated_at = "2026-11-12T17:18:06+00:00"
 
 ["MAIN.0x00002466"]
 size = 5330
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.Timer1Timer"
 file = "src/main/THINTERG.PAS"
 symbol = "THintergrund.Timer1Timer"
-updated_by = "blocker"
-updated_at = "2026-11-12T16:07:05+00:00"
-blocker = "Logical DS 1330/1332/0065/006E/1478/1479: current DataVal stores encoded iteration records. Need the expanded logical data owner before binding these reads/writes; no loader or foreign-unit edits in this lane."
+updated_by = "intake"
+updated_at = "2026-11-12T19:15:29+00:00"
 
 ["MAIN.0x00003938"]
 size = 127
