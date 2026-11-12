@@ -33,7 +33,7 @@ procedure Proc0_3C01(var A0);
 procedure Proc0_3CEC(A0, A1: Word);
 procedure Proc0_3D0C(A0, A1, A2, A3, A4, A5, A6: Word);
 function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
-procedure Proc0_3D9E(A0, A1: Word);
+function Proc0_3D9E(A0: LongInt): Boolean;
 function Proc0_3DC9(A0, A1: Integer): Integer;
 function Proc0_3E0D(A0, A1: Integer): Integer;
 function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
@@ -402,8 +402,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00003d9e }
-procedure Proc0_3D9E;
+function Proc0_3D9E(A0: LongInt): Boolean;
+var
+  Reserved: array[0..7] of Byte;
 begin
+  Proc0_3D9E := LongInt(Random(65000) + 1) < A0;
 end;
 
 { ADDRESS: MAIN 0x00003dc9 }

@@ -232,13 +232,13 @@ updated_at = "2026-11-12T12:20:42+00:00"
 
 ["MAIN.0x00003d9e"]
 size = 43
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3D9E"
 file = "src/main/THINTERG.PAS"
 symbol = "Proc0_3D9E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:36:20+00:00"
 
 ["MAIN.0x00003dc9"]
 size = 68

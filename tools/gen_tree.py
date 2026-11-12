@@ -891,9 +891,12 @@ end;""",
             'hand-written: retyped to a function per round-712 lead order (seg19 callee-kind evidence) - 0:0x3d54 is `enter 2` with one 2-byte slot at [bp-2] that both arms store the result into and `mov ax,[bp-2]` before `leave; retf 6` (profile_proc: 3 params at bp+6/8/a, 1 local slot deepest 0x2), so callers read the result in AX; the indexed layer reader of docs/grid-readers-codegen.md, body still empty, pops 3 word(s)',
         ),
         (
-            'procedure Proc0_3D9E(A0, A1: Word);',
-            """procedure Proc0_3D9E;
+            'function Proc0_3D9E(A0: LongInt): Boolean;',
+            """function Proc0_3D9E(A0: LongInt): Boolean;
+var
+  Reserved: array[0..7] of Byte;
 begin
+  Proc0_3D9E := LongInt(Random(65000) + 1) < A0;
 end;""",
             'shape only: 17 instructions, 1 call(s), pops 2 word(s)',
         ),
