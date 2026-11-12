@@ -1142,3 +1142,25 @@ bytes agree, including SS-relative parent accesses and near cleanup.
 Whole build and twelve focused tests pass, including private scope.
 The parent main and the first ANIM callee remain stubs; complete execution,
 initial data and raw layout remain unverified.
+
+### SEG15 placement footprint mutation
+
+`15:$1B5E` looks up the parent, walks the footprint with Byte loop variables
+and truncated Byte bounds, accounts for old subtype `$0C`, writes `$1F`,
+selects its variant from the first Word of shape record 31, and stores the
+actor. It preserves per-cell draw order, both region redraw calls and the
+final packed placement insertion. Kind/Actor are Bytes, coordinates are
+16-bit integers, and Code is passed to the reviewed signed category input.
+The private routine returns ten bytes; its frame is eight bytes.
+
+GFX `$1D10`, DARSTELL `$21F9` and UEBERMAP `$1624` bodies were reviewed for
+argument widths and cleanup. The latter receives four Words and a far
+receiver; the existing typed-dereference address form preserves its native
+LES/push pair without creating a wrapper or allocation. Existing GFX/SCHLUSS
+views provide shape fields and the parent's Word counter at `$354`.
+
+The complete near control emits 451 bytes/164 instructions, shape F1 1.00,
+11-byte raw prefix and zero raw matches. All 397 bytes outside observed calls
+and global-address operands agree, including loop slots, bounds, random
+record offset and draw order. Whole build and twelve focused tests pass.
+Raw layout, initial data and complete execution remain unverified.

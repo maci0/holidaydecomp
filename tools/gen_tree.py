@@ -12633,11 +12633,43 @@ end;""",
             'candidate: normalize coordinates and update the matching node flag in the native dispatch-selected list, preserving the unconditional Next load, near',
         ),
         (
-            'procedure Proc15_1B5E(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc15_1B5E;
+            'procedure Proc15_1B5E(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);',
+            """procedure Proc15_1B5E(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);
+type
+  TCount16 = packed record
+    Count: Word;
+    Opaque: array[0..13] of Byte;
+  end;
+  TCounts = array[0..126] of TCount16;
+  PCounts = ^TCounts;
+var
+  Parent: SCHLUSS.PChain364_13;
+  R, C: Byte;
 begin
+  Parent := SCHLUSS.Proc13_2591(GFX.Proc6_1E62(Y, X));
+  for R := Byte(Y) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1) do
+    for C := Byte(X) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1) do
+    begin
+      if MAP.MapTileMid^[R, C] = $0C then
+      begin
+        Dec(Parent^.F354);
+        GFX.Proc6_1D10(R, C, $0C, 1);
+      end;
+      MAP.MapTileMid^[R, C] := $1F;
+      GFX.Proc6_1D10(R, C, $1F, 0);
+      MAP.G5510^[R, C] := Random(PCounts(MAP.Sel10Board)^[31].Count);
+      MAP.G5514^[R, C] := Actor;
+    end;
+  DARSTELL.Proc10_21F9(Y, X,
+    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6,
+    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8);
+  UEBERMAP.Proc23_1624(Y, X,
+    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1,
+    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1,
+    @SCHLUSS.PSlot13(MAP.G723A)^);
+  Proc15_15D9(Byte(Y), Byte(X), Kind, Code);
 end;""",
-            'shape only: 164 instructions, 8 call(s), absolute address means it is not expressible, pops 5 word(s), near',
+            'candidate: mutate the truncated Byte footprint, preserve old subtype count and per-cell draws, randomize subtype $1F variants, set actor, redraw and insert placement, near',
         ),
         (
             'procedure Proc15_1D21(X, Y: Integer; Kind, Actor, Code: Byte; Amount: LongInt);',
