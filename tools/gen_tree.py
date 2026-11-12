@@ -8456,6 +8456,17 @@ end;""",
             'procedure Proc11_1821(A0, A1: Word);',
             """procedure Proc11_1821;
 begin
+  DataVal.G006E := 5;
+  with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
+    Proc24_06FE(LongInt(F17C), @H2CAE);
+    Proc24_06FE(LongInt(F17C), @H2DC8);
+    Proc24_06FE(LongInt(F17C), @H2EE2);
+    Proc24_06FE(LongInt(F17C), @H2FFC);
+    Proc24_06FE(LongInt(F17C), @H3230);
+    PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1540])^;
+    H2B9F.Slot5(F17C, @F3460);
+    H2B9F.Slot4(F17C);
+  end;
 end;""",
             'shape only: 70 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
