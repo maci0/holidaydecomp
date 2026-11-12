@@ -617,3 +617,30 @@ clean baseline, with no additions. The reference has 241 ordinals;
 `.scratch/g03-import-current.json` (image SHA-256
 `1e793f355d17efef46b2736d89b575c6783139755e0a8af03e179b383865e786`).
 This is import accounting, not full-image agreement or gameplay validation.
+
+## 2026-11-12: message-pump field save and restore
+
+**Reproduced candidate:** `DATWIN.Proc4_2DAA`, native `4:0x2DAA`,
+95 bytes; reference/profile as in the data-window records. Writes the
+low input byte to B5FBE, saves the four-byte field at
+P6456.F184+$0C, clears exactly that field, processes messages, reloads
+the current object references, and restores the saved bits before the
+final refresh. Pointer views describe only observed fields; the actual
+inner class and remaining allocation extent are unknown. No full
+method/event record is cleared and no extra exception handling is added.
+
+The message call resolves to `30:0x6D18`. Its complete 23-byte loop
+matches compiled Application.ProcessMessages outside its one far-call
+operand. The final call resolves to `2:0x2C8B`; reviewed all 798
+callee bytes, with no parameter accesses and a no-argument far return.
+The helper's unused second Word and four-byte near cleanup remain intact.
+
+`uv run --frozen rebrew build delphi .scratch/2daa/PROGRAM.DPR
+--output .scratch/2daa/PROGRAM.EXE --work-dir .scratch/2daa/dcc-work
+--dcc-args='-$S-'`, followed by actual-procedure discovery in the
+probe unit: 95 bytes, 27/27 instruction shapes, F1 1.00, 77/95 raw
+bytes; only DS and direct-call operands differ. Locked full build and
+38 recovered-form tests pass. Receipts: `.scratch/2daa-identity.json`,
+`.scratch/2daa-build-probe.log`, `.scratch/2daa-build.log`. No stored
+verdict claimed. Next: recover the keyboard parent and DATEN refresh
+body before claiming live input behavior.

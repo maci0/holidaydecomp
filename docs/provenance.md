@@ -214,3 +214,7 @@ Recovered Proc17_38C4's signed sorted loop, active-slot gate, and renderer argum
 ## 2026-11-12 - borrowed keyboard frame and checkpoint
 
 Recovered Proc4_2D4C using the caller-proven SS parent frame, retaining the B407 gate, five calls, and near six-byte cleanup. Three measured spellings select a 109-byte cached-frame candidate against native 94 bytes, F1 0.704225; the default matcher had selected a library body, so actual candidate measurements are recorded separately. Locked build and 37 recovered-form tests pass. At the prior twenty-procedure checkpoint, 150 tests reproduce the seven baseline native failures plus expected status freshness, with no new failures; imports remain exactly the clean baseline's module list and 224 ordinal APIs.
+
+## 2026-11-12 - message-pump field save and restore
+
+Recovered Proc4_2DAA with exact four-byte field save/clear/restore and the existing B5FBE byte write. Verified the complete 23-byte Application.ProcessMessages helper outside one far-call operand and the final refresh's zero-argument interface. Probe: 27/27 shapes, 77/95 raw bytes, only DS/call differences. Locked build and 38 recovered-form tests pass; inner object class and live keyboard parent remain unresolved.
