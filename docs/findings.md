@@ -582,3 +582,22 @@ and two direct far calls; it checks the common receiver cell relative to
 a compiled G6FB4 anchor and independently checks generated far exposure.
 Tests `-k menu_close -k generated_interfaces` pass and the locked full
 build succeeds with the expected NE mismatch. No raw match or verdict.
+
+## 2026-11-12: menu flag serialization at 16:3C3C
+
+**Candidate, complete 49 bytes.** Two BlockWrite calls serialize the bytes
+at $704E/$704F through the same var File parameter. Both counts are one
+and result pointers are nil. The native shared System body at $0CBE
+selects DOS function $40, reads the file record size at +4, buffer at
+BP+$C, count at BP+$A and optional result at BP+6, then returns far 14.
+Its $0CB7 sibling selects DOS $3F. The complete common implementation
+through $0D1E was reviewed. There are no caller-side IO checks, so the
+source disables automatic IO checking for these two calls.
+
+The retained-source test agrees across all 49 bytes except two direct
+far calls and two explicitly selected MOV DI buffer-address immediates.
+Those immediate operands are individually checked as +10/+11 relative
+to compiled Pad7044; no other immediate is excluded. File-address loads,
+count one, nil result pushes and cleanup are literal. Tests
+`-k menu_flag_write -k generated_interfaces` pass; locked full build
+succeeds with the expected NE mismatch. No raw linked equality or verdict.

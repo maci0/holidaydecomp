@@ -12651,11 +12651,22 @@ end;""",
             'shape only: 1004 instructions, 57 call(s), absolute address means it is not expressible, pops 11 word(s)',
         ),
         (
-            'procedure Proc16_3C3C(A0, A1: Word);',
-            """procedure Proc16_3C3C;
+            'procedure Proc16_3C3C(var A0: File);',
+            """procedure Proc16_3C3C(var A0: File);
+type
+  TFlags16 = packed record
+    Pad: array[0..9] of Byte;
+    First, Second: Byte;
+  end;
+var
+  Flags: TFlags16 absolute Pad7044;
+{$I-}
 begin
-end;""",
-            'shape only: 26 instructions, 2 call(s), pops 2 word(s)',
+  BlockWrite(A0, Flags.First, 1);
+  BlockWrite(A0, Flags.Second, 1);
+end;
+{$I+}""",
+            'native 16:3c3c: two one-record BlockWrite calls for Byte704e/704f, same untyped File receiver, no implicit IO check; complete49-byte applied-source probe agrees outside two explicitly checked buffer-address immediates and two direct far calls; flags checked as +10/+11 of Pad7044, file forwarding/count1/null result and far cleanup literal; generated far exposure checked',
         ),
         (
             'procedure Proc16_3C6D(A0, A1: Word);',

@@ -28,7 +28,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0xA2, 0x134, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0x179F, 0x1848, 0x1A52),
-                 16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24)}
+                 16: (0x123, 0x14C, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3C3C)}
         for segment, offsets in cases.items():
             unit = 'ABRECHNE' if segment == 1 else 'MENU'
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -218,6 +218,28 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_menu_flag_write_preserves_file_buffer_and_io_arguments(self):
+        self.menu_flag_stream_probes(0x3C3C, 'write')
+
+    def menu_flag_stream_probes(self, offset, tag):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = f'procedure Proc16_{offset:04X}(var A0: File);'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
+                    if decl == declaration)
+        source = ROOT / f'.scratch/g10-menu-flag-{tag}-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nimplementation\nvar Pad7044: array[0..11]of Byte; Anchor: Word;\n' +
+                          body + '\nprocedure Run; var F: File;\n'
+                          f'begin Proc16_{offset:04X}(F); Anchor:=Ofs(Pad7044); end;\nend.\n')
+        probes = byte_match.compile_probe(source, f'g10-menu-flag-{tag}-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        raw = native.segments[16].data[offset:offset+49]
+        immediate_sites = tuple(i.address for i in decompile.engine().disasm(raw, 0)
+                                if i.mnemonic == 'mov' and i.op_str.startswith('di, 0x'))
+        self.assertEqual([i.operands[-1].imm for i in decompile.engine().disasm(raw, 0)
+                          if i.address in immediate_sites], [0x704E, 0x704F])
+        self.assert_anchor_fields(native, probes, offset, 49, (), 0x7044, 16, immediate_sites)
 
     def test_menu_close_forwards_same_receiver_in_native_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
@@ -423,11 +445,11 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         return probes
 
-    def assert_anchor_fields(self, native, probes, native_offset, size, fields, native_anchor=0x4AEE, native_segment=1):
+    def assert_anchor_fields(self, native, probes, native_offset, size, fields, native_anchor=0x4AEE, native_segment=1, address_immediates=()):
         checked = 0
         for p in probes:
             built = decompile.Image(p)
-            for segment, offset in self.body_matches(native, built, native_segment, native_offset, size):
+            for segment, offset in self.body_matches(native, built, native_segment, native_offset, size, address_immediates):
                 functions = list(decompile.discover(built.segments[segment]))
                 run = min((f for f in functions if f.offset > offset), key=lambda f: f.offset)
                 writes = [i for i in decompile.procedure_body(built.segments[segment], run)
@@ -444,14 +466,24 @@ class LaneBodiesTest(unittest.TestCase):
                     if left.disp in fields:
                         self.assertEqual(left.disp - native_anchor, right.disp - anchor)
                         checked += 1
-        self.assertGreaterEqual(checked, len(fields))
+                    if left.address in address_immediates:
+                        self.assertEqual(left.operands[-1].imm - native_anchor,
+                                         right.operands[-1].imm - anchor)
+                        checked += 1
+        self.assertGreaterEqual(checked, len(fields) + len(address_immediates))
 
-    def body_matches(self, native, rebuilt, segment, offset, size):
+    def body_matches(self, native, rebuilt, segment, offset, size, address_immediates=()):
         raw = native.segments[segment].data[offset:offset + size]
         body = list(decompile.engine().disasm(raw, 0))
         self.assertEqual(sum(i.size for i in body), size)
         excluded = set()
         for ins in body:
+            if ins.address in address_immediates:
+                self.assertEqual(ins.mnemonic, 'mov')
+                self.assertEqual(ins.op_str.split(',')[0], 'di')
+                self.assertEqual(ins.operands[-1].type, decompile.capstone.CS_OP_IMM)
+                excluded.update(range(ins.address + ins.imm_offset,
+                                      ins.address + ins.imm_offset + ins.imm_size))
             if (ins.mnemonic == 'lcall' and len(ins.operands) == 2
                     and all(op.type == decompile.capstone.CS_OP_IMM for op in ins.operands)):
                 excluded.update(range(ins.address + 1, ins.address + 5))
