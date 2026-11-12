@@ -54,7 +54,7 @@ procedure Proc2_1820(A0, A1: Word);
 procedure Proc2_1838(A0: Pointer; var A1);
 procedure Proc2_1919(A0, A1: Word);
 procedure Proc2_1931(A0, A1, A2: Word);
-procedure Proc2_19F1(A0, A1, A2: Word);
+procedure Proc2_19F1(var A0; A1: Byte);
 procedure Proc2_1AE2(A0, A1, A2: Word);
 function Proc2_1C86(A0: LongInt): LongInt;
 function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
@@ -532,7 +532,30 @@ end;
 
 { ADDRESS: MAIN 0x000219f1 }
 procedure Proc2_19F1;
+type
+ TItem=packed record B0:Byte;Position:LongInt;Speed:SmallInt;Kind:Byte;end;
+ PItem=^TItem;
+ TTemplate=packed record Base:SmallInt;Pad:array[0..17]of Byte;end;
+ TTemplates=array[0..0]of TTemplate;
+ PTemplates=^TTemplates;
+ TLongWords2=packed record Lo,Hi:Word;end;
 begin
+ if SEG15.Proc15_0191(A1)>=5000 then
+ begin
+  with PItem(@A0)^ do
+  begin
+  Speed:=GFX.Proc6_0F53(LongInt(Speed),GFX.Proc6_0F19(LongInt(Speed-10),
+    GFX.Proc6_0EE7(LongInt((Speed-PTemplates(MAP.G7372)^[Kind].Base div 4)div 2))+
+    LongInt(PTemplates(MAP.G7372)^[Kind].Base div 4)));
+  SEG15.Proc15_01E7($FFFF,$EC78,A1);
+  if A1=1 then
+  begin
+   GELD.Proc14_1419($6A,-5000,@GELD.PFar14L(MAP.G6F04)^);
+   ANIM.Proc17_0153(TLongWords2(Position).Hi,TLongWords2(Position).Lo,0,$1388);
+  end;
+  end;
+ end
+ else if A1=1 then GFX.Proc6_232D($E);
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }
