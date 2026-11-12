@@ -954,8 +954,106 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00082bf0 }
-procedure Proc8_2BF0;
+procedure Proc8_2BF0(P:Pointer);
+type
+ TVmt7=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..6]of Pointer;end;
+ TVmt6=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..5]of Pointer;end;
+ TButtonCtor=procedure(N,P:Pointer;S:string;A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);
+ TToggleCtor=procedure(N,P:Pointer;S:string;M,C,A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);
+ TButtonBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TButtonCtor);end;
+ TToggleBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TToggleCtor);end;
+const
+ VClose:TVmt7=(Size:$116;Neg:-$116;Parent:nil;
+  Slots:(@Proc8_1BC2,@Proc24_00BA,@Proc24_00E4,@Proc2_1432,@Proc24_011D,@Proc2_14C1,@Proc2_14F7));
+ VBack:TVmt7=(Size:$116;Neg:-$116;Parent:nil;
+  Slots:(@Proc8_1BA5,@Proc24_00BA,@Proc24_00E4,@Proc2_1432,@Proc24_011D,@Proc2_14C1,@Proc2_14F7));
+ VClear:TVmt7=(Size:$116;Neg:-$116;Parent:nil;
+  Slots:(@Proc8_1CA7,@Proc24_00BA,@Proc24_00E4,@Proc2_1432,@Proc24_011D,@Proc2_14C1,@Proc2_14F7));
+ V0:TVmt6=(Size:$11A;Neg:-$11A;Parent:nil;
+  Slots:(@Proc8_1F38,@Proc24_00BA,@Proc24_00E4,@Proc2_15EA,@Proc24_011D,@Proc2_169D));
+ V1:TVmt6=(Size:$11A;Neg:-$11A;Parent:nil;
+  Slots:(@Proc8_1FFD,@Proc24_00BA,@Proc24_00E4,@Proc2_15EA,@Proc24_011D,@Proc2_169D));
+ V2:TVmt6=(Size:$11A;Neg:-$11A;Parent:nil;
+  Slots:(@Proc8_20C2,@Proc24_00BA,@Proc24_00E4,@Proc2_15EA,@Proc24_011D,@Proc2_169D));
+ V3:TVmt6=(Size:$11A;Neg:-$11A;Parent:nil;
+  Slots:(@Proc8_2187,@Proc24_00BA,@Proc24_00E4,@Proc2_15EA,@Proc24_011D,@Proc2_169D));
+ V4:TVmt6=(Size:$11A;Neg:-$11A;Parent:nil;
+  Slots:(@Proc8_224C,@Proc24_00BA,@Proc24_00E4,@Proc2_15EA,@Proc24_011D,@Proc2_169D));
+ V5:TVmt6=(Size:$11A;Neg:-$11A;Parent:nil;
+  Slots:(@Proc8_2311,@Proc24_00BA,@Proc24_00E4,@Proc2_15EA,@Proc24_011D,@Proc2_169D));
+ V6:TVmt6=(Size:$11A;Neg:-$11A;Parent:nil;
+  Slots:(@Proc8_23D6,@Proc24_00BA,@Proc24_00E4,@Proc2_15EA,@Proc24_011D,@Proc2_169D));
+ InitButton:TButtonBinding=(Code:@Proc24_083B);
+ InitToggle:TToggleBinding=(Code:@Proc24_072C);
+var Unused:array[0..2]of Word;
 begin
+ Proc8_1853(@PBlk8(P)^);
+ PBlk8(P)^.FC88:=TBitmap.Create;
+ PBlk8(P)^.F180:=TBitmap.Create;
+ PBlk8(P)^.F184:=TBitmap.Create;
+ PBlk8(P)^.F188:=TBitmap.Create;
+ PBlk8(P)^.F18C:=TBitmap.Create;
+ TBitmap(PBlk8(P)^.FC88).LoadFromFile(PString8(@MAP.G4F98)^+'highscor.bmp');
+ TBitmap(PBlk8(P)^.F180).LoadFromFile(PString8(@MAP.G4F98)^+'highbu.bmp');
+ TBitmap(PBlk8(P)^.F184).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
+ TBitmap(PBlk8(P)^.F188).LoadFromFile(PString8(@MAP.G4F98)^+'strakn.bmp');
+ TBitmap(PBlk8(P)^.F18C).LoadFromFile(PString8(@MAP.G4F98)^+'straknpr.bmp');
+ InitButton.Invoke(@PBlk8(P)^.F180,@PBlk8(P)^.F184,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[1],9,528,265,
+  100,20,Ofs(VClose),@PScoreBytes8(P)^[$190]);
+ InitButton.Invoke(@MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16,Ofs(VBack),@PScoreBytes8(P)^[$2A6]);
+ InitButton.Invoke(@PBlk8(P)^.F180,@PBlk8(P)^.F184,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[2],9,421,265,
+  100,20,Ofs(VClear),@PScoreBytes8(P)^[$3BC]);
+ InitToggle.Invoke(@PBlk8(P)^.F188,@PBlk8(P)^.F18C,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[4],0,9,10,8,
+  237,160,16,Ofs(V0),@PScoreBytes8(P)^[$4D2]);
+ InitToggle.Invoke(@PBlk8(P)^.F188,@PBlk8(P)^.F18C,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[5],0,9,10,8,
+  257,160,16,Ofs(V1),@PScoreBytes8(P)^[$5EC]);
+ InitToggle.Invoke(@PBlk8(P)^.F188,@PBlk8(P)^.F18C,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[6],0,9,10,8,
+  277,160,16,Ofs(V2),@PScoreBytes8(P)^[$706]);
+ InitToggle.Invoke(@PBlk8(P)^.F188,@PBlk8(P)^.F18C,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[7],0,9,10,
+  192,237,160,16,Ofs(V3),@PScoreBytes8(P)^[$820]);
+ InitToggle.Invoke(@PBlk8(P)^.F188,@PBlk8(P)^.F18C,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[8],0,9,10,
+  192,257,160,16,Ofs(V4),@PScoreBytes8(P)^[$93A]);
+ InitToggle.Invoke(@PBlk8(P)^.F188,@PBlk8(P)^.F18C,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[9],0,9,10,
+  192,277,160,16,Ofs(V5),@PScoreBytes8(P)^[$A54]);
+ InitToggle.Invoke(@PBlk8(P)^.F188,@PBlk8(P)^.F18C,PFileRows8(PPointer8(@MAP.Pad1751[1])^)^[10],0,9,10,
+  392,237,160,16,Ofs(V6),@PScoreBytes8(P)^[$B6E]);
+ TForm(P).Height:=300;TForm(P).Width:=640;
+ TImage(POuter8(P)^.F17C).Height:=300;
+ TImage(POuter8(P)^.F17C).Width:=640;
+ TImage(POuter8(P)^.F17C).Top:=0;
+ TImage(POuter8(P)^.F17C).Left:=0;
+ TForm(P).Top:=(Integer(MAP.W54FE)-TForm(P).Height) div 2;
+ TForm(P).Left:=(Integer(MAP.W54FC)-TForm(P).Width) div 2;
+ case DataVal.G006E of
+  0:begin
+   PScoreBytes8(P)^[$C7D]:=1;
+   PScrollVmt8(@PScoreBytes8(P)^[$B6E])^.Reserved08;
+  end;
+  1:begin
+   PScoreBytes8(P)^[$5E1]:=1;
+   PScrollVmt8(@PScoreBytes8(P)^[$4D2])^.Reserved08;
+  end;
+  2:begin
+   PScoreBytes8(P)^[$6FB]:=1;
+   PScrollVmt8(@PScoreBytes8(P)^[$5EC])^.Reserved08;
+  end;
+  3:begin
+   PScoreBytes8(P)^[$815]:=1;
+   PScrollVmt8(@PScoreBytes8(P)^[$706])^.Reserved08;
+  end;
+  4:begin
+   PScoreBytes8(P)^[$92F]:=1;
+   PScrollVmt8(@PScoreBytes8(P)^[$820])^.Reserved08;
+  end;
+  5:begin
+   PScoreBytes8(P)^[$A49]:=1;
+   PScrollVmt8(@PScoreBytes8(P)^[$93A])^.Reserved08;
+  end;
+  6:begin
+   PScoreBytes8(P)^[$B63]:=1;
+   PScrollVmt8(@PScoreBytes8(P)^[$A54])^.Reserved08;
+  end;
+ end;
 end;
 
 { ADDRESS: MAIN 0x0008310a }
