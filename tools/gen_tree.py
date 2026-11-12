@@ -6067,6 +6067,7 @@ end;""",
             'procedure Proc8_02C8(A0, A1: Word);',
             """procedure Proc8_02C8;
 begin
+  Proc8_0E03(@PByte8(PPointer8(@MAP.Pad6600)^)^);
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
