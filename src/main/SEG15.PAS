@@ -668,15 +668,36 @@ end;
 {$F+}
 
 {$F-}
-{ ADDRESS: MAIN 0x000f276f }
-procedure Proc15_276F;
-begin
-end;
+{ Proc15_276F is defined in Proc15_280B below. }
 {$F+}
 
 { ADDRESS: MAIN 0x000f280b }
 procedure Proc15_280B(A0: Pointer; A1: Byte);
+type
+  TCapturedFrame = packed record
+    Below: array[0..7] of Byte;
+    Accum: LongInt;
+    Above: array[0..23] of Byte;
+  end;
+var
+  Frame: TCapturedFrame;
+  Rate: LongInt absolute MAP.Pad64EA;
+{$F-}
+{ ADDRESS: MAIN 0x000f276f }
+procedure Proc15_276F(A0, A1: Word);
 begin
+  ANIM.Proc17_6975(A0, A1);
+  Frame.Accum := Frame.Accum + Rate;
+  MAP.MapTileMid^[A1, A0] := $FF;
+  MAP.G5510^[A1, A0] := 0;
+  MAP.MapTileA^[A1, A0] := 2;
+  MAP.G5514^[A1, A0] := 0;
+  MAP.G5518^[A1, A0] := 0;
+  ANIM.Proc17_6C5A(A0, A1);
+end;
+{$F+}
+begin
+  { Main body remains a stub; the frame view hosts the recovered nested helper. }
 end;
 
 { ADDRESS: MAIN 0x000f3271 }

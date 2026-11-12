@@ -210,3 +210,14 @@ that added a receiver reload, then recovered both coordinate removers and their
 parent backreference cleanup. Every retained complete control preserves all
 non-call/global-address bytes. [Findings](findings.md) record the counts,
 uninitialized-result behavior and current initial-data limitation.
+
+## 2026-11-13 — coordinate records and lexical frames
+
+Corrected the stored-slot view from pointers to coordinate pairs after reading
+the actual DATEN callee. The constructor control remains byte-identical to its
+previous compiled control. Recovered slot cleanup with a measured three-byte
+code/four-byte unused-frame gap under the existing two-Word interface; a record
+parameter control removes that gap. Recovered the line-skip runtime binding and
+the cell-clear helper's true lexical-parent context while keeping its parent
+main classified as empty. [Findings](findings.md) separate controls from raw
+matches and preserve all current limitations.

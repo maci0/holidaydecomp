@@ -57,7 +57,7 @@ class Seg15ViewTest(unittest.TestCase):
         import gen_tree
         source = (ROOT / "src/main/SEG15.PAS").read_text()
         interface, implementation = source.split("\nimplementation\n", 1)
-        for offset in (0x04CE, 0x075F, 0x08B2, 0x0903, 0x0918, 0x09E1, 0x15D9, 0x1A66, 0x267E, 0x273A):
+        for offset in (0x04CE, 0x075F, 0x08B2, 0x0903, 0x0918, 0x09E1, 0x15D9, 0x1A66, 0x267E, 0x273A, 0x276F):
             symbol = f"Proc15_{offset:04X}"
             row = next(r for r in gen_tree._RECOVERED_FREE_BODIES[15] if symbol + "(" in r[0] or symbol + ";" in r[0])
             with self.subTest(symbol=symbol):

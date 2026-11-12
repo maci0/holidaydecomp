@@ -12734,18 +12734,39 @@ end;""",
             'candidate: tile gate at DS:$5508 via MAP.MapTileMid, row stride 251; discard the Boolean from fixup-chain-backed ANIM 17:$2D2A, near',
         ),
         (
-            'procedure Proc15_276F(A0, A1, A2: Word);',
-            """procedure Proc15_276F;
-begin
-end;""",
-            'shape only: 47 instructions, 2 call(s), caller frame means it is not expressible, pops 3 word(s), near',
+            'procedure Proc15_276F(A0, A1: Word);',
+            """{ Proc15_276F is defined in Proc15_280B below. }""",
+            'candidate: binding marker for the recovered nested definition inside Proc15_280B, near',
         ),
         (
             'procedure Proc15_280B(A0: Pointer; A1: Byte);',
             """procedure Proc15_280B(A0: Pointer; A1: Byte);
+type
+  TCapturedFrame = packed record
+    Below: array[0..7] of Byte;
+    Accum: LongInt;
+    Above: array[0..23] of Byte;
+  end;
+var
+  Frame: TCapturedFrame;
+  Rate: LongInt absolute MAP.Pad64EA;
+{$F-}
+procedure Proc15_276F(A0, A1: Word);
 begin
+  ANIM.Proc17_6975(A0, A1);
+  Frame.Accum := Frame.Accum + Rate;
+  MAP.MapTileMid^[A1, A0] := $FF;
+  MAP.G5510^[A1, A0] := 0;
+  MAP.MapTileA^[A1, A0] := 2;
+  MAP.G5514^[A1, A0] := 0;
+  MAP.G5518^[A1, A0] := 0;
+  ANIM.Proc17_6C5A(A0, A1);
+end;
+{$F+}
+begin
+  { Main body remains a stub; the frame view hosts the recovered nested helper. }
 end;""",
-            'hand-written: retyped from the callee decode and the byte_match probe .scratch/seg1315-retype.pas for seg21s 2D5A staging: retf 6 over three words, the first of which is a far pointer occupying [bp+8]/[bp+0xa] and forwarded by the head sequence push word [bp+0xa] / push word [bp+8] / lcall, high word pushed first, so a Pointer parameter comes first and the remaining word at [bp+6] is last; that word is read only as a byte, 23 byte reads and no word reads, so Byte. The [bp-0xc]/[bp-0xa] pair plus one word that seg21s site pushes is exactly that shape. Body stays empty, the DGROUP words at 0x54f2 and 0x5504 keep the row blocked. shape only: 952 instructions, 67 call(s)',
+            'shape only: main body remains a stub; native 36-byte frame view hosts the separately recovered nested Proc15_276F',
         ),
         (
             'procedure Proc15_3271;',

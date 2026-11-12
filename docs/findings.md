@@ -1118,3 +1118,27 @@ two-Word interface correctly and records the three-byte/four-frame-byte gap.
 Whole build and twelve focused tests pass, including private near scope.
 The bounded follow-up is to unify that coordinate-record declaration and
 remeasure the caller. Initial data and complete execution remain unverified.
+
+### SEG15 nested cell-clear helper
+
+`15:$276F` is nested in `$280B`: BP+4 is the lexical-parent frame word,
+BP+6/+8 are coordinate Words, and the return pops six bytes. It updates
+LongInt parent slot `-$1C`, clears five map planes in native order, and
+forwards coordinates to ANIM `$6975/$6C5A`. Both callee bodies were decoded:
+`$6975` compares the two Word arguments with slot coordinates; `$6C5A`
+ignores their values; both return four bytes.
+
+The enclosing native frame is 36 bytes. A bounded packed frame view puts
+Accum eight bytes into that frame, exactly at BP-$1C. Its other 32 bytes
+remain opaque. The source now uses a real nested procedure and compiler
+static link, with a binding-only row pointing at its single definition.
+The parent's main body is still empty. An assertion confirms metadata counts
+the helper as a candidate and the parent main as an empty stub; no root or
+extra parent call is introduced.
+
+The complete nested control emits 156 bytes/47 instructions, shape F1 1.00,
+10-byte raw prefix and zero raw matches. All 134 non-call/global-address
+bytes agree, including SS-relative parent accesses and near cleanup.
+Whole build and twelve focused tests pass, including private scope.
+The parent main and the first ANIM callee remain stubs; complete execution,
+initial data and raw layout remain unverified.
