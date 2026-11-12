@@ -1169,3 +1169,23 @@ subtests, two flag-refresh subtests, volume/activation and generated status).
 Lint passed. The unit-test failure stops the later Makefile check stages;
 managed-source refresh and docs checks are run separately. No new failure
 is attributed to these recovered procedures.
+
+## 2026-11-13: same-owner neighborhood conflict scan 21:1098
+
+Native 21:0x1098 (351 bytes, same reference hash/profile) scans a two-cell
+margin around the proposed footprint, stopping once it finds a bounded tile
+outside Set1358 with the same owner and rule tag 0/1. Coordinates belong to
+its grandparent frame; kind and actor belong to the next enclosing frame.
+Explicit SS views preserve this static-link chain, the signed arithmetic and
+native result/I/J/found slots in an eight-byte frame. The declaration now
+returns Boolean while retaining ret 2, completing the result contract used
+by recovered 11F7. Existing shape, map, owner and rule allocations are reused.
+`.scratch/1098-probe` measures 527 versus 351 bytes, 203/117 instructions,
+F1 0.575, no raw occurrence. `.scratch/check1098.py` checks all 96 normalized
+operations and control-flow destinations after seven exact SS-frame bridge
+patterns, two commutative bounds, commuting pure actor/grid reads and branch
+expansion. It also checks the native reused DI frame reference before the
+inner-loop initializer. This is a structural semantic check, not byte equality.
+Whole build succeeds and differs; all 56 focused/native checks pass. Next:
+recover the footprint predicate and restore lexical nesting with its callers.
+No linked or stored EXACT claim.

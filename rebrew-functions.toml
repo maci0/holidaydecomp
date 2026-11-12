@@ -10614,13 +10614,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00151098"]
 size = 351
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_1098"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_1098"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:00:19+00:00"
 
 ["MAIN.0x001511f7"]
 size = 114

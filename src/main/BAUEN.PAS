@@ -324,8 +324,63 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151098 }
-procedure Proc21_1098(A0: Word);
+function Proc21_1098(ParentFrame: Word): Boolean;
+type
+  TFrame21 = packed record
+    SavedBP, ReturnOffset, OuterFrame: Word;
+    Y, X: Integer;
+  end;
+  PFrame21 = ^TFrame21;
+  TActor21 = packed record
+    Pad0: array[0..7] of Byte;
+    Actor: Byte;
+  end;
+  PActor21 = ^TActor21;
+  PKind21 = ^Byte;
+  TShape21 = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Integer;
+    PadA: array[0..5] of Byte;
+  end;
+  TShapes21 = array[0..255] of TShape21;
+  PShapes21 = ^TShapes21;
+  TRule21 = packed record
+    Pad0: array[0..9] of Byte;
+    Tag: Integer;
+    PadC: array[0..7] of Byte;
+  end;
+  TRules21 = array[0..255] of TRule21;
+  PRules21 = ^TRules21;
+var
+  I, J: Integer;
+  Found: Boolean;
 begin
+  Proc21_1098 := False;
+  Found := False;
+  { shortcut: explicit static-frame views until the enclosing placement helpers regain lexical scope. }
+  I := PFrame21(Ptr(SSeg, PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame))^.X - 1 - 1;
+  while (PShapes21(Sel10Board)^[PKind21(Ptr(SSeg, PFrame21(Ptr(SSeg, PFrame21(Ptr(SSeg,
+      ParentFrame))^.OuterFrame))^.OuterFrame - 5))^].Width +
+    PFrame21(Ptr(SSeg, PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame))^.X - 1 + 2 >= I) and not Found do
+  begin
+    J := PFrame21(Ptr(SSeg, PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame))^.Y - 1 - 1;
+    while (PShapes21(Sel10Board)^[PKind21(Ptr(SSeg, PFrame21(Ptr(SSeg, PFrame21(Ptr(SSeg,
+      ParentFrame))^.OuterFrame))^.OuterFrame - 5))^].Height +
+      PFrame21(Ptr(SSeg, PFrame21(Ptr(SSeg, ParentFrame))^.OuterFrame))^.Y - 1 + 2 >= J) and not Found do
+    begin
+      if Proc6_1F93(I, J) and not (MapTileMid^[I, J] in Set1358) and
+        (G5514^[I, J] = PActor21(Ptr(SSeg, PFrame21(Ptr(SSeg, PFrame21(Ptr(SSeg,
+      ParentFrame))^.OuterFrame))^.OuterFrame))^.Actor) and
+        ((PRules21(G7372)^[MapTileMid^[I, J]].Tag = 0) or
+         (PRules21(G7372)^[MapTileMid^[I, J]].Tag = 1)) then
+      begin
+        Proc21_1098 := True;
+        Found := True;
+      end;
+      Inc(J);
+    end;
+    Inc(I);
+  end;
 end;
 {$F+}
 
