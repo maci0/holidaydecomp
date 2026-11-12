@@ -4595,9 +4595,12 @@ end;""",
             'shape only: 16 instructions, 1 call(s), pops 4 word(s)',
         ),
         (
-            'procedure Proc6_0C62(A0, A1, A2, A3: Word);',
+            'procedure Proc6_0C62(var F: File; var P: PByte6);',
             """procedure Proc6_0C62;
 begin
+  {$I-}
+  BlockRead(F, P^, $100);
+  {$I+}
 end;""",
             'shape only: 16 instructions, 1 call(s), pops 4 word(s)',
         ),

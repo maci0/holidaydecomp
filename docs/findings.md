@@ -109,7 +109,6 @@ no independently bound native body and must not acquire an invented identity.
 | `6:0413` | 82 | No strict NE callee identity for call at 6:042A (`0x446, 0xcb7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0465` | 92 | No strict NE callee identity for call at 6:049F (`0x4bb, 0x15e7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0B76` | 139 | No strict NE callee identity for call at 6:0B7F (`0xbaa, 0xc01`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `6:0C62` | 32 | No strict NE callee identity for call at 6:0C79 (`0xfa0, 0xcb7`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0C82` | 45 | No strict NE callee identity for call at 6:0C8A (`0xc9b, 0xad2`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D20` | 81 | No strict NE callee identity for call at 6:0D31 (`0xd4e, 0xb3d`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0D71` | 90 | No strict NE callee identity for call at 6:0D7E (`0xd9c, 0xb76`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -182,7 +181,7 @@ no independently bound native body and must not acquire an invented identity.
 | `18:2CE5` | 9498 | No strict NE callee identity for call at 18:355E (`0x3975, 0xef`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `18:5293` | 3851 | No strict NE callee identity for call at 18:52C9 (`0xffff, 0x109f`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 
-80 native-named empty definitions need further callee/layout investigation above. `14:0AD5` is already
+79 native-named empty definitions need further callee/layout investigation above. `14:0AD5` is already
 an empty native body (8-byte inventory extent), so adding behavior would invent work.
 It is retained unchanged without a new byte verdict. Empty `Far*` declarations
 are existing synthetic call placeholders: their generator notes identify the
@@ -266,4 +265,18 @@ native call operand bytes; no constants, fields, frame slots or cleanup bytes
 are excluded. Receipt: `.scratch/0c42-measure-io.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/0c42-build-io.txt`). Targeted byte_match and
 record_layout tests pass. Generator SHA-256: `266c0239722194df646f4c16c97b7d311d6fbb38d9c997023ce725f7c352875f`.
+This is a candidate body, not raw linked equality.
+
+## G05 recover fixed buffer read (2026-11-12)
+
+**Candidate:** GFX `6:0C62`, complete 32-byte / 16-instruction
+body. Callee 33:0CB7 selects DOS AH=$3F and shares the inspected file-transfer body with 33:0CBE, returning with retf $E. The var File and var buffer pointer preserve the two far-address parameters; the local I-minus switch preserves the native unchecked transfer path.
+`uv run --frozen python tools/byte_match.py --target 6:0x0c62
+--source .scratch/g05-0c62.pas --tag g05-0c62` measures 16/16
+instruction shapes, F1 1.00, 24/32 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks every byte except the
+native call operand bytes; no constants, fields, frame slots or cleanup bytes
+are excluded. Receipt: `.scratch/0c62-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/0c62-build.txt`). Targeted byte_match and
+record_layout tests pass. Generator SHA-256: `2107e138dfe40be45ac84b6165693ad7905643a60e7f188c25d401029055bf0b`.
 This is a candidate body, not raw linked equality.
