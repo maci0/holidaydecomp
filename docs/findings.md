@@ -2118,3 +2118,37 @@ and zero raw occurrences. Receipts: `.scratch/3-2FA2.asm`,
 `.scratch/2fa2-test.log`, `.scratch/2fa2-byte-match.log`.
 Raw linked equality, loader execution and runtime window behavior remain
 unverified.
+
+## Bound build-menu press and title dragging, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x0208`,
+601 bytes, runs the icon/list action chain for mbLeft, then independently
+tests title-drag region 2 for every button. It preserves action codes,
+the byte-1ea guard, list selection relative to hit-cell-8 Y, double-click
+close behavior and the existing caption helpers. The drag branch captures
+a TPoint in the existing four-byte P6046 owner, subtracts the global
+P6516 form origin, sets that form's ClientHeight to 16 and records the
+double-click bit at 1f9. Its absolute point view allocates no stack slots;
+the native zero frame and sixteen-byte event cleanup remain intact.
+
+The actual-body regression preserves all 455 non-binding bytes and
+checks all thirty-two destinations. Every game helper binds its measured
+body; all seven Refresh providers agree on all 19 bytes. Independent
+canonical declaration probes bind the global build/main forms and both
+point words inside the existing four-byte owner. Native and compiled
+cursor calls resolve to USER ordinal 17, and ClientHeight agrees on
+36/40 bytes outside its call.
+
+The called existing private M2C71 helper is also checked against all 46
+native bytes outside its three calls and one global displacement (32
+non-binding bytes), including its P6532 binding. This establishes the
+actual private callee used here without falsely rebinding the separately
+documented empty free-procedure metadata row. List refresh retains its
+separately recorded logical-limit ownership dependency.
+
+Full build and targeted regression pass (1.787s). Independent
+`byte_match.py` reports 211/211 agreeing shapes, shape F1 1.00 and zero
+raw occurrences. Receipts: `.scratch/3-0208.asm`,
+`.scratch/0208-build.log`, `.scratch/0208-test.log`,
+`.scratch/0208-byte-match.log`. Raw linked equality and runtime UI behavior
+remain unverified.

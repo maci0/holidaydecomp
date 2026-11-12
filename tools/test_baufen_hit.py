@@ -34,6 +34,10 @@ class BaufenHitTest(unittest.TestCase):
         volume = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure TBaumenue.BaumenuebildMouseMove", source.index("\nimplementation\n"))
         drag = source[start:source.index("\nend;", start) + 5]
+        click_methods = []
+        for name in ("BaumenuebildMouseDown", "M2C71"):
+            start = source.index("procedure TBaumenue." + name, source.index("\nimplementation\n"))
+            click_methods.append(source[start:source.index("\nend;", start) + 5])
         start = source.index("procedure TBaumenue.FormDestroy", source.index("\nimplementation\n"))
         destroy = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_1468", source.index("\nimplementation\n"))
@@ -73,9 +77,9 @@ class BaufenHitTest(unittest.TestCase):
         start = source.index("  TBaumenue = class(TForm)")
         form = source[start:source.index("\n  private", start)]
         state = next(line for line in source.splitlines() if line.strip().startswith("UnrecoveredState:"))
-        form += "\n  private\n" + state + "\n  public "
+        form += "\n  private\n" + state + "\n    procedure M2C71;\n  public "
         declarations = [next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure " + name + "("))
-                        for name in ("BaumenuebildMouseMove", "FormDestroy")]
+                        for name in ("BaumenuebildMouseMove", "FormDestroy", "BaumenuebildMouseDown")]
         form += "\n".join(declarations) + "\n  end;\n"
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
         start = graphics.index("function Proc6_1517(", graphics.index("\nimplementation\n"))
@@ -88,7 +92,7 @@ class BaufenHitTest(unittest.TestCase):
         work = ROOT / ".scratch/baufen-hit-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls,Classes;\n" + types + form + body.splitlines()[0]
+            "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls,Classes,Controls;\n" + types + form + body.splitlines()[0]
             + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\nprocedure Proc3_38C5;\nprocedure Proc3_3814;\n" + refresh.splitlines()[0]
             + "\n" + selection.splitlines()[0]
             + "\n" + release.splitlines()[0]
@@ -97,21 +101,21 @@ class BaufenHitTest(unittest.TestCase):
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
             + "\n" + text_draw.splitlines()[0]
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
-            + "\nprocedure Proc3_16C8(var A0);\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\n"
+            + "\nprocedure Proc3_16C8(var A0);\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\nprocedure InspectForms(var A,B,C,D);\n"
             + "var ProbeObj:TBuildHit3;ProbeForm:TBaumenue;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,THINTERG,MMSystem,SOUND;\n"
             + "procedure Proc3_16C8(var A0);begin end;\n"
             + "procedure InspectLayout(var A,B,C);begin end;\n"
             + "procedure InspectBitmapStorage(var A,B,C,D,E,F);begin end;\n"
-            + "procedure InspectBank(var A,B);begin end;\nprocedure InspectControl(var A,B,C,D,E,F,G);begin end;\n"
+            + "procedure InspectBank(var A,B);begin end;\nprocedure InspectControl(var A,B,C,D,E,F,G);begin end;\nprocedure InspectForms(var A,B,C,D);begin end;\n"
             + "\n".join(header + "begin end;" for header in helpers) + "\n"
             + "{$F-}\n" + near_decl + "begin end;\n{$F+}\n"
             + body + "\n" + reset + "\n" + state_reset + "\n" + refresh + "\n"
-            + "\n".join(music_bodies + text_forwards + cursors + file_bodies + mode_rect_bodies + [text_draw, selection, drag, release, destroy, volume, rectangle]) + "\nend.\n")
+            + "\n".join(music_bodies + text_forwards + cursors + file_bodies + mode_rect_bodies + click_methods + [text_draw, selection, drag, release, destroy, volume, rectangle]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("B6054", "B6055", "W6056", "Pad6058", "Pad7044", "P6456",
-                                     "P6042", "P6046", "W54FC", "W54FE", "P6330", "G7372", "Pad734E", "W5FBE", "B5FBE")]
+                                     "P6042", "P6046", "W54FC", "W54FE", "P6330", "G7372", "Pad734E", "W5FBE", "B5FBE", "P6516", "P6532")]
         start = map_source.index("  G6EE0:")
         end = map_source.index("\n", map_source.index("  G6F04:", start))
         declarations.append(map_source[start:end])
@@ -140,11 +144,11 @@ class BaufenHitTest(unittest.TestCase):
         (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + sound_decl
                                        + "\nimplementation\n" + sound_decl + "begin end;end.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE;uses BMATCHU,MAP;var P:Pointer;F:file;begin\n"
+        program.write_text("program PROBE;uses BMATCHU,MAP,Controls;var P:Pointer;F:file;begin\n"
                            "InspectLayout(MAP.G6EE8,MAP.Pad1751,MAP.G6F04);\n"
                            "InspectBitmapStorage(MAP.TileAnchorA,MAP.ShutdownObjects[0],\n"
                            "  MAP.ShutdownObjects[1],MAP.Pad54DC,MAP.Pad734E,MAP.Pad734E[4]);\n"
-                           "InspectBank(MAP.G7372,MAP.Pad6058);\nInspectControl(MAP.W5FBE,MAP.B5FBE,MAP.W6056,MAP.B6054,MAP.B6055,MAP.W54FC,MAP.W54FE);\n"
+                           "InspectBank(MAP.G7372,MAP.Pad6058);\nInspectForms(MAP.P6516,MAP.P6532,MAP.P6046,MAP.P6042);\nInspectControl(MAP.W5FBE,MAP.B5FBE,MAP.W6056,MAP.B6054,MAP.B6055,MAP.W54FC,MAP.W54FE);\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
                            "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
                            "GetMem(P,SizeOf(TBuildStrings3));\nProbeObj.F1F1:=P;\nProc3_1D23(ProbeObj);\n"
@@ -158,7 +162,7 @@ class BaufenHitTest(unittest.TestCase):
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
-                           "Proc3_3DD6(F);\nProc3_3E46(F);\nProc3_3350(F,ProbeObj);\nProc3_34A0(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\n"
+                           "Proc3_3DD6(F);\nProc3_3E46(F);\nProc3_3350(F,ProbeObj);\nProc3_34A0(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\nProbeForm.BaumenuebildMouseDown(nil,mbLeft,[],0,0);\n"
                            "Proc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nProc3_35F0(50);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
@@ -175,6 +179,7 @@ class BaufenHitTest(unittest.TestCase):
             if all(a == b for i, (a, b) in enumerate(zip(actual, native)) if i not in excluded):
                 matches.append(function)
         self.assertEqual(len(matches), 1)
+        hit_entry = matches[0].offset
         targets = decompile.internal_call_address_targets(image)
         endpoint_sites = [site for (seg, site), target in targets.items() if seg == 0 and site < matches[0].offset
                           and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca0c00")]
@@ -648,6 +653,7 @@ class BaufenHitTest(unittest.TestCase):
         self.assertEqual(control_addresses[2] - control_addresses[3], 2)
         self.assertEqual(control_addresses[6] - control_addresses[5], 2)
         static_entry = None
+        mode_entries = {}
         mode_entry = None
         text_row_entry = None
         local_entry = None
@@ -668,6 +674,7 @@ class BaufenHitTest(unittest.TestCase):
                     if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in masked):
                         matches.append(function)
                 self.assertEqual(len(matches), 1)
+                mode_entries[offset] = matches[0].offset
                 if offset == 0x11CE:
                     mode_entry = matches[0].offset
                     self.assertEqual([native_targets[(3, offset + call.address)] for call in calls[:6]], list(expected))
@@ -809,3 +816,98 @@ class BaufenHitTest(unittest.TestCase):
                 else:
                     self.assertEqual(native_targets[(3, offset + calls[0].address)], (3, 0x11CE))
                     self.assertEqual(targets[(0, matches[0].offset + calls[0].address)], (0, mode_entry))
+
+        form_probe_sites = [site for (seg, site), target in targets.items() if seg == 0
+                            and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1000")]
+        self.assertEqual(len(form_probe_sites), 1)
+        site = form_probe_sites[0]
+        caller = next(f for f in functions if f.offset <= site < f.offset + f.size)
+        instructions = list(decompile.engine().disasm(segment.data[caller.offset:site], caller.offset))
+        form_addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-4:]
+        self.assertEqual(len(form_addresses), 4)
+        self.assertEqual(form_addresses[2] - form_addresses[3], 4)
+
+        native_close = original.segments[3].data[0x2C71:0x2C9F]
+        close_calls = [i for i in decompile.engine().disasm(native_close, 0) if i.mnemonic == "lcall"]
+        close_globals = [i for i in decompile.engine().disasm(native_close, 0) if i.disp == 0x6532]
+        masked = {j for i in close_calls for j in range(i.address + 1, i.address + 5)}
+        masked |= {j for i in close_globals for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        self.assertEqual(len(masked), 14)
+        close_matches = []
+        for function in functions:
+            if function.size != 46:
+                continue
+            actual = segment.data[function.offset:function.offset + 46]
+            if all(a == b for j, (a, b) in enumerate(zip(actual, native_close)) if j not in masked):
+                close_matches.append(function)
+        self.assertEqual(len(close_matches), 1)
+        self.assertEqual([native_targets[(3, 0x2C71 + call.address)] for call in close_calls],
+                         [(20, 0x30B6), (29, 0x17E1), (29, 0x201C)])
+        self.assertEqual(len(close_globals), 1)
+        site = close_matches[0].offset + close_globals[0].address + close_globals[0].disp_offset
+        self.assertEqual(int.from_bytes(segment.data[site:site + 2], "little"), form_addresses[1])
+
+        native_click = original.segments[3].data[0x208:0x461]
+        click_calls = [i for i in decompile.engine().disasm(native_click, 0) if i.mnemonic == "lcall"]
+        click_globals = [i for i in decompile.engine().disasm(native_click, 0) if i.disp in (0x6046, 0x6048, 0x6516)]
+        click_addresses = [i for i in decompile.engine().disasm(native_click, 0) if i.mnemonic == "mov" and i.op_str == "di, 0x6046"]
+        masked = {j for i in click_calls for j in range(i.address + 1, i.address + 5)}
+        masked |= {j for i in click_globals for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        masked |= {j for i in click_addresses for j in range(i.address + 1, i.address + 3)}
+        self.assertEqual(len(click_calls), 32)
+        self.assertEqual(len(click_globals), 8)
+        self.assertEqual(len(click_addresses), 1)
+        self.assertEqual(len(masked), 146)
+        click_matches = []
+        for function in functions:
+            if function.size != 601:
+                continue
+            actual = segment.data[function.offset:function.offset + 601]
+            if all(a == b for j, (a, b) in enumerate(zip(actual, native_click)) if j not in masked):
+                click_matches.append(function)
+        self.assertEqual(len(click_matches), 1)
+        click_entry = click_matches[0].offset
+        expected_click = []
+        for helper in (0x1D7D, 0x1E6D, 0x2171, 0x2278, 0x237F, 0x1F61, 0x2069):
+            expected_click.extend(((3, 0x15F), (3, helper), (29, 0x22C6), (20, 0x30B6)))
+            if helper == 0x237F:
+                expected_click.append((3, 0x2C71))
+        expected_click.extend(((3, 0x15F), None, (30, 0x2E58)))
+        for call, target in zip(click_calls, expected_click, strict=True):
+            if target:
+                self.assertEqual(native_targets[(3, 0x208 + call.address)], target)
+                actual_target = targets[(0, click_entry + call.address)]
+                if target[0] == 3:
+                    wanted = {0x15F: hit_entry, 0x237F: selection_matches[0].offset, 0x2C71: close_matches[0].offset}
+                    wanted.update(mode_entries)
+                    self.assertEqual(actual_target, (0, wanted[target[1]]))
+                elif target == (29, 0x22C6):
+                    self.assertEqual(image.segments[actual_target[0]].data[actual_target[1]:actual_target[1] + 19],
+                                     original.segments[29].data[0x22C6:0x22C6 + 19])
+        for instruction in click_globals:
+            site = click_entry + instruction.address + instruction.disp_offset
+            wanted = form_addresses[0] if instruction.disp == 0x6516 else form_addresses[2] + instruction.disp - 0x6046
+            self.assertEqual(int.from_bytes(segment.data[site:site + 2], "little"), wanted)
+        site = click_entry + click_addresses[0].address + 1
+        self.assertEqual(int.from_bytes(segment.data[site:site + 2], "little"), form_addresses[2])
+        client = targets[(0, click_entry + click_calls[-1].address)]
+        native_client = original.segments[30].data[0x2E58:0x2E80]
+        actual_client = image.segments[client[0]].data[client[1]:client[1] + 40]
+        masked = {j for i in decompile.engine().disasm(native_client, 0) if i.mnemonic == "lcall"
+                  for j in range(i.address + 1, i.address + 5)}
+        self.assertEqual(len(masked), 4)
+        self.assertTrue(all(a == b for j, (a, b) in enumerate(zip(actual_client, native_client)) if j not in masked))
+        for candidate, source_segment, base in ((image, 0, click_entry), (original, 3, 0x208)):
+            ne_offset, header = ne_loader.read_ne_header(candidate.data)
+            modules = ne_loader.parse_imports(candidate.data, ne_offset, header)
+            imports = []
+            for seg, address_type, relocation_type, site, module, ordinal in decompile.relocation_records(candidate):
+                if seg != source_segment or (address_type, relocation_type) != (3, 1):
+                    continue
+                seen = set()
+                while site != 0xFFFF and site not in seen:
+                    seen.add(site)
+                    if site == base + click_calls[-2].address + 1:
+                        imports.append((modules[module - 1].module, ordinal))
+                    site = int.from_bytes(candidate.segments[seg].data[site:site + 2], "little")
+            self.assertEqual(imports, [("USER", 17)])

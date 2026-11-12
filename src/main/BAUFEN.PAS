@@ -799,7 +799,72 @@ end;
 
 { ADDRESS: MAIN 0x00030208 }
 procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type PPtr3 = ^Pointer;
+var Base: TPoint absolute MAP.P6046;
 begin
+  if Button = mbLeft then
+  begin
+    if Proc3_015F(X, Y, 1, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 1;
+      Proc3_1D7D(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if (UnrecoveredState[$6A] <> 0) and Proc3_015F(X, Y, 10, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 10;
+      Proc3_1E6D(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 5;
+      Proc3_2171(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 7;
+      Proc3_2278(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 8, PBuildHit3(Self)^) then
+    begin
+      Proc3_237F(Y - PHitTable3(PPtr3(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].W2,
+        PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+      if ssDouble in Shift then
+        TBaumenue(MAP.P6516).M2C71;
+    end
+    else if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 31;
+      Proc3_1F61(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 29;
+      Proc3_2069(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end;
+  end;
+  if Proc3_015F(X, Y, 2, PBuildHit3(Self)^) then
+  begin
+    UnrecoveredState[$6B] := 2;
+    WinProcs.GetCursorPos(Base);
+    Base.X := Base.X - TBaumenue(MAP.P6516).Left;
+    Base.Y := Base.Y - TBaumenue(MAP.P6516).Top;
+    TBaumenue(MAP.P6516).ClientHeight := 16;
+    UnrecoveredState[$79] := Byte(ssDouble in Shift);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00030461 }
