@@ -225,3 +225,7 @@ Recovered 5:2b24, 5:2c18, 5:2c62, 5:3079, one procedure per build-verified commi
 ## 2026-11-12 - auction continuation 394c
 
 Recovered 5:34a2, 5:2d67, 5:2f4e, 5:394c, one procedure per build-verified commit. Native storage, stack cleanup and actual called interfaces are retained. Detailed-MAP bounded comparisons and exclusions are documented in [findings](findings.md).
+
+## 2026-11-12 - final auction group 4
+
+Recovered 5:3d93, 5:3cb1, 5:3a68, 5:3b7c, one native procedure per build-verified commit. Current external Word ABIs remain unchanged; explicit local views preserve real argument values. Complete code extents, six bounded compiler gaps and timer fixtures are recorded in [findings](findings.md).

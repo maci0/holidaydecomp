@@ -1701,3 +1701,26 @@ existing typed-callee proposals are not used as proof for this raw-Word build.
 Whole regeneration/build/NE comparison, fifteen patch-generator tests and
 docs checks pass. Gameplay, raw-link equality and managed byte verdicts are
 not claimed. Reference SHA-256 remains unchanged.
+
+### Sabotage removal action, 5:3b7c
+
+**Candidate, measured:** native code 276 bytes /
+109 instructions; isolated candidate
+288 bytes / 112 instructions.
+**Not a byte match.** A four-byte local Delta holds the signed negated cost for the current three-Word payment ABI. The frame grows from10 to14 bytes; argument widening and word loads add12 code bytes /three instructions. Native point/cost values, payment order and return cleanup are preserved.
+
+Native inventory extent is276 bytes; code extent
+is distinguished from trailing literals/tables. Return instructions agree:
+`ret 2`. The same-invocation Detailed MAP binds source lines878..896 at 0:1E92..0:1FB2. Complete instruction differences, mask sites and named DS backing checks are frozen in `.scratch/auction-last/evidence.json`.
+Probe SHA-256: `c202d46238f584fdfd56010d02a84709d0642b590e871d27b248ba9dab1251b8`.
+
+The raw-Word probe compiles against the actual locked external PAS snapshot,
+whose hashes are unchanged. Only AUKTION declarations/bodies are changed.
+The two Word-pair types are zero-storage aliases; high/low word ordering
+follows the native little-endian LongInt call ABI. No guessed callee,
+new allocation, external signature edit or helper provider is introduced.
+The five exact code members and six bounded codegen gaps are kept distinct;
+existing typed-callee proposals are not used as proof for this raw-Word build.
+Whole regeneration/build/NE comparison, fifteen patch-generator tests and
+docs checks pass. Gameplay, raw-link equality and managed byte verdicts are
+not claimed. Reference SHA-256 remains unchanged.

@@ -650,8 +650,31 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053b7c }
-procedure Proc5_3B7C;
+procedure Proc5_3B7C(Actor:Byte);
+var Cost:LongInt;
+CostWords:array[0..1] of Word absolute Cost;
+Flag:Word;
+Delta:LongInt;
+DeltaWords:TWordPair5 absolute Delta;
+P:TPoint;
 begin
+BAUFEN.Proc3_3DAD(P);
+case Byte(DATAVAL.Pred7c) of
+ 0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);
+ 1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);
+ 2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);
+ 3: Flag := MAP.Proc22_069F(P.X,P.Y - 1,Actor,Cost);
+end;
+MAP.Slots^[0].Pad[19] := 0;
+if Flag = 0 then begin
+ Delta := -Cost;
+SEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);
+ GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);
+ GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+ ANIM.Proc17_0153(P.Y,P.X,CostWords[1],CostWords[0]);
+ SOUND.Proc20_30B6(31);
+end else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)
+else GFX.Proc6_232D(Flag);
 end;
 {$F+}
 
