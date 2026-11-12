@@ -1758,9 +1758,21 @@ end;""",
             'shape only: 19 instructions, 2 call(s), pops 6 word(s)',
         ),
         (
-            'procedure Proc2_14F7(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc2_14F7;
+            'function Proc2_14F7(A0, A1, A2, A3: Word; var A4): Boolean;',
+            """function Proc2_14F7;
+type TNativeBool2=function(A0,A1,A2,A3:Word;var A4):Boolean;
+ TBoolView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TNativeBool2);end;
+{ shortcut: use the reviewed return ABI until SEG24.Proc24_0998 is typed. }
+var NativeCall:TBoolView2;
 begin
+ NativeCall.Address:=@SEG24.Proc24_0998;
+ if NativeCall.Invoke(A0,A1,A2,A3,A4)then
+ begin
+  SOUND.Proc20_30B6(10);
+  Proc2_14F7:=True;
+ end
+ else Proc2_14F7:=False;
 end;""",
             'shape only: 19 instructions, 2 call(s), pops 6 word(s)',
         ),

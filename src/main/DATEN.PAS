@@ -39,7 +39,7 @@ procedure Proc2_122F(A0, A1: Word);
 procedure Proc2_129E;
 procedure Proc2_1432(A0: Pointer; var A1);
 function Proc2_14C1(A0, A1, A2, A3: Word; var A4): Boolean;
-procedure Proc2_14F7(A0, A1, A2, A3, A4, A5: Word);
+function Proc2_14F7(A0, A1, A2, A3: Word; var A4): Boolean;
 procedure Proc2_152D(A0: Pointer; var A1);
 procedure Proc2_1572(A0: Pointer; var A1);
 procedure Proc2_15D2(A0, A1: Word);
@@ -405,8 +405,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000214f7 }
-procedure Proc2_14F7;
+function Proc2_14F7;
+type TNativeBool2=function(A0,A1,A2,A3:Word;var A4):Boolean;
+ TBoolView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TNativeBool2);end;
+{ shortcut: use the reviewed return ABI until SEG24.Proc24_0998 is typed. }
+var NativeCall:TBoolView2;
 begin
+ NativeCall.Address:=@SEG24.Proc24_0998;
+ if NativeCall.Invoke(A0,A1,A2,A3,A4)then
+ begin
+  SOUND.Proc20_30B6(10);
+  Proc2_14F7:=True;
+ end
+ else Proc2_14F7:=False;
 end;
 
 { ADDRESS: MAIN 0x0002152d }
