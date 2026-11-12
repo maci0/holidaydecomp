@@ -33,19 +33,26 @@ type
     Pad: array[0..1] of Byte;
   end;
   PThing16 = ^TThing16;
+  TScrollState16=packed record
+    Pad0:array[0..$23]of Byte;
+    Value24:LongInt;
+    Pad28:array[0..3]of Byte;
+    Value2C:LongInt;
+    Pad30:array[0..13]of Byte;
+  end;
   TOuter16 = packed record
     Pad0:array[0..$21]of Byte;
     Width,Height:Integer;
     Pad26:array[0..$155]of Byte;
     F17C: PThing16;
-    Pad180: array[0..59] of Byte;
+    Bitmaps:array[0..14]of Graphics.TBitmap;
     Items: array[0..4] of TItem16;
     B72A: Byte;
     Pad72B: array[0..7] of Byte;
     W733: Word;
     B735: Byte;
     Bitmap736:Graphics.TBitmap;
-    Obj73A: Byte;
+    Obj73A:TScrollState16;
   end;
   POuter16 = ^TOuter16;
 
@@ -57,12 +64,12 @@ procedure Proc16_0235(A0, A1: Word);
 procedure Proc16_02BC(A0, A1: Word);
 procedure Proc16_02D9(A0: Word);
 procedure Proc16_0BE9(A0, A1: Word);
-procedure Proc16_0E8B(A0, A1: Word);
+procedure Proc16_0E8B(A0:Pointer);
 procedure Far56CE(A0: Pointer);
 procedure Proc16_0E92(A0: Pointer);
 procedure Proc16_0EA8(var A0:TOuter16);
 procedure Proc16_1141(A0:Pointer);
-procedure Proc16_145F(A0:Pointer);
+procedure Proc16_145F(var A0:TOuter16);
 procedure Proc16_1B24(A0: Pointer);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Far22C6(var A0);
@@ -330,9 +337,8 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00100e8b }
-procedure Proc16_0E8B(A0, A1: Word);
+procedure Proc16_0E8B(A0:Pointer);
 begin
-  { Native no-op; retain the four-byte argument cleanup. }
 end;
 
 procedure Far56CE(A0: Pointer);
@@ -365,7 +371,7 @@ var
   Mode:Word absolute G6FB8;
   Menu:Pointer absolute G6FB4;
 begin
-  Proc16_145F(@A0);
+  Proc16_145F(A0);
   TForm(@A0).Top:=(Integer(W54FE)-A0.Height) div 2;
   TForm(@A0).Left:=(Integer(W54FC)-A0.Width) div 2;
   TImage(A0.F17C).Canvas.Draw(0,0,A0.Bitmap736);
@@ -434,8 +440,131 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x0010145f }
-procedure Proc16_145F(A0:Pointer);
+procedure Proc16_145F(var A0:TOuter16);
+type
+  TTexts16=array[0..10]of String[255];
+  PTexts16=^TTexts16;
+  TMethodRow16=packed record
+    Size,NegativeSize,Reserved4,Reserved6:Word;
+    Methods:array[0..6]of Pointer;
+  end;
+  TScrollRow16=packed record
+    Size,NegativeSize,Reserved4,Reserved6:Word;
+    Methods:array[0..7]of Pointer;
+  end;
+  TScrollInit16=procedure(B0,B1,B2,B3,B4,B5:Pointer;
+    Left,Top,Height,Width:Integer;Vmt:Word;Self:Pointer);
+  TButtonInit16=procedure(B0,B1:Pointer;Title:String;Font:Word;
+    Left,Top,Height,Width:Integer;Vmt:Word;Self:Pointer);
+  TScrollBridge16=packed record
+    case Boolean of
+      False:(Address:Pointer);
+      True:(Invoke:TScrollInit16);
+  end;
+  TButtonBridge16=packed record
+    case Boolean of
+      False:(Address:Pointer);
+      True:(Invoke:TButtonInit16);
+  end;
+const
+  ScrollInit:TScrollBridge16=(Address:@SEG24.Proc24_09EB);
+  ButtonInit:TButtonBridge16=(Address:@SEG24.Proc24_083B);
+  ScrollMethods:TScrollRow16=(Size:SizeOf(TScrollState16);NegativeSize:$10000-SizeOf(TScrollState16);
+    Reserved4:0;Reserved6:0;
+    Methods:(@Proc16_0BE9,@SEG24.Proc24_00BA,@SEG24.Proc24_00E4,
+      @SEG24.Proc24_0AEC,@SEG24.Proc24_011D,@DATEN.Proc2_17F0,
+      @DATEN.Proc2_1808,@DATEN.Proc2_1820));
+  ButtonMethods0:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
+    Reserved4:0;Reserved6:0;
+    Methods:(@Proc16_014C,@SEG24.Proc24_00BA,@SEG24.Proc24_00E4,
+      @DATEN.Proc2_1432,@SEG24.Proc24_011D,@DATEN.Proc2_14C1,
+      @DATEN.Proc2_14F7));
+  ButtonMethods1:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
+    Reserved4:0;Reserved6:0;
+    Methods:(@Proc16_017F,@SEG24.Proc24_00BA,@SEG24.Proc24_00E4,
+      @DATEN.Proc2_1432,@SEG24.Proc24_011D,@DATEN.Proc2_14C1,
+      @DATEN.Proc2_14F7));
+  ButtonMethods2:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
+    Reserved4:0;Reserved6:0;
+    Methods:(@Proc16_01B2,@SEG24.Proc24_00BA,@SEG24.Proc24_00E4,
+      @DATEN.Proc2_1432,@SEG24.Proc24_011D,@DATEN.Proc2_14C1,
+      @DATEN.Proc2_14F7));
+  ButtonMethods3:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
+    Reserved4:0;Reserved6:0;
+    Methods:(@Proc16_0235,@SEG24.Proc24_00BA,@SEG24.Proc24_00E4,
+      @DATEN.Proc2_1432,@SEG24.Proc24_011D,@DATEN.Proc2_14C1,
+      @DATEN.Proc2_14F7));
+  ButtonMethods4:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
+    Reserved4:0;Reserved6:0;
+    Methods:(@Proc16_02BC,@SEG24.Proc24_00BA,@SEG24.Proc24_00E4,
+      @DATEN.Proc2_1432,@SEG24.Proc24_011D,@DATEN.Proc2_14C1,
+      @DATEN.Proc2_14F7));
+var
+  Texts:PTexts16 absolute Pad1826;
+  Entries:Pointer absolute G6FC0;
+  Mode:Integer absolute G6FB8;
+  Selection:Integer absolute G6FBE;
 begin
+  Mode:=0;
+  Selection:=0;
+  GetMem(Texts,$B00);
+  GetMem(Entries,$7D4);
+  Proc16_1141(@A0);
+  A0.Bitmaps[0]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[1]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[2]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[3]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[4]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[5]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[6]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[7]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[8]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[9]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[10]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[11]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[12]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[13]:=Graphics.TBitmap.Create;
+  A0.Bitmaps[14]:=Graphics.TBitmap.Create;
+  A0.Bitmap736:=Graphics.TBitmap.Create;
+  A0.Bitmap736.LoadFromFile(PString(@G4F98)^+'menu.bmp');
+  A0.Bitmaps[0].LoadFromFile(PString(@G4F98)^+'menuscu.bmp');
+  A0.Bitmaps[1].LoadFromFile(PString(@G4F98)^+'menuscup.bmp');
+  A0.Bitmaps[2].LoadFromFile(PString(@G4F98)^+'menuscd.bmp');
+  A0.Bitmaps[3].LoadFromFile(PString(@G4F98)^+'menuscdp.bmp');
+  A0.Bitmaps[4].LoadFromFile(PString(@G4F98)^+'ibblnk.bmp');
+  A0.Bitmaps[5].LoadFromFile(PString(@G4F98)^+'ibblnkpr.bmp');
+  A0.Bitmaps[6].LoadFromFile(PString(@G4F98)^+'ibbrts.bmp');
+  A0.Bitmaps[7].LoadFromFile(PString(@G4F98)^+'ibbrtspr.bmp');
+  A0.Bitmaps[8].LoadFromFile(PString(@G4F98)^+'menuscli.bmp');
+  A0.Bitmaps[9].LoadFromFile(PString(@G4F98)^+'menuscrl.bmp');
+  A0.Bitmaps[10].LoadFromFile(PString(@G4F98)^+'menubu.bmp');
+  A0.Bitmaps[11].LoadFromFile(PString(@G4F98)^+'menubupr.bmp');
+  A0.Bitmaps[12].LoadFromFile(PString(@G4F98)^+'menuexit.bmp');
+  A0.Bitmaps[13].LoadFromFile(PString(@G4F98)^+'menuexpr.bmp');
+  A0.Bitmaps[14].LoadFromFile(PString(@G4F98)^+'menuaus.bmp');
+  ScrollInit.Invoke(@A0.Bitmaps[0],@A0.Bitmaps[2],@A0.Bitmaps[1],@A0.Bitmaps[3],
+    @A0.Bitmaps[8],@A0.Bitmaps[9],299,49,16,197,Ofs(ScrollMethods),@A0.Obj73A);
+  A0.Obj73A.Value24:=0;
+  A0.Obj73A.Value2C:=0;
+  ButtonInit.Invoke(@A0.Bitmaps[10],@A0.Bitmaps[11],Texts^[9],9,8,261,80,20,
+    Ofs(ButtonMethods0),@A0.Items[0]);
+  ButtonInit.Invoke(@A0.Bitmaps[10],@A0.Bitmaps[11],Texts^[10],9,96,261,80,20,
+    Ofs(ButtonMethods1),@A0.Items[1]);
+  ButtonInit.Invoke(@A0.Bitmaps[4],@A0.Bitmaps[5],'',9,182,265,16,16,
+    Ofs(ButtonMethods2),@A0.Items[2]);
+  ButtonInit.Invoke(@A0.Bitmaps[6],@A0.Bitmaps[7],'',9,267,265,16,16,
+    Ofs(ButtonMethods3),@A0.Items[3]);
+  ButtonInit.Invoke(@ShutdownObjects[0],@ShutdownObjects[1],'',9,0,0,16,16,
+    Ofs(ButtonMethods4),@A0.Items[4]);
+  Proc16_0E8B(@A0);
+  TForm(@A0).Height:=320;
+  TForm(@A0).Width:=320;
+  TControl(A0.F17C).Height:=320;
+  TControl(A0.F17C).Width:=320;
+  TControl(A0.F17C).Top:=0;
+  TControl(A0.F17C).Left:=0;
+  TForm(@A0).Top:=(Integer(W54FE)-A0.Height) div 2;
+  TForm(@A0).Left:=(Integer(W54FC)-A0.Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x00101b24 }

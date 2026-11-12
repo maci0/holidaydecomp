@@ -220,3 +220,7 @@ Recovered MENU2831 (423 bytes), DARSTELL245B (498 bytes) and ABRECHNE5212 (245 b
 ## 2026-11-13 - recover menu text and calibration persistence
 
 Recovered MENU1141 (602 bytes, frame768) with eleven intermediate ShortString reads and the literal umenu.txt prefix checked. Recovered DARSTELL2EAA/313A (656 bytes each), checking all thirty transfers, every global address and the actual DOS40 write versus DOS3F read provider entries. Fresh probes, return conventions and whole builds pass. The shared logical-coordinate blocker for0074 is recorded with its resolved drawing contracts. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover menu presentation and initialization tables
+
+Recovered MENU0EA8 as733 versus native655, preserving frame256 and explicitly checking its78-byte DS-view gap; a far var receiver removed27 more reload bytes. Recovered145F as1727 versus native1733, with sixteen bitmap resources, six symbolic VMT rows,43 real method targets and constructor cleanups verified in both contexts. Static constructor views add eight support-data bytes while shortening six calls; no native selectors are copied. Updated the no-op receiver and retained its literal7-byte body. Four published event checks, sixteen form checks,23 snapshots and whole builds pass. No raw linked equality or new byte/data verdict is claimed.

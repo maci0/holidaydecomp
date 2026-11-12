@@ -1779,3 +1779,53 @@ All four published mouse/keyboard checks and sixteen form checks pass
 with this shared view. Three probe fixtures now import Graphics for the
 named bitmap field; their fresh complete-body checks pass after that
 fixture dependency update. The actual MENU unit already imports Graphics.
+
+## 2026-11-13: menu initialization and source VMTs at 16:145F
+
+Recovered the1,733-byte initializer as a1,727-byte candidate with the
+native256-byte String frame. Allocate2,816 text bytes and2,004 entry
+bytes, load all sixteen bitmap resources in order, initialize the inline
+scrollbar and five buttons, reset both native LongInt fields, size form
+and image to320 and retain the repeated signed centering. The196-byte
+filename/empty-string prefix and all references are checked literally.
+The outer view now describes fifteen bitmap pointers and the complete
+62-byte scrollbar while retaining the native778h extent. Existing text,
+entry, path and shared-bitmap owners are reused as views.
+
+Six symbolic typed constants reconstruct the native old-object VMT span:
+one40-byte scrollbar row and five36-byte button rows,220 bytes total.
+Size/negative-size fields derive from the62/278-byte views; the two zero
+metadata words remain explicitly reserved. Every method pointer names its
+actual existing exported provider. The source stores no native selectors
+or copied table blob. MENU is the declaration owner of these six rows.
+The eight extra constructor-pointer bytes are compiler-support literals,
+not additional native game globals or measured data coverage.
+
+Own-body evidence resolves SEG24:09EB (257 bytes, retf38) and083B (144,
+retf28), including the value-String and hidden VMT-word arguments. The
+source uses typed constant call views for their legacy declarations.
+Six four-byte indirect calls replace five-byte direct calls, accounting
+for the six-byte code reduction. Six equivalent VMT argument pairs use
+DI instead of AX; System33:0468's inspected nonnull-self path reads the
+VMT from BP+A and overwrites AX, so no incoming AX contract is lost.
+The0E8B no-op header now accepts its evidenced pointer; its literal7-byte
+body remains unchanged. The presentation caller uses the matching var
+receiver contract, preserving its existing733-byte result.
+
+Fresh complete-body checks cover both compiler contexts, every native
+global operand (ten displacements plus eighteen address immediates), all
+43 game VMT targets, both constructor bridge bindings and every physical
+callee cleanup. Frozen table contracts are tied to the reference SHA-256
+and the expanded-logical receipt, rather than the broken encoded loader
+view. All sixteen Bitmap constructor calls bind the actual code VMT's
+constructor; the code-segment metadata identifies TBitmap and22-byte
+instances. Each selector relocation is checked independently before its
+chain operand is rebased. Full caller bytes are checked after only the
+explicit call/register/address transformations above and normal operand
+exclusions. CLI measures647/665 agreeing shapes, F1 .97.
+
+Four targeted checks and all four published event checks pass, along with
+sixteen form checks,23 snapshots and metadata1304. Whole build succeeds;
+this initializer is still unlinked in the current main image, and no root
+was invented to retain it. No raw linked equality or managed byte/data
+verdict is claimed.
