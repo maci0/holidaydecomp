@@ -112,9 +112,9 @@ var
 implementation
 
 uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, SCHLUSS, GELD,
-  SEG15, ANIM, BAUEN, UEBERMAP, MAP, DataVal;
+  SEG15, ANIM, BAUEN, UEBERMAP, MAP, DataVal, WinProcs;
 
-{ Native imports are WAVEMIX#4 and #8; the function names are descriptive. }
+{ Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
   external 'WAVEMIX' index 4;
 function WaveMixPlay(var P: TPlay20): Word; far;
@@ -125,6 +125,14 @@ function WaveMixClose(Session: Word): Word; far;
   external 'WAVEMIX' index 11;
 function WaveMix8(A, B, C, D: Word): Word; far;
   external 'WAVEMIX' index 8;
+function WaveMix14(Info: Pointer): Word; far;
+  external 'WAVEMIX' index 14;
+function WaveMix15(Config: Pointer): Word; far;
+  external 'WAVEMIX' index 15;
+function WaveMix5(Session: Word; Name: PChar; A, B, C: Word): LongInt; far;
+  external 'WAVEMIX' index 5;
+function WaveMix6(A, B, C, D: Word): Word; far;
+  external 'WAVEMIX' index 6;
 
 function Equal20(A, B: TFar4_20): Boolean;
 begin
@@ -721,7 +729,60 @@ end;
 
 { ADDRESS: MAIN 0x00142f5e }
 procedure Proc20_2F5E;
+type
+  TInfo20 = packed record
+    Size: Word;
+    Data: array[0..17] of Byte;
+  end;
+  TConfig20 = packed record
+    Size: Word;
+    L2: LongInt;
+    W6, W8: Word;
+  end;
+  TLoaded20 = array[1..42] of Boolean;
+var
+  Info: TInfo20;
+  Config: TConfig20;
+  Error, I: Word;
+  { Native unused frame region; original declaration is unresolved. }
+  Reserved: array[0..513] of Byte;
+  Result: Word;
+  FileName: array[0..101] of Char;
+  Wave: TWaveState20 absolute MAP.TileAnchorB;
+  Loaded: TLoaded20 absolute Pad3E24;
 begin
+  if DataVal.Pair0060[2] <> 0 then
+  begin
+    Result := waveOutGetVolume(0, @Wave.StereoVolume);
+    MAP.P6334 := (Wave.StereoVolume and $FFFF) div $28F;
+    MAP.L6338 := MAP.P6334;
+    PLong20(@MAP.Pad633C[4])^ := MAP.P6334;
+    PLong20(@MAP.P6330)^ := MAP.P6334;
+    FillChar(Wave.Waves[1], 168, 0);
+    Wave.MixSession := 0;
+    Info.Size := 20;
+    if WaveMix14(@Info) <> 0 then
+      MessageBeep($FFFF);
+    Config.Size := 10;
+    Config.L2 := 1;
+    Config.W6 := 1;
+    Wave.MixSession := WaveMix15(@Config);
+    for I := 1 to 42 do
+    begin
+      StrPCopy(@FileName[0], Proc20_2824(Byte(I)));
+      Wave.Waves[I] := WaveMix5(Wave.MixSession, @FileName[0], 0, 0, 1);
+      Loaded[I] := Wave.Waves[I] <> 0;
+      PFlags20(@MAP.SwapP22A)^[I] := 0;
+    end;
+    Error := WaveMix6(Wave.MixSession, 0, 0, 1);
+    if Error <> 0 then
+    begin
+      MessageBeep($FFFF);
+      MessageBeep($FFFF);
+    end;
+    Wave.Active := False;
+    Proc20_254F;
+  end;
 end;
 
 { ADDRESS: MAIN 0x001430b6 }

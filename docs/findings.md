@@ -1755,3 +1755,41 @@ roots/delta, all forty-two rebased CS targets and the repeated three-provider
 pattern of 127 runtime calls. Whole build succeeds and differs; all 58 focused
 checks pass. This is an isolated body measurement, not a linked or stored
 EXACT verdict.
+
+## 2026-11-13: sound mixer initialization 20:2F5E
+
+Native 20:0x2F5E (344 bytes, same reference hash/profile) gates on sound flag
+0062, queries hardware volume via MMSYSTEM#415, converts its low word to a
+percentage by signed LongInt division by 655, saves the four numeric volume
+cells, clears wave slots 1..42, queries WAVEMIX#14, opens a session through #15,
+loads the forty-two filenames through #5, opens channels through #6 and invokes
+recovered activation 254F. USER#104 warning calls, including the two consecutive
+warnings on the final error path, are preserved. Reading the actual 33:14E1
+helper's IDIV path distinguished division from multiplication. Config +2 is
+modeled as LongInt one, reproducing the native pair of immediate word stores;
+two separate Word assignments emitted a different five-byte sequence.
+
+New WAVEMIX declarations retain ordinal identities and the observed pointer,
+Word-slot and AX/DX return contracts without asserting unavailable API names.
+Standard MMSystem/WinProcs declarations supply volume query and warning calls.
+The native 908-byte frame is preserved: twenty-byte info, ten-byte config,
+word locals, an explicitly unresolved unused 514-byte region, a 102-byte PChar
+region and the compiler string-result temporary. Untouched config/info fields
+retain native behavior. Loaded flags are a 42-byte view wholly inside SOUND's
+Pad3E24 (indices 1..42 access native 3E24..3E4D); the existing word-counter view
+over adjacent MAP definitions is reused, and its end equals the first wave
+slot. No storage owner is duplicated. Wave state fits existing TileAnchorB,
+and saved numeric volume reuses Pad633C and P6330's bit-storage view.
+
+The isolated control measures 113/113 instructions, F1 1.00 and 344 bytes,
+no raw occurrence. `.scratch/check2f5e.py` verifies all non-address bytes,
+eighteen consistent operand identities and array boundaries, all eight imported
+call identities, and the raw near call to the actual preceding 1850-byte
+filename selector. Complete FillChar20 and StrPCopy28 controls agree raw;
+the LongInt division's 46-byte entry agrees outside the CPU cell, and complete
+activation40 agrees outside calls/three shared cells with WAVEMIX#4 verified.
+Whole build succeeds and differs; all 58 focused checks and ruff pass. The
+main image still has 225 of native 241 ordinal imports, no extras and the
+same sixteen missing imports: this initializer has no recovered genuine caller
+yet, so its new imports are not retained there. No runtime device execution,
+linked or stored EXACT verdict is claimed.

@@ -14970,7 +14970,60 @@ end;""",
         (
             'procedure Proc20_2F5E;',
             """procedure Proc20_2F5E;
+type
+  TInfo20 = packed record
+    Size: Word;
+    Data: array[0..17] of Byte;
+  end;
+  TConfig20 = packed record
+    Size: Word;
+    L2: LongInt;
+    W6, W8: Word;
+  end;
+  TLoaded20 = array[1..42] of Boolean;
+var
+  Info: TInfo20;
+  Config: TConfig20;
+  Error, I: Word;
+  { Native unused frame region; original declaration is unresolved. }
+  Reserved: array[0..513] of Byte;
+  Result: Word;
+  FileName: array[0..101] of Char;
+  Wave: TWaveState20 absolute MAP.TileAnchorB;
+  Loaded: TLoaded20 absolute Pad3E24;
 begin
+  if DataVal.Pair0060[2] <> 0 then
+  begin
+    Result := waveOutGetVolume(0, @Wave.StereoVolume);
+    MAP.P6334 := (Wave.StereoVolume and $FFFF) div $28F;
+    MAP.L6338 := MAP.P6334;
+    PLong20(@MAP.Pad633C[4])^ := MAP.P6334;
+    PLong20(@MAP.P6330)^ := MAP.P6334;
+    FillChar(Wave.Waves[1], 168, 0);
+    Wave.MixSession := 0;
+    Info.Size := 20;
+    if WaveMix14(@Info) <> 0 then
+      MessageBeep($FFFF);
+    Config.Size := 10;
+    Config.L2 := 1;
+    Config.W6 := 1;
+    Wave.MixSession := WaveMix15(@Config);
+    for I := 1 to 42 do
+    begin
+      StrPCopy(@FileName[0], Proc20_2824(Byte(I)));
+      Wave.Waves[I] := WaveMix5(Wave.MixSession, @FileName[0], 0, 0, 1);
+      Loaded[I] := Wave.Waves[I] <> 0;
+      PFlags20(@MAP.SwapP22A)^[I] := 0;
+    end;
+    Error := WaveMix6(Wave.MixSession, 0, 0, 1);
+    if Error <> 0 then
+    begin
+      MessageBeep($FFFF);
+      MessageBeep($FFFF);
+    end;
+    Wave.Active := False;
+    Proc20_254F;
+  end;
 end;""",
             'shape only: 113 instructions, 13 call(s), absolute address means it is not expressible',
         ),
@@ -22217,7 +22270,7 @@ def unit_source(
         ("\n{$F-}\n" + body + "\n{$F+}\n") if _near(note) else f"\n{body}\n"
         for _decl, body, note in free)
     if index == 20:
-        free_bodies = ("\n{ Native imports are WAVEMIX#4 and #8; the function names are descriptive. }\n"
+        free_bodies = ("\n{ Native WAVEMIX imports; function names are descriptive. }\n"
                        "function WaveMixActivate(Session, Active: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 4;\n"
                        "function WaveMixPlay(var P: TPlay20): Word; far;\n"
@@ -22227,7 +22280,16 @@ def unit_source(
                        "function WaveMixClose(Session: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 11;\n"
                        "function WaveMix8(A, B, C, D: Word): Word; far;\n"
-                       "  external 'WAVEMIX' index 8;\n" + free_bodies)
+                       "  external 'WAVEMIX' index 8;\n"
+                       "function WaveMix14(Info: Pointer): Word; far;\n"
+                       "  external 'WAVEMIX' index 14;\n"
+                       "function WaveMix15(Config: Pointer): Word; far;\n"
+                       "  external 'WAVEMIX' index 15;\n"
+                       "function WaveMix5(Session: Word; Name: PChar; A, B, C: Word): LongInt; far;\n"
+                       "  external 'WAVEMIX' index 5;\n"
+                       "function WaveMix6(A, B, C, D: Word): Word; far;\n"
+                       "  external 'WAVEMIX' index 6;\n"
+                       + free_bodies)
     measured_vars = _MEASURED_VARS.get(index, "")
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
     # the header is wrapped: Delphi 1 stops at 126 characters a line, and a unit
@@ -22535,7 +22597,7 @@ def main() -> int:
             sibling.append("OBJEKT")
         if index == 9 and "OBJEKT" not in sibling:
             sibling.append("OBJEKT")
-        if index in (7, 9) and "WinProcs" not in sibling:
+        if index in (7, 9, 20) and "WinProcs" not in sibling:
             sibling.append("WinProcs")
         if index in (7, 9) and "WinTypes" not in sibling:
             sibling.append("WinTypes")
