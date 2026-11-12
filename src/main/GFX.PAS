@@ -217,7 +217,7 @@ procedure Far15E7B(var A0, A1; A2: Word);
 procedure Far16E9(A0: string; A1: Char);
 procedure Far1716A(A0, A1: string; A2, A3: Word);
 procedure Far1716B(A0: string; A1, A2: Word);
-procedure Proc6_0FDD(var A0: Pointer; A1: string);
+function Proc6_0FDD(S: String): String;
 procedure Proc6_02EF(A0, A1, A2, A3: Word);
 function Proc6_032C(var P: TCell6): String;
 function Proc6_0357(var P: TCur6): String;
@@ -642,31 +642,25 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00060fdd }
-procedure Proc6_0FDD(var A0: Pointer; A1: string);
+function Proc6_0FDD(S: String): String;
 var
-  W102, W104: SmallInt;
-  B105: Char;
-  Spare: Byte;
-  S2: string;
+  I, Sign: Integer;
+  GroupSep: Char;
 begin
   case MAP.Pad64BE[0] of
-    0: B105 := '.';
-    3: B105 := '_';
+    0: GroupSep := '.';
+    3: GroupSep := '_';
   else
-    B105 := ',';
+    GroupSep := ',';
   end;
-  W102 := Length(A1) - 2;
-  if A1[1] = '-' then
-    W104 := 1
-  else
-    W104 := 0;
-  while W104 + 2 <= W102 do
+  I := Length(S) - 2;
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Sign + 2 <= I do
   begin
-    Far16E9(S2, B105);
-    Far1716B(A1, $FF, W102);
-    W102 := W102 - 3;
+    Insert(GroupSep, S, I);
+    I := I - 3;
   end;
-  Far15E7B(A1, A0, $FF);
+  Proc6_0FDD := S;
 end;
 
 { ADDRESS: MAIN 0x000602ef }

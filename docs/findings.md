@@ -480,3 +480,15 @@ occurrences. The strict assertion excludes only runtime call operands, the mappe
 succeeds and reports differing files (`.scratch/108b-canonical-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `fbea0a63c5008daa981f5a4644a3e93a1a1cbe04061b5a9bc1318a04c06139b7`.
 This is a candidate body, not raw linked equality.
+
+## G05 recover grouped integer string protocol (2026-11-12)
+
+**Candidate:** GFX `6:0FDD`, complete 172-byte / 65-instruction
+body. The native value String is copied from bp+6 and the hidden result pointer is at bp+$A; retf 4 proves the explicit output-pointer procedure declaration was wrong. Replaced it with a one-String-argument function, kept the native separator selection and insertion order, and used built-in Insert rather than the shared empty wrappers. Strict comparison checks 158/172 bytes, excluding only three runtime call operands and the mode-byte address. The updated native-protocol test rejected the previous procedure before the fix and now covers both formatters. The inactive synthetic caller consumes the String result; shared wrapper definitions are unchanged.
+`uv run --frozen python tools/byte_match.py --target 6:0x0fdd
+--source .scratch/g05-0fdd.pas --tag g05-0fdd` measures 65/65
+instruction shapes, F1 1.00, 28/172 common prefix and zero exact
+occurrences. The scratch strict-byte assertion checks all bytes except native call operands and explicitly mapped absolute data displacements; adjacent Word addresses must still differ by two. Stack slots, loop branches, widths and constants remain checked. Receipt: `.scratch/0fdd-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/0fdd-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `557a1f6e4d9d0e411e1335bf796eeaade1524825b95437cfbfa705c04405d2bf`.
+This is a candidate body, not raw linked equality.

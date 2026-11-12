@@ -17,20 +17,22 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         from rebrew.metadata.functions import load_metadata
         native = _image()
-        function = next(f for f in decompile.discover(native.segments[6], [])
-                        if f.offset == 0x108B)
-        body = decompile.procedure_body(native.segments[6], function)
-        self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('ret', '4'))
-        self.assertTrue(any(i.mnemonic == 'les' and i.op_str == 'di, ptr [bp + 8]'
-                            for i in body))
-        symbol = load_metadata(ROOT)[('MAIN', 0x6108B)]['symbol']
+        metadata = load_metadata(ROOT)
         source = (ROOT / 'src/main/GFX.PAS').read_text().split('implementation', 1)[1]
-        definitions = re.findall(r'(?m)^(procedure|function) (Proc6_0*108B)\b', source)
-        self.assertEqual(definitions, [('function', symbol)])
-        header = re.search(r'(?mi)^function ' + re.escape(symbol)
-                           + r'\(([^)]*)\):\s*String;', source)
-        self.assertIsNotNone(header)
-        self.assertRegex(header[1], r'(?i)^\w+:\s*String$')
+        functions = {f.offset: f for f in decompile.discover(native.segments[6], [])}
+        for offset, return_kind, result_slot in ((0x108B, 'ret', '8'), (0xFDD, 'retf', '0xa')):
+            with self.subTest(offset=hex(offset)):
+                body = decompile.procedure_body(native.segments[6], functions[offset])
+                self.assertEqual((body[-1].mnemonic, body[-1].op_str), (return_kind, '4'))
+                self.assertTrue(any(i.mnemonic == 'les' and i.op_str == f'di, ptr [bp + {result_slot}]'
+                                    for i in body))
+                symbol = metadata[('MAIN', 0x60000 + offset)]['symbol']
+                definitions = re.findall(r'(?m)^(procedure|function) (Proc6_0*' + f'{offset:X}' + r')\b', source)
+                self.assertEqual(definitions, [('function', symbol)])
+                header = re.search(r'(?mi)^function ' + re.escape(symbol)
+                                   + r'\(([^)]*)\):\s*String;', source)
+                self.assertIsNotNone(header)
+                self.assertRegex(header[1], r'(?i)^\w+:\s*String$')
 
     def test_screen_setup_wrapper_preserves_native_near_return(self) -> None:
         import decompile
