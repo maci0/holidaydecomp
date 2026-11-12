@@ -306,3 +306,7 @@ Recovered FormKeyDown's busy gate, hide/timer path, Enter file action and final 
 ## 2026-11-13 - ending mouse-release actions
 
 Recovered EndeImageMouseUp's feedback, release tests, timer/file actions, drag height and left-only mode clear. Actual probe: 348B vs 334B, F1 0.9709543568, with the known fourteen-byte external-ABI adaptation. Independent paired-instruction diagnostics verify all thirteen branch destinations and the filename literal; no raw match claimed. Locked build and 51 existing recovered-form tests pass. External header corrections and live behavior remain outstanding.
+
+## 2026-11-13 - initial ending text
+
+Recovered Proc4_3AAD's two normal button labels and two direct text rows with native colors, positions and widths. Pointer declaration preserves four-byte cleanup; no current external caller changes. Probe: 56/56 shapes, 112/152 raw bytes, only data/call address differences. Locked build and 51 existing recovered-form tests pass. Live layout/data contents remain unverified.

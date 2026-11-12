@@ -3592,9 +3592,35 @@ end;""",
             'shape only: 118 instructions, 23 call(s), absolute address means it is not expressible, pops 8 word(s)',
         ),
         (
-            'procedure Proc4_3AAD(A0, A1: Word);',
-            """procedure Proc4_3AAD;
+            'procedure Proc4_3AAD(A0: Pointer);',
+            """procedure Proc4_3AAD(A0: Pointer);
+type
+  TView3AAD = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3AAD = ^TView3AAD;
+  TBounds3AAD = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3AAD = array[0..7] of TBounds3AAD;
+  PBoundsRows3AAD = ^TBoundsRows3AAD;
+  TTexts3AAD = array[0..23] of string;
+  PTexts3AAD = ^TTexts3AAD;
+  PPointer3AAD = ^Pointer;
 begin
+  Proc4_3603(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
+  Proc4_3603(4, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @A0^);
+  GFX.Proc6_23D3(PView3AAD(A0)^.Image, 1,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[2].AMin,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[2].BMin + 1,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[2].AMax - PBoundsRows3AAD(@Data1800_0000[$BA])^[2].AMin,
+    1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[1]);
+  GFX.Proc6_23D3(PView3AAD(A0)^.Image, 7,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[3].AMin,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[3].BMin,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[3].AMax - PBoundsRows3AAD(@Data1800_0000[$BA])^[3].AMin,
+    1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[2]);
 end;""",
             'shape only: 56 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

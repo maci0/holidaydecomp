@@ -1296,3 +1296,29 @@ Locked full build and 51 existing recovered-form tests pass. Receipts:
 No stored verdict or live release/file action claimed. Next: remove
 adaptations after owning-header fixes, and recover the ending form's
 initial text and bitmap setup.
+
+## 2026-11-13: ending form's initial text
+
+**Reproduced candidate:** `DATWIN.Proc4_3AAD`, native `4:0x3AAD`,
+152 bytes; reference/profile as above. The two-Word placeholder becomes
+one Pointer with unchanged four-byte cleanup. First draws normal button
+6/4 text from rows 3/4, then draws text rows 1/2 at the observed rectangle
+2/3 positions, colors 1/7 and widths. Rectangle 2 adds the native one
+pixel to Y; rectangle 3 does not. All record/string views borrow the
+existing storage and established minimum extents. No current external
+Pascal caller requires conversion.
+
+Local painter 3603 (121B) and GFX renderer 6:23D3 (1,413B) have complete
+prior reviews and established interfaces. Explicit receiver forwarding
+retains native LES/push-ES/DI; direct image-field argument pushes and
+constant-row address folding also reproduce the native form.
+`uv run --frozen rebrew build delphi .scratch/3aad/PROGRAM.DPR
+--output .scratch/3aad/PROGRAM.EXE --map .scratch/3aad/PROGRAM.MAP
+--work-dir .scratch/3aad/dcc-work --dcc-args='-$S-'`: 152B,
+56/56 shapes, F1 1.00, 112/152 raw bytes; only existing data/row addresses
+and the four verified call operands differ. Locked whole build and 51
+existing recovered-form tests pass. Receipts:
+`.scratch/3aad-identity.json`, `.scratch/3aad-build.log`.
+No stored verdict or live text-layout agreement claimed. Data contents
+and raw-link placement remain unverified. Next: the owning form-show
+callback, including bitmap construction and file names.
