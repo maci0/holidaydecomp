@@ -1936,3 +1936,26 @@ instructions and 290/354 raw bytes. Both compass call sites resolve to
 one 83B callee that retf4 and never reads its formal arguments, validating
 the receiver-declaration consolidation. Receipts:
 `.scratch/1984-full-identity.json`, `.scratch/1984-callee-identity.json`.
+
+## 2026-11-13 - DATWIN 4:2D4C compiler static link
+
+Moved the keyboard movement helper into THauptschirm.FormKeyDown's local
+declarations. Keep its single source-body row and managed identity; the
+generator emits that row once in its owning method, with no standalone
+unit definition/interface declaration. Metadata still reads the same
+row. The keyboard parent itself remains an empty stub, with its native
+reserved Word declared; no parent-body completion is claimed here.
+
+Two visible Integer arguments plus the compiler's hidden BP Word retain
+native near ret6. Captured actual Self supplies the $407 guard and movement
+receiver, removing the explicit Ptr(SSeg,...) view/cache. This supersedes
+the earlier 109B/38-instruction workaround and its fifteen-byte gap.
+All map, Refresh and local callees were already resolved.
+
+Probe `.scratch/2d4c-nested/PROGRAM.DPR`: 94B, 33/33 shapes, 68/94 raw
+bytes; strict DS/direct-call-only comparison passes
+(`2d4c-nested-identity.json`). The generation regression checks that the
+helper is emitted exactly once inside its parent and keeps the actual
+receiver. Locked full build/NE comparison and 51 recovered-form checks
+pass before commit. No raw verdict or live keyboard interaction claimed.
+Next migrate the other two existing keyboard helpers, then their parent.

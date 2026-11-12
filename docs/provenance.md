@@ -418,3 +418,7 @@ Verified five DATWIN empty bodies as genuine native no-ops and retained their al
 ## 2026-11-13 - main image press and centering
 
 Recovered HauptbildMouseDown's actual modifier branches, dispatch providers, compass state and centered right-button movement through the new var-state callee. Probe: 354B, 119/119 shapes, 290/354 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass. Live interaction and external dispatch/render dependencies remain unverified.
+
+## 2026-11-13 - keyboard movement static link
+
+Replaced Proc4_2D4C's explicit SS-frame workaround with a compiler-nested procedure and captured actual Self. The generator retains one source/metadata owner and emits the helper once under the keyboard method. Probe improves 109B/38 instructions to native94B/33, with 68/94 raw bytes and DS/call operands only. Locked build and 51 recovered-form checks pass; the parent keyboard body and live interaction remain unfinished.

@@ -184,14 +184,24 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.F0C := Saved;"))
         self.assertLess(body.index("^.F0C := Saved;"), body.index("DATEN.Proc2_2C8B;"))
 
-    def test_keyboard_helper_uses_borrowed_ss_receiver(self) -> None:
+    def test_keyboard_helper_uses_compiler_static_link(self) -> None:
+        declaration = "procedure Proc4_2D4C(A0, A1: Integer);"
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_2D4C(A0, A1, A2: Word);")
-        self.assertIn("with PParent2D4C(Ptr(SSeg, A2))^ do", body)
-        self.assertIn("if PState2D4C(Receiver)^.B407 = 0 then", body)
-        self.assertIn("Proc4_07DC(A0, A1, PState2D4C(Receiver)^);", body)
-        self.assertIn("Proc4_05A7(@Receiver^);", body)
+                    if decl == declaration)
+        self.assertIn(declaration, gen_tree._NESTED_FREE_DECLARATIONS[("THauptschirm", "FormKeyDown")])
+        self.assertIn("Self.UnrecoveredState[$24F] = 0", body)
+        self.assertIn("Proc4_07DC(A0, A1, PState2D4C(Self)^);", body)
+        self.assertNotIn("SSeg", body)
         self.assertNotIn("MAP.P6532", body)
+        source = gen_tree.unit_source("DATWIN", 4, 16212, ("THauptschirm",), "static-link ownership",
+                                      ["Forms", "Classes", "Controls", "ExtCtrls", "Graphics"], ["MAP"],
+                                      fields={}, methods={"THauptschirm": ("FormKeyDown",)},
+                                      handlers={"THauptschirm": {"FormKeyDown": "OnKeyDown"}})
+        interface, implementation = source.split("\nimplementation\n", 1)
+        self.assertNotIn(declaration, interface)
+        self.assertEqual(implementation.count(declaration), 1)
+        self.assertLess(implementation.index("procedure THauptschirm.FormKeyDown"),
+                        implementation.index(declaration))
 
     def test_sorted_animation_dispatch_has_byte_flag_and_native_frame(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]

@@ -1027,30 +1027,6 @@ end;
 {$F+}
 
 {$F-}
-{ ADDRESS: MAIN 0x00042d4c }
-procedure Proc4_2D4C(A0, A1, A2: Word);
-type
-  TParent2D4C = packed record
-    Header: array[0..5] of Byte;
-    Receiver: Pointer;
-  end;
-  PParent2D4C = ^TParent2D4C;
-  PState2D4C = ^TState4;
-begin
-  { shortcut: explicit borrowed SS frame; nest this helper when its keyboard parent is recovered. }
-  with PParent2D4C(Ptr(SSeg, A2))^ do
-    if PState2D4C(Receiver)^.B407 = 0 then
-    begin
-      UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-      Proc4_07DC(A0, A1, PState2D4C(Receiver)^);
-      UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
-      TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
-      Proc4_05A7(@Receiver^);
-    end;
-end;
-{$F+}
-
-{$F-}
 { ADDRESS: MAIN 0x00042daa }
 procedure Proc4_2DAA(A0, A1: Word);
 type
@@ -1983,6 +1959,24 @@ end;
 
 { ADDRESS: MAIN 0x00042e09 }
 procedure THauptschirm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var Reserved: Word;
+
+{$F-}
+{ ADDRESS: MAIN 0x00042d4c }
+procedure Proc4_2D4C(A0, A1: Integer);
+type
+  PState2D4C = ^TState4;
+begin
+  if Self.UnrecoveredState[$24F] = 0 then
+  begin
+    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+    Proc4_07DC(A0, A1, PState2D4C(Self)^);
+    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
+    Proc4_05A7(@PState2D4C(Self)^);
+  end;
+end;
+{$F+}
 begin
 end;
 

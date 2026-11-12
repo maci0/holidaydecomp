@@ -3243,11 +3243,7 @@ begin
 end;""",
             'shape only: 11 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
-        (
-            'procedure Proc4_2D4C(A0, A1, A2: Word);',
-            'procedure Proc4_2D4C(A0, A1, A2: Word);\ntype\n  TParent2D4C = packed record\n    Header: array[0..5] of Byte;\n    Receiver: Pointer;\n  end;\n  PParent2D4C = ^TParent2D4C;\n  PState2D4C = ^TState4;\nbegin\n  { shortcut: explicit borrowed SS frame; nest this helper when its keyboard parent is recovered. }\n  with PParent2D4C(Ptr(SSeg, A2))^ do\n    if PState2D4C(Receiver)^.B407 = 0 then\n    begin\n      UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n      Proc4_07DC(A0, A1, PState2D4C(Receiver)^);\n      UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n      TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n      Proc4_05A7(@Receiver^);\n    end;\nend;',
-            'shape only: 33 instructions, 5 call(s), caller frame means it is not expressible, pops 3 word(s), near',
-        ),
+        ('procedure Proc4_2D4C(A0, A1: Integer);', 'procedure Proc4_2D4C(A0, A1: Integer);\ntype\n  PState2D4C = ^TState4;\nbegin\n  if Self.UnrecoveredState[$24F] = 0 then\n  begin\n    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n    Proc4_07DC(A0, A1, PState2D4C(Self)^);\n    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n    Proc4_05A7(@PState2D4C(Self)^);\n  end;\nend;', 'near; hand-written: nested keyboard movement helper uses compiler static BP link and captured actual Self; removes explicit SS-frame cache; isolated native94B, 33/33 shapes, 68/94 raw bytes, DS/call operands only; no raw match claimed'),
         (
             'procedure Proc4_2DAA(A0, A1: Word);',
             """procedure Proc4_2DAA(A0, A1: Word);
@@ -20364,7 +20360,13 @@ end;""",
 }
 
 
+# Nested procedures retain the native compiler-supplied BP argument.
+_NESTED_FREE_DECLARATIONS: dict[tuple[str, str], tuple[str, ...]] = {
+    ("THauptschirm", "FormKeyDown"): ("procedure Proc4_2D4C(A0, A1: Integer);",),
+}
+
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("THauptschirm", "FormKeyDown"): "var Reserved: Word;\n",
     ('THauptschirm', 'HauptbildMouseDown'): 'type\n  PState1984 = ^TState4;\n  PInteger1984 = ^Integer;\nvar Cursor: TPoint;\n',
     ('THauptschirm', 'WOScrollBildMouseDown'): 'type\n  PState151A = ^TState4;\n  PInteger151A = ^Integer;\n  PLongInt151A = ^LongInt;\nvar Src, Dest: Word;\n',
     ('THauptschirm', 'WOScrollbildMouseMove'): 'type\n  PState172A = ^TState4;\n  PInteger172A = ^Integer;\n  PLongInt172A = ^LongInt;\nvar T: Integer; Reserved: Word;\n',
@@ -21019,6 +21021,14 @@ def class_block(
                                          for line in statements.splitlines())
             statements = f"{statements}\n" if statements else ""
             locals_decl = _RECOVERED_METHOD_LOCALS.get((cls, method), "")
+            nested = _NESTED_FREE_DECLARATIONS.get((cls, method), ())
+            if nested:
+                nested_rows = [row for row in _RECOVERED_FREE_BODIES.get(segment_of_class(cls), [])
+                               if row[0] in nested]
+                if len(nested_rows) != len(nested):
+                    raise ValueError(f"Missing nested definition for {cls}.{method}")
+                locals_decl += "".join("\n{$F-}\n" + body + "\n{$F+}\n"
+                                       for _decl, body, _note in nested_rows)
             stubs += f"\n{decl}\n{locals_decl}begin\n{statements}end;\n"
         if cls == "TOptionenform":
             stubs += "\nprocedure TOptionenform.M17E1(A0: Word);\nbegin\nend;\n"
@@ -21081,7 +21091,9 @@ def unit_source(
             "{ ShutdownObjects (nine shutdown references) now lives in MAP's DGROUP row so it\n"
             "  lands at its original 0x54B8; reconstruction choice per close-handler-codegen.md. }\n"
         )
-    free = _RECOVERED_FREE_BODIES.get(index, [])
+    nested_decls = {decl for (owner, _method), declarations in _NESTED_FREE_DECLARATIONS.items()
+                    if owner in classes for decl in declarations}
+    free = [row for row in _RECOVERED_FREE_BODIES.get(index, []) if row[0] not in nested_decls]
     callers = wrap_callers(index, _MEASURED_CALLERS.get(index, ""))
     measured = _MEASURED_TYPES.get(index, "")
     # an object method (`TDispatch.Call`) belongs to its type block: naming it in the
