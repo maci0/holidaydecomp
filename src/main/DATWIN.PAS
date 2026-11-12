@@ -1642,7 +1642,18 @@ end;
 
 { ADDRESS: MAIN 0x00041b31 }
 procedure THauptschirm.HauptbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PState1B31 = ^TState4;
 begin
+  if Shift = [] then
+    PState1B31(Self)^.B407 := 0
+  else
+    PState1B31(Self)^.B407 := 1;
+  Hauptbild.Cursor := 0;
+  case MAP.W6056 of
+    $10: if Button = mbLeft then Proc16_31ED;
+    $16: if MAP.Pad645A[$5E] = 0 then Proc4_050B(@PState1B31(Self)^);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00041b8e }

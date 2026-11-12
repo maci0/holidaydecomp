@@ -1630,3 +1630,20 @@ not 266B. Probe `.scratch/1ce9/PROGRAM.DPR` matches all 85 shapes and
 187/253 raw bytes; only DS and near/far call operands differ. Receipt:
 `.scratch/1ce9-identity.json`. Locked full build/NE comparison and 51
 recovered-form tests pass before commit. No raw match or live layout claim.
+
+## 2026-11-13 - DATWIN 4:1B31 main image mouse release
+
+Recovered Shift-empty normalization of state $407, cursor reset, mode16
+left-button MENU action and mode22 compass refresh gated by Byte $64B8.
+The gate is an interior Byte of existing MAP.Pad645A[$5E]; no storage
+created. The real MENU 16:31ED body was read completely (41B, no args),
+as was Controls.SetCursor 29:1F66 (42B, field $3C, retf6). Existing local
+4:050B is a Pointer wrapper around the actual KOMPASS symbol. Physical
+mouse-event argument order and all current bindings remain unchanged.
+
+Probe `.scratch/1b31/PROGRAM.DPR`: 93B, 32/32 shapes, 77/93 raw bytes;
+only DS/direct-call operands differ (`1b31-identity.json`). This also
+checks all branches and field offsets without masking them. Locked full
+build/NE comparison and 51 recovered-form tests pass before commit.
+No raw verdict or live mouse interaction claimed. The broader checkpoint
+at cc38701 was interrupted after forty tests; it is not reported as passed.

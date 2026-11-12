@@ -2532,13 +2532,13 @@ updated_at = "2026-11-12T12:29:14+00:00"
 
 ["MAIN.0x00041b31"]
 size = 93
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THauptschirm.HauptbildMouseUp"
 file = "src/main/DATWIN.PAS"
 symbol = "THauptschirm.HauptbildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:54:46+00:00"
 
 ["MAIN.0x00041b8e"]
 size = 75
