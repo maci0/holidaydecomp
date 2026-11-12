@@ -1647,3 +1647,48 @@ checks all branches and field offsets without masking them. Locked full
 build/NE comparison and 51 recovered-form tests pass before commit.
 No raw verdict or live mouse interaction claimed. The broader checkpoint
 at cc38701 was interrupted after forty tests; it is not reported as passed.
+
+## 2026-11-13 - ANIM initialized storage integration dependency
+
+Concrete shared blocker: the pinned extractor emits only the 11,641-byte
+encoded DGROUP stream. Extent-only expansion establishes 19,074 logical
+initialized bytes. The existing generated DATAVAL has no source allocation
+covering logical DS $33F0, $34E0, $3C2E or $3C42. Those addresses are inside
+the logical initialized extent, so adding zero-initialized ANIM globals or
+views past the end of an unrelated declaration would change behavior and
+create competing owners after the loader fix. G04 owns that fix; this lane
+must wait for its integration and regeneration, not patch the loader.
+No values are inferred from the encoded bytes.
+
+Reviewed procedures and resolved work:
+
+- 17:0002 (10B): leaf, no callees; clears Byte at $3C42.
+- 17:4C55 (451B): slot/sprite fields and row strides resolved. Reads Word
+  orientation rows at $33F0 (stride16) and Word remapping rows at $34E0
+  (stride80). Its only callee, THINTERG 0:3E0D, was read completely (68B):
+  signed interior coordinate checks, Byte map read/Integer result, fallback2,
+  retf4. This is not a missing-callee-signature blocker.
+- 17:4F4F (1031B): leaf Boolean result, two Word indices plus six Byte
+  comparisons in sixteen physical argument bytes. Direction records are
+  paired Words, stride4, at $3C2E/$3C30. The shared five-record extent is
+  independently established by the following twenty-byte save/load span.
+- 17:6CBA (557B): leaf; kind $22/$23/$24, six-byte frame entries in
+  ninety-six-byte rows, Word direction remapping at $33F0, sprite index
+  and signed half-width/height offsets. No unresolved callee.
+- 17:6EE7 (452B): leaf; kind $20/$21, same $33F0 and six-byte frame views,
+  signed half dimensions evaluated inline. No unresolved callee.
+- 17:8950 and 17:8A07: eight buffer transfers, beginning with the complete
+  twenty-byte $3C2E direction object, then four heap blocks and three Words.
+  Actual System entry $0CBE writes, $0CB7 reads. Both entry sequences and
+  their shared $0CC3..$0D1E body were read, including the $0C72 file guard:
+  file var, untyped buffer var, Word count, optional far result pointer,
+  retf14. DOS AH=$40/$3F and nil result semantics prove the signatures.
+  Existing heap/Word owners are known; the first initialized object alone
+  prevents a correct source binding. No fake file helper is introduced.
+
+Receipts remain in ignored `.scratch/17-*.asm`,
+`.scratch/4c55-final-callee.asm`, and
+`.scratch/8950-block-io-shared.asm`. No body, byte score or stored verdict
+is claimed for these seven stubs. Resume by integrating the loader fix,
+regenerating the single DATAVAL owner, then using borrowed views at the
+logical offsets and repeating the normal build/measurement loop.

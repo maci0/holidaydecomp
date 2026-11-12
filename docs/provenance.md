@@ -370,3 +370,7 @@ Recovered DATWIN Proc4_1CE9's signed centering and all child/scrollbar layout ca
 ## 2026-11-13 - main image mouse release
 
 Recovered HauptbildMouseUp's shift normalization, real cursor setter, MENU action and compass gate. Complete direct callees establish the physical event ABI. Probe: 93B, 32/32 shapes, 77/93 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; the attempted full checkpoint was interrupted and live interaction remains unverified.
+
+## 2026-11-13 - initialized animation storage dependency
+
+Resolved the leaf/frame/movement types and complete terrain/file callees for ANIM 0002, 4C55, 4F4F, 6CBA, 6EE7, 8950 and 8A07. Their remaining shared blocker is the missing single initialized owner for logical DS 33F0/34E0/3C2E/3C42 in the current encoded-only extraction. No duplicate globals or raw encoded values were introduced. Resume those seven after the separately owned loader fix is integrated and DATAVAL regenerated. Other lane procedures continue independently.
