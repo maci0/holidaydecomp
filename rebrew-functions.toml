@@ -9100,13 +9100,15 @@ blocker_delta = 1
 
 ["MAIN.0x0010017f"]
 size = 51
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_017F"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_017F"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T15:42:59+00:00"
+blocker = "candidate55/native51: DATWIN0787 legacy four-Word API reloads P6532 for Seg/Ofs; duplicate LES adds4 code bytes, outgoing pointer words and native frame4 unchanged; gate branch displacement grows4"
+blocker_delta = 4
 
 ["MAIN.0x001001b2"]
 size = 131

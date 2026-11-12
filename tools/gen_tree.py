@@ -12342,10 +12342,26 @@ end;
         ),
         (
             'procedure Proc16_017F(A0, A1: Word);',
-            """procedure Proc16_017F;
+            """procedure Proc16_017F(A0, A1: Word);
+{ shortcut: legacy Word pair reloads the receiver; revisit DATWIN pointer typing. }
+type
+  PEntry16 = ^TEntry16;
+  TEntry16 = packed record
+    Pad0: array[0..2]of Byte;
+    X3, Y5: Integer;
+  end;
+  TEntries16 = array[0..0]of PEntry16;
+  PEntries16 = ^TEntries16;
+var
+  Index: Integer absolute G6FBE;
+  Limit: Integer absolute G6FC4;
+  Entries: PEntries16 absolute G6FC0;
 begin
+  if Index <= Limit then
+    with Entries^[Index]^ do
+      Proc4_0787(X3, Y5, Seg(P6532^), Ofs(P6532^));
 end;""",
-            'shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 16:017f: signed selected-index gate, selected object coords3/5 and P6532 receiver forwarded to DATWIN0787, unused four-byte formal; candidate55/native51, extra receiver LES due legacy four-Word callee API; complete55-byte candidate checked against native51 plus exactly one repeated LES and consequent gate displacement; six DS operands excluded then four distinct cells checked relative P6532, one far call excluded; frame4 and all payload words literal; generated far exposure checked',
         ),
         (
             'procedure Proc16_01B2(A0, A1: Word);',

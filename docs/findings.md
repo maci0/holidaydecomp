@@ -912,3 +912,26 @@ comparison order, LongInt negation, short circuiting and near cleanup
 remain literal. Balance and generated-interface tests pass; locked full
 build succeeds with the expected NE mismatch. No raw linked equality
 or managed byte verdict was assigned.
+
+## 2026-11-12: selected-object navigation at 16:017F
+
+**Candidate 55 bytes versus native 51.** Preserve the signed selected-index
+gate, load the selected object through $6FC0, then pass words +3/+5
+and the P6532 receiver to DATWIN 4:$0787. The complete 85-byte callee
+was already reviewed: two coordinate words followed by a four-byte
+receiver, far cleanup eight. Its current source API exposes four Words.
+
+Seg(P6532^)/Ofs(P6532^) materialize that same pointer twice, adding one
+four-byte LES. No call or write intervenes between the two reads, and
+both push the original segment/offset pair. The frame remains four
+bytes and all field accesses/argument cleanup remain native. The gate
+branch displacement grows by four. Independent probe: 55 bytes, shape
+F1 0.97, zero raw occurrences.
+
+The regression constructs the explicit 55-byte expectation from native
+with exactly that LES insertion and branch adjustment. Every remaining
+byte agrees outside six DS operands and one far call; all four distinct
+cells are checked relative to P6532. Navigation and generated-interface
+tests pass; locked full build succeeds with the expected NE mismatch.
+Rebrew records delta four. No 51-byte match or verdict is claimed.
+Next: the callee's typed pointer parameter can eliminate the reload.

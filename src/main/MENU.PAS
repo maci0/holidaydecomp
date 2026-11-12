@@ -137,8 +137,24 @@ end;
 
 
 { ADDRESS: MAIN 0x0010017f }
-procedure Proc16_017F;
+procedure Proc16_017F(A0, A1: Word);
+{ shortcut: legacy Word pair reloads the receiver; revisit DATWIN pointer typing. }
+type
+  PEntry16 = ^TEntry16;
+  TEntry16 = packed record
+    Pad0: array[0..2]of Byte;
+    X3, Y5: Integer;
+  end;
+  TEntries16 = array[0..0]of PEntry16;
+  PEntries16 = ^TEntries16;
+var
+  Index: Integer absolute G6FBE;
+  Limit: Integer absolute G6FC4;
+  Entries: PEntries16 absolute G6FC0;
 begin
+  if Index <= Limit then
+    with Entries^[Index]^ do
+      Proc4_0787(X3, Y5, Seg(P6532^), Ofs(P6532^));
 end;
 
 { ADDRESS: MAIN 0x001001b2 }
