@@ -417,3 +417,61 @@ Probe `g01pointer1129-abi-view-forms`, segment 0 offset 0066: **174 bytes/57 ins
 Three local four-byte callable views express the reviewed native price, charge and effect ABIs over existing foreign placeholders. They introduce no global, allocation, replacement provider or invented return value. Their assigned code addresses, far relocations, argument cleanups 4/6/8 and invocation order are checked. The foreign price implementation remains a placeholder; this is a caller-level reconstruction under its native contract. The var-plus-Byte formal retains six caller bytes and has no reconstructed source callers.
 
 Probe `g01cost1931-order-forms`, segment 0 offset 0073: **213 bytes/85 instructions versus native 192/74**, shape F1 **0.742138**. The three addresses cost twelve setup instructions/twelve stack bytes (frame 10 hex versus 4), six indirect far calls replace direct calls, and their shorter encodings let one conditional become a short JL instead of JGE plus JMP. After accounting for exactly those changes and the hidden receiver-slot shift, every retained operation and branch agrees. Cost calls remain in their original four positions. A rejecting comparison-spelling control evaluated funds before cost; the retained spelling preserves native cost-before-funds evaluation. Receipt `.scratch/cost-measure.json`; command `uv run --frozen python .scratch/check-cost.py`. Whole build and byte-match tool tests pass. No linked byte verdict is claimed. Next: type the foreign declarations and remove the local callable views.
+
+## Lane completion audit (2026-11-13)
+
+### Claim and confidence
+
+The initial 79 empty definitions in DATEN, THINTERG and TDUMMYFO now reconcile as **52 recovered caller/procedure bodies, three stock-library identities, three native empty routines, and 21 concrete blockers**. There are no remaining TDUMMYFO stubs. Of the 52 recovered bodies, 37 have complete probe agreement outside the explicitly documented address operands; 15 retain measured codegen/ABI differences. These are source candidates, not stored linked EXACT/RELOC verdicts. Callers with local callable views rely on the independently reviewed native callee contracts; several foreign source providers remain placeholders.
+
+### Inputs
+
+- Reference: original/holiday.exe, SHA-256 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+- Generator and source: tools/gen_tree.py plus src/main/DATEN.PAS, THINTERG.PAS and TDUMMYFO.PAS on work/hd-g01. Complete native inventory extents are listed below; inline code literals are not claimed as executable instructions.
+- Compiler: pinned Rebrew 6.32.1 / rebrew/delphi:1.0-win16, configured project switches and explicit `-$S-` for isolated probes. All Python/tool commands use `uv run --frozen`.
+
+### Evidence
+
+The read-only iteration-record check consumes all **11,641 encoded bytes** in zero-based segment 34 (NE flags 3417, iteration bit set), across **257 records**, producing **19,074 logical bytes**. The current generated DataVal header still advertises 23 chunks/11,641 bytes. Encoded offsets therefore are not logical storage identities. The checked logical cells 0062, 0067, 00A0, 1320, 1334, 133C, 147A and 14E0 differ from their same-offset encoded bytes. More strongly, logical 0062, 00A0 and 1334 originate from payload bytes shared by 12, 11 and 10 independently expanded logical bytes respectively: aliasing an encoded payload cannot preserve independent mutable state. Receipts: `.scratch/lane-logical-data-review.json` and `.scratch/logical-cell-map.json`; the `uv run --frozen python` read-only checks use the existing Image loader plus the NE repeat-count/size records. No loader or DataVal file was changed.
+
+The shared block-I/O, flag/receiver helpers and relevant foreign return callees were read before classifying this frontier. Their argument/return contracts are resolved where used; the blockers below are the missing correct logical storage owner/extent, rather than an uninvestigated callee signature. Supplying another allocation or mapping independent logical cells onto shared encoded bytes would change native behavior. Repairing the loader/data generator is owned outside this unit lane.
+
+| Native identity | Inventory bytes | Concrete blocker |
+| --- | ---: | --- |
+| `0:0043` | 512 | Program startup: module setup, Application title/CreateForm/Run. Entry ownership belongs in HOLIDAY.DPR; duplicating it as a form-unit root would misrepresent startup. |
+| `0:0C6A` | 2364 | Logical DS 0067, 009E, 0054 and later serialized cells; correct expanded DataVal owner/type view unavailable in this lane. |
+| `0:17BC` | 1759 | Logical DS 0062 Byte flag; correct expanded DataVal owner/type view unavailable in this lane. |
+| `0:2241` | 19 | Logical DS 00A0 Byte guard; correct expanded DataVal owner/type view unavailable in this lane. |
+| `0:2254` | 103 | Logical DS 1320 Byte guard/reset; correct expanded DataVal owner/type view unavailable in this lane. |
+| `0:2466` | 5330 | Logical DS 1330/1332 LongInt; 0065/006E/1478/1479 flags; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:0414` | 566 | Logical DS [DI+147A] Word table; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:08D7` | 555 | Logical DS [DI+148E] Byte mask table; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:0B02` | 586 | Logical DS 133C/1478/1479/1334 serialized spans; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:0D4C` | 586 | Logical DS 133C/1478/1479/1334 serialized spans; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:0F96` | 20 | Logical DS 1334/133C/133E Byte stores; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:0FAA` | 383 | Logical DS 133C Byte guard; 008C Word mode; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:129E` | 404 | Logical DS [DI+13B8] Byte mask table; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:1AE2` | 420 | Logical DS [DI+1418] Byte mask table; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:2493` | 186 | Logical DS [DI+1341] and [DI+134C] Byte tables; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:254D` | 122 | Logical DS 007C and 133E Byte stores; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:26FA` | 294 | Logical DS 005B/0072 Byte guards; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:2820` | 336 | Logical DS 005B/0072 Byte guards; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:2B4C` | 20 | Logical DS [DI+14E0] Byte table; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:2BE1` | 63 | Logical DS [DI+14F2] Byte table; correct expanded DataVal owner/type view unavailable in this lane. |
+| `2:3084` | 1652 | Logical DS 0065 and independent 0086/0087/0088 flags; correct expanded DataVal owner/type view unavailable in this lane. |
+
+The three deliberately empty routines are 0:1E9B (5 bytes), 0:3AFF (7) and 0:3B06 (7). An isolated program retains all three through explicit calls; the actual call targets have all **19 raw bytes identical** to those native bodies, including no-argument versus four-byte cleanup. Probe: `g01nativeempties-direct-forms`; no application root was added and no linked verdict is recorded.
+
+The final source/metadata audit asserts that every remaining empty definition is either one of those three native empties or one of the 21 entries above. Receipt `.scratch/lane-final-audit.json` reconciles 59→15 DATEN, 19→9 THINTERG and 1→0 TDUMMYFO empty definitions. All 21 blockers were written through `rebrew blocker set`, using the locked metadata owner; receipts are in `.scratch/lane-blocker-writes.log`.
+
+### Interpretation and next action
+
+The code-segment VMTs for pause/options/start forms and the foreign Pointer/Boolean/LongInt returns were resolved and their callers committed; they are not data-loader blockers. Expand and regenerate the canonical logical data owner in its owning lane, then resume the twenty data-dependent rows. Handle 0:0043 with the program entry source. Keep the three native empty bodies empty. Do not promote probe agreements, callable-view comparisons or library origin into raw linked game progress.
+
+### Final validation receipt (2026-11-13)
+
+The latest whole build produced bin/main/HOLIDAY.EXE through the locked regeneration/build/NE-comparison flow. The full file remains different from the reference. An import audit using the existing NE loader and relocation APIs finds 224 rebuilt ordinal imports versus 241 native, **no extra imports**, and seventeen missing imports from the incomplete program (`.scratch/final-import-audit.json`). This is an import-set comparison, not byte equality.
+
+With STATUS artifacts regenerated locally, `make check` runs **133 tests**, with **seven failures and one skip**. An exact comparison of failure identifiers against the unchanged baseline receipt confirms all seven are pre-existing: the build-menu keyboard helper; TKompassform.FormKeyDown; TFernseher.FormHide; flag refresh 2:2ADE and 2:2AF5; and sound 20:2453 and 20:254F. No new failure remains. Receipt `.scratch/g01-final-check-verified.log` is compared with `.scratch/baseline-native.log`. The status regression also exposed a missing scope label when no build measurement exists; that label now renders in both branches and its regression passes.
+
+Ruff, all six project tests, metadata freshness (1304 identities), form freshness (23 layouts), documentation checks (27 pages) and whitespace checks pass. The procedure-specific byte-match tool tests and assertion receipts are recorded per body above. STATUS.md/status.json are restored before the final commit as requested; their integration regeneration remains deliberate. Gameplay and raw linked per-function equality were not verified.

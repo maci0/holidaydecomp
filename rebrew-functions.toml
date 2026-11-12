@@ -7,8 +7,9 @@ kind = "FUNCTION"
 name = "Proc0_0043"
 file = "src/main/THINTERG.PAS"
 symbol = "Proc0_0043"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:07:06+00:00"
+blocker = "Native 0:0043 is the program startup body (module startup, Application title/CreateForm/Run), not a standalone form procedure. Reconstructing its entry ownership requires HOLIDAY.DPR, outside this unit lane."
 
 ["MAIN.0x00000243"]
 size = 235
@@ -37,8 +38,9 @@ kind = "FUNCTION"
 name = "Proc0_0C6A"
 file = "src/main/THINTERG.PAS"
 symbol = "Proc0_0C6A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:07:01+00:00"
+blocker = "Logical DS 0067/009E/0054 and later serialized cells: current DataVal stores encoded iteration records. Need the expanded logical data owner before binding these reads/writes; no loader or foreign-unit edits in this lane."
 
 ["MAIN.0x000017bc"]
 size = 1759
@@ -47,8 +49,9 @@ kind = "FUNCTION"
 name = "Proc0_17BC"
 file = "src/main/THINTERG.PAS"
 symbol = "Proc0_17BC"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:07:02+00:00"
+blocker = "Logical DS 0062: current DataVal stores encoded iteration records. Need the expanded logical data owner before binding these reads/writes; no loader or foreign-unit edits in this lane."
 
 ["MAIN.0x00001e9b"]
 size = 5
@@ -87,8 +90,9 @@ kind = "FUNCTION"
 name = "THintergrund.AppOnActivate"
 file = "src/main/THINTERG.PAS"
 symbol = "THintergrund.AppOnActivate"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:07:03+00:00"
+blocker = "Logical DS 00A0: current DataVal stores encoded iteration records. Need the expanded logical data owner before binding these reads/writes; no loader or foreign-unit edits in this lane."
 
 ["MAIN.0x00002254"]
 size = 103
@@ -97,8 +101,9 @@ kind = "FUNCTION"
 name = "THintergrund.FormShow"
 file = "src/main/THINTERG.PAS"
 symbol = "THintergrund.FormShow"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:07:04+00:00"
+blocker = "Logical DS 1320: current DataVal stores encoded iteration records. Need the expanded logical data owner before binding these reads/writes; no loader or foreign-unit edits in this lane."
 
 ["MAIN.0x00002466"]
 size = 5330
@@ -107,8 +112,9 @@ kind = "FUNCTION"
 name = "THintergrund.Timer1Timer"
 file = "src/main/THINTERG.PAS"
 symbol = "THintergrund.Timer1Timer"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:07:05+00:00"
+blocker = "Logical DS 1330/1332/0065/006E/1478/1479: current DataVal stores encoded iteration records. Need the expanded logical data owner before binding these reads/writes; no loader or foreign-unit edits in this lane."
 
 ["MAIN.0x00003938"]
 size = 127
@@ -867,8 +873,9 @@ kind = "FUNCTION"
 name = "Proc2_0414"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_0414"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:37+00:00"
+blocker = "Logical DS 147A: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x0002064a"]
 size = 283
@@ -907,8 +914,9 @@ kind = "FUNCTION"
 name = "Proc2_08D7"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_08D7"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:39+00:00"
+blocker = "Logical DS 148E: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00020b02"]
 size = 586
@@ -917,8 +925,9 @@ kind = "FUNCTION"
 name = "Proc2_0B02"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_0B02"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:40+00:00"
+blocker = "Logical DS 133C/1478/1479/1334: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00020d4c"]
 size = 586
@@ -927,8 +936,9 @@ kind = "FUNCTION"
 name = "Proc2_0D4C"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_0D4C"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:42+00:00"
+blocker = "Logical DS 133C/1478/1479/1334: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00020f96"]
 size = 20
@@ -937,8 +947,9 @@ kind = "FUNCTION"
 name = "Proc2_0F96"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_0F96"
-updated_by = "intake"
-updated_at = "2026-11-12T12:03:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:43+00:00"
+blocker = "Logical DS 1334/133C/133E: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00020faa"]
 size = 383
@@ -947,8 +958,9 @@ kind = "FUNCTION"
 name = "Proc2_0FAA"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_0FAA"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:45+00:00"
+blocker = "Logical DS 133C/008C: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00021129"]
 size = 164
@@ -987,8 +999,9 @@ kind = "FUNCTION"
 name = "Proc2_129E"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_129E"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:47+00:00"
+blocker = "Logical DS 13B8: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00021432"]
 size = 143
@@ -1177,8 +1190,9 @@ kind = "FUNCTION"
 name = "Proc2_1AE2"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_1AE2"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:49+00:00"
+blocker = "Logical DS 1418: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00021c86"]
 size = 220
@@ -1287,8 +1301,9 @@ kind = "FUNCTION"
 name = "Proc2_2493"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_2493"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:51+00:00"
+blocker = "Logical DS 1341/134C: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x0002254d"]
 size = 122
@@ -1297,8 +1312,9 @@ kind = "FUNCTION"
 name = "Proc2_254D"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_254D"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:53+00:00"
+blocker = "Logical DS 007C/133E: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x000225dc"]
 size = 270
@@ -1327,8 +1343,9 @@ kind = "FUNCTION"
 name = "Proc2_26FA"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_26FA"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:55+00:00"
+blocker = "Logical DS 005B/0072: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00022820"]
 size = 336
@@ -1337,8 +1354,9 @@ kind = "FUNCTION"
 name = "Proc2_2820"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_2820"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:56+00:00"
+blocker = "Logical DS 005B/0072: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00022970"]
 size = 92
@@ -1427,8 +1445,9 @@ kind = "FUNCTION"
 name = "Proc2_2B4C"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_2B4C"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:57+00:00"
+blocker = "Logical DS 14E0: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00022b60"]
 size = 100
@@ -1457,8 +1476,9 @@ kind = "FUNCTION"
 name = "Proc2_2BE1"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_2BE1"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:06:58+00:00"
+blocker = "Logical DS 14F2: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x00022c20"]
 size = 15
@@ -1527,8 +1547,9 @@ kind = "FUNCTION"
 name = "Proc2_3084"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_3084"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:07:00+00:00"
+blocker = "Logical DS 0065/0086/0087/0088: DataVal is generated from 11641 encoded iterated bytes, not 19074 expanded bytes. Correct owner/type views require the loader/data repair outside this unit lane; no duplicate storage."
 
 ["MAIN.0x000236f8"]
 size = 943

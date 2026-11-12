@@ -234,3 +234,7 @@ Recovered 2:2C8B and 2:25DC after closing their constructor segments from code r
 ## 2026-11-13 — reviewed foreign return ABIs
 
 Recovered 2:1129, 2:14C1, 2:14F7 and 2:1931 after reading the foreign callees' complete bytes and resolving Pointer, Boolean AL and LongInt DX:AX contracts. Local stack-only callable views keep their providers unchanged. All four caller candidates build and have measured instruction/CFG receipts; their source providers still contain unrecovered bodies, and no linked match or gameplay-completeness claim is made. See [findings](findings.md) for each gap and the exact scope.
+
+## 2026-11-13 — complete lane frontier review
+
+Reconciled all 79 initial empty definitions: 52 recovered bodies, three stock library identities, three measured native empty bodies and 21 documented/managed blockers. The remaining twenty data procedures require the canonical expanded logical owner; the other entry is program startup outside these units. Confirmed the iterated-data representation defect and independent-cell aliasing counterexample without changing the loader. Every implemented procedure has its build, measured probe scope and follow-up recorded in [findings](findings.md). STATUS artifacts are regenerated only for local validation and restored before commits for integration to regenerate.
