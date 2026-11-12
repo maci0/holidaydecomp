@@ -451,8 +451,111 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00050dde }
-procedure Proc5_0DDE;
+procedure Proc5_0DDE(Selector, Amount: LongInt);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+A: TAuctionState5 absolute MAP.Pad653E;
+R: TR7352 absolute MAP.Pad734E;
+Record6536: PRecord6536 absolute MAP.Pad6536;
+BuildingNames: PBuildingNames5 absolute MAP.G6630;
+AmountWords:TWordPair5 absolute Amount;
 begin
+BAUEN.Proc21_0373(AmountWords[1],AmountWords[0]);
+if (Selector = 21) and (Record6536^.L200 = 1) then begin
+ Proc5_0C82;
+end else begin
+TAuktionsform(A.Form).Timer1.Tag := 0;
+TAuktionsform(A.Form).Top := (Integer(MAP.W54FE) - 235) div 2;
+TAuktionsform(A.Form).Left := (Integer(MAP.W54FC) - 340) div 2;
+TAuktionsform(A.Form).ClientWidth := 340;
+TAuktionsform(A.Form).ClientHeight := 316;
+TAuktionsform(A.Form).AuktionsImage.Top := 16;
+TAuktionsform(A.Form).AuktionsImage.Left := 0;
+TAuktionsform(A.Form).knopfimage.Top := 251;
+TAuktionsform(A.Form).knopfimage.Left := 0;
+TAuktionsform(A.Form).leiste.Top := 0;
+TAuktionsform(A.Form).leiste.Left := 0;
+TAuktionsform(A.Form).AuktionsImage.Width := 340;
+TAuktionsform(A.Form).AuktionsImage.Height := 235;
+TAuktionsform(A.Form).knopfimage.Width := 340;
+TAuktionsform(A.Form).knopfimage.Height := 65;
+TAuktionsform(A.Form).leiste.Width := 340;
+TAuktionsform(A.Form).leiste.Height := 16;
+A.B6570 := Graphics.TBitmap.Create;
+A.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktbild.BMP');
+A.H6584 := A.B6570.Canvas.Handle;
+A.H6586 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;
+WinProcs.BitBlt(A.H6586, 0, 0, 340, 235, A.H6584, 0, 0, $00CC0020);
+A.B6570.Free;
+A.B6570 := Graphics.TBitmap.Create;
+A.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');
+A.H6584 := A.B6570.Canvas.Handle;
+A.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;
+WinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H6584, 0, 0, $00CC0020);
+A.B6570.Free;
+GFX.Proc6_23D3(TAuktionsform(A.Form).leiste, 10, 0, 1, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,
+  A.Texts^[10]);
+A.B6570 := Graphics.TBitmap.Create;
+A.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktfens.BMP');
+A.H6584 := A.B6570.Canvas.Handle;
+A.H6586 := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H6586, 0, 0, 340, 65, A.H6584, 0, 0, $00CC0020);
+A.B6570.Free;
+A.B6590 := Graphics.TBitmap.Create;
+A.B6590.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktanim.BMP');
+A.B6570 := Graphics.TBitmap.Create;
+A.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + BuildingNames^[Integer(Selector)]);
+A.H6584 := A.B6570.Canvas.Handle;
+A.H6586 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;
+WinProcs.BitBlt(A.H6586, 54, 42, 125, 125, A.H6584, 0, 0, $00CC0020);
+A.B6570.Free;
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +
+  R.Currency^);
+if DATAVAL.Pair0060[3] <> 0 then begin
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);
+A.Active := False;
+end else begin
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +
+  R.Currency^);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
+A.Active := True;
+end;
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
+GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
+KOMPASS.Proc7_1EE0(@MAP.P65FC^);
+HAUS.Proc9_077A;
+TAuktionsform(A.Form).AuktionsImage.Enabled := True;
+TAuktionsform(A.Form).knopfimage.Enabled := True;
+TAuktionsform(A.Form).leiste.Enabled := True;
+TAuktionsform(A.Form).Enabled := True;
+TAuktionsform(A.Form).AuktionsImage.Visible := True;
+TAuktionsform(A.Form).knopfimage.Visible := True;
+TAuktionsform(A.Form).leiste.Visible := True;
+TAuktionsform(A.Form).Visible := True;
+TAuktionsform(A.Form).Show;
+TAuktionsform(A.Form).AuktionsImage.Refresh;
+TAuktionsform(A.Form).knopfimage.Refresh;
+TAuktionsform(A.Form).leiste.Refresh;
+A.B6574 := Graphics.TBitmap.Create;
+A.B6574.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktbild.BMP');
+A.H6586 := A.B6574.Canvas.Handle;
+A.B6570 := Graphics.TBitmap.Create;
+A.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + 'aukthand.BMP');
+A.H6584 := A.B6570.Canvas.Handle;
+A.B657C := Graphics.TBitmap.Create;
+A.B657C.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktfens.BMP');
+A.W6596 := 1;
+A.Bidder := 0;
+A.Phase := $FF;
+DATWIN.Proc4_24A0;
+DATEN.Proc2_2970(0);
+A.B6599 := 0;
+TAuktionsform(A.Form).Timer3.Enabled := True;
+A.Limit := 0;
+A.Ticks := 0;
+A.TickStamp := 0;
+end;
 end;
 {$F+}
 
