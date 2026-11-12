@@ -15427,10 +15427,63 @@ end;""",
             'shape only: 95 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
         (
-            'procedure Proc21_078A(A0: Word);',
-            """function Proc21_078A(A0: Byte): Boolean;
+            'function Proc21_078A(Actor: Byte): Boolean;',
+            """function Proc21_078A(Actor: Byte): Boolean;
+type
+  TChoices21 = array[0..12, 0..40] of Byte;
+  PChoices21 = ^TChoices21;
+  PPChoices21 = ^PChoices21;
+var
+  Kind: ShortInt;
+  Done, Found: Boolean;
+  Attempts: Integer;
 begin
-  Proc21_078A := False;
+  Kind := PByte21(G70CE)^[Actor];
+  Done := False;
+  case Kind of
+    0:
+      begin
+        Found := False;
+        Attempts := 1;
+        while (not Found) and (Attempts <= 100) do
+        begin
+          PByte21(G70DA)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind, Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
+          Found := True;
+          Done := True;
+          Inc(Attempts);
+        end;
+      end;
+    10:
+      begin
+        Found := False;
+        Attempts := 1;
+        while (not Found) and (Attempts <= 100) do
+        begin
+          PByte21(G70DA)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind, Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
+          Found := True;
+          Done := True;
+          Inc(Attempts);
+        end;
+      end;
+    4, 5, 6, 7, 8, 9:
+      begin
+        Found := False;
+        Attempts := 1;
+        while (not Found) and (Attempts <= 100) do
+        begin
+          PByte21(G70DA)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind, Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
+          Found := True;
+          Done := True;
+          Inc(Attempts);
+        end;
+      end;
+    1, 2, 3:
+      begin
+        PByte21(G70DA)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind, Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
+        Done := True;
+      end;
+  end;
+  Proc21_078A := Done;
 end;""",
             'shape only: 147 instructions, 4 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),

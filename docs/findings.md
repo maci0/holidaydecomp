@@ -1957,3 +1957,27 @@ valid-386 entry outside its CPU cell, and the coordinate helper's retf6 ABI.
 Whole build succeeds and differs; all 58 focused checks pass. The coordinate
 clear provider remains a stub and the animation child is ABI-only in this
 control; no linked or stored EXACT claim is made.
+
+## 2026-11-13: actor building choice 21:078A
+
+Native 21:0x078A (413 bytes, same reference hash/profile) reads the actor's
+signed mode byte through 70CE, clears the Boolean result, and dispatches modes
+zero, ten, four-through-nine, and one-through-three. The first three arms keep
+identical bounded retry loops, including their immediately set success flags;
+the last chooses directly. All select index Random(count)+1 from the 41-byte
+mode row, store the chosen building through 70DA, and return true. Other modes
+return false. Local order preserves the native six-byte frame and near ret2.
+The eleven-entry native case table establishes the groups and body order;
+explicit label lists preserve Delphi's jump-table choice. The pointer at
+70EA is a view of MAP.Pad70E2[8], and the 13-by-41-byte table matches the
+previously read allocator's 533-byte allocation; no new storage is created.
+The existing caller already supplies a Byte and consumes a Boolean.
+
+The isolated control measures 147/147 instructions, F1 1.00 and 413 bytes,
+no raw occurrence. `.scratch/check078a.py` verifies all non-address bytes,
+three consistent roots, four identical Random bindings, all eleven rebased
+case-table targets, Random's complete 29-byte entry and complete 54-byte
+seed-update helper outside seed/literal addresses, and the raw multiplier.
+Whole build succeeds and differs; all 58 focused checks pass. Random state
+placement and genuine caller recovery still govern linked agreement; no linked
+or stored EXACT claim is made.
