@@ -60,6 +60,17 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_sorted_animation_dispatch_has_byte_flag_and_native_frame(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_38C4;")
+        self.assertIn("if SortCount17 > 0 then", body)
+        self.assertIn("for I := 1 to SortCount17 do", body)
+        self.assertIn(".B16 <> 0 then", body)
+        self.assertIn("Byte(PSlotArrF17(Slots)^[SortSlots17^[I].W0].B15 = 0), 5, 2, 1)", body)
+        self.assertIn("Reserved: Word;", body)
+        self.assertTrue(any(decl == "procedure Proc17_3A19(A0, A1, A2: Word; A3: Byte; A4, A5, A6: Word);"
+                            for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[17]))
+
     def test_player_update_preserves_pointer_word_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_2D31(A0, A1: Word);")

@@ -542,3 +542,29 @@ recovered-form tests pass; metadata check is current. Receipts:
 `.scratch/2d31-retry-build.log`. Next: restore Byte/Pointer canonical
 callee declarations in their owning lanes, then remove both adapters
 and remeasure the 27-byte native shape. No stored verdict claimed.
+
+## 2026-11-12: sorted animation dispatch
+
+**Reproduced candidate:** `ANIM.Proc17_38C4`, native `17:0x38C4`,
+219 bytes; reference/profile as in the animation records above. Guards
+a signed positive SortCount17, walks its six-byte entries from 1 to
+the cached bound, and dispatches only active Slots entries. Forwards
+the slot index, its two coordinates, the inverse of byte $15, and
+constants 5/2/1 to the existing Proc17_3A19 identity.
+
+The complete native 3A19 body accesses the fourth argument only as
+`cmp byte ptr [bp+$C],1` at $407A. Narrowed that formal to Byte, with
+unchanged fourteen-byte cleanup; all four existing EREIGN source
+callers pass literal zero there and compile unchanged. A reserved
+Word retains the six-byte frame including the loop-bound cache.
+
+`uv run --frozen python tools/byte_match.py --target 17:0x38c4
+--source .scratch/38c4.pas --tag g03-38c4 --call Proc17_38C4
+--dcc-args='-$S-'`: 81/81 shapes, F1 1.00, raw prefix 6/219. A
+complete positional audit finds 193/219 raw bytes equal; all other
+bytes outside DS and far-call operands agree. Locked full build and
+36 recovered-form tests pass. Receipts: `.scratch/38c4-identity.json`,
+`.scratch/38c4-probe.log`, `.scratch/38c4-build.log`. No stored verdict
+claimed. The renderer at 3A19 remains unrecovered; caller byte placement
+and full animation runtime parity are unverified. Next: recover that
+renderer with the preserved byte flag and sorted-call order.

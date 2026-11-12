@@ -206,3 +206,7 @@ Recovered THauptschirm.HauptbildMouseMove and shared the existing history view w
 ## 2026-11-12 - selected-player and compass update
 
 Recovered near Proc4_2D31 after reviewing both native callees. Current shared declarations require a Byte-to-Word conversion and selector/offset pair; argument bits match native, while two extra instructions leave a 33-byte candidate against 27 native bytes, F1 0.9166667, prefix 6/27. The exact gap and removal condition are recorded at the call and in findings. Full build retry, 35 recovered-form tests, and metadata check pass. No other unit changed.
+
+## 2026-11-12 - sorted animation dispatch
+
+Recovered Proc17_38C4's signed sorted loop, active-slot gate, and renderer arguments. Native 3A19 reads only the fourth argument's low byte; narrowing its formal preserves cleanup and all four EREIGN literal-zero callers compile unchanged. Probe: 81/81 shapes, 193/219 raw bytes, only DS/call differences. Locked build and 36 recovered-form tests pass. Renderer behavior and caller placement remain unverified.

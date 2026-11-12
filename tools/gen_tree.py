@@ -12536,12 +12536,22 @@ end;""",
         (
             'procedure Proc17_38C4;',
             """procedure Proc17_38C4;
+var
+  I: Integer;
+  Reserved: Word; { Retain the native six-byte frame including the loop bound. }
 begin
+  if SortCount17 > 0 then
+    for I := 1 to SortCount17 do
+      if PSlotArrF17(Slots)^[SortSlots17^[I].W0].B16 <> 0 then
+        Proc17_3A19(SortSlots17^[I].W0,
+          PSlotArrF17(Slots)^[SortSlots17^[I].W0].W0,
+          PSlotArrF17(Slots)^[SortSlots17^[I].W0].W1,
+          Byte(PSlotArrF17(Slots)^[SortSlots17^[I].W0].B15 = 0), 5, 2, 1);
 end;""",
             'shape only: 81 instructions, 1 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc17_3A19(A0, A1, A2, A3, A4, A5, A6: Word);',
+            'procedure Proc17_3A19(A0, A1, A2: Word; A3: Byte; A4, A5, A6: Word);',
             """procedure Proc17_3A19;
 begin
 end;""",
