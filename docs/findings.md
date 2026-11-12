@@ -1124,3 +1124,18 @@ occurrences. The strict assertion excludes only runtime call operands, explicitl
 succeeds and reports differing files (`.scratch/185d-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `26f593de48a4d280259f287f912b6ae5c82053682bc1ae4434648850395ba71b`.
 This is a candidate body, not raw linked equality.
+
+## G05 finance refresh property identity correction (2026-11-13)
+
+The earlier `14:2B3A` candidate called `Visible := True`; this was incorrect.
+The native setter at `29:1CB8` accesses byte 2A and is `Enabled`. The compiled
+Visible setter accesses byte 29, so masking the call operand concealed a real
+behavior difference. Corrected the source to `Enabled := True` and measured
+again: 122 bytes / 43 instructions, F1 1.00, all 86 non-address caller bytes
+agree (`.scratch/2b3a-measure.txt`). The strict checker now follows all three
+stock control calls in the probe and checks 90 additional non-call callee
+bytes: Enabled 38/42, BringToFront 18/22, Height 34/34. The previous compiled
+Visible bytes are preserved in `.scratch/2b3a-property-before.txt` as the
+rejecting control. The full locked build and 22 focused checks pass.
+This correction supersedes the earlier visibility identity claim; it earns
+no claim of raw linked equality.

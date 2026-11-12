@@ -11388,7 +11388,7 @@ end;""",
             """procedure Proc14_2B3A(var P: TRec300);
 begin
   KOMPASS.Proc7_1EE0(@GFX.PByte6(MAP.P65FC)^);
-  TControl(@P).Visible := True;
+  TControl(@P).Enabled := True;
   P.Pad3[8] := MAP.B5FBE;
   P.F205 := $11;
   Proc14_1452(@P);
@@ -11398,7 +11398,7 @@ begin
   if P.F188 = 1 then SOUND.Proc20_30B6($25)
   else SOUND.Proc20_30B6($D);
 end;""",
-            'hand-written: native visibility, height, state and sound refresh; measured in docs/findings.md',
+            'hand-written: native enabled state, height and sound refresh; measured in docs/findings.md',
         ),
         (
             'procedure Proc14_2BB4(P: Pointer);',
