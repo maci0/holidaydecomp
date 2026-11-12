@@ -1176,7 +1176,42 @@ end;
 
 { ADDRESS: MAIN 0x000437dd }
 procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PPoint37DD = ^TPoint;
+  PReceiver37DD = ^Byte;
 begin
+  if Button = mbLeft then
+  begin
+    if Proc4_347D(X, Y, 1) then
+    begin
+      MAP.Pad6616[8] := 1;
+      Proc4_36CE(1, @PReceiver37DD(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc4_347D(X, Y, 5) then
+    begin
+      MAP.Pad6616[8] := 5;
+      Proc4_36CE(4, @PReceiver37DD(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc4_347D(X, Y, 7) then
+    begin
+      MAP.Pad6616[8] := 7;
+      Proc4_36CE(6, @PReceiver37DD(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc4_347D(X, Y, 2) then
+    begin
+      MAP.Pad6616[8] := 2;
+      WinProcs.GetCursorPos(PPoint37DD(@MAP.P6046)^);
+      PPoint37DD(@MAP.P6046)^.X := PPoint37DD(@MAP.P6046)^.X - Left;
+      PPoint37DD(@MAP.P6046)^.Y := PPoint37DD(@MAP.P6046)^.Y - Top;
+      Height := $10;
+    end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000438d4 }

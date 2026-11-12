@@ -20375,6 +20375,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ("TEndeform", "EndeImageMouseDown"): 'type\n  PPoint37DD = ^TPoint;\n  PReceiver37DD = ^Byte;\n',
     ("TEndeform", "EndeImageMouseMove"): 'type\n  PPoint38D4 = ^TPoint;\n',
     ("THauptschirm", "UeberschriftbildMouseMove"): 'type\n  PPoint1BD9 = ^TPoint;\n',
     ("THauptschirm", "UeberschriftbildMouseDown"): 'type\n  PState1B8E = ^TState4;\n  PPoint1B8E = ^TPoint;\n',
@@ -20391,6 +20392,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("TEndeform", "EndeImageMouseDown"): '  if Button = mbLeft then\n  begin\n    if Proc4_347D(X, Y, 1) then\n    begin\n      MAP.Pad6616[8] := 1;\n      Proc4_36CE(1, @PReceiver37DD(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc4_347D(X, Y, 5) then\n    begin\n      MAP.Pad6616[8] := 5;\n      Proc4_36CE(4, @PReceiver37DD(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc4_347D(X, Y, 7) then\n    begin\n      MAP.Pad6616[8] := 7;\n      Proc4_36CE(6, @PReceiver37DD(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc4_347D(X, Y, 2) then\n    begin\n      MAP.Pad6616[8] := 2;\n      WinProcs.GetCursorPos(PPoint37DD(@MAP.P6046)^);\n      PPoint37DD(@MAP.P6046)^.X := PPoint37DD(@MAP.P6046)^.X - Left;\n      PPoint37DD(@MAP.P6046)^.Y := PPoint37DD(@MAP.P6046)^.Y - Top;\n      Height := $10;\n    end;\n  end;',
     ("TEndeform", "EndeImageMouseMove"): '  if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then\n  begin\n    WinProcs.GetCursorPos(PPoint38D4(@MAP.P6042)^);\n    TControl(Self).Left := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FC) - TControl(Self).Width),\n      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.X - PPoint38D4(@MAP.P6046)^.X))));\n    TControl(Self).Top := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FE) - TControl(Self).Height),\n      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.Y - PPoint38D4(@MAP.P6046)^.Y))));\n  end;',
     ("THauptschirm", "UeberschriftbildMouseMove"): '  if ssLeft in Shift then\n  begin\n    WinProcs.GetCursorPos(PPoint1BD9(@MAP.P6042)^);\n    TControl(MAP.P6532).Left := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width),\n      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.X - PPoint1BD9(@MAP.P6046)^.X))));\n    TControl(MAP.P6532).Top := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height),\n      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));\n  end;',
     ("THauptschirm", "UeberschriftbildMouseDown"): '  PState1B8E(Self)^.B1DA := Byte(ssDouble in Shift);\n  WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);\n  PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.P6532).Left;\n  PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.P6532).Top;\n  TForm(MAP.P6532).ClientHeight := $10;',

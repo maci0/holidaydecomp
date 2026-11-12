@@ -1191,3 +1191,36 @@ existing recovered-form tests pass. Receipts:
 `.scratch/timer-wrappers-identity.json`, `.scratch/24b7-build.log`.
 No stored verdict or live timer behavior claimed. Next: the ending
 mouse-button callback, now with its actual bitmap and timer callees bound.
+
+## 2026-11-13: ending mouse-down feedback and drag setup
+
+**Reproduced candidate:** `TEndeform.EndeImageMouseDown`, native
+`4:0x37DD`, 247 bytes; reference/profile as above. Only the left button
+enters the native priority chain: hit rows 1, 5, 7, then 2. The first
+three store modes 1/5/7, press bitmap indices 1/4/6 respectively,
+refresh the existing image and play sound 8. The final row starts mode
+2, records the cursor relative to Self, and sets Height to 16. Shift
+and Sender remain unused; the callback retains sixteen-byte far cleanup.
+
+Local hit helper 347D (77B), press helper 36CE (271B), Refresh (19B),
+and Height setter (34B) have complete prior reviews and measured bodies.
+The complete 143-byte native sound callee was reviewed earlier and takes
+one Word. Its reconstructed body remains external to this lane. Cursor
+capture uses the already checked USER ordinal 17 binding. A one-byte
+pointer view is used only to forward Self's address, without loading or
+allocating a proxy receiver.
+
+An initial Pointer forwarding probe used paired memory pushes instead
+of LES/push-ES/DI, giving 250B/86 instructions/F1 0.914286. Explicit
+address forwarding removes that gap. Command:
+`uv run --frozen rebrew build delphi .scratch/37dd/PROGRAM.DPR
+--output .scratch/37dd/PROGRAM.EXE --map .scratch/37dd/PROGRAM.MAP
+--work-dir .scratch/37dd/dcc-work --dcc-args='-$S-'`.
+Final: 247B, 89/89 shapes, F1 1.00, 179/247 raw bytes; only verified
+existing data/cursor addresses and near/far call operands differ.
+Locked full build and 51 existing recovered-form tests pass; the full-body
+assertion checks all branch and cleanup bytes. Receipts:
+`.scratch/37dd-identity.json`, `.scratch/37dd-receiver-probe.log`,
+`.scratch/37dd-build.log`. No stored verdict or live clicks/drag/audio
+claimed. Rectangle contents and raw-link placement remain unverified.
+Next: release and keyboard actions, preserving their proven string ABI.

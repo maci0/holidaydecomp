@@ -294,3 +294,7 @@ Replaced Proc4_24A0's empty local callee with the proven TTimer.Enabled=False pr
 ## 2026-11-13 - timer-enable callee repair
 
 Replaced Proc4_24B7's placeholder call with TTimer.Enabled=True and removed the unused DATWIN support stub after checking all source callers. The independent START definition is unchanged. Probe: 10/10 shapes, 17/23 raw bytes, only DS/real-call differences. Locked build and 51 existing recovered-form tests pass; live timer behavior remains unverified.
+
+## 2026-11-13 - ending mouse-down feedback
+
+Recovered EndeImageMouseDown's left-button gate, 1/5/7/2 hit priority, press indices, refresh/audio order and relative drag setup. Explicit Self-address forwarding removes the measured three-byte call gap. Final probe: 89/89 shapes, 179/247 raw bytes, only address differences. Locked build and 51 existing recovered-form tests pass. Live clicks, audio and data contents remain unverified.
