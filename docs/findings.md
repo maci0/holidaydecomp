@@ -1529,3 +1529,27 @@ actual-body regression pass (6.193s). Receipts:
 `.scratch/3-2278.asm`, `.scratch/2278-build.log`,
 `.scratch/2278-test.log`. Final placement and runtime drawing remain
 unverified.
+
+## Overview toggle release, 2026-11-13
+
+**Reproduced (complete body outside calls):** bound
+`TUebersichtsmap2.UmschaltbildMouseUp`, native `23:0x1d21`, 260 bytes,
+handles only the left button. Pressed tag 4 and the original 0..16 hit test
+control the toggle and map redraw. Flag value 1 becomes 0; every other
+value becomes 1. The normal bitmap comes from slot 1ee or 1ea, followed
+by image refresh, sound 10 and tag clearing inside the left-button branch.
+Both word locals and sixteen-byte event cleanup are preserved. The duplicate
+free candidate remains outside the native method binding.
+
+All 212 bytes outside twelve call operands agree. The persistent regression
+asserts native internal targets, compares the complete 53-byte hit predicate
+without exclusions, and compares both complete 19-byte Refresh targets.
+A separate native/compiled chain check requires GDI ordinal 34 for BitBlt.
+The existing redraw and sound declarations retain their reviewed contracts;
+no fixture-stub implementation verdict is implied.
+
+Full build and actual-body regression pass (73.881s). Receipts:
+`.scratch/1d21-native.asm`, `.scratch/1d21-build.log`,
+`.scratch/1d21-test.log`, `.scratch/check-toggle-up-import.py`,
+`.scratch/1d21-import-proof.txt`. Final layout/raw equality and interactive
+mouse behavior remain unverified.

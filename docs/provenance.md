@@ -210,3 +210,7 @@ Recovered the 276-byte list-row renderer with all 264 non-call bytes preserved a
 ## 2026-11-13 - private bitmap variants
 
 Recovered the 244-byte private bitmap copies at 1374 and 1e6d, each preserving all 224 non-call bytes. The complete native diff establishes that both use hit cell 10 while selecting existing fields 19c and 1a0 respectively. Corrected the 1374 forwarding receiver and verified all 13 non-call bytes of its 17-byte wrapper plus its actual destination. Source fields and coordinate operands stay unmasked; storage owners and allocation sizes remain unchanged. Full builds and targeted regressions pass; final placement and runtime drawing are not claimed.
+
+## 2026-11-13 - regions four and six, overview toggle release
+
+Recovered the 244-byte region-4 and region-6 bitmap copies, each preserving all 224 non-call bytes and the existing bitmap slots and coordinate cells. Recovered the bound 260-byte overview toggle release, preserving all 212 non-call bytes, its left-button cleanup and original hit test. Verified the complete 53-byte predicate, both 19-byte refresh callees and native/compiled GDI ordinal 34. Full builds and targeted regressions pass; the latest completed full suite retains exactly eight baseline failures and one skip. Raw linked equality and interactive UI behavior are not claimed.

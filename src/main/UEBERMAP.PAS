@@ -1897,7 +1897,26 @@ end;
 { ADDRESS: MAIN 0x00171d21 }
 procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
+var
+  Src, Dest: Word;
 begin
+  if Button = mbLeft then begin
+    if State.F19A = 4 then
+      if GFX.Proc6_1517(X, Y, 0, 0, $10, $10) then begin
+        if State.F19F = 1 then State.F19F := 0 else State.F19F := 1;
+        Proc23_1A49(POver23(Self)^);
+        MapBild.Refresh;
+      end;
+    if State.F19F = 1 then
+      Src := Graphics.TBitmap(Pointer(State.F1EE)).Canvas.Handle
+    else
+      Src := Graphics.TBitmap(Pointer(State.F1EA)).Canvas.Handle;
+    Dest := Umschaltbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
+    Umschaltbild.Refresh;
+    Proc20_30B6($A);
+    State.F19A := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x001729a2 }
