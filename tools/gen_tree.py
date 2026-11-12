@@ -10692,13 +10692,8 @@ begin
 end;""",
             'shape only: 57 instructions, 7 call(s), indexed absolute means it is not expressible, pops 7 word(s)',
         ),
-        (
-            'procedure Proc14_096D(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc14_096D;
-begin
-end;""",
-            'shape only: 48 instructions, 6 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
+
+
         (
             'procedure Proc14_09F7(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
             """procedure Proc14_09F7;
@@ -20253,6 +20248,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ("TGeldmenuform", "UeberschriftImageMouseUp"): '  if (Button = mbLeft) and (PRec300(Self)^.F205 = 5) then\n  begin\n    Proc14_1100(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.Proc20_30B6($A);\n    if Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then\n      Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n  end;\n  if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then\n    TControl(@GFX.PByte6(MAP.G6F04)^).Height :=\n      GFX.PCur6(PRec0DEA(Self)^.Items)^.W6 + 1;\n  PRec300(Self)^.F205 := 0;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
         "    1: Proc23_2869(-5, POver23(Self)^);\n"

@@ -115,7 +115,6 @@ no independently bound native body and must not acquire an invented identity.
 | `14:04D3` | 845 | No strict NE callee identity for call at 14:054A (`0x5b3, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:0820` | 192 | No strict NE callee identity for call at 14:0862 (`0x99e, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:08E0` | 141 | No strict NE callee identity for call at 14:08FA (`0, 0xffff`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
-| `14:096D` | 138 | No strict NE callee identity for call at 14:099B (`0xa76, 0x30b6`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:09F7` | 222 | No strict NE callee identity for call at 14:0A21 (`[di + 0x1c]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:0ADD` | 153 | No strict NE callee identity for call at 14:0B06 (`[di + 0x20]`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `14:1178` | 461 | No strict NE callee identity for call at 14:119A (`0x11a8, 0x56ac`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
@@ -1063,3 +1062,18 @@ occurrences. The scratch strict-byte assertion checks all bytes except native ca
 succeeds and reports differing files (`.scratch/2b3a-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `d2350f4e05071afddb2c934730aabf45d5075407c9463983c46ba5e897ab5afa`.
 This is a candidate body, not raw linked equality.
+
+## G05 finance heading mouse release (2026-11-13)
+
+Recovered the actual published `TGeldmenuform.UeberschriftImageMouseUp`
+(`14:096D`), removing its unused numeric alias. The 138-byte, 48-instruction
+probe `.scratch/g05-096d.pas` measures 48/48 shapes, F1 1.00, 25-byte prefix
+and zero exact occurrences (`.scratch/096d-measure.txt`). The linked-method
+regression checks all 112 bytes outside six direct call operands and the
+mapped global address. It additionally verifies the complete 19-byte Refresh
+and 34-byte Height setter bodies through actual linked relocations. The test
+fails against the previous empty method and passes after recovery. The source
+retains the left-button gate, selection result, conditional height restoration
+and final state reset. Callees 14:1100 and 14:0294 were read directly; the
+existing canonical Items view supplies field 692. Full locked build succeeds;
+the NE files still differ. This is a candidate, not raw byte equality.

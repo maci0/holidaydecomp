@@ -185,7 +185,6 @@ procedure Far54D(A0: Byte);
 procedure Proc14_04D3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_0820(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_08E0(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc14_096D(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_09F7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
 procedure Proc14_0ADD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -515,10 +514,6 @@ begin
 end;
 
 procedure Proc14_08E0;
-begin
-end;
-
-procedure Proc14_096D;
 begin
 end;
 
@@ -1251,6 +1246,18 @@ end;
 procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
 begin
+  if (Button = mbLeft) and (PRec300(Self)^.F205 = 5) then
+  begin
+    Proc14_1100(5, PRec0DEA(Self)^);
+    UeberschriftImage.Refresh;
+    SOUND.Proc20_30B6($A);
+    if Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then
+      Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
+  end;
+  if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then
+    TControl(@GFX.PByte6(MAP.G6F04)^).Height :=
+      GFX.PCur6(PRec0DEA(Self)^.Items)^.W6 + 1;
+  PRec300(Self)^.F205 := 0;
 end;
 
 { ADDRESS: MAIN 0x000e09f7 }
