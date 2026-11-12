@@ -7091,9 +7091,71 @@ end;""",
             'shape only: 139 instructions, 23 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc9_1794(A0, A1: Word);',
-            """procedure Proc9_1794;
+            'procedure Proc9_1794(X, Y: Integer);',
+            """procedure Proc9_1794(X, Y: Integer);
+type
+  TQueueEntry9 = packed record Pad: array[0..$113] of Byte; AX, AY, BX, BY: Word; end;
+  TQueue9 = array[0..25] of TQueueEntry9;
+  PQueue9 = ^TQueue9;
+  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  TFarWords9 = packed record Offset, Selector: Word; end;
+  PMain9 = ^TMain9;
+  TMain9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
+var
+  Queue: PQueue9 absolute MAP.G663A;
+  Words: TWords6670 absolute MAP.Pad6670;
+  MainParts: TFarWords9 absolute MAP.P6532;
+  Region: Byte absolute MAP.Pad664E;
 begin
+  if Proc9_1599(X, Y, 2) and (MAP.B6663 = 0) and (Region = 2) then
+  begin
+    if Integer(MAP.W6638) > 0 then
+      Dec(MAP.W6638)
+    else
+      MAP.W6638 := 0;
+    Words.Value := 3;
+    Proc9_087F(MAP.W6638);
+    SOUND.Proc20_30B6($A);
+  end;
+  if Proc9_1599(X, Y, 3) and (MAP.B6663 = 0) and (Region = 3) then
+  begin
+    if Integer(MAP.W6638) < Integer(MAP.W6664) then
+      Inc(MAP.W6638)
+    else
+      MAP.W6638 := MAP.W6664;
+    Words.Value := 3;
+    Proc9_087F(MAP.W6638);
+    SOUND.Proc20_30B6($A);
+  end;
+  if Proc9_1599(X, Y, 1) and (MAP.B6663 = 0) and (Region = 1) then
+  begin
+    if MAP.B662E = 1 then
+    begin
+      MAP.B662E := 0;
+      DATWIN.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
+        MainParts.Selector, MainParts.Offset);
+      PMain9(MAP.P6532)^.Image.Refresh;
+      SOUND.Proc20_30B6($A);
+    end
+    else
+    begin
+      MAP.B662E := 1;
+      DATWIN.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
+        MainParts.Selector, MainParts.Offset);
+      PMain9(MAP.P6532)^.Image.Refresh;
+      SOUND.Proc20_30B6($A);
+    end;
+  end;
+  if Proc9_1599(X, Y, 4) and (MAP.B6663 = 0) and (Region = 4) then
+  begin
+    MAP.B6662 := 1;
+    SOUND.Proc20_30B6($A);
+  end;
+  MAP.B6663 := 1;
+  if MAP.B6662 = 1 then
+    Proc9_077A;
+  if MAP.B6662 = 0 then
+    Proc9_087F(MAP.W6638);
 end;""",
             'shape only: 126 instructions, 17 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),

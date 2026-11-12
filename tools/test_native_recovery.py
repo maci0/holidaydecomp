@@ -13,6 +13,18 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_button_release_keeps_signed_bounds_and_post_close_recheck(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_1794('))
+        self.assertEqual(re.findall(r'if Proc9_1599\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
+        self.assertEqual(body.count('(MAP.B6663 = 0)'), 4)
+        self.assertEqual(body.count('SOUND.Proc20_30B6($A);'), 5)
+        self.assertIn('Integer(MAP.W6638) > 0', body)
+        self.assertIn('Integer(MAP.W6638) < Integer(MAP.W6664)', body)
+        self.assertIn('Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY', body)
+        self.assertIn('Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY', body)
+        self.assertIn('MAP.B6663 := 1;\n  if MAP.B6662 = 1 then\n    Proc9_077A;\n  if MAP.B6662 = 0 then', body)
+
     def test_house_button_press_keeps_independent_regions_and_sprite_columns(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_15E6('))

@@ -1337,3 +1337,19 @@ The probe measured 139/139 instruction shapes, 430 bytes, five-byte raw
 prefix and no exact occurrence. The project build and region/sprite/latch
 regression passed. No initialized-data, linked-operand or live mouse
 behavior claim is made.
+
+## 2026-11-13: television button release at 9:1794
+
+Recovered independent armed-region checks 2,3,1,4 under the zero latch,
+signed selection clamps, mode := 3, coordinate toggling and five sound-$0a
+calls. The final latch sets to 1 before the close test; the subsequent
+zero-close-flag redraw remains a separate recheck after the close call.
+The two coordinate pairs are read at $114/$116 and $118/$11a exactly as
+in the keyboard handler, using the existing DATWIN call ABI.
+
+The probe emits 425 bytes/124 instructions against native 421/126:
+73 positional agreements, shape F1 .96, 12-byte raw prefix and no exact
+occurrence. The two foreign four-Word receiver forwards account for the
+four-byte/two-instruction difference. Project build and signed-bound/
+coordinate/latch regression passed. Actual mouse interaction and raw
+linked operands remain unverified.

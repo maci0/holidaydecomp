@@ -270,3 +270,11 @@ into the correct nested scope. Native BP links, near cleanup and all key
 branches are retained. The helper matches 19/19 probe instructions; the
 callback retains a measured foreign-ABI forwarding gap. Reviewed metadata
 rebinding and Rizin second-view limitations are in [findings](findings.md).
+
+### 2026-11-13: television rendering and mouse controls
+
+Recovered 9:087f, 1a4b and 15e6 with full probe instruction agreement
+(161/161, 82/82, 139/139). Recovered 9:1794 with the measured four-byte
+foreign-ABI receiver gap. All project builds and focused regressions pass.
+The value-template formatter uses the verified custom GFX function through
+a local ABI view, with its distinct measured gap. See [findings](findings.md).
