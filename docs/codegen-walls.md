@@ -1,6 +1,6 @@
 # Negative results and unresolved codegen
 
-A failed spelling rejects that spelling under those inputs. It does not prove the compiler can never express the native shape. [Research history](research-history.md) retains the old notebooks; [handoff](HANDOFF.md) describes how to resume a bounded probe.
+A failed spelling rejects that spelling under those inputs. It does not prove the compiler can never express the native shape. [Research history](research-history.md) retains the old notebooks; [investigation guide](investigation.md) describes how to resume a bounded probe.
 
 | Family | Observed obstacle | Required next evidence |
 | --- | --- | --- |

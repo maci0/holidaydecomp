@@ -1,6 +1,6 @@
-# Investigation handoff
+# Investigation guide
 
-Start with [current status](../STATUS.md), [current work](TODO.md) and the [unit map](units.md). The previous parallel worker campaign is stopped; its notes are historical evidence, not active assignments.
+Start with [current status](../STATUS.md), [current work](TODO.md) and the [unit map](units.md).
 
 ## Pick one native identity
 

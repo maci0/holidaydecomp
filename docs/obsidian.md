@@ -1,6 +1,6 @@
 # Obsidian vault
 
-The **repository root** is the vault. This follows guild-rebrew's arrangement: one Markdown knowledge base shared by GitHub and Obsidian, relative links, and local application settings.
+The **repository root** is the vault: one Markdown knowledge base shared by GitHub and Obsidian, with relative links and local application settings.
 
 ## Open it
 
@@ -12,7 +12,7 @@ No community plugins are required. Core backlinks, outgoing links, search, outli
 
 ## Local settings
 
-`make vault` creates `.obsidian/app.json`, `community-plugins.json` and `templates.json` only when each file is absent. It preserves existing settings, enables ordinary relative Markdown links, puts new notes in `docs/`, and sends attachments to `docs/assets/`.
+`make vault` creates `.obsidian/app.json`, `community-plugins.json` and `templates.json` only when each file is absent. It preserves existing settings, enables ordinary relative Markdown links, puts new notes in `docs/`, and sends attachments to `docs/assets/`, which it creates; Git tracks that directory only once it holds a file.
 
 `.obsidian/` is ignored, including personal workspaces and plugin state. The repeatable defaults are in [gen_docs_index.py](../tools/gen_docs_index.py); there is no committed machine-specific vault path.
 
