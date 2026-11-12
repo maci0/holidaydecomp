@@ -905,3 +905,16 @@ The complete far control emits 310 bytes/96 instructions, shape F1 1.00,
 7-byte raw prefix and zero raw matches. All 262 bytes outside observed calls
 and global-address words agree. Whole build and ten focused tests pass;
 raw layout and complete execution remain unverified.
+
+### SCHLUSS second coordinate node constructor
+
+`13:$1B3E` allocates 27 bytes, computes the reviewed proximity flag, fills
+the remaining packed fields in native order, prepends, increments W6F1C,
+and attaches the child to its parent's Second list. The three incoming
+arguments are Bytes, with unchanged six-byte stack cleanup. Existing GFX
+views and bounded MAP storage supply all operands.
+
+The complete far control emits 319 bytes/98 instructions, shape F1 1.00,
+7-byte raw prefix and zero raw matches. All 271 bytes outside observed calls
+and global-address operands agree. Whole build and ten focused tests pass.
+The source is a candidate; raw layout and complete execution remain unverified.

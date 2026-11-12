@@ -9837,11 +9837,55 @@ end;""",
             'candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent',
         ),
         (
-            'procedure Proc13_1B3E(A0, A1, A2: Word);',
-            """procedure Proc13_1B3E;
+            'procedure Proc13_1B3E(A0, A1, A2: Byte);',
+            """procedure Proc13_1B3E(A0, A1, A2: Byte);
+type
+  PItem = ^TItem;
+  TItem = packed record
+    F0, F1, F2: Byte;
+    F3, F5: SmallInt;
+    F7: Byte;
+    Next: PItem;
+    FC, F10: LongInt;
+    F14, F15: Byte;
+    F16: LongInt;
+    F1A: Byte;
+  end;
+  TFlags = packed record
+    Opaque: array[0..$12] of Byte;
+    Values: array[0..8] of Byte;
+  end;
+var
+  Head: PItem absolute MAP.W6F14;
+  Flags: TFlags absolute MAP.Pad64F6;
+  Node: PItem;
+  Parent: PChain364_13;
 begin
+  GetMem(Node, $1B);
+  with Node^ do
+  begin
+    F0 := A2;
+    F3 := A0;
+    F5 := A1;
+    F2 := Flags.Values[GFX.Proc6_1706(F3, F5,
+      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,
+      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];
+    F7 := $7F;
+    Next := Head;
+    F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];
+    FC := 0;
+    F10 := 0;
+    F14 := 0;
+    F15 := 0;
+    F16 := GFX.PRecE16(MAP.G736E)^[F0].C;
+    F1A := 0;
+  end;
+  Head := Node;
+  Inc(MAP.W6F1C);
+  Parent := Proc13_2591(GFX.Proc6_1E62(Head^.F3, Head^.F5));
+  Proc13_1D55(Parent^.Second, Head);
 end;""",
-            'shape only: 98 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
+            'candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent',
         ),
         (
             'procedure Proc13_1C7D(A0, A1, A2, A3: Byte);',

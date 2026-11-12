@@ -192,3 +192,12 @@ attachment. Placement lookup and guarded debt increase/repayment preserve every
 non-call/global-address byte in complete controls. The full check found only the
 seven previously reproduced native failures plus excluded status freshness;
 139 tests ran and Ruff passed. [Findings](findings.md) retain scope and limits.
+
+## 2026-11-12 — low cells and placement constructors
+
+Cross-checked code-typed Byte cells against a read-only expansion of iterated
+DGROUP, without patching the loader or generated data units. Recovered balance
+lookup, packed actor state, placement insertion and both coordinate constructors.
+Named controls identify BringToFront and reject Show/SendToBack. Each complete
+control preserves all non-call/global-address bytes; current initial data and
+whole-executable identity remain open. [Receipts](findings.md) give exact scopes.

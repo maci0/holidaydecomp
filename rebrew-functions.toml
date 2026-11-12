@@ -7806,13 +7806,13 @@ updated_at = "2026-11-12T15:42:32+00:00"
 
 ["MAIN.0x000d1b3e"]
 size = 319
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc13_1B3E"
 file = "src/main/SCHLUSS.PAS"
 symbol = "Proc13_1B3E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:42:59+00:00"
 
 ["MAIN.0x000d1c7d"]
 size = 136
