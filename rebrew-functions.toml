@@ -5230,13 +5230,13 @@ updated_at = "2026-11-12T17:17:52+00:00"
 
 ["MAIN.0x000812be"]
 size = 615
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.FormShow"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "TDateimenue.FormShow"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:54:57+00:00"
 
 ["MAIN.0x00081525"]
 size = 40

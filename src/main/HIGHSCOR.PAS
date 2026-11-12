@@ -1232,7 +1232,58 @@ end;
 
 { ADDRESS: MAIN 0x000812be }
 procedure TDateimenue.FormShow;
+type
+ TVmt5=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..4]of Pointer;end;
+ TVmt7=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..6]of Pointer;end;
+ TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;
+ TListCtor=procedure(B:Pointer;A,B1,C,T,L,H,W:Integer;Vmt:Word;R:Pointer);
+ TButtonCtor=procedure(N,P:Pointer;S:string;A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);
+ TTextCtor=procedure(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);
+ TListBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TListCtor);end;
+ TButtonBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TButtonCtor);end;
+ TTextBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TTextCtor);end;
+const
+ VScroll:TVmt7=(Size:$21;Neg:-$21;Parent:nil;
+  Slots:(@Proc8_0180,@Proc24_00BA,@Proc24_00E4,@Proc2_1838,@Proc24_011D,@Proc2_1919,@Proc8_0192));
+ VDown:TVmt7=(Size:$116;Neg:-$116;Parent:nil;
+  Slots:(@Proc8_0286,@Proc24_00BA,@Proc24_00E4,@Proc2_1432,@Proc24_011D,@Proc2_14C1,@Proc2_14F7));
+ VUp:TVmt7=(Size:$116;Neg:-$116;Parent:nil;
+  Slots:(@Proc8_0244,@Proc24_00BA,@Proc24_00E4,@Proc2_1432,@Proc24_011D,@Proc2_14C1,@Proc2_14F7));
+ VText:TVmt5=(Size:$113;Neg:-$113;Parent:nil;
+  Slots:(@Proc8_02C8,@Proc24_00BA,@Proc24_00E4,@Proc2_172F,@Proc24_011D));
+ InitList:TListBinding=(Code:@Proc24_0316);
+ InitButton:TButtonBinding=(Code:@Proc24_083B);
+ InitText:TTextBinding=(Code:@Proc24_1930);
+var SourceDC,DestDC:Word;
 begin
+  DATWIN.Proc4_24A0;
+  PObj8(PPointer8(@MAP.TileAnchorB[$FC])^)^.Probe;
+  DATEN.Proc2_2970(2);
+  TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@DataVal.Data1800_0000[$12])^[0].F04+1;
+  TForm(PPointer8(@MAP.Pad6600)^).ClientHeight:=PMenuBounds8(@DataVal.Data1800_0000[$12])^[0].F06+1;
+  TImage(POuter8(Self)^.F17C).Top:=0;
+  TImage(POuter8(Self)^.F17C).Left:=0;
+  TImage(POuter8(Self)^.F17C).Width:=PMenuBounds8(@DataVal.Data1800_0000[$12])^[0].F04+1;
+  TImage(POuter8(Self)^.F17C).Height:=PMenuBounds8(@DataVal.Data1800_0000[$12])^[0].F06+1;
+  PPointer8(@MAP.Pad6600[4])^:=TBitmap.Create;
+  TBitmap(PPointer8(@MAP.Pad6600[4])^).LoadFromFile(PString8(@MAP.G4F98)^+'datwin1c.BMP');
+  SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;
+  DestDC:=TImage(POuter8(Self)^.F17C).Canvas.Handle;
+  WinProcs.BitBlt(DestDC,0,0,TForm(PPointer8(@MAP.Pad6600)^).ClientWidth,
+   TForm(PPointer8(@MAP.Pad6600)^).ClientHeight,SourceDC,0,0,$00CC0020);
+  Proc8_11F2(@POuter8(Self)^);
+  InitList.Invoke(@MAP.ShutdownObjects[4],9,10,15,97,46,96,108,Ofs(VScroll),@PDate8(Self)^.Scroll);
+  InitButton.Invoke(@MAP.ShutdownObjects[5],@MAP.ShutdownObjects[6],'',9,130,159,28,17,Ofs(VDown),@PBytes(Self)^[$3CA]);
+  InitButton.Invoke(@MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17,Ofs(VUp),@PBytes(Self)^[$2B4]);
+  InitText.Invoke(8,'',9,11,8,90,79,19,Ofs(VText),@PBytes(Self)^[$180]);
+  PScrollVmt8(@PBytes(Self)^[$180])^.Show(POuter8(Self)^.F17C);
+  MAP.Pad6600[16]:=0;
+  Proc8_1175(@PDate8(Self)^);
+  PScrollVmt8(@PDate8(Self)^.Scroll)^.Show(POuter8(Self)^.F17C);
+  PScrollVmt8(@PBytes(Self)^[$2B4])^.Show(POuter8(Self)^.F17C);
+  PScrollVmt8(@PBytes(Self)^[$3CA])^.Show(POuter8(Self)^.F17C);
+  DATEN.Proc2_2ADE(0);
+  TImage(POuter8(Self)^.F17C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00081525 }
