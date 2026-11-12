@@ -168,3 +168,31 @@ unaligned field; no alignment padding or extra storage is introduced.
 The complete target `13:0x24bd` probe (`chain24bd-probe.pas`, tag
 `g09-24bd`) agrees on 22/22 instructions, F1 1.00, 5/68 raw prefix,
 zero raw matches. Whole build and four focused tests pass.
+
+### SEG15 signed table getter
+
+`15:$057A..$05A0` reads only the low byte of its argument, indexes the
+LongInt table at `$6F4C` with stride four, and returns AX:DX via its
+four-byte result slot. Callers `1:$0C8C` and `15:$05CD` were inspected:
+the former subtracts the result with `sub/sbb`, then signed-compares the
+high word; the latter uses the returned high word in a signed comparison.
+The old Word-argument procedure declaration discarded this result contract.
+
+The source now declares a Byte-argument LongInt function and uses a packed
+view over existing `MAP.Pad6F30`: 28 opaque bytes followed by eight LongInts.
+The next table starts at `$6F6C`; the view occupies 60 of the backing's 132
+bytes and creates no second allocation. Existing reconstructed Pascal has
+no callers requiring edits. Dynamic out-of-range native indexing remains
+unchecked under the configured compiler switches; no new guard is invented.
+
+Target `15:0x057a`, source `.scratch/getter-probe.pas`, tag `g09-057a`
+with `tools/byte_match.py` gives 13/13 instructions, F1 1.00, 16/38 raw
+prefix, zero raw matches. Whole build passes. Focused source/native tests
+pass; the Project selection reports only the expected status-freshness
+failure while generated STATUS/status.json are intentionally excluded.
+
+DGROUP caveat from integration: segment 34 may be iterated NE data and its
+raw loader view may still be encoded. This pass infers cells and strides
+from code operands and does not read raw segment-34 bytes as VMTs or data.
+The loader correction belongs to another lane; all stored match claims
+remain unchanged pending that integration.

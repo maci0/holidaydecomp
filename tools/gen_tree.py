@@ -11537,11 +11537,19 @@ end;""",
             'shape only: 59 instructions, 3 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc15_057A(A0: Word);',
-            """procedure Proc15_057A;
+            'function Proc15_057A(A0: Byte): LongInt;',
+            """function Proc15_057A(A0: Byte): LongInt;
+type
+  TValues = packed record
+    Opaque: array[0..$1B] of Byte;
+    Values: array[0..7] of LongInt;
+  end;
+var
+  Storage: TValues absolute MAP.Pad6F30;
 begin
+  Proc15_057A := Storage.Values[A0];
 end;""",
-            'shape only: 13 instructions, 0 call(s), indexed absolute means it is not expressible, pops 1 word(s)',
+            'candidate: Byte-indexed LongInt at DGROUP $6F4C, storage view over MAP.Pad6F30; callers 1:$0C8C and 15:$05CD consume the signed AX:DX result',
         ),
         (
             'procedure Proc15_05A0(A0: Word);',
