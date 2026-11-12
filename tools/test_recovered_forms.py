@@ -83,6 +83,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("^.Y - TControl(MAP.P6532).Top;", body)
         self.assertIn("TForm(MAP.P6532).ClientHeight := $10;", body)
 
+    def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:
+        body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseMove")]
+        self.assertIn("if ssLeft in Shift then", body)
+        self.assertIn("LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width)", body)
+        self.assertIn("LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height)", body)
+        self.assertEqual(body.count("GFX.Proc6_0F19(0, LongInt("), 2)
+        self.assertEqual(body.count("Integer(GFX.Proc6_0F53("), 2)
+
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")

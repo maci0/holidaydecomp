@@ -1158,7 +1158,19 @@ end;
 
 { ADDRESS: MAIN 0x00041bd9 }
 procedure THauptschirm.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PPoint1BD9 = ^TPoint;
 begin
+  if ssLeft in Shift then
+  begin
+    WinProcs.GetCursorPos(PPoint1BD9(@MAP.P6042)^);
+    TControl(MAP.P6532).Left := Integer(GFX.Proc6_0F53(
+      LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width),
+      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.X - PPoint1BD9(@MAP.P6046)^.X))));
+    TControl(MAP.P6532).Top := Integer(GFX.Proc6_0F53(
+      LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height),
+      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));
+  end;
 end;
 
 { ADDRESS: MAIN 0x00041c58 }

@@ -751,3 +751,27 @@ and 42 recovered-form tests pass. Receipts:
 `.scratch/1b8e-identity.json`, `.scratch/1b8e-build.log`.
 No stored verdict or live dragging behavior claimed. Next: the adjacent
 move callback and its signed, bounded positioning expressions.
+
+## 2026-11-12: heading drag bounds
+
+**Reproduced candidate:** `THauptschirm.UeberschriftbildMouseMove`,
+native `4:0x1BD9`, 127 bytes; reference/profile as above. Only ssLeft
+enters the cursor/position path. P6042 is a borrowed current TPoint;
+P6046 is the starting relative point. Each bound subtracts control
+Width/Height in 16-bit signed arithmetic before conversion to LongInt.
+Each delta does the same. The native call order is min(bound,
+max(0, delta)); this preserves even a negative available bound rather
+than imposing a different clamp order. Left and Top use the VCL setters.
+
+Read complete native max/min helpers 6:F19/F53 (58B each) and Left/Top
+setters 29:177B/179D (34B each). All six corresponding probe callee
+bodies are raw byte-identical, including virtual slot $4C for setters.
+`uv run --frozen rebrew build delphi .scratch/1bd9/PROGRAM.DPR
+--output .scratch/1bd9/PROGRAM.EXE --map .scratch/1bd9/PROGRAM.MAP
+--work-dir .scratch/1bd9/dcc-work --dcc-args='-$S-'`: caller 127B,
+54/54 shapes, F1 1.00, 79/127 raw bytes; only DS, call and the verified
+cursor-destination immediate differ. Locked build and 43 recovered-form
+tests pass. Receipt `.scratch/1bd9-identity.json` records each callee
+and size; `.scratch/1bd9-build.log` records the full build. No stored
+verdict or live window-position behavior claimed. Next: allocation and
+release pointer ownership, using code references rather than raw DGROUP.

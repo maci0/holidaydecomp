@@ -234,3 +234,7 @@ Recovered THauptschirm.FormShow's four-byte save/clear/message-pump/restore and 
 ## 2026-11-12 - heading cursor and double-click state
 
 Recovered UeberschriftbildMouseDown with the precise double-click bit, borrowed TPoint cursor cell, relative coordinates and ClientHeight=16. USER ordinal 17 is checked in both import chains. Probe: 27/27 shapes, 53/75 raw bytes, only verified address operands differ. Locked build and 42 recovered-form tests pass; live dragging remains unverified.
+
+## 2026-11-12 - heading drag bounds
+
+Recovered UeberschriftbildMouseMove with signed 16-bit differences promoted after subtraction and the original min(bound,max(0,delta)) order. Caller probe: 54/54 shapes, 79/127 raw bytes, only verified addresses differ. Both 58-byte comparison helpers and both 34-byte VCL setters match raw across all six call sites. Locked build and 43 recovered-form tests pass. Live window-position behavior remains unverified.

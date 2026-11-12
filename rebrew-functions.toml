@@ -2552,13 +2552,13 @@ updated_at = "2026-11-12T14:53:32+00:00"
 
 ["MAIN.0x00041bd9"]
 size = 127
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THauptschirm.UeberschriftbildMouseMove"
 file = "src/main/DATWIN.PAS"
 symbol = "THauptschirm.UeberschriftbildMouseMove"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:55:24+00:00"
 
 ["MAIN.0x00041c58"]
 size = 33
