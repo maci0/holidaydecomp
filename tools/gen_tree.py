@@ -3590,11 +3590,9 @@ end;""",
             'hand-written: native 5:2506; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
-            'procedure Proc5_25F4(A0, A1: Word);',
-            """procedure Proc5_25F4;
-begin
-end;""",
-            'shape only: 125 instructions, 11 call(s), pops 2 word(s)',
+            'procedure Proc5_25F4(var F: file);',
+            '{$I-}\nprocedure Proc5_25F4(var F: file);\nvar A: TAuctionState5 absolute MAP.Pad653E;\nbegin\nBlockWrite(F, A.Bidder, 2);\nBlockWrite(F, A.Amounts[0], 4);\nBlockWrite(F, A.W6596, 2);\nBlockWrite(F, A.Selector, 2);\nBlockWrite(F, A.B6598, 1);\nBlockWrite(F, A.B6599, 1);\nBlockWrite(F, A.B659A, 1);\nBlockWrite(F, A.Snapshot, 4);\nBlockWrite(F, A.Phase, 2);\nBlockWrite(F, A.Ticks, 4);\nBlockWrite(F, A.Limit, 4);\nend;\n{$I+}',
+            'hand-written: native 5:25F4; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_26E4(A0, A1, A2, A3, A4, A5, A6: Word);',

@@ -139,7 +139,7 @@ procedure Proc5_2208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc5_2449;
 procedure Proc5_24F1;
 procedure Proc5_2506(var F: file);
-procedure Proc5_25F4(A0, A1: Word);
+procedure Proc5_25F4(var F: file);
 procedure Proc5_26E4(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc5_2B24(A0, A1, A2, A3, A4: Word);
 procedure Proc5_2B9F(A0, A1, A2, A3, A4: Word);
@@ -477,10 +477,24 @@ BlockRead(F, A.Limit, 4);
 end;
 {$I+}
 
+{$I-}
 { ADDRESS: MAIN 0x000525f4 }
-procedure Proc5_25F4;
+procedure Proc5_25F4(var F: file);
+var A: TAuctionState5 absolute MAP.Pad653E;
 begin
+BlockWrite(F, A.Bidder, 2);
+BlockWrite(F, A.Amounts[0], 4);
+BlockWrite(F, A.W6596, 2);
+BlockWrite(F, A.Selector, 2);
+BlockWrite(F, A.B6598, 1);
+BlockWrite(F, A.B6599, 1);
+BlockWrite(F, A.B659A, 1);
+BlockWrite(F, A.Snapshot, 4);
+BlockWrite(F, A.Phase, 2);
+BlockWrite(F, A.Ticks, 4);
+BlockWrite(F, A.Limit, 4);
 end;
+{$I+}
 
 procedure Proc5_26E4;
 begin

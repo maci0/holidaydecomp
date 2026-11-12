@@ -205,3 +205,7 @@ Recovered 5:08AC, 5:01D4 and 5:2AD7, one procedure per commit. Native signed tab
 ## 2026-11-12 - auction display and animation
 
 Recovered 5:0476, 5:0221, 5:05A3 and 5:15EF, each in its own build-verified commit. Full Detailed-MAP bounded isolated bodies agree after explicit address/call exclusions. Existing storage ownership and native timer/bitmap transitions are preserved; measurements are in [findings](findings.md).
+
+## 2026-11-12 - auction continuation 25f4
+
+Recovered 5:3c90, 5:2449, 5:2506, 5:25f4, one procedure per build-verified commit. Native storage, stack cleanup and actual called interfaces are retained. Detailed-MAP bounded comparisons and exclusions are documented in [findings](findings.md).
