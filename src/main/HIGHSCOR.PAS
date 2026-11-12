@@ -119,6 +119,7 @@ type
     W24: Word;
     procedure Probe;
   end;
+  PObj8 = ^TObj8;
   TDisp8 = record
     Pad: array[0..$1F] of Byte;
     Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;
@@ -232,7 +233,7 @@ function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
 procedure Far1B39(A0: Pointer);
 procedure Proc8_38A1(P: PRec8);
 procedure Proc8_390F(P: PRec8);
-procedure Proc8_3A45(A0, A1: Word);
+procedure Proc8_3A45(P: Pointer);
 procedure Proc8_3BAC(A0: Pointer);
 procedure Proc8_3BF4(A0, A1: Word; P: Pointer);
 procedure Proc8_3C05(A0, A1, A2, A3, A4: Word; P: Pointer);
@@ -1028,8 +1029,26 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083a45 }
-procedure Proc8_3A45;
+procedure Proc8_3A45(P:Pointer);
+var SourceDC,DestDC:Word;
 begin
+ DATWIN.Proc4_24A0;
+ PObj8(PPointer8(@MAP.TileAnchorB[$FC])^)^.Probe;
+ DATEN.Proc2_2970(11);
+ TForm(P).ClientHeight:=210;
+ TForm(P).ClientWidth:=350;
+ TForm(P).Top:=Integer(MAP.W54FE) div 2-105;
+ TForm(P).Left:=Integer(MAP.W54FC) div 2-175;
+ PBitmapForm8(P)^.Image.Top:=0;
+ PBitmapForm8(P)^.Image.Left:=0;
+ PBitmapForm8(P)^.Image.Height:=210;
+ PBitmapForm8(P)^.Image.Width:=350;
+ PBitmapForm8(P)^.Bitmap:=TBitmap.Create;
+ PBitmapForm8(P)^.Bitmap.LoadFromFile(PString8(@MAP.G4F98)^+'Pause1.BMP');
+ SourceDC:=PBitmapForm8(P)^.Bitmap.Canvas.Handle;
+ DestDC:=PBitmapForm8(P)^.Image.Canvas.Handle;
+ WinProcs.BitBlt(DestDC,0,0,TForm(P).ClientWidth,TForm(P).ClientHeight,SourceDC,0,0,$00CC0020);
+ TForm(P).Show;
 end;
 
 { ADDRESS: MAIN 0x00083bac }
