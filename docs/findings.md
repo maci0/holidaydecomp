@@ -1653,3 +1653,32 @@ This four-byte frame/call-form gap is a measured candidate, not a raw match.
 Direct DATEN signature unification removes it. Whole build and fourteen
 focused tests pass; initial data, raw placement and full execution remain
 unverified.
+
+### SEG15 packed placement footprint completion
+
+`15:$1DE9` is a near receiver routine over the established 13-byte packed
+placement node. It chooses the native variant only when signed shape count
+exceeds one: kinds 0/$0C/$15 multiply the signed shape contribution by the
+unsigned Random result in LongInt arithmetic, kind $3B tests MapTileA at
+the origin, and all other paths select zero. It retains the case order,
+random call and Byte truncation.
+
+Two Byte loops retain their truncated bounds and order. Each tile first
+erases subtype $1F, restores the node's Kind and reconstructs its plane
+index using the native unsigned 16-bit multiply before Byte truncation.
+It then registers the completed tile statistics, redraws the full region,
+updates the overview and refreshes the menu. The overview callee is
+UEBERMAP `23:$1654`, whose own body reads four words and a receiver and
+returns twelve bytes; MENU `16:$0123` returns no argument bytes. Both own
+bodies were read. Existing GFX/DARSTELL bindings supply the other calls.
+The caller intentionally narrows node coordinates at the Byte registration
+boundary, while redraws retain their original signed 16-bit words.
+
+The complete control emits 596 bytes/205 instructions, all shapes equal,
+24-byte raw prefix and zero raw matches. All 542 non-call/global bytes
+agree, including unsigned MUL, field widths, loop temporaries and near
+cleanup. The fourteenth frame byte is retained through an explicit opaque
+five-byte local span; no meaning is invented for unused native slots.
+No allocation, helper or new storage is added. Whole build and fourteen
+focused tests pass. Initial data, raw placement and full execution remain
+unverified.

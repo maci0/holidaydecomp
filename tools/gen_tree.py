@@ -12971,11 +12971,40 @@ end;""",
             'candidate: special-road or footprint placement, debit, actor-one message/animation and conditional menu removal; native amount words and receiver references preserved, BAUFEN Word declaration adds a two-byte widening gap',
         ),
         (
-            'procedure Proc15_1DE9(A0, A1: Word);',
-            """procedure Proc15_1DE9;
+            'procedure Proc15_1DE9(P: Pointer);',
+            """procedure Proc15_1DE9(P:Pointer);
+type
+ TNode=packed record B0:Byte;X,Y:SmallInt;F5:Word;Kind:Byte;Code:ShortInt;Next:Pointer;end;PNode=^TNode;
+ TShape=packed record Count:SmallInt;Pad:array[0..3]of Byte;W6,W8,WA:SmallInt;Rest:array[0..3]of Byte;end;
+ TShapes=array[0..0]of TShape;PShapes=^TShapes;
+ PByte=^Byte;
+
+var I,J,Variant:Byte;Reserved:array[0..4]of Byte;
 begin
+ with PNode(P)^ do
+ begin
+  if PShapes(MAP.Sel10Board)^[Kind].Count>1 then
+   case Kind of
+    $0C,0,$15:Variant:=
+      Byte(LongInt(PShapes(MAP.Sel10Board)^[Kind].WA)*LongInt(Random(PShapes(MAP.Sel10Board)^[Kind].Count)));
+    $3B:if MAP.MapTileA^[X,Y]=0 then Variant:=1 else Variant:=0;
+    else Variant:=0;
+   end
+  else Variant:=0;
+  for J:=Byte(Y) to Byte(PShapes(MAP.Sel10Board)^[Kind].W8+Y-1) do
+   for I:=Byte(X) to Byte(PShapes(MAP.Sel10Board)^[Kind].W6+X-1) do
+   begin
+    GFX.Proc6_1D10(I,J,$1F,1);
+    MAP.MapTileMid^[I,J]:=Kind;
+    MAP.G5510^[I,J]:=Byte(Word(Variant+I-X)+Word(PShapes(MAP.Sel10Board)^[Kind].W6)*Word(J-Y));
+   end;
+  Proc15_0EDA(Byte(X),Byte(Y),Kind);
+  DARSTELL.Proc10_21F9(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8);
+  UEBERMAP.Proc23_1654(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8,@PByte(MAP.G723A)^);
+  MENU.Proc16_0123;
+ end;
 end;""",
-            'shape only: 205 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s), near',
+            'candidate: finish the packed placement footprint, near, preserving signed variant rules, Byte loop bounds, unsigned 16-bit plane indexing, statistics registration and both redraws; fourteen-byte frame retained',
         ),
         (
             'procedure Proc15_203D(A0, A1: Word);',
