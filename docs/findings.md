@@ -100,3 +100,21 @@ one four-byte call operand. The regular whole-program build succeeds but
 does not retain this function. The delegated 02D9 body remains incomplete;
 this recovers the forwarding behavior, not the menu implementation.
 Next: establish genuine reachability and recover 02D9 before a linked claim.
+
+## 2026-11-12: gated MENU refresh at 16:0123
+
+**Candidate, complete 41-byte extent.** A byte at receiver+$29 gates a call
+forwarding MAP.G6FB8 to 16:$02D9 followed by TControl.Refresh on receiver+$17C.
+The pointer is a view over the existing MAP.G6FB4 allocation, not new storage.
+The native fixups name 16:$02D9 and 29:$22C6. The latter's complete 19-byte
+body reads Self's VMT and dispatches slot $48; the stock Refresh spelling
+reproduces the caller. The meaning of byte $29 remains unnamed.
+
+Same reference SHA-256 and compiler inputs as 10:0002 above. Commands:
+`uv run --frozen python tools/regen_build_compare.py` and
+`uv run --frozen python -m unittest discover -s tools -p test_g10.py -v`.
+The retained probe test agrees across all 41 bytes except two four-byte far
+calls and three two-byte DS operands. Branches, the +$29 and +$17C field
+accesses, and stack cleanup are compared literally. The normal build succeeds
+but does not retain this body. No raw-byte or managed EXACT claim is made.
+Next: recover the delegated 02D9 body and establish genuine call reachability.

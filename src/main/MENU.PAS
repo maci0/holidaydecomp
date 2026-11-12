@@ -95,7 +95,22 @@ uses THINTERG, TDUMMYFO, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24;
 
 { ADDRESS: MAIN 0x00100123 }
 procedure Proc16_0123;
+type
+  TMenuState16 = packed record
+    Pad: array[0..$28] of Byte;
+    F29: Byte;
+    Pad2A: array[$2A..$17B] of Byte;
+    F17C: TControl;
+  end;
+  PMenuState16 = ^TMenuState16;
+var
+  State: PMenuState16 absolute G6FB4;
 begin
+  if State^.F29 <> 0 then
+  begin
+    Proc16_02D9(G6FB8);
+    State^.F17C.Refresh;
+  end;
 end;
 
 { ADDRESS: MAIN 0x0010014c }

@@ -11781,9 +11781,24 @@ end;""",
     16: [        (
             'procedure Proc16_0123;',
             """procedure Proc16_0123;
+type
+  TMenuState16 = packed record
+    Pad: array[0..$28] of Byte;
+    F29: Byte;
+    Pad2A: array[$2A..$17B] of Byte;
+    F17C: TControl;
+  end;
+  PMenuState16 = ^TMenuState16;
+var
+  State: PMenuState16 absolute G6FB4;
 begin
+  if State^.F29 <> 0 then
+  begin
+    Proc16_02D9(G6FB8);
+    State^.F17C.Refresh;
+  end;
 end;""",
-            'shape only: 14 instructions, 2 call(s), absolute address means it is not expressible',
+            'native 16:0123: gate byte +29, forward G6FB8 to 16:02d9, stock Controls.Refresh at 29:22c6 on field +17c; complete 41-byte probe agrees excluding two far calls and three DS operands; regular build unlinked; test_g10 preserves branch, fields and cleanup',
         ),
         (
             'procedure Proc16_014C(A0, A1: Word);',
