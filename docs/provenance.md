@@ -261,3 +261,7 @@ Migrated 24:0AEC, 24:191B, 24:1922, 24:1929, 24:09EB, one reviewed native source
 ## 2026-11-12 - native object ownership 30
 
 Migrated 24:04ED, 24:0552, 24:0431, 24:039D, 24:0316, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
+
+## 2026-11-12 - G04 final lane audit
+
+Closed the original 77-entry continuation list: all 81 initial non-no-op identities have candidate bodies, with nine genuine native no-ops retained. Completed thirty guarded native ownership transitions, including eleven constructors/destructors. Final isolated AUKTION checks verify 665 actual call targets and eleven initialized data regions; six caller code-generation gaps and the stock loader's $40/0 mode difference remain explicit. Whole-suite verification has the seven established native failures, intentional stale-status failure and one missing legacy-fixture skip, with no new failures. Metadata and form checks pass. Commands, hashes, source extents, compatibility support and runtime limits are recorded in [findings](findings.md).

@@ -2951,3 +2951,77 @@ whole-program DCC build and NE comparison, fifteen anchored-patch tests,
 four qualified-binding regressions and the unchanged1304-row full-symbol
 binding assertion. Raw main-link identity, runtime gameplay and stored byte
 verdicts are not claimed.
+
+### 2026-11-12 G04 lane completion and final operand audit
+
+**Scope complete; candidates, not whole-program byte identity.** The historical
+77-entry ordinary-work list is closed. The original 90-identity census now has
+81 non-no-op candidate definitions and only the nine confirmed native no-ops.
+No lane procedure remains held on a global or callee-signature question. All
+thirty reviewed ownership migrations are committed individually, including
+all eleven constructors/destructors. Metadata remains the sole Symbol
+binding authority; no support bridge receives a native identity.
+
+The final AUKTION audit uses the exact adopted source at `d332f9c`, including
+both timer handlers. Reproduce without recompiling:
+
+```
+PYTHONDONTWRITEBYTECODE=1 PATH=$HOME/.local/bin:$PATH uv run --frozen python .scratch/auction-final-assertions.py
+```
+
+Assertions pass for all forty compared procedures: thirty-five large bodies
+and five additional small bodies. Large own-code extents total 14,243 native
+bytes and 14,322 candidate bytes. Twenty-nine large bodies agree after the
+named call/address exclusions; six retain the documented 79-byte total
+code-generation gap. All return instructions and cleanup totals agree.
+The 29-byte 3D93 body is separate from the 32-byte 3DD0 switch table at 3DB0;
+the 281-byte 0C82 body is separate from the 67-byte 0DDE filename pool at
+0D9B. These data extents are retained explicitly, not counted as own code.
+
+Actual operand checks cover 665 sites: 606 internal calls, 44 imports and
+15 virtual calls. Game targets match their linked public symbol and unit;
+AUKTION targets match exact Detailed MAP source entries; imports match
+module and ordinal through public NE fixup parsing. Wrong-target and
+Width/Height substitution controls are rejected. Thirty-nine directly
+called stock routines have matching normalized own instructions; bounded
+identity evidence is kept distinct from complete library extents.
+Eleven initialized content-region checks pass, including the complete
+512-byte Data1600 backing, both coordinate tables, point/order tables,
+actor mapping and nine player-name strings. Every state operand agrees
+with its actual MAP pad base and 126/22/20-byte backing extent. All 29
+external Pascal compiler inputs equal the locked audit snapshot.
+
+**Real library-provider gap:** all fifteen virtual bitmap loads resolve
+through actual VMT slot +30 to TGraphic.LoadFromFile. The native target is
+28:3E42, the candidate target 3:38FC. Both contain 39 instructions and
+`retf 8`, but the native file-stream open mode is `push $40` and stock is
+`push 0`. Target identity is established; bytes and open-mode behavior are
+not equal. No stock library or other-unit fix is included. The separately
+authorized GFX 6:11A0 repair remains declaration-only; its formatter body is
+still a stub outside this lane's original census.
+
+AUKTION source SHA-256:
+`b0e780a50ba50ae5af6fbde158899c2ead8e11bf057a2395e91ef58932e7f0db`.
+Isolated executable SHA-256:
+`b65f50ef765cef5b034ce9027ef08bc8c6492be548899fadb8b506381eea214b`.
+Same-invocation Detailed MAP SHA-256:
+`6ebfbab82164faea6372775e8ccc0d6e96e0e4b2e83e7a9d285cd1444bab1edd`.
+The frozen manifest, complete diffs, resolved providers and content checks
+are in `.scratch/auction-final-manifest.json`, `auction-final-receipt.md`
+and `auction-measure/`. SEG24's independent final ownership audit checks
+33 complete native bodies outside direct operands, nine actual owning VMTs,
+all thirteen static compatibility routes and absence of bridge/view VMTs.
+Its per-step API digests, source/MAP hashes and unchanged extents are recorded
+in the preceding entries. The earlier 03E7, 06FE and 0666 compiler differences
+remain documented; ownership migration does not hide them.
+
+Final checks: `make check` passes lint and runs 138 tests. It reports exactly
+the seven previously reproduced native failures plus the expected generated
+status-freshness failure, with no new failures. One pre-existing test skips
+because `build/HOLIDAY-empty-frame.EXE` is absent. The native failures remain
+menu keyboard binding, Kompass keydown, Fernseher hide, refresh 2ADE/2AF5,
+and volume/activation 2453/254F. Separate final checks confirm all 1,304
+metadata rows and 23 form layouts are current. STATUS.md/status.json remain
+intentionally uncommitted and stale for coordinator regeneration. Full builds
+and NE comparisons ran for every procedure commit; the rebuilt file still
+differs. No gameplay execution or managed EXACT/RELOC promotion is claimed.
