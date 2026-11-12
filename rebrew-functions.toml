@@ -13168,14 +13168,32 @@ symbol = "TButton24.Slot20"
 kind = "FUNCTION"
 ["MAIN.0x001809eb"]
 size = 257
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:14:38+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_09EB"
+symbol = "TSlider24.Proc24_09EB"
+kind = "FUNCTION"
+
+[["MAIN.0x001809eb".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:14:26.063140+00:00"
+counterpart_va = 0
+
+["MAIN.0x001809eb".binding_history.previous]
+size = 257
 kind = "FUNCTION"
 name = "Proc24_09EB"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_09EB"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001809eb".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_09EB"
+symbol = "TSlider24.Proc24_09EB"
+kind = "FUNCTION"
 ["MAIN.0x00180aec"]
 size = 821
 note = "Source body: candidate; not a byte-match verdict."

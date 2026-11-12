@@ -208,6 +208,7 @@ type
     procedure Slot1C; virtual;
     procedure Slot20; virtual;
     procedure Slot24; virtual;
+    constructor Proc24_09EB(I0,I1,I2,I3,I4,I5:POwnedBitmap24;T,L,H,W:Integer);
   end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
@@ -289,7 +290,6 @@ procedure Proc24_07FA(C: Pointer; var A1);
 procedure Proc24_08CB(A0: Pointer; var A1);
 function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
 function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;
-procedure Proc24_09EB(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18: Word);
 procedure Proc24_0E21(A0: Byte; var A1);
 procedure Proc24_0F10(A0: Byte; var A1);
 function Proc24_0FE3(Y, X: Integer; C: Pointer; var A1): Boolean;
@@ -313,6 +313,18 @@ var
 implementation
 
 uses WinProcs;
+
+{ ADDRESS: MAIN 0x001809eb }
+constructor TSlider24.Proc24_09EB(I0,I1,I2,I3,I4,I5:POwnedBitmap24;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ Orientation:=Byte(H>=W);
+ Images[0]:=I0;Images[1]:=I1;Images[2]:=I2;
+ Images[3]:=I3;Images[4]:=I4;Images[5]:=I5;
+ Left:=L;Top:=T;Height:=H;Width:=W;
+ Minimum:=0;Maximum:=100;Value:=1;Step:=1;Page:=10;
+ State:=5;PosY:=0;PosX:=0;
+end;
 
 procedure TSlider24StaticBridge.CallBaseSlot24;
 begin
@@ -972,11 +984,6 @@ function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;
 var Receiver: TButton24StaticBridge absolute A1;
 begin
   Proc24_0998 := Receiver.CallBaseSlot20(Y,X,C);
-end;
-
-{ ADDRESS: MAIN 0x001809eb }
-procedure Proc24_09EB;
-begin
 end;
 
 { ADDRESS: MAIN 0x00180e21 }

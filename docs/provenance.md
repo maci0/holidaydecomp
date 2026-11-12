@@ -253,3 +253,7 @@ Migrated 24:05D6, 24:0725, 24:0559, 24:072C, 24:19C0, one reviewed native source
 ## 2026-11-12 - native object ownership 20
 
 Migrated 24:1930, 24:08CB, 24:0958, 24:0998, 24:083B, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
+
+## 2026-11-12 - native object ownership 25
+
+Migrated 24:0AEC, 24:191B, 24:1922, 24:1929, 24:09EB, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
