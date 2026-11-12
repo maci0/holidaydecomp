@@ -378,3 +378,7 @@ Resolved the leaf/frame/movement types and complete terrain/file callees for ANI
 ## 2026-11-13 - vertical scrollbar release
 
 Recovered NSScrollBildMouseUp's two arrow restores, drag state clears and timer Tag reset. Probe: 295B, 101/101 shapes, 245/295 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass. The preceding committed image preserves all 224 baseline ordinal pairs; full-suite completion and live interaction remain unverified after interruption.
+
+## 2026-11-13 - horizontal scrollbar release
+
+Recovered WOScrollBildMouseUp's independent arrow restoration, flag clears and repeat Tag reset through established storage and VCL/GDI bindings. Probe: 295B, 101/101 shapes, 245/295 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; live interaction remains unverified.

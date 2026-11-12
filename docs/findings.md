@@ -1712,3 +1712,18 @@ missing. Receipt: `.scratch/g03-import-60.json`, using declared relocation
 records rather than encoded data offsets. The full checkpoint was again
 interrupted before completion; its partial eight failures are not a passed
 run. No raw verdict or live scrollbar interaction claimed.
+
+## 2026-11-13 - DATWIN 4:181F horizontal scrollbar release
+
+Recovered the two independent 16-pixel arrow restores from existing
+bitmap $601E, clears of $1CF/$1CE, unconditional $1CC drag clear and
+LongInt timer Tag zero. Direct private byte-array indices $17/$16/$14
+preserve native field offsets without a receiver temporary. Width-based
+source/destination positions and the original two-word HDC frame stay
+intact. Existing bitmap/image Canvas, Handle, BitBlt and Refresh audits
+establish every call; no global owner or external declaration is added.
+
+Probe `.scratch/181f/PROGRAM.DPR`: 295B, 101/101 shapes, 245/295 raw
+bytes; strict DS/call-only comparison passes (`181f-identity.json`).
+Locked whole-program build/NE comparison and 51 recovered-form checks
+pass before commit. No raw verdict or live mouse interaction claimed.

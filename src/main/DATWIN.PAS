@@ -1613,7 +1613,29 @@ end;
 
 { ADDRESS: MAIN 0x0004181f }
 procedure THauptschirm.WOScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PPointer181F = ^Pointer;
+var Src, Dest: Word;
 begin
+  if UnrecoveredState[$17] <> 0 then
+  begin
+    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
+    Dest := WOScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
+      Src, WOScrollbild.Width - 16, 0, $00CC0020);
+    UnrecoveredState[$17] := 0;
+    WOScrollbild.Refresh;
+  end;
+  if UnrecoveredState[$16] <> 0 then
+  begin
+    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
+    Dest := WOScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    UnrecoveredState[$16] := 0;
+    WOScrollbild.Refresh;
+  end;
+  UnrecoveredState[$14] := 0;
+  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;
 end;
 
 { ADDRESS: MAIN 0x00041946 }
