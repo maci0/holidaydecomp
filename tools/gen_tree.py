@@ -2101,9 +2101,12 @@ end;""",
             'native 2:2fa9 clears Pad651A[0..23] then sets index 22; ShortInt loop; probe g01init: 37 bytes, 13/13 instructions, F1 1.00, prefix 21/37; unlinked in whole build, no raw byte verdict',
         ),
         (
-            'procedure Proc2_2FCE(A0, A1: Word);',
-            """procedure Proc2_2FCE;
+            'procedure Proc2_2FCE(var A0: file);',
+            """procedure Proc2_2FCE(var A0: file);
 begin
+  {$I-}
+  BlockWrite(A0, MAP.Pad651A, $18);
+  {$I+}
 end;""",
             'shape only: 15 instructions, 1 call(s), pops 2 word(s)',
         ),

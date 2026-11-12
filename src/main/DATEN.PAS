@@ -80,7 +80,7 @@ procedure Proc2_2BC4(A0: Byte);
 procedure Proc2_2C20;
 procedure Proc2_2C8B;
 procedure Proc2_2FA9;
-procedure Proc2_2FCE(A0, A1: Word);
+procedure Proc2_2FCE(var A0: file);
 procedure Proc2_2FEA(A0, A1: Word);
 procedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
 procedure Proc2_3084;
@@ -680,8 +680,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022fce }
-procedure Proc2_2FCE;
+procedure Proc2_2FCE(var A0: file);
 begin
+  {$I-}
+  BlockWrite(A0, MAP.Pad651A, $18);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00022fea }
