@@ -6288,14 +6288,24 @@ symbol = "Proc9_3C4B"
 ["MAIN.0x00093c4b".binding_history.replacement]
 ["MAIN.0x00093cba"]
 size = 120
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.GetFloatProp: complete 120-byte SDK body equals native after adjusting only evidenced intra-body code addresses."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:07:38+00:00"
+
+[["MAIN.0x00093cba".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.GetFloatProp: complete 120-byte SDK body equals native after adjusting only evidenced intra-body code addresses. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:07:38.571207+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093cba".binding_history.previous]
+size = 120
 kind = "FUNCTION"
 name = "Proc9_3CBA"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3CBA"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093cba".binding_history.replacement]
 ["MAIN.0x00093d32"]
 size = 152
 note = "Source body: empty stub; not a byte-match verdict."
