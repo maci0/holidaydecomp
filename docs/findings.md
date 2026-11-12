@@ -1962,3 +1962,49 @@ and far return agree. Sixteen one-byte-shorter calls plus the folded guard
 leave a22-byte gap. Full build and36 focused checks pass
 (`.scratch/0014-build3.txt`, `.scratch/0014-tests3.txt`). No raw-link or
 gameplay equality is claimed.
+
+## G05 worker event state progression (2026-11-13)
+
+EREIGN18:2CE5 now preserves the complete worker-kind7/8/9 state machine:
+signed timing limits, action-end sentinels, forward/reverse state sequences,
+site occupancy, sound results, lowering/raising counters and deferred removal.
+The two invalid-site arms intentionally retain their different Clear/Deferred
+order. Marker and non-marker arms use their distinct frame selectors and
+occupancy-store order. State27/35 waits100 ticks; deferred61/62 decrements the
+appropriate packed-coordinate component before spawn, SEG15 finalization and
+clear. No gameplay behavior is inferred beyond these native operations.
+
+Complete ANIM17:868C proves theFA28 forty-byte actor allocation,BA0 sixteen
+by31 six-byte action records,3AB2 bytes for683 twenty-two-byte sprite records,
+andF619 bytes for the251-square occupancy grid. These local bounded views
+have compiler size assertions. Occupancy uses the existing MAP.MapTile1 export
+(native551C); no shared declaration or extra storage is introduced. Full
+logical512-byte Data3600 and adjacent1024-byte Data3200/Data3400 views retain
+sixteen signed timing pairs, sixteen signed XY deltas,25 state-motion bytes,
+16 direction bytes,4x8 signed frame words and4x16 motion words. Pair00A4's
+94-byte backing includes the19 signed height words at00AC. The existing
+216-byte EventSites18 literal remains its single source owner. Managed data
+records distinguish aliases from composite layout spans; all complete table
+contents and view offsets are checked separately from code agreement.
+
+An additional shared declaration is required at integration:
+`function Proc0_3E51(A0, A1: Integer): Integer;`. Its complete60-byte native
+body tests signed coordinates1..249, zero-extends the byte getter intoAX,
+returns the BP-2 Word and RETF4. Its six current callers use a typed result
+view of the existing Word-slot procedure, leaving THINTERG untouched. The
+six OBJEKT00EF LongInt results, two SOUND0EC8 Boolean results and one ANIM4BFA
+Byte result use the same previously documented physical contracts. Native
+4BFA returnsAL using a19-byte orientation stride. This does not repair those
+owning lanes' empty callees or establish runtime completeness.
+
+Native9498 bytes/3030 instructions versus complete candidate9663/3084;
+the project search window reports F1 0.98,10-byte prefix and no exact
+occurrence (`.scratch/2ce5b-measure.txt`). The complete strict check
+`.scratch/check-worker-events.py` verifies7608 actual bytes, all222 direct
+branch destinations,14 distinct far-callee bindings, near site-call protocol
+and the full logical tables. Eighteen redundant actor-address calculations
+are verified to name the same actor without intervening calls; they add180
+bytes. Fifteen return views remove15 bytes. These adaptations are excluded
+from byte agreement, leaving a165-byte gap with native frameA and RETF2.
+Full build and37 focused checks pass (`.scratch/2ce5-build3.txt`,
+`.scratch/2ce5-tests.txt`); no raw linked match or gameplay validation is claimed.

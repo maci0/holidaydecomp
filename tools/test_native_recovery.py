@@ -152,6 +152,22 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(data[start + offset:start + offset + 32],
                              native.segments[34].at(base + offset, 32))
 
+    def test_worker_events_read_complete_logical_tables(self) -> None:
+        import decompile
+        from rebrew.formats import ne_loader
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        _, header = ne_loader.read_ne_header(rebuilt.data)
+        data = rebuilt.segments[header.autodata_segment - 1].data
+        for base, size in ((0x3200, 1024), (0x3600, 512), (0xA4, 94)):
+            backing = native.segments[34].at(base, size)
+            self.assertEqual(data.count(backing), 1, hex(base))
+        body = list(decompile.engine().disasm(native.segments[18].at(0x2CE5, 9498), 0))
+        self.assertEqual((body[0].mnemonic, body[0].op_str), ('enter', '0xa, 0'))
+        self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
+        source = (ROOT / 'src/main/EREIGN.PAS').read_text()
+        self.assertIn('GridSize18 = 1 div Ord(SizeOf(TGrid18) = $F619);', source)
+        self.assertIn('PGrid18(MAP.MapTile1)', source)
+
     def test_event_spawn_preserves_native_packed_coordinate(self) -> None:
         import decompile
         body = list(decompile.engine().disasm(_image().segments[18].at(0x1A25, 2358), 0))

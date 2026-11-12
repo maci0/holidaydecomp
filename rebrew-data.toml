@@ -283,3 +283,129 @@ kind = "DATA"
 note = "Zero-storage layout view Restricted.Kinds, full32-byte native set. Backing is PadData1200_018A[110..117] and Data1400[0..23]; complete142-byte adjoining chunk layout checked in current link. Existing legacy Set1358 aliases use different logical cells and are not reused. No new global allocation or byte verdict."
 updated_by = "data"
 updated_at = "2026-11-12T23:09:20+00:00"
+
+["MAIN.0x00223600"]
+storage_kind = "span"
+type = "array[0..511] of Byte"
+name = "Data3600"
+size = 512
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing generated logical initialized DATAVAL span; EREIGN2CE5 adds bounded zero-storage timing, displacement, state-motion and direction views. Full512 bytes checked separately from placement; no new allocation."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223620"]
+storage_kind = "alias"
+backing = "Data3600"
+type = "array[0..15] of packed record Limit,Initial:Integer end"
+name = "WorkerTiming18"
+size = 64
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Sixteen four-byte timing records indexed by actor Motion. Signed comparison limit at+0 and signed initial age at+2; explicit native rows9 and12 occur in2CE5. Backing is Data3600; absolute view adds no storage or verdict."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223660"]
+storage_kind = "alias"
+backing = "Data3600"
+type = "array[0..15] of packed record X,Y:Integer end"
+name = "WorkerDelta18"
+size = 64
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Sixteen signed four-byte XY displacements used after the age limit. Native MUL4 indexing and both words agree. Backing is Data3600; absolute view adds no storage or verdict."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223778"]
+storage_kind = "alias"
+backing = "Data3600"
+type = "array[0..24] of Byte"
+name = "WorkerStateMotion18"
+size = 25
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Twenty-five Byte mappings for states0..24 and36..60; latter subtract36. Exact complete logical bytes checked. Backing is Data3600; absolute view adds no storage or verdict."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223792"]
+storage_kind = "alias"
+backing = "Data3600"
+type = "array[0..15] of Byte"
+name = "WorkerDirections18"
+size = 16
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Sixteen direction-mask bytes for signed target comparisons, FF sentinel and motion values0..7; exact contents checked. Backing is Data3600; absolute view adds no storage or verdict."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223400"]
+storage_kind = "span"
+type = "array[0..511] of Byte"
+name = "Data3400"
+size = 512
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing logical initialized DATAVAL layout span adjacent to Data3200; the complete1024-byte adjoining view is checked in the current link. No new allocation."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x002233f0"]
+storage_kind = "span"
+type = "array[0..3,0..7] of Integer"
+name = "WorkerSpriteFrames18"
+size = 64
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Zero-storage Frames.Sprite view at Data3200+496 crossing into Data3400. Native orientation stride16 and selector stride2 prove four rows of8; all64 logical bytes checked. Composite layout span, not another owner."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223430"]
+storage_kind = "alias"
+backing = "Data3400"
+type = "array[0..3,0..15] of Word"
+name = "WorkerMotionFrames18"
+size = 128
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Zero-storage Frames.Motion view at Data3400+48; native orientation stride32 and motion stride2 prove4x16 Words. All128 bytes checked."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x002200a4"]
+storage_kind = "span"
+type = "array[0..93] of Byte"
+name = "Pair00A4"
+size = 94
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing94-byte logical DATAVAL chunk; zero-storage height view begins at+8. Complete chunk checked, no new allocation."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x002200ac"]
+storage_kind = "alias"
+backing = "Pair00A4"
+type = "array[0..18] of Integer"
+name = "WorkerHeights18"
+size = 38
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Signed height adjustments at Pair00A4+8; the bounded view retains the19-Word logical sequence read by2CE5. All38 bytes checked, with no storage or verdict added. ANIM4BFA returns AL using a19-byte orientation stride; its owning declaration remains a shared integration dependency."
+updated_by = "data"
+updated_at = "2026-11-12T23:39:28+00:00"
