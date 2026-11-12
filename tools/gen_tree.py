@@ -2328,11 +2328,9 @@ end;""",
             'native 3:1d7d: bitmap54bc is ShutdownObjects[1], image17c destination, inclusive hit-cell1 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete240-byte extent',
         ),
         (
-            'procedure Proc3_1E6D(A0, A1: Word);',
-            """procedure Proc3_1E6D;
-begin
-end;""",
-            'shape only: 80 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_1E6D(var Obj: TBuildHit3);',
+            'procedure Proc3_1E6D;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(Obj.F188[6]).Canvas.Handle;\n  Dest := Obj.F17C.Canvas.Handle;\n  WinProcs.BitBlt(Dest,\n    Obj.F1FA^[Obj.F1EC, 10].W0,\n    Obj.F1FA^[Obj.F1EC, 10].W2,\n    Obj.F1FA^[Obj.F1EC, 10].W4 - Obj.F1FA^[Obj.F1EC, 10].W0 + 1,\n    Obj.F1FA^[Obj.F1EC, 10].W6 - Obj.F1FA^[Obj.F1EC, 10].W2 + 1,\n    Src, 0, 0, $00CC0020);\nend;',
+            'native 3:1e6d: bitmap1a0 is existing F188[6], image17c destination, inclusive hit-cell10 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete244-byte extent',
         ),
         (
             'procedure Proc3_1F61(A0, A1: Word);',

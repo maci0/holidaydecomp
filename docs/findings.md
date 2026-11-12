@@ -1479,3 +1479,20 @@ Full build and actual-body regression pass (6.449s). Receipts:
 `.scratch/3-1374.asm`, `.scratch/1374-build.log`,
 `.scratch/1374-test.log`. Final placement and interactive drawing remain
 unverified.
+
+## Second private bitmap variant, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x1e6d`, 244
+bytes, copies existing bitmap field 1a0 (F188[6]) to image 17c's inclusive
+hit-cell-10 rectangle. A complete disassembly diff against 1374 changes
+only the bitmap field and call bindings; the rectangle remains cell 10.
+The source retains two word locals, source (0,0), SRCCOPY and four-byte
+cleanup. There are no current generated callers to update and no storage
+changes.
+
+All 224 bytes outside five calls agree. The persistent regression asserts
+native Bitmap Canvas, Image Canvas and Handle identities; every field and
+coordinate operand remains unmasked. Full build and actual-body regression
+pass (3.281s). Receipts: `.scratch/3-1E6D.asm`,
+`.scratch/1e6d-build.log`, `.scratch/1e6d-test.log`. Final placement and
+interactive drawing remain unverified.

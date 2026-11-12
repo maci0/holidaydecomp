@@ -206,3 +206,7 @@ Recovered the overview toggle's 173-byte pressed-state callback, preserving all 
 ## 2026-11-13 - list rows, logical limits and shared bitmap storage
 
 Recovered the 276-byte list-row renderer with all 264 non-call bytes preserved and the measured rectangle callee bound. A completed 135-test suite retains exactly eight baseline failures and one skip. Independently expanded iterated DGROUP records in scratch to reject encoded row-limit aliases: logical limits are 7/11, while the encoded views are 27749/25975. Recorded that separately assigned data integration blocker for 1a43 after resolving its row renderer and receiver fields. Recovered the 240-byte shared-bitmap copy with all 218 non-binding bytes preserved; a canonical declaration probe proves the existing second-slot operand and array extent. Full builds and targeted checks pass. The loader remains unchanged; raw equality and runtime behavior are not claimed.
+
+## 2026-11-13 - private bitmap variants
+
+Recovered the 244-byte private bitmap copies at 1374 and 1e6d, each preserving all 224 non-call bytes. The complete native diff establishes that both use hit cell 10 while selecting existing fields 19c and 1a0 respectively. Corrected the 1374 forwarding receiver and verified all 13 non-call bytes of its 17-byte wrapper plus its actual destination. Source fields and coordinate operands stay unmasked; storage owners and allocation sizes remain unchanged. Full builds and targeted regressions pass; final placement and runtime drawing are not claimed.
