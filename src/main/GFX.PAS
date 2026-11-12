@@ -1038,7 +1038,26 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000615d2 }
 function Proc6_15D2(A0, A1, A2: Word): Boolean;
+type
+  TKind20 = packed record
+    Pad0: array[0..9] of Byte;
+    WA: Word;
+    Tail: array[0..7] of Byte;
+  end;
+  TKindArray20 = array[0..0] of TKind20;
+  PKindArray20 = ^TKindArray20;
+var R: Boolean;
 begin
+  R := False;
+  if Proc6_1F93(Integer(A1), Integer(A2)) and
+     (Proc6_1E62(Integer(A1), Integer(A2)) = A0) then
+    if (MAP.MapTileA^[A1, A2] >= $A) and (MAP.MapTileA^[A1, A2] <= $3A) then
+      R := True
+    else if (MAP.MapTileMid^[A1, A2] <= $7F) and
+      ((PKindArray20(MAP.G7372)^[MAP.MapTileMid^[A1, A2]].WA = 9) or
+       (PKindArray20(MAP.G7372)^[MAP.MapTileMid^[A1, A2]].WA = $A)) then
+      R := True;
+  Proc6_15D2 := R;
 end;
 {$F+}
 

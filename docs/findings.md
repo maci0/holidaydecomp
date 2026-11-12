@@ -101,7 +101,6 @@ no independently bound native body and must not acquire an invented identity.
 
 | Native identity | Extent | Unresolved operand / next evidence |
 | --- | ---: | --- |
-| `6:15D2` | 208 | No strict NE callee identity for call at 6:15E0 (`0x15f5, 0x1f93`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:185D` | 652 | No strict NE callee identity for call at 6:18A2 (`0x18c2, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:1AE9` | 551 | No strict NE callee identity for call at 6:1B2E (`0x1b4e, 0xf53`). Resolve this edge before binding the body; offset spelling alone is insufficient. |
 | `6:0E60` | unbound | no discovered native entry at claimed offset. Establish a native identity before implementing this support declaration. |
@@ -1040,4 +1039,16 @@ instruction shapes, F1 1.00, 5/255 common prefix and zero exact
 occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/1418-measure.txt`. The full locked regenerate/build/compare
 succeeds and reports differing files (`.scratch/1418-build.txt`). Targeted byte_match and
 native calling-convention tests pass. Generator SHA-256: `2a5e9616cd460f29ebdccacb84abe3ab4de9e376a0dc55b9be84e74f3d0cd87b`.
+This is a candidate body, not raw linked equality.
+
+## G05 restore terrain height and kind predicate (2026-11-13)
+
+**Candidate:** GFX `6:15D2`, complete 208-byte / 67-instruction
+body. The signed coordinate guard and Word height getter are confirmed from their own native bodies. The source preserves the inclusive bounds, two terrain alternatives, and the 20-byte kind record field at offset ten, using existing MAP storage.
+`uv run --frozen python tools/byte_match.py --target 6:0x15d2
+--source .scratch/g05-15d2.pas --tag g05-15d2` measures 67/67
+instruction shapes, F1 1.00, 15/208 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/15d2-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/15d2-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `60a8e2d236c73f703b95326b6e25e6b84e73a0f24c911aad7200015cda6aa53d`.
 This is a candidate body, not raw linked equality.

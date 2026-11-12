@@ -4762,9 +4762,28 @@ end;""",
         (
             'function Proc6_15D2(A0, A1, A2: Word): Boolean;',
             """function Proc6_15D2(A0, A1, A2: Word): Boolean;
+type
+  TKind20 = packed record
+    Pad0: array[0..9] of Byte;
+    WA: Word;
+    Tail: array[0..7] of Byte;
+  end;
+  TKindArray20 = array[0..0] of TKind20;
+  PKindArray20 = ^TKindArray20;
+var R: Boolean;
 begin
+  R := False;
+  if Proc6_1F93(Integer(A1), Integer(A2)) and
+     (Proc6_1E62(Integer(A1), Integer(A2)) = A0) then
+    if (MAP.MapTileA^[A1, A2] >= $A) and (MAP.MapTileA^[A1, A2] <= $3A) then
+      R := True
+    else if (MAP.MapTileMid^[A1, A2] <= $7F) and
+      ((PKindArray20(MAP.G7372)^[MAP.MapTileMid^[A1, A2]].WA = 9) or
+       (PKindArray20(MAP.G7372)^[MAP.MapTileMid^[A1, A2]].WA = $A)) then
+      R := True;
+  Proc6_15D2 := R;
 end;""",
-            'shape only: 67 instructions, 2 call(s), absolute address means it is not expressible, pops 3 word(s), near; retyped procedure to Boolean function because every original caller tests the returned AL (call / or al,al / je), which a procedure cannot express - body still unrecovered',
+            'hand-written: native bounds, height and tile-kind predicate; complete comparison in docs/findings.md, near',
         ),
         (
             'function Proc6_16A2(A0, A1, A2: Integer): Byte;',
