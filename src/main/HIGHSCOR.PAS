@@ -55,6 +55,12 @@ type
   PByte8 = ^Byte;
   PWord8 = ^Word;
   PPointer8 = ^Pointer;
+  PNode8 = ^TNode8;
+  TNode8 = packed record
+    Text: string;
+    Next: PNode8;
+  end;
+  PHead8 = ^PNode8;
   TObj8 = object
     Pad23: array[1..36] of Byte;
     W24: Word;
@@ -371,7 +377,13 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00080fbd }
 procedure Proc8_0FBD;
+var Next: PNode8;
 begin
+  while PHead8(@MAP.Pad6600[10])^ <> nil do begin
+    Next := PHead8(@MAP.Pad6600[10])^^.Next;
+    FreeMem(PHead8(@MAP.Pad6600[10])^, $104);
+    PHead8(@MAP.Pad6600[10])^ := Next;
+  end;
 end;
 {$F+}
 
