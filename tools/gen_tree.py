@@ -5155,7 +5155,26 @@ end;""",
         (
             'procedure Proc6_2BDC;',
             """procedure Proc6_2BDC;
+type
+  PPair2_6 = ^TPair2;
+  TCoordGrid6 = array[0..10, 0..60] of TPair2;
+  PCoordGrid6 = ^TCoordGrid6;
+{ Preserve the native $18-byte frame and counters at bp-$C and bp-$E. }
+var
+  ReservedBefore: array[0..9] of Byte;
+  Col, Row: Integer;
+  ReservedAfter: array[0..9] of Byte;
 begin
+  MAP.W5530 := $14;
+  MAP.W5532 := $14;
+  PPair2_6(@MAP.P604C)^.X := $14;
+  PPair2_6(@MAP.P604C)^.Y := $14;
+  for Row := 0 to 60 do
+    for Col := 0 to 10 do
+    begin
+      PCoordGrid6(@MAP.Pad5536)^[Col, Row].X := (Row + 1) div 2 + Col;
+      PCoordGrid6(@MAP.Pad5536)^[Col, Row].Y := -Col + Row div 2;
+    end;
 end;""",
             'shape only: 45 instructions, 0 call(s), absolute address means it is not expressible, near',
         ),
