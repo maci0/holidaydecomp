@@ -234,7 +234,7 @@ procedure Proc6_0E42(var P: TThree6);
 procedure Proc6_0E6F(var F: File; var P: TThree6);
 procedure Proc6_0EAB(var F: File; var P: TThree6);
 function Proc6_0F8D(A: LongInt): LongInt;
-procedure Proc6_11A0(A0, A1: Word);
+function Proc6_11A0(Value: LongInt): string;
 function Proc6_13DA(Value: LongInt): String;
 procedure Proc6_1418;
 procedure Proc6_154C(A0, A1: Integer; var P: TCoord6);
@@ -995,7 +995,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000611a0 }
-procedure Proc6_11A0;
+function Proc6_11A0(Value: LongInt): string;
 begin
 end;
 

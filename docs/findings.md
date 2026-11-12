@@ -1505,3 +1505,25 @@ Twelve `test_chained_head.py` tests also pass, including explicit direct-record
 precedence, imports, bounds, cycles and zero-offset chains. Same reference hash
 as the logical-segment receipt. This resolves call identities, not raw linkage
 or function match verdicts.
+
+### GFX string-result declaration, 6:11A0
+
+**Declaration only; body remains a stub.** Native disassembly from
+`uv run --frozen python tools/show_body.py 6:11A0` is 570 bytes,
+205 instructions and 34 calls, with a 406-byte frame. This exceeds the
+authorized small-body exception. Value is a LongInt at BP+6/+8; the caller
+passes its hidden string-result address at BP+A; cleanup is `retf 4`.
+The old two-Word procedure declaration loses this result address.
+
+A controlled signature fixture, `.scratch/gfx11a0/GFXABI.PAS`, compiled with
+its caller and same-invocation `ABIPRB.MAP`, proves the two input words,
+`les di,[bp+A]` result access and `retf 4`; assertions and disassembly are in
+`.scratch/gfx11a0/abi-receipt.txt`. This fixture is not a formatter body
+and was not executed. The production empty function remains unmatched
+against the 570-byte native body. Native callees 6:0764 and 6:0FDD require
+separate recovery by their owner; no other GFX entry is changed.
+
+Whole build and fifteen patch-generator tests pass after the declaration
+change. Metadata is refreshed; no body-recovery or byte-match verdict is
+claimed. Reference SHA-256:
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
