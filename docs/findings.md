@@ -1115,3 +1115,34 @@ displacements and verified call operands differ. Locked whole build and
 No stored verdict or live restoration agreement claimed. Rectangle
 contents and raw-link placement remain unverified. Next: the press
 variant with its two observed source bitmap choices.
+
+## 2026-11-13: ending press bitmap dispatch
+
+**Reproduced candidate:** `DATWIN.Proc4_36CE`, native `4:0x36CE`,
+271 bytes; reference/profile as above. Uses the receiver's image canvas,
+selects the source bitmap at $54BC for index 1 or $661A for indices 6/4,
+and copies the inclusive destination rectangle from source position 0/0.
+Indices 6/4 then draw pressed text rows 3/4. The $54BC cell is the
+existing ShutdownObjects[1] view; $661A is inside Pad6616. No new bitmap
+or text storage is added.
+
+The signed-byte/Pointer declaration preserves six argument bytes. All
+native press callers reviewed at 4:37DD supply only 1/4/6. The original
+leaves its source handle undefined for other indices; source documents
+that same contract without inventing a fallback. The four-byte Src/Dest
+frame and comparison order are retained. Complete bitmap/image canvas
+and handle bindings are established in the preceding restore record;
+local text painter 3588 was read completely and recovered separately.
+Graphics.TBitmap is explicit because WinTypes declares a different type
+with the same name in this unit's import context.
+
+`uv run --frozen rebrew build delphi .scratch/36ce/PROGRAM.DPR
+--output .scratch/36ce/PROGRAM.EXE --map .scratch/36ce/PROGRAM.MAP
+--work-dir .scratch/36ce/dcc-work --dcc-args='-$S-'`: 271B,
+111/111 shapes, F1 1.00, 217/271 raw bytes; only verified data/row
+addresses and direct-call operands differ. Locked full build and 51
+existing recovered-form tests pass; the full-body assertion covers both
+native switches. Receipts: `.scratch/36ce-identity.json`,
+`.scratch/36ce-build.log`. No stored verdict or live press behavior
+claimed. Rectangle contents and raw-link placement remain unverified.
+Next: wire the native mouse-button callback to these recovered helpers.

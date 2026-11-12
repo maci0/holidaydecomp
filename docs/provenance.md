@@ -282,3 +282,7 @@ Recovered Proc4_3588 with its byte/value-string/Pointer contract, compiler-manag
 ## 2026-11-13 - ending rectangle restore
 
 Recovered Proc4_34CA's inclusive rectangle copy through actual bitmap/image canvas properties. Complete getters, VMT class names, two callbacks, finally descriptor and GDI ordinal establish the operands independently. Caller probe: 75/75 shapes, 154/190 raw bytes, only verified addresses differ. Locked build and 51 existing recovered-form tests pass. Live restoration/data contents remain unverified.
+
+## 2026-11-13 - ending press bitmap dispatch
+
+Recovered Proc4_36CE with the original source bitmap choices, inclusive copy, zero source coordinates and two pressed-text rows. The byte/Pointer interface and native 1/4/6 caller contract are explicit; no fallback or storage is invented. Probe: 111/111 shapes, 217/271 raw bytes, only address differences. Locked build and 51 existing recovered-form tests pass. Live presses/data contents remain unverified.

@@ -3540,9 +3540,40 @@ end;""",
             'shape only: 36 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc4_36CE(A0, A1, A2: Word);',
-            """procedure Proc4_36CE;
+            'procedure Proc4_36CE(A0: ShortInt; A1: Pointer);',
+            """procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
+type
+  TView36CE = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: TImage;
+  end;
+  PView36CE = ^TView36CE;
+  TBounds36CE = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows36CE = array[0..7] of TBounds36CE;
+  PBoundsRows36CE = ^TBoundsRows36CE;
+  TTexts36CE = array[0..23] of string;
+  PTexts36CE = ^TTexts36CE;
+  PPointer36CE = ^Pointer;
+var Src, Dest: Word;
 begin
+  Dest := PView36CE(A1)^.Image.Canvas.Handle;
+  { Native callers supply 1/4/6; other source handles are undefined. }
+  case A0 of
+  1: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  6, 4: Src := Graphics.TBitmap(PPointer36CE(@MAP.Pad6616[4])^).Canvas.Handle;
+  end;
+  WinProcs.BitBlt(Dest,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMin,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMin,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMin + 1,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMax - PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMin + 1,
+    Src, 0, 0, $00CC0020);
+  case A0 of
+  6: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[3], @A1^);
+  4: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[4], @A1^);
+  end;
 end;""",
             'shape only: 111 instructions, 9 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
         ),

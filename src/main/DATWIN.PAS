@@ -215,7 +215,7 @@ procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
 procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
 procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
 procedure Proc4_367C(A0: ShortInt; A1: Pointer);
-procedure Proc4_36CE(A0, A1, A2: Word);
+procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
 procedure Proc4_37DD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_38D4(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc4_395F(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -1027,8 +1027,39 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000436ce }
-procedure Proc4_36CE;
+procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
+type
+  TView36CE = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: TImage;
+  end;
+  PView36CE = ^TView36CE;
+  TBounds36CE = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows36CE = array[0..7] of TBounds36CE;
+  PBoundsRows36CE = ^TBoundsRows36CE;
+  TTexts36CE = array[0..23] of string;
+  PTexts36CE = ^TTexts36CE;
+  PPointer36CE = ^Pointer;
+var Src, Dest: Word;
 begin
+  Dest := PView36CE(A1)^.Image.Canvas.Handle;
+  { Native callers supply 1/4/6; other source handles are undefined. }
+  case A0 of
+  1: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  6, 4: Src := Graphics.TBitmap(PPointer36CE(@MAP.Pad6616[4])^).Canvas.Handle;
+  end;
+  WinProcs.BitBlt(Dest,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMin,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMin,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMin + 1,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMax - PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMin + 1,
+    Src, 0, 0, $00CC0020);
+  case A0 of
+  6: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[3], @A1^);
+  4: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[4], @A1^);
+  end;
 end;
 
 procedure Proc4_37DD;
