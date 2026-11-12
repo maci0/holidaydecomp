@@ -875,7 +875,37 @@ end;
 
 { ADDRESS: MAIN 0x000225dc }
 procedure Proc2_25DC;
+type
+ TPath2=string[144];
+ PPath2=^TPath2;
+ PPointer2=^Pointer;
+ TStartRec2=START.TRecP;
+ PStartRec2=^TStartRec2;
+ TControlTable2=array[0..16]of TForm;
+ PControlTable2=^TControlTable2;
+ TReadMapCall2=procedure(A0:string);
+ TReadMapView2=packed record case Boolean of
+ False:(Address:Pointer);True:(ReadMap:TReadMapCall2);end;
+ { shortcut: use the native string ABI until HAUS.Proc9_2BAE is typed. }
+var I:ShortInt;
+Reader:TReadMapView2;
 begin
+ Reader.Address:=@HAUS.Proc9_2BAE;
+ Reader.ReadMap(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
+ for I:=0 to 16 do
+  if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;
+ GFX.Proc6_3974;
+ TControl(MAP.P6456).Refresh;
+ HAUS.Proc9_2A05;
+ GFX.Proc6_38A3;
+ THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
+ THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+ THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Play;
+ TControl(MAP.P6456).Enabled:=True;
+ PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
+ START.Proc11_27E6(PStartRec2(PPointer2(@MAP.Pad66CA)^)^);
+ START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));
+ TControl(PPointer2(@MAP.Pad66CA)^).Enabled:=True;
 end;
 
 { ADDRESS: MAIN 0x000226ea }

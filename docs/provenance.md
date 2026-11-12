@@ -226,3 +226,7 @@ Recovered source through the generator after complete native review; latest iden
 ## 2026-11-12 — write the native map buffers and related procedures
 
 Recovered source through the generator after complete native review; latest identity `0:0243`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — mode dispatch and start-screen restore
+
+Recovered 2:2C8B and 2:25DC after closing their constructor segments from code relocations and class names, independently of iterated DGROUP. Whole builds and matching-tool tests pass. Complete probe comparisons retain the two measured forwarding gaps; no raw linked verdict is recorded. The local filename ABI view costs four stack bytes and remains explicit until the foreign declaration is typed. See [findings](findings.md).
