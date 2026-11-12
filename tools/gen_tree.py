@@ -2437,7 +2437,64 @@ end;""",
         (
             'procedure Proc2_26FA;',
             """procedure Proc2_26FA;
+type
+ TMainState2=DATWIN.TState4;
+ PMainState2=^TMainState2;
+ TMoneyState2=GELD.TFar14L;
+ PMoneyState2=^TMoneyState2;
+ TWordPair2=packed record Lo,Hi:Word;end;
+ TDraw2=procedure(DC:Pointer;var Obj);
+ TVmt2=packed record Pad:array[0..$13]of Byte;Draw:TDraw2;end;
+ PVmt2=^TVmt2;
+ TDrawObj2=packed record Pad:array[0..8]of Byte;Vmt:Word;Tail:array[0..259]of Byte;end;
+ TMain2=packed record
+  Pad:array[0..$183]of Byte;Image:TControl;
+  Pad188:array[0..19]of Byte;DC:Pointer;
+  Pad1A0:array[0..619]of Byte;DrawObj:TDrawObj2;
+ end;
+ PMain2=^TMain2;
+ TMoney2=packed record
+  Pad:array[0..$17F]of Byte;DC:Pointer;
+  Pad184:array[0..$512]of Byte;ToggleObj:TDrawObj2;Flag:Byte;
+ end;
+ PMoney2=^TMoney2;
+ TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
+ PBuild2=^TBuild2;
+ TText2=function(Cell:Pointer):string;
+ TTextView2=packed record case Boolean of
+  False:(Address:Pointer);True:(Invoke:TText2);end;
+ TMessage2=procedure(S:string);
+ TMessageView2=packed record case Boolean of
+  False:(Address:Pointer);True:(Invoke:TMessage2);end;
+{ shortcut: retain reviewed native string ABIs until the foreign declarations are typed. }
+var TextCall:TTextView2;MessageCall:TMessageView2;
 begin
+ TextCall.Address:=@GFX.Proc6_0148;
+ MessageCall.Address:=@GFX.Proc6_228D;
+ if DataVal.D005A[1]=0 then
+  THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Close
+ else THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+ UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
+ if PBuild2(MAP.P6516)^.Active<>0 then
+  BAUFEN.Proc3_2A17(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+ if TControl(MAP.G6620).Height>0 then
+  KOMPASS.Proc7_3256(Seg(MAP.G6620^),Ofs(MAP.G6620^));
+ if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
+  SEG24.Proc24_07FA(TWordPair2(PMoney2(MAP.G6F04)^.DC).Hi,
+   TWordPair2(PMoney2(MAP.G6F04)^.DC).Lo,
+   Seg(PMoney2(MAP.G6F04)^.ToggleObj),Ofs(PMoney2(MAP.G6F04)^.ToggleObj));
+ GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
+ DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
+ DATWIN.Proc4_05A7(MAP.P6532);
+ DATWIN.Proc4_04B0(MAP.P6532);
+ SEG15.Proc15_01E7(0,0,1);
+ MessageCall.Invoke(TextCall.Invoke(MAP.G65D6));
+ Proc2_2ADE(3);
+ Proc2_2AF5;
+ PMain2(MAP.P6532)^.Image.Refresh;
+ PVmt2(Ptr(DSeg,PMain2(MAP.P6532)^.DrawObj.Vmt))^.Draw(
+  PMain2(MAP.P6532)^.DC,PMain2(MAP.P6532)^.DrawObj);
+ TControl(MAP.P6532).BringToFront;
 end;""",
             'shape only: 95 instructions, 18 call(s), absolute address means it is not expressible',
         ),
