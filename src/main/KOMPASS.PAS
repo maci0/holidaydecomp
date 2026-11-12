@@ -866,7 +866,64 @@ end;
 
 { ADDRESS: MAIN 0x0007314f }
 procedure Proc7_314F(var A0);
+var View: TModeView7 absolute A0;
 begin
+  asm
+    les di, A0
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $604
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  View.Buttons[0].Selected := 0;
+  View.Buttons[1].Selected := 0;
+  View.Buttons[2].Selected := 0;
+  View.Buttons[3].Selected := 0;
+  case DataVal.Pred7c of
+    0: View.Buttons[0].Selected := 1;
+    3: View.Buttons[1].Selected := 1;
+    2: View.Buttons[2].Selected := 1;
+    1: View.Buttons[3].Selected := 1;
+  end;
+  { Near VMT +14 redraws each button with the owning image. }
+  asm
+    les di, A0
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $1A4
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$14]
+    les di, A0
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $2BC
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$14]
+    les di, A0
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $3D4
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$14]
+    les di, A0
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $4EC
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$14]
+  end;
+  TForm(@A0).Height := View.Image.Height;
 end;
 
 { ADDRESS: MAIN 0x00073243 }

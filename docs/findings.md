@@ -1517,3 +1517,23 @@ address and direct Refresh address, leaving the four indirect slots intact;
 Refresh's complete 19 bytes agree raw in that control. Whole build succeeds
 and differs; all 57 focused checks pass. This remains an isolated measurement
 until a genuine caller retains it; no linked or stored EXACT claim.
+
+## 2026-11-13: compass full redraw and height transfer 7:314F
+
+Native 7:0x314F (244 bytes, same reference hash/profile) invokes the +604
+widget's near VMT +C with the image, updates the same four mode indicators
+as 3256, redraws the four buttons at +14, then assigns image.Height to the
+form. Logical VMT 197A +C resolves to fully read 24:00BA (42 bytes, retf8),
+which gates virtual drawing by its +8 flag. Mode uses canonical Pred7c.
+The existing DATWIN 0456 caller passes an untyped receiver; its public var
+contract is preserved with a local absolute TModeView7 view. An initially
+typed formal compiled in isolation but rejected that real caller, and was
+replaced before committing. No caller or other unit is changed.
+
+The isolated control measures 75/75 instructions, F1 1.00 and 244 bytes,
+no raw occurrence. `.scratch/check314f.py` checks every byte outside mode
+and the height-setter address, including all five indirect dispatches; the
+complete 34-byte height-setter control agrees outside its direct call.
+Whole build succeeds and differs, and all 57 focused checks pass. A strict
+whole-image scan finds no retained complete candidate; no linked or stored
+EXACT claim is made.
