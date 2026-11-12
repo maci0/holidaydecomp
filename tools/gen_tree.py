@@ -12952,9 +12952,61 @@ end;""",
         (
             'procedure Proc15_3271;',
             """procedure Proc15_3271;
+type
+  TParameters = packed record
+    Opaque: array[0..11] of Byte;
+    Limit, Rate, Funds: LongInt;
+  end;
+  TBalances = array[1..8] of LongInt;
+  TFlags = array[1..8] of Byte;
+var
+  Parameters: TParameters absolute MAP.Pad64C2;
+  Balances: TBalances absolute MAP.Pad6F30;
+  Flags: TFlags absolute MAP.G6F28;
+  Mode: Word absolute DataVal.Data0000_008C;
+  I:Word;
 begin
+ for I:=2 to 8 do
+ begin
+  Balances[I]:=Parameters.Funds;
+  Proc15_0466(Parameters.Funds,Byte(I));
+ end;
+ case Mode of
+  0:begin
+   Parameters.Limit:=Parameters.Limit*2;
+   Parameters.Funds:=Parameters.Limit div 2;
+   DataVal.Pair0060[5]:=0;
+   DataVal.PadData1200_00CA[$72]:=1;
+  end;
+  1:begin
+   Parameters.Limit:=Parameters.Limit;
+   Parameters.Funds:=Parameters.Limit div 2;
+   DataVal.Pair0060[5]:=1;
+   DataVal.PadData1200_00CA[$72]:=0;
+  end;
+  2:begin
+   Parameters.Limit:=Parameters.Limit div 2;
+   Parameters.Funds:=Parameters.Limit div 2;
+   DataVal.Pair0060[5]:=1;
+   DataVal.PadData1200_00CA[$72]:=0;
+  end;
+ end;
+ Balances[1]:=Parameters.Funds;
+ Proc15_0466(Parameters.Funds,1);
+ for I:=1 to 8 do
+ begin
+  Proc15_0172(0,Byte(I));
+  Flags[I]:=0;
+ end;
+ Proc15_075F;
+ SCHLUSS.Proc13_19D0;
+ SCHLUSS.Proc13_19AC;
+ SCHLUSS.Proc13_19BE;
+ SCHLUSS.Proc13_2BBA;
+ Proc15_08B2;
+ Proc15_0918;
 end;""",
-            'shape only: 100 instructions, 15 call(s), absolute address means it is not expressible',
+            'candidate: seed actors 2..8 before mode-dependent credit/fund adjustment, seed actor one, clear debts/flags, then reset periods, lists, parents and both state blocks in native order',
         ),
         (
             'procedure Proc15_33C6;',

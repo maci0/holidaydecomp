@@ -1476,3 +1476,26 @@ including rejection of a nonzero high byte. Physical inventory size remains
 199; neither file nor linked raw identity is claimed.
 
 Initial data, raw placement and complete save/load execution remain unverified.
+
+### SEG15 initial finance and list state
+
+`15:$3271` seeds actors 2..8 and their projections from the old initial
+funds before its mode case. Mode 0 doubles the limit, mode 1 retains it
+including the native self-assignment, and mode 2 halves it; each selected
+case derives initial funds by signed division of the resulting limit by 2
+and writes the two Byte flags. Other mode values preserve those cells.
+Actor one is seeded afterward. The following loop clears all eight debts
+and flags, then resets periods, three list heads, parent state and both
+allocated state blocks in native order. The loop variable retains its
+two-byte frame and native Byte narrowing at actor calls.
+
+All operands reuse bounded views: the 24-byte Pad64C2 parameter record,
+32-byte balance prefix of Pad6F30, eight-byte G6F28 flag array, two-byte
+Data0000_008C mode, and existing DataVal Byte cells `$65/$133C`. No storage
+or callee is introduced. Every game callee was previously recovered and
+measured in this lane; their near/far scopes and prototypes are preserved.
+The complete control emits 341 bytes/100 instructions, all shapes equal,
+fifteen-byte raw prefix and zero raw matches. All 199 bytes outside direct
+calls and global operands agree, including case branches, bounds, narrowing
+and the self-assignment. Whole build and fourteen focused tests pass.
+Initial data, raw placement and complete execution remain unverified.
