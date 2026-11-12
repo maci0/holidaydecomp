@@ -19897,11 +19897,16 @@ end;""",
             'hand-written: retyped from the lead-approved signature on 24:0x0797 own prologue (37 instructions, FAR, round 45 decode): enter 2,0 with the byte result at bp-1, then push word [bp+0x10], push word [bp+0xe], les di,[bp+6]; push es; push di, so the twelve-byte argument area is A0 and A1 as Words at bp+0x10 and bp+0xe, a four-byte A2 at bp+0xa that this body never reads, and the far A3 at bp+6 loaded through les - the shape 4:0x3214 pushes, A4, A5, the raw word pair of A6.Ptr19C, then A6.Pad40C. It closes mov byte [bp-1],0; mov al,[bp-1]; leave; retf 0xc, so it returns a Byte and stays a function; the old six-Word declaration matched the stack count but not the materialisation, which is why 4:0x3214 could not type-check against it',
         ),
         (
-            'procedure Proc24_07FA(A0, A1, A2, A3: Word);',
-            """procedure Proc24_07FA;
+            'procedure Proc24_07FA(C: Pointer; var A1);',
+            """procedure Proc24_07FA(C: Pointer; var A1);
+var R: TToggle24View absolute A1;
 begin
+  R.State := Byte(R.State = 0);
+  R.Slot1C;
+  R.Slot08;
+  R.Slot14(C);
 end;""",
-            'shape only: 26 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
             'procedure Proc24_083B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);',

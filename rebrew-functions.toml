@@ -12794,13 +12794,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001807fa"]
 size = 65
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_07FA"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_07FA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:53:38+00:00"
 
 ["MAIN.0x0018083b"]
 size = 144

@@ -177,3 +177,7 @@ uses the whole receiver, VMT at +9, with no duplicated explicit Self argument;
 addressless forwarding support remains uninstantiated and smart-linked away.
 Native providers, storage extents, compiler receipts and limits are in
 [findings](findings.md). No function match verdict is inferred from these notes.
+
+## 2026-11-12 - segment 24 dispatch continuation 4
+
+Recovered the individually committed 24:06fe, 24:06c7, 24:0958, 24:07fa entries using native-derived whole-object views. Complete isolated results, two bounded compiler gaps, actual callee/slot assertions and per-procedure build/test receipts are recorded in [findings](findings.md). No linked equality or stored byte verdict is inferred.
