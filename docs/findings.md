@@ -637,3 +637,23 @@ no DS exclusions. Signed extensions, absolute-value sequence, constants
 one and far cleanup eight are literal. Rectangle and generated-interface
 tests pass; full program builds and NE comparison reports the expected
 whole-image mismatch. No linked byte equality or managed verdict.
+
+## 2026-11-12: broader native-test baseline verification
+
+`make check` ran 155 tests in 115.5 seconds: eight failures and one skip.
+Seven failures are native-layout assertions, beyond the single originally
+announced keyboard baseline. A separate fresh build in ignored scratch
+replaces all three lane Pascal units with their `main` versions; those
+are the only Pascal files differing from main. The same five native tests
+produce the same seven failing subtests against that baseline and the
+current lane image. Kompass FormKeyDown uses DS:$5FCE in both, versus
+native $6532. Removing only the new ABRECHNE/DataVal dependency in a
+second scratch experiment also leaves that address unchanged. No shared
+source or comparison exclusions were changed to mask these failures.
+
+The eighth full-suite failure is generated status freshness, expected
+because the coordinator requires STATUS.md/status.json to stay uncommitted.
+All other tests, including every retained lane probe, pass. Baseline build
+hashes, exact main/branch revisions and failing test identities are in
+[[evidence/g10-baseline-check.json]]. This establishes the failures predate
+the lane; it does not establish native data placement or resolve them.

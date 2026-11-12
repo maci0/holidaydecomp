@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-12",
+  "main_commit": "af155c0430dc4cc4b10d4129eae801f6ebbdade0",
+  "branch_commit": "5d42493b89bc1e4a14c6a69a98dbf998b6e33a3a",
+  "sha256": {
+    "native": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
+    "baseline": "cdfdd0cb22f03bb835b77e5a1dfdcd35307adf609f5726638c3b9d922905cd31",
+    "candidate": "cdfdd0cb22f03bb835b77e5a1dfdcd35307adf609f5726638c3b9d922905cd31"
+  },
+  "method": "copy current local source/assets to ignored scratch; replace all three changed Pascal units with main versions (git diff main --name-only src/main lists only these three); build with pinned Delphi and -$S-; invoke identical NativeRecoveryTest against each fresh image",
+  "native_test_failures_in_both": [
+    "test_build_menu_keyboard_binds_its_native_receiver_helper (test_native_recovery.NativeRecoveryTest.test_build_menu_keyboard_binds_its_native_receiver_helper)",
+    "test_key_and_hide_handlers_preserve_argument_bytes (test_native_recovery.NativeRecoveryTest.test_key_and_hide_handlers_preserve_argument_bytes) (method='TKompassform.FormKeyDown')",
+    "test_key_and_hide_handlers_preserve_argument_bytes (test_native_recovery.NativeRecoveryTest.test_key_and_hide_handlers_preserve_argument_bytes) (method='TFernseher.FormHide')",
+    "test_rebuilt_flag_refresh_preserves_non_call_bytes (test_native_recovery.NativeRecoveryTest.test_rebuilt_flag_refresh_preserves_non_call_bytes) (offset='0x2ade')",
+    "test_rebuilt_flag_refresh_preserves_non_call_bytes (test_native_recovery.NativeRecoveryTest.test_rebuilt_flag_refresh_preserves_non_call_bytes) (offset='0x2af5')",
+    "test_volume_and_activation_keep_native_code_and_imports (test_native_recovery.NativeRecoveryTest.test_volume_and_activation_keep_native_code_and_imports) (offset='0x2453')",
+    "test_volume_and_activation_keep_native_code_and_imports (test_native_recovery.NativeRecoveryTest.test_volume_and_activation_keep_native_code_and_imports) (offset='0x254f')"
+  ],
+  "kompass_keydown_receiver_in_both": "0x5fce",
+  "native_kompass_receiver": "0x6532",
+  "whole_suite": {
+    "tests": 155,
+    "failures": 8,
+    "skipped": 1,
+    "additional_failure": "status freshness intentionally stale per coordinator"
+  },
+  "scope": "baseline evidence only; no tests or out-of-lane source modified"
+}
