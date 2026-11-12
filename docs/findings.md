@@ -1772,3 +1772,26 @@ Receipts: `.scratch/346a-native.asm`, `.scratch/346a-build.log`,
 unverified.
 Independent `byte_match.py` reports 88/88 agreeing instruction shapes,
 shape F1 1.00 and zero raw occurrences (`.scratch/346a-byte-match.log`).
+
+## Build-menu mode reset, 2026-11-13
+
+**Reproduced (complete body outside bindings):** native `3:0x2a17`,
+234 bytes, reads the low byte of existing W6056 and the byte view of
+W5FBE, selects hit row 2 for modes 10/18/14 or row 1 otherwise, clears
+1eb, sizes image 17c inclusively, resets its origin, draws the background
+and both label sets, and refreshes it. Retained the native case ordering,
+zero local frame and four-byte receiver cleanup. No generated callers
+needed updating.
+
+The actual-body regression preserves all 198 non-binding bytes. It
+independently captures both existing global owners, checks the byte alias,
+compares all four complete 34-byte VCL setter bodies and the 19-byte
+Refresh body, and requires the background/static-label calls to bind their
+measured definitions. The dynamic-label callee retains its canonical
+var-receiver declaration; this does not claim its empty implementation is
+recovered. Full build and targeted regression pass (2.103s). Receipts:
+`.scratch/2a17-native.asm`, `.scratch/2a17-build.log`,
+`.scratch/2a17-test.log`. Whole-image equality and runtime mode changes
+remain unverified.
+Independent `byte_match.py` reports 80/80 agreeing instruction shapes,
+shape F1 1.00 and zero raw occurrences (`.scratch/2a17-byte-match.log`).

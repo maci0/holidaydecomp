@@ -80,7 +80,7 @@ procedure Proc3_237F(A0: Integer; var Obj: TBuildHit3);
 procedure Proc3_23F8(A0, A1, A2: Word);
 procedure Proc3_26B9(A0: Word; var A1);
 procedure Proc3_29F7(var A0);
-procedure Proc3_2A17(A0, A1: Word);
+procedure Proc3_2A17(var Obj: TBuildHit3);
 procedure Proc3_2B01(A0, A1: Word);
 procedure Proc3_2C71(A0, A1: Word);
 procedure Proc3_2D12(A0, A1, A2, A3: Word);
@@ -486,6 +486,22 @@ end;
 { ADDRESS: MAIN 0x00032a17 }
 procedure Proc3_2A17;
 begin
+  Obj.F1AC := Byte(MAP.W6056);
+  Obj.Pad1AD := MAP.B5FBE;
+  case Obj.F1AC of
+    10, 18, 14: Obj.F1EC := 2;
+  else
+    Obj.F1EC := 1;
+  end;
+  Obj.F1EB := 0;
+  Obj.F17C.Width := Obj.F1FA^[Obj.F1EC, 0].W4 + 1;
+  Obj.F17C.Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
+  Obj.F17C.Left := 0;
+  Obj.F17C.Top := 0;
+  Proc3_11CE(0, Obj);
+  Proc3_1B5E(Obj);
+  Proc3_16C8(Obj);
+  Obj.F17C.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00032b01 }

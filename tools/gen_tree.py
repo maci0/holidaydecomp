@@ -2383,11 +2383,9 @@ end;""",
             'native 3:29f7: var receiver to 3:16c8, then image at17c Refresh; complete32-byte extent; 16c8 own bytes establish four-byte var ABI',
         ),
         (
-            'procedure Proc3_2A17(A0, A1: Word);',
-            """procedure Proc3_2A17;
-begin
-end;""",
-            'shape only: 80 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_2A17(var Obj: TBuildHit3);',
+            'procedure Proc3_2A17;\nbegin\n  Obj.F1AC := Byte(MAP.W6056);\n  Obj.Pad1AD := MAP.B5FBE;\n  case Obj.F1AC of\n    10, 18, 14: Obj.F1EC := 2;\n  else\n    Obj.F1EC := 1;\n  end;\n  Obj.F1EB := 0;\n  Obj.F17C.Width := Obj.F1FA^[Obj.F1EC, 0].W4 + 1;\n  Obj.F17C.Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;\n  Obj.F17C.Left := 0;\n  Obj.F17C.Top := 0;\n  Proc3_11CE(0, Obj);\n  Proc3_1B5E(Obj);\n  Proc3_16C8(Obj);\n  Obj.F17C.Refresh;\nend;',
+            'native 3:2a17: complete234-byte mode reset, var receiver, byte views of existing W6056 and W5FBE; modes10/18/14 select hit row2, others1; inclusive image bounds then restore/static/dynamic labels and Refresh; candidate not a byte verdict',
         ),
         (
             'procedure Proc3_2B01(A0, A1: Word);',
