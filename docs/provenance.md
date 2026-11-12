@@ -197,3 +197,13 @@ with signed coordinates, a mutable receiver and complete stock-callee controls.
 Its existing 41-byte SetFlag facade was rechecked after the signature change.
 A Docker startup timeout required one serialized build retry; the longer
 runtime budget changes no compiler switches or package pins.
+
+## 2026-11-12 - recover form entries and construction budgets
+
+Recovered KOMPASS 1EAC/1EE0 (52/51 bytes) with full isolated non-address
+agreement. Restored BAUEN's nested 0167 parent-frame helper and 0221 caller;
+their isolated bodies have explicit 7/8-byte gaps from a pure getter inline
+and repeated receiver loads. Recovered 0373's full 51-byte eight-player update.
+The four requested global cells now have code-derived views; initialized
+DGROUP contents and retained placement are still subject to the loader fix.
+Whole builds and 54 focused checks pass; no raw byte-match claim is made.

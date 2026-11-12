@@ -14450,9 +14450,16 @@ end;""",
             'shape only: 111 instructions, 7 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc21_0373(A0, A1: Word);',
-            """procedure Proc21_0373;
+            'procedure Proc21_0373(Amount: LongInt);',
+            """procedure Proc21_0373(Amount: LongInt);
+type
+  TValues21 = array[1..8] of LongInt;
+  PValues21 = ^TValues21;
+var
+  Player: Integer;
 begin
+  for Player := 1 to 8 do
+    PValues21(@MAP.Pad653E[$10])^[Player] := Proc21_0221(Byte(Player), Amount);
 end;""",
             'shape only: 17 instructions, 1 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

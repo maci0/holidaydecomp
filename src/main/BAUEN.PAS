@@ -54,7 +54,7 @@ type
   TSel21Tab = array[0..255] of TSel21;
   PSel21 = ^TSel21Tab;
 procedure Proc21_0002;
-procedure Proc21_0373(A0, A1: Word);
+procedure Proc21_0373(Amount: LongInt);
 procedure Proc21_0523(Building: Byte);
 procedure Proc21_2CC1(A0, A1: Byte);
 procedure Proc21_302E;
@@ -152,8 +152,15 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00150373 }
-procedure Proc21_0373;
+procedure Proc21_0373(Amount: LongInt);
+type
+  TValues21 = array[1..8] of LongInt;
+  PValues21 = ^TValues21;
+var
+  Player: Integer;
 begin
+  for Player := 1 to 8 do
+    PValues21(@MAP.Pad653E[$10])^[Player] := Proc21_0221(Byte(Player), Amount);
 end;
 
 {$F-}

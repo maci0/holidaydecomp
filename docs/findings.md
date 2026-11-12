@@ -513,3 +513,21 @@ retaining field offsets, stride, signedness, global aliases and four hidden
 parent-frame pushes. All agree. Whole build succeeds and differs; 54 focused
 tests pass. Next: recover the eight-player 0373 caller; the eight-byte caller
 gap and seven-byte nested getter gap remain explicit, without EXACT claims.
+
+## 2026-11-12: eight-player budget update 21:0373
+
+**Reproduced (isolated masked body):** native 21:0x0373, complete 51 bytes,
+same reference hash/profile. One LongInt amount occupies +6/+8 and far ret 4.
+An Integer loop visits players 1..8, passes each low byte plus the amount to
+near 0221, and writes AX/DX at logical 654A+4*player and +2. The existing
+MAP.Pad653E+$10 is a 32-byte view of entries 1..8 starting at 654E; no
+independent allocation or unused index-zero storage is invented.
+
+The coordinator's signature hint was independently reproduced from this
+callee and auction caller 5:0DDE at 0DE8, which pushes high +6 then low +4.
+`.scratch/0373-probe` compiler/byte_match scoring measures 17/17 shapes,
+F1 1.00, 51 bytes, no raw occurrence. `.scratch/check0373.py` checks all body
+bytes except the near call and two adjacent result displacements, including
+loop bounds, byte conversion, stride, amount pushes and cleanup. Whole build
+succeeds and differs; 54 focused tests pass. Next: recover sound dispatch;
+0221/0167's recorded gaps and logical DGROUP placement remain unresolved.
