@@ -592,3 +592,20 @@ raw identity claims; no guessed callee is installed. BAUFEN394E's proven
 Byte result is captured from AL after the existing actual provider call.
 Locked full build and59 focused checks pass. External provider bodies
 and live timer/gameplay remain unchecked.
+
+## 2026-11-13 - ANIM 3A19 sprite and occlusion renderer
+
+Recovered all five source modes, both distinct occlusion/clipping passes,
+kind1 text output and exact signed projection/read order. The four30-row
+maps at37A2 are960B of the verified logical initializer, not another
+allocation. Reused existing image, DC, tile, pattern and sprite owners;
+corrected coordinate signedness and the two Byte selectors while retaining
+14 physical argument bytes. Updated the earlier signature fixture.
+
+Full linked4295B vs4285,1401 vs1397 instructions, shape F1 .997856.
+The entire10B gap is the12B actual GFX11A0 formatter binding less2B for
+its indirect call; frame grows4B. After this explicit bridge adjustment,
+all other bytes agree outside verified addresses. All109 direct branches
+and60 jump-table entries reach corresponding native instructions
+(`3a19-accounted-identity.json`). Locked full build and59 focused checks
+pass. External formatter body and live rendering remain unchecked.

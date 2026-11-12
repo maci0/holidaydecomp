@@ -99,7 +99,7 @@ procedure Proc17_2DF2(A0: Word);
 procedure Proc17_3496(Index: Word);
 procedure Proc17_385D;
 procedure Proc17_38C4;
-procedure Proc17_3A19(A0, A1, A2: Word; A3: Byte; A4, A5, A6: Word);
+procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);
 function Proc17_4B93(Col, Row: Word): Boolean;
 function Proc17_4BFA(A0, A1: Word): Byte;
 function Far4DD6(A0, A1: Word): Boolean;
@@ -517,8 +517,389 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00113a19 }
-procedure Proc17_3A19;
+procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);
+type
+  TRenderSlot = packed record
+    W0, W1, W2, W3, W4, W5: Word;
+    X, Y: Integer;
+    Tail10: array[0..6] of Byte;
+    Kind: Byte;
+    W18: Word;
+    Value: LongInt;
+    Tail1E: array[0..9] of Byte;
+  end;
+  TRenderSlots = array[0..1600] of TRenderSlot;
+  PRenderSlots = ^TRenderSlots;
+  TRenderTileType = packed record
+    W0, W2, FirstPattern, W6, W8, WA: Integer;
+    Count: Integer;
+    Sheet: Integer;
+  end;
+  TRenderTileTypes = array[0..255] of TRenderTileType;
+  PRenderTileTypes = ^TRenderTileTypes;
+  TRenderRow = packed record X, Y, OffsetX, OffsetY: Integer; end;
+  TRenderRows = packed record
+    Prefix: array[0..$1A1] of Byte;
+    Rows: array[0..3, 0..29] of TRenderRow;
+  end;
+  TRenderSprite = packed record Height, MaskX, MaskY, Width, SourceX, SourceY: Integer; end;
+  TRenderSprites = array[0..0] of TRenderSprite;
+  PRenderSprites = ^TRenderSprites;
+  TRenderIndex = packed record Lo, Hi: Integer; end;
+  TRenderIndices = array[0..0] of TRenderIndex;
+  PRenderIndices = ^TRenderIndices;
+  TRenderRoot = packed record Prefix: array[0..5] of Byte; Sprites: PRenderSprites; end;
+  TRenderRoots = packed record One, Three: PRenderSprites; end;
+  TRenderPattern = packed record
+    Height, Width, MaskX, MaskY, SourceX, SourceY, HeightBias, OffsetX: Integer;
+    W10, Behind, W14, Occlusion: Integer;
+  end;
+  TRenderPatterns = array[0..0] of TRenderPattern;
+  PRenderPatterns = ^TRenderPatterns;
+  TRenderState = packed record
+    Prefix: array[0..5] of Byte;
+    MaskX, MaskY, Width, SourceX, SourceY, Top, Left, BaseY, Height, DrawHeight: Integer;
+    Sheet, Pattern, OffsetX, Elevation, W26, W28: Integer;
+    Kind: Byte;
+    Pad2B: Byte;
+    ClipHeight, ClipWidth, ClipMaskX, ClipMaskY, ClipSourceX, ClipSourceY, W38, ClipX, ClipY: Integer;
+  end;
+  TRender1200 = packed record
+    Prefix: array[0..1] of Byte;
+    SpriteBase: array[0..9] of Byte;
+    Height, OffsetX, MaskX, MaskY, SourceX, SourceY, HeightBias, Left: Integer;
+  end;
+  TRenderHeightOffsets = packed record Prefix: array[0..7] of Byte; Values: array[0..3] of Integer; end;
+  TRenderHandles = array[0..8] of Word;
+  TRenderString = string;
+  PRenderString = ^TRenderString;
+  TRenderSuffix = packed record Prefix: array[0..3] of Byte; Text: PRenderString; end;
+  TRenderFormat = function(Value: LongInt): string;
+var
+  I, Reserved, X, Y: Integer;
+  Source: Word;
+  OriginX: Integer absolute MAP.W6FFC;
+  OriginY: Integer absolute MAP.W6FFA;
+  Frame: Byte;
+  FormatValue: TRenderFormat;
+  Rows: TRenderRows absolute DataVal.Data3600;
+  Draw: TRenderState absolute MAP.Pad7004;
+  Root0: TRenderRoot absolute MAP.Pad54DC;
+  Roots: TRenderRoots absolute MAP.Pad54EA;
+  Patterns: PRenderPatterns absolute MAP.Pad54F6;
+  TileData: TRender1200 absolute DataVal.PadData1200_0000;
+  HeightOffsets: TRenderHeightOffsets absolute DataVal.Pair00A4;
+  Handles: TRenderHandles absolute MAP.W5FC0;
+  Suffix: TRenderSuffix absolute MAP.Pad734E;
 begin
+  @FormatValue := @GFX.Proc6_11A0;
+  X := A1;
+  Y := A2;
+  GFX.Proc6_1418;
+  MAP.W5FE2 := TImage(PRec6532(MAP.P6532)^.P184).Canvas.Handle;
+  case DataVal.Pred7c of
+    0: begin
+      OriginX := (Integer(A1 - MAP.I5530) - Integer(A2 - MAP.I5532) + 1000) div 2 - 500;
+      OriginY := Integer(A2 - MAP.I5532) + Integer(A1 - MAP.I5530);
+    end;
+    2: begin
+      OriginX := 10 - ((Integer(A1 - MAP.I5530) - Integer(A2 - MAP.I5532) + 1000) div 2 - 500);
+      OriginY := 26 - (Integer(A2 - MAP.I5532) + Integer(A1 - MAP.I5530));
+    end;
+    3: begin
+      OriginX := (Integer(A1 - MAP.I5530) + Integer(A2 - MAP.I5532) + 1000) div 2 - 500;
+      OriginY := Integer(A1 - MAP.I5530) - Integer(A2 - MAP.I5532);
+      OriginX := 13 - OriginX;
+    end;
+    1: begin
+      OriginX := (Integer(A1 - MAP.I5530) + Integer(A2 - MAP.I5532) + 1000) div 2 - 500;
+      OriginY := Integer(A1 - MAP.I5530) - Integer(A2 - MAP.I5532);
+      OriginY := 19 - OriginY;
+    end;
+  end;
+  case PRenderSlots(Slots)^[A0].Kind of
+    26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52,
+    59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
+      begin
+        MAP.B6081 := Proc17_4BFA(X, Y);
+        MAP.W6084 := GFX.Proc6_1FDB(X, Y) * 9;
+      end;
+  else
+    MAP.B6080 := Proc17_4C27(X, Y);
+    MAP.B6081 := Proc17_4BFA(X, Y);
+    MAP.W6084 := (MAP.B6080 - 1) * 9 + HeightOffsets.Values[MAP.B6081];
+    if A0 = 0 then MAP.W6084 := (MAP.B6080 - 1) * 9;
+  end;
+  Draw.ClipX := PRenderSlots(Slots)^[A0].X;
+  Draw.ClipY := PRenderSlots(Slots)^[A0].Y;
+  if PRenderSlots(Slots)^[A0].Kind <> 1 then
+  begin
+    case A5 of
+      0: begin
+        if A0 = 9 then
+          A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + Proc17_4BFA(A1, A2)].Hi
+        else if THINTERG.Proc0_3DC9(A1, A2) <> $FF then
+          A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + Proc17_4BFA(A1, A2)].Hi
+            + THINTERG.Proc0_3ED1(A1, A2) div DARSTELL.PSel16(Sel10Board)^[THINTERG.Proc0_3DC9(A1, A2)].W0C
+        else A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + Proc17_4BFA(A1, A2)].Hi
+            + THINTERG.Proc0_3ED1(A1, A2);
+        MAP.W6076 := A0;
+        Draw.ClipHeight := Root0.Sprites^[MAP.W6076].Height;
+        Draw.ClipWidth := Root0.Sprites^[MAP.W6076].Width;
+        Draw.ClipMaskX := Root0.Sprites^[MAP.W6076].MaskX;
+        Draw.ClipMaskY := Root0.Sprites^[MAP.W6076].MaskY;
+        Draw.ClipSourceX := Root0.Sprites^[MAP.W6076].SourceX;
+        Draw.ClipSourceY := Root0.Sprites^[MAP.W6076].SourceY;
+        Source := MAP.W5FCE;
+      end;
+      1: begin
+        MAP.W6076 := A0;
+        Draw.ClipHeight := Roots.One^[MAP.W6076].Height;
+        Draw.ClipWidth := Roots.One^[MAP.W6076].Width;
+        Draw.ClipMaskX := Roots.One^[MAP.W6076].MaskX;
+        Draw.ClipMaskY := Roots.One^[MAP.W6076].MaskY;
+        Draw.ClipSourceX := Roots.One^[MAP.W6076].SourceX;
+        Draw.ClipSourceY := Roots.One^[MAP.W6076].SourceY;
+        Source := MAP.W5FCE;
+      end;
+      2: begin
+        MAP.W6076 := A0;
+        Draw.ClipHeight := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 0];
+        Draw.ClipWidth := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 1];
+        Draw.ClipMaskX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 2];
+        Draw.ClipMaskY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 3];
+        Draw.ClipSourceX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 4];
+        Draw.ClipSourceY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 5];
+        PSlotWArr17(Slots)^[A0].B14 := 0;
+        Source := Handles[PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 10]];
+      end;
+      3: begin
+        MAP.W6076 := A0;
+        Draw.ClipHeight := Roots.Three^[MAP.W6076].Height;
+        Draw.ClipWidth := Roots.Three^[MAP.W6076].Width;
+        Draw.ClipMaskX := Roots.Three^[MAP.W6076].MaskX;
+        Draw.ClipMaskY := Roots.Three^[MAP.W6076].MaskY;
+        Draw.ClipSourceX := Roots.Three^[MAP.W6076].SourceX;
+        Draw.ClipSourceY := Roots.Three^[MAP.W6076].SourceY;
+        Source := MAP.W5FCE;
+      end;
+      4: begin
+        MAP.W6076 := A0;
+        Draw.ClipHeight := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 0];
+        Draw.ClipWidth := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 1];
+        Draw.ClipMaskX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 2];
+        Draw.ClipMaskY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 3];
+        Draw.ClipSourceX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 4];
+        Draw.ClipSourceY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 5];
+        Source := Handles[PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 10]];
+      end;
+    end;
+    WinProcs.BitBlt(MAP.W5FE2, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
+      Source, Draw.ClipSourceX, Draw.ClipSourceY, $008800C6);
+    WinProcs.BitBlt(MAP.W5FE2, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
+      Source, Draw.ClipMaskX, Draw.ClipMaskY, $00660046);
+    if A3 = 1 then
+    begin
+      if PRenderSlots(Slots)^[A0].Kind <> 59 then
+        for I := 0 to 2 do
+        begin
+          X := Rows.Rows[DataVal.Pred7c, I].X + A1;
+          Y := Rows.Rows[DataVal.Pred7c, I].Y + A2;
+          if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
+          begin
+            Draw.Kind := THINTERG.Proc0_3DC9(X, Y);
+            if Draw.Kind < $FE then
+            begin
+              Frame := DARSTELL.Proc10_0997(@Draw.Kind, THINTERG.Proc0_3ED1(X, Y));
+              Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
+                + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].W0C;
+              if (THINTERG.Proc0_3E8D(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
+              begin
+                Draw.Height := GFX.Proc6_1FDB(X, Y);
+                Draw.DrawHeight := TileData.Height;
+                Draw.SourceX := TileData.SourceX;
+                Draw.SourceY := TileData.SourceY;
+                Draw.MaskX := TileData.MaskX;
+                Draw.MaskY := TileData.MaskY;
+                Draw.Width := TileData.OffsetX;
+                Draw.OffsetX := TileData.Left;
+                case DataVal.Pred7c of
+                  0: begin
+                    Draw.Left := OriginX * 64
+                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX + (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.W5534) * 32;
+                  end;
+                  2: begin
+                    Draw.Left := OriginX * 64
+                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.W5534) * 32;
+                  end;
+                  3: begin
+                    Draw.Left := OriginX * 64
+                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX;
+                    Draw.BaseY := Integer(MAP.W5534) * 16 + Draw.BaseY;
+                  end;
+                  1: begin
+                    Draw.Left := OriginX * 64
+                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX + (1 - (OriginY and 1))) * 32;
+                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX;
+                    Draw.BaseY := (1 - Integer(MAP.W5534)) * 16 + Draw.BaseY;
+                  end;
+                end;
+                Draw.Elevation := (Draw.Height - 1) * 9 + TileData.HeightBias;
+                Draw.Top := Draw.BaseY - Draw.Elevation - 25;
+                if (Draw.ClipHeight + Draw.ClipY > Draw.Top)
+                    and (Draw.ClipX + Draw.ClipWidth > Draw.Left)
+                    and (Draw.Left + Draw.Width > Draw.ClipX) then
+                begin
+                  if Draw.Left > Draw.ClipX then
+                    Draw.Width := Draw.ClipWidth - (Draw.Left - Draw.ClipX)
+                  else if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then
+                  begin
+                    Draw.Width := Draw.Width + Draw.Left - Draw.ClipX;
+                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
+                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
+                    Draw.Left := Draw.ClipX;
+                  end
+                  else
+                  begin
+                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
+                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
+                    Draw.Width := Draw.ClipWidth;
+                    Draw.Left := Draw.ClipX;
+                  end;
+                  if Draw.Top > Draw.ClipY then
+                    Draw.DrawHeight := Draw.ClipHeight - (Draw.Top - Draw.ClipY)
+                  else
+                  begin
+                    Draw.DrawHeight := Draw.ClipHeight;
+                    Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
+                    Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;
+                    Draw.Top := Draw.ClipY;
+                  end;
+                  WinProcs.BitBlt(MAP.W5FE2, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
+                    MAP.W5FC2, Draw.SourceX, Draw.SourceY, $008800C6);
+                  WinProcs.BitBlt(MAP.W5FE2, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
+                    MAP.W5FC2, Draw.MaskX, Draw.MaskY, $00660046);
+                end;
+              end;
+            end;
+          end;
+        end;
+      for I := A6 to 29 do
+        begin
+          X := Rows.Rows[DataVal.Pred7c, I].X + A1;
+          Y := Rows.Rows[DataVal.Pred7c, I].Y + A2;
+          if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
+          begin
+            Draw.Kind := THINTERG.Proc0_3DC9(X, Y);
+            if Draw.Kind < $FE then
+            begin
+              Frame := DARSTELL.Proc10_0997(@Draw.Kind, THINTERG.Proc0_3ED1(X, Y));
+              Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
+                + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].W0C;
+              if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[A0].Kind >= 17)
+                  and (PRenderSlots(Slots)^[A0].Kind <= 22) and (Patterns^[Draw.Pattern].Occlusion = 2)) then
+              begin
+                Draw.Height := GFX.Proc6_1FDB(X, Y);
+                Draw.Sheet := PRenderTileTypes(Sel10Board)^[Draw.Kind].Sheet;
+                Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
+                Draw.SourceX := Patterns^[Draw.Pattern].SourceX;
+                Draw.SourceY := Patterns^[Draw.Pattern].SourceY;
+                Draw.MaskX := Patterns^[Draw.Pattern].MaskX;
+                Draw.MaskY := Patterns^[Draw.Pattern].MaskY;
+                Draw.Width := Patterns^[Draw.Pattern].Width;
+                Draw.OffsetX := Patterns^[Draw.Pattern].OffsetX;
+                case DataVal.Pred7c of
+                  0: begin
+                    Draw.Left := OriginX * 64
+                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX + (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.W5534) * 32;
+                  end;
+                  2: begin
+                    Draw.Left := OriginX * 64
+                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.W5534) * 32;
+                  end;
+                  3: begin
+                    Draw.Left := OriginX * 64
+                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX;
+                    Draw.BaseY := Integer(MAP.W5534) * 16 + Draw.BaseY;
+                  end;
+                  1: begin
+                    Draw.Left := OriginX * 64
+                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX + (1 - (OriginY and 1))) * 32;
+                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;
+                    Draw.Left := Draw.Left + Draw.OffsetX;
+                    Draw.BaseY := (1 - Integer(MAP.W5534)) * 16 + Draw.BaseY;
+                  end;
+                end;
+                Draw.Elevation := (Draw.Height - 1) * 9 + Patterns^[Draw.Pattern].HeightBias;
+                Draw.Top := Draw.BaseY - Draw.Elevation - 25;
+                if (Draw.ClipHeight + Draw.ClipY > Draw.Top)
+                    and (Draw.ClipX + Draw.ClipWidth > Draw.Left)
+                    and (Draw.Left + Draw.Width > Draw.ClipX) then
+                begin
+                  if Draw.Left > Draw.ClipX then
+                  begin
+                    if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then begin end
+                    else Draw.Width := Draw.ClipWidth - (Draw.Left - Draw.ClipX);
+                  end
+                  else if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then
+                  begin
+                    Draw.Width := Draw.Width + Draw.Left - Draw.ClipX;
+                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
+                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
+                    Draw.Left := Draw.ClipX;
+                  end
+                  else
+                  begin
+                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
+                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
+                    Draw.Width := Draw.ClipWidth;
+                    Draw.Left := Draw.ClipX;
+                  end;
+                  if Draw.Top > Draw.ClipY then
+                  begin
+                    if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then begin end
+                    else Draw.DrawHeight := Draw.ClipHeight - (Draw.Top - Draw.ClipY);
+                  end
+                  else if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then
+                  begin
+                    Draw.DrawHeight := Draw.DrawHeight + Draw.Top - Draw.ClipY;
+                    Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
+                    Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;
+                    Draw.Top := Draw.ClipY;
+                  end
+                  else
+                  begin
+                    Draw.DrawHeight := Draw.ClipHeight;
+                    Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
+                    Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;
+                    Draw.Top := Draw.ClipY;
+                  end;
+                  WinProcs.BitBlt(MAP.W5FE2, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
+                    Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, $008800C6);
+                  WinProcs.BitBlt(MAP.W5FE2, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
+                    Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, $00660046);
+                end;
+              end;
+            end;
+          end;
+        end;
+    end;
+  end
+  else GFX.Proc6_23D3(PRec6532(MAP.P6532)^.P184, 1, Draw.ClipX, Draw.ClipY,
+    100, 0, 0, FormatValue(PRenderSlots(Slots)^[A0].Value) + ' ' + Suffix.Text^);
 end;
 
 { ADDRESS: MAIN 0x00114b93 }

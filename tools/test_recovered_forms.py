@@ -211,7 +211,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn(".B16 <> 0 then", body)
         self.assertIn("Byte(PSlotArrF17(Slots)^[SortSlots17^[I].W0].B15 = 0), 5, 2, 1)", body)
         self.assertIn("Reserved: Word;", body)
-        self.assertTrue(any(decl == "procedure Proc17_3A19(A0, A1, A2: Word; A3: Byte; A4, A5, A6: Word);"
+        self.assertTrue(any(decl == "procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);"
                             for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[17]))
 
     def test_player_update_preserves_pointer_word_order(self) -> None:
