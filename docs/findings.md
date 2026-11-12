@@ -959,3 +959,32 @@ explicit fixture stubs. The combined eight-body regression passes (3.331s),
 and full build passes. Receipts: `.scratch/menu-drag-generated-test.log`,
 `.scratch/menu-drag-build.log`. Reference hash is unchanged. Final placement,
 geometry allocation bounds and nested repaint/scroll providers remain open.
+
+## Build-menu discrete selector, 2026-11-13
+
+**Reproduced (complete body outside calls):** native `3:0x237f`, 121 bytes,
+divides its signed word argument by 15, adds the current mode's base word,
+and accepts only a nonnegative result no greater than that mode's limit
+minus one. It stores the selected word, then forwards the receiver to 1a43
+and 16c8. Both native call targets are verified through relocation chains.
+Their complete bodies were read: 283/591 bytes, far receiver at bp+6 and
+four-byte cleanup. The formerly two-word 1a43 declaration now uses untyped
+var; its body remains unrecovered. No other generated caller used it.
+
+The saved initializer/destructor establish F1ED allocation/free of 24 bytes
+(calls 3:3017 and 3:3215), with an initializer loop over modes 9..20. The
+existing receiver prefix now names the byte mode and both twelve-word field
+arrays at physical 1ae/1c6, plus the heap base table pointer at 1ed. Array
+lower bound nine reproduces the native 19c/1b4 indexed displacements and
+minus-12 pointer bias. The prefix extent and existing F1EC/F1F1/F1FA offsets
+remain unchanged; no production storage was added.
+
+All 113 bytes outside exactly two far-call operands agree, including signed
+division, parameter-slot updates, both range guards, word stores and cleanup.
+The actual generated-body regression passes (2.284s), retaining the hit/text
+checks and verifying both compiled 24-byte heap calls. Heap-call inspection
+now uses instruction predecessors, covering short immediate pushes as well
+as the existing 512/2,560-byte cases. Full build passes. Receipts:
+`.scratch/237f-generated-test.log`, `.scratch/237f-build.log`.
+Reference hash is unchanged. Final placement and the unrecovered redraw/update
+callee bodies remain open.
