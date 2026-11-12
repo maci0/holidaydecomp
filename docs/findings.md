@@ -676,3 +676,22 @@ The regression fails against the preceding empty method and passes now
 Locked regeneration/build/compare succeeds, with differing files. Generator
 SHA-256: `2fdf1f508b6e4741e497a83c8db790e7591d9710770974e87bab5f945c75d9a3`.
 This is relocation-aware candidate agreement, not raw linked equality.
+
+## G05 credit mouse-up dispatch (2026-11-12)
+
+GFX `6:3F22` is the published `TCreditform.BildMouseUp` method. It uses
+the same two embedded receivers and short circuit ordering as 3EC4, with
+`OPTION.PDispatch.Slot7` at VMT+20. Both unbound numeric aliases are
+removed. The existing byte-extent views do not supply a VMT type.
+
+Complete isolated probe: 94 bytes, 33/33 instruction shapes, F1 1.00,
+86-byte common prefix and zero exact occurrences
+(`.scratch/credit-up-measure.txt`). Strict comparison retains 90/94 bytes,
+including both indirect-call operands. The same assertion passes against
+the actual published method in the rebuilt image; the excluded direct
+call resolves to the exact 19 native bytes at `29:22C6`. All 20 selected
+comparison and ABI tests pass (`.scratch/credit-up-tests.txt`). The locked
+whole-program build succeeds and files differ. Generator SHA-256:
+`d71963f88825e024fb3b08043cd7a8241c35197e37cb678d07ddb7a4e68ccef3`.
+No raw linked equality is claimed. This and the 3EC4 entry supersede the
+old assertions that these callbacks were dead or required far VMT fields.

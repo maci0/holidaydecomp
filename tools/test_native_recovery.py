@@ -16,7 +16,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_credit_mouse_dispatch_preserves_native_slots(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
-        for method, offset in (('BildMouseDown', 0x3EC4),):
+        for method, offset in (('BildMouseDown', 0x3EC4), ('BildMouseUp', 0x3F22)):
             with self.subTest(method=method):
                 matches = [(section, address) for section in rebuilt.segments
                            for name, address in decompile.published_methods(section, 'TCreditform')

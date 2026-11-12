@@ -73,14 +73,8 @@ type
   TCell16 = array[0..15] of Byte;
   TCell16Grid = array[0..0] of TCell16;
   PCell16Grid = ^TCell16Grid;
-  { The dispatch twins Proc6_03EC4 and Proc6_03F22: flag byte at +8 and a
-    dispatch-table pointer at +9 of the receiver (docs/object-model.md
-    six-field record, 30-entry far-pointer table at 4-byte stride), sub-records
-    embedded at +0x18c and +0x2a2, each 9 + pointer + Rest = 0x116 bytes, so
-    the call sites address them exactly. The +9 pointer is two bytes in the
-    original (mov di, word then lcall [di+slot]); the P-minus switch around the
-    two-typed-pointer declaration left it four bytes in both placements tried,
-    so PDisp1C/PDisp20 stay far here and the row notes carry the divergence. }
+  { Byte-extent views for embedded credit controls. The published callbacks
+    use OPTION.PDispatch for the native near VMT pointer at +9. }
   TDisp1C = packed record
     Pad: array[0..$1B] of Byte;
     Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;
@@ -211,7 +205,6 @@ procedure Far764(A0: Pointer; A1: LongInt);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
 procedure Proc6_0263(Dest: PChar; Limit: LongInt; var Obj: TCell6);
 procedure Far22C6(var A0);
-procedure Proc6_03F22(A0, A1, A2, A3, A4, A5: Word; P: POut6B);
 procedure Far15E7B(var A0, A1; A2: Word);
 procedure Far16E9(A0: string; A1: Char);
 procedure Far1716A(A0, A1: string; A2, A3: Word);
@@ -293,7 +286,6 @@ procedure Proc6_3974;
 procedure Proc6_3C0F(A0, A1: Word);
 procedure Proc6_3C42(A0, A1: Word);
 procedure Proc6_3E6F(A0, A1: Word);
-procedure Proc6_3F22(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure SetTwo6(A: Pointer; var P: TFlag6);
 procedure SetTwo6B(A: Pointer; var P: TFlag6);
 var
@@ -579,13 +571,6 @@ end;
 
 procedure Far22C6(var A0);
 begin
-end;
-
-procedure Proc6_03F22(A0, A1, A2, A3, A4, A5: Word; P: POut6B);
-begin
-  if P^.Sub2.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub2) or
-     P^.Sub1.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub1) then
-    Far22C6(P^.F17C^);
 end;
 
 procedure Far15E7B(var A0, A1; A2: Word);
@@ -1619,10 +1604,6 @@ procedure Proc6_3E6F;
 begin
 end;
 
-procedure Proc6_3F22;
-begin
-end;
-
 procedure SetTwo6(A: Pointer; var P: TFlag6);
 begin
   P.Byte0 := 2;
@@ -1644,6 +1625,9 @@ end;
 { ADDRESS: MAIN 0x00063f22 }
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if OPTION.PDispatch(@POut6B(Self)^.Sub2)^.Slot7(X, Y, POut6B(Self)^.F17C) or
+     OPTION.PDispatch(@POut6B(Self)^.Sub1)^.Slot7(X, Y, POut6B(Self)^.F17C) then
+    Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00063f80 }
