@@ -170,7 +170,7 @@ procedure Far20C4(A0: Pointer);
 procedure Far17E1(A0: Word; var A1);
 procedure Proc7_014B(A0, A1, A2: Word);
 procedure Proc7_098D(A0: ShortInt; var A1: TObj7);
-procedure Proc7_0A44(A0, A1, A2: Word);
+procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0B40(A0, A1, A2: Word);
 procedure Proc7_0C00(A0, A1, A2: Word);
@@ -822,7 +822,20 @@ end;
 
 { ADDRESS: MAIN 0x00072742 }
 procedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PObject7 = ^TObj7;
+var
+  I: ShortInt;
 begin
+  for I := 0 to 8 do
+    if (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B27 <> 0) and Proc7_2478(X, Y, I) then
+    begin
+      Proc7_0A44(I, PObject7(Self)^);
+      Infoimage.Refresh;
+      Proc20_30B6(8);
+      PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 1;
+    end;
+
 end;
 
 { ADDRESS: MAIN 0x000727b4 }

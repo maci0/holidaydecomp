@@ -5446,7 +5446,7 @@ end;""",
             'shape only: 66 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc7_0A44(A0, A1, A2: Word);',
+            'procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);',
             """procedure Proc7_0A44;
 begin
 end;""",
@@ -20399,6 +20399,7 @@ end;""",
 
 
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TInfobox2', 'InfoimageMouseDown'): 'type\n  PObject7 = ^TObj7;\nvar\n  I: ShortInt;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
@@ -20439,7 +20440,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
         "       Far13B0(X, Y, Obj, Item3577) then\n"
         "      Far22C6(Obj^);"
     ),
-    ("TInfobox2", "InfoimageMouseDown"): "",
+    ('TInfobox2', 'InfoimageMouseDown'): '  for I := 0 to 8 do\n    if (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B27 <> 0) and Proc7_2478(X, Y, I) then\n    begin\n      Proc7_0A44(I, PObject7(Self)^);\n      Infoimage.Refresh;\n      Proc20_30B6(8);\n      PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 1;\n    end;\n',
     ("THauptschirm", "FormClose"): "\n".join(
         f"  CloseObjects[{index}].Free;" for index in range(_MAIN_FORM_CLOSE_OBJECT_COUNT)
     ) + "\n  Action := caFree;",

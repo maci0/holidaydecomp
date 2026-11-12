@@ -738,3 +738,40 @@ global operands and its direct calls, verifies the near target's full raw
 with the same shared row definition. Whole build succeeds and differs;
 54 focused tests pass. Next: recover the infobox mouse callbacks. Initialized
 set contents and linked placement remain open; no EXACT verdict is claimed.
+
+## 2026-11-12: infobox mouse-down callback 7:2742
+
+**Reproduced with stock-provider control:** native 7:0x2742, complete
+114 bytes, same reference hash/profile. Its canonical source is
+TInfobox2.InfoimageMouseDown, not the duplicate free scaffold. A signed-byte
+local visits entries 0..8. Each enabled row (+27) containing the mouse point
+calls 0A44 with the same index and mutable receiver, refreshes Infoimage,
+plays command 8 through recovered SOUND 30B6 and sets row byte +28 to 1.
+The complete 186-byte 0A44 body was read before refining its formal signature
+to ShortInt plus var TObj7, preserving retf 6; its renderer body remains open.
+The bounds callee 2478 and sound wrapper were recovered earlier.
+
+`.scratch/2742-probe` mirrors the actual unit imports and class visibility.
+The final probe measures 41/41 shapes, F1 1.00, 114 bytes, no raw occurrence.
+`.scratch/check2742.py` checks all body bytes outside the table pointer and
+four calls, then follows Refresh to all 19 raw native provider bytes at
+29:22C6, including virtual slot +48. Signed indexing, frame 2, component
++17C and retf 16 agree. Whole build succeeds and differs. The obsolete test
+requiring an empty callback was replaced by a signature check and a native
+regression anchored to its published method, including both table-operand
+aliases and the full Refresh provider. All 55 focused/native checks and lint
+pass. Next: recover keyboard forwarding and the renderer callees. No linked
+or stored EXACT verdict is claimed.
+
+## 2026-11-12: status test has a second baseline expectation mismatch
+
+**Reproduced (tooling control):** regenerating STATUS.md/status.json makes
+both equality assertions at test_project.py:65/67 pass, but the same test
+then fails at line 68 because it requires the literal phrase 'not a percentage
+decompiled'. The current gen_status.render output instead explains that
+non-empty candidates are not necessarily complete, correct or byte-matched.
+`.scratch/test-status-control.log` records this fresh-generator control;
+the two generated files were restored immediately as required for this lane.
+Thus this baseline test is not solely a stale-file issue. No status generator
+or test was edited, and this finding does not justify changes to native bodies.
+The earlier full run still has eight baseline failures and no new failures.

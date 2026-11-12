@@ -127,13 +127,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         )
         self.assertIn("  Application.CreateForm(TInfobox2, FInfobox2);", creates)
 
-    def test_information_box_helper_clears_observed_flag(self) -> None:
+    def test_information_box_mouse_down_keeps_event_signature(self) -> None:
         cls, method = "TInfobox2", "InfoimageMouseDown"
         declarations, bodies = gen_tree.class_block((cls,), {}, {cls: (method,)}, {})
         self.assertIn("    Infoimage: TImage;", declarations)
         self.assertIn("procedure InfoimageMouseDown(Sender: TObject;", declarations)
         self.assertIn("Button: TMouseButton; Shift: TShiftState; X, Y: Integer);", declarations)
-        self.assertEqual(bodies, "\nprocedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);\nbegin\nend;\n")
+        self.assertIn("procedure TInfobox2.InfoimageMouseDown(Sender: TObject;", bodies)
 
     def test_grid_readers_emit_integer_guards(self) -> None:
         source = gen_tree.unit_source("THINTERG", 0, 16333, ("THintergrund",), "verified methods", ["Forms", "Classes"], ["MAP"],

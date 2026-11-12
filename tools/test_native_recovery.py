@@ -13,6 +13,38 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_infobox_mouse_down_preserves_native_body_and_refresh(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        original_start = dict(decompile.published_methods(native.segments[7], 'TInfobox2'))['InfoimageMouseDown']
+        self.assertEqual(original_start, 0x2742)
+        matches = [(section, offset) for section in rebuilt.segments
+                   for name, offset in decompile.published_methods(section, 'TInfobox2')
+                   if name == 'InfoimageMouseDown']
+        self.assertEqual(len(matches), 1)
+        section, start = matches[0]
+        reference = native.segments[7].at(original_start, 114)
+        actual = section.at(start, 114)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), 114)
+        addresses = {byte for ins in instructions if ins.mnemonic in ('call', 'lcall')
+                     for byte in range(ins.address + 1, ins.address + ins.size)}
+        table_addresses = []
+        for ins in instructions:
+            if ins.disp == 0x65EC:
+                self.assertEqual(ins.disp_size, 2)
+                operand = ins.address + ins.disp_offset
+                addresses.update(range(operand, operand + 2))
+                table_addresses.append(actual[operand:operand + 2])
+        self.assertEqual(len(table_addresses), 2)
+        self.assertEqual(len(set(table_addresses)), 1)
+        self.assertEqual(bytes(value for byte, value in enumerate(reference) if byte not in addresses),
+                         bytes(value for byte, value in enumerate(actual) if byte not in addresses))
+        refresh = [ins for ins in instructions if ins.mnemonic == 'lcall'][1]
+        destination = decompile.internal_call_address_targets(rebuilt)[section.index, start + refresh.address]
+        self.assertEqual(rebuilt.segments[destination[0]].at(destination[1], 19),
+                         native.segments[29].at(0x22C6, 19))
+
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
     def test_build_menu_keyboard_binds_its_native_receiver_helper(self) -> None:
         import decompile
