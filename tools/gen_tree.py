@@ -11473,9 +11473,62 @@ end;""",
         (
             'procedure Proc14_1D1F(var A0: TRec300);',
             """procedure Proc14_1D1F(var A0: TRec300);
+type
+  TGetCaption14 = function: LongInt;
+  TGetCaptionBits14 = packed record
+    case Byte of 0: (Address: Pointer); 1: (Invoke: TGetCaption14);
+  end;
+  TPaintHeader14 = packed record Bounds: array[0..7] of Byte; Flag: Byte; VMT: Word; end;
+  TPaintCaption14 = packed record Header: TPaintHeader14; Text: String; Tail: array[0..3] of Byte; end;
+  TPaintForm14 = packed record
+    Pad0: array[0..$17F] of Byte; Image: TImage;
+    Pad184: array[0..$8E] of Byte; Bitmap213: Graphics.TBitmap;
+    Pad217: array[0..$14D] of Byte; Caption365: TPaintHeader14;
+    Pad370: array[0..$103] of Byte; Caption474: TPaintHeader14;
+    Pad47F: array[0..$103] of Byte; Caption583: TPaintCaption14;
+    Pad692: array[0..4] of Byte; Caption697: TPaintHeader14;
+  end;
+  PPaintForm14 = ^TPaintForm14;
+  TPaintBitmap14 = procedure(Image, BitmapRef, Receiver: Pointer);
+  TPaintVMT14 = packed record Pad: array[0..$17] of Byte; Draw: TPaintBitmap14; end;
+  PPaintVMT14 = ^TPaintVMT14;
+  TPaintLabels14 = array[0..5] of String; PPaintLabels14 = ^TPaintLabels14;
+const
+  CaptionSize14 = 1 div Ord(SizeOf(TPaintCaption14) = $10F);
+  HeaderSize14 = 1 div Ord(SizeOf(TPaintHeader14) = $B);
+  FormViewSize14 = 1 div Ord(SizeOf(TPaintForm14) = $6A2);
+  { shortcut: typed return view until the owner exports the native function. }
+  GetCaption14: TGetCaptionBits14 = (Address: @ABRECHNE.Proc1_062C);
 begin
+  case A0.F188 of
+    0:
+    begin
+      if PPaintForm14(@A0)^.Caption697.Flag = 0 then
+        OPTION.PDispatch(@PPaintForm14(@A0)^.Caption697)^.Slot2(PPaintForm14(@A0)^.Image);
+      PPaintVMT14(Ptr(DSeg, PPaintForm14(@A0)^.Caption697.VMT))^.Draw(
+        PPaintForm14(@A0)^.Image, @PPaintForm14(@A0)^.Bitmap213, @PPaintForm14(@A0)^.Caption697);
+      OPTION.PDispatch(@PPaintForm14(@A0)^.Caption697)^.Slot4(PPaintForm14(@A0)^.Image);
+      if PPaintForm14(@A0)^.Caption365.Flag = 0 then
+        OPTION.PDispatch(@PPaintForm14(@A0)^.Caption365)^.Slot2(PPaintForm14(@A0)^.Image);
+      PPaintVMT14(Ptr(DSeg, PPaintForm14(@A0)^.Caption365.VMT))^.Draw(
+        PPaintForm14(@A0)^.Image, @PPaintForm14(@A0)^.Bitmap213, @PPaintForm14(@A0)^.Caption365);
+      OPTION.PDispatch(@PPaintForm14(@A0)^.Caption365)^.Slot4(PPaintForm14(@A0)^.Image);
+      if PPaintForm14(@A0)^.Caption474.Flag = 0 then
+        OPTION.PDispatch(@PPaintForm14(@A0)^.Caption474)^.Slot2(PPaintForm14(@A0)^.Image);
+      PPaintVMT14(Ptr(DSeg, PPaintForm14(@A0)^.Caption474.VMT))^.Draw(
+        PPaintForm14(@A0)^.Image, @PPaintForm14(@A0)^.Bitmap213, @PPaintForm14(@A0)^.Caption474);
+      OPTION.PDispatch(@PPaintForm14(@A0)^.Caption474)^.Slot4(PPaintForm14(@A0)^.Image);
+      PPaintForm14(@A0)^.Caption583.Text := GFX.Proc6_11A0(GetCaption14.Invoke) + '_' +
+        PPaintLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5];
+      if PPaintForm14(@A0)^.Caption583.Header.Flag = 0 then
+        OPTION.PDispatch(@PPaintForm14(@A0)^.Caption583)^.Slot2(PPaintForm14(@A0)^.Image);
+      PPaintVMT14(Ptr(DSeg, PPaintForm14(@A0)^.Caption583.Header.VMT))^.Draw(
+        PPaintForm14(@A0)^.Image, @PPaintForm14(@A0)^.Bitmap213, @PPaintForm14(@A0)^.Caption583);
+      OPTION.PDispatch(@PPaintForm14(@A0)^.Caption583)^.Slot4(PPaintForm14(@A0)^.Image);
+    end;
+  end;
 end;""",
-            'shape only: 149 instructions, 17 call(s), indexed absolute means it is not expressible, pops 2 word(s), retype receipt: declared var of TRec300 for the Proc14_1EEB forward chain whose probe tag p1eeb matched 84 of 84 bytes and 34 of 34 instructions, sweep before the retype found no other caller of this row, and retf 4 keeps it one far pointer',
+            'hand-written: four native caption headers, flag-gated slotC, draw slot18 and paint slot14; current ABI return view and measured conversion gaps in docs/findings.md',
         ),
         (
             'procedure Proc14_1EEB(var P: TRec300);',

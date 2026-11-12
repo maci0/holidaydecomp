@@ -103,7 +103,6 @@ no independently bound native body and must not acquire an invented identity.
 | --- | ---: | --- |
 | `14:04D3` | 845 | At0715/07D5, needs the same G04-owned String formatter declaration. |
 | `14:16B7` | 1262 | At1A4F/1AA4/1AE3, needs the same G04-owned String formatter declaration. |
-| `14:1D1F` | 460 | At1E59, needs the same G04-owned String formatter declaration. |
 | `14:210A` | 1293 | Needs LongInt returns from SEG15.Proc15_057A/014C and ABRECHNE.Proc1_0C6E; their current declarations are procedures. |
 | `14:28D3` | 485 | Needs the shared mutable DATWIN-owned pointer at DS737A, allocated/fed as35 String[30] slots. A private GELD copy would disconnect its writer. |
 | `14:2E6C` | 2662 | At31A7, consumes the LongInt returned by SEG15.Proc15_057A, currently declared as a procedure. |
@@ -1645,3 +1644,39 @@ The locked full build succeeds with differing NE files
 (`.scratch/270f-tests.txt`). The native bank allocation/loader receipts are
 `.scratch/g05-2-064a-native.txt` and `.scratch/g05-2-0414-native.txt`.
 This is a caller candidate with a one-byte ABI-view gap, not raw equality.
+
+## G05 finance caption redraw sequence (2026-11-13)
+
+**Candidate:** GELD14:1D1F, native460 bytes/149 instructions, candidate511
+bytes/169 instructions. Mode0 handles objects697,365,474 and583 in native
+order: if flag+8 is zero call slot0C, then draw the213 bitmap through slot18
+and paint through slot14. Before the last object it formats the existing
+ABRECHNE062C value, appends the native underscore plus caption-bank label5,
+and stores String+58E. No additional reset, flag update or mode behavior is
+introduced. The record is explicitly a minimum6A2-byte field view, not a
+new form allocation; its eleven-byte headers preserve flag8/VMT9 and the
+583 caption has its full10F-byte extent.
+
+The native initializer2E6C supplies VMT1492 for365/474/583 (size271), and
+VMT326E for697 (size280). Logical relocation chains prove slot0C is
+SEG24:00BA and slot18 is SEG24:011D for both types; slot14 is DATEN152D or
+16B5. The complete42/100/69/96-byte callees were inspected. Slot0C and14
+consume image plus receiver (RETF8); slot18 consumes image, bitmap reference
+and receiver (RETFC). The current caller uses the existing slot2/slot4
+contracts and explicit DS views for slot18, without inventing a replacement
+method or VMT. The zero-argument LongInt return view remains named to the
+actual ABRECHNE entry and leaves its owner's declaration untouched.
+
+**Measurement:** `.scratch/1d1f-measure.txt` reports F1 0.88,149 versus169
+instructions,17-byte common prefix and no exact occurrence. Four explicit
+near-VMT-to-DS conversions add13 bytes each; the return-view call removes
+one, for a retained51-byte gap. `.scratch/check-finance-caption-paint.py`
+checks394/460 actual bytes outside these separately verified adaptations,
+branch operands, direct-call operands and mapped/literal addresses. All six
+branch destinations agree, every unchanged indirect slot is checked, and
+the frame100/RETF4 remain native. Adapted instruction bytes are excluded
+from that byte count. The locked full build succeeds with differing files
+(`.scratch/1d1f-build.txt`), and35 focused tests pass
+(`.scratch/1d1f-tests.txt`). This is a behaviorally faithful current-ABI
+candidate; the conversion gap can shrink when the owning lane's complete
+old-object declarations integrate. It is not a raw linked byte match.
