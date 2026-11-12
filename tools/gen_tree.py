@@ -19623,7 +19623,7 @@ end;""",
             'shape only: 21 instructions, 2 call(s), pops 6 word(s)',
         ),
         (
-            'procedure Proc24_0116(A0, A1, A2, A3: Word);',
+            'procedure Proc24_0116(C: Pointer; var R);',
             """procedure Proc24_0116;
 begin
 end;""",
@@ -19953,9 +19953,10 @@ end;""",
             'shape only: 52 instructions, 3 call(s), indexed absolute means it is not expressible, pops 12 word(s)',
         ),
         (
-            'procedure Proc24_19C0(A0, A1, A2, A3: Word);',
-            """procedure Proc24_19C0;
+            'procedure Proc24_19C0(C: Pointer; var R);',
+            """procedure Proc24_19C0(C: Pointer; var R);
 begin
+  Proc24_0116(C, R);
 end;""",
             'shape only: 10 instructions, 1 call(s), pops 4 word(s)',
         ),

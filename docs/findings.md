@@ -360,3 +360,17 @@ Twelve `test_chained_head.py` tests also pass, including explicit direct-record
 precedence, imports, bounds, cycles and zero-offset chains. Same reference hash
 as the logical-segment receipt. This resolves call identities, not raw linkage
 or function match verdicts.
+
+### Context forwarding hook, 24:19c0
+
+**Candidate, measured:** complete native/candidate extent 23 bytes, ten
+normalized instructions, shape F1 1.00, raw prefix 15/23. `uv run --frozen
+python tools/byte_match.py --target 24:0x19c0 --source .scratch/probe19c0.pas
+--tag g04-19c0 --call 'Run(nil,B);'`. The native fixup resolves the direct call
+to 24:0116, whose complete seven-byte no-op body and retf8 were inspected.
+Both declarations now express one Pointer context followed by an untyped var
+receiver; the receiver forwards with LES/push ES/push DI. No other source
+callers use the old four-Word declaration. Retains the call even though the
+callee does nothing. Only the direct-call operand differs in the probe.
+Whole build and fifteen patch-generator tests pass; metadata refreshed. No raw
+or linked verdict is claimed. Same reference hash as the preceding receipts.

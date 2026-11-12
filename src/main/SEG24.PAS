@@ -129,7 +129,7 @@ procedure Proc24_005C(var R: TRectState24);
 procedure Proc24_00B3(A0, A1: Word);
 procedure Proc24_00BA(A0, A1, A2, A3: Word);
 procedure Proc24_00E4(A0, A1, A2, A3, A4, A5: Word);
-procedure Proc24_0116(A0, A1, A2, A3: Word);
+procedure Proc24_0116(C: Pointer; var R);
 procedure Proc24_011D(A0: Pointer; var A1: TBitmap; var R: TRectState24);
 procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);
 procedure Proc24_01DC(A0: Pointer; var A1);
@@ -165,7 +165,7 @@ procedure Proc24_191B(A0, A1: Word);
 procedure Proc24_1922(A0, A1: Word);
 procedure Proc24_1929(A0, A1: Word);
 procedure Proc24_1930(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11: Word);
-procedure Proc24_19C0(A0, A1, A2, A3: Word);
+procedure Proc24_19C0(C: Pointer; var R);
 function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;
 function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;
 procedure Proc24_1CC1(A0: ShortInt; var A1);
@@ -608,8 +608,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001819c0 }
-procedure Proc24_19C0;
+procedure Proc24_19C0(C: Pointer; var R);
 begin
+  Proc24_0116(C, R);
 end;
 
 { ADDRESS: MAIN 0x001819d7 }
