@@ -401,8 +401,17 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0008106f }
-procedure Proc8_106F;
+function Proc8_106F(Index: Integer): string;
+var Count: Integer; Node: PNode8;
 begin
+  Count := 0;
+  Node := PHead8(@MAP.Pad6600[10])^;
+  while (Count < Index) and (Node <> nil) do begin
+    Inc(Count);
+    Node := Node^.Next;
+  end;
+  if Node <> nil then Proc8_106F := Node^.Text
+  else Proc8_106F := 'Fehler!!';
 end;
 {$F+}
 

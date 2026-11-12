@@ -6188,9 +6188,18 @@ end;""",
             'shape only: 36 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
         (
-            'procedure Proc8_106F(A0: Word);',
-            """procedure Proc8_106F;
+            'function Proc8_106F(Index: Integer): string;',
+            """function Proc8_106F(Index: Integer): string;
+var Count: Integer; Node: PNode8;
 begin
+  Count := 0;
+  Node := PHead8(@MAP.Pad6600[10])^;
+  while (Count < Index) and (Node <> nil) do begin
+    Inc(Count);
+    Node := Node^.Next;
+  end;
+  if Node <> nil then Proc8_106F := Node^.Text
+  else Proc8_106F := 'Fehler!!';
 end;""",
             'shape only: 42 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
