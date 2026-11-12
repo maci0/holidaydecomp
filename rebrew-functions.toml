@@ -13179,13 +13179,31 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x00180aec"]
 size = 821
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:13:27+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0AEC"
+symbol = "TSlider24.Slot14"
+kind = "FUNCTION"
+
+[["MAIN.0x00180aec".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:13:27.389901+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180aec".binding_history.previous]
+size = 821
 kind = "FUNCTION"
 name = "Proc24_0AEC"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0AEC"
-updated_by = "intake"
-updated_at = "2026-11-12T13:22:12+00:00"
 
+["MAIN.0x00180aec".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0AEC"
+symbol = "TSlider24.Slot14"
+kind = "FUNCTION"
 ["MAIN.0x00180e21"]
 size = 239
 note = "Source body: candidate; not a byte-match verdict."

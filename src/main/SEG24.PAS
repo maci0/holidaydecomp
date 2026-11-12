@@ -197,6 +197,15 @@ type
     function Slot20(Y,X:Word;C:Pointer):Boolean; virtual;
     constructor Proc24_083B(N,P:POwnedBitmap24;S:string;A:Word;T,L,H,W:Integer);
   end;
+  TSlider24 = object(TControl24)
+   Orientation:Byte;
+   Images:array[0..5]of POwnedBitmap24;
+   Minimum,Maximum,Value,Step,Page:LongInt;
+   State:Byte;
+   PosY,PosX:Integer;
+   ChangedFlag:Byte;
+    procedure Slot14(C:Pointer); virtual;
+  end;
   TControl24StaticBridge = object(TControl24)
     procedure CallBaseSlot08;
     procedure CallBaseSlot0C(C:Pointer);
@@ -272,7 +281,6 @@ procedure Proc24_08CB(A0: Pointer; var A1);
 function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
 function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;
 procedure Proc24_09EB(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18: Word);
-procedure Proc24_0AEC(C: Pointer; var A1);
 procedure Proc24_0E21(A0: Byte; var A1);
 procedure Proc24_0F10(A0: Byte; var A1);
 function Proc24_0FE3(Y, X: Integer; C: Pointer; var A1): Boolean;
@@ -296,6 +304,41 @@ var
 implementation
 
 uses WinProcs;
+
+{ ADDRESS: MAIN 0x00180aec }
+procedure TSlider24.Slot14(C:Pointer);
+var Dest, Src: Word;
+    R: TSlider24 absolute Self;
+begin
+  Dest := TImage(C).Canvas.Handle;
+  Src := POwnedBitmap24(R.Images[5])^.Canvas.Handle;
+  if R.Orientation <> 0 then
+    WinProcs.BitBlt(Dest,R.Top+R.Width,R.Left,R.Height-2*R.Width,R.Width,Src,0,0,$00CC0020)
+  else
+    WinProcs.BitBlt(Dest,R.Top,R.Left+R.Height,R.Height,R.Width-2*R.Height,Src,0,0,$00CC0020);
+  if R.State = 0 then Src := POwnedBitmap24(R.Images[2])^.Canvas.Handle
+  else Src := POwnedBitmap24(R.Images[0])^.Canvas.Handle;
+  if R.Orientation <> 0 then
+    WinProcs.BitBlt(Dest,R.Top,R.Left,R.Width,R.Width,Src,0,0,$00CC0020)
+  else
+    WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Height,Src,0,0,$00CC0020);
+  if R.State = 4 then Src := POwnedBitmap24(R.Images[3])^.Canvas.Handle
+  else Src := POwnedBitmap24(R.Images[1])^.Canvas.Handle;
+  if R.Orientation <> 0 then
+    WinProcs.BitBlt(Dest,R.Top+R.Height-R.Width,R.Left,R.Width,R.Width,Src,0,0,$00CC0020)
+  else
+    WinProcs.BitBlt(Dest,R.Top,R.Left+R.Width-R.Height,R.Height,R.Height,Src,0,0,$00CC0020);
+  if R.Maximum - R.Minimum <> 0 then
+  begin
+    Src := POwnedBitmap24(R.Images[4])^.Canvas.Handle;
+    if R.Orientation <> 0 then
+      WinProcs.BitBlt(Dest, LongInt(R.Top+R.Width)+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div
+        (R.Maximum-R.Minimum), R.Left, R.Width, R.Width, Src, 0, 0, $00CC0020)
+    else
+      WinProcs.BitBlt(Dest, R.Top, LongInt(R.Left+R.Height)+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div
+        (R.Maximum-R.Minimum), R.Height, R.Height, Src, 0, 0, $00CC0020);
+  end;
+end;
 
 { ADDRESS: MAIN 0x0018083b }
 constructor TButton24.Proc24_083B(N,P:POwnedBitmap24;S:string;A:Word;T,L,H,W:Integer);
@@ -892,41 +935,6 @@ end;
 { ADDRESS: MAIN 0x001809eb }
 procedure Proc24_09EB;
 begin
-end;
-
-{ ADDRESS: MAIN 0x00180aec }
-procedure Proc24_0AEC(C: Pointer; var A1);
-var Dest, Src: Word;
-    R: TSlider24View absolute A1;
-begin
-  Dest := TImage(C).Canvas.Handle;
-  Src := PBitmap24Ref(R.Images[5])^.Canvas.Handle;
-  if R.Orientation <> 0 then
-    WinProcs.BitBlt(Dest,R.Top+R.Width,R.Left,R.Height-2*R.Width,R.Width,Src,0,0,$00CC0020)
-  else
-    WinProcs.BitBlt(Dest,R.Top,R.Left+R.Height,R.Height,R.Width-2*R.Height,Src,0,0,$00CC0020);
-  if R.State = 0 then Src := PBitmap24Ref(R.Images[2])^.Canvas.Handle
-  else Src := PBitmap24Ref(R.Images[0])^.Canvas.Handle;
-  if R.Orientation <> 0 then
-    WinProcs.BitBlt(Dest,R.Top,R.Left,R.Width,R.Width,Src,0,0,$00CC0020)
-  else
-    WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Height,Src,0,0,$00CC0020);
-  if R.State = 4 then Src := PBitmap24Ref(R.Images[3])^.Canvas.Handle
-  else Src := PBitmap24Ref(R.Images[1])^.Canvas.Handle;
-  if R.Orientation <> 0 then
-    WinProcs.BitBlt(Dest,R.Top+R.Height-R.Width,R.Left,R.Width,R.Width,Src,0,0,$00CC0020)
-  else
-    WinProcs.BitBlt(Dest,R.Top,R.Left+R.Width-R.Height,R.Height,R.Height,Src,0,0,$00CC0020);
-  if R.Maximum - R.Minimum <> 0 then
-  begin
-    Src := PBitmap24Ref(R.Images[4])^.Canvas.Handle;
-    if R.Orientation <> 0 then
-      WinProcs.BitBlt(Dest, LongInt(R.Top+R.Width)+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div
-        (R.Maximum-R.Minimum), R.Left, R.Width, R.Width, Src, 0, 0, $00CC0020)
-    else
-      WinProcs.BitBlt(Dest, R.Top, LongInt(R.Left+R.Height)+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div
-        (R.Maximum-R.Minimum), R.Height, R.Height, Src, 0, 0, $00CC0020);
-  end;
 end;
 
 { ADDRESS: MAIN 0x00180e21 }
