@@ -31,7 +31,7 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x75E, 0x21F9, 0x264D, 0x26C8, 0x271B, 0x2D4C, 0x2DF8),
-                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
+                 16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
@@ -48,6 +48,19 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         with self.assertRaises(AssertionError):
             self.assert_anchor_fields(native, [], 0x62C, 52, (), 0x70)
+
+    def test_menu_axis_gate_preserves_boolean_cases_and_all_global_operands(self):
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        declaration = 'function Proc16_2831(A0,A1:Word):Boolean;'
+        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
+        source = ROOT/'.scratch/g10-menu-axis-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\n'+'function Proc0_3DC9(A0,A1:Integer):Integer;\nfunction Proc0_3E0D(A0,A1:Integer):Integer;\nfunction Proc0_3E8D(A0,A1:Integer):Integer;\nimplementation\nvar G6344,G6346:Word;Gap6348:array[0..$CFB]of Byte;Pad7044:array[0..11]of Byte;Anchor:Word;\nfunction Proc0_3DC9(A0,A1:Integer):Integer;begin Proc0_3DC9:=0;end;\nfunction Proc0_3E0D(A0,A1:Integer):Integer;begin Proc0_3E0D:=0;end;\nfunction Proc0_3E8D(A0,A1:Integer):Integer;begin Proc0_3E8D:=0;end;\n'+body+'\n'+'procedure Run;var B:Boolean;begin B:=Proc16_2831(1,2);Anchor:=Ofs(G6344);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-menu-axis-test','Run;','-$S-')
+        self.assertTrue(probes)
+        self.assert_anchor_fields(native,probes,0x2831,423,(0x6344,0x6346,0x704E),0x6344,16)
+        for path in probes:
+            matches = [(s,o) for s,o in self.body_matches(native,decompile.Image(path),16,0x2831,423) if s==0]
+            self.assertEqual(len(matches),1)
 
     def test_published_keyboard_preserves_keys_dispatch_globals_and_repaint(self):
         from rebrew.formats.ne_relocations import read_segment_fixups

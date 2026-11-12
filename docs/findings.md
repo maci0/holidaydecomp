@@ -1554,3 +1554,21 @@ probe contexts and rebuilt entry pass. The three mouse handlers still
 pass after the shared view change; sixteen form checks and23 snapshots
 pass. Whole build succeeds with expected NE inequality; no raw linked
 match or managed verdict is claimed.
+
+## 2026-11-13: menu mode and axis predicate at 16:2831
+
+Recovered the Boolean return and original two coordinate words. The
+423-byte candidate preserves all140 instructions, eight map reads,
+unsigned mode ranges and signed tile threshold. The three callees' own
+68-byte native bodies establish Integer coordinates/results,251-byte
+row strides and the FF/2/10 out-of-range sentinels. Existing shared map
+getters provide those contracts. The mutable mode uses byte10 of the
+existing Pad7044 allocation; no new storage is created.
+
+Both fresh probes check the complete423-byte body outside its sixteen
+DS operand sites and eight direct far-call operands. Every DS operand
+is anchored to6344, including mode704E and axis6346. Boolean comparisons
+retain their explicit native true/false branches; direct comparison
+assignment was rejected because it emitted different instructions. Return
+convention checks and whole build pass. No raw linked equality or new
+managed byte verdict is claimed.

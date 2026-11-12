@@ -65,7 +65,7 @@ function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Far22C6(var A0);
 procedure Far17E1(A0: Word; A1: Pointer);
 procedure Far3199(A0, A1: Byte);
-procedure Proc16_2831(A0, A1: Word);
+function Proc16_2831(A0,A1:Word):Boolean;
 function Proc16_29D8(A0, A1: Word): Boolean;
 function Proc16_2A82(A0, A1: Word): Boolean;
 procedure Proc16_2B0C(A0, A1: Word);
@@ -561,8 +561,32 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00102831 }
-procedure Proc16_2831;
+function Proc16_2831(A0,A1:Word):Boolean;
 begin
+  if ((Proc0_3DC9(A0,A1)=$FF) or (Proc0_3DC9(A0,A1)=$C)) and
+    (Proc0_3E0D(A0,A1)<>3) and (Proc0_3E0D(A0,A1)<>2) and
+    ((Pad7044[10]=0) or (Pad7044[10]=1) or (Pad7044[10]=4) or (Pad7044[10]=5) or
+     ((Pad7044[10]>=$A) and (Pad7044[10]<=$3A)) or ((Pad7044[10]>=$3B) and (Pad7044[10]<=$3E))) then
+  begin
+    if Proc0_3E8D(A0,A1)<>$10 then
+      case Proc0_3E8D(A0,A1) of
+        0:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        1:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+        2:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        3:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+      else Proc16_2831:=False;
+      end
+    else if Proc0_3E0D(A0,A1)>=$3A then
+      case Proc0_3E0D(A0,A1) of
+        $3B:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        $3C:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        $3D:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+        $3E:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+      else Proc16_2831:=False;
+      end
+    else Proc16_2831:=True;
+  end
+  else Proc16_2831:=False;
 end;
 
 { ADDRESS: MAIN 0x001029d8 }

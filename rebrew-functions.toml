@@ -9266,13 +9266,13 @@ updated_at = "2026-11-12T18:54:03+00:00"
 
 ["MAIN.0x0010202b"]
 size = 647
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Tumenuform.FormKeyDown"
 file = "src/main/MENU.PAS"
 symbol = "Tumenuform.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:35:34+00:00"
 
 ["MAIN.0x001022be"]
 size = 76
@@ -9306,13 +9306,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00102831"]
 size = 423
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_2831"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_2831"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:38:48+00:00"
 
 ["MAIN.0x001029d8"]
 size = 170

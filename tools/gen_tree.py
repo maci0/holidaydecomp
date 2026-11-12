@@ -13234,11 +13234,35 @@ end;""",
             'hand-written: near ret 4, enter 6 with the result at bp-2, a dead local N at bp-4 and M at bp-6; one Tile read of (A0,A1) into M, then a case over the single Chip read (the original keeps that value in AX for the whole dispatch, so the case is one call): the $10 arm is written first and holds the whole neighbour probe - (Fine(A0+1)=4 or 0 or 2) and Tile(A0+1) in $5F..$64, else the same test on A0-1, one shared armA (M:=$63, kind:=$34, fine:=4) and one armB (M:=$64, fine:=5); arms 0..3 write M:=$5F/$60/$61/$62 with fine:=0..3 and always kind:=$34, each grid write is A0*$FB+A1 over the pointer at 0x5508 then 0x5510, near',
         ),
         (
-            'procedure Proc16_2831(A0, A1: Word);',
-            """procedure Proc16_2831;
+            'function Proc16_2831(A0,A1:Word):Boolean;',
+            """function Proc16_2831(A0,A1:Word):Boolean;
 begin
+  if ((Proc0_3DC9(A0,A1)=$FF) or (Proc0_3DC9(A0,A1)=$C)) and
+    (Proc0_3E0D(A0,A1)<>3) and (Proc0_3E0D(A0,A1)<>2) and
+    ((Pad7044[10]=0) or (Pad7044[10]=1) or (Pad7044[10]=4) or (Pad7044[10]=5) or
+     ((Pad7044[10]>=$A) and (Pad7044[10]<=$3A)) or ((Pad7044[10]>=$3B) and (Pad7044[10]<=$3E))) then
+  begin
+    if Proc0_3E8D(A0,A1)<>$10 then
+      case Proc0_3E8D(A0,A1) of
+        0:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        1:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+        2:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        3:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+      else Proc16_2831:=False;
+      end
+    else if Proc0_3E0D(A0,A1)>=$3A then
+      case Proc0_3E0D(A0,A1) of
+        $3B:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        $3C:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        $3D:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+        $3E:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+      else Proc16_2831:=False;
+      end
+    else Proc16_2831:=True;
+  end
+  else Proc16_2831:=False;
 end;""",
-            'shape only: 140 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'native 16:2831: Boolean result BP-1, two coordinate words, actual bounded Integer map getters; mutable mode704e and axis6344/6346 views; explicit case order and comparison widths preserved',
         ),
         (
             'function Proc16_29D8(A0, A1: Word): Boolean;',
