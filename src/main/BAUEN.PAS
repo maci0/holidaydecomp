@@ -993,10 +993,33 @@ begin
 end;
 
 {$F-}
+{$I-}
 { ADDRESS: MAIN 0x001537da }
 procedure Proc21_37DA;
+type
+  TDirectory21 = string[145];
+  PDirectory21 = ^TDirectory21;
+  TRules21 = array[0..12, 0..6] of Byte;
+  PRules21 = ^TRules21;
+var
+  I, J: ShortInt;
+  F: TextFile;
+  Value: Integer;
 begin
+  AssignFile(F, PDirectory21(@MAP.G4DE2)^ + 'Compbau.dat');
+  Reset(F);
+  for I := 0 to 12 do
+    for J := 0 to 6 do
+    begin
+      Read(F, Value);
+      if Value < 0 then
+        PRules21(G70EE)^[I, J] := $FF
+      else
+        PRules21(G70EE)^[I, J] := Byte(Value);
+    end;
+  CloseFile(F);
 end;
+{$I+}
 {$F+}
 
 { ADDRESS: MAIN 0x0015388b }

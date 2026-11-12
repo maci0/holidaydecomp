@@ -310,3 +310,13 @@ agrees outside eleven globals and 21 far calls, preserving all seven near calls
 raw and the coordinate tables' storage relationship. Builds and all 56 focused
 checks pass. These remain isolated measurements until genuine callers retain
 the procedures in the main image.
+
+## 2026-11-13 - recover map loading and actor initialization
+
+Recovered selected-map loading (163 bytes), actor-coordinate/state setup
+(357 bytes), and construction-rule text loading (177 bytes). Each isolated
+body agrees outside evidenced address operands; provider controls distinguish
+Hide from Show, twelve-byte cursor rows from byte triples, and Read from
+Readln. Whole builds succeed and all 56 focused checks pass. The complete
+check still has the eight documented baseline failures; no linked verdict is
+claimed for these isolated measurements.

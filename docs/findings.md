@@ -1417,3 +1417,19 @@ three call bindings, frame eight and all scan/counter/record widths. Whole
 build succeeds and differs; all 56 focused/native checks pass. Full check
 after 7:3A95 ran 132 tests with the same eight baseline failures and one skip.
 No linked or stored EXACT claim.
+
+## 2026-11-13: construction rule reader 21:37DA
+
+Native 21:0x37DA (177 bytes, same reference hash/profile) opens the data
+folder plus `Compbau.dat` and reads a 13 by 7 byte table through 70EE. Signed
+ShortInt counters and signed Integer input preserve the negative-to-FF mapping.
+The canonical MAP.G4DE2 owner is viewed as string[145]; no new storage is added.
+Unchecked text IO matches the native sequence. The input operation is Read,
+followed by ReadEnd, not Readln; runtime entry comparisons distinguish them.
+
+The isolated control measures 66/66 instructions, F1 1.00 and 177 bytes, no
+raw occurrence. `.scratch/check37da.py` checks every non-address byte, the
+filename literal, both table-root uses, frame 516 and entry blocks of all seven
+runtime providers. Callback/code addresses within those blocks are normalized;
+this is not complete library-body proof. Whole build succeeds and differs;
+all 56 focused/native checks pass. No linked or stored EXACT claim.
