@@ -1801,3 +1801,23 @@ extension is retained explicitly. Whole build/NE comparison and fourteen
 focused tests completed; images differ. This does not claim raw equality
 or execution: foreign setup bodies, initial data and placement still limit
 the complete ending sequence.
+
+### SEG15 line placement refresh
+
+`15:$2178` preserves its near four-word ABI with signed coordinates. It
+looks up the first endpoint's parent and adds Chebyshev line length plus one
+to F356 outside modes 2/3. Both scan axes retain the native sequence of
+signed LongInt min/max calls and +/-5,+1,-4 operations before narrowing the
+bounds. Eligible cells have subtype below $7F and zero active-plane value;
+the existing actor-area helper selects their byte flag for near `$1A66`.
+
+The mode byte is Pad7044+$A, inside twelve bytes. Actor flags begin at
+Pad64F6+$13, eight bytes within its 32-byte allocation. Shape records retain
+the native 16-byte stride with signed dimensions at +6/+8. Existing parent,
+min/max, actor and placement helper ABIs were checked against native code;
+no new storage or guards alter the original valid-input assumptions.
+
+The direct control emits 542 bytes/212 instructions and all 458 non-call/
+global bytes agree, including every indexed shape field and branch. Whole
+build and NE comparison completed; fourteen focused tests pass. No raw match
+is claimed, and data placement and full execution remain unverified.

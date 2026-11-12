@@ -928,8 +928,28 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f2178 }
-procedure Proc15_2178;
+procedure Proc15_2178(R1,C1,R2,C2:SmallInt);
+type
+ TShape=packed record
+  Pad:array[0..5]of Byte;W6,W8:SmallInt;Rest:array[0..5]of Byte;
+ end;
+ TShapes=array[0..126]of TShape;PShapes=^TShapes;
+ TFlags=packed record Pad:array[0..$12]of Byte;Values:array[0..7]of Byte;end;
+var
+ C,R:SmallInt;P:SCHLUSS.PChain364_13;
+ Flags:TFlags absolute MAP.Pad64F6;
 begin
+ P:=SCHLUSS.Proc13_2591(GFX.Proc6_1E62(R1,C1));
+ if (MAP.Pad7044[$A]<>2) and (MAP.Pad7044[$A]<>3) then
+  P^.F356:=P^.F356+GFX.Proc6_0F19(Abs(R1-R2),Abs(C1-C2))+1;
+ for R:=SmallInt(GFX.Proc6_0F53(GFX.Proc6_0F19(0,GFX.Proc6_0F53(R1,R2)-5+1-4),250)) to
+         SmallInt(GFX.Proc6_0F19(GFX.Proc6_0F53(250,GFX.Proc6_0F19(R1,R2)+5-1),0)) do
+  for C:=SmallInt(GFX.Proc6_0F53(GFX.Proc6_0F19(0,GFX.Proc6_0F53(C1,C2)-5+1-4),250)) to
+          SmallInt(GFX.Proc6_0F19(GFX.Proc6_0F53(250,GFX.Proc6_0F19(C1,C2)+5-1),0)) do
+   if (MAP.MapTileMid^[R,C]<$7F) and (MAP.G5510^[R,C]=0) then
+    Proc15_1A66(C,R,Flags.Values[GFX.Proc6_1706(R,C,
+     PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W6+R-1,
+     PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W8+C-1)]);
 end;
 {$F+}
 
