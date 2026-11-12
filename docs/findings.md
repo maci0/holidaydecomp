@@ -526,3 +526,21 @@ Receipt: `.scratch/empty-mousemove-measure.txt`, measured with
 frame; adding behavior would be incorrect. This is full body-byte agreement
 for this existing callback, not a stored Pascal function verdict or whole-file
 equality. Its source remains unchanged.
+
+## G05 formatter caller-side String protocol (2026-11-12)
+
+The formatter ABI is also evidenced at callers, not only their return tails.
+Expanded NE call chains find four far calls to 6:0FDD and one near call to
+6:108B. At 6:1235 and 6:12FA, inside 6:11A0, the caller prepares SS-relative
+result buffers, converts a LongInt through 32:0764, passes that String value
+into 0FDD, then consumes its result in the following concatenation. At 6:1404,
+inside 6:13DA, the analogous nested conversion calls near 108B and copies its
+result to the caller's hidden result buffer at bp+$A. These sequences require
+a returned String-buffer address; an ordinary explicit-output procedure that
+pops both pointer parameters consumes the wrong stack words. The near/far
+cleanup difference is retained by the corrected function declarations.
+
+Receipt `.scratch/formatter-callers.txt` was produced by walking native
+procedure bodies and the expanded internal segment-chain map under
+`uv run --frozen python -`. No 6:11A0 source or prototype was changed in this
+lane. Its caller bytes are evidence only; G04 owns that entry.
