@@ -60,6 +60,9 @@ type
   PSpriteDimensions17 = ^TSpriteDimensionsArray17;
   TByteFrameGrid17 = packed array[0..39, 0..46, 0..3] of Byte;
   PByteFrameGrid17 = ^TByteFrameGrid17;
+  TAnimationFrame17 = packed record X, Y, Direction: Integer; end;
+  TAnimationFrames17 = array[0..7, 0..15] of TAnimationFrame17;
+  PAnimationFrames17 = ^TAnimationFrames17;
 
 procedure Proc17_0002;
 function Proc17_000C(A0, A1: Word): Byte;
@@ -745,8 +748,25 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116ee7 }
-procedure Proc17_6EE7;
+procedure Proc17_6EE7(A0: Word);
+var Maps: TAnimationMaps17 absolute DataVal.Data3200;
 begin
+  case PSlotWArr17(Slots)^[A0].B17 of
+    $20: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,
+        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $123;
+    $21: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,
+      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,
+        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $123 + 8;
+  end;
+  PSlotWArr17(Slots)^[A0].W2 := PAnimationFrames17(G6FC6)^[
+    Maps.Direction8[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
+    Word(PSlotWArr17(Slots)^[A0].L1A)].X -
+    PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Width div 2;
+  PSlotWArr17(Slots)^[A0].W3 := PAnimationFrames17(G6FC6)^[
+    Maps.Direction8[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
+    Word(PSlotWArr17(Slots)^[A0].L1A)].Y -
+    PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Height div 2;
 end;
 
 {$F-}

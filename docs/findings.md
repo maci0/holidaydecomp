@@ -419,3 +419,16 @@ only game callee. Probe451B,147/147 shapes,385/451 raw bytes; every byte
 outside proven DS absolute/indexed addresses and its direct call agrees
 (`4c55-probe-identity.json`). Locked full build and59 checks pass.
 No raw linked function or live projection claim. Next recover6EE7.
+
+## 2026-11-13 - ANIM 6EE7 two-kind frame projection
+
+Recovered kinds20/21 sprite selection and signed pixel placement through
+logical33F0. Added only a typed view of the existing768B frame heap:
+eight banks of sixteen six-byte records (signed X/Y and direction).
+The allocation/free and loader stores establish its extent. Reused the
+verified initialized map span and22B sprite dimensions; no new storage.
+Probe452B,160/160 shapes,394/452 raw bytes; only proven DS absolute/indexed
+operands differ (`6ee7-probe-identity.json`), with no calls to mask.
+Locked full build and59 focused checks pass. Live frame placement remains
+unchecked. The earlier4C55 commit was amended after correcting its MAP
+Table declaration mismatch with a non-owning40x47x4 byte-grid view.
