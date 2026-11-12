@@ -1410,3 +1410,29 @@ The isolated probe measures 1107 bytes/381 instructions with all 381 shapes
 agreeing, five-byte raw prefix and no exact occurrence. Full project build,
 NE comparison and deadline/field/completion regressions pass. Live playback,
 initialized data and raw linked operand identity remain unverified.
+
+## 2026-11-13: queue insertion and category dispatch at 9:0a54
+
+Recovered 26-slot search, full-queue field shifts, the original 255-byte
+text copy, timestamps, signed intermediate variant arithmetic and five
+category branches. Only categories 0..3 use their four enable bytes and
+conditionally recenter the main view; category 4 bypasses both gates.
+The 90-row name table uses three string[12] fields; sound is at +$1a and
+the native sentinel is 'kein'. Three string[144] prefixes at $5304 lie
+within existing MAP.TileAnchorA (628 + 435 + 1 = 1064 bytes).
+
+GFX 6:0148's own 283-byte body establishes one pointer input, a hidden
+string result at bp+$a and retf4. A local function view aliases dead search
+slots after the search; the native $106 frame is preserved. The foreign
+GFX prototype remains unchanged. The public 20-byte argument contract
+previously verified against 46 callers is retained. DATWIN's existing
+four-Word receiver ABI is forwarded in native push order.
+
+The retained probe measures 2215 bytes/661 instructions against native
+2197/667, shape F1 .98, six-byte raw prefix and no exact occurrence. The
+indirect GFX bridge and foreign receiver forwarding retain a measured gap.
+Project build, NE comparison and shift/category regressions pass. The
+canonical DataVal.G199E view is reused, but its generator currently reads
+a source-shifted encoded-data slice ($18d0); logical $199e values must be
+revalidated after the separate DGROUP/data-owner repair. No initialized
+table, raw linked operand or live-event behavior claim is made.

@@ -7029,8 +7029,173 @@ end;""",
         ),
         (
             'procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);',
-            """procedure Proc9_0A54;
+            """procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
+type
+  TQueueEntry9 = packed record
+    Stamp: LongInt; N0, N1: Word; V0, V1: LongInt;
+    Code: Integer; Kind: Word; Text: string; CoordA, CoordB: LongInt;
+  end;
+  TQueue9 = array[0..25] of TQueueEntry9;
+  PQueue9 = ^TQueue9;
+  TMediaName9 = packed record Image, Video, Sound: string[12]; end;
+  TMediaNames9 = array[0..89] of TMediaName9;
+  PMediaNames9 = ^TMediaNames9;
+  TPrefixes9 = packed record
+    Pad: array[0..$273] of Byte; Paths: array[0..2] of string[144]; Tail: Byte;
+  end;
+  TCoord9 = packed record X, Y: Word; end;
+  TGetter9 = function(P: Pointer): string;
+  TFarWords9 = packed record Offset, Selector: Word; end;
+var
+  Unused, J, I: Integer;
+  Getter: TGetter9 absolute J;
+  GetterAddress: Pointer absolute Getter;
+  Queue: PQueue9 absolute MAP.G663A;
+  Names: PMediaNames9 absolute MAP.G6630;
+  TV: TFernseher absolute MAP.G6628;
+  Main: THauptschirm absolute MAP.P6532;
+  MainWords: TFarWords9 absolute MAP.P6532;
+  Stamp: LongInt absolute MAP.G653A;
+  Coord: LongInt absolute MAP.W5530;
+  Prefixes: TPrefixes9 absolute MAP.TileAnchorA;
+  Ticks: LongInt absolute MAP.W6676;
 begin
+  MAP.B667C := 0;
+  for I := 0 to 25 do
+    if (Queue^[I].Stamp = -1) or (I = 25) then
+    begin
+      MAP.W6638 := I;
+      MAP.W6664 := I;
+      if I = 25 then
+        for J := 0 to 24 do
+        begin
+          Queue^[J].Stamp := Queue^[J + 1].Stamp;
+          Queue^[J].N0 := Queue^[J + 1].N0;
+          Queue^[J].N1 := Queue^[J + 1].N1;
+          Queue^[J].V0 := Queue^[J + 1].V0;
+          Queue^[J].V1 := Queue^[J + 1].V1;
+          Queue^[J].Code := Queue^[J + 1].Code;
+          Queue^[J].Kind := Queue^[J + 1].Kind;
+          Move(Queue^[J + 1].Text, Queue^[J].Text, $FF);
+          Queue^[J].CoordA := Queue^[J + 1].CoordA;
+          Queue^[J].CoordB := Queue^[J + 1].CoordB;
+        end;
+      I := 25;
+    end;
+  MAP.B662E := Ord(Flag);
+  Queue^[MAP.W6638].Stamp := Stamp;
+  Queue^[MAP.W6638].N0 := A1;
+  Queue^[MAP.W6638].N1 := A2;
+  Queue^[MAP.W6638].V0 := A3;
+  Queue^[MAP.W6638].V1 := A4;
+  Queue^[MAP.W6638].Code := Integer(A0 * 3) + LongInt(Random(3));
+  Queue^[MAP.W6638].Kind := A0;
+  { shortcut: verified string-result ABI view until the GFX owner retypes 6:0148. }
+  GetterAddress := @GFX.Proc6_0148;
+  Queue^[MAP.W6638].Text := Getter(@PChar(MAP.G65D6)^);
+  Queue^[MAP.W6638].CoordB := Coord;
+  Queue^[MAP.W6638].CoordA := A5;
+  case DataVal.G199E[A0] of
+    0:
+      if DataVal.Pair005C[0] <> 0 then
+      begin
+        if Flag then
+        begin
+          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X, TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
+          Main.Hauptbild.Refresh;
+        end;
+        Proc9_12E9(MAP.W6638);
+        MAP.B667D := 1;
+        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        begin
+          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.Open;
+          MAP.B662D := 1;
+        end
+        else
+          MAP.B662D := 0;
+        SOUND.Proc20_30B6($24);
+        Ticks := WinProcs.GetTickCount;
+      end;
+    1:
+      if DataVal.Pair005C[1] <> 0 then
+      begin
+        if Flag then
+        begin
+          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X, TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
+          Main.Hauptbild.Refresh;
+        end;
+        Proc9_12E9(MAP.W6638);
+        MAP.B667D := 1;
+        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        begin
+          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.Open;
+          MAP.B662D := 1;
+        end
+        else
+          MAP.B662D := 0;
+        SOUND.Proc20_30B6($24);
+        Ticks := WinProcs.GetTickCount;
+      end;
+    2:
+      if DataVal.Pair005E[0] <> 0 then
+      begin
+        if Flag then
+        begin
+          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X, TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
+          Main.Hauptbild.Refresh;
+        end;
+        Proc9_12E9(MAP.W6638);
+        MAP.B667D := 1;
+        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        begin
+          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.Open;
+          MAP.B662D := 1;
+        end
+        else
+          MAP.B662D := 0;
+        SOUND.Proc20_30B6($24);
+        Ticks := WinProcs.GetTickCount;
+      end;
+    3:
+      if DataVal.Pair005E[1] <> 0 then
+      begin
+        if Flag then
+        begin
+          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X, TCoord9(Queue^[MAP.W6638].CoordA).Y, MainWords.Selector, MainWords.Offset);
+          Main.Hauptbild.Refresh;
+        end;
+        Proc9_12E9(MAP.W6638);
+        MAP.B667D := 1;
+        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        begin
+          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.Open;
+          MAP.B662D := 1;
+        end
+        else
+          MAP.B662D := 0;
+        SOUND.Proc20_30B6($24);
+        Ticks := WinProcs.GetTickCount;
+      end;
+    4:
+      begin
+        Proc9_12E9(MAP.W6638);
+        MAP.B667D := 1;
+        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        begin
+          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.Open;
+          MAP.B662D := 1;
+        end
+        else
+          MAP.B662D := 0;
+        SOUND.Proc20_30B6($24);
+        Ticks := WinProcs.GetTickCount;
+      end;
+  end;
 end;""",
             'ABI only: three Word slots, three four-byte value slots, and a low-Byte Boolean flag; native BP+18h/16h/14h, BP+10h/0Ch/08h, BP+06h, RETF 14h. Typed capture probe verifies identical offsets and cleanup. Body remains empty and has no byte verdict. The old missing-terminal-callee list was based on import-chain link words: 0FB8/10DD/1202/12DA/1581 are not distinct callees; resolved imports and remaining evidence are recorded in docs/findings.md. Four-byte copies alone do not establish pointer types for the record fields.',
         ),

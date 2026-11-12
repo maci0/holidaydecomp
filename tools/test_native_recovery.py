@@ -13,6 +13,23 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_queue_insert_keeps_shift_fields_and_category_gates(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_0A54('))
+        self.assertIn('(Queue^[I].Stamp = -1) or (I = 25)', body)
+        self.assertIn('for J := 0 to 24 do', body)
+        self.assertIn('Move(Queue^[J + 1].Text, Queue^[J].Text, $FF);', body)
+        for field in ('Stamp', 'N0', 'N1', 'V0', 'V1', 'Code', 'Kind', 'CoordA', 'CoordB'):
+            self.assertIn(f'Queue^[J].{field} := Queue^[J + 1].{field};', body)
+        self.assertIn('Integer(A0 * 3) + LongInt(Random(3))', body)
+        self.assertIn('Getter: TGetter9 absolute J;', body)
+        self.assertIn('GetterAddress := @GFX.Proc6_0148;', body)
+        self.assertEqual(body.count('if Flag then'), 4)
+        self.assertEqual(body.count(".Sound <> 'kein'"), 5)
+        self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
+        self.assertEqual(body.count('Ticks := WinProcs.GetTickCount;'), 5)
+        self.assertEqual(628 + 3 * 145 + 1, 1064)
+
     def test_house_media_timer_preserves_deadlines_and_video_sound_fields(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d == 'procedure Proc9_1B3E;')
