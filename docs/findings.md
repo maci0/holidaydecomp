@@ -1500,3 +1500,17 @@ Isolated probe `.scratch/0c8b/PROGRAM.DPR`: 108B, 43/43 shapes,
 80/108 raw bytes, only DS and direct-call operands differ. Strict receipt:
 `.scratch/0c8b-identity.json`. Locked full build/NE compare and 51 existing
 recovered-form tests pass. No raw verdict or live scrollbar check claimed.
+
+## 2026-11-13 - DATWIN 4:1413 horizontal background restore
+
+Recovered the horizontal counterpart: existing bitmap cell DS $601E
+(MAP.Pad5FE4[$3A]), state image $18C, two evaluations of 4:12C0's
+LongInt position truncated to Integer, and 20 by 16 SRCCOPY. All public
+callers retain the Pointer ABI. Complete 4:12C0 is 186B; canvas/import
+identities reuse the earlier complete library audit. No initialized
+DGROUP contents were interpreted or new storage created.
+
+Isolated `.scratch/1413/PROGRAM.DPR`: 108B, 43/43 shapes, 80/108 raw
+bytes; strict DS/call-only comparison passes (`1413-identity.json`).
+Locked build/NE comparison and 51 recovered-form tests pass before
+commit. No raw-match verdict or live scrollbar rendering claimed.

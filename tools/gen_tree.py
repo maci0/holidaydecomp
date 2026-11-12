@@ -2965,13 +2965,7 @@ begin
 end;""",
             'shape only: 59 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s); retyped to a single var TState4 parameter so the recovered setter 1297 can push the record address into it; four stack bytes unchanged',
         ),
-        (
-            'procedure Proc4_1413(A0: Pointer);',
-            """procedure Proc4_1413;
-begin
-end;""",
-            'shape only: 43 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s); retyped to the single Pointer parameter for the recovered forwarder 067C push into, four stack bytes unchanged',
-        ),
+        ('procedure Proc4_1413(A0: Pointer);', 'procedure Proc4_1413(A0: Pointer);\ntype\n  PState1413 = ^TState4;\n  PPointer1413 = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer1413(@MAP.Pad5FE4[$3A])^).Canvas.Handle;\n  Dest := TImage(PState1413(A0)^.Ptr18C).Canvas.Handle;\n  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(PState1413(A0)^)), 0, 20, 16,\n    Src, Integer(Proc4_12C0(PState1413(A0)^)), 0, $00CC0020);\nend;', 'hand-written: horizontal scrollbar background; complete 12C0 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, differences only DS/calls; no raw match claimed'),
         (
             'procedure Proc4_147F(A0: Integer; var A1: TState4);',
             """procedure Proc4_147F;
