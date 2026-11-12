@@ -153,3 +153,10 @@ Recovered the shared near flag helper and the first 3 far callbacks through
 12:024e, preserving the receiver Byte reference and literal ordinal.
 Each wrapper built and measured 10/10 probe instruction shapes; native call
 placement remains distinct from raw equality. See [findings](findings.md#2026-11-12-option-shared-track-flag-helper).
+
+### 2026-11-12: OPTION flag wrappers through track 7
+
+Recovered the shared near flag helper and the first 7 far callbacks through
+12:02a2, preserving the receiver Byte reference and literal ordinal.
+Each wrapper built and measured 10/10 probe instruction shapes; native call
+placement remains distinct from raw equality. See [findings](findings.md#2026-11-12-option-shared-track-flag-helper).
