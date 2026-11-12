@@ -640,16 +640,60 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001514b2 }
-procedure Proc21_14B2;
+procedure Proc21_14B2(Direction: Byte; Coord: TFit21; Actor: Byte);
 begin
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0015163b }
-function Proc21_163B(A0: Byte): Word;
+function Proc21_163B(Actor: Byte): Word;
+type
+  TCoords21 = array[2..2] of TFit21;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+var
+  Cost: LongInt;
+  Code: Word;
 begin
-  Proc21_163B := 0;
+  Code := GFX.Proc6_04E3(PPCoords21(@MAP.Pad7080[$22])^^[Actor].Lo,
+    PPCoords21(@MAP.Pad7080[$22])^^[Actor].Hi, PByte21(G70DA)^[Actor], Actor, Cost);
+  if Code = 14 then
+    Code := 0;
+  if Code = 0 then
+  begin
+    { Preserve the native byte arguments of the shared seven-Word declaration. }
+    asm
+      mov al, Actor
+      xor ah, ah
+      shl ax, 2
+      les di, dword ptr MAP.Pad7080[$22]
+      add di, ax
+      push word ptr es:[di-6]
+      push word ptr es:[di-8]
+      mov al, Actor
+      xor ah, ah
+      les di, G70DA
+      add di, ax
+      mov al, byte ptr es:[di-2]
+      push ax
+      mov al, Actor
+      push ax
+      mov al, Actor
+      xor ah, ah
+      les di, G70CE
+      add di, ax
+      mov al, byte ptr es:[di-2]
+      push ax
+      push word ptr Cost+2
+      push word ptr Cost
+      call SEG15.Proc15_1D21
+    end;
+    if (PByte21(G70D6)^[Actor] <> 0) and (PByte21(G70CE)^[Actor] = 0) then
+      Proc21_14B2(PByte21(G70DA)^[Actor],
+        PPCoords21(@MAP.Pad7080[$22])^^[Actor], Actor);
+  end;
+  Proc21_163B := Code;
 end;
 {$F+}
 

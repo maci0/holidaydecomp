@@ -1623,3 +1623,30 @@ placement loop immediately before it. This raw isolated agreement earns no
 whole-image or stored EXACT verdict. Whole build succeeds and differs;
 all 57 focused checks pass. The known shared-helper/data integration limits
 of the called placement loop still apply.
+
+## 2026-11-13: actor construction evaluation 21:163B
+
+Native 21:0x163B (256 bytes, same reference hash/profile) evaluates the actor's
+70A2 coordinate and 70DA building kind through 6:04E3, with a LongInt cost
+output and Word error. Error fourteen becomes zero; on zero it invokes
+15:1D21, then rebuilds the candidate queue when 70D6 is active and 70CE is zero.
+Callee entry/exit and stack reads establish 04E3's two Integers, two Bytes,
+LongInt output and retf12, matching GFX's existing contract. Native 15:1D21
+(200 bytes) takes Y/X words, kind/actor/state Bytes and LongInt cost, retf14.
+Its other-lane declaration is seven Words, so an ABI block preserves native
+byte pushes without changing that provider. Four existing MAP roots are used.
+
+The 14B2 call passes the coordinate as a four-byte value record. This matches
+its own BP+6/+8 fields and ret8, and its only inventoried caller here is 163B.
+Its required private signature is amended while its body remains a stub for
+the next recovery. Separate coordinate expressions initially emitted five
+extra instructions/fourteen bytes; the record-value call removes them.
+
+The isolated control measures 90/90 instructions, shape F1 1.00 and 256 bytes,
+no raw occurrence. `.scratch/check163b.py` checks all non-address bytes apart
+from six explicitly identified alternate ADD encodings (01C7 versus native
+03F8), four consistent roots and callee pop counts 12/14/8. Scratch external
+providers verify signatures only. Whole build succeeds and differs; all 57
+focused checks pass. Full check after 2060 ran 133 tests with the same eight
+baseline failures and one skip. No complete byte match, linked or stored
+EXACT verdict is claimed; shared-provider integration remains incomplete.
