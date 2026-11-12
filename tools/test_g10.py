@@ -29,7 +29,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x57DC, 0x582F),
+        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x55EE, 0x57DC, 0x582F),
                  10: (0x264D,),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x2BC, 0xBE9, 0xE8B, 0x1B24, 0x3195, 0x31ED, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
@@ -245,6 +245,49 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
                                   (0x6FB8, 0x6FBE, 0x6FC0, 0x6FC4), 0x6FB8, 16)
+
+    def test_accounting_text_loader_preserves_full_body_literals_and_storage_views(self):
+        native = decompile.Image(ROOT / 'original/holiday.exe')
+        declaration = 'procedure Proc1_55EE;'
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                    if decl == declaration)
+        source = ROOT / '.scratch/g10-accounting-text-test.pas'
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
+                          '\nimplementation\nvar MapShift22:array[0..3155]of Byte;\n'
+                          'Gap4AEE:array[0..$143]of Byte;Pad0D94:array[0..75]of Byte;\n'
+                          'Gap4C7E:array[0..$2F]of Byte;G4CAE:Byte;Gap4CB0:array[0..$131]of Byte;\n'
+                          'G4DE2:array[0..0]of Char;Pad4DE3:array[0..143]of Byte;Anchor:Word;\n' +
+                          body + '\nprocedure Run;begin Proc1_55EE;Anchor:=Ofs(G4CAE);end;\nend.\n')
+        probes = byte_match.compile_probe(source, 'g10-accounting-text-test', 'Run;', '-$S-')
+        self.assertTrue(probes)
+        literal = b'\x0cabrechne.dat'
+        self.assertEqual(native.segments[1].data[0x55E1:0x55EE], literal)
+        checked = 0
+        for probe in probes:
+            built = decompile.Image(probe)
+            for segment in built.segments:
+                for function in decompile.discover(segment):
+                    if function.size != 494:
+                        continue
+                    entry = function.offset
+                    if segment.data[entry:entry+4] != bytes.fromhex('c8020200'):
+                        continue
+                    self.assertEqual(segment.data[entry-13:entry], literal)
+                    reference = bytearray(native.segments[1].data[0x55EE:0x57DC])
+                    self.assertEqual(reference[26], 0xBF)
+                    self.assertEqual(reference[29], 0x0E)
+                    reference[27:29] = (entry-13).to_bytes(2, 'little')
+                    adapted = copy(native)
+                    adapted.segments = list(native.segments)
+                    adapted.segments[1] = copy(native.segments[1])
+                    adapted.segments[1].data = (native.segments[1].data[:0x55EE] + reference +
+                                                native.segments[1].data[0x57DC:])
+                    self.assert_anchor_fields(adapted, [probe], 0x55EE, 494,
+                                              (0x4A8A,0x4A8C,0x4A8E,0x4A90,0x4A92,0x4A94,
+                                               0x4A96,0x4A98,0x4AC2,0x4AC4,0x4C6E,0x4C72,
+                                               0x4C76,0x4C7A,0x4CAE), 0x4CAE, 1, (16,))
+                    checked += 1
+        self.assertGreaterEqual(checked, 1)
 
     def test_first_copy_handler_preserves_local_slots_and_callback_contract(self):
         self.copy_handler_probes(0x15DD, '1F8F', 'first')

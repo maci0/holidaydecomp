@@ -1939,9 +1939,53 @@ end;""",
         (
             'procedure Proc1_55EE;',
             """procedure Proc1_55EE;
+type
+  TValues1 = array[0..37]of LongInt;
+  PValues1 = ^TValues1;
+  TBounds1 = packed record
+    Pad: array[0..$3B]of Byte;
+    Lower, Upper, PercentLower, PercentUpper: PValues1;
+  end;
+  TArithmetic1 = packed record
+    Pad: array[0..$BEF]of Byte;
+    BaseLower, BaseUpper, Rate: LongInt;
+    Lower, Upper: array[0..10]of LongInt;
+  end;
+var
+  F: Text;
+  I: ShortInt;
+  Bounds: TBounds1 absolute Pad0D94;
+  Arithmetic: TArithmetic1 absolute MapShift22;
+  Counter: ShortInt absolute G4CAE;
+  FilePath: String[144] absolute G4DE2;
+{$I-}
 begin
-end;""",
-            'shape only: 168 instructions, 27 call(s), absolute address means it is not expressible',
+  Assign(F, FilePath + 'abrechne.dat');
+  Reset(F);
+  for I := 0 to 37 do
+  begin
+    ReadLn(F);
+    Read(F, Bounds.Lower^[I]);
+    Read(F, Bounds.Upper^[I]);
+    Read(F, Bounds.PercentLower^[I]);
+    ReadLn(F, Bounds.PercentUpper^[I]);
+  end;
+  ReadLn(F);
+  ReadLn(F, Arithmetic.BaseLower);
+  ReadLn(F);
+  ReadLn(F, Arithmetic.BaseUpper);
+  Arithmetic.Rate := Arithmetic.BaseUpper - Arithmetic.BaseLower;
+  ReadLn(F);
+  for Counter := 0 to 9 do
+    Read(F, Arithmetic.Lower[Counter]);
+  ReadLn(F);
+  ReadLn(F);
+  for Counter := 0 to 9 do
+    Read(F, Arithmetic.Upper[Counter]);
+  Close(F);
+end;
+{$I+}""",
+            'native 1:55ee: text loader for four38-LongInt bounds tables, base/rate fields and two ten-value arrays; ShortInt counters, length-prefixed path plus abrechne.dat, I/O checking disabled as native; complete494-byte probe168/168 shapes F1 1.00, frame514 and locals literal; all bytes outside26 DS operands, one verified path-address immediate and27 direct far calls agree after coupled filename code-address rebase; all15 DS cells and path checked relative Counter, full13-byte CS filename verified; generated far exposure checked',
         ),
         (
             'procedure Proc1_57DC;',

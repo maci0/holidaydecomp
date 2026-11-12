@@ -1069,3 +1069,38 @@ does not establish those allocations. Local views continue to use the
 canonical MAP definitions and explicit native access/extent evidence;
 no data row, storage definition or data verdict was invented. The
 iterated-DGROUP loader change remains outside this lane.
+
+## 2026-11-13: accounting calibration text loader at 1:55EE
+
+**Candidate, complete 494 bytes.** Assign the length-prefixed global
+path plus `abrechne.dat`, reset a Text file, read 38 rows into each of
+the four allocated LongInt vectors, read the two base values and their
+difference, then two ten-value arrays and close. Preserve each explicit
+line skip, the separate Read/ReadLn finalization, ShortInt indexing and
+native disabled automatic IO checking. The runtime helpers were reviewed:
+15CD/164C copy/append short strings while retaining the destination pointer,
+0625 assigns the Text record, 06AC resets, 070B closes, 08EF reads through
+the newline, and 0AA2 returns a LongInt while retaining the file pointer
+for 095A/08EF finalization. No error-policy change was added.
+
+The dynamic vectors have the proven 152-byte extents from 57DC/582F.
+The packed arithmetic view occupies exactly the existing 3,156-byte
+MapShift22 span. Counter aliases one existing byte. String[144] is a
+read-only view over the existing G4DE2 header and 144 backing bytes;
+it allocates no path buffer or duplicate global. The compiler supplies
+the native 256-byte concat temporary below Text/I locals, giving the
+full native 514-byte frame. This completes 57DC's previously unrecovered
+loader dependency.
+
+Independent byte_match result: 168/168 shapes, F1 1.00, 494-byte body,
+zero raw occurrences. The applied-source check compares every body byte
+except 26 DS operands, one path-address immediate and 27 direct far-call
+operands, and checks all fifteen DS cells plus the path address relative
+to G4CAE. The code-relative filename address is coupled to the actual
+procedure's thirteen-byte prefix; all thirteen bytes match the native
+short-string literal and PUSH CS remains literal. No other immediate or
+branch is excluded. Generated far exposure is checked independently.
+
+Loader and ABI tests pass in both retained contexts; locked full build
+succeeds with the expected NE mismatch. No raw linked equality, data
+verdict or managed function verdict was assigned.
