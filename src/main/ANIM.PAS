@@ -46,7 +46,9 @@ type
   end;
   { Typed span of the existing contiguous logical initialized copy, 3200..361F. }
   TAnimationMaps17 = packed record
-    Prefix: array[0..$1EF] of Byte;
+    Prefix: array[0..$17F] of Byte;
+    Terrain51: array[0..3, $68..$6B] of TDirectionDelta17;
+    Sprite53: array[0..3, 53..58] of Integer;
     Direction8: array[0..3, 0..7] of Integer;
     Direction16: array[0..3, 0..15] of Integer;
     Coordinate3: array[0..3, 0..2] of TDirectionDelta17;
@@ -65,6 +67,16 @@ type
   PAnimationFrames17 = ^TAnimationFrames17;
   TCoordinateFrameBanks17 = array[0..15, 0..30] of TAnimationFrame17;
   PCoordinateFrameBanks17 = ^TCoordinateFrameBanks17;
+  TPositionSlot17 = packed record Position: LongInt; Tail: array[0..35] of Byte; end;
+  TPositionSlots17 = array[0..1600] of TPositionSlot17;
+  PPositionSlots17 = ^TPositionSlots17;
+  TCoordinateOrigin17 = procedure(Position: LongInt; var Coordinates);
+  { DS read span for signed orientation and every byte-valued terrain result. }
+  TCoordinate65Span17 = packed record
+    Prefix: array[0..$57] of Byte;
+    Cells: array[-128..127, 0..1] of TDirectionDelta17;
+    Overflow: array[0..1015] of Byte;
+  end;
 
 procedure Proc17_0002;
 function Proc17_000C(A0, A1: Word): Byte;
@@ -99,6 +111,7 @@ procedure Proc17_6C8B;
 procedure Proc17_6CBA(A0: Word);
 procedure Proc17_6EE7(A0: Word);
 procedure Proc17_75DE(A0: Word);
+procedure Proc17_7A14;
 procedure Proc17_7EE3;
 procedure Proc17_7F4A;
 procedure Proc17_7FB1;
@@ -895,7 +908,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001170ab }
-procedure Proc17_70AB;
+procedure Proc17_70AB(A0: Word);
 begin
 end;
 {$F+}
@@ -937,12 +950,99 @@ begin
     Word(PSlotWArr17(Slots)^[A0].L1A)].Y - HalfHeight + 5;
 end;
 
-{$F-}
 { ADDRESS: MAIN 0x00117a14 }
 procedure Proc17_7A14;
+var
+  I: Word;
+  Origin: GFX.TCoord6;
+  Y, X: Integer;
+  OriginCall: TCoordinateOrigin17;
+  Maps: TAnimationMaps17 absolute DataVal.Data3200;
+  Coordinates65: TCoordinate65Span17 absolute DataVal.Data3600;
 begin
+  @OriginCall := @GFX.Proc6_154C;
+  for I := 0 to $640 do
+    case PSlotWArr17(Slots)^[I].B17 of
+      26, 27, 40, 49, 59, 63, 68, 69, 71, 72, 73, 74, 75, 76:
+        begin
+          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);
+          PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);
+          PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);
+        end;
+      28, 29, 30, 31, 50, 52, 60, 61, 64, 77, 78, 79, 80:
+        begin
+          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);
+          PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
+          PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
+        end;
+      62:
+        begin
+          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);
+          PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 2].X + Integer(Origin.X);
+          PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 2].Y + Integer(Origin.Y);
+        end;
+      42, 70: PSlotWArr17(Slots)^[I].W5 := Proc17_4BFA(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1) + $17C;
+      17, 18, 19, 20, 21, 22: Proc17_4C55(I);
+      32, 33: Proc17_6EE7(I);
+      34, 35, 36: Proc17_6CBA(I);
+      7, 8, 9: Proc17_70AB(I);
+      46: Proc17_75DE(I);
+      53:
+        begin
+          OBJEKT.Proc19_0745(I);
+          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,
+            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+        end;
+      54:
+        begin
+          OBJEKT.Proc19_0A14(I);
+          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,
+            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+        end;
+      55:
+        begin
+          OBJEKT.Proc19_0CE3(I);
+          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,
+            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+        end;
+      56:
+        begin
+          OBJEKT.Proc19_0E6D(I);
+          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,
+            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+        end;
+      57:
+        begin
+          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,
+            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+        end;
+      58:
+        begin
+          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,
+            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+        end;
+      51:
+        begin
+          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);
+          X := Maps.Terrain51[DataVal.Pred7c,
+            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
+          Y := Maps.Terrain51[DataVal.Pred7c,
+            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);
+          PSlotWArr17(Slots)^[I].W0 := X;
+          PSlotWArr17(Slots)^[I].W1 := Y;
+        end;
+      65:
+        begin
+          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);
+          X := Coordinates65.Cells[DataVal.Pred7c,
+            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
+          Y := Coordinates65.Cells[DataVal.Pred7c,
+            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);
+          PSlotWArr17(Slots)^[I].W0 := X;
+          PSlotWArr17(Slots)^[I].W1 := Y;
+        end;
+    end;
 end;
-{$F+}
 
 { ADDRESS: MAIN 0x00117ee3 }
 procedure Proc17_7EE3;

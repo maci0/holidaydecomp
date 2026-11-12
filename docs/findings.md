@@ -514,3 +514,27 @@ pairs and existing occupancy grids, with no allocation or callees.
 Probe1031B,325/325 shapes,891/1031 aligned raw bytes; every byte outside
 proven DS absolute/indexed operands agrees (`4f4f-probe-identity.json`).
 Locked full build and59 focused checks pass. Live route decisions unchecked.
+
+## 2026-11-13 - ANIM 7A14 kind projection dispatch
+
+Recovered the complete1601-slot kind dispatch, all coordinate updates and
+actual OBJEKT/GFX/ANIM providers. Typed the biased31E0 read through the
+coordinate cells at3380 and3356 through the six sprite Words at33C0;
+Direction8 and all existing map field offsets remain unchanged. The65
+coordinate reader has a3152B non-owning span at3600: its signed-orientation
+and Byte-terrain address formula is exhaustively checked over all256x256
+combinations,3658..424F, inside the existing initialized copy. Its second
+index retains native unchecked indexing; this is a bounded DS read view,
+not a new allocation or a claim that the whole span is one semantic table.
+
+Grouped the existing X/Y words into one LongInt argument through a local
+typed view of actual GFX154C, whose normal arguments and var result occupy
+the same8 bytes. This removes five redundant40-byte-slot recomputations:
+1281B becomes1233B vs native1231B. The remaining2B gap is12B actual-symbol
+binding less10B saved by five indirect calls; frame grows4B. All direct
+branch targets and all74 jump-table entries reach corresponding native
+instructions. After this explicit bridge re-encoding and proven address
+operands, all other bytes agree (`7a14-accounted-identity.json`). Source
+70AB's private empty definition also needed its already-declared Word
+formal to preserve the native near ret2; its body remains the next task.
+Locked full build and59 focused checks pass. No raw or live dispatch claim.
