@@ -654,3 +654,18 @@ outside its two far-call operands. It passes (2.358s); the full build passes.
 Receipts: `.scratch/1d23-generated-test.log`,
 `.scratch/1d23-recovered-build.log`. Reference hash is unchanged. Final
 application placement and the two callee bodies/providers remain open.
+
+## Build-menu mode28 text forwarding, 2026-11-12
+
+**Reproduced (complete body outside calls):** native `3:0x1d50`, 45 bytes,
+uses mode 28 and string element 16 (+800) from the same evidenced 2,560-byte
+F1F1 table, then forwards its receiver to 3:15e1. Its typed-var declaration
+preserves the four-byte native receiver ABI. Both callee signatures and the
+full table extent were established in the mode30 entry above.
+
+The actual generated-body regression checks both wrappers in the same fresh
+compiler invocation. All 37 bytes outside exactly two far-call operands
+agree, including the table field and +800 element address. It passes
+(2.608s); full build passes. Receipts: `.scratch/1d50-generated-test.log`,
+`.scratch/1d50-build.log`. Reference hash is unchanged. Final application
+placement and unrecovered callee bodies/providers remain open.

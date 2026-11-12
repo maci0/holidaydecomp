@@ -2336,11 +2336,9 @@ end;""",
             'native 3:1d23: mode30 initialization then text from F1F1+900 (20x128-byte string table allocated/freed A00); signed byte/string/var receiver ABI from complete15e1; complete45-byte extent',
         ),
         (
-            'procedure Proc3_1D50(A0, A1: Word);',
-            """procedure Proc3_1D50;
-begin
-end;""",
-            'shape only: 19 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_1D50(var Obj: TBuildHit3);',
+            'procedure Proc3_1D50(var Obj: TBuildHit3);\nbegin\n  Proc3_11CE($1C, @Obj);\n  Proc3_15E1($1C, Obj.F1F1^[16], Obj);\nend;',
+            'native 3:1d50: mode28 initialization and F1F1+800 short string (element16 of20); complete45-byte extent, typed var receiver; both callee ABIs and A00-byte table extent established',
         ),
         (
             'procedure Proc3_1D7D(A0, A1: Word);',

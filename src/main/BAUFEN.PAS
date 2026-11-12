@@ -51,7 +51,7 @@ procedure Proc3_1B5E(A0, A1: Word);
 procedure Proc3_1CFF(A0: Pointer);
 procedure Proc3_1D12(A0: Pointer);
 procedure Proc3_1D23(var Obj: TBuildHit3);
-procedure Proc3_1D50(A0, A1: Word);
+procedure Proc3_1D50(var Obj: TBuildHit3);
 procedure Proc3_1D7D(A0, A1: Word);
 procedure Proc3_1E6D(A0, A1: Word);
 procedure Proc3_1F61(A0, A1: Word);
@@ -221,8 +221,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031d50 }
-procedure Proc3_1D50;
+procedure Proc3_1D50(var Obj: TBuildHit3);
 begin
+  Proc3_11CE($1C, @Obj);
+  Proc3_15E1($1C, Obj.F1F1^[16], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d7d }
