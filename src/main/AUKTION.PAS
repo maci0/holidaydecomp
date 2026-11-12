@@ -556,10 +556,49 @@ procedure Proc5_35EE;
 begin
 end;
 
+{$I-}
 { ADDRESS: MAIN 0x0005361f }
 procedure Proc5_361F;
+var C: TSaboState5 absolute MAP.Pad65C0;
+A:TAuctionState5 absolute MAP.Pad653E;
+R: TR7352 absolute MAP.Pad734E;
+Items:PSaboItems5 absolute MAP.G65BC;
+J:Integer;
+F:Text;
+I:ShortInt;
+Temp:string;
+K:Integer;
+Flags:array[0..0] of Byte absolute MAP.B54FA;
 begin
+GetMem(R.P7356,$100);
+GetMem(R.P735A,$100);
+GetMem(R.P735E,$100);
+GetMem(Items,$13C2);
+GetMem(C.Labels,$2A);
+Assign(F,PString5(@MAP.AuktionTxt)^ + 'sabotage.txt');
+Reset(F);
+ReadLn(F,Temp); C.Labels^[0] := Temp;
+ReadLn(F,Temp); C.Labels^[1] := Temp;
+for I := 0 to 8 do begin
+ if not EOF(F) then begin
+  ReadLn(F,Temp); Items^[I].Name := Temp;
+  ReadLn(F,Temp); Items^[I].ImageName := Temp;
+  ReadLn(F,Temp); Items^[I].Description := Temp;
+  ReadLn(F,Temp); Items^[I].Description2 := Temp;
+  ReadLn(F,Temp); Items^[I].Cost := StrToInt(Temp);
+  ReadLn(F,Temp);
+  for K := 0 to 5 do begin
+   Items^[I].Values[K] := Integer(StrToInt(Copy(Temp,1,5)));
+   Delete(Temp,1,5);
+  end;
+ end else Halt(0);
 end;
+Close(F);
+HAUS.Proc9_375E;
+for J := 0 to 0 do Flags[J] := 0;
+A.B65BA := 0;
+end;
+{$I+}
 
 { ADDRESS: MAIN 0x000538f8 }
 procedure Proc5_38F8;

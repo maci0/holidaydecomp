@@ -3685,10 +3685,8 @@ end;""",
         ),
         (
             'procedure Proc5_361F;',
-            """procedure Proc5_361F;
-begin
-end;""",
-            'shape only: 258 instructions, 39 call(s), absolute address means it is not expressible',
+            "{$I-}\nprocedure Proc5_361F;\nvar C: TSaboState5 absolute MAP.Pad65C0;\nA:TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\nItems:PSaboItems5 absolute MAP.G65BC;\nJ:Integer;\nF:Text;\nI:ShortInt;\nTemp:string;\nK:Integer;\nFlags:array[0..0] of Byte absolute MAP.B54FA;\nbegin\nGetMem(R.P7356,$100);\nGetMem(R.P735A,$100);\nGetMem(R.P735E,$100);\nGetMem(Items,$13C2);\nGetMem(C.Labels,$2A);\nAssign(F,PString5(@MAP.AuktionTxt)^ + 'sabotage.txt');\nReset(F);\nReadLn(F,Temp); C.Labels^[0] := Temp;\nReadLn(F,Temp); C.Labels^[1] := Temp;\nfor I := 0 to 8 do begin\n if not EOF(F) then begin\n  ReadLn(F,Temp); Items^[I].Name := Temp;\n  ReadLn(F,Temp); Items^[I].ImageName := Temp;\n  ReadLn(F,Temp); Items^[I].Description := Temp;\n  ReadLn(F,Temp); Items^[I].Description2 := Temp;\n  ReadLn(F,Temp); Items^[I].Cost := StrToInt(Temp);\n  ReadLn(F,Temp);\n  for K := 0 to 5 do begin\n   Items^[I].Values[K] := Integer(StrToInt(Copy(Temp,1,5)));\n   Delete(Temp,1,5);\n  end;\n end else Halt(0);\nend;\nClose(F);\nHAUS.Proc9_375E;\nfor J := 0 to 0 do Flags[J] := 0;\nA.B65BA := 0;\nend;\n{$I+}",
+            'hand-written: native 5:361F; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_38F8;',
