@@ -263,7 +263,11 @@ end;
 
 { ADDRESS: MAIN 0x000d19d0 }
 procedure Proc13_19D0;
+var
+  Head: Pointer absolute MAP.W6F08;
 begin
+  Head := nil;
+  MAP.W6F18 := 0;
 end;
 
 { ADDRESS: MAIN 0x000d19e2 }

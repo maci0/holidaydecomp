@@ -90,3 +90,22 @@ reset probe, targeted at `13:0x19be` with tag `g09-19be`, is measured
 separately: 9/9 instructions agree, F1 1.00, 6/18 raw prefix, zero raw
 matches. It does not establish normal program linkage or raw equality.
 The whole build and reset source tests are rerun for this procedure.
+
+### Native integration baseline control
+
+The five tests in `test_native_recovery.NativeRecoveryTest` report seven
+failures with both the changed build and a scratch whole-program build made
+with unchanged `SCHLUSS.PAS` and `HOLIDAY.DPR` from the starting revision.
+Besides the known menu keyboard failure, the baseline also fails the Kompass
+key handler, Fernseher hide handler, DATEN `$2ADE/$2AF5`, and SOUND
+`$2453/$254F` subchecks. These are existing native integration failures, not
+new matches or successful checks. No masks or unrelated units were changed.
+
+### Third reset receipt
+
+Native `13:0x19D0..0x19E2` clears the four-byte slot `$6F08` and Word
+`$6F18`. The candidate aliases `MAP.W6F08` and clears `MAP.W6F18`, retaining
+one storage owner. Its isolated Pointer/Word probe uses target `13:0x19d0`
+and tag `g09-19d0`: 9/9 instructions agree, F1 1.00, 6/18 raw prefix,
+zero raw matches. The whole build and source contracts pass separately.
+No normal-linkage or raw-byte verdict is inferred from the shared shape.

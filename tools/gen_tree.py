@@ -9726,9 +9726,13 @@ end;""",
         (
             'procedure Proc13_19D0;',
             """procedure Proc13_19D0;
+var
+  Head: Pointer absolute MAP.W6F08;
 begin
+  Head := nil;
+  MAP.W6F18 := 0;
 end;""",
-            'shape only: 9 instructions, 0 call(s), absolute address means it is not expressible',
+            'candidate: clears the pointer at DGROUP $6F08 and Word $6F18; alias reuses MAP storage',
         ),
         (
             'procedure Proc13_19E2(P: PSlot13);',
