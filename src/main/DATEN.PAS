@@ -1112,6 +1112,7 @@ end;
 { ADDRESS: MAIN 0x00022b4c }
 procedure Proc2_2B4C(A0: Word);
 begin
+  Proc2_2ADE(DataVal.D14E6[A0]);
 end;
 {$F+}
 

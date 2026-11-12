@@ -2537,6 +2537,7 @@ end;""",
             'procedure Proc2_2B4C(A0: Word);',
             """procedure Proc2_2B4C(A0: Word);
 begin
+  Proc2_2ADE(DataVal.D14E6[A0]);
 end;""",
             'shape only: 8 instructions, 1 call(s), indexed absolute means it is not expressible, pops 1 word(s), near',
         ),
