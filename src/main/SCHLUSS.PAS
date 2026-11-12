@@ -350,7 +350,7 @@ type
     F10: Word;
     F12: LongInt;
     F16: Byte;
-    F17: array[1..5] of Pointer;
+    F17: array[1..5] of GFX.TCoord6;
     F2B: Byte;
   end;
   TFlags = packed record

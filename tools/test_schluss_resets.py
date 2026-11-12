@@ -75,3 +75,23 @@ class SchlussResetTest(unittest.TestCase):
         prefix = implementation[:implementation.index(declaration)]
         self.assertEqual(prefix.rsplit("{$F", 1)[-1][:1], "-")
         self.assertNotIn("Far2A0", source)
+
+    @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "local reference required")
+    def test_stored_slots_use_the_native_coordinate_pair(self):
+        import decompile
+        native = decompile.Image(ROOT / "original/holiday.exe")
+        source = (ROOT / "src/main/SCHLUSS.PAS").read_text()
+        self.assertIn("F17: array[1..5] of GFX.TCoord6;", source)
+        first = next(decompile.engine().disasm(native.segments[15].at(0x2704, 4), 0x2704))
+        second = next(decompile.engine().disasm(native.segments[15].at(0x2708, 4), 0x2708))
+        self.assertEqual((first.mnemonic, second.mnemonic), ("push", "push"))
+        self.assertEqual((first.disp, second.disp), (0x15, 0x13))
+        self.assertEqual((first.operands[0].size, second.operands[0].size), (2, 2))
+        callee = list(decompile.engine().disasm(native.segments[2].at(0x122F, 111), 0x122F))
+        self.assertEqual(callee[2].mnemonic, "mov")
+        self.assertEqual(callee[2].disp, 8)
+        self.assertEqual(callee[3].mnemonic, "imul")
+        self.assertEqual(callee[3].disp, 6)
+        self.assertEqual(callee[3].operands[-1].imm, 251)
+        self.assertEqual(callee[-1].mnemonic, "retf")
+        self.assertEqual(callee[-1].operands[0].imm, 4)

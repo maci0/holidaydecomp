@@ -891,7 +891,7 @@ execution remain unverified.
 
 `13:$1A08` allocates 44 bytes, initializes the three Byte arguments and
 native fields in order, computes the proximity flag, prepends, increments
-W6F1A, and attaches the child to its parent's First list. Callback slots
+W6F1A, and attaches the child to its parent's First list. Coordinate slots
 remain uninitialized while their count is zero. Existing GFX 16/20-byte
 views supply tile fields; the flag view is bounded by MAP.Pad64F6 and starts
 at `$64F6+$13=$6509`.
@@ -1074,3 +1074,19 @@ Local I/O checking matches native and is restored afterward. When `$0288`
 is reconstructed, retain its observed parent-frame push and measure that
 caller's complete body separately. Current initial-data correctness remains
 an integration dependency.
+
+### SCHLUSS stored slots are coordinate pairs
+
+The full `2:$122F` callee uses Word BP+6 as the row multiplier and Word
+BP+8 as the column, then returns `retf 4`. The `$267E` caller pushes the
+two adjacent Words from each four-byte slot. These are coordinate values,
+not callback addresses. The constructor's F17 view now uses GFX.TCoord6;
+the prior callback wording is corrected. Five four-byte slots at `$17`
+still end at count byte `$2B` in the 44-byte allocation.
+
+The revised complete constructor control remains 310 bytes/96 instructions,
+shape F1 1.00, with all 262 non-call/global-address bytes agreeing. All 310
+emitted control bytes are also raw-equal to the prior constructor control:
+this corrects an unused field's interpretation without changing code.
+Whole build and twelve focused tests pass, including the native coordinate
+payload check. This is not raw equality with the original executable.
