@@ -101,7 +101,6 @@ no independently bound native body and must not acquire an invented identity.
 
 | Native identity | Extent | Necessary integration |
 | --- | ---: | --- |
-| `6:11A0` | 570 | Explicitly owned by G04. Its String-return prototype has not integrated on this branch; leave this entry unchanged. |
 | `14:01FC` | 152 | At0218, needs the G04-owned function GFX.Proc6_11A0(LongInt):String and hidden result buffer. |
 | `14:04D3` | 845 | At0715/07D5, needs the same G04-owned String formatter declaration. |
 | `14:16B7` | 1262 | At1A4F/1AA4/1AE3, needs the same G04-owned String formatter declaration. |
@@ -1527,3 +1526,15 @@ Whole build and fifteen patch-generator tests pass after the declaration
 change. Metadata is refreshed; no body-recovery or byte-match verdict is
 claimed. Reference SHA-256:
 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+
+## G05 restore scaled currency string formatting (2026-11-13)
+
+**Candidate:** GFX `6:11A0`, complete 570-byte / 205-instruction
+body. Ownership was transferred to G05 after the three authorized G04 commits. The exact inherited declaration is preserved. The function records a one-character sign, takes Abs with native LongInt wrapping, and splits the scaled product into quotient and two decimal digits when direct multiplication would overflow. Native expression evaluation order is retained; no saturation or new edge-case handling is introduced. Complete native32:0764 proves the actual IntToStr callee identity, not the misleading6:0764 immediate-only spelling. All205 instructions and414/570 non-call/non-address bytes agree, including the1030-byte frame. Sign/zero literals, the7346/7348 rate pair and43/49 stock IntToStr bytes are independently checked. Direct0FDD calls use the already verified String-result and builtin Insert implementation. Logical loader and call-map tests pass after conflict resolution; documentation conflicts retain both findings, and the GFX declaration conflict is regenerated from G04 exact prototype.
+`uv run --frozen python tools/byte_match.py --target 6:0x11a0
+--source .scratch/g05-11a0.pas --tag g05-11a0b` measures 205/205
+instruction shapes, F1 1.00, 19/570 common prefix and zero exact
+occurrences. The strict assertion excludes only runtime call operands, explicitly mapped data addresses, and the separately content-checked Pascal literal address; all stack, branch and arithmetic bytes remain checked. Receipt: `.scratch/11a0b-measure.txt`. The full locked regenerate/build/compare
+succeeds and reports differing files (`.scratch/11a0-build.txt`). Targeted byte_match and
+native calling-convention tests pass. Generator SHA-256: `6372e7200b1b2113477aa3b8ec5dc4ece8473c4f357dc9c3fe65357ebbddc4b1`.
+This is a candidate body, not raw linked equality.

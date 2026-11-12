@@ -124,6 +124,19 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual([(i, b) for i, b in enumerate(expected) if i not in excluded],
                          [(i, b) for i, b in enumerate(actual) if i not in excluded])
 
+    def test_long_formatter_preserves_native_string_result(self) -> None:
+        import decompile
+        body = list(decompile.engine().disasm(_image().segments[6].at(0x11A0, 570), 0))
+        self.assertEqual((body[0].mnemonic, body[0].op_str), ('enter', '0x406, 0'))
+        self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '4'))
+        self.assertEqual(sum(i.op_str == 'di, ptr [bp + 0xa]' for i in body), 4)
+        source = (ROOT / 'src/main/GFX.PAS').read_text()
+        interface, implementation = source.split('\nimplementation\n', 1)
+        signature = 'function Proc6_11A0(Value: LongInt): string;'
+        self.assertIn(signature, interface)
+        self.assertEqual(implementation.count(signature), 1)
+        self.assertNotIn(signature + '\nbegin\nend;', implementation)
+
     def test_event_spawn_preserves_native_packed_coordinate(self) -> None:
         import decompile
         body = list(decompile.engine().disasm(_image().segments[18].at(0x1A25, 2358), 0))

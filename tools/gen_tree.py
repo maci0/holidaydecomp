@@ -4716,9 +4716,26 @@ end;""",
         (
             'function Proc6_11A0(Value: LongInt): string;',
             """function Proc6_11A0(Value: LongInt): string;
+var Cents: LongInt; Sign: String[1];
 begin
+  if Value < 0 then Sign := '-' else Sign := '';
+  Value := Abs(Value);
+  if Value < $7FFFFFFF div MAP.PLong22(@MAP.TileAnchorB[$100])^ then
+    Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Value * MAP.PLong22(@MAP.TileAnchorB[$100])^))
+  else
+  begin
+    Cents := (Value mod 100) * MAP.PLong22(@MAP.TileAnchorB[$100])^;
+    Value := (Value div 100) * MAP.PLong22(@MAP.TileAnchorB[$100])^ + Cents div 100;
+    Cents := Cents mod 100;
+    if Value = 0 then
+      Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Cents))
+    else if Cents < 10 then
+      Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Value) + '0' + IntToStr(Cents))
+    else
+      Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Value) + IntToStr(Cents));
+  end;
 end;""",
-            'signature recovered: 6:11A0 is a 570-byte string-result function; Value at bp+6/+8, hidden result at bp+0A, retf4. Declaration-only shared repair; body remains an empty stub, not a reconstructed formatter. Native and controlled compiler ABI evidence in docs/findings.md.',
+            'hand-written: inherited exact String-result declaration; native sign, scaled integer split, Word-width string prefix and direct RTL formatting calls; measured in docs/findings.md',
         ),
         (
             'function Proc6_13DA(Value: LongInt): String;',

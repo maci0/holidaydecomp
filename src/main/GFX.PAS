@@ -996,7 +996,24 @@ end;
 
 { ADDRESS: MAIN 0x000611a0 }
 function Proc6_11A0(Value: LongInt): string;
+var Cents: LongInt; Sign: String[1];
 begin
+  if Value < 0 then Sign := '-' else Sign := '';
+  Value := Abs(Value);
+  if Value < $7FFFFFFF div MAP.PLong22(@MAP.TileAnchorB[$100])^ then
+    Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Value * MAP.PLong22(@MAP.TileAnchorB[$100])^))
+  else
+  begin
+    Cents := (Value mod 100) * MAP.PLong22(@MAP.TileAnchorB[$100])^;
+    Value := (Value div 100) * MAP.PLong22(@MAP.TileAnchorB[$100])^ + Cents div 100;
+    Cents := Cents mod 100;
+    if Value = 0 then
+      Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Cents))
+    else if Cents < 10 then
+      Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Value) + '0' + IntToStr(Cents))
+    else
+      Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Value) + IntToStr(Cents));
+  end;
 end;
 
 { ADDRESS: MAIN 0x000613da }
