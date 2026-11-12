@@ -382,3 +382,27 @@ runtime deallocator. The shared complete-loop probe matches all 23
 instructions and all 68 bytes outside the single call operand; native
 fixup/size/Next-field assertions cover both call sites. Whole build and
 six focused tests pass. No copied runtime implementation is introduced.
+
+### Parent-node constructor
+
+`13:$2698..$27A5` increments the Word counter `$552C`, requests `$364`
+bytes through runtime `33:$0182`, prepends the node at `$6F0C`, initializes
+four `$CC`-byte blocks in native order, clears both embedded heads and
+fills the two ten-byte arrays with `$32`. It returns the counter in AX.
+The formerly void declaration now exposes that Word result; no reconstructed
+source callers require changes.
+
+The complete packed node view retains signed field zero, the numeric
+32-bit fields at `$1A/$1E` (their add/adc uses were inspected), four opaque
+204-byte blocks at `$22/$EE/$1BA/$286`, the three Words at `$352/$354/$356`,
+the heads at `$358/$35C`, and Next at `$360`. `DATEN.Proc2_23D6` owns the
+204-byte block initializer; its actual pointer contract and complete body
+were reviewed. The casts expose bounded views, with no copied block data or
+new global allocations. Existing lookup and teardown offsets are preserved.
+
+Probe `13:0x2698`, `constructor-probe.pas`, tag `g09-2698`: 84/84
+instructions, F1 1.00, 6/269 raw prefix, zero raw matches. A strict assertion
+retains all frame offsets, fields, loop bounds and constants: every byte
+outside observed absolute data addresses and seven far-call operands agrees.
+Whole build and six focused tests pass. This is a complete emitted control
+probe, not proof that normal program startup retains or executes the body.

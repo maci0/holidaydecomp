@@ -30,7 +30,16 @@ type
   PChain364_13 = ^TChain364_13;
   TChain364_13 = packed record
     F0: Integer;
-    Opaque: array[0..$355] of Byte;
+    F2, F3, F4: Byte;
+    F5: array[0..9] of Byte;
+    FF: Byte;
+    F10: array[0..9] of Byte;
+    F1A, F1E: LongInt;
+    Board22: array[0..$CB] of Byte;
+    BoardEE: array[0..$CB] of Byte;
+    Board1BA: array[0..$CB] of Byte;
+    Board286: array[0..$CB] of Byte;
+    F352, F354, F356: Word;
     First: PNode13;
     Second: PNode13;
     Next: PChain364_13;
@@ -104,7 +113,7 @@ procedure Proc13_2549(var Head: PNode13);
 procedure Far2579(A0: Pointer; A1: Word);
 procedure Far26A6(A0: Pointer; A1: Word);
 function Proc13_2591(A0: Word): PChain364_13;
-procedure Proc13_2698;
+function Proc13_2698: Word;
 procedure Proc13_27A5(A0, A1: Word);
 procedure Proc13_2A2B(A0: Word);
 procedure Proc13_2BBA;
@@ -596,8 +605,41 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000d2698 }
-procedure Proc13_2698;
+function Proc13_2698: Word;
+var
+  Head: PChain364_13 absolute MAP.W6F0C;
+  I: Word;
+  Node: PChain364_13;
 begin
+  Inc(MAP.W552C);
+  GetMem(Node, $364);
+  Node^.Next := Head;
+  Head := Node;
+  with Head^ do
+  begin
+    F0 := MAP.W552C;
+    F2 := 0;
+    F1A := 0;
+    F1E := 0;
+    DATEN.Proc2_23D6(DATEN.PBoard2(@BoardEE));
+    DATEN.Proc2_23D6(DATEN.PBoard2(@Board22));
+    DATEN.Proc2_23D6(DATEN.PBoard2(@Board1BA));
+    DATEN.Proc2_23D6(DATEN.PBoard2(@Board286));
+    F356 := 0;
+    F354 := 0;
+    F352 := 1;
+    Proc13_19E2(PSlot13(@First));
+    Proc13_19F5(PSlot13(@Second));
+    F3 := $32;
+    F4 := $32;
+    FF := $32;
+    for I := 0 to 9 do
+    begin
+      F5[I] := $32;
+      F10[I] := $32;
+    end;
+  end;
+  Proc13_2698 := MAP.W552C;
 end;
 
 { ADDRESS: MAIN 0x000d27a5 }
