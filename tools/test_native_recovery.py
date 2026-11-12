@@ -13,6 +13,17 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_title_release_keeps_close_gate_and_latch(self) -> None:
+        import gen_tree
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_1A4B('))
+        self.assertIn('Proc9_1599(X, Y, 5) and (MAP.B6663 = 0) and (Region = 5)', body)
+        self.assertIn('if Region = 6 then\n    TV.ClientHeight := $14F;', body)
+        self.assertIn('Bounds.Right - Bounds.Left,', body)
+        self.assertIn('TLabelText9 = string[30];', body)
+        self.assertIn('PLabelText9(MAP.G6634)^', body)
+        self.assertIn('if MAP.B6662 = 0 then\n    Proc9_087F(MAP.W6638);', body)
+        self.assertTrue(body.endswith('  MAP.B6663 := 1;\nend;'))
+
     def test_house_queue_renderer_keeps_bitmap_lifetime_and_text_calls(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_087F('))

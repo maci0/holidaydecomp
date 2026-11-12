@@ -1306,3 +1306,18 @@ prefix and no exact occurrence. The whole build and bitmap-lifetime/text
 regression passed. The probe substitutes ABI-compatible empty text helpers;
 linked callee/global operands, decoded initialized data and live rendering
 remain unverified. No game byte verdict was assigned.
+
+## 2026-11-13: television title release at 9:1a4b
+
+Recovered the region-5 close arm, region-6 client-height restoration,
+title-background blit, text draw, refresh, optional queue redraw and final
+latch := 1. Close requires the original zero latch and armed region 5.
+The draw width remains logical $1a86 minus $1a82 without an added pixel.
+The title at $6634 is viewed as string[30], consistent with the native
+$1f allocation and string argument ABI; no new backing storage is created.
+Existing bitmap/image/canvas and GFX 6:23d3 contracts are reused.
+
+The isolated probe measured 82/82 instruction shapes, 238 bytes, 12-byte
+raw prefix and no exact occurrence. The full project build and close-gate/
+width/latch regression passed. Initialized bounds, live redraws and raw
+callee/global placement were not verified.

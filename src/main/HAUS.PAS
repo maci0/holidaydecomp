@@ -61,7 +61,7 @@ procedure Proc9_12E9(A0: Word);
 procedure Proc9_15E6(A0, A1: Word);
 procedure Proc9_1794(A0, A1: Word);
 procedure Proc9_1939(X, Y: Integer);
-procedure Proc9_1A4B(A0, A1: Word);
+procedure Proc9_1A4B(X, Y: Integer);
 procedure Proc9_1B3E;
 procedure Stub15CD(var A);
 procedure Stub625(var A, B);
@@ -512,8 +512,37 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00091a4b }
-procedure Proc9_1A4B;
+procedure Proc9_1A4B(X, Y: Integer);
+type
+  THandles9 = packed record Source, Dest, Back: Word; end;
+  TLabelBounds9 = packed record
+    Pad: array[0..$81] of Byte;
+    Left, Top, Right, Bottom: Integer;
+  end;
+  TLabelText9 = string[30];
+  PLabelText9 = ^TLabelText9;
+var
+  TV: TFernseher absolute MAP.G6628;
+  Back: Graphics.TBitmap absolute MAP.G6658;
+  Handles: THandles9 absolute MAP.Pad665C;
+  Bounds: TLabelBounds9 absolute DataVal.Data1A00_0000;
+  Region: Byte absolute MAP.Pad664E;
 begin
+  if Proc9_1599(X, Y, 5) and (MAP.B6663 = 0) and (Region = 5) then
+    MAP.B6662 := 1;
+  if Region = 6 then
+    TV.ClientHeight := $14F;
+  if MAP.B6662 = 1 then
+    Proc9_077A;
+  Handles.Source := Back.Canvas.Handle;
+  Handles.Dest := TV.tvleiimage.Canvas.Handle;
+  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
+  GFX.Proc6_23D3(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
+    0, 1, PLabelText9(MAP.G6634)^);
+  TV.tvleiimage.Refresh;
+  if MAP.B6662 = 0 then
+    Proc9_087F(MAP.W6638);
+  MAP.B6663 := 1;
 end;
 
 { ADDRESS: MAIN 0x00091b3e }
