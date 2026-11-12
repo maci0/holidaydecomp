@@ -278,3 +278,7 @@ Recovered Proc4_3603 through the established renderer and borrowed bounds view. 
 ## 2026-11-12 - pressed ending-button text painter
 
 Recovered Proc4_3588 with its byte/value-string/Pointer contract, compiler-managed copy and native 3/2 offsets. Probe: 52/52 shapes, 111/123 raw bytes, only row/call address differences. Locked build and 51 existing recovered-form tests pass; live rendering/data contents remain unverified. The preceding 165-test checkpoint reproduces only the eight known failures, with ruff passing.
+
+## 2026-11-13 - ending rectangle restore
+
+Recovered Proc4_34CA's inclusive rectangle copy through actual bitmap/image canvas properties. Complete getters, VMT class names, two callbacks, finally descriptor and GDI ordinal establish the operands independently. Caller probe: 75/75 shapes, 154/190 raw bytes, only verified addresses differ. Locked build and 51 existing recovered-form tests pass. Live restoration/data contents remain unverified.

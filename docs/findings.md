@@ -1083,3 +1083,35 @@ At preceding revision 1e9fef1, `make check` runs 165 tests: exactly the
 seven clean-baseline native failures plus frozen status freshness, one
 skip, and no new failure. Ruff passes. Receipt:
 `.scratch/g03-check-36.log`.
+
+## 2026-11-13: ending rectangle restore
+
+**Reproduced candidate:** `DATWIN.Proc4_34CA`, native `4:0x34CA`,
+190 bytes; reference/profile as above. Gets the backing bitmap canvas
+from cell $6616, the receiver's image canvas from +$17C, then copies the
+selected inclusive rectangle with SRCCOPY. Source coordinates equal the
+rectangle minimums, and both dimensions include the native +1. The two
+Word handle locals retain their order and four-byte frame.
+
+Complete library comparison identifies TBitmap.Canvas (28:56AC, 143B),
+TCanvas.Handle (28:1F2E, 45B), and TImage.Canvas (27:E60, 247B), all
+agreeing outside address operands. Independently checked code-segment
+VMT name pointers identify TBitmapCanvas, TBitmap and EInvalidOperation
+in both images. Both installed bitmap callbacks were compared completely
+(41B raw-identical; 17B with only its call operand different). The image
+getter's six-byte finally descriptor resolves to handler +129, and its
+continuation resolves to +140 in both images. This evidence uses code
+segments, not the encoded DGROUP. The final import is GDI ordinal 34 in
+both relocation chains, establishing the BitBlt binding.
+
+`uv run --frozen rebrew build delphi .scratch/34ca/PROGRAM.DPR
+--output .scratch/34ca/PROGRAM.EXE --map .scratch/34ca/PROGRAM.MAP
+--work-dir .scratch/34ca/dcc-work --dcc-args='-$S-'`: 190B,
+75/75 shapes, F1 1.00, 154/190 raw bytes; only existing data/row address
+displacements and verified call operands differ. Locked whole build and
+51 existing recovered-form tests pass. Receipts:
+`.scratch/34ca-identity.json`, `.scratch/34ca-library-identity.json`,
+`.scratch/34ca-library-audit.py`, `.scratch/34ca-build.log`.
+No stored verdict or live restoration agreement claimed. Rectangle
+contents and raw-link placement remain unverified. Next: the press
+variant with its two observed source bitmap choices.

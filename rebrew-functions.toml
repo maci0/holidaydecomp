@@ -2802,13 +2802,13 @@ updated_at = "2026-11-12T15:19:58+00:00"
 
 ["MAIN.0x000434ca"]
 size = 190
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc4_34CA"
 file = "src/main/DATWIN.PAS"
 symbol = "Proc4_34CA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:56:53+00:00"
 
 ["MAIN.0x00043588"]
 size = 123

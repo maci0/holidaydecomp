@@ -3447,8 +3447,31 @@ end;""",
         ),
         (
             'procedure Proc4_34CA(A0: ShortInt; A1: Pointer);',
-            """procedure Proc4_34CA;
+            """procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
+type
+  TView34CA = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: TImage;
+  end;
+  PView34CA = ^TView34CA;
+  TBounds34CA = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows34CA = array[0..7] of TBounds34CA;
+  PBoundsRows34CA = ^TBoundsRows34CA;
+  PPointer34CA = ^Pointer;
+var Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(PPointer34CA(@MAP.Pad6616[0])^).Canvas.Handle;
+  Dest := PView34CA(A1)^.Image.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMin,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMin,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMin + 1,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMax - PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMin + 1,
+    Src,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMin,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMin, $00CC0020);
 end;""",
             'shape only: 75 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
