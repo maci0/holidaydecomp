@@ -189,3 +189,7 @@ Recovered the individually committed 24:0998, 24:0666, 24:0797, 24:1c1b entries 
 ## 2026-11-12 - segment 24 dispatch continuation 11
 
 Recovered the individually committed 24:0431, 24:0f10, 24:0e21 entries using native-derived whole-object views. Complete isolated results, two bounded compiler gaps, actual callee/slot assertions and per-procedure build/test receipts are recorded in [findings](findings.md). No linked equality or stored byte verdict is inferred.
+
+## 2026-11-12 - segment 24 large controls 3
+
+Recovered 24:0aec, 24:0fe3, 24:13b0, each in its own build-verified commit. Complete-body comparisons and all actual call/import bindings are documented in [findings](findings.md); direct-call operands remain layout dependent.

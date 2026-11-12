@@ -208,7 +208,7 @@ procedure Proc24_0AEC(C: Pointer; var A1);
 procedure Proc24_0E21(A0: Byte; var A1);
 procedure Proc24_0F10(A0: Byte; var A1);
 function Proc24_0FE3(Y, X: Integer; C: Pointer; var A1): Boolean;
-procedure Proc24_13B0(A0, A1, A2, A3, A4, A5: Word);
+function Proc24_13B0(Y, X: Integer; C: Pointer; var A1): Boolean;
 procedure Proc24_15F7(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc24_191B(A0, A1: Word);
 procedure Proc24_1922(A0, A1: Word);
@@ -858,8 +858,40 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001813b0 }
-procedure Proc24_13B0;
+function Proc24_13B0(Y, X: Integer; C: Pointer; var A1): Boolean;
+var R: TSlider24View absolute A1;
+    Rect: TRectState24 absolute A1;
+    I, J: Integer;
+    Old: LongInt;
 begin
+  R.Changed := 0;
+  if (R.State = 2) and Proc24_006B(Y,X,Rect) and (R.Maximum-R.Minimum <> 0) then
+  begin
+    Old := R.Value;
+    if R.Orientation <> 0 then
+    begin
+      Y := Y-R.Top;
+      I := Y-R.PosY-R.Width;
+      if I < 0 then I := 0
+      else if I > R.Height-3*R.Width then I := R.Height-3*R.Width;
+      R.Value := (LongInt(I)*(R.Maximum-R.Minimum)+(R.Height-3*R.Width) div 2) div (R.Height-3*R.Width)+R.Minimum;
+    end
+    else
+    begin
+      X := X-R.Left;
+      J := X-R.PosX-R.Height;
+      if J < 0 then J := 0
+      else if J > R.Width-3*R.Height then J := R.Width-3*R.Height;
+      R.Value := (LongInt(J)*(R.Maximum-R.Minimum)+(R.Width-3*R.Height) div 2) div (R.Width-3*R.Height)+R.Minimum;
+    end;
+    R.Changed := Byte(Old <> R.Value);
+  end;
+  if R.Changed <> 0 then
+  begin
+    R.Slot14(C);
+    R.Slot08;
+  end;
+  Proc24_13B0 := Boolean(R.Changed);
 end;
 
 { ADDRESS: MAIN 0x001815f7 }
