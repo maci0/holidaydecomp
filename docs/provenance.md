@@ -218,3 +218,10 @@ Recovered the far song callbacks through 12:04cd, preserving the
 Word ordinal and receiver Byte reference. Each measured 10/10 probe
 instruction shapes. The shared 12:02b7 ABI is checked; its body is still
 a scaffold. See [findings](findings.md).
+
+### 2026-11-12: OPTION animation toggles
+
+Recovered 12:05cb, 0656, 06ba and 071e in separate measured commits.
+All instruction shapes agree (25/25 or 30/30); source flag and peer offsets
+are checked against native code. SDK refresh and native callee ABI evidence
+and remaining scaffold dependencies are in [findings](findings.md).
