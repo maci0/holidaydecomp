@@ -6816,9 +6816,86 @@ end;""",
             'shape only: 34 instructions, 6 call(s), absolute address means it is not expressible, near',
         ),
         (
-            'procedure Proc9_03C5(A0: Word);',
-            """procedure Proc9_03C5;
+            'function Proc9_03C5(Index: Word): string;',
+            """function Proc9_03C5(Index: Word): string;
+type
+{$F+}
+  TValueText9 = function(Value: LongInt): string;
+{$F-}
+  TQueueEntry9 = packed record
+    Stamp: LongInt;
+    N0, N1: Word;
+    V0, V1: LongInt;
+    Code: Integer;
+    Kind: Word;
+    Tail: array[0..263] of Byte;
+  end;
+  TQueue9 = array[0..25] of TQueueEntry9;
+  PQueue9 = ^TQueue9;
+  TText9 = array[0..89, 0..255] of Char;
+  PText9 = ^TText9;
+  TNames9 = array[0..8] of string;
+  PStringFormat9 = ^string;
+  TNameCell9 = packed record Pad: array[0..3] of Byte; Value: PStringFormat9; end;
+  TUnused9 = packed record
+    Pad0: array[0..3] of Byte;
+    W4: Word;
+    Pad6: array[0..1] of Byte;
+    W8: Word;
+    PadA: array[0..2] of Byte;
+    B13: Byte;
+    PadE: array[0..1] of Byte;
+  end;
+var
+  S: string;
+  I: Integer;
+  Unused: TUnused9;
+  ValueText: TValueText9;
+  ValueTextAddress: Pointer absolute ValueText;
+  Queue: PQueue9 absolute MAP.G663A;
+  Texts: array[0..2] of PText9 absolute MAP.G663E;
+  Names: TNames9 absolute DataVal.Buf0902;
+  NameCell: TNameCell9 absolute MAP.Pad734E;
 begin
+  I := 1;
+  Unused.B13 := 0;
+  S := '';
+  Unused.W8 := 0;
+  Unused.W4 := 0;
+  { shortcut: GFX exposes the string function as two Words; remove this ABI view when its owner fixes the declaration. }
+  ValueTextAddress := @GFX.Proc6_11A0;
+  repeat
+    case Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] of
+      '&':
+        begin
+          Inc(I);
+          case Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] of
+            '1': begin S := S + Names[Queue^[Index].N0]; Inc(I); end;
+            '2': begin S := S + Names[Queue^[Index].N1]; Inc(I); end;
+          end;
+          S := S + ' ';
+        end;
+      '}':
+        begin
+          Inc(I);
+          case Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] of
+            '1': begin S := S + ValueText(Queue^[Index].V0); Inc(I); end;
+            '2': begin S := S + ValueText(Queue^[Index].V1); Inc(I); end;
+          end;
+          S := S + ' ';
+        end;
+      '$':
+        begin
+          Inc(I);
+          S := S + NameCell.Value^;
+          S := S + ' ';
+        end;
+    else
+      S := S + Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I];
+    end;
+    Inc(I);
+  until Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] = '*';
+  Proc9_03C5 := S;
 end;""",
             'shape only: 342 instructions, 31 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),

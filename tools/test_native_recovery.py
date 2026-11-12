@@ -13,6 +13,32 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_template_uses_verified_value_formatter_and_marker_consumption(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        code = image.segments[9].data
+        targets = {}
+        for segment, atype, rtype, head, target, _ in decompile.relocation_records(image):
+            if segment != 9 or atype != 2 or rtype & 7:
+                continue
+            sites = decompile.chained_head_call_sites(code, head)
+            if head >= 3 and code[head - 3] == 0x9a:
+                sites = [head - 3] + sites
+            for site in sites:
+                if site in (0x5ae, 0x5fa):
+                    targets[site] = (target - 1, int.from_bytes(code[site + 1:site + 3], 'little'))
+        self.assertEqual(targets, {0x5ae: (6, 0x11a0), 0x5fa: (6, 0x11a0)})
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('function Proc9_03C5('))
+        self.assertIn('ValueTextAddress := @GFX.Proc6_11A0;', body)
+        self.assertNotIn('IntToStr(', body)
+        self.assertEqual(body.count('Inc(I);'), 8)
+        self.assertEqual(body.count("S := S + ' ';"), 3)
+        self.assertIn('until Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] =', body)
+        self.assertIn('array[0..8] of string;', body)
+        self.assertIn('array[0..89, 0..255] of Char;', body)
+        self.assertIn('Proc9_03C5 := S;', body)
+
     def test_house_keyboard_keeps_static_links_and_alt_f4_key_value(self) -> None:
         import decompile
         import gen_tree

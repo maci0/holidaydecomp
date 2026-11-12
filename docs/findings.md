@@ -1246,3 +1246,40 @@ view despite REA's unavailable provider. The scratch input is native segment
 aligned; DS data and far-selector chains are not mapped, and the decompiler
 warns that argument storage is inaccurate. Those guesses are not operand
 evidence. Native project bytes/fixups continue to determine all call identities.
+
+## 2026-11-12: queue template formatting at 9:03c5
+
+Recovered the near string-returning function, post-tested '*' termination,
+three text planes, nine name rows and the '&', '}' and '$' substitutions.
+The template code is divided/modulo 3 with signed 16-bit operations; each
+plane is $5a00 bytes (90 rows of 256). The queue is 26 records of $11c.
+The native THINTERG file transfers establish the $0902 name span as $900
+bytes, nine shortstrings. Its local view spans DataVal's existing contiguous
+fragments; it adds no initialized contents or storage. The $7352 cell is
+a shortstring pointer, with the byte length read by the RTL append routine.
+The opaque 16-byte local view preserves the otherwise-unused byte/word
+initializations without naming unproved original local types.
+
+A rejecting control matters here: substituting SysUtils.IntToStr measured
+342/342 instruction shapes and 949 bytes, but it is behaviorally wrong.
+The complete typed fixup chain binds both numeric calls (9:05ae/05fa) to
+GFX 6:11a0, not SysUtils. Its complete 570-byte body applies additional
+conversion/formatting using logical $7346/$7348 and returns a string through
+BP+$0a, reading LongInt BP+6/+8 and returning four bytes. The old GFX
+declaration exposes only two Words and no result. That unit is outside this
+lane. A local far function variable and Pointer alias bind @GFX.Proc6_11A0
+with the evidenced LongInt-to-string ABI; no stand-in callee or copied
+formatter body was introduced. Delphi 1 rejects direct procedural casts.
+The comment identifies the owner-side declaration repair needed to remove
+this compatibility view. GFX's source callee remains a scaffold.
+
+The selected probe emits 961 bytes/346 instructions versus native 949/342:
+31 positional agreements, shape F1 .99, one-byte raw prefix and no exact
+occurrence. Its extra four-byte procedure variable and indirect calls change
+the frame/temporaries and add 12 code bytes. This selected measurement is
+distinct from the rejected shape-perfect IntToStr control. The whole build
+and native-callee/marker-consumption regression passed. The native near
+RET 2 and hidden string-result ABI are preserved. DataVal initialized values,
+the foreign formatter body, live formatting and raw-linked placement remain
+unverified. The raw 33:16e9 char-to-shortstring helper was also checked through
+RETF 2; it writes length 1 followed by the input Char.
