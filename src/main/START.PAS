@@ -363,6 +363,8 @@ type
   PBuf02 = ^TBuf02;
   PPtr02 = ^Pointer;
   PWord11 = ^Word;
+  TOrder11 = array[0..8] of Byte;
+  POrder11 = ^TOrder11;
 procedure Proc11_014D(var A0: TS1E8);
 procedure Proc11_015E(var A0: TS226);
 procedure Proc11_016F(A0, A1: Word);
@@ -679,8 +681,15 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000b0db1 }
-procedure Proc11_0DB1;
+procedure Proc11_0DB1(A0: Byte);
+var
+  I: Byte;
 begin
+  for I := 2 to 8 do
+    if POrder11(@DataVal.Pair0070[3])^[I] = A0 then begin
+      POrder11(@DataVal.Pair0070[3])^[I] := DataVal.Pair0070[4];
+      DataVal.Pair0070[4] := A0;
+    end;
 end;
 {$F+}
 

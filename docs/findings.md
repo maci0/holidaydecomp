@@ -65,3 +65,11 @@ Candidate `HIGHSCOR.Proc8_0FB0` clears words at DGROUP `660A` and `660C`, using 
 ### 8:0x154D, 23 bytes
 
 Candidate `HIGHSCOR.Proc8_154D` writes bytes `6609 := 0`, `6608 := 2`, `6610 := 0` and calls the existing near `Proc8_0FB0`. Existing MAP storage is reused. `uv run --frozen python tools/byte_match.py --target 8:0x154d --source .scratch/154d.pas --tag g07-154d` measured eight of eight instructions agreeing, shape F1 1.00 and a 23-byte candidate; five common prefix bytes, zero exact occurrences. The tool excludes absolute data and call operands from shape. Full frozen rebuild succeeds and differs from the reference. The private callee's extra zeroing remains as recorded above. Next: establish retained caller linkage and check all three global displacements in the linked image.
+
+### 11:0x0DB1, 60 bytes
+
+Candidate `START.Proc11_0DB1(A0: Byte)` scans byte positions 2 through 8 at native base `0073`. Each equal byte receives the previous value of cell `0074`, then `0074` receives A0; there is no early exit. `POrder11(@DataVal.Pair0070[3])` is a view into existing storage, with index 1 at native `0074`. No allocation or external helper is introduced. Native `enter 2`, local byte at BP-1 and near `ret 2` are retained.
+
+`uv run --frozen python tools/byte_match.py --target 11:0x0db1 --source .scratch/0db1-view.pas --tag g07-0db1-view` measures 21/21 instructions agreeing in shape, F1 1.00, 60 candidate bytes, 22 common prefix bytes, zero exact occurrences. Absolute data operands are wildcarded. The rejected direct `I + 3` spelling measured 66 bytes and shape F1 0.95 because DCC emitted two additions. An assert-based scratch check verified native cleanup/bounds and 768 byte-key/duplicate cases against first-match exchange semantics. Focused byte-match, patch-generator and form tests pass (48 tests). Full frozen build succeeds and whole files differ. Next: verify emitted linkage through the eight selection callbacks and resolve their dispatch records before changing their bodies.
+
+START reorder source fingerprint: generator SHA-256 `3cf8d3c3579a112f1cfd30050bf7976c989978dc8f290277f35736943cfbe4fa`; generated START SHA-256 `37f8c7c666aadd68aa4bc07330f6207282756f7f10d7e9c753293ff1fa497f78`.
