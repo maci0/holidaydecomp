@@ -3576,10 +3576,8 @@ end;""",
         ),
         (
             'procedure Proc5_2449;',
-            """procedure Proc5_2449;
-begin
-end;""",
-            'shape only: 62 instructions, 9 call(s), absolute address means it is not expressible',
+            "{$I-}\nprocedure Proc5_2449;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nI: ShortInt;\nTemp: string;\nF: Text;\nbegin\nGetMem(A.Texts, $174);\nAssign(F, PString5(@MAP.AuktionTxt)^ + 'auktion.txt');\nReset(F);\nfor I := 0 to 11 do begin\n ReadLn(F, Temp);\n A.Texts^[I] := Temp;\nend;\nClose(F);\nA.B65B8 := False;\nA.B65B9 := False;\nA.W65B4 := 0;\nA.W65B6 := 0;\nend;\n{$I+}",
+            'hand-written: native 5:2449; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_24F1;',

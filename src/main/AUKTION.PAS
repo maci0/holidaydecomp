@@ -428,10 +428,28 @@ procedure Proc5_2208;
 begin
 end;
 
+{$I-}
 { ADDRESS: MAIN 0x00052449 }
 procedure Proc5_2449;
+var A: TAuctionState5 absolute MAP.Pad653E;
+I: ShortInt;
+Temp: string;
+F: Text;
 begin
+GetMem(A.Texts, $174);
+Assign(F, PString5(@MAP.AuktionTxt)^ + 'auktion.txt');
+Reset(F);
+for I := 0 to 11 do begin
+ ReadLn(F, Temp);
+ A.Texts^[I] := Temp;
 end;
+Close(F);
+A.B65B8 := False;
+A.B65B9 := False;
+A.W65B4 := 0;
+A.W65B6 := 0;
+end;
+{$I+}
 
 { ADDRESS: MAIN 0x000524f1 }
 procedure Proc5_24F1;
