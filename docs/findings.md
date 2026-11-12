@@ -1130,3 +1130,25 @@ regression passed. The primitive/library ABI evidence establishes this
 caller's behavior; live display, linked placement and global values remain
 unverified. Bounds read by 9:1599 still depend on the separate logical-data
 owner correction; this change adds no copied initialized data.
+
+## 2026-11-12: options text loader at 12:0ed0
+
+Recovered Assign/Reset, all 26 ReadLn+Move pairs and Close. The filename
+is the native code literal Optionen.txt, prefixed by the existing $4e74
+path. Source uses the original destination offsets, including the nonsequential
+$2393/$062b/$24a2 ordering, and copies exactly $ff bytes per line. No EOF
+guard was invented. The var TRecP receiver retains four-byte cleanup; F is
+a 256-byte Text record and the string/concat temporaries reproduce the $300
+frame. I/O checking is disabled as in the native.
+
+Typed fixups bind the primitives to System 33:0625 Assign (90 bytes),
+06ac Reset through 0704 (89 bytes), 0a31 string read (40 bytes), 08ef line
+end (35 bytes) and 070b Close (65 bytes). ReadStr returns six bytes and
+borrows the live file pointer consumed by ReadLnEnd, explaining the native
+five-push window without inventing a five-argument string reader. Each
+complete entry body through RETF was reviewed directly.
+
+The isolated probe measured 494/494 instruction shapes, 1,315 bytes,
+17-byte raw prefix and no exact occurrence. The whole project build and
+26-destination/copy-width regression passed. Operand placement and actual
+file reading were not executed or claimed as verified.

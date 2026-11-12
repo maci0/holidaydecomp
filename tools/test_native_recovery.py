@@ -13,6 +13,24 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_option_text_loader_preserves_all_native_destinations_and_copy_width(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        f = next(f for f in decompile.discover(image.segments[12]) if f.offset == 0xed0)
+        instructions = decompile.procedure_body(image.segments[12], f)
+        native = [i.operands[1].imm for i in instructions if i.mnemonic == 'add' and i.op_str.startswith('di, ')]
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_0ED0('))
+        copied = [int(o, 16) for o in re.findall(r'Move\(S, PChar\(@A0\)\[\$([0-9A-F]+)\], \$FF\);', body)]
+        self.assertEqual(copied, native)
+        self.assertEqual(len(copied), 26)
+        self.assertEqual(body.count('ReadLn(F, S);'), 26)
+        self.assertIn("PPath12(@MAP.AuktionTxt)^ + 'Optionen.txt'", body)
+        self.assertIn('{$I-}', body)
+        self.assertIn('Close(F);', body)
+        self.assertNotIn('Eof', body)
+        self.assertNotIn('$100)', body)
+
     def test_house_image_button_keeps_shared_latch_and_relative_cursor(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_1939('))

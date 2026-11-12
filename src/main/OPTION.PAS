@@ -231,7 +231,7 @@ procedure Proc12_0782(A0, A1, A2, A3: Word);
 procedure Proc12_0789(A0, A1: Word);
 procedure Proc12_0E79(A0, A1, A2, A3: Word);
 procedure Proc12_0E80(var A0: TRecP);
-procedure Proc12_0ED0(A0, A1: Word);
+procedure Proc12_0ED0(var A0: TRecP);
 procedure Proc12_14F1(var A0: TRecP);
 procedure Proc12_231C(var A0: TRecP);
 procedure Proc12_2404(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -893,9 +893,71 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0ed0 }
-procedure Proc12_0ED0;
+procedure Proc12_0ED0(var A0: TRecP);
+{$I-}
+type
+  PPath12 = ^string;
+var
+  F: Text;
+  S: string;
 begin
+  Assign(F, PPath12(@MAP.AuktionTxt)^ + 'Optionen.txt');
+  Reset(F);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$2393], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$062B], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$24A2], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$16D1], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$25B1], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$1827], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$26C0], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$27CF], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$28DE], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$197D], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$1A95], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$1BAD], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$1CC5], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$29ED], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$2C0B], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$2D23], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$2E3B], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$2AFC], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$1DDD], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$1EF5], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$200D], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$2125], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$227B], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$02F2], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$0408], $FF);
+  ReadLn(F, S);
+  Move(S, PChar(@A0)[$051E], $FF);
+  Close(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x000c14f1 }
 procedure Proc12_14F1(var A0: TRecP);

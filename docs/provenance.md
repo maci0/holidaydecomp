@@ -246,3 +246,11 @@ Fresh SDK probes establish the native RTTI helper bodies, including complete
 inline float tables. Removed duplicate HAUS placeholders and retired their
 source claims through locked, digest-checked metadata writes. These are
 library evidence, not game source recovery. See [findings](findings.md).
+
+### 2026-11-12: image buttons and options text
+
+Recovered 9:1939 (92/92 probe instructions) and 12:0ed0 (494/494),
+preserving the shared button latch, relative cursor and all 26 text-field
+destinations. The ten RTTI helper source claims were separately retired
+after complete stock SDK comparisons; those are library evidence and do
+not count as game source recovery. See [findings](findings.md).
