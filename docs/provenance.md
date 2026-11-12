@@ -386,3 +386,7 @@ Recovered WOScrollBildMouseUp's independent arrow restoration, flag clears and r
 ## 2026-11-13 - vertical scrollbar press
 
 Recovered NSScrollBildMouseDown's arrow/page/thumb branches, exact Shift gate, typed grab offset and repeat tags through established bitmap owners and movement callees. Probe: 528B, 182/182 shapes, 444/528 raw bytes, DS/call operands only. Locked build and 51 recovered-form checks pass; live dragging and remaining movement dependencies remain unverified.
+
+## 2026-11-13 - vertical scrollbar drag
+
+Recovered NSScrollbildMouseMove with native signed widths, clamping, scaling and four-byte local. Complete System multiply/divide bodies establish the arithmetic callees. Probe: 276B, 96/96 shapes, 264/276 raw bytes; every non-call byte agrees. Locked build and 51 recovered-form checks pass; live dragging and remaining delta dependencies remain unverified.

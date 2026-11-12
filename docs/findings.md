@@ -1748,3 +1748,24 @@ bytes; strict comparison leaves only DS/call operands different
 bytes are checked without masking. Locked build/NE comparison and 51
 recovered-form checks pass before commit. No raw verdict or live dragging
 claimed; existing delta-wrapper dependencies still limit live behavior.
+
+## 2026-11-13 - DATWIN 4:0FA2 vertical scrollbar drag
+
+Recovered held-left/drag-flag/interior guards, signed LongInt position
+clamp, scaled movement with Integer subtractions before widening, and
+previous-position update. Native denominator is Height minus48; midpoint
+is Integer (Height minus47) div2. Preserve these separate widths and the
+single four-byte LongInt local. Private views retain fields $1BA, $1BC,
+$1BE and shared $1C8; no receiver cache or new storage is introduced.
+
+Complete System multiply 33:14A4 (61B) and signed divide 33:14E1 (166B)
+were read, including their CPU dispatch, fallback arithmetic and divide
+error branch. Existing 4:0CF7 is the actual delta callee. No CPU flag
+contents are inferred from encoded DGROUP.
+
+Probe `.scratch/0fa2/PROGRAM.DPR`: 276B, 96/96 shapes, 264/276 raw
+bytes. Every non-call byte agrees; the twelve differences are confined
+to the three direct-call operands (`0fa2-identity.json`). Locked full
+build/NE comparison and 51 recovered-form checks pass before commit.
+No raw verdict or live dragging claimed; the shared delta dependency
+still requires its remaining movement implementation.

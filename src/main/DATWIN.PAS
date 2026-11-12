@@ -1616,7 +1616,25 @@ end;
 
 { ADDRESS: MAIN 0x00040fa2 }
 procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PState0FA2 = ^TState4;
+  PInteger0FA2 = ^Integer;
+  PLongInt0FA2 = ^LongInt;
+var T: LongInt;
 begin
+  if (ssLeft in Shift) and (UnrecoveredState[$15] <> 0) and
+     (Y > 16) and (NSScrollbild.Height - 16 > Y) then
+  begin
+    T := Y - PInteger0FA2(@UnrecoveredState[2])^;
+    if T < 0 then
+      T := 0
+    else if T > NSScrollbild.Height - 14 then
+      T := NSScrollbild.Height - 14;
+    Proc4_0CF7(Integer(((T - PLongInt0FA2(@UnrecoveredState[$10])^) *
+      LongInt(PInteger0FA2(@UnrecoveredState[4])^ - PInteger0FA2(@UnrecoveredState[6])^) +
+      LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PState0FA2(Self)^);
+    PLongInt0FA2(@UnrecoveredState[$10])^ := T;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000410b6 }
