@@ -13,6 +13,20 @@ def _image():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_house_conditional_stop_preserves_recheck_and_word_cleanup(self) -> None:
+        import decompile
+        import gen_tree
+        image = _image()
+        functions = {f.offset: f for f in decompile.discover(image.segments[9])}
+        instructions = decompile.procedure_body(image.segments[9], functions[0x26b7])
+        self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('ret', '2'))
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
+                    if decl.startswith('procedure Proc9_26B7('))
+        self.assertIn('if MAP.B662C = 1 then\n  begin\n    Proc9_034F;\n    if MAP.B662D = 1 then', body)
+        self.assertIn('TV.MediaPlayer2.Close;', body)
+        self.assertIn('MAP.B662D := 0;', body)
+
+
     def test_house_tv_close_keeps_native_component_calls(self) -> None:
         import decompile
         import gen_tree

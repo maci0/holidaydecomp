@@ -559,3 +559,21 @@ after RET, a one-character space literal before the following procedure.
 Those two bytes are not reproduced by this standalone helper, so this is not
 a complete 118-byte match or stored verdict. Whole-project build and the house
 regressions passed. Actual gameplay and linked operand placement remain unverified.
+
+## 2026-11-12: conditional television stop at 9:26b7
+
+Recovered the private helper with its ignored Word argument and near RET 2.
+It tests $662c = 1, calls the reviewed 9:034f helper, then re-reads $662d = 1
+before closing MediaPlayer2 and restoring sound. The second check remains after
+the call even though that helper ordinarily clears the flag: library callbacks
+can change state, so removing the recheck would change the native sequence.
+The receiver at $6628 is the same TFernseher view established for 9:034f.
+
+`tools/byte_match.py --target 9:0x26b7 --source .scratch/g08-26b7.pas
+--tag g08-26b7` measured 19/19 instruction shapes over the complete 63-byte
+extent, a 5/63-byte raw prefix and zero raw exact occurrences (Forms, -$S-).
+The probe contains both reviewed helpers and the same component-field layout,
+with local globals and sound-call stubs. This is shape/ABI evidence, not operand
+equality or a stored verdict. Locked whole-project build and house regressions
+passed. Native sound callee bodies were reviewed separately; their source owners
+remain SOUND, and no synthetic reachability root was added.

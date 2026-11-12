@@ -525,8 +525,21 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000926b7 }
-procedure Proc9_26B7;
+procedure Proc9_26B7(A0: Word);
+var
+  TV: TFernseher absolute MAP.G6628;
 begin
+  if MAP.B662C = 1 then
+  begin
+    Proc9_034F;
+    if MAP.B662D = 1 then
+    begin
+      TV.MediaPlayer2.Close;
+      Proc20_254F;
+      Proc20_2453(MAP.P6334);
+      MAP.B662D := 0;
+    end;
+  end;
 end;
 {$F+}
 

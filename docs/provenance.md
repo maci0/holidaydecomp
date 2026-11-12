@@ -188,3 +188,11 @@ Recovered the HAUS allocation/file operations through 9:387c, each in
 a separate build/measurement commit. Native schema/loop regressions check
 the source against reference operands. Probe instruction agreement remains
 separate from raw operand and whole-image equality; see [findings](findings.md).
+
+### 2026-11-12: television close helpers
+
+Recovered 9:034f and 9:26b7 after reviewing the stock MPlayer/Controls callees.
+Probes measured 34/34 and 19/19 instruction agreement; the first routine's
+inventory extent includes a two-byte literal after RET, so no complete raw
+118-byte match is claimed. The conditional helper retains its Word cleanup
+and post-call flag recheck. See [findings](findings.md#2026-11-12-conditional-television-stop-at-926b7).
