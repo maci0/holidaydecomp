@@ -6613,9 +6613,22 @@ end;""",
             '0x22c6. No absolute data address; the same shape as 7:0x3ef5, and the same four-byte dispatcher pointer, so the same near-load ceiling applies',
         ),
         (
-            'procedure Proc8_34AF(A0, A1: Word);',
-            """procedure Proc8_34AF;
+            'procedure Proc8_34AF(P: PRec8);',
+            """procedure Proc8_34AF(P: PRec8);
+var
+  I: ShortInt;
+  F: Text;
+  S: string;
 begin
+  {$I-}
+  Assign(F, PString8(@MAP.AuktionTxt)^ + 'WasNun.txt');
+  Reset(F);
+  for I := 0 to 3 do begin
+    ReadLn(F, S);
+    PGrid8(P^.Buf)^[I] := S;
+  end;
+  Close(F);
+  {$I+}
 end;""",
             'shape only: 53 instructions, 8 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

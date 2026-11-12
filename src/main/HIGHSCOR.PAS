@@ -189,7 +189,7 @@ procedure Proc8_315C(A0, A1: Word);
 procedure Proc8_3183(A0, A1: Word);
 procedure Proc8_31BC(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs31BC);
 procedure Proc8_3347(A0, A1, A2, A3, A4, A5: Word; P: POuter8);
-procedure Proc8_34AF(A0, A1: Word);
+procedure Proc8_34AF(P: PRec8);
 procedure Proc8_355F(A0, A1: Word);
 procedure Proc8_372C(P: PRec8);
 procedure Proc8_3748(A0: ShortInt; A1: PRec8);
@@ -766,8 +766,21 @@ Done:
 end;
 
 { ADDRESS: MAIN 0x000834af }
-procedure Proc8_34AF;
+procedure Proc8_34AF(P: PRec8);
+var
+  I: ShortInt;
+  F: Text;
+  S: string;
 begin
+  {$I-}
+  Assign(F, PString8(@MAP.AuktionTxt)^ + 'WasNun.txt');
+  Reset(F);
+  for I := 0 to 3 do begin
+    ReadLn(F, S);
+    PGrid8(P^.Buf)^[I] := S;
+  end;
+  Close(F);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x0008355f }

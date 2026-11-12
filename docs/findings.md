@@ -199,3 +199,9 @@ The complete native 29-byte body forwards the global 6EE0 receiver to 8:1B5C, th
 ### Score close forwarder, 8:0x1BC2
 
 The complete native 29-byte body forwards the global 6EE0 receiver to 8:1B5C, then 8:310A, preserving its unused four-byte argument footprint. Both callees have now been recovered; the hide callee retains its documented extra reload. An actual-source temporary root `.scratch/source-1BC2-guard/PROBE.EXE` agrees in all 17 bytes outside the two calls and two global operands, including register-form pointer pushes and retf 4. Main-tree build and 49 focused tests pass. No linked placement or raw-byte verdict is claimed.
+
+### Four-line hint loader, 8:0x34AF
+
+Recovered the 140-byte routine: Assign with the existing logical-4E74 prefix view plus code-embedded `WasNun.txt`, Reset, four ReadLn/string assignments into the 400-hex-byte buffer at receiver+282, then Close, with native I/O checking disabled. The allocator at 355F and release at 372C corroborate the four 256-byte strings. Locals reproduce the 302-hex frame: ShortInt loop counter, Text record, string and implicit concatenation temporary. Complete native runtime entries were read: Assign consumes eight bytes, Reset/Close four; ReadString consumes the destination/cap only, leaving the Text pointer for ReadLn. The separate pending pointer explains the two-call ReadLn emission.
+
+`tools/byte_match.py --target 8:0x34af --source .scratch/34af.pas --tag g07-34af` measures 53/53 shapes and 140 bytes. The actual-source root `.scratch/source-hint-guard/PROBE.EXE` verifies all 104 bytes outside call/global/literal-address operands and separately verifies the entire length-prefixed filename. Main-tree build and 49 focused tests pass. The prefix's original value and placement are not inferred from encoded DGROUP bytes; no whole-image or runtime file-I/O verification is claimed.
