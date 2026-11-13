@@ -305,9 +305,8 @@ def resolved_targets(image: Image | None = None, census: dict | None = None) -> 
     **measurably wrong**: on the 23 multi-candidate offsets the NE fixups cover it
     commits on 9 and is right once and wrong eight times, each time preferring a
     library segment where the callee is a program segment (`tools/call_truth.py`,
-    2026-10-14). So an ambiguous offset is now decided by the fixups where they
-    settle it and left unresolved otherwise: **773** offsets resolve, 692 program
-    and 81 library, against 775/687/88 before, with 22 answers changed.
+    2026-10-14). An ambiguous offset is decided by the complete loader fixup
+    chains where they settle it and left unresolved otherwise.
     """
     if census is None:
         census, _ = far_calls(image)

@@ -1382,3 +1382,233 @@ At e11dc3a, fresh make check completes218 tests in307.554s: the same seven docum
 ## 2026-11-13: integrate work/hd-g10
 
 Conflicts: `tools/gen_tree.py` `_MEASURED_TYPES` kept the merged units 13, 14, 15 and 17 and took G10's unit 16 (MENU), each changed only by its owner since the merge base; method locals/bodies kept both lanes. `tools/gen_rebrew_functions.py` kept the merged version, whose LIBRARY-kind handling covers G10's only change there; shared emit/segment tests kept the merged versions. Cross-lane fixes checked against native call setup with `.scratch/near.py`: MENU VMT rows and constructor bridges name G04's SEG24 methods; MENU 10:017F passes `@DATWIN.TState4(P6532^)` (native single `les di,[6532h]`); MENU 10:31ED passes `Point: SEG15.TLinePoint15` as the typed var output (native `lea di,[bp-4]; push ss; push di`) and drops its instruction-order shortcut; ABRECHNE 1:5212 passes `Current.Value` to `SEG15.Proc15_203D` (native `push [bp-2]; push [bp-4]`); MENU 10:014C now calls `Proc2_1931(Pointer(Entries^[Index]), 1)` (native `push es:[di+2]; push es:[di]` with a `push bp; mov bp,sp` frame), for which G01's DATEN 2:1931 declares its formal `A0: Pointer` instead of an untyped `var` (same far-pointer ABI; the body's `PItem2(@A0)^` becomes `PItem2(A0)^`, both `les di,[bp+6]`). Merged callers of G10's typed entries: HAUS passes `F` to six ABRECHNE/DARSTELL/MENU file procedures, GELD 14:01E8 passes `MENU.TOuter16(...^^)` and DATEN 2:08D7 passes `@Byte(...^^)` (native `les di,[6FB4h]`). `tools/test_g10.py` probe stubs follow the typed signatures; the active-selection, menu-navigation and menu-selection tests now compare against unadapted native bytes because the typed calls removed the deviations they encoded; mouse callback checks expect G04's recovered SEG24 entry bytes in the whole build; DATAVAL parsing joins typed `NAME_Lxxxx` pool pieces; the menu-initialization probe stubs SEG24 methods under their native offsets. Gate: build, generator check, unit tests with only the known failures.
+## 2026-11-12 - baufen four-mode forwarding
+
+Recovered 3:2265 through the generator with an untyped var address, preserving the native les/push-es/push-di form. Complete 19-byte probe: 9/9 shapes, 11-byte prefix; call operands remain unverified. Full build passes, overlap unchanged at 198,465/672,992; source/form/caller checks pass. Captured the eight baseline suite failures before editing and the unsupported NE input in Kuna. See findings for commands and reference hash.
+
+## 2026-11-12 - overview setters and object coordinate selector
+
+Recovered the six-mode BAUFEN forwarder (9/9 shapes, call operands unresolved), overview vertical range setter and whole-region dispatch (native receiver reuse still differs), and OBJEKT's 19:00ef selector. The selector's complete 209-byte probe passes after only ten coordinate displacements are rebased by one common delta; a regression test checks stack operands and branch bytes without masking them. Corrected the procedure declaration to a LongInt result and preserved native strict ties and the undefined out-of-range fallback. Full build succeeds; current content overlap is 198,486/672,992 with 9,116 same-offset bytes. These are local body/overlap measurements, not raw linked equality.
+
+## 2026-11-12 - overview vertical scroll dependencies
+
+Recovered the vertical value setter (14/14 shapes), position refresh (receiver reload gap), and paired vertical interpolation functions. Typed var receivers remove the mapper reload gaps: each complete 188-byte body agrees on all 176 bytes outside its three runtime call operands. Regression tests compile the actual generated bodies and record layout and pass for both directions. These remain candidates without raw-link placement/provider proof; all procedure commits retain separate receipts in findings.
+
+## 2026-11-12 - overview receiver reuse and timer controls
+
+Resolved receiver reload gaps in 1e4a, 1e25 and 1a49 using typed var receivers and updated all local callers. Their complete bodies agree outside only the explicit call operands. Recovered all four NS/WO scroll timer start/stop controls; complete-body regression tests pass for their non-binding bytes, form field offsets and actual Enabled callees. Recorded the 3660 direction-table integration dependency after reading the two OBJEKT users and all immediate callees; no contents were inferred from unexpanded DGROUP. The full-suite run was interrupted after reporting the known failure pattern and is being rerun; specific selector, interpolation and timer comparisons passed.
+
+## 2026-11-12 - selector check timeout ownership
+
+The full-suite retry hit an outer selector-test timeout while compiler jobs were taking minutes. Rebrew already bounds the Docker compiler run at 180 seconds; the test's independent 180-second parent timeout could kill Rebrew before its own cleanup/reporting completed. Removed that redundant outer timeout so compiler failure remains a test failure with Rebrew's cleanup and diagnostics. Ruff passes. Earlier complete-body selector/interpolation/timer checks passed; the current full-suite retry is still running and is not reported as verified.
+
+## 2026-11-12 - deterministic native regression harnesses
+
+Correction to the preceding timeout entry: 180 seconds is the public compiler API default; this project's configured compiler budget is 300 seconds. The checks now read that existing budget and call compile_ne directly, retaining fresh sibling inputs and the pinned Docker toolchain. Combined the two mapper bodies into one proven minimal harness and the four timer bodies into another, retaining all seven native body comparisons while reducing compiler starts from thirteen to three. The selector API check passed (82.344s); both combined overview checks passed (151.032s). Ruff and docs checks pass. The interrupted/obsolete full-suite retry remains a partial run, including known failures and the superseded selector outer-timeout error; it is not a successful whole-suite result.
+
+## 2026-11-12 - baufen forwarding and object destination search
+
+Recovered 3:39b3's existing-global address forwarding (all nine non-binding bytes agree) and 19:03b3's randomized destination search. The latter's complete 228-byte body agrees on all 204 bytes outside its four calls and four Slots displacements; the actual Word Random callee was checked separately. Corrected the source view to W1 at +2 rather than W2 at +4. Combined the actual object helper regression bodies into one compiler run; both pass with canonical record declarations. Full builds and source checks pass. No isolated result establishes application linkage or final global/provider placement.
+
+## 2026-11-12 - vertical drag and build-menu hit testing
+
+Recovered the bound overview vertical drag callback, preserving all 120 bytes outside its two calls. Recovered the 169-byte build-menu rectangle hit gate, preserving all 165 bytes outside its graphics call; the actual predicate agrees on all 53 bytes. Read the owning initializer/destructor and checked their 512-byte heap calls before declaring the two-row rectangle table view. Actual generated-body regressions and full builds pass. The C-only type binder cannot register the Pascal table; no managed type store was edited. Raw application placement and final providers remain unverified.
+
+## 2026-11-12 - build-menu reset, refresh and cursor wrappers
+
+Recovered 3:399a with all 19 non-global bytes preserved, 3:29f7 with all 24 non-call bytes preserved, and cursor wrappers 3:3d8d/3dad with all 26/35 non-call bytes preserved. Read their complete immediate callees, resolved USER ordinal 17 through import chains, and corrected the private near helper's eight-byte ABI. The cursor fixture initially exported that helper and produced a far call; keeping it private makes the strict regression pass. All combined checks and full builds pass. The complete 134-test suite after hit/reset retains exactly eight baseline failures and one skip; separate lint, metadata, forms and docs checks pass. Raw application equality and shared helper bodies remain unverified.
+
+## 2026-11-12 - native empty callbacks, reset, text and media helpers
+
+Verified both native seven-byte empty callbacks without adding behavior. Recovered the 54-byte state reset using a local view of existing storage, the two 45-byte text forwarders using the initializer/destructor's full 2,560-byte string-table extent, and the 49/60-byte gated media helpers using the existing background form. Complete-body comparisons pass outside only explicit call/global operands; actual Stop/Eject/Close callees agree outside their nested calls. Combined generated-body checks and full builds pass. No raw linked placement, native caller-provider fixup resolution for media edges, or unrecovered shared helper body was claimed.
+
+## 2026-11-12 - block I/O and native segment zero fill
+
+Recovered the five-field save/load helpers using existing MAP.Pad7044 storage and stock System block I/O. Default Delphi I/O checking added five calls; scoped I- preserves the native behavior and restores I+ afterward. Complete caller and runtime comparisons pass outside only explicit bindings. The load's final return byte comes from NE minimum-allocation zero fill: 111 file-backed bytes plus one zero, with no inventory repair. Recorded the range selectors' separately owned logical-data dependency after checking their signed pair types and current split owners. The latest full suite retains exactly eight baseline failures and one skip; new helper checks and full builds pass.
+
+## 2026-11-12 - shared text body and complete call-headed chains
+
+Recovered the shared 207-byte rectangle text body; all 203 bytes outside its one call agree. Investigating that call exposed a map bug: resolving a type2 call head skipped later links of the same native relocation chain. Corrected only that resolver path and added failing-then-passing terminal/cycle/direct-precedence coverage. Native records now independently resolve the text and media edges previously left open. Emitter coverage rises to 969 of 1,973 native chains, with 20 strict split pairs and 23 remaining siblings; updated its stale snapshot and verified its operand rules. The 135-test suite retains exactly eight baseline failures and one skip; specific new comparisons, build and lint pass. The separately owned NE loader remains unchanged.
+
+## 2026-11-12 - heading drag and horizontal mapper dependencies
+
+Recovered the bound heading-drag callback with all 112 non-binding bytes preserved, exact 58-byte min/max and 34-byte setter bodies, and USER ordinal 17. A full-build namespace collision was fixed by placing WinTypes before Graphics. Resolved the horizontal inverse's reversed argument declaration and both mappers' incorrect 110-byte row view: each complete 221-byte body now agrees outside its three runtime calls, using the canonical 176-byte grid rows. Updated all five local forward-mapper calls and removed the obsolete view. Actual generated-body comparisons, runtime CPU/error-binding checks and full builds pass. Geometry allocation bounds and final linked placement remain separate unresolved facts.
+
+## 2026-11-13 - build-menu selection, dragging and buffer release
+
+Recovered the 121-byte selector through initializer-owned twelve-word mode tables, preserving all 113 non-call bytes. Recovered the 134-byte drag callback with existing four-byte point owners, preserving all 92 non-binding bytes and checking actual math/setter bodies plus USER ordinal 17. Recovered the 141-byte six-buffer release followed by Hide, preserving all 113 non-call bytes; verified the nested visibility setter rather than relying on a generic wrapper match. Prefix offsets and existing data owners remain unchanged. Actual generated-body regressions, full builds and source/docs checks pass; final placement, remaining setup/redraw bodies and nested providers are not claimed.
+
+## 2026-11-13 - caption, reset binding and MIDI volume
+
+Recovered the overview caption body with all 139 non-binding bytes preserved and an explicit minimum resource-bank prefix. A canonical BSS layout probe exposed a one-byte error in the earlier reset alias: Pad1751 is word aligned. Added a failing field-address regression, corrected offsets within its 26-byte owner, and verified the green result against both named boundaries. Recovered MIDI scaling with all 94 non-binding bytes preserved; an initial waveform spelling exposed the limits of masked matching, and native/compiled chains now both require MMSYSTEM ordinal 212. Full builds and actual-body checks pass. The latest full suite retains exactly eight baseline failures and one skip; resource extents, setup and final placement remain separate open facts.
+
+## 2026-11-13 - scroll release and build-menu rectangles
+
+Recovered the bound vertical scroll release callback, preserving all 194 non-call bytes, with native restore/Refresh/timer edges checked. The expanded overview fixture also compares the existing 363-byte restore body on all 343 non-call bytes. Recovered the 154-byte build-menu rectangle restore, preserving all 126 non-call bytes; checked the actual Handle getter and native/compiled GDI ordinal 34. Reused existing receiver storage throughout. Read the complete music-start/cycling callees and established the seven string[12] entries; their absent logical-data backing is recorded as an integration dependency. Full builds and targeted regressions pass; raw linked equality and runtime UI/audio behavior are not claimed.
+
+## 2026-11-13 - nested keyboard context and native mode bindings
+
+Recovered the 60-byte overview nested pan helper in its actual parent stack context, preserving all 48 non-call bytes. Replaced the mode painter's empty SDK wrappers and corrected its receiver alias plus all five local calls; its 442-byte body preserves all 400 non-binding bytes and all five dispatch entries. Recovered the bound 415-byte keyboard callback, preserving all 359 non-binding bytes and checking eight near calls plus mode/close/forward bindings. The actual full image retains the parent and preceding helper with those same measured bodies. Full builds and targeted checks pass; no raw linked equality or runtime interaction claim is made.
+
+## 2026-11-13 - toggle drawing and build-menu text dependencies
+
+Recovered the overview toggle's 173-byte pressed-state callback, preserving all 137 non-call bytes with stock Refresh and native sound identity checked. Recovered the 422-byte build-menu mode restore, preserving all 394 non-call bytes and updating its five callers; three forwarding wrappers now bind the measured helper and retain all 15 non-call bytes each. Recovered the 223-byte text row, preserving all 215 non-call bytes, its by-value string frame and renderer arguments. Reused existing table and receiver storage throughout. Full builds and targeted regressions pass within their stated binding exclusions; whole-image comparisons still report differences. No raw linked equality or runtime UI/audio claim is made.
+
+## 2026-11-13 - list rows, logical limits and shared bitmap storage
+
+Recovered the 276-byte list-row renderer with all 264 non-call bytes preserved and the measured rectangle callee bound. A completed 135-test suite retains exactly eight baseline failures and one skip. Independently expanded iterated DGROUP records in scratch to reject encoded row-limit aliases: logical limits are 7/11, while the encoded views are 27749/25975. Recorded that separately assigned data integration blocker for 1a43 after resolving its row renderer and receiver fields. Recovered the 240-byte shared-bitmap copy with all 218 non-binding bytes preserved; a canonical declaration probe proves the existing second-slot operand and array extent. Full builds and targeted checks pass. The loader remains unchanged; raw equality and runtime behavior are not claimed.
+
+## 2026-11-13 - private bitmap variants
+
+Recovered the 244-byte private bitmap copies at 1374 and 1e6d, each preserving all 224 non-call bytes. The complete native diff establishes that both use hit cell 10 while selecting existing fields 19c and 1a0 respectively. Corrected the 1374 forwarding receiver and verified all 13 non-call bytes of its 17-byte wrapper plus its actual destination. Source fields and coordinate operands stay unmasked; storage owners and allocation sizes remain unchanged. Full builds and targeted regressions pass; final placement and runtime drawing are not claimed.
+
+## 2026-11-13 - regions four and six, overview toggle release
+
+Recovered the 244-byte region-4 and region-6 bitmap copies, each preserving all 224 non-call bytes and the existing bitmap slots and coordinate cells. Recovered the bound 260-byte overview toggle release, preserving all 212 non-call bytes, its left-button cleanup and original hit test. Verified the complete 53-byte predicate, both 19-byte refresh callees and native/compiled GDI ordinal 34. Full builds and targeted regressions pass; the latest completed full suite retains exactly eight baseline failures and one skip. Raw linked equality and interactive UI behavior are not claimed.
+
+## 2026-11-13 - paired bitmap captions
+
+Recovered the 264-byte bitmap-and-caption helpers at 1f61 and 2069, each preserving all 240 non-call bytes. Native field, rectangle and caption displacements remain unmasked; the final calls bind the complete measured shared text body rather than a replacement stub. The existing bitmap owner and full hit/string tables remain unchanged. Full builds and targeted regressions pass. Final layout and interactive rendering are not claimed.
+
+## 2026-11-13 - geometry ownership, image bounds and resource teardown
+
+Recorded the map-drag callback's complete initialized geometry dependency after reading its direct callees and expanding native DGROUP in scratch: four twenty-byte records need a complete owner, including nonzero view-zero offsets. Recovered the 263-byte image-bounds helper with all 247 non-call bytes and all four exact 34-byte setter bodies. Recovered the 304-byte resource release with all 228 non-call bytes and verified Free, FreeMem and the nested visibility provider. Matched allocator/deallocator sizes establish six table cells, two twenty-two-cell grid rows and an opaque 256-byte buffer; corrected oversized view bounds and retained all prior body checks. Whole builds and targeted checks pass; independent shape F1 is 1.00 with zero raw occurrences. Runtime behavior and final layout are not claimed.
+
+## 2026-11-13 - record bitmap, static labels and origin copy
+
+Recovered the 293-byte record-selected bitmap body with all 261 non-binding bytes and independent checks of its existing bank and index owners. Recovered the 417-byte static label renderer with all 359 non-binding bytes, allocator/assignment-proven string extents, measured drawing callees and an interior title pointer view. Replaced empty SDK wrappers in the 233-byte overview origin copy and corrected its var slot contracts, preserving all 213 non-call bytes and proving its GDI import. Full builds and targeted regressions pass. No raw linked equality or runtime behavior claim is made.
+
+## 2026-11-13 - build-menu display and state files
+
+Recovered the 234-byte mode reset and 368-byte display sequence with all 198 and 306 non-binding bytes preserved, canonical global owners, measured VCL setters, signed minimum and drawing callees. Recovered the paired 336-byte state writer/reader, each preserving all 284 non-call bytes and binding all thirteen calls to the separately checked stock I/O provider. Native block sizes, order and unchecked I/O policy remain unchanged. Whole builds and targeted regressions pass; raw linked equality, interactive UI/audio and runtime file round trips remain unverified.
+
+## 2026-11-13 - range arguments, layout refresh and hit gate
+
+Corrected the horizontal range setter's first/third argument swap and preserved all 37 non-call bytes. Recovered the 674-byte overview layout refresh with all 598 non-call bytes and nineteen checked destinations, updating all four callers. The full 135-test suite retains the same eight baseline failures and one skip. Replaced the hit gate's empty predicate wrapper and used the compiler-proven var receiver, preserving all 160 non-call bytes and all 53 bytes of its predicate; updated thirteen calls. Recorded the dynamic-label export blocker only after reading the currency formatter's complete body and establishing its actual string-return contract. Whole builds and targeted regressions pass; no raw linked equality or runtime interaction claim is made.
+
+## 2026-11-13 - menu release, heading press and vertical scrollbar
+
+Recovered the 411-byte bound menu release with all 347 non-call bytes and exact helper bindings. Recorded the map-press callback's initialized geometry dependency after resolving its own callees and cursor import. Recovered the 472-byte heading press with all 392 non-binding bytes, the central-branch double-click flag, canonical bitmap/form owners, ClientHeight provider and both GDI/cursor imports verified. Recovered the 502-byte vertical scrollbar press with all 386 non-binding bytes and all twenty-eight call identities, additionally checking three existing drawing/delta dependencies. Whole builds and targeted regressions pass. No raw linked equality or runtime UI behavior claim is made.
+
+## 2026-11-13 - build buffers, press routing and nested sprite clipping
+
+Recovered the 467-byte build-menu initializer with all 399 non-binding bytes and checked allocators, setters and the Show chain. Complete loader evidence corrected the label buffer to ten 256-byte strings while retaining every measured caller offset. Recovered the 601-byte press callback with all 455 non-binding bytes, its independent title-drag branch, existing point/form owners and actual private close helper checked. Recovered the nested 691-byte sprite clipper with all 611 non-binding bytes in its captured stack context, verified heap record counts, the observed HDC prefix, clamp provider and six blit imports. Whole builds and targeted regressions pass. The preview parent is still empty; raw linked equality and runtime interaction/rendering remain unverified.
+
+## 2026-11-13: preview parent, bitmap creation and overview restore
+
+Recovered BAUFEN 0e4d with its real nested 0b9a call: 568/604 parent
+bytes and 611/691 child bytes agree outside documented bindings; the
+near-call displacement is unmasked. Recovered bound FormCreate 2d12:
+476/656 bytes agree outside independently inspected call, VMT, path and
+filename operands. Stock bitmap loading retains a measured file-sharing
+mode difference (0 instead of native 40h). Native path capacity is 144,
+with existing prefix/padding ownership checked by compiler probes.
+Recovered UEBERMAP 50de: all 574/682 loaded-body bytes outside its 27
+call operands agree, including the final NE zero-filled return byte.
+Builds and dedicated regressions pass; these remain candidates without
+raw linked equality or runtime execution claims. Full suite after the
+preview pair retained the eight baseline failures and one skip.
+
+## 2026-11-13: file loaders and remaining lane audit
+
+Recovered UEBERMAP 41ad (543/715 non-binding bytes) and BAUFEN 080f
+(715/907 non-binding bytes), preserving text records, shortstrings,
+EOF termination, signed loop slots and real SDK conversions/reads.
+Dedicated native regressions and full builds pass; independent shape
+comparisons report F1 1.00 with zero raw occurrences. Recorded concrete
+initialized-owner dependencies for BAUFEN 23f8/26b9/04e7 and OBJEKT
+109f after reading the native operands and actual callees. BAUFEN near
+39c2 additionally needs DARSTELL 075e exposed as the evidenced Byte
+function rather than its current procedure. No other lane or shared
+loader was changed. The remaining empty rows now have specific findings,
+including the already measured intentional no-ops and duplicate private
+close binding. No new EXACT/RELOC verdict or runtime claim was stored.
+
+Final check after the file loaders: 140 tests in 32.156s, eight identical
+baseline failure identities, one skip; Ruff and documentation checks pass.
+The recorded failure receipt is `.scratch/check-after-files.log`.
+
+## 2026-11-13: expanded logical data and first unblocked rows
+
+Integrated authorized G04 loader/call-chain commits as da2ca28/ef94959.
+Findings conflicts retain both append histories; the code conflict uses
+G04. Logical segment and internal-call tests pass; generated DataVal has
+19074 logical initialized bytes. Read G03 ANIM/generator references before
+reusing non-owning views over the existing DataVal chunks. Recovered
+BAUFEN 3904 (62/74 non-binding bytes), 394e (68/76) and OBJEKT 0357
+(80/92), each with full build and complete-body/operand regression. No
+second initialized storage owner, raw equality verdict or runtime claim.
+
+## 2026-11-13: music start and direction collisions
+
+Recovered BAUFEN 3850 using the existing logical song/path/state owners
+(77/117 bytes outside documented bindings). Recovered OBJEKT near 02c3
+(124/148) and 0217 (144/172), retaining signed bounds, byte results,
+query order and invalid-direction deletion. Full builds and dedicated
+complete-body/operand regressions pass. These reuse DataVal initialized
+storage and remain candidates without raw linked or runtime claims.
+
+## 2026-11-13: map dragging, list population and music cycling
+
+Recovered bound overview MapBildMouseMove (206/250 non-binding bytes),
+retargeting its actual 1349/1485 providers to logical DataVal geometry
+(236/316 and 103/127), and retired the duplicate free callback/zero
+geometry allocation. Recovered BAUFEN 1a43 list population (267/283),
+checking all twelve CS entries and the real row renderer. Native 7f00
+allocation establishes 127 names. Recovered 367e music cycling (252/352)
+on the shared song/state/path views. Builds and native regressions pass;
+independent shapes agree fully, without raw linked or runtime claims.
+
+## 2026-11-13: map press, randomized search and dynamic details
+
+Recovered bound overview MapBildMouseDown (380/444 non-binding bytes)
+with exact shift sets, anchors and USER17 cursor call. Recovered OBJEKT
+04f9 (518/588) with all six near operands unmasked and its adjacent
+98-byte helper pair raw-equal in the isolated build. Removed unused
+G3C74 storage in favor of logical DataVal permutations. Recovered BAUFEN
+16c8 as a 597-byte behavioral candidate versus native591: the known
+foreign string ABI uses G03-style local procedure-variable adaptation.
+Its explicit normalized comparison agrees outside bindings; this is not
+raw equality. Builds and dedicated regressions pass. Full check after
+the map/search work retained the eight baseline failures and one skip.
+
+## 2026-11-13: choice insertion, mouse release and removal
+
+Recovered BAUFEN23f8 (695/705 non-binding bytes), bound published04e7
+(630/784) and26b9 (826/830). Verified every excluded global against
+canonical MAP/DataVal storage and all36 release callees. The removal
+receiver retains its untyped ABI for24 existing foreign callers; a local
+absolute view preserves native frame8. Complete comparisons, full builds
+and dedicated regressions pass. No raw linked or runtime claims.
+
+## 2026-11-13: near picker and object routing dependencies
+
+Recovered39c2 with the known foreign Byte-return view:979 candidate bytes
+versus971 native, with the full normalized comparison documented. Fixed
+the actual private M2C71 managed binding and removed its empty duplicate.
+Restored near19:0002 and its +2 coordinate field (199/237 non-binding
+bytes), then retargeted19:00ef to logical DataVal (189/209) without new
+storage. Builds and native regressions pass. Full check after the picker
+retained eight baseline failure identities and one skip across151 tests.
+
+## 2026-11-13: object state dispatcher
+
+Recovered OBJEKT 19:109f (10557 bytes with the loader zero) through the
+logical DataVal views G03 uses, without new initialized storage. The
+probe agrees outside operands except the frame byte (enter 8 against 6,
+DCC's four-byte far with temp). Verified all 99 callees by position,
+both CS tables and all 590 DS operand owners and offsets in
+`tools/test_objekt_dispatch.py`. OBJEKT is not linked into HOLIDAY.EXE,
+so no raw linked or runtime claim.
+
+## 2026-11-13: lane placeholder duplicates removed
+
+Removed seventeen unused empty Proc3_/Proc23_ stubs: sixteen duplicate
+VAs already bound to recovered BAUFEN/UEBERMAP event methods in
+rebrew-functions.toml, and 23:2dd3 lies inside 23:29a2 with no inventory
+row. Verified by `cmp` of HOLIDAY.EXE before and after (identical) and a
+test_project assertion that the names stay absent.
+
+## 2026-11-13: integrate work/hd-g02
+
+Conflicts: `tools/gen_tree.py` took G02's BAUFEN/UEBERMAP signatures and bodies and kept every other lane's entries; the free-body filter keeps both the merged nested-helper exclusion and G02's 23:4C59/3:0B9A exclusions. Merged callers of G02's typed entries now pass the typed receivers: `BAUFEN.TBuildHit3(MAP.P6516^)` to 3:2A17/2B01/2FA2/3203, `MAP.P6516^` to 3:29F7, `TBaumenue(MAP.P6516).M2C71` for 3:2C71, `F` plus the typed receiver to 3:3350/34A0 and 23:50DE, `F` to 3:3DD6/3E46, and `UEBERMAP.TOver23(MAP.G723A^)` to 23:4B29; the far-word views those calls replaced were removed. `TBaumenue.M2C71` stays public because G01's DATEN calls it. G02's probe tests were adapted to the other lanes' sources: the form cut stops at the first visibility section (create, hit), DATAVAL extraction joins `NAME_Lxxxx` pieces and their alias (hit, ranges, objekt_dispatch), the DARSTELL stub accepts G10's `function Proc10_075E(...): Byte` (picker), and the GFX formatter stub is address-only after asserting G05's `function Proc6_11A0(Value: LongInt): string` (details). Open: 3:39C2's Byte-return view and GELD 14's `LabelTail` view over `MAP.G7372` are shortcuts whose dependencies (G10 DARSTELL, G03 DATWIN.P737A) are now integrated. Evidence: `uv run --frozen python tools/gen_tree.py --check` clean, `./build.sh`, `uv run --frozen python -m unittest discover -s tools -p 'test_*.py'` with only the seven known native failures plus status freshness; `rg -o 'ADDRESS: MAIN 0x0022[0-9a-fA-F]+' src/main | sort | uniq -d` empty.

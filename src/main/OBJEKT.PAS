@@ -12,28 +12,17 @@ uses Classes;
 
 function InMap19(Y, X: Word): Boolean;
 function Wrap19(N: Word): Word;
-function Proc19_0002(A0: Word): Word;
-procedure Proc19_00EF(A0, A1: Word);
+function Proc19_00EF(A0, A1: Word): LongInt;
 function Proc19_01C0(A1, A2, A3: Word): Boolean;
-procedure Proc19_03B3(A0, A1, A2: Word);
+procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);
 procedure Proc19_0745(A0: Word);
 procedure Proc19_0A14(A0: Word);
 procedure Proc19_0CE3(A0: Word);
 procedure Proc19_0E6D(A0: Word);
 procedure Proc19_109F(A0: Word);
 var
-  Pad3C6C: array[0..7] of Byte;
-  G3C74: array[0..95] of Byte;
-  G3CD4: array[0..15] of Byte;
-  W3CE4: Word;
-  W3CE6: Word;
-  W3CE8: Word;
-  W3CEA: Word;
-  W3CEC: Word;
-  W3CEE: Word;
-  W3CF0: Word;
-  W3CF2: Word;
-  G3CF4: array[0..12, 0..3] of Integer;{ row 12 covers 0x3d54..0x3d5a; 0:0x3d54 is the grid reader in code space }
+  G3CF4: array[0..12, 0..3] of Integer;
+
 
 implementation
 
@@ -42,6 +31,177 @@ uses THINTERG, TDUMMYFO, ANIM, SOUND, MAP, DataVal;
 function InMap19(Y, X: Word): Boolean;
 begin
   InMap19 := (Y > 0) and (Y < 250) and (X > 0) and (X < 250);
+end;
+
+function Wrap19(N: Word): Word;
+var
+  R: Word;
+begin
+  if N > 7 then
+    R := N - 8
+  else if N < 0 then
+    R := N + 8
+  else
+    R := N;
+  Wrap19 := R;
+end;
+
+{$F-}
+{ ADDRESS: MAIN 0x00130002 }
+function Proc19_0002(A0: Word): Word;
+begin
+  with PSlotArrF17(Slots)^[A0] do
+    if (Proc0_3DC9(W0 + 1, W1) >= $58) and (Proc0_3DC9(W0 + 1, W1) <= $6B) then
+      Proc19_0002 := 2
+    else if (Proc0_3DC9(W0 - 1, W1) >= $58) and (Proc0_3DC9(W0 - 1, W1) <= $6B) then
+      Proc19_0002 := 2
+    else if (Proc0_3DC9(W0, W1 - 1) >= $58) and (Proc0_3DC9(W0, W1 - 1) <= $6B) then
+      Proc19_0002 := 0
+    else if (Proc0_3DC9(W0, W1 + 1) >= $58) and (Proc0_3DC9(W0, W1 + 1) <= $6B) then
+      Proc19_0002 := 0
+    else
+      Proc17_2DF2(A0);
+end;
+{$F+}
+
+{ ADDRESS: MAIN 0x001300ef }
+function Proc19_00EF(A0, A1: Word): LongInt;
+type
+  TCoordinateView19 = packed record
+    Prefix: array[0..$E3] of Byte;
+    Points: array[0..3, 0..1] of Word;
+  end;
+  TCoordArray19 = array[0..3] of LongInt;
+  PCoordArray19 = ^TCoordArray19;
+var
+  I: Integer;
+  D: array[0..3] of Integer;
+  Min, Best: Integer;
+  Coordinates: TCoordinateView19 absolute DataVal.Data3C00;
+begin
+  Min := 5000;
+  D[0] := Abs(Integer(A1) - Integer(Coordinates.Points[0, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[0, 1]));
+  D[1] := Abs(Integer(A1) - Integer(Coordinates.Points[1, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[1, 1]));
+  D[2] := Abs(Integer(A1) - Integer(Coordinates.Points[2, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[2, 1]));
+  D[3] := Abs(Integer(A1) - Integer(Coordinates.Points[3, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[3, 1]));
+  for I := 0 to 3 do
+    if D[I] < Min then
+    begin
+      Min := D[I];
+      Best := I;
+    end;
+  Proc19_00EF := PCoordArray19(@Coordinates.Points)^[Best];
+end;
+
+{ ADDRESS: MAIN 0x001301c0 }
+function Proc19_01C0(A1, A2, A3: Word): Boolean;
+begin
+  if (Proc0_3E0D(A2, A1) = 2) and (Proc0_3E8D(A2, A1) = $10) and
+     (Proc0_3D54(0, A1, A2) = $FF) and (Proc0_3DC9(A2, A1) = $FF) then
+    Proc19_01C0 := True
+  else
+    Proc19_01C0 := False;
+end;
+
+{$F-}
+{ ADDRESS: MAIN 0x00130217 }
+function Proc19_0217(A0: Integer; A1: Word): Byte;
+type
+  TDirectionView19 = packed record
+    Prefix: array[0..$5F] of Byte;
+    Steps: array[0..7, 0..1] of Integer;
+  end;
+var
+  X, Y: Integer;
+  Directions: TDirectionView19 absolute DataVal.Data3600;
+begin
+  if (A0 >= 0) and (A0 <= 7) then
+  begin
+    Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];
+    X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
+    if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = $10) and
+       (Proc0_3DC9(Y, X) = $FF) and (Proc0_3D54(0, X, Y) = $FF) then
+      Proc19_0217 := 0
+    else
+      Proc19_0217 := 1;
+  end
+  else
+  begin
+    Proc17_2DF2(A1);
+    Proc19_0217 := 0;
+  end;
+end;
+{$F+}
+
+{$F-}
+{ ADDRESS: MAIN 0x001302c3 }
+function Proc19_02C3(A0: Integer; A1: Word): Byte;
+type
+  TDirectionView19 = packed record
+    Prefix: array[0..$5F] of Byte;
+    Steps: array[0..7, 0..1] of Integer;
+  end;
+var
+  X, Y: Integer;
+  Directions: TDirectionView19 absolute DataVal.Data3600;
+begin
+  if (A0 >= 0) and (A0 <= 7) then
+  begin
+    Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];
+    X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
+    if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = $10) and
+       (Proc0_3DC9(Y, X) = $FF) then
+      Proc19_02C3 := 0
+    else
+      Proc19_02C3 := 1;
+  end
+  else
+  begin
+    Proc17_2DF2(A1);
+    Proc19_02C3 := 0;
+  end;
+end;
+{$F+}
+
+{$F-}
+{ ADDRESS: MAIN 0x00130357 }
+function Proc19_0357(A0, A1: Word): Byte;
+type
+  TDirectionView19 = packed record
+    Prefix: array[0..$5F] of Byte;
+    Steps: array[0..7, 0..1] of Integer;
+  end;
+var
+  X, Y: Integer;
+  Directions: TDirectionView19 absolute DataVal.Data3600;
+begin
+  Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];
+  X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
+  if Proc19_01C0(X, Y, A1) then
+    Proc19_0357 := 1
+  else
+    Proc19_0357 := 0;
+end;
+{$F+}
+
+{ ADDRESS: MAIN 0x001303b3 }
+procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);
+var
+  I, C2, C0: Integer;
+begin
+  for I := 0 to A2 do
+  begin
+    C0 := Integer(PSlotArrF17(Slots)^[A1].W0) + Random(Word(A0)) - (A0 - 1) div 2;
+    C2 := Integer(PSlotArrF17(Slots)^[A1].W1) + Random(Word(A0)) - (A0 - 1) div 2;
+    if Proc19_01C0(C2, C0, A1) then
+    begin
+      I := A2;
+      PSlotArrF17(Slots)^[A1].W1E := C0;
+      PSlotArrF17(Slots)^[A1].W20 := C2;
+    end
+    else if I = A2 then
+      Proc17_2DF2(A1);
+  end;
 end;
 
 {$F-}
@@ -70,80 +230,88 @@ begin
 end;
 {$F+}
 
-function Wrap19(N: Word): Word;
-var
-  R: Word;
-begin
-  if N > 7 then
-    R := N - 8
-  else if N < 0 then
-    R := N + 8
-  else
-    R := N;
-  Wrap19 := R;
-end;
-
-{ ADDRESS: MAIN 0x00130002 }
-function Proc19_0002(A0: Word): Word;
-begin
-  with PSlotArrF17(Slots)^[A0] do
-    if (Proc0_3DC9(W0 + 1, W2) >= $58) and (Proc0_3DC9(W0 + 1, W2) <= $6B) then
-      Proc19_0002 := 2
-    else if (Proc0_3DC9(W0 - 1, W2) >= $58) and (Proc0_3DC9(W0 - 1, W2) <= $6B) then
-      Proc19_0002 := 2
-    else if (Proc0_3DC9(W0, W2 - 1) >= $58) and (Proc0_3DC9(W0, W2 - 1) <= $6B) then
-      Proc19_0002 := 0
-    else if (Proc0_3DC9(W0, W2 + 1) >= $58) and (Proc0_3DC9(W0, W2 + 1) <= $6B) then
-      Proc19_0002 := 0
-    else
-      Proc17_2DF2(A0);
-end;
-
-{ ADDRESS: MAIN 0x001300ef }
-procedure Proc19_00EF;
-begin
-end;
-
-{ ADDRESS: MAIN 0x001301c0 }
-function Proc19_01C0(A1, A2, A3: Word): Boolean;
-begin
-  if (Proc0_3E0D(A2, A1) = 2) and (Proc0_3E8D(A2, A1) = $10) and
-     (Proc0_3D54(0, A1, A2) = $FF) and (Proc0_3DC9(A2, A1) = $FF) then
-    Proc19_01C0 := True
-  else
-    Proc19_01C0 := False;
-end;
-
-{$F-}
-{ ADDRESS: MAIN 0x00130217 }
-procedure Proc19_0217;
-begin
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x001302c3 }
-procedure Proc19_02C3;
-begin
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00130357 }
-function Proc19_0357(A0, A1: Word): Byte;
-begin
-end;
-{$F+}
-
-{ ADDRESS: MAIN 0x001303b3 }
-procedure Proc19_03B3;
-begin
-end;
-
 {$F-}
 { ADDRESS: MAIN 0x001304f9 }
-procedure Proc19_04F9;
+procedure Proc19_04F9(A0: Word);
+type
+  TCoords19 = packed record
+    case Byte of
+      0: (A, B: Word);
+      1: (Value: LongInt);
+  end;
+  PLong19 = ^LongInt;
+  TDirectionView19 = packed record
+    Prefix: array[0..$5F] of Byte;
+    Steps: array[0..7, 0..1] of Integer;
+  end;
+  TPermutationView19 = packed record
+    Prefix: array[0..$73] of Byte;
+    Rows: array[0..7, 0..5] of Integer;
+  end;
+var
+  I, J: Word;
+  Coords: TCoords19;
+  Direction: Integer;
+  Clear, Found: Boolean;
+  RandomRow: Word;
+  Directions: TDirectionView19 absolute DataVal.Data3600;
+  Permutations: TPermutationView19 absolute DataVal.Data3C00;
 begin
+  Found := False;
+  RandomRow := Random(8);
+  for J := 0 to 5 do
+  begin
+    Clear := True;
+    Direction := Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+    for I := 0 to 9 do
+    begin
+      Coords.A := PSlotArrF17(Slots)^[A0].W0 + Word(Word(Directions.Steps[Direction, 0]) * I);
+      Coords.B := PSlotArrF17(Slots)^[A0].W1 + Word(Word(Directions.Steps[Direction, 1]) * I);
+      if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or
+         Proc19_04CA(A0, Coords.A, Coords.B) then
+      begin
+        Clear := False;
+        Break;
+      end;
+    end;
+    if Clear then
+    begin
+      PSlotArrF17(Slots)^[A0].W26 := 9;
+      PSlotArrF17(Slots)^[A0].W4 :=
+        Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+      Found := True;
+      Break;
+    end;
+  end;
+  RandomRow := Random(8);
+  if not Found then
+  begin
+    for J := 0 to 5 do
+    begin
+      Coords.Value := PLong19(@PSlotArrF17(Slots)^[A0].W0)^;
+      Clear := True;
+      Direction := Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+      for I := 0 to 4 do
+      begin
+        if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or
+           Proc19_04CA(A0, Coords.A, Coords.B) then
+        begin
+          Clear := False;
+          Break;
+        end;
+      end;
+      if Clear then
+      begin
+        PSlotArrF17(Slots)^[A0].W26 := 4;
+        PSlotArrF17(Slots)^[A0].W4 :=
+          Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+        Found := True;
+        Break;
+      end;
+    end;
+    if not Found then Proc17_2DF2(A0);
+  end;
+  if Random(50) = 1 then Proc17_2DF2(A0);
 end;
 {$F+}
 
@@ -464,8 +632,929 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0013109f }
-procedure Proc19_109F;
+procedure Proc19_109F(A0: Word);
+type
+  TPair19 = packed record X, Y: Integer; end;
+  TDispatchSlot19 = packed record
+    W0, W1, W2, W3, W4, W5: Integer;
+    Pad: array[0..7] of Byte;
+    B14, B15, B16, B17: Byte;
+    W18: Integer;
+    L1A: LongInt;
+    case Byte of
+      0: (W1E, W20, W22, W24, W26: Integer);
+      1: (Target, Finish: TPair19; Tail: Integer);
+  end;
+  TSlots19 = array[0..1600] of TDispatchSlot19;
+  PSlots19 = ^TSlots19;
+  TMotion19 = array[0..7, 0..15, 0..2] of Integer;
+  PMotion19 = ^TMotion19;
+  TWideMotion19 = array[0..7, 0..30, 0..2] of Integer;
+  PWideMotion19 = ^TWideMotion19;
+  TLookup19 = packed record
+    Prefix: array[0..$1B1] of Byte;
+    Values: array[0..61] of Word;
+  end;
+  TDirections19 = packed record
+    Prefix: array[0..$5F] of Byte;
+    Steps: array[0..7, 0..1] of Integer;
+  end;
+  TRotations19 = packed record
+    Prefix: array[0..$D3] of Byte;
+    Steps: array[0..3, 0..1] of Integer;
+  end;
+  TRoutes19 = packed record
+    Prefix: array[0..$191] of Byte;
+    Values: array[0..15] of Byte;
+  end;
+  TTimings19 = packed record
+    Prefix: array[0..$63] of Byte;
+    Values: array[0..7] of Integer;
+  end;
+  TCounts19 = packed record
+    Prefix: array[0..$1F] of Byte;
+    Values: array[0..15, 0..1] of Integer;
+  end;
+  TSprites19 = packed record
+    Prefix: array[0..$1BF] of Byte;
+    Values: array[0..3, 53..58] of Integer;
+  end;
+var
+  X, Y: Integer;
+  Routing: Integer absolute MAP.W6FCA;
+  Lookup: TLookup19 absolute DataVal.Data3A00;
+  Directions: TDirections19 absolute DataVal.Data3600;
+  Rotations: TRotations19 absolute DataVal.Data3C00;
+  Routes: TRoutes19 absolute DataVal.Data3600;
+  Timings: TTimings19 absolute DataVal.Data3C00;
+  Counts: TCounts19 absolute DataVal.Data3600;
+  Sprites: TSprites19 absolute DataVal.Data3200;
 begin
+  if DataVal.Data0000_004E[7] <> 0 then
+    case PSlots19(Slots)^[A0].B17 of
+    4:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := Lookup.Values[(PSlots19(Slots)^[A0].W18 + PSlots19(Slots)^[A0].W0
+        + PSlots19(Slots)^[A0].W1) mod 10] + 24;
+
+      end;
+    end;
+    2:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      begin
+        Proc17_2DF2(A0);
+        Dec(G6FEE);
+        MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+      end
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := Lookup.Values[PSlots19(Slots)^[A0].W18 mod 28 + 22] + 24;
+        if PSlots19(Slots)^[A0].W18 mod 28 = 0 then
+        begin
+          Y := PSlots19(Slots)^[A0].W0 + Rotations.Steps[DataVal.Pred7c, 0];
+          X := PSlots19(Slots)^[A0].W1 + Rotations.Steps[DataVal.Pred7c, 1];
+          if (Y > 0) and (Y < 250) and (X > 0) and (X < 250) then
+          begin
+            if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = 16) and
+               (Proc0_3D54(0, X, Y) = 255) then
+            begin
+              with PSlotArrF17(Slots)^[A0] do
+              if Proc17_000C(W1, W0) <> 0 then
+                SOUND.Proc20_30B6(1);
+              MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+              PSlots19(Slots)^[A0].W1 := X;
+              PSlots19(Slots)^[A0].W0 := Y;
+              MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 2;
+            end
+            else
+            begin
+              Dec(G6FEE);
+              Proc17_2DF2(A0);
+              MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+            end;
+          end
+          else
+          begin
+            Dec(G6FEE);
+            Proc17_2DF2(A0);
+            MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+          end;
+        end;
+      end;
+    end;
+    26:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 227;
+        if PSlots19(Slots)^[A0].W18 = 7 then
+        begin
+          PSlots19(Slots)^[A0].W2 := -11;
+          PSlots19(Slots)^[A0].W3 := -13;
+        end;
+      end;
+    end;
+    27:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 239;
+
+      end;
+    end;
+    3:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      begin
+        Proc17_2DF2(A0);
+        Dec(G6FF0);
+        MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+      end
+      else
+        PSlots19(Slots)^[A0].W5 := Lookup.Values[(PSlots19(Slots)^[A0].W18 + PSlots19(Slots)^[A0].W0
+        + PSlots19(Slots)^[A0].W1) mod 12 + 10] + 24;
+    end;
+    28:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 259;
+
+      end;
+    end;
+    29:
+    begin
+      with PSlotArrF17(Slots)^[A0] do
+        if (Proc17_000C(W1, W0) <> 0) and (PSlots19(Slots)^[A0].W18 = 0) then
+        SOUND.Proc20_30B6(7);
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 267;
+
+      end;
+    end;
+    30:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 275;
+
+      end;
+    end;
+    31:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 283;
+
+      end;
+    end;
+    38:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 339;
+
+      end;
+    end;
+    39:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 359;
+
+      end;
+    end;
+    40:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 8 + 364;
+
+      end;
+    end;
+    41:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 372;
+
+      end;
+    end;
+    32, 33:
+    begin
+      Inc(PSlots19(Slots)^[A0].L1A);
+      if PSlots19(Slots)^[A0].L1A > 15 then
+      begin
+        PSlots19(Slots)^[A0].L1A := 0;
+      MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+      PSlots19(Slots)^[A0].W0 := PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0];
+      PSlots19(Slots)^[A0].W1 := PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1];
+      MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := PSlots19(Slots)^[A0].B17;
+      end;
+      if (PMotion19(G6FC6)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 0] = 31) and
+         (PMotion19(G6FC6)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 1] = 15) then
+      begin
+      Routing := 0;
+      if PSlots19(Slots)^[A0].W0 > PSlots19(Slots)^[A0].W1E then Routing := Routing + 1;
+      if PSlots19(Slots)^[A0].W0 < PSlots19(Slots)^[A0].W1E then Routing := Routing + 2;
+      if PSlots19(Slots)^[A0].W1 > PSlots19(Slots)^[A0].W20 then Routing := Routing + 4;
+      if PSlots19(Slots)^[A0].W1 < PSlots19(Slots)^[A0].W20 then Routing := Routing + 8;
+      if Routes.Values[Routing] = 255 then
+        Proc19_03B3(5, A0, 20)
+      else
+      begin
+      PSlots19(Slots)^[A0].W4 := Routes.Values[Routing];
+      PSlots19(Slots)^[A0].L1A := Timings.Values[PSlots19(Slots)^[A0].W4];
+      end;
+        if Proc19_0357(PSlots19(Slots)^[A0].W4, A0) = 0 then
+        begin
+          Proc19_03B3(5, A0, 20);
+      Routing := 0;
+      if PSlots19(Slots)^[A0].W0 > PSlots19(Slots)^[A0].W1E then Routing := Routing + 1;
+      if PSlots19(Slots)^[A0].W0 < PSlots19(Slots)^[A0].W1E then Routing := Routing + 2;
+      if PSlots19(Slots)^[A0].W1 > PSlots19(Slots)^[A0].W20 then Routing := Routing + 4;
+      if PSlots19(Slots)^[A0].W1 < PSlots19(Slots)^[A0].W20 then Routing := Routing + 8;
+      if Routes.Values[Routing] = 255 then
+        Proc19_03B3(5, A0, 20)
+      else
+      begin
+      PSlots19(Slots)^[A0].W4 := Routes.Values[Routing];
+      PSlots19(Slots)^[A0].L1A := Timings.Values[PSlots19(Slots)^[A0].W4];
+      end;
+          if Proc19_0357(PSlots19(Slots)^[A0].W4, A0) = 0 then
+            Proc17_2DF2(A0);
+        end;
+      end;
+      Proc17_6EE7(A0);
+    end;
+    34, 35, 36:
+    begin
+      if PSlots19(Slots)^[A0].W18 = 0 then
+      begin
+        Inc(PSlots19(Slots)^[A0].L1A);
+        if PSlots19(Slots)^[A0].L1A > 15 then
+        begin
+          PSlots19(Slots)^[A0].L1A := 0;
+      MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+      PSlots19(Slots)^[A0].W0 := PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0];
+      PSlots19(Slots)^[A0].W1 := PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1];
+      MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := PSlots19(Slots)^[A0].B17;
+        end;
+        if (PMotion19(G6FC6)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 0] = 31) and
+         (PMotion19(G6FC6)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 1] = 15) then
+        begin
+          if PSlots19(Slots)^[A0].W26 = 0 then
+          begin
+      Routing := 0;
+      if PSlots19(Slots)^[A0].W0 > PSlots19(Slots)^[A0].W1E then Routing := Routing + 1;
+      if PSlots19(Slots)^[A0].W0 < PSlots19(Slots)^[A0].W1E then Routing := Routing + 2;
+      if PSlots19(Slots)^[A0].W1 > PSlots19(Slots)^[A0].W20 then Routing := Routing + 4;
+      if PSlots19(Slots)^[A0].W1 < PSlots19(Slots)^[A0].W20 then Routing := Routing + 8;
+            if Routes.Values[Routing] = 255 then
+            begin
+              if (PSlots19(Slots)^[A0].W0 = PSlots19(Slots)^[A0].W1E)
+        and (PSlots19(Slots)^[A0].W1 = PSlots19(Slots)^[A0].W20) then
+              begin
+                PSlots19(Slots)^[A0].Target := PSlots19(Slots)^[A0].Finish;
+                PSlots19(Slots)^[A0].W18 := 100;
+                PSlots19(Slots)^[A0].W4 := Proc19_0002(A0);
+                with PSlotArrF17(Slots)^[A0] do
+              if Proc17_000C(W1, W0) <> 0 then
+                  SOUND.Proc20_30B6(35);
+              end;
+              if (PSlots19(Slots)^[A0].W0 = PSlots19(Slots)^[A0].W22)
+        and (PSlots19(Slots)^[A0].W1 = PSlots19(Slots)^[A0].W24) then
+                Proc17_2DF2(A0);
+            end
+            else
+            begin
+      PSlots19(Slots)^[A0].W4 := Routes.Values[Routing];
+      PSlots19(Slots)^[A0].L1A := Timings.Values[PSlots19(Slots)^[A0].W4];
+            end;
+            if Proc19_0217(PSlots19(Slots)^[A0].W4, A0) = 1 then
+              Proc19_04F9(A0);
+          end
+          else
+          begin
+            if Proc19_02C3(PSlots19(Slots)^[A0].W4, A0) = 1 then
+              Proc17_2DF2(A0)
+            else
+            begin
+              if (PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0] > 0) and
+                 (PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0] < 250) and
+                 (PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1] > 0) and
+                 (PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1] < 250) then
+              begin
+                MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+                MapTile1^[PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0],
+                  PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1]] := PSlots19(Slots)^[A0].B17;
+                Dec(PSlots19(Slots)^[A0].W26);
+              end
+              else
+                Proc17_2DF2(A0);
+            end;
+          end;
+        end;
+      end
+      else
+      begin
+        Dec(PSlots19(Slots)^[A0].W18);
+        if PSlots19(Slots)^[A0].B17 in [34..36] then Proc17_6CBA(A0);
+      end;
+      if PSlots19(Slots)^[A0].B17 in [34..36] then Proc17_6CBA(A0);
+    end;
+    46:
+    begin
+      case PSlots19(Slots)^[A0].W1E of
+      3: begin
+        Dec(PSlots19(Slots)^[A0].W18);
+        if PSlots19(Slots)^[A0].W18 = 0 then PSlots19(Slots)^[A0].W1E := 0;
+      end;
+      4: begin
+        Dec(PSlots19(Slots)^[A0].W18);
+        if PSlots19(Slots)^[A0].W18 = 0 then
+        begin
+          Proc17_2DF2(A0);
+          MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+        end;
+      end;
+      0: begin
+        with PSlotArrF17(Slots)^[A0] do
+              if Proc17_000C(W1, W0) <> 0 then SOUND.Proc20_30B6(29);
+        if PSlots19(Slots)^[A0].W26 < 220 then
+          PSlots19(Slots)^[A0].W26 := PSlots19(Slots)^[A0].W26 + 3
+        else
+        begin
+          PSlots19(Slots)^[A0].W1E := 2;
+          PSlots19(Slots)^[A0].W20 := 8;
+          PSlots19(Slots)^[A0].W24 := 0;
+          PSlots19(Slots)^[A0].W18 := Random(5) + 3;
+          PSlots19(Slots)^[A0].W22 := PSlots19(Slots)^[A0].W18;
+        end;
+      end;
+      1: begin
+        if PSlots19(Slots)^[A0].W26 > 0 then
+        begin
+          PSlots19(Slots)^[A0].W26 := PSlots19(Slots)^[A0].W26 - 3;
+          if PSlots19(Slots)^[A0].W26 <= 0 then
+          begin
+            PSlots19(Slots)^[A0].W26 := 0;
+            PSlots19(Slots)^[A0].W1E := 4;
+            PSlots19(Slots)^[A0].W18 := 20;
+          end;
+        end;
+      end;
+      2: begin
+        Inc(PSlots19(Slots)^[A0].L1A);
+        if PSlots19(Slots)^[A0].L1A > Counts.Values[PSlots19(Slots)^[A0].W4, 0] then
+        begin
+          PSlots19(Slots)^[A0].L1A := 0;
+          PSlots19(Slots)^[A0].W0 := PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0];
+          PSlots19(Slots)^[A0].W1 := PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1];
+          PSlots19(Slots)^[A0 + 100].W0 := PSlots19(Slots)^[A0].W0;
+          PSlots19(Slots)^[A0 + 100].W1 := PSlots19(Slots)^[A0].W1;
+        end;
+        if (PWideMotion19(G6FE2)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 0] = 31) and
+           (PWideMotion19(G6FE2)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 1] = 15) then
+        begin
+          Inc(PSlots19(Slots)^[A0].W24);
+          if PSlots19(Slots)^[A0].W24 = PSlots19(Slots)^[A0].W22 then
+          begin
+            PSlots19(Slots)^[A0].W24 := 0;
+            PSlots19(Slots)^[A0].W4 := Proc19_0497(PSlots19(Slots)^[A0].W4 + 1);
+            Dec(PSlots19(Slots)^[A0].W20);
+            if PSlots19(Slots)^[A0].W20 = 0 then PSlots19(Slots)^[A0].W1E := 1;
+          end;
+          PSlots19(Slots)^[A0].L1A := Counts.Values[PSlots19(Slots)^[A0].W4, 1];
+        end;
+      end;
+      end;
+      Proc17_75DE(A0);
+    end;
+    48:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 432;
+
+      end;
+    end;
+    49:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 438;
+
+      end;
+    end;
+    50:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 447;
+
+      end;
+    end;
+    51:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 454;
+
+      end;
+    end;
+    52:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 461;
+        if PSlots19(Slots)^[A0].W18 = 6 then
+        begin
+          PSlots19(Slots)^[A0].W2 := 8;
+          PSlots19(Slots)^[A0].W3 := 3;
+        end;
+      end;
+    end;
+    53:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      begin
+        Dec(PSlots19(Slots)^[A0].W20);
+        Proc19_0745(A0);
+        if PSlots19(Slots)^[A0].W20 = 0 then
+        begin
+          Dec(PSlots19(Slots)^[A0].W1);
+          Dec(PSlots19(Slots)^[A0].W1E);
+          PSlots19(Slots)^[A0].W20 := 4;
+        end;
+        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        PSlots19(Slots)^[A0].W18 := 1;
+      end;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 53] + PSlots19(Slots)^[A0].W18;
+    end;
+    54:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      begin
+        Dec(PSlots19(Slots)^[A0].W20);
+        Proc19_0A14(A0);
+        if PSlots19(Slots)^[A0].W20 = 0 then
+        begin
+          Dec(PSlots19(Slots)^[A0].W0);
+          Dec(PSlots19(Slots)^[A0].W1E);
+          PSlots19(Slots)^[A0].W20 := 4;
+        end;
+        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        PSlots19(Slots)^[A0].W18 := 1;
+      end;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 54] + PSlots19(Slots)^[A0].W18;
+    end;
+    55:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      begin
+        Dec(PSlots19(Slots)^[A0].W20);
+        Proc19_0CE3(A0);
+        if PSlots19(Slots)^[A0].W20 = 0 then
+        begin
+          Dec(PSlots19(Slots)^[A0].W1);
+          Dec(PSlots19(Slots)^[A0].W1E);
+          PSlots19(Slots)^[A0].W20 := 2;
+        end;
+        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        PSlots19(Slots)^[A0].W18 := 1;
+      end;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 55] + PSlots19(Slots)^[A0].W18;
+    end;
+    56:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      begin
+        Dec(PSlots19(Slots)^[A0].W20);
+        Proc19_0E6D(A0);
+        if PSlots19(Slots)^[A0].W20 = 0 then
+        begin
+          Dec(PSlots19(Slots)^[A0].W0);
+          Dec(PSlots19(Slots)^[A0].W1E);
+          PSlots19(Slots)^[A0].W20 := 2;
+        end;
+        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        PSlots19(Slots)^[A0].W18 := 1;
+      end;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 56] + PSlots19(Slots)^[A0].W18;
+    end;
+    57:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      begin
+        Dec(PSlots19(Slots)^[A0].W1);
+        Dec(PSlots19(Slots)^[A0].W1E);
+        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        PSlots19(Slots)^[A0].W18 := 1;
+      end;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 57] + PSlots19(Slots)^[A0].W18;
+    end;
+    58:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      begin
+        Dec(PSlots19(Slots)^[A0].W0);
+        Dec(PSlots19(Slots)^[A0].W1E);
+        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        PSlots19(Slots)^[A0].W18 := 1;
+      end;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 58] + PSlots19(Slots)^[A0].W18;
+    end;
+    59:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 2 + 502;
+
+      end;
+    end;
+    60:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 504;
+
+      end;
+    end;
+    61:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 514;
+
+      end;
+    end;
+    62:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 524;
+
+      end;
+    end;
+    63:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 533;
+
+      end;
+    end;
+    64:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 543;
+
+      end;
+    end;
+    65:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 553;
+
+      end;
+    end;
+    66:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 563;
+
+      end;
+    end;
+    67:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 573;
+
+      end;
+    end;
+    68:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 583;
+
+      end;
+    end;
+    69:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 593;
+
+      end;
+    end;
+    71:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 = 9 then
+        with PSlotArrF17(Slots)^[A0] do
+          if Proc17_000C(W1, W0) <> 0 then
+        SOUND.Proc20_30B6(41);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 603;
+
+      end;
+    end;
+    72:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 = 9 then
+        with PSlotArrF17(Slots)^[A0] do
+          if Proc17_000C(W1, W0) <> 0 then
+        SOUND.Proc20_30B6(41);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 613;
+
+      end;
+    end;
+    73:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 = 9 then
+        with PSlotArrF17(Slots)^[A0] do
+          if Proc17_000C(W1, W0) <> 0 then
+        SOUND.Proc20_30B6(41);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 623;
+
+      end;
+    end;
+    74:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 = 9 then
+        with PSlotArrF17(Slots)^[A0] do
+          if Proc17_000C(W1, W0) <> 0 then
+        SOUND.Proc20_30B6(41);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 633;
+
+      end;
+    end;
+    75:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 = 9 then
+        with PSlotArrF17(Slots)^[A0] do
+          if Proc17_000C(W1, W0) <> 0 then
+        SOUND.Proc20_30B6(41);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 643;
+
+      end;
+    end;
+    76:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+      if PSlots19(Slots)^[A0].W18 = 9 then
+        with PSlotArrF17(Slots)^[A0] do
+          if Proc17_000C(W1, W0) <> 0 then
+        SOUND.Proc20_30B6(41);
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 653;
+
+      end;
+    end;
+    77:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 663;
+
+      end;
+    end;
+    78:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 673;
+
+      end;
+    end;
+    79:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 663;
+
+      end;
+    end;
+    80:
+    begin
+      Inc(PSlots19(Slots)^[A0].W18);
+
+      if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+        Proc17_2DF2(A0)
+      else
+      begin
+        PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 663;
+
+      end;
+    end;
+    end;
+  case PSlots19(Slots)^[A0].B17 of
+  42: begin
+    Inc(PSlots19(Slots)^[A0].W18);
+    if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then Proc17_2DF2(A0);
+  end;
+  70: begin
+    Inc(PSlots19(Slots)^[A0].W18);
+    if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then Proc17_2DF2(A0);
+  end;
+  25: begin
+
+    Inc(PSlots19(Slots)^[A0].W18);
+
+    if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      Proc17_2DF2(A0)
+    else
+    begin
+      PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 219;
+
+    end;
+  end;
+  37: begin
+
+    Inc(PSlots19(Slots)^[A0].W18);
+
+    if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
+      Proc17_2DF2(A0)
+    else
+    begin
+      PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 331;
+
+    end;
+  end;
+  1: begin
+    Dec(PSlots19(Slots)^[A0].W3);
+    if PSlots19(Slots)^[A0].W3 = 0 then Proc17_2DF2(A0);
+  end;
+  43, 44, 45: begin
+    Inc(PSlots19(Slots)^[A0].W18);
+    if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then PSlots19(Slots)^[A0].W18 := 0;
+    PSlots19(Slots)^[A0].W5 := (PSlots19(Slots)^[A0].B17 - 43) * 3 + 399 + PSlots19(Slots)^[A0].W18 div 10;
+  end;
+  end;
 end;
 { Synthetic CallersInit19 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

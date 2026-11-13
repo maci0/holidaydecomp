@@ -1289,15 +1289,12 @@ end;
 procedure Proc9_2A19(FileName: string);
 {$I-}
 type
-  TFarWordsFile9 = packed record Offset, Selector: Word; end;
   PStateFile9 = ^TState4;
   { shortcut: GELD types its file formal as a record; remove this view when its owner fixes the declaration. }
   PMoneyFile9 = ^TRec3B27;
 var
   F: file;
   Header: array[0..255] of Byte;
-  MainParts: TFarWordsFile9 absolute MAP.P6516;
-  OverParts: TFarWordsFile9 absolute MAP.G723A;
 begin
   Assign(F, FileName);
   Reset(F, 1);
@@ -1308,7 +1305,7 @@ begin
   ABRECHNE.Proc1_539F(F);
   ANIM.Proc17_8A07(F);
   AUKTION.Proc5_2506(F);
-  BAUFEN.Proc3_34A0(Seg(F), Ofs(F), MainParts.Selector, MainParts.Offset);
+  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));
   AUKTION.Proc5_3E41(Seg(F), Ofs(F));
   DATEN.Proc2_2FEA(F);
   BAUEN.Proc21_32EC(Seg(F), Ofs(F));
@@ -1317,7 +1314,7 @@ begin
   DATEN.Proc2_3E8A(F);
   GELD.Proc14_3BF8(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
   GFX.Proc6_2BC5(F);
-  BAUFEN.Proc3_3E46(Seg(F), Ofs(F));
+  BAUFEN.Proc3_3E46(F);
   BAUFEN.Proc3_38FD(Seg(F), Ofs(F));
   HAUS.Proc9_25EA(F);
   THINTERG.Proc0_3B06(Seg(F), Ofs(F));
@@ -1326,7 +1323,7 @@ begin
   SEG15.Proc15_34AD(@F);
   MENU.Proc16_3C6D(F);
   DATWIN.Proc4_3F4E(Seg(F), Ofs(F));
-  UEBERMAP.Proc23_50DE(Seg(F), Ofs(F), OverParts.Selector, OverParts.Offset);
+  UEBERMAP.Proc23_50DE(F, UEBERMAP.TOver23(MAP.G723A^));
   SOUND.Proc20_23C9(Seg(F), Ofs(F));
   Close(F);
 end;
@@ -1336,14 +1333,11 @@ end;
 procedure Proc9_2BAE(FileName: string);
 {$I-}
 type
-  TFarWordsFile9 = packed record Offset, Selector: Word; end;
   PStateFile9 = ^TState4;
   { shortcut: GELD types its file formal as a record; remove this view when its owner fixes the declaration. }
   PMoneyFile9 = ^TRec3B27;
 var
   F: file;
-  MainParts: TFarWordsFile9 absolute MAP.P6516;
-  OverParts: TFarWordsFile9 absolute MAP.G723A;
 begin
   Assign(F, FileName);
   Rewrite(F, 1);
@@ -1354,7 +1348,7 @@ begin
   ABRECHNE.Proc1_54C0(F);
   ANIM.Proc17_8950(F);
   AUKTION.Proc5_25F4(F);
-  BAUFEN.Proc3_3350(Seg(F), Ofs(F), MainParts.Selector, MainParts.Offset);
+  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));
   AUKTION.Proc5_3E3A(Seg(F), Ofs(F));
   DATEN.Proc2_2FCE(F);
   BAUEN.Proc21_3080(Seg(F), Ofs(F));
@@ -1366,7 +1360,7 @@ begin
   DATEN.Proc2_3EE7(F);
   GELD.Proc14_3B27(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
   GFX.Proc6_2BAE(F);
-  BAUFEN.Proc3_3DD6(Seg(F), Ofs(F));
+  BAUFEN.Proc3_3DD6(F);
   BAUFEN.Proc3_38F6(Seg(F), Ofs(F));
   HAUS.Proc9_2524(F);
   THINTERG.Proc0_3AFF(Seg(F), Ofs(F));

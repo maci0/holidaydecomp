@@ -2071,7 +2071,7 @@ begin
       for K := 16 to 20 do
         if UEBERMAP.Proc23_02E9(Cursor.X - (PTimerOverview(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left),
             Cursor.Y - (TControl(Scratch.Hover).Top + PTimerOverview(Scratch.Hover)^.Image.Top),
-            K, @PTimerOverview(Scratch.Hover)^) <> 0 then
+            K, UEBERMAP.TOver23(Scratch.Hover^)) <> 0 then
         begin
           Hint(Integer(PTimerOverview(Scratch.Hover)^.Rects^[PTimerOverview(Scratch.Hover)^.Mode, K].W0)
               + PTimerOverview(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left,

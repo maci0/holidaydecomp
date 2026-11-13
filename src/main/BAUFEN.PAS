@@ -15,49 +15,77 @@ type
   { shortcut: byte-index view; table bounds remain to be recovered from callers. }
   TKeyTable3 = array[0..255] of Byte;
   PKeyTable3 = ^TKeyTable3;
-procedure Proc3_015F(A0, A1, A2, A3, A4: Word);
-procedure Proc3_0208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc3_0461(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc3_04E7(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc3_080F(A0, A1: Word);
-procedure Proc3_0E4D(A0, A1: Word);
-procedure Proc3_10A9(A0, A1: Word);
-procedure Proc3_11CE(A0: Word; A1: Pointer);
-procedure Proc3_1374(A0: Pointer);
-procedure Proc3_1468(A0, A1, A2, A3, A4, A5: Word);
-procedure Proc3_1502(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc3_15E1(A0, A1, A2, A3, A4: Word);
-procedure Proc3_16C8(A0, A1: Word);
-procedure Proc3_1917(A0, A1, A2, A3, A4, A5: Word);
-procedure Proc3_1A43(A0, A1: Word);
-procedure Proc3_1B5E(A0, A1: Word);
+  THitCell3 = packed record
+    W0, W2, W4, W6: Integer;
+  end;
+  THitTable3 = array[1..2, 0..31] of THitCell3;
+  PHitTable3 = ^THitTable3;
+  TBuildStrings3 = array[0..9] of string[255];
+  PBuildStrings3 = ^TBuildStrings3;
+  TModeBytes3 = array[9..20] of Byte;
+  PModeBytes3 = ^TModeBytes3;
+  TModeWords3 = array[9..20] of Integer;
+  PModeWords3 = ^TModeWords3;
+  { Prefix view only; the original form allocation extent remains unverified. }
+  TBuildHit3 = packed record
+    Pad000: array[0..$17B] of Byte;
+    F17C: TImage;
+    F180: PModeBytes3;
+    F184: Pointer;
+    F188: array[0..8] of TObject;
+    F1AC: Byte;
+    Pad1AD: Byte;
+    F1AE: TModeWords3;
+    F1C6: TModeWords3;
+    F1DE: TModeBytes3;
+    F1EA: Byte;
+    F1EB: Byte;
+    F1EC: Byte;
+    F1ED: PModeWords3;
+    F1F1: PBuildStrings3;
+    F1F5: Pointer;
+    Pad1F9: Byte;
+    F1FA: PHitTable3;
+    F1FE: Byte;
+  end;
+  PBuildHit3 = ^TBuildHit3;
+
+function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
+procedure Proc3_080F(var Obj: TBuildHit3);
+procedure Proc3_0E4D(var Obj: TBuildHit3);
+procedure Proc3_10A9(var Obj: TBuildHit3);
+procedure Proc3_11CE(A0: ShortInt; var Obj: TBuildHit3);
+procedure Proc3_1374(var Obj: TBuildHit3);
+procedure Proc3_1468(X0, Y0, X1, Y1: Integer; var Obj: TBuildHit3);
+procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);
+procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
+procedure Proc3_16C8(var Obj: TBuildHit3);
+procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);
+procedure Proc3_1A43(var Obj: TBuildHit3);
+procedure Proc3_1B5E(var Obj: TBuildHit3);
 procedure Proc3_1CFF(A0: Pointer);
 procedure Proc3_1D12(A0: Pointer);
-procedure Proc3_1D23(A0, A1: Word);
-procedure Proc3_1D50(A0, A1: Word);
-procedure Proc3_1D7D(A0, A1: Word);
-procedure Proc3_1E6D(A0, A1: Word);
-procedure Proc3_1F61(A0, A1: Word);
-procedure Proc3_2069(A0, A1: Word);
-procedure Proc3_2171(A0, A1: Word);
-procedure Proc3_2265(A0, A1: Word);
-procedure Proc3_2278(A0, A1: Word);
-procedure Proc3_236C(A0, A1: Word);
-procedure Proc3_237F(A0, A1, A2: Word);
-procedure Proc3_23F8(A0, A1, A2: Word);
-procedure Proc3_26B9(A0: Word; var A1);
-procedure Proc3_29F7(A0, A1: Word);
-procedure Proc3_2A17(A0, A1: Word);
-procedure Proc3_2B01(A0, A1: Word);
-procedure Proc3_2C71(A0, A1: Word);
-procedure Proc3_2D12(A0, A1, A2, A3: Word);
-procedure Proc3_2FA2(A0, A1: Word);
-procedure Proc3_3175(A0, A1, A2, A3: Word);
-procedure Proc3_3203(A0, A1: Word);
-procedure Proc3_3290(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc3_3350(A0, A1, A2, A3: Word);
-procedure Proc3_34A0(A0, A1, A2, A3: Word);
-procedure Proc3_35F0(A0: LongInt);
+procedure Proc3_1D23(var Obj: TBuildHit3);
+procedure Proc3_1D50(var Obj: TBuildHit3);
+procedure Proc3_1D7D(var Obj: TBuildHit3);
+procedure Proc3_1E6D(var Obj: TBuildHit3);
+procedure Proc3_1F61(var Obj: TBuildHit3);
+procedure Proc3_2069(var Obj: TBuildHit3);
+procedure Proc3_2171(var Obj: TBuildHit3);
+procedure Proc3_2265(var A0);
+procedure Proc3_2278(var Obj: TBuildHit3);
+procedure Proc3_236C(var A0);
+procedure Proc3_237F(A0: Integer; var Obj: TBuildHit3);
+procedure Proc3_23F8(A0: Byte; var Obj: TBuildHit3);
+procedure Proc3_26B9(A0: Byte; var A1);
+procedure Proc3_29F7(var A0);
+procedure Proc3_2A17(var Obj: TBuildHit3);
+procedure Proc3_2B01(var Obj: TBuildHit3);
+procedure Proc3_2FA2(var Obj: TBuildHit3);
+procedure Proc3_3203(var Obj: TBuildHit3);
+procedure Proc3_3350(var F: file; var Obj: TBuildHit3);
+procedure Proc3_34A0(var F: file; var Obj: TBuildHit3);
+procedure Proc3_35F0(Value: LongInt);
 procedure Proc3_367E;
 procedure Proc3_37DE;
 procedure Proc3_3814;
@@ -66,20 +94,20 @@ procedure Proc3_38C5;
 procedure Proc3_38F6(A0, A1: Word);
 procedure Proc3_38FD(A0, A1: Word);
 procedure Proc3_3904;
-procedure Proc3_394E;
+function Proc3_394E: ShortInt;
 procedure Proc3_399A;
 procedure Proc3_39B3;
 procedure Proc3_3D8D(var A0);
 procedure Proc3_3DAD(var A0);
-procedure Proc3_3DD6(A0, A1: Word);
-procedure Proc3_3E46(A0, A1: Word);
+procedure Proc3_3DD6(var F: file);
+procedure Proc3_3E46(var F: file);
 
 
 type
   TBaumenue = class(TForm)
     Baumenuebild: TImage;
-  private
-    { Descriptive name for the native 3:2C71 receiver helper. }
+  public
+    { Descriptive name for the native 3:2C71 receiver helper; DATEN calls it too. }
     procedure M2C71;
   private
     { shortcut: opaque private storage; name fields as accesses are recovered. }
@@ -95,321 +123,1338 @@ type
 
 implementation
 
-uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND;
+uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, THINTERG, MMSystem;
 
 { ADDRESS: MAIN 0x0003015f }
-procedure Proc3_015F;
+function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
 begin
-end;
-
-procedure Proc3_0208;
-begin
-end;
-
-procedure Proc3_0461;
-begin
-end;
-
-procedure Proc3_04E7;
-begin
+  Proc3_015F := GFX.Proc6_1517(A0, A1,
+    Obj.F1FA^[Obj.F1EC, A2].W0, Obj.F1FA^[Obj.F1EC, A2].W2,
+    Obj.F1FA^[Obj.F1EC, A2].W4, Obj.F1FA^[Obj.F1EC, A2].W6);
 end;
 
 { ADDRESS: MAIN 0x0003080f }
 procedure Proc3_080F;
+type
+  TPath144_3 = string[144];
+  TModeCaptions3 = array[9..20] of string[255];
+  PModeCaptions3 = ^TModeCaptions3;
+  TChoiceWords3 = array[9..20, 0..19, 0..3] of Integer;
+  PChoiceWords3 = ^TChoiceWords3;
+  THitWords3 = array[1..2, 0..31, 0..3] of Integer;
+  PHitWords3 = ^THitWords3;
+var
+  Mode: Byte;
+  I, J: Integer;
+  Caption, Hit, Field: ShortInt;
+  F: Text;
+  Line: string;
+  TextPath: TPath144_3 absolute MAP.AuktionTxt;
+  DataPath: TPath144_3 absolute MAP.G4DE2;
 begin
+  {$I-}
+  Assign(F, TextPath + 'Baumenu.txt');
+  Reset(F);
+  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  for I := 9 to 20 do
+  begin
+    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    PModeCaptions3(Obj.F1F5)^[I] := Line;
+  end;
+  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  for Caption := 0 to 9 do
+  begin
+    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    Obj.F1F1^[Caption] := Line;
+  end;
+  Close(F);
+  Assign(F, DataPath + 'Baumenu.dat');
+  Reset(F);
+  for Mode := 9 to 20 do
+  begin
+    if not Eof(F) then ReadLn(F, Line) else Halt(0);
+    Obj.F180^[Mode] := 0;
+    for I := 0 to 19 do
+    begin
+      for J := 0 to 3 do
+        Read(F, PChoiceWords3(Obj.F184)^[Mode, I, J]);
+      if PChoiceWords3(Obj.F184)^[Mode, I, 0] <> -1 then
+        Inc(Obj.F180^[Mode]);
+      ReadLn(F);
+    end;
+  end;
+  if not Eof(F) then ReadLn(F, Line) else Halt(0);
+  for I := 1 to 2 do
+    for Hit := 0 to 31 do
+    begin
+      if not Eof(F) then ReadLn(F, Line) else Halt(0);
+      for Field := 0 to 3 do
+      begin
+        PHitWords3(Obj.F1FA)^[I, Hit, Field] := StrToInt(Copy(Line, 1, 5));
+        Delete(Line, 1, 5);
+      end;
+    end;
+  Close(F);
+  {$I+}
 end;
-
-{$F-}
-{ ADDRESS: MAIN 0x00030b9a }
-procedure Proc3_0B9A;
-begin
-end;
-{$F+}
 
 { ADDRESS: MAIN 0x00030e4d }
 procedure Proc3_0E4D;
+type
+  TFrame24_3 = packed record
+    Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
+    Pad10: array[0..7] of Byte;
+  end;
+  TFrames24_3 = array[0..672] of TFrame24_3;
+  PFrames24_3 = ^TFrames24_3;
+  TDef16_3 = packed record
+    Pad00: array[0..3] of Byte;
+    FirstTile, Cols, Rows, Other: Word;
+    Pad0C: Word;
+    Bank: Word;
+  end;
+  TDefs16_3 = array[0..126] of TDef16_3;
+  PDefs16_3 = ^TDefs16_3;
+  { shortcut: observed read-only prefix; recover the full bank before adding bounds. }
+  TSourceDCs3 = array[0..15] of Word;
+var
+  Dest: Word;
+  CenterX, CenterY, ClipWidth, ClipHeight: Integer;
+  FirstTile, Other, Pad10: Word;
+  I, J: Integer;
+  Cols, Rows: Word;
+  Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
+  Tile: Word;
+  Kind: Byte;
+  Defs: PDefs16_3 absolute MAP.Sel10Board;
+  Frames: PFrames24_3 absolute MAP.Pad54F6;
+  Selection: Byte absolute MAP.Pad6058;
+{$F-}
+{ ADDRESS: MAIN 0x00030b9a }
+procedure Proc3_0B9A(Tile, Bank: Word; X, Y: Integer);
+var
+  LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
+  Frames: PFrames24_3 absolute MAP.Pad54F6;
+  Sources: TSourceDCs3 absolute MAP.W5FC0;
 begin
+  LeftClip := GFX.Proc6_0EE7(-X);
+  TopClip := GFX.Proc6_0EE7(-Y);
+  W := Frames^[Tile].Width;
+  H := Frames^[Tile].Height;
+  RightClip := GFX.Proc6_0EE7(X + W - ClipWidth);
+  BottomClip := GFX.Proc6_0EE7(Y + H - ClipHeight);
+  X := Obj.F1FA^[Obj.F1EC, 9].W0 + X + LeftClip;
+  Y := Obj.F1FA^[Obj.F1EC, 9].W2 + Y + TopClip;
+  W := W - LeftClip - RightClip;
+  H := H - TopClip - BottomClip;
+  if W = 62 then
+  begin
+    WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
+      Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, $008800C6);
+    WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
+      Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, $00660046);
+    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
+      Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, $008800C6);
+    WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
+      Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, $00660046);
+  end
+  else if (W > 0) and (H > 0) then
+  begin
+    WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
+      Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, $008800C6);
+    WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
+      Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, $00660046);
+  end;
+end;
+{$F+}
+begin
+  GFX.Proc6_1418;
+  Dest := Obj.F17C.Canvas.Handle;
+  Kind := Selection;
+  DARSTELL.Proc10_0997(DARSTELL.PRec10(@Kind), 0);
+  FirstTile := Defs^[Kind].FirstTile;
+  Other := Defs^[Kind].Other;
+  ClipWidth := Obj.F1FA^[Obj.F1EC, 9].W4 - Obj.F1FA^[Obj.F1EC, 9].W0 + 1;
+  ClipHeight := Obj.F1FA^[Obj.F1EC, 9].W6 - Obj.F1FA^[Obj.F1EC, 9].W2 + 1;
+  CenterX := Obj.F1FA^[Obj.F1EC, 9].W0 + ClipWidth div 2;
+  CenterY := Obj.F1FA^[Obj.F1EC, 9].W2 + ClipHeight div 2;
+  Cols := Defs^[Kind].Cols;
+  Rows := Defs^[Kind].Rows;
+  Sum := Cols + Rows;
+  WholeWidth := Sum * 31;
+  WholeHeight := Sum * 16 + Frames^[FirstTile].Lift;
+  XBase := (ClipWidth - WholeWidth) div 2;
+  YBase := (ClipHeight - WholeHeight) div 2 + Frames^[FirstTile].Lift;
+  for I := 0 to Cols - 1 do
+    for J := 0 to Rows - 1 do
+    begin
+      Tile := FirstTile + Word(I) + Word(J) * Cols;
+      Proc3_0B9A(Tile, Defs^[Kind].Bank,
+        (Integer(Rows) - 1 - J + I) * 31 + XBase + Frames^[Tile].ShiftX,
+        YBase - Frames^[Tile].Lift + (I + J) * 16);
+    end;
 end;
 
 { ADDRESS: MAIN 0x000310a9 }
 procedure Proc3_10A9;
+type
+  TRow20_3 = packed record
+    Pad00: array[0..13] of Byte;
+    W0E: Word;
+    Pad10: array[0..3] of Byte;
+  end;
+  { Native allocator and release both use 2540 bytes for these 127 records. }
+  TRows20_3 = array[0..126] of TRow20_3;
+  PRows20_3 = ^TRows20_3;
+var
+  Src, Dest: Word;
+  Selected: Integer absolute MAP.Pad6058;
+  Bank: PRows20_3 absolute MAP.G7372;
 begin
+  if Bank^[Selected].W0E = 0 then
+    Src := Graphics.TBitmap(Obj.F188[1]).Canvas.Handle
+  else
+    Src := Graphics.TBitmap(Obj.F188[0]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 9].W0,
+    Obj.F1FA^[Obj.F1EC, 9].W2,
+    Obj.F1FA^[Obj.F1EC, 9].W4 - Obj.F1FA^[Obj.F1EC, 9].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 9].W6 - Obj.F1FA^[Obj.F1EC, 9].W2 + 1,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x000311ce }
 procedure Proc3_11CE;
+var
+  Src, Dest: Word;
 begin
+  case Obj.F1EC of
+    1: Src := Graphics.TBitmap(Obj.F188[2]).Canvas.Handle;
+    2: Src := Graphics.TBitmap(Obj.F188[3]).Canvas.Handle;
+  end;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, A0].W0,
+    Obj.F1FA^[Obj.F1EC, A0].W2,
+    Obj.F1FA^[Obj.F1EC, A0].W4 - Obj.F1FA^[Obj.F1EC, A0].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, A0].W6 - Obj.F1FA^[Obj.F1EC, A0].W2 + 1,
+    Src, Obj.F1FA^[Obj.F1EC, A0].W0,
+    Obj.F1FA^[Obj.F1EC, A0].W2, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00031374 }
 procedure Proc3_1374;
+var
+  Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(Obj.F188[5]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 10].W0,
+    Obj.F1FA^[Obj.F1EC, 10].W2,
+    Obj.F1FA^[Obj.F1EC, 10].W4 - Obj.F1FA^[Obj.F1EC, 10].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 10].W6 - Obj.F1FA^[Obj.F1EC, 10].W2 + 1,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00031468 }
 procedure Proc3_1468;
+var
+  Src, Dest: Word;
 begin
+  case Obj.F1EC of
+    1: Src := Graphics.TBitmap(Obj.F188[2]).Canvas.Handle;
+    2: Src := Graphics.TBitmap(Obj.F188[3]).Canvas.Handle;
+  end;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1,
+    Src, X0, Y0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00031502 }
-procedure Proc3_1502;
+procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);
 begin
+  Proc3_11CE(Mode, Obj);
+  GFX.Proc6_23D3(Pointer(Obj.F17C), Font,
+    Obj.F1FA^[Obj.F1EC, Mode].W0,
+    Obj.F1FA^[Obj.F1EC, Mode].W2 - 1,
+    Obj.F1FA^[Obj.F1EC, Mode].W4 - Obj.F1FA^[Obj.F1EC, Mode].W0,
+    0, Flag, Text);
 end;
 
 { ADDRESS: MAIN 0x000315e1 }
-procedure Proc3_15E1;
+procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
 begin
+  GFX.Proc6_23D3(Pointer(TBaumenue(@Obj).Baumenuebild), 9,
+    Obj.F1FA^[Obj.F1EC, A0].W0,
+    Obj.F1FA^[Obj.F1EC, A0].W2 + 1,
+    Obj.F1FA^[Obj.F1EC, A0].W4 - Obj.F1FA^[Obj.F1EC, A0].W0, 0, 1, A1);
 end;
 
 { ADDRESS: MAIN 0x000316c8 }
 procedure Proc3_16C8;
+type
+  TChoiceWords3 = array[9..20, 0..19, 0..3] of Integer;
+  PChoiceWords3 = ^TChoiceWords3;
+  TNames127_3 = array[0..126] of string[255];
+  PNames127_3 = ^TNames127_3;
+  TCategories3 = array[0..7] of string[255];
+  PCategories3 = ^TCategories3;
+  TValue16_3 = packed record Value0, Value4, Value8, ValueC: LongInt; end;
+  TValues16_3 = array[0..126] of TValue16_3;
+  PValues16_3 = ^TValues16_3;
+  TStats20_3 = packed record
+    Pad00: Word;
+    Value2: Integer;
+    Category: Word;
+    Value6: Integer;
+    Pad08: array[0..11] of Byte;
+  end;
+  TStats3 = array[0..126] of TStats20_3;
+  PStats3 = ^TStats3;
+  TFormatValue3 = function(Value: LongInt): string;
+var
+  FormatValue: TFormatValue3;
+  Selection: Word absolute MAP.Pad6058;
 begin
+  Obj.F1EA := 0;
+  case Obj.F1AC of
+    9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
+      begin
+        if PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], 1] <> -1 then Obj.F1EA := 1;
+        if Obj.F1EA <> 0 then
+          Selection := PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], Obj.F1DE[Obj.F1AC]]
+        else
+          Selection := PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], 0];
+      end;
+  end;
+  Proc3_1502(11, 1, 10, PNames127_3(MAP.G736A)^[Selection], Obj);
+  @FormatValue := @GFX.Proc6_11A0;
+  Proc3_1502(14, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value0), Obj);
+  Proc3_1502(17, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value2), Obj);
+  Proc3_1502(18, 0, 9, PCategories3(MAP.G7362)^[PStats3(MAP.G7372)^[Selection].Category], Obj);
+  Proc3_1502(20, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value4), Obj);
+  Proc3_1502(26, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value8), Obj);
+  Proc3_1502(23, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value6), Obj);
+  Proc3_10A9(Obj);
+  Proc3_0E4D(Obj);
+  if Obj.F1EA <> 0 then Proc3_1374(Obj);
 end;
 
 { ADDRESS: MAIN 0x00031917 }
-procedure Proc3_1917;
+procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);
+var
+  Y: Integer;
 begin
+  Y := Obj.F1FA^[Obj.F1EC, 8].W2 + 2 + Row * 15;
+  Proc3_1468(Obj.F1FA^[Obj.F1EC, 8].W0, Y + 1,
+    Obj.F1FA^[Obj.F1EC, 8].W4, Y + 15, Obj);
+  if Selected <> 0 then
+    GFX.Proc6_23D3(Pointer(Obj.F17C), 10,
+      Obj.F1FA^[Obj.F1EC, 8].W0 + 2, Y, 200, 0, 0, Text)
+  else
+    GFX.Proc6_23D3(Pointer(Obj.F17C), 9,
+      Obj.F1FA^[Obj.F1EC, 8].W0 + 2, Y, 200, 0, 0, Text);
 end;
 
 { ADDRESS: MAIN 0x00031a43 }
 procedure Proc3_1A43;
+type
+  TLimitView3 = packed record
+    Prefix: array[0..$C9] of Byte;
+    Rows: array[1..2] of Integer;
+  end;
+  TChoices3 = array[9..20, 0..19] of THitCell3;
+  PChoices3 = ^TChoices3;
+  TNames3 = array[0..126] of string[255];
+  PNames3 = ^TNames3;
+var
+  Index, Row: Integer;
+  Limits: TLimitView3 absolute DataVal.Data1400;
 begin
+  case Obj.F1AC of
+    9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
+      begin
+        Row := 0;
+        Index := Obj.F1ED^[Obj.F1AC];
+        while (Limits.Rows[Obj.F1EC] > Row) and
+              (Integer(Obj.F180^[Obj.F1AC]) > Index) do
+        begin
+          if Obj.F1AE[Obj.F1AC] = Index then
+            Proc3_1917(Row, 1,
+              PNames3(MAP.G7366)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj)
+          else
+            Proc3_1917(Row, 0,
+              PNames3(MAP.G7366)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj);
+          Inc(Row);
+          Inc(Index);
+        end;
+      end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00031b5e }
 procedure Proc3_1B5E;
+type
+  TText3 = string[255];
+  PText3 = ^TText3;
+  TModeTexts3 = array[9..20] of TText3;
+  PModeTexts3 = ^TModeTexts3;
+  TLabelView3 = packed record
+    Pad00: array[0..3] of Byte;
+    Title: PText3;
+    Pad08: array[0..11] of Byte;
+  end;
+var
+  Labels: TLabelView3 absolute MAP.Pad734E;
 begin
+  Proc3_1502(3, 1, 1, PModeTexts3(Obj.F1F5)^[Obj.F1AC], Obj);
+  Proc3_1502(13, 0, 9, Obj.F1F1^[0], Obj);
+  Proc3_1502(15, 0, 9, Labels.Title^, Obj);
+  Proc3_1502(16, 0, 9, Obj.F1F1^[1], Obj);
+  Proc3_1502(19, 0, 9, Obj.F1F1^[2], Obj);
+  Proc3_1502(21, 0, 9, Obj.F1F1^[3], Obj);
+  Proc3_1502(22, 0, 9, Obj.F1F1^[4], Obj);
+  Proc3_1502(24, 0, 9, Obj.F1F1^[5], Obj);
+  case Obj.F1AC of
+    9, 10: Proc3_1502(25, 0, 9, Obj.F1F1^[6], Obj);
+  else
+    Proc3_1502(25, 0, 9, Obj.F1F1^[7], Obj);
+  end;
+  Proc3_1502(27, 0, 9, Obj.F1F1^[3], Obj);
+  Proc3_15E1(30, Obj.F1F1^[9], Obj);
+  Proc3_15E1(28, Obj.F1F1^[8], Obj);
+  Proc3_1A43(Obj);
 end;
 
 { ADDRESS: MAIN 0x00031cff }
 procedure Proc3_1CFF;
 begin
-  Proc3_11CE(1, A0);
+  Proc3_11CE(1, PBuildHit3(A0)^);
 end;
 
 { ADDRESS: MAIN 0x00031d12 }
 procedure Proc3_1D12;
 begin
-  Proc3_1374(A0);
+  Proc3_1374(PBuildHit3(A0)^);
 end;
 
 { ADDRESS: MAIN 0x00031d23 }
-procedure Proc3_1D23;
+procedure Proc3_1D23(var Obj: TBuildHit3);
 begin
+  Proc3_11CE($1E, Obj);
+  Proc3_15E1($1E, Obj.F1F1^[9], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d50 }
-procedure Proc3_1D50;
+procedure Proc3_1D50(var Obj: TBuildHit3);
 begin
+  Proc3_11CE($1C, Obj);
+  Proc3_15E1($1C, Obj.F1F1^[8], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d7d }
 procedure Proc3_1D7D;
+var
+  Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 1].W0,
+    Obj.F1FA^[Obj.F1EC, 1].W2,
+    Obj.F1FA^[Obj.F1EC, 1].W4 - Obj.F1FA^[Obj.F1EC, 1].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 1].W6 - Obj.F1FA^[Obj.F1EC, 1].W2 + 1,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00031e6d }
 procedure Proc3_1E6D;
+var
+  Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(Obj.F188[6]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 10].W0,
+    Obj.F1FA^[Obj.F1EC, 10].W2,
+    Obj.F1FA^[Obj.F1EC, 10].W4 - Obj.F1FA^[Obj.F1EC, 10].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 10].W6 - Obj.F1FA^[Obj.F1EC, 10].W2 + 1,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00031f61 }
 procedure Proc3_1F61;
+var
+  Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(Obj.F188[4]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 30].W0,
+    Obj.F1FA^[Obj.F1EC, 30].W2,
+    Obj.F1FA^[Obj.F1EC, 30].W4 - Obj.F1FA^[Obj.F1EC, 30].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 30].W6 - Obj.F1FA^[Obj.F1EC, 30].W2 + 1,
+    Src, 0, 0, $00CC0020);
+  Proc3_15E1($1F, Obj.F1F1^[9], Obj);
 end;
 
 { ADDRESS: MAIN 0x00032069 }
 procedure Proc3_2069;
+var
+  Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(Obj.F188[4]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 28].W0,
+    Obj.F1FA^[Obj.F1EC, 28].W2,
+    Obj.F1FA^[Obj.F1EC, 28].W4 - Obj.F1FA^[Obj.F1EC, 28].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 28].W6 - Obj.F1FA^[Obj.F1EC, 28].W2 + 1,
+    Src, 0, 0, $00CC0020);
+  Proc3_15E1($1D, Obj.F1F1^[8], Obj);
 end;
 
 { ADDRESS: MAIN 0x00032171 }
 procedure Proc3_2171;
+var
+  Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(Obj.F188[7]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 4].W0,
+    Obj.F1FA^[Obj.F1EC, 4].W2,
+    Obj.F1FA^[Obj.F1EC, 4].W4 - Obj.F1FA^[Obj.F1EC, 4].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 4].W6 - Obj.F1FA^[Obj.F1EC, 4].W2 + 1,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00032265 }
 procedure Proc3_2265;
 begin
+  Proc3_11CE(4, PBuildHit3(@A0)^);
 end;
 
 { ADDRESS: MAIN 0x00032278 }
 procedure Proc3_2278;
+var
+  Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(Obj.F188[8]).Canvas.Handle;
+  Dest := Obj.F17C.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    Obj.F1FA^[Obj.F1EC, 6].W0,
+    Obj.F1FA^[Obj.F1EC, 6].W2,
+    Obj.F1FA^[Obj.F1EC, 6].W4 - Obj.F1FA^[Obj.F1EC, 6].W0 + 1,
+    Obj.F1FA^[Obj.F1EC, 6].W6 - Obj.F1FA^[Obj.F1EC, 6].W2 + 1,
+    Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x0003236c }
 procedure Proc3_236C;
 begin
+  Proc3_11CE(6, PBuildHit3(@A0)^);
 end;
 
 { ADDRESS: MAIN 0x0003237f }
-procedure Proc3_237F;
+procedure Proc3_237F(A0: Integer; var Obj: TBuildHit3);
 begin
+  A0 := A0 div $0F;
+  A0 := Obj.F1ED^[Obj.F1AC] + A0;
+  if (A0 >= 0) and (Obj.F1C6[Obj.F1AC] - 1 >= A0) then begin
+    Obj.F1AE[Obj.F1AC] := A0;
+    Proc3_1A43(Obj);
+    Proc3_16C8(Obj);
+  end;
 end;
 
 { ADDRESS: MAIN 0x000323f8 }
 procedure Proc3_23F8;
+type
+  TModeMap3 = packed record
+    Prefix: array[0..$45] of Byte;
+    Modes: array[0..11] of Integer;
+  end;
+  TKind20_3 = packed record
+    Prefix: array[0..9] of Byte;
+    Kind: Word;
+    Tail: array[0..7] of Byte;
+  end;
+  TKindBank3 = array[0..126] of TKind20_3;
+  PKindBank3 = ^TKindBank3;
+  TAlternate16_3 = packed record
+    Pad00, Alternate: Word;
+    Tail: array[0..11] of Byte;
+  end;
+  TAlternates3 = array[0..126] of TAlternate16_3;
+  PAlternates3 = ^TAlternates3;
+  TChoices3 = array[9..20, 0..19, 0..3] of Integer;
+  PChoices3 = ^TChoices3;
+var
+  Mode: Integer;
+  ModeMap: TModeMap3 absolute DataVal.Pair00A4;
 begin
+  Mode := ModeMap.Modes[PKindBank3(MAP.G7372)^[A0].Kind];
+  if Obj.F180^[Mode] < 20 then
+  begin
+    PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 0] := A0;
+    case A0 of
+    113, 117, 88, 92, 96, 100, 104:
+    begin
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 1] := A0 + 1;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 2] := A0 + 2;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 3] := A0 + 3;
+    end;
+    else if PAlternates3(MAP.Sel10Board)^[A0].Alternate <> A0 then
+    begin
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 1] := PAlternates3(MAP.Sel10Board)^[A0].Alternate;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 2] := A0;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 3] := PAlternates3(MAP.Sel10Board)^[A0].Alternate;
+    end
+    else
+    begin
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 1] := -1;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 2] := -1;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 3] := -1;
+    end;
+    end;
+    Inc(Obj.F180^[Mode]);
+    Inc(Obj.F1C6[Mode]);
+  end;
 end;
 
 { ADDRESS: MAIN 0x000326b9 }
-procedure Proc3_26B9(A0: Word; var A1);
+procedure Proc3_26B9;
+type
+  TModeMap3 = packed record
+    Prefix: array[0..$45] of Byte;
+    Modes: array[0..11] of Integer;
+  end;
+  TKind20_3 = packed record
+    Prefix: array[0..9] of Byte;
+    Kind: Word;
+    Tail: array[0..7] of Byte;
+  end;
+  TKindBank3 = array[0..126] of TKind20_3;
+  PKindBank3 = ^TKindBank3;
+  TChoices3 = array[9..20, 0..19, 0..3] of Integer;
+  PChoices3 = ^TChoices3;
+var
+  Mode, Found, I: Integer;
+  Obj: TBuildHit3 absolute A1;
+  ModeMap: TModeMap3 absolute DataVal.Pair00A4;
 begin
+  Found := 255;
+  Mode := ModeMap.Modes[PKindBank3(MAP.G7372)^[A0].Kind];
+  for I := 0 to Integer(Obj.F180^[Mode]) - 1 do
+    if (A0 = PChoices3(Obj.F184)^[Mode, I, 0]) or
+       (A0 = PChoices3(Obj.F184)^[Mode, I, 1]) or
+       (A0 = PChoices3(Obj.F184)^[Mode, I, 2]) or
+       (A0 = PChoices3(Obj.F184)^[Mode, I, 3]) then
+    begin
+      Found := I;
+      I := Integer(Obj.F180^[Mode]) - 1;
+    end;
+  if Found <> 255 then
+  begin
+    for I := Found to Integer(Obj.F180^[Mode]) - 2 do
+    begin
+      PChoices3(Obj.F184)^[Mode, I, 0] := PChoices3(Obj.F184)^[Mode, I + 1, 0];
+      PChoices3(Obj.F184)^[Mode, I, 1] := PChoices3(Obj.F184)^[Mode, I + 1, 1];
+      PChoices3(Obj.F184)^[Mode, I, 2] := PChoices3(Obj.F184)^[Mode, I + 1, 2];
+      PChoices3(Obj.F184)^[Mode, I, 3] := PChoices3(Obj.F184)^[Mode, I + 1, 3];
+    end;
+    PChoices3(Obj.F184)^[Mode, Integer(Obj.F180^[Mode]) - 1, 0] := -1;
+    PChoices3(Obj.F184)^[Mode, Integer(Obj.F180^[Mode]) - 1, 1] := -1;
+    PChoices3(Obj.F184)^[Mode, Integer(Obj.F180^[Mode]) - 1, 2] := -1;
+    PChoices3(Obj.F184)^[Mode, Integer(Obj.F180^[Mode]) - 1, 3] := -1;
+    Dec(Obj.F180^[Mode]);
+    Dec(Obj.F1C6[Mode]);
+    Obj.F1AE[Mode] := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000329f7 }
-procedure Proc3_29F7;
+procedure Proc3_29F7(var A0);
 begin
+  Proc3_16C8(PBuildHit3(@A0)^);
+  TBaumenue(@A0).Baumenuebild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00032a17 }
 procedure Proc3_2A17;
 begin
+  Obj.F1AC := Byte(MAP.W6056);
+  Obj.Pad1AD := MAP.B5FBE;
+  case Obj.F1AC of
+    10, 18, 14: Obj.F1EC := 2;
+  else
+    Obj.F1EC := 1;
+  end;
+  Obj.F1EB := 0;
+  Obj.F17C.Width := Obj.F1FA^[Obj.F1EC, 0].W4 + 1;
+  Obj.F17C.Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
+  Obj.F17C.Left := 0;
+  Obj.F17C.Top := 0;
+  Proc3_11CE(0, Obj);
+  Proc3_1B5E(Obj);
+  Proc3_16C8(Obj);
+  Obj.F17C.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00032b01 }
 procedure Proc3_2B01;
 begin
-end;
-
-{ ADDRESS: MAIN 0x00032c71 }
-procedure Proc3_2C71;
-begin
-end;
-
-procedure Proc3_2D12;
-begin
+  Obj.F1AC := Byte(MAP.W6056);
+  Obj.Pad1AD := MAP.B5FBE;
+  case Obj.F1AC of
+    10, 18, 14: Obj.F1EC := 2;
+  else
+    Obj.F1EC := 1;
+  end;
+  Obj.F1EB := 0;
+  TBaumenue(@Obj).Width := Obj.F1FA^[Obj.F1EC, 0].W4 + 1;
+  Obj.F17C.Width := Obj.F1FA^[Obj.F1EC, 0].W4 + 1;
+  Obj.F17C.Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
+  Obj.F17C.Left := 0;
+  Obj.F17C.Top := 0;
+  Proc3_11CE(0, Obj);
+  Proc3_1B5E(Obj);
+  Proc3_16C8(Obj);
+  Obj.F17C.Refresh;
+  TBaumenue(@Obj).BringToFront;
+  Obj.F1FE := 1;
+  TBaumenue(@Obj).Left := GFX.Proc6_0F53(TBaumenue(@Obj).Left,
+    Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1);
+  TBaumenue(@Obj).Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
+  SOUND.Proc20_30B6(13);
 end;
 
 { ADDRESS: MAIN 0x00032fa2 }
 procedure Proc3_2FA2;
+var
+  Index: Byte;
 begin
-end;
-
-procedure Proc3_3175;
-begin
+  GetMem(Obj.F180, 12);
+  GetMem(Obj.F184, 1920);
+  GetMem(Obj.F1F1, SizeOf(TBuildStrings3));
+  GetMem(Obj.F1F5, 3072);
+  GetMem(Obj.F1FA, SizeOf(THitTable3));
+  Proc3_080F(Obj);
+  GetMem(Obj.F1ED, SizeOf(TModeWords3));
+  for Index := 9 to 20 do
+  begin
+    Obj.F1AE[Index] := 0;
+    Obj.F1DE[Index] := 0;
+    Obj.F1C6[Index] := Obj.F180^[Index];
+    Obj.F1ED^[Index] := 0;
+  end;
+  Obj.F1EB := 0;
+  TBaumenue(@Obj).Height := 0;
+  TBaumenue(@Obj).Show;
+  Obj.F1EC := 2;
+  Obj.F17C.Width := Obj.F1FA^[Obj.F1EC, 0].W4 + 1;
+  Obj.F17C.Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
+  Obj.F17C.Left := 0;
+  Obj.F17C.Top := 0;
+  Proc3_11CE(0, Obj);
+  Obj.F1FE := 0;
+  TBaumenue(@Obj).Top := (Integer(MAP.W54FE) - 480) div 2 + 59;
+  TBaumenue(@Obj).Left := Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1;
 end;
 
 { ADDRESS: MAIN 0x00033203 }
-procedure Proc3_3203;
+procedure Proc3_3203(var Obj: TBuildHit3);
 begin
-end;
-
-procedure Proc3_3290;
-begin
+  FreeMem(Obj.F1ED, SizeOf(TModeWords3));
+  FreeMem(Obj.F180, SizeOf(TModeBytes3));
+  FreeMem(Obj.F184, $0780);
+  FreeMem(Obj.F1F1, SizeOf(TBuildStrings3));
+  FreeMem(Obj.F1F5, $0C00);
+  FreeMem(Obj.F1FA, SizeOf(THitTable3));
+  TBaumenue(@Obj).Hide;
 end;
 
 { ADDRESS: MAIN 0x00033350 }
 procedure Proc3_3350;
 begin
+  {$I-}
+  BlockWrite(F, Obj.F180^, 12);
+  BlockWrite(F, Obj.F184^, 1920);
+  BlockWrite(F, Obj.F1AC, 1);
+  BlockWrite(F, Obj.Pad1AD, 1);
+  BlockWrite(F, Obj.F1AE, 24);
+  BlockWrite(F, Obj.F1C6, 24);
+  BlockWrite(F, Obj.F1DE, 12);
+  BlockWrite(F, Obj.F1EA, 1);
+  BlockWrite(F, Obj.F1EB, 1);
+  BlockWrite(F, Obj.F1EC, 1);
+  BlockWrite(F, Obj.F1ED^, 24);
+  BlockWrite(F, Obj.Pad1F9, 1);
+  BlockWrite(F, Obj.F1FE, 1);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x000334a0 }
 procedure Proc3_34A0;
 begin
+  {$I-}
+  BlockRead(F, Obj.F180^, 12);
+  BlockRead(F, Obj.F184^, 1920);
+  BlockRead(F, Obj.F1AC, 1);
+  BlockRead(F, Obj.Pad1AD, 1);
+  BlockRead(F, Obj.F1AE, 24);
+  BlockRead(F, Obj.F1C6, 24);
+  BlockRead(F, Obj.F1DE, 12);
+  BlockRead(F, Obj.F1EA, 1);
+  BlockRead(F, Obj.F1EB, 1);
+  BlockRead(F, Obj.F1EC, 1);
+  BlockRead(F, Obj.F1ED^, 24);
+  BlockRead(F, Obj.Pad1F9, 1);
+  BlockRead(F, Obj.F1FE, 1);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x000335f0 }
-procedure Proc3_35F0;
+procedure Proc3_35F0(Value: LongInt);
+type
+  TScaleView3 = packed record
+    Pad00: array[0..21] of Byte;
+    Value: LongInt;
+  end;
+var
+  Status: Word;
+  Volume: LongInt absolute MAP.P6330;
+  Scale: TScaleView3 absolute MAP.Pad1751;
 begin
+  Volume := Value;
+  Scale.Value := Volume * $028F + (Volume * $028F) * $10000;
+  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.P6456).MusikMediaPlayer.DeviceID, Scale.Value);
+  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.P6456).MusikMediaPlayer.DeviceID + 1, Scale.Value);
 end;
 
 { ADDRESS: MAIN 0x0003367e }
 procedure Proc3_367E;
+type
+  TSongView3 = packed record
+    Prefix: array[0..$1D5] of Byte;
+    Names: array[0..6] of string[12];
+  end;
+  TMusicState3 = packed record
+    Prefix: array[0..7] of Byte;
+    Flags: array[0..6] of Byte;
+    Pad0F: Byte;
+    Index: Integer;
+    Position: LongInt;
+  end;
+  TMusicPath3 = packed record
+    Prefix: array[0..$79] of Byte;
+    Root: string[144];
+  end;
+var
+  Initial: Integer;
+  Songs: TSongView3 absolute DataVal.Data3000;
+  State: TMusicState3 absolute MAP.Pad1751;
+  Path: TMusicPath3 absolute MAP.Pad4E8C;
 begin
+  if DataVal.Pair005A[1] <> 0 then
+  begin
+    if THintergrund(MAP.P6456).MusikMediaPlayer.Position = State.Position then
+    begin
+      Initial := State.Index;
+      Inc(State.Index);
+      if State.Index > 6 then State.Index := 0;
+      while (State.Flags[State.Index] = 0) and (Initial <> State.Index) do
+      begin
+        Inc(State.Index);
+        if State.Index > 6 then State.Index := 0;
+      end;
+      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
+      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.P6456).MusikMediaPlayer.Eject;
+      THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+      THintergrund(MAP.P6456).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
+      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.P6456).MusikMediaPlayer.Play;
+    end;
+    State.Position := THintergrund(MAP.P6456).MusikMediaPlayer.Position;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000337de }
 procedure Proc3_37DE;
+type
+  TReset3 = packed record
+    Pad00: array[0..7] of Byte;
+    Flags: array[0..6] of Byte;
+    Pad0F: Byte;
+    W10: Integer;
+    L12: LongInt;
+    Pad16: array[0..3] of Byte;
+  end;
+var
+  I: Integer;
+  { Pad1751 begins two bytes after G6EE8 because of word alignment. }
+  State: TReset3 absolute MAP.Pad1751;
 begin
+  for I := 0 to 6 do State.Flags[I] := 1;
+  State.W10 := 0;
+  State.L12 := 12345;
+  if DataVal.Pair005A[1] <> 0 then begin end;
 end;
 
 { ADDRESS: MAIN 0x00033814 }
 procedure Proc3_3814;
 begin
+  if DataVal.Pair005A[1] <> 0 then begin
+    THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
+    THintergrund(MAP.P6456).MusikMediaPlayer.Eject;
+    THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00033850 }
 procedure Proc3_3850;
+type
+  TSongView3 = packed record
+    Prefix: array[0..$1D5] of Byte;
+    Names: array[0..6] of string[12];
+  end;
+  TMusicState3 = packed record
+    Prefix: array[0..15] of Byte;
+    Index: Integer;
+    Position: LongInt;
+  end;
+  TMusicPath3 = packed record
+    Prefix: array[0..$79] of Byte;
+    Root: string[144];
+  end;
+var
+  Songs: TSongView3 absolute DataVal.Data3000;
+  State: TMusicState3 absolute MAP.Pad1751;
+  Path: TMusicPath3 absolute MAP.Pad4E8C;
 begin
+  if DataVal.Pair005A[1] = 0 then
+  begin
+    State.Position := 12345;
+    THintergrund(MAP.P6456).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
+    THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+    THintergrund(MAP.P6456).MusikMediaPlayer.Play;
+    DataVal.Pair005A[1] := 1;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000338c5 }
 procedure Proc3_38C5;
 begin
+  if DataVal.Pair005A[1] <> 0 then begin
+    THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
+    THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+    DataVal.Pair005A[1] := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000338f6 }
 procedure Proc3_38F6;
 begin
+  { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: MAIN 0x000338fd }
 procedure Proc3_38FD;
 begin
+  { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: MAIN 0x00033904 }
 procedure Proc3_3904;
+type
+  TRangeView3 = packed record
+    Prefix: array[0..21] of Byte;
+    Rows: array[0..22, 0..1] of Integer;
+  end;
+var
+  Index: ShortInt;
+  Ranges: TRangeView3 absolute DataVal.Pair12AA;
+  Position: Integer absolute MAP.Pad7044;
 begin
+  MAP.B5FBE := 23;
+  for Index := 0 to 22 do
+    if (Ranges.Rows[Index, 0] <= Position) and
+       (Ranges.Rows[Index, 1] >= Position) then
+    begin
+      MAP.B5FBE := Index;
+      Index := 22;
+    end;
 end;
 
 { ADDRESS: MAIN 0x0003394e }
-procedure Proc3_394E;
+function Proc3_394E: ShortInt;
+type
+  TRangeView3 = packed record
+    Prefix: array[0..21] of Byte;
+    Rows: array[0..22, 0..1] of Integer;
+  end;
+var
+  Index: ShortInt;
+  Ranges: TRangeView3 absolute DataVal.Pair12AA;
+  Position: Integer absolute MAP.Pad7044;
 begin
+  Proc3_394E := 23;
+  for Index := 0 to 22 do
+    if (Ranges.Rows[Index, 0] <= Position) and
+       (Ranges.Rows[Index, 1] >= Position) then
+    begin
+      Proc3_394E := Index;
+      Index := 22;
+    end;
 end;
 
 { ADDRESS: MAIN 0x0003399a }
 procedure Proc3_399A;
+type
+  TFlags3 = set of 0..7;
+  TFlagBytes3 = array[0..11] of TFlags3;
+var
+  Flags: TFlagBytes3 absolute MAP.Pad7044;
 begin
+  MAP.B6054 := 0;
+  if 3 in Flags[8] then
+    case MAP.W6056 of
+      $10: ;
+    end;
 end;
 
 { ADDRESS: MAIN 0x000339b3 }
 procedure Proc3_39B3;
 begin
+  Proc3_3D8D(MAP.W605A);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000339c2 }
-procedure Proc3_39C2;
+procedure Proc3_39C2(Y, X: Integer; var A0);
+type
+  TMapForm3 = packed record
+    Prefix: array[0..$183] of Byte;
+    Image: TImage;
+  end;
+  PMapForm3 = ^TMapForm3;
+  TColumnOffsets3 = array[0..3, 0..1, 0..19] of Integer;
+  PColumnOffsets3 = ^TColumnOffsets3;
+  TRowOffsets3 = array[0..3, 0..1, 0..26] of Integer;
+  PRowOffsets3 = ^TRowOffsets3;
+  TStepOffsets3 = array[0..3, 0..1] of Integer;
+  PStepOffsets3 = ^TStepOffsets3;
+  TTerrainMap3 = array[0..3, 0..18] of Byte;
+  PTerrainMap3 = ^TTerrainMap3;
+  TFrames3 = array[0..18, 0..5] of Integer;
+  PFrames3 = ^TFrames3;
+  PFramePointer3 = ^PFrames3;
+  THeightOffsets3 = packed record
+    Prefix: array[0..7] of Byte;
+    Values: array[0..16] of Integer;
+  end;
+  THeightQuery3 = function(A0, A1: Word): Byte;
+var
+  Column, YOffset, Top, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
+  WorldX, WorldY, Height, Terrain, HeightPixels: Integer;
+  Found: Boolean;
+  HeightAt: THeightQuery3;
+  ResultPoint: TPoint absolute A0;
+  Heights: THeightOffsets3 absolute DataVal.Pair00A4;
 begin
+  X := X - TControl(MAP.P6532).Left - PMapForm3(MAP.P6532)^.Image.Left;
+  X := GFX.Proc6_0F19(0, X);
+  X := GFX.Proc6_0F53(PMapForm3(MAP.P6532)^.Image.Width, X);
+  Y := Y - TControl(MAP.P6532).Top - PMapForm3(MAP.P6532)^.Image.Top;
+  Y := GFX.Proc6_0F19(0, Y);
+  Y := GFX.Proc6_0F53(PMapForm3(MAP.P6532)^.Image.Height, Y);
+  Column := X div 32;
+  GFX.Proc6_1418;
+  MouseY := Y;
+  Parity := (Column mod 2 + Integer(MAP.W5534)) mod 2;
+  Found := False;
+  YOffset := -16;
+  WorldX := PColumnOffsets3(MAP.G6692)^[DataVal.Pred7c, Parity, Column] + MAP.I5530 +
+    PRowOffsets3(MAP.G6696)^[DataVal.Pred7c, Parity, 0];
+  WorldY := PColumnOffsets3(MAP.G669A)^[DataVal.Pred7c, Parity, Column] + MAP.I5532 +
+    PRowOffsets3(MAP.G669E)^[DataVal.Pred7c, Parity, 0];
+  NextParity := 1 - Parity;
+  { shortcut: foreign source still declares a procedure; remove this view when its Byte ABI is restored. }
+  @HeightAt := @DARSTELL.Proc10_075E;
+  repeat
+    if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
+    begin
+      Height := HeightAt(WorldX, WorldY);
+      Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileMid^[WorldX, WorldY]];
+    end
+    else
+    begin
+      Height := 0;
+      Terrain := 16;
+    end;
+    HeightPixels := 9 * Height + Heights.Values[Terrain];
+    Top := YOffset - HeightPixels;
+    if Top > MouseY then
+    begin
+      Found := True;
+      YOffset := YOffset - 16;
+      NextParity := 1 - NextParity;
+      WorldX := WorldX - PStepOffsets3(MAP.G668A)^[DataVal.Pred7c, NextParity];
+      WorldY := WorldY - PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, NextParity];
+      if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
+      begin
+        Height := HeightAt(WorldX, WorldY);
+        Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileMid^[WorldX, WorldY]];
+      end
+      else
+      begin
+        Height := 0;
+        Terrain := 16;
+      end;
+      HeightPixels := 9 * Height + Heights.Values[Terrain];
+      Top := YOffset - HeightPixels;
+      PixelY := MouseY - Top;
+      PixelX := X mod 32 + NextParity * 32;
+      if WinProcs.GetPixel(MAP.W5FCE,
+        PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
+        PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
+      begin
+        ResultPoint.X := WorldX - PStepOffsets3(MAP.G668A)^[DataVal.Pred7c, 1 - NextParity];
+        ResultPoint.Y := WorldY - PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, 1 - NextParity];
+      end
+      else
+      begin
+        ResultPoint.X := WorldX;
+        ResultPoint.Y := WorldY;
+      end;
+    end;
+    YOffset := YOffset + 16;
+    WorldX := WorldX + PStepOffsets3(MAP.G668A)^[DataVal.Pred7c, NextParity];
+    WorldY := WorldY + PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, NextParity];
+    NextParity := 1 - NextParity;
+  until Found;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00033d8d }
 procedure Proc3_3D8D(var A0);
+var P: TPoint;
 begin
+  WinProcs.GetCursorPos(P);
+  Proc3_39C2(P.Y, P.X, A0);
 end;
 
 { ADDRESS: MAIN 0x00033dad }
 procedure Proc3_3DAD(var A0);
+var P: TPoint;
 begin
+  WinProcs.GetCursorPos(P);
+  P.Y := P.Y - $10;
+  Proc3_39C2(P.Y, P.X, A0);
 end;
 
 { ADDRESS: MAIN 0x00033dd6 }
-procedure Proc3_3DD6;
+procedure Proc3_3DD6(var F: file);
 begin
+  {$I-}
+  BlockWrite(F, MAP.Pad7044[0], 2);
+  BlockWrite(F, MAP.Pad7044[2], 2);
+  BlockWrite(F, MAP.Pad7044[4], 2);
+  BlockWrite(F, MAP.Pad7044[6], 2);
+  BlockWrite(F, MAP.Pad7044[8], 1);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00033e46 }
-procedure Proc3_3E46;
+procedure Proc3_3E46(var F: file);
 begin
+  {$I-}
+  BlockRead(F, MAP.Pad7044[0], 2);
+  BlockRead(F, MAP.Pad7044[2], 2);
+  BlockRead(F, MAP.Pad7044[4], 2);
+  BlockRead(F, MAP.Pad7044[6], 2);
+  BlockRead(F, MAP.Pad7044[8], 1);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00030208 }
 procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type PPtr3 = ^Pointer;
+var Base: TPoint absolute MAP.P6046;
 begin
+  if Button = mbLeft then
+  begin
+    if Proc3_015F(X, Y, 1, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 1;
+      Proc3_1D7D(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if (UnrecoveredState[$6A] <> 0) and Proc3_015F(X, Y, 10, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 10;
+      Proc3_1E6D(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 5;
+      Proc3_2171(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 7;
+      Proc3_2278(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 8, PBuildHit3(Self)^) then
+    begin
+      Proc3_237F(Y - PHitTable3(PPtr3(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].W2,
+        PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+      if ssDouble in Shift then
+        TBaumenue(MAP.P6516).M2C71;
+    end
+    else if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 31;
+      Proc3_1F61(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 29;
+      Proc3_2069(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end;
+  end;
+  if Proc3_015F(X, Y, 2, PBuildHit3(Self)^) then
+  begin
+    UnrecoveredState[$6B] := 2;
+    WinProcs.GetCursorPos(Base);
+    Base.X := Base.X - TBaumenue(MAP.P6516).Left;
+    Base.Y := Base.Y - TBaumenue(MAP.P6516).Top;
+    TBaumenue(MAP.P6516).ClientHeight := 16;
+    UnrecoveredState[$79] := Byte(ssDouble in Shift);
+  end;
 end;
 
 { ADDRESS: MAIN 0x00030461 }
 procedure TBaumenue.BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  CursorPos: TPoint absolute MAP.P6042;
+  DragOffset: TPoint absolute MAP.P6046;
 begin
+  if PBuildHit3(Self)^.F1EB = 2 then
+    if ssLeft in Shift then begin
+      WinProcs.GetCursorPos(CursorPos);
+      Left := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),
+        GFX.Proc6_0F19(0, LongInt(CursorPos.X - DragOffset.X))));
+      Top := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),
+        GFX.Proc6_0F19(0, LongInt(CursorPos.Y - DragOffset.Y))));
+    end;
 end;
 
 { ADDRESS: MAIN 0x000304e7 }
 procedure TBaumenue.BaumenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  TRowLimits3 = packed record
+    Prefix: array[0..$C9] of Byte;
+    Rows: array[1..2] of Integer;
+  end;
+var Limits: TRowLimits3 absolute DataVal.Data1400;
 begin
+  if Button = mbLeft then
+  begin
+    if UnrecoveredState[$6B] = 1 then
+    begin
+      Proc3_1CFF(@PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 1, PBuildHit3(Self)^) then
+      begin
+        DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
+        TBaumenue(MAP.P6516).M2C71;
+      end;
+    end
+    else if UnrecoveredState[$6B] = 29 then
+    begin
+      Proc3_1D50(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
+      begin
+        DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
+        TBaumenue(MAP.P6516).M2C71;
+      end;
+    end
+    else if UnrecoveredState[$6B] = 31 then
+    begin
+      Proc3_1D23(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
+      begin
+        TBaumenue(MAP.P6516).M2C71;
+      end;
+    end
+    else if UnrecoveredState[$6B] = 10 then
+    begin
+      Proc3_1D12(@PBuildHit3(Self)^);
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 10, PBuildHit3(Self)^) then
+      begin
+        PBuildHit3(Self)^.F1DE[PBuildHit3(Self)^.F1AC] :=
+          (PBuildHit3(Self)^.F1DE[PBuildHit3(Self)^.F1AC] + 1) mod 4;
+        Proc3_16C8(PBuildHit3(Self)^);
+      end;
+      Baumenuebild.Refresh;
+    end
+    else if UnrecoveredState[$6B] = 5 then
+    begin
+      Proc3_2265(PBuildHit3(Self)^);
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
+      begin
+        PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
+          GFX.Proc6_0F19(0, PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] - 1);
+        Proc3_1A43(PBuildHit3(Self)^);
+      end;
+      Baumenuebild.Refresh;
+    end
+    else if UnrecoveredState[$6B] = 7 then
+    begin
+      Proc3_236C(PBuildHit3(Self)^);
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
+      begin
+        PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
+          GFX.Proc6_0F53(GFX.Proc6_0F19(0,
+            Integer(PBuildHit3(Self)^.F180^[PBuildHit3(Self)^.F1AC]) - Limits.Rows[UnrecoveredState[$6C]]),
+            PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] + 1);
+        Proc3_1A43(PBuildHit3(Self)^);
+      end;
+      Baumenuebild.Refresh;
+    end;
+  end;
+  if (UnrecoveredState[$6B] = 2) and (UnrecoveredState[$79] = 0) then
+    TBaumenue(MAP.P6516).ClientHeight := PBuildHit3(Self)^.F1FA^[UnrecoveredState[$6C], 0].W6 + 1;
+  UnrecoveredState[$6B] := 0;
 end;
 
 { ADDRESS: MAIN 0x00033290 }
@@ -437,14 +1482,45 @@ end;
 
 { ADDRESS: MAIN 0x00032d12 }
 procedure TBaumenue.FormCreate;
+type TPath144_3 = string[144];
+{ Native capacity145 includes the existing prefix and following layout padding. }
+var Path: TPath144_3 absolute MAP.G4F98;
 begin
+  PBuildHit3(Self)^.F188[0] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[1] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[2] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[3] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[4] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[5] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[6] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[7] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[8] := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[0]).LoadFromFile(Path + 'backgras.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[1]).LoadFromFile(Path + 'backsand.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[2]).LoadFromFile(Path + 'bauwin1.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[3]).LoadFromFile(Path + 'bauwin2.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[4]).LoadFromFile(Path + 'bmbutpre.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[5]).LoadFromFile(Path + 'bmdrehbu.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[6]).LoadFromFile(Path + 'bmdrbupr.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[7]).LoadFromFile(Path + 'bmuppres.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[8]).LoadFromFile(Path + 'bmdownpr.BMP');
 end;
 
 { ADDRESS: MAIN 0x00033175 }
 procedure TBaumenue.FormDestroy;
 begin
+  PBuildHit3(Self)^.F188[0].Free;
+  PBuildHit3(Self)^.F188[1].Free;
+  PBuildHit3(Self)^.F188[2].Free;
+  PBuildHit3(Self)^.F188[3].Free;
+  PBuildHit3(Self)^.F188[4].Free;
+  PBuildHit3(Self)^.F188[5].Free;
+  PBuildHit3(Self)^.F188[6].Free;
+  PBuildHit3(Self)^.F188[7].Free;
+  PBuildHit3(Self)^.F188[8].Free;
 end;
 
+{ ADDRESS: MAIN 0x00032c71 }
 procedure TBaumenue.M2C71;
 begin
   SOUND.Proc20_30B6($E);

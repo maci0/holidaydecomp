@@ -9,9 +9,9 @@ reference breaks one `(source, target)` pair into several chains (1973 chains
 against at most one per pair), so this tool follows the reference's own chain
 boundaries for the pairs where the target is provable: a covered chain whose
 record names `T` together with an uncovered sibling whose nodes' entry-candidate
-sets intersect in exactly `{T}`. That is `.scratch/chain_split.py`'s strict
-predicate, **31 pairs and 192 sibling chains**, against a loose boundary of 34
-and 195. A node of such a pair with no reference counterpart gets no link at
+sets intersect in exactly `{T}`. With complete call-head fixup walks, this
+strict predicate selects **20 pairs and 23 sibling chains**. A node of such
+a pair with no reference counterpart gets no link at
 all, and every other pair keeps the one address-ordered chain it had. The
 caveats live with the corpus in `.scratch/decode-far-segment-words.md`.
 
@@ -31,8 +31,7 @@ both.
 Standing caveat: the link words are *our* addresses, so they equal the
 original's only where layout has converged, and the callee's offset is right
 only where the linked function set matches. Sites whose chain carries no record
-in the original (1,677 of them, 1,296 of those single-node) are the residual
-the corpus cannot speak for.
+in the current inventory (1,004 of 1,973 chains) remain unresolved.
 
 Usage:
     python3 tools/emit_chains.py bin/main/HOLIDAY.EXE build/chained.exe
@@ -86,9 +85,8 @@ def reference_chains(image: D.Image) -> tuple[dict[tuple[int, int], tuple[int, i
     sibling where **the intersection over the sibling's nodes of the per-node
     entry-candidate sets equals exactly `{T}`**, resolved through
     `entry_point_at`. The predicate never looks at the sibling's terminal
-    value. Its loose boundary (T in every node's candidates, without
-    uniqueness) prints 34 pairs and 195 sibling chains; strict prints **31
-    pairs and 192 sibling chains**, the set this tool splits along.
+    value. The strict predicate selects **20 pairs and 23 sibling chains**
+    after walking complete call-head fixup chains.
 
     Only those pairs come back with membership, so the caller splits exactly
     where `target` is provable and leaves every other pair alone.

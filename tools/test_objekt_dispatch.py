@@ -1,0 +1,156 @@
+"""Verify the complete object dispatcher, CS tables and canonical logical operands."""
+
+import re
+import shutil
+import tomllib
+import unittest
+from pathlib import Path
+
+import decompile
+from rebrew.compiler.delphi16 import compile_ne
+
+ROOT = Path(__file__).resolve().parent.parent
+ORIGINAL = ROOT / "original/holiday.exe"
+TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"]["timeout"]
+
+
+@unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
+class ObjektDispatchTest(unittest.TestCase):
+    def test_complete_dispatch_and_operand_bindings(self):
+        source = (ROOT / "src/main/OBJEKT.PAS").read_text()
+        start = source.index("procedure Proc19_109F(", source.index("\nimplementation\n"))
+        body = source[start:source.index("\nend;", start) + 5]
+        work = ROOT / ".scratch/objekt-dispatch-test"
+        work.mkdir(parents=True, exist_ok=True)
+        near_headers = [next(line for line in source.splitlines() if line.startswith(prefix))
+                        for prefix in ("function Proc19_0002(", "function Proc19_0217(", "function Proc19_02C3(",
+                                       "function Proc19_0357(", "procedure Proc19_04F9(", "function Proc19_0497(")]
+        near_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
+                       for header in near_headers]
+        far_headers = [next(line for line in source.splitlines() if line.startswith("procedure Proc19_" + name + "("))
+                       for name in ("03B3", "0745", "0A14", "0CE3", "0E6D")]
+        animation = (ROOT / "src/main/ANIM.PAS").read_text()
+        far_headers += [next(line for line in animation.splitlines() if line.startswith(prefix + " Proc17_" + name + "("))
+                        for prefix, name in (("function", "000C"), ("procedure", "2DF2"),
+                                             ("procedure", "6CBA"), ("procedure", "6EE7"), ("procedure", "75DE"))]
+        far_headers += ["function Proc0_3E0D(A0,A1:Integer):Integer;", "function Proc0_3E8D(A0,A1:Integer):Integer;",
+                        "function Proc0_3D54(A0,A1,A2:Word):Word;"]
+        far_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
+                      for header in far_headers]
+        (work / "BMATCHU.PAS").write_text(
+            "unit BMATCHU;{$F+}interface\nprocedure Proc19_109F(A0:Word);\nprocedure KeepBindings;\nimplementation\n"
+            "uses MAP,DataVal,SOUND;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
+            + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
+            + "Proc19_03B3(0,0,0);Proc19_0745(0);Proc19_0A14(0);Proc19_0CE3(0);Proc19_0E6D(0);\n"
+            "Proc17_000C(0,0);Proc17_2DF2(0);Proc17_6CBA(0);Proc17_6EE7(0);Proc17_75DE(0);\n"
+            "Proc0_3E0D(0,0);Proc0_3E8D(0,0);Proc0_3D54(0,0,0);\n"
+            "Proc19_0002(0);Proc19_0217(0,0);Proc19_02C3(0,0);Proc19_0357(0,0);Proc19_04F9(0);Proc19_0497(0);\n"
+            "SOUND.Proc20_30B6(0);R:=Random(5);end;\nend.\n")
+        maps = (ROOT / "src/main/MAP.PAS").read_text()
+        start = maps.index("  TSlotF17 = packed record")
+        slot_type = maps[start:maps.index("\n  end;", start) + 7]
+        names = ("Slots", "G6FEE", "G6FF0", "MapTile1", "G6FC6", "W6FCA", "G6FE2")
+        variables = ["Slots:Pointer;" if name == "Slots" else next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
+                     for name in names]
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n" + slot_type
+                                      + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\nvar\n"
+                                      + "\n".join(variables) + "\nimplementation\nend.\n")
+        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        data_names = ("Data0000_004E", "PredPair", "Data3200", "Data3600", "Data3A00", "Data3C00")
+        # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
+        constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
+        aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
+                                          + "\nvar Pred7c:ShortInt absolute PredPair;\n" + "\n".join(aliases)
+                                          + "\nimplementation\nend.\n")
+        sound = (ROOT / "src/main/SOUND.PAS").read_text()
+        declaration = next(line for line in sound.splitlines() if line.startswith("procedure Proc20_30B6("))
+        (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + declaration
+                                       + "\nimplementation\n" + declaration + "begin end;\nend.\n")
+        arguments = ["MAP." + name for name in names]
+        arguments += ["DataVal." + name for name in ("Data0000_004E", "PredPair", "Data3200", "Data3600", "Data3A00", "Data3C00")]
+        program = work / "PROBE.DPR"
+        program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;\nprocedure Inspect(var "
+                           + ",".join("A" + str(i) for i in range(13)) + ");far;begin end;\nbegin Inspect(\n"
+                           + ",\n".join(arguments) + ");Proc19_109F(0);KeepBindings;end.\n")
+        result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
+        image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
+        segment = image.segments[0]
+        starts = [i for i in range(len(segment.data)) if segment.data[i] == 0xC8 and segment.data[i + 4:i + 6] == bytes.fromhex("803e")]
+        self.assertEqual(len(starts), 1)
+        entry = starts[0]
+        native = original.segments[19].data[0x109F:] + b"\0"
+        self.assertEqual(len(native), 10557)
+        instructions = list(decompile.engine().disasm(native, 0))
+        actual_ins = list(decompile.engine().disasm(segment.data[entry:entry + 12000], 0))
+        end = next(n for n, i in enumerate(actual_ins) if i.mnemonic == "retf")
+        actual_ins = actual_ins[:end + 1]
+        self.assertEqual(sum(i.size for i in actual_ins), 10557)
+        actual = segment.data[entry:entry + 10557]
+        calls = [i for i in instructions if i.mnemonic == "lcall"]
+        near_calls = [i for i in instructions if i.mnemonic == "call"]
+        switches = [i for i in instructions if i.mnemonic == "jmp" and "cs:" in i.op_str]
+        references = [i for i in instructions if i.disp in (0x55, 0x6FD6, 0x6FEE, 0x6FF0, 0x551C, 0x7C,
+                                                           0x6FC6, 0x6FCA, 0x6FE2, 0x3BB2, 0x3CD4, 0x3CD6,
+                                                           0x3660, 0x3662, 0x3792, 0x3C64, 0x3620, 0x3622,
+                                                           0x33C0, 0x33C2, 0x33C4, 0x33C6, 0x33C8, 0x33CA)]
+        excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+        excluded |= {j for i in near_calls for j in range(i.address + 1, i.address + 3)}
+        excluded |= {j for i in references + switches for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        # DCC 1.0 reserves a 4-byte temp for every far `with` subject, so two Integer
+        # locals plus `with` give `enter 8`; native has `enter 6`. No tested spelling closes it.
+        self.assertEqual([(j, a, b) for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded and a != b],
+                         [(1, 8, 6)])
+        native_ins = list(decompile.engine().disasm(native, 0x109F))
+        probe_ins = list(decompile.engine().disasm(actual, entry))
+        self.assertEqual([i.size for i in probe_ins], [i.size for i in native_ins])
+
+        def callees(image, index, ins):
+            fixups = decompile.internal_call_address_targets(image)
+            return [("far", fixups.get((index, i.address))) if i.mnemonic == "lcall" else ("near", i.operands[0].imm)
+                    for i in ins if i.mnemonic in ("lcall", "call")]
+
+        native_calls, probe_calls = callees(original, 19, native_ins), callees(image, 0, probe_ins)
+        self.assertEqual(len(native_calls), 99)
+        # Probe stubs are emitted in source order: the far headers, then the near ones.
+        far_names = [(19, 0x3B3), (19, 0x745), (19, 0xA14), (19, 0xCE3), (19, 0xE6D), (17, 0xC), (17, 0x2DF2),
+                     (17, 0x6CBA), (17, 0x6EE7), (17, 0x75DE), (0, 0x3E0D), (0, 0x3E8D), (0, 0x3D54)]
+        near_names = [0x2, 0x217, 0x2C3, 0x357, 0x4F9, 0x497]
+        probe_far = sorted({t for k, t in probe_calls if k == "far" and t[0] == 0 and t[1] < entry})
+        probe_near = sorted({t for k, t in probe_calls if k == "near"})
+        expected = {("far", n): ("far", p) for n, p in zip(far_names, probe_far, strict=True)}
+        expected |= {("near", n): ("near", p) for n, p in zip(near_names, probe_near, strict=True)}
+        # SOUND 30B6 lies after the probe unit; System's Random is in the RTL segment.
+        for name, inside in (((20, 0x30B6), lambda t: t[0] == 0 and t[1] > entry), ((33, 0x1D8C), lambda t: t[0] != 0)):
+            targets = {p for n, p in zip(native_calls, probe_calls) if n == ("far", name)}
+            self.assertEqual(len(targets), 1)
+            self.assertTrue(inside(next(iter(targets))[1]))
+            expected[("far", name)] = next(iter(targets))
+        self.assertEqual([(n, p) for n, p in zip(native_calls, probe_calls) if expected.get(n) != p], [])
+
+        # 79 state entries at 1001 and a five-entry W1E table at FF7, both relative to the entry.
+        def table(ins):
+            return [i.disp for i in ins if i.mnemonic == "jmp" and "cs:" in i.op_str]
+
+        def words(data, start, base):
+            return [int.from_bytes(data[start + 2 * k:start + 2 * k + 2], "little") - base for k in range(84)]
+
+        self.assertEqual(table(native_ins), [0x1001, 0xFF7])
+        self.assertEqual(words(original.segments[19].data, 0xFF7, 0x109F),
+                         words(segment.data, table(probe_ins)[1], entry))
+
+        # The probe main passes the thirteen bound globals to Inspect in argument order.
+        bases = [i.operands[1].imm for i in decompile.engine().disasm(segment.data[:entry], 0)
+                 if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][:13]
+        native_bases = [0x6FD6, 0x6FEE, 0x6FF0, 0x551C, 0x6FC6, 0x6FCA, 0x6FE2, 0x4E, 0x7C,
+                        0x3200, 0x3600, 0x3A00, 0x3C00]
+        sizes = [4, 2, 2, 4, 4, 2, 2, 8, 2, 0x200, 0x200, 0x200, 0x200]
+        operands = 0
+        for a, b in zip(native_ins[1:], probe_ins[1:]):
+            if a.bytes == b.bytes or a.mnemonic in ("lcall", "call") or "cs:" in a.op_str:
+                continue
+            owner = [k for k, base in enumerate(native_bases) if base <= a.disp < base + sizes[k]]
+            self.assertEqual(len(owner), 1, a.op_str)
+            self.assertEqual(b.disp - bases[owner[0]], a.disp - native_bases[owner[0]], a.op_str)
+            operands += 1
+        self.assertEqual(operands, 590)
