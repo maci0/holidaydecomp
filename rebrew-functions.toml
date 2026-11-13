@@ -5417,13 +5417,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00081572"]
 size = 474
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.FormKeyDown"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "TDateimenue.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T06:50:11+00:00"
 
 ["MAIN.0x00081853"]
 size = 777

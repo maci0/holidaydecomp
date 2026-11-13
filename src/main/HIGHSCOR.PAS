@@ -1436,7 +1436,55 @@ end;
 
 { ADDRESS: MAIN 0x00081572 }
 procedure TDateimenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-begin
+type
+ TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;PInt8=^Integer;begin
+  if SEG24.Proc24_19D7(Key, Byte(Shift), POuter8(Self)^.F17C, MAP.Pad6600[4], PBytes(Self)^[$180]) then
+    TImage(POuter8(Self)^.F17C).Refresh
+  else if (Shift = []) or (Shift = [ssShift]) then
+    case Key of
+      $1B, $20:
+        begin
+          Hide;
+          DATWIN.Proc4_24B7;
+        end;
+      $0D:
+        begin
+          PBytes(Self)^[$18F] := 1;
+          PScrollVmt8(@PBytes(Self)^[$180])^.SetImage(POuter8(Self)^.F17C, @MAP.Pad6600[4]);
+          PScrollVmt8(@PBytes(Self)^[$180])^.Draw(POuter8(Self)^.F17C);
+        end;
+      $4C: Proc8_0F27(@PByte8(Pointer(Self))^);
+      $53: Proc8_0E03(@PByte8(Pointer(Self))^);
+      $51:
+        begin
+          Hide;
+          TForm(MAP.P6612).Show;
+        end;
+      $4E: DATEN.Proc2_25DC;
+      $26:
+        with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do
+          if Integer(Pad1B) > 1 then
+          begin
+            Dec(Pad1B);
+            if Integer(Pad1B) < Position then Dec(Position);
+            PScrollVmt8(@Pad0[0])^.Draw(POuter8(PPointer8(@MAP.Pad6600)^)^.F17C);
+          end;
+      $28:
+        with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do
+          if Integer(Pad1B) < Count then
+          begin
+            Inc(Pad1B);
+            if Position + PInt8(@Pad0[$15])^ <= Integer(Pad1B) then Inc(Position);
+            PScrollVmt8(@Pad0[0])^.Draw(POuter8(PPointer8(@MAP.Pad6600)^)^.F17C);
+          end;
+    end
+  else if (Shift = [ssAlt]) and (Key = $73) then
+  begin
+    Key := $FF;
+    Hide;
+    DATWIN.Proc4_24B7;
+  end;
+  TImage(POuter8(Self)^.F17C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00083bf4 }
