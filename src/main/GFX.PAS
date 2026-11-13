@@ -262,16 +262,6 @@ procedure Proc6_2BC5(var F: File);
 procedure Far19C(A0: Pointer; A1: Word);
 procedure Proc6_38A3;
 procedure Proc6_38DA;
-procedure Far1E21;
-procedure Far3C01(var A0);
-procedure Far064A;
-procedure Far2F5E;
-procedure Far3EA6;
-procedure Far0765;
-procedure Far1E9B;
-procedure Far2577;
-procedure Far3F02;
-procedure Far3CEC(var A0);
 procedure Proc6_390E;
 procedure Proc6_3932;
 procedure Proc6_3974;
@@ -1784,16 +1774,16 @@ end;
 { ADDRESS: MAIN 0x000638a3 }
 procedure Proc6_38A3;
 begin
-  Far1E21;
-  Far3C01(G6624^);
-  Far064A;
+  Randomize;
+  THINTERG.Proc0_3C01(G6624^);
+  DATEN.Proc2_064A;
   Proc22_5788;
   Proc6_2C5F;
   Proc6_2E89;
   Proc6_2BDC;
   Proc6_2B19;
-  Far2F5E;
-  Far3EA6;
+  SOUND.Proc20_2F5E;
+  DATWIN.Proc4_3EA6;
 end;
 
 { ADDRESS: MAIN 0x000638da }
@@ -1802,52 +1792,12 @@ begin
   Proc6_2E94;
   Proc22_582A;
   Proc6_2CEB;
-  Far0765;
-  Far1E9B;
+  DATEN.Proc2_0765;
+  THINTERG.Proc0_1E9B;
   Proc6_2B7E;
-  Far2577;
-  Far3F02;
-  Far3CEC(G6624^);
-end;
-
-procedure Far1E21;
-begin
-end;
-
-procedure Far3C01(var A0);
-begin
-end;
-
-procedure Far064A;
-begin
-end;
-
-procedure Far2F5E;
-begin
-end;
-
-procedure Far3EA6;
-begin
-end;
-
-procedure Far0765;
-begin
-end;
-
-procedure Far1E9B;
-begin
-end;
-
-procedure Far2577;
-begin
-end;
-
-procedure Far3F02;
-begin
-end;
-
-procedure Far3CEC(var A0);
-begin
+  SOUND.Proc20_2577;
+  DATWIN.Proc4_3F02;
+  THINTERG.Proc0_3CEC(G6624^);
 end;
 
 { ADDRESS: MAIN 0x0006390e }

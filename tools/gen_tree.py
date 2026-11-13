@@ -7701,18 +7701,18 @@ end;""",
             'procedure Proc6_38A3;',
             """procedure Proc6_38A3;
 begin
-  Far1E21;
-  Far3C01(G6624^);
-  Far064A;
+  Randomize;
+  THINTERG.Proc0_3C01(G6624^);
+  DATEN.Proc2_064A;
   Proc22_5788;
   Proc6_2C5F;
   Proc6_2E89;
   Proc6_2BDC;
   Proc6_2B19;
-  Far2F5E;
-  Far3EA6;
+  SOUND.Proc20_2F5E;
+  DATWIN.Proc4_3EA6;
 end;""",
-            "hand-written: the root that runs the whole screen half (55 bytes, 17 instructions, push bp frame, retf with no immediate = zero parameters, pure call sequence); probe .scratch/seg6-38-probe.pas tag seg638c is shape F1 1.00 with 17 of 17 instructions agreeing. Ten sites: Far1E21 (called-but-unlocatable per decode-support: four exclusions in .scratch/find_1e21.out, two clean censuses, the segment-1 name refuted as mid-instruction, return-precedence negative at all 15 coincidental boundaries, chain head 6:0x3af6 carrying no atype-2 record so the segment is never named; full list in the Far1E21 stub note), Far3C01 (unit 0 DPR, var formal), Far064A (unit 2 DATEN), Proc22_5788 direct (unit 22, recovered GetMem body, this row is the GFX-side root the unlock pair names), the three near calls Proc6_2C5F/Proc6_2E89/Proc6_2BDC whose shape-only rows already carry the near marker so no edit was needed, Proc6_2B19 direct (unit 6, far entry, retf verified), Far2F5E (unit 20 SOUND), Far3EA6 (unit 4 DATWIN). One global: les di,[0x6624] then push es/push di, the far pointer stored at DGROUP 0x6624 passed into Far3C01's var formal as G6624^, the Far22C6(A6.Ptr19C^) spelling: var formal plus dereference is what emits les plus register pushes (seg45-formal and the Proc4_2A1D-era rules), a Pointer value pushes the raw word pair instead and a cast dereference PPtrFar6(@PadX)^ fell to F1 0.88 with two extra instructions (probe seg638e/seg638f), so the named Pointer G6624 (retyped from Pad0E8C on data-globals' side, same four bytes at the same address) is the form. Callability: sole original caller of Proc22_5788 per lead's queue reading, so this row is the dead chain's route out. Arithmetic floor to be appended after the first build. Classified partial, not recovered. Arithmetic floor, measured after build: 0 of 40 windows for 38a3 (0 of 37 for 38da), and that is the ceiling under region_score rather than a body error: region compares raw bytes, our far-call operands are 9a ff ff 00 00 because the offset lives in the relocation record (fold_far's own doc wording: the folded image carries the offset in the operand INSTEAD), the original carries those offsets inline, and every 16-byte window of these dense short bodies covers at least one such operand. The built bodies verify against the original at mnemonic level: 17 of 17 instructions for 38a3 at file offset 0x15c01 and 16 of 16 for 38da adjacent at 0x15c38, operand values the only difference (seven far calls to placeholder in the first, the near call displacements layout-bound). The same class explains the floors I reported earlier: 0108b 140 of 258, 0FDD 112 of 157, 0148 47 of 268, where the notes say gated until layout; read those as gated until the rebuild carries the original's inline call form, the thing fold_far, emit_chains, prune_chain_records and convert_atype2 are built to measure, not until mere address placement shifts.",
+            'hand-written: screen-half root, 55 bytes, push bp frame, retf, no parameters, pure call sequence. Far-call targets read from the relocation records at 6:0x38a6..0x38d3: System 0x1E21 (Randomize: DOS 2Ch into RandSeed), 0:0x3C01 with the G6624^ var argument (les/push es/push di), 2:0x064A, 22:0x5788, 6:0x2B19, 20:0x2F5E, 4:0x3EA6; the three near calls are Proc6_2C5F/Proc6_2E89/Proc6_2BDC. Sole original caller of Proc22_5788.',
         ),
         (
             'procedure Proc6_38DA;',
@@ -7721,84 +7721,14 @@ begin
   Proc6_2E94;
   Proc22_582A;
   Proc6_2CEB;
-  Far0765;
-  Far1E9B;
+  DATEN.Proc2_0765;
+  THINTERG.Proc0_1E9B;
   Proc6_2B7E;
-  Far2577;
-  Far3F02;
-  Far3CEC(G6624^);
+  SOUND.Proc20_2577;
+  DATWIN.Proc4_3F02;
+  THINTERG.Proc0_3CEC(G6624^);
 end;""",
-            "hand-written: the second root (52 bytes, 16 instructions, push bp frame, retf, zero parameters, pure call sequence); probe .scratch/seg6-38-probe.pas tag seg638d is shape F1 1.00 with 16 of 16 instructions agreeing. Nine sites plus the global arg: the near pair Proc6_2E94/Proc6_2CEB (rows already near-marked), Proc22_582A direct (unit 22, the other unlock target), Far0765 (unit 2 DATEN), Far1E9B (offset entry exists in BOTH unit 0 and unit 4, so the true selector stays open and the unit-neutral stub holds it; unit 4's 0x1e9b is the 00EB row's only original caller, Far1E9B is also where that ambiguity lands if it ever needs one name), Proc6_2B7E direct (unit 6, far, retf verified), Far2577 (unit 20 SOUND), Far3F02 (unit 4 DATWIN), and Far3CEC (unit 0 DPR) taking the same G6624^ pointer argument with les di,[0x6624] / push es / push di, the var-formal rule exactly as in Proc6_38A3. The chain-word at that last call prints 0xFFFF, the terminal placeholder of the original's chain form. Callability: sole original caller of Proc22_582A. Arithmetic floor to be appended after the first build. Classified partial, not recovered. Arithmetic floor, measured after build: 0 of 40 windows for 38a3 (0 of 37 for 38da), and that is the ceiling under region_score rather than a body error: region compares raw bytes, our far-call operands are 9a ff ff 00 00 because the offset lives in the relocation record (fold_far's own doc wording: the folded image carries the offset in the operand INSTEAD), the original carries those offsets inline, and every 16-byte window of these dense short bodies covers at least one such operand. The built bodies verify against the original at mnemonic level: 17 of 17 instructions for 38a3 at file offset 0x15c01 and 16 of 16 for 38da adjacent at 0x15c38, operand values the only difference (seven far calls to placeholder in the first, the near call displacements layout-bound). The same class explains the floors I reported earlier: 0108b 140 of 258, 0FDD 112 of 157, 0148 47 of 268, where the notes say gated until layout; read those as gated until the rebuild carries the original's inline call form, the thing fold_far, emit_chains, prune_chain_records and convert_atype2 are built to measure, not until mere address placement shifts.",
-        ),
-        (
-            'procedure Far1E21;',
-            """procedure Far1E21;
-begin
-end;""",
-            'shape only: zero-argument far stub for the first call of Proc6_38A3, offset 0x1e21 with no procedure entry in any segment discover output; target unit unresolved, decode-support question. Pops zero words. Classification from decode-support, called-but-unlocatable, evidence in .scratch/find_1e21.py and .scratch/find_1e21.out: no prologue at 0x1e21 in any of the 35 segments and no inventory row at VA 0x11e21, and the only containing inventory row (1:0x1bf7) is refuted because decoding from its own prologue no instruction starts at 0x1e21, the offset falls mid-instruction; 15 segments have an instruction coincidentally starting at 0x1e21 (2, 3, 4, 6, 7, 8, 11, 14, 15, 18, 20, 23, 30, 31) and none is preceded by ret, retf or leave and none carries a prologue, so the return-precedence test is negative everywhere; the chain runs 22 sites with segwords 0x3a1d to 0x3b1c and terminates at head 6:0x3af6 with NO atype-2 record, so the target segment is never named (resolve_call unresolved, no offset fixup, not KNOWN_FRAMELESS). The one thing that reopens it is a record appearing for chain head 6:0x3af6, after which a boundary check at 0x1e21 in that named segment decides it in one pass.',
-        ),
-        (
-            'procedure Far3C01(var A0);',
-            """procedure Far3C01(var A0);
-begin
-end;""",
-            'shape only: far stub for the DPR-side call of Proc6_38A3, offset 0x3c01 in unit 0, one untyped var argument taking the G6624^ pointer: les di,[0x6624] / push es / push di is the var-pass form, the raw word pair would be the Pointer-value form. Pops two words.',
-        ),
-        (
-            'procedure Far064A;',
-            """procedure Far064A;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x64a in unit 2 (DATEN), called once from Proc6_38A3. Pops zero words.',
-        ),
-        (
-            'procedure Far2F5E;',
-            """procedure Far2F5E;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x2f5e in unit 20 (SOUND), called once from Proc6_38A3. Pops zero words.',
-        ),
-        (
-            'procedure Far3EA6;',
-            """procedure Far3EA6;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x3ea6 in unit 4 (DATWIN), called once from Proc6_38A3; the same offset carries the nine-byte function docs/segment-map.md tables under 4:0x3ea6. Pops zero words.',
-        ),
-        (
-            'procedure Far0765;',
-            """procedure Far0765;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x765 in unit 2 (DATEN), called once from Proc6_38DA. Pops zero words.',
-        ),
-        (
-            'procedure Far1E9B;',
-            """procedure Far1E9B;
-begin
-end;""",
-            'shape only: zero-argument far stub for Proc6_38DA offset 0x1e9b, which has a procedure entry in BOTH unit 0 and unit 4 so the selector stays ambiguous; unit-neutral name until decode-support reads the site reloc. Pops zero words.',
-        ),
-        (
-            'procedure Far2577;',
-            """procedure Far2577;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x2577 in unit 20 (SOUND), called once from Proc6_38DA. Pops zero words.',
-        ),
-        (
-            'procedure Far3F02;',
-            """procedure Far3F02;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x3f02 in unit 4 (DATWIN), called once from Proc6_38DA. Pops zero words.',
-        ),
-        (
-            'procedure Far3CEC(var A0);',
-            """procedure Far3CEC(var A0);
-begin
-end;""",
-            'shape only: far stub for the closing call of Proc6_38DA, offset 0x3cec in unit 0 (DPR), segment word 0xffff in the original (chain terminal), one untyped var argument taking G6624^ like Far3C01. Pops two words.',
+            'hand-written: second screen root, 52 bytes, push bp frame, retf, no parameters, pure call sequence. Far-call targets read from the relocation records at 6:0x38e0..0x3907: 22:0x582A, 2:0x0765, 0:0x1E9B (selector names segment 0, not 4), 6:0x2B7E, 20:0x2577, 4:0x3F02, 0:0x3CEC with the G6624^ var argument; near calls Proc6_2E94/Proc6_2CEB. Sole original caller of Proc22_582A.',
         ),
         (
             'procedure Proc6_390E;',
