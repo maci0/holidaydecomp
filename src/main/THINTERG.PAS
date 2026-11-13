@@ -749,7 +749,6 @@ type
  PStartOptions2=^TStartOptions2;
  TPlayerFlags2=packed record Pad:array[0..$7E]of Byte;Disabled:array[0..8]of Byte;end;
  PPlayerFlags2=^TPlayerFlags2;
- TWords2=packed record Lo,Hi:Word;end;
  TRead2=procedure(S:string);
  TReadView2=packed record case Boolean of
  False:(Address:Pointer);True:(Invoke:TRead2);end;
@@ -1034,8 +1033,7 @@ begin
     end;
     PLong2(@MAP.Pad64C2[$10])^:=6;
     PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;
-    SEG15.Proc15_0466(TWords2(PLong2(@MAP.Pad64C2[$14])^).Hi,
-     TWords2(PLong2(@MAP.Pad64C2[$14])^).Lo,1);
+    SEG15.Proc15_0466(PLong2(@MAP.Pad64C2[$14])^,1);
     case DataVal.D0054[$1A]of
      1:begin
       DataVal.D1478[0]:=1;

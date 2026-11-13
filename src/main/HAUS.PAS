@@ -1323,7 +1323,7 @@ begin
   THINTERG.Proc0_3B06(Seg(F), Ofs(F));
   DATWIN.Proc4_2B1D(F, PStateFile9(MAP.P6532)^);
   SOUND.Proc20_314C(Seg(F), Ofs(F));
-  SEG15.Proc15_34AD(Seg(F), Ofs(F));
+  SEG15.Proc15_34AD(@F);
   MENU.Proc16_3C6D(Seg(F), Ofs(F));
   DATWIN.Proc4_3F4E(Seg(F), Ofs(F));
   UEBERMAP.Proc23_50DE(Seg(F), Ofs(F), OverParts.Selector, OverParts.Offset);
@@ -1372,7 +1372,7 @@ begin
   THINTERG.Proc0_3AFF(Seg(F), Ofs(F));
   DATWIN.Proc4_2909(F, PStateFile9(MAP.P6532)^);
   SOUND.Proc20_3145(Seg(F), Ofs(F));
-  SEG15.Proc15_33E5(Seg(F), Ofs(F));
+  SEG15.Proc15_33E5(@F);
   MENU.Proc16_3C3C(Seg(F), Ofs(F));
   DATWIN.Proc4_3F47(Seg(F), Ofs(F));
   UEBERMAP.Proc23_4E34(F, POver23(MAP.G723A)^);

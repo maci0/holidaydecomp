@@ -885,7 +885,7 @@ begin
   Speed:=GFX.Proc6_0F53(LongInt(Speed),GFX.Proc6_0F19(LongInt(Speed-10),
     GFX.Proc6_0EE7(LongInt((Speed-PTemplates(MAP.G7372)^[Kind].Base div 4)div 2))+
     LongInt(PTemplates(MAP.G7372)^[Kind].Base div 4)));
-  SEG15.Proc15_01E7($FFFF,$EC78,A1);
+  SEG15.Proc15_01E7(-5000,A1);
   if A1=1 then
   begin
    GELD.Proc14_1419($6A,-5000,@GELD.PFar14L(MAP.G6F04)^);
@@ -1284,7 +1284,7 @@ begin
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(MAP.P6532);
  DATWIN.Proc4_04B0(MAP.P6532);
- SEG15.Proc15_01E7(0,0,1);
+ SEG15.Proc15_01E7(0,1);
  MessageCall.Invoke(TextCall.Invoke(MAP.G65D6));
  Proc2_2ADE(3);
  Proc2_2AF5;
@@ -1347,7 +1347,7 @@ begin
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(MAP.P6532);
  DATWIN.Proc4_04B0(MAP.P6532);
- SEG15.Proc15_01E7(0,0,1);
+ SEG15.Proc15_01E7(0,1);
  MessageCall.Invoke(TextCall.Invoke(MAP.G65D6));
  Proc2_2ADE(3);
  Proc2_2AF5;

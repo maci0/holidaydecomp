@@ -1832,7 +1832,7 @@ begin
           Proc14_1100($17, PRec0DEA(Self)^);
           if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
           begin
-            SEG15.Proc15_05C6(Amount.Words[1], Amount.Words[0], 1);
+            SEG15.Proc15_05C6(LongInt(Amount.Words), 1);
             Proc14_2AB8(PRec2AB8(Self)^);
             Proc14_270F(PRec300(Self)^);
           end;
@@ -1844,7 +1844,7 @@ begin
           Proc14_1100($18, PRec0DEA(Self)^);
           if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
           begin
-            SEG15.Proc15_061B(Amount.Words[1], Amount.Words[0], 1);
+            SEG15.Proc15_061B(LongInt(Amount.Words), 1);
             Proc14_2AB8(PRec2AB8(Self)^);
             Proc14_270F(PRec300(Self)^);
           end;

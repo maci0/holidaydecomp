@@ -1091,3 +1091,161 @@ empty game body. [Findings](findings.md) contains measurements and limits.
 ## 2026-11-13: integrate work/hd-g08
 
 Conflicts: `tools/gen_tree.py` kept both lanes' method locals (G08 TFernseher.FormKeyDown beside G05/G07 entries); `tools/gen_rebrew_functions.py` kept the merged HOLIDAY binding and G08's StopTV (9:26B7) binding plus G08's retired-binding rows; `tools/test_native_recovery.py` kept G05/G07's tests, G08's tests and both helpers (`_credit_image`, `_rebuilt_data`); shared emit/segment tests kept the merged versions. Cross-lane fixes, each checked against native call setup with `.scratch/near.py`: G08 HAUS/OPTION callers of already-merged typed entries now pass `var F: file` directly to 14 file readers/writers (native 9:2A19 emits `lea di,[bp-180h]; push ss; push di`), `@DATWIN.TState4(MAP.P6532^)` to `DATWIN.Proc4_0787` (native 9:0A54/9:1794 `les di,[6532h]; push es; push di`), `@Byte(MAP.G6EE0^)` to `HIGHSCOR.Proc8_2579` (12:0175) and `@Byte(MAP.G71F2[16]^)` to `GFX.Proc6_3C42` (12:01AB, native `les di,[7232h]`); the then-unused far-word views (`MainWords`, two `MainParts`, `SourceParts`, `Parts` and their record types) were removed. Merged callers of G08's typed HAUS/OPTION entries: `HAUS.Proc9_0A54(A0,A1,A2: Word; A3,A4,A5: LongInt; Flag: Boolean)` from G04 AUKTION (15 calls; `A.Amounts[0]`, `DateValue` or `Record6536^.L204`, native 5:08E7 pushes `es:[di+206h]`, `es:[di+204h]` after one `les`) and G01 DATEN 2:3084 (9 calls; `LongInt(...Data)`, `LongInt(P)` or `PLong2(@MAP.W5530)^`, native one address computation per LongInt); `HAUS.Proc9_2D72(PPath2(@MAP.TileAnchorA[$1E2])^)` from THINTERG (native `mov di,5272h; push ds; push di`); `OPTION.Proc12_0789/0E80(OPTION.TRecP(...^^))` from DATEN (native `les di,[6EDCh]`). Test updates: G08's source-text assertions follow the typed call text, and `test_qualified_bindings` builds complete binding-history events because G08's generator validates them with Rebrew's `retired_binding`. Gate: build, generator check, unit tests with only the known failures.
+## 2026-11-12 — schluss reset and callback pass
+
+Recovered the three pointer/counter resets at `13:$19AC/$19BE/$19D0`,
+reusing MAP storage through absolute aliases. Each complete isolated reset
+probe agrees on 9/9 instructions; none is a raw-byte match. Recovered the
+published `$198A` key callback with a complete 17-byte comparison excluding
+only its four-byte call operand. Reviewed runtime `33:$019C/$033C` and
+recovered the `$2435` disposal loop (22/22 probe instructions). Native
+integration baseline control reproduces seven existing failures across five
+tests. [Finding receipts](findings.md) retain inputs, limits and next steps.
+
+## 2026-11-12 — nested cleanup and scalar table contracts
+
+Recovered the other two small disposal loops, the parent-list disposal and
+the signed node lookup in SCHLUSS. Complete probes preserve the respective
+22/30/38-instruction bodies; an additional byte check includes stack slots,
+branches and cleanup while excluding only observed data/call operands.
+Recovered SEG15's `$057A/$014C` numeric getters and `$075F` random initializer.
+Caller review used the existing NE chain walker for later sites omitted by
+the direct-head map. No raw segment-34 data was interpreted; integration
+reported iterated DGROUP data as a pending loader issue in another lane.
+[Finding receipts](findings.md) retain the narrower evidence scopes.
+
+## 2026-11-12 — scalar ABI and cleanup dependencies
+
+Completed the remaining numeric getter/setter, corrected the storage views
+for observed index eight, and recovered the two-period Real/Sin/Round
+calculation. Both SEG15 state frees and the tile gate were measured; the
+nested SCHLUSS lists now call the runtime free directly. Parent-node
+initialization matches all 84 instructions and 225 non-data/call bytes.
+Form cleanup retains a measured three-byte receiver reload gap. Named
+stock-library controls distinguish Stop/Eject/Close and reject Rewind.
+Current ordinal imports remain identical to the local baseline (224), with
+17 reference imports still missing. [Receipts](findings.md) state each scope.
+
+## 2026-11-12 — tile operand and generated calling scope
+
+Cross-checked the tile gate's `$5508` load against GFX and the contiguous MAP
+pointer declarations; corrected its binding to MapTileMid. Corrected four
+near markers whose separator had caused far declarations in generated source.
+Regression checks cover the native map slot and actual generated scope.
+[Findings](findings.md) distinguish those checks from isolated probe scores.
+
+## 2026-11-12 — parent lists and state allocation
+
+Bound object cleanup to the measured TObject.Free provider, recovered tile
+recount, full parent-list initialization, removal/renumbering and the 411-byte
+state allocator. Each complete control preserves all non-call/data bytes;
+raw images still differ. Verified money argument widths through native caller
+pushes and a separate DCC witness. [Findings](findings.md) retain exact counts
+and explicitly leave the money body as a stub.
+
+## 2026-11-12 — binary list I/O and guarded transfers
+
+Recovered list writers/readers through independently identified BlockWrite and
+BlockRead providers, preserving packed offsets and native I/O behavior. Replaced
+both nil-returning nested-list allocators with GetMem before recovering parent
+attachment. Placement lookup and guarded debt increase/repayment preserve every
+non-call/global-address byte in complete controls. The full check found only the
+seven previously reproduced native failures plus excluded status freshness;
+139 tests ran and Ruff passed. [Findings](findings.md) retain scope and limits.
+
+## 2026-11-12 — low cells and placement constructors
+
+Cross-checked code-typed Byte cells against a read-only expansion of iterated
+DGROUP, without patching the loader or generated data units. Recovered balance
+lookup, packed actor state, placement insertion and both coordinate constructors.
+Named controls identify BringToFront and reject Show/SendToBack. Each complete
+control preserves all non-call/global-address bytes; current initial data and
+whole-executable identity remain open. [Receipts](findings.md) give exact scopes.
+
+## 2026-11-13 — coordinate lookup and teardown
+
+Recovered dispatch-selected lookup/flag update and packed placement removal.
+Bound both nested removers directly to FreeMem, rejecting an early-Exit spelling
+that added a receiver reload, then recovered both coordinate removers and their
+parent backreference cleanup. Every retained complete control preserves all
+non-call/global-address bytes. [Findings](findings.md) record the counts,
+uninitialized-result behavior and current initial-data limitation.
+
+## 2026-11-13 — coordinate records and lexical frames
+
+Corrected the stored-slot view from pointers to coordinate pairs after reading
+the actual DATEN callee. The constructor control remains byte-identical to its
+previous compiled control. Recovered slot cleanup with a measured three-byte
+code/four-byte unused-frame gap under the existing two-Word interface; a record
+parameter control removes that gap. Recovered the line-skip runtime binding and
+the cell-clear helper's true lexical-parent context while keeping its parent
+main classified as empty. [Findings](findings.md) separate controls from raw
+matches and preserve all current limitations.
+
+## 2026-11-13 — form receivers and map removal
+
+Recovered highscore activation with a measured two-byte receiver-interface
+gap, form display setup with 35/65 non-address bytes equal, and map removal
+bookkeeping with 444/474 equal. Recovered published mouse press using the
+existing dispatch type after checking expanded VMT relocation chains and
+both callees. Its 201/205 comparison preserves every indirect operand;
+the remaining four bytes are the direct Refresh call. No raw procedure
+match is claimed. [Findings](findings.md) record the controls, private-field
+geometry and outstanding initialization/layout limitations.
+
+## 2026-11-13 — numeric projection and ending media
+
+Recovered the matrix projection using record assignment after rejecting an
+explicit Move binding to the wrong stock helper. Recovered media finish
+and startup with typed form references and verified native field offsets,
+property setters, virtual focus slot, playback callees, path bound and code
+literal. Expanded relocation-backed device tables and exception names
+confirm Open's excluded operands. [Findings](findings.md) distinguish the
+272/306, 143/197 and 166/234 caller comparisons from raw byte equality.
+The broader 143-test run retains the eight documented baseline/status
+failures; no new failure was observed.
+
+## 2026-11-13 — playback timer, event checks and state streams
+
+Recovered the published timer, signed coordinate-based periodic event checks,
+and nine-block state writer/reader. Complete comparisons retain 203/267,
+284/330 and 146/200 bytes respectively outside verified address operands.
+The stream controls independently resolve all nine runtime calls, preserve
+all transfer extents and local I/O-check scope, and include the reader's
+loader-zero-filled return byte. [Findings](findings.md) retain the physical
+199-byte/virtual 200-byte distinction and all execution/layout limitations.
+
+## 2026-11-13 — finance initialization and purchase effects
+
+Recovered ordered finance/list initialization, saturating balance changes
+and purchase dispatch. Complete controls retain 199/341, 537/639 and 158/200
+bytes outside verified address operands. Foreign string interfaces require
+a measured 20-byte/eight-frame-byte call-view gap; the menu's Word Kind
+formal requires a measured two-byte widening gap. [Findings](findings.md)
+record native callee ABIs, all edge/operand mappings and their integration
+steps. No raw match or completed game execution is claimed.
+
+## 2026-11-13 — complete dispatch span and statistic records
+
+Extended the two placement dispatch views through native class 11 after
+reading the classifier and expanded logical data. Their controls retain
+244/262 and 230/248 non-address bytes. Recovered placement registration with
+the complete 204-byte grouped statistic layout and allocator-bound parent/
+global views. Its direct control retains 788/884 non-address bytes; the
+existing foreign classifier declaration requires a documented four-byte
+callback-frame gap. [Findings](findings.md) record all extents, callback ABI,
+operand/edge checks and outstanding initialization/layout limits.
+
+- 2026-11-13: Recovered SCHLUSS static ending renderer 13:$1340 from native code and expanded VMT evidence; measured 595-byte/200-instruction agreement and 533 unchanged non-address bytes.
+
+- 2026-11-13: Recovered SCHLUSS parent merge and ending playback selection, plus SEG15 line refresh and typed placement inspection. Direct controls reproduce 646/798/542/501 native bytes respectively; the parent merge retains a measured four-byte code/frame gap for the existing external record-return entry. Literal contents, case targets, native output semantics and focused checks were verified.
+
+- 2026-11-13: Recovered SEG15 line-placement caller, removal statistics, map-cell registration and complete demolition dispatcher. Measured direct native sizes 744/907/778/2662 bytes; demolition and its 156-byte nested helper also agree in the retained full-source probe. Corrected the existing 22-byte removal forwarder's near annotation and reran the focused checks; the broader 144-test run retains seven known native failures, expected generated-status freshness failure and one skip.
+
+- 2026-11-13: Completed the remaining SCHLUSS native setup bodies: ending text loader 13:$0288 and bitmap/object setup $09A5. Direct controls reproduce 1783/1141 bytes and 688/465 instructions; retained full-source call views have measured +26/-2 code-byte gaps. Verified the lexical skip helper, case table, bitmap literals, constructor stack slots and six bounded existing VMT views. All native empty bodies in SCHLUSS and SEG15 are now implemented; absolute layout, shared initialization and full execution are still unverified.
+
+- 2026-11-13: Removed four unused addressless aliases in separate verified commits after completing all native empty bodies in the two assigned units; no native coverage credit was taken for alias deletion.
+
+## 2026-11-13: integrate work/hd-g09
+
+Conflicts: `tools/gen_tree.py` `_MEASURED_TYPES` took G09's unit 13 (SCHLUSS) entry and kept G05's unit 14 (GELD) entry, each changed only by its owner since the merge base, plus G09's new unit 15 entry; method locals/bodies and interface `uses` kept both lanes. Cross-lane fixes checked against native call setup with `.scratch/near.py`. G09's SEG15 callers of typed ANIM/EREIGN entries: 15:0002 pushes `es:[di+5]; es:[di+3]` after one `les`, so T44/T27 gain an overlay `XY: LongInt` variant over `X,Y` (layout unchanged) and call `EREIGN.Proc18_1A25(XY)`; 15:1D21 and 15:2396 push the two coordinate parameters as one stack LongInt (`[bp+12h],[bp+10h]` and `[bp+0Eh],[bp+0Ch]`), expressed as `XY: LongInt absolute Y` and `C2R2: LongInt absolute R2`; 15:280B uses `LongInt(At)`, `LongInt(Pos)` and a TNode `XY` overlay. SCHLUSS 13:01B3 calls `HIGHSCOR.Proc8_2579(@Byte(MAP.G6EE0^))` (native `les di,[6EE0h]; push es; push di`) and drops its far-word view and resolved shortcut note; SCHLUSS SEG24 constructor slots name G04's object constructors. Merged callers of G09's typed SEG15/SCHLUSS entries now pass LongInt amounts (`Proc15_01E7` from AUKTION, DATEN, DATWIN; `Proc15_0466` from THINTERG; `Proc15_05C6/061B` via `LongInt(Amount.Words)` from GELD; `Proc15_1D21` from AUKTION), `@F` to `Proc15_33E5/34AD` from HAUS, and `@Byte(...^^)` to `SCHLUSS.Proc13_0F52` from DATWIN. Far-word views left unused by these rewrites were removed. Gate: build, generator check, unit tests with only the known failures.

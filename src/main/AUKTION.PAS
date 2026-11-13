@@ -332,12 +332,11 @@ end;
 procedure Proc5_08E7;
 var A: TAuctionState5 absolute MAP.Pad653E;
 DateValue: LongInt;
-DateWords:TWordPair5 absolute DateValue;
 Long5530:LongInt absolute MAP.W5530;
 Record6536: PRecord6536 absolute MAP.Pad6536;
 begin
 DateValue := -A.Amounts[0];
-SEG15.Proc15_01E7(DateWords[1],DateWords[0],Byte(A.Bidder));
+SEG15.Proc15_01E7(DateValue,Byte(A.Bidder));
 if A.Bidder = 1 then begin
  GELD.Proc14_1419($67,-A.Amounts[0],@GELD.PFar14L(MAP.G6F04)^);
  GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
@@ -387,7 +386,7 @@ end;
  HAUS.Proc9_0A54(41,Record6536^.W200,A.Bidder,A.Amounts[0],0,
   Record6536^.L204,True);
  SOUND.Proc20_03CA(Record6536^.W206,Record6536^.W204,Byte(A.Bidder));
- SEG15.Proc15_01E7(PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],Byte(Record6536^.W200));
+ SEG15.Proc15_01E7(A.Amounts[0],Byte(Record6536^.W200));
 end;
 22: begin
  HAUS.Proc9_0A54(42,Record6536^.W234,A.Bidder,A.Amounts[0],0,
@@ -835,7 +834,6 @@ procedure Proc5_3A68(Actor:Byte);
 var Cost:LongInt;
 Flag:Word;
 Delta:LongInt;
-DeltaWords:TWordPair5 absolute Delta;
 P:TPoint;
 begin
 BAUFEN.Proc3_3DAD(P);
@@ -848,7 +846,7 @@ end;
 MAP.Slots^[0].Pad[19] := 0;
 if Flag = 0 then begin
  Delta := -Cost;
-SEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);
+SEG15.Proc15_01E7(Delta,Actor);
  GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);
  GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
@@ -864,7 +862,6 @@ procedure Proc5_3B7C(Actor:Byte);
 var Cost:LongInt;
 Flag:Word;
 Delta:LongInt;
-DeltaWords:TWordPair5 absolute Delta;
 P:TPoint;
 begin
 BAUFEN.Proc3_3DAD(P);
@@ -877,7 +874,7 @@ end;
 MAP.Slots^[0].Pad[19] := 0;
 if Flag = 0 then begin
  Delta := -Cost;
-SEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);
+SEG15.Proc15_01E7(Delta,Actor);
  GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);
  GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
@@ -903,14 +900,13 @@ procedure Proc5_3CB1(Actor:Byte);
 var P:TPoint;
 Flag:Word;
 Cost:LongInt;
-CostWords:TWordPair5 absolute Cost;
 Mode6058:Byte absolute MAP.Pad6058;
 begin
 BAUFEN.Proc3_3D8D(P);
 Flag := GFX.Proc6_04E3(P.X,P.Y,Mode6058,Actor,Cost);
 if Flag = 0 then begin
  SOUND.Proc20_30B6(31);
- SEG15.Proc15_1D21(P.Y,P.X,Mode6058,Actor,11,CostWords[1],CostWords[0]);
+ SEG15.Proc15_1D21(P.Y,P.X,Mode6058,Actor,11,Cost);
 end else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)
 else GFX.Proc6_232D(Flag);
 end;

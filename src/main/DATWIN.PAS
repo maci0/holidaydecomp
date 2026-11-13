@@ -1545,7 +1545,7 @@ begin
         { shortcut: typed call view until the owning file declaration exposes its proven string argument. }
         @FileAction := @HAUS.Proc9_2BAE;
         FileAction(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-        SCHLUSS.Proc13_0F52(Seg(PPointer395F(@MAP.Pad1751[4])^^), Ofs(PPointer395F(@MAP.Pad1751[4])^^));
+        SCHLUSS.Proc13_0F52(@Byte(PPointer395F(@MAP.Pad1751[4])^^));
         PRec6612(Self)^.B180 := 0;
       end;
     end
@@ -1579,7 +1579,7 @@ begin
       { shortcut: typed call view until the owning file declaration exposes its proven string argument. }
       @FileAction := @HAUS.Proc9_2BAE;
       FileAction(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-      SCHLUSS.Proc13_0F52(Seg(PPointer3D30(@MAP.Pad1751[4])^^), Ofs(PPointer3D30(@MAP.Pad1751[4])^^));
+      SCHLUSS.Proc13_0F52(@Byte(PPointer3D30(@MAP.Pad1751[4])^^));
       PRec6612(Self)^.B180 := 0;
     end;
   end;
@@ -2324,7 +2324,7 @@ begin
   else if Shift = [ssShift, ssAlt, ssCtrl] then
     case Key of
       $47: begin
-        SEG15.Proc15_01E7($3B9A, $CA00, 1);
+        SEG15.Proc15_01E7(1000000000, 1);
         DataVal.Pair006E[1] := 1;
       end;
       $4E: AnimationsTimer.Interval := Word(GFX.Proc6_0F19(10, LongInt(Word(AnimationsTimer.Interval - 10))));
