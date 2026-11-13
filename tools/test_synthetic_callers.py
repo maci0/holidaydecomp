@@ -56,7 +56,7 @@ class SyntheticCallersNotExecutedTest(unittest.TestCase):
     def test_genuine_program_startup_preserved(self) -> None:
         dpr = (gen_tree.REPO / "src" / "main" / "HOLIDAY.DPR").read_text(encoding="utf-8")
         for step in ("LoadPools;", "LoadTables;", "LoadData;",
-                     "Application.CreateForm(THintergrund, FHintergrund);",
+                     "Application.CreateForm(THintergrund, MAP.P6456);",
                      "Application.Run;"):
             self.assertIn(step, dpr)
         # ReachMore is synthetic: it rewrites x.txt, touches nil VCL objects,

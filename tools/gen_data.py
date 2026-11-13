@@ -26,6 +26,49 @@ ROOT = Path(__file__).resolve().parent.parent
 UNIT = ROOT / "src" / "main" / "DATAVAL.PAS"
 CHUNK = 512
 
+# Logical DS views share the emitted byte pool; they never allocate another copy.
+LOGICAL_VIEWS = {
+    0x0040: ("D0040", "array[0..11] of Char", 12),
+    0x009E: ('D009E', 'Word', 2),
+    0x0074: ('D0074', 'array[0..7] of Byte', 8),
+    0x008A: ('D008A', 'Word', 2),
+    0x008E: ('D008E', 'Word', 2),
+    0x0090: ('D0090', 'Word', 2),
+    0x0092: ('D0092', 'Word', 2),
+    0x0094: ('D0094', 'Word', 2),
+    0x0096: ('D0096', 'array[0..3] of Byte', 4),
+    0x009A: ('D009A', 'Word', 2),
+    0x00A2: ('D00A2', 'Word', 2),
+    0x00A4: ('D00A4', 'array[0..3] of Byte', 4),
+    0x12BC: ('D12BC', 'Word', 2),
+    0x12BE: ('D12BE', 'Word', 2),
+    0x0054: ("D0054", "array[0..31] of Byte", 32),
+    0x0086: ("D0086", "array[0..2] of Byte", 3),
+    0x0062: ("D0062", "Byte", 1),
+    0x005A: ("D005A", "array[0..1] of Byte", 2),
+    0x0072: ("D0072", "Byte", 1),
+    0x007C: ("D007C", "ShortInt", 1),
+    0x008C: ("D008C", "Word", 2),
+    0x00A0: ("D00A0", "Byte", 1),
+    0x0102: ("D0102", "array[0..7] of string[255]", 2048),
+    0x0902: ("D0902", "array[0..8] of string[255]", 2304),
+    0x1478: ("D1478", "array[0..1] of Byte", 2),
+    0x147A: ("D147A", "array[0..9] of Integer", 20),
+    0x1322: ("D1322", "string[8]", 9),
+    0x1330: ("D1330", "TOptionWords", 4),
+    0x1320: ("D1320", "Byte", 1),
+    0x1334: ("D1334", "array[0..7] of Byte", 8),
+    0x133C: ("D133C", "Byte", 1),
+    0x133E: ("D133E", "Byte", 1),
+    0x1340: ("D1340", "array[-1..11] of Byte", 13),
+    0x134E: ("D134E", "array[2..10] of Byte", 9),
+    0x13B8: ("D13B8", "TByteSet", 32),
+    0x1418: ("D1418", "TByteSet", 32),
+    0x148E: ("D148E", "set of 0..16", 3),
+    0x14E6: ("D14E6", "array[6..22] of ShortInt", 17),
+    0x14F8: ("D14F8", "array[6..22] of ShortInt", 17),
+}
+
 
 def chunks(image) -> list[tuple[int, bytes]]:
     data = image.data_segment().data
@@ -176,13 +219,28 @@ def unit_source(image) -> tuple[str, int]:
     aliases: list[str] = []
     refs: list[str] = []
     total = 0
+    owners: list[tuple[int, int, str]] = []
+
+    def emit(name: str, address: int, blob: bytes) -> None:
+        cuts = sorted({0, len(blob)} | {
+            view - address for view in LOGICAL_VIEWS
+            if address < view < address + len(blob)
+        })
+        assert all(cut % 2 == 0 for cut in cuts), (name, cuts)
+        for first, last in zip(cuts, cuts[1:]):
+            part = name if len(cuts) == 2 else f"{name}_L{first:04X}"
+            decls.append(_decl(part, blob[first:last]))
+            owners.append((address + first, last - first, part))
+            refs.append(f"  b := {part}[0];\n  b := {part}[{last - first - 1}];")
+        if len(cuts) > 2:
+            aliases.append(f"  {name}: array[0..{len(blob) - 1}] of Byte absolute {name}_L0000;")
+
     for offset, blob in found:
         total += len(blob)
         name = f"Data{offset:04X}"
         pieces = SPLITS.get(offset)
         if not pieces:
-            decls.append(_decl(name, blob))
-            refs.append(f"  b := {name}[0];\n  b := {name}[{len(blob) - 1}];")
+            emit(name, offset, blob)
             continue
         cursor = 0
         for split in pieces:
@@ -193,14 +251,12 @@ def unit_source(image) -> tuple[str, int]:
             if rel > cursor:
                 pad_name = f"Pad{name}_{cursor:04X}"
                 pad = blob[cursor:rel]
-                decls.append(_decl(pad_name, pad))
-                refs.append(f"  b := {pad_name}[0];\n  b := {pad_name}[{len(pad) - 1}];")
+                emit(pad_name, offset + cursor, pad)
             piece = blob[rel : rel + length]
             assert len(piece) % 2 == 0, (piece_name, len(piece))
             if piece_name is None:
                 piece_name = f"{name}_{rel:04X}"
-            decls.append(_decl(piece_name, piece))
-            refs.append(f"  b := {piece_name}[0];\n  b := {piece_name}[{length - 1}];")
+            emit(piece_name, start_off, piece)
             if alias:
                 aliases.append(f"  {alias}: {alias_type} absolute {piece_name};")
                 # DCC 8 rejects Byte() casts of an array (Error 61 on
@@ -221,8 +277,24 @@ def unit_source(image) -> tuple[str, int]:
             pad_name = f"Pad{name}_{cursor:04X}"
             pad = blob[cursor:]
             assert len(pad) % 2 == 0, (pad_name, len(pad))
-            decls.append(_decl(pad_name, pad))
-            refs.append(f"  b := {pad_name}[0];\n  b := {pad_name}[{len(pad) - 1}];")
+            emit(pad_name, offset + cursor, pad)
+    for address, (name, view_type, size) in LOGICAL_VIEWS.items():
+        assert size > 0 and address + size <= total, (name, address, size)
+        backing = next((start, length, owner) for start, length, owner in owners
+                       if start <= address < start + length)
+        start, length, owner = backing
+        assert start == address, (name, backing)
+        covered = address
+        for part_start, part_size, _ in owners:
+            if covered >= address + size:
+                break
+            if part_start + part_size <= covered:
+                continue
+            assert part_start == covered, (name, covered, part_start)
+            covered += part_size
+        assert covered >= address + size, (name, address, size)
+        aliases.append(f"  {{ Logical DS ${address:04X}, {size} byte(s), shared storage. }}")
+        aliases.append(f"  {name}: {view_type} absolute {owner};")
     var_block = ("\n".join(aliases) + "\n") if aliases else ""
     text = (
         "unit DataVal;\n"
@@ -234,7 +306,7 @@ def unit_source(image) -> tuple[str, int]:
         "  with word alignment (round 660 probes). }\n\n"
         "interface\n\n"
         "procedure LoadData;\n\n"
-        "type\n  TByteSet = set of 0..255;\n\n"
+        "type\n  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n\n"
         "const\n  " + "\n  ".join(decls) + "\n\n"
         + ("var\n" + var_block + "\n" if aliases else "")
         + "implementation\n\n"

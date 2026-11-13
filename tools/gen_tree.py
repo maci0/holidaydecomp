@@ -182,7 +182,8 @@ def form_units() -> dict[int, list[tuple[str, str]]]:
     return out
 
 
-DPR_TEMPLATE = """program HOLIDAY;
+DPR_TEMPLATE = """{{ ADDRESS: MAIN 0x00000043 }}
+program HOLIDAY;
 {{ Reconstructed from original/holiday.exe.  The program links {count} units, in
   the order their code segments appear in the image (segments 0-{last}); the
   VCL follows (segments 25-33) and the linked data segment is 34.
@@ -199,15 +200,63 @@ DPR_TEMPLATE = """program HOLIDAY;
 {uses}
 {{$R *.RES}}
 
-{formvars}\nbegin
-  LoadPools;
-  LoadTables;
-  LoadData;
-  Application.Title := 'Holiday Island';
+{formvars}
+begin
+  ModuleState.Module:=GetModuleHandle(PChar(@DataVal.D0040));
+  if(ModuleState.Module=0)or(GetModuleUsage(ModuleState.Module)<=1)then
+  begin
+    LoadPools;
+    LoadTables;
+    LoadData;
+    Application.Title := 'Holiday Island';
 {formcreates}
-  Application.Run;
+    Application.Run;
+  end;
 end.
 """
+
+DPR_STARTUP_FORMS = (
+    ('THintergrund', 0x6456, 'MAP.P6456'),
+    ('TAuktionsform', 0x6544, 'PPointer0(@MAP.Pad653E[6])^'),
+    ('TBaumenue', 0x6516, 'MAP.P6516'),
+    ('TDateimenue', 0x6600, 'PPointer0(@MAP.Pad6600)^'),
+    ('TDummyForm', 0x6624, 'MAP.G6624'),
+    ('TEndeform', 0x6612, 'MAP.P6612'),
+    ('TGeldmenuform', 0x6F04, 'MAP.G6F04'),
+    ('THelpform', 0x7342, 'PPointer0(@MAP.TileAnchorB[$FC])^'),
+    ('Thighscoreform', 0x6EE0, 'MAP.G6EE0'),
+    ('TInfobox2', 0x65FC, 'MAP.P65FC'),
+    ('TKompassform', 0x6620, 'MAP.G6620'),
+    ('TLadenForm', 0x6ED0, 'MAP.G6ED0'),
+    ('TFernseher', 0x6628, 'MAP.G6628'),
+    ('TSabowin', 0x65C0, 'PPointer0(@MAP.Pad65C0)^'),
+    ('THauptschirm', 0x6532, 'MAP.P6532'),
+    ('TSchlussform', 0x6EEE, 'PPointer0(@MAP.Pad1751[4])^'),
+    ('Tumenuform', 0x6FB4, 'PPointer0(@MAP.G6FB4)^'),
+    ('TUebersichtsmap2', 0x723A, 'MAP.G723A'),
+)
+
+def program_source(units=None) -> str:
+    """Render the native startup order into the owned program file."""
+    units = generated_units() if units is None else units
+    names = ["Forms", "WinProcs", *[name for _, name, _, _ in units],
+             "POOLS", "TABLES", "DATAVAL", "REACH"]
+    creates = []
+    for index, (cls, _address, reference) in enumerate(DPR_STARTUP_FORMS):
+        creates.append(f"    Application.CreateForm({cls}, {reference});")
+        if index == 0:
+            creates.append("    THINTERG.Proc0_17BC;")
+    aliases = ("type\n  PPointer0=^Pointer;\n"
+               "  TModuleState=packed record\n"
+               "    Pad:array[0..$BE7]of Byte;Module:Word;\n  end;\n"
+               "{ Native module word is $6C before G4AEE, inside MapShift22. }\n"
+               "var ModuleState:TModuleState absolute MAP.MapShift22;\n")
+    return DPR_TEMPLATE.format(count=len(units), last=max(UNITS),
+                               uses=wrap_uses(names), formvars=aliases,
+                               formcreates="\n".join(creates))
+
+
+
 
 
 def is_83_safe(name: str) -> bool:
@@ -530,16 +579,21 @@ _MEASURED_VARS: dict[int, str] = {
 }
 
 _RECOVERED_FREE_BODIES: dict[int, list[tuple[str, str, str]]] = {    0: [        (
-            'procedure Proc0_0043;',
-            """procedure Proc0_0043;
-begin
-end;""",
-            'shape only: 227 instructions, 24 call(s), absolute address means it is not expressible',
-        ),
-        (
-            'procedure Proc0_0243(A0, A1: Word);',
+            'procedure Proc0_0243(var A0: file);',
             """procedure Proc0_0243;
 begin
+ {$I-}
+ BlockWrite(A0,MAP.Map0^,$F619);
+ BlockWrite(A0,MAP.MapTileA^,$F619);
+ BlockWrite(A0,MAP.MapTileMid^,$F619);
+ BlockWrite(A0,MAP.MapTileC^,$F619);
+ BlockWrite(A0,MAP.G5510^,$F619);
+ BlockWrite(A0,MAP.G5514^,$F619);
+ BlockWrite(A0,MAP.G5518^,$F619);
+ BlockWrite(A0,MAP.G5524^,$3E04);
+ BlockWrite(A0,MAP.HalfMap^,$F714);
+ BlockWrite(A0,MAP.W552C,2);
+ {$I+}
 end;""",
             'shape only: 114 instructions, 10 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -662,13 +716,126 @@ end;""",
             'hand-written: body landed round 715 from .scratch/032e-sites.json, 111 BlockWrite sites walking the original order, direction settled by docs/data-files.md round 63 where 0x0CBE is BlockWrite and 0x0CB7 is BlockRead and segment 0 counts 111 of them, each site the 21-byte group: file var pass-through les di,[bp+6] then push es push di, the buffer address as mov di,imm push ds push di for a DGROUP variable or les from the Map0-family cell for the eleven whole-buffer dumps at counts 63001, 15876 and 63252, one count word, the nil far pointer the intrinsic lowers to xor ax,ax push ax push ax, then the call. Spellings: the named-variable head form proved byte-exact in .scratch/032e-spell.pas and the element-pass form proved byte-exact in .scratch/032e-elem.pas with constant indices folding into the immediate, Ptr(Seg(W),imm) refuted as a four-instruction construct against the original three, so the 25 DATAVAL cells take data-globals element table (Data0000_004E[6] through Pair12AA[18] with the two buffer heads direct and Pred7c), the MAP cells take the names the 09:18 split landed, and 0x605a takes the carved W605A, her swap message replacing the interim pad element, Pad6058 shrunk to array[0..1] with W605A and W605C holding the even-aligned pair against the same 0x605e run end, W605C reserved for any row reading plus 0x02, and the prose slip stays on record: the report said 28 DATAVAL cells and listed 27, which is how the address missed both explicit lists. Intrinsic class: our build lowers one BlockWrite to two consecutive lcall 0,FFFF against the original single call, the landed serialiser rows carry the same class with region 129 of 517 as the precedent, recorded not hidden. Push-bp frame, far retf 4, before-region 0 of 2349, root rides the key0 caller block in the same patch.',
         ),
         (
-            'procedure Proc0_0C6A(A0, A1: Word);',
-            """procedure Proc0_0C6A;
+            'procedure Proc0_0C6A(var A0:file);',
+            """procedure Proc0_0C6A(var A0:file);
 begin
+ {$I-}
+ BlockRead(A0,DataVal.D0054[$13],1);
+ BlockRead(A0,DataVal.D009E,2);
+ BlockRead(A0,MAP.P6330,4);
+ BlockRead(A0,MAP.P6334,4);
+ BlockRead(A0,MAP.L6338,4);
+ BlockRead(A0,DataVal.D0054[$0],1);
+ BlockRead(A0,DataVal.D0054[$1],1);
+ BlockRead(A0,DataVal.D0054[$3],1);
+ BlockRead(A0,DataVal.D0054[$4],1);
+ BlockRead(A0,DataVal.D0054[$5],1);
+ BlockRead(A0,DataVal.D0054[$6],1);
+ BlockRead(A0,DataVal.D0054[$7],1);
+ BlockRead(A0,DataVal.D0054[$D],1);
+ BlockRead(A0,DataVal.D0054[$C],1);
+ BlockRead(A0,DataVal.D0054[$8],1);
+ BlockRead(A0,DataVal.D0054[$9],1);
+ BlockRead(A0,DataVal.D0054[$A],1);
+ BlockRead(A0,DataVal.D0054[$B],1);
+ BlockRead(A0,DataVal.D0054[$F],1);
+ BlockRead(A0,DataVal.D0054[$10],1);
+ BlockRead(A0,DataVal.D0054[$11],1);
+ BlockRead(A0,DataVal.D0054[$12],1);
+ BlockRead(A0,DataVal.D0074,8);
+ BlockRead(A0,DataVal.D007C,1);
+ BlockRead(A0,DataVal.D0086[0],1);
+ BlockRead(A0,DataVal.D0086[1],1);
+ BlockRead(A0,DataVal.D008A,2);
+ BlockRead(A0,DataVal.D008E,2);
+ BlockRead(A0,DataVal.D0090,2);
+ BlockRead(A0,DataVal.D0092,2);
+ BlockRead(A0,DataVal.D0094,2);
+ BlockRead(A0,DataVal.D0096,4);
+ BlockRead(A0,DataVal.D009A,2);
+ BlockRead(A0,DataVal.D00A2,2);
+ BlockRead(A0,DataVal.D00A4[0],2);
+ BlockRead(A0,DataVal.D00A4[2],1);
+ BlockRead(A0,DataVal.D0102,2048);
+ BlockRead(A0,DataVal.D0902,2304);
+ BlockRead(A0,MAP.B54FA,1);
+ BlockRead(A0,MAP.Map0^,63001);
+ BlockRead(A0,MAP.MapTileA^,63001);
+ BlockRead(A0,MAP.MapTileMid^,63001);
+ BlockRead(A0,MAP.MapTileC^,63001);
+ BlockRead(A0,MAP.G5510^,63001);
+ BlockRead(A0,MAP.G5514^,63001);
+ BlockRead(A0,MAP.G5518^,63001);
+ BlockRead(A0,MAP.MapTile1^,63001);
+ BlockRead(A0,MAP.MapTile2^,63001);
+ BlockRead(A0,MAP.G5524^,15876);
+ BlockRead(A0,MAP.HalfMap^,63252);
+ BlockRead(A0,MAP.W552C,2);
+ BlockRead(A0,MAP.Pad552E,1);
+ BlockRead(A0,MAP.W5530,4);
+ BlockRead(A0,MAP.W5534,2);
+ BlockRead(A0,MAP.Pad5536,2684);
+ BlockRead(A0,MAP.W5FB2,1);
+ BlockRead(A0,MAP.W5FB4,2);
+ BlockRead(A0,MAP.W5FB6,2);
+ BlockRead(A0,MAP.W5FB8,2);
+ BlockRead(A0,MAP.W5FBA,2);
+ BlockRead(A0,MAP.W5FBC,2);
+ BlockRead(A0,MAP.W5FBE,1);
+ BlockRead(A0,MAP.P6042,4);
+ BlockRead(A0,MAP.P6046,4);
+ BlockRead(A0,MAP.P604C,4);
+ BlockRead(A0,MAP.P6050,4);
+ BlockRead(A0,MAP.B6054,1);
+ BlockRead(A0,MAP.W6056,2);
+ BlockRead(A0,MAP.Pad6058,2);
+ BlockRead(A0,MAP.W605A,4);
+ BlockRead(A0,MAP.W605E,2);
+ BlockRead(A0,MAP.W6062,2);
+ BlockRead(A0,MAP.W6064,2);
+ BlockRead(A0,MAP.W6066,2);
+ BlockRead(A0,MAP.W6068,2);
+ BlockRead(A0,MAP.W606A,2);
+ BlockRead(A0,MAP.W606C,2);
+ BlockRead(A0,MAP.W606E,2);
+ BlockRead(A0,MAP.W6070,2);
+ BlockRead(A0,MAP.W6072,2);
+ BlockRead(A0,MAP.W6074,2);
+ BlockRead(A0,MAP.W6076,2);
+ BlockRead(A0,MAP.Pad6078,2);
+ BlockRead(A0,MAP.W607A,2);
+ BlockRead(A0,MAP.W607C,2);
+ BlockRead(A0,MAP.W607E,2);
+ BlockRead(A0,MAP.B6080,1);
+ BlockRead(A0,MAP.B6081,1);
+ BlockRead(A0,MAP.Pad6082,1);
+ BlockRead(A0,MAP.W6084,2);
+ BlockRead(A0,MAP.W6086,2);
+ BlockRead(A0,MAP.W6088,2);
+ BlockRead(A0,MAP.W608A,1);
+ BlockRead(A0,MAP.Pad608C,2);
+ BlockRead(A0,MAP.W608E,2);
+ BlockRead(A0,MAP.G6090,671);
+ BlockRead(A0,DataVal.D0054[$2],1);
+ BlockRead(A0,DataVal.D12BC,2);
+ BlockRead(A0,DataVal.D12BE,2);
+ BlockRead(A0,DataVal.D008C,2);
+ BlockRead(A0,MAP.G6344,4);
+ BlockRead(A0,MAP.P6348,4);
+ BlockRead(A0,MAP.G634C,1);
+ BlockRead(A0,MAP.W5530,4);
+ BlockRead(A0,MAP.W5534,2);
+ BlockRead(A0,MAP.W5FBA,2);
+ BlockRead(A0,MAP.W5FBC,2);
+ BlockRead(A0,DataVal.D0054[$1A],1);
+ BlockRead(A0,DataVal.D0054[$1B],1);
+ BlockRead(A0,DataVal.D0054[$1D],1);
+ BlockRead(A0,DataVal.D0054[$1E],1);
+ {$I+}
 end;""",
             'shape only: 1225 instructions, 111 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
-        ('procedure Proc0_17BC;', 'procedure Proc0_17BC;\nbegin\nend;', 'High-level recovery pending; inline-assembly experiment retained only in the private archive.'),
+        ('procedure Proc0_17BC;', "procedure Proc0_17BC;\ntype PWord2=^Word;\n TPath2=string[144];PPath2=^TPath2;\n TCDPaths2=array[0..2]of TPath2;PCDPaths2=^TCDPaths2;\nconst\n MsgMissing='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';\n MsgFiles='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';\nvar F:Text;S:string;\nbegin\n if not FileExists('setup.dat')then\n begin\n  THintergrund(MAP.P6456).Timer1.Enabled:=False;\n  if MessageDlg(MsgMissing,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);\n end;\n {$I-}\n AssignFile(F,'setup.dat');\n Reset(F);\n ReadLn(F,S);\n PPath2(@MAP.Pad4D50)^:=S;\n PPath2(@MAP.G4DE2)^:=PPath2(@MAP.Pad4D50)^+'Data\\';\n PPath2(@MAP.AuktionTxt)^:=PPath2(@MAP.Pad4D50)^+'Texte\\';\n PPath2(@MAP.TileAnchorA[$2C])^:='Maps\\';\n PPath2(@MAP.TileAnchorA[$BE])^:=PPath2(@MAP.Pad4D50)^+'Szenario\\';\n PPath2(@MAP.TileAnchorA[$150])^:='Sound\\';\n PPath2(@MAP.Pad4E8C[$7A])^:='Musik\\';\n ReadLn(F,S);\n if S='0' then\n begin\n  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:='spradeu1\\';\n  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:='spradeu2\\';\n  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:='spradeu3\\';\n end\n else\n begin\n  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:=PPath2(@MAP.Pad4D50)^+'spradeu1\\';\n  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:=PPath2(@MAP.Pad4D50)^+'spradeu2\\';\n  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:=PPath2(@MAP.Pad4D50)^+'spradeu3\\';\n end;\n ReadLn(F,S);\n if S='0' then PPath2(@MAP.G4F98)^:='Grafik\\'\n else PPath2(@MAP.G4F98)^:=PPath2(@MAP.Pad4D50)^+'Grafik\\';\n ReadLn(F,S);\n if S='L' then PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmlo\\'\n else PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmhi\\';\n ReadLn(F,S);\n DataVal.D0062:=Ord(S<>'N');\n MAP.Pad54DC[0]:=0;\n if DataVal.D0062<>0 then\n  if S='L' then\n  begin\n   PPath2(@MAP.TileAnchorA[$150])^:='SoundLo\\';\n   MAP.Pad54DC[0]:=1;\n  end;\n CloseFile(F);\n {$I+}\n if not(\n  FileExists(PPath2(@MAP.G4DE2)^+'Modatyp.dat') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abende.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abking.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ableute.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abluxus.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'aboeko.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abpleite.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'absurfer.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'haitauch.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'miss.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'oel.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'piranhas.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'pleite.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ratten.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'saufbier.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'spreng.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'stink.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'surfwm.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tennis.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tuschel.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then\n begin\n  THintergrund(MAP.P6456).Timer1.Enabled:=False;\n  if MessageDlg(MsgFiles,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);\n end;\n PWord2(@MAP.Pad6058)^:=0;\nend;", 'recovered setup validation; measured against the complete native body'),
         (
             'procedure Proc0_1E9B;',
             """procedure Proc0_1E9B;
@@ -865,9 +1032,17 @@ end;""",
             'hand-written: body landed round 715 on the key23 Proc23_4538 template, probe .scratch/3c01-body-r5.pas scores shape F1 0.78 with 84 instructions against the target 91 and 248 bytes against 235, above the 0.74 bar key23 set for this template class; the structure follows their body exactly, Far535A factory with the class literal (their declaration function Far535A(A0: Byte; A1: Pointer): TThing23 in UEBERMAP, visible from both hosts, callee verified there as retf 6 with the byte at bp+0x0a), Far15CD with the string local and MAP.G4F98, Far164C with the code-segment constant read at original 0x3bf7 as the ten-byte pascal string whose first byte is 9, the Slot12 virtual call on the stored class field at +0x180 (VMT + 0x30, TThing23 thirteen virtuals from key23), then the two helper families, Far17E1 qualified to UEBERMAP whose formal is A1: Pointer because the uses chain of the form units also exposes the TObj8 object variant from HIGHSCOR and the TObject variant, and a bare name binds that one, which made a PO8 local view fail with Error 26 and a Pointer to object cast fail with Error 61, both measured, while the qualified Pointer form is the one the probe compiled; Far17BF, Far179D and Far177B take the same pointer as a Pointer value with the spill at bp-4 before the push 0x10 left in place; the second Far17E1 site qualifies the same way after the ninth build stop, bare name bound the TObj8 object variant again and an untyped var cannot bind to it, and the argument is @A0 rather than A0 because the reference pushes the record address there, les di,[bp+6] then push es and push di, the same address push the Far17BF, Far179D, Far177B and Far56E1 siblings on the next lines take with the probe proving the second and third forms push the raw word pair while the var form reuses the DCC spill at bp-4 with no source variable and no frame cost, the nested Far1B39(Far0E60(...)) passing the dx:ax result straight through, and Far56E1 taking @A0 because an untyped var cannot reach a Pointer formal directly; open classes recorded rather than resolved: the first flag argument at the 535a call compiles in the reference as mov al,1 then push ax while every byte-class formal I tried emits push 1, so the original narrows some expression I have not reconstructed, one instruction; and the 256-byte string local may push the frame four bytes deeper than the original enter 0x100 if DCC keeps temps below it; two local stub rows follow for Far0E60 and Far1B39, the census absolute and two-Word claims were both wrong; before-region 0 of 220, and the tenth-build landing read showed the same smart-link drop class as 1CC1 and 21A0, no root in the key0 caller block, so the discriminators were run: the post-first-call store sequence les di,[bp+6] then the two field stores counts 0, the folded factory head counts 0, the tab-prefixed close.bmp constant with its length byte counts 0 while the plain close.bmp that POOLS assigns counts 1, so the procedure was absent while the unit was linked; r19 adds the init root Proc0_3C01(Rec3C) beside the 21A0 root with a 512-byte local record, and the string local and frame question stay open classes',
         ),
         (
-            'procedure Proc0_3CEC(A0, A1: Word);',
-            """procedure Proc0_3CEC;
+            'procedure Proc0_3CEC(var A0);',
+            """procedure Proc0_3CEC(var A0);
+type
+  TFreeView0 = packed record
+    Pad: array[0..$17F] of Byte;
+    F180: TObject;
+  end;
+  PFreeView0 = ^TFreeView0;
 begin
+  PFreeView0(@A0)^.F180.Free;
+  TForm(@A0).Hide;
 end;""",
             'shape only: 13 instructions, 2 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
@@ -879,16 +1054,25 @@ end;""",
             'shape only: 30 instructions, 2 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
-            'function Proc0_3D54(A0, A1, A2: Word): Word;',
-            """function Proc0_3D54(A0, A1, A2: Word): Word;
+            'function Proc0_3D54(A0: Word; A1, A2: Integer): Word;',
+            """function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
+type
+  TGridPointers0 = array[0..0] of MAP.PGrid22;
+  PGridPointers0 = ^TGridPointers0;
 begin
+  if (A2 > 0) and (A2 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3D54 := PGridPointers0(@MAP.MapTile1)^[A0]^[A2, A1]
+  else Proc0_3D54 := 0;
 end;""",
             'hand-written: retyped to a function per round-712 lead order (seg19 callee-kind evidence) - 0:0x3d54 is `enter 2` with one 2-byte slot at [bp-2] that both arms store the result into and `mov ax,[bp-2]` before `leave; retf 6` (profile_proc: 3 params at bp+6/8/a, 1 local slot deepest 0x2), so callers read the result in AX; the indexed layer reader of docs/grid-readers-codegen.md, body still empty, pops 3 word(s)',
         ),
         (
-            'procedure Proc0_3D9E(A0, A1: Word);',
-            """procedure Proc0_3D9E;
+            'function Proc0_3D9E(A0: LongInt): Boolean;',
+            """function Proc0_3D9E(A0: LongInt): Boolean;
+var
+  Reserved: array[0..7] of Byte;
 begin
+  Proc0_3D9E := LongInt(Random(65000) + 1) < A0;
 end;""",
             'shape only: 17 instructions, 1 call(s), pops 2 word(s)',
         ),
@@ -1004,9 +1188,12 @@ end;""",
             'shape only: local far stub for the single 0x70b site taking the S100 address; body empty.',
         ),
         (
-            'procedure Proc0_3E51(A0, A1: Word);',
-            """procedure Proc0_3E51;
+            'function Proc0_3E51(A0, A1: Integer): Word;',
+            """function Proc0_3E51(A0, A1: Integer): Word;
 begin
+  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3E51 := GFX.Proc6_1FDB(A0, A1)
+  else Proc0_3E51 := 0;
 end;""",
             'shape only: 20 instructions, 1 call(s), pops 2 word(s)',
         ),
@@ -1040,27 +1227,9 @@ begin
 end;""",
             'hand-written: body landed following grid_readers pattern: 0:0x3f15 guards signed jle/jge, params and result Integer, access G5514 else sentinel 0, result slot [bp-2]; probe byte_match F1 1.00 23/23 instructions, 40 byte prefix, forms build -$S-',
         ),
-        (
-            'procedure Proc0_3F59(A0, A1, A2: Word);',
-            """procedure Proc0_3F59;
-begin
-end;""",
-            'shape only: 12 instructions, 3 call(s), pops 3 word(s)',
-        ),
-        (
-            'procedure Proc0_3F7B(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc0_3F7B;
-begin
-end;""",
-            'shape only: 17 instructions, 5 call(s), pops 5 word(s)',
-        ),
-        (
-            'procedure Proc0_3FAC(A0, A1: Word);',
-            """procedure Proc0_3FAC;
-begin
-end;""",
-            'shape only: 12 instructions, 4 call(s), pops 2 word(s)',
-        ),
+
+
+
     ],
     1: [        (
             'procedure Proc1_0002(A0: Word);',
@@ -1454,56 +1623,328 @@ end;""",
         (
             'procedure Proc2_000E;',
             """procedure Proc2_000E;
+type
+ PString2=^string;
+ PByte2=^Byte;
+ PLong2=^LongInt;
+ PPointer2=^Pointer;
+ TGrid=array[0..9,0..9]of Integer;
+ PGrid=^TGrid;
+ TKeys=array[-1..4]of Byte;
+ PKeys=^TKeys;
+ TButtons=array[0..2]of Byte;
+ PButtons=^TButtons;
+var F:Text;C:Char;I,J:Integer;K:ShortInt;
 begin
+ {$I-}
+ AssignFile(F,PString2(@MAP.G4DE2)^+'MoDatyp.dat');
+ Reset(F);
+ ReadLn(F);
+ ReadLn(F,C);
+ case C of
+  'E':MAP.Pad64BE[0]:=2;
+  'A':MAP.Pad64BE[0]:=1;
+  'F':MAP.Pad64BE[0]:=3;
+ else MAP.Pad64BE[0]:=0;
+ end;
+ ReadLn(F);
+ ReadLn(F,MAP.G64BF);
+ ReadLn(F);
+ ReadLn(F,PByte2(@MAP.G64C0)^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$0])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$4])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$8])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$C])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$10])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64C2[$14])^);
+ ReadLn(F);
+ ReadLn(F,MAP.L64DA);
+ ReadLn(F);
+ ReadLn(F,MAP.L64DE);
+ ReadLn(F);
+ ReadLn(F,MAP.L64E2);
+ ReadLn(F);
+ ReadLn(F,MAP.L64E6);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64EA[0])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64EA[4])^);
+ ReadLn(F);
+ ReadLn(F,MAP.L64F2);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64F6[0])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64F6[4])^);
+ ReadLn(F);
+ ReadLn(F,PLong2(@MAP.Pad64F6[8])^);
+ ReadLn(F);
+ for I:=0 to 9 do
+ begin
+  for J:=0 to 9 do Read(F,PGrid(PPointer2(@MAP.Pad64F6[$C])^)^[I,J]);
+  ReadLn(F);
+ end;
+ ReadLn(F);
+ ReadLn(F,MAP.Pad64F6[$10]);
+ ReadLn(F);
+ for I:=-1 to 4 do Read(F,PKeys(@MAP.Pad64F6[$12])^[I]);
+ ReadLn(F);
+ ReadLn(F);
+ for K:=0 to 2 do Read(F,PButtons(@MAP.Pad64F6[$18])^[K]);
+ ReadLn(F);
+ CloseFile(F);
+ {$I+}
 end;""",
             'shape only: 333 instructions, 77 call(s), absolute address means it is not expressible, near',
         ),
         (
             'procedure Proc2_0414;',
             """procedure Proc2_0414;
+type
+ TPath2=string[144];PPath2=^TPath2;
+ TNames2=array[0..0]of string[20];PNames2=^TNames2;
+ PPointer2=^Pointer;
+var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
+ {$I-}
+ AssignFile(F,PPath2(@MAP.AuktionTxt)^+'MoDatyp.txt');
+ Reset(F);
+ ReadLn(F);
+ for I:=0 to 7 do
+  ReadLn(F,PNames2(PPointer2(@MAP.Pad645A[$56])^)^[I]);
+ ReadLn(F);
+ for I:=0 to 5 do
+  ReadLn(F,PNames2(PPointer2(@MAP.Pad645A[$5A])^)^[I]);
+ CloseFile(F);
+ AssignFile(F,PPath2(@MAP.AuktionTxt)^+'Namen.txt');
+ Reset(F);
+ ReadLn(F,Line);
+ DataVal.D0902[0]:=Line;
+ ReadLn(F,Line);
+ DataVal.D0902[1]:=Line;
+ I:=0;
+ repeat
+  ReadLn(F,Line);
+  Names[I]:=Line;
+  Inc(I);
+ until Line='';
+ N:=I-1;
+ CloseFile(F);
+ Step:=DataVal.D147A[Random(10)];
+ I:=Random(N);
+ for J:=2 to 8 do
+ begin
+  DataVal.D0902[J]:=Names[I];
+  I:=(I+Step)mod N;
+ end;
+ for I:=0 to 7 do DataVal.D0102[I]:=DataVal.D0902[I+1];
+ {$I+}
 end;""",
             'shape only: 202 instructions, 29 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc2_064A;',
             """procedure Proc2_064A;
+type
+ PPointer2=^Pointer;
+ TPointers2=array[0..16]of Pointer;
+ PPointers2=^TPointers2;
 begin
+ GetMem(PPointer2(@MAP.Pad64F6[$C])^,$C8);
+ GetMem(PPointer2(@MAP.Pad645A[$56])^,$A8);
+ GetMem(PPointer2(@MAP.Pad645A[$5A])^,$7E);
+ Proc2_000E;
+ Proc2_0414;
+ PPointers2(@MAP.Pad645A[$12])^[0] := PPointer2(@MAP.Pad653E[6])^;
+ PPointers2(@MAP.Pad645A[$12])^[1] := PPointer2(@MAP.P6516)^;
+ PPointers2(@MAP.Pad645A[$12])^[2] := PPointer2(@MAP.Pad6600[0])^;
+ PPointers2(@MAP.Pad645A[$12])^[3] := PPointer2(@MAP.P6612)^;
+ PPointers2(@MAP.Pad645A[$12])^[4] := PPointer2(@MAP.G6F04)^;
+ PPointers2(@MAP.Pad645A[$12])^[5] := PPointer2(@MAP.TileAnchorB[$FC])^;
+ PPointers2(@MAP.Pad645A[$12])^[6] := PPointer2(@MAP.G6EE0)^;
+ PPointers2(@MAP.Pad645A[$12])^[7] := PPointer2(@MAP.P65FC)^;
+ PPointers2(@MAP.Pad645A[$12])^[8] := PPointer2(@MAP.G6620)^;
+ PPointers2(@MAP.Pad645A[$12])^[9] := PPointer2(@MAP.G6628)^;
+ PPointers2(@MAP.Pad645A[$12])^[10] := nil;
+ PPointers2(@MAP.Pad645A[$12])^[11] := nil;
+ PPointers2(@MAP.Pad645A[$12])^[12] := PPointer2(@MAP.Pad65C0[0])^;
+ PPointers2(@MAP.Pad645A[$12])^[13] := PPointer2(@MAP.P6532)^;
+ PPointers2(@MAP.Pad645A[$12])^[14] := PPointer2(@MAP.Pad1751[4])^;
+ PPointers2(@MAP.Pad645A[$12])^[15] := PPointer2(@MAP.G6FB4)^;
+ PPointers2(@MAP.Pad645A[$12])^[16] := PPointer2(@MAP.G723A)^;
 end;""",
             'shape only: 84 instructions, 5 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc2_0765;',
             """procedure Proc2_0765;
+type
+  PPointer2 = ^Pointer;
 begin
+  FreeMem(PPointer2(@MAP.Pad64F6[$C])^, $C8);
+  FreeMem(PPointer2(@MAP.Pad645A[$56])^, $A8);
+  FreeMem(PPointer2(@MAP.Pad645A[$5A])^, $7E);
 end;""",
             'shape only: 16 instructions, 3 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc2_0799(A0, A1: Word);',
-            """procedure Proc2_0799;
+            'procedure Proc2_0799(var A0: file);',
+            """procedure Proc2_0799(var A0:file);
+type TFields=packed record
+ Pad:array[0..$1D]of Byte;
+ Left,Top,Width,Height:Integer;
+ Pad26:array[0..2]of Byte;
+ Visible,Enabled:Byte;
+ end;PFields=^TFields;
+ TControlTable2=array[0..16]of PFields;PControlTable2=^TControlTable2;
+var I:ShortInt;W:Integer;B:Byte;
 begin
+ for I:=0 to 16 do
+  if I<>2 then
+  begin
+   with PControlTable2(@MAP.Pad645A[$12])^[I]^ do
+   begin
+   W:=0;B:=0;
+   if(I<>11)and(I<>10)then W:=Top;
+   {$I-} BlockWrite(A0,W,2); {$I+}
+   if(I<>11)and(I<>10)then W:=Left;
+   {$I-} BlockWrite(A0,W,2); {$I+}
+   if(I<>11)and(I<>10)then W:=Width;
+   {$I-} BlockWrite(A0,W,2); {$I+}
+   if(I<>11)and(I<>10)then W:=Height;
+   {$I-} BlockWrite(A0,W,2); {$I+}
+   if(I<>11)and(I<>10)then B:=Visible;
+   {$I-} BlockWrite(A0,B,1); {$I+}
+   if(I<>11)and(I<>10)then B:=Enabled;
+   {$I-} BlockWrite(A0,B,1); {$I+}
+   end;
+  end;
 end;""",
             'shape only: 129 instructions, 6 call(s), indexed absolute means it is not expressible, pops 2 word(s), near',
         ),
         (
             'procedure Proc2_08D7(A0, A1: Word);',
-            """procedure Proc2_08D7;
+            """procedure Proc2_08D7(var A0:file);
+type
+ TForms2=array[0..16]of TForm;PForms2=^TForms2;
+ PPointer2=^Pointer;
+var I:ShortInt;B:Byte;W:Integer;Unused:Pointer;F:TForm;
 begin
+ for I:=0 to 16 do
+  if I<>2 then
+  begin
+   F:=PForms2(@MAP.Pad645A[$12])^[I];
+   {$I-} BlockRead(A0,W,2); {$I+}
+   if not(I in DataVal.D148E) then F.Top:=W;
+   {$I-} BlockRead(A0,W,2); {$I+}
+   if not(I in DataVal.D148E) then F.Left:=W;
+   {$I-} BlockRead(A0,W,2); {$I+}
+   if not(I in DataVal.D148E) then F.Width:=W;
+   {$I-} BlockRead(A0,W,2); {$I+}
+   if not(I in DataVal.D148E) then F.Height:=W;
+   if(I<>11)and(I<>10)then
+   begin
+    F.Top:=GFX.Proc6_0F53(LongInt(F.Top),LongInt(Integer(MAP.W54FE))-
+      GFX.Proc6_0F19(LongInt(F.Height),16));
+    F.Left:=GFX.Proc6_0F53(LongInt(F.Left),LongInt(Integer(MAP.W54FC)-F.Width));
+   end;
+   {$I-} BlockRead(A0,B,1); {$I+}
+   if(I<>11)and(I<>10)then
+    if(B<>0)and(I<>2)and(I<>9)and(I<>15)then F.Show
+    else if I=15 then
+    begin
+     if F.Visible then
+     begin
+      MENU.Proc16_0E92(PPointer2(@MAP.G6FB4)^);
+      MENU.Proc16_1B24(Seg(PPointer2(@MAP.G6FB4)^^),Ofs(PPointer2(@MAP.G6FB4)^^));
+     end;
+    end
+    else if I=9 then
+     if F.Visible then HAUS.Proc9_077A;
+   {$I-} BlockRead(A0,B,1); {$I+}
+   if(I<>11)and(I<>10)then F.Enabled:=Boolean(B);
+  end;
 end;""",
             'shape only: 226 instructions, 24 call(s), indexed absolute means it is not expressible, pops 2 word(s), near',
         ),
         (
-            'procedure Proc2_0B02(A0, A1: Word);',
-            """procedure Proc2_0B02;
+            'procedure Proc2_0B02(var A0:file);',
+            """procedure Proc2_0B02(var A0:file);
+type PPointer2=^Pointer;
 begin
+ {$I-}
+ BlockWrite(A0,DataVal.D133C,1);
+ BlockWrite(A0,DataVal.D1478[0],1);
+ BlockWrite(A0,DataVal.D1478[1],1);
+ BlockWrite(A0,DataVal.D1334,8);
+ BlockWrite(A0,MAP.G64BF,1);
+ BlockWrite(A0,MAP.G64C0,1);
+ BlockWrite(A0,MAP.Pad64C2[$0],4);
+ BlockWrite(A0,MAP.Pad64C2[$4],4);
+ BlockWrite(A0,MAP.Pad64C2[$8],4);
+ BlockWrite(A0,MAP.Pad64C2[$C],4);
+ BlockWrite(A0,MAP.Pad64C2[$10],4);
+ BlockWrite(A0,MAP.Pad64C2[$14],4);
+ BlockWrite(A0,MAP.L64DA,4);
+ BlockWrite(A0,MAP.L64DE,4);
+ BlockWrite(A0,MAP.L64E2,4);
+ BlockWrite(A0,MAP.L64E6,4);
+ BlockWrite(A0,MAP.Pad64EA[0],4);
+ BlockWrite(A0,MAP.L64F2,4);
+ BlockWrite(A0,MAP.Pad64F6[0],4);
+ BlockWrite(A0,MAP.Pad64F6[4],4);
+ BlockWrite(A0,MAP.Pad64F6[8],4);
+ BlockWrite(A0,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockWrite(A0,MAP.Pad64F6[$10],1);
+ BlockWrite(A0,MAP.Pad64F6[$12],6);
+ BlockWrite(A0,MAP.Pad64F6[$18],3);
+ BlockWrite(A0,PPointer2(@MAP.Pad64F6[$1C])^^,364);
+ BlockWrite(A0,MAP.Pad645A,17);
+ {$I+}
+ Proc2_0799(A0);
 end;""",
             'shape only: 305 instructions, 28 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc2_0D4C(A0, A1: Word);',
-            """procedure Proc2_0D4C;
+            'procedure Proc2_0D4C(var A0:file);',
+            """procedure Proc2_0D4C(var A0:file);
+type PPointer2=^Pointer;
 begin
+ {$I-}
+ BlockRead(A0,DataVal.D133C,1);
+ BlockRead(A0,DataVal.D1478[0],1);
+ BlockRead(A0,DataVal.D1478[1],1);
+ BlockRead(A0,DataVal.D1334,8);
+ BlockRead(A0,MAP.G64BF,1);
+ BlockRead(A0,MAP.G64C0,1);
+ BlockRead(A0,MAP.Pad64C2[$0],4);
+ BlockRead(A0,MAP.Pad64C2[$4],4);
+ BlockRead(A0,MAP.Pad64C2[$8],4);
+ BlockRead(A0,MAP.Pad64C2[$C],4);
+ BlockRead(A0,MAP.Pad64C2[$10],4);
+ BlockRead(A0,MAP.Pad64C2[$14],4);
+ BlockRead(A0,MAP.L64DA,4);
+ BlockRead(A0,MAP.L64DE,4);
+ BlockRead(A0,MAP.L64E2,4);
+ BlockRead(A0,MAP.L64E6,4);
+ BlockRead(A0,MAP.Pad64EA[0],4);
+ BlockRead(A0,MAP.L64F2,4);
+ BlockRead(A0,MAP.Pad64F6[0],4);
+ BlockRead(A0,MAP.Pad64F6[4],4);
+ BlockRead(A0,MAP.Pad64F6[8],4);
+ BlockRead(A0,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockRead(A0,MAP.Pad64F6[$10],1);
+ BlockRead(A0,MAP.Pad64F6[$12],6);
+ BlockRead(A0,MAP.Pad64F6[$18],3);
+ BlockRead(A0,PPointer2(@MAP.Pad64F6[$1C])^^,364);
+ BlockRead(A0,MAP.Pad645A,17);
+ {$I+}
+ Proc2_08D7(A0);
 end;""",
             'shape only: 305 instructions, 28 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -1511,27 +1952,85 @@ end;""",
             'procedure Proc2_0F96;',
             """procedure Proc2_0F96;
 begin
+  DataVal.D1334[0] := 0;
+  DataVal.D133C := 0;
+  DataVal.D133E := 0;
 end;""",
             'shape only: 7 instructions, 0 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc2_0FAA(A0: Word);',
-            """procedure Proc2_0FAA;
+            'function Proc2_0FAA(A0: Word): LongInt;',
+            """function Proc2_0FAA(A0: Word): LongInt;
+type
+ TMoney2=GELD.TRec1345;
+ PMoney2=^TMoney2;
+ TState2=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
+ PState2=^TState2;
+ TTotal2=function(Player:Byte):LongInt;
+ TTotalView2=packed record case Boolean of
+  False:(Address:Pointer);True:(Invoke:TTotal2);end;
+{ shortcut: retain the reviewed LongInt return until ABRECHNE.Proc1_0C6E is typed. }
+var R:LongInt;Total:TTotalView2;
 begin
+ Total.Address:=@ABRECHNE.Proc1_0C6E;
+ R:=GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,
+   (GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,LongInt(PState2(MAP.G6F24)^.Value)))+
+    GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,
+      GELD.Proc14_1345(1,PMoney2(MAP.G6F04)^) div 1800))+
+    GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,Total.Invoke(1) div 90000)))div 3));
+ if DataVal.D133C<>0 then
+  R:=GFX.Proc6_0F53(R div 2,GFX.Proc6_0F19(0,R-10));
+ case DataVal.D008C of
+  0:R:=GFX.Proc6_0F53(R div 2,GFX.Proc6_0F19(0,R-20));
+  1:R:=GFX.Proc6_0F53(R div 2,GFX.Proc6_0F19(0,R-10));
+ end;
+ Proc2_0FAA:=R;
 end;""",
             'shape only: 154 instructions, 22 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
             'procedure Proc2_1129(A0, A1: Word);',
             """procedure Proc2_1129;
+type
+ PPointer2=^Pointer;
+ TGrid2=array[0..0,0..250]of Byte;
+ PGrid2=^TGrid2;
+ TLookup2=function(A0:Word):Pointer;
+ TLookupView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TLookup2);end;
+ TCounter2=packed record Pad:array[0..$353]of Byte;Count:Word;end;
+ PCounter2=^TCounter2;
+ TScale2=packed record Pad:array[0..$CB]of Byte;Scale:Word;end;
+ PScale2=^TScale2;
+{ shortcut: use the reviewed pointer return until SCHLUSS.Proc13_2591 is typed. }
+var P:Pointer;NativeCall:TLookupView2;
 begin
+ NativeCall.Address:=@SCHLUSS.Proc13_2591;
+ P:=NativeCall.Invoke(GFX.Proc6_1E62(A1,A0));
+ Inc(PCounter2(P)^.Count);
+ MAP.MapTileMid^[A1,A0]:=$C;
+ GFX.Proc6_1D10(A1,A0,$C,0);
+ MAP.G5510^[A1,A0]:=
+  MAP.G5510^[A1,A0]*PScale2(MAP.Sel10Board)^.Scale+8;
+ DARSTELL.Proc10_21F9(A1,A0,1,1);
+ UEBERMAP.Proc23_1624(A1,A0,1,1,@MAP.G723A^);
 end;""",
             'shape only: 53 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure Proc2_11CD(A0, A1, A2: Word);',
             """procedure Proc2_11CD;
+type
+  TUpper2 = packed record
+    Pad: array[0..$23F] of Byte;
+    W240: Word;
+  end;
+  PUpper2 = ^TUpper2;
 begin
+  MAP.MapTileMid^[A1, A0] := $24;
+  MAP.G5510^[A1, A0] := Random(PUpper2(MAP.Sel10Board)^.W240);
+  DARSTELL.Proc10_21F9(A1, A0, 1, 1);
+  UEBERMAP.Proc23_1624(A1, A0, 1, 1, @MAP.G723A^);
 end;""",
             'shape only: 33 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
@@ -1539,48 +2038,154 @@ end;""",
             'procedure Proc2_122F(A0, A1: Word);',
             """procedure Proc2_122F;
 begin
+  MAP.MapTileMid^[A1, A0] := $FF;
+  MAP.G5510^[A1, A0] := Random(1);
+  MAP.G5514^[A1, A0] := 0;
+  DARSTELL.Proc10_21F9(A1, A0, 1, 1);
+  UEBERMAP.Proc23_1564(A1, A0, 1, 1, @MAP.G723A^);
 end;""",
             'shape only: 38 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure Proc2_129E;',
             """procedure Proc2_129E;
+type
+ TScale2=packed record Pad:array[0..$CB]of Byte;Scale:Integer;end;
+ PScale2=^TScale2;
+ TPair2=packed record X,Y:Integer;end;
+var Row,Col,I:Integer;P:TPair2;
 begin
+ for I:=1 to 30 do
+ begin
+  Row:=Random(250);
+  Col:=Random(250);
+  if MAP.MapTileMid^[Row,Col]=$C then
+  begin
+   case Integer(MAP.G5510^[Row,Col]) mod PScale2(MAP.Sel10Board)^.Scale of
+    8:Inc(MAP.G5510^[Row,Col]);
+    9:MAP.G5510^[Row,Col]:=MAP.G5510^[Row,Col]-9+Random(8);
+   else
+    if Random(100)<60 then
+    begin
+     MAP.G5510^[Row,Col]:=Integer(MAP.G5510^[Row,Col]) div PScale2(MAP.Sel10Board)^.Scale;
+     MAP.MapTileMid^[Row,Col]:=$FF;
+     GFX.Proc6_1DC6(Row,Col,$C,1);
+    end;
+   end;
+   DARSTELL.Proc10_21F9(Row,Col,1,1);
+  end
+  else if MAP.MapTileMid^[Row,Col]=$FF then
+   if MAP.MapTileA^[Row,Col] in DataVal.D13B8 then
+    if Random(100)<30 then
+    begin
+     P.X:=Row;P.Y:=Col;
+     Proc2_1129(P.Y,P.X);
+    end;
+ end;
 end;""",
             'shape only: 133 instructions, 9 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc2_1432(A0, A1, A2, A3: Word);',
+            'procedure Proc2_1432(A0: Pointer; var A1);',
             """procedure Proc2_1432;
+type
+ TItem=packed record
+  X,Y,W,H:Integer;
+  Pad:array[0..2]of Byte;
+  B0B:Byte;
+  P0C,P10:Pointer;
+  Text:string;
+  W114:Word;
+ end;
+ PItem=^TItem;
 begin
+ SEG24.Proc24_08CB(A0,A1);
+ if PItem(@A1)^.B0B<>0 then
+  GFX.Proc6_23D3(A0,PItem(@A1)^.W114,PItem(@A1)^.Y+1,
+       (PItem(@A1)^.H-$E) div 2+PItem(@A1)^.X+1,
+       PItem(@A1)^.W,0,1,PItem(@A1)^.Text)
+ else
+  GFX.Proc6_23D3(A0,PItem(@A1)^.W114,PItem(@A1)^.Y,
+       (PItem(@A1)^.H-$E) div 2+PItem(@A1)^.X,
+       PItem(@A1)^.W,0,1,PItem(@A1)^.Text);
 end;""",
             'shape only: 54 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc2_14C1(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc2_14C1;
+            'function Proc2_14C1(A0, A1, A2, A3: Word; var A4): Boolean;',
+            """function Proc2_14C1;
+type TNativeBool2=function(A0,A1,A2,A3:Word;var A4):Boolean;
+ TBoolView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TNativeBool2);end;
+{ shortcut: use the reviewed return ABI until SEG24.Proc24_0958 is typed. }
+var NativeCall:TBoolView2;
 begin
+ NativeCall.Address:=@SEG24.Proc24_0958;
+ if NativeCall.Invoke(A0,A1,A2,A3,A4)then
+ begin
+  SOUND.Proc20_30B6(8);
+  Proc2_14C1:=True;
+ end
+ else Proc2_14C1:=False;
 end;""",
             'shape only: 19 instructions, 2 call(s), pops 6 word(s)',
         ),
         (
-            'procedure Proc2_14F7(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc2_14F7;
+            'function Proc2_14F7(A0, A1, A2, A3: Word; var A4): Boolean;',
+            """function Proc2_14F7;
+type TNativeBool2=function(A0,A1,A2,A3:Word;var A4):Boolean;
+ TBoolView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TNativeBool2);end;
+{ shortcut: use the reviewed return ABI until SEG24.Proc24_0998 is typed. }
+var NativeCall:TBoolView2;
 begin
+ NativeCall.Address:=@SEG24.Proc24_0998;
+ if NativeCall.Invoke(A0,A1,A2,A3,A4)then
+ begin
+  SOUND.Proc20_30B6(10);
+  Proc2_14F7:=True;
+ end
+ else Proc2_14F7:=False;
 end;""",
             'shape only: 19 instructions, 2 call(s), pops 6 word(s)',
         ),
         (
-            'procedure Proc2_152D(A0, A1, A2, A3: Word);',
+            'procedure Proc2_152D(A0: Pointer; var A1);',
             """procedure Proc2_152D;
+type
+ TItem=packed record
+  X,Y,W,H:Integer;
+  Pad:array[0..2]of Byte;
+  Text:string;
+  W10B,W10D:Word;
+ end;
+ PItem=^TItem;
 begin
+ SEG24.Proc24_0116(A0,A1);
+ GFX.Proc6_23D3(A0,PItem(@A1)^.W10D,PItem(@A1)^.Y,PItem(@A1)^.X+2,
+      PItem(@A1)^.W,0,PItem(@A1)^.W10B,PItem(@A1)^.Text);
 end;""",
             'shape only: 26 instructions, 2 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc2_1572(A0, A1, A2, A3: Word);',
+            'procedure Proc2_1572(A0: Pointer; var A1);',
             """procedure Proc2_1572;
+type
+ TItem=packed record
+  X,Y,W,H:Integer;
+  Pad:array[0..2]of Byte;
+  Text:string;
+  W10B,W10D:Word;
+  B10F:Byte;
+  P110,P114:Pointer;
+  W118:Word;
+ end;
+ PItem=^TItem;
 begin
+ SEG24.Proc24_05D6(A0,A1);
+ GFX.Proc6_23D3(A0,PItem(@A1)^.W10D,PItem(@A1)^.Y+PItem(@A1)^.H+$10,
+      (PItem(@A1)^.H-$C) div 2+PItem(@A1)^.X,
+      PItem(@A1)^.W-PItem(@A1)^.H-3,0,PItem(@A1)^.W10B,PItem(@A1)^.Text);
 end;""",
             'shape only: 35 instructions, 2 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
@@ -1588,13 +2193,35 @@ end;""",
             'procedure Proc2_15D2(A0, A1: Word);',
             """procedure Proc2_15D2;
 begin
+  SEG24.Proc24_0725(A0, A1);
+  SOUND.Proc20_30B6(9);
 end;""",
             'shape only: 10 instructions, 2 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc2_15EA(A0, A1, A2, A3: Word);',
+            'procedure Proc2_15EA(A0: Pointer; var A1);',
             """procedure Proc2_15EA;
+type
+ TItem=packed record
+  X,Y,W,H:Integer;
+  Pad:array[0..2]of Byte;
+  Text:string;
+  W10B,W10D:Word;
+  B10F:Byte;
+  P110,P114:Pointer;
+  W118:Word;
+ end;
+ PItem=^TItem;
 begin
+ SEG24.Proc24_05D6(A0,A1);
+ if PItem(@A1)^.B10F<>0 then
+ GFX.Proc6_23D3(A0,PItem(@A1)^.W118,PItem(@A1)^.Y+PItem(@A1)^.H+$10,
+      (PItem(@A1)^.H-$C) div 2+PItem(@A1)^.X,
+      PItem(@A1)^.W-PItem(@A1)^.H-3,0,PItem(@A1)^.W10B,PItem(@A1)^.Text)
+ else
+ GFX.Proc6_23D3(A0,PItem(@A1)^.W10D,PItem(@A1)^.Y+PItem(@A1)^.H+$10,
+      (PItem(@A1)^.H-$C) div 2+PItem(@A1)^.X,
+      PItem(@A1)^.W-PItem(@A1)^.H-3,0,PItem(@A1)^.W10B,PItem(@A1)^.Text);
 end;""",
             'shape only: 63 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
@@ -1602,13 +2229,30 @@ end;""",
             'procedure Proc2_169D(A0, A1: Word);',
             """procedure Proc2_169D;
 begin
+  SEG24.Proc24_0725(A0, A1);
+  SOUND.Proc20_30B6(9);
 end;""",
             'shape only: 10 instructions, 2 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc2_16B5(A0, A1, A2, A3: Word);',
+            'procedure Proc2_16B5(A0: Pointer; var A1);',
             """procedure Proc2_16B5;
+type
+ TItem=packed record
+  X,Y,W,H:Integer;
+  Pad:array[0..2]of Byte;
+  Text:string;
+  W10B,W10D:Word;
+  B10F:Byte;
+  P110,P114:Pointer;
+  W118:Word;
+ end;
+ PItem=^TItem;
 begin
+ SEG24.Proc24_05D6(A0,A1);
+ GFX.Proc6_23D3(A0,PItem(@A1)^.W10D,PItem(@A1)^.Y+PItem(@A1)^.H+$10,
+      (PItem(@A1)^.H-$C) div 2+PItem(@A1)^.X,
+      PItem(@A1)^.W-PItem(@A1)^.H-3,0,PItem(@A1)^.W10B,PItem(@A1)^.Text);
 end;""",
             'shape only: 35 instructions, 2 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
@@ -1616,13 +2260,37 @@ end;""",
             'procedure Proc2_1715(A0, A1: Word);',
             """procedure Proc2_1715;
 begin
+  SEG24.Proc24_0725(A0, A1);
+  SOUND.Proc20_30B6(9);
 end;""",
             'shape only: 10 instructions, 2 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc2_172F(A0, A1, A2, A3: Word);',
+            'procedure Proc2_172F(A0: Pointer; var A1);',
             """procedure Proc2_172F;
+type
+ TItem=packed record
+  X,Y,W,H:Integer;
+  Pad:array[0..2]of Byte;
+  W0B,W0D:Word;
+  B0F,B10:Byte;
+  Text:string;
+  B111:Byte;
+ end;
+ PItem=^TItem;
+var S:string;
 begin
+ SEG24.Proc24_19C0(A0,A1);
+ if PItem(@A1)^.B0F<>0 then
+ begin
+  S:=PItem(@A1)^.Text;
+  Insert('|',S,PItem(@A1)^.B111+1);
+  GFX.Proc6_23D3(A0,PItem(@A1)^.W0D,PItem(@A1)^.Y,
+    (PItem(@A1)^.H-$C)div 2+PItem(@A1)^.X,PItem(@A1)^.W,0,1,S);
+ end
+ else
+  GFX.Proc6_23D3(A0,PItem(@A1)^.W0B,PItem(@A1)^.Y,
+    (PItem(@A1)^.H-$C)div 2+PItem(@A1)^.X,PItem(@A1)^.W,0,1,PItem(@A1)^.Text);
 end;""",
             'shape only: 72 instructions, 5 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
         ),
@@ -1630,6 +2298,8 @@ end;""",
             'procedure Proc2_17F0(A0, A1: Word);',
             """procedure Proc2_17F0;
 begin
+  SEG24.Proc24_191B(A0, A1);
+  SOUND.Proc20_30B6(8);
 end;""",
             'shape only: 10 instructions, 2 call(s), pops 2 word(s)',
         ),
@@ -1637,6 +2307,8 @@ end;""",
             'procedure Proc2_1808(A0, A1: Word);',
             """procedure Proc2_1808;
 begin
+  SEG24.Proc24_1922(A0, A1);
+  SOUND.Proc20_30B6(10);
 end;""",
             'shape only: 10 instructions, 2 call(s), pops 2 word(s)',
         ),
@@ -1644,6 +2316,8 @@ end;""",
             'procedure Proc2_1820(A0, A1: Word);',
             """procedure Proc2_1820;
 begin
+  SEG24.Proc24_1929(A0, A1);
+  SOUND.Proc20_30B6(9);
 end;""",
             'shape only: 10 instructions, 2 call(s), pops 2 word(s)',
         ),
@@ -1694,27 +2368,100 @@ end;""",
             'procedure Proc2_1919(A0, A1: Word);',
             """procedure Proc2_1919;
 begin
+  SEG24.Proc24_0552(A0, A1);
+  SOUND.Proc20_30B6(9);
 end;""",
             'shape only: 10 instructions, 2 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc2_1931(A0, A1, A2: Word);',
+            'procedure Proc2_1931(var A0; A1: Byte);',
             """procedure Proc2_1931;
+type TCostCall2=function(A0,A1:Byte):LongInt;
+ TPayCall2=procedure(N:LongInt;Player:Byte);
+ TAnimCall2=procedure(Position,Value:LongInt);
+ TCostView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TCostCall2);end;
+ TPayView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TPayCall2);end;
+ TAnimView2=packed record case Boolean of
+ False:(Address:Pointer);True:(Invoke:TAnimCall2);end;
+ TItem2=packed record B00:Byte;Pad01:array[0..1]of Byte;Position:LongInt;B07:Byte;end;
+ PItem2=^TItem2;
+{ shortcut: keep the reviewed native ABIs until the foreign declarations are typed. }
+var Cost:TCostView2;Pay:TPayView2;AnimationCall:TAnimView2;
 begin
+ Cost.Address:=@ABRECHNE.Proc1_0660;
+ Pay.Address:=@SEG15.Proc15_01E7;
+ AnimationCall.Address:=@ANIM.Proc17_0153;
+ with PItem2(@A0)^ do
+  if SEG15.Proc15_0191(A1)>=Cost.Invoke(B00,B07)then
+  begin
+   Pay.Invoke(-Cost.Invoke(B00,B07),A1);
+   if A1=1 then
+   begin
+    GELD.Proc14_1419($6A,-Cost.Invoke(B00,B07),@GELD.PFar14L(MAP.G6F04)^);
+    AnimationCall.Invoke(Position,Cost.Invoke(B00,B07));
+   end;
+   B07:=$7F;
+  end
+  else if A1=1 then GFX.Proc6_232D($E);
 end;""",
             'shape only: 74 instructions, 9 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc2_19F1(A0, A1, A2: Word);',
+            'procedure Proc2_19F1(var A0; A1: Byte);',
             """procedure Proc2_19F1;
+type
+ TItem=packed record B0:Byte;Position:LongInt;Speed:SmallInt;Kind:Byte;end;
+ PItem=^TItem;
+ TTemplate=packed record Base:SmallInt;Pad:array[0..17]of Byte;end;
+ TTemplates=array[0..0]of TTemplate;
+ PTemplates=^TTemplates;
+ TLongWords2=packed record Lo,Hi:Word;end;
 begin
+ if SEG15.Proc15_0191(A1)>=5000 then
+ begin
+  with PItem(@A0)^ do
+  begin
+  Speed:=GFX.Proc6_0F53(LongInt(Speed),GFX.Proc6_0F19(LongInt(Speed-10),
+    GFX.Proc6_0EE7(LongInt((Speed-PTemplates(MAP.G7372)^[Kind].Base div 4)div 2))+
+    LongInt(PTemplates(MAP.G7372)^[Kind].Base div 4)));
+  SEG15.Proc15_01E7($FFFF,$EC78,A1);
+  if A1=1 then
+  begin
+   GELD.Proc14_1419($6A,-5000,@GELD.PFar14L(MAP.G6F04)^);
+   ANIM.Proc17_0153(TLongWords2(Position).Hi,TLongWords2(Position).Lo,0,$1388);
+  end;
+  end;
+ end
+ else if A1=1 then GFX.Proc6_232D($E);
 end;""",
             'shape only: 95 instructions, 8 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc2_1AE2(A0, A1, A2: Word);',
-            """procedure Proc2_1AE2;
+            'function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;',
+            """function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
+type
+ TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
+ TItems2=array[0..0]of TItem2;PItems2=^TItems2;
+ TValue2=packed record Pad:array[0..7]of Byte;Value:LongInt;Tail:array[0..3]of Byte;end;
+ TValues2=array[0..0]of TValue2;PValues2=^TValues2;
+var R:LongInt;
 begin
+ if N<640 then R:=N+40
+ else if N<2560 then R:=N+160
+ else if N<10240 then R:=N+640
+ else if N<40960 then R:=N+2560
+ else if N<163840 then R:=N+10240
+ else R:=GFX.Proc6_0F53(1000000,N+40960);
+ case PItems2(MAP.G7372)^[Kind].Kind of
+  9,10,11:R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value);
+ else
+  if Kind in DataVal.D1418 then
+   R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value)
+  else R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value*3);
+ end;
+ Proc2_1AE2:=R;
 end;""",
             'shape only: 142 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
@@ -1910,9 +2657,22 @@ end;""",
             'hand-written: perimeter walk 2:0x20E0, byte_match 111 of 111 instructions in shape - nine stack words are five SmallInt coordinates plus two far word pointers (the two `les di` parameter loads at [bp+$a] and [bp+6]); `T := Proc6_1E62(A1, A2)` stores into the [bp-4] slot and is never read again, which the shape confirms; the radius I walks 1..A0 with the outer `(Done = 0) and (I <= A0)` short-circuit, the top and bottom edges run U from A1-I while `A3 + I >= U` and probe (U, A2-I) then (U, A4+I), the left and right edges run V from A2-I+1 while `A4 + I - 1 >= V` and probe (A1-I, V) then (A3+I, V), every probe guarded by `if Done = 0` so a hit stops the walk; the tail assigns $FFFF on the way out and otherwise stores U and V through the two pointers, with the `Done = 0` arm inline and the stores as the jump target; far (retf $12)',
         ),
         (
-            'procedure Proc2_2225(A0, A1, A2, A3: Word);',
-            """procedure Proc2_2225;
+            'function Proc2_2225(A0, A1: TBoard2): TBoard2;',
+            """function Proc2_2225(A0, A1: TBoard2): TBoard2;
+var
+  I: Byte;
+  J: ShortInt;
 begin
+  A0.Head := A0.Head + A1.Head;
+  for I := 0 to 9 do A0.Mid[I] := A0.Mid[I] + A1.Mid[I];
+  for J := 0 to 2 do
+  begin
+    A0.Rows[J].Pair := A0.Rows[J].Pair + A1.Rows[J].Pair;
+    for I := 0 to 9 do
+      A0.Rows[J].Cells[I] := A0.Rows[J].Cells[I] + A1.Rows[J].Cells[I];
+  end;
+  for J := 3 to 9 do A0.Tail[J] := A0.Tail[J] + A1.Tail[J];
+  Proc2_2225 := A0;
 end;""",
             'shape only: 148 instructions, 1 call(s), pops 4 word(s)',
         ),
@@ -1941,23 +2701,91 @@ end;""",
             "hand-written: eleven-by-eleven board initialiser; every loop is one region of the grid: row 0, row 1's first three, the inner ten-by-ten, row 4's first seven, round 532",
         ),
         (
-            'procedure Proc2_2493(A0: Word);',
-            """procedure Proc2_2493;
+            'function Proc2_2493(A0: Word): Byte;',
+            """function Proc2_2493(A0: Word): Byte;
+type
+ TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
+ TItems2=array[0..255]of TItem2;
+ PItems2=^TItems2;
 begin
+ case DataVal.D1340[PItems2(MAP.G7372)^[Byte(A0)].Kind] of
+  1..2:
+   if (PItems2(MAP.G7372)^[Byte(A0)].Kind >= 2) and
+      (PItems2(MAP.G7372)^[Byte(A0)].Kind <= 10) then
+     Proc2_2493:=DataVal.D134E[PItems2(MAP.G7372)^[Byte(A0)].Kind]
+   else if PItems2(MAP.G7372)^[Byte(A0)].Kind = 11 then
+     case Byte(A0) of
+      28:Proc2_2493:=9;
+      32:Proc2_2493:=7;
+      33:Proc2_2493:=8;
+     else Proc2_2493:=10;
+     end
+   else Proc2_2493:=10;
+ else Proc2_2493:=10;
+ end;
 end;""",
             'shape only: 65 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
             'procedure Proc2_254D(A0: Word);',
             """procedure Proc2_254D;
+type
+ TMapState2=DATWIN.TState4;
+ PMapState2=^TMapState2;
+ TState2=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
+ PState2=^TState2;
+ TImage2=packed record Pad:array[0..$18B]of Byte;Image:TControl;end;
+ PImage2=^TImage2;
 begin
+  ANIM.Proc17_6C8B;
+  UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+  DataVal.D007C := ShortInt(A0);
+  DATWIN.Proc4_074D(PMapState2(MAP.P6532)^);
+  DataVal.D133E := 1;
+  DATWIN.Proc4_05A7(MAP.P6532);
+  DATWIN.Proc4_04B0(MAP.P6532);
+  ANIM.Proc17_7FB1;
+  UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+  PImage2(MAP.G723A)^.Image.Refresh;
+  if PState2(MAP.P6516)^.B1FE <> 0 then
+    BAUFEN.Proc3_29F7(Seg(MAP.P6516^),Ofs(MAP.P6516^));
 end;""",
             'shape only: 41 instructions, 9 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
             'procedure Proc2_25DC;',
             """procedure Proc2_25DC;
+type
+ TPath2=string[144];
+ PPath2=^TPath2;
+ PPointer2=^Pointer;
+ TStartRec2=START.TRecP;
+ PStartRec2=^TStartRec2;
+ TControlTable2=array[0..16]of TForm;
+ PControlTable2=^TControlTable2;
+ TReadMapCall2=procedure(A0:string);
+ TReadMapView2=packed record case Boolean of
+ False:(Address:Pointer);True:(ReadMap:TReadMapCall2);end;
+ { shortcut: use the native string ABI until HAUS.Proc9_2BAE is typed. }
+var I:ShortInt;
+Reader:TReadMapView2;
 begin
+ Reader.Address:=@HAUS.Proc9_2BAE;
+ Reader.ReadMap(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
+ for I:=0 to 16 do
+  if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;
+ GFX.Proc6_3974;
+ TControl(MAP.P6456).Refresh;
+ HAUS.Proc9_2A05;
+ GFX.Proc6_38A3;
+ THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
+ THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+ THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Play;
+ TControl(MAP.P6456).Enabled:=True;
+ PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
+ START.Proc11_27E6(PStartRec2(PPointer2(@MAP.Pad66CA)^)^);
+ START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));
+ TControl(PPointer2(@MAP.Pad66CA)^).Enabled:=True;
 end;""",
             'shape only: 96 instructions, 18 call(s), indexed absolute means it is not expressible',
         ),
@@ -1965,48 +2793,220 @@ end;""",
             'procedure Proc2_26EA;',
             """procedure Proc2_26EA;
 begin
+  DATWIN.Proc4_067C(@MAP.P6532^);
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc2_26FA;',
             """procedure Proc2_26FA;
+type
+ TMainState2=DATWIN.TState4;
+ PMainState2=^TMainState2;
+ TMoneyState2=GELD.TFar14L;
+ PMoneyState2=^TMoneyState2;
+ TDraw2=procedure(DC:Pointer;var Obj);
+ TVmt2=packed record Pad:array[0..$13]of Byte;Draw:TDraw2;end;
+ PVmt2=^TVmt2;
+ TDrawObj2=packed record Pad:array[0..8]of Byte;Vmt:Word;Tail:array[0..259]of Byte;end;
+ TMain2=packed record
+  Pad:array[0..$183]of Byte;Image:TControl;
+  Pad188:array[0..19]of Byte;DC:Pointer;
+  Pad1A0:array[0..619]of Byte;DrawObj:TDrawObj2;
+ end;
+ PMain2=^TMain2;
+ TMoney2=packed record
+  Pad:array[0..$17F]of Byte;DC:Pointer;
+  Pad184:array[0..$512]of Byte;ToggleObj:TDrawObj2;Flag:Byte;
+ end;
+ PMoney2=^TMoney2;
+ TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
+ PBuild2=^TBuild2;
+ TText2=function(Cell:Pointer):string;
+ TTextView2=packed record case Boolean of
+  False:(Address:Pointer);True:(Invoke:TText2);end;
+ TMessage2=procedure(S:string);
+ TMessageView2=packed record case Boolean of
+  False:(Address:Pointer);True:(Invoke:TMessage2);end;
+{ shortcut: retain reviewed native string ABIs until the foreign declarations are typed. }
+var TextCall:TTextView2;MessageCall:TMessageView2;
 begin
+ TextCall.Address:=@GFX.Proc6_0148;
+ MessageCall.Address:=@GFX.Proc6_228D;
+ if DataVal.D005A[1]=0 then
+  THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Close
+ else THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+ UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
+ if PBuild2(MAP.P6516)^.Active<>0 then
+  BAUFEN.Proc3_2A17(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+ if TControl(MAP.G6620).Height>0 then
+  KOMPASS.Proc7_3256(Seg(MAP.G6620^),Ofs(MAP.G6620^));
+ if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
+  SEG24.Proc24_07FA(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
+ GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
+ DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
+ DATWIN.Proc4_05A7(MAP.P6532);
+ DATWIN.Proc4_04B0(MAP.P6532);
+ SEG15.Proc15_01E7(0,0,1);
+ MessageCall.Invoke(TextCall.Invoke(MAP.G65D6));
+ Proc2_2ADE(3);
+ Proc2_2AF5;
+ PMain2(MAP.P6532)^.Image.Refresh;
+ PVmt2(Ptr(DSeg,PMain2(MAP.P6532)^.DrawObj.Vmt))^.Draw(
+  PMain2(MAP.P6532)^.DC,PMain2(MAP.P6532)^.DrawObj);
+ TControl(MAP.P6532).BringToFront;
 end;""",
             'shape only: 95 instructions, 18 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc2_2820;',
             """procedure Proc2_2820;
+type
+ TMainState2=DATWIN.TState4;
+ PMainState2=^TMainState2;
+ TMoneyState2=GELD.TFar14L;
+ PMoneyState2=^TMoneyState2;
+ TDraw2=procedure(DC:Pointer;var Obj);
+ TVmt2=packed record Pad:array[0..$13]of Byte;Draw:TDraw2;end;
+ PVmt2=^TVmt2;
+ TDrawObj2=packed record Pad:array[0..8]of Byte;Vmt:Word;Tail:array[0..259]of Byte;end;
+ TMain2=packed record
+  Pad:array[0..$183]of Byte;Image:TControl;
+  Pad188:array[0..19]of Byte;DC:Pointer;
+  Pad1A0:array[0..619]of Byte;DrawObj:TDrawObj2;
+ end;
+ PMain2=^TMain2;
+ TMoney2=packed record
+  Pad:array[0..$17F]of Byte;DC:Pointer;
+  Pad184:array[0..$512]of Byte;ToggleObj:TDrawObj2;Flag:Byte;
+ end;
+ PMoney2=^TMoney2;
+ TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
+ PBuild2=^TBuild2;
+ TText2=function(Cell:Pointer):string;
+ TTextView2=packed record case Boolean of
+  False:(Address:Pointer);True:(Invoke:TText2);end;
+ TMessage2=procedure(S:string);
+ TMessageView2=packed record case Boolean of
+  False:(Address:Pointer);True:(Invoke:TMessage2);end;
+{ shortcut: retain reviewed native string ABIs until the foreign declarations are typed. }
+var TextCall:TTextView2;MessageCall:TMessageView2;
 begin
+ TextCall.Address:=@GFX.Proc6_0148;
+ MessageCall.Address:=@GFX.Proc6_228D;
+ BAUFEN.Proc3_35F0(LongInt(MAP.P6330));
+ SOUND.Proc20_2453(MAP.P6334);
+ if DataVal.D005A[1]=0 then
+ begin
+  THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Rewind;
+  THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+ end;
+ UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
+ if PBuild2(MAP.P6516)^.Active<>0 then
+  BAUFEN.Proc3_2A17(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+ if TControl(MAP.G6620).Height>0 then
+  KOMPASS.Proc7_3256(Seg(MAP.G6620^),Ofs(MAP.G6620^));
+ if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
+  SEG24.Proc24_07FA(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
+ GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
+ DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
+ DATWIN.Proc4_05A7(MAP.P6532);
+ DATWIN.Proc4_04B0(MAP.P6532);
+ SEG15.Proc15_01E7(0,0,1);
+ MessageCall.Invoke(TextCall.Invoke(MAP.G65D6));
+ Proc2_2ADE(3);
+ Proc2_2AF5;
+ PMain2(MAP.P6532)^.Image.Refresh;
+ TControl(MAP.P6532).Enabled:=True;
+ PVmt2(Ptr(DSeg,PMain2(MAP.P6532)^.DrawObj.Vmt))^.Draw(
+  PMain2(MAP.P6532)^.DC,PMain2(MAP.P6532)^.DrawObj);
+ TControl(MAP.P6532).BringToFront;
+ Proc2_29CC;
 end;""",
             'shape only: 106 instructions, 22 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc2_2970(A0: Word);',
             """procedure Proc2_2970;
+type
+  TControlTable2 = array[0..16] of TControl;
+  PControlTable2 = ^TControlTable2;
+var
+  I: ShortInt;
 begin
+  for I := 0 to $10 do
+    if (I <> $B) and (I <> $A) then
+    begin
+      MAP.Pad645A[I] := Byte(PControlTable2(@MAP.Pad645A[$12])^[I].Enabled);
+      if I <> ShortInt(A0) then
+        PControlTable2(@MAP.Pad645A[$12])^[I].Enabled := False;
+    end;
 end;""",
             'shape only: 34 instructions, 1 call(s), indexed absolute means it is not expressible, pops 1 word(s)',
         ),
         (
             'procedure Proc2_29CC;',
             """procedure Proc2_29CC;
+type
+  TControlTable2 = array[0..16] of TControl;
+  PControlTable2 = ^TControlTable2;
+var
+  I: ShortInt;
 begin
+  for I := 0 to $10 do
+    if (I <> $B) and (I <> $A) then
+      PControlTable2(@MAP.Pad645A[$12])^[I].Enabled := Boolean(MAP.Pad645A[I]);
 end;""",
             'shape only: 25 instructions, 1 call(s), indexed absolute means it is not expressible',
         ),
         (
             'procedure Proc2_2A0C;',
             """procedure Proc2_2A0C;
+type
+  TEnableState2 = packed record
+    Pad: array[0..$1E5] of Byte;
+    B1E6: Byte;
+  end;
+  PEnableState2 = ^TEnableState2;
+  TControlTable2 = array[0..16] of TControl;
+  PControlTable2 = ^TControlTable2;
+  PPointer2 = ^Pointer;
+var
+  I: ShortInt;
 begin
+  if (PEnableState2(MAP.P65FC)^.B1E6 = 0) and
+     not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
+    for I := 0 to $10 do
+      if (I <> $B) and (I <> $A) then
+        PControlTable2(@MAP.Pad645A[$12])^[I].Enabled := True;
 end;""",
             'shape only: 27 instructions, 1 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc2_2A5A;',
             """procedure Proc2_2A5A;
+type
+  TEnableState2 = packed record
+    Pad: array[0..$1E5] of Byte;
+    B1E6: Byte;
+  end;
+  PEnableState2 = ^TEnableState2;
+  TControlTable2 = array[0..16] of TControl;
+  PControlTable2 = ^TControlTable2;
+  PPointer2 = ^Pointer;
+var
+  I: ShortInt;
 begin
+  if (PEnableState2(MAP.P65FC)^.B1E6 = 0) and
+     not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
+  begin
+    Application.Restore;
+    Application.ProcessMessages;
+    for I := 0 to $10 do
+      if (I <> $B) and (I <> $A) then
+        PControlTable2(@MAP.Pad645A[$12])^[I].BringToFront;
+    PControlTable2(@MAP.Pad645A[$12])^[13].BringToFront;
+  end;
 end;""",
             'shape only: 38 instructions, 4 call(s), absolute address means it is not expressible',
         ),
@@ -2050,15 +3050,39 @@ end;""",
         ),
         (
             'procedure Proc2_2B4C(A0: Word);',
-            """procedure Proc2_2B4C;
+            """procedure Proc2_2B4C(A0: Word);
 begin
+  Proc2_2ADE(DataVal.D14E6[A0]);
 end;""",
             'shape only: 8 instructions, 1 call(s), indexed absolute means it is not expressible, pops 1 word(s), near',
         ),
         (
             'procedure Proc2_2B60;',
             """procedure Proc2_2B60;
+type
+ TState=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
+ PState=^TState;
 begin
+ case Byte(MAP.W6056) of
+  9..15,17..20:
+   if PState(MAP.P6516)^.B1FE<>0 then
+   begin
+    MAP.W6056:=22;
+    Proc2_2AC7(22);
+    BAUFEN.Proc3_2C71(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+   end
+   else
+   begin
+    BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+    Proc2_2B4C(MAP.W6056);
+   end;
+ else
+  begin
+   MAP.W6056:=22;
+   Proc2_2AC7(22);
+  end;
+ end;
+ MAP.G634C:=0;
 end;""",
             'shape only: 35 instructions, 5 call(s), absolute address means it is not expressible',
         ),
@@ -2066,13 +3090,23 @@ end;""",
             'procedure Proc2_2BC4(A0: Byte);',
             """procedure Proc2_2BC4;
 begin
+  MAP.W6056 := $16;
+  Proc2_2ADE(ShortInt(A0));
+  Proc2_2AC7($16);
 end;""",
             'shape only: 10 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
             'procedure Proc2_2BE1(A0: Word);',
-            """procedure Proc2_2BE1;
+            """procedure Proc2_2BE1(A0: Word);
+type
+ PPointer2=^Pointer;
 begin
+  Proc2_2ADE(DataVal.D14F8[A0]);
+  if DataVal.D14F8[A0] = $15 then
+    TForm(PPointer2(@MAP.Pad65C0)^).Hide;
+  if TControl(MAP.P6516).Visible then
+    BAUFEN.Proc3_2C71(Seg(MAP.P6516^),Ofs(MAP.P6516^));
 end;""",
             'shape only: 22 instructions, 3 call(s), indexed absolute means it is not expressible, pops 1 word(s), near',
         ),
@@ -2080,83 +3114,462 @@ end;""",
             'procedure Proc2_2C20;',
             """procedure Proc2_2C20;
 begin
+  BAUFEN.Proc3_3904;
+  Proc2_2C8B;
 end;""",
             'shape only: 6 instructions, 2 call(s)',
         ),
         (
             'procedure Proc2_2C8B;',
             """procedure Proc2_2C8B;
+type
+ PPointer2=^Pointer;
+ PWord2=^Word;
+ TBytes2=array[0..0]of Byte;
+ PBytes2=^TBytes2;
+ TWordPair2=packed record Lo,Hi:Word;end;
+ PWordPair2=^TWordPair2;
 begin
+ if MAP.B5FBE<>23 then
+ begin
+  SOUND.Proc20_30B6(9);
+  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.B5FBE)]=1 then
+  begin
+   Proc2_2ADE(ShortInt(MAP.B5FBE));
+   case ShortInt(MAP.B5FBE)of
+    0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
+    1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);
+    2:OPTION.Proc12_0E80(Seg(PPointer2(@MAP.Pad6ED4[8])^^),Ofs(PPointer2(@MAP.Pad6ED4[8])^^));
+    3:HAUS.Proc9_077A;
+    4:GELD.Proc14_2BB4(Seg(MAP.G6F04^),Ofs(MAP.G6F04^));
+    5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
+    6:Proc2_2B60;
+    7:Proc2_2B60;
+    8:Proc2_2B60;
+    9:Proc2_2B60;
+    10:Proc2_2B60;
+    11:Proc2_2B60;
+    12:Proc2_2B60;
+    13:Proc2_2B60;
+    14:Proc2_2B60;
+    15:Proc2_2B60;
+    16:Proc2_2B60;
+    17:begin Proc2_2B60;
+MAP.G634C:=0;
+end;
+    18:Proc2_2B60;
+    19:Proc2_2B60;
+    20:Proc2_2B60;
+    21:begin TForm(PPointer2(@MAP.Pad65C0)^).Hide;
+Proc2_2B60;
+end;
+    22:begin Proc2_2AC7(22);
+MAP.W6056:=22;
+end;
+   end;
+  end
+  else
+  begin
+   Proc2_2AC7(ShortInt(MAP.B5FBE));
+   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then Proc2_2BE1(MAP.W6056);
+   case ShortInt(MAP.B5FBE)of
+    0:TForm(PPointer2(@MAP.Pad6600)^).Show;
+    1:begin MAP.G71F2[17]:=Pointer(HIGHSCOR.TPauseform.Create(Application));
+HIGHSCOR.Proc8_3A45(Seg(MAP.G71F2[17]^),Ofs(MAP.G71F2[17]^));
+end;
+    2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTION.TOptionenform.Create(Application));
+OPTION.Proc12_0789(Seg(PPointer2(@MAP.Pad6ED4[8])^^),Ofs(PPointer2(@MAP.Pad6ED4[8])^^));
+end;
+    3:begin MAP.B662E:=0;
+HAUS.Proc9_12E9(MAP.W6638);
+end;
+    4:GELD.Proc14_2B11(0,GELD.PRec300(MAP.G6F04)^);
+    5:UEBERMAP.Proc23_4079(@UEBERMAP.POver23(MAP.G723A)^);
+    6:MAP.W6056:=6;
+    7:MAP.W6056:=7;
+    8:MAP.W6056:=8;
+    9:begin MAP.W6056:=9;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    10:begin MAP.W6056:=10;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    11:begin MAP.W6056:=11;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    12:begin MAP.W6056:=12;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    13:begin MAP.W6056:=13;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    14:begin MAP.W6056:=14;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    15:begin MAP.W6056:=15;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    16:begin MAP.W6056:=16;
+MAP.G6344:=MAP.W605A;
+MAP.G6346:=MAP.W605C;
+PWordPair2(@MAP.P6348)^.Lo:=MAP.W605A;
+PWordPair2(@MAP.P6348)^.Hi:=MAP.W605C;
+PWord2(@MAP.Pad6058)^:=1;
+end;
+    17:begin MAP.W6056:=17;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    18:begin MAP.W6056:=18;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    19:begin MAP.W6056:=19;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    20:begin MAP.W6056:=20;
+BAUFEN.Proc3_2B01(Seg(MAP.P6516^),Ofs(MAP.P6516^));
+end;
+    21:begin MAP.W6056:=21;
+TForm(PPointer2(@MAP.Pad65C0)^).Show;
+end;
+    22:MAP.W6056:=22;
+   end;
+  end;
+ end;
 end;""",
             'shape only: 253 instructions, 48 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc2_2FA9;',
             """procedure Proc2_2FA9;
+var
+  I: ShortInt;
 begin
+  for I := 0 to $17 do MAP.Pad651A[I] := 0;
+  MAP.Pad651A[$16] := 1;
 end;""",
-            'shape only: 13 instructions, 0 call(s), indexed absolute means it is not expressible',
+            'native 2:2fa9 clears Pad651A[0..23] then sets index 22; ShortInt loop; probe g01init: 37 bytes, 13/13 instructions, F1 1.00, prefix 21/37; unlinked in whole build, no raw byte verdict',
         ),
         (
-            'procedure Proc2_2FCE(A0, A1: Word);',
-            """procedure Proc2_2FCE;
+            'procedure Proc2_2FCE(var A0: file);',
+            """procedure Proc2_2FCE(var A0: file);
 begin
+  {$I-}
+  BlockWrite(A0, MAP.Pad651A, $18);
+  {$I+}
 end;""",
             'shape only: 15 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc2_2FEA(A0, A1: Word);',
-            """procedure Proc2_2FEA;
+            'procedure Proc2_2FEA(var A0: file);',
+            """procedure Proc2_2FEA(var A0: file);
 begin
+  {$I-}
+  BlockRead(A0, MAP.Pad651A, $18);
+  {$I+}
 end;""",
             'shape only: 15 instructions, 1 call(s), pops 2 word(s)',
         ),
         (
             'procedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);',
             """procedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
+type
+  TRecord2 = packed record
+    State: LongInt;
+    Pad04: array[0..15] of Byte;
+    Value14: LongInt;
+    Pad18: array[0..19] of Byte;
+    Value2C, Value30: LongInt;
+  end;
+  TRecordTable2 = array[0..40] of TRecord2;
+  PRecordTable2 = ^TRecordTable2;
+  PPointer2 = ^Pointer;
+  PLong2 = ^LongInt;
 begin
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].State := $3FFFC;
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value14 := A3;
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value2C := A1;
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value30 := PLong2(@A6)^;
 end;""",
             'shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 11 word(s), regrouped from eleven Words on five call sites that all push exactly eleven words with the same grouping: 1:0x1BF7 case 100 at rel 0x2FF5, 0x3078, 0x30C6 and 0x310F, plus 21:0x2D5A at +0x1B5. Each site pushes one Word (the lead constant 10, 12, $10, $12, 9), four LongInts (high word first, which is what makes the literals read 100000, 1000000 and 10000000 rather than the pairs 1/$86A0, $F/$4240, $98/$9680), and two Words at the end ([0x5532]/[0x5530] in segment 1, [bp-2]/[bp-4] in segment 21). The stack count alone was ambiguous; the grouping across the five sites is what fixes it. The body stays empty and keeps the matching header so the declaration and the implementation agree',
         ),
         (
             'procedure Proc2_3084;',
             """procedure Proc2_3084;
+type
+ PPointer2 = ^Pointer;PLong2 = ^LongInt;PInteger2 = ^Integer;
+ TPair2 = packed record Lo , Hi:Word;end;
+ TEvent2 = packed record
+  Token , StartTime , EndTime , State , Limit:LongInt;
+  Data , Msg1 , Msg2 , Unknown20:TPair2;
+  Sound:Byte;Pad25:array[0..2]of Byte;Kind , Unknown2A , W2C , Unknown2E:Word;
+  Position:TPair2;
+ end;
+ TEvents2 = array[0..40]of TEvent2;PEvents2 = ^TEvents2;
+var I:ShortInt;P:TPair2;
 begin
+ Inc(PLong2(@MAP.G653A)^);
+ for I := 0 to 40 do
+  if PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State = 0 then
+  begin
+   if (PEvents2(PPointer2(@MAP.Pad6536)^)^[I].StartTime <= PLong2(@MAP.G653A)^) and
+      (PEvents2(PPointer2(@MAP.Pad6536)^)^[I].EndTime >= PLong2(@MAP.G653A)^)then
+    if THINTERG.Proc0_3D9E(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Token) = True then
+    begin
+     PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Token := 0;
+     PLong2(@P)^ := PLong2(@MAP.W5530)^;
+     case PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Kind of
+      0:begin
+       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
+   0 , 0 , P.Hi , P.Lo , 0);
+       AUKTION.Proc5_08AC(LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1),
+   LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data));
+      end;
+      1:begin
+       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
+   0 , 0 , P.Hi , P.Lo , 0);
+       PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State := 1;
+      end;
+      2:if DataVal.D0054[$11] <> 0 then
+       begin
+        PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State := 1;
+        case PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo of
+         $2B:begin
+          DataVal.D0086[0] := 1;
+          SOUND.Proc20_0B49;
+          DATWIN.Proc4_04B0(MAP.P6532);
+         end;
+         6:begin
+          DataVal.D0086[1] := 1;
+          SOUND.Proc20_0D09;
+          PInteger2(@MAP.Pad653E[2])^ := TForm(MAP.P6532).Left;
+          PInteger2(@MAP.Pad653E[4])^ := TForm(MAP.P6532).Top;
+         end;
+         5:begin
+          DataVal.D0086[2] := 1;
+          SOUND.Proc20_074D(Seg(P) , Ofs(P));
+         end;
+        end;
+        HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
+   0 , 0 , P.Hi , P.Lo , 0);
+       end;
+      3:begin
+       P := PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Position;
+       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
+   0 , 0 , P.Hi , P.Lo , 0);
+       PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State := 1;
+      end;
+      4:begin
+       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
+   0 , 0 , P.Hi , P.Lo , 0);
+      end;
+      5:begin
+       P := PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Position;
+       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
+   0 , 0 , P.Hi , P.Lo , 1);
+       PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State := 1;
+      end;
+      6:begin
+       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo , 0 , 0 , 0 , 0 , 
+   0 , 0 , P.Hi , P.Lo , 0);
+       SOUND.Proc20_0691(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Sound , 0);
+      end;
+     end;
+    end;
+  end
+  else
+  begin
+   Inc(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State);
+   if PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State = PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Limit then
+    case PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Kind of
+     1:begin
+      HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg2.Lo , 0 , 0 , 0 , 0 , 
+   0 , 0 , MAP.W5532 , MAP.W5530 , 0);
+      AUKTION.Proc5_08AC(LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg2),
+   LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data));
+     end;
+     2:if(DataVal.D0086[0] <> 0) or(DataVal.D0086[1] <> 0) or(DataVal.D0086[2] <> 0)then
+      begin
+       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg2.Lo , 0 , 0 , 0 , 0 , 
+   0 , 0 , MAP.W5532 , MAP.W5530 , 0);
+       case PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo of
+        $2B:begin
+         DataVal.D0086[0] := 0;
+         SOUND.Proc20_0CCE;
+         DATWIN.Proc4_04B0(MAP.P6532);
+        end;
+        6:begin
+         DataVal.D0086[1] := 0;
+         SOUND.Proc20_0DDC;
+         TForm(MAP.P6532).Left := PInteger2(@MAP.Pad653E[2])^;
+         TForm(MAP.P6532).Top := PInteger2(@MAP.Pad653E[4])^;
+         TForm(MAP.G6628).Top := Integer(MAP.W664C);
+         TForm(MAP.G6628).Left := Integer(MAP.W664A);
+        end;
+        5:begin
+         DataVal.D0086[2] := 0;
+         SOUND.Proc20_0915;
+        end;
+       end;
+      end;
+     3:begin
+      AUKTION.Proc5_08AC(LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1),
+   LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data));
+      PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State := 0;
+     end;
+     5:begin
+      AUKTION.Proc5_08AC(LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1),
+   LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data));
+      PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State := 0;
+     end;
+    end;
+  end;
 end;""",
             'shape only: 557 instructions, 27 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc2_36F8(A0, A1: Word);',
+            'procedure Proc2_36F8(A0: string);',
             """procedure Proc2_36F8;
+type
+ TRecord2=packed record Values:array[0..12]of LongInt;end;
+ TRecordTable2=array[0..40]of TRecord2;
+ PRecordTable2=^TRecordTable2;
+ PPointer2=^Pointer;
+var F:Text;I:ShortInt;S:string;
 begin
+ {$I-}
+ AssignFile(F,A0);
+ Reset(F);
+ for I:=0 to 40 do
+ begin
+  if not Eof(F) then ReadLn(F,S) else Halt(0);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[0]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[1]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[2]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[3]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[4]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[5]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[6]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[7]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[8]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[9]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[10]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[11]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+ end;
+ CloseFile(F);
+ {$I+}
 end;""",
             'shape only: 354 instructions, 43 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure Proc2_3AB4;',
             """procedure Proc2_3AB4;
+type
+ TRecord2=packed record Values:array[0..12]of LongInt;end;
+ TRecordTable2=array[0..40]of TRecord2;
+ PRecordTable2=^TRecordTable2;
+ PPointer2=^Pointer;
+ PString2=^string;
+var F:Text;I:ShortInt;S:string;
 begin
+ {$I-}
+ MAP.G653A:=nil;
+ GetMem(PPointer2(@MAP.Pad6536)^,$854);
+ AssignFile(F,PString2(@MAP.G4DE2)^+'ereignis.dat');
+ Reset(F);
+ for I:=0 to 40 do
+ begin
+  if not Eof(F) then ReadLn(F,S) else Halt(0);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[0]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[1]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[2]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[3]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[4]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[5]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[6]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[7]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[8]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[9]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[10]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[11]:=StrToInt(Copy(S,1,10));
+  Delete(S,1,10);
+ end;
+ CloseFile(F);
+ {$I+}
 end;""",
             'shape only: 357 instructions, 46 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc2_3E75;',
             """procedure Proc2_3E75;
+type
+  PPointer2 = ^Pointer;
 begin
+  FreeMem(PPointer2(@MAP.Pad6536)^, $854);
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc2_3E8A(A0, A1: Word);',
-            """procedure Proc2_3E8A;
+            'procedure Proc2_3E8A(var A0: file);',
+            """procedure Proc2_3E8A(var A0: file);
+type
+  PPointer2 = ^Pointer;
 begin
+  {$I-}
+  BlockRead(A0, PPointer2(@MAP.Pad6536)^^, $854);
+  BlockRead(A0, MAP.G653A, 4);
+  BlockRead(A0, MAP.Pad653E[0], 2);
+  BlockRead(A0, MAP.Pad653E[2], 4);
+  {$I+}
 end;""",
             'shape only: 48 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc2_3EE7(A0, A1: Word);',
-            """procedure Proc2_3EE7;
+            'procedure Proc2_3EE7(var A0: file);',
+            """procedure Proc2_3EE7(var A0: file);
+type
+  PPointer2 = ^Pointer;
 begin
+  {$I-}
+  BlockWrite(A0, PPointer2(@MAP.Pad6536)^^, $854);
+  BlockWrite(A0, MAP.G653A, 4);
+  BlockWrite(A0, MAP.Pad653E[0], 2);
+  BlockWrite(A0, MAP.Pad653E[2], 4);
+  {$I+}
 end;""",
             'shape only: 48 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -20709,6 +22122,8 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
     ('TAuktionsform', 'leisteMouseMove'): 'var A: TAuctionState5 absolute MAP.Pad653E;\nCursorPoint: TPoint absolute MAP.P6042;\nDragOrigin: TPoint absolute MAP.P6046;\n',
     ('TAuktionsform', 'Timer3Timer'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nNames:TPlayerNames5 absolute DATAVAL.Buf0902;\nA:TAuctionState5 absolute MAP.Pad653E;\n  N, Unused: LongInt;\n',
     ('TSabowin', 'FormHide'): 'var C5: TStateC5 absolute MAP.Pad65C0;\n',
+    ("THintergrund", "Timer1Timer"): 'type\n PPointer2=^Pointer;PLong2=^LongInt;PString2=^string;\n TPath2=string[144];PPath2=^TPath2;\n TStartInit2=START.TRecP;PStartInit2=^TStartInit2;\n TOptionWords2=DataVal.TOptionWords;\n TStartOptions2=packed record\n  Pad:array[0..$3474]of Byte;Name:string[255];\n  Gap:array[0..$2D]of Byte;Options:TOptionWords2;\n end;\n PStartOptions2=^TStartOptions2;\n TPlayerFlags2=packed record Pad:array[0..$7E]of Byte;Disabled:array[0..8]of Byte;end;\n PPlayerFlags2=^TPlayerFlags2;\n TWords2=packed record Lo,Hi:Word;end;\n TRead2=procedure(S:string);\n TReadView2=packed record case Boolean of\n False:(Address:Pointer);True:(Invoke:TRead2);end;\n{ shortcut: retain the reviewed string ABI until HAUS.Proc9_2A19 is typed. }\nvar I:Integer;Reader:TReadView2;\n',
+    ("TDummyForm", "FormKeyDown"): "type PPointer0 = ^Pointer;\n",
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
@@ -20737,6 +22152,12 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ('TAuktionsform', 'leisteMouseMove'): 'if (A.B6599 = 5) and (ssLeft in Shift) then begin\n GetCursorPos(CursorPoint);\n TAuktionsform(A.Form).Left := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FC) - TAuktionsform(A.Form).Width),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.X - DragOrigin.X))));\n TAuktionsform(A.Form).Top := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FE) - TAuktionsform(A.Form).Height),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.Y - DragOrigin.Y))));\nend;',
     ('TAuktionsform', 'Timer3Timer'): "  if A.Active then begin\n    Inc(A.Ticks);\n    if A.Phase <> $FF then\n      if A.Ticks > A.Limit + 10 then begin\n        if Random(20) = 1 then begin\n          Inc(A.Phase);\n          A.TickStamp := GetTickCount;\n          case A.Phase of\n            1: SOUND.Proc20_30B6($1A);\n            2: SOUND.Proc20_30B6($1B);\n            3: SOUND.Proc20_30B6($1C);\n          end;\n          A.B65B8 := True;\n          Proc5_05A3(A.Bidder);\n          A.Limit := 0;\n          A.Ticks := 0;\n          if A.Phase = 3 then begin\n            A.H658C := A.B657C.Canvas.Handle;\n            A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\n            BitBlt(A.H658A,\n              Tables.R1654[2].Left,\n              Tables.R1654[2].Top,\n              $154, $41, A.H658C, 0, 0, SRCCOPY);\n            GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,\n              Names[A.Bidder]\n              + ' ' + A.Texts^[9]);\n            TAuktionsform(A.Form).Timer1.Enabled := True;\n          end;\n        end;\n        if Random(15) = 1 then\n          if not A.B65B8 then A.B65B9 := True;\n      end;\n    if not TAuktionsform(A.Form).Timer1.Enabled then begin\n      N := Random(7) + 2;\n      if LongInt(A.Bidder) <> N then\n        if A.B6599 = 0 then\n          if Random(30) = 1 then\n            if A.Amounts[Integer(N)] > A.Amounts[0] then\n              Proc5_15EF(Integer(N));\n    end;\n    if TAuktionsform(A.Form).AuktionsImage.Visible = True then Proc5_0221;\n  end;",
     ('TSabowin', 'FormHide'): '  SOUND.Proc20_30B6($E);\n  C5.B65C4.Free;\n  C5.B65CC.Free;',
+    ("THintergrund", "Timer1Timer"): " Reader.Address:=@HAUS.Proc9_2A19;\n case Word(Timer1.Tag)of\n  100:begin\n   GFX.Proc6_38A3;\n   MAP.ShutdownObjects[0]:=TBitmap.Create;\n   MAP.ShutdownObjects[1]:=TBitmap.Create;\n   MAP.ShutdownObjects[2]:=TBitmap.Create;\n   MAP.ShutdownObjects[3]:=TBitmap.Create;\n   MAP.ShutdownObjects[4]:=TBitmap.Create;\n   MAP.ShutdownObjects[5]:=TBitmap.Create;\n   MAP.ShutdownObjects[6]:=TBitmap.Create;\n   MAP.ShutdownObjects[7]:=TBitmap.Create;\n   MAP.ShutdownObjects[8]:=TBitmap.Create;\n   TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(PPath2(@MAP.G4F98)^+'close.bmp');\n   TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(PPath2(@MAP.G4F98)^+'closepre.bmp');\n   TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1.bmp');\n   TBitmap(MAP.ShutdownObjects[3]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1pr.bmp');\n   TBitmap(MAP.ShutdownObjects[4]).LoadFromFile(PPath2(@MAP.G4F98)^+'datListe.bmp');\n   TBitmap(MAP.ShutdownObjects[5]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDow.bmp');\n   TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDowPr.bmp');\n   TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUp.bmp');\n   TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUpPr.bmp');\n   SOUND.Proc20_2518;\n   Timer1.Tag:=110;\n   Timer1.Interval:=1;\n  end;\n  110:begin\n   FilmPanel.Height:=320;\n   FilmPanel.Width:=432;\n   FilmPanel.Top:=(Height-FilmPanel.Height)div 2;\n   FilmPanel.Left:=(Width-FilmPanel.Width)div 2;\n   if(Height>=580)and(Width>=780)and(Height<=620)and(Width<=820)then\n   begin MAP.W54FC:=800;MAP.W54FE:=600;end\n   else if(Height>=460)and(Width>=620)and(Height<=500)and(Width<=660)then\n   begin MAP.W54FC:=640;MAP.W54FE:=480;end\n   else if(Width>=1004)and(Width<=1044)and(Height>=748)and(Height<=788)then\n   begin MAP.W54FC:=1024;MAP.W54FE:=768;end\n   else if(Width>=1132)and(Width<=1172)and(Height>=850)and(Height<=890)then\n   begin MAP.W54FC:=1152;MAP.W54FE:=870;end\n   else if(Width>=1260)and(Width<=1300)and(Height>=1004)and(Height<=1044)then\n   begin MAP.W54FC:=1280;MAP.W54FE:=1024;end\n   else begin MAP.W54FC:=Width;MAP.W54FE:=Height;end;\n   backgroundimage.Width:=MAP.W54FC;\n   backgroundimage.Height:=MAP.W54FE;\n   backgroundimage.Top:=0;\n   backgroundimage.Left:=0;\n   Timer1.Tag:=300;\n   Timer1.Interval:=1;\n  end;\n  300:begin\n   Timer1.Tag:=400;\n   Timer1.Interval:=1;\n  end;\n  400:begin\n   Timer1.Tag:=410;\n   Timer1.Interval:=200;\n   Enabled:=True;\n   backgroundimage.Enabled:=True;\n   FilmPanel.Enabled:=True;\n   FilmPanel.Show;\n   FilmPanel.BringToFront;\n   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'sunflow.avi';\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Open;\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play\n   else Timer1.Tag:=420;\n  end;\n  410:begin\n   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then\n   begin Timer1.Tag:=420;Timer1.Interval:=1;end;\n  end;\n  420:begin\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Rewind;\n   FilmMediaPlayer.Close;\n   FilmPanel.Hide;\n   Enabled:=False;\n   backgroundimage.Enabled:=False;\n   GFX.Proc6_2B7E;\n   GFX.Proc6_2B19;\n   Timer1.Interval:=10;\n   Timer1.Tag:=422;\n  end;\n  422:begin\n   MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';\n   MusikMediaPlayer.Open;\n   Timer1.Interval:=1;\n   Timer1.Tag:=424;\n  end;\n  424:begin\n   if MusikMediaPlayer.Error=0 then MusikMediaPlayer.Play;\n   Timer1.Interval:=1000;\n   Timer1.Tag:=430;\n  end;\n  430:begin\n   if (MAP.W54FC=800)and(MAP.W54FE=600)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit80x60.BMP')\n   else if (MAP.W54FC=640)and(MAP.W54FE=480)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit64x48.BMP')\n   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit10x76.BMP')\n   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit11x87.BMP')\n   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit12x10.BMP');\n   Timer1.Interval:=1;\n   Timer1.Tag:=440;\n  end;\n  440:begin\n   backgroundimage.Show;\n   Timer1.Interval:=3000;\n   Timer1.Tag:=450;\n  end;\n  450:begin\n   if (MAP.W54FC=800)and(MAP.W54FE=600)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')\n   else if (MAP.W54FC=640)and(MAP.W54FE=480)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')\n   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')\n   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')\n   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');\n   Timer1.Interval:=1;\n   Timer1.Tag:=500;\n  end;\n  500:begin\n   Timer1.Enabled:=False;\n   Enabled:=False;\n   PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));\n   START.Proc11_27E6(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);\n   SOUND.Proc20_254F;\n   START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));\n  end;\n  700:begin\n   Timer1.Enabled:=False;\n   Enabled:=False;\n   GFX.Proc6_390E;\n   HAUS.Proc9_2D72(Seg(MAP.TileAnchorA[$1E2]),Ofs(MAP.TileAnchorA[$1E2]));\n   START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));\n  end;\n  1000:begin\n   START.Proc11_3B61(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));\n   if UnrecoveredState[1]<>0 then\n   begin\n    PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Name;\n    Move(DataVal.D0074,MAP.Pad634E,8);\n    DataVal.D1330:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Options;\n   end;\n   TObject(PPointer2(@MAP.Pad66CA)^).Free;\n   Timer1.Tag:=1111;\n   Timer1.Interval:=1;\n  end;\n  1111:begin\n   Timer1.Tag:=1113;\n   Timer1.Interval:=200;\n   Enabled:=True;\n   SOUND.Proc20_2518;\n   backgroundimage.Enabled:=True;\n   FilmPanel.Enabled:=True;\n   TForm(MAP.G6624).SetFocus;\n   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'titel.avi';\n   FilmMediaPlayer.Open;\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play\n   else Timer1.Tag:=1120;\n   Application.ProcessMessages;\n   FilmPanel.Show;\n   FilmPanel.BringToFront;\n  end;\n  1113:begin\n   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then\n   begin Timer1.Tag:=1120;Timer1.Interval:=1;end;\n  end;\n  1120:begin\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Rewind;\n   FilmMediaPlayer.Close;\n   FilmPanel.Hide;\n   Enabled:=False;\n   backgroundimage.Enabled:=False;\n   SOUND.Proc20_254F;\n   GFX.Proc6_2B7E;\n   GFX.Proc6_2B19;\n   Timer1.Interval:=10;\n   Timer1.Tag:=1200;\n  end;\n  1130:begin\n   if (MAP.W54FC=800)and(MAP.W54FE=600)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')\n   else if (MAP.W54FC=640)and(MAP.W54FE=480)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')\n   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')\n   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')\n   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');\n   Timer1.Interval:=10;\n   Timer1.Tag:=1140;\n  end;\n  1140:begin\n   backgroundimage.Show;\n   Timer1.Interval:=10;\n   Timer1.Tag:=1200;\n  end;\n  1200:begin\n   MAP.G71F2[15]:=Pointer(HIGHSCOR.TWasNunForm.Create(Self));\n   HIGHSCOR.Proc8_38A1(Seg(MAP.G71F2[15]^),Ofs(MAP.G71F2[15]^));\n   Enabled:=False;\n   Timer1.Tag:=1210;\n   Timer1.Interval:=10;\n  end;\n  1210:begin\n   Timer1.Enabled:=False;\n   Timer1.Tag:=1220;\n   Timer1.Interval:=10;\n   GFX.Proc6_390E;\n   Timer1.Enabled:=True;\n  end;\n  1220:begin\n   Timer1.Enabled:=False;\n   Timer1.Tag:=1225;\n   Timer1.Interval:=200;\n   HIGHSCOR.Proc8_3748(2,HIGHSCOR.PRec8(MAP.G71F2[15]));\n   GFX.Proc6_3932;\n   Timer1.Tag:=1500;\n   Timer1.Interval:=2;\n   Timer1.Enabled:=True;\n  end;\n  1225:;\n  1500:begin\n   DATWIN.Proc4_2501(Seg(MAP.P6532^),Ofs(MAP.P6532^));\n   Timer1.Enabled:=False;\n   if UnrecoveredState[0]<>0 then\n   begin\n    HIGHSCOR.Proc8_3748(0,HIGHSCOR.PRec8(MAP.G71F2[15]));\n    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n    DATEN.Proc2_26EA;\n    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n    Reader.Invoke(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.D1322);\n    DATEN.Proc2_2820;\n   end;\n   if UnrecoveredState[1]<>0 then\n   begin\n    HIGHSCOR.Proc8_3748(0,HIGHSCOR.PRec8(MAP.G71F2[15]));\n    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n    DATEN.Proc2_26EA;\n    case DataVal.D0054[$1A]of\n     1:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');\n     2:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');\n     3:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');\n     4:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');\n     5:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');\n     6:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');\n    end;\n    DataVal.D0902[1]:=PString2(@MAP.Pad634E[8])^;\n    Move(MAP.Pad634E,DataVal.D0074,8);\n    DataVal.D008C:=DataVal.D1330.W0;\n    case DataVal.D008C of\n     0:begin\n      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;\n      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      DataVal.D0054[$11]:=0;\n      DataVal.D133C:=1;\n     end;\n     1:begin\n      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^;\n      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      DataVal.D0054[$11]:=1;\n      DataVal.D133C:=0;\n     end;\n     2:begin\n      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      DataVal.D0054[$11]:=1;\n      DataVal.D133C:=0;\n     end;\n    end;\n    PLong2(@MAP.Pad64C2[$10])^:=6;\n    PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;\n    SEG15.Proc15_0466(TWords2(PLong2(@MAP.Pad64C2[$14])^).Hi,\n     TWords2(PLong2(@MAP.Pad64C2[$14])^).Lo,1);\n    case DataVal.D0054[$1A]of\n     1:begin\n      DataVal.D1478[0]:=1;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign1.dat');\n      Proc0_21A0;\n     end;\n     2:begin\n      DataVal.D1478[0]:=3;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign2.dat');\n     end;\n     3:begin\n      DataVal.D1478[0]:=7;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign3.dat');\n     end;\n     4:begin\n      DataVal.D1478[0]:=2;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign4.dat');\n      Proc0_21A0;\n     end;\n     5:begin\n      DataVal.D1478[0]:=3;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign5.dat');\n     end;\n     6:begin\n      DataVal.D1478[0]:=0;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign6.dat');\n      Proc0_21A0;\n     end;\n    end;\n    DataVal.D1478[1]:=DataVal.D1478[0]+1;\n    for I:=1 to DataVal.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;\n    for I:=DataVal.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;\n    GELD.Proc14_2653(GELD.PFar14L(MAP.G6F04));\n    DataVal.D0054[$12]:=1;\n    DataVal.D0054[$7]:=1;\n    BAUEN.Proc21_0002;\n    DATEN.Proc2_2820;\n   end;\n   HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n   HIGHSCOR.Proc8_390F(HIGHSCOR.PRec8(MAP.G71F2[15]));\n   TObject(MAP.G71F2[15]).Free;\n   DATWIN.Proc4_283B(Seg(MAP.P6532^),Ofs(MAP.P6532^));\n  end;\n end;",
+    ("THintergrund", "FormShow"): '  if DataVal.D1320 <> 0 then\n  begin\n    FilmPanel.Hide;\n    backgroundimage.Hide;\n    Timer1.Interval := 1;\n    Timer1.Tag := 100;\n    Timer1.Enabled := True;\n    DataVal.D1320 := 0;\n  end;',
+    ("THintergrund", "AppOnActivate"): '  if DataVal.D00A0 <> 0 then\n    DATEN.Proc2_2A5A;',
+    ("THintergrund", "FilmPanelClick"): '  if Timer1.Tag = $459 then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $460;\n  end;\n  if Timer1.Tag = $19A then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $1A4;\n  end;',
+    ("THintergrund", "FormKeyDown"): '  Timer1.Interval := 1;\n  if Timer1.Tag = $459 then Timer1.Tag := $460;\n  if Timer1.Tag = $19A then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $1A4;\n  end;',
+    ("TDummyForm", "FormKeyDown"): '  if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then\n    SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)\n  else\n    THINTERG.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
         "    1: Proc23_2869(-5, POver23(Self)^);\n"
@@ -21386,6 +22807,8 @@ def unit_source(
     iface = list(library_uses)
     if index == 5 and "WinTypes" not in iface:
         iface.insert(0, "WinTypes")
+    if index == 0 and "Dialogs" not in iface:
+        iface.append("Dialogs")
     if classes and "Forms" not in iface:
         iface.insert(0, "Forms")
     if not iface:
@@ -21728,7 +23151,9 @@ def main() -> int:
         # new declarations.
         if index == 11 and "DataVal" not in sibling:
             sibling.append("DataVal")
-        if index == 0 and "DataVal" not in sibling:
+        if name == "TDUMMYFO" and "THINTERG" not in sibling:
+            sibling.append("THINTERG")
+        if index in (0, 2) and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 665 rule, re-approved: ANIM reads DataVal's file-image cells
         # (Pred7c at 0x7c, Data0000_004E[$6]/[$56]); the addresses already
@@ -21780,31 +23205,7 @@ def main() -> int:
             handlers_by_class,
         )
 
-    unit_line: list[str] = []
-    current = "uses Forms, "
-    for position, (_index, name, _classes, _evidence) in enumerate(units):
-        token = name + ("," if position < len(units) - 1 else ", POOLS, TABLES, DATAVAL, REACH;")
-        if len(current) + len(token) > 90:
-            unit_line.append(current.rstrip())
-            current = "  "
-        current += token + " "
-    unit_line.append(current.rstrip())
-    # The original creates every form it has a stream for, and creating them is
-    # what reaches the VCL's form machinery (streaming, controls, painting).
-    # Delphi 1 wants a variable per form for `Application.CreateForm`.
-    form_classes = [cls for _index, _name, classes, _evidence in units for cls in classes]
-    variables = "\n".join(
-        f"  {form_variable(cls)}: {cls};" for cls in form_classes
-    )
-    creates = "\n".join(
-        f"  Application.CreateForm({cls}, {form_variable(cls)});"
-        for cls in form_classes
-    )
-    files["HOLIDAY.DPR"] = DPR_TEMPLATE.format(
-        count=len(units), last=max(UNITS), uses="\n".join(unit_line),
-        formvars=("var\n" + variables + "\n\n" if variables else ""),
-        formcreates=creates,
-    )
+    files["HOLIDAY.DPR"] = program_source(units)
     from rebrew.metadata.functions import load_metadata
     metadata = load_metadata(REPO)
     files = {name: annotate_addresses(text, f"src/main/{name}", metadata)

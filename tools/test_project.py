@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 
 import gen_rebrew_functions
 import gen_status
@@ -17,6 +18,49 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestProject(unittest.TestCase):
+    def test_metadata_refresh_preserves_library_origin(self):
+        original = mock.Mock()
+        original.is_file.return_value = False
+        inventory = [{"va": va, "size": 5, "name": f"func_{va}"} for va in (1, 2)]
+        with mock.patch.object(gen_rebrew_functions, "load_metadata", return_value={
+            ("MAIN", 1): {"kind": "LIBRARY", "name": "StockHelper"}
+        }), mock.patch.object(gen_rebrew_functions.gen_tree, "generated_units", return_value=[]), \
+                mock.patch.object(gen_rebrew_functions.gen_tree, "ORIGINAL", original), \
+                mock.patch.object(Path, "read_text", return_value=json.dumps(inventory)):
+            rows = gen_rebrew_functions.rows()
+        self.assertEqual([row["identity"]["kind"] for row in rows], ["LIBRARY", "FUNCTION"])
+        self.assertEqual(rows[0]["identity"]["name"], "StockHelper")
+
+    def test_status_accounts_library_rows_separately(self):
+        with mock.patch.object(gen_status, "source_hash", return_value="receipt"), \
+                mock.patch.object(gen_status.gen_tree, "generated_units", return_value=[(0, "UNIT", None, None)]), \
+                mock.patch.object(gen_status, "JSON_PATH") as status_path, \
+                mock.patch.object(gen_status, "load_metadata", return_value={
+                    ("MAIN", 1): {"kind": "FUNCTION", "file": "src/main/UNIT.PAS"},
+                    ("MAIN", 2): {"kind": "LIBRARY", "file": "src/main/library/WINPROCS.INC",
+                                  "note": "Source body: candidate; not a byte-match verdict."},
+                }):
+            status_path.exists.return_value = False
+            data = gen_status.report()
+        self.assertEqual(data["procedures"], {"empty_stub": 1, "library": 1})
+        self.assertEqual(data["units"], [{"file": "src/main/UNIT.PAS", "candidate": 0, "empty_stub": 1}])
+        text = gen_status.render(data)
+        self.assertIn("2 native procedures", text)
+        self.assertIn("| Library-derived procedures | 1 |", text)
+        self.assertIn("not a percentage decompiled", text)
+
+    def test_status_accepts_the_program_block_owner(self):
+        with mock.patch.object(gen_status, "source_hash", return_value="receipt"), \
+                mock.patch.object(gen_status.gen_tree, "generated_units", return_value=[]), \
+                mock.patch.object(gen_status, "JSON_PATH") as status_path, \
+                mock.patch.object(gen_status, "load_metadata", return_value={
+                    ("MAIN", 0x43): {"kind": "FUNCTION", "file": "src/main/HOLIDAY.DPR",
+                                    "note": "Source body: candidate; not a byte-match verdict."}}):
+            status_path.exists.return_value = False
+            data = gen_status.report()
+        self.assertEqual(data["procedures"], {"candidate": 1})
+        self.assertEqual(data["units"], [{"file": "src/main/HOLIDAY.DPR", "candidate": 1, "empty_stub": 0}])
+
     def test_cleanup_preserves_reconstructed_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -50,7 +94,11 @@ class TestProject(unittest.TestCase):
                 path = ROOT / row["file"]
                 self.assertTrue(path.is_file())
                 self.assertIn(f"{{ ADDRESS: {module} 0x{va:08x} }}", path.read_text())
-                self.assertRegex(path.read_text(), r"(?im)^\s*(?:procedure|function|constructor|destructor)\s+" + re.escape(row["symbol"]) + r"\b")
+                if path.suffix == ".DPR":
+                    self.assertEqual((va, row["symbol"]), (0x43, "HOLIDAY"))
+                    self.assertRegex(path.read_text(), r"(?im)^program HOLIDAY;")
+                else:
+                    self.assertRegex(path.read_text(), r"(?im)^\s*(?:procedure|function|constructor|destructor)\s+" + re.escape(row["symbol"]) + r"\b")
         self.assertEqual(tomllib.loads((ROOT / "rebrew-functions.toml").read_text())["format"], 3)
         self.assertEqual(tomllib.loads((ROOT / "rebrew-data.toml").read_text())["format"], 2)
         load_data_metadata(ROOT)

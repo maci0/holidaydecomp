@@ -265,3 +265,138 @@ Migrated 24:04ED, 24:0552, 24:0431, 24:039D, 24:0316, one reviewed native source
 ## 2026-11-12 - G04 final lane audit
 
 Closed the original 77-entry continuation list: all 81 initial non-no-op identities have candidate bodies, with nine genuine native no-ops retained. Completed thirty guarded native ownership transitions, including eleven constructors/destructors. Final isolated AUKTION checks verify 665 actual call targets and eleven initialized data regions; six caller code-generation gaps and the stock loader's $40/0 mode difference remain explicit. Whole-suite verification has the seven established native failures, intentional stale-status failure and one missing legacy-fixture skip, with no new failures. Metadata and form checks pass. Commands, hashes, source extents, compatibility support and runtime limits are recorded in [findings](findings.md).
+## 2026-11-12 — DATEN flag initializer
+
+Recovered `2:2FA9` through the generator, retaining the native signed-byte loop and flag index 22. Isolated Delphi probe: 13/13 instructions, F1 1.00, 21/37 prefix; complete non-address bytes and the +22 displacement relationship checked. Whole build succeeds but the procedure is unlinked. Native suite has seven failures reproduced with the unchanged baseline; status freshness is also expected to fail while coordinator-owned status stays untouched. See [findings](findings.md#daten-flag-initializer-2026-11-12).
+
+## 2026-11-12 — DATEN flag file I/O pair
+
+Recovered `2:2FCE` and `2:2FEA` with file-reference arguments and 24-byte buffers. Both complete probes have 15/15 instructions, F1 1.00 and 9/28 prefixes; non-operand bytes checked independently. The `{$I+}` writer control adds an I/O-test call absent in the native; local `{$I-}` retains the native error-check behavior. Whole builds succeed, but no native linked verdict is claimed. See [findings](findings.md#daten-flag-block-writer-2026-11-12).
+
+## 2026-11-12 — DATEN flag switch and selection refresh
+
+Recovered `2:2BC4` and `2:2C20` after reviewing callee bodies and rejecting same-offset candidates with incompatible near returns and stack cleanup. Probes match 10/10 and 6/6 instructions respectively; complete non-operand bytes checked. Whole builds succeed. Scope remains source candidates, with no promoted raw verdicts. See [findings](findings.md#daten-flag-switch-2026-11-12).
+
+## 2026-11-12 — withdraw encoded-data reset association
+
+Withdrew the `2:0F96` candidate after the coordinator reported iterated NE initialization data. The probe's instruction shape was valid, but the DataVal view used encoded offsets and did not establish the native storage operands. Restored the stub and removed the now-unused DATEN/DataVal edge through the generator; refreshed managed metadata. The loader correction belongs to another lane. [Correction and exact addresses](findings.md#correction-byte-reset-requires-expanded-initialized-data-2026-11-12).
+
+## 2026-11-12 — DATEN wrappers 15D2, 169D and 1715
+
+Recovered the three four-byte forwarders to native empty `24:0725` followed by sound 9. Complete callee bytes and original atype-2 chains establish both providers. The two-Word source API keeps argument values but lowers to two pushes rather than LES/PUSH ES/PUSH DI: 25 compiled bytes versus 24 native, actual wrapper shape F1 0.7368. An unrelated library routine selected by the automatic shape search is explicitly rejected as the source measurement. Whole builds and tool tests pass.
+
+## 2026-11-12 — DATEN wrappers 17F0 through 1919
+
+Recovered `17F0`, `1808`, `1820`, `1919` with their chain-bound segment-24 empty callees and sound codes 8, 10, 9, 9. The same measured pointer-load codegen gap remains; complete parameter cleanup and both provider identities are preserved. Each procedure has its own build, test and source commit; no byte verdicts were promoted.
+
+## 2026-11-12 — recover indexed grid reader and related procedures
+
+Recovered source through the generator after complete native review; latest identity `0:3D54`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — recover buffer record initialization and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:3006`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — write record buffer state and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:3EE7`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — release the three screen buffers and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:0765`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — release graphic and hide form and related procedures
+
+Recovered source through the generator after complete native review; latest identity `0:3CEC`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — stock WinProcs memory helpers
+
+Reviewed complete native bodies and KERNEL imports for 0:3F59, 0:3F7B and 0:3FAC. A fresh compiler probe and same-invocation map identify a matching 117-byte stock WinProcs contribution. Retired the incorrect source claims with digest guards, removed duplicate scaffold bodies and recorded LIBRARY origin through the owner API. Original provider attribution remains unresolved; no game progress or raw verdict is claimed. Metadata refresh now preserves reviewed library origin, with a rejecting regression test. See [findings](findings.md#stock-winprocs-globalallocptr-2026-11-12).
+
+## 2026-11-12 — enable controls when dialogs allow and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:2A0C`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — advance animation timer on panel input and related procedures
+
+Recovered source through the generator after complete native review; latest identity `0:39B7`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — clear the tile state and refresh views and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:122F`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — restore the application and control group and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:2A5A`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — draw the pressed control caption and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:1432`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — draw the text insertion caret and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:172F`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — initialize screen buffers and control pointers and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:064A`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — load the fixed-width record table and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:36F8`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — initialize the fixed-width event table and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:3AB4`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — preserve the native control receiver while saving and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:0799`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — read the native text configuration and related procedures
+
+Recovered source through the generator after complete native review; latest identity `2:000E`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — write the native map buffers and related procedures
+
+Recovered source through the generator after complete native review; latest identity `0:0243`. Whole builds and byte-match tool tests pass. Probe scope and excluded operands are recorded in [findings](findings.md); isolated agreement is not a native linked verdict.
+
+## 2026-11-12 — mode dispatch and start-screen restore
+
+Recovered 2:2C8B and 2:25DC after closing their constructor segments from code relocations and class names, independently of iterated DGROUP. Whole builds and matching-tool tests pass. Complete probe comparisons retain the two measured forwarding gaps; no raw linked verdict is recorded. The local filename ABI view costs four stack bytes and remains explicit until the foreign declaration is typed. See [findings](findings.md).
+
+## 2026-11-13 — reviewed foreign return ABIs
+
+Recovered 2:1129, 2:14C1, 2:14F7 and 2:1931 after reading the foreign callees' complete bytes and resolving Pointer, Boolean AL and LongInt DX:AX contracts. Local stack-only callable views keep their providers unchanged. All four caller candidates build and have measured instruction/CFG receipts; their source providers still contain unrecovered bodies, and no linked match or gameplay-completeness claim is made. See [findings](findings.md) for each gap and the exact scope.
+
+## 2026-11-13 — complete lane frontier review
+
+Reconciled all 79 initial empty definitions: 52 recovered bodies, three stock library identities, three measured native empty bodies and 21 documented/managed blockers. The remaining twenty data procedures require the canonical expanded logical owner; the other entry is program startup outside these units. Confirmed the iterated-data representation defect and independent-cell aliasing counterexample without changing the loader. Every implemented procedure has its build, measured probe scope and follow-up recorded in [findings](findings.md). STATUS artifacts are regenerated only for local validation and restored before commits for integration to regenerate.
+
+## 2026-11-13 — resume against expanded logical data
+
+Applied the two authorized shared fixes, preserving G04's conflict text in findings. Regenerated DataVal at 19,074 logical bytes and resumed from the smallest callback. Typed views share existing storage; the first linked callback's operand is verified against the complete byte pool. Findings distinguish the historical blockers from this resumed work.
+
+## 2026-11-13 — logical mode tables and first form show
+
+Recovered 2:2B4C, 2:2BE1 and 0:2254 using canonical zero-allocation views over expanded DGROUP. Complete linked measurements verify pool-relative operands and preserve the four-byte foreign receiver forwarding gap in 2:2BE1. The other two bodies agree outside explicit address operands. Builds and matching tool checks pass; see [findings](findings.md).
+
+## 2026-11-13 — orientation, categories and transition dispatch
+
+Recovered 2:254D, 2:2493, 2:26FA and 2:2820 after logical owner and callee/VMT review. The category return agrees outside data operands; the three transition/refresh bodies retain measured forwarding differences. Expanded VMT fixup chains resolve the actual draw provider rather than encoded selector words. Whole builds and matching tool checks pass, with foreign source ABI limitations kept explicit in [findings](findings.md).
+
+## 2026-11-13 — arithmetic, membership and name buffers
+
+Recovered 2:0FAA, 2:129E, 2:1AE2, 2:08D7 and 2:0414 from logical owners and complete native bodies. The two growth routines and name loader agree outside address operands; the score and control reader retain explicitly measured ABI/codegen changes. The compact control set is three bytes plus alignment padding. Full string spans and all existing pool bytes are retained. Builds and matching tool checks pass; see [findings](findings.md).
+
+## 2026-11-13 — state streams, event timing and setup
+
+Recovered 2:0B02, 2:0D4C, 2:3084 and 0:17BC after complete native span, record, callee and logical-cell review. Both 27-span streams and the 1759-byte setup validator agree outside address operands; the event scheduler retains measured foreign argument-setup expansion. Logical flags share one initialized pool, with no copied storage. Builds, matching tool checks and documentation checks pass; see [findings](findings.md).
+
+## 2026-11-13 — complete reader, timer and native startup
+
+Recovered the 111-span main reader, complete timer Tag machine and native HOLIDAY program block. The reader agrees outside address operands; timer retains a measured 47-byte expansion; startup retains only the three explicit pool touches beyond its 512 native bytes. VMT class names, native module imports, shared MAP output slots and the complete logical initialized pool are checked independently. Removed five eager form creations absent from native startup, and kept the dynamically unreachable credit layout in a separate compile-only test fixture. The initial 79 identities now contain 73 candidate bodies, three stock helpers and three native empties, with no active lane blockers. See [findings](findings.md) for measurements and remaining foreign-provider limits.
+
+## 2026-11-13: integrate work/hd-g01
+
+Merged into `integrate/all2` after work/hd-g04. Conflicts: `tools/gen_tree.py` method locals/bodies and the unit `uses` hook kept both lanes (G04 Auktion/Sabo entries plus G01 Hintergrund/DummyForm; WinTypes for unit 5 and Dialogs for unit 0); `tools/test_emit_chains.py` kept the merged G04 counts (969 covered, 20 pairs, 23 siblings); `tools/test_logical_segments.py` took G01's superset (typed constant-pool view test). The merged tree failed to compile because G04 retyped SEG24 entries (`Proc24_0116/05D6/07FA/08CB/19C0` to `(Pointer; var)`) and `AUKTION.Proc5_08AC` to `(Selector, Amount: LongInt)` while G01's DATEN callers passed split words. Rewrote those nine DATEN calls to the typed forms and dropped the unused `TPointerWords2`/`TWordPair2` local types. Native evidence: 2:1432 and 2:152D push `[bp+0Ch]`, `[bp+0Ah]`, then `les di,[bp+6]; push es; push di` (the typed form; the `Seg/Ofs` form emits a second `les`), and 2:3084 pushes each LongInt field after one address computation (`push es:[di+1Ah]; push es:[di+18h]`). `DATEN` calls to `Proc24_0958/0998` keep G01's function-pointer shortcut. Gate: `./build.sh`, `gen_tree.py --check`, unit tests with only the known native and status failures.

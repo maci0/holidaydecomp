@@ -4,17 +4,16 @@ unit TDUMMYFO;
   (docs/tree.md).
   Evidence: form TDummyForm, 1 components.
   `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+  from RTTI and form streams. Known close-handler bodies are recovered;
+  other method bodies remain stubs. }
 {$F+}
 interface
 
-uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
-procedure Proc0_0043;
-procedure Proc0_0243(A0, A1: Word);
+procedure Proc0_0243(var A0: file);
 procedure Proc0_032E(var A0: file);
-procedure Proc0_0C6A(A0, A1: Word);
+procedure Proc0_0C6A(var A0:file);
 procedure Proc0_17BC;
 procedure Proc0_1E9B;
 procedure Proc0_1EA0;
@@ -31,10 +30,10 @@ procedure Proc0_3A8E(A0, A1, A2, A3, A4, A5: Word);
 procedure Proc0_3AFF(A0, A1: Word);
 procedure Proc0_3B06(A0, A1: Word);
 procedure Proc0_3C01(var A0);
-procedure Proc0_3CEC(A0, A1: Word);
+procedure Proc0_3CEC(var A0);
 procedure Proc0_3D0C(A0, A1, A2, A3, A4, A5, A6: Word);
-function Proc0_3D54(A0, A1, A2: Word): Word;
-procedure Proc0_3D9E(A0, A1: Word);
+function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
+function Proc0_3D9E(A0: LongInt): Boolean;
 function Proc0_3DC9(A0, A1: Integer): Integer;
 function Proc0_3E0D(A0, A1: Integer): Integer;
 function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
@@ -50,13 +49,10 @@ procedure Far06AC(A0: Pointer);
 procedure Far0A31(A0, A1: Pointer; A2: Word);
 procedure Far08EF;
 procedure Far070B(A0: Pointer);
-procedure Proc0_3E51(A0, A1: Word);
+function Proc0_3E51(A0, A1: Integer): Word;
 function Proc0_3E8D(A0, A1: Integer): Integer;
 function Proc0_3ED1(A0, A1: Integer): Integer;
 function Proc0_3F15(A0, A1: Integer): Integer;
-procedure Proc0_3F59(A0, A1, A2: Word);
-procedure Proc0_3F7B(A0, A1, A2, A3, A4: Word);
-procedure Proc0_3FAC(A0, A1: Word);
 
 
 type
@@ -72,14 +68,22 @@ type
 implementation
 
 uses DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, START, SCHLUSS, GELD,
-  SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, DataVal;
-
-procedure Proc0_0043;
-begin
-end;
+  SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, THINTERG, DataVal;
 
 procedure Proc0_0243;
 begin
+ {$I-}
+ BlockWrite(A0,MAP.Map0^,$F619);
+ BlockWrite(A0,MAP.MapTileA^,$F619);
+ BlockWrite(A0,MAP.MapTileMid^,$F619);
+ BlockWrite(A0,MAP.MapTileC^,$F619);
+ BlockWrite(A0,MAP.G5510^,$F619);
+ BlockWrite(A0,MAP.G5514^,$F619);
+ BlockWrite(A0,MAP.G5518^,$F619);
+ BlockWrite(A0,MAP.G5524^,$3E04);
+ BlockWrite(A0,MAP.HalfMap^,$F714);
+ BlockWrite(A0,MAP.W552C,2);
+ {$I+}
 end;
 
 procedure Proc0_032E(var A0: file);
@@ -197,12 +201,206 @@ begin
   BlockWrite(A0, Pair0070[2], 1);
 end;
 
-procedure Proc0_0C6A;
+procedure Proc0_0C6A(var A0:file);
 begin
+ {$I-}
+ BlockRead(A0,DataVal.D0054[$13],1);
+ BlockRead(A0,DataVal.D009E,2);
+ BlockRead(A0,MAP.P6330,4);
+ BlockRead(A0,MAP.P6334,4);
+ BlockRead(A0,MAP.L6338,4);
+ BlockRead(A0,DataVal.D0054[$0],1);
+ BlockRead(A0,DataVal.D0054[$1],1);
+ BlockRead(A0,DataVal.D0054[$3],1);
+ BlockRead(A0,DataVal.D0054[$4],1);
+ BlockRead(A0,DataVal.D0054[$5],1);
+ BlockRead(A0,DataVal.D0054[$6],1);
+ BlockRead(A0,DataVal.D0054[$7],1);
+ BlockRead(A0,DataVal.D0054[$D],1);
+ BlockRead(A0,DataVal.D0054[$C],1);
+ BlockRead(A0,DataVal.D0054[$8],1);
+ BlockRead(A0,DataVal.D0054[$9],1);
+ BlockRead(A0,DataVal.D0054[$A],1);
+ BlockRead(A0,DataVal.D0054[$B],1);
+ BlockRead(A0,DataVal.D0054[$F],1);
+ BlockRead(A0,DataVal.D0054[$10],1);
+ BlockRead(A0,DataVal.D0054[$11],1);
+ BlockRead(A0,DataVal.D0054[$12],1);
+ BlockRead(A0,DataVal.D0074,8);
+ BlockRead(A0,DataVal.D007C,1);
+ BlockRead(A0,DataVal.D0086[0],1);
+ BlockRead(A0,DataVal.D0086[1],1);
+ BlockRead(A0,DataVal.D008A,2);
+ BlockRead(A0,DataVal.D008E,2);
+ BlockRead(A0,DataVal.D0090,2);
+ BlockRead(A0,DataVal.D0092,2);
+ BlockRead(A0,DataVal.D0094,2);
+ BlockRead(A0,DataVal.D0096,4);
+ BlockRead(A0,DataVal.D009A,2);
+ BlockRead(A0,DataVal.D00A2,2);
+ BlockRead(A0,DataVal.D00A4[0],2);
+ BlockRead(A0,DataVal.D00A4[2],1);
+ BlockRead(A0,DataVal.D0102,2048);
+ BlockRead(A0,DataVal.D0902,2304);
+ BlockRead(A0,MAP.B54FA,1);
+ BlockRead(A0,MAP.Map0^,63001);
+ BlockRead(A0,MAP.MapTileA^,63001);
+ BlockRead(A0,MAP.MapTileMid^,63001);
+ BlockRead(A0,MAP.MapTileC^,63001);
+ BlockRead(A0,MAP.G5510^,63001);
+ BlockRead(A0,MAP.G5514^,63001);
+ BlockRead(A0,MAP.G5518^,63001);
+ BlockRead(A0,MAP.MapTile1^,63001);
+ BlockRead(A0,MAP.MapTile2^,63001);
+ BlockRead(A0,MAP.G5524^,15876);
+ BlockRead(A0,MAP.HalfMap^,63252);
+ BlockRead(A0,MAP.W552C,2);
+ BlockRead(A0,MAP.Pad552E,1);
+ BlockRead(A0,MAP.W5530,4);
+ BlockRead(A0,MAP.W5534,2);
+ BlockRead(A0,MAP.Pad5536,2684);
+ BlockRead(A0,MAP.W5FB2,1);
+ BlockRead(A0,MAP.W5FB4,2);
+ BlockRead(A0,MAP.W5FB6,2);
+ BlockRead(A0,MAP.W5FB8,2);
+ BlockRead(A0,MAP.W5FBA,2);
+ BlockRead(A0,MAP.W5FBC,2);
+ BlockRead(A0,MAP.W5FBE,1);
+ BlockRead(A0,MAP.P6042,4);
+ BlockRead(A0,MAP.P6046,4);
+ BlockRead(A0,MAP.P604C,4);
+ BlockRead(A0,MAP.P6050,4);
+ BlockRead(A0,MAP.B6054,1);
+ BlockRead(A0,MAP.W6056,2);
+ BlockRead(A0,MAP.Pad6058,2);
+ BlockRead(A0,MAP.W605A,4);
+ BlockRead(A0,MAP.W605E,2);
+ BlockRead(A0,MAP.W6062,2);
+ BlockRead(A0,MAP.W6064,2);
+ BlockRead(A0,MAP.W6066,2);
+ BlockRead(A0,MAP.W6068,2);
+ BlockRead(A0,MAP.W606A,2);
+ BlockRead(A0,MAP.W606C,2);
+ BlockRead(A0,MAP.W606E,2);
+ BlockRead(A0,MAP.W6070,2);
+ BlockRead(A0,MAP.W6072,2);
+ BlockRead(A0,MAP.W6074,2);
+ BlockRead(A0,MAP.W6076,2);
+ BlockRead(A0,MAP.Pad6078,2);
+ BlockRead(A0,MAP.W607A,2);
+ BlockRead(A0,MAP.W607C,2);
+ BlockRead(A0,MAP.W607E,2);
+ BlockRead(A0,MAP.B6080,1);
+ BlockRead(A0,MAP.B6081,1);
+ BlockRead(A0,MAP.Pad6082,1);
+ BlockRead(A0,MAP.W6084,2);
+ BlockRead(A0,MAP.W6086,2);
+ BlockRead(A0,MAP.W6088,2);
+ BlockRead(A0,MAP.W608A,1);
+ BlockRead(A0,MAP.Pad608C,2);
+ BlockRead(A0,MAP.W608E,2);
+ BlockRead(A0,MAP.G6090,671);
+ BlockRead(A0,DataVal.D0054[$2],1);
+ BlockRead(A0,DataVal.D12BC,2);
+ BlockRead(A0,DataVal.D12BE,2);
+ BlockRead(A0,DataVal.D008C,2);
+ BlockRead(A0,MAP.G6344,4);
+ BlockRead(A0,MAP.P6348,4);
+ BlockRead(A0,MAP.G634C,1);
+ BlockRead(A0,MAP.W5530,4);
+ BlockRead(A0,MAP.W5534,2);
+ BlockRead(A0,MAP.W5FBA,2);
+ BlockRead(A0,MAP.W5FBC,2);
+ BlockRead(A0,DataVal.D0054[$1A],1);
+ BlockRead(A0,DataVal.D0054[$1B],1);
+ BlockRead(A0,DataVal.D0054[$1D],1);
+ BlockRead(A0,DataVal.D0054[$1E],1);
+ {$I+}
 end;
 
 procedure Proc0_17BC;
+type PWord2=^Word;
+ TPath2=string[144];PPath2=^TPath2;
+ TCDPaths2=array[0..2]of TPath2;PCDPaths2=^TCDPaths2;
+const
+ MsgMissing='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
+ MsgFiles='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
+var F:Text;S:string;
 begin
+ if not FileExists('setup.dat')then
+ begin
+  THintergrund(MAP.P6456).Timer1.Enabled:=False;
+  if MessageDlg(MsgMissing,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
+ end;
+ {$I-}
+ AssignFile(F,'setup.dat');
+ Reset(F);
+ ReadLn(F,S);
+ PPath2(@MAP.Pad4D50)^:=S;
+ PPath2(@MAP.G4DE2)^:=PPath2(@MAP.Pad4D50)^+'Data\';
+ PPath2(@MAP.AuktionTxt)^:=PPath2(@MAP.Pad4D50)^+'Texte\';
+ PPath2(@MAP.TileAnchorA[$2C])^:='Maps\';
+ PPath2(@MAP.TileAnchorA[$BE])^:=PPath2(@MAP.Pad4D50)^+'Szenario\';
+ PPath2(@MAP.TileAnchorA[$150])^:='Sound\';
+ PPath2(@MAP.Pad4E8C[$7A])^:='Musik\';
+ ReadLn(F,S);
+ if S='0' then
+ begin
+  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:='spradeu1\';
+  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:='spradeu2\';
+  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:='spradeu3\';
+ end
+ else
+ begin
+  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:=PPath2(@MAP.Pad4D50)^+'spradeu1\';
+  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:=PPath2(@MAP.Pad4D50)^+'spradeu2\';
+  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:=PPath2(@MAP.Pad4D50)^+'spradeu3\';
+ end;
+ ReadLn(F,S);
+ if S='0' then PPath2(@MAP.G4F98)^:='Grafik\'
+ else PPath2(@MAP.G4F98)^:=PPath2(@MAP.Pad4D50)^+'Grafik\';
+ ReadLn(F,S);
+ if S='L' then PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmlo\'
+ else PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmhi\';
+ ReadLn(F,S);
+ DataVal.D0062:=Ord(S<>'N');
+ MAP.Pad54DC[0]:=0;
+ if DataVal.D0062<>0 then
+  if S='L' then
+  begin
+   PPath2(@MAP.TileAnchorA[$150])^:='SoundLo\';
+   MAP.Pad54DC[0]:=1;
+  end;
+ CloseFile(F);
+ {$I+}
+ if not(
+  FileExists(PPath2(@MAP.G4DE2)^+'Modatyp.dat') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abende.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abking.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ableute.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abluxus.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'aboeko.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abpleite.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'absurfer.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'haitauch.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'miss.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'oel.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'piranhas.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'pleite.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ratten.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'saufbier.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'spreng.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'stink.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'surfwm.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tennis.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tuschel.avi') and
+  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then
+ begin
+  THintergrund(MAP.P6456).Timer1.Enabled:=False;
+  if MessageDlg(MsgFiles,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
+ end;
+ PWord2(@MAP.Pad6058)^:=0;
 end;
 
 procedure Proc0_1E9B;
@@ -355,20 +553,37 @@ begin
   Far56E1(@A0);
 end;
 
-procedure Proc0_3CEC;
+procedure Proc0_3CEC(var A0);
+type
+  TFreeView0 = packed record
+    Pad: array[0..$17F] of Byte;
+    F180: TObject;
+  end;
+  PFreeView0 = ^TFreeView0;
 begin
+  PFreeView0(@A0)^.F180.Free;
+  TForm(@A0).Hide;
 end;
 
 procedure Proc0_3D0C;
 begin
 end;
 
-function Proc0_3D54(A0, A1, A2: Word): Word;
+function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
+type
+  TGridPointers0 = array[0..0] of MAP.PGrid22;
+  PGridPointers0 = ^TGridPointers0;
 begin
+  if (A2 > 0) and (A2 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3D54 := PGridPointers0(@MAP.MapTile1)^[A0]^[A2, A1]
+  else Proc0_3D54 := 0;
 end;
 
-procedure Proc0_3D9E;
+function Proc0_3D9E(A0: LongInt): Boolean;
+var
+  Reserved: array[0..7] of Byte;
 begin
+  Proc0_3D9E := LongInt(Random(65000) + 1) < A0;
 end;
 
 function Proc0_3DC9(A0, A1: Integer): Integer;
@@ -437,8 +652,11 @@ procedure Far070B(A0: Pointer);
 begin
 end;
 
-procedure Proc0_3E51;
+function Proc0_3E51(A0, A1: Integer): Word;
 begin
+  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
+    Proc0_3E51 := GFX.Proc6_1FDB(A0, A1)
+  else Proc0_3E51 := 0;
 end;
 
 function Proc0_3E8D(A0, A1: Integer): Integer;
@@ -462,21 +680,14 @@ begin
   else Proc0_3F15 := 0;
 end;
 
-procedure Proc0_3F59;
-begin
-end;
-
-procedure Proc0_3F7B;
-begin
-end;
-
-procedure Proc0_3FAC;
-begin
-end;
-
 { ADDRESS: MAIN 0x00003d0c }
 procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+type PPointer0 = ^Pointer;
 begin
+  if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then
+    SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)
+  else
+    THINTERG.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);
 end;
 { Synthetic CallersInit0 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
