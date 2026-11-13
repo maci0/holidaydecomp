@@ -413,3 +413,13 @@ Private field naming preserves the form layout; qualified private metadata
 binding changes only native7:3B46. Builds, all58 focused checks, metadata and
 lint pass; imports remain225/241 with no extras. Shared providers and runtime
 execution remain incomplete; no linked verdict claimed.
+
+## 2026-11-13 - recover ownership and route logic, restore a static link
+
+Recovered footprint ownership (694 versus native695, one indirect getter
+bridge) and route extension (739 bytes, four equivalent ADD bytes differ).
+Restored the nested choice predicate from112 to native96 bytes outside
+addresses by letting the compiler supply its static link. Native stack slots,
+branch targets, callee identities and arithmetic controls are checked.
+Builds and all58 focused checks pass; full133 retains eight baseline failures
+and one skip. No linked verdict or runtime execution claimed.

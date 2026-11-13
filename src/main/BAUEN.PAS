@@ -378,32 +378,27 @@ end;
 {$F+}
 
 {$F-}
-{ ADDRESS: MAIN 0x00150927 }
-function Proc21_0927(Extra, Limit: LongInt; Choice: ShortInt; ParentFrame: Word): Boolean;
-type
-  TParentFrame21 = packed record
-    Pad0: array[0..3] of Byte;
-    Player: Byte;
-  end;
-  PParentFrame21 = ^TParentFrame21;
-  TChoiceCosts21 = array[0..12] of LongInt;
-  TPlayerCosts21 = array[2..255] of TChoiceCosts21;
-  PPlayerCosts21 = ^TPlayerCosts21;
-  PPPlayerCosts21 = ^PPlayerCosts21;
-begin
-  Proc21_0927 := False;
-  { shortcut: explicit static-link word until the enclosing 0987 body owns this nested helper. }
-  if PPPlayerCosts21(@MAP.Pad64F6[$1C])^^[PParentFrame21(Ptr(SSeg, ParentFrame))^.Player][Choice] + Extra <= Limit then
-  begin
-    PByte21(G70CE)^[PParentFrame21(Ptr(SSeg, ParentFrame))^.Player] := Byte(Choice);
-    Proc21_0927 := True;
-  end;
-end;
+{ Proc21_0927 is defined inside its native parent Proc21_0987. }
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00150987 }
-procedure Proc21_0987(A0: Byte);
+procedure Proc21_0987(Actor: Byte);
+{ ADDRESS: MAIN 0x00150927 }
+  function Proc21_0927(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
+  type
+    TChoiceCosts21 = array[0..12] of LongInt;
+    TPlayerCosts21 = array[2..8] of TChoiceCosts21;
+    PPlayerCosts21 = ^TPlayerCosts21;
+    PPPlayerCosts21 = ^PPlayerCosts21;
+  begin
+    Proc21_0927 := False;
+    if PPPlayerCosts21(@MAP.Pad64F6[$1C])^^[Actor][Choice] + Extra <= Limit then
+    begin
+      PByte21(G70CE)^[Actor] := Byte(Choice);
+      Proc21_0927 := True;
+    end;
+  end;
 begin
 end;
 {$F+}

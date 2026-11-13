@@ -2366,3 +2366,27 @@ distance43 controls pass. Whole build succeeds and differs; all58 focused
 checks pass. The existing advance provider is225 versus native201 bytes;
 segment construction remains a shared stub. No complete call-closure match
 or linked/stored EXACT claim is made.
+
+## 2026-11-13: native static link for nested choice predicate 21:0927
+
+The earlier112-byte reconstruction of native21:0x0927 (96 bytes, same reference
+hash/profile) explicitly materialized an SS:ParentFrame pointer. Reading the
+enclosing0987 call sites confirms a compiler static-link word immediately
+before the near call. The helper now lives inside that enclosing procedure
+and captures its Byte actor directly. Extra/Limit remain LongInts, Choice
+remains ShortInt, and ret12 includes the implicit link. The existing binding
+row names the sole nested definition; no duplicate standalone helper is
+emitted. The parent remains an empty context stub in this commit so this
+change measures only the helper.
+
+The actor-cost view now covers the allocator-proven seven rows of thirteen
+LongInts (364 bytes). Behavior is unchanged: select Choice only when recorded
+cost plus Extra is at most Limit, otherwise return false. Both actor accesses
+now use the native SS:[parentBP+4] sequence without constructing a far pointer.
+
+The isolated nested control measures33/33 instructions, F1 1.00 and96 bytes,
+no raw occurrence. Strict comparison verifies all non-address bytes and both
+consistent roots6512/70CE, including frame2, signed indexing/comparison and
+ret12. This supersedes the prior sixteen-byte gap. Whole build succeeds and
+differs; all58 focused checks and managed binding refresh pass. No application
+caller was added; linked/stored EXACT is not claimed.
