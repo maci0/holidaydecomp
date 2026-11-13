@@ -1370,7 +1370,7 @@ class LaneBodiesTest(unittest.TestCase):
                     self.assertEqual({left for left,_ in cells},{0x6FB4,0x6FB8,0x6FBE,0x6FC4})
                     base = next(right for left,right in cells if left==0x6FB4)
                     for left,right in cells:
-                        self.assertEqual(right-base,left-0x6FB4)
+                        self.assertEqual((right-base)&0xFFFF,(left-0x6FB4)&0xFFFF)
                     calls = [i for i in actualins if i.mnemonic=='lcall' and len(i.operands)==2]
                     self.assertEqual(len(calls),14)
                     if whole:
@@ -1522,10 +1522,10 @@ class LaneBodiesTest(unittest.TestCase):
                     self.assertEqual(built.segments[setter.target1-1].data[setter.target2:setter.target2+34],
                                      native.segments[29].data[0x17E1:0x1803])
                     if whole:
-                        fields = [i.disp for i in decompile.engine().disasm(actual,0)
+                        fields = [i.disp&0xFFFF for i in decompile.engine().disasm(actual,0)
                                   if i.disp_size and '[' in i.op_str and all(p not in i.op_str for p in ('bp','es:','cs:','ss:'))]
                         self.assertEqual(len(fields),6)
-                        self.assertEqual(sorted(set(fields)),[fields[0],fields[0]+6])
+                        self.assertEqual(sorted(set(fields)),sorted({fields[0],(fields[0]+6)&0xFFFF}))
                         self.assertEqual(segment.data[command-2:command],b'\x01_')
                         code = segment.data[command:command+666]
                         pointer = fixups[command+8]

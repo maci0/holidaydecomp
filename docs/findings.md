@@ -2229,3 +2229,22 @@ all eight far sites are checked; CLI reports65/70 matching shapes, F1 .93.
 Logical-segment, return-convention and routine checks pass. Whole build and
 NE comparison run; images differ. No raw linked equality or managed byte
 verdict is claimed. All three formerly blocked game stubs are recovered.
+
+## 2026-11-13: integration assertions after logical DGROUP growth
+
+The expanded data moves linked globals above8000. Capstone exposes indexed
+16-bit displacements as signed values but absolute displacements as unsigned;
+the keyboard and mouse-down checks now compare their encoded16-bit addresses.
+The previously failing two integration checks pass without changing Pascal,
+masked operands, expected field relationships or native bytes.
+
+G04's direct-headed call-tail resolution also supersedes the chain census:
+1973 chains remain, with969 covered,20 strict split pairs and23 ambiguous
+sibling chains instead of773/40/203. Updated only the fixed test counts and
+explanation. All three chain tests pass, including independent expectations
+for every rewritten offset/link word and the original-image no-op assertion.
+The interrupted suite using the old counts is not a completed verification.
+
+Both recovered blit bodies also occur completely in rebuilt HOLIDAY.EXE:
+segment3:1AA8 (0002,114 bytes) and3:1B1A (0074,208 bytes). These are normalized
+matches after checked operands, not raw linked equality.
