@@ -1249,3 +1249,136 @@ operand/edge checks and outstanding initialization/layout limits.
 ## 2026-11-13: integrate work/hd-g09
 
 Conflicts: `tools/gen_tree.py` `_MEASURED_TYPES` took G09's unit 13 (SCHLUSS) entry and kept G05's unit 14 (GELD) entry, each changed only by its owner since the merge base, plus G09's new unit 15 entry; method locals/bodies and interface `uses` kept both lanes. Cross-lane fixes checked against native call setup with `.scratch/near.py`. G09's SEG15 callers of typed ANIM/EREIGN entries: 15:0002 pushes `es:[di+5]; es:[di+3]` after one `les`, so T44/T27 gain an overlay `XY: LongInt` variant over `X,Y` (layout unchanged) and call `EREIGN.Proc18_1A25(XY)`; 15:1D21 and 15:2396 push the two coordinate parameters as one stack LongInt (`[bp+12h],[bp+10h]` and `[bp+0Eh],[bp+0Ch]`), expressed as `XY: LongInt absolute Y` and `C2R2: LongInt absolute R2`; 15:280B uses `LongInt(At)`, `LongInt(Pos)` and a TNode `XY` overlay. SCHLUSS 13:01B3 calls `HIGHSCOR.Proc8_2579(@Byte(MAP.G6EE0^))` (native `les di,[6EE0h]; push es; push di`) and drops its far-word view and resolved shortcut note; SCHLUSS SEG24 constructor slots name G04's object constructors. Merged callers of G09's typed SEG15/SCHLUSS entries now pass LongInt amounts (`Proc15_01E7` from AUKTION, DATEN, DATWIN; `Proc15_0466` from THINTERG; `Proc15_05C6/061B` via `LongInt(Amount.Words)` from GELD; `Proc15_1D21` from AUKTION), `@F` to `Proc15_33E5/34AD` from HAUS, and `@Byte(...^^)` to `SCHLUSS.Proc13_0F52` from DATWIN. Far-word views left unused by these rewrites were removed. Gate: build, generator check, unit tests with only the known failures.
+## 2026-11-12 - recover DARSTELL bitmap blit
+
+Recovered 10:0002 through local views of existing storage and stock canvas/BitBlt calls. A full 114-byte probe comparison preserves constants and field offsets while excluding call fixups and DS placements. The broad shape comparison alone missed swapped raster-operation words; the stricter regression caught and corrected them. The ordinary build succeeds and contains the same complete masked body; no raw-match verdict is assigned. Kuna rejects the NE container.
+
+## 2026-11-12 - recover menu forwards and accounting arithmetic
+
+Recovered MENU 0BE9 (16 bytes) and 0123 (41 bytes), plus ABRECHNE 0829 (58 bytes), with complete retained-probe checks distinguishing excluded DS/call operands from literal constants, fields and stack cleanup. Both menu entry points remain unlinked in the ordinary build. Added no synthetic startup roots. Detailed scopes and commands are in findings.md.
+
+
+## 2026-11-12 - withdraw the encoded coordinate binding
+
+The iterated-data report was cross-checked: native DS:$12C0 has coordinate pairs in the logical expansion and unrelated values in the encoded stream. Withdrew 10:0002's DataVal.Pair12AA alias and restored its stub pending G04's loader fix and regeneration of logical storage. Its complete-body code-generation receipt remains evidence, but it does not establish a valid data operand. Other retained procedures do not read the encoded coordinate table.
+
+## 2026-11-12 - identify stock Printers bodies
+
+Classified eighteen DARSTELL tail stubs as library-derived using complete-body comparisons against a stock PRINTERS.DCU probe and its same-invocation Printers CODE map range. Twelve preserve every byte outside DS and far-call operands; the other six retain the reviewed address/near-call differences documented in the origin receipt. Preserved library origin during metadata regeneration. No verdict or original linked-provider claim was added.
+
+## 2026-11-12 - recover accounting table and scalar clamps
+
+Recovered ABRECHNE 0709 (109 bytes), 097F (73 bytes) and 0907 (120 bytes). Complete retained-probe checks preserve signed indexing, clamp constants and the native subtraction after division, and check DS field offsets relative to G4AEE. Bounded native relocation-chain walks resolve the System arithmetic and GFX min/max callees. The whole program builds; retained-probe agreement is separate from linkage and no managed byte verdict was assigned.
+
+## 2026-11-12 - recover record and list accounting
+
+Recovered ABRECHNE 0A56 (181 bytes), 05D9 (83 bytes) and 0B0B (355 bytes). Full retained-probe checks preserve record strides, signed divisor branches, field offsets and list traversal. Neighbor-relative operand checks bind the dynamic pointer cells and shared cursors without copying data. The 0B0B probe also preserves both near-call displacements. No actual linked equality or new verdict is claimed.
+
+## 2026-11-12 - recover filtered totals and menu adjustment
+
+Recovered ABRECHNE 0660 (86 bytes), 00A2 (146 bytes), 0134 (158 bytes) and MENU 01B2 (131 bytes), with complete retained-probe comparisons and neighbor-relative global checks. The MENU change preserves its signed gate, mode order and two distinct LongInt fields. Scalar initialized-data flags were cross-checked individually against logical iteration expansion: $72 agrees at zero, but $71 differs (encoded 9 versus logical 0). No new body relies on the invalid $71 initializer.
+
+
+## 2026-11-12 - restore near-return source bindings
+
+Restored the generator's literal near markers on seven recovered ABRECHNE bodies after note edits had unintentionally exported them. Added a native-return/interface check so a retained fixture's forced calling convention cannot hide a generated-unit ABI mismatch. The isolated code-generation receipts remain valid for their stated probe inputs; full unit exposure is now verified separately.
+
+## 2026-11-12 - recover bounded coordinate search
+
+Recovered ABRECHNE 179F (169 bytes) and 1848 (418 bytes), and retained the behaviorally correct 1A52 pair forwarder with its measured 50-versus-47-byte compiler gap. Complete retained-probe comparisons cover signed bounds, descriptor strides, ring order and conditional output stores, with relative global checks and independent generated calling-convention checks. The 1848 probe retains the four near calls literally. No raw linked equality is claimed.
+
+## 2026-11-12 - recover menu cleanup and scalar gate
+
+Recovered MENU 014C (52 versus native 51, documented unused local-frame gap), 1B24 (279 bytes) and 02BC (29 bytes), and identified the intentional 0E8B no-op with seven literal probe bytes. Recovered ABRECHNE 062C (52 bytes) using an individually cross-checked initialized flag. Complete retained probes verify pointer fields, block sizes, call order and relative global operands. Stock TObject.Free is also checked literally. Whole builds pass; no raw linked equality or new byte verdict is claimed.
+
+## 2026-11-12 - recover flag streams and bounded arithmetic
+
+Recovered MENU 3C3C (49 bytes) and 3C6D (48 stored bytes plus the proven one-byte NE allocation tail), DARSTELL 264D (74 bytes), and ABRECHNE 0EA1/0DE9/0D10 (150/184/217 bytes). Complete retained-source probes distinguish address operands from literal IO payloads, signed endpoint arithmetic and LongInt evaluation order. All new bodies build. A clean main build independently reproduces the seven native-layout test failures also seen on this lane; the asset-free baseline receipt records that evidence without weakening the tests.
+
+## 2026-11-12 - recover bounds lifetime and pair updates
+
+Recovered ABRECHNE 582F/57DC (69/83 bytes), 1A81 (105 bytes) and 01D2 (181 executable bytes, with the following 16-byte jump table explicitly owned by 0297). Retained 19EA at 106 versus native 104 bytes with the sole high-byte-clear gap documented and checked against a native-derived expectation. Complete probes verify table extents, pointer roots, stack slots and copy order; full builds pass. No raw linked equality or new byte verdict was assigned.
+
+## 2026-11-12 - recover accounting callers and selected-object actions
+
+Recovered ABRECHNE 1AEA (97 bytes with traced predecessor-call placement differences), 1B4B (172 bytes with six literal near calls), 0C6E (172 versus native 162 through a verified existing-entry return view), and 0002 (160 bytes). Recovered MENU 017F (55 versus 51, one receiver reload) and 31ED (41 bytes with a documented LEA/PUSH reorder). Complete retained-source checks cover every candidate byte with explicit gaps; a separate actual-unit retention build verifies the return view's far callback and provider fixup. No raw linked equality or new byte verdict was assigned.
+
+## 2026-11-13 - recover board-copy contracts and accounting input
+
+Recovered ABRECHNE 15DD/16BE as 268-byte candidates versus native 225 while preserving all native used locals, with the complete 43-byte return-view/capture/reload gaps checked explicitly. Recovered MENU 3195 (88 bytes) and ABRECHNE 55EE (494 bytes, frame 514), including full filename content, table extents, line handling and all global operands. Strengthened anchor checks to require complete DS-field sets; all 43 lane tests passed against retained binaries after verifying unchanged compiler inputs. Broad checks reproduce the same seven native baseline failures plus intentional status freshness, with metadata and form snapshots current. No raw linked equality or new byte verdict was assigned.
+
+## 2026-11-13 - recover menu adjustment and rendering table lifetime
+
+Recovered MENU 0235 as a 165-byte candidate versus native135 with the full30-byte callback/capture/branch gap explicitly checked. Recovered DARSTELL 2D4C/2DF8 (172/178 bytes) with all eleven allocation roots, native sizes and release order verified. Complete retained-source probes and generated calling conventions pass; whole builds succeed. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover terrain and calibration streams
+
+Recovered DARSTELL 075E (179 bytes) with its actual Byte return and signed coordinate contract, and 271B (1,585 bytes, frame524) with all eleven table dimensions, read temporaries and filename literal checked. Recovered ABRECHNE 539F/54C0 (289 bytes each) with the full1,099-byte stream layout and all thirteen addresses verified. Recorded the shared DS004C initializer discrepancy without changing the loader or inventing storage. Fresh probes, interfaces and whole builds pass; no raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover mode conditions and rectangle redraw
+
+Recovered ABRECHNE 042B (231 bytes) and0297 (388 executable bytes plus the following sixteen-byte table owned by042B), checking complete dispatch tables and actual near providers. Corrected DARSTELL 26C8 (56 bytes) to use native signed clamps and the actual near0E68 contract, then recovered21F9 (610 bytes, frame14) with four orientation formulas and verified terrain/range/span targets. Fresh full-body, global, calling-convention and whole-build checks pass; no raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover published menu mouse events
+
+Recovered actual Tumenuform.BildMouseMove/BildMouseUp bindings as207/354-byte candidates versus native196/275. Full native-derived checks cover their11/79-byte gaps, callback contracts, real published entries, cursor import and literal window setters. Corrected the item dispatch field to a DS-relative Word while retaining278-byte stride; removed unused free aliases. Rebuilt-unit and probe checks pass, as do sixteen form checks. The prior8073431 tree's185-test receipt reproduces only the seven native baseline failures plus intentional status freshness and one skip. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover selector repaint and published press behavior
+
+Recovered MENU0BFB as666 versus native656 with its actual Byte-to-String label contract, all five globals, underscore prefix, near cleanup and ten-byte callback gap checked. Recovered actual BildMouseDown as616 versus native537, preserving selection, DS press dispatch, dragging and double-click height behavior. Full rebuilt-entry checks bind its actual666-byte repaint target; all three mouse handlers, repaint, conventions and sixteen form checks pass together. Whole builds succeed with expected NE inequality; no raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover menu keyboard and real hide provider
+
+Bound MENU0E92 to actual TForm.Hide, checking its17-byte wrapper and19-byte stock provider. Recovered published FormKeyDown as730 versus native647 with the full83-byte dispatch/branch gap, four globals, actual near repaint and58-byte minimum provider checked. Fresh full-body probes and rebuilt published entries pass; all three mouse handlers and sixteen form checks remain passing. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover visibility and accounting expiry
+
+Recovered MENU2831 (423 bytes), DARSTELL245B (498 bytes) and ABRECHNE5212 (245 bytes), with complete native-derived bodies, global operands, Boolean returns and real range/terrain or far provider identities checked. Recovered ABRECHNE5307 as153 versus native152; its sole added PUSH byte supplies the proven-unused static-link slot. Fresh probes, generated calling conventions and whole builds pass. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover menu text and calibration persistence
+
+Recovered MENU1141 (602 bytes, frame768) with eleven intermediate ShortString reads and the literal umenu.txt prefix checked. Recovered DARSTELL2EAA/313A (656 bytes each), checking all thirty transfers, every global address and the actual DOS40 write versus DOS3F read provider entries. Fresh probes, return conventions and whole builds pass. The shared logical-coordinate blocker for0074 is recorded with its resolved drawing contracts. No raw linked equality or new byte verdict is claimed.
+
+## 2026-11-13 - recover menu presentation and initialization tables
+
+Recovered MENU0EA8 as733 versus native655, preserving frame256 and explicitly checking its78-byte DS-view gap; a far var receiver removed27 more reload bytes. Recovered145F as1727 versus native1733, with sixteen bitmap resources, six symbolic VMT rows,43 real method targets and constructor cleanups verified in both contexts. Static constructor views add eight support-data bytes while shortening six calls; no native selectors are copied. Updated the no-op receiver and retained its literal7-byte body. Four published event checks, sixteen form checks,23 snapshots and whole builds pass. No raw linked equality or new byte/data verdict is claimed.
+
+## 2026-11-13 - preserve native menu painting dispatch
+
+Replaced six manual menu painting dispatch views with the existing old-object call-view pattern. MENU0EA8 now emits655 versus native655; complete normalized bytes and226/226 instruction shapes agree in both probe contexts. Control builds measure exactly78 fewer code bytes and no added data. Tightened VMT slot checking with a failing-operand negative control; all71 lane checks pass. Whole build succeeds; this routine remains unlinked, with no raw linked equality or new verdict claimed.
+
+## 2026-11-13 - recover weighted accounting updates
+
+Recovered ABRECHNE4F64 as684/native686 with two static call views and51 checked DS sites; its existing period owner retains the documented logical-data initializer gap. Recovered0F37 as1702/native1702 with frame236, complete normalized bytes,23 bound near calls,28 far calls and576/576 shapes checked in both contexts. Record assignment selects the actual native fast-copy provider. Fresh targeted checks, generated conventions, metadata1304 and whole builds pass. No raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - resolve rendering redraw helper targets
+
+Repaired DARSTELL2697/26AE/2700 to call native near0E68 with its real six-byte cleanup, and restored signed Integer guards in the first two. Complete23/26/14-byte probes agree after only the verified near-call rebase, with10/12/8 matching instruction shapes. Fresh targeted checks, generated conventions and whole builds pass. No raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - recover viewport scrolling and menu rows
+
+Recovered DARSTELL0144 as1562/native1562, checking52 far bindings including15 actual GDI BitBlts, six globals and573/573 shapes. Recovered MENU02D9 as2316/native2320 with complete normalized bodies, eight literal color-table reads,74 far sites and four bound formatter call views; its eight support-data bytes and read-only four-byte color owner are explicit. Fixed an older pair of tests sharing a build tag after the78-check parallel run exposed the race; both affected checks pass after renaming. Fresh targeted checks, metadata1304 and whole builds pass. No raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - recover line editing and complete layered drawing
+
+Recovered MENU3216 as2598/native2598 with its Boolean result, five Byte inputs, three var outputs, six globals and57 bound calls checked;1004/1004 shapes agree. All79 lane checks pass after the earlier fixture-name repair. Recovered DARSTELL0E68 over its full canonical4943 bytes, with1645/1645 shapes,73 global cells, two address immediates, every layer and twenty BitBlts checked. Corrected only the scratch/convention extent used for the known mid-call false prologue; canonical metadata was already4943. Both probes and a complete normalized body in rebuilt HOLIDAY.EXE pass. Whole build succeeds; no raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - recover complete accounting phases
+
+Recovered ABRECHNE1BF7's48 phases,4368 instructions and native frame8/near ret2. Fresh minimal and Forms probes emit13145/native13165 bytes, with20 static far call views and24 support-data bytes. Complete normalized operands, all branches,105 global cells,13 near and30 far provider identities are checked; CLI reports4347/4368 shapes. Existing globals retain the shared logical-data initializer gap. The whole build succeeds, and this body remains smart-linked out; no raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - close lane verification
+
+At08e5137 the lane contains70 recovered game bodies:36 ABRECHNE,11 DARSTELL and23 MENU; eighteen DARSTELL tail routines retain reviewed Printers library origin. All81 lane checks pass. Fresh make check completes211 tests in319.761s with the same seven recorded native baseline failures, intentional status freshness failure and one skip; no new failure. Ruff and separate metadata1304, generated Pascal27, asset-free forms23 and documentation checks pass. Remaining game stubs are1:0512 and10:0002/0074, with resolved callee contracts and concrete shared logical-DGROUP backing blockers recorded in findings. No raw linked equality or new verdict is claimed.
+
+## 2026-11-13 - resolve logical data and recover the final three bodies
+
+Integrated authorized G04 commits7060484/1e435ed as5cf7665/898e308; the sole conflict was appended findings, preserving G04's loader evidence alongside the existing lane notes. Logical-segment checks pass. Reused read-only G03/G05 storage approaches without new owners. DARSTELL0002 emits114/native114 bytes,44/44 shapes;0074 emits208/native208,79/79 shapes; ABRECHNE0512 emits194/native199,70 instructions and65/70 shapes from five bound call views. Complete checks validate operands, calls, branches and logical initializers. The anchored0512 receiver uses Pad1751[4]; G03's[5] selects the following byte in this layout and is recorded for coordinator review. Whole builds pass; no raw linked equality or new verdict is claimed. The previously skipped check is test_compiled_method_offset_uses_internal_relocation: build/HOLIDAY-empty-frame.EXE was absent.
+
+## 2026-11-13 - verify completed logical-data integration
+
+At e11dc3a, fresh make check completes218 tests in307.554s: the same seven documented native baseline failures, intentional status-freshness failure and one skip, with no new failure. All84 lane checks pass in that run. Corrected two signed-versus-unsigned16-bit address assertions and the stale call-chain census after the G04 resolver update; focused checks pass and the interrupted stale-count run is excluded. Metadata1304, generated Pascal27, asset-free forms23, ruff and docs checks pass. The lane now contains73 implemented game bodies (37 ABRECHNE,13 DARSTELL,23 MENU), with no remaining non-noop game stub blocker. The eighteen Printers routines retain reviewed library origin; no raw linked equality or new verdict is claimed. The skipped published-method integration check requires the absent build/HOLIDAY-empty-frame.EXE fixture.
+
+## 2026-11-13: integrate work/hd-g10
+
+Conflicts: `tools/gen_tree.py` `_MEASURED_TYPES` kept the merged units 13, 14, 15 and 17 and took G10's unit 16 (MENU), each changed only by its owner since the merge base; method locals/bodies kept both lanes. `tools/gen_rebrew_functions.py` kept the merged version, whose LIBRARY-kind handling covers G10's only change there; shared emit/segment tests kept the merged versions. Cross-lane fixes checked against native call setup with `.scratch/near.py`: MENU VMT rows and constructor bridges name G04's SEG24 methods; MENU 10:017F passes `@DATWIN.TState4(P6532^)` (native single `les di,[6532h]`); MENU 10:31ED passes `Point: SEG15.TLinePoint15` as the typed var output (native `lea di,[bp-4]; push ss; push di`) and drops its instruction-order shortcut; ABRECHNE 1:5212 passes `Current.Value` to `SEG15.Proc15_203D` (native `push [bp-2]; push [bp-4]`); MENU 10:014C now calls `Proc2_1931(Pointer(Entries^[Index]), 1)` (native `push es:[di+2]; push es:[di]` with a `push bp; mov bp,sp` frame), for which G01's DATEN 2:1931 declares its formal `A0: Pointer` instead of an untyped `var` (same far-pointer ABI; the body's `PItem2(@A0)^` becomes `PItem2(A0)^`, both `les di,[bp+6]`). Merged callers of G10's typed entries: HAUS passes `F` to six ABRECHNE/DARSTELL/MENU file procedures, GELD 14:01E8 passes `MENU.TOuter16(...^^)` and DATEN 2:08D7 passes `@Byte(...^^)` (native `les di,[6FB4h]`). `tools/test_g10.py` probe stubs follow the typed signatures; the active-selection, menu-navigation and menu-selection tests now compare against unadapted native bytes because the typed calls removed the deviations they encoded; mouse callback checks expect G04's recovered SEG24 entry bytes in the whole build; DATAVAL parsing joins typed `NAME_Lxxxx` pool pieces; the menu-initialization probe stubs SEG24 methods under their native offsets. Gate: build, generator check, unit tests with only the known failures.

@@ -441,103 +441,103 @@ symbol = "GlobalFreePtr"
 file = "src/main/library/WINPROCS.INC"
 ["MAIN.0x00010002"]
 size = 160
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0002"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0002"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:32:03+00:00"
 
 ["MAIN.0x000100a2"]
 size = 146
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_00A2"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_00A2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:35:46+00:00"
 
 ["MAIN.0x00010134"]
 size = 158
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0134"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0134"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:55:59+00:00"
 
 ["MAIN.0x000101d2"]
 size = 197
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_01D2"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_01D2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:02:30+00:00"
 
 ["MAIN.0x00010297"]
 size = 404
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0297"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0297"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:35:16+00:00"
 
 ["MAIN.0x0001042b"]
 size = 231
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_042B"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_042B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:30:26+00:00"
 
 ["MAIN.0x00010512"]
 size = 199
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0512"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0512"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T00:09:21+00:00"
 
 ["MAIN.0x000105d9"]
 size = 83
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_05D9"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_05D9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:20:31+00:00"
 
 ["MAIN.0x0001062c"]
 size = 52
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_062C"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_062C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:32:10+00:00"
 
 ["MAIN.0x00010660"]
 size = 86
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0660"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0660"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:33:00+00:00"
 
 ["MAIN.0x000106b6"]
 size = 83
@@ -591,23 +591,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00010907"]
 size = 120
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0907"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0907"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:12:58+00:00"
 
 ["MAIN.0x0001097f"]
 size = 73
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_097F"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_097F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:10:30+00:00"
 
 ["MAIN.0x000109c8"]
 size = 142
@@ -621,253 +621,263 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00010a56"]
 size = 181
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0A56"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0A56"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:17:30+00:00"
 
 ["MAIN.0x00010b0b"]
 size = 355
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0B0B"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0B0B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:26:05+00:00"
 
 ["MAIN.0x00010c6e"]
 size = 162
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0C6E"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0C6E"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T15:28:14+00:00"
+blocker = "candidate172/native162: verified Byte-to-LongInt callback view of existing SEG15:057A entry bridges its legacy procedure declaration; initializer12 plus indirect3 replacing direct5 adds10 code bytes and4 stack bytes; native result/base/delta slots preserved"
+blocker_delta = 10
 
 ["MAIN.0x00010d10"]
 size = 217
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0D10"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0D10"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:53:36+00:00"
 
 ["MAIN.0x00010de9"]
 size = 184
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0DE9"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0DE9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:51:24+00:00"
 
 ["MAIN.0x00010ea1"]
 size = 150
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0EA1"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0EA1"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:50:05+00:00"
 
 ["MAIN.0x00010f37"]
 size = 1702
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_0F37"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_0F37"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:27:11+00:00"
 
 ["MAIN.0x000115dd"]
 size = 225
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_15DD"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_15DD"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T15:59:52+00:00"
+blocker = "candidate268/native225 preserving native X/Y/level and receiver slots: verified ANIM2C04 return view adds10 code bytes, explicit receiver capture adds3 and ten extra LES add30; frame grows4 for callback; owning Boolean declaration restores native with spelling"
+blocker_delta = 43
 
 ["MAIN.0x000116be"]
 size = 225
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_16BE"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_16BE"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T16:13:09+00:00"
+blocker = "candidate268/native225: same verified ANIM2C04 return bridge, explicit receiver capture and ten LES reloads as15DD; all native used locals retained, callback adds4 stack bytes; distinct DATEN20E0 search preserved"
+blocker_delta = 43
 
 ["MAIN.0x0001179f"]
 size = 169
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_179F"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_179F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:22:33+00:00"
 
 ["MAIN.0x00011848"]
 size = 418
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_1848"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_1848"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:28:17+00:00"
 
 ["MAIN.0x000119ea"]
 size = 104
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_19EA"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_19EA"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T15:05:53+00:00"
+blocker = "candidate106/native104: legacy DATEN11CD third Word inserts XOR AH,AH for the selector Byte; complete native callee ignores that argument; all used slots preserved, branch displacement grows by2"
+blocker_delta = 2
 
 ["MAIN.0x00011a52"]
 size = 47
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_1A52"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_1A52"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T14:05:43+00:00"
+blocker = "Native 47-byte body versus 50-byte candidate: ENTER 8 versus 4 and materialized +0x13 pair base under current two-Word DATEN.Proc2_122F interface. Used root slots and four-byte argument payload are preserved. See docs/findings.md."
+blocker_delta = 3
 
 ["MAIN.0x00011a81"]
 size = 105
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_1A81"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_1A81"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:59:48+00:00"
 
 ["MAIN.0x00011aea"]
 size = 97
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_1AEA"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_1AEA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:14:03+00:00"
 
 ["MAIN.0x00011b4b"]
 size = 172
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_1B4B"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_1B4B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:18:37+00:00"
 
 ["MAIN.0x00011bf7"]
 size = 13165
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_1BF7"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_1BF7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T23:45:23+00:00"
 
 ["MAIN.0x00014f64"]
 size = 686
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_4F64"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_4F64"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:19:10+00:00"
 
 ["MAIN.0x00015212"]
 size = 245
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_5212"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_5212"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:45:28+00:00"
 
 ["MAIN.0x00015307"]
 size = 152
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_5307"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_5307"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:49:26+00:00"
 
 ["MAIN.0x0001539f"]
 size = 289
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_539F"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_539F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:23:30+00:00"
 
 ["MAIN.0x000154c0"]
 size = 289
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_54C0"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_54C0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:25:21+00:00"
 
 ["MAIN.0x000155ee"]
 size = 494
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_55EE"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_55EE"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:57:38+00:00"
 
 ["MAIN.0x000157dc"]
 size = 83
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_57DC"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_57DC"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:57:27+00:00"
 
 ["MAIN.0x0001582f"]
 size = 69
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc1_582F"
 file = "src/main/ABRECHNE.PAS"
 symbol = "Proc1_582F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:55:39+00:00"
 
 ["MAIN.0x0002000e"]
 size = 1030
@@ -6513,43 +6523,43 @@ symbol = "Proc9_3E2A"
 ["MAIN.0x00093e2a".binding_history.replacement]
 ["MAIN.0x000a0002"]
 size = 114
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_0002"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_0002"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T00:01:32+00:00"
 
 ["MAIN.0x000a0074"]
 size = 208
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_0074"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_0074"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T00:03:06+00:00"
 
 ["MAIN.0x000a0144"]
 size = 1562
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_0144"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_0144"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:35:56+00:00"
 
 ["MAIN.0x000a075e"]
 size = 179
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_075E"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_075E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:19:58+00:00"
 
 ["MAIN.0x000a0811"]
 size = 192
@@ -6571,13 +6581,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000a0e68"]
 size = 4943
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_0E68"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_0E68"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T23:10:00+00:00"
 
 ["MAIN.0x000a21b7"]
 size = 66
@@ -6591,33 +6601,33 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000a21f9"]
 size = 610
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_21F9"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_21F9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:45:01+00:00"
 
 ["MAIN.0x000a245b"]
 size = 498
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_245B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_245B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:40:38+00:00"
 
 ["MAIN.0x000a264d"]
 size = 74
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_264D"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_264D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:43:15+00:00"
 
 ["MAIN.0x000a2697"]
 size = 23
@@ -6661,53 +6671,53 @@ updated_at = "2026-11-10T03:09:59+00:00"
 
 ["MAIN.0x000a271b"]
 size = 1585
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_271B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_271B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:22:10+00:00"
 
 ["MAIN.0x000a2d4c"]
 size = 172
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_2D4C"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_2D4C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:16:07+00:00"
 
 ["MAIN.0x000a2df8"]
 size = 178
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_2DF8"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_2DF8"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:18:14+00:00"
 
 ["MAIN.0x000a2eaa"]
 size = 656
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_2EAA"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_2EAA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:59:41+00:00"
 
 ["MAIN.0x000a313a"]
 size = 656
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc10_313A"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_313A"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:01:23+00:00"
 
 ["MAIN.0x000a341c"]
 size = 141
@@ -6722,182 +6732,200 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x000a34a9"]
 size = 45
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_34A9"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_34A9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a34d6"]
 size = 36
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_34D6"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_34D6"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3529"]
 size = 119
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3529"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3529"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a35a0"]
 size = 66
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_35A0"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_35A0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a35e2"]
 size = 98
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_35E2"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_35E2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3644"]
 size = 62
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3644"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3644"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3682"]
 size = 113
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3682"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3682"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a36f3"]
 size = 329
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_36F3"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_36F3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a383c"]
 size = 39
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_383C"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_383C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3863"]
 size = 69
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3863"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3863"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a38b1"]
 size = 669
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_38B1"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_38B1"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3b4e"]
 size = 38
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3B4E"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3B4E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3b8d"]
 size = 494
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3B8D"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3B8D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3d7b"]
 size = 88
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3D7B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3D7B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3dd3"]
 size = 118
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3DD3"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3DD3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3e49"]
 size = 34
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3E49"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3E49"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3e6b"]
 size = 16
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3E6B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3E6B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000a3e7b"]
 size = 41
 note = "Source body: empty stub; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_3E7B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3E7B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:20+00:00"
+analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
 ["MAIN.0x000b014d"]
 size = 17
@@ -9301,93 +9329,97 @@ updated_at = "2026-11-12T18:49:27+00:00"
 
 ["MAIN.0x00100123"]
 size = 41
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_0123"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_0123"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:53:19+00:00"
 
 ["MAIN.0x0010014c"]
 size = 51
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_014C"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_014C"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T14:30:54+00:00"
+blocker = "candidate52/native51: unused four-byte with slot replaces native three-byte frame prologue by ENTER4; typed pointer API for reviewed DATEN1931 removes the legacy three-Word call spelling"
+blocker_delta = 1
 
 ["MAIN.0x0010017f"]
 size = 51
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_017F"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_017F"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T15:42:59+00:00"
+blocker = "candidate55/native51: DATWIN0787 legacy four-Word API reloads P6532 for Seg/Ofs; duplicate LES adds4 code bytes, outgoing pointer words and native frame4 unchanged; gate branch displacement grows4"
+blocker_delta = 4
 
 ["MAIN.0x001001b2"]
 size = 131
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_01B2"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_01B2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:10:45+00:00"
 
 ["MAIN.0x00100235"]
 size = 135
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_0235"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_0235"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:12:06+00:00"
 
 ["MAIN.0x001002bc"]
 size = 29
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_02BC"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_02BC"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:38:55+00:00"
 
 ["MAIN.0x001002d9"]
 size = 2320
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_02D9"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_02D9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:43:42+00:00"
 
 ["MAIN.0x00100be9"]
 size = 16
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_0BE9"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_0BE9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:48:37+00:00"
 
 ["MAIN.0x00100bfb"]
 size = 656
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_0BFB"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_0BFB"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:08:22+00:00"
 
 ["MAIN.0x00100e8b"]
 size = 7
@@ -9411,83 +9443,83 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00100ea8"]
 size = 655
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_0EA8"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_0EA8"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:20:32+00:00"
 
 ["MAIN.0x00101141"]
 size = 602
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_1141"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_1141"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:57:27+00:00"
 
 ["MAIN.0x0010145f"]
 size = 1733
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_145F"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_145F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T21:29:23+00:00"
 
 ["MAIN.0x00101b24"]
 size = 279
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_1B24"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_1B24"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:35:02+00:00"
 
 ["MAIN.0x00101c3b"]
 size = 537
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Tumenuform.BildMouseDown"
 file = "src/main/MENU.PAS"
 symbol = "Tumenuform.BildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:23:34+00:00"
 
 ["MAIN.0x00101e54"]
 size = 196
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Tumenuform.BildMouseMove"
 file = "src/main/MENU.PAS"
 symbol = "Tumenuform.BildMouseMove"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:42:11+00:00"
 
 ["MAIN.0x00101f18"]
 size = 275
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Tumenuform.BildMouseUp"
 file = "src/main/MENU.PAS"
 symbol = "Tumenuform.BildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:54:03+00:00"
 
 ["MAIN.0x0010202b"]
 size = 647
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Tumenuform.FormKeyDown"
 file = "src/main/MENU.PAS"
 symbol = "Tumenuform.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:35:34+00:00"
 
 ["MAIN.0x001022be"]
 size = 76
@@ -9521,13 +9553,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00102831"]
 size = 423
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_2831"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_2831"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:38:48+00:00"
 
 ["MAIN.0x001029d8"]
 size = 170
@@ -9581,53 +9613,55 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00103195"]
 size = 88
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_3195"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_3195"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:35:36+00:00"
 
 ["MAIN.0x001031ed"]
 size = 41
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_31ED"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_31ED"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "blocker"
+updated_at = "2026-11-12T15:47:31+00:00"
+blocker = "candidate41/native41: legacy seven-Word API emits PUSH SS before LEA DI,[BP-4] instead of after; four reordered bytes, identical BP-based output pointer payload and native frame4; typed var output removes the ordering gap"
+blocker_delta = 0
 
 ["MAIN.0x00103216"]
 size = 2598
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_3216"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_3216"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:52:34+00:00"
 
 ["MAIN.0x00103c3c"]
 size = 49
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_3C3C"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_3C3C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:40:59+00:00"
 
 ["MAIN.0x00103c6d"]
 size = 48
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_3C6D"
 file = "src/main/MENU.PAS"
 symbol = "Proc16_3C6D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:42:10+00:00"
 
 ["MAIN.0x00110002"]
 size = 10

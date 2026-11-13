@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-12",
+  "source": "actual generated ABRECHNE.PAS retained through a scratch program calling public Proc1_0C6E; all sibling units copied unchanged",
+  "source_sha256": "363318d96d69f2874dd091fa9c5811dc21c8bf4e52a267dd29b8bda192a80232",
+  "binary_sha256": "440577e457c2626f7da7f93cc6f59e20ba08065f5aa7abc140d217fb57937073",
+  "map_sha256": "48b96f9c0158cca764133e0da923c08b576ae631daebf76d0fd0cefa210ca52d",
+  "compiler_profile": "pinned Delphi1, -$S-, same-invocation map",
+  "native_extent": 162,
+  "candidate_extent": 172,
+  "native_frame": 12,
+  "candidate_frame": 16,
+  "preserved_native_slots": {
+    "result": [
+      -4,
+      -2
+    ],
+    "base": [
+      -8,
+      -6
+    ],
+    "delta": [
+      -12,
+      -10
+    ]
+  },
+  "callback_slot": [
+    -16,
+    -14
+  ],
+  "full_body_scope": "prologue and all initialization opcodes checked; 26-byte prefix and127-byte suffix equal outside three direct far-call operands; indirect call opcode checked; callback selector fixup and offset identify actual SEG15 procedure entry",
+  "measurements": [
+    {
+      "candidate_segment": 0,
+      "offset": "0x265",
+      "size": 172,
+      "selector_fixup": [
+        0,
+        2,
+        0,
+        621,
+        1,
+        849
+      ],
+      "provider_offset": "0x351"
+    }
+  ],
+  "verdict": "behavioral return-contract bridge with measured codegen gap; no raw match or managed byte verdict"
+}

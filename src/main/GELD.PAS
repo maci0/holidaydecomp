@@ -338,8 +338,7 @@ end;
 { ADDRESS: MAIN 0x000e01e8 }
 procedure Proc14_01E8;
 begin
-  MENU.Proc16_0EA8(Seg(PChar(GFX.PPtr6(@MAP.G6FB4)^)^),
-    Ofs(PChar(GFX.PPtr6(@MAP.G6FB4)^)^));
+  MENU.Proc16_0EA8(MENU.TOuter16(GFX.PPtr6(@MAP.G6FB4)^^));
 end;
 
 { ADDRESS: MAIN 0x000e01fc }

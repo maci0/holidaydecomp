@@ -53,7 +53,7 @@ procedure Proc2_1808(A0, A1: Word);
 procedure Proc2_1820(A0, A1: Word);
 procedure Proc2_1838(A0: Pointer; var A1);
 procedure Proc2_1919(A0, A1: Word);
-procedure Proc2_1931(var A0; A1: Byte);
+procedure Proc2_1931(A0: Pointer; A1: Byte);
 procedure Proc2_19F1(var A0; A1: Byte);
 function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
 function Proc2_1C86(A0: LongInt): LongInt;
@@ -372,7 +372,7 @@ begin
      if F.Visible then
      begin
       MENU.Proc16_0E92(PPointer2(@MAP.G6FB4)^);
-      MENU.Proc16_1B24(Seg(PPointer2(@MAP.G6FB4)^^),Ofs(PPointer2(@MAP.G6FB4)^^));
+      MENU.Proc16_1B24(@Byte(PPointer2(@MAP.G6FB4)^^));
      end;
     end
     else if I=9 then
@@ -855,7 +855,7 @@ begin
  Cost.Address:=@ABRECHNE.Proc1_0660;
  Pay.Address:=@SEG15.Proc15_01E7;
  AnimationCall.Address:=@ANIM.Proc17_0153;
- with PItem2(@A0)^ do
+ with PItem2(A0)^ do
   if SEG15.Proc15_0191(A1)>=Cost.Invoke(B00,B07)then
   begin
    Pay.Invoke(-Cost.Invoke(B00,B07),A1);

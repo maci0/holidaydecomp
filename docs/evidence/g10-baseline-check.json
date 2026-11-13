@@ -1,0 +1,99 @@
+{
+  "date": "2026-11-12",
+  "main_commit": "af155c0430dc4cc4b10d4129eae801f6ebbdade0",
+  "branch_commit": "5d42493b89bc1e4a14c6a69a98dbf998b6e33a3a",
+  "sha256": {
+    "native": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
+    "baseline": "cdfdd0cb22f03bb835b77e5a1dfdcd35307adf609f5726638c3b9d922905cd31",
+    "candidate": "cdfdd0cb22f03bb835b77e5a1dfdcd35307adf609f5726638c3b9d922905cd31"
+  },
+  "method": "copy current local source/assets to ignored scratch; replace all three changed Pascal units with main versions (git diff main --name-only src/main lists only these three); build with pinned Delphi and -$S-; invoke identical NativeRecoveryTest against each fresh image",
+  "native_test_failures_in_both": [
+    "test_build_menu_keyboard_binds_its_native_receiver_helper (test_native_recovery.NativeRecoveryTest.test_build_menu_keyboard_binds_its_native_receiver_helper)",
+    "test_key_and_hide_handlers_preserve_argument_bytes (test_native_recovery.NativeRecoveryTest.test_key_and_hide_handlers_preserve_argument_bytes) (method='TKompassform.FormKeyDown')",
+    "test_key_and_hide_handlers_preserve_argument_bytes (test_native_recovery.NativeRecoveryTest.test_key_and_hide_handlers_preserve_argument_bytes) (method='TFernseher.FormHide')",
+    "test_rebuilt_flag_refresh_preserves_non_call_bytes (test_native_recovery.NativeRecoveryTest.test_rebuilt_flag_refresh_preserves_non_call_bytes) (offset='0x2ade')",
+    "test_rebuilt_flag_refresh_preserves_non_call_bytes (test_native_recovery.NativeRecoveryTest.test_rebuilt_flag_refresh_preserves_non_call_bytes) (offset='0x2af5')",
+    "test_volume_and_activation_keep_native_code_and_imports (test_native_recovery.NativeRecoveryTest.test_volume_and_activation_keep_native_code_and_imports) (offset='0x2453')",
+    "test_volume_and_activation_keep_native_code_and_imports (test_native_recovery.NativeRecoveryTest.test_volume_and_activation_keep_native_code_and_imports) (offset='0x254f')"
+  ],
+  "kompass_keydown_receiver_in_both": "0x5fce",
+  "native_kompass_receiver": "0x6532",
+  "whole_suite": {
+    "tests": 155,
+    "failures": 8,
+    "skipped": 1,
+    "additional_failure": "status freshness intentionally stale per coordinator"
+  },
+  "scope": "baseline evidence only; no tests or out-of-lane source modified",
+  "subsequent_runs": [
+    {
+      "date": "2026-11-13",
+      "branch_commit": "36aab74",
+      "tests": 171,
+      "seconds": 601.244,
+      "failures": 8,
+      "skipped": 1,
+      "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
+      "postchecks": "metadata1304 and asset-free forms23 current"
+    },
+    {
+      "date": "2026-11-13",
+      "branch_commit": "807343168abad5f861b896604b2de56a773f230c",
+      "tests": 185,
+      "seconds": 1174.171,
+      "failures": 8,
+      "skipped": 1,
+      "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
+      "method": "unittest discovery with per-test completion receipt on the unchanged source and rebuilt image; prior interrupted make checks are not counted as completed",
+      "postchecks": "ruff passed before the interrupted make invocation; metadata/forms freshness checked separately"
+    },
+    {
+      "date": "2026-11-13",
+      "branch_commit": "08e51377a6855c268d5a356995628c8f0721849a",
+      "tests": 211,
+      "seconds": 319.761,
+      "failures": 8,
+      "skipped": 1,
+      "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
+      "method": "make check on the final rebuilt image; ruff passed and unittest discovery completed",
+      "rebuilt_sha256": "2ca9d487e4357324b4b4e425bd38e284247e441a4c35204136cbaf7c5c14da6f",
+      "lane_checks": {
+        "tests": 81,
+        "results": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 73.658
+      },
+      "postchecks": "metadata1304, generated Pascal27, asset-free forms23 and documentation index current; status intentionally stale per coordinator"
+    },
+    {
+      "date": "2026-11-13",
+      "branch_commit": "e11dc3afe425799d0c954487a3e92c7d211170ac",
+      "tests": 218,
+      "seconds": 307.554,
+      "failures": 8,
+      "skipped": 1,
+      "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
+      "method": "fresh make check after logical DGROUP integration and focused assertion repairs; interrupted stale-census run excluded",
+      "rebuilt_sha256": "4a61f4660ee5298d081c7feb76f2f17014c958ed7b6e040e5e836774c512ba71",
+      "lane_checks": {
+        "tests": 84,
+        "passed": 84,
+        "method": "all test_g10 tests in the completed full-suite run"
+      },
+      "integrated_commits": [
+        "7060484",
+        "1e435ed"
+      ],
+      "skip": {
+        "test": "test_compiled_method_offset_uses_internal_relocation",
+        "reason": "build/HOLIDAY-empty-frame.EXE absent"
+      },
+      "postchecks": "metadata1304, generated Pascal27, asset-free forms23 and documentation index current; status intentionally stale per coordinator"
+    }
+  ]
+}

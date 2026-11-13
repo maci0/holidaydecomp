@@ -1,0 +1,210 @@
+{
+  "claim": "library-derived origin, not a raw byte verdict or original linked-provider assertion",
+  "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
+  "compiler_profile": "delphi-1.0",
+  "dcc_args": [
+    "-$S-"
+  ],
+  "probe_source": "unit BMATCHU; interface procedure Run; implementation uses Printers; procedure Run; begin Printer.BeginDoc; Printer.EndDoc; end; end.",
+  "map_command": "uv run --frozen rebrew build delphi build/bmatch-src/g10-stock-printers/BMATCHP.DPR --output .scratch/PRINTER.EXE --map .scratch/PRINTER.MAP --dcc-args='-$S-'",
+  "probe_sha256": "0478bd73924a96fdfd6aa7f189a2098229a905475868828f6c7a03fec000271c",
+  "stock_map_range": {
+    "map_segment": 1,
+    "zero_based_segment": 0,
+    "start": 85,
+    "length": 3555,
+    "owner": "Printers"
+  },
+  "scope": "twelve complete bodies preserve all bytes except DS displacements and far-call operands; six more preserve complete instruction shapes with reviewed code/data address and near-call differences; 3b8d additionally has a relocated far jump selector",
+  "functions": [
+    {
+      "native_segment": 10,
+      "native_offset": 13340,
+      "native_size": 141,
+      "stock_segment": 0,
+      "stock_offset": 167,
+      "stock_size": 141,
+      "note": "cursor splitter is also inside the named stock Printers range; separate body review required before a strict byte verdict"
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 13481,
+      "native_size": 45,
+      "stock_segment": 0,
+      "stock_offset": 308,
+      "stock_size": 45,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": false
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 13526,
+      "native_size": 36,
+      "stock_segment": 0,
+      "stock_offset": 411,
+      "stock_size": 36,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 13609,
+      "native_size": 119,
+      "stock_segment": 0,
+      "stock_offset": 494,
+      "stock_size": 119,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 13728,
+      "native_size": 66,
+      "stock_segment": 0,
+      "stock_offset": 613,
+      "stock_size": 66,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 13794,
+      "native_size": 98,
+      "stock_segment": 0,
+      "stock_offset": 679,
+      "stock_size": 98,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 13892,
+      "native_size": 62,
+      "stock_segment": 0,
+      "stock_offset": 1182,
+      "stock_size": 62,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 13954,
+      "native_size": 113,
+      "stock_segment": 0,
+      "stock_offset": 1244,
+      "stock_size": 113,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 14067,
+      "native_size": 329,
+      "stock_segment": 0,
+      "stock_offset": 1357,
+      "stock_size": 329,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": false
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 14396,
+      "native_size": 39,
+      "stock_segment": 0,
+      "stock_offset": 1686,
+      "stock_size": 39,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": false
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 14435,
+      "native_size": 69,
+      "stock_segment": 0,
+      "stock_offset": 1898,
+      "stock_size": 69,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 14513,
+      "native_size": 669,
+      "stock_segment": 0,
+      "stock_offset": 1976,
+      "stock_size": 669,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": false
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 15182,
+      "native_size": 38,
+      "stock_segment": 0,
+      "stock_offset": 2722,
+      "stock_size": 38,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 15245,
+      "native_size": 494,
+      "stock_segment": 0,
+      "stock_offset": 2785,
+      "stock_size": 494,
+      "instruction_shape_f1": 0.9942,
+      "complete_body_agrees_excluding_ds_and_far_calls": false
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 15739,
+      "native_size": 88,
+      "stock_segment": 0,
+      "stock_offset": 3343,
+      "stock_size": 88,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": false
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 15827,
+      "native_size": 118,
+      "stock_segment": 0,
+      "stock_offset": 3431,
+      "stock_size": 118,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 15945,
+      "native_size": 34,
+      "stock_segment": 0,
+      "stock_offset": 3549,
+      "stock_size": 34,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 15979,
+      "native_size": 16,
+      "stock_segment": 0,
+      "stock_offset": 3583,
+      "stock_size": 16,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": true
+    },
+    {
+      "native_segment": 10,
+      "native_offset": 15995,
+      "native_size": 41,
+      "stock_segment": 0,
+      "stock_offset": 3599,
+      "stock_size": 41,
+      "instruction_shape_f1": 1.0,
+      "complete_body_agrees_excluding_ds_and_far_calls": false
+    }
+  ]
+}
