@@ -3003,3 +3003,42 @@ Full locked build and build-menu regression pass (1.845s); project tests
 retain only their known generated-status freshness failure. Receipts:
 `.scratch/2c71-binding-build.log`, `.scratch/2c71-binding-test.log`,
 `.scratch/2c71-project-test.log`. No raw linked or runtime claim.
+
+## Near map picker with the known foreign Byte ABI, 2026-11-13
+
+**Behavioral candidate with measured ABI difference:** native `3:39c2`
+is971 bytes; candidate979. The existing untyped result-pair ABI and near
+ret8 remain intact. Logical heights at AC are a non-owning Pair00A4+8
+view. All40 global operands resolve to independent canonical-owner probes,
+including the frame-pointer interior view Pad54DC+2. No initialized
+allocation was added.
+
+DARSTELL075e's already-read native body returns a Byte, while its foreign
+source still declares a procedure. As with the G03 formatter approach,
+a typed local procedure variable points to that real declaration. This
+adds twelve setup bytes and four frame bytes (20h versus1ch); its two
+indirect calls save two bytes each. Setup follows the initial coordinate
+calculation. The thirteen Integer slots and Boolean retain their native
+positions. The regression verifies the actual stored offset and segment
+against an independent direct-call wrapper, removes only that setup,
+normalizes the two call encodings/frame and recalculates every branch
+from independently decoded targets. The complete971-byte normalized body
+then agrees in all859 bytes outside112 verified binding bytes. This is
+not raw equality. Both images' sample call resolves to GDI ordinal83;
+all seven internal calls have the expected native identities, with the
+actual LongInt clamps checked byte-for-byte. Foreign bootstrap and height
+query implementations remain outside this lane's runtime claim.
+
+Full locked build and dedicated regression pass (1.362s). Using the actual
+20h-frame anchor, the project byte_match API reports350 native versus354
+candidate instructions, F1 0.9886363636363638, one raw prefix byte.
+Receipts: `.scratch/39c2-recovery-build.log`,
+`.scratch/39c2-recovery-test.log`, `.scratch/39c2-byte-match.log`.
+This supersedes the39c2 integration blocker. Correcting the foreign Byte
+signature would remove the adaptation; runtime behavior and raw linked
+identity remain unverified.
+
+Full check after insertion, release, removal, binding repair and picker:
+151 tests in39.563s; the same eight baseline failure identities and one
+skip. Compared the failure names explicitly with the previous full-check
+receipt. Receipt: `.scratch/check-after-picker.log`.

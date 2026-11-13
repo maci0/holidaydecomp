@@ -1164,7 +1164,107 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000339c2 }
 procedure Proc3_39C2(Y, X: Integer; var A0);
+type
+  TMapForm3 = packed record
+    Prefix: array[0..$183] of Byte;
+    Image: TImage;
+  end;
+  PMapForm3 = ^TMapForm3;
+  TColumnOffsets3 = array[0..3, 0..1, 0..19] of Integer;
+  PColumnOffsets3 = ^TColumnOffsets3;
+  TRowOffsets3 = array[0..3, 0..1, 0..26] of Integer;
+  PRowOffsets3 = ^TRowOffsets3;
+  TStepOffsets3 = array[0..3, 0..1] of Integer;
+  PStepOffsets3 = ^TStepOffsets3;
+  TTerrainMap3 = array[0..3, 0..18] of Byte;
+  PTerrainMap3 = ^TTerrainMap3;
+  TFrames3 = array[0..18, 0..5] of Integer;
+  PFrames3 = ^TFrames3;
+  PFramePointer3 = ^PFrames3;
+  THeightOffsets3 = packed record
+    Prefix: array[0..7] of Byte;
+    Values: array[0..16] of Integer;
+  end;
+  THeightQuery3 = function(A0, A1: Word): Byte;
+var
+  Column, YOffset, Top, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
+  WorldX, WorldY, Height, Terrain, HeightPixels: Integer;
+  Found: Boolean;
+  HeightAt: THeightQuery3;
+  ResultPoint: TPoint absolute A0;
+  Heights: THeightOffsets3 absolute DataVal.Pair00A4;
 begin
+  X := X - TControl(MAP.P6532).Left - PMapForm3(MAP.P6532)^.Image.Left;
+  X := GFX.Proc6_0F19(0, X);
+  X := GFX.Proc6_0F53(PMapForm3(MAP.P6532)^.Image.Width, X);
+  Y := Y - TControl(MAP.P6532).Top - PMapForm3(MAP.P6532)^.Image.Top;
+  Y := GFX.Proc6_0F19(0, Y);
+  Y := GFX.Proc6_0F53(PMapForm3(MAP.P6532)^.Image.Height, Y);
+  Column := X div 32;
+  GFX.Proc6_1418;
+  MouseY := Y;
+  Parity := (Column mod 2 + Integer(MAP.W5534)) mod 2;
+  Found := False;
+  YOffset := -16;
+  WorldX := PColumnOffsets3(MAP.G6692)^[DataVal.Pred7c, Parity, Column] + MAP.I5530 +
+    PRowOffsets3(MAP.G6696)^[DataVal.Pred7c, Parity, 0];
+  WorldY := PColumnOffsets3(MAP.G669A)^[DataVal.Pred7c, Parity, Column] + MAP.I5532 +
+    PRowOffsets3(MAP.G669E)^[DataVal.Pred7c, Parity, 0];
+  NextParity := 1 - Parity;
+  { shortcut: foreign source still declares a procedure; remove this view when its Byte ABI is restored. }
+  @HeightAt := @DARSTELL.Proc10_075E;
+  repeat
+    if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
+    begin
+      Height := HeightAt(WorldX, WorldY);
+      Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileMid^[WorldX, WorldY]];
+    end
+    else
+    begin
+      Height := 0;
+      Terrain := 16;
+    end;
+    HeightPixels := 9 * Height + Heights.Values[Terrain];
+    Top := YOffset - HeightPixels;
+    if Top > MouseY then
+    begin
+      Found := True;
+      YOffset := YOffset - 16;
+      NextParity := 1 - NextParity;
+      WorldX := WorldX - PStepOffsets3(MAP.G668A)^[DataVal.Pred7c, NextParity];
+      WorldY := WorldY - PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, NextParity];
+      if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
+      begin
+        Height := HeightAt(WorldX, WorldY);
+        Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileMid^[WorldX, WorldY]];
+      end
+      else
+      begin
+        Height := 0;
+        Terrain := 16;
+      end;
+      HeightPixels := 9 * Height + Heights.Values[Terrain];
+      Top := YOffset - HeightPixels;
+      PixelY := MouseY - Top;
+      PixelX := X mod 32 + NextParity * 32;
+      if WinProcs.GetPixel(MAP.W5FCE,
+        PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
+        PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
+      begin
+        ResultPoint.X := WorldX - PStepOffsets3(MAP.G668A)^[DataVal.Pred7c, 1 - NextParity];
+        ResultPoint.Y := WorldY - PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, 1 - NextParity];
+      end
+      else
+      begin
+        ResultPoint.X := WorldX;
+        ResultPoint.Y := WorldY;
+      end;
+    end;
+    YOffset := YOffset + 16;
+    WorldX := WorldX + PStepOffsets3(MAP.G668A)^[DataVal.Pred7c, NextParity];
+    WorldY := WorldY + PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, NextParity];
+    NextParity := 1 - NextParity;
+  until Found;
 end;
 {$F+}
 
