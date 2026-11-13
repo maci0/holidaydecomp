@@ -1960,3 +1960,7 @@ Relocation records at the native call sites name the targets of six empty local 
 ## 2026-11-13: lane D, GELD canvas-handle twins
 
 `Proc14_0C8B` and `Proc14_0CBD` called six empty stubs named after selector chain words. Their relocation records name `14:0x0B76`, `TObj14.Pick` (`14:0x0BE5`, Self = P), ExtCtrls `0x0E60` and Graphics `0x56AC`/`0x1F2E`; rebuilt call sites to the same library offsets (`.scratch/libname.py`) are `TImage.Canvas`, `TBitmap.Canvas` and `TCanvas.Handle`. The bodies are now `TImage(Proc14_0B76(N, @P)).Canvas.Handle` and `TObj14(P).Pick(N).Canvas.Handle`; `Proc14_0CBD` takes P untyped and `Pick` returns `Graphics.TBitmap` (DCC 1 rejects a typecast around an object-method result with Error 122; implementation `WinTypes` shadows the unqualified name). All three link exact modulo fixups; census not linked 139 to 138. Gate: `./build.sh`, `gen_tree.py --check`, metadata check.
+
+## 2026-11-13: lane D, MAP circle walker callees
+
+`Proc22_404C` called six empty stubs named after chain words. Relocation records name GFX `6:0x0F8D` (square) at `22:0x4056/40B7/40C7`, `6:0x0F53` (minimum, with LongInt `$27` pushed as `0, 27h`) at `22:0x406B`, and System `0x1D8C` (`Random`) at `22:0x40E1/40F1`. The body calls those; its formals and loop variables are Integer because the native code sign-extends with `cdq` and bounds the loops with `jle`/`jg`. `6:0x0F8D` now links (exact prefix modulo fixups); `Proc22_404C` remains a shape gap only in local slot order and the `1..49` range test. Census not linked 138 to 137.

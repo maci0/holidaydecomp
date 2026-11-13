@@ -213,12 +213,6 @@ function Far3A4A(A0: Word): Word;
 function Far3A56(A0: Word): Word;
 function Far3A62(A0: Word): Word;
 function Far3C82(A0: Word): Word;
-function Far406E(A0: LongInt): LongInt;
-function Far40BA(A0, A1: Word; A2: LongInt): Word;
-function Far40CA(A0: LongInt): LongInt;
-function Far4542(A0: LongInt): LongInt;
-function Far40F4(A0: Word): Word;
-function Far416B(A0: Word): Word;
 function Far41E4(Arg: Word): Word;
 function Far41EF(Arg: Word): Word;
 function Far4219(Arg: Word): Word;
@@ -2380,55 +2374,25 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016404c }
-procedure Proc22_404C(A0, A1, A2, A3, A4: Word);
+procedure Proc22_404C(A0, A1, A2, A3, A4: Integer);
 var
   Ext: LongInt;
-  v1: Word;
-  v2: Word;
+  v1: Integer;
+  v2: Integer;
   T: Integer;
 begin
-  Ext := Far406E(A2);
-  A4 := Far40BA(0, $27, A4);
+  Ext := Proc6_0F8D(A2);
+  A4 := Proc6_0F53($27, A4);
   for v1 := A0 - A2 to A0 + A2 do
     for v2 := A1 - A2 to A1 + A2 do
-      if (Far40CA(v2 - A1) + Far4542(v1 - A0) <= Ext) and (Far40F4(A3) = 0) then
+      if (Proc6_0F8D(v2 - A1) + Proc6_0F8D(v1 - A0) <= Ext) and (Random(A3) = 0) then
       begin
-        T := Far416B(A4 - 4) + 4;
+        T := Random(A4 - 4) + 4;
         if (T >= 1) and (T <= 49) then
           Proc22_3904(v1, v2, T);
       end;
 end;
 {$F+}
-
-function Far406E(A0: LongInt): LongInt;
-begin
-  Far406E := 0;
-end;
-
-function Far40BA(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far40BA := 0;
-end;
-
-function Far40CA(A0: LongInt): LongInt;
-begin
-  Far40CA := 0;
-end;
-
-function Far4542(A0: LongInt): LongInt;
-begin
-  Far4542 := 0;
-end;
-
-function Far40F4(A0: Word): Word;
-begin
-  Far40F4 := 0;
-end;
-
-function Far416B(A0: Word): Word;
-begin
-  Far416B := 0;
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016412c }

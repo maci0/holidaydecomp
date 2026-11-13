@@ -30988,74 +30988,26 @@ end;""",
             'hand-written: 398 instructions, 1008 bytes, enter $42 with no parameters, near (leave; ret), recovered from .scratch/probe-3c5c.pas where byte_match reports shape F1 1.00 over the whole body (397 of 398 instructions agree, candidate 398 instructions and 1008 bytes; the single disagreement is ret against the harness far call, MAP compiles this row near under this note); frame solved from the body: A: array[0..12] of packed record lo, hi: Integer at bp-$34..bp-1 for 52 bytes, then R: Integer, S, P, Q, I: Word, K: Integer and the for-loop bound copy at bp-$42, 66 bytes = $42; the four-instruction record copy A[12] := A[0] at rel 0x84 is what makes A a packed record rather than a 2-D array of Word; lo, hi and R must be Integer, Word makes the divide unsigned and widens A[I].lo into a push (F1 0.91) and mixed Integer * Word forces _LMUL (F1 0.92), while Integer * Integer emits F7 /4 mul then cdq and idiv; phases B and C store the P and Q locals and phase D passes both lerp expressions straight to Proc22_3904 with no store, arguments pushed left to right; G3CF4 is the 0x3cf4 table and row 12 folds to the four cells at 0x3d54..0x3d5a, G71F2[5..10] are the grid pointers indexed by G008E and G0090, Proc22_3904 takes three Word parameters, near',
         ),
         (
-            'procedure Proc22_404C(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc22_404C(A0, A1, A2, A3, A4: Word);
+            'procedure Proc22_404C(A0, A1, A2, A3, A4: Integer);',
+            """procedure Proc22_404C(A0, A1, A2, A3, A4: Integer);
 var
   Ext: LongInt;
-  v1: Word;
-  v2: Word;
+  v1: Integer;
+  v2: Integer;
   T: Integer;
 begin
-  Ext := Far406E(A2);
-  A4 := Far40BA(0, $27, A4);
+  Ext := Proc6_0F8D(A2);
+  A4 := Proc6_0F53($27, A4);
   for v1 := A0 - A2 to A0 + A2 do
     for v2 := A1 - A2 to A1 + A2 do
-      if (Far40CA(v2 - A1) + Far4542(v1 - A0) <= Ext) and (Far40F4(A3) = 0) then
+      if (Proc6_0F8D(v2 - A1) + Proc6_0F8D(v1 - A0) <= Ext) and (Random(A3) = 0) then
       begin
-        T := Far416B(A4 - 4) + 4;
+        T := Random(A4 - 4) + 4;
         if (T >= 1) and (T <= 49) then
           Proc22_3904(v1, v2, T);
       end;
 end;""",
-            'hand-written: the circle walker (88 instructions, near ret 0xa = five Word params, round 700): Ext := Far406E(A2) (off 0xf8d, long arg/result), A4 := Far40BA(0, $27, A4) (off 0xf53), double for v1 := A0-A2 to A0+A2 / v2 := A1-A2 to A1+A2 (compiler bound temps at bp-c/bp-e), long compare Far40CA(v2 - A1) + Far4542(v1 - A0) <= Ext (both off 0xf8d, both operands CDQ-widened, result added DX:AX) and Far40F4(A3) = 0 gate, then T := Far416B(A4 - 4) + 4 range-checked 1..49 before Proc22_3904(v1, v2, T) - that call pushes outer var, inner var, T in L2R order; near',
-        ),
-        (
-            'function Far406E(A0: LongInt): LongInt;',
-            """function Far406E(A0: LongInt): LongInt;
-begin
-  Far406E := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf8d in segment word 0x406e (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far40BA(A0, A1: Word; A2: LongInt): Word;',
-            """function Far40BA(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far40BA := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf53 in segment word 0x40ba (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far40CA(A0: LongInt): LongInt;',
-            """function Far40CA(A0: LongInt): LongInt;
-begin
-  Far40CA := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf8d in segment word 0x40ca (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far4542(A0: LongInt): LongInt;',
-            """function Far4542(A0: LongInt): LongInt;
-begin
-  Far4542 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf8d in segment word 0x4542 (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far40F4(A0: Word): Word;',
-            """function Far40F4(A0: Word): Word;
-begin
-  Far40F4 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1d8c in segment word 0x40f4 (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far416B(A0: Word): Word;',
-            """function Far416B(A0: Word): Word;
-begin
-  Far416B := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1d8c in segment word 0x416b (round 700, word1 is the offset)',
+            'hand-written: circle walker, near, enter 0Eh, ret 0Ah (five Integer formals: native cdq and signed jle/jg loop bounds). Relocation records at 22:0x4056/40B7/40C7 name GFX 6:0x0F8D (square), 22:0x406B names 6:0x0F53 (minimum, LongInt $27 pushed as 0/27h) and 22:0x40E1/40F1 name System 0x1D8C (Random).',
         ),
         (
             'procedure Proc22_412C;',
