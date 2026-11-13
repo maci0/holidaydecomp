@@ -4720,13 +4720,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00072c04"]
 size = 1203
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_2C04"
+name = "TKompassform.Proc7_2C04"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_2C04"
+symbol = "TKompassform.Proc7_2C04"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T00:49:29+00:00"
 
 ["MAIN.0x000730b7"]
 size = 152

@@ -224,7 +224,6 @@ procedure Proc7_2A41(A0, A1: Word);
 procedure Proc7_2A9F(A0, A1: Word);
 procedure Proc7_2AFD(A0, A1: Word);
 procedure Proc7_2B5B(A0: Pointer);
-procedure Proc7_2C04(A0, A1: Word);
 procedure Proc7_30B7(P: PBlk7);
 procedure Proc7_314F(var A0);
 procedure Proc7_3243(var A0);
@@ -252,10 +251,11 @@ type
   TKompassform = class(TForm)
     Bild: TImage;
   private
-    Pad180: array[0..$23] of Byte;
+    Bitmaps: array[0..8] of Graphics.TBitmap;
     ModeButtons: array[0..3] of TModeButton7;
     MouseWidget: array[0..$115] of Byte;
     Drag: TCompassDrag7;
+    procedure Proc7_2C04;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -1053,8 +1053,235 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00072c04 }
-procedure Proc7_2C04;
+procedure TKompassform.Proc7_2C04;
+type
+  TModeVmt7 = packed record
+    Size, NegSize: Word;
+    Reserved: LongInt;
+    Action, Draw, Command, Paint, Destroy, Press: Pointer;
+  end;
+  TMouseVmt7 = packed record
+    Size, NegSize: Word;
+    Reserved: LongInt;
+    Action, Draw, Command, Paint, Destroy, Press, Release: Pointer;
+  end;
+  TDirectory7 = string[247];
+  PDirectory7 = ^TDirectory7;
+const
+  SouthVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
+    Action: @Proc7_29E3; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1572; Destroy: @SEG24.Proc24_011D; Press: @DATEN.Proc2_15D2);
+  EastVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
+    Action: @Proc7_2A41; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1572; Destroy: @SEG24.Proc24_011D; Press: @DATEN.Proc2_15D2);
+  NorthVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
+    Action: @Proc7_2A9F; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1572; Destroy: @SEG24.Proc24_011D; Press: @DATEN.Proc2_15D2);
+  WestVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
+    Action: @Proc7_2AFD; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1572; Destroy: @SEG24.Proc24_011D; Press: @DATEN.Proc2_15D2);
+  MouseVmt: TMouseVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
+    Action: @Proc7_2B5B; Draw: @SEG24.Proc24_00BA; Command: @SEG24.Proc24_00E4;
+    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.Proc24_011D;
+    Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+  EmptyCaption: Byte = 0; { Empty short-string length byte. }
 begin
+  Bitmaps[0] := Graphics.TBitmap.Create;
+  Bitmaps[1] := Graphics.TBitmap.Create;
+  Bitmaps[2] := Graphics.TBitmap.Create;
+  Bitmaps[3] := Graphics.TBitmap.Create;
+  Bitmaps[4] := Graphics.TBitmap.Create;
+  Bitmaps[5] := Graphics.TBitmap.Create;
+  Bitmaps[6] := Graphics.TBitmap.Create;
+  Bitmaps[7] := Graphics.TBitmap.Create;
+  Bitmaps[8] := Graphics.TBitmap.Create;
+  Bitmaps[0].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'komp.bmp');
+  Bitmaps[1].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompsu.bmp');
+  Bitmaps[2].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompsupr.bmp');
+  Bitmaps[3].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompos.bmp');
+  Bitmaps[4].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompospr.bmp');
+  Bitmaps[5].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompno.bmp');
+  Bitmaps[6].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompnopr.bmp');
+  Bitmaps[7].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwe.bmp');
+  Bitmaps[8].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwepr.bmp');
+  asm
+    mov di, offset MAP.ShutdownObjects
+    push ds
+    push di
+    mov di, offset MAP.ShutdownObjects+4
+    push ds
+    push di
+    mov di, offset EmptyCaption
+    push ds
+    push di
+    push 9
+    push 0
+    push 0
+    push 16
+    push 16
+    mov ax, offset MouseVmt
+    push ax
+    les di, Self
+    add di, $604
+    push es
+    push di
+    call SEG24.Proc24_083B
+  end;
+  asm
+    les di, Self
+    add di, $184
+    push es
+    push di
+    les di, Self
+    add di, $188
+    push es
+    push di
+    mov di, offset EmptyCaption
+    push ds
+    push di
+    push 0
+    push 9
+    push 20
+    push 53
+    push 20
+    push 20
+    mov ax, offset SouthVmt
+    push ax
+    les di, Self
+    add di, $1A4
+    push es
+    push di
+    call SEG24.Proc24_0559
+  end;
+  asm
+    les di, Self
+    add di, $18C
+    push es
+    push di
+    les di, Self
+    add di, $190
+    push es
+    push di
+    mov di, offset EmptyCaption
+    push ds
+    push di
+    push 0
+    push 9
+    push 37
+    push 36
+    push 20
+    push 20
+    mov ax, offset EastVmt
+    push ax
+    les di, Self
+    add di, $2BC
+    push es
+    push di
+    call SEG24.Proc24_0559
+  end;
+  asm
+    les di, Self
+    add di, $194
+    push es
+    push di
+    les di, Self
+    add di, $198
+    push es
+    push di
+    mov di, offset EmptyCaption
+    push ds
+    push di
+    push 0
+    push 9
+    push 20
+    push 19
+    push 20
+    push 20
+    mov ax, offset NorthVmt
+    push ax
+    les di, Self
+    add di, $3D4
+    push es
+    push di
+    call SEG24.Proc24_0559
+  end;
+  asm
+    les di, Self
+    add di, $19C
+    push es
+    push di
+    les di, Self
+    add di, $1A0
+    push es
+    push di
+    mov di, offset EmptyCaption
+    push ds
+    push di
+    push 0
+    push 9
+    push 3
+    push 36
+    push 20
+    push 20
+    mov ax, offset WestVmt
+    push ax
+    les di, Self
+    add di, $4EC
+    push es
+    push di
+    call SEG24.Proc24_0559
+  end;
+  Bild.Canvas.Draw(0, 0, Bitmaps[0]);
+  asm
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $1A4
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  asm
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $2BC
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  asm
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $3D4
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  asm
+    les di, Self
+    push word ptr es:[di+$17E]
+    push word ptr es:[di+$17C]
+    add di, $4EC
+    push es
+    push di
+    mov di, word ptr es:[di+9]
+    call dword ptr [di+$C]
+  end;
+  Height := 76;
+  Width := 60;
+  Bild.Height := Height;
+  Bild.Width := Width;
+  Bild.Top := 0;
+  Bild.Left := 0;
+  Top := 0;
+  Left := Integer(MAP.W54FC) - Width;
+  Height := 0;
+  Show;
 end;
 
 { ADDRESS: MAIN 0x000730b7 }

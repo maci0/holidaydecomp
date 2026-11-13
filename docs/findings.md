@@ -2489,3 +2489,30 @@ encoded segment's offset. The probe supplies logical20 only to check this
 routine's code; production keeps the named data owner until G04's loader/data
 repair. This data mismatch can affect runtime minimum sampling. No complete
 behavioral image, linked/stored EXACT or executed runtime behavior is claimed.
+
+## 2026-11-13: compass bitmap and widget setup 7:2C04
+
+Native7:0x2C04 (1203 bytes, same reference/profile) creates nine bitmaps,
+loads the exact komp/kompsu/kompsupr/kompos/kompospr/kompno/kompnopr/kompwe/
+kompwepr BMP names, constructs four mode widgets and the mouse widget,
+draws the background/modes, sizes and positions the image/form, then shows
+with height zero. Naming the nine existing pointer fields replaces exactly
+36 opaque bytes; the private method preserves the native hidden receiver.
+Form instance size, published fields and existing callback offsets remain
+checked. Native24:0559's complete125-byte body confirms its two far bitmap
+references, copied caption, six Word values, near VMT, receiver and pop30.
+
+Four32-byte VMT constants have size280 and six far methods; the mouse's
+36-byte descriptor has size278 and seven methods. All headers and31 method
+identities are checked against expanded logical DGROUP18FA..197A, native
+constructor size/use evidence and same-invocation map plus NE relocations.
+These are normal compiler-relocated addresses, not copied native pointers.
+
+The isolated control measures464/464 instructions, F1 0.989224 and1203 bytes,
+no raw occurrence. `.scratch/check2c04.py` verifies all non-address bytes
+except five equivalent empty-caption CS-to-DS pushes, nine complete filename
+literals, fourteen consistent roots, 44 direct bindings and all13 unmasked
+indirect calls. String-copy/concat and VCL setter/show controls pass, as do
+constructor/canvas pop contracts. Whole build succeeds and differs; all58
+focused checks pass. Shared widget providers remain incomplete; no linked
+or stored EXACT and no executed UI behavior is claimed.
