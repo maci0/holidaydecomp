@@ -1968,3 +1968,7 @@ Relocation records at the native call sites name the targets of six empty local 
 ## 2026-11-13: lane D, MAP spawn-phase walker callees
 
 `Proc22_069F` called thirteen empty stubs named after chain words. Its relocation records (`22:0x06A6..0x0AC2`) name System `0x0182`/`0x019C` (GetMem/FreeMem, confirmed by rebuilt DATEN call sites to the same offsets), GFX `6:0x1F93`, `6:0x0F19`, `6:0x0F53`, SEG15 `15:0x0191` and `15:0x09F6`. The body now calls them. `SEG15.Proc15_09F6` and the five SCHLUSS/GFX procedures only it reaches now link; census not linked 137 to 131.
+
+## 2026-11-13: lane D, GELD line plotter callees
+
+`Proc14_151B` called six empty stubs named after chain words. Relocation records at `14:0x15BA/15FA/165A/169A` name `14:0x14B4` and at `14:0x15EC/168F` System `0x0EA0` (`Round`, matched against the rebuilt SEG15 call site to the same offset). The native argument order is `(K, D, C, P)`, `(K, Round(T), i, P)` and `(K, i, Round(T), P)`; the var record is passed as `PRec14B4(@P)^` (native `les di,[bp+6]; push es; push di`). `14:0x151B` and `14:0x14B4` now match as exact prefixes modulo fixups; census not linked 131 to 130.

@@ -18444,52 +18444,10 @@ end;""",
             'hand-written: far stub for the original lcall 0, 0x20a8 in Proc14_14B4 (site word 0, so named for the target offset 0x20a8; ten Words on the stack)',
         ),
         (
-            'procedure Far15FD(A0: Byte; A1, A2: Word; A3: Pointer);',
-            """procedure Far15FD(A0: Byte; A1, A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x14b4 in segment word 0x15fd (round 771, word1 is the offset); five stack words, Byte, two Words and a far pointer',
-        ),
-        (
-            'procedure Far169D(A0: Byte; A1, A2: Word; A3: Pointer);',
-            """procedure Far169D(A0: Byte; A1, A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x14b4 in segment word 0x169d (round 771, word1 is the offset); the second branch pushes the same five words',
-        ),
-        (
-            'procedure Far165D(A0, A1: Word; A2: Pointer);',
-            """procedure Far165D(A0, A1: Word; A2: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x14b4 in segment word 0x165d (round 771, word1 is the offset); four stack words, the EA0 result, the loop variable and the pointer',
-        ),
-        (
-            'procedure Far1975(A0: Word; A1: Pointer);',
-            """procedure Far1975(A0: Word; A1: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x14b4 in segment word 0x1975 (round 771, word1 is the offset); three stack words, the EA0 result and the pointer',
-        ),
-        (
-            'function Far1639(A0: Byte; A1: Double): Word;',
-            """function Far1639(A0: Byte; A1: Double): Word;
-begin
-  Far1639 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xea0 in segment word 0x1639 (round 771, word1 is the offset); the original passes the Byte on the stack and the Double in ST0 with fld, which a user-level Double formal does not reproduce',
-        ),
-        (
-            'function Far16FE(A0: Byte; A1: Word; A2: Double): Word;',
-            """function Far16FE(A0: Byte; A1: Word; A2: Double): Word;
-begin
-  Far16FE := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xea0 in segment word 0x16fe (round 771, word1 is the offset); the second branch adds the loop variable between the Byte and the Double',
-        ),
-        (
             'procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);',
             """procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);
+type
+  PRec14B4 = ^TRec14B4;
 var
   i: Integer;
   tmp: Integer;
@@ -18511,11 +18469,11 @@ begin
     U := B - D;
     Step := U / (A - C);
     T := D;
-    Far15FD(K, D, C, @P);
+    Proc14_14B4(K, D, C, PRec14B4(@P)^);
     for i := C + 1 to A do
     begin
       T := T + Step;
-      Far165D(Far1639(K, T), i, @P);
+      Proc14_14B4(K, Round(T), i, PRec14B4(@P)^);
     end;
   end
   else
@@ -18523,11 +18481,11 @@ begin
     U := A - C;
     Step := U / (B - D);
     T := C;
-    Far169D(K, D, C, @P);
+    Proc14_14B4(K, D, C, PRec14B4(@P)^);
     for i := D + 1 to B do
     begin
       T := T + Step;
-      Far1975(Far16FE(K, i, T), @P);
+      Proc14_14B4(K, i, Round(T), PRec14B4(@P)^);
     end;
   end;
 end;""",

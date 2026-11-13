@@ -232,12 +232,6 @@ function Far14E2(var A0: TThing14B4): Word;
 function Far14ED(var A0: TThing14B4): Pointer;
 function Far1F96(var A0: TThing14B4): Word;
 procedure Far20A8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Far15FD(A0: Byte; A1, A2: Word; A3: Pointer);
-procedure Far169D(A0: Byte; A1, A2: Word; A3: Pointer);
-procedure Far165D(A0, A1: Word; A2: Pointer);
-procedure Far1975(A0: Word; A1: Pointer);
-function Far1639(A0: Byte; A1: Double): Word;
-function Far16FE(A0: Byte; A1: Word; A2: Double): Word;
 procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);
 procedure Proc14_16B7(var A0: TRec300);
 procedure Proc14_1BA5(var A0: TRec300);
@@ -749,34 +743,10 @@ procedure Far20A8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 begin
 end;
 
-procedure Far15FD(A0: Byte; A1, A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far169D(A0: Byte; A1, A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far165D(A0, A1: Word; A2: Pointer);
-begin
-end;
-
-procedure Far1975(A0: Word; A1: Pointer);
-begin
-end;
-
-function Far1639(A0: Byte; A1: Double): Word;
-begin
-  Far1639 := 0;
-end;
-
-function Far16FE(A0: Byte; A1: Word; A2: Double): Word;
-begin
-  Far16FE := 0;
-end;
-
 { ADDRESS: MAIN 0x000e151b }
 procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);
+type
+  PRec14B4 = ^TRec14B4;
 var
   i: Integer;
   tmp: Integer;
@@ -798,11 +768,11 @@ begin
     U := B - D;
     Step := U / (A - C);
     T := D;
-    Far15FD(K, D, C, @P);
+    Proc14_14B4(K, D, C, PRec14B4(@P)^);
     for i := C + 1 to A do
     begin
       T := T + Step;
-      Far165D(Far1639(K, T), i, @P);
+      Proc14_14B4(K, Round(T), i, PRec14B4(@P)^);
     end;
   end
   else
@@ -810,11 +780,11 @@ begin
     U := A - C;
     Step := U / (B - D);
     T := C;
-    Far169D(K, D, C, @P);
+    Proc14_14B4(K, D, C, PRec14B4(@P)^);
     for i := D + 1 to B do
     begin
       T := T + Step;
-      Far1975(Far16FE(K, i, T), @P);
+      Proc14_14B4(K, i, Round(T), PRec14B4(@P)^);
     end;
   end;
 end;
