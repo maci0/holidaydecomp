@@ -654,3 +654,5 @@ are still absent, with none added. P7376/P737A remain unchanged. No live
 gameplay or raw whole-image identity claim is made.
 
 2026-11-13: DATWIN4:3A78 (395F mouse release) loads LES DI,[6EEE], PUSH ES, PUSH DI before3A7E->13:0F52: offset Word6EEE, segment Word6EF0. Compiling the actual MAP declarations proves Pad1751=G6EE8+2 and G6F04-Pad1751=26, so index5 selected6EEF; corrected to4. Linked body remains348B vs334,123 vs118 instructions (same existing adapter gap); exactly two LES operands decrease by1, and their new address is22B before the actual main timer's G6F04 root. Locked build and59 focused checks pass (`pointer-395f-verified.json`).
+
+2026-11-13: DATWIN4:3D9F (3D30 keyboard) has the same LES DI,[6EEE], PUSH ES, PUSH DI before3DA5->13:0F52; corrected its Pad1751 index5 to4 too. Linked149B vs135,52 vs47 instructions: only the two LES operands decrease by1; offset/segment now select6EEE/6EF0, with unchanged existing14B adapter gap. Locked build and59 focused checks pass (`pointer-3d30-verified.json`); both sites use the same cell as ABRECHNE, not separate6EEF storage.

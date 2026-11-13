@@ -496,3 +496,12 @@ fixture passes. Ruff, metadata/forms/docs freshness and59 focused checks
 pass. All224 baseline imports unchanged, no extras vs reference. Status
 files left frozen and uncommitted. Whole-image bytes differ and live
 play remains unchecked; timer's74B codegen gap stays explicit.
+
+## 2026-11-13 - ending window pointer operands
+
+Verified native4:3A78 and4:3D9F both load the far pointer at6EEE,
+then push its segment from6EF0 before its offset from6EEE. An actual-MAP
+compiler probe proves Pad1751 starts at6EEA, so corrected both index5
+reads to4 in separate commits. Linked348/149B bodies retain their existing
+14B adapter gaps; only two LES addresses per body change by minus1.
+Each locked build and59 focused checks pass. Live ending actions unchecked.
