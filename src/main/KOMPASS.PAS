@@ -64,6 +64,38 @@ type
   PLayouts7 = ^TLayouts7;
   PPointer7 = ^Pointer;
   PInteger7 = ^Integer;
+  TInfoRow7 = packed record
+    Step, Left0, Right0, Left1, Right1, Left2, Right2, Spare, MaxHeight: Integer;
+  end;
+  TInfoRows7 = array[0..16] of TInfoRow7;
+  PInfoRows7 = ^TInfoRows7;
+  TInfoColors7 = array[0..16, 0..2] of Word;
+  PInfoColors7 = ^TInfoColors7;
+  TInfoPairs7 = array[0..16, 0..1] of string[255];
+  PInfoPairs7 = ^TInfoPairs7;
+  TInfoLabels7 = array[0..9] of string[255];
+  PInfoLabels7 = ^TInfoLabels7;
+  TInfoBuilding7 = packed record
+    Kind, Age: Byte;
+    Pad2: array[0..15] of Byte;
+    L12, L16: LongInt;
+  end;
+  PInfoBuilding7 = ^TInfoBuilding7;
+  TInfoSpecial7 = packed record
+    Pad0: array[0..4] of Byte;
+    W5: Integer;
+    Kind: Byte;
+  end;
+  PInfoSpecial7 = ^TInfoSpecial7;
+  TInfoRegion7 = packed record
+    Pad0: array[0..3] of Byte;
+    B4: Byte;
+    Pad5: array[0..$E8] of Byte;
+    LEE: LongInt;
+    PadF2: array[0..$25F] of Byte;
+    W352: Word;
+  end;
+  PInfoRegion7 = ^TInfoRegion7;
   TObj7 = object
     Pad1D: array[1..30] of Byte;
     W1E: Word;
@@ -71,11 +103,21 @@ type
     Pad22: array[1..346] of Byte;
     Image: TImage;
     B180: Byte;
-    Pad181: array[0..7] of Byte;
+    Buffer181: Pointer;
+    TextRows: PInfoRows7;
     WidthRef, HeightRef: PInteger7;
-    Pad191: array[0..11] of Byte;
+    TextPairs: PInfoPairs7;
+    TextColors: PInfoColors7;
+    Labels: PInfoLabels7;
     StoredHeight, StoredWidth: Integer;
-    Pad1A1: array[0..28] of Byte;
+    Kind, Terrain, TerrainGroup, B1A4, B1A5, Rate: Byte;
+    Money: LongInt;
+    Pad1AB: array[0..3] of Byte;
+    Capacity: Integer;
+    B1B1: Byte;
+    Special: PInfoSpecial7;
+    Building: PInfoBuilding7;
+    Region: PInfoRegion7;
     Bitmaps: array[0..8] of Graphics.TBitmap;
     L1E2: LongInt;
     B1E6: Byte;
@@ -307,8 +349,99 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0007014b }
-procedure Proc7_014B;
+procedure Proc7_014B(A0: ShortInt; var A1: TObj7);
+type
+  TRule7 = packed record
+    Pad0: array[0..5] of Byte;
+    Capacity: Integer;
+    Pad8: Word;
+    Group: Integer;
+    Tail: array[0..7] of Byte;
+  end;
+  TRules7 = array[0..255] of TRule7;
+  PRules7 = ^TRules7;
+  TNames7 = array[0..126] of string[255];
+  PNames7 = ^TNames7;
+  TOwnerNames7 = array[0..8] of string[255];
+  POwnerNames7 = ^TOwnerNames7;
+  TCost7 = packed record
+    Pad0: LongInt;
+    Price: LongInt;
+    Pad8: array[0..7] of Byte;
+  end;
+  TCosts7 = array[0..255] of TCost7;
+  PCosts7 = ^TCosts7;
+  TText26Names7 = array[0..10] of string[25];
+  PText26Names7 = ^TText26Names7;
+  TInfoPoint7 = packed record Lo, Hi: Integer; end;
+  PInfoPoint7 = ^TInfoPoint7;
+  TMoneyText7 = function(Value: LongInt): string;
+  TCategory7 = function(Kind: Byte): ShortInt;
+const
+  MoneyAddress: Pointer = @GFX.Proc6_11A0;
+  RatioAddress: Pointer = @GFX.Proc6_13DA;
+  CategoryAddress: Pointer = @DATEN.Proc2_2493;
+var
+  Text: string;
+  MoneyText: TMoneyText7 absolute MoneyAddress;
+  RatioText: TMoneyText7 absolute RatioAddress;
+  Category: TCategory7 absolute CategoryAddress;
 begin
+  Text := '';
+  case A0 of
+    0:
+      case PRules7(G7372)^[A1.Kind].Group of
+        0, 1, 2: Text := PNames7(G736A)^[A1.Kind] + '   ' + IntToStr(A1.Building^.Age) + '_*';
+      else Text := PNames7(G736A)^[A1.Kind];
+      end;
+    1:
+      if A1.Kind = 31 then
+        Text := PNames7(G736A)^[A1.Special^.Kind]
+      else
+        case A1.TerrainGroup of
+          2: if A1.Terrain = 0 then Text := A1.Labels^[0] else Text := A1.Labels^[1];
+          1: Text := A1.Labels^[2];
+          0: Text := A1.Labels^[3];
+          4: Text := A1.Labels^[4];
+          10..24: Text := A1.Labels^[5];
+          25..39: Text := A1.Labels^[6];
+          40..54: Text := A1.Labels^[7];
+          55..58, 95..100: Text := A1.Labels^[8];
+          59..94: Text := A1.Labels^[9];
+        end;
+    2: ;
+    3: Text := POwnerNames7(@DataVal.Buf0902)^ [G5514^[PInfoPoint7(@A1.L1E2)^.Lo, PInfoPoint7(@A1.L1E2)^.Hi]];
+    4: Text := MoneyText(A1.Money);
+    5: Text := MoneyText(PCosts7(G736E)^[A1.Kind].Price);
+    6: Text := IntToStr(A1.Capacity) + '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);
+    7: Text := IntToStr(LongInt(A1.Capacity) * PRules7(G7372)^[A1.Kind].Capacity div 100) +
+         '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);
+    8: Text := MoneyText(A1.Building^.L12 div 4);
+    9:
+      with A1.Building^ do
+      begin
+        Text := RatioText((L16 * 100 div 30) div PRules7(G7372)^[Kind].Capacity);
+        A1.TextPairs^[9, 0] := PText26Names7(PPointer7(@MAP.Pad65E8[16])^)^[Category(Kind)];
+      end;
+    10: Text := IntToStr(A1.Rate * 100 div 127);
+    11: Text := PNames7(PPointer7(@MAP.Pad734E[0])^)^[19] + ' ' +
+          IntToStr(A1.Special^.W5) + ' ' + PNames7(PPointer7(@MAP.Pad734E[0])^)^[20];
+    12: Text := IntToStr(A1.Terrain * 3);
+    14: Text := IntToStr(A1.Region^.B4);
+    15: Text := IntToStr(A1.Region^.LEE);
+    16: Text := IntToStr(A1.Region^.W352);
+  end;
+  if A1.TextRows^[A0].Right0 <> 0 then
+    GFX.Proc6_23D3(Pointer(A1.Image), 9, A1.TextRows^[A0].Left0, A1.StoredHeight,
+      A1.TextRows^[A0].Right0 - A1.TextRows^[A0].Left0, 0, A1.TextColors^[A0, 0], A1.TextPairs^[A0, 0]);
+  if A1.TextRows^[A0].Right1 <> 0 then
+    GFX.Proc6_23D3(Pointer(A1.Image), 9, A1.TextRows^[A0].Left1, A1.StoredHeight,
+      A1.TextRows^[A0].Right1 - A1.TextRows^[A0].Left1, 0, A1.TextColors^[A0, 2], Text);
+  if A1.TextRows^[A0].Right2 <> 0 then
+    GFX.Proc6_23D3(Pointer(A1.Image), 9, A1.TextRows^[A0].Left2, A1.StoredHeight,
+      A1.TextRows^[A0].Right2 - A1.TextRows^[A0].Left2, 0, A1.TextColors^[A0, 1], A1.TextPairs^[A0, 1]);
+  A1.StoredHeight := A1.StoredHeight + A1.TextRows^[A0].Step;
+  A1.StoredWidth := GFX.Proc6_0F19(A1.StoredWidth, A1.TextRows^[A0].MaxHeight);
 end;
 
 { ADDRESS: MAIN 0x0007098d }

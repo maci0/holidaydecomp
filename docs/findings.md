@@ -2516,3 +2516,34 @@ indirect calls. String-copy/concat and VCL setter/show controls pass, as do
 constructor/canvas pop contracts. Whole build succeeds and differs; all58
 focused checks pass. Shared widget providers remain incomplete; no linked
 or stored EXACT and no executed UI behavior is claimed.
+
+## 2026-11-13: infobox formatter and column layout 7:014B
+
+Native7:0x014B is the full2114-byte body ending098D, not just the case section
+ending0765. Seventeen case slots select building/terrain/owner names, money,
+capacity ratios, region values and other existing record fields. The final
+three optional columns use18-byte rows, six-byte color triples and512-byte
+string pairs, then advance the accumulated height and maximum width. These
+views exactly cover the306/102/8704 allocations already established by setup
+and cleanup. Naming the existing object pointers and observed node fields
+preserves the object layout and adds no storage. The category text slot at
+pair9,0 is updated through the same lookup as native; absent cases remain empty.
+
+Complete native string formatters6:11A0 (570) and13DA (62) return through a
+hidden string reference while popping only their LongInt input. Native
+category2:2493 (186) returns its low-byte result with pop2. Their shared public
+procedure declarations omit these results, so three compiler-relocated typed
+pointer constants provide four string calls and one category call locally.
+This preserves natural temporary lifetimes, including the branch's with-temp
+at BP-104 and string temporary at BP-204, without changing other units.
+
+The isolated control measures757/757 instructions, F1 0.993395 and2109 versus
+native2114 bytes, no raw occurrence. `.scratch/check014b.py` verifies all other
+non-address bytes, all branch destinations, seven roots, four complete string
+literals (including the native underscore/asterisk suffix), seventeen dispatch
+entries and66 provider bindings. The concrete code gap is five four-byte
+indirect calls replacing five-byte direct calls, with rebased branches; the
+three pointer literals add12 data bytes. Raw string/min controls, arithmetic
+controls and drawing/formatter pop contracts pass. Whole build succeeds and
+differs; full133 retains the same eight baseline failures and one skip.
+Shared providers/data remain incomplete; no linked/stored EXACT is claimed.
