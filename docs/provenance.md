@@ -307,3 +307,16 @@ checking all twelve CS entries and the real row renderer. Native 7f00
 allocation establishes 127 names. Recovered 367e music cycling (252/352)
 on the shared song/state/path views. Builds and native regressions pass;
 independent shapes agree fully, without raw linked or runtime claims.
+
+## 2026-11-13: map press, randomized search and dynamic details
+
+Recovered bound overview MapBildMouseDown (380/444 non-binding bytes)
+with exact shift sets, anchors and USER17 cursor call. Recovered OBJEKT
+04f9 (518/588) with all six near operands unmasked and its adjacent
+98-byte helper pair raw-equal in the isolated build. Removed unused
+G3C74 storage in favor of logical DataVal permutations. Recovered BAUFEN
+16c8 as a 597-byte behavioral candidate versus native591: the known
+foreign string ABI uses G03-style local procedure-variable adaptation.
+Its explicit normalized comparison agrees outside bindings; this is not
+raw equality. Builds and dedicated regressions pass. Full check after
+the map/search work retained the eight baseline failures and one skip.

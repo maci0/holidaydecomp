@@ -2869,3 +2869,59 @@ regression and independent shape measurement pass. Receipts:
 `.scratch/04f9-recovery-byte-match.log`. This supersedes the last small
 object-stub logical-owner blocker. No raw linked identity or runtime
 search verdict is claimed.
+
+## Dynamic build labels with an explicit formatter ABI view, 2026-11-13
+
+**Behavioral candidate with measured ABI difference:** native
+`3:0x16c8` is 591 bytes; candidate is 597 bytes. It preserves the mode
+switch, variant availability and byte choice, global selected ID, seven
+label rows, three economic LongInts through the native currency formatter,
+two signed stats through real IntToStr, category lookup and existing
+bitmap/preview/overlay calls. The sole untyped refresh-wrapper caller now
+passes its same four-byte receiver through the typed view; the existing
+complete build-menu regression still passes.
+
+Native GFX 11a0 has the known LongInt-to-string ABI, but its separately
+owned source declaration remains a procedure. A direct procedural cast
+was rejected by Delphi 1 (Error 122). Following G03 renderer usage, this
+body assigns that actual routine address to a local typed function
+variable. Initialization is after the first label, so all switch targets
+stay at their native relative positions. The exact gap is twelve setup
+bytes, four extra frame bytes (104h versus 100h), and three indirect calls
+two bytes shorter each. Five string temporary displacements shift by four.
+No fake formatter, new data owner or shim callee was introduced.
+
+The regression explicitly validates/removes only those setup instructions,
+normalizes those three call encodings and the documented frame/temporary
+slots, then checks the complete 591-byte result: all 495 bytes outside
+96 binding bytes agree. Of those, 480 native bytes are unaffected by the
+ABI adaptation. This is not a raw byte-match verdict. All twelve CS table
+entries, every global/bank operand and six callee identities are checked.
+An independent direct-call wrapper proves the stored formatter pointer
+names the actual GFX entry through both its code offset and selector
+relocation. Native allocation sites establish 127 strings at 736a,
+127 sixteen-byte records at 736e, 127 twenty-byte stats at 7372 and eight
+category strings at 7362; the views add no backing storage.
+
+Full build, detail regression (1.366s), existing build-menu (1.619s) and
+nested preview (1.514s) pass. Receipts: `.scratch/16c8-recovery-build.log`,
+`.scratch/16c8-recovery-test.log`, `.scratch/16c8-recovery-prior-test.log`,
+`.scratch/16c8-recovery-preview-test.log`,
+`.scratch/16c8-recovery-byte-match.log`, `.scratch/format-cast-probe.log`,
+`.scratch/format-variable-probe.log`, `.scratch/detail-bank-allocations.txt`.
+This supersedes the 16c8 blocker: the known foreign ABI is now handled.
+A corrected foreign declaration would allow removing the local adaptation;
+raw linked identity and runtime label rendering remain unverified.
+
+Full check after map callbacks and object search: 148 tests in 40.535s,
+with the same eight baseline failure identities and one skip. Receipt:
+`.scratch/check-after-map-search.log`.
+
+The default byte_match CLI selected an unrelated 126-byte library window
+because its prologue pool retains the native frame low byte. Reused the
+same project find_candidate API on the already compiled fixture with the
+known 104h ABI frame: it selects the actual 597-byte body, 213 versus
+209 native instructions, shape F1 0.976303317535545 and one-byte raw
+prefix. Both results are retained in the receipt; the unrelated CLI
+window is not presented as this procedure measurement. The complete
+explicit-ABI regression is the stronger check described above.

@@ -62,7 +62,7 @@ procedure Proc3_1374(var Obj: TBuildHit3);
 procedure Proc3_1468(X0, Y0, X1, Y1: Integer; var Obj: TBuildHit3);
 procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);
 procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
-procedure Proc3_16C8(var A0);
+procedure Proc3_16C8(var Obj: TBuildHit3);
 procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);
 procedure Proc3_1A43(var Obj: TBuildHit3);
 procedure Proc3_1B5E(var Obj: TBuildHit3);
@@ -413,7 +413,52 @@ end;
 
 { ADDRESS: MAIN 0x000316c8 }
 procedure Proc3_16C8;
+type
+  TChoiceWords3 = array[9..20, 0..19, 0..3] of Integer;
+  PChoiceWords3 = ^TChoiceWords3;
+  TNames127_3 = array[0..126] of string[255];
+  PNames127_3 = ^TNames127_3;
+  TCategories3 = array[0..7] of string[255];
+  PCategories3 = ^TCategories3;
+  TValue16_3 = packed record Value0, Value4, Value8, ValueC: LongInt; end;
+  TValues16_3 = array[0..126] of TValue16_3;
+  PValues16_3 = ^TValues16_3;
+  TStats20_3 = packed record
+    Pad00: Word;
+    Value2: Integer;
+    Category: Word;
+    Value6: Integer;
+    Pad08: array[0..11] of Byte;
+  end;
+  TStats3 = array[0..126] of TStats20_3;
+  PStats3 = ^TStats3;
+  TFormatValue3 = function(Value: LongInt): string;
+var
+  FormatValue: TFormatValue3;
+  Selection: Word absolute MAP.Pad6058;
 begin
+  Obj.F1EA := 0;
+  case Obj.F1AC of
+    9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
+      begin
+        if PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], 1] <> -1 then Obj.F1EA := 1;
+        if Obj.F1EA <> 0 then
+          Selection := PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], Obj.F1DE[Obj.F1AC]]
+        else
+          Selection := PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], 0];
+      end;
+  end;
+  Proc3_1502(11, 1, 10, PNames127_3(MAP.G736A)^[Selection], Obj);
+  @FormatValue := @GFX.Proc6_11A0;
+  Proc3_1502(14, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value0), Obj);
+  Proc3_1502(17, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value2), Obj);
+  Proc3_1502(18, 0, 9, PCategories3(MAP.G7362)^[PStats3(MAP.G7372)^[Selection].Category], Obj);
+  Proc3_1502(20, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value4), Obj);
+  Proc3_1502(26, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value8), Obj);
+  Proc3_1502(23, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value6), Obj);
+  Proc3_10A9(Obj);
+  Proc3_0E4D(Obj);
+  if Obj.F1EA <> 0 then Proc3_1374(Obj);
 end;
 
 { ADDRESS: MAIN 0x00031917 }
@@ -657,7 +702,7 @@ end;
 { ADDRESS: MAIN 0x000329f7 }
 procedure Proc3_29F7(var A0);
 begin
-  Proc3_16C8(A0);
+  Proc3_16C8(PBuildHit3(@A0)^);
   TBaumenue(@A0).Baumenuebild.Refresh;
 end;
 

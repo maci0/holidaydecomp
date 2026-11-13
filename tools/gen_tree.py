@@ -2269,11 +2269,9 @@ end;""",
             'native 3:15e1: by-value short string copy in256-byte frame; signed mode, unsigned rectangle row; image/text draw9 at W0,W2+1,widthW4-W0,flags0/1; verified GFX23d3 twenty-byte ABI; complete207-byte extent',
         ),
         (
-            'procedure Proc3_16C8(var A0);',
-            """procedure Proc3_16C8;
-begin
-end;""",
-            'shape only: 209 instructions, 15 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure Proc3_16C8(var Obj: TBuildHit3);',
+            'procedure Proc3_16C8;\ntype\n  TChoiceWords3 = array[9..20, 0..19, 0..3] of Integer;\n  PChoiceWords3 = ^TChoiceWords3;\n  TNames127_3 = array[0..126] of string[255];\n  PNames127_3 = ^TNames127_3;\n  TCategories3 = array[0..7] of string[255];\n  PCategories3 = ^TCategories3;\n  TValue16_3 = packed record Value0, Value4, Value8, ValueC: LongInt; end;\n  TValues16_3 = array[0..126] of TValue16_3;\n  PValues16_3 = ^TValues16_3;\n  TStats20_3 = packed record\n    Pad00: Word;\n    Value2: Integer;\n    Category: Word;\n    Value6: Integer;\n    Pad08: array[0..11] of Byte;\n  end;\n  TStats3 = array[0..126] of TStats20_3;\n  PStats3 = ^TStats3;\n  TFormatValue3 = function(Value: LongInt): string;\nvar\n  FormatValue: TFormatValue3;\n  Selection: Word absolute MAP.Pad6058;\nbegin\n  Obj.F1EA := 0;\n  case Obj.F1AC of\n    9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:\n      begin\n        if PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], 1] <> -1 then Obj.F1EA := 1;\n        if Obj.F1EA <> 0 then\n          Selection := PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], Obj.F1DE[Obj.F1AC]]\n        else\n          Selection := PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], 0];\n      end;\n  end;\n  Proc3_1502(11, 1, 10, PNames127_3(MAP.G736A)^[Selection], Obj);\n  @FormatValue := @GFX.Proc6_11A0;\n  Proc3_1502(14, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value0), Obj);\n  Proc3_1502(17, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value2), Obj);\n  Proc3_1502(18, 0, 9, PCategories3(MAP.G7362)^[PStats3(MAP.G7372)^[Selection].Category], Obj);\n  Proc3_1502(20, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value4), Obj);\n  Proc3_1502(26, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value8), Obj);\n  Proc3_1502(23, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value6), Obj);\n  Proc3_10A9(Obj);\n  Proc3_0E4D(Obj);\n  if Obj.F1EA <> 0 then Proc3_1374(Obj);\nend;',
+            'candidate: native3:16C8 dynamic labels and variant selection; exact scalar/field/bank identities,127-entry names/values/stats and8 categories from allocations; typed formatter view follows G03 because foreign GFX export remains a procedure; explicit local-pointer ABI adaptation measured separately, no raw match claim',
         ),
         (
             'procedure Proc3_1917(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);',
@@ -2371,7 +2369,7 @@ end;""",
         ),
         (
             'procedure Proc3_29F7(var A0);',
-            'procedure Proc3_29F7(var A0);\nbegin\n  Proc3_16C8(A0);\n  TBaumenue(@A0).Baumenuebild.Refresh;\nend;',
+            'procedure Proc3_29F7(var A0);\nbegin\n  Proc3_16C8(PBuildHit3(@A0)^);\n  TBaumenue(@A0).Baumenuebild.Refresh;\nend;',
             'native 3:29f7: var receiver to 3:16c8, then image at17c Refresh; complete32-byte extent; 16c8 own bytes establish four-byte var ABI',
         ),
         (
