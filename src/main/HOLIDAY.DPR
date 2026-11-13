@@ -21,9 +21,9 @@ uses Forms, WinProcs, THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTI
 type
   PPointer0=^Pointer;
   TModuleState=packed record
-    Pad:array[0..$BE7]of Byte;Module:Word;
+    Module:Word;
   end;
-{ Native module word is $6C before G4AEE, inside MapShift22. }
+{ Native module word at DS:4A82, the first MapShift22 byte. }
 var ModuleState:TModuleState absolute MAP.MapShift22;
 
 begin

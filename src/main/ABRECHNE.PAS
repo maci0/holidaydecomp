@@ -347,7 +347,7 @@ end;
 function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
 type
   TInterpolation1 = packed record
-    Pad: array[0..$0BFB] of Byte;
+    Pad: array[0..$13] of Byte;
     Lower, Upper: array[0..10] of LongInt;
   end;
 var
@@ -381,7 +381,7 @@ end;
 function Proc1_0829(A0: Byte): LongInt;
 type
   TAccounting1 = packed record
-    Pad: array[0..$0BEF] of Byte;
+    Pad: array[0..$07] of Byte;
     Base: LongInt;
     Gap: array[0..3] of Byte;
     Rate: LongInt;
@@ -418,7 +418,7 @@ end;
 function Proc1_0907(A0: LongInt; A1: ShortInt): Byte;
 type
   TInterpolation1 = packed record
-    Pad: array[0..$0BFB] of Byte;
+    Pad: array[0..$13] of Byte;
     Lower, Upper: array[0..10] of LongInt;
   end;
 var
@@ -434,7 +434,7 @@ end;
 function Proc1_097F(A0: LongInt): Byte;
 type
   TAccounting1 = packed record
-    Pad: array[0..$0BEF] of Byte;
+    Pad: array[0..$07] of Byte;
     Base: LongInt;
     Gap: array[0..3] of Byte;
     Rate: LongInt;
@@ -1137,7 +1137,7 @@ type
   TRefA1=packed record Data:PNodeA1;Next:PRefA1;end;
   TRefB1=packed record Data:PNodeB1;Next:PRefB1;end;
   TGlobals1=packed record
-    Pad0:array[0..$C4F]of Byte;Rows:array[0..11,0..7]of LongInt;
+    Pad0:array[0..$67]of Byte;Rows:array[0..11,0..7]of LongInt;
     Pad4C6A:array[0..19]of Byte;CurrentState:PState1;
     RefA:PRefA1;RefB:PRefB1;CurrentA:PNodeA1;CurrentB:PNodeB1;
     Pad4C92:array[0..3]of Byte;Temp:LongInt;Pad4C9A:array[0..3]of Byte;
@@ -2092,7 +2092,7 @@ end;
 procedure Proc1_5307;
 type
   TStream1=packed record
-    Pad:array[0..$BE9]of Byte;
+    Pad:array[0..$01]of Byte;
     Tick:LongInt;
     Mark:Word;
   end;
@@ -2121,7 +2121,7 @@ end;
 procedure Proc1_539F(var A0: File);
 type
   TStream1 = packed record
-    Pad: array[0..$BE9]of Byte;
+    Pad: array[0..$01]of Byte;
     Tick: LongInt;
     Mark: Word;
     BaseLower,BaseUpper,Rate: LongInt;
@@ -2160,7 +2160,7 @@ end;
 procedure Proc1_54C0(var A0: File);
 type
   TStream1 = packed record
-    Pad: array[0..$BE9]of Byte;
+    Pad: array[0..$01]of Byte;
     Tick: LongInt;
     Mark: Word;
     BaseLower,BaseUpper,Rate: LongInt;
@@ -2205,7 +2205,7 @@ type
     Lower, Upper, PercentLower, PercentUpper: PValues1;
   end;
   TArithmetic1 = packed record
-    Pad: array[0..$BEF]of Byte;
+    Pad: array[0..$07]of Byte;
     BaseLower, BaseUpper, Rate: LongInt;
     Lower, Upper: array[0..10]of LongInt;
   end;
@@ -2252,7 +2252,7 @@ type
     Lower, Upper, PercentLower, PercentUpper: Pointer;
   end;
   TInit1 = packed record
-    Pad: array[0..$BE9]of Byte;
+    Pad: array[0..$01]of Byte;
     Total: LongInt;
     Flag: Word;
   end;

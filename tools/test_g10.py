@@ -412,7 +412,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'type TCur6=packed record Pad:array[0..3]of Byte;B4,B5:Byte;end;PCur6=^TCur6;\n'+
                           '\n'.join(row[0] for row in getters)+'\n'
                           'procedure Proc7_1EE0(A0:Pointer);\nprocedure Proc15_203D(P:Pointer);\nimplementation\n'
-                          'var MapShift22:array[0..3155]of Byte;Gap4AEE:array[0..$A03]of Byte;Sel10Board:Pointer;\n'
+                          'var MapShift22:array[0..107]of Byte;Gap4AEE:array[0..$A03]of Byte;Sel10Board:Pointer;\n'
                           'Gap54F6:array[0..$10DF]of Byte;G65D6:Pointer;Gap65DA:array[0..$21]of Byte;P65FC:Pointer;\n'
                           'Gap6600:array[0..$907]of Byte;W6F08,W6F0A,Anchor:Word;\n'+
                           '\n'.join(row[1] for row in getters)+'\n'
@@ -468,7 +468,7 @@ class LaneBodiesTest(unittest.TestCase):
                 adapted.segments[1] = copy(native.segments[1])
                 adapted.segments[1].data = native.segments[1].data[:0x5307]+expected+native.segments[1].data[0x539F:]
                 self.assertIn((segment,entry),self.body_matches(adapted,built,1,0x5307,153))
-                self.assert_anchor_fields(adapted,[path],0x5307,153,(0x4A84,0x4A86,0x4A88,0x65D6),0x3E9A)
+                self.assert_anchor_fields(adapted,[path],0x5307,153,(0x4A84,0x4A86,0x4A88,0x65D6),0x4A82)
                 checked += 1
         self.assertGreaterEqual(checked,2)
 
@@ -685,7 +685,7 @@ class LaneBodiesTest(unittest.TestCase):
         for prefix in ('DataVal.','DATEN.','SEG15.','GELD.','UEBERMAP.','DARSTELL.','MENU.','BAUEN.'):
             fixture = fixture.replace(prefix,'')
         source = ROOT/'.scratch/g10-accounting-phases-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\ntype\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nTFar14L=packed record Value:LongInt;end;PFar14L=^TFar14L;\nvar\nGap0000:array[0..75]of Byte;\nPair004C:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nPair006E:array[0..1]of Byte;\nPair0070:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..10393]of Byte;\nMapShift22:array[0..3765]of Byte;\nGap4D50:array[0..1953]of Byte;\nSel10Board:Pointer;\nGap54F6:array[0..29]of Byte;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nGap5534:array[0..4033]of Byte;\nPad64F6:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nPad6536:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nG6F04:PFar14L;\nGap6F08:array[0..3]of Byte;\nW6F0C:array[0..3]of Byte;\nW6F10:array[0..3]of Byte;\nW6F14:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nPad1786:array[0..5]of Byte;\nG6F24:Pointer;\nGap6F28:array[0..785]of Byte;\nG723A:Pointer;\nGap723E:array[0..303]of Byte;\nG736E:Pointer;\nG7372:Pointer;\nAnchor,Marker:Word;G004C:ShortInt absolute Pair004C;\nfunction Proc1_05D9(A0: Byte): LongInt;\nbegin Marker:=$05D9;Proc1_05D9:=0;end;\nfunction Proc1_062C: LongInt;\nbegin Marker:=$062C;Proc1_062C:=0;end;\nprocedure Proc15_05A0(A0: Word);\nbegin Marker:=$05A0;end;\nprocedure Proc15_01E7(A0, A1, A2: Word);\nbegin Marker:=$01E7;end;\nprocedure Proc14_1419(I: ShortInt; N: LongInt; G: PFar14L);\nbegin Marker:=$1419;end;\nprocedure Proc14_2617(var P: TFar14L);\nbegin Marker:=$2617;end;\nfunction Proc6_180D(Row, Col: Integer): Byte;\nbegin Marker:=$180D;Proc6_180D:=0;end;\nfunction Proc6_0F53(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;Proc6_0F53:=0;end;\nprocedure Proc16_0123;\nbegin Marker:=$0123;end;\nprocedure Proc23_1534(A0, A1, A2, A3: Word; A4: Pointer);\nbegin Marker:=$1534;end;\nprocedure Proc10_264D(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure Proc15_0172(A0, A1, A2: Word);\nbegin Marker:=$0172;end;\nprocedure Proc15_014C(A0: Word);\nbegin Marker:=$014C;end;\nprocedure Proc15_0780(A0: Pointer);\nbegin Marker:=$0780;end;\nprocedure Proc2_2493(A0: Word);\nbegin Marker:=$2493;end;\nfunction Proc6_0F19(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;Proc6_0F19:=0;end;\nfunction Proc1_0B0B(A0: Byte): LongInt;\nbegin Marker:=$0B0B;Proc1_0B0B:=0;end;\nprocedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction Proc1_0C6E(A0: Byte): LongInt;\nbegin Marker:=$0C6E;Proc1_0C6E:=0;end;\nfunction Proc2_1D62(N: LongInt): LongInt;\nbegin Marker:=$1D62;Proc2_1D62:=0;end;\nfunction Proc2_1E05(N: LongInt): LongInt;\nbegin Marker:=$1E05;Proc2_1E05:=0;end;\nprocedure Proc2_1AE2(A0, A1, A2: Word);\nbegin Marker:=$1AE2;end;\nfunction Proc2_1C86(A0: LongInt): LongInt;\nbegin Marker:=$1C86;Proc2_1C86:=0;end;\nprocedure Proc14_210A(A0: Pointer);\nbegin Marker:=$210A;end;\nprocedure Proc21_302E;\nbegin Marker:=$302E;end;\n{$F-}\nfunction Proc1_097F(A0: LongInt): Byte;\nbegin Marker:=$097F;Proc1_097F:=0;end;\nprocedure Proc1_0F37(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;Proc1_0D10:=0;end;\nfunction Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;Proc1_0DE9:=0;end;\nfunction Proc1_0863(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;Proc1_0863:=0;end;\nfunction Proc1_0776(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;Proc1_0776:=0;end;\nfunction Proc1_0907(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;Proc1_0907:=0;end;\nprocedure Proc1_09C8(P: PBoard1);\nbegin Marker:=$09C8;end;\nfunction Proc1_06B6(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;Proc1_06B6:=0;end;\nfunction Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;Proc1_0EA1:=0;end;\nfunction Proc1_0002(A0: Byte): Boolean;\nbegin Marker:=$0002;Proc1_0002:=False;end;\nprocedure Proc1_15DD(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure Proc1_16BE(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin Proc1_1BF7(2);Anchor:=Ofs(G5514);end;\nend.\n')
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\ntype\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nTFar14L=packed record Value:LongInt;end;PFar14L=^TFar14L;\nvar\nGap0000:array[0..75]of Byte;\nPair004C:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nPair006E:array[0..1]of Byte;\nPair0070:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nMapShift22:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nSel10Board:Pointer;\nGap54F6:array[0..29]of Byte;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nGap5534:array[0..4033]of Byte;\nPad64F6:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nPad6536:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nG6F04:PFar14L;\nGap6F08:array[0..3]of Byte;\nW6F0C:array[0..3]of Byte;\nW6F10:array[0..3]of Byte;\nW6F14:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nPad1786:array[0..5]of Byte;\nG6F24:Pointer;\nGap6F28:array[0..785]of Byte;\nG723A:Pointer;\nGap723E:array[0..303]of Byte;\nG736E:Pointer;\nG7372:Pointer;\nAnchor,Marker:Word;G004C:ShortInt absolute Pair004C;\nfunction Proc1_05D9(A0: Byte): LongInt;\nbegin Marker:=$05D9;Proc1_05D9:=0;end;\nfunction Proc1_062C: LongInt;\nbegin Marker:=$062C;Proc1_062C:=0;end;\nprocedure Proc15_05A0(A0: Word);\nbegin Marker:=$05A0;end;\nprocedure Proc15_01E7(A0, A1, A2: Word);\nbegin Marker:=$01E7;end;\nprocedure Proc14_1419(I: ShortInt; N: LongInt; G: PFar14L);\nbegin Marker:=$1419;end;\nprocedure Proc14_2617(var P: TFar14L);\nbegin Marker:=$2617;end;\nfunction Proc6_180D(Row, Col: Integer): Byte;\nbegin Marker:=$180D;Proc6_180D:=0;end;\nfunction Proc6_0F53(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;Proc6_0F53:=0;end;\nprocedure Proc16_0123;\nbegin Marker:=$0123;end;\nprocedure Proc23_1534(A0, A1, A2, A3: Word; A4: Pointer);\nbegin Marker:=$1534;end;\nprocedure Proc10_264D(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure Proc15_0172(A0, A1, A2: Word);\nbegin Marker:=$0172;end;\nprocedure Proc15_014C(A0: Word);\nbegin Marker:=$014C;end;\nprocedure Proc15_0780(A0: Pointer);\nbegin Marker:=$0780;end;\nprocedure Proc2_2493(A0: Word);\nbegin Marker:=$2493;end;\nfunction Proc6_0F19(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;Proc6_0F19:=0;end;\nfunction Proc1_0B0B(A0: Byte): LongInt;\nbegin Marker:=$0B0B;Proc1_0B0B:=0;end;\nprocedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction Proc1_0C6E(A0: Byte): LongInt;\nbegin Marker:=$0C6E;Proc1_0C6E:=0;end;\nfunction Proc2_1D62(N: LongInt): LongInt;\nbegin Marker:=$1D62;Proc2_1D62:=0;end;\nfunction Proc2_1E05(N: LongInt): LongInt;\nbegin Marker:=$1E05;Proc2_1E05:=0;end;\nprocedure Proc2_1AE2(A0, A1, A2: Word);\nbegin Marker:=$1AE2;end;\nfunction Proc2_1C86(A0: LongInt): LongInt;\nbegin Marker:=$1C86;Proc2_1C86:=0;end;\nprocedure Proc14_210A(A0: Pointer);\nbegin Marker:=$210A;end;\nprocedure Proc21_302E;\nbegin Marker:=$302E;end;\n{$F-}\nfunction Proc1_097F(A0: LongInt): Byte;\nbegin Marker:=$097F;Proc1_097F:=0;end;\nprocedure Proc1_0F37(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;Proc1_0D10:=0;end;\nfunction Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;Proc1_0DE9:=0;end;\nfunction Proc1_0863(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;Proc1_0863:=0;end;\nfunction Proc1_0776(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;Proc1_0776:=0;end;\nfunction Proc1_0907(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;Proc1_0907:=0;end;\nprocedure Proc1_09C8(P: PBoard1);\nbegin Marker:=$09C8;end;\nfunction Proc1_06B6(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;Proc1_06B6:=0;end;\nfunction Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;Proc1_0EA1:=0;end;\nfunction Proc1_0002(A0: Byte): Boolean;\nbegin Marker:=$0002;Proc1_0002:=False;end;\nprocedure Proc1_15DD(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure Proc1_16BE(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin Proc1_1BF7(2);Anchor:=Ofs(G5514);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-accounting-phases-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
         bridge_targets = {(15,0x5A0),(15,0x14C),(15,0x172),(15,0x1E7),(2,0x2493),(2,0x1AE2)}
@@ -2259,15 +2259,15 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT / f'.scratch/g10-stream-{offset:04x}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar Pair004C:array[0..1]of Byte;\n'
-                          'Gap004E:array[0..$3E4B]of Byte;\n'
-                          'MapShift22:array[0..3155]of Byte;\n'
+                          'Gap004E:array[0..$4A33]of Byte;\n'
+                          'MapShift22:array[0..107]of Byte;\n'
                           'G4AEE:Word;Gap4AF0:array[0..321]of Byte;\n'
                           'Pad0D94:array[0..75]of Byte;Anchor:Word;\n' + body.replace('DataVal.','') +
                           f'\nprocedure Run;var F:File;begin Proc1_{offset:04X}(F);Anchor:=Ofs(MapShift22);end;\nend.\n')
         probes = byte_match.compile_probe(source, f'g10-stream-{offset:04x}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, offset, 289,
-                                  (0x4C6E,0x4C72,0x4C76,0x4C7A), 0x3E9A, 1,
+                                  (0x4C6E,0x4C72,0x4C76,0x4C7A), 0x4A82, 1,
                                   (8,29,50,71,92,113,134,155,176))
 
     def test_render_text_loader_preserves_full_body_literals_and_table_extents(self):
@@ -2447,7 +2447,7 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT / '.scratch/g10-accounting-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
-                          'var MapShift22: array[0..3155] of Byte; G4AEE, Anchor: Word;\n{$F-}\n' + body +
+                          'var MapShift22: array[0..107] of Byte; G4AEE, Anchor: Word;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := Proc1_0829(1); Anchor := Ofs(G4AEE); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-accounting-test', 'Run;', '-$S-')
@@ -2462,7 +2462,7 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT / '.scratch/g10-interpolation-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
-                          'var MapShift22: array[0..3155] of Byte; G4AEE, Anchor: Word;\n{$F-}\n' + body +
+                          'var MapShift22: array[0..107] of Byte; G4AEE, Anchor: Word;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := Proc1_0709(1, 0); Anchor := Ofs(G4AEE); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-interpolation-test', 'Run;', '-$S-')
@@ -2628,7 +2628,7 @@ class LaneBodiesTest(unittest.TestCase):
                     if decl == declaration)
         source = ROOT / '.scratch/g10-accounting-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nimplementation\nvar MapShift22:array[0..3155]of Byte;\n'
+                          '\nimplementation\nvar MapShift22:array[0..107]of Byte;\n'
                           'Gap4AEE:array[0..$143]of Byte;Pad0D94:array[0..75]of Byte;\n'
                           'Gap4C7E:array[0..$2F]of Byte;G4CAE:Byte;Gap4CB0:array[0..$131]of Byte;\n'
                           'G4DE2:array[0..0]of Char;Pad4DE3:array[0..143]of Byte;Anchor:Word;\n' +
@@ -2944,7 +2944,7 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT / '.scratch/g10-bounds-allocation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure Proc1_55EE;\nimplementation\n'
-                          'var MapShift22:array[0..3155]of Byte;Gap4AEE:array[0..$143]of Byte;\n'
+                          'var MapShift22:array[0..107]of Byte;Gap4AEE:array[0..$143]of Byte;\n'
                           'Pad0D94:array[0..75]of Byte;G4C7E,Anchor:Word;\n'
                           'procedure Proc1_55EE;begin end;\n' + body +
                           '\nprocedure Run;begin Proc1_57DC;Anchor:=Ofs(G4C7E);end;\nend.\n')
@@ -3317,7 +3317,7 @@ class LaneBodiesTest(unittest.TestCase):
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           '\n'.join(r[0] for r in helpers) +
-                          '\nimplementation\nvar MapShift22: array[0..3155] of Byte; G4AEE, Anchor: Word;\n' +
+                          '\nimplementation\nvar MapShift22: array[0..107] of Byte; G4AEE, Anchor: Word;\n' +
                           '\n'.join(r[1] for r in helpers) + '\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: Byte;\n'
                           f'begin N := {call}; Anchor := Ofs(G4AEE); end;\nend.\n')

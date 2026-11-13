@@ -260,8 +260,7 @@ procedure Stub4D19;
 procedure Stub517B(P: Word; J, I: Byte);
 procedure Swap22(P, Q: PFar4);
 var
-  Pad3E93: array[0..3] of Byte;
-  MapShift22: array[0..3155] of Byte;
+  MapShift22: array[0..107] of Byte;
   G4AEE: Word;
   G4AF0: Word;
   Pad0C54: array[0..27] of Byte;
