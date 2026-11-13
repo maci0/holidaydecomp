@@ -89,7 +89,7 @@ procedure Proc20_0F6C;
 procedure Far19C(A0, A1, A2: Word);
 procedure Proc20_0FEC;
 procedure Proc20_117E;
-procedure Proc20_1F65(A0, A1, A2, A3: Word);
+procedure Proc20_1F65(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 procedure Proc20_232F(var F: File);
 procedure Proc20_23C9(var F: File);
 procedure Proc20_2453(A0: LongInt);
@@ -888,8 +888,101 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00141f65 }
-procedure Proc20_1F65;
+procedure Proc20_1F65(Actor: Byte; Kind: ShortInt; Y, X: Integer);
+type
+  TRequestCost20 = packed record
+    Pad0: array[0..$221] of Byte;
+    Amount: LongInt;
+    Allowed: array[0..5] of Word;
+  end;
+  TRequestCosts20 = array[0..0] of TRequestCost20;
+  PRequestCosts20 = ^TRequestCosts20;
+  TRequestRule20 = packed record
+    Pad0: array[0..9] of Byte;
+    WA: Word;
+    Tail: array[0..7] of Byte;
+  end;
+  TRequestRules20 = array[0..0] of TRequestRule20;
+  PRequestRules20 = ^TRequestRules20;
+var
+  I: Integer;
+  Coord: GFX.TCoord6;
 begin
+  if not GFX.Proc6_1FC2(Y, X) then
+    GFX.Proc6_232D(22)
+  else if G5514^[X, Y] = Actor then
+    GFX.Proc6_232D(25)
+  else if (Actor = 1) and
+    (PRequestCosts20(G65BC)^[Kind].Amount > SEG15.Proc15_0191(Actor)) then
+    GFX.Proc6_232D(14)
+  else
+    case Kind of
+      0:
+        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        begin
+          I := 0;
+          while I <= 5 do
+          begin
+            if MapTileMid^[X, Y] = PRequestCosts20(G65BC)^[Kind].Allowed[I] then
+            begin
+              I := 5;
+              GFX.Proc6_154C(Y, X, Coord);
+              Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 120);
+            end;
+            Inc(I);
+          end;
+          if I = 5 then GFX.Proc6_232D(26);
+        end
+        else GFX.Proc6_232D(26);
+      3:
+        if (MapTileC^[X, Y] = 16) and (MapTileA^[X, Y] = 2) then
+          Proc20_1D5E(Actor, Kind, Y, X, 120)
+        else GFX.Proc6_232D(26);
+      1:
+        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        begin
+          GFX.Proc6_154C(Y, X, Coord);
+          Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 10);
+        end
+        else GFX.Proc6_232D(26);
+      2:
+        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        begin
+          GFX.Proc6_154C(Y, X, Coord);
+          Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
+        end
+        else GFX.Proc6_232D(26);
+      4:
+        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        begin
+          GFX.Proc6_154C(Y, X, Coord);
+          Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
+        end
+        else GFX.Proc6_232D(26);
+      5:
+        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        begin
+          if PRequestRules20(G7372)^[MapTileMid^[X, Y]].WA = 9 then
+          begin
+            GFX.Proc6_154C(Y, X, Coord);
+            Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
+          end
+          else GFX.Proc6_232D(26);
+        end
+        else GFX.Proc6_232D(26);
+      6:
+        if MapTileMid^[X, Y] = 31 then
+          Proc20_1D5E(Actor, Kind, Y, X, 10)
+        else GFX.Proc6_232D(26);
+      7:
+        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+          Proc20_1D5E(Actor, Kind, Y, X, 10)
+        else GFX.Proc6_232D(26);
+      8:
+        if (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) then
+          Proc20_1D5E(Actor, Kind, Y, X, 10)
+        else GFX.Proc6_232D(26);
+    end;
 end;
 
 { ADDRESS: MAIN 0x0014232f }

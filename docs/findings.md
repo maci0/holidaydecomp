@@ -2433,3 +2433,28 @@ all nine unmasked virtual loads at slot30. Copy26/concat44 controls are raw;
 constructor, allocation, setup and VCL providers have their pop counts checked.
 Whole build succeeds and differs; all58 focused checks pass. Setup0E13 remains
 incomplete, and no linked/stored EXACT or executed UI behavior is claimed.
+
+## 2026-11-13: event request validation 20:1F65 and its native caller
+
+Native20:0x1F65 (970 bytes, same reference/profile) validates coordinates,
+rejects actor-owned tiles, and checks actor1's signed LongInt cash against the
+562-byte cost row's Long222. Nine cases preserve native dispatch order0,3,1,2,
+4..8, terrain/owner reads and delays120/10/90. Case0 scans six allowed Words,
+sets I=5 on a match, increments I, and retains the native final I=5 check.
+This surprising sequence is preserved. Case5 reads rule WordA, while case3
+uses MapTileC at550C; neither is substituted with a similarly named grid.
+
+A full relocation-chain scan finds caller5:3DA9, missed by the ordinary
+resolver's call-headed-chain shortcut. Its preceding pushes are literal1,
+AL from65BA, Word605C, Word605A. Together with the callee's low-byte actor,
+signed Kind extension and ret8, they reproduce Byte actor, ShortInt kind and
+two Integer coordinates. The public signature now records that contract.
+Own callee bodies cash15:0191 (84), coordinate6:154C (134) and message6:232D
+(43) were read; the latter uses a Word message key and ret2.
+
+The isolated control measures341/341 instructions, F1 1.00 and970 bytes,
+no raw occurrence. `.scratch/check1f65.py` verifies every non-address byte,
+seven distinct roots, all36 callees and nine rebased dispatch entries.
+Coordinate134, bounds25 with raw47 child, and complete set32 controls pass.
+Cash, queue and message providers remain ABI controls. Whole build succeeds
+and differs; all58 focused checks pass. No linked/stored EXACT is claimed.

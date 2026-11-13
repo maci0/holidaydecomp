@@ -423,3 +423,11 @@ addresses by letting the compiler supply its static link. Native stack slots,
 branch targets, callee identities and arithmetic controls are checked.
 Builds and all58 focused checks pass; full133 retains eight baseline failures
 and one skip. No linked verdict or runtime execution claimed.
+
+## 2026-11-13 - recover choice, infobox setup and event validation
+
+Recovered regional choice815, infobox setup921 and event validation970 bytes
+outside addresses. Checked nested static links, nine exact bitmap filename
+literals, allocation/destruction sizes, event dispatch tables and call targets.
+A call-headed NE relocation chain independently confirms the event argument
+contract. Builds and all58 focused checks pass; no linked verdict claimed.
