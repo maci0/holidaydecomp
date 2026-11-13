@@ -2547,3 +2547,26 @@ three pointer literals add12 data bytes. Raw string/min controls, arithmetic
 controls and drawing/formatter pop contracts pass. Whole build succeeds and
 differs; full133 retains the same eight baseline failures and one skip.
 Shared providers/data remain incomplete; no linked/stored EXACT is claimed.
+
+## 2026-11-13: event countdown and terrain phases 20:117E
+
+Native20:0x117E (2114 bytes, same reference/profile) advances the five ten-byte
+event slots and three eight-byte terrain phase slots. Scoped packed views use
+the existing705A/705E storage; used bytes, unsigned countdowns, signed event
+kinds, coordinates and owner/actor bytes retain their widths. Kind3 precedes
+kinds1/2 in the event dispatch. All effect/message thresholds, ten separately
+encoded projectile calls and tile swaps remain in native order. Delay zero
+clears Used; otherwise it decrements after dispatch, including native forced
+countdown changes. The linked-node getter's AX:DX bridge preserves the native
+pointer local and nested with-temporary without changing its shared API.
+
+The isolated control measures725/725 instructions, F1 1.00 and2114 bytes,
+no raw occurrence. `.scratch/check117e.py` verifies every non-address byte,
+six consistent roots, all42 callee identities and eight rebased case entries.
+A nested case preserves the two distinct tile111/112 equality comparisons;
+a set expression incorrectly compressed these into a range in the first
+probe. Frame14, reused with-temp at BP-A, node with-temp BP-E and all slot
+writes agree. Min/max58 controls are raw and all provider stack contracts
+pass. Whole build succeeds and differs; all58 focused checks pass. Shared
+provider completion and runtime execution are separate; no linked/stored
+EXACT is claimed.

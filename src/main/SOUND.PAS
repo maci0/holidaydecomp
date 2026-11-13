@@ -755,7 +755,158 @@ end;
 
 { ADDRESS: MAIN 0x0014117e }
 procedure Proc20_117E;
+type
+  TEvent20 = packed record
+    Actor, Owner: Byte;
+    Kind: ShortInt;
+    X, Y: Integer;
+    Delay: Word;
+    Used: Byte;
+  end;
+  TEvents20 = array[1..5] of TEvent20;
+  PEvents20 = ^TEvents20;
+  TPhase20 = packed record
+    Kind: Byte;
+    X, Y: Integer;
+    Delay: Word;
+    Used: Byte;
+  end;
+  TPhases20 = array[1..3] of TPhase20;
+  PPhases20 = ^TPhases20;
+  TEventNode20 = packed record
+    Pad0: array[0..4] of Byte;
+    W5: Word;
+    Kind: Byte;
+  end;
+  PEventNode20 = ^TEventNode20;
+  TEventRule20 = packed record
+    W0: Word;
+    Tail: array[0..17] of Byte;
+  end;
+  TEventRules20 = array[0..255] of TEventRule20;
+  PEventRules20 = ^TEventRules20;
+  TActorRates20 = packed record
+    Pad0: array[0..$2E] of Byte;
+    Rates: array[0..8] of Byte;
+  end;
+  PActorRates20 = ^TActorRates20;
+var
+  I: Integer;
+  Node: PEventNode20;
+  Events: PEvents20 absolute MAP.G705A;
+  Phases: PPhases20 absolute MAP.G705E;
 begin
+  for I := 1 to 5 do
+    with Events^[I] do
+      if Used <> 0 then
+      begin
+        case Kind of
+          0:
+            case Delay of
+              120: GFX.Proc6_185D(X, Y, 60, 1, 0);
+              0: GFX.Proc6_185D(X, Y, 60, 1, 1);
+            end;
+          3:
+            case Delay of
+              119: HAUS.Proc9_0A54(4, Actor, 0, 0, 0, 0, 0, Y, X, 0);
+              118: GFX.Proc6_185D(X, Y, 60, 10, 0);
+              0: GFX.Proc6_185D(X, Y, 60, 10, 1);
+            end;
+          1:
+            case Delay of
+              9: HAUS.Proc9_0A54(23, Actor, Owner, 0, 0, 0, 0, Y, X, 0);
+            end;
+          2:
+            case Delay of
+              90: GFX.Proc6_185D(X, Y, 60, 1, 0);
+              0: GFX.Proc6_185D(X, Y, 60, 1, 1);
+            end;
+          4:
+            case Delay of
+              90: GFX.Proc6_185D(X, Y, 60, 1, 0);
+              0: GFX.Proc6_185D(X, Y, 60, 1, 1);
+            end;
+          5:
+            case Delay of
+              2: Delay := 1;
+              1: HAUS.Proc9_0A54(66, Actor, 0, 0, 0, 0, 0, Y, X, 0);
+            end;
+          6:
+            case Delay of
+              10:
+                if MapTileMid^[X, Y] = 31 then
+                begin
+                  SEG15.Proc15_1995(Y, X);
+                  asm
+                    mov word ptr Node, ax
+                    mov word ptr Node+2, dx
+                  end;
+                  with Node^ do
+                    W5 := W5 + PEventRules20(G7372)^[Kind].W0;
+                end
+                else Delay := 0;
+            end;
+          7:
+            case Delay of
+              10: PActorRates20(G6F24)^.Rates[Owner] :=
+                GFX.Proc6_0F19(0, PActorRates20(G6F24)^.Rates[Owner] - 50);
+            end;
+        end;
+        if Delay <= 0 then Used := 0 else Dec(Delay);
+      end;
+  for I := 1 to 3 do
+    with Phases^[I] do
+      if Used <> 0 then
+      begin
+        case Kind of
+          0:
+            case MapTileMid^[X, Y] of
+              111, 112: case Delay of
+                55: Proc20_0026(Y, X, 112);
+                54: GFX.Proc6_185D(X, Y, 160, 1, 0);
+                53: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
+                  GFX.Proc6_0F53(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
+                52: HAUS.Proc9_0A54(88, G5514^[X, Y], 0, 0, 0, 0, 0, Y, X, 1);
+                2: GFX.Proc6_185D(X, Y, 160, 1, 1);
+                1: Proc20_0026(Y, X, 111);
+              end;
+            end;
+          1:
+            if MapTileMid^[X, Y] in [113..120] then
+              case Delay of
+                56: Proc20_0026(Y, X, MapTileMid^[X, Y] + 4);
+                55: GFX.Proc6_185D(X, Y, 160, 1, 0);
+                54: Proc20_10C6(Y, X);
+                53: Proc20_10C6(Y, X);
+                52: Proc20_10C6(Y, X);
+                51: Proc20_10C6(Y, X);
+                50: Proc20_10C6(Y, X);
+                49: Proc20_10C6(Y, X);
+                43: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
+                  GFX.Proc6_0F53(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
+                42: HAUS.Proc9_0A54(87, G5514^[X, Y], 0, 0, 0, 0, 0, Y, X, 1);
+                36: Proc20_10C6(Y, X);
+                30: Proc20_10C6(Y, X);
+                20: Proc20_10C6(Y, X);
+                10: Proc20_10C6(Y, X);
+                3: GFX.Proc6_185D(X, Y, 160, 1, 1);
+                2: ANIM.Proc17_2D2A(Y, X);
+                1: Proc20_0026(Y, X, MapTileMid^[X, Y] - 4);
+              end;
+          2:
+            if MapTileMid^[X, Y] in [121..124] then
+              case Delay of
+                25: Proc20_0026(Y, X, MapTileMid^[X, Y] + 2);
+                24: GFX.Proc6_185D(X, Y, 160, 1, 0);
+                23: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
+                  GFX.Proc6_0F53(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 30);
+                20: HAUS.Proc9_0A54(89, G5514^[X, Y], 0, 0, 0, 0, 0, Y, X, 1);
+                2: GFX.Proc6_185D(X, Y, 160, 1, 1);
+                1: Proc20_0026(Y, X, MapTileMid^[X, Y] - 2);
+              end;
+        end;
+        if Delay <= 0 then Used := 0 else Dec(Delay);
+      end;
 end;
 
 {$F-}

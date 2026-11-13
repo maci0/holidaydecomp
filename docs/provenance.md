@@ -431,3 +431,13 @@ outside addresses. Checked nested static links, nine exact bitmap filename
 literals, allocation/destruction sizes, event dispatch tables and call targets.
 A call-headed NE relocation chain independently confirms the event argument
 contract. Builds and all58 focused checks pass; no linked verdict claimed.
+
+## 2026-11-13 - recover terrain, compass setup and infobox formatting
+
+Recovered staged terrain975, compass setup1203, infobox formatter2109 versus
+native2114, and event countdown2114 bytes. Strict controls check all other
+non-address bytes, branch tables, native field/stack slots and callee bindings.
+Expanded DGROUP proves the compass descriptors and exposes external seed A2
+as20 while the generated data view contains6; that data repair remains with
+its owner. Builds/focused checks pass; full133 retains eight baseline failures
+and one skip. No linked verdict or runtime execution claimed.
