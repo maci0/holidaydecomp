@@ -247,7 +247,7 @@ procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0B40(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0C00(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);
-procedure Proc7_0E13(A0, A1: Word);
+procedure Proc7_0E13(var A0: TObj7);
 procedure Proc7_17F3(A0: Pointer);
 procedure Proc7_1899(var A0: TObj7);
 procedure Proc7_1A75(var A0: TObj7);
@@ -619,10 +619,216 @@ begin
   end;
 end;
 
+{$I-}
 { ADDRESS: MAIN 0x00070e13 }
-procedure Proc7_0E13;
+procedure Proc7_0E13(var A0: TObj7);
+type
+  TDirectory7 = string[145];
+  PDirectory7 = ^TDirectory7;
+  TInfoMask7 = array[0..14, 0..16] of Byte;
+  PInfoMask7 = ^TInfoMask7;
+  TInfoWords7 = array[0..16, 0..8] of Integer;
+  PInfoWords7 = ^TInfoWords7;
+  TLayoutFlags7 = array[0..7, 0..8] of Byte;
+  PLayoutFlags7 = ^TLayoutFlags7;
+  TGroupFlags7 = array[0..14, 0..7] of Byte;
+  PGroupFlags7 = ^TGroupFlags7;
+  TCategoryNames7 = array[0..10] of string[25];
+  PCategoryNames7 = ^TCategoryNames7;
+var
+  I, Group, Column, Pair, Color, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;
+  F: TextFile;
+  Line: string;
+  Spare: Word;
+  N: Integer;
 begin
+  AssignFile(F, PDirectory7(@MAP.G4DE2)^ + 'Infobox.dat');
+  Reset(F);
+  Readln(F);
+  for Group := 0 to 14 do
+  begin
+    for I := 0 to 16 do
+    begin
+      Read(F, N);
+      if N = 0 then PInfoMask7(A0.Buffer181)^[Group, I] := 0
+      else PInfoMask7(A0.Buffer181)^[Group, I] := 1;
+    end;
+    Readln(F);
+  end;
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+    Readln(F, Line);
+  end
+  else Halt;
+  for I := 0 to 16 do
+  begin
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+  end
+  else Halt;
+    for Column := 0 to 8 do
+    begin
+      PInfoWords7(A0.TextRows)^[I, Column] := StrToInt(Copy(Line, 1, 5));
+      Delete(Line, 1, 5);
+    end;
+  end;
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+    Readln(F, Line);
+  end
+  else Halt;
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+  end
+  else Halt;
+  A0.WidthRef^ := StrToInt(Copy(Line, 1, 5));
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+    Readln(F, Line);
+  end
+  else Halt;
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+  end
+  else Halt;
+  A0.HeightRef^ := StrToInt(Copy(Line, 1, 5));
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+    Readln(F, Line);
+  end
+  else Halt;
+  for I := 0 to 16 do
+  begin
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+  end
+  else Halt;
+    for Color := 0 to 2 do
+    begin
+      if Copy(Line, 1, 5) = 'cente' then A0.TextColors^[I, Color] := 1
+      else if Copy(Line, 1, 5) = ' left' then A0.TextColors^[I, Color] := 0
+      else A0.TextColors^[I, Color] := 2;
+      Delete(Line, 1, 6);
+    end;
+  end;
+  Readln(F);
+  Readln(F);
+  Readln(F);
+  for LayoutIndex := 0 to 7 do
+    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do
+    begin
+      Read(F, W0);
+      Read(F, W2);
+      Read(F, N);
+      if N = 0 then B4 := 0 else B4 := 1;
+      Read(F, W38);
+      Read(F, W3A);
+      Read(F, N);
+      if N = 0 then B3C := 0 else B3C := 1;
+      Read(F, W3D);
+      Read(F, W3F);
+      Readln(F);
+    end;
+  Readln(F);
+  Readln(F);
+  Readln(F);
+  for EntryIndex := 0 to 8 do
+    with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[EntryIndex] do
+    begin
+      Read(F, W0);
+      Read(F, W2);
+      Read(F, W4);
+      Readln(F);
+    end;
+  Readln(F);
+  Readln(F);
+  for LayoutIndex := 0 to 7 do
+  begin
+    for EntryIndex := 0 to 8 do
+    begin
+      Read(F, N);
+      if N = 0 then PLayoutFlags7(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 0
+      else PLayoutFlags7(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 1;
+    end;
+    Readln(F);
+  end;
+  Readln(F);
+  Readln(F);
+  for Group := 0 to 14 do
+  begin
+    for LayoutIndex := 0 to 7 do
+    begin
+      Read(F, N);
+      if N = 0 then PGroupFlags7(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 0
+      else PGroupFlags7(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 1;
+    end;
+    Readln(F);
+  end;
+  CloseFile(F);
+  AssignFile(F, PDirectory7(@MAP.AuktionTxt)^ + 'Infobox.txt');
+  Reset(F);
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+  end
+  else Halt;
+  for I := 0 to 16 do
+    for Pair := 0 to 1 do
+    begin
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+  end
+  else Halt;
+      A0.TextPairs^[I, Pair] := Line;
+    end;
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+  end
+  else Halt;
+  for LabelIndex := 0 to 9 do
+  begin
+  if not Eof(F) then
+  begin
+    Readln(F, Line);
+  end
+  else Halt;
+    A0.Labels^[LabelIndex] := Line;
+  end;
+  Readln(F);
+  Readln(F);
+  Readln(F);
+  for LayoutIndex := 0 to 7 do
+    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do
+    begin
+      Read(F, Text);
+      Readln(F);
+    end;
+  Readln(F);
+  Readln(F);
+  Readln(F);
+  for EntryIndex := 0 to 8 do
+    with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[EntryIndex] do
+    begin
+      Read(F, Text);
+      Readln(F);
+    end;
+  Readln(F);
+  Readln(F);
+  for NameIndex := 0 to 9 do
+    Readln(F, PCategoryNames7(PPointer7(@MAP.Pad65E8[16])^)^[NameIndex]);
+  CloseFile(F);
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x000717f3 }
 procedure Proc7_17F3(A0: Pointer);

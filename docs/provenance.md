@@ -441,3 +441,14 @@ Expanded DGROUP proves the compass descriptors and exposes external seed A2
 as20 while the generated data view contains6; that data repair remains with
 its owner. Builds/focused checks pass; full133 retains eight baseline failures
 and one skip. No linked verdict or runtime execution claimed.
+
+## 2026-11-13 - finish the infobox reader and audit the lane
+
+Recovered the2528-byte data/text reader outside addresses with every branch,
+field width, literal and140 runtime call identities checked. The final audit
+accounts for all132 native lane identities, distinguishing native empty
+callbacks, canonical callback aliases and the existing unbound SetFlag helper.
+Build succeeds; full133 retains eight baseline failures and one skip. Lint,
+metadata and docs checks pass; imports stay225/241 with no extras. Input/UI
+execution, shared providers and the external A2 data repair remain unchecked
+or incomplete; no linked verdict claimed.

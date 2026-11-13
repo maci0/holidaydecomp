@@ -2570,3 +2570,48 @@ writes agree. Min/max58 controls are raw and all provider stack contracts
 pass. Whole build succeeds and differs; all58 focused checks pass. Shared
 provider completion and runtime execution are separate; no linked/stored
 EXACT is claimed.
+
+## 2026-11-13: infobox data/text reader 7:0E13 and lane completion audit
+
+Native7:0x0E13 (2528 bytes, same reference/profile) reads Infobox.dat from
+4DE2 and Infobox.txt from4E74. It preserves the file grammar: fifteen rows
+of seventeen flags; seventeen nine-Word layout rows parsed from five-character
+fields; width/height values; three alignment values per row; eight layout
+records; nine entry records; two flag matrices; paired strings, labels and
+category names. The five-character alignment comparisons are exactly 'cente'
+and ' left'. Read, Readln and Delete widths remain distinct. Every guarded
+unexpected EOF retains native Halt(0); I/O checking stays disabled locally.
+Packed views describe existing allocation extents and add no storage.
+
+The isolated control measures906/906 instructions, F1 1.00 and2528 bytes,
+no raw occurrence. `.scratch/check0e13.py` verifies every non-address byte,
+seven consistent roots, four complete literals and140 call sites resolving
+to sixteen distinct runtime providers. All loop limits, field widths and
+1038-byte stack frame agree, including nine ShortInt locals, TextFile and
+string buffers, reserved Word and numeric temporary. Raw copy26, concat44,
+assignment45 and comparison43 controls pass. Complete Delete111 agrees
+outside its four checked near calls; buffered read continuation/pop contracts
+are checked. No input files or UI were executed.
+
+Whole build succeeds and differs. Final full133 has the same eight recorded
+baseline failures and one skip; lint, metadata freshness and documentation
+checks pass. Imports remain225 versus native241, no extras and the same
+sixteen missing ordinals. No linked/stored EXACT is claimed.
+
+The final lane inventory has132 native identities:129 generic generator
+candidates, two intentionally empty callbacks, and one already implemented
+object helper not recognized by the generic Proc-name binder. Five empty
+Proc7 callback aliases map to nonempty canonical published methods, so they
+are not additional unrecovered native functions. The remaining Far* helpers
+refer to foreign/shared providers, not independent lane bodies.
+
+Empty SOUND20:3145 is seven raw bytes and20:314C has six disk bytes plus one
+zero-filled byte: native file length12626 and minimum allocation12627 prove
+the tail. A fresh two-procedure empty-body control emits their seven-byte
+sequence twice unchanged. Their natural empty Pascal bodies are therefore
+intentional. Existing TObj7.SetFlag (7:1E83) is also present in final main:
+all41 bytes agree outside its sole call operand, whose callee pops12. Its
+missing managed binding is a concrete accounting gap, not an empty procedure.
+The external logical DGROUP A2 seed mismatch recorded above remains open
+for the loader/data owner; full byte identity and provider closure remain
+unfinished project work.
