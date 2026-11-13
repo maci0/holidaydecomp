@@ -2305,3 +2305,33 @@ Whole build succeeds and differs; all58 focused checks, metadata freshness
 and lint pass. Import audit remains225/241, no extras and the same sixteen
 missing. Constructor/action providers remain incomplete; no linked or stored
 EXACT claim, data verdict or runtime UI execution is claimed.
+
+## 2026-11-13: footprint ownership transfer 20:03CA
+
+Native 20:0x03CA (695 bytes, same reference hash/profile) updates ownership
+across a footprint and refreshes both displays. Tile31 uses the kind at +7
+of the matching linked node; other non-FF tiles repeatedly read the middle
+layer's kind. FF performs no update. Both branches retain Byte loop indices,
+truncated bounds and the native absence of a nil-node or bounds guard.
+
+The G04 Location/Actor hint reproduces the body-level four-byte coordinate
+pair and low actor byte. A scoped scan found no statically resolved direct
+caller, so the existing three-Word public signature is retained rather than
+claiming a reproduced LongInt grouping. Local aliases give the low/high
+coordinate words at BP+8/+A and actor byte at BP+6, without extra storage.
+Complete native SEG15:1995 (209 bytes) returns its linked-node pointer in
+AX:DX with retf4 despite the shared procedure declaration. A typed function
+view of its relocated address preserves the compiler's with-temporary scope:
+frame8, special-branch bounds at BP-7/-8, normal bounds at BP-3/-4. This avoids
+inventing a local result slot or changing another unit's declaration.
+
+The isolated control measures 246/246 instructions, F1 0.995935 and 694
+versus native695 bytes, no raw occurrence. `.scratch/check03ca.py` verifies
+all other non-address bytes, four consistent roots, every branch target,
+four display call bindings/pop counts and the getter pointer's NE relocation
+and pop4. The concrete gap is a four-byte indirect getter call replacing the
+native five-byte direct call, one rebased outer jump, and a four-byte pointer
+literal in data. A proper shared getter result declaration can remove that
+bridge later. Whole build and all58 focused checks pass; full133 retains the
+same eight baseline failures and one skip. Getter/display providers remain
+incomplete; no complete byte match or linked/stored EXACT claim is made.

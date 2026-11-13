@@ -14886,8 +14886,57 @@ end;""",
         ),
         (
             'procedure Proc20_03CA(A0, A1, A2: Word);',
-            """procedure Proc20_03CA;
+            """procedure Proc20_03CA(A0, A1, A2: Word);
+type
+  TNode20 = packed record
+    Pad0: array[0..6] of Byte;
+    Kind: Byte;
+  end;
+  PNode20 = ^TNode20;
+  TNodeGetter20 = function(Y, X: Word): PNode20;
+  TShape20 = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Word;
+    PadA: array[0..5] of Byte;
+  end;
+  TShapes20 = array[0..255] of TShape20;
+  PShapes20 = ^TShapes20;
+const
+  GetterAddress: Pointer = @SEG15.Proc15_1995;
+var
+  I, J: Byte;
+  Coord: TFar4_20 absolute A1;
+  Actor: Byte absolute A2;
+  GetNode: TNodeGetter20 absolute GetterAddress;
 begin
+  if MapTileMid^[Coord.Lo, Coord.Hi] = 31 then
+  begin
+    { The shared declaration hides the getter's AX:DX pointer result. }
+    with GetNode(Coord.Hi, Coord.Lo)^ do
+    begin
+      for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1) do
+        for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1) do
+          G5514^[I, J] := Actor;
+      DARSTELL.Proc10_21F9(Coord.Lo, Coord.Hi,
+        PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
+        PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1);
+      UEBERMAP.Proc23_1624(Coord.Lo, Coord.Hi,
+        PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
+        PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1, @PChar(G723A)^);
+    end;
+  end
+  else if MapTileMid^[Coord.Lo, Coord.Hi] <> $FF then
+  begin
+    for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1) do
+      for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1) do
+        G5514^[I, J] := Actor;
+    DARSTELL.Proc10_21F9(Coord.Lo, Coord.Hi,
+      PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
+      PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
+    UEBERMAP.Proc23_1624(Coord.Lo, Coord.Hi,
+      PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
+      PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1, @PChar(G723A)^);
+  end;
 end;""",
             'shape only: 246 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
