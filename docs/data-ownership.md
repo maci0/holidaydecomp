@@ -25,6 +25,6 @@ Do not replace pointer semantics with two unrelated words solely because cleanup
 
 ## DGROUP order
 
-DCC lays out typed constants in reverse unit-initialization order (program first, System last), checked with a four-unit toy program. A unit that uses DataVal initializes after it, so any typed constant a game unit declares lands ahead of DATAVAL and shifts every DataVal cell by its size.
+DCC writes a 64-byte DGROUP header, then the typed constants in reverse unit-initialization order (program first, System last), checked with a four-unit toy program. The original's game constants therefore fill [0x0040, 0x3E6A) and the stock units' [0x3E6A, 0x4A82): the rebuilt 3,096-byte library block equals that range outside pointer slots. DATAVAL copies only the game range (`GAME_DATA_START`, `GAME_DATA_END`); the header and library bytes come from DCC and the linked units. A unit that uses DataVal initializes after it, so any typed constant a game unit declares lands ahead of DATAVAL and shifts every DataVal cell by its size.
 
 A cell that DataVal already holds is therefore declared by its reader as a view, `absolute DataVal.Cell<offset>` ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`), never as a second typed constant: GFX `NameMap6` at 0x134C (also read by DATEN `2:2493` through `[di+0x134C]`), EREIGN `SpawnOffsets18` at 0x34B0 and `EventSites18` at 0x36A0. Each offset is the unique match of the table's bytes in the original's expanded DGROUP.

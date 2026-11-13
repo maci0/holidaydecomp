@@ -3,8 +3,10 @@
 
 The original's DGROUP stores 11,641 bytes of iterated records, expanding to
 19,074 initialized bytes. The shared logical image reader expands those records
-before this tool applies DS offsets, and this unit writes them back as constants so
-the compiler emits the same byte sequences again. Nothing is invented: every byte
+before this tool applies DS offsets, and this unit writes the game's part,
+[GAME_DATA_START, GAME_DATA_END), back as constants so the compiler emits the
+same byte sequences again. The bytes outside that range belong to DCC's DGROUP
+header and to the stock RTL/VCL units, which emit their own. Nothing is invented: every byte
 is what the original image contains, and the file describes the method as the
 same one `tools/gen_pools.py` and `tools/gen_tables.py` use for the code
 segments.
@@ -25,6 +27,12 @@ import decompile  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 UNIT = ROOT / "src" / "main" / "DATAVAL.PAS"
 CHUNK = 512
+#: DCC writes the first 64 DGROUP bytes itself; both images hold the same header.
+GAME_DATA_START = 0x0040
+#: The stock units' typed constants follow the game's (data order is reverse unit
+#: initialization, System last). The rebuilt 3,096-byte library block equals the
+#: original's [0x3E6A, 0x4A82) outside pointer slots, so the game's end is 0x3E6A.
+GAME_DATA_END = 0x3E6A
 
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
@@ -79,7 +87,7 @@ UNIT_VIEWS = {
 
 
 def chunks(image) -> list[tuple[int, bytes]]:
-    data = image.data_segment().data
+    data = image.data_segment().data[:GAME_DATA_END]
     return [
         (offset, data[offset : offset + CHUNK])
         for offset in range(0, len(data), CHUNK)
@@ -149,7 +157,7 @@ def _decl(name, blob) -> str:
 #: acceptance: the operand is +0xCE against the reference, the rebuild is
 #: compared and never run.
 SPLITS = {
-    0x0000: [(0x0000, 76, None, None),
+    0x0000: [(0x0040, 12, None, None),
              (0x004C, 2, "Pair004C", "G004C"),
              (0x004E, 8, "Data0000_004E", None),
              (0x0056, 2, "Pair0056", "G0056"),
@@ -248,13 +256,14 @@ def unit_source(image) -> tuple[str, int]:
             aliases.append(f"  {name}: array[0..{len(blob) - 1}] of Byte absolute {name}_L0000;")
 
     for offset, blob in found:
-        total += len(blob)
         name = f"Data{offset:04X}"
         pieces = SPLITS.get(offset)
+        cursor = max(0, GAME_DATA_START - offset)
+        total += len(blob) - cursor
         if not pieces:
+            assert cursor == 0, name
             emit(name, offset, blob)
             continue
-        cursor = 0
         for split in pieces:
             start_off, length, piece_name, alias = split[:4]
             alias_type = split[4] if len(split) > 4 else "ShortInt"
@@ -291,7 +300,8 @@ def unit_source(image) -> tuple[str, int]:
             assert len(pad) % 2 == 0, (pad_name, len(pad))
             emit(pad_name, offset + cursor, pad)
     for address, (name, view_type, size) in LOGICAL_VIEWS.items():
-        assert size > 0 and address + size <= total, (name, address, size)
+        assert size > 0 and GAME_DATA_START <= address and address + size <= GAME_DATA_END, (
+            name, address, size)
         backing = next((start, length, owner) for start, length, owner in owners
                        if start <= address < start + length)
         start, length, owner = backing
@@ -309,7 +319,7 @@ def unit_source(image) -> tuple[str, int]:
         aliases.append(f"  {name}: {view_type} absolute {owner};")
     cells = {owner for _, _, owner in owners}
     for address, (view, size) in UNIT_VIEWS.items():
-        assert f"Cell{address:04X}" in cells and address + size <= total, (view, address)
+        assert f"Cell{address:04X}" in cells and address + size <= GAME_DATA_END, (view, address)
     var_block = ("\n".join(aliases) + "\n") if aliases else ""
     text = (
         "unit DataVal;\n"
