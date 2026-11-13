@@ -5925,9 +5925,67 @@ end;""",
             'shape only: 18 instructions, 3 call(s), indexed absolute means it is not expressible, pops 2 word(s); retyped to the single Pointer parameter on body evidence: les di,[bp+6] far-pointer read, retf 4, forwards the pointer to Far17E1(0, ptr); no in-repo callers, stack bytes unchanged',
         ),
         (
-            'procedure Proc7_1F69(A0, A1: Word);',
-            """procedure Proc7_1F69;
+            'procedure Proc7_1F69(A0: TForm);',
+            """procedure Proc7_1F69(A0: TForm);
+type
+  PInitView7 = ^TInitView7;
+  TInitView7 = packed record
+    Pad0: array[0..$180] of Byte;
+    Buffers: array[0..6] of Pointer;
+    Pad19D: array[0..32] of Byte;
+    Bitmaps: array[0..8] of Graphics.TBitmap;
+    L1E2: LongInt;
+    B1E6: Byte;
+  end;
+  TDirectory7 = string[247];
+  PDirectory7 = ^TDirectory7;
+var
+  View: PInitView7 absolute A0;
 begin
+  View^.Bitmaps[8] := Graphics.TBitmap.Create;
+  View^.Bitmaps[0] := Graphics.TBitmap.Create;
+  View^.Bitmaps[1] := Graphics.TBitmap.Create;
+  View^.Bitmaps[2] := Graphics.TBitmap.Create;
+  View^.Bitmaps[3] := Graphics.TBitmap.Create;
+  View^.Bitmaps[4] := Graphics.TBitmap.Create;
+  View^.Bitmaps[5] := Graphics.TBitmap.Create;
+  View^.Bitmaps[6] := Graphics.TBitmap.Create;
+  View^.Bitmaps[7] := Graphics.TBitmap.Create;
+  View^.Bitmaps[8].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'Infobox.bmp');
+  View^.Bitmaps[0].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButton.bmp');
+  View^.Bitmaps[1].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButpre.bmp');
+  View^.Bitmaps[2].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBlnk.bmp');
+  View^.Bitmaps[3].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBlnkpr.bmp');
+  View^.Bitmaps[4].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBrts.bmp');
+  View^.Bitmaps[5].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBrtspr.bmp');
+  View^.Bitmaps[6].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButton.bmp');
+  View^.Bitmaps[7].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButpre.bmp');
+  GetMem(PPointer7(@MAP.Pad65E8[0])^, 520);
+  GetMem(PPointer7(@MAP.Pad65E8[4])^, 387);
+  GetMem(PPointer7(@MAP.Pad65E8[8])^, 72);
+  GetMem(PPointer7(@MAP.Pad65E8[12])^, 120);
+  GetMem(View^.Buffers[0], 255);
+  GetMem(View^.Buffers[1], 306);
+  GetMem(View^.Buffers[2], 2);
+  GetMem(View^.Buffers[3], 2);
+  GetMem(View^.Buffers[4], 8704);
+  GetMem(View^.Buffers[5], 102);
+  GetMem(View^.Buffers[6], 2560);
+  GetMem(PPointer7(@MAP.Pad65E8[16])^, 286);
+  asm
+    les di, A0
+    push es
+    push di
+    call Proc7_0E13
+  end;
+  Proc7_17F3(@PChar(A0)^);
+  A0.Height := 0;
+  View^.B1E6 := 0;
+  asm
+    push es
+    push di
+    call Forms.TForm.Show
+  end;
 end;""",
             'shape only: 319 instructions, 52 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),

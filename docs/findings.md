@@ -2411,3 +2411,25 @@ outside its two roots. Multiply61, division46 and Random29 controls pass outside
 addresses; the region/getter controls prove ABI only. The last two tests use
 nested negative conditions to retain native short exits. Whole build succeeds
 and differs; all58 focused checks pass. No linked/stored EXACT is claimed.
+
+## 2026-11-13: infobox image and buffer setup 7:1F69
+
+Native7:0x1F69 (921 bytes, same reference/profile) creates nine TBitmaps in
+order8,0..7, then loads Infobox, IBButton, IBButpre, IBBlnk, IBBlnkpr, IBBrts,
+IBBrtspr, IBButton and IBButpre BMPs from directory4F98. All nine complete
+short-string literals are checked in native code storage. Constructor28:535A's
+complete91-byte body confirms hidden construction flag, class VMT, AX:DX
+instance and pop6. Twelve GetMem sizes and destinations agree with the
+recovered2302 destructor: globals520/387/72/120/286 and instance buffers
+255/306/2/2/8704/102/2560. The local instance view adds no storage. Setup calls
+0E13 and17F3, sets Height0 and flag1E6 zero, then shows the form. The unresolved
+0E13 provider is retained with a far receiver bridge; Show reuses the receiver
+already in ES:DI after the final field store.
+
+The isolated control measures319/319 instructions, F1 1.00 and921 bytes, no raw
+occurrence. `.scratch/check1f69.py` verifies all non-address bytes, eleven
+consistent data roots, nine constructor VMT words, 43 callee identities and
+all nine unmasked virtual loads at slot30. Copy26/concat44 controls are raw;
+constructor, allocation, setup and VCL providers have their pop counts checked.
+Whole build succeeds and differs; all58 focused checks pass. Setup0E13 remains
+incomplete, and no linked/stored EXACT or executed UI behavior is claimed.
