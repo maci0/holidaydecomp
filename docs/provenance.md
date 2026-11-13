@@ -1964,3 +1964,7 @@ Relocation records at the native call sites name the targets of six empty local 
 ## 2026-11-13: lane D, MAP circle walker callees
 
 `Proc22_404C` called six empty stubs named after chain words. Relocation records name GFX `6:0x0F8D` (square) at `22:0x4056/40B7/40C7`, `6:0x0F53` (minimum, with LongInt `$27` pushed as `0, 27h`) at `22:0x406B`, and System `0x1D8C` (`Random`) at `22:0x40E1/40F1`. The body calls those; its formals and loop variables are Integer because the native code sign-extends with `cdq` and bounds the loops with `jle`/`jg`. `6:0x0F8D` now links (exact prefix modulo fixups); `Proc22_404C` remains a shape gap only in local slot order and the `1..49` range test. Census not linked 138 to 137.
+
+## 2026-11-13: lane D, MAP spawn-phase walker callees
+
+`Proc22_069F` called thirteen empty stubs named after chain words. Its relocation records (`22:0x06A6..0x0AC2`) name System `0x0182`/`0x019C` (GetMem/FreeMem, confirmed by rebuilt DATEN call sites to the same offsets), GFX `6:0x1F93`, `6:0x0F19`, `6:0x0F53`, SEG15 `15:0x0191` and `15:0x09F6`. The body now calls them. `SEG15.Proc15_09F6` and the five SCHLUSS/GFX procedures only it reaches now link; census not linked 137 to 131.

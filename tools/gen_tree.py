@@ -29236,13 +29236,13 @@ var
     end;
   end;
 begin
-  Q := Far7B2($A2);
+  GetMem(Q, $A2);
   Q^ := 0;
   PosX := X;
   PosY := Y;
   Flag := 0;
   L := 0;
-  if Far0909(X, Y) = 0 then
+  if not Proc6_1F93(X, Y) then
     Flag := 13
   else
   begin
@@ -29253,8 +29253,8 @@ begin
     else if Map0^[X, Y] > Pred(Pred(250 - Y)) then Flag := 8
     else
     begin
-      G71F2[11] := Far7C1($691);
-      G71F2[12] := FarA7A($691);
+      GetMem(G71F2[11], $691);
+      GetMem(G71F2[12], $691);
       for o1 := -20 to 20 do
         for o2 := -20 to 20 do
           if (X + o1 >= 0) and (X + o1 <= 250) and (Y + o2 >= 0)
@@ -29271,12 +29271,12 @@ begin
           end;
       Proc22_03FA(0, 0);
       if B = 1 then
-        if Far9FB(B) < L then
+        if SEG15.Proc15_0191(B) < L then
           Flag := 14;
       if Flag = 0 then
       begin
-        for o1 := Far941(0, 0, X - 20) to Far91E(0, $fa, X + 20) do
-          for o2 := FarC55(0, 0, Y - 20) to Far956(0, $fa, Y + 20) do
+        for o1 := Proc6_0F19(0, X - 20) to Proc6_0F53($FA, X + 20) do
+          for o2 := Proc6_0F19(0, Y - 20) to Proc6_0F53($FA, Y + 20) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - X, o2 - Y];
@@ -29284,14 +29284,14 @@ begin
               PMask20(G71F2[12])^.Cells[o1 - X, o2 - Y];
             if Map0^[o1, o2] = 1 then
               if Proc22_01F0(Byte(o1), Byte(o2)) <> 0 then
-                Far1A82(Byte(o1), Byte(o2));
+                SEG15.Proc15_09F6(Byte(o1), Byte(o2));
           end;
         Proc22_33BC(V9, VB, VA, VC);
         Proc10_264D(V9, VB, VA + 1, VC + 1);
         Proc23_1504(V9, VB, VA + 1, VC + 1, G723A);
       end;
-      FarA8A(G71F2[11], $691);
-      FarAC5(G71F2[12], $691);
+      FreeMem(G71F2[11], $691);
+      FreeMem(G71F2[12], $691);
     end;
   end;
   if Flag <> 0 then
@@ -29301,110 +29301,10 @@ begin
     W64BC := PosY;
   end;
   Res := Flag;
-  FarE16(Q, $A2);
+  FreeMem(Q, $A2);
   Proc22_069F := Res;
 end;""",
-            'hand-written: the spawn-phase walker (381 instructions, FAR retf 0xa, same signature as 1907, round 706 decode): Q := Far7B2($A2) entry-list buffer (PW22 count + packed F0/F1 record grid written by nested 025B, scanned by nested 01F0), PosX/PosY := X/Y, gate Far0909(X, Y) = 0 -> Flag := 13 else guard chain 4..8 (Map0 >= $14 and Pred(Pred(250 - X))/Pred(Pred(Y))/Pred(Pred(X))/Pred(Pred(250 - Y))), allocs to G71F2[11]/[12] (Far7C1/FarA7A off 0x182), bounded -20..20 fill with in-loop 0..250 guards (out-of-range else 0/$FF), nested 03FA(0, 0) flood (Inc counter variant of 12C7: probes nested 0291 into 2x2 setting shared Flag/PosX/PosY through 2-hop link, clamps V9/VB/VA/VC via Far4CC/4EC/50C/6DF, L += L64DA + 025B append or L64DE, four recursion gates Cells[A0,A1] - Cells[dir] = 2), Far9FB(B) < L clamp, bound-pair copy loops with Map0 = 1 -> 01F0 -> Far1A82 (off 0x9f6), cross-calls 33BC/264D/1504, frees FarA8A/AC5, tail 0324 + W64BA/W64BC + FarE16(Q, $A2) free, Result := Flag; nested order per physical layout 01F0, 025B, 03FA { 0291 }; 64xx globals = approx-address class',
-        ),
-        (
-            'function Far7B2(A0: Word): PW22;',
-            """function Far7B2(A0: Word): PW22;
-begin
-  Far7B2 := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x182 in segment word 0x07b2 (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far7C1(A0: Word): Pointer;',
-            """function Far7C1(A0: Word): Pointer;
-begin
-  Far7C1 := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x182 in segment word 0x07c1 (round 706, word1 is the offset)',
-        ),
-        (
-            'function FarA7A(A0: Word): Pointer;',
-            """function FarA7A(A0: Word): Pointer;
-begin
-  FarA7A := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x182 in segment word 0x0a7a (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far0909(A0, A1: Word): Byte;',
-            """function Far0909(A0, A1: Word): Byte;
-begin
-  Far0909 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1f93 in segment word 0x0909 (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far9FB(A0: Byte): LongInt;',
-            """function Far9FB(A0: Byte): LongInt;
-begin
-  Far9FB := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x191 in segment word 0x09fb (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far91E(A0, A1: Word; A2: LongInt): Word;',
-            """function Far91E(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far91E := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf53 in segment word 0x091e (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far956(A0, A1: Word; A2: LongInt): Word;',
-            """function Far956(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far956 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf53 in segment word 0x0956 (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far941(A0, A1: Word; A2: LongInt): Word;',
-            """function Far941(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far941 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf19 in segment word 0x0941 (round 706, word1 is the offset)',
-        ),
-        (
-            'function FarC55(A0, A1: Word; A2: LongInt): Word;',
-            """function FarC55(A0, A1: Word; A2: LongInt): Word;
-begin
-  FarC55 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf19 in segment word 0x0c55 (round 706, word1 is the offset)',
-        ),
-        (
-            'procedure Far1A82(A0, A1: Byte);',
-            """procedure Far1A82(A0, A1: Byte);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x9f6 in segment word 0x1a82 (round 706, word1 is the offset)',
-        ),
-        (
-            'procedure FarA8A(A0: Pointer; A1: Word);',
-            """procedure FarA8A(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x0a8a (round 706, word1 is the offset)',
-        ),
-        (
-            'procedure FarAC5(A0: Pointer; A1: Word);',
-            """procedure FarAC5(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x0ac5 (round 706, word1 is the offset)',
-        ),
-        (
-            'procedure FarE16(A0: Pointer; A1: Word);',
-            """procedure FarE16(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x0e16 (round 706, word1 is the offset)',
+            'hand-written: spawn-phase walker, far, retf 0Ah. Relocation records in 22:0x06A6..0x0AC2 name System 0x0182/0x019C (GetMem/FreeMem of Q $A2 and the two $691 masks), GFX 6:0x1F93 (bounds test), SEG15 15:0x0191 (actor balance), GFX 6:0x0F19/0F53 (max/min loop bounds), SEG15 15:0x09F6 (road refresh after the nested 22:0x01F0 test), 22:0x33BC, 10:0x264D, 23:0x1504 and 17:0x0324.',
         ),
         (
             'function Far4CC(A0, A1: LongInt): Byte;',

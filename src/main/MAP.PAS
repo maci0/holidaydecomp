@@ -133,19 +133,6 @@ function StubRand(N: Word): Word;
 procedure Fill22;
 procedure Loop22(N: Word);
 function Proc22_069F(X, Y: Word; B: Byte; var L: LongInt): Word;
-function Far7B2(A0: Word): PW22;
-function Far7C1(A0: Word): Pointer;
-function FarA7A(A0: Word): Pointer;
-function Far0909(A0, A1: Word): Byte;
-function Far9FB(A0: Byte): LongInt;
-function Far91E(A0, A1: Word; A2: LongInt): Word;
-function Far956(A0, A1: Word; A2: LongInt): Word;
-function Far941(A0, A1: Word; A2: LongInt): Word;
-function FarC55(A0, A1: Word; A2: LongInt): Word;
-procedure Far1A82(A0, A1: Byte);
-procedure FarA8A(A0: Pointer; A1: Word);
-procedure FarAC5(A0: Pointer; A1: Word);
-procedure FarE16(A0: Pointer; A1: Word);
 function Far4CC(A0, A1: LongInt): Byte;
 function Far4EC(A0, A1: LongInt): Byte;
 function Far50C(A0, A1: LongInt): Byte;
@@ -858,13 +845,13 @@ var
     end;
   end;
 begin
-  Q := Far7B2($A2);
+  GetMem(Q, $A2);
   Q^ := 0;
   PosX := X;
   PosY := Y;
   Flag := 0;
   L := 0;
-  if Far0909(X, Y) = 0 then
+  if not Proc6_1F93(X, Y) then
     Flag := 13
   else
   begin
@@ -875,8 +862,8 @@ begin
     else if Map0^[X, Y] > Pred(Pred(250 - Y)) then Flag := 8
     else
     begin
-      G71F2[11] := Far7C1($691);
-      G71F2[12] := FarA7A($691);
+      GetMem(G71F2[11], $691);
+      GetMem(G71F2[12], $691);
       for o1 := -20 to 20 do
         for o2 := -20 to 20 do
           if (X + o1 >= 0) and (X + o1 <= 250) and (Y + o2 >= 0)
@@ -893,12 +880,12 @@ begin
           end;
       Proc22_03FA(0, 0);
       if B = 1 then
-        if Far9FB(B) < L then
+        if SEG15.Proc15_0191(B) < L then
           Flag := 14;
       if Flag = 0 then
       begin
-        for o1 := Far941(0, 0, X - 20) to Far91E(0, $fa, X + 20) do
-          for o2 := FarC55(0, 0, Y - 20) to Far956(0, $fa, Y + 20) do
+        for o1 := Proc6_0F19(0, X - 20) to Proc6_0F53($FA, X + 20) do
+          for o2 := Proc6_0F19(0, Y - 20) to Proc6_0F53($FA, Y + 20) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - X, o2 - Y];
@@ -906,14 +893,14 @@ begin
               PMask20(G71F2[12])^.Cells[o1 - X, o2 - Y];
             if Map0^[o1, o2] = 1 then
               if Proc22_01F0(Byte(o1), Byte(o2)) <> 0 then
-                Far1A82(Byte(o1), Byte(o2));
+                SEG15.Proc15_09F6(Byte(o1), Byte(o2));
           end;
         Proc22_33BC(V9, VB, VA, VC);
         Proc10_264D(V9, VB, VA + 1, VC + 1);
         Proc23_1504(V9, VB, VA + 1, VC + 1, G723A);
       end;
-      FarA8A(G71F2[11], $691);
-      FarAC5(G71F2[12], $691);
+      FreeMem(G71F2[11], $691);
+      FreeMem(G71F2[12], $691);
     end;
   end;
   if Flag <> 0 then
@@ -923,69 +910,8 @@ begin
     W64BC := PosY;
   end;
   Res := Flag;
-  FarE16(Q, $A2);
+  FreeMem(Q, $A2);
   Proc22_069F := Res;
-end;
-
-function Far7B2(A0: Word): PW22;
-begin
-  Far7B2 := NIL;
-end;
-
-function Far7C1(A0: Word): Pointer;
-begin
-  Far7C1 := NIL;
-end;
-
-function FarA7A(A0: Word): Pointer;
-begin
-  FarA7A := NIL;
-end;
-
-function Far0909(A0, A1: Word): Byte;
-begin
-  Far0909 := 0;
-end;
-
-function Far9FB(A0: Byte): LongInt;
-begin
-  Far9FB := 0;
-end;
-
-function Far91E(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far91E := 0;
-end;
-
-function Far956(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far956 := 0;
-end;
-
-function Far941(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far941 := 0;
-end;
-
-function FarC55(A0, A1: Word; A2: LongInt): Word;
-begin
-  FarC55 := 0;
-end;
-
-procedure Far1A82(A0, A1: Byte);
-begin
-end;
-
-procedure FarA8A(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure FarAC5(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure FarE16(A0: Pointer; A1: Word);
-begin
 end;
 
 function Far4CC(A0, A1: LongInt): Byte;
