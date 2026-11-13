@@ -1612,3 +1612,328 @@ test_project assertion that the names stay absent.
 ## 2026-11-13: integrate work/hd-g02
 
 Conflicts: `tools/gen_tree.py` took G02's BAUFEN/UEBERMAP signatures and bodies and kept every other lane's entries; the free-body filter keeps both the merged nested-helper exclusion and G02's 23:4C59/3:0B9A exclusions. Merged callers of G02's typed entries now pass the typed receivers: `BAUFEN.TBuildHit3(MAP.P6516^)` to 3:2A17/2B01/2FA2/3203, `MAP.P6516^` to 3:29F7, `TBaumenue(MAP.P6516).M2C71` for 3:2C71, `F` plus the typed receiver to 3:3350/34A0 and 23:50DE, `F` to 3:3DD6/3E46, and `UEBERMAP.TOver23(MAP.G723A^)` to 23:4B29; the far-word views those calls replaced were removed. `TBaumenue.M2C71` stays public because G01's DATEN calls it. G02's probe tests were adapted to the other lanes' sources: the form cut stops at the first visibility section (create, hit), DATAVAL extraction joins `NAME_Lxxxx` pieces and their alias (hit, ranges, objekt_dispatch), the DARSTELL stub accepts G10's `function Proc10_075E(...): Byte` (picker), and the GFX formatter stub is address-only after asserting G05's `function Proc6_11A0(Value: LongInt): string` (details). Open: 3:39C2's Byte-return view and GELD 14's `LabelTail` view over `MAP.G7372` are shortcuts whose dependencies (G10 DARSTELL, G03 DATWIN.P737A) are now integrated. Evidence: `uv run --frozen python tools/gen_tree.py --check` clean, `./build.sh`, `uv run --frozen python -m unittest discover -s tools -p 'test_*.py'` with only the seven known native failures plus status freshness; `rg -o 'ADDRESS: MAIN 0x0022[0-9a-fA-F]+' src/main | sort | uniq -d` empty.
+## 2026-11-12 - recover construction selector byte stores
+
+Recovered BAUEN 21:2CC1 through the generator. The complete 57-byte body agrees
+at all 20 instruction shapes in a Delphi probe; global operands prevent raw
+equality. The whole-program build does not retain this helper, so the probe result
+claims neither linkage nor whole-program operand placement. Unchanged-main
+control reproduces seven native test failures with this local build, recorded
+in findings; status freshness is also expected while lane status files are withheld.
+
+## 2026-11-12 - recover wave session cleanup
+
+Recovered SOUND 20:2577 with WAVEMIX ordinals 8/10/11, 42 handle slots and
+existing-storage views. The isolated Delphi probe has all 34 native instruction
+shapes and 114 bytes; assertions verify all non-address bytes, relative wave
+layout and imported ordinal identities. Native integration failures remain the
+seven reproduced on unchanged main. Whole-file equality remains false.
+
+## 2026-11-12 - recover compass record gates
+
+Recovered KOMPASS 7:3682 and 7:3836, resolving native fixup chains to the
+SEG24 0409 record predicate and KOMPASS 3A95 receiver. Both complete isolated
+bodies agree outside global/direct-call operands (32 and 37 bytes). The
+3A95 declaration now preserves its evidenced far object reference; its body
+is still a stub. Focused byte-match, generator and form tests pass.
+
+## 2026-11-12 - recover compass text-list lifetime
+
+Recovered KOMPASS 7:385B clear and 7:389D insertion with a 260-byte node,
+existing MAP head storage, and native Pascal allocation/string-copy calls.
+Complete isolated bodies agree outside data/call operands (66 and 103 bytes).
+Both frozen whole builds succeed. Initial-data content claims are withheld
+pending the separately owned iterated-DGROUP loader correction.
+
+## 2026-11-12 - recover compass string ABI and sound request
+
+Recovered KOMPASS 7:36A2 Boolean forwarding (51 bytes) and 7:390D string lookup
+(112 bytes), both with complete isolated non-address agreement. Recovered
+SOUND 20:30B6 request construction with a measured 142/143-byte zero-store
+codegen gap; normalized instruction/branch assertions and the WAVEMIX ordinal
+check pass. Existing storage is reused; no initial-data content claim is made
+while the iterated-DGROUP correction is pending.
+
+## 2026-11-12 - recover compass form closure
+
+Recovered 7:3DFA (42 bytes) and 7:3817 (31 bytes), including complete stock
+callee controls for Hide, TObject.Free, Close and SetEnabled. Both isolated
+wrappers agree outside their explicit address operands, and focused checks
+pass. These are source/body and provider comparisons, not whole-link matches.
+
+## 2026-11-12 - recover list population and sound serialization
+
+Recovered KOMPASS 7:3A13 with the native with-block temporary and 125-byte
+isolated body. Recovered SOUND 20:23C9 and 20:232F with the native six-field
+block I/O order and reserved 350-byte area. All complete isolated bodies
+agree outside explicit address operands; file-I/O and FillChar providers were
+checked separately. Source directives preserve native I/O error-checking
+behavior. Whole builds and 54 focused checks pass; files remain unequal.
+
+## 2026-11-12 - recover eligibility buckets and form placement
+
+Recovered BAUEN 21:03A6/0523 (381/95 bytes) with full isolated non-address
+agreement and code-derived record strides. Recovered KOMPASS 7:1CCF (436 bytes)
+with signed coordinates, a mutable receiver and complete stock-callee controls.
+Its existing 41-byte SetFlag facade was rechecked after the signature change.
+A Docker startup timeout required one serialized build retry; the longer
+runtime budget changes no compiler switches or package pins.
+
+## 2026-11-12 - recover form entries and construction budgets
+
+Recovered KOMPASS 1EAC/1EE0 (52/51 bytes) with full isolated non-address
+agreement. Restored BAUEN's nested 0167 parent-frame helper and 0221 caller;
+their isolated bodies have explicit 7/8-byte gaps from a pure getter inline
+and repeated receiver loads. Recovered 0373's full 51-byte eight-player update.
+The four requested global cells now have code-derived views; initialized
+DGROUP contents and retained placement are still subject to the loader fix.
+Whole builds and 54 focused checks pass; no raw byte-match claim is made.
+
+## 2026-11-12 - recover sound dispatch and buffer initialization
+
+Recovered SOUND 0691's eight-way dispatch with a measured 12-byte shared-ABI
+adapter gap and verified its complete switch destinations. Recorded 3145 as
+a raw seven-byte isolated no-op control and 314C as six initialized bytes plus
+one allocation-zero byte, preserving both empty native behaviors. Recovered
+0F6C's full 128-byte buffer initializer and complete allocator/FillChar provider
+controls. Whole builds and 54 focused checks pass; whole images still differ.
+
+## 2026-11-12 - recover entry bounds and normalized location lookup
+
+Recovered KOMPASS 0AFE/2478 (66/76 bytes), sharing a code-derived 43-byte row
+layout, and BAUEN 302E's 82-byte actor cycle including its local slot and
+code literal. Grouped SOUND 0002 into two four-byte values; all 36 isolated
+bytes equal native without masking. Recovered SOUND 0EC8/0E17 (164/177 bytes)
+with full non-address agreement and verified near-helper targets. Rechecked
+the 128-byte allocator after sharing its row type. Focused 54 checks pass.
+A full make check ran 130 tests: the same eight verified baseline failures
+(seven native checks plus deliberately restored status freshness), one skip,
+and no new failures; lint passed. No whole-linked EXACT claim is made.
+
+## 2026-11-12 - recover infobox callbacks and bitmap rendering
+
+Recovered canonical infobox mouse-down (114 bytes) and keyboard handling
+(122 versus 116 native bytes, a measured six-byte shared-ABI adapter gap).
+Recovered normal/pressed entry renderers (183/186 bytes), preserving signed
+indices, row fields and native text placement. Verified BitBlt's GDI#34 import
+and full handle getter controls. Added a native regression that follows the
+published mouse-down callback into the actual pressed renderer and Refresh.
+All 55 focused/native checks and lint pass; builds succeed and remain unequal.
+Getter VMT/code literals and the documented baseline status-test expectation
+remain open, without attributing either to the newly recovered bodies.
+
+## 2026-11-13 - recover infobox group and surface layout
+
+Recovered mouse-up (151 bytes), shared surface/border layout (317 bytes),
+entry enabling (285 bytes) and button-group layout (181 bytes), all with
+complete isolated non-address agreement. Absolute receiver views preserve
+native stack slots without new storage. The native regression now follows
+both published mouse callbacks into their actual drawing callees and Refresh.
+Verified the complete MaxLong control after signed-width accumulation. Builds
+and all 55 focused/native checks pass; unresolved mask extents and shared
+callee declarations are recorded explicitly, without raw whole-link claims.
+
+## 2026-11-13 - recover infobox descriptor captions
+
+Recovered descriptor selection (479 versus 476 bytes), group header rendering
+(189 versus 190) and footer rendering (441 versus 314). Native callees establish
+pointer returns, byte lookup results and hidden string-result destinations;
+small caller bridges retain those contracts within this lane. Shared declaration
+and concatenation gaps remain explicit. Isolated assembly checks, whole builds
+and all 55 focused/native checks pass; whole images remain unequal.
+
+## 2026-11-13 - recover bitmap initialization, map list and dragging
+
+Recovered nine entry bitmap pairs (166 bytes), map-name enumeration (144)
+and the canonical compass drag callback (141), each with complete isolated
+non-address agreement. Verified the enumeration literal and DOS search
+providers; signed 16-bit drag bounds and linked min/max/setter controls now
+have a native regression. Builds succeed and all 56 focused/native checks
+pass. Whole images and global placement remain unequal.
+
+## 2026-11-13 - recover nearby effects and construction predicates
+
+Recovered sound-event placement (178 versus 168 bytes), construction choice
+cost checking (112 versus 96), borrowing/repayment (139 versus 126) and terrain
+and neighborhood gates (175 versus 114). Full isolated instruction/branch
+checks account for shared-result, pure-getter and static-frame gaps. Existing
+MAP storage is reused for pointer, charge and flag views. Builds and all 56
+focused/native checks pass; the neighborhood scan body remains pending and
+whole images still differ.
+
+## 2026-11-13 - recover construction placement search
+
+Recovered neighborhood conflict (527 versus 351 bytes), footprint validity
+(435 versus 305), placement predicate (228 versus 160) and enclosing randomized
+search (237 bytes). Complete normalized instruction/control-flow checks account
+for explicit static-frame views, return bridges and evaluation order. The
+search has complete isolated non-address agreement. A caller-specific signed
+cast preserves region IDs above 7FFF despite the shared Word-return declaration.
+All 56 focused/native checks pass and builds succeed; native lexical nesting
+and raw placement remain open.
+
+## 2026-11-13 - restore native construction search nesting
+
+Restored the search's four predicates one at a time, replacing explicit SS
+views and return bridges with native compiler static links. The complete
+1167-byte cluster now agrees outside nine globals, eleven far calls and one
+external near call; all four internal near-call operands agree raw. This
+removes 435 bytes of temporary frame-access code. All 56 focused/native checks
+pass and builds succeed. Genuine caller recovery is still needed to retain
+the cluster in the whole image; no raw-link verdict is claimed.
+
+## 2026-11-13 - recover coordinate search transfers and bounded walk
+
+Recovered both coordinate-transfer wrappers (94 bytes each) and the bounded
+random walk (311 bytes). A combined control also includes the existing
+adjacency helper and the nested randomized search. Its full 2044-byte sequence
+agrees outside eleven globals and 21 far calls, preserving all seven near calls
+raw and the coordinate tables' storage relationship. Builds and all 56 focused
+checks pass. These remain isolated measurements until genuine callers retain
+the procedures in the main image.
+
+## 2026-11-13 - recover map loading and actor initialization
+
+Recovered selected-map loading (163 bytes), actor-coordinate/state setup
+(357 bytes), and construction-rule text loading (177 bytes). Each isolated
+body agrees outside evidenced address operands; provider controls distinguish
+Hide from Show, twelve-byte cursor rows from byte triples, and Read from
+Readln. Whole builds succeed and all 56 focused checks pass. The complete
+check still has the eight documented baseline failures; no linked verdict is
+claimed for these isolated measurements.
+
+## 2026-11-13 - recover compass and load-window mouse dispatch
+
+Recovered three published mouse callbacks (91, 166 and 209 bytes) and the
+211-byte compass mode redraw. Scratch expansion of iterated DGROUP ties the
+constructor VMT arguments to actual virtual callees; source uses the native
+near-DS VMT ABI without allocating replacement tables. Published callback
+regressions keep all indirect-call bytes unmasked. Whole builds succeed and
+all 57 focused checks pass; embedded-object constructor integration remains
+incomplete and no raw-link verdict is claimed.
+
+## 2026-11-13 - recover queued construction placement
+
+Recovered the tile classifier (297 bytes), queued candidate reader (343),
+placement loop (284) and result wrapper (27), plus the compass full redraw
+(244). Classifier, placement loop and compass control bodies agree outside
+addresses; the 27-byte wrapper agrees raw in its isolated control. The queue
+reader retains twenty bytes of equivalent inline-assembly register encoding
+differences. Complete callee reads establish cursor and placement ABIs;
+shared GFX cursor providers remain unrecovered in this checkout. Whole builds
+and all 57 focused checks pass. No linked or stored EXACT verdict is claimed.
+
+## 2026-11-13 - recover actor evaluation and remaining compass callback
+
+Recovered actor construction evaluation (256 bytes, six alternate-encoding
+bytes), candidate queue rebuild (393 bytes), local event dispatch (333 bytes)
+and canonical compass mouse-down (326 bytes). The latter three isolated bodies
+agree outside addresses, including the dispatch table's rebased targets and
+native private-field offsets. Named compass storage preserves all form sizes
+and published offsets. Builds, all 58 focused/native checks and ruff pass.
+The most recent complete check has the same eight baseline failures across
+133 tests and one skip. Shared stubs still limit runtime integration; no
+raw-link verdict is claimed.
+
+## 2026-11-13 - recover sound names, startup and actor cleanup
+
+Recovered the 1850-byte filename selector, 344-byte mixer initializer and
+351-byte actor-effect cleanup. Each isolated body agrees outside evidenced
+address operands; all filenames, dispatch targets, mixer import ordinals and
+state/array relationships are checked. The initializer's call to the actual
+preceding filename body agrees raw. Hardware volume conversion is division
+by 655, verified against the native arithmetic helper. Builds and all 58
+focused checks pass; device APIs were not executed. Main-image imports remain
+225/241 with no extras because startup is not yet retained by a genuine caller.
+
+## 2026-11-13 - recover bounded walks and resource cleanup
+
+Recovered two bounded actor-coordinate walks (355/365 bytes), actor cleanup
+(358 bytes) and infobox cleanup (374 bytes). The walks and infobox isolated
+bodies agree outside addresses; actor cleanup retains four bytes of equivalent
+ADD encoding differences in its required ABI bridges. Native allocator and
+callee reads establish array extents, pointer results, cursor destruction and
+object-release order. Builds and all 58 focused checks pass. Shared stubs and
+unrecovered genuine callers still limit integration; no linked verdict claimed.
+
+## 2026-11-13 - recover cleanup and building/coastal choices
+
+Recovered SOUND low-terrain cleanup (389 bytes outside addresses), BAUEN
+building choice (413 bytes outside addresses), and SOUND coastal search
+(470 versus native456, fourteen explicit ABI bridge bytes). Native case-table
+entries, random generator, terrain samplers, signed division and animation
+query controls establish operand and boundary behavior. Whole builds and all
+58 focused checks pass; providers and genuine callers remain incomplete.
+
+## 2026-11-13 - recover construction initialization and event decisions
+
+Recovered construction allocation (481 bytes, four equivalent ADD bytes
+differ), linked-list building selection (483 bytes outside addresses), paid
+event queueing (501 bytes, four equivalent ADD bytes differ) and rejection
+feedback (557 bytes outside addresses). Native allocations, packed node/queue
+fields, signed arithmetic, case tables and callee contracts are checked.
+Builds and all 58 focused checks pass; full133 retains eight baseline failures
+and one skip. Shared providers remain incomplete; no linked verdict claimed.
+
+## 2026-11-13 - recover construction streams and infobox actions
+
+Recovered construction save/load streams (620 bytes each, four equivalent
+ADD bytes differ in each) and infobox actions (620 bytes outside addresses).
+Buffer ownership views, twenty-four transfer counts/order, cursor I/O,
+price ladders and complete case-table targets are checked. Builds and all
+58 focused checks pass; main imports remain225/241 with no extras. Shared
+providers and DataVal span rebinding still limit integration.
+
+## 2026-11-13 - recover tile replacement and dialog construction
+
+Recovered tile replacement (623 bytes outside addresses), actor defaults
+(630 bytes outside addresses), and load-dialog setup (692 bytes, three caption
+segment-push bytes differ). Expanded logical VMT headers and all35 relocated
+method identities are checked against code, extents and the compiled map.
+Private field naming preserves the form layout; qualified private metadata
+binding changes only native7:3B46. Builds, all58 focused checks, metadata and
+lint pass; imports remain225/241 with no extras. Shared providers and runtime
+execution remain incomplete; no linked verdict claimed.
+
+## 2026-11-13 - recover ownership and route logic, restore a static link
+
+Recovered footprint ownership (694 versus native695, one indirect getter
+bridge) and route extension (739 bytes, four equivalent ADD bytes differ).
+Restored the nested choice predicate from112 to native96 bytes outside
+addresses by letting the compiler supply its static link. Native stack slots,
+branch targets, callee identities and arithmetic controls are checked.
+Builds and all58 focused checks pass; full133 retains eight baseline failures
+and one skip. No linked verdict or runtime execution claimed.
+
+## 2026-11-13 - recover choice, infobox setup and event validation
+
+Recovered regional choice815, infobox setup921 and event validation970 bytes
+outside addresses. Checked nested static links, nine exact bitmap filename
+literals, allocation/destruction sizes, event dispatch tables and call targets.
+A call-headed NE relocation chain independently confirms the event argument
+contract. Builds and all58 focused checks pass; no linked verdict claimed.
+
+## 2026-11-13 - recover terrain, compass setup and infobox formatting
+
+Recovered staged terrain975, compass setup1203, infobox formatter2109 versus
+native2114, and event countdown2114 bytes. Strict controls check all other
+non-address bytes, branch tables, native field/stack slots and callee bindings.
+Expanded DGROUP proves the compass descriptors and exposes external seed A2
+as20 while the generated data view contains6; that data repair remains with
+its owner. Builds/focused checks pass; full133 retains eight baseline failures
+and one skip. No linked verdict or runtime execution claimed.
+
+## 2026-11-13 - finish the infobox reader and audit the lane
+
+Recovered the2528-byte data/text reader outside addresses with every branch,
+field width, literal and140 runtime call identities checked. The final audit
+accounts for all132 native lane identities, distinguishing native empty
+callbacks, canonical callback aliases and the existing unbound SetFlag helper.
+Build succeeds; full133 retains eight baseline failures and one skip. Lint,
+metadata and docs checks pass; imports stay225/241 with no extras. Input/UI
+execution, shared providers and the external A2 data repair remain unchecked
+or incomplete; no linked verdict claimed.
+
+## 2026-11-13: integrate work/hd-g06
+
+Conflicts: `tools/gen_tree.py` `_MEASURED_TYPES`, `_RECOVERED_METHOD_LOCALS` and `_RECOVERED_METHOD_BODIES` took the merged entries plus G06's units 7/20 and KOMPASS/Laden/Infobox method entries (no key changed by both sides, checked with an AST comparison against the merge base); the form private-section code keeps G06's TKompassform/TLadenForm layouts ahead of G09's TSchlussform and the generic tail. `tools/gen_rebrew_functions.py` kept the merged version, which already binds qualified `TClass.ProcNN_XXXX` names. `tools/test_native_recovery.py` is the merged file plus G06's three new tests. Cross-lane fixes, each checked against native call setup: EREIGN 18:2CE5 passes `Pos.Value` to G06's `SOUND.Proc20_0E17(Location: LongInt)` (native one `les`, two pushes); G06 callers of other lanes' typed entries: BAUEN 21:2A60 passes `Charge.Value` to G09's SEG15 15:05C6/061B, SOUND 20:0691 passes `BAUFEN.TBuildHit3(P6516^)` to G02's 3:23F8 (native `les di,[6516h]; push es; push di`), SOUND 20:10C6 passes `XY: LongInt absolute X` to G03's `ANIM.Proc17_2C04` and tests its Boolean directly (native `or al,al`), dropping the dead-output asm, SOUND's 22 calls to G08's `HAUS.Proc9_0A54` pass `0, 0, XY, False/True` (stack `XY: LongInt absolute X` in 20:19D2/1B31/1D5E, an `XY` variant over the same bytes in 20:117E's event and phase records), KOMPASS 7:0C00 now passes `Proc6_11A0(...)`/`Proc6_13DA(...) + ' ' + Text5` straight to 6:23D3 as one `case` with a `with View.Data^` second arm (native frame and temporaries; G05's string formatters remove the hidden-result asm), KOMPASS 7:1899 passes var fields to G09's `Proc15_17A0`, KOMPASS 7:24D6 passes `Node.Ptr`/`Other.Ptr` to DATEN 2:1931/19F1 (2:19F1's formal becomes `A0: Pointer` like G10's 2:1931; native pushes the stored words), and KOMPASS VMT rows and asm constructor calls name G04's `TControl24.Slot0C/Slot10/Slot18`, `TButton24`, `TToggle24` and `TList24` methods. Other lanes' callers of G06's typed entries: HAUS passes `F` to 21:32EC/3080 and 20:23C9/232F, AUKTION 5:0DDE passes `Amount` to 21:0373, DATWIN 4:04BC passes `R01: LongInt absolute R` and `KOMPASS.TObj7(MAP.P65FC^)` to 7:1EAC, DATEN/DATWIN pass `KOMPASS.TModeView7(MAP.G6620^)` to 7:3256, GFX passes `TForm(MAP.P65FC)` to 7:1F69/2302 and calls `TKompassform(MAP.G6620).Proc7_2C04`, START calls `TLadenForm(MAP.G6ED0).Proc7_3B46` (both helpers moved to `public`), DATEN 2:3084 passes `P` to 20:074D. Evidence: `./build.sh`, `uv run --frozen python tools/gen_tree.py --check`, the unit suite, `.scratch/nativedis.py` disassembly of each native call site; KOMPASS/BAUEN/SOUND keep 59/36/39 non-empty bodies, equal to the lane tip. `tools/test_recovered_forms.py` source assertions for 4:04BC and 4:2D31 now expect the typed calls. Gate: build, generator check, unit tests with only the seven known native failures plus status freshness.

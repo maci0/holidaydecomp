@@ -1795,7 +1795,7 @@ begin
             case PA18(MAP.Slots)^[N].State of
               61:
               begin
-                SOUND.Proc20_0E17(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X);
+                SOUND.Proc20_0E17(PA18(MAP.Slots)^[N].Pos.Value);
                 PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := $FF;
                 Dec(PA18(MAP.Slots)^[N].Pos.X);
                 ANIM.Proc17_0324(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X, $19);
@@ -1804,7 +1804,7 @@ begin
               end;
               62:
               begin
-                SOUND.Proc20_0E17(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X);
+                SOUND.Proc20_0E17(PA18(MAP.Slots)^[N].Pos.Value);
                 PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := $FF;
                 Dec(PA18(MAP.Slots)^[N].Pos.Y);
                 ANIM.Proc17_0324(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X, $19);

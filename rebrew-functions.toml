@@ -4579,133 +4579,133 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0007014b"]
 size = 2114
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_014B"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_014B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T00:54:57+00:00"
 
 ["MAIN.0x0007098d"]
 size = 183
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_098D"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_098D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:36:41+00:00"
 
 ["MAIN.0x00070a44"]
 size = 186
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_0A44"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_0A44"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:43:02+00:00"
 
 ["MAIN.0x00070afe"]
 size = 66
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_0AFE"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_0AFE"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:41:26+00:00"
 
 ["MAIN.0x00070b40"]
 size = 190
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_0B40"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_0B40"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:14:10+00:00"
 
 ["MAIN.0x00070c00"]
 size = 314
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_0C00"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_0C00"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:24:01+00:00"
 
 ["MAIN.0x00070d3a"]
 size = 181
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_0D3A"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_0D3A"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:32:49+00:00"
 
 ["MAIN.0x00070e13"]
 size = 2528
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_0E13"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_0E13"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T01:04:43+00:00"
 
 ["MAIN.0x000717f3"]
 size = 166
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_17F3"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_17F3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:25:53+00:00"
 
 ["MAIN.0x00071899"]
 size = 476
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_1899"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_1899"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:00:40+00:00"
 
 ["MAIN.0x00071a75"]
 size = 285
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_1A75"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_1A75"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:18:37+00:00"
 
 ["MAIN.0x00071b92"]
 size = 317
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_1B92"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_1B92"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:00:24+00:00"
 
 ["MAIN.0x00071ccf"]
 size = 436
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_1CCF"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_1CCF"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:16:19+00:00"
 
 ["MAIN.0x00071e83"]
 size = 41
@@ -4717,93 +4717,93 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00071eac"]
 size = 52
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_1EAC"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_1EAC"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:24:48+00:00"
 
 ["MAIN.0x00071ee0"]
 size = 51
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_1EE0"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_1EE0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:25:30+00:00"
 
 ["MAIN.0x00071f69"]
 size = 921
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_1F69"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_1F69"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T00:39:48+00:00"
 
 ["MAIN.0x00072302"]
 size = 374
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_2302"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_2302"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:18:54+00:00"
 
 ["MAIN.0x00072478"]
 size = 76
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_2478"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_2478"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:50:50+00:00"
 
 ["MAIN.0x000724d6"]
 size = 620
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_24D6"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_24D6"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:51:09+00:00"
 
 ["MAIN.0x00072742"]
 size = 114
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TInfobox2.InfoimageMouseDown"
 file = "src/main/KOMPASS.PAS"
 symbol = "TInfobox2.InfoimageMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:11:52+00:00"
 
 ["MAIN.0x000727b4"]
 size = 151
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TInfobox2.InfoimageMouseUp"
 file = "src/main/KOMPASS.PAS"
 symbol = "TInfobox2.InfoimageMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:54:16+00:00"
 
 ["MAIN.0x0007284b"]
 size = 116
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TInfobox2.FormKeyDown"
 file = "src/main/KOMPASS.PAS"
 symbol = "TInfobox2.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:27:58+00:00"
 
 ["MAIN.0x000729e3"]
 size = 94
@@ -4857,13 +4857,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00072c04"]
 size = 1203
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_2C04"
+name = "TKompassform.Proc7_2C04"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_2C04"
+symbol = "TKompassform.Proc7_2C04"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T00:49:29+00:00"
 
 ["MAIN.0x000730b7"]
 size = 152
@@ -4877,13 +4877,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0007314f"]
 size = 244
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_314F"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_314F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:31:08+00:00"
 
 ["MAIN.0x00073243"]
 size = 19
@@ -4897,43 +4897,43 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00073256"]
 size = 211
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_3256"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_3256"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:29:01+00:00"
 
 ["MAIN.0x00073329"]
 size = 326
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TKompassform.BildMouseDown"
 file = "src/main/KOMPASS.PAS"
 symbol = "TKompassform.BildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T21:05:20+00:00"
 
 ["MAIN.0x0007346f"]
 size = 141
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TKompassform.BildMouseMove"
 file = "src/main/KOMPASS.PAS"
 symbol = "TKompassform.BildMouseMove"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:33:08+00:00"
 
 ["MAIN.0x000734fc"]
 size = 91
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TKompassform.BildMouseUp"
 file = "src/main/KOMPASS.PAS"
 symbol = "TKompassform.BildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:22:10+00:00"
 
 ["MAIN.0x00073557"]
 size = 33
@@ -4947,23 +4947,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00073682"]
 size = 32
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_3682"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_3682"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:56:40+00:00"
 
 ["MAIN.0x000736a2"]
 size = 51
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_36A2"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_36A2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:03:40+00:00"
 
 ["MAIN.0x000736d5"]
 size = 161
@@ -4987,123 +4987,123 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00073817"]
 size = 31
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_3817"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_3817"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:22:34+00:00"
 
 ["MAIN.0x00073836"]
 size = 37
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_3836"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_3836"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:58:52+00:00"
 
 ["MAIN.0x0007385b"]
 size = 66
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_385B"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_385B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:00:08+00:00"
 
 ["MAIN.0x0007389d"]
 size = 103
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_389D"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_389D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:02:40+00:00"
 
 ["MAIN.0x0007390d"]
 size = 112
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_390D"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_390D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:06:33+00:00"
 
 ["MAIN.0x00073983"]
 size = 144
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_3983"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_3983"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:29:33+00:00"
 
 ["MAIN.0x00073a13"]
 size = 125
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_3A13"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_3A13"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:24:41+00:00"
 
 ["MAIN.0x00073a95"]
 size = 163
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_3A95"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_3A95"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:27:56+00:00"
 
 ["MAIN.0x00073b46"]
 size = 692
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_3B46"
+name = "TLadenForm.Proc7_3B46"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_3B46"
+symbol = "TLadenForm.Proc7_3B46"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T23:26:23+00:00"
 
 ["MAIN.0x00073dfa"]
 size = 42
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc7_3DFA"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_3DFA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:15:21+00:00"
 
 ["MAIN.0x00073e24"]
 size = 209
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TLadenForm.BildMouseDown"
 file = "src/main/KOMPASS.PAS"
 symbol = "TLadenForm.BildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:25:32+00:00"
 
 ["MAIN.0x00073ef5"]
 size = 166
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TLadenForm.BildMouseUp"
 file = "src/main/KOMPASS.PAS"
 symbol = "TLadenForm.BildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:23:57+00:00"
 
 ["MAIN.0x00073f9b"]
 size = 13
@@ -10395,13 +10395,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00140026"]
 size = 623
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_0026"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_0026"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:55:50+00:00"
 
 ["MAIN.0x001402ad"]
 size = 153
@@ -10425,33 +10425,33 @@ updated_at = "2026-11-10T03:09:59+00:00"
 
 ["MAIN.0x001403ca"]
 size = 695
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_03CA"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_03CA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T23:56:03+00:00"
 
 ["MAIN.0x00140691"]
 size = 188
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_0691"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_0691"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:33:06+00:00"
 
 ["MAIN.0x0014074d"]
 size = 456
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_074D"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_074D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:32:52+00:00"
 
 ["MAIN.0x00140915"]
 size = 213
@@ -10465,23 +10465,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001409ea"]
 size = 351
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_09EA"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_09EA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T21:37:02+00:00"
 
 ["MAIN.0x00140b49"]
 size = 389
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_0B49"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_0B49"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:25:40+00:00"
 
 ["MAIN.0x00140cce"]
 size = 59
@@ -10525,33 +10525,33 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00140e17"]
 size = 177
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_0E17"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_0E17"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:58:27+00:00"
 
 ["MAIN.0x00140ec8"]
 size = 164
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_0EC8"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_0EC8"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:56:50+00:00"
 
 ["MAIN.0x00140f6c"]
 size = 128
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_0F6C"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_0F6C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:39:47+00:00"
 
 ["MAIN.0x00140fec"]
 size = 20
@@ -10565,93 +10565,93 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00141000"]
 size = 198
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_1000"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_1000"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:54:39+00:00"
 
 ["MAIN.0x001410c6"]
 size = 168
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_10C6"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_10C6"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:36:30+00:00"
 
 ["MAIN.0x0014117e"]
 size = 2114
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_117E"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_117E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T01:01:28+00:00"
 
 ["MAIN.0x001419d2"]
 size = 333
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_19D2"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_19D2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:58:30+00:00"
 
 ["MAIN.0x00141b31"]
 size = 557
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_1B31"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_1B31"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:42:59+00:00"
 
 ["MAIN.0x00141d5e"]
 size = 501
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_1D5E"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_1D5E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:40:37+00:00"
 
 ["MAIN.0x00141f65"]
 size = 970
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_1F65"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_1F65"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T00:43:17+00:00"
 
 ["MAIN.0x0014232f"]
 size = 154
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_232F"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_232F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:32:09+00:00"
 
 ["MAIN.0x001423c9"]
 size = 138
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_23C9"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_23C9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:30:12+00:00"
 
 ["MAIN.0x00142453"]
 size = 105
@@ -10695,43 +10695,43 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00142577"]
 size = 114
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_2577"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_2577"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:54:21+00:00"
 
 ["MAIN.0x00142824"]
 size = 1850
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_2824"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_2824"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T21:15:56+00:00"
 
 ["MAIN.0x00142f5e"]
 size = 344
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_2F5E"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_2F5E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T21:27:05+00:00"
 
 ["MAIN.0x001430b6"]
 size = 143
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc20_30B6"
 file = "src/main/SOUND.PAS"
 symbol = "Proc20_30B6"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:10:41+00:00"
 
 ["MAIN.0x00143145"]
 size = 7
@@ -10755,63 +10755,63 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00150002"]
 size = 357
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_0002"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_0002"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T19:49:30+00:00"
 
 ["MAIN.0x00150167"]
 size = 186
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_0167"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_0167"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:26:27+00:00"
 
 ["MAIN.0x00150221"]
 size = 338
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_0221"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_0221"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:26:27+00:00"
 
 ["MAIN.0x00150373"]
 size = 51
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_0373"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_0373"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:32:21+00:00"
 
 ["MAIN.0x001503a6"]
 size = 381
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_03A6"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_03A6"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:36:19+00:00"
 
 ["MAIN.0x00150523"]
 size = 95
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_0523"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_0523"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:39:59+00:00"
 
 ["MAIN.0x00150582"]
 size = 201
@@ -10825,13 +10825,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0015064b"]
 size = 297
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_064B"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_064B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:34:25+00:00"
 
 ["MAIN.0x0015078a"]
 size = 413
@@ -10845,23 +10845,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00150927"]
 size = 96
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_0927"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_0927"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:40:10+00:00"
 
 ["MAIN.0x00150987"]
 size = 815
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_0987"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_0987"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T00:37:00+00:00"
 
 ["MAIN.0x00150cb6"]
 size = 378
@@ -10875,63 +10875,63 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00150e30"]
 size = 311
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_0E30"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_0E30"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:46:43+00:00"
 
 ["MAIN.0x00150f67"]
 size = 305
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_0F67"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_0F67"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:04:14+00:00"
 
 ["MAIN.0x00151098"]
 size = 351
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_1098"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_1098"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:00:19+00:00"
 
 ["MAIN.0x001511f7"]
 size = 114
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_11F7"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_11F7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:49:16+00:00"
 
 ["MAIN.0x00151269"]
 size = 160
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_1269"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_1269"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:07:22+00:00"
 
 ["MAIN.0x00151309"]
 size = 237
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_1309"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_1309"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T18:10:06+00:00"
 
 ["MAIN.0x001513f6"]
 size = 94
@@ -10955,13 +10955,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001514b2"]
 size = 393
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_14B2"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_14B2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:52:34+00:00"
 
 ["MAIN.0x0015163b"]
 size = 256
@@ -10995,23 +10995,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00151ded"]
 size = 343
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_1DED"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_1DED"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:39:34+00:00"
 
 ["MAIN.0x00151f44"]
 size = 284
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_1F44"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_1F44"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:43:05+00:00"
 
 ["MAIN.0x00152060"]
 size = 27
@@ -11055,13 +11055,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00152a60"]
 size = 126
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_2A60"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_2A60"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:42:45+00:00"
 
 ["MAIN.0x00152ade"]
 size = 483
@@ -11075,13 +11075,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00152cc1"]
 size = 57
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_2CC1"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_2CC1"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:42:43+00:00"
 
 ["MAIN.0x00152d5a"]
 size = 716
@@ -11095,73 +11095,73 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0015302e"]
 size = 82
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_302E"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_302E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:46:33+00:00"
 
 ["MAIN.0x00153080"]
 size = 620
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_3080"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_3080"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:45:44+00:00"
 
 ["MAIN.0x001532ec"]
 size = 620
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_32EC"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_32EC"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:48:17+00:00"
 
 ["MAIN.0x00153558"]
 size = 630
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_3558"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_3558"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:58:25+00:00"
 
 ["MAIN.0x001537da"]
 size = 177
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_37DA"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_37DA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T20:18:36+00:00"
 
 ["MAIN.0x0015388b"]
 size = 481
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_388B"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_388B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T22:33:45+00:00"
 
 ["MAIN.0x00153a6c"]
 size = 358
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc21_3A6C"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_3A6C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T21:59:25+00:00"
 
 ["MAIN.0x00160002"]
 size = 302

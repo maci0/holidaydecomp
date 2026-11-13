@@ -54,7 +54,7 @@ procedure Proc2_1820(A0, A1: Word);
 procedure Proc2_1838(A0: Pointer; var A1);
 procedure Proc2_1919(A0, A1: Word);
 procedure Proc2_1931(A0: Pointer; A1: Byte);
-procedure Proc2_19F1(var A0; A1: Byte);
+procedure Proc2_19F1(A0: Pointer; A1: Byte);
 function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
 function Proc2_1C86(A0: LongInt): LongInt;
 function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
@@ -880,7 +880,7 @@ type
 begin
  if SEG15.Proc15_0191(A1)>=5000 then
  begin
-  with PItem(@A0)^ do
+  with PItem(A0)^ do
   begin
   Speed:=GFX.Proc6_0F53(LongInt(Speed),GFX.Proc6_0F19(LongInt(Speed-10),
     GFX.Proc6_0EE7(LongInt((Speed-PTemplates(MAP.G7372)^[Kind].Base div 4)div 2))+
@@ -1277,7 +1277,7 @@ begin
  if PBuild2(MAP.P6516)^.Active<>0 then
   BAUFEN.Proc3_2A17(BAUFEN.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
-  KOMPASS.Proc7_3256(Seg(MAP.G6620^),Ofs(MAP.G6620^));
+  KOMPASS.Proc7_3256(KOMPASS.TModeView7(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.Proc24_07FA(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
@@ -1340,7 +1340,7 @@ begin
  if PBuild2(MAP.P6516)^.Active<>0 then
   BAUFEN.Proc3_2A17(BAUFEN.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
-  KOMPASS.Proc7_3256(Seg(MAP.G6620^),Ofs(MAP.G6620^));
+  KOMPASS.Proc7_3256(KOMPASS.TModeView7(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.Proc24_07FA(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
@@ -1749,7 +1749,7 @@ begin
          end;
          5:begin
           DataVal.D0086[2] := 1;
-          SOUND.Proc20_074D(Seg(P) , Ofs(P));
+          SOUND.Proc20_074D(P);
          end;
         end;
         HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,

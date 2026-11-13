@@ -337,13 +337,14 @@ procedure Proc4_04BC(A0: Pointer);
 var
   Cursor: TPoint;
   R: array[0..3] of Integer;
+  { The native call pushes R[1]:R[0] as one LongInt. }
+  R01: LongInt absolute R;
 begin
   WinProcs.GetCursorPos(Cursor);
   BAUFEN.Proc3_3D8D(R);
   R[3] := Cursor.X - TControl(MAP.P6532).Left;
   R[2] := Cursor.Y - TControl(MAP.P6532).Top;
-  { shortcut: compass header still has two Words; use Pointer when that declaration is corrected. }
-  KOMPASS.Proc7_1EAC(R[3], R[2], R[1], R[0], Seg(MAP.P65FC^), Ofs(MAP.P65FC^));
+  KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TObj7(MAP.P65FC^));
 end;
 
 { ADDRESS: MAIN 0x0004050b }
@@ -2216,8 +2217,7 @@ var Reserved: Word;
 procedure Proc4_2D31(A0: Byte);
 begin
   DATEN.Proc2_254D(Byte(A0));
-  { shortcut: compass has two Word formals; replace this pair when its Pointer declaration is restored. }
-  KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));
+  KOMPASS.Proc7_3256(KOMPASS.TModeView7(MAP.G6620^));
 end;
 {$F+}
 

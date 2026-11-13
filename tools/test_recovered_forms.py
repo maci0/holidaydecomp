@@ -130,7 +130,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("BAUFEN.Proc3_3D8D(R);", body)
         self.assertIn("R[3] := Cursor.X - TControl(MAP.P6532).Left;", body)
         self.assertIn("R[2] := Cursor.Y - TControl(MAP.P6532).Top;", body)
-        self.assertIn("KOMPASS.Proc7_1EAC(R[3], R[2], R[1], R[0], Seg(MAP.P65FC^), Ofs(MAP.P65FC^));", body)
+        self.assertIn("R01: LongInt absolute R;", body)
+        self.assertIn("KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TObj7(MAP.P65FC^));", body)
 
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("TEndeform", "EndeImageMouseMove")]
@@ -218,7 +219,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_2D31(A0: Byte);")
         self.assertIn("DATEN.Proc2_254D(Byte(A0));", body)
-        self.assertIn("KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));", body)
+        self.assertIn("KOMPASS.Proc7_3256(KOMPASS.TModeView7(MAP.G6620^));", body)
 
     def test_main_move_uses_same_history_and_shift_presence_flag(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -410,13 +411,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(gen_tree.form_variable("TInfobox2"), "FInfobox2")
         self.assertIn("Application.CreateForm(TInfobox2, MAP.P65FC);", gen_tree.program_source())
 
-    def test_information_box_helper_clears_observed_flag(self) -> None:
+    def test_information_box_mouse_down_keeps_event_signature(self) -> None:
         cls, method = "TInfobox2", "InfoimageMouseDown"
         declarations, bodies = gen_tree.class_block((cls,), {}, {cls: (method,)}, {})
         self.assertIn("    Infoimage: TImage;", declarations)
         self.assertIn("procedure InfoimageMouseDown(Sender: TObject;", declarations)
         self.assertIn("Button: TMouseButton; Shift: TShiftState; X, Y: Integer);", declarations)
-        self.assertEqual(bodies, "\nprocedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);\nbegin\nend;\n")
+        self.assertIn("procedure TInfobox2.InfoimageMouseDown(Sender: TObject;", bodies)
 
     def test_grid_readers_emit_integer_guards(self) -> None:
         source = gen_tree.unit_source("THINTERG", 0, 16333, ("THintergrund",), "verified methods", ["Forms", "Classes"], ["MAP"],

@@ -1308,7 +1308,7 @@ begin
   BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));
   AUKTION.Proc5_3E41(Seg(F), Ofs(F));
   DATEN.Proc2_2FEA(F);
-  BAUEN.Proc21_32EC(Seg(F), Ofs(F));
+  BAUEN.Proc21_32EC(F);
   DARSTELL.Proc10_313A(F);
   HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));
   DATEN.Proc2_3E8A(F);
@@ -1324,7 +1324,7 @@ begin
   MENU.Proc16_3C6D(F);
   DATWIN.Proc4_3F4E(Seg(F), Ofs(F));
   UEBERMAP.Proc23_50DE(F, UEBERMAP.TOver23(MAP.G723A^));
-  SOUND.Proc20_23C9(Seg(F), Ofs(F));
+  SOUND.Proc20_23C9(F);
   Close(F);
 end;
 {$I+}
@@ -1351,7 +1351,7 @@ begin
   BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));
   AUKTION.Proc5_3E3A(Seg(F), Ofs(F));
   DATEN.Proc2_2FCE(F);
-  BAUEN.Proc21_3080(Seg(F), Ofs(F));
+  BAUEN.Proc21_3080(F);
   DARSTELL.Proc10_2EAA(F);
   HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));
   Close(F);
@@ -1370,7 +1370,7 @@ begin
   MENU.Proc16_3C3C(F);
   DATWIN.Proc4_3F47(Seg(F), Ofs(F));
   UEBERMAP.Proc23_4E34(F, POver23(MAP.G723A)^);
-  SOUND.Proc20_232F(Seg(F), Ofs(F));
+  SOUND.Proc20_232F(F);
   Close(F);
 end;
 {$I+}

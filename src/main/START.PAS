@@ -749,7 +749,7 @@ procedure Proc11_0C7D;
 begin
  TControl(PPtr02(@MAP.Pad66CA)^).Enabled:=False;
  MAP.G6ED0:=Pointer(TLadenForm.Create(Application));
- Proc7_3B46(Seg(PBuf02(MAP.G6ED0)^),Ofs(PBuf02(MAP.G6ED0)^));
+ TLadenForm(MAP.G6ED0).Proc7_3B46;
 end;
 
 { ADDRESS: MAIN 0x000b0cbb }

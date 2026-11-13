@@ -42,6 +42,133 @@ def _rebuilt_data():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_compass_drag_preserves_signed_bounds_and_setters(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        matches = [(section, offset) for section in rebuilt.segments
+                   for name, offset in decompile.published_methods(section, 'TKompassform')
+                   if name == 'BildMouseMove']
+        self.assertEqual(len(matches), 1)
+        section, start = matches[0]
+        reference = native.segments[7].at(0x346F, 141)
+        actual = section.at(start, 141)
+        addresses = set()
+        for ins in decompile.engine().disasm(reference, 0):
+            if ins.mnemonic == 'lcall':
+                addresses.update(range(ins.address + 1, ins.address + ins.size))
+            if ins.disp in (0x54FC, 0x54FE):
+                addresses.update(range(ins.address + ins.disp_offset,
+                                       ins.address + ins.disp_offset + ins.disp_size))
+        self.assertEqual(bytes(v for at, v in enumerate(reference) if at not in addresses),
+                         bytes(v for at, v in enumerate(actual) if at not in addresses))
+        calls = [ins for ins in decompile.engine().disasm(actual, start) if ins.mnemonic == 'lcall']
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for index, segment, offset, size in (
+            (1, 6, 0x0F19, 58), (2, 6, 0x0F53, 58), (3, 29, 0x177B, 34),
+            (4, 6, 0x0F19, 58), (5, 6, 0x0F53, 58), (6, 29, 0x179D, 34),
+        ):
+            target_segment, target_offset = targets[section.index, calls[index].address]
+            left = native.segments[segment].at(offset, size)
+            right = rebuilt.segments[target_segment].at(target_offset, size)
+            operands = {at for ins in decompile.engine().disasm(left, 0)
+                        if ins.mnemonic in ('call', 'lcall')
+                        for at in range(ins.address + 1, ins.address + ins.size)}
+            self.assertEqual(bytes(v for at, v in enumerate(left) if at not in operands),
+                             bytes(v for at, v in enumerate(right) if at not in operands))
+
+    def test_mouse_callbacks_preserve_near_vmt_dispatch(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        for form, method, offset, size, providers in (
+            ('TKompassform', 'BildMouseUp', 0x34FC, 91, ((0x22C6, 19), (0x17E1, 34))),
+            ('TKompassform', 'BildMouseDown', 0x3329, 326,
+             ((None, None),) * 4 + ((0x22C6, 19), (None, None), (0x17E1, 34))),
+            ('TLadenForm', 'BildMouseUp', 0x3EF5, 166, ((0x22C6, 19),)),
+            ('TLadenForm', 'BildMouseDown', 0x3E24, 209, ((0x22C6, 19),)),
+        ):
+            matches = [(section, entry) for section in rebuilt.segments
+                       for name, entry in decompile.published_methods(section, form)
+                       if name == method]
+            self.assertEqual(len(matches), 1, form)
+            section, start = matches[0]
+            reference = native.segments[7].at(offset, size)
+            actual = section.at(start, size)
+            instructions = list(decompile.engine().disasm(reference, 0))
+            direct = [ins for ins in instructions if ins.bytes[0] == 0x9A]
+            self.assertEqual(len(direct), len(providers))
+            addresses = {at for ins in direct for at in range(ins.address + 1, ins.address + ins.size)}
+            self.assertEqual(bytes(v for at, v in enumerate(reference) if at not in addresses),
+                             bytes(v for at, v in enumerate(actual) if at not in addresses))
+            # Keep the indirect call's DS addressing, VMT word load and slot bytes unmasked.
+            targets = decompile.internal_call_address_targets(rebuilt)
+            if form == 'TKompassform' and method == 'BildMouseDown':
+                button_targets = {targets[section.index, start + call.address] for call in direct[:4]}
+                self.assertEqual(len(button_targets), 1)
+            for call, (offset, size) in zip(direct, providers):
+                if offset is None:
+                    continue
+                segment, entry = targets[section.index, start + call.address]
+                left = native.segments[29].at(offset, size)
+                right = rebuilt.segments[segment].at(entry, size)
+                operands = {at for ins in decompile.engine().disasm(left, 0)
+                            if ins.bytes[0] == 0x9A
+                            for at in range(ins.address + 1, ins.address + ins.size)}
+                self.assertEqual(bytes(v for at, v in enumerate(left) if at not in operands),
+                                 bytes(v for at, v in enumerate(right) if at not in operands))
+
+
+    def test_infobox_mouse_callbacks_preserve_native_bodies_and_refresh(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        for method, expected_start, size, renderer_offset, renderer_size, table_uses in (
+            ('InfoimageMouseDown', 0x2742, 114, 0x0A44, 186, 2),
+            ('InfoimageMouseUp', 0x27B4, 151, 0x098D, 183, 3),
+        ):
+            with self.subTest(method=method):
+                original_start = dict(decompile.published_methods(native.segments[7], 'TInfobox2'))[method]
+                self.assertEqual(original_start, expected_start)
+                matches = [(section, offset) for section in rebuilt.segments
+                           for name, offset in decompile.published_methods(section, 'TInfobox2')
+                           if name == method]
+                self.assertEqual(len(matches), 1)
+                section, start = matches[0]
+                reference = native.segments[7].at(original_start, size)
+                actual = section.at(start, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                addresses = {byte for ins in instructions if ins.mnemonic in ('call', 'lcall')
+                             for byte in range(ins.address + 1, ins.address + ins.size)}
+                table_addresses = []
+                for ins in instructions:
+                    if ins.disp == 0x65EC:
+                        self.assertEqual(ins.disp_size, 2)
+                        operand = ins.address + ins.disp_offset
+                        addresses.update(range(operand, operand + 2))
+                        table_addresses.append(actual[operand:operand + 2])
+                self.assertEqual(len(table_addresses), table_uses)
+                self.assertEqual(len(set(table_addresses)), 1)
+                self.assertEqual(bytes(value for byte, value in enumerate(reference) if byte not in addresses),
+                                 bytes(value for byte, value in enumerate(actual) if byte not in addresses))
+                calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+                targets = decompile.internal_call_address_targets(rebuilt)
+                drawing = targets[section.index, start + calls[0].address]
+                drawing_reference = native.segments[7].at(renderer_offset, renderer_size)
+                drawing_actual = rebuilt.segments[drawing[0]].at(drawing[1], renderer_size)
+                drawing_addresses = set()
+                for ins in decompile.engine().disasm(drawing_reference, 0):
+                    if ins.mnemonic == 'lcall':
+                        drawing_addresses.update(range(ins.address + 1, ins.address + ins.size))
+                    if ins.disp == 0x65EC:
+                        operand = ins.address + ins.disp_offset
+                        drawing_addresses.update(range(operand, operand + 2))
+                        self.assertEqual(drawing_actual[operand:operand + 2], table_addresses[0])
+                self.assertEqual(bytes(value for byte, value in enumerate(drawing_reference) if byte not in drawing_addresses),
+                                 bytes(value for byte, value in enumerate(drawing_actual) if byte not in drawing_addresses))
+                refresh = calls[1]
+                destination = targets[section.index, start + refresh.address]
+                self.assertEqual(rebuilt.segments[destination[0]].at(destination[1], 19),
+                                 native.segments[29].at(0x22C6, 19))
+
     def test_finance_mouse_handlers_preserve_native_bytes(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
