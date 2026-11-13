@@ -16684,10 +16684,114 @@ end;""",
             'shape only: 90 instructions, 3 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc21_173B(A0: Word);',
-            """function Proc21_173B(A0: Byte): Boolean;
+            'function Proc21_173B(Actor: Byte): Boolean;',
+            """function Proc21_173B(Actor: Byte): Boolean;
+type
+  TFixed21 = packed record
+    Pad0: array[0..1] of Byte;
+    W0, W1, W2: array[1..8] of Word;
+    B0, B1: array[1..8] of Byte;
+  end;
+  TCoords21 = array[2..8] of TFit21;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+  TShape21 = packed record
+    Pad0: array[0..5] of Byte;
+    Width, Height: Integer;
+    Tail: array[0..5] of Byte;
+  end;
+  TShapes21 = array[0..255] of TShape21;
+  PShapes21 = ^TShapes21;
+  TRule21 = packed record
+    Pad0: array[0..$D] of Byte;
+    LevelMode: Word;
+    Tail: array[0..3] of Byte;
+  end;
+  TRules21 = array[0..255] of TRule21;
+  PRules21 = ^TRules21;
+var
+  Cost: LongInt;
+  Coord: TFit21;
+  Kind, Low, High, Level: Byte;
+  I, J: Integer;
+  Done: Boolean;
+  Spare: Byte;
+  Code: Word;
+  RowCount, ColCount, Cols, Rows: Integer;
+  Fixed: TFixed21 absolute MAP.G7060;
 begin
-  Proc21_173B := False;
+  if Fixed.W2[Actor] = 0 then
+  begin
+    Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
+    Kind := PByte21(G70DA)^[Actor];
+    Low := DataVal.Pair00A2[0];
+    High := 0;
+    for I := Coord.Lo - 1 to PShapes21(Sel10Board)^[Kind].Width + Coord.Lo - 1 do
+      for J := Coord.Hi - 1 to PShapes21(Sel10Board)^[Kind].Height + Coord.Hi - 1 do
+      begin
+        Low := GFX.Proc6_0F53(Low, Map0^[I, J]);
+        High := GFX.Proc6_0F19(High, Map0^[I, J]);
+      end;
+    Level := (High + Low) div 2;
+    if (Level > 0) and (Level < 10) and
+      (((PRules21(G7372)^[Kind].LevelMode = 0) and (Level <= 2)) or
+       ((PRules21(G7372)^[Kind].LevelMode = 1) and (Level >= 3)) or
+       (PRules21(G7372)^[Kind].LevelMode = 2)) then
+    begin
+      Fixed.B0[Actor] := Level;
+      Fixed.W2[Actor] := 1;
+      Proc21_173B := False;
+    end
+    else
+    begin
+      Fixed.W2[Actor] := 0;
+      Proc21_173B := True;
+    end;
+  end
+  else if Fixed.W2[Actor] = 1 then
+  begin
+    Cost := 0;
+    Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
+    Kind := PByte21(G70DA)^[Actor];
+    Done := False;
+    Code := 0;
+    ColCount := 1;
+    Cols := PShapes21(Sel10Board)^[Kind].Width + 1;
+    I := Random(Cols);
+    while (ColCount <= Cols) and (not Done) do
+    begin
+      RowCount := 1;
+      Rows := PShapes21(Sel10Board)^[Kind].Height + 1;
+      J := Random(Rows);
+      while (RowCount <= Rows) and (not Done) do
+      begin
+        if (G5514^[I + Coord.Lo - 1, J + Coord.Hi - 1] <> 0) and
+          (G5514^[I + Coord.Lo - 1, J + Coord.Hi - 1] <> Actor) then
+        begin
+          Fixed.B1[Actor] := G5514^[I + Coord.Lo - 1, J + Coord.Hi - 1];
+          Done := True;
+          Code := 1;
+        end
+        else if Map0^[I + Coord.Lo - 1, J + Coord.Hi - 1] <>
+          GFX.Proc6_0F53(10, Fixed.B0[Actor]) then
+        begin
+          Code := MAP.Proc22_2C83(I + Coord.Lo - 1, J + Coord.Hi - 1,
+            GFX.Proc6_0F53(10, Fixed.B0[Actor]), Actor, @Cost);
+          Done := True;
+        end;
+        Inc(RowCount);
+        J := (J + 17) mod Rows;
+      end;
+      Inc(ColCount);
+      I := (I + 17) mod Cols;
+    end;
+    if (not Done) or (Code <> 0) then
+    begin
+      Proc21_173B := True;
+      Fixed.W2[Actor] := 0;
+    end
+    else Proc21_173B := False;
+  end;
 end;""",
             'shape only: 360 instructions, 7 call(s), indexed absolute means it is not expressible, pops 1 word(s), near',
         ),

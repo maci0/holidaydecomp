@@ -2458,3 +2458,34 @@ seven distinct roots, all36 callees and nine rebased dispatch entries.
 Coordinate134, bounds25 with raw47 child, and complete set32 controls pass.
 Cash, queue and message providers remain ABI controls. Whole build succeeds
 and differs; all58 focused checks pass. No linked/stored EXACT is claimed.
+
+## 2026-11-13: two-stage terrain adjustment 21:173B and DGROUP A2
+
+Native21:0x173B (975 bytes, same reference/profile) first samples minimum and
+maximum terrain over the building footprint plus its boundary. An eligible
+average becomes the actor's target height and moves state7080 from0 to1.
+The second stage scans randomized row/column permutations with signed
+(remainder+17) steps, stops at foreign ownership or the first mismatched cell,
+and invokes MAP22:2C83 to adjust that cell toward Min(10,target). Completion
+or nonzero return resets state; an accepted adjustment returns false for
+continued work. Native unspecified result for other states is preserved.
+The sole source of the sampled seed remains its existing DataVal view.
+
+The native237-byte MAP22:2C83 body establishes two Integer coordinates,
+Integer target, Byte actor, far output cost and Word result with pop12.
+It is not GFX6:2C83. Fixed inline arrays use the proven existing allocation
+and preserve target/owner offsets17/25 relative to the state indexing base.
+
+The isolated control measures360/360 instructions, F1 1.00 and975 bytes,
+no raw occurrence. `.scratch/check173b.py` checks every non-address byte,
+ten distinct roots, all seven callee bindings, frame34 and signed loop
+arithmetic. Min/max58 controls are raw; Random29 and adjustment pop12 pass.
+The average is written High+Low to retain Delphi's native evaluation order.
+Whole build succeeds and differs; all58 focused checks pass.
+
+Concrete external data gap: expanded logical DGROUP A2 is20 (1400 as a Word),
+whereas the current generated DataVal.Pair00A2[0] is6. No conclusion uses the
+encoded segment's offset. The probe supplies logical20 only to check this
+routine's code; production keeps the named data owner until G04's loader/data
+repair. This data mismatch can affect runtime minimum sampling. No complete
+behavioral image, linked/stored EXACT or executed runtime behavior is claimed.
