@@ -5227,13 +5227,13 @@ updated_at = "2026-11-12T18:13:47+00:00"
 
 ["MAIN.0x0008073c"]
 size = 654
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.DateimenuebildMouseDown"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "TDateimenue.DateimenuebildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T07:05:09+00:00"
 
 ["MAIN.0x000809ca"]
 size = 130
@@ -5247,13 +5247,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00080a4c"]
 size = 647
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.DateimenuebildMouseUp"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "TDateimenue.DateimenuebildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-13T07:05:09+00:00"
 
 ["MAIN.0x00080cd3"]
 size = 60
