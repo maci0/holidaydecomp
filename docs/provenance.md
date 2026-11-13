@@ -339,3 +339,13 @@ Restored near19:0002 and its +2 coordinate field (199/237 non-binding
 bytes), then retargeted19:00ef to logical DataVal (189/209) without new
 storage. Builds and native regressions pass. Full check after the picker
 retained eight baseline failure identities and one skip across151 tests.
+
+## 2026-11-13: object state dispatcher
+
+Recovered OBJEKT 19:109f (10557 bytes with the loader zero) through the
+logical DataVal views G03 uses, without new initialized storage. The
+probe agrees outside operands except the frame byte (enter 8 against 6,
+DCC's four-byte far with temp). Verified all 99 callees by position,
+both CS tables and all 590 DS operand owners and offsets in
+`tools/test_objekt_dispatch.py`. OBJEKT is not linked into HOLIDAY.EXE,
+so no raw linked or runtime claim.

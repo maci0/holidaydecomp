@@ -3074,3 +3074,26 @@ Project byte_match reports81/81 instructions, F1 1.0 and14 raw prefix
 bytes. Receipts: `.scratch/00ef-logical-build.log`,
 `.scratch/00ef-logical-test.log`, `.scratch/00ef-byte-match.log`.
 No raw linked or runtime claim.
+
+## Object dispatcher recovered through logical DataVal views, 2026-11-13
+
+Supersedes the expanded-owner blocker for native `19:0x109f`. The
+candidate reads the motion, lookup, direction, route, timing and sprite
+tables through non-owning views of DataVal.Data3200/3600/3A00/3C00, the
+same owners G03 ANIM uses; no initialized storage was added. The probe
+build (`tools/test_objekt_dispatch.py`) is 10557 bytes like the native
+body plus loader zero, and agrees outside operands in all but one byte.
+The test also checks that all 99 call sites reach the native callee by
+position, that both CS tables (79 state entries at 1001, five W1E
+entries at ff7) agree relative to the entry, and that each of the 590
+DS operands resolves to the same owner and offset as native.
+
+**Remaining gap:** `enter 8` against native `enter 6`. Both used
+coordinate locals sit at bp-2/bp-4 as in native, and nothing reads bp-6
+or bp-8. Probes under DCC 1.0 (`.scratch/g02_micro*.py`) show every far
+`with` subject reserves a four-byte temp (no locals: 4, one Integer: 6,
+two: 8) and unused locals are dropped. Removing the ten `with` blocks
+gives `enter 4` but adds 100 bytes of reloads. No tested spelling gives
+native's six bytes with two used Integer locals and a single pointer
+load per `with`. OBJEKT is not linked into HOLIDAY.EXE, so there is no
+raw linked image or verdict.
