@@ -8423,10 +8423,8 @@ end;""",
         ),
         (
             'procedure Proc10_0074(A0: ShortInt);',
-            """procedure Proc10_0074;
-begin
-end;""",
-            'shape only: 79 instructions, 10 call(s), absolute address means it is not expressible, pops 1 word(s)',
+            'procedure Proc10_0074(A0: ShortInt);\ntype\n  PPointer10=^Pointer;\n  PWord10=^Word;\n  TButtonRange10=packed record Left,Right:Integer;end;\n  TButtonRanges10=array[0..22]of TButtonRange10;\n  PButtonRanges10=^TButtonRanges10;\n  TImageSlot10=packed record Pad:array[0..$17F]of Byte;Image:TImage;end;\n  PImageSlot10=^TImageSlot10;\nbegin\n  if A0=23 then\n  begin\n    PWord10(@MAP.Pad604A[0])^:=TBitmap(PPointer10(@MAP.Pad5FE4[$26])^).Canvas.Handle;\n    MAP.W5FE2:=PImageSlot10(MAP.P6532)^.Image.Canvas.Handle;\n    BitBlt(MAP.W5FE2,0,0,640,25,PWord10(@MAP.Pad604A[0])^,0,0,$00CC0020);\n  end\n  else\n  begin\n    PWord10(@MAP.Pad604A[0])^:=TBitmap(PPointer10(@MAP.Pad5FE4[$26])^).Canvas.Handle;\n    MAP.W5FE2:=PImageSlot10(MAP.P6532)^.Image.Canvas.Handle;\n    BitBlt(MAP.W5FE2,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,25,25,\n      PWord10(@MAP.Pad604A[0])^,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,$00CC0020);\n  end;\nend;\n',
+            'native 10:0074: off bitmap600A uses existing G05 Pad5FE4+$26, index23 full640x25 else logical23-range table at12C0 with25x25, existing604A/5FE2 handles and6532 image180;208/native208 bytes,79 instructions, all ten bound VCL/GDI calls and five cells checked; normalized agreement only',
         ),
         (
             'procedure Proc10_0144(X,Y:Integer);',

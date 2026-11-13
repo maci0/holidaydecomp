@@ -319,9 +319,31 @@ end;
 
 
 { ADDRESS: MAIN 0x000a0074 }
-procedure Proc10_0074;
+procedure Proc10_0074(A0: ShortInt);
+type
+  PPointer10=^Pointer;
+  PWord10=^Word;
+  TButtonRange10=packed record Left,Right:Integer;end;
+  TButtonRanges10=array[0..22]of TButtonRange10;
+  PButtonRanges10=^TButtonRanges10;
+  TImageSlot10=packed record Pad:array[0..$17F]of Byte;Image:TImage;end;
+  PImageSlot10=^TImageSlot10;
 begin
+  if A0=23 then
+  begin
+    PWord10(@MAP.Pad604A[0])^:=TBitmap(PPointer10(@MAP.Pad5FE4[$26])^).Canvas.Handle;
+    MAP.W5FE2:=PImageSlot10(MAP.P6532)^.Image.Canvas.Handle;
+    BitBlt(MAP.W5FE2,0,0,640,25,PWord10(@MAP.Pad604A[0])^,0,0,$00CC0020);
+  end
+  else
+  begin
+    PWord10(@MAP.Pad604A[0])^:=TBitmap(PPointer10(@MAP.Pad5FE4[$26])^).Canvas.Handle;
+    MAP.W5FE2:=PImageSlot10(MAP.P6532)^.Image.Canvas.Handle;
+    BitBlt(MAP.W5FE2,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,25,25,
+      PWord10(@MAP.Pad604A[0])^,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,$00CC0020);
+  end;
 end;
+
 
 { ADDRESS: MAIN 0x000a0144 }
 procedure Proc10_0144(X,Y:Integer);

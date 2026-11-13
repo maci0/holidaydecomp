@@ -2173,3 +2173,23 @@ resolved far calls, its51-byte TBitmapCanvas VMT/name and two real callbacks;
 stock image/handle providers and imported GDI34 BitBlt remain bound.
 Whole build and NE comparison run; images still differ. No raw linked equality
 or managed byte verdict is claimed.
+
+## 2026-11-13: logical backing unblocks button release at 10:0074
+
+Recovered the208-byte far body with its ShortInt index and ret2. Index23
+copies the full640x25 toolbar from source origin0; other indices retain25x25
+and the logical table's signed four-byte indexing. Both branches preserve
+separate Canvas/Handle acquisition and ten actual calls, rather than factoring
+out work across the native branch. This supersedes the earlier0074 blocker.
+
+The only additional accessed cell is600A, four bytes at MAP.Pad5FE4+$26.
+G05's read-only generator snapshot establishes its existing bitmap owner,
+creation, buttoff.bmp load and release. Reuse that pointer-view approach;
+604A,5FE2,6532 and12C0 retain the per-cell evidence in the preceding0002
+finding. No new allocation, raw absolute cast or negative view exists.
+
+Fresh minimal/Forms probes emit208/native208 bytes,79/79 instruction shapes.
+Complete normalized checks verify both branches, all five DS cells, all ten
+VCL/GDI call bindings,640/25 constants and literal SRCCOPY. Logical-segment
+and routine checks pass. Whole build and NE comparison run; images differ.
+No raw linked equality or managed byte verdict is claimed.

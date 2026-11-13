@@ -464,6 +464,9 @@ class LaneBodiesTest(unittest.TestCase):
     def test_button_press_blit_preserves_logical_coordinates_and_real_providers(self):
         self.assert_logical_button_blit(0x2,114,0x6006,1)
 
+    def test_button_release_blit_preserves_toolbar_special_case_and_real_providers(self):
+        self.assert_logical_button_blit(0x74,208,0x600A,2)
+
     def assert_logical_button_blit(self, offset, size, bitmap, blits):
         import struct
         from rebrew.formats.ne_relocations import read_segment_fixups
