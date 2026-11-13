@@ -8,54 +8,58 @@ The repository tracks **28 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 412 |
-| Empty scaffold stubs | 868 |
-| No source definition bound | 24 |
+| Non-empty source candidates | 1212 |
+| Empty scaffold stubs | 38 |
+| No source definition bound | 33 |
+| Library-derived procedures | 21 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
 
 Non-empty means code exists, not that it is complete, correct or byte-matched.
+Library-derived procedures are accounted separately from game reversing progress.
 Rebrew defaults unverified bindings to STUB; its source coverage includes empty stubs.
 Historical probe results have not been promoted into per-function verified verdicts.
 
 ## Current build measurement
 
-**198,465/672,992 bytes (29.49%)** overlap in exact 16-byte windows.
-Same-offset bytes: 9,125/672,992. Rebuild size: 321,536 bytes. Complete-file equality: **no**.
+**379,439/672,992 bytes (56.38%)** overlap in exact 16-byte windows.
+Same-offset bytes: 16,588/672,992. Rebuild size: 816,640 bytes. Complete-file equality: **no**.
 
-This includes library code, data and resources; it is **not a percentage decompiled**.
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
+
+Binary overlap includes library code, data and resources; it is **not a percentage decompiled**.
 
 ## By source unit
 
 | Unit | Non-empty candidates | Empty stubs |
 | --- | ---: | ---: |
-| [THINTERG.PAS](src/main/THINTERG.PAS) | 13 | 19 |
-| [TDUMMYFO.PAS](src/main/TDUMMYFO.PAS) | 0 | 1 |
-| [ABRECHNE.PAS](src/main/ABRECHNE.PAS) | 6 | 37 |
-| [DATEN.PAS](src/main/DATEN.PAS) | 14 | 59 |
-| [BAUFEN.PAS](src/main/BAUFEN.PAS) | 3 | 57 |
-| [DATWIN.PAS](src/main/DATWIN.PAS) | 24 | 64 |
-| [AUKTION.PAS](src/main/AUKTION.PAS) | 11 | 45 |
-| [GFX.PAS](src/main/GFX.PAS) | 37 | 54 |
-| [KOMPASS.PAS](src/main/KOMPASS.PAS) | 11 | 42 |
-| [HIGHSCOR.PAS](src/main/HIGHSCOR.PAS) | 16 | 55 |
-| [HAUS.PAS](src/main/HAUS.PAS) | 10 | 47 |
-| [DARSTELL.PAS](src/main/DARSTELL.PAS) | 7 | 31 |
-| [START.PAS](src/main/START.PAS) | 11 | 27 |
-| [OPTION.PAS](src/main/OPTION.PAS) | 20 | 31 |
-| [SCHLUSS.PAS](src/main/SCHLUSS.PAS) | 15 | 45 |
-| [GELD.PAS](src/main/GELD.PAS) | 23 | 25 |
-| [SEG15.PAS](src/main/SEG15.PAS) | 2 | 40 |
-| [MENU.PAS](src/main/MENU.PAS) | 9 | 24 |
-| [ANIM.PAS](src/main/ANIM.PAS) | 21 | 26 |
-| [EREIGN.PAS](src/main/EREIGN.PAS) | 4 | 6 |
-| [OBJEKT.PAS](src/main/OBJEKT.PAS) | 8 | 7 |
-| [SOUND.PAS](src/main/SOUND.PAS) | 13 | 24 |
-| [BAUEN.PAS](src/main/BAUEN.PAS) | 14 | 27 |
+| [THINTERG.PAS](src/main/THINTERG.PAS) | 25 | 3 |
+| [TDUMMYFO.PAS](src/main/TDUMMYFO.PAS) | 1 | 0 |
+| [ABRECHNE.PAS](src/main/ABRECHNE.PAS) | 43 | 0 |
+| [DATEN.PAS](src/main/DATEN.PAS) | 73 | 0 |
+| [BAUFEN.PAS](src/main/BAUFEN.PAS) | 58 | 2 |
+| [DATWIN.PAS](src/main/DATWIN.PAS) | 82 | 6 |
+| [AUKTION.PAS](src/main/AUKTION.PAS) | 54 | 2 |
+| [GFX.PAS](src/main/GFX.PAS) | 91 | 0 |
+| [KOMPASS.PAS](src/main/KOMPASS.PAS) | 53 | 0 |
+| [HIGHSCOR.PAS](src/main/HIGHSCOR.PAS) | 62 | 9 |
+| [HAUS.PAS](src/main/HAUS.PAS) | 46 | 1 |
+| [DARSTELL.PAS](src/main/DARSTELL.PAS) | 20 | 0 |
+| [START.PAS](src/main/START.PAS) | 36 | 2 |
+| [OPTION.PAS](src/main/OPTION.PAS) | 49 | 2 |
+| [SCHLUSS.PAS](src/main/SCHLUSS.PAS) | 60 | 0 |
+| [GELD.PAS](src/main/GELD.PAS) | 48 | 1 |
+| [SEG15.PAS](src/main/SEG15.PAS) | 42 | 0 |
+| [MENU.PAS](src/main/MENU.PAS) | 32 | 1 |
+| [ANIM.PAS](src/main/ANIM.PAS) | 47 | 0 |
+| [EREIGN.PAS](src/main/EREIGN.PAS) | 10 | 0 |
+| [OBJEKT.PAS](src/main/OBJEKT.PAS) | 15 | 0 |
+| [SOUND.PAS](src/main/SOUND.PAS) | 35 | 2 |
+| [BAUEN.PAS](src/main/BAUEN.PAS) | 41 | 0 |
 | [MAP.PAS](src/main/MAP.PAS) | 44 | 0 |
-| [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 72 | 30 |
-| [SEG24.PAS](src/main/SEG24.PAS) | 4 | 45 |
+| [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 102 | 0 |
+| [SEG24.PAS](src/main/SEG24.PAS) | 42 | 7 |
+| [HOLIDAY.DPR](src/main/HOLIDAY.DPR) | 1 | 0 |
 
 ## Remaining work
 
