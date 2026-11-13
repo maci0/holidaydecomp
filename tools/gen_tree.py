@@ -14658,7 +14658,7 @@ begin
   Far179d((MAP.W54FE - A0.F24) div 2, @A0);
   Far177b((MAP.W54FC - A0.F22) div 2, @A0);
   MAP.Pad66CA[2052] := 0;
-  Far1ed0(@A0);
+  Proc11_1ED0(PStartText11(@A0));
   Far15e7(@MAP.Pad66CA[4], @A0.F40A, $FF);
   A0.S3577.W24 := 0;
   A0.S3577.W28 := 2;
@@ -14769,14 +14769,6 @@ end;""",
             'hand-written: far function stub for the original lcall target 24:0x0666, same twelve-word shape',
         ),
         (
-            'function Far1C1B(A0, A1: Word; A2: Pointer; var A3, A4): Boolean;',
-            """function Far1C1B(A0, A1: Word; A2: Pointer; var A3, A4): Boolean;
-begin
-  Far1C1B := False;
-end;""",
-            "hand-written: far function stub for the original lcall target 24:0x1C1B, sixteen bytes: X, Y, one Pointer and two untyped var addresses (seg0-24-sup's Proc24_1C1B row now type-checks the same call cross-unit; the local stub follows the Far13B0 precedent and keeps SEG24 out of START's interface)",
-        ),
-        (
             'procedure Far125E(A0: Word; var A1: TThing412F);',
             """procedure Far125E(A0: Word; var A1: TThing412F);
 begin
@@ -14789,21 +14781,6 @@ end;""",
 begin
 end;""",
             'hand-written: far stub for the original lcall target at 0x123D (Word literal plus a typed var address: push 1, les es:[0x6456], les es:[di+0x184], push es, push di, the shape both probes measured)',
-        ),
-        (
-            'procedure Far38DA;',
-            """procedure Far38DA;
-begin
-end;""",
-            "hand-written: far stub for the original lcall target 29:0x38DA, zero words: the probe's 4381 head calls it with nothing on the stack",
-        ),
-        (
-            'function Far19D7(A0: Word; A1: TShiftState; A2: Pointer; var A3, A4): Boolean;',
-            """function Far19D7(A0: Word; A1: TShiftState; A2: Pointer; var A3, A4): Boolean;
-begin
-  Far19D7 := False;
-end;""",
-            'hand-written: far function stub for the original lcall target 29:0x19D7, sixteen stack words: Key, Shift as TShiftState (the probe rejects Word), Obj, two untyped var record addresses',
         ),
         (
             'procedure TDispatch.Slot1;',
@@ -14939,13 +14916,6 @@ end;""",
 begin
 end;""",
             'hand-written: far stub for the original lcall target 0x1930, 4 parameter group(s) (A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer) from the probe seg1112-probe-27e6.pas',
-        ),
-        (
-            'procedure Far1ED0(A0: Pointer);',
-            """procedure Far1ED0(A0: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target 0x1ED0, 1 parameter group(s) (A0: Pointer) from the probe seg1112-probe-27e6.pas',
         ),
         (
             'procedure Far2A2(A0: string; A1, A2, A3, A4, A5, A6, A7: Word; A8: Pointer);',
@@ -15087,13 +15057,6 @@ begin
   FarFE3 := False;
 end;""",
             'hand-written: far function stub for the original lcall target 24:0x0FE3 (twelve stack words: X, Y, a far pointer, an untyped var record)',
-        ),
-        (
-            'procedure Far6C7(A0: Pointer; var A1);',
-            """procedure Far6C7(A0: Pointer; var A1);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target 0x06C7 (far pointer plus one untyped var address)',
         ),
         (
             'procedure Far7FA(A0: Pointer; var A1);',
@@ -16142,7 +16105,7 @@ begin
   Far177b(0, A0.F17C);
   Far179d(0, @A0);
   Far177b((MAP.W54FC - A0.F22) div 2, @A0);
-  Fared0(@A0);
+  Proc12_0ED0(A0);
 end;""",
             'hand-written: body recovered round 717 from .scratch/seg1112-probe-14f1.pas, byte_match shape F1 0.91 over the whole body (candidate 1449 of 1515 instructions, procedure picked at SEG0:0x2b4, exact occurrences 0) and structural LCS 0.900; the declaration retyped to var A0: TRecP on the same bp+6 far-address evidence as 11:0x27E6, stack shape unchanged. Straight-line chorus of fifteen items: the entry 535A store into the record at 0x18c, the ladder stores, the Far15CD and Far164C cycle (optionen.bmp through Holiday Island and the track-name strings), the Slot12 call per item, the 559-dominated family with A0 field addresses, the finalisation burst (17E1, 17BF, 179D, 177B, the single idiv expression over MAP.W54FC and the field at +0x22) and the closing 0xED0 call. Globals ride the granted edges: MAP.G4F98, MAP.W54FC, MAP.ShutdownObjects and its element 1 as the address argument. Far164C binds GFX; Far17E1 binds this unit own declaration, retyped this round from A1: TObject to the untyped var formal, the only spelling that accepts the pushed record address (a Pointer cast to an object formal is the k23 Error 61 class, and no caller existed for the old formal); ten local stub rows follow. Recorded open classes for the class: the push-1 flag at 15 sites, the class-literal registers at 15 sites, the family word materialisation at 8 sites, the field-value push form against les at the four 0x17c reads, and param-base reload differences',
         ),
@@ -16265,13 +16228,6 @@ end;""",
 begin
 end;""",
             'hand-written: far stub for the original lcall target 0x09EB, 3 parameter group(s) (A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer) from the probe seg1112-probe-14f1.pas',
-        ),
-        (
-            'procedure FarED0(A0: Pointer);',
-            """procedure FarED0(A0: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target 0x0ED0, 1 parameter group(s) (A0: Pointer) from the probe seg1112-probe-14f1.pas',
         ),
         (
             'procedure TThing23.Slot0;',
@@ -34649,12 +34605,11 @@ end;""",
             'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
-            'function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;',
-            """function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;
+            'function Proc24_19D7(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;',
+            """function Proc24_19D7(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
 type TShift24 = set of 0..15;
 var R: TText24View absolute A5;
     Back: TBitmap absolute A4;
-    C: Pointer absolute A3;
     Handled: Boolean;
     Shift: TShift24 absolute A1;
 begin
@@ -34692,12 +34647,13 @@ end;""",
             'native-derived complete body; isolated DCC bytes identical except direct far-call operands; actual callees retained; see .scratch/g04-large/results.md',
         ),
         (
-            'function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;',
-            """function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;
+            'function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;',
+            """function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
 var R: TEdit24View absolute A4;
+    Rect: TRectState24 absolute A4;
     Back: TBitmap absolute A3;
 begin
-  if Proc24_006B(A0, A1, A4) and (R.Active = 0) then
+  if Proc24_006B(A0, A1, Rect) and (R.Active = 0) then
   begin
     R.Active := 1;
     R.Slot18(A2, Back);
@@ -35069,10 +35025,10 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TStartform", "FormKeyDown"): """begin
   if (Shift = [ssAlt]) and (Key = $73) then begin
     Key := $00FF;
-    Far38DA;
+    GFX.Proc6_38DA;
     G74CA.M6F58;
   end
-  else if Far19D7(Key, Shift, Obj, Item3460, Item3464) then
+  else if SEG24.Proc24_19D7(Key, Byte(Shift), Obj, Item3460, Item3464) then
     Far22C6(Obj^);
 end;""",
     ("TKompassform", "FormKeyDown"): "  DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @MAP.P6532^);",
@@ -35102,7 +35058,7 @@ end;""",
       Far666(X, Y, Obj, Item2857) or Far666(X, Y, Obj, Item296F) or Far666(X, Y, Obj, Item2A87) or
       Far666(X, Y, Obj, Item2CAE) or Far666(X, Y, Obj, Item2DC8) or Far666(X, Y, Obj, Item2EE2) or
       Far666(X, Y, Obj, Item2FFC) or Far666(X, Y, Obj, Item3116) or Far666(X, Y, Obj, Item3230) or
-      Far1C1B(X, Y, Obj, Item3460, Item3464)
+      SEG24.Proc24_1C1B(X, Y, Obj, Item3460, Item3464)
   then
     Far22C6(Obj^);""",
     ("TOptionenform", "FormShow"): "",
@@ -35166,13 +35122,13 @@ end;""",
       $35: Far7FA(Obj, ItemB98);
       $36: Far7FA(Obj, ItemCB0);
       $37: Far7FA(Obj, ItemDC8);
-      $61: Far6C7(Obj, ItemEE0);
-      $62: Far6C7(Obj, ItemFF8);
-      $63: Far6C7(Obj, Item1110);
-      $64: Far6C7(Obj, Item1228);
-      $65: Far6C7(Obj, Item1340);
-      $66: Far6C7(Obj, Item1458);
-      $67: Far6C7(Obj, Item1570);
+      $61: SEG24.Proc24_06C7(Obj, ItemEE0);
+      $62: SEG24.Proc24_06C7(Obj, ItemFF8);
+      $63: SEG24.Proc24_06C7(Obj, Item1110);
+      $64: SEG24.Proc24_06C7(Obj, Item1228);
+      $65: SEG24.Proc24_06C7(Obj, Item1340);
+      $66: SEG24.Proc24_06C7(Obj, Item1458);
+      $67: SEG24.Proc24_06C7(Obj, Item1570);
       $25: begin
         L16B4 := FarF19B(L16B4 - 1, L16AC);
         Host1688.Slot1;
@@ -35189,9 +35145,9 @@ end;""",
       $71: Far7FA(Obj, Item1A8A);
       $72: Far7FA(Obj, Item1BA2);
       $73: Far7FA(Obj, Item1CBA);
-      $74: Far6C7(Obj, Item2C00);
-      $75: Far6C7(Obj, Item2D18);
-      $76: Far6C7(Obj, Item2E30);
+      $74: SEG24.Proc24_06C7(Obj, Item2C00);
+      $75: SEG24.Proc24_06C7(Obj, Item2D18);
+      $76: SEG24.Proc24_06C7(Obj, Item2E30);
       $78: Far7FA(Obj, Item1DD2);
       $79: Far7FA(Obj, Item1EEA);
       $7A: Far7FA(Obj, Item2002);
