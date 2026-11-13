@@ -61,12 +61,20 @@ LOGICAL_VIEWS = {
     0x133C: ("D133C", "Byte", 1),
     0x133E: ("D133E", "Byte", 1),
     0x1340: ("D1340", "array[-1..11] of Byte", 13),
-    0x134E: ("D134E", "array[2..10] of Byte", 9),
     0x13B8: ("D13B8", "TByteSet", 32),
     0x1418: ("D1418", "TByteSet", 32),
     0x148E: ("D148E", "set of 0..16", 3),
     0x14E6: ("D14E6", "array[6..22] of ShortInt", 17),
     0x14F8: ("D14F8", "array[6..22] of ShortInt", 17),
+}
+
+#: Cells whose typed view the reading game unit declares `absolute Cell<offset>`.
+#: DataVal only starts a piece at the native offset; the bytes stay in this pool.
+#: Offsets are unique byte-search hits in the original's logical DGROUP.
+UNIT_VIEWS = {
+    0x134C: ("GFX.NameMap6", 12),
+    0x34B0: ("EREIGN.SpawnOffsets18", 48),
+    0x36A0: ("EREIGN.EventSites18", 216),
 }
 
 
@@ -223,12 +231,16 @@ def unit_source(image) -> tuple[str, int]:
 
     def emit(name: str, address: int, blob: bytes) -> None:
         cuts = sorted({0, len(blob)} | {
-            view - address for view in LOGICAL_VIEWS
+            view - address for view in (*LOGICAL_VIEWS, *UNIT_VIEWS)
             if address < view < address + len(blob)
         })
         assert all(cut % 2 == 0 for cut in cuts), (name, cuts)
         for first, last in zip(cuts, cuts[1:]):
             part = name if len(cuts) == 2 else f"{name}_L{first:04X}"
+            if address + first in UNIT_VIEWS:
+                # A piece start keeps its own name: its aliases point at it.
+                assert first > 0, (name, hex(address))
+                part = f"Cell{address + first:04X}"
             decls.append(_decl(part, blob[first:last]))
             owners.append((address + first, last - first, part))
             refs.append(f"  b := {part}[0];\n  b := {part}[{last - first - 1}];")
@@ -295,6 +307,9 @@ def unit_source(image) -> tuple[str, int]:
         assert covered >= address + size, (name, address, size)
         aliases.append(f"  {{ Logical DS ${address:04X}, {size} byte(s), shared storage. }}")
         aliases.append(f"  {name}: {view_type} absolute {owner};")
+    cells = {owner for _, _, owner in owners}
+    for address, (view, size) in UNIT_VIEWS.items():
+        assert f"Cell{address:04X}" in cells and address + size <= total, (view, address)
     var_block = ("\n".join(aliases) + "\n") if aliases else ""
     text = (
         "unit DataVal;\n"

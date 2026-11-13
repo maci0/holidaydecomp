@@ -22,3 +22,9 @@ DGROUP's stored bytes and loader-zeroed allocation are different domains; see [n
 Check every affected caller and view before splitting a pad or changing a field type. Preserve total packed size and known offsets, and verify source/compiled layouts separately. A type used for code generation is not proof of the original declaration.
 
 Do not replace pointer semantics with two unrelated words solely because cleanup bytes agree. Conversely, a four-byte scalar used in arithmetic is not a pointer simply because it occupies the same width.
+
+## DGROUP order
+
+DCC lays out typed constants in reverse unit-initialization order (program first, System last), checked with a four-unit toy program. A unit that uses DataVal initializes after it, so any typed constant a game unit declares lands ahead of DATAVAL and shifts every DataVal cell by its size.
+
+A cell that DataVal already holds is therefore declared by its reader as a view, `absolute DataVal.Cell<offset>` ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`), never as a second typed constant: GFX `NameMap6` at 0x134C (also read by DATEN `2:2493` through `[di+0x134C]`), EREIGN `SpawnOffsets18` at 0x34B0 and `EventSites18` at 0x36A0. Each offset is the unique match of the table's bytes in the original's expanded DGROUP.

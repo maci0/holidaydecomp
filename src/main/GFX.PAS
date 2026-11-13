@@ -9,7 +9,7 @@ unit GFX;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DataVal;
 
 type
   PByte6 = ^Byte;
@@ -168,8 +168,8 @@ type
   TCharWq = array[0..0] of Byte;
   PCharWq = ^TCharWq;
   TNameMap6 = array[0..11] of ShortInt;
-const
-  NameMap6: TNameMap6 = (2, 0, 0, 1, 3, 4, 5, 10, 2, 6, 6, 0);
+var
+  NameMap6: TNameMap6 absolute DataVal.Cell134C;
 function Proc6_0AF2(var Buf: PChar; Ch: Char): Byte;
 function Proc6_0CAF(S: PThree6; C1, C2, C3: Word): Byte;
 function Proc6_0EE7(A: LongInt): LongInt;
@@ -299,8 +299,7 @@ type
 implementation
 
 uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, KOMPASS, HIGHSCOR, HAUS,
-  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTION, WinProcs,
-  WinTypes;
+  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, OPTION, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00060af2 }
 function Proc6_0AF2(var Buf: PChar; Ch: Char): Byte;
