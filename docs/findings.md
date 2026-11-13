@@ -2335,3 +2335,34 @@ literal in data. A proper shared getter result declaration can remove that
 bridge later. Whole build and all58 focused checks pass; full133 retains the
 same eight baseline failures and one skip. Getter/display providers remain
 incomplete; no complete byte match or linked/stored EXACT claim is made.
+
+## 2026-11-13: bounded route extension and direction queues 21:1B0A
+
+Native 21:0x1B0A (739 bytes, same reference hash/profile) snapshots actor
+coordinate70AA and direction70AE, attempts a five-cell step, and delegates
+the bounded segment to SEG15:2396. On success, the returned coordinate is
+copied fieldwise and stored through70A2. Flag70D6 selects queue behavior:
+nonzero appends the old opposite direction and new forward direction, plus
+adjacent directions at flat old/new positions; zero appends forward and only
+adds adjacent directions for a flat destination at least two cells away on
+either axis. All appends use E6 and preserve native ignored return values.
+
+Native2396's 744-byte body establishes two coordinate values, a far output
+reference, low actor byte, Boolean AL result and retf14. Its stack accesses
+and final two Word output stores were checked. Local bridges retain that
+contract and both native Byte-in-word direction pushes across shared scalar
+declarations. Modulo-four arithmetic stays signed sixteen-bit. Flatness is
+written Max=Min so Delphi's right-first equality evaluation emits the native
+Min-then-Max call order. Complete absolute-distance43 confirms signed LongInt
+promotion of the coordinate fields. Local order preserves frame16/result
+spills; allocation-backed queue/coordinate views retain lower bound two.
+
+The isolated control measures 290/290 instructions, F1 1.00 and 739 bytes,
+no raw occurrence. `.scratch/check1b0a.py` verifies all non-address bytes
+except four equivalent ADD encoding bytes in two bridges, five consistent
+roots, nineteen call bindings and all branch/arithmetic/stack instructions.
+Append113, min/max samples178, raw min/max58, buffer-append and absolute-
+distance43 controls pass. Whole build succeeds and differs; all58 focused
+checks pass. The existing advance provider is225 versus native201 bytes;
+segment construction remains a shared stub. No complete call-closure match
+or linked/stored EXACT claim is made.

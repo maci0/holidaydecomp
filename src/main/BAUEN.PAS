@@ -791,9 +791,103 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151b0a }
-function Proc21_1B0A(A0: Byte): Boolean;
+function Proc21_1B0A(Actor: Byte): Boolean;
+type
+  TCoords21 = array[2..8] of TFit21;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+  TQueues21 = array[2..8] of GFX.TThree6;
+  PQueues21 = ^TQueues21;
+  PPQueues21 = ^PQueues21;
+  PPointer21 = ^Pointer;
+var
+  Ok: Boolean;
+  OldCoord, Trial, OutputCoord: TFit21;
+  Dir: Byte;
 begin
-  Proc21_1B0A := False;
+  OldCoord := PPCoords21(@MAP.Pad7080[$2A])^^[Actor];
+  Dir := PByte21(PPointer21(@MAP.Pad7080[$2E])^)^[Actor];
+  Trial := OldCoord;
+  if not Proc21_0582(@Trial, 5, Dir) then
+    Ok := False
+  else
+  begin
+    { Preserve value pairs, output reference and Byte actor across the shared scalar declaration. }
+    asm
+      push OldCoord.Hi
+      push OldCoord.Lo
+      push Trial.Hi
+      push Trial.Lo
+      lea di, OutputCoord
+      push ss
+      push di
+      mov al, Actor
+      push ax
+      call SEG15.Proc15_2396
+      mov Ok, al
+    end;
+    if Ok then
+    begin
+      Trial.Lo := OutputCoord.Lo;
+      Trial.Hi := OutputCoord.Hi;
+      PPCoords21(@MAP.Pad7080[$22])^^[Actor] := Trial;
+      if PByte21(G70D6)^[Actor] <> 0 then
+      begin
+        GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], OldCoord.Hi, OldCoord.Lo, (Integer(Dir) + 2) mod 4);
+        asm
+          mov al, Actor
+          xor ah, ah
+          imul ax, ax, $C
+          les di, dword ptr MAP.Pad70E2[4]
+          add di, ax
+          add di, $FFE8
+          push es
+          push di
+          push Trial.Hi
+          push Trial.Lo
+          mov al, Dir
+          push ax
+          call GFX.Proc6_0CAF
+        end;
+        if GFX.Proc6_1FDB(Trial.Lo, Trial.Hi) = GFX.Proc6_208D(Trial.Lo, Trial.Hi) then
+        begin
+          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], Trial.Hi, Trial.Lo, (Integer(Dir) + 1) mod 4);
+          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], Trial.Hi, Trial.Lo, (Integer(Dir) + 3) mod 4);
+        end;
+        if GFX.Proc6_1FDB(OldCoord.Lo, OldCoord.Hi) = GFX.Proc6_208D(OldCoord.Lo, OldCoord.Hi) then
+        begin
+          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], OldCoord.Hi, OldCoord.Lo, (Integer(Dir) + 1) mod 4);
+          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], OldCoord.Hi, OldCoord.Lo, (Integer(Dir) + 3) mod 4);
+        end;
+      end
+      else
+      begin
+        asm
+          mov al, Actor
+          xor ah, ah
+          imul ax, ax, $C
+          les di, dword ptr MAP.Pad70E2[4]
+          add di, ax
+          add di, $FFE8
+          push es
+          push di
+          push Trial.Hi
+          push Trial.Lo
+          mov al, Dir
+          push ax
+          call GFX.Proc6_0CAF
+        end;
+        if ((GFX.Proc6_0FB2(Trial.Lo, OldCoord.Lo) >= 2) or
+          (GFX.Proc6_0FB2(Trial.Hi, OldCoord.Hi) >= 2)) and
+          (GFX.Proc6_1FDB(Trial.Lo, Trial.Hi) = GFX.Proc6_208D(Trial.Lo, Trial.Hi)) then
+        begin
+          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], Trial.Hi, Trial.Lo, (Integer(Dir) + 1) mod 4);
+          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], Trial.Hi, Trial.Lo, (Integer(Dir) + 3) mod 4);
+        end;
+      end;
+    end;
+  end;
+  Proc21_1B0A := Ok;
 end;
 {$F+}
 
