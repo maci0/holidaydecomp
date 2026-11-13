@@ -60,6 +60,297 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure MinimizeButtonClick(Sender: TObject);", declarations)
         self.assertIn("  Application.Minimize;", bodies)
 
+    def test_form_restore_enables_timer_before_restoring_height(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_283B(A0: Pointer);")
+        self.assertIn("Data0000_00A0[0] := 1;", body)
+        self.assertIn("TTimer(PTRec6532(A0)^.F190).Enabled := True;", body)
+        self.assertIn("TControl(A0).Height := PHeight283B(@Data1400[$17A])^;", body)
+        self.assertLess(body.index(".Enabled := True"), body.index(".Height :="))
+
+    def test_main_form_show_restores_field_then_redraws(self) -> None:
+        body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "FormShow")]
+        self.assertIn("^.F0C := nil;", body)
+        self.assertIn("Application.ProcessMessages;", body)
+        self.assertLess(body.index("^.F0C := Saved;"), body.index("DARSTELL.Proc10_2700;"))
+        self.assertNotIn("B5FBE", body)
+
+    def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
+        body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseDown")]
+        self.assertIn(".B1DA := Byte(ssDouble in Shift);", body)
+        self.assertIn("WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);", body)
+        self.assertIn("^.X - TControl(MAP.P6532).Left;", body)
+        self.assertIn("^.Y - TControl(MAP.P6532).Top;", body)
+        self.assertIn("TForm(MAP.P6532).ClientHeight := $10;", body)
+
+    def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:
+        body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseMove")]
+        self.assertIn("if ssLeft in Shift then", body)
+        self.assertIn("LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width)", body)
+        self.assertIn("LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height)", body)
+        self.assertEqual(body.count("GFX.Proc6_0F19(0, LongInt("), 2)
+        self.assertEqual(body.count("Integer(GFX.Proc6_0F53("), 2)
+
+    def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_3F02;")
+        calls = ["FreeMem(P7376, $4C8);", "FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);",
+                 "FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);", "FreeMem(P737A, $43D);"]
+        self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
+        owners = "\n".join(gen_tree._MEASURED_VARS.values())
+        self.assertEqual(owners.count("P7376: Pointer;"), 1)
+        self.assertEqual(owners.count("P737A: Pointer;"), 1)
+
+    def test_buffer_initialization_selects_sixth_pascal_string(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_3EA6;")
+        self.assertIn("GetMem(P7376, $4C8);", body)
+        self.assertIn("GetMem(P737A, $43D);", body)
+        self.assertIn("TTextTable3EA6 = array[0..23] of TText3EA6;", body)
+        self.assertIn("PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];", body)
+        self.assertLess(body.index("Proc4_3DC4;"), body.index("PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :="))
+        self.assertNotIn("Move(", body)
+
+    def test_text_loader_preserves_blank_lines_capacities_and_stack_gap(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_3DC4;")
+        self.assertIn("PShortRows3DC4 = ^TShortRows3DC4;", body)
+        self.assertIn("TShortRows3DC4 = array[0..34] of string[30];", body)
+        self.assertIn("ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);", body)
+        self.assertIn("for I := 0 to 23 do", body)
+        self.assertIn("for J := 0 to 34 do", body)
+        self.assertEqual(body.count("ReadLn(F);"), 3)
+        self.assertIn("Reserved: Byte;", body)
+        self.assertIn("{$I-}", body)
+        self.assertTrue(body.endswith("{$I+}"))
+
+    def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_04BC(A0: Pointer);")
+        self.assertIn("BAUFEN.Proc3_3D8D(R);", body)
+        self.assertIn("R[3] := Cursor.X - TControl(MAP.P6532).Left;", body)
+        self.assertIn("R[2] := Cursor.Y - TControl(MAP.P6532).Top;", body)
+        self.assertIn("KOMPASS.Proc7_1EAC(R[3], R[2], R[1], R[0], Seg(MAP.P65FC^), Ofs(MAP.P65FC^));", body)
+
+    def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
+        body = gen_tree._RECOVERED_METHOD_BODIES[("TEndeform", "EndeImageMouseMove")]
+        self.assertIn("if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then", body)
+        self.assertIn("TControl(Self).Left :=", body)
+        self.assertIn("TControl(Self).Top :=", body)
+        self.assertNotIn("MAP.P6532", body)
+        self.assertEqual(body.count("GFX.Proc6_0F19(0, LongInt("), 2)
+
+    def test_private_bounds_test_returns_boolean_with_signed_byte_index(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;")
+        self.assertIn("TBoundsRows347D = array[0..7] of TBounds347D;", body)
+        self.assertEqual(body.count("PBoundsRows347D(@Data1800_0000[$BA])^[A2]."), 4)
+        self.assertIn("Proc4_347D := GFX.Proc6_1517(A0, A1,", body)
+
+    def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_367C(A0: ShortInt; A1: Pointer);")
+        self.assertIn("Proc4_34CA(A0, @A1^);", body)
+        self.assertIn("case A0 of", body)
+        self.assertIn("^[3], @A1^);", body)
+        self.assertIn("^[4], @A1^);", body)
+        self.assertIn("  6:", body)
+        self.assertIn("  4:", body)
+        self.assertIn("procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);",
+                      [decl for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[4]])
+
+    def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_1E4F(A0: Pointer);")
+        self.assertIn("GFX.Proc6_23D3(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,", body)
+        self.assertIn("PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);", body)
+        self.assertNotIn("PView1E4F(A0)", body)
+
+    def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_1DF3(A0: Pointer);")
+        self.assertIn("GFX.Proc6_213F(0, PScreen1DF3(A0)^.Ref194.Width);", body)
+        self.assertIn("GFX.Proc6_21A8(0, PScreen1DF3(A0)^.Ref198.Width);", body)
+        self.assertIn(".Heading.Picture.LoadFromFile(PRoot1DF3(@MAP.G4F98[0])^ + 'menulei3.bmp');", body)
+        self.assertNotIn("Far15CD", body)
+        self.assertNotIn("Far164C", body)
+
+    def test_message_helper_restores_only_the_saved_pointer_field(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_2DAA(A0: Byte);")
+        self.assertIn("MAP.B5FBE := Byte(A0);", body)
+        self.assertIn("var Saved: Pointer;", body)
+        self.assertLess(body.index("^.F0C := nil;"), body.index("Application.ProcessMessages;"))
+        self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.F0C := Saved;"))
+        self.assertLess(body.index("^.F0C := Saved;"), body.index("DATEN.Proc2_2C8B;"))
+
+    def test_keyboard_helper_uses_compiler_static_link(self) -> None:
+        declaration = "procedure Proc4_2D4C(A0, A1: Integer);"
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == declaration)
+        self.assertIn(declaration, gen_tree._NESTED_FREE_DECLARATIONS[("THauptschirm", "FormKeyDown")])
+        self.assertIn("Self.UnrecoveredState[$24F] = 0", body)
+        self.assertIn("Proc4_07DC(A0, A1, PState2D4C(Self)^);", body)
+        self.assertNotIn("SSeg", body)
+        self.assertNotIn("MAP.P6532", body)
+        source = gen_tree.unit_source("DATWIN", 4, 16212, ("THauptschirm",), "static-link ownership",
+                                      ["Forms", "Classes", "Controls", "ExtCtrls", "Graphics"], ["MAP"],
+                                      fields={}, methods={"THauptschirm": ("FormKeyDown",)},
+                                      handlers={"THauptschirm": {"FormKeyDown": "OnKeyDown"}})
+        interface, implementation = source.split("\nimplementation\n", 1)
+        self.assertNotIn(declaration, interface)
+        self.assertEqual(implementation.count(declaration), 1)
+        self.assertLess(implementation.index("procedure THauptschirm.FormKeyDown"),
+                        implementation.index(declaration))
+
+    def test_sorted_animation_dispatch_has_byte_flag_and_native_frame(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_38C4;")
+        self.assertIn("if SortCount17 > 0 then", body)
+        self.assertIn("for I := 1 to SortCount17 do", body)
+        self.assertIn(".B16 <> 0 then", body)
+        self.assertIn("Byte(PSlotArrF17(Slots)^[SortSlots17^[I].W0].B15 = 0), 5, 2, 1)", body)
+        self.assertIn("Reserved: Word;", body)
+        self.assertTrue(any(decl == "procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);"
+                            for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[17]))
+
+    def test_player_update_preserves_pointer_word_order(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_2D31(A0: Byte);")
+        self.assertIn("DATEN.Proc2_254D(Byte(A0));", body)
+        self.assertIn("KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));", body)
+
+    def test_main_move_uses_same_history_and_shift_presence_flag(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("HauptbildMouseMove",)}, {})
+        self.assertIn("if Byte(Shift) = 0 then", body)
+        self.assertIn("PMain1AE6(Self)^.B407 := 0", body)
+        self.assertIn("PMain1AE6(Self)^.B407 := 1", body)
+        self.assertIn("PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);", body)
+        self.assertIn("BAUFEN.Proc3_399A;", body)
+
+    def test_button_move_keeps_history_gate_and_full_shift_byte(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("ButtonImageMouseMove",)}, {})
+        self.assertIn(".Shift := Byte(Shift);", body)
+        self.assertIn("if MAP.B6054 = 0 then", body)
+        self.assertLess(body.index(".PrevY :="), body.index(".Y := Y;"))
+        self.assertIn("BAUFEN.Proc3_399A;", body)
+
+    def test_corner_press_borrows_existing_inline_record(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("eckimageMouseDown",)}, {})
+        self.assertIn("Proc24_0797(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0", body)
+        self.assertIn("TControl(PEck3214(Self)^.Ptr19C).Refresh;", body)
+
+    def test_close_button_release_reuses_press_receiver(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("CloseBildMouseUp",)}, {})
+        self.assertIn("Disp324C.Release32C0(X, Y, PCloseView324C(Self)^.Stored324C)", body)
+        self.assertIn("TControl(PCloseView324C(Self)^.Stored324C).Refresh;", body)
+
+    def test_close_button_press_uses_its_inline_receiver(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("CloseBildMouseDown",)}, {})
+        self.assertIn("Disp324C.Hit32C0(X, Y, PCloseView324C(Self)^.Stored324C)", body)
+        self.assertIn("TControl(PCloseView324C(Self)^.Stored324C).Refresh;", body)
+
+    def test_small_image_release_uses_paired_dispatch_slot(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("KleinbildMouseUp",)}, {})
+        self.assertIn("Disp32C0.Release32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0)", body)
+        self.assertIn("TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;", body)
+
+    def test_animation_lookup_uses_integer_grid_reader_and_byte_result(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "function Proc17_4BFA(A0, A1: Word): Byte;")
+        self.assertIn("array[0..0, 0..18] of Byte", body)
+        self.assertIn("PKind4BFA(G667E)^[Pred7c, THINTERG.Proc0_3E8D(A0, A1)]", body)
+
+    def test_heading_release_restores_client_height_from_existing_span(self) -> None:
+        _, body = gen_tree.class_block(("THauptschirm",), {},
+                                     {"THauptschirm": ("UeberschriftbildMouseUp",)}, {})
+        self.assertIn("if PState1C58(Self)^.B1DA = 0 then", body)
+        self.assertIn("TForm(MAP.P6532).ClientHeight := PHeight1C58(@Data1400[$17A])^;", body)
+
+    def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_68F1(A0: Word);")
+        self.assertIn("if Random($64) = 1 then", body)
+        self.assertLess(body.index("Proc17_2DF2(A0);"), body.index("case PSlotArrF17(Slots)^[A0].B17 of"))
+        for arm in ("$15, $16:", "$11: Proc20_30B6(4);", "$12: Proc20_30B6($2B);", "$13, $14: Proc20_30B6(3);"):
+            self.assertIn(arm, body)
+
+    def test_animation_allocator_keeps_native_bounds_and_reserved_entries(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_868C;")
+        self.assertEqual(body.count("GetMem("), 9)
+        self.assertIn("for I := 0 to $FA do\n    for J := 0 to $FA do", body)
+        self.assertIn("for I := 1 to $640 do", body)
+        self.assertIn("for I := 1 to $23 do\n    PSlots868C(Slots)^[I].B17 := 6;", body)
+        self.assertIn("for I := 0 to $640 do", body)
+        self.assertIn("HighMark17 := $2F;", body)
+        self.assertLess(body.index("G6FEE := 0;"), body.index("Proc17_80A7;"))
+
+    def test_animation_release_preserves_all_sizes_and_order(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_88BB;")
+        expected = ["FreeMem(Slots, $FA28);", "FreeMem(G6FEA, $3AB2);",
+                    "FreeMem(Table, $1D60);", "FreeMem(MapTile1, $F619);",
+                    "FreeMem(MapTile2, $F619);",
+                    "FreeMem(PPointer88BB(@Pad717E[0])^, $194);",
+                    "FreeMem(G6FE2, $BA0);", "FreeMem(SortSlots17, $258C);",
+                    "FreeMem(G6FC6, $300);"]
+        self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], expected)
+
+    def test_end_window_hide_releases_both_existing_references(self) -> None:
+        _, bodies = gen_tree.class_block(("TEndeform",), {},
+                                        {"TEndeform": ("FormHide",)}, {})
+        self.assertIn("PObject3D05(@MAP.Pad6616[0])^.Free;", bodies)
+        self.assertIn("PObject3D05(@MAP.Pad6616[4])^.Free;", bodies)
+        self.assertIn("DATEN.Proc2_29CC;", bodies)
+        self.assertNotIn("var\n", bodies)
+
+    def test_data_window_minimize_wrapper_uses_application(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_049E(A0, A1: Word);")
+        self.assertIn("Application.Minimize;", body)
+
+    def test_data_window_guard_uses_existing_receiver_and_form_show(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
+                    if decl == "procedure Proc4_0480(A0, A1: Word);")
+        self.assertIn("if PRec6612(MAP.P6612)^.B180 = 0 then", body)
+        self.assertIn("TForm(MAP.P6612).Show;", body)
+
+    def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;")
+        self.assertIn("PPair2C04(@W7040)^ := A0;", body)
+        self.assertIn("Proc17_0324(A1, A2, A3);", body)
+        self.assertIn("if W7040 = $FFFF then", body)
+        self.assertIn("Proc17_2C04 := True", body)
+        self.assertIn("Proc17_2C04 := False", body)
+
+    def test_animation_initializer_has_native_extent_and_exit(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_0153(Position, Value: LongInt);")
+        self.assertIn("for I := $24 to $2E do", body)
+        self.assertIn("if PEntries0153(Slots)^[I].B17 = 0 then", body)
+        self.assertIn("PEntries0153(Slots)^[I].Position := Position;", body)
+        self.assertIn("PEntries0153(Slots)^[I].Value := Value;", body)
+        self.assertIn("I := $2E;", body)
+
+    def test_animation_sort_writer_preserves_key_span(self) -> None:
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
+                    if decl == "procedure Proc17_3083(A0: Word);")
+        self.assertIn("SortSlots17^[SortCount17].W0 := A0;", body)
+        self.assertIn("SortSlots17^[SortCount17].Key := PKey3083(@Pad7004[$38])^;", body)
+
+    def test_main_button_click_forwards_to_data_handler(self) -> None:
+        _, bodies = gen_tree.class_block(("THauptschirm",), {},
+                                        {"THauptschirm": ("ButtonImageClick",)}, {})
+        self.assertIn("  Proc2_2C20;", bodies)
+
     def test_original_empty_callbacks_are_recorded_as_recovered(self) -> None:
         callbacks = [("THauptschirm", "InselboxOkbuttonClick"), ("THauptschirm", "GlobalboxOkbuttonClick"),
                      ("TFernseher", "FormShow"), ("TStartform", "SprachButtonClick"),

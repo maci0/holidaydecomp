@@ -985,7 +985,7 @@ begin
   end;
   1225:;
   1500:begin
-   DATWIN.Proc4_2501(Seg(MAP.P6532^),Ofs(MAP.P6532^));
+   DATWIN.Proc4_2501(DATWIN.TState4(MAP.P6532^));
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
@@ -1077,7 +1077,7 @@ begin
    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);
    HIGHSCOR.Proc8_390F(HIGHSCOR.PRec8(MAP.G71F2[15]));
    TObject(MAP.G71F2[15]).Free;
-   DATWIN.Proc4_283B(Seg(MAP.P6532^),Ofs(MAP.P6532^));
+   DATWIN.Proc4_283B(@DATWIN.TState4(MAP.P6532^));
   end;
  end;
 end;

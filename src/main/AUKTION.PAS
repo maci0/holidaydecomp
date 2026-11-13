@@ -833,7 +833,6 @@ end;
 { ADDRESS: MAIN 0x00053a68 }
 procedure Proc5_3A68(Actor:Byte);
 var Cost:LongInt;
-CostWords:array[0..1] of Word absolute Cost;
 Flag:Word;
 Delta:LongInt;
 DeltaWords:TWordPair5 absolute Delta;
@@ -852,7 +851,7 @@ if Flag = 0 then begin
 SEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);
  GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);
  GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
- ANIM.Proc17_0153(P.Y,P.X,CostWords[1],CostWords[0]);
+ ANIM.Proc17_0153(LongInt(P),Cost);
  SOUND.Proc20_30B6(31);
 end else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)
 else GFX.Proc6_232D(Flag);
@@ -863,7 +862,6 @@ end;
 { ADDRESS: MAIN 0x00053b7c }
 procedure Proc5_3B7C(Actor:Byte);
 var Cost:LongInt;
-CostWords:array[0..1] of Word absolute Cost;
 Flag:Word;
 Delta:LongInt;
 DeltaWords:TWordPair5 absolute Delta;
@@ -882,7 +880,7 @@ if Flag = 0 then begin
 SEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);
  GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);
  GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
- ANIM.Proc17_0153(P.Y,P.X,CostWords[1],CostWords[0]);
+ ANIM.Proc17_0153(LongInt(P),Cost);
  SOUND.Proc20_30B6(31);
 end else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)
 else GFX.Proc6_232D(Flag);

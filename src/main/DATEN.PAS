@@ -877,7 +877,6 @@ type
  TTemplate=packed record Base:SmallInt;Pad:array[0..17]of Byte;end;
  TTemplates=array[0..0]of TTemplate;
  PTemplates=^TTemplates;
- TLongWords2=packed record Lo,Hi:Word;end;
 begin
  if SEG15.Proc15_0191(A1)>=5000 then
  begin
@@ -890,7 +889,7 @@ begin
   if A1=1 then
   begin
    GELD.Proc14_1419($6A,-5000,@GELD.PFar14L(MAP.G6F04)^);
-   ANIM.Proc17_0153(TLongWords2(Position).Hi,TLongWords2(Position).Lo,0,$1388);
+   ANIM.Proc17_0153(Position,5000);
   end;
   end;
  end

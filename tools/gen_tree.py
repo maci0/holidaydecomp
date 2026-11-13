@@ -522,7 +522,7 @@ _MEASURED_TYPES: dict[int, str] = {
         "  PThing412F = ^TThing412F;\n"
         "  TItem412F = packed record\n    B: Byte;\n  end;  { The dispatch object the mouse and key bodies call through. Nine field\n    bytes put the instance's near VMT pointer at +9; the VMT header is 8 bytes\n    and seven slots of 4. Nothing in our build writes that pointer: the\n    instances never run, so an unreferenced VMT costs no data (probe). }\n  TDispatch = object\n    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;\n    procedure Slot1; virtual;\n    procedure Slot2(O: Pointer); virtual;\n    { Slot2 and Slot3 arities amended with the lead's nod, 2026-11-01:\n      11:0x02cf carries 26 slot2 sites and 21 slot4 sites at the identical\n      4-push shape, one Pointer argument read in the two-word memory form\n      plus the receiver, and 26 slot3 sites at 6 pushes, two Pointers plus\n      the receiver. The Word, Word, Pointer reading does not compile: no\n      word-typed lvalue exists at +0x17e while +0x17c is the Pointer field\n      that slot4 pushes, the same impossibility that forced the Pointer\n      reading on 1C1B. The landed eight touch slots 1, 4, 6, 7 only, so\n      they are unaffected; slot1 stays no-argument per 2C72 and slot5\n      stays evidence-open. }\n    procedure Slot3(O1, O2: Pointer); virtual;\n    procedure Slot4(O: Pointer); virtual;\n    procedure Slot5; virtual;\n    function Slot6(X, Y: Word; O: Pointer): Boolean; virtual;\n    function Slot7(X, Y: Word; O: Pointer): Boolean; virtual;\n  end;\n  PDispatch = ^TDispatch;\n  { What MAP's P6456 points at: data-globals confirmed P6456 spans\n    0x6456..0x6459 with Pad645A after it, so no storage changes here:\n    +0x184 holds the next Pointer and the second record carries\n    L000C at +0x0C. Types only, no allocation. }\n  P6456A = ^T6456A;\n  T6456A = packed record\n    Pad: array[0..387] of Byte;   { 0x000 .. 0x183 }\n    Ptr184: Pointer;              { 0x184 }\n  end;\n  P6456B = ^T6456B;\n  T6456B = packed record\n    Pad: array[0..11] of Byte;    { 0x00 .. 0x0B }\n    L000C: LongInt;               { 0x0C }\n  end;\n\n  TThing23 = class(TObject)\n    procedure Slot0; virtual;\n    procedure Slot1; virtual;\n    procedure Slot2; virtual;\n    procedure Slot3; virtual;\n    procedure Slot4; virtual;\n    procedure Slot5; virtual;\n    procedure Slot6; virtual;\n    procedure Slot7; virtual;\n    procedure Slot8; virtual;\n    procedure Slot9; virtual;\n    procedure Slot10; virtual;\n    procedure Slot11; virtual;\n    procedure Slot12; virtual;\n  end;\n  TS1E8 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TS226 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TS264 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TS3577 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TS2A2 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TRecP = packed record\n    P0: array[0..33] of Byte;\n    F22: Word;\n    F24: Word;\n    P26: array[0..341] of Byte;\n    F17C: Pointer;\n    F180: TThing23;\n    F184: TThing23;\n    F188: TThing23;\n    F18C: TThing23;\n    F190: TThing23;\n    F194: TThing23;\n    F198: TThing23;\n    F19C: TThing23;\n    F1A0: TThing23;\n    F1A4: TThing23;\n    F1A8: TThing23;\n    F1AC: TThing23;\n    F1B0: TThing23;\n    F1B4: TThing23;\n    F1B8: TThing23;\n    F1BC: TThing23;\n    F1C0: TThing23;\n    F1C4: TThing23;\n    F1C8: TThing23;\n    F1CC: TThing23;\n    F1D0: TThing23;\n    F1D4: TThing23;\n    F1D8: TThing23;\n    F1DC: TThing23;\n    F1E0: TThing23;\n    F1E4: TThing23;\n    S1E8: TS1E8;\n    P218: array[0..13] of Byte;\n    S226: TS226;\n    P256: array[0..13] of Byte;\n    S264: TS264;\n    P294: array[0..13] of Byte;\n    S2A2: TS2A2;\n    P2D2: array[0..13] of Byte;\n    F2E0: Pointer;\n    P2E4: array[0..273] of Byte;\n    F3F6: Pointer;\n    P3FA: array[0..15] of Byte;\n    F40A: Pointer;\n    P40E: array[0..253] of Byte;\n    F50C: Pointer;\n    P510: array[0..273] of Byte;\n    F622: Pointer;\n    P626: array[0..273] of Byte;\n    F738: Pointer;\n    P73C: array[0..266] of Byte;\n    F847: Pointer;\n    P84B: array[0..266] of Byte;\n    F956: Pointer;\n    P95A: array[0..266] of Byte;\n    FA65: Pointer;\n    PA69: array[0..266] of Byte;\n    FB74: Pointer;\n    PB78: array[0..266] of Byte;\n    FC83: Pointer;\n    PC87: array[0..266] of Byte;\n    FD92: Pointer;\n    PD96: array[0..266] of Byte;\n    FEA1: Pointer;\n    PEA5: array[0..266] of Byte;\n    FFB0: Pointer;\n    PFB4: array[0..266] of Byte;\n    F10BF: Pointer;\n    P10C3: array[0..266] of Byte;\n    F11CE: Pointer;\n    P11D2: array[0..266] of Byte;\n    F12DD: Pointer;\n    P12E1: array[0..266] of Byte;\n    F13EC: Pointer;\n    P13F0: array[0..266] of Byte;\n    F14FB: Pointer;\n    P14FF: array[0..266] of Byte;\n    F160A: Pointer;\n    P160E: array[0..266] of Byte;\n    F1719: Pointer;\n    P171D: array[0..266] of Byte;\n    F1828: Pointer;\n    P182C: array[0..266] of Byte;\n    F1937: Pointer;\n    P193B: array[0..266] of Byte;\n    F1A46: Pointer;\n    P1A4A: array[0..266] of Byte;\n    F1B55: Pointer;\n    P1B59: array[0..266] of Byte;\n    F1C64: Pointer;\n    P1C68: array[0..266] of Byte;\n    F1D73: Pointer;\n    P1D77: array[0..266] of Byte;\n    F1E82: Pointer;\n    P1E86: array[0..266] of Byte;\n    F1F91: Pointer;\n    P1F95: array[0..266] of Byte;\n    F20A0: Byte;\n    P20A1: array[0..9] of Byte;\n    F20AB: Pointer;\n    P20AF: array[0..266] of Byte;\n    F21BA: Byte;\n    P21BB: array[0..9] of Byte;\n    F21C5: Pointer;\n    P21C9: array[0..266] of Byte;\n    F22D4: Byte;\n    P22D5: array[0..9] of Byte;\n    F22DF: Pointer;\n    P22E3: array[0..266] of Byte;\n    F23EE: Byte;\n    P23EF: array[0..7] of Byte;\n    F23F7: Pointer;\n    P23FB: array[0..275] of Byte;\n    F250F: Pointer;\n    P2513: array[0..275] of Byte;\n    F2627: Pointer;\n    P262B: array[0..275] of Byte;\n    F273F: Pointer;\n    P2743: array[0..275] of Byte;\n    F2857: Pointer;\n    P285B: array[0..275] of Byte;\n    F296F: Pointer;\n    P2973: array[0..275] of Byte;\n    F2A87: Pointer;\n    P2A8B: array[0..275] of Byte;\n    F2B9F: Pointer;\n    P2BA3: array[0..6] of Byte;\n    F2BAA: Pointer;\n    P2BAE: array[0..255] of Byte;\n    F2CAE: Pointer;\n    P2CB2: array[0..266] of Byte;\n    F2DBD: Byte;\n    P2DBE: array[0..9] of Byte;\n    F2DC8: Pointer;\n    P2DCC: array[0..277] of Byte;\n    F2EE2: Pointer;\n    P2EE6: array[0..277] of Byte;\n    F2FFC: Pointer;\n    P3000: array[0..277] of Byte;\n    F3116: Pointer;\n    P311A: array[0..277] of Byte;\n    F3230: Pointer;\n    P3234: array[0..277] of Byte;\n    F334A: Pointer;\n    P334E: array[0..273] of Byte;\n    F3460: TThing23;\n    F3464: Pointer;\n    P3468: array[0..270] of Byte;\n    S3577: TS3577;\n  end;\n  TBuf02 = record\n    Pad0: array[0..379] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..103] of Byte;\n    H1E8: TDispatch;\n    Pad1F3: array[0..50] of Byte;\n    H226: TDispatch;\n    Pad231: array[0..50] of Byte;\n    H264: TDispatch;\n    Pad26F: array[0..50] of Byte;\n    H2A2: TDispatch;\n    Pad2AD: array[0..50] of Byte;\n    H2E0: TDispatch;\n    Pad2EB: array[0..266] of Byte;\n    H3F6: TDispatch;\n    Pad401: array[0..8] of Byte;\n    F40A: Byte;\n    Pad40B: array[0..256] of Byte;\n    H50C: TDispatch;\n    Pad517: array[0..266] of Byte;\n    H622: TDispatch;\n    Pad62D: array[0..266] of Byte;\n    H738: TDispatch;\n    Pad743: array[0..259] of Byte;\n    H847: TDispatch;\n    Pad852: array[0..1343] of Byte;\n    HD92: TDispatch;\n    PadD9D: array[0..259] of Byte;\n    HEA1: TDispatch;\n    PadEAC: array[0..259] of Byte;\n    HFB0: TDispatch;\n    PadFBB: array[0..259] of Byte;\n    H10BF: TDispatch;\n    Pad10CA: array[0..259] of Byte;\n    H11CE: TDispatch;\n    Pad11D9: array[0..259] of Byte;\n    H12DD: TDispatch;\n    Pad12E8: array[0..259] of Byte;\n    H13EC: TDispatch;\n    Pad13F7: array[0..259] of Byte;\n    H14FB: TDispatch;\n    Pad1506: array[0..259] of Byte;\n    H160A: TDispatch;\n    Pad1615: array[0..259] of Byte;\n    H1719: TDispatch;\n    Pad1724: array[0..259] of Byte;\n    H1828: TDispatch;\n    Pad1833: array[0..259] of Byte;\n    H1937: TDispatch;\n    Pad1942: array[0..259] of Byte;\n    H1A46: TDispatch;\n    Pad1A51: array[0..259] of Byte;\n    H1B55: TDispatch;\n    Pad1B60: array[0..259] of Byte;\n    H1C64: TDispatch;\n    Pad1C6F: array[0..259] of Byte;\n    H1D73: TDispatch;\n    Pad1D7E: array[0..259] of Byte;\n    H1E82: TDispatch;\n    Pad1E8D: array[0..259] of Byte;\n    H1F91: TDispatch;\n    Pad1F9C: array[0..270] of Byte;\n    H20AB: TDispatch;\n    Pad20B6: array[0..270] of Byte;\n    H21C5: TDispatch;\n    Pad21D0: array[0..270] of Byte;\n    H22DF: TDispatch;\n    Pad22EA: array[0..268] of Byte;\n    H23F7: TDispatch;\n    Pad2402: array[0..268] of Byte;\n    H250F: TDispatch;\n    Pad251A: array[0..268] of Byte;\n    H2627: TDispatch;\n    Pad2632: array[0..268] of Byte;\n    H273F: TDispatch;\n    Pad274A: array[0..268] of Byte;\n    H2857: TDispatch;\n    Pad2862: array[0..268] of Byte;\n    H296F: TDispatch;\n    Pad297A: array[0..268] of Byte;\n    H2A87: TDispatch;\n    Pad2A92: array[0..268] of Byte;\n    H2B9F: TDispatch;\n    Pad2BAA: array[0..259] of Byte;\n    H2CAE: TDispatch;\n    Pad2CB9: array[0..270] of Byte;\n    H2DC8: TDispatch;\n    Pad2DD3: array[0..270] of Byte;\n    H2EE2: TDispatch;\n    Pad2EED: array[0..270] of Byte;\n    H2FFC: TDispatch;\n    Pad3007: array[0..270] of Byte;\n    H3116: TDispatch;\n    Pad3121: array[0..270] of Byte;\n    H3230: TDispatch;\n    Pad323B: array[0..548] of Byte;\n    F3460: TThing23;\n    H3464: TDispatch;\n    Pad346F: array[0..263] of Byte;\n    H3577: TDispatch;\n  end;\n  PBuf02 = ^TBuf02;\n  PPtr02 = ^Pointer;\n  PWord11 = ^Word;",
     12: "type\n  TThing = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PThing = ^TThing;\n  TItem = packed record\n    B: Byte;\n  end;\n  { The dispatch object the mouse and key bodies call through. Nine field\n    bytes put the instance's near VMT pointer at +9; the VMT header is 8 bytes\n    and seven slots of 4. Nothing in our build writes that pointer: the\n    instances never run, so an unreferenced VMT costs no data (probe). }\n  TDispatch = object\n    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;\n    procedure Slot1; virtual;\n    procedure Slot2(O: Pointer); virtual;\n    { Slot2 and Slot3 arities amended with the lead's nod, 2026-11-01:\n      11:0x02cf carries 26 slot2 sites and 21 slot4 sites at the identical\n      4-push shape, one Pointer argument read in the two-word memory form\n      plus the receiver, and 26 slot3 sites at 6 pushes, two Pointers plus\n      the receiver. The Word, Word, Pointer reading does not compile: no\n      word-typed lvalue exists at +0x17e while +0x17c is the Pointer field\n      that slot4 pushes, the same impossibility that forced the Pointer\n      reading on 1C1B. The landed eight touch slots 1, 4, 6, 7 only, so\n      they are unaffected; slot1 stays no-argument per 2C72 and slot5\n      stays evidence-open. }\n    procedure Slot3(O1, O2: Pointer); virtual;\n    procedure Slot4(O: Pointer); virtual;\n    procedure Slot5; virtual;\n    function Slot6(X, Y: Word; O: Pointer): Boolean; virtual;\n    function Slot7(X, Y: Word; O: Pointer): Boolean; virtual;\n  end;\n  PDispatch = ^TDispatch;\n\n  TThing23 = class(TObject)\n    procedure Slot0; virtual;\n    procedure Slot1; virtual;\n    procedure Slot2; virtual;\n    procedure Slot3; virtual;\n    procedure Slot4; virtual;\n    procedure Slot5; virtual;\n    procedure Slot6; virtual;\n    procedure Slot7; virtual;\n    procedure Slot8; virtual;\n    procedure Slot9; virtual;\n    procedure Slot10; virtual;\n    procedure Slot11; virtual;\n    procedure Slot12; virtual;\n  end;\n  TRecP = packed record\n    P0: array[0..33] of Byte;\n    F22: Word;\n    P24: array[0..7] of Byte;\n    L2C: LongInt;\n    P30: array[0..222] of Byte;\n    B10F: Byte;\n    P112: array[0..107] of Byte;\n    F17C: Pointer;\n    P180: array[0..11] of Byte;\n    F18C: TThing23;\n    F190: TThing23;\n    F194: TThing23;\n    F198: TThing23;\n    F19C: TThing23;\n    F1A0: TThing23;\n    F1A4: TThing23;\n    F1A8: TThing23;\n    F1AC: TThing23;\n    F1B0: TThing23;\n    F1B4: TThing23;\n    F1B8: TThing23;\n    F1BC: TThing23;\n    F1C0: TThing23;\n    F1C4: TThing23;\n    F1C8: Pointer;\n    P1CC: array[0..273] of Byte;\n    F2DE: Pointer;\n    P2E2: array[0..273] of Byte;\n    F3F4: Pointer;\n    P3F8: array[0..273] of Byte;\n    F50A: Pointer;\n    P50E: array[0..273] of Byte;\n    F620: Pointer;\n    P624: array[0..275] of Byte;\n    F738: Pointer;\n    P73C: array[0..275] of Byte;\n    F850: Pointer;\n    P854: array[0..275] of Byte;\n    F968: Pointer;\n    P96C: array[0..275] of Byte;\n    FA80: Pointer;\n    PA84: array[0..275] of Byte;\n    FB98: Pointer;\n    PB9C: array[0..275] of Byte;\n    FCB0: Pointer;\n    PCB4: array[0..275] of Byte;\n    FDC8: Pointer;\n    PDCC: array[0..275] of Byte;\n    FEE0: Pointer;\n    PEE4: array[0..275] of Byte;\n    FFF8: Pointer;\n    PFFC: array[0..275] of Byte;\n    F1110: Pointer;\n    P1114: array[0..275] of Byte;\n    F1228: Pointer;\n    P122C: array[0..275] of Byte;\n    F1340: Pointer;\n    P1344: array[0..275] of Byte;\n    F1458: Pointer;\n    P145C: array[0..275] of Byte;\n    F1570: Pointer;\n    P1574: array[0..275] of Byte;\n    F1688: Pointer;\n    P168C: array[0..57] of Byte;\n    F16C6: Pointer;\n    P16CA: array[0..275] of Byte;\n    F17DE: Pointer;\n    P17E2: array[0..57] of Byte;\n    F181C: Pointer;\n    P1820: array[0..275] of Byte;\n    F1934: Pointer;\n    P1938: array[0..57] of Byte;\n    F1972: Pointer;\n    P1976: array[0..275] of Byte;\n    F1A8A: Pointer;\n    P1A8E: array[0..275] of Byte;\n    F1BA2: Pointer;\n    P1BA6: array[0..275] of Byte;\n    F1CBA: Pointer;\n    P1CBE: array[0..275] of Byte;\n    F1DD2: Pointer;\n    P1DD6: array[0..275] of Byte;\n    F1EEA: Pointer;\n    P1EEE: array[0..275] of Byte;\n    F2002: Pointer;\n    P2006: array[0..275] of Byte;\n    F211A: Pointer;\n    P211E: array[0..275] of Byte;\n    F2232: Pointer;\n    P2236: array[0..57] of Byte;\n    F2270: Pointer;\n    P2274: array[0..275] of Byte;\n    F2388: Pointer;\n    P238C: array[0..266] of Byte;\n    F2497: Pointer;\n    P249B: array[0..266] of Byte;\n    F25A6: Pointer;\n    P25AA: array[0..266] of Byte;\n    F26B5: Pointer;\n    P26B9: array[0..266] of Byte;\n    F27C4: Pointer;\n    P27C8: array[0..266] of Byte;\n    F28D3: Pointer;\n    P28D7: array[0..266] of Byte;\n    F29E2: Pointer;\n    P29E6: array[0..266] of Byte;\n    F2AF1: Pointer;\n    P2AF5: array[0..266] of Byte;\n    F2C00: Pointer;\n    P2C04: array[0..275] of Byte;\n    F2D18: Pointer;\n    P2D1C: array[0..275] of Byte;\n    F2E30: Pointer;\n  end;",
-    4: "type\n  TFlagSet4 = set of 0..7;\n  TInnerA = packed record\n    Pad: array[0..35] of Byte;      { 0x00 .. 0x23 }\n    W24: Integer;                   { 0x24 .. 0x25 }\n  end;\n  PInnerA = ^TInnerA;\n  TInnerB = packed record\n    Pad: array[0..33] of Byte;      { 0x00 .. 0x21 }\n    W22: Integer;                   { 0x22 .. 0x23 }\n  end;\n  PInnerB = ^TInnerB;\n  { What TState4.Ptr190 points at: only the word at +0x1c is read, by\n    4:0x2e09 before its Proc6_0F19 and Proc6_0F53 calls; extent unknown. }\n  TInner190 = packed record\n    Pad: array[0..27] of Byte;      { 0x00 .. 0x1b }\n    W1C: Word;                      { 0x1c .. 0x1d }\n  end;\n  PInner190 = ^TInner190;\n  { What MAP.P6612 points at, read by 4:0x2e09 (Byte at +0x180) and by\n    the mode-2 arm of that ladder; extent unknown, nothing allocated. }\n  TRec6612 = packed record\n    Pad: array[0..383] of Byte;     { 0x000 .. 0x17f }\n    B180: Byte;                     { 0x180 }\n  end;\n  PRec6612 = ^TRec6612;\n  { The dispatch key object behind 4:0x2e09's A2: only the first word is\n    read, as the case selector; extent unknown. }\n  TKey4 = packed record\n    W0: Word;                       { 0x00 .. 0x01 }\n  end;\n  PKey4 = ^TKey4;  { What MAP.G723A points at. Only the far pointer at +0x18c is read,\n    by 4:0x0cf7 before its Far22C6 call, so the object's own extent is\n    not established and nothing here is allocated. }\n  TThing18C = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PThing18C = ^TThing18C;\n  TObj18C = packed record\n    Pad: array[0..395] of Byte;      { 0x00 .. 0x18b }\n    F18C: PThing18C;                 { 0x18c .. 0x18f }\n  end;\n  PObj18C = ^TObj18C;\n  { What MAP.P6532 points at, for the two Far123D callers at 4:0x24A0 and\n    4:0x24B7: the far pointer at +0x190 is the second argument each pushes. }\n  TRec6532 = packed record\n    Pad: array[0..399] of Byte;      { 0x000 .. 0x18f }\n    F190: Pointer;                   { 0x190 .. 0x193 }\n  end;\n  PTRec6532 = ^TRec6532;  { Four object references the free-four wrapper releases, then the record it sets. }\n  TObj4 = packed record\n    Pad0: array[0..423] of Byte;    { 0x000 .. 0x1a7 }\n    Obj1A8, Obj1AC, Obj1B0, Obj1B4: TObject;  { 0x1a8 .. 0x1b7 }\n  end;\n  { The twenty-one BlockRead/BlockWrite field addresses of 4:0x2909 and 4:0x2b1d. }\n  { Each pad lands on the offset the call site adds to the record base. }\n  TState4 = packed record\n    Pad0: array[0..270] of Byte;      { 0x000 .. 0x10e }\n    B10F: Byte;                       { 0x10f }\n    Pad110: array[0..119] of Byte;    { 0x110 .. 0x187 }\n    Ptr188: PInnerA;                  { 0x188 .. 0x18b }\n    Ptr18C: PInnerB;                  { 0x18c .. 0x18f }\n    Ptr190: PInner190;               { 0x190 .. 0x193 }\n    Pad194: array[0..7] of Byte;      { 0x194 .. 0x19b }\n    Ptr19C: Pointer;                  { 0x19c .. 0x19f }\n    Ptr1A0: Pointer;                  { 0x1a0 .. 0x1a3 }\n    Ptr1A4: Pointer;                  { 0x1a4 .. 0x1a7 }\n    Pad1A8: array[0..15] of Byte;     { 0x1a8 .. 0x1b7 }\n    W1B8: Integer;                    { 0x1b8 .. 0x1b9 }\n    W1BA: Integer;                    { 0x1ba .. 0x1bb }\n    W1BC, W1BE, W1C0: Integer;        { 0x1bc .. 0x1c1 }\n    W1C2, W1C4, W1C6: Integer;        { 0x1c2 .. 0x1c7 }\n    L1C8: LongInt;                    { 0x1c8 .. 0x1cb }\n    B1CC, B1CD, B1CE, B1CF: Byte;     { 0x1cc .. 0x1cf }\n    B1D0, B1D1: Byte;                 { 0x1d0 .. 0x1d1 }\n    L1D2: LongInt;                    { 0x1d2 .. 0x1d5 }\n    W1D6, W1D8: Word;                 { 0x1d6 .. 0x1d9 }\n    B1DA: Byte;                       { 0x1da }\n    Pad1DB: array[0..277] of Byte;    { 0x1db .. 0x2f0 }\n    Pad2F1: array[0..277] of Byte;    { 0x2f1 .. 0x406 }\n    B407: Byte;                       { 0x407 }\n    W408: Integer;                    { 0x408 .. 0x409 }\n    W40A: Integer;                    { 0x40a .. 0x40b }\n    Pad40C: array[0..270] of Byte;    { 0x40c .. 0x51a }\n    B51B: Byte;                       { 0x51b }\n  end;\n  { Reconstruction-only opaque view for 4:0x32C0 KleinbildMouseDown,\n    never allocated in our build: prefix 420B to the stored far\n    pointer at +0x1A4, pointer 4B, gap 51B (0x1DB-0x1A8) to the\n    receiver at +0x1DB. Total before Disp = 420+4+51 = 475\n    = 0x1DB. Receiver is a synthetic nine-byte nonvirtual\n    ancestor (Virt0 to Virt4 plus Hit as the sixth virtual) so\n    the call emits VMT+9 and slot 0x1C; original class/ancestor/\n    VMT slot identity is unknown, and extent beyond receiver\n    plus Hit read is unestablished. No VMT install, constructor\n    or storage is created. Tail 29:22C6 proven as Controls Refresh\n    (19 bytes, 9 instructions, VMT slot 48, retf4); the actual\n    declaring base is TControl, the lowest VCL base checked. }\n  TBase32C0 = object\n    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;\n    procedure InitBase32C0;\n  end;\n  TDerived32C0 = object(TBase32C0)\n    procedure Virt0; virtual;\n    procedure Virt1; virtual;\n    procedure Virt2; virtual;\n    procedure Virt3; virtual;\n    procedure Virt4; virtual;\n    function Hit32C0(X, Y: Word; S: Pointer): Boolean; virtual;\n  end;\n  TView32C0 = packed record\n    Pad0: array[0..419] of Byte;      { 0x000 .. 0x1A3 }\n    StoredFarPtr32C0: Pointer;        { 0x1A4 .. 0x1A7 }\n    Pad1A8: array[0..50] of Byte;     { 0x1A8 .. 0x1DA }\n    Disp32C0: TDerived32C0;           { 0x1DB }\n  end;\n  PView32C0 = ^TView32C0;",
+    4: "type\n  TFlagSet4 = set of 0..7;\n  TInnerA = packed record\n    Pad: array[0..35] of Byte;      { 0x00 .. 0x23 }\n    W24: Integer;                   { 0x24 .. 0x25 }\n  end;\n  PInnerA = ^TInnerA;\n  TInnerB = packed record\n    Pad: array[0..33] of Byte;      { 0x00 .. 0x21 }\n    W22: Integer;                   { 0x22 .. 0x23 }\n  end;\n  PInnerB = ^TInnerB;\n  { What TState4.Ptr190 points at: only the word at +0x1c is read, by\n    4:0x2e09 before its Proc6_0F19 and Proc6_0F53 calls; extent unknown. }\n  TInner190 = packed record\n    Pad: array[0..27] of Byte;      { 0x00 .. 0x1b }\n    W1C: Word;                      { 0x1c .. 0x1d }\n  end;\n  PInner190 = ^TInner190;\n  { What MAP.P6612 points at, read by 4:0x2e09 (Byte at +0x180) and by\n    the mode-2 arm of that ladder; extent unknown, nothing allocated. }\n  TRec6612 = packed record\n    Pad: array[0..383] of Byte;     { 0x000 .. 0x17f }\n    B180: Byte;                     { 0x180 }\n  end;\n  PRec6612 = ^TRec6612;\n  { The dispatch key object behind 4:0x2e09's A2: only the first word is\n    read, as the case selector; extent unknown. }\n  TKey4 = packed record\n    W0: Word;                       { 0x00 .. 0x01 }\n  end;\n  PKey4 = ^TKey4;  { What MAP.G723A points at. Only the far pointer at +0x18c is read,\n    by 4:0x0cf7 before its Far22C6 call, so the object's own extent is\n    not established and nothing here is allocated. }\n  TThing18C = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PThing18C = ^TThing18C;\n  TObj18C = packed record\n    Pad: array[0..395] of Byte;      { 0x00 .. 0x18b }\n    F18C: PThing18C;                 { 0x18c .. 0x18f }\n  end;\n  PObj18C = ^TObj18C;\n  { Borrowed main-form view for the observed timer reference at +0x190. }\n  TRec6532 = packed record\n    Pad: array[0..399] of Byte;      { 0x000 .. 0x18f }\n    F190: Pointer;                   { 0x190 .. 0x193 }\n  end;\n  PTRec6532 = ^TRec6532;  { Four object references the free-four wrapper releases, then the record it sets. }\n  TObj4 = packed record\n    Pad0: array[0..423] of Byte;    { 0x000 .. 0x1a7 }\n    Obj1A8, Obj1AC, Obj1B0, Obj1B4: TObject;  { 0x1a8 .. 0x1b7 }\n  end;\n  { The twenty-one BlockRead/BlockWrite field addresses of 4:0x2909 and 4:0x2b1d. }\n  { Each pad lands on the offset the call site adds to the record base. }\n  TState4 = packed record\n    Pad0: array[0..270] of Byte;      { 0x000 .. 0x10e }\n    B10F: Byte;                       { 0x10f }\n    Pad110: array[0..119] of Byte;    { 0x110 .. 0x187 }\n    Ptr188: PInnerA;                  { 0x188 .. 0x18b }\n    Ptr18C: PInnerB;                  { 0x18c .. 0x18f }\n    Ptr190: PInner190;               { 0x190 .. 0x193 }\n    Pad194: array[0..7] of Byte;      { 0x194 .. 0x19b }\n    Ptr19C: Pointer;                  { 0x19c .. 0x19f }\n    Ptr1A0: Pointer;                  { 0x1a0 .. 0x1a3 }\n    Ptr1A4: Pointer;                  { 0x1a4 .. 0x1a7 }\n    Pad1A8: array[0..15] of Byte;     { 0x1a8 .. 0x1b7 }\n    W1B8: Integer;                    { 0x1b8 .. 0x1b9 }\n    W1BA: Integer;                    { 0x1ba .. 0x1bb }\n    W1BC, W1BE, W1C0: Integer;        { 0x1bc .. 0x1c1 }\n    W1C2, W1C4, W1C6: Integer;        { 0x1c2 .. 0x1c7 }\n    L1C8: LongInt;                    { 0x1c8 .. 0x1cb }\n    B1CC, B1CD, B1CE, B1CF: Byte;     { 0x1cc .. 0x1cf }\n    B1D0, B1D1: Byte;                 { 0x1d0 .. 0x1d1 }\n    L1D2: LongInt;                    { 0x1d2 .. 0x1d5 }\n    W1D6, W1D8: Word;                 { 0x1d6 .. 0x1d9 }\n    B1DA: Byte;                       { 0x1da }\n    Pad1DB: array[0..277] of Byte;    { 0x1db .. 0x2f0 }\n    Pad2F1: array[0..277] of Byte;    { 0x2f1 .. 0x406 }\n    B407: Byte;                       { 0x407 }\n    W408: Integer;                    { 0x408 .. 0x409 }\n    W40A: Integer;                    { 0x40a .. 0x40b }\n    Pad40C: array[0..270] of Byte;    { 0x40c .. 0x51a }\n    B51B: Byte;                       { 0x51b }\n  end;\n  { Reconstruction-only opaque view for 4:0x32C0 KleinbildMouseDown,\n    never allocated in our build: prefix 420B to the stored far\n    pointer at +0x1A4, pointer 4B, gap 51B (0x1DB-0x1A8) to the\n    receiver at +0x1DB. Total before Disp = 420+4+51 = 475\n    = 0x1DB. Receiver is a synthetic nine-byte nonvirtual\n    ancestor (Virt0 to Virt4 plus Hit as the sixth virtual) so\n    the call emits VMT+9 and slot 0x1C; original class/ancestor/\n    VMT slot identity is unknown, and extent beyond receiver\n    plus Hit read is unestablished. No VMT install, constructor\n    or storage is created. Tail 29:22C6 proven as Controls Refresh\n    (19 bytes, 9 instructions, VMT slot 48, retf4); the actual\n    declaring base is TControl, the lowest VCL base checked. }\n  TBase32C0 = object\n    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;\n    procedure InitBase32C0;\n  end;\n  TDerived32C0 = object(TBase32C0)\n    procedure Virt0; virtual;\n    procedure Virt1(Component: Pointer); virtual;\n    procedure Virt2; virtual;\n    procedure Virt3; virtual;\n    procedure Virt4; virtual;\n    function Hit32C0(X, Y: Word; S: Pointer): Boolean; virtual;\n    function Release32C0(X, Y: Word; S: Pointer): Boolean; virtual;\n  end;\n  TView32C0 = packed record\n    Pad0: array[0..419] of Byte;      { 0x000 .. 0x1A3 }\n    StoredFarPtr32C0: Pointer;        { 0x1A4 .. 0x1A7 }\n    Pad1A8: array[0..50] of Byte;     { 0x1A8 .. 0x1DA }\n    Disp32C0: TDerived32C0;           { 0x1DB }\n  end;\n  PView32C0 = ^TView32C0;\n  TMouseHistory4 = packed record\n    X, Y, PrevX, PrevY: Integer;\n    Shift: Byte;\n  end;\n  PMouseHistory4 = ^TMouseHistory4;\n\n  { Non-owning close-button view: stored pointer $1A0, inline receiver $2F1. }\n  TCloseView324C = packed record\n    Pad0: array[0..415] of Byte;\n    Stored324C: Pointer;\n    Pad1A4: array[0..332] of Byte;\n    Disp324C: TDerived32C0;\n  end;\n  PCloseView324C = ^TCloseView324C;\n",
     1: "type\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;",
     2: "type\n  TRow3 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard2 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow3;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard2 = ^TBoard2;\n  PWord2 = ^Word;",
     6: "type\n  PByte6 = ^Byte;\n  PPByte6 = ^PByte6;\n  TFlag6 = packed record\n    Byte0: Byte;\n  end;\n  TThree6 = packed record\n    B0: PChar;\n    B1: PChar;\n    B2: PChar;\n  end;\n  PThree6 = ^TThree6;\n  { The cursor record the three field getters 0382/0397/03AC read: +4 and +5\n    are the two Byte counters 0x00EB advances, +6 the Word page they report. }\n  TCur6 = packed record\n    B0, B1, B2, B3: Byte;\n    B4, B5: Byte;\n    W6: Word;\n  end;\n  PCur6 = ^TCur6;\n  TThree6Ptr = packed record\n    P0, P1, P2: Pointer;\n  end;\n  PThree6Ptr = ^TThree6Ptr;\n  { Proc6_154C indexes a 16-byte stride record whose +6 and +6+4 fields are\n    Words: neither DARSTELL's TRow16 (Bytes there) nor MAP's TCell22 fits, so\n    GFX keeps its own; the Words are Integer because the body divides by them\n    signed (cdq/idiv, not xor dx,dx/div). }\n  TSel6 = packed record\n    B0, B1, B2, B3, B4, B5: Byte;\n    W6: Integer;\n    B8, B9: Byte;\n    W0A: Integer;\n    BC, BD, BE, BF: Byte;\n  end;\n  TSelArr6 = array[0..255] of TSel6;\n  PSel6 = ^TSelArr6;\n  { The two-Word record Proc6_154C writes through its var parameter: same shape\n    as MAP's TCell22, kept local so the interface needs no new uses edge. }\n  TCoord6 = packed record\n    X: Word;\n    Y: Word;\n  end;\n  { The cell Proc6_0263 walks: Ptr at +0 is loaded with les di, and B4/B5/W6\n    sit at +4/+5/+6 exactly as in TCur6. The grid is 16-byte stride: the\n    element size is what shl ax,4 scales by, TCell6 fills the first 8 bytes,\n    and the second 8 are never touched by Proc6_0263 or Proc6_0000d. }\n  TCell6 = packed record\n    Ptr: Pointer;\n    B4, B5: Byte;\n    W6: Word;\n  end;\n  { What keeps a computed far pointer in es:di so it pushes es then di: an\n    index on a pointer-to-grid yields the address (les di, es:[di], add di,\n    ax), where PChar arithmetic over a Pointer field moved the value through\n    ax:dx and pushed dx then ax instead. }\n  TCell16 = array[0..15] of Byte;\n  TCell16Grid = array[0..0] of TCell16;\n  PCell16Grid = ^TCell16Grid;\n  { The dispatch twins Proc6_03EC4 and Proc6_03F22: flag byte at +8 and a\n    dispatch-table pointer at +9 of the receiver (docs/object-model.md\n    six-field record, 30-entry far-pointer table at 4-byte stride), sub-records\n    embedded at +0x18c and +0x2a2, each 9 + pointer + Rest = 0x116 bytes, so\n    the call sites address them exactly. The +9 pointer is two bytes in the\n    original (mov di, word then lcall [di+slot]); the P-minus switch around the\n    two-typed-pointer declaration left it four bytes in both placements tried,\n    so PDisp1C/PDisp20 stay far here and the row notes carry the divergence. }\n  TDisp1C = packed record\n    Pad: array[0..$1B] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp1C = ^TDisp1C;\n  TDisp20 = packed record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp20 = ^TDisp20;\n  TThing6 = packed record\n    Pad: array[0..1] of Byte;\n  end;\n  PThing6 = ^TThing6;\n  TItem1C = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp1C;\n    Rest: array[0..264] of Byte;\n  end;\n  TItem20 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp20;\n    Rest: array[0..264] of Byte;\n  end;\n  TOut6A = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PThing6;\n    Pad180: array[0..$B] of Byte;\n    Sub1: TItem1C;\n    Sub2: TItem1C;\n  end;\n  POut6A = ^TOut6A;\n  TOut6B = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PThing6;\n    Pad180: array[0..$B] of Byte;\n    Sub1: TItem20;\n    Sub2: TItem20;\n  end;\n  POut6B = ^TOut6B;\n  PPtr6 = ^Pointer;\n  { The 16-byte tile shape record behind the 0x54f2 table Sel10Board\n    points at: W6 and W8 are Integers at +6 and +8, and Delphi 1 packs\n    without word alignment, so the six-byte pad in front lands the fields\n    (Pad[0..4] measured at +5/+7 with imul 0x12 stride, tag seg6dc6h). }\n  TTileTbl6 = packed record\n    Pad0: array[0..5] of Byte;\n    W6, W8: Integer;\n    Rest: array[0..5] of Byte;\n  end;\n  TTileTblArr6 = array[0..0] of TTileTbl6;\n  PTileTbl6 = ^TTileTblArr6;\n  { The 20-byte tile record behind MAP.G7372, TRec736E's shape:\n    127 records, WE at +0xe and W10 at +0x10 for the two\n    Proc6_04E3 dispatches, W12 at +0x12 for the 1DC6/1D10 pair. }\n  TTileRec6 = packed record\n    Pad0: array[0..$d] of Byte;\n    WE, W10: Word;\n    W12: Integer;\n  end;\n  TTileRecArr6 = array[0..0] of TTileRec6;\n  PTileRec6 = ^TTileRecArr6;\n  { The 16-byte record behind MAP.G736E: Proc6_04E3 reads and writes\n    the LongInt at +0 through its var parameter, shl ax,4 stride.\n    Layout copies key21 TRec736E (A, gap, C, gap). }\n  TRecE16 = packed record\n    A: LongInt;\n    Gap4: array[0..3] of Byte;\n    C: LongInt;\n    GapC: array[0..3] of Byte;\n  end;\n  TRecE16Arr = array[0..0] of TRecE16;\n  PRecE16 = ^TRecE16Arr;\n  TGrid6 = packed record\n    Pad: array[0..191] of Byte;\n  end;\n  PGrid6 = ^TGrid6;\n  { The cell Proc6_000D initialises: Grid at +0 takes New (192 bytes = 12\n    16-byte cells) and the helper writes the near pointer at +8, while\n    B4/B5/W6 at +4/+5/+6 sit where TCur6 and TCell6 put them. Kept apart\n    from TCell6 so Proc6_0148's var record keeps its untyped Pointer. }\n  TCell6G = packed record\n    Grid: PGrid6;\n    B4, B5: Byte;\n    W6: Word;\n  end;\n  PCell6G = ^TCell6G;\n  TPair2 = packed record\n    X, Y: Integer;\n  end;\n  TThingQ = packed record\n    Pad: array[0..3] of Byte;\n  end;\n  PThingQ = ^TThingQ;\n  TCharWq = array[0..0] of Byte;\n  PCharWq = ^TCharWq;",
@@ -531,7 +531,7 @@ _MEASURED_TYPES: dict[int, str] = {
     13: "type\n  PNode13 = ^TNode13;\n  TNode13 = packed record\n    Data: Pointer;\n    Next: Pointer;\n  end;\n  PSlot13 = ^Pointer;\n  TThing13E = packed record\n    W: Word;\n  end;\n  PThing13E = ^TThing13E;\n  TRec0E1A = packed record\n    Pad: array[0..$193] of Byte;\n    F194: PThing13E;\n    F198: PThing13E;\n    F19C: PThing13E;\n    F1A0: PThing13E;\n  end;\n  PRec0E1A = ^TRec0E1A;",
     14: "type\n  PFar14 = ^TFar14;\n  TFour14 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TFar14 = packed record\n    Pad: array[0..$48] of Byte;\n    Items: array[0..255] of TFour14;\n  end;\n  TFar14L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar14L = ^TFar14L;\n  TRec14 = record\n    Filler: array[0..379] of Byte;\n    At17C: Pointer;\n    At180: Pointer;\n    At184: Pointer;\n  end;\n  PRec14 = ^TRec14;\n  TItem0DEA = packed record\n    W0: Word;\n    W2: Word;\n    W4: Word;\n    W6: Word;\n  end;\n  PTItems0DEA = ^TItems0DEA;\n  TItems0DEA = array[0..255] of TItem0DEA;\n  TInner0DEA = packed record\n    Pad: array[0..$3FF] of Byte;\n    Str400: String;\n    Str500: String;\n  end;\n  PInner0DEA = ^TInner0DEA;\n  TInner3 = packed record\n    Str0: String;\n  end;\n  PInner3 = ^TInner3;\n  TRec0DEA = packed record\n    Pad: array[0..$188] of Byte;\n    F189: PInner0DEA;\n    F18D: PInner3;\n    PadB: array[0..$500] of Byte;\n    Items: PTItems0DEA;\n  end;\n  PRec0DEA = ^TRec0DEA;\n  TThing38 = packed record W: Word; end;\n  PThing38 = ^TThing38;\n  TThing300 = packed record W: Word; end;\n  PThing300 = ^TThing300;\n  TThing3B27 = packed record W: Word; end;\n  PThing3B27 = ^TThing3B27;\n  TRec2AB8 = packed record\n    Pad: array[0..$1F8] of Byte;\n    A: LongInt;\n    B: LongInt;\n    C: LongInt;\n  end;\n  T2D1345 = array[0..119, 1..8] of LongInt;\n  TTab1345 = packed record\n    Tab: T2D1345;\n    Gap: array[0..7] of Byte;\n    F08: Byte;\n    F09: Byte;\n  end;\n  PTab1345 = ^TTab1345;\n  TRec1345 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PChar;\n  end;\n  TThing14B4 = packed record\n    W: Word;\n  end;\n  PThing14B4 = ^TThing14B4;\n  TRec14B4 = packed record\n    Pad1: array[0..$17F] of Byte;\n    F180: PThing14B4;\n    Pad2: array[0..$8A] of Byte;\n    F20F: PThing14B4;\n  end;\n    TAcc1452 = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..$6A] of LongInt;\n    Acc: LongInt;\n  end;\n  PAcc1452 = ^TAcc1452;\n  TRec3B27 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PThing3B27;\n    Pad2: array[0..$448] of Byte;\n  end;\n  TRec300 = packed record\n    Pad0: array[0..$17F] of Byte;\n    F180: PThing300;\n    Pad1: array[0..3] of Byte;\n    F188: Byte;\n    Pad2: array[0..$7B] of Byte;\n    F205: Byte;\n    Pad3: array[0..$490] of Byte;\n    F697: Byte;\n  end;\n  PRec300 = ^TRec300;\n  TRec38D2 = packed record\n    Pad0: array[0..$188] of Byte;\n    F189: Pointer;\n    F18D: Pointer;\n    Pad1: array[0..$7d] of Byte;\n    F20F: PThing38;\n    F213: PThing38;\n    F217: PThing38;\n    F21B: PThing38;\n    PadGap: array[0..$7] of Byte;\n    F227: PThing38;\n    F22B: PThing38;\n    F22F: PThing38;\n    F233: PThing38;\n    F237: PThing38;\n    Pad2: array[0..$f] of Byte;\n    F24B: Pointer;\n    Pad3: array[0..$442] of Byte;\n    F692: Pointer;\n  end;\n  TObj14 = object\n    pad: array[1..392] of Byte;\n    kind: Byte;\n    gap: array[1..138] of Byte;\n    f213: Pointer;\n    f217: Pointer;\n    f21B: Pointer;\n    f21F: Pointer;\n    f223: Pointer;\n    function Pick(mode: ShortInt): Pointer;\n  end;",
     16: "type\n  TDisp16 = packed record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp16 = ^TDisp16;\n  TItem16 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp16;\n    Rest: array[0..264] of Byte;\n  end;\n  PItem16 = ^TItem16;\n  TThing16 = packed record\n    Pad: array[0..1] of Byte;\n  end;\n  PThing16 = ^TThing16;\n  TOuter16 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PThing16;\n    Pad180: array[0..59] of Byte;\n    Items: array[0..4] of TItem16;\n    B72A: Byte;\n    Pad72B: array[0..7] of Byte;\n    W733: Word;\n    B735: Byte;\n    Pad736: array[0..3] of Byte;\n    Obj73A: Byte;\n  end;\n  POuter16 = ^TOuter16;\n",
-    17: "type\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  THold17 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PHold17 = ^THold17;\n  TRec6532 = packed record\n    Pad: array[0..$183] of Byte;\n    P184: PHold17;\n  end;\n  PRec6532 = ^TRec6532;\n  TSlotW17 = packed record\n    W0, W1: SmallInt;\n    W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotWArr17 = array[0..0] of TSlotW17;\n  PSlotWArr17 = ^TSlotWArr17;",
+    17: 'type\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  THold17 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PHold17 = ^THold17;\n  TRec6532 = packed record\n    Pad: array[0..$183] of Byte;\n    P184: PHold17;\n  end;\n  PRec6532 = ^TRec6532;\n  TSlotW17 = packed record\n    W0, W1: SmallInt;\n    W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotWArr17 = array[0..0] of TSlotW17;\n  PSlotWArr17 = ^TSlotWArr17;  { Non-owning typed view of logical DataVal.Data3C00, bytes 0..66. }\n  TDirectionDelta17 = packed record X, Y: Integer; end;\n  TControlData17 = packed record\n    Prefix: array[0..$2D] of Byte;\n    Deltas: array[0..4] of TDirectionDelta17;\n    Flag42: Byte;\n  end;\n  { Typed span of the existing contiguous logical initialized copy, 3200..361F. }\n  TAnimationMaps17 = packed record\n    Prefix: array[0..$17F] of Byte;\n    Terrain51: array[0..3, $68..$6B] of TDirectionDelta17;\n    Sprite53: array[0..3, 53..58] of Integer;\n    Direction8: array[0..3, 0..7] of Integer;\n    Direction16: array[0..3, 0..15] of Integer;\n    Coordinate3: array[0..3, 0..2] of TDirectionDelta17;\n    Frame40: array[0..3, 0..39] of Integer;\n  end;\n  TSpriteDimensions17 = packed record\n    Height, Width: Integer;\n    Rest: array[0..17] of Byte;\n  end;\n  TSpriteDimensionsArray17 = array[0..682] of TSpriteDimensions17;\n  PSpriteDimensions17 = ^TSpriteDimensionsArray17;\n  TByteFrameGrid17 = packed array[0..39, 0..46, 0..3] of Byte;\n  PByteFrameGrid17 = ^TByteFrameGrid17;\n  TAnimationFrame17 = packed record X, Y, Direction: Integer; end;\n  TAnimationFrames17 = array[0..7, 0..15] of TAnimationFrame17;\n  PAnimationFrames17 = ^TAnimationFrames17;\n  TCoordinateFrameBanks17 = array[0..15, 0..30] of TAnimationFrame17;\n  PCoordinateFrameBanks17 = ^TCoordinateFrameBanks17;\n  TPositionSlot17 = packed record Position: LongInt; Tail: array[0..35] of Byte; end;\n  TPositionSlots17 = array[0..1600] of TPositionSlot17;\n  PPositionSlots17 = ^TPositionSlots17;\n  TCoordinateOrigin17 = procedure(Position: LongInt; var Coordinates);\n  { DS read span for signed orientation and every byte-valued terrain result. }\n  TCoordinate65Span17 = packed record\n    Prefix: array[0..$57] of Byte;\n    Cells: array[-128..127, 0..1] of TDirectionDelta17;\n    Overflow: array[0..1015] of Byte;\n  end;\n  TAnimationSpriteWords17 = array[0..682, 0..10] of Integer;\n  PAnimationSpriteWords17 = ^TAnimationSpriteWords17;\n  TAnimationByteRows17 = array[0..100, 0..3] of Byte;\n  PAnimationByteRows17 = ^TAnimationByteRows17;\n  TAnimationCount17 = packed record LastFrame, W2: Integer; end;\n  TAnimationCountData17 = packed record\n    Prefix: array[0..$1F] of Byte;\n    Rows: array[0..15] of TAnimationCount17;\n  end;\n',
     7: "type\n  TObj7 = object\n    Pad1D: array[1..30] of Byte;\n    W1E: Word;\n    W20: Word;\n    Pad22: array[1..350] of Byte;\n    B180: Byte;\n    Pad181: array[1..97] of Byte;\n    L1E2: LongInt;\n    procedure SetFlag;\n  end;\n  TBlk7 = packed record\n    Pad180: array[0..$17F] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: Pointer;\n    F190: Pointer;\n    F194: Pointer;\n    F198: Pointer;\n    F19C: Pointer;\n    F1A0: Pointer;\n  end;\n  PBlk7 = ^TBlk7;\n  PByte7 = ^Byte;\n  TDisp7 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp7 = ^TDisp7;\n  TItem7 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp7;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..32] of Byte;\n    Items: array[0..3] of TItem7;\n  end;\n  POuter7 = ^TOuter7;\n  TRecLad7 = packed record\n    Pad: array[0..279] of Byte;\n  end;\n  TLad7 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TRecLad7;\n  end;\n  PLad7 = ^TLad7;\n  TDispO7 = packed record\n    Pad0: array[0..11] of Byte;\n    H0C: procedure(A0, A1: Pointer);\n    H10: procedure(A0, A1, A2: Pointer);\n    H14: procedure(A0, A1: Pointer);\n    Pad18: array[0..3] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2: Byte; A3, A4: Pointer): Boolean;\n  end;\n  PDispO7 = ^TDispO7;\n  TSub7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Pad1: array[0..17] of Byte;\n    W1F: Word;\n  end;\n  PSub7 = ^TSub7;\n  TItemO7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Rest: array[0..264] of Byte;\n  end;\n  TBlob7 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob7 = ^TBlob7;\n  PObs7 = ^TObs7;\n  TObs7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PBlob7;\n    Sub180: TSub7;\n    Items: array[0..3] of TItemO7;\n    Sub5F9: TSub7;\n  end;\n  PSeg7 = ^TSeg7;\n  TSeg7 = packed record\n    Pad0: array[0..$19B] of Byte;\n    F19C: PBlob7;\n    Pad1A0: array[0..619] of Byte;\n    Sub40C: TSub7;\n  end;\n  TDisp1C7 = packed record\n    Pad0: array[0..27] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp1C7 = ^TDisp1C7;\n  TItemD7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp1C7;\n    Rest: array[0..264] of Byte;\n  end;\n  TObs3329 = packed record\n    Pad1C: array[0..$1D] of Byte;\n    W1E: Word;\n    W20: Word;\n    W22: SmallInt;\n    W24: Word;\n    Pad26: array[0..341] of Byte;\n    F17C: PBlob7;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TItem7;\n    Sub604: TItemD7;\n    B71A: Byte;\n    W71B: Word;\n    W71D: Word;\n    Pad71F: array[0..3] of Byte;\n    W723: Word;\n    B725: Byte;\n  end;",
     8: "type\n  TBlk8 = packed record\n    Pad180: array[0..$17F] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: Pointer;\n    Pad190: array[0..$AF7] of Byte;\n    FC88: Pointer;\n  end;\n  PBlk8 = ^TBlk8;\n  TBlob8 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob8 = ^TBlob8;\n  TDisp14 = packed record\n    Pad0: array[0..19] of Byte;\n    H14: procedure(A0, A1: Pointer);\n  end;\n  PDisp14 = ^TDisp14;\n  TSub292 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp14;\n    Rest: array[0..5] of Byte;\n  end;\n  TRec8 = packed record\n    Pad22: array[0..$21] of Byte;\n    W22: Word;\n    W24: Word;\n    Pad26: array[0..$155] of Byte;\n    F17C: PBlob8;\n    W180: Word;\n    F182: string;\n    Buf: Pointer;\n    P286: Pointer;\n    Pad28A: array[0..7] of Byte;\n    Sub292: TSub292;\n    L2A5: LongInt;\n  end;\n  PRec8 = ^TRec8;\n  PByte8 = ^Byte;\n  TObj8 = object\n    Pad23: array[1..36] of Byte;\n    W24: Word;\n    procedure Probe;\n  end;\n  TDisp8 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp8 = ^TDisp8;\n  TItem8 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp8;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter8 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..15] of Byte;\n    Items: array[0..2] of TItem8;\n  end;\n  POuter8 = ^TOuter8;\n  TRow8 = string;\n  TGrid8 = array[0..3] of TRow8;\n  PGrid8 = ^TGrid8;\n  TRecLad8 = packed record\n    Pad: array[0..281] of Byte;\n  end;\n  THLad8 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad184: array[0..$351] of Byte;\n    Items: array[0..6] of TRecLad8;\n  end;\n  PHLad8 = ^THLad8;\n  TDisp1C8 = packed record\n    Pad0: array[0..27] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp1C8 = ^TDisp1C8;\n  TItemD8 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp1C8;\n    Rest: array[0..264] of Byte;\n  end;\n  TObs31BC = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PBlob8;\n    Pad180: array[0..15] of Byte;\n    Items: array[0..2] of TItemD8;\n    Cells: array[0..6] of TRecLad8;\n  end;",
     20: 'type\n  TRec20Slot = packed record\n    Kind: Byte;\n    W1, W3, W5: Word;\n    Used: Byte;\n  end;\n  TRec20Arr = array[1..3] of TRec20Slot;\n  PRec20Arr = ^TRec20Arr;\n  TFar4_20 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  TWaveState20 = packed record\n    Pad: array[0..243] of Byte;\n    MixSession: Word;\n    Active: Boolean;\n    Pad733D: Byte;\n    StereoVolume: LongInt;\n  end;\n  PWaveState20 = ^TWaveState20;',
@@ -567,6 +567,7 @@ _MEASURED_CALLERS: dict[int, str] = {
 }
 
 _MEASURED_VARS: dict[int, str] = {
+    4: "var\n  { ADDRESS: MAIN 0x00227376 }\n  P7376: Pointer;\n  { ADDRESS: MAIN 0x0022737A }\n  P737A: Pointer;\n",
     24: "var\n  Pad73AE: array[0..283] of Byte;\n  G74CA: T74CA;\n  P74CA: Pointer absolute G74CA;",
     19: "var\n  Pad3C6C: array[0..7] of Byte;\n  G3C74: array[0..95] of Byte;\n  G3CD4: array[0..15] of Byte;\n  W3CE4: Word;\n  W3CE6: Word;\n  W3CE8: Word;\n  W3CEA: Word;\n  W3CEC: Word;\n  W3CEE: Word;\n  W3CF0: Word;\n  W3CF2: Word;\n  G3CF4: array[0..12, 0..3] of Integer;{ row 12 covers 0x3d54..0x3d5a; 0:0x3d54 is the grid reader in code space }",
     23: "var\n  Pad3D5C: array[0..35] of Byte;\n  W3D80: Word;\n  W3D82: Word;\n  W3D84: Word;\n  W3D86: Word;\n  W3D88: Word;\n  W3D8A: Word;\n  W3D8C: Word;\n  W3D8E: Word;\n  W3D90: Word;\n  W3D92: Word;",
@@ -2417,7 +2418,6 @@ type
  TTemplate=packed record Base:SmallInt;Pad:array[0..17]of Byte;end;
  TTemplates=array[0..0]of TTemplate;
  PTemplates=^TTemplates;
- TLongWords2=packed record Lo,Hi:Word;end;
 begin
  if SEG15.Proc15_0191(A1)>=5000 then
  begin
@@ -2430,7 +2430,7 @@ begin
   if A1=1 then
   begin
    GELD.Proc14_1419($6A,-5000,@GELD.PFar14L(MAP.G6F04)^);
-   ANIM.Proc17_0153(TLongWords2(Position).Hi,TLongWords2(Position).Lo,0,$1388);
+   ANIM.Proc17_0153(Position,5000);
   end;
   end;
  end
@@ -4049,6 +4049,8 @@ end;""",
             'procedure Proc4_0480(A0, A1: Word);',
             """procedure Proc4_0480;
 begin
+  if PRec6612(MAP.P6612)^.B180 = 0 then
+    TForm(MAP.P6612).Show;
 end;""",
             'shape only: 11 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -4056,6 +4058,7 @@ end;""",
             'procedure Proc4_049E(A0, A1: Word);',
             """procedure Proc4_049E;
 begin
+  Application.Minimize;
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -4068,9 +4071,18 @@ end;""",
             'hand-written: forwarder (5 instructions, FAR retf 4, round 712 decode, retyped 2026-10-31 on seg23 39B1 call-site evidence): one far pointer at bp+6, which this body never reads and never pushes, while their call site materialises the argument as les di, ptr [0x6532]; push es; push di, the value far-pointer form two Word params cannot accept; stack identical, retf 4 unchanged; lcall off 0x2700 with an atype-2 fixup whose target is segment 10 = Proc10_2700 (0 params), then leave; retf 4 pops its own four bytes',
         ),
         (
-            'procedure Proc4_04BC(A0, A1: Word);',
-            """procedure Proc4_04BC;
+            'procedure Proc4_04BC(A0: Pointer);',
+            """procedure Proc4_04BC(A0: Pointer);
+var
+  Cursor: TPoint;
+  R: array[0..3] of Integer;
 begin
+  WinProcs.GetCursorPos(Cursor);
+  BAUFEN.Proc3_3D8D(R);
+  R[3] := Cursor.X - TControl(MAP.P6532).Left;
+  R[2] := Cursor.Y - TControl(MAP.P6532).Top;
+  { shortcut: compass header still has two Words; use Pointer when that declaration is corrected. }
+  KOMPASS.Proc7_1EAC(R[3], R[2], R[1], R[0], Seg(MAP.P65FC^), Ofs(MAP.P65FC^));
 end;""",
             'shape only: 27 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -4151,13 +4163,7 @@ begin
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 4 word(s)',
         ),
-        (
-            'procedure Proc4_05A7(A0: Pointer);',
-            """procedure Proc4_05A7;
-begin
-end;""",
-            'shape only: 67 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
+        ('procedure Proc4_05A7(A0: Pointer);', 'procedure Proc4_05A7(A0: Pointer);\ntype\n  PState05A7 = ^TState4;\nbegin\n  if DataVal.PadData1200_00CA[$74] <> 0 then\n    Proc4_06F1(PState05A7(A0)^)\n  else\n    Proc4_0697(PState05A7(A0)^);\n  Proc4_0C8B(@A0^);\n  Proc4_1413(@A0^);\n  { shortcut: Pointer ABI adds a four-byte with cache; replace when callers permit a var state formal. }\n  with PState05A7(A0)^ do\n    case DataVal.Pred7c of\n      0: begin\n        W1C0 := W40A;\n        W1C6 := W408;\n      end;\n      1: begin\n        W1C0 := W1BC - W408;\n        W1C6 := W40A;\n      end;\n      2: begin\n        W1C0 := W1BC - W40A;\n        W1C6 := W1C2 - W408;\n      end;\n      3: begin\n        W1C0 := W408;\n        W1C6 := W1C2 - W40A;\n      end;\n    end;\n  Proc4_0BF4(PState05A7(A0)^);\n  Proc4_137C(PState05A7(A0)^);\nend;', 'hand-written: parity-dependent origin update, scrollbar restore, four orientations and repaint; all six callees reviewed; 220B vs native213, 68 vs67 instructions, F1 .9037037, four-byte receiver cache only structural gap, nine CFG destinations checked; no raw match claimed'),
         (
             'procedure Proc4_067C(A0: Pointer);',
             """procedure Proc4_067C;
@@ -4197,26 +4203,24 @@ end;""",
             'hand-written: probe scores shape F1 1.00 with 25 of 25 instructions agreeing and 58 bytes equal to the 58-byte target (var formal keeps single les di,[bp+6]; Integer absolute views over the Word pair widen with cdq not xor dx,dx; the two LongInt adds keep adc/sbb and the les-before-first-store order). W408/W40A are the Integer pair at 408/40A, I5530/I5532 are Integer absolute over MAP.W5530/W5532; retf 4',
         ),
         (
-            'procedure Proc4_0787(A0, A1, A2, A3: Word);',
-            """procedure Proc4_0787;
+            'procedure Proc4_0787(A0, A1: Integer; A2: Pointer);',
+            """procedure Proc4_0787(A0, A1: Integer; A2: Pointer);
+type
+  PState0787 = ^TState4;
 begin
+  UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+  MAP.I5530 := A0 - 10;
+  MAP.I5532 := A1;
+  Proc4_074D(PState0787(A2)^);
+  Proc4_05A7(@A2^);
+  DARSTELL.Proc10_2700;
+  UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+  TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
 end;""",
-            'shape only: 31 instructions, 6 call(s), absolute address means it is not expressible, pops 4 word(s)',
+            'hand-written: signed origin update and overview brackets; physical eight-byte arguments; isolated 85B, 31/31 instruction shapes, 51/85 raw bytes, remaining differences only DS and direct-call operands; complete six callee bodies reviewed, no raw match claimed',
         ),
-        (
-            'procedure Proc4_07DC(A0, A1: Word; A2: Pointer);',
-            """procedure Proc4_07DC;
-begin
-end;""",
-            'shape only: 234 instructions, 26 call(s), absolute address means it is not expressible, pops 4 word(s)',
-        ),
-        (
-            'procedure Proc4_0A55(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc4_0A55;
-begin
-end;""",
-            'shape only: 63 instructions, 9 call(s), absolute address means it is not expressible, pops 6 word(s)',
-        ),
+        ('procedure Proc4_07DC(A0, A1: Integer; var A2: TState4);', 'procedure Proc4_07DC(A0, A1: Integer; var A2: TState4);\nbegin\n  ANIM.Proc17_6C8B;\n  case DataVal.Pred7c of\n    0: begin\n      A2.W408 := A2.W408 + A0;\n      A2.W40A := A2.W40A + A1;\n      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1C4), A2.W1C2));\n      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1BE), A2.W1BC));\n      Proc4_0697(A2);\n      DARSTELL.Proc10_0144(A0, A1);\n    end;\n    1: begin\n      A2.W408 := A2.W408 - A1;\n      A2.W40A := A2.W40A + A0;\n      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1BE), A2.W1BC));\n      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1C4), A2.W1C2));\n      Proc4_0697(A2);\n      DARSTELL.Proc10_0144(-A1, A0);\n    end;\n    2: begin\n      A2.W408 := A2.W408 - A0;\n      A2.W40A := A2.W40A - A1;\n      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1C4), A2.W1C2));\n      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1BE), A2.W1BC));\n      Proc4_0697(A2);\n      DARSTELL.Proc10_0144(-A0, -A1);\n    end;\n    3: begin\n      A2.W408 := A2.W408 + A1;\n      A2.W40A := A2.W40A - A0;\n      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1BE), A2.W1BC));\n      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1C4), A2.W1C2));\n      Proc4_0697(A2);\n      DARSTELL.Proc10_0144(A1, -A0);\n    end;\n  end;\n  ANIM.Proc17_7FB1;\nend;', 'hand-written: four signed orientation transforms and clamps, origin recalculation, actual map shift and reserved-animation reset/redraw; var state keeps eight physical argument bytes; isolated 633B, 234/234 shapes, 527/633 raw bytes, only mode DS and direct-call operands differ; no raw match claimed'),
+        ('procedure Proc4_0A55(A0, A1, A2, A3: Integer; A4: Pointer);', 'procedure Proc4_0A55(A0, A1, A2, A3: Integer; A4: Pointer);\ntype\n  PState0A55 = ^TState4;\n  PPointer0A55 = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Left := A0;\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Top := A1;\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Width := A2;\n  TImage(PState0A55(MAP.P6532)^.Ptr188).Height := A3;\n  Src := Graphics.TBitmap(PPointer0A55(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n  Dest := TImage(PState0A55(A4)^.Ptr188).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, 0, TImage(PState0A55(A4)^.Ptr188).Width,\n    TImage(PState0A55(A4)^.Ptr188).Height, Src, 0, 0, $00CC0020);\nend;', 'hand-written: vertical scrollbar geometry and background capture; isolated 186B, 63/63 instruction shapes, DS/call-only differences; no raw match claimed'),
         (
             'procedure Proc4_0B0F(A0, A1, A2: Word; var A3: TState4);',
             """procedure Proc4_0B0F;
@@ -4244,40 +4248,11 @@ begin
 end;""",
             'hand-written: the LongInt ratio (66 instructions, FAR retf 4 = var TState4 A0@bp+6, function result in DX:AX, round 45 decode): seven LongInt slots fill the enter 0x1c frame exactly - result at bp-4, then V1 bp-8, V2 bp-0xc, V3 bp-0x10, C16 bp-0x14, T bp-0x18, R bp-0x1c - declared in that order; V1/V2/V3 are W1BE/W1BC/W1C0 widened with cdq, T is Ptr188^.W24 - $10 - $13 computed in 16 bits (two sub, no sbb) then widened, C16 := 16 is a real local the multiply reads back from bp-0x14 rather than an immediate, and R := ((V3 - V1) * (T - C16) + (V2 - V1) * C16) div (V2 - V1). The operand order is settled by tools/byte_match.py: this ordering agrees on all 66 instructions and byte-identical bytes 0..107, where the first divergence is the _LMUL offset word no probe can reproduce, while the other ordering agrees on 49 of 66 and 10 bytes; helpers are _LMUL 0x14a4 and _LDIV 0x14e1',
         ),
-        (
-            'procedure Proc4_0BF4(var A0: TState4);',
-            """procedure Proc4_0BF4;
-begin
-end;""",
-            'shape only: 59 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s); retyped to a single var TState4 parameter so the recovered setter 0B0F can push the record address into it; four stack bytes unchanged',
-        ),
-        (
-            'procedure Proc4_0C8B(A0: Pointer);',
-            """procedure Proc4_0C8B;
-begin
-end;""",
-            'shape only: 43 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s); retyped to the single Pointer parameter for the recovered forwarder 067C push into, four stack bytes unchanged',
-        ),
+        ('procedure Proc4_0BF4(var A0: TState4);', 'procedure Proc4_0BF4(var A0: TState4);\ntype\n  PPointer0BF4 = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer0BF4(@MAP.Pad5FE4[$32])^).Canvas.Handle;\n  Dest := TImage(A0.Ptr188).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, Integer(Proc4_0B38(A0)), 16, 20,\n    Src, 0, 16, $008800C6);\n  WinProcs.BitBlt(Dest, 0, Integer(Proc4_0B38(A0)), 16, 20,\n    Src, 16, 16, $00660046);\n  TImage(A0.Ptr188).Refresh;\nend;', 'hand-written: vertical thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed'),
+        ('procedure Proc4_0C8B(A0: Pointer);', 'procedure Proc4_0C8B(A0: Pointer);\ntype\n  PState0C8B = ^TState4;\n  PPointer0C8B = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer0C8B(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n  Dest := TImage(PState0C8B(A0)^.Ptr188).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, Integer(Proc4_0B38(PState0C8B(A0)^)), 16, 20,\n    Src, 0, Integer(Proc4_0B38(PState0C8B(A0)^)), $00CC0020);\nend;', 'hand-written: existing bitmap/image canvases and GDI BitBlt; complete 0B38 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, only DS and direct calls differ; no raw match claimed'),
         (
             'procedure Proc4_0CF7(A0: Integer; var A1: TState4);',
-            """procedure Proc4_0CF7;
-var
-  T, Diff: Integer;
-begin
-  T := A1.W1C0 + A0;
-  if T < A1.W1BE then
-    T := A1.W1BE
-  else if T > A1.W1BC then
-    T := A1.W1BC;
-  Diff := T - A1.W1C0;
-  Proc4_0C8B(@A1);
-  A1.W1C0 := T;
-  Proc4_0BF4(A1);
-  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-  Proc4_07DC(0, Diff, @A1);
-  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
-  Far22C6(PObj18C(MAP.G723A)^.F18C^);
-end;""",
+            'procedure Proc4_0CF7;\nvar\n  T, Diff: Integer;\nbegin\n  T := A1.W1C0 + A0;\n  if T < A1.W1BE then\n    T := A1.W1BE\n  else if T > A1.W1BC then\n    T := A1.W1BC;\n  Diff := T - A1.W1C0;\n  Proc4_0C8B(@A1);\n  A1.W1C0 := T;\n  Proc4_0BF4(A1);\n  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n  Proc4_07DC(0, Diff, A1);\n  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n  Far22C6(PObj18C(MAP.G723A)^.F18C^);\nend;',
             'hand-written: the clamped ratio tail (51 instructions, FAR enter 4, retf 6 = A0 Word at bp+0xa plus var TState4 A1 at bp+6, round 45 decode): T := A1.W1C0 + A0, clamped up to W1BE and down to W1BC with the else-if chain (the false arm of the first test jumps to the else test and the true arm jumps past it), Diff := T - A1.W1C0, then Proc4_0C8B(@A1), A1.W1C0 := T, Proc4_0BF4(A1), Proc23_1485(MAP.G71F2[18]), Proc4_07DC(0, Diff, A1), Proc23_1349(MAP.G71F2[18]) and Far22C6(PObj18C(MAP.G71F2[18])^.F18C^). T and Diff are Integer: both clamps branch signed (jge/jle) while the + A0 stays a 16-bit add ax with no widening. MAP.G71F2 sits at 0x71f2 in the current image (disp_scan finds four sites on it), so cell 18 is the original 0x723a. Apply with the seg7-8 Far22C6 var-formal patch: the last call needs the deref form, and against the Pointer formal it would push the raw pair instead of les',
         ),
         (
@@ -4321,13 +4296,7 @@ begin
 end;""",
             'shape only: 101 instructions, 12 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
         ),
-        (
-            'procedure Proc4_11DD(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc4_11DD;
-begin
-end;""",
-            'shape only: 63 instructions, 9 call(s), absolute address means it is not expressible, pops 6 word(s)',
-        ),
+        ('procedure Proc4_11DD(A0, A1, A2, A3: Integer; A4: Pointer);', 'procedure Proc4_11DD(A0, A1, A2, A3: Integer; A4: Pointer);\ntype\n  PState11DD = ^TState4;\n  PPointer11DD = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  TImage(PState11DD(MAP.P6532)^.Ptr18C).Left := A0;\n  TImage(PState11DD(MAP.P6532)^.Ptr18C).Top := A1;\n  TImage(PState11DD(MAP.P6532)^.Ptr18C).Width := A2;\n  TImage(PState11DD(MAP.P6532)^.Ptr18C).Height := A3;\n  Src := Graphics.TBitmap(PPointer11DD(@MAP.Pad5FE4[$3A])^).Canvas.Handle;\n  Dest := TImage(PState11DD(A4)^.Ptr18C).Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, 0, TImage(PState11DD(A4)^.Ptr18C).Width,\n    TImage(PState11DD(A4)^.Ptr18C).Height, Src, 0, 0, $00CC0020);\nend;', 'hand-written: horizontal scrollbar geometry and background capture; isolated 186B, 63/63 instruction shapes, DS/call-only differences; no raw match claimed'),
         (
             'procedure Proc4_1297(A0, A1, A2: Word; var A3: TState4);',
             """procedure Proc4_1297;
@@ -4355,40 +4324,11 @@ begin
 end;""",
             'hand-written: the twin of 0b38 (66 instructions, FAR retf 4 = var TState4 A0@bp+6, function result in DX:AX, round 45 decode): identical frame and formula, reading W1C4/W1C2/W1C6 instead of W1BE/W1BC/W1C0 and Ptr18C^.W22 instead of Ptr188^.W24; V1/V2/V3 widen with cdq, T is W22 - $10 - $13 in 16 bits then widened, C16 := 16 is a real local, and the operand order comes from the byte_match probe on 0b38',
         ),
-        (
-            'procedure Proc4_137C(var A0: TState4);',
-            """procedure Proc4_137C;
-begin
-end;""",
-            'shape only: 59 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s); retyped to a single var TState4 parameter so the recovered setter 1297 can push the record address into it; four stack bytes unchanged',
-        ),
-        (
-            'procedure Proc4_1413(A0: Pointer);',
-            """procedure Proc4_1413;
-begin
-end;""",
-            'shape only: 43 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s); retyped to the single Pointer parameter for the recovered forwarder 067C push into, four stack bytes unchanged',
-        ),
+        ('procedure Proc4_137C(var A0: TState4);', 'procedure Proc4_137C(var A0: TState4);\ntype\n  PPointer137C = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer137C(@MAP.Pad5FE4[$32])^).Canvas.Handle;\n  Dest := TImage(A0.Ptr18C).Canvas.Handle;\n  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(A0)), 0, 20, 16,\n    Src, 0, 0, $008800C6);\n  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(A0)), 0, 20, 16,\n    Src, 20, 0, $00660046);\n  TImage(A0.Ptr18C).Refresh;\nend;', 'hand-written: horizontal thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed'),
+        ('procedure Proc4_1413(A0: Pointer);', 'procedure Proc4_1413(A0: Pointer);\ntype\n  PState1413 = ^TState4;\n  PPointer1413 = ^Pointer;\nvar\n  Src, Dest: Word;\nbegin\n  Src := Graphics.TBitmap(PPointer1413(@MAP.Pad5FE4[$3A])^).Canvas.Handle;\n  Dest := TImage(PState1413(A0)^.Ptr18C).Canvas.Handle;\n  WinProcs.BitBlt(Dest, Integer(Proc4_12C0(PState1413(A0)^)), 0, 20, 16,\n    Src, Integer(Proc4_12C0(PState1413(A0)^)), 0, $00CC0020);\nend;', 'hand-written: horizontal scrollbar background; complete 12C0 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, differences only DS/calls; no raw match claimed'),
         (
             'procedure Proc4_147F(A0: Integer; var A1: TState4);',
-            """procedure Proc4_147F;
-var
-  T, Diff: Integer;
-begin
-  T := A1.W1C6 + A0;
-  if T < A1.W1C4 then
-    T := A1.W1C4
-  else if T > A1.W1C2 then
-    T := A1.W1C2;
-  Diff := T - A1.W1C6;
-  Proc4_1413(@A1);
-  A1.W1C6 := T;
-  Proc4_137C(A1);
-  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-  Proc4_07DC(Diff, 0, @A1);
-  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
-  Far22C6(PObj18C(MAP.G723A)^.F18C^);
-end;""",
+            'procedure Proc4_147F;\nvar\n  T, Diff: Integer;\nbegin\n  T := A1.W1C6 + A0;\n  if T < A1.W1C4 then\n    T := A1.W1C4\n  else if T > A1.W1C2 then\n    T := A1.W1C2;\n  Diff := T - A1.W1C6;\n  Proc4_1413(@A1);\n  A1.W1C6 := T;\n  Proc4_137C(A1);\n  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n  Proc4_07DC(Diff, 0, A1);\n  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n  Far22C6(PObj18C(MAP.G723A)^.F18C^);\nend;',
             'hand-written: the twin of 0cf7 (51 instructions, FAR enter 4, retf 6, round 45 decode): same clamped ratio with W1C6 as the base field and W1C4/W1C2 as the clamps, callees in the matching places - Proc4_1413(@A1), A1.W1C6 := T, Proc4_137C(A1), Proc23_1485, Proc4_07DC(Diff, 0, A1) with the two literal arguments swapped against 0cf7, Proc23_1349 and Far22C6(PObj18C(MAP.G71F2[18])^.F18C^). Same Integer clamp evidence, same Far22C6 gate',
         ),
         (
@@ -4490,34 +4430,29 @@ begin
 end;""",
             'shape only: 12 instructions, 1 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
         ),
+        ('procedure Proc4_1C79(A0: Pointer; A1: Integer);', 'procedure Proc4_1C79(A0: Pointer; A1: Integer);\ntype\n  TLayout1C79 = packed record\n    W0, Left, Top, Width, Height: Integer;\n  end;\n  TLayouts1C79 = array[0..10] of TLayout1C79;\n  PLayouts1C79 = ^TLayouts1C79;\nbegin\n  TControl(A0).Left := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Left;\n  TControl(A0).Top := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Top;\n  TControl(A0).Width := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Width;\n  TControl(A0).Height := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Height;\n  if PLayouts1C79(@DataVal.Data1400[$172])^[A1].W0 = 0 then\n    TControl(A0).Show\n  else\n    TControl(A0).Hide;\nend;', 'near; hand-written: ten-byte layout rows, four setters and zero-to-Show/nonzero-to-Hide; complete library bodies checked; isolated 112B, 40/40 shapes, 78/112 raw bytes, only table addresses and calls differ; no raw match claimed'),
+        ('procedure Proc4_1CE9(A0: Pointer);', 'procedure Proc4_1CE9(A0: Pointer);\ntype\n  TLayout1CE9 = packed record\n    W0, Left, Top, Width, Height: Integer;\n  end;\n  TLayouts1CE9 = array[0..10] of TLayout1CE9;\n  PLayouts1CE9 = ^TLayouts1CE9;\n  TMain1CE9 = packed record\n    Pad: array[0..$17B] of Byte;\n    F17C, F180, F184: Pointer;\n    Pad188: array[0..11] of Byte;\n    F194, F198, F19C: Pointer;\n  end;\n  PMain1CE9 = ^TMain1CE9;\nbegin\n  TControl(A0).Width := PLayouts1CE9(@DataVal.Data1400[$172])^[0].Width;\n  TControl(A0).Left := Integer(MAP.W54FC) div 2 - PLayouts1CE9(@DataVal.Data1400[$172])^[0].Width div 2;\n  TControl(A0).Top := Integer(MAP.W54FE) div 2 - PLayouts1CE9(@DataVal.Data1400[$172])^[0].Height div 2;\n  Proc4_1C79(PMain1CE9(MAP.P6532)^.F17C, 2);\n  Proc4_1C79(PMain1CE9(MAP.P6532)^.F194, 4);\n  Proc4_1C79(PMain1CE9(MAP.P6532)^.F180, 5);\n  Proc4_1C79(PMain1CE9(MAP.P6532)^.F184, 6);\n  Proc4_0A55(PLayouts1CE9(@DataVal.Data1400[$172])^[7].Left,\n    PLayouts1CE9(@DataVal.Data1400[$172])^[7].Top,\n    PLayouts1CE9(@DataVal.Data1400[$172])^[7].Width,\n    PLayouts1CE9(@DataVal.Data1400[$172])^[7].Height, @A0^);\n  Proc4_1C79(PMain1CE9(MAP.P6532)^.F198, 8);\n  Proc4_11DD(PLayouts1CE9(@DataVal.Data1400[$172])^[9].Left,\n    PLayouts1CE9(@DataVal.Data1400[$172])^[9].Top,\n    PLayouts1CE9(@DataVal.Data1400[$172])^[9].Width,\n    PLayouts1CE9(@DataVal.Data1400[$172])^[9].Height, @A0^);\n  Proc4_1C79(PMain1CE9(MAP.P6532)^.F19C, 10);\nend;', 'hand-written: center main form and apply six layout rows plus scrollbar capture rows seven/nine; isolated 253B, 85/85 shapes, only DS and near/far call operands differ; no raw match claimed'),
         (
-            'procedure Proc4_1C79(A0, A1, A2: Word);',
-            """procedure Proc4_1C79;
+            'procedure Proc4_1DF3(A0: Pointer);',
+            """procedure Proc4_1DF3(A0: Pointer);
+type
+  TScreen1DF3 = packed record
+    Pad0: array[0..$17B] of Byte;
+    Heading: TImage;
+    Pad180: array[0..$13] of Byte;
+    Ref194, Ref198: TControl;
+  end;
+  PScreen1DF3 = ^TScreen1DF3;
+  TRoot1DF3 = string;
+  PRoot1DF3 = ^TRoot1DF3;
 begin
+  GFX.Proc6_213F(0, PScreen1DF3(A0)^.Ref194.Width);
+  GFX.Proc6_21A8(0, PScreen1DF3(A0)^.Ref198.Width);
+  PScreen1DF3(A0)^.Heading.Picture.LoadFromFile(PRoot1DF3(@MAP.G4F98[0])^ + 'menulei3.bmp');
 end;""",
-            'shape only: 40 instructions, 6 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
+            'candidate: 92-byte heading picture reload through the existing range helpers and TImage.Picture.LoadFromFile; compiler supplies the native String temporary; source path contents and allocation extent remain unverified',
         ),
-        (
-            'procedure Proc4_1CE9(A0, A1: Word);',
-            """procedure Proc4_1CE9;
-begin
-end;""",
-            'shape only: 85 instructions, 11 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
-        (
-            'procedure Proc4_1DF3(A0, A1: Word);',
-            """procedure Proc4_1DF3;
-begin
-end;""",
-            'shape only: 30 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
-        ),
-        (
-            'procedure Proc4_1E4F(A0, A1: Word);',
-            """procedure Proc4_1E4F;
-begin
-end;""",
-            'shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
+        ('procedure Proc4_1E4F(A0: Pointer);', 'procedure Proc4_1E4F(A0: Pointer);\ntype\n  TView1E4F = packed record\n    Pad: array[0..$17B] of Byte;\n    Image: Pointer;\n  end;\n  PView1E4F = ^TView1E4F;\n  TText1E4F = string;\n  PText1E4F = ^TText1E4F;\n  PWidth1E4F = ^Integer;\n  PPointer1E4F = ^Pointer;\nbegin\n  GFX.Proc6_23D3(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,\n    PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);\nend;', 'shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)'),
         (
             'procedure Proc4_1E9B(A0, A1, A2, A3: Word);',
             """procedure Proc4_1E9B;
@@ -4540,13 +4475,7 @@ begin
 end;""",
             'hand-written: virtual slot 0 of the 32C0 synthetic view; never called directly, emitted because DCC requires an implementation for every declared virtual method',
         ),
-        (
-            'procedure TDerived32C0.Virt1;',
-            """procedure TDerived32C0.Virt1;
-begin
-end;""",
-            'hand-written: virtual slot 1 of the 32C0 synthetic view; never called directly, emitted because DCC requires an implementation for every declared virtual method',
-        ),
+        ('procedure TDerived32C0.Virt1(Component: Pointer);', 'procedure TDerived32C0.Virt1(Component: Pointer);\nbegin\nend;', 'hand-written: virtual slot 1 of the 32C0 synthetic view; never called directly, emitted because DCC requires an implementation for every declared virtual method'),
         (
             'procedure TDerived32C0.Virt2;',
             """procedure TDerived32C0.Virt2;
@@ -4577,39 +4506,38 @@ end;""",
             'hand-written: sixth virtual (slot 0x1C) of the 32C0 synthetic view; X, Y and the stored far pointer as virtual arguments; body never runs, implementation required',
         ),
         (
-            'procedure Far123D(A0: Word; var A1);',
-            """procedure Far123D(A0: Word; var A1);
+            'function TDerived32C0.Release32C0(X, Y: Word; S: Pointer): Boolean;',
+            """function TDerived32C0.Release32C0(X, Y: Word; S: Pointer): Boolean;
 begin
+  Release32C0 := False;
 end;""",
-            'hand-written: DATWIN local stub for the library routine at offset 0x123D, segment 27, the only segment with an entry there (decompile.call_targets); untyped var formal so any typed deref argument type-checks, the shape Far22C6 carries in KOMPASS, HIGHSCOR and UEBERMAP; START.PAS holds an equivalent stub for its own call site, cited under the 0x1485 acceptance',
+            'support: seventh virtual at slot $20 in the existing non-owning dispatch view; never constructed or installed, implementation required by Delphi',
         ),
         (
             'procedure Proc4_24A0;',
             """procedure Proc4_24A0;
 begin
-  Far123D(0, PObj18C(PTRec6532(P6532)^.F190)^);
+  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := False;
 end;""",
-            'hand-written: the Far123D forwarder with literal zero (10 instructions, FAR push-bp frame, retf with no argument pop, round 45 decode): push 0, then the probe-proven deref-into-var chain - les di,[0x6532]; les di, es:[di+0x190]; push es; push di - then the library call. Source shape Far123D(0, PObj18C(PTRec6532(P6532)^.F190)^) copies the START.PAS idiom PThing412F(P6456A(P6456)^.Ptr184)^: cast the untyped Pointer to a record, take the far field, cast to a pointer type, deref, so the address pushed is the field value. Target offset 0x123D resolves to segment 27, a library segment holding the only entry there (decompile.call_targets over atype-2 fixups and the prologue rule), so DATWIN declares its own Far123D stub with an untyped var formal, the Far22C6 pattern three units already carry; START.PAS declared the same stub first for its own call site, cited under the 0x1485 single-unit offset acceptance',
+            'candidate: native 4:24A0 disables the main form timer through proven 27:123D TTimer.Enabled, replacing the old empty Far123D placeholder; 23-byte/10-instruction probe agrees outside DS and real library-call operands; no stored verdict',
         ),
         (
             'procedure Proc4_24B7;',
             """procedure Proc4_24B7;
 begin
-  Far123D(1, PObj18C(PTRec6532(P6532)^.F190)^);
+  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := True;
 end;""",
-            'hand-written: the Far123D forwarder with literal one (10 instructions, FAR push-bp frame, retf with no argument pop, round 45 decode): byte-for-byte the twin of 4:0x24A0 with push 1 in place of push 0, same les di,[0x6532]; les di, es:[di+0x190]; push es; push di chain into the same library stub; target 0x123D is segment 27 by fixup and prologue rule together (decompile.call_targets), stub spelling and cast idiom as in the 24A0 note',
+            'candidate: native 4:24B7 enables the main form timer through proven 27:123D TTimer.Enabled; removes the last DATWIN use of the empty Far123D placeholder; 23-byte/10-instruction probe agrees outside DS and real library-call operands; no stored verdict',
         ),
+        ('procedure Proc4_2501(var A0: TState4);', "procedure Proc4_2501(var A0: TState4);\ntype\n  PState2501 = ^TState4;\n  PObjects2501 = ^TObj4;\n  PInline2501 = ^TDerived32C0;\n  TRoot2501 = string;\n  PRoot2501 = ^TRoot2501;\n  TVMT6 = packed record\n    Size, NegativeSize: Word;\n    Parent: LongInt;\n    Slots: array[0..5] of Pointer;\n  end;\n  TVMT7 = packed record\n    Size, NegativeSize: Word;\n    Parent: LongInt;\n    Slots: array[0..6] of Pointer;\n  end;\n  TButtonInit2501 = procedure(var Normal, Pressed: TObject; Caption: string;\n    Flag: Byte; Font, X, Y, W, H, VMT: Word; var Obj);\n  TIconInit2501 = procedure(var Normal, Pressed: TObject; Caption: string;\n    Font, X, Y, W, H, VMT: Word; var Obj);\nconst\n  CompassVMT: TVMT6 = (Size:280; NegativeSize:$FEE8; Parent:0;\n    Slots:(@Proc4_0456, @SEG24.TControl24.Slot0C, @SEG24.TControl24.Slot10,\n      @DATEN.Proc2_16B5, @SEG24.TControl24.Slot18, @DATEN.Proc2_1715));\n  CloseVMT: TVMT7 = (Size:278; NegativeSize:$FEEA; Parent:0;\n    Slots:(@Proc4_0480, @SEG24.TControl24.Slot0C, @SEG24.TControl24.Slot10,\n      @DATEN.Proc2_1432, @SEG24.TControl24.Slot18, @DATEN.Proc2_14C1, @DATEN.Proc2_14F7));\n  MiniVMT: TVMT7 = (Size:278; NegativeSize:$FEEA; Parent:0;\n    Slots:(@Proc4_049E, @SEG24.TControl24.Slot0C, @SEG24.TControl24.Slot10,\n      @DATEN.Proc2_1432, @SEG24.TControl24.Slot18, @DATEN.Proc2_14C1, @DATEN.Proc2_14F7));\nvar ButtonInit: TButtonInit2501; IconInit: TIconInit2501;\nbegin\n  A0.B1CC := 0;\n  A0.B1CD := 0;\n  A0.B1CE := 0;\n  A0.B1CF := 0;\n  A0.B1D0 := 0;\n  A0.B1D1 := 0;\n  TControl(@A0).Height := 0;\n  Proc4_1CE9(@A0);\n  Proc4_1DF3(@A0);\n  Proc4_1E4F(@A0);\n  A0.W408 := $F0;\n  A0.W40A := $ED;\n  Proc4_0697(A0);\n  Proc4_0B0F(0, $1DC, A0.W40A, A0);\n  Proc4_1297(0, $1E1, A0.W408, A0);\n  DATEN.Proc2_2B3B;\n  PObjects2501(@A0)^.Obj1A8 := Graphics.TBitmap.Create;\n  PObjects2501(@A0)^.Obj1AC := Graphics.TBitmap.Create;\n  Graphics.TBitmap(PObjects2501(@A0)^.Obj1A8).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'kompkn.bmp');\n  Graphics.TBitmap(PObjects2501(@A0)^.Obj1AC).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'kompknpr.bmp');\n  { shortcut: typed views until SEG24 exposes the proven constructor argument groups. }\n  @ButtonInit := @SEG24.TToggle24.Proc24_0559;\n  ButtonInit(PObjects2501(@A0)^.Obj1A8, PObjects2501(@A0)^.Obj1AC, '', 0,\n    9, 0, 0, 16, 16, Ofs(CompassVMT), A0.Pad40C[0]);\n  PInline2501(@A0.Pad40C[0])^.Virt1(A0.Ptr19C);\n  with TControl(A0.Ptr1A0) do\n  begin\n    Height := 16;\n    Width := 16;\n    Left := 0;\n    Top := 0;\n  end;\n  with TControl(A0.Ptr1A4) do\n  begin\n    Height := 16;\n    Width := 16;\n    Left := $270;\n    Top := 0;\n  end;\n  PObjects2501(@A0)^.Obj1B0 := Graphics.TBitmap.Create;\n  PObjects2501(@A0)^.Obj1B4 := Graphics.TBitmap.Create;\n  Graphics.TBitmap(PObjects2501(@A0)^.Obj1B0).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'minimize.bmp');\n  Graphics.TBitmap(PObjects2501(@A0)^.Obj1B4).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'minimizp.bmp');\n  @IconInit := @SEG24.TButton24.Proc24_083B;\n  IconInit(MAP.ShutdownObjects[0], MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16,\n    Ofs(CloseVMT), A0.Pad2F1[0]);\n  PInline2501(@A0.Pad2F1[0])^.Virt1(A0.Ptr1A0);\n  IconInit(PObjects2501(@A0)^.Obj1B0, PObjects2501(@A0)^.Obj1B4, '', 9, 0, 0, 16, 16,\n    Ofs(MiniVMT), A0.Pad1DB[0]);\n  PInline2501(@A0.Pad1DB[0])^.Virt1(A0.Ptr1A4);\n  TForm(@A0).Show;\n  TControl(@A0).Repaint;\n  THauptschirm(@A0).Hauptbild.Repaint;\nend;", 'hand-written: full main initialization with three logical native VMTs emitted as relocated actual procedure pointers, actual component slot call and existing bitmap/root owners; typed constructor views account for external all-Word headers'),
         (
-            'procedure Proc4_2501(A0, A1: Word);',
-            """procedure Proc4_2501;
+            'procedure Proc4_283B(A0: Pointer);',
+            """procedure Proc4_283B(A0: Pointer);
+type PHeight283B = ^Integer;
 begin
-end;""",
-            'shape only: 308 instructions, 41 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
-        ),
-        (
-            'procedure Proc4_283B(A0, A1: Word);',
-            """procedure Proc4_283B;
-begin
+  Data0000_00A0[0] := 1;
+  TTimer(PTRec6532(A0)^.F190).Enabled := True;
+  TControl(A0).Height := PHeight283B(@Data1400[$17A])^;
 end;""",
             'shape only: 16 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -4688,33 +4616,13 @@ begin
 end;""",
             'hand-written: the record serialiser (256 instructions, FAR retf 8 = var file A0@bp+0xa then var TState4 A1@bp+6, round 712 decode; 9:0x2bae/9:0x2a19 call the pair with a local file and the far pointer read from 0x6532): BlockRead of twenty-one fields - +0x408(4), nine Words at +0x1b8..+0x1c6, +0x1c8(4), six Bytes at +0x1cc..+0x1d1, +0x1d2(4), +0x1d6(2), +0x1d8(2), +0x1da(1), +0x51b(1) = 40 bytes - each block pushing the file, the field address (les di,[bp+6] then add di,imm16), the byte count and the omitted RecNum the compiler lowers to a nil far pointer, then lcall off 0xcb7 (21 sites, none with a fixup: this rebuild writes FFFF where the file holds the segment word)',
         ),
-        (
-            'procedure Proc4_2D31(A0, A1: Word);',
-            """procedure Proc4_2D31;
-begin
-end;""",
-            'shape only: 11 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
-        ),
-        (
-            'procedure Proc4_2D4C(A0, A1, A2: Word);',
-            """procedure Proc4_2D4C;
-begin
-end;""",
-            'shape only: 33 instructions, 5 call(s), caller frame means it is not expressible, pops 3 word(s), near',
-        ),
-        (
-            'procedure Proc4_2DAA(A0, A1: Word);',
-            """procedure Proc4_2DAA;
-begin
-end;""",
-            'shape only: 27 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
-        ),
+        ('procedure Proc4_2D31(A0: Byte);', 'procedure Proc4_2D31(A0: Byte);\nbegin\n  DATEN.Proc2_254D(Byte(A0));\n  { shortcut: compass has two Word formals; replace this pair when its Pointer declaration is restored. }\n  KOMPASS.Proc7_3256(Seg(MAP.G6620^), Ofs(MAP.G6620^));\nend;', 'near; hand-written: compiler-nested direction helper with Byte argument and hidden BP Word; 33B vs native27, thirteen vs eleven instructions, F1 .9166667; only accounted Word-argument extension and repeated compass-pointer load remain; no raw match claimed'),
+        ('procedure Proc4_2D4C(A0, A1: Integer);', 'procedure Proc4_2D4C(A0, A1: Integer);\ntype\n  PState2D4C = ^TState4;\nbegin\n  if Self.UnrecoveredState[$24F] = 0 then\n  begin\n    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n    Proc4_07DC(A0, A1, PState2D4C(Self)^);\n    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n    Proc4_05A7(@PState2D4C(Self)^);\n  end;\nend;', 'near; hand-written: nested keyboard movement helper uses compiler static BP link and captured actual Self; removes explicit SS-frame cache; isolated native94B, 33/33 shapes, 68/94 raw bytes, DS/call operands only; no raw match claimed'),
+        ('procedure Proc4_2DAA(A0: Byte);', 'procedure Proc4_2DAA(A0: Byte);\ntype\n  TOuter2DAA = packed record\n    Pad0: array[0..$183] of Byte;\n    F184: Pointer;\n  end;\n  POuter2DAA = ^TOuter2DAA;\n  TInner2DAA = packed record\n    Pad0: array[0..$B] of Byte;\n    F0C: Pointer;\n  end;\n  PInner2DAA = ^TInner2DAA;\nvar Saved: Pointer;\nbegin\n  MAP.B5FBE := Byte(A0);\n  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;\n  Application.ProcessMessages;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;\n  DATEN.Proc2_2C8B;\nend;', 'near; hand-written: compiler-nested mode helper with Byte argument and hidden BP Word; 95B, 27/27 instruction shapes, 77/95 raw bytes, only DS/direct-call operands differ; no raw match claimed'),
         (
             'procedure Proc4_2E09(A0: Pointer; A1: Pointer; A2: TShiftState; A3: Pointer);',
-            """procedure Proc4_2E09;
-begin
-end;""",
-            'shape only: 423 instructions, 48 call(s), absolute address means it is not expressible, pops 7 word(s)',
+            'procedure Proc4_2E09;\ntype PKey2E09 = ^Word;\nbegin\n  THauptschirm(A3).FormKeyDown(TObject(A0), PKey2E09(A1)^, A2);\nend;',
+            'support adapter: existing public dispatcher forwards to the native-bound keyboard method; Sender/var Key/Shift/Self physical layout preserved',
         ),
         (
             'procedure Proc4_3214(A0, A1, A2, A3, A4, A5: Word; var A6: TState4);',
@@ -4754,44 +4662,152 @@ end;""",
             'shape only: 21 instructions, 2 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
         ),
         (
-            'procedure Proc4_347D(A0, A1, A2: Word);',
-            """procedure Proc4_347D;
+            'function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;',
+            """function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;
+type
+  TBounds347D = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows347D = array[0..7] of TBounds347D;
+  PBoundsRows347D = ^TBoundsRows347D;
 begin
+  Proc4_347D := GFX.Proc6_1517(A0, A1,
+    PBoundsRows347D(@Data1800_0000[$BA])^[A2].AMin,
+    PBoundsRows347D(@Data1800_0000[$BA])^[A2].BMin,
+    PBoundsRows347D(@Data1800_0000[$BA])^[A2].AMax,
+    PBoundsRows347D(@Data1800_0000[$BA])^[A2].BMax);
 end;""",
             'shape only: 28 instructions, 1 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure Proc4_34CA(A0, A1, A2: Word);',
-            """procedure Proc4_34CA;
+            'procedure Proc4_34CA(A0: ShortInt; A1: Pointer);',
+            """procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
+type
+  TView34CA = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: TImage;
+  end;
+  PView34CA = ^TView34CA;
+  TBounds34CA = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows34CA = array[0..7] of TBounds34CA;
+  PBoundsRows34CA = ^TBoundsRows34CA;
+  PPointer34CA = ^Pointer;
+var Src, Dest: Word;
 begin
+  Src := Graphics.TBitmap(PPointer34CA(@MAP.Pad6616[0])^).Canvas.Handle;
+  Dest := PView34CA(A1)^.Image.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMin,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMin,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMin + 1,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMax - PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMin + 1,
+    Src,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMin,
+    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMin, $00CC0020);
 end;""",
             'shape only: 75 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc4_3588(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc4_3588;
+            'procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);',
+            """procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
+type
+  TView3588 = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3588 = ^TView3588;
+  TBounds3588 = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3588 = array[0..7] of TBounds3588;
+  PBoundsRows3588 = ^TBoundsRows3588;
 begin
+  GFX.Proc6_23D3(PView3588(A2)^.Image, 9,
+    PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMin + 3,
+    PBoundsRows3588(@Data1800_0000[$BA])^[A0].BMin + 2,
+    PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMin,
+    1, 1, A1);
 end;""",
             'shape only: 52 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
         ),
         (
-            'procedure Proc4_3603(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc4_3603;
+            'procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);',
+            """procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
+type
+  TView3603 = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3603 = ^TView3603;
+  TBounds3603 = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3603 = array[0..7] of TBounds3603;
+  PBoundsRows3603 = ^TBoundsRows3603;
 begin
+  GFX.Proc6_23D3(PView3603(A2)^.Image, 9,
+    PBoundsRows3603(@Data1800_0000[$BA])^[A0].AMin + 2,
+    PBoundsRows3603(@Data1800_0000[$BA])^[A0].BMin + 1,
+    PBoundsRows3603(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows3603(@Data1800_0000[$BA])^[A0].AMin,
+    1, 1, A1);
 end;""",
             'shape only: 52 instructions, 1 call(s), indexed absolute means it is not expressible, pops 5 word(s)',
         ),
         (
-            'procedure Proc4_367C(A0, A1, A2: Word);',
-            """procedure Proc4_367C;
+            'procedure Proc4_367C(A0: ShortInt; A1: Pointer);',
+            """procedure Proc4_367C(A0: ShortInt; A1: Pointer);
+type
+  PPointer367C = ^Pointer;
+  TTexts367C = array[0..23] of string;
+  PTexts367C = ^TTexts367C;
 begin
+  Proc4_34CA(A0, @A1^);
+  case A0 of
+  6:
+    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[3], @A1^);
+  4:
+    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[4], @A1^);
+  end;
 end;""",
             'shape only: 36 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc4_36CE(A0, A1, A2: Word);',
-            """procedure Proc4_36CE;
+            'procedure Proc4_36CE(A0: ShortInt; A1: Pointer);',
+            """procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
+type
+  TView36CE = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: TImage;
+  end;
+  PView36CE = ^TView36CE;
+  TBounds36CE = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows36CE = array[0..7] of TBounds36CE;
+  PBoundsRows36CE = ^TBoundsRows36CE;
+  TTexts36CE = array[0..23] of string;
+  PTexts36CE = ^TTexts36CE;
+  PPointer36CE = ^Pointer;
+var Src, Dest: Word;
 begin
+  Dest := PView36CE(A1)^.Image.Canvas.Handle;
+  { Native callers supply 1/4/6; other source handles are undefined. }
+  case A0 of
+  1: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  6, 4: Src := Graphics.TBitmap(PPointer36CE(@MAP.Pad6616[4])^).Canvas.Handle;
+  end;
+  WinProcs.BitBlt(Dest,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMin,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMin,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMin + 1,
+    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMax - PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMin + 1,
+    Src, 0, 0, $00CC0020);
+  case A0 of
+  6: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[3], @A1^);
+  4: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[4], @A1^);
+  end;
 end;""",
             'shape only: 111 instructions, 9 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
         ),
@@ -4817,9 +4833,35 @@ end;""",
             'shape only: 118 instructions, 23 call(s), absolute address means it is not expressible, pops 8 word(s)',
         ),
         (
-            'procedure Proc4_3AAD(A0, A1: Word);',
-            """procedure Proc4_3AAD;
+            'procedure Proc4_3AAD(A0: Pointer);',
+            """procedure Proc4_3AAD(A0: Pointer);
+type
+  TView3AAD = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3AAD = ^TView3AAD;
+  TBounds3AAD = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3AAD = array[0..7] of TBounds3AAD;
+  PBoundsRows3AAD = ^TBoundsRows3AAD;
+  TTexts3AAD = array[0..23] of string;
+  PTexts3AAD = ^TTexts3AAD;
+  PPointer3AAD = ^Pointer;
 begin
+  Proc4_3603(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
+  Proc4_3603(4, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @A0^);
+  GFX.Proc6_23D3(PView3AAD(A0)^.Image, 1,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[2].AMin,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[2].BMin + 1,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[2].AMax - PBoundsRows3AAD(@Data1800_0000[$BA])^[2].AMin,
+    1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[1]);
+  GFX.Proc6_23D3(PView3AAD(A0)^.Image, 7,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[3].AMin,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[3].BMin,
+    PBoundsRows3AAD(@Data1800_0000[$BA])^[3].AMax - PBoundsRows3AAD(@Data1800_0000[$BA])^[3].AMin,
+    1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[2]);
 end;""",
             'shape only: 56 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -4847,21 +4889,68 @@ end;""",
         (
             'procedure Proc4_3DC4;',
             """procedure Proc4_3DC4;
+{$I-}
+type
+  PLong3DC4 = ^LongInt;
+  PPointer3DC4 = ^Pointer;
+  TRoot3DC4 = string;
+  PRoot3DC4 = ^TRoot3DC4;
+  TTextTable3DC4 = array[0..23] of string;
+  PTextTable3DC4 = ^TTextTable3DC4;
+  TShortRows3DC4 = array[0..34] of string[30];
+  PShortRows3DC4 = ^TShortRows3DC4;
+var
+  F: Text;
+  I: ShortInt;
+  Reserved: Byte; { Preserve the native gap before the second counter. }
+  J: ShortInt;
 begin
-end;""",
+  Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
+  Reset(F);
+  ReadLn(F);
+  ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);
+  for I := 0 to 23 do
+  begin
+    ReadLn(F);
+    ReadLn(F, PTextTable3DC4(PPointer3DC4(@MAP.Pad734E[0])^)^[I]);
+  end;
+  ReadLn(F);
+  for J := 0 to 34 do
+    ReadLn(F, PShortRows3DC4(P737A)^[J]);
+  Close(F);
+end;
+{$I+}""",
             'shape only: 81 instructions, 14 call(s), absolute address means it is not expressible, near',
         ),
         (
             'procedure Proc4_3EA6;',
             """procedure Proc4_3EA6;
+type
+  PPointer3EA6 = ^Pointer;
+  TText3EA6 = string;
+  PText3EA6 = ^TText3EA6;
+  TTextTable3EA6 = array[0..23] of TText3EA6;
+  PTextTable3EA6 = ^TTextTable3EA6;
 begin
+  GetMem(PPointer3EA6(@MAP.Pad734E[0])^, $1800);
+  GetMem(PPointer3EA6(@MAP.Pad734E[4])^, $100);
+  GetMem(P7376, $4C8);
+  GetMem(P737A, $43D);
+  Proc4_3DC4;
+  PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :=
+    PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];
 end;""",
             'shape only: 30 instructions, 6 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc4_3F02;',
             """procedure Proc4_3F02;
+type PPointer3F02 = ^Pointer;
 begin
+  FreeMem(P7376, $4C8);
+  FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);
+  FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);
+  FreeMem(P737A, $43D);
 end;""",
             'shape only: 20 instructions, 4 call(s), absolute address means it is not expressible',
         ),
@@ -5109,12 +5198,12 @@ end;""",
         ),
         (
             'procedure Proc5_3A68(Actor:Byte);',
-            'procedure Proc5_3A68(Actor:Byte);\nvar Cost:LongInt;\nCostWords:array[0..1] of Word absolute Cost;\nFlag:Word;\nDelta:LongInt;\nDeltaWords:TWordPair5 absolute Delta;\nP:TPoint;\nbegin\nBAUFEN.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_1907(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Pad[19] := 0;\nif Flag = 0 then begin\n Delta := -Cost;\nSEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);\n GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);\n GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);\n ANIM.Proc17_0153(P.Y,P.X,CostWords[1],CostWords[0]);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)\nelse GFX.Proc6_232D(Flag);\nend;',
+            'procedure Proc5_3A68(Actor:Byte);\nvar Cost:LongInt;\nFlag:Word;\nDelta:LongInt;\nDeltaWords:TWordPair5 absolute Delta;\nP:TPoint;\nbegin\nBAUFEN.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_1907(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Pad[19] := 0;\nif Flag = 0 then begin\n Delta := -Cost;\nSEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);\n GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);\n GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);\n ANIM.Proc17_0153(LongInt(P),Cost);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)\nelse GFX.Proc6_232D(Flag);\nend;',
             'hand-written: native 5:3A68; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_3B7C(Actor:Byte);',
-            'procedure Proc5_3B7C(Actor:Byte);\nvar Cost:LongInt;\nCostWords:array[0..1] of Word absolute Cost;\nFlag:Word;\nDelta:LongInt;\nDeltaWords:TWordPair5 absolute Delta;\nP:TPoint;\nbegin\nBAUFEN.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_069F(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Pad[19] := 0;\nif Flag = 0 then begin\n Delta := -Cost;\nSEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);\n GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);\n GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);\n ANIM.Proc17_0153(P.Y,P.X,CostWords[1],CostWords[0]);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)\nelse GFX.Proc6_232D(Flag);\nend;',
+            'procedure Proc5_3B7C(Actor:Byte);\nvar Cost:LongInt;\nFlag:Word;\nDelta:LongInt;\nDeltaWords:TWordPair5 absolute Delta;\nP:TPoint;\nbegin\nBAUFEN.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_069F(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Pad[19] := 0;\nif Flag = 0 then begin\n Delta := -Cost;\nSEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);\n GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);\n GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);\n ANIM.Proc17_0153(LongInt(P),Cost);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)\nelse GFX.Proc6_232D(Flag);\nend;',
             'hand-written: native 5:3B7C; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
@@ -13634,10 +13723,8 @@ end;""",
     ],
     17: [        (
             'procedure Proc17_0002;',
-            """procedure Proc17_0002;
-begin
-end;""",
-            'shape only: 5 instructions, 0 call(s), absolute address means it is not expressible',
+            'procedure Proc17_0002;\nvar ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  ControlData.Flag42 := 0;\nend;',
+            'hand-written: reset logical initialized flag3C42 through a non-owning typed view of DataVal.Data3C00; ten native bytes, no callee',
         ),
         (
             'function Proc17_000C(A0, A1: Word): Byte;',
@@ -13658,23 +13745,79 @@ end;""",
             'hand-written: far stub for the original lcall target off 0x245b in segment word 0x412b (round 712, word1 is the offset; called by 17:0x000c)',
         ),
         (
-            'procedure Proc17_0153(A0, A1, A2, A3: Word);',
-            """procedure Proc17_0153;
+            'procedure Proc17_0153(Position, Value: LongInt);',
+            """procedure Proc17_0153(Position, Value: LongInt);
+type
+  TEntry0153 = packed record
+    Position: LongInt;
+    W4, W6, W8, WA: Word;
+    PadC: array[0..7] of Byte;
+    B14, B15, B16, B17: Byte;
+    W18: Word;
+    Value: LongInt;
+    Tail: array[0..9] of Byte;
+  end;
+  TEntries0153 = array[0..0] of TEntry0153;
+  PEntries0153 = ^TEntries0153;
+var
+  I: Integer;
 begin
+  for I := $24 to $2E do
+    if PEntries0153(Slots)^[I].B17 = 0 then
+    begin
+      PEntries0153(Slots)^[I].B17 := 1;
+      PEntries0153(Slots)^[I].Position := Position;
+      PEntries0153(Slots)^[I].W6 := $F;
+      PEntries0153(Slots)^[I].B14 := 1;
+      PEntries0153(Slots)^[I].B15 := 1;
+      PEntries0153(Slots)^[I].B16 := 1;
+      PEntries0153(Slots)^[I].W18 := 0;
+      PEntries0153(Slots)^[I].Value := Value;
+      PEntries0153(Slots)^[I].WA := 0;
+      I := $2E;
+    end;
 end;""",
             'shape only: 60 instructions, 0 call(s), absolute address means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc17_0324(A0, A1, A2: Word);',
-            """procedure Proc17_0324(A0, A1, A2: Word);
+            'procedure Proc17_0025(Idx: Word; P26, P24, P22, P20, P1E, P1C: Word;\n  P1A, P18, P16, P14: Byte; P12: Word; L10: LongInt;\n  PC, PA, P8, P6, P4: Word);',
+            """procedure Proc17_0025(Idx: Word; P26, P24, P22, P20, P1E, P1C: Word;
+               P1A, P18, P16, P14: Byte; P12: Word; L10: LongInt;
+               PC, PA, P8, P6, P4: Word);
 begin
+  PSlotArrF17(Slots)^[Idx].W0 := P26;
+  PSlotArrF17(Slots)^[Idx].W1 := P24;
+  PSlotArrF17(Slots)^[Idx].W2 := P22;
+  PSlotArrF17(Slots)^[Idx].W3 := P20;
+  PSlotArrF17(Slots)^[Idx].W4 := P1E;
+  PSlotArrF17(Slots)^[Idx].W5 := P1C;
+  PSlotArrF17(Slots)^[Idx].B14 := P1A;
+  PSlotArrF17(Slots)^[Idx].B15 := P18;
+  PSlotArrF17(Slots)^[Idx].B16 := P16;
+  PSlotArrF17(Slots)^[Idx].B17 := P14;
+  PSlotArrF17(Slots)^[Idx].W18 := P12;
+  PSlotArrF17(Slots)^[Idx].L1A := L10;
+  PSlotArrF17(Slots)^[Idx].W1E := PC;
+  PSlotArrF17(Slots)^[Idx].W20 := PA;
+  PSlotArrF17(Slots)^[Idx].W22 := P8;
+  PSlotArrF17(Slots)^[Idx].W24 := P6;
+  PSlotArrF17(Slots)^[Idx].W26 := P4;
 end;""",
-            'shape only: 3545 instructions, 153 call(s), absolute address means it is not expressible, pops 3 word(s)',
+            'hand-written: nineteen-parameter record fill from the byte-exact probe build/probes/fill17.pas (round 657: straight-line, no branches; the 40-byte record viewed through its field layout, cells = Slots at 0x6fd6; near ret 0x26, round 632, near',
         ),
+        ('procedure Proc17_0324(A0, A1, A2: Word);', 'procedure Proc17_0324(A0, A1, A2: Word);\ntype\n  TSpawnTrack = packed record Prefix: array[0..$21] of Byte; Position: LongInt; Tail: Word; end;\n  TSpawnTracks = array[0..1600] of TSpawnTrack;\n  PSpawnTracks = ^TSpawnTracks;\n  TSpawnData3A = packed record\n    Prefix: array[0..1] of Byte;\n    case Byte of\n      0: (TerrainDelta: array[0..255] of TDirectionDelta17);\n      1: (Skip: array[0..$1AF] of Byte; Lookup: array[0..61] of Word);\n  end;\n  TSpawnVehicle = packed record X0, Y0, W4, W6, Kind, X1, Y1, WE, W10: Integer; end;\n  TSpawnVehicles = packed record\n    Prefix: array[0..$1CF] of Byte;\n    Rows: array[-40..215] of TSpawnVehicle;\n  end;\n  TSpawnTarget = packed record Prefix: array[0..$1D] of Byte; Position: LongInt; Tail: array[0..5] of Byte; end;\n  TSpawnTargets = array[0..1600] of TSpawnTarget;\n  PSpawnTargets = ^TSpawnTargets;\n  TSpawnAudible = function(Position: LongInt): Byte;\n  TSpawnHeight = function(X, Y: Word): Integer;\n  TSpawnProject = function(Position: LongInt): LongInt;\nvar\n  I, J: Integer;\n  Grew: Boolean;\n  Origin: GFX.TCoord6;\n  Terrain: Word;\n  OriginAt: TCoordinateOrigin17;\n  HeightAt: TSpawnHeight;\n  Project: TSpawnProject;\n  Audible: TSpawnAudible;\n  Position: LongInt absolute A1;\n  Maps: TAnimationMaps17 absolute DataVal.Data3200;\n  Data3A: TSpawnData3A absolute DataVal.Data3A00;\n  Vehicles: TSpawnVehicles absolute DataVal.Data3200;\n  Counts: TAnimationCountData17 absolute DataVal.Data3600;\n  Coordinates65: TCoordinate65Span17 absolute DataVal.Data3600;\n  ControlData: TControlData17 absolute DataVal.Data3C00;\n  SavedTrack: LongInt absolute MAP.W7040;\nbegin\n  @OriginAt := @GFX.Proc6_154C;\n  @HeightAt := @THINTERG.Proc0_3E51;\n  @Project := @OBJEKT.Proc19_00EF;\n  @Audible := @Proc17_000C;\n  if (A2 <> 7) and (A2 <> 8) and (A2 <> 9) and (A2 <> 46) then\n  begin\n    Grew := False;\n    for I := $2F to Integer(HighMark17) do\n      if (PSlotWArr17(Slots)^[I].B17 = 0) and (I < $578) then\n      begin\n        if DataVal.Data0000_004E[7] <> 0 then\n          case A2 of\n            17, 18, 19, 20, 21, 22:\n            begin\n              if not Proc17_4AE2(A0, A1, A2, I) then\n              begin\n                PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n                PPositionSlots17(Slots)^[I].Position := Position;\n                PSlotWArr17(Slots)^[I].W5 := ((A2 - 17) shl 3) + $9D;\n                PSlotWArr17(Slots)^[I].W4 := 2;\n                PSlotWArr17(Slots)^[I].W18 := 2;\n                PSlotWArr17(Slots)^[I].L1A := 0;\n                PSlotWArr17(Slots)^[I].W2 :=\n                  PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 0];\n                PSlotWArr17(Slots)^[I].W3 :=\n                  PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 1];\n                case THINTERG.Proc0_3E0D(A1, A0) of\n                  10, 12, 14, 16, 25, 27, 29, 31: PSlotWArr17(Slots)^[I].W18 := 2;\n                  11, 13, 15, 26, 28, 30: PSlotWArr17(Slots)^[I].W18 := 0;\n                  17, 32: PSlotWArr17(Slots)^[I].W18 := 4;\n                  18, 33: PSlotWArr17(Slots)^[I].W18 := 6;\n                  19, 34: PSlotWArr17(Slots)^[I].W18 := 8;\n                  20, 35: PSlotWArr17(Slots)^[I].W18 := 10;\n                  21, 36, 51: PSlotWArr17(Slots)^[I].W18 := 12;\n                  22, 37, 52: PSlotWArr17(Slots)^[I].W18 := 14;\n                  23, 38, 53: PSlotWArr17(Slots)^[I].W18 := 17;\n                  24, 39, 54: PSlotWArr17(Slots)^[I].W18 := 18;\n                end;\n                PSlotWArr17(Slots)^[I].B14 := 1;\n                PSlotWArr17(Slots)^[I].B15 := 0;\n                PSlotWArr17(Slots)^[I].B16 := 1;\n                MapTile1^[Integer(A1), Integer(A0)] := Byte(PSlotWArr17(Slots)^[I].W18);\n                Proc17_4C55(I);\n                PSpawnTracks(Slots)^[I].Position := SavedTrack;\n                MAP.W7040 := $FFFF;\n              end;\n            end;\n            2:\n            begin\n              PSlotWArr17(Slots)^[I].W2 := 0;\n              PSlotWArr17(Slots)^[I].W3 := 0;\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PPositionSlots17(Slots)^[I].Position := Position;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 28 - ((PSlotWArr17(Slots)^[I].W0 + PSlotWArr17(Slots)^[I].W1) mod 28);\n              PSlotWArr17(Slots)^[I].L1A := Integer(PSlotWArr17(Slots)^[I].W18) + 700;\n              PSlotWArr17(Slots)^[I].W5 :=\n                Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +\n                  PSlotWArr17(Slots)^[I].W1) mod 28 + 22] + 24;\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(1);\n              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);\n            end;\n            3:\n            begin\n              PSlotWArr17(Slots)^[I].W2 := 0;\n              PSlotWArr17(Slots)^[I].W3 := 0;\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PPositionSlots17(Slots)^[I].Position := Position;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 255;\n              PSlotWArr17(Slots)^[I].W5 :=\n                Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +\n                  PSlotWArr17(Slots)^[I].W1) mod 12 + 10] + 24;\n              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);\n            end;\n            4:\n            begin\n              PSlotWArr17(Slots)^[I].W2 := 0;\n              PSlotWArr17(Slots)^[I].W3 := 0;\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PPositionSlots17(Slots)^[I].Position := Position;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 255;\n              PSlotWArr17(Slots)^[I].W5 :=\n                Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +\n                  PSlotWArr17(Slots)^[I].W1) mod 10] + 24;\n            end;\n            26:\n            begin\n              OriginAt(Position, Origin);\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);\n              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);\n              PSlotWArr17(Slots)^[I].W2 := 34;\n              PSlotWArr17(Slots)^[I].W3 := $FFF3;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 12;\n              PSlotWArr17(Slots)^[I].W5 := 227;\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(6);\n            end;\n            27:\n            begin\n              OriginAt(Position, Origin);\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);\n              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);\n              PSlotWArr17(Slots)^[I].W2 := 6;\n              PSlotWArr17(Slots)^[I].W3 := $FFF5;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 40;\n              PSlotWArr17(Slots)^[I].W5 := 239;\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(30);\n            end;\n            28:\n            begin\n              OriginAt(Position, Origin);\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);\n              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);\n              PSlotWArr17(Slots)^[I].W2 := 50;\n              PSlotWArr17(Slots)^[I].W3 := $FFF9;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 8;\n              PSlotWArr17(Slots)^[I].W5 := 259;\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(25);\n            end;\n            29:\n            begin\n              OriginAt(Position, Origin);\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);\n              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);\n              PSlotWArr17(Slots)^[I].W2 := 55;\n              PSlotWArr17(Slots)^[I].W3 := $FFD9;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 8;\n              PSlotWArr17(Slots)^[I].W5 := 267;\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(7);\n            end;\n            30:\n            begin\n              OriginAt(Position, Origin);\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);\n              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);\n              PSlotWArr17(Slots)^[I].W2 := $FFDC;\n              PSlotWArr17(Slots)^[I].W3 := $FFDF;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 8;\n              PSlotWArr17(Slots)^[I].W5 := 275;\n            end;\n            31:\n            begin\n              OriginAt(Position, Origin);\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);\n              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);\n              PSlotWArr17(Slots)^[I].W2 := 9;\n              PSlotWArr17(Slots)^[I].W3 := $FFF8;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 8;\n              PSlotWArr17(Slots)^[I].W5 := 283;\n            end;\n            32:\n            begin\n              PSlotWArr17(Slots)^[I].W2 := 0;\n              PSlotWArr17(Slots)^[I].W3 := 0;\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PPositionSlots17(Slots)^[I].Position := Position;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 0;\n              PSlotWArr17(Slots)^[I].W5 := 291;\n              PSpawnTracks(Slots)^[I].Position := Position;\n              PSlotWArr17(Slots)^[I].W1E := LongInt(PSlotWArr17(Slots)^[I].W0) + LongInt(Word(Random(5))) - 2;\n              PSlotWArr17(Slots)^[I].W20 := LongInt(PSlotWArr17(Slots)^[I].W1) + LongInt(Word(Random(5))) - 2;\n              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);\n              PSpawnTracks(Slots)^[I].Position := SavedTrack;\n              MAP.W7040 := $FFFF;\n            end;\n            33:\n            begin\n              PSlotWArr17(Slots)^[I].W2 := 0;\n              PSlotWArr17(Slots)^[I].W3 := 0;\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PPositionSlots17(Slots)^[I].Position := Position;\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 0;\n              PSlotWArr17(Slots)^[I].W5 := 299;\n              PSpawnTracks(Slots)^[I].Position := Position;\n              PSpawnTracks(Slots)^[I].Position := Position;\n              PSlotWArr17(Slots)^[I].W1E := LongInt(PSlotWArr17(Slots)^[I].W0) + LongInt(Word(Random(5))) - 2;\n              PSlotWArr17(Slots)^[I].W20 := LongInt(PSlotWArr17(Slots)^[I].W1) + LongInt(Word(Random(5))) - 2;\n              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);\n              PSpawnTracks(Slots)^[I].Position := SavedTrack;\n              MAP.W7040 := $FFFF;\n            end;\n            34, 35, 36:\n            begin\n              PPositionSlots17(Slots)^[I].Position := Project(Position);\n              Terrain := THINTERG.Proc0_3DC9(A1, A0);\n              PSlotWArr17(Slots)^[I].W1E := Integer(A1) + Data3A.TerrainDelta[Terrain].X;\n              PSlotWArr17(Slots)^[I].W20 := Integer(A0) + Data3A.TerrainDelta[Terrain].Y;\n              PSpawnTracks(Slots)^[I].Position := PPositionSlots17(Slots)^[I].Position;\n              PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n              PSlotWArr17(Slots)^[I].B14 := 1;\n              PSlotWArr17(Slots)^[I].B15 := 0;\n              PSlotWArr17(Slots)^[I].B16 := 1;\n              PSlotWArr17(Slots)^[I].W18 := 0;\n              PSlotWArr17(Slots)^[I].L1A := 0;\n              PSlotWArr17(Slots)^[I].W26 := 0;\n              case A2 of\n                34: PSlotWArr17(Slots)^[I].W5 := $133;\n                35: PSlotWArr17(Slots)^[I].W5 := $13B;\n                36: PSlotWArr17(Slots)^[I].W5 := $143;\n              end;\n              PSlotWArr17(Slots)^[I].W2 := 0;\n              PSlotWArr17(Slots)^[I].W3 := 0;\n              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);\n            end;\n            38:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                6,\n                $FFFC,\n                0,\n                339,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                20,\n                0,\n                0,\n                0,\n                0,\n                0);\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then\n                case Word(Random(5)) of\n                  0: SOUND.Proc20_30B6($13);\n                  1: SOUND.Proc20_30B6($21);\n                  2: SOUND.Proc20_30B6($26);\n                  3: SOUND.Proc20_30B6($27);\n                  4: SOUND.Proc20_30B6($20);\n                end;\n            end;\n            39:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                14,\n                3,\n                0,\n                359,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                10,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            40:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                33,\n                5,\n                0,\n                364,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                32,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            41:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                32,\n                3,\n                0,\n                372,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                8,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            48:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                25,\n                15,\n                0,\n                432,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                6,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            49:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                19,\n                $FFFE,\n                0,\n                438,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                9,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            50:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),\n                24,\n                $FFEA,\n                0,\n                447,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                7,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            51:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                Maps.Terrain51[DataVal.Pred7c, THINTERG.Proc0_3DC9(A1, A0)].X + Integer(Origin.X),\n                Maps.Terrain51[DataVal.Pred7c, THINTERG.Proc0_3DC9(A1, A0)].Y + Integer(Origin.Y),\n                26,\n                $FFF9,\n                0,\n                454,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                7,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            52:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),\n                $FFE3,\n                $FFDE,\n                0,\n                461,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                17,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            53:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                $FFFF,\n                12,\n                0,\n                Maps.Sprite53[DataVal.Pred7c, A2],\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                4,\n                MAP.W6FCC,\n                4,\n                0,\n                0,\n                0);\n              OBJEKT.Proc19_0745(I);\n            end;\n            54:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                27,\n                12,\n                0,\n                Maps.Sprite53[DataVal.Pred7c, A2],\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                4,\n                MAP.W6FCC,\n                4,\n                0,\n                0,\n                0);\n              OBJEKT.Proc19_0A14(I);\n            end;\n            55:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                7,\n                11,\n                0,\n                Maps.Sprite53[DataVal.Pred7c, A2],\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                4,\n                MAP.W6FCC,\n                2,\n                0,\n                0,\n                0);\n              OBJEKT.Proc19_0CE3(I);\n            end;\n            56:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                25,\n                11,\n                0,\n                Maps.Sprite53[DataVal.Pred7c, A2],\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                4,\n                MAP.W6FCC,\n                2,\n                0,\n                0,\n                0);\n              OBJEKT.Proc19_0E6D(I);\n            end;\n            57:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                16,\n                7,\n                0,\n                Maps.Sprite53[DataVal.Pred7c, A2],\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                4,\n                MAP.W6FCC,\n                0,\n                0,\n                0,\n                0);\n            end;\n            58:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                16,\n                7,\n                0,\n                Maps.Sprite53[DataVal.Pred7c, A2],\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                4,\n                MAP.W6FCC,\n                0,\n                0,\n                0,\n                0);\n            end;\n            59:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                $FFF0,\n                $FFE3,\n                0,\n                502,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                20,\n                0,\n                0,\n                0,\n                0,\n                0);\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(42);\n            end;\n            60:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),\n                8,\n                $FFA7,\n                0,\n                504,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                20,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            61:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),\n                7,\n                $FFF1,\n                0,\n                514,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                20,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            62:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 2].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 2].Y + Integer(Origin.Y)),\n                54,\n                $FFDF,\n                0,\n                524,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                18,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            63:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                0,\n                2,\n                0,\n                533,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                40,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            64:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),\n                10,\n                2,\n                0,\n                543,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                20,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            65:\n            begin\n              ControlData.Flag42 := 1;\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                Coordinates65.Cells[DataVal.Pred7c, THINTERG.Proc0_3DC9(A1, A0)].X + Integer(Origin.X),\n                Coordinates65.Cells[DataVal.Pred7c, THINTERG.Proc0_3DC9(A1, A0)].Y + Integer(Origin.Y),\n                18,\n                12,\n                0,\n                553,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                255,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            66:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                19,\n                12,\n                0,\n                563,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                255,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            67:\n            begin\n              Proc17_0025(\n                I,\n                A1,\n                A0,\n                25,\n                14,\n                0,\n                573,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                100,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            68:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                2,\n                $FFDD,\n                0,\n                583,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                100,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            69:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                16,\n                $FFF9,\n                0,\n                593,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                10,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            71:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                59,\n                2,\n                0,\n                603,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                10,\n                0,\n                0,\n                0,\n                0,\n                0);\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);\n            end;\n            72:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                $FFF8,\n                $FFFC,\n                0,\n                613,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                10,\n                0,\n                0,\n                0,\n                0,\n                0);\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);\n            end;\n            73:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                49,\n                $FFF7,\n                0,\n                623,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                10,\n                0,\n                0,\n                0,\n                0,\n                0);\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);\n            end;\n            74:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                22,\n                0,\n                0,\n                633,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                10,\n                0,\n                0,\n                0,\n                0,\n                0);\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);\n            end;\n            75:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                27,\n                11,\n                0,\n                643,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                10,\n                0,\n                0,\n                0,\n                0,\n                0);\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);\n            end;\n            76:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y)),\n                10,\n                $FFF4,\n                0,\n                653,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                10,\n                0,\n                0,\n                0,\n                0,\n                0);\n              if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(40);\n            end;\n            77:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),\n                0,\n                $FFC9,\n                0,\n                663,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                60,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            78:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),\n                64,\n                $FFE9,\n                0,\n                673,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                60,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            79:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),\n                0,\n                9,\n                0,\n                663,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                60,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n            80:\n            begin\n              OriginAt(Position, Origin);\n              Proc17_0025(\n                I,\n                (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),\n                (Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y)),\n                0,\n                $FFE9,\n                0,\n                663,\n                1,\n                0,\n                1,\n                Byte(A2),\n                0,\n                60,\n                0,\n                0,\n                0,\n                0,\n                0);\n            end;\n          end;\n        case A2 of\n          6: ;\n          25:\n          begin\n            PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n            PPositionSlots17(Slots)^[I].Position := Position;\n            PSlotWArr17(Slots)^[I].B14 := 1;\n            PSlotWArr17(Slots)^[I].B15 := 0;\n            PSlotWArr17(Slots)^[I].B16 := 1;\n            PSlotWArr17(Slots)^[I].W18 := 0;\n            PSlotWArr17(Slots)^[I].L1A := 8;\n            PSlotWArr17(Slots)^[I].W5 := 219;\n            PSlotWArr17(Slots)^[I].W2 := 31 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 1] div 2;\n            PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;\n            if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then\n              case Word(Random(2)) of\n                0: SOUND.Proc20_30B6(22);\n                1: SOUND.Proc20_30B6(23);\n              end;\n          end;\n          37:\n          begin\n            PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n            PPositionSlots17(Slots)^[I].Position := Position;\n            PSlotWArr17(Slots)^[I].B14 := 1;\n            PSlotWArr17(Slots)^[I].B15 := 0;\n            PSlotWArr17(Slots)^[I].B16 := 1;\n            PSlotWArr17(Slots)^[I].W18 := 0;\n            PSlotWArr17(Slots)^[I].L1A := 8;\n            PSlotWArr17(Slots)^[I].W5 := 331;\n            PSlotWArr17(Slots)^[I].W2 := 31 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 1] div 2;\n            PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;\n            if Audible(PPositionSlots17(Slots)^[I].Position) <> 0 then\n              case Word(Random(2)) of\n                0: SOUND.Proc20_30B6(21);\n                1: SOUND.Proc20_30B6(5);\n              end;\n          end;\n          42:\n          begin\n            Proc17_0025(I, A1, A0, 0, 0, 0, Proc17_4BFA(A1, A0) + $17C, 1, 1, 1, Byte(A2), 0, 10, 0, 0, 0, 0, 0);\n          end;\n          70:\n          begin\n            Proc17_0025(I, A1, A0, 0, 0, 0, Proc17_4BFA(A1, A0) + $17C, 1, 1, 1, Byte(A2), 0, 100, 0, 0, 0, 0, 0);\n          end;\n          43, 44, 45:\n          begin\n            Proc17_0025(I, A1, A0, 0, 0, 0, (A2 - 43) * 3 + $18F, 1, 0, 1, Byte(A2), 0, 30, 0, 0, 0, 0, 0);\n            MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);\n          end;\n        end;\n        if I = Integer(HighMark17) then Grew := True;\n        I := HighMark17;\n      end;\n    if (Grew = True) and (Integer(HighMark17) < $578) then Inc(HighMark17);\n  end\n  else if DataVal.Data0000_004E[7] <> 0 then\n    for I := $578 to $5DC do\n      if PSlotWArr17(Slots)^[I].B17 = 0 then\n      begin\n        if A2 <> 46 then\n        begin\n          PSlotWArr17(Slots)^[I].W4 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Kind;\n          case PSlotWArr17(Slots)^[I].W4 of\n            25: if Word(Random(2)) = 1 then\n              begin\n                PSlotWArr17(Slots)^[I].W1E :=\n                  (220 - (HeightAt(A1, A0) - 1) * 9) div 24 + Integer(A1) + Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) -\n                    40].X0;\n                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y0 + Integer(A0);\n                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X0 + Integer(A1);\n                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y0 + Integer(A0);\n              end\n              else\n              begin\n                PSlotWArr17(Slots)^[I].W1E :=\n                  (220 - (HeightAt(A1, A0) - 1) * 9) div 24 + Integer(A1) + Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) -\n                    40].X1;\n                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y1 + Integer(A0);\n                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X1 + Integer(A1);\n                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y1 + Integer(A0);\n              end;\n            31: if Word(Random(2)) = 1 then\n              begin\n                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X0 + Integer(A1);\n                PSlotWArr17(Slots)^[I].W20 :=\n                  (220 - (HeightAt(A1, A0) - 1) * 9) div 24 + Integer(A0) + Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) -\n                    40].Y0;\n                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X0 + Integer(A1);\n                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y0 + Integer(A0);\n              end\n              else\n              begin\n                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X1 + Integer(A1);\n                PSlotWArr17(Slots)^[I].W20 :=\n                  (220 - (HeightAt(A1, A0) - 1) * 9) div 24 + Integer(A0) + Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) -\n                    40].Y1;\n                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].X1 + Integer(A1);\n                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[THINTERG.Proc0_3DC9(A1, A0) - 40].Y1 + Integer(A0);\n              end;\n          end;\n          J := I + 100;\n          PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n          PPositionSlots17(Slots)^[I].Position := Project(PSpawnTargets(Slots)^[I].Position);\n          PSlotWArr17(Slots)^[I].W2 := 0;\n          PSlotWArr17(Slots)^[I].W3 := $FFFB;\n          PSlotWArr17(Slots)^[I].B14 := 1;\n          PSlotWArr17(Slots)^[I].B15 := 1;\n          PSlotWArr17(Slots)^[I].B16 := 1;\n          PSlotWArr17(Slots)^[I].W18 := 0;\n          PSlotWArr17(Slots)^[I].L1A := 0;\n          PSlotWArr17(Slots)^[I].W5 := (PSlotWArr17(Slots)^[I].B17 - 7) * 8 + $6B + Integer(PSlotWArr17(Slots)^[I].W18);\n          PSlotWArr17(Slots)^[I].W26 := 220;\n          PSlotWArr17(Slots)^[J].B17 := Byte(A2 + 3);\n          PPositionSlots17(Slots)^[J].Position := PPositionSlots17(Slots)^[I].Position;\n          PSlotWArr17(Slots)^[J].W4 := PSlotWArr17(Slots)^[I].W4;\n          PSlotWArr17(Slots)^[J].W2 := 0;\n          PSlotWArr17(Slots)^[J].W18 := 0;\n          PSlotWArr17(Slots)^[J].W5 := (PSlotWArr17(Slots)^[I].B17 - 7) * 8 + $83 + Integer(PSlotWArr17(Slots)^[I].W18);\n          PSlotWArr17(Slots)^[J].L1A := 0;\n          PSlotWArr17(Slots)^[J].W3 := 0;\n          PSlotWArr17(Slots)^[J].B14 := 1;\n          PSlotWArr17(Slots)^[J].B15 := 1;\n          PSlotWArr17(Slots)^[J].B16 := 1;\n          I := $5DC;\n        end\n        else\n        begin\n          J := I + 100;\n          PSlotWArr17(Slots)^[I].W1E := 3;\n          PSlotWArr17(Slots)^[I].B17 := Byte(A2);\n          PPositionSlots17(Slots)^[I].Position := Position;\n          PSlotWArr17(Slots)^[I].B14 := 1;\n          PSlotWArr17(Slots)^[I].B15 := 1;\n          PSlotWArr17(Slots)^[I].B16 := 1;\n          PSlotWArr17(Slots)^[I].W4 := Word(Random(8));\n          PSlotWArr17(Slots)^[I].W18 := 20;\n          PSlotWArr17(Slots)^[I].L1A := Counts.Rows[PSlotWArr17(Slots)^[I].W4].W2;\n          PSlotWArr17(Slots)^[I].W5 := $198;\n          PSlotWArr17(Slots)^[I].W26 := 0;\n          PSlotWArr17(Slots)^[J].B17 := Byte(A2 + 1);\n          PPositionSlots17(Slots)^[J].Position := PPositionSlots17(Slots)^[I].Position;\n          PSlotWArr17(Slots)^[J].W4 := PSlotWArr17(Slots)^[I].W4;\n          PSlotWArr17(Slots)^[J].W2 := 0;\n          PSlotWArr17(Slots)^[J].W18 := 0;\n          PSlotWArr17(Slots)^[J].L1A := 0;\n          PSlotWArr17(Slots)^[J].W3 := 0;\n          PSlotWArr17(Slots)^[J].B14 := 1;\n          PSlotWArr17(Slots)^[J].B15 := 1;\n          PSlotWArr17(Slots)^[J].B16 := 1;\n          Proc17_75DE(I);\n          I := $5DC;\n          MapTile1^[Integer(A1), Integer(A0)] := 1;\n        end;\n      end;\nend;', 'hand-written: complete normal and paired vehicle allocation,79-way kind dispatch, canonical logical tables and actual projectors with native cleanup and unchecked indices'),
         (
-            'procedure Proc17_2C04(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc17_2C04;
+            'function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;',
+            """function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;
+type
+  PPair2C04 = ^LongInt;
 begin
+  PPair2C04(@W7040)^ := A0;
+  Proc17_0324(A1, A2, A3);
+  if W7040 = $FFFF then
+    Proc17_2C04 := True
+  else
+    Proc17_2C04 := False;
 end;""",
             'shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 5 word(s)',
         ),
@@ -13789,22 +13932,149 @@ end;""",
         ),
         (
             'procedure Proc17_3083(A0: Word);',
-            """procedure Proc17_3083;
+            """procedure Proc17_3083(A0: Word);
+type
+  PKey3083 = ^SmallInt;
 begin
+  SortSlots17^[SortCount17].W0 := A0;
+  SortSlots17^[SortCount17].Key := PKey3083(@Pad7004[$38])^;
 end;""",
             'shape only: 22 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc17_30BA(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc17_30BA;
+            'procedure Proc17_30BA(var X, Y: Integer; Index: Word);',
+            """procedure Proc17_30BA(var X, Y: Integer; Index: Word);
 begin
+  case Pred7c of
+  0:
+    begin
+      W6FFC := Integer((Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) -
+        (Integer(PSlotArrF17(Slots)^[Index].W1) - I5532) + 1000) div 2 - 500;
+      W6FFA := (Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) + (Integer(PSlotArrF17(Slots)^[Index].W1) -
+        I5532);
+      W6064 := W6FFA shl 4;
+      W6062 := (W6FFC shl 6) + ((W6FFA and 1) shl 5);
+      X := Integer(PSlotArrF17(Slots)^[Index].W2) + Integer(W6062) - 32 + (Integer(W5534) shl 5);
+      Y := Integer(PSlotArrF17(Slots)^[Index].W3) + Integer(W6064) - 25 - Integer(W6084);
+    end;
+  2:
+    begin
+      W6FFC := Integer((Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) -
+        (Integer(PSlotArrF17(Slots)^[Index].W1) - I5532) + 1000) div 2 - 500;
+      W6FFA := (Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) + (Integer(PSlotArrF17(Slots)^[Index].W1) -
+        I5532);
+      W6FFC := 10 - W6FFC;
+      W6FFA := 26 - W6FFA;
+      W6064 := W6FFA shl 4;
+      W6062 := (W6FFC shl 6) - ((W6FFA and 1) shl 5);
+      X := Integer(PSlotArrF17(Slots)^[Index].W2) + Integer(W6062) - 32 - (Integer(W5534) shl 5);
+      Y := Integer(PSlotArrF17(Slots)^[Index].W3) + Integer(W6064) - 25 - Integer(W6084);
+    end;
+  3:
+    begin
+      W6FFC := Integer((Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) +
+        (Integer(PSlotArrF17(Slots)^[Index].W1) - I5532) + 1000) div 2 - 500;
+      W6FFA := (Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) - (Integer(PSlotArrF17(Slots)^[Index].W1) -
+        I5532);
+      W6FFC := 13 - W6FFC;
+      W6064 := W6FFA shl 4;
+      W6062 := (W6FFC shl 6) - ((W6FFA and 1) shl 5);
+      X := Integer(PSlotArrF17(Slots)^[Index].W2) + Integer(W6062) - 32;
+      Y := Integer(PSlotArrF17(Slots)^[Index].W3) + Integer(W6064) - 25 - Integer(W6084) + (Integer(W5534) shl 4);
+    end;
+  1:
+    begin
+      W6FFC := Integer((Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) +
+        (Integer(PSlotArrF17(Slots)^[Index].W1) - I5532) + 1000) div 2 - 500;
+      W6FFA := (Integer(PSlotArrF17(Slots)^[Index].W0) - I5530) - (Integer(PSlotArrF17(Slots)^[Index].W1) -
+        I5532);
+      W6FFA := 19 - W6FFA;
+      W6064 := W6FFA shl 4;
+      W6062 := (W6FFC shl 6) + ((1 - (W6FFA and 1)) shl 5);
+      X := Integer(PSlotArrF17(Slots)^[Index].W2) + Integer(W6062) - 32;
+      Y := Integer(PSlotArrF17(Slots)^[Index].W3) + Integer(W6064) - 25 - Integer(W6084) + ((1 - Integer(W5534)) shl
+        4);
+    end;
+  end;
 end;""",
             'shape only: 288 instructions, 0 call(s), absolute address means it is not expressible, pops 5 word(s), near',
         ),
         (
-            'procedure Proc17_3496(A0: Word);',
-            """procedure Proc17_3496;
+            'procedure Proc17_3496(Index: Word);',
+            """procedure Proc17_3496(Index: Word);
+type
+  TSlot3496 = packed record
+    W0, W1, W2, W3, W4, W5, WC, WE, W10, W12: Word;
+    B14, B15, B16, B17: Byte;
+    Tail: array[0..15] of Byte;
+  end;
+  TSlots3496 = array[0..1600] of TSlot3496;
+  PSlots3496 = ^TSlots3496;
+  PWord3496 = ^Word;
+  PInteger3496 = ^Integer;
+  PPointer3496 = ^Pointer;
+  TMain3496 = packed record
+    Pad: array[0..$183] of Byte;
+    Image: TImage;
+  end;
+  PMain3496 = ^TMain3496;
+  TSprite3496 = packed record
+    F0, F2, F4, F6: Word;
+    Pad: array[0..13] of Byte;
+  end;
+  TSprites3496 = array[0..682] of TSprite3496;
+  PSprites3496 = ^TSprites3496;
+  THeights3496 = array[0..18] of Integer;
+  PHeights3496 = ^THeights3496;
+var
+  Reserved: array[0..1] of Word;
+  X, Y: Integer;
 begin
+  PWord3496(@MAP.Pad5FE4[0])^ := Graphics.TBitmap(PPointer3496(@MAP.Pad5FE4[$1E])^).Canvas.Handle;
+  MAP.W5FE2 := PMain3496(MAP.P6532)^.Image.Canvas.Handle;
+  X := PSlots3496(MAP.Slots)^[Index].W0;
+  Y := PSlots3496(MAP.Slots)^[Index].W1;
+  PWord3496(@MAP.Pad7004[$28])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F0;
+  PWord3496(@MAP.Pad7004[$2A])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F2;
+  PWord3496(@MAP.Pad7004[$2C])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F4;
+  PWord3496(@MAP.Pad7004[$2E])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F6;
+  case PSlots3496(MAP.Slots)^[Index].B17 of
+  $1A, $1B, $1C, $1D, $1E, $1F, $26, $27, $28, $29, $2E, $2F, $30, $31, $32, $33, $34, $3B, $3C,
+    $3D, $3E, $3F, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
+    begin
+      MAP.B6081 := Proc17_4BFA(X, Y);
+      MAP.W6084 := Integer(GFX.Proc6_1FDB(X, Y)) * 9;
+    end;
+  else
+    begin
+      MAP.B6080 := Proc17_4C27(X, Y);
+      MAP.B6081 := Proc17_4BFA(X, Y);
+      MAP.W6084 := (Integer(MAP.B6080) - 1) * 9 + PHeights3496(@DataVal.Pair00A4[8])^[MAP.B6081];
+      if Index = 0 then
+        MAP.W6084 := (Integer(MAP.B6080) - 1) * 9;
+    end;
+  end;
+  Proc17_30BA(PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, Index);
+  PSlots3496(MAP.Slots)^[Index].B14 := 0;
+  PSlots3496(MAP.Slots)^[Index].WC := PInteger3496(@MAP.Pad7004[$36])^;
+  PSlots3496(MAP.Slots)^[Index].WE := PInteger3496(@MAP.Pad7004[$38])^;
+  PSlots3496(MAP.Slots)^[Index].W10 := PWord3496(@MAP.Pad7004[$2A])^;
+  PSlots3496(MAP.Slots)^[Index].W12 := PWord3496(@MAP.Pad7004[$28])^;
+  WinProcs.BitBlt(PWord3496(@MAP.Pad5FE4[0])^, PInteger3496(@MAP.Pad7004[$36])^,
+        PInteger3496(@MAP.Pad7004[$38])^, PWord3496(@MAP.Pad7004[$2A])^, PWord3496(@MAP.Pad7004[$28])^,
+        MAP.W5FE2, PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, $00CC0020);
+  if (PSlots3496(MAP.Slots)^[Index].B17 = 7) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = 8) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = 9) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = $2E) then
+    PInteger3496(@MAP.Pad7004[$38])^ := PInteger3496(@MAP.Pad7004[$38])^ + 2000;
+  if (PSlots3496(MAP.Slots)^[Index].B17 = 10) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = 11) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = 12) or
+     (PSlots3496(MAP.Slots)^[Index].B17 = $2F) then
+    PInteger3496(@MAP.Pad7004[$38])^ := PInteger3496(@MAP.Pad7004[$38])^ + 1000;
+  if Integer(Index) > $23 then
+    Proc17_3083(Index);
 end;""",
             'shape only: 207 instructions, 11 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
@@ -13852,17 +14122,21 @@ end;""",
         (
             'procedure Proc17_38C4;',
             """procedure Proc17_38C4;
+var
+  I: Integer;
+  Reserved: Word; { Retain the native six-byte frame including the loop bound. }
 begin
+  if SortCount17 > 0 then
+    for I := 1 to SortCount17 do
+      if PSlotArrF17(Slots)^[SortSlots17^[I].W0].B16 <> 0 then
+        Proc17_3A19(SortSlots17^[I].W0,
+          PSlotArrF17(Slots)^[SortSlots17^[I].W0].W0,
+          PSlotArrF17(Slots)^[SortSlots17^[I].W0].W1,
+          Byte(PSlotArrF17(Slots)^[SortSlots17^[I].W0].B15 = 0), 5, 2, 1);
 end;""",
             'shape only: 81 instructions, 1 call(s), absolute address means it is not expressible',
         ),
-        (
-            'procedure Proc17_3A19(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc17_3A19;
-begin
-end;""",
-            'shape only: 1397 instructions, 33 call(s), absolute address means it is not expressible, pops 7 word(s)',
-        ),
+        ('procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);', "procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);\ntype\n  TRenderSlot = packed record\n    W0, W1, W2, W3, W4, W5: Word;\n    X, Y: Integer;\n    Tail10: array[0..6] of Byte;\n    Kind: Byte;\n    W18: Word;\n    Value: LongInt;\n    Tail1E: array[0..9] of Byte;\n  end;\n  TRenderSlots = array[0..1600] of TRenderSlot;\n  PRenderSlots = ^TRenderSlots;\n  TRenderTileType = packed record\n    W0, W2, FirstPattern, W6, W8, WA: Integer;\n    Count: Integer;\n    Sheet: Integer;\n  end;\n  TRenderTileTypes = array[0..255] of TRenderTileType;\n  PRenderTileTypes = ^TRenderTileTypes;\n  TRenderRow = packed record X, Y, OffsetX, OffsetY: Integer; end;\n  TRenderRows = packed record\n    Prefix: array[0..$1A1] of Byte;\n    Rows: array[0..3, 0..29] of TRenderRow;\n  end;\n  TRenderSprite = packed record Height, MaskX, MaskY, Width, SourceX, SourceY: Integer; end;\n  TRenderSprites = array[0..0] of TRenderSprite;\n  PRenderSprites = ^TRenderSprites;\n  TRenderIndex = packed record Lo, Hi: Integer; end;\n  TRenderIndices = array[0..0] of TRenderIndex;\n  PRenderIndices = ^TRenderIndices;\n  TRenderRoot = packed record Prefix: array[0..5] of Byte; Sprites: PRenderSprites; end;\n  TRenderRoots = packed record One, Three: PRenderSprites; end;\n  TRenderPattern = packed record\n    Height, Width, MaskX, MaskY, SourceX, SourceY, HeightBias, OffsetX: Integer;\n    W10, Behind, W14, Occlusion: Integer;\n  end;\n  TRenderPatterns = array[0..0] of TRenderPattern;\n  PRenderPatterns = ^TRenderPatterns;\n  TRenderState = packed record\n    Prefix: array[0..5] of Byte;\n    MaskX, MaskY, Width, SourceX, SourceY, Top, Left, BaseY, Height, DrawHeight: Integer;\n    Sheet, Pattern, OffsetX, Elevation, W26, W28: Integer;\n    Kind: Byte;\n    Pad2B: Byte;\n    ClipHeight, ClipWidth, ClipMaskX, ClipMaskY, ClipSourceX, ClipSourceY, W38, ClipX, ClipY: Integer;\n  end;\n  TRender1200 = packed record\n    Prefix: array[0..1] of Byte;\n    SpriteBase: array[0..9] of Byte;\n    Height, OffsetX, MaskX, MaskY, SourceX, SourceY, HeightBias, Left: Integer;\n  end;\n  TRenderHeightOffsets = packed record Prefix: array[0..7] of Byte; Values: array[0..3] of Integer; end;\n  TRenderHandles = array[0..8] of Word;\n  TRenderString = string;\n  PRenderString = ^TRenderString;\n  TRenderSuffix = packed record Prefix: array[0..3] of Byte; Text: PRenderString; end;\n  TRenderFormat = function(Value: LongInt): string;\nvar\n  I, Reserved, X, Y: Integer;\n  Source: Word;\n  OriginX: Integer absolute MAP.W6FFC;\n  OriginY: Integer absolute MAP.W6FFA;\n  Frame: Byte;\n  FormatValue: TRenderFormat;\n  Rows: TRenderRows absolute DataVal.Data3600;\n  Draw: TRenderState absolute MAP.Pad7004;\n  Root0: TRenderRoot absolute MAP.Pad54DC;\n  Roots: TRenderRoots absolute MAP.Pad54EA;\n  Patterns: PRenderPatterns absolute MAP.Pad54F6;\n  TileData: TRender1200 absolute DataVal.PadData1200_0000;\n  HeightOffsets: TRenderHeightOffsets absolute DataVal.Pair00A4;\n  Handles: TRenderHandles absolute MAP.W5FC0;\n  Suffix: TRenderSuffix absolute MAP.Pad734E;\nbegin\n  @FormatValue := @GFX.Proc6_11A0;\n  X := A1;\n  Y := A2;\n  GFX.Proc6_1418;\n  MAP.W5FE2 := TImage(PRec6532(MAP.P6532)^.P184).Canvas.Handle;\n  case DataVal.Pred7c of\n    0: begin\n      OriginX := (Integer(A1 - MAP.I5530) - Integer(A2 - MAP.I5532) + 1000) div 2 - 500;\n      OriginY := Integer(A2 - MAP.I5532) + Integer(A1 - MAP.I5530);\n    end;\n    2: begin\n      OriginX := 10 - ((Integer(A1 - MAP.I5530) - Integer(A2 - MAP.I5532) + 1000) div 2 - 500);\n      OriginY := 26 - (Integer(A2 - MAP.I5532) + Integer(A1 - MAP.I5530));\n    end;\n    3: begin\n      OriginX := (Integer(A1 - MAP.I5530) + Integer(A2 - MAP.I5532) + 1000) div 2 - 500;\n      OriginY := Integer(A1 - MAP.I5530) - Integer(A2 - MAP.I5532);\n      OriginX := 13 - OriginX;\n    end;\n    1: begin\n      OriginX := (Integer(A1 - MAP.I5530) + Integer(A2 - MAP.I5532) + 1000) div 2 - 500;\n      OriginY := Integer(A1 - MAP.I5530) - Integer(A2 - MAP.I5532);\n      OriginY := 19 - OriginY;\n    end;\n  end;\n  case PRenderSlots(Slots)^[A0].Kind of\n    26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52,\n    59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:\n      begin\n        MAP.B6081 := Proc17_4BFA(X, Y);\n        MAP.W6084 := GFX.Proc6_1FDB(X, Y) * 9;\n      end;\n  else\n    MAP.B6080 := Proc17_4C27(X, Y);\n    MAP.B6081 := Proc17_4BFA(X, Y);\n    MAP.W6084 := (MAP.B6080 - 1) * 9 + HeightOffsets.Values[MAP.B6081];\n    if A0 = 0 then MAP.W6084 := (MAP.B6080 - 1) * 9;\n  end;\n  Draw.ClipX := PRenderSlots(Slots)^[A0].X;\n  Draw.ClipY := PRenderSlots(Slots)^[A0].Y;\n  if PRenderSlots(Slots)^[A0].Kind <> 1 then\n  begin\n    case A5 of\n      0: begin\n        if A0 = 9 then\n          A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + Proc17_4BFA(A1, A2)].Hi\n        else if THINTERG.Proc0_3DC9(A1, A2) <> $FF then\n          A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + Proc17_4BFA(A1, A2)].Hi\n            + THINTERG.Proc0_3ED1(A1, A2) div DARSTELL.PSel16(Sel10Board)^[THINTERG.Proc0_3DC9(A1, A2)].W0C\n        else A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + Proc17_4BFA(A1, A2)].Hi\n            + THINTERG.Proc0_3ED1(A1, A2);\n        MAP.W6076 := A0;\n        Draw.ClipHeight := Root0.Sprites^[MAP.W6076].Height;\n        Draw.ClipWidth := Root0.Sprites^[MAP.W6076].Width;\n        Draw.ClipMaskX := Root0.Sprites^[MAP.W6076].MaskX;\n        Draw.ClipMaskY := Root0.Sprites^[MAP.W6076].MaskY;\n        Draw.ClipSourceX := Root0.Sprites^[MAP.W6076].SourceX;\n        Draw.ClipSourceY := Root0.Sprites^[MAP.W6076].SourceY;\n        Source := MAP.W5FCE;\n      end;\n      1: begin\n        MAP.W6076 := A0;\n        Draw.ClipHeight := Roots.One^[MAP.W6076].Height;\n        Draw.ClipWidth := Roots.One^[MAP.W6076].Width;\n        Draw.ClipMaskX := Roots.One^[MAP.W6076].MaskX;\n        Draw.ClipMaskY := Roots.One^[MAP.W6076].MaskY;\n        Draw.ClipSourceX := Roots.One^[MAP.W6076].SourceX;\n        Draw.ClipSourceY := Roots.One^[MAP.W6076].SourceY;\n        Source := MAP.W5FCE;\n      end;\n      2: begin\n        MAP.W6076 := A0;\n        Draw.ClipHeight := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 0];\n        Draw.ClipWidth := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 1];\n        Draw.ClipMaskX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 2];\n        Draw.ClipMaskY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 3];\n        Draw.ClipSourceX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 4];\n        Draw.ClipSourceY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 5];\n        PSlotWArr17(Slots)^[A0].B14 := 0;\n        Source := Handles[PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 10]];\n      end;\n      3: begin\n        MAP.W6076 := A0;\n        Draw.ClipHeight := Roots.Three^[MAP.W6076].Height;\n        Draw.ClipWidth := Roots.Three^[MAP.W6076].Width;\n        Draw.ClipMaskX := Roots.Three^[MAP.W6076].MaskX;\n        Draw.ClipMaskY := Roots.Three^[MAP.W6076].MaskY;\n        Draw.ClipSourceX := Roots.Three^[MAP.W6076].SourceX;\n        Draw.ClipSourceY := Roots.Three^[MAP.W6076].SourceY;\n        Source := MAP.W5FCE;\n      end;\n      4: begin\n        MAP.W6076 := A0;\n        Draw.ClipHeight := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 0];\n        Draw.ClipWidth := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 1];\n        Draw.ClipMaskX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 2];\n        Draw.ClipMaskY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 3];\n        Draw.ClipSourceX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 4];\n        Draw.ClipSourceY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 5];\n        Source := Handles[PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[A0].W5, 10]];\n      end;\n    end;\n    WinProcs.BitBlt(MAP.W5FE2, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,\n      Source, Draw.ClipSourceX, Draw.ClipSourceY, $008800C6);\n    WinProcs.BitBlt(MAP.W5FE2, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,\n      Source, Draw.ClipMaskX, Draw.ClipMaskY, $00660046);\n    if A3 = 1 then\n    begin\n      if PRenderSlots(Slots)^[A0].Kind <> 59 then\n        for I := 0 to 2 do\n        begin\n          X := Rows.Rows[DataVal.Pred7c, I].X + A1;\n          Y := Rows.Rows[DataVal.Pred7c, I].Y + A2;\n          if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then\n          begin\n            Draw.Kind := THINTERG.Proc0_3DC9(X, Y);\n            if Draw.Kind < $FE then\n            begin\n              Frame := DARSTELL.Proc10_0997(@Draw.Kind, THINTERG.Proc0_3ED1(X, Y));\n              Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern\n                + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].W0C;\n              if (THINTERG.Proc0_3E8D(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then\n              begin\n                Draw.Height := GFX.Proc6_1FDB(X, Y);\n                Draw.DrawHeight := TileData.Height;\n                Draw.SourceX := TileData.SourceX;\n                Draw.SourceY := TileData.SourceY;\n                Draw.MaskX := TileData.MaskX;\n                Draw.MaskY := TileData.MaskY;\n                Draw.Width := TileData.OffsetX;\n                Draw.OffsetX := TileData.Left;\n                case DataVal.Pred7c of\n                  0: begin\n                    Draw.Left := OriginX * 64\n                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX + (OriginY and 1)) * 32;\n                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;\n                    Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.W5534) * 32;\n                  end;\n                  2: begin\n                    Draw.Left := OriginX * 64\n                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX - (OriginY and 1)) * 32;\n                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;\n                    Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.W5534) * 32;\n                  end;\n                  3: begin\n                    Draw.Left := OriginX * 64\n                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX - (OriginY and 1)) * 32;\n                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;\n                    Draw.Left := Draw.Left + Draw.OffsetX;\n                    Draw.BaseY := Integer(MAP.W5534) * 16 + Draw.BaseY;\n                  end;\n                  1: begin\n                    Draw.Left := OriginX * 64\n                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX + (1 - (OriginY and 1))) * 32;\n                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;\n                    Draw.Left := Draw.Left + Draw.OffsetX;\n                    Draw.BaseY := (1 - Integer(MAP.W5534)) * 16 + Draw.BaseY;\n                  end;\n                end;\n                Draw.Elevation := (Draw.Height - 1) * 9 + TileData.HeightBias;\n                Draw.Top := Draw.BaseY - Draw.Elevation - 25;\n                if (Draw.ClipHeight + Draw.ClipY > Draw.Top)\n                    and (Draw.ClipX + Draw.ClipWidth > Draw.Left)\n                    and (Draw.Left + Draw.Width > Draw.ClipX) then\n                begin\n                  if Draw.Left > Draw.ClipX then\n                    Draw.Width := Draw.ClipWidth - (Draw.Left - Draw.ClipX)\n                  else if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then\n                  begin\n                    Draw.Width := Draw.Width + Draw.Left - Draw.ClipX;\n                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;\n                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;\n                    Draw.Left := Draw.ClipX;\n                  end\n                  else\n                  begin\n                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;\n                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;\n                    Draw.Width := Draw.ClipWidth;\n                    Draw.Left := Draw.ClipX;\n                  end;\n                  if Draw.Top > Draw.ClipY then\n                    Draw.DrawHeight := Draw.ClipHeight - (Draw.Top - Draw.ClipY)\n                  else\n                  begin\n                    Draw.DrawHeight := Draw.ClipHeight;\n                    Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;\n                    Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;\n                    Draw.Top := Draw.ClipY;\n                  end;\n                  WinProcs.BitBlt(MAP.W5FE2, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,\n                    MAP.W5FC2, Draw.SourceX, Draw.SourceY, $008800C6);\n                  WinProcs.BitBlt(MAP.W5FE2, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,\n                    MAP.W5FC2, Draw.MaskX, Draw.MaskY, $00660046);\n                end;\n              end;\n            end;\n          end;\n        end;\n      for I := A6 to 29 do\n        begin\n          X := Rows.Rows[DataVal.Pred7c, I].X + A1;\n          Y := Rows.Rows[DataVal.Pred7c, I].Y + A2;\n          if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then\n          begin\n            Draw.Kind := THINTERG.Proc0_3DC9(X, Y);\n            if Draw.Kind < $FE then\n            begin\n              Frame := DARSTELL.Proc10_0997(@Draw.Kind, THINTERG.Proc0_3ED1(X, Y));\n              Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern\n                + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].W0C;\n              if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[A0].Kind >= 17)\n                  and (PRenderSlots(Slots)^[A0].Kind <= 22) and (Patterns^[Draw.Pattern].Occlusion = 2)) then\n              begin\n                Draw.Height := GFX.Proc6_1FDB(X, Y);\n                Draw.Sheet := PRenderTileTypes(Sel10Board)^[Draw.Kind].Sheet;\n                Draw.DrawHeight := Patterns^[Draw.Pattern].Height;\n                Draw.SourceX := Patterns^[Draw.Pattern].SourceX;\n                Draw.SourceY := Patterns^[Draw.Pattern].SourceY;\n                Draw.MaskX := Patterns^[Draw.Pattern].MaskX;\n                Draw.MaskY := Patterns^[Draw.Pattern].MaskY;\n                Draw.Width := Patterns^[Draw.Pattern].Width;\n                Draw.OffsetX := Patterns^[Draw.Pattern].OffsetX;\n                case DataVal.Pred7c of\n                  0: begin\n                    Draw.Left := OriginX * 64\n                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX + (OriginY and 1)) * 32;\n                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;\n                    Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.W5534) * 32;\n                  end;\n                  2: begin\n                    Draw.Left := OriginX * 64\n                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX - (OriginY and 1)) * 32;\n                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;\n                    Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.W5534) * 32;\n                  end;\n                  3: begin\n                    Draw.Left := OriginX * 64\n                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX - (OriginY and 1)) * 32;\n                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;\n                    Draw.Left := Draw.Left + Draw.OffsetX;\n                    Draw.BaseY := Integer(MAP.W5534) * 16 + Draw.BaseY;\n                  end;\n                  1: begin\n                    Draw.Left := OriginX * 64\n                      + (Rows.Rows[DataVal.Pred7c, I].OffsetX + (1 - (OriginY and 1))) * 32;\n                    Draw.BaseY := (Rows.Rows[DataVal.Pred7c, I].OffsetY + OriginY) * 16;\n                    Draw.Left := Draw.Left + Draw.OffsetX;\n                    Draw.BaseY := (1 - Integer(MAP.W5534)) * 16 + Draw.BaseY;\n                  end;\n                end;\n                Draw.Elevation := (Draw.Height - 1) * 9 + Patterns^[Draw.Pattern].HeightBias;\n                Draw.Top := Draw.BaseY - Draw.Elevation - 25;\n                if (Draw.ClipHeight + Draw.ClipY > Draw.Top)\n                    and (Draw.ClipX + Draw.ClipWidth > Draw.Left)\n                    and (Draw.Left + Draw.Width > Draw.ClipX) then\n                begin\n                  if Draw.Left > Draw.ClipX then\n                  begin\n                    if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then begin end\n                    else Draw.Width := Draw.ClipWidth - (Draw.Left - Draw.ClipX);\n                  end\n                  else if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then\n                  begin\n                    Draw.Width := Draw.Width + Draw.Left - Draw.ClipX;\n                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;\n                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;\n                    Draw.Left := Draw.ClipX;\n                  end\n                  else\n                  begin\n                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;\n                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;\n                    Draw.Width := Draw.ClipWidth;\n                    Draw.Left := Draw.ClipX;\n                  end;\n                  if Draw.Top > Draw.ClipY then\n                  begin\n                    if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then begin end\n                    else Draw.DrawHeight := Draw.ClipHeight - (Draw.Top - Draw.ClipY);\n                  end\n                  else if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then\n                  begin\n                    Draw.DrawHeight := Draw.DrawHeight + Draw.Top - Draw.ClipY;\n                    Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;\n                    Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;\n                    Draw.Top := Draw.ClipY;\n                  end\n                  else\n                  begin\n                    Draw.DrawHeight := Draw.ClipHeight;\n                    Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;\n                    Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;\n                    Draw.Top := Draw.ClipY;\n                  end;\n                  WinProcs.BitBlt(MAP.W5FE2, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,\n                    Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, $008800C6);\n                  WinProcs.BitBlt(MAP.W5FE2, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,\n                    Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, $00660046);\n                end;\n              end;\n            end;\n          end;\n        end;\n    end;\n  end\n  else GFX.Proc6_23D3(PRec6532(MAP.P6532)^.P184, 1, Draw.ClipX, Draw.ClipY,\n    100, 0, 0, FormatValue(PRenderSlots(Slots)^[A0].Value) + ' ' + Suffix.Text^);\nend;", 'hand-written: complete two-pass sprite and terrain occlusion renderer with logical37A2 row maps, source/mask blits, signed projection, clipping and actual string formatter view'),
         (
             'function Proc17_4B93(Col, Row: Word): Boolean;',
             """function Proc17_4B93(Col, Row: Word): Boolean;
@@ -13878,9 +14152,13 @@ end;""",
             'hand-written: 17:0x4b93 (103 bytes, FAR retf 4, 34 instructions) from probe .scratch/seg17-b93 (B1 shape, byte-identical apart from the global addresses): the object-table scan for a live cell at (Row, Col); Boolean result spilled at [bp-1] (the target ends `mov al,[bp-1]` and all four call sites test `or al,al`), for I := $2F to HighMark17 with the bound cached at [bp-6] and the signed jg guard, three short-circuit tests each recomputing the 40-byte base, sets the result to True on the first hit; params renamed (Col, Row) because Delphi 1 puts the first formal at the HIGHEST slot, so Row lands at [bp+6] against W0 and Col at [bp+8] against W1, matching 4AE2\'s W0=Row/W1=Col; round 712',
         ),
         (
-            'procedure Proc17_4BFA(A0, A1: Word);',
-            """procedure Proc17_4BFA;
+            'function Proc17_4BFA(A0, A1: Word): Byte;',
+            """function Proc17_4BFA(A0, A1: Word): Byte;
+type
+  TKind4BFA = array[0..0, 0..18] of Byte;
+  PKind4BFA = ^TKind4BFA;
 begin
+  Proc17_4BFA := PKind4BFA(G667E)^[Pred7c, THINTERG.Proc0_3E8D(A0, A1)];
 end;""",
             'shape only: 16 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -13893,31 +14171,23 @@ end;""",
             'hand-written: far stub for the original lcall target off 0x3e8d in segment word 0x4dd6 (round 712: the offset has one entry point, 0:0x3e8d, and the call site carries no fixup; Boolean so the site\'s `or al,al` reproduces)',
         ),
         (
-            'function StubFFFF75E(A0, A1: Word): Byte;',
-            """function StubFFFF75E(A0, A1: Word): Byte;
-begin
-  StubFFFF75E := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x75e whose segment word is 0xFFFF (round 712: 10:0x075e is the only entry at that offset, the site carries no fixup, and the original stores a real offset against the FFFF segment; named after segment 2\'s StubFFFF74, whose bytes are 9a 74 00 ff ff)',
-        ),
-        (
             'function Proc17_4C27(A0, A1: Word): Byte;',
             """function Proc17_4C27(A0, A1: Word): Byte;
+type TTerrainCell4C27 = function(X, Y: Word): Byte;
+var Cell: TTerrainCell4C27;
 begin
-  if Far1AB3(A0, A1) then
-    Proc17_4C27 := StubFFFF75E(A0, A1)
+  if GFX.Proc6_1F93(Integer(A0), Integer(A1)) then
+  begin
+    { shortcut: typed return view until the owning terrain declaration exposes its proven Byte result. }
+    @Cell := @DARSTELL.Proc10_075E;
+    Proc17_4C27 := Cell(A0, A1);
+  end
   else
     Proc17_4C27 := 0;
 end;""",
-            'hand-written: 17:0x4c27 (46 bytes, FAR retf 4, 15 instructions) from probe .scratch/seg17-bac: gate on Far1AB3, the MAP stub for lcall target off 0x1f93 (this site carries segword 0x69eb and MAP\'s carries 0x1ab3, both per-site placeholders for the same callee, neither covered by a fixup), then arm returns StubFFFF75E(A0, A1) through the [bp-1] result slot, else arm returns 0; both calls push [bp+8] then [bp+6], so the first formal sits in the bp+8 slot; round 712',
+            'candidate: native bounds gate 6:1F93 and Byte terrain reader 10:075E replace unresolved local placeholders; real terrain symbol is called through a typed local view while its owning declaration remains a procedure; measured 56-byte candidate vs native46, no stored match verdict',
         ),
-        (
-            'procedure Proc17_4C55(A0: Word);',
-            """procedure Proc17_4C55;
-begin
-end;""",
-            'shape only: 147 instructions, 1 call(s), absolute address means it is not expressible, pops 1 word(s)',
-        ),
+        ('procedure Proc17_4C55(A0: Word);', 'procedure Proc17_4C55(A0: Word);\nvar\n  Terrain: Integer;\n  Maps: TAnimationMaps17 absolute DataVal.Data3200;\n  HalfHeight: Integer absolute MAP.Pad6FE8;\nbegin\n  PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n    PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[A0].W18, Word(PSlotWArr17(Slots)^[A0].L1A), 2]] +\n    $9B + (Integer(PSlotWArr17(Slots)^[A0].B17) - $11) * 8;\n  G6FE6 := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Width div 2;\n  HalfHeight := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Height div 2;\n  PSlotWArr17(Slots)^[A0].W2 := Integer(PByteFrameGrid17(Table)^[Maps.Frame40[DataVal.Pred7c,\n    PSlotWArr17(Slots)^[A0].W18], Word(PSlotWArr17(Slots)^[A0].L1A), 0]) - Integer(G6FE6);\n  PSlotWArr17(Slots)^[A0].W3 := Integer(PByteFrameGrid17(Table)^[Maps.Frame40[DataVal.Pred7c,\n    PSlotWArr17(Slots)^[A0].W18], Word(PSlotWArr17(Slots)^[A0].L1A), 1]) - HalfHeight;\n  Terrain := Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1);\n  if (Terrain = $60) or (Terrain = $61) or (Terrain = $63) or (Terrain = $64) then\n    PSlotWArr17(Slots)^[A0].W3 := PSlotWArr17(Slots)^[A0].W3 - 9;\nend;', 'hand-written: byte-frame orientation projection using logical direction/frame maps and existing bitmap dimensions; native451B, operand comparison required'),
         (
             'function Proc17_4E18(A0: Byte; A1: Word): Boolean;',
             """function Proc17_4E18(A0: Byte; A1: Word): Boolean;
@@ -13926,27 +14196,9 @@ begin
 end;""",
             'shape only: 109 instructions, 4 call(s), indexed absolute means it is not expressible, pops 2 word(s); retyped round 714 on the body and every call site: the epilogue writes 0 or 1 into [bp-1] and returns it in al (mov al, [bp-1] before retf 4), and all 25 sites - one at 17:0x6769, twenty-four at 18:0x5293 - test the result with or al,al. The first parameter is a Byte because the body reads [bp+8] as mov al / xor ah,ah where a Word parameter would be mov ax, and 17:0x6769 loads only al before pushing with no zero-extension; [bp+6] stays Word (imul word ptr [bp+6], $28)',
         ),
-        (
-            'procedure Proc17_4F4F(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc17_4F4F;
-begin
-end;""",
-            'shape only: 325 instructions, 0 call(s), absolute address means it is not expressible, pops 8 word(s)',
-        ),
-        (
-            'procedure Proc17_5386(A0, A1: Word);',
-            """procedure Proc17_5386;
-begin
-end;""",
-            'shape only: 313 instructions, 16 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
-        (
-            'procedure Proc17_5F3E(A0, A1: Word);',
-            """procedure Proc17_5F3E;
-begin
-end;""",
-            'shape only: 663 instructions, 16 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
+        ('function Proc17_4F4F(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;', 'function Proc17_4F4F(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;\nvar ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  Result := False;\n  if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n      PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = $FF then\n  begin\n    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A2 then Result := True;\n    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A3 then Result := True;\n    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A4 then Result := True;\n    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A5 then Result := True;\n    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A6 then Result := True;\n    if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A7 then Result := True;\n  end;\n  if MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n      PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = $FF then\n  begin\n    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A2 then Result := True;\n    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A3 then Result := True;\n    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A4 then Result := True;\n    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A5 then Result := True;\n    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A6 then Result := True;\n    if MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n        PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] = A7 then Result := True;\n  end;\nend;', 'hand-written: twelve independent Byte route tests guarded by opposite occupancy vacancy, native Boolean result and16-byte parameter cleanup; preserves repeated reads and no early exit'),
+        ('function Proc17_5386(A0, A1: Word): Boolean;', 'function Proc17_5386(A0, A1: Word): Boolean;\nvar\n  Reserved: Word;\n  ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  Result := False;\n  if (MapTile1^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n      PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] <> $FF) or\n     (MapTile2^[PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n      PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y] <> $FF) then\n    case PSlotWArr17(Slots)^[A1].W18 of\n      0, 9, 10, 12, 16, 22:\n        begin\n          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $12) or\n             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $21) then\n          begin\n            if not Proc17_4F4F(A0, A1, 1, 5, 11, 6, 17, 23) then Result := True;\n          end\n          else\n          begin\n            if not Proc17_4F4F(A0, A1, 1, 5, 11, 13, 17, 23) then Result := True;\n          end;\n        end;\n      1, 5, 6, 13, 17, 23:\n        begin\n          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $14) or\n             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $23) then\n          begin\n            if not Proc17_4F4F(A0, A1, 0, 7, 9, 10, 16, 22) then Result := True;\n          end\n          else\n          begin\n            if not Proc17_4F4F(A0, A1, 0, 7, 9, 12, 16, 22) then Result := True;\n          end;\n        end;\n      2, 4, 11, 14, 19, 21:\n        begin\n          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $13) or\n             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $22) then\n          begin\n            if not Proc17_4F4F(A0, A1, 3, 5, 7, 8, 18, 20) then Result := True;\n          end\n          else\n          begin\n            if not Proc17_4F4F(A0, A1, 3, 5, 7, 15, 18, 20) then Result := True;\n          end;\n        end;\n      3, 7, 8, 15, 18, 20:\n        begin\n          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $11) or\n             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,\n              PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $20) then\n          begin\n            if not Proc17_4F4F(A0, A1, 2, 9, 11, 4, 19, 21) then Result := True;\n          end\n          else\n          begin\n            if not Proc17_4F4F(A0, A1, 2, 9, 11, 14, 19, 21) then Result := True;\n          end;\n        end;\n    end;\nend;', 'hand-written: neighbor occupancy and four-way route-kind classification with native Boolean result, four-byte frame and24-entry dispatch; actual Boolean child signature restored'),
+        ('procedure Proc17_5F3E(A0, A1: Word);', 'procedure Proc17_5F3E(A0, A1: Word);\nvar\n  Reserved: Word;\n  ControlData: TControlData17 absolute DataVal.Data3C00;\n  ByteRows: PAnimationByteRows17 absolute MAP.Pad717E;\nbegin\n  if MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n      PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] = $FF then\n  begin\n    case A1 of\n      0: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then\n        MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(\n              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 0];\n      1: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then\n        MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(\n              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 1];\n      2: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then\n        MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(\n              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 2];\n      3: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then\n        MapTile1^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(\n              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 3];\n    end;\n  end\n  else if MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n      PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] = $FF then\n  begin\n    case A1 of\n      0: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then\n        MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(\n              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 0];\n      1: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then\n        MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(\n              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 1];\n      2: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then\n        MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(\n              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 2];\n      3: if THINTERG.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n          PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then\n        MapTile2^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[THINTERG.Proc0_3E0D(\n              PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,\n              PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 3];\n    end;\n  end;\n  MapTile1^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] := $FF;\n  MapTile2^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] := $FF;\n  if MapTile1^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] = PSlotWArr17(Slots)^[A0].W18 then\n    MapTile1^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] := $FF\n  else if MapTile2^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] = PSlotWArr17(Slots)^[A0].W18 then\n    MapTile2^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] := $FF;\nend;', 'hand-written: two vacancy-selected terrain restoration grids, four explicit directions, repeated signed terrain calls and native ordered footprint clearing'),
         (
             'function Far68B9(A0: Word): Word;',
             """function Far68B9(A0: Word): Word;
@@ -14002,17 +14254,28 @@ end;""",
         ),
         (
             'procedure Proc17_68F1(A0: Word);',
-            """procedure Proc17_68F1;
+            """procedure Proc17_68F1(A0: Word);
 begin
+  if Random($64) = 1 then
+    Proc17_2DF2(A0);
+  case PSlotArrF17(Slots)^[A0].B17 of
+    $15, $16:
+      case Random(3) of
+        0: Proc20_30B6(2);
+        1: Proc20_30B6($F);
+        2: Proc20_30B6($2C);
+      end;
+    $11: Proc20_30B6(4);
+    $12: Proc20_30B6($2B);
+    $13, $14: Proc20_30B6(3);
+  end;
 end;""",
             'shape only: 46 instructions, 9 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
-            'procedure Proc17_6975(A0, A1: Word);',
-            """procedure Proc17_6975;
-begin
-end;""",
-            'shape only: 189 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'procedure Proc17_6975(A0, A1: Integer);',
+            'procedure Proc17_6975(A0, A1: Integer);\ntype PWord6975 = ^Word;\nvar\n  I: Word;\n  Spot: GFX.TCoord6;\n  Y, X: Integer;\n  J, K: Integer;\nbegin\n  for I := $24 to $640 do\n    if (PSlotWArr17(Slots)^[I].W0 = A1) and\n       (PSlotWArr17(Slots)^[I].W1 = A0) then\n      Proc17_2DF2(I);\n  if (Proc0_3DC9(A1, A0) < $FF) and (Proc0_3DC9(A1, A0) <> $C) then\n  begin\n    GFX.Proc6_154C(A0, A1, Spot);\n    PWord6975(@Pad6FF2[0])^ := Proc0_3DC9(Spot.X, Spot.Y);\n    for J := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W6 - 1 do\n      for K := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W8 - 1 do\n      begin\n        X := Integer(Spot.X) + J;\n        Y := Integer(Spot.Y) + K;\n        Proc17_0324(Y, X, $25);\n        MapTile1^[X, Y] := $FF;\n        MapTile2^[X, Y] := $FF;\n        for I := $24 to $640 do\n          if (PSlotWArr17(Slots)^[I].W0 = Integer(Spot.X) + J) and\n             (PSlotWArr17(Slots)^[I].W1 = Integer(Spot.Y) + K) then\n            case PSlotWArr17(Slots)^[I].B17 of\n              7, $A, 8, $B, 9, $C:\n                if PSlotWArr17(Slots)^[I].B15 = 0 then\n                begin\n                  PSlotWArr17(Slots)^[I].B17 := 0;\n                  MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := $FF;\n                  MapTile2^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := $FF;\n                end;\n              $19, $25, 1: ;\n              else PSlotWArr17(Slots)^[I].B17 := 0;\n            end;\n      end;\n  end;\nend;',
+            'hand-written: coordinate cleanup with native signed coordinate formals, six callee sites, 40-byte slot traversal and tile-footprint bounds; operand comparison required, no raw match claimed',
         ),
         (
             'procedure Proc17_6BAC(A0, A1, A2: SmallInt);',
@@ -14063,56 +14326,12 @@ begin
 end;""",
             'hand-written: 17:0x6c5a (49 bytes, FAR retf 4, 17 instructions) from probe .scratch/probe6c5a (byte_match shape F1 1.00, 17 of 17 agreeing, 20-byte common prefix; absolute addresses wildcarded): enter 2 with I: Word at bp-2, for I := 0 to $23 clearing the slot byte at +0x17 (TSlot22B Pad[19], spelled B18 via PSlotArr22B(Slots)), then xor ax zero stores to 0x6fce and 0x6ff2 (Pad6FCE[0] and Pad6FF2[0] via PWord6C cast, the START:915 precedent for word cells inside byte pads); two Word params unused, retf 4; reference dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07',
         ),
-        (
-            'procedure Proc17_6C8B;',
-            """procedure Proc17_6C8B;
-type
-  PWord6C = ^Word;
-var
-  I: Word;
-begin
-  for I := 0 to $23 do
-    PSlotArr22B(Slots)^[I].B18 := 0;
-  PWord6C(@Pad6FCE[0])^ := 0;
-  PWord6C(@Pad6FF2[0])^ := 0;
-end;""",
-            'hand-written: 17:0x6c8b (47 bytes, FAR retf, 17 instructions) from probe .scratch/probe6c8b (byte_match shape F1 1.00, 17 of 17 agreeing, 20-byte common prefix; absolute addresses wildcarded): twin of 6c5a with no parameters, same for I := 0 to $23 clearing slot byte +0x17 and the same two xor-zero stores to 0x6fce/0x6ff2; reference dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07',
-        ),
-        (
-            'procedure Proc17_6CBA(A0: Word);',
-            """procedure Proc17_6CBA;
-begin
-end;""",
-            'shape only: 195 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s)',
-        ),
-        (
-            'procedure Proc17_6EE7(A0: Word);',
-            """procedure Proc17_6EE7;
-begin
-end;""",
-            'shape only: 160 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s)',
-        ),
-        (
-            'procedure Proc17_70AB(A0: Word);',
-            """procedure Proc17_70AB;
-begin
-end;""",
-            'shape only: 463 instructions, 0 call(s), absolute address means it is not expressible, pops 1 word(s), near',
-        ),
-        (
-            'procedure Proc17_75DE(A0: Word);',
-            """procedure Proc17_75DE;
-begin
-end;""",
-            'shape only: 320 instructions, 3 call(s), absolute address means it is not expressible, pops 1 word(s)',
-        ),
-        (
-            'procedure Proc17_7A14;',
-            """procedure Proc17_7A14;
-begin
-end;""",
-            'shape only: 405 instructions, 19 call(s), absolute address means it is not expressible, near',
-        ),
+        ('procedure Proc17_6C8B;', 'procedure Proc17_6C8B;\ntype\n  PWord6C = ^Word;\nvar\n  I: Word;\nbegin\n  for I := 0 to $23 do\n    PSlotWArr17(Slots)^[I].B17 := 0;\n  PWord6C(@Pad6FCE[0])^ := 0;\n  PWord6C(@Pad6FF2[0])^ := 0;\nend;', 'hand-written: reserved-slot reset corrected from byte18 to native kind byte17 in existing forty-byte slot view; native 47B/17 instructions, strict field-offset comparison performed; no raw match claimed'),
+        ('procedure Proc17_6CBA(A0: Word);', 'procedure Proc17_6CBA(A0: Word);\nvar\n  Maps: TAnimationMaps17 absolute DataVal.Data3200;\n  HalfHeight: Integer absolute MAP.Pad6FE8;\nbegin\n  case PSlotWArr17(Slots)^[A0].B17 of\n    $22: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,\n        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $133;\n    $23: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,\n        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $133 + 8;\n    $24: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,\n        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $133 + $10;\n  end;\n  G6FE6 := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Width div 2;\n  HalfHeight := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Height div 2;\n  PSlotWArr17(Slots)^[A0].W2 := PAnimationFrames17(G6FC6)^[\n    Maps.Direction8[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],\n    Word(PSlotWArr17(Slots)^[A0].L1A)].X - Integer(G6FE6);\n  PSlotWArr17(Slots)^[A0].W3 := PAnimationFrames17(G6FC6)^[\n    Maps.Direction8[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],\n    Word(PSlotWArr17(Slots)^[A0].L1A)].Y - HalfHeight;\nend;', 'hand-written: three-kind frame projection using existing logical orientation map, frame banks and signed dimension halves; native557B, no calls'),
+        ('procedure Proc17_6EE7(A0: Word);', 'procedure Proc17_6EE7(A0: Word);\nvar Maps: TAnimationMaps17 absolute DataVal.Data3200;\nbegin\n  case PSlotWArr17(Slots)^[A0].B17 of\n    $20: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,\n        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $123;\n    $21: PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,\n        Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $123 + 8;\n  end;\n  PSlotWArr17(Slots)^[A0].W2 := PAnimationFrames17(G6FC6)^[\n    Maps.Direction8[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],\n    Word(PSlotWArr17(Slots)^[A0].L1A)].X -\n    PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Width div 2;\n  PSlotWArr17(Slots)^[A0].W3 := PAnimationFrames17(G6FC6)^[\n    Maps.Direction8[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],\n    Word(PSlotWArr17(Slots)^[A0].L1A)].Y -\n    PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Height div 2;\nend;', 'hand-written: kinds20/21 frame projection through logical orientation map; existing768B frame allocation and22B dimensions, no calls or new storage'),
+        ('procedure Proc17_70AB(A0: Word);', 'procedure Proc17_70AB(A0: Word);\nvar Maps: TAnimationMaps17 absolute DataVal.Data3200;\nbegin\n  case PSlotWArr17(Slots)^[A0].W4 of\n    $1B:\n      begin\n        case PSlotWArr17(Slots)^[A0].B17 of\n          7:\n            begin\n              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $6B;\n              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $83;\n            end;\n          8:\n            begin\n              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $6B + 8;\n              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $83 + 8;\n            end;\n          9:\n            begin\n              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $6B + $10;\n              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $83 + $10;\n            end;\n        end;\n      end;\n    $23:\n      begin\n        case PSlotWArr17(Slots)^[A0].B17 of\n          7:\n            begin\n              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $6B;\n              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $83;\n            end;\n          8:\n            begin\n              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $6B + 8;\n              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $83 + 8;\n            end;\n          9:\n            begin\n              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $6B + $10;\n              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $83 + $10;\n            end;\n        end;\n      end;\n    else\n      begin\n        case PSlotWArr17(Slots)^[A0].B17 of\n          7:\n            begin\n              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,\n            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $6B;\n              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,\n            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $83;\n            end;\n          8:\n            begin\n              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,\n            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $6B + 8;\n              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,\n            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $83 + 8;\n            end;\n          9:\n            begin\n              PSlotWArr17(Slots)^[A0].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,\n            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $6B + $10;\n              PSlotWArr17(Slots)^[A0 + 100].W5 := Maps.Direction8[DataVal.Pred7c,\n                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[A0].W18,\n            Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $83 + $10;\n            end;\n        end;\n      end;\n  end;\nend;', 'near; hand-written: paired kind7/8/9 sprite mapping with native special frame banks10/13 and general frame lookup, logical direction map, no callees'),
+        ('procedure Proc17_75DE(A0: Word);', 'procedure Proc17_75DE(A0: Word);\nvar\n  Maps: TAnimationMaps17 absolute DataVal.Data3200;\n  HalfHeight: Integer absolute MAP.Pad6FE8;\nbegin\n  PSlotWArr17(Slots)^[A0].W5 :=\n    Maps.Direction8[DataVal.Pred7c, PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,\n      Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] +\n    $198 + ((PSlotWArr17(Slots)^[A0].L1A + LongInt(Integer(PSlotWArr17(Slots)^[A0].W26))) and 1) * 8;\n  G6FE6 := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Width div 2;\n  HalfHeight := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[A0].W5].Height div 2;\n  PSlotWArr17(Slots)^[A0].W2 :=\n    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],\n    Word(PSlotWArr17(Slots)^[A0].L1A)].X - Integer(G6FE6);\n  { Both identical arms retain the native branch layout. }\n  if PSlotWArr17(Slots)^[A0].W1E = 1 then\n    PSlotWArr17(Slots)^[A0].W3 :=\n    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],\n    Word(PSlotWArr17(Slots)^[A0].L1A)].Y - Integer(PSlotWArr17(Slots)^[A0].W26) - 5 +\n      Integer(GFX.Proc6_1FDB(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1)) - HalfHeight\n  else\n    PSlotWArr17(Slots)^[A0].W3 :=\n    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],\n    Word(PSlotWArr17(Slots)^[A0].L1A)].Y - Integer(PSlotWArr17(Slots)^[A0].W26) - 5 +\n      Integer(GFX.Proc6_1FDB(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1)) - HalfHeight;\n  PSlotWArr17(Slots)^[A0 + 100].W5 :=\n    Maps.Direction8[DataVal.Pred7c, PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,\n      Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $198 + $10;\n  PSlotWArr17(Slots)^[A0 + 100].W2 :=\n    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],\n    Word(PSlotWArr17(Slots)^[A0].L1A)].X - Integer(G6FE6);\n  PSlotWArr17(Slots)^[A0 + 100].W3 :=\n    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],\n    Word(PSlotWArr17(Slots)^[A0].L1A)].Y - HalfHeight + 5;\nend;', 'hand-written: paired animation projection with native LongInt parity, signed dimension halves, two retained branch arms and actual terrain-height call'),
+        ('procedure Proc17_7A14;', 'procedure Proc17_7A14;\nvar\n  I: Word;\n  Origin: GFX.TCoord6;\n  Y, X: Integer;\n  OriginCall: TCoordinateOrigin17;\n  Maps: TAnimationMaps17 absolute DataVal.Data3200;\n  Coordinates65: TCoordinate65Span17 absolute DataVal.Data3600;\nbegin\n  @OriginCall := @GFX.Proc6_154C;\n  for I := 0 to $640 do\n    case PSlotWArr17(Slots)^[I].B17 of\n      26, 27, 40, 49, 59, 63, 68, 69, 71, 72, 73, 74, 75, 76:\n        begin\n          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);\n          PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);\n          PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);\n        end;\n      28, 29, 30, 31, 50, 52, 60, 61, 64, 77, 78, 79, 80:\n        begin\n          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);\n          PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);\n          PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);\n        end;\n      62:\n        begin\n          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);\n          PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 2].X + Integer(Origin.X);\n          PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 2].Y + Integer(Origin.Y);\n        end;\n      42, 70: PSlotWArr17(Slots)^[I].W5 := Proc17_4BFA(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1) + $17C;\n      17, 18, 19, 20, 21, 22: Proc17_4C55(I);\n      32, 33: Proc17_6EE7(I);\n      34, 35, 36: Proc17_6CBA(I);\n      7, 8, 9: Proc17_70AB(I);\n      46: Proc17_75DE(I);\n      53:\n        begin\n          OBJEKT.Proc19_0745(I);\n          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,\n            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);\n        end;\n      54:\n        begin\n          OBJEKT.Proc19_0A14(I);\n          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,\n            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);\n        end;\n      55:\n        begin\n          OBJEKT.Proc19_0CE3(I);\n          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,\n            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);\n        end;\n      56:\n        begin\n          OBJEKT.Proc19_0E6D(I);\n          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,\n            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);\n        end;\n      57:\n        begin\n          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,\n            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);\n        end;\n      58:\n        begin\n          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,\n            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);\n        end;\n      51:\n        begin\n          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);\n          X := Maps.Terrain51[DataVal.Pred7c,\n            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);\n          Y := Maps.Terrain51[DataVal.Pred7c,\n            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);\n          PSlotWArr17(Slots)^[I].W0 := X;\n          PSlotWArr17(Slots)^[I].W1 := Y;\n        end;\n      65:\n        begin\n          OriginCall(PPositionSlots17(Slots)^[I].Position, Origin);\n          X := Coordinates65.Cells[DataVal.Pred7c,\n            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);\n          Y := Coordinates65.Cells[DataVal.Pred7c,\n            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);\n          PSlotWArr17(Slots)^[I].W0 := X;\n          PSlotWArr17(Slots)^[I].W1 := Y;\n        end;\n    end;\nend;', 'near; hand-written: complete kind projection dispatch over1601 slots using logical coordinate/sprite maps, compiler near call and actual OBJEKT/GFX providers'),
         (
             'procedure Proc17_7EE3;',
             """procedure Proc17_7EE3;
@@ -14145,82 +14364,90 @@ begin
 end;""",
             "hand-written: 17:0x7f4a (103 bytes, FAR, 41 instructions) from probe .scratch/seg17-w (W3 shape): the twin of 7ee3 with the else arm storing 1 instead of 0 (mov byte ptr es:[di+0x16], 1); same nine-label case over B17, same for I := $2F to HighMark17 with the signed jg guard and the [bp-4] bound slot; round 712",
         ),
-        (
-            'procedure Proc17_7FB1;',
-            """procedure Proc17_7FB1;
-begin
-  Proc17_7A14;
-  if Data0000_004E[$6] <> 0 then
-  begin
-    if G0056 = 1 then
-    begin
-      Proc18_2373;
-      Proc17_385D;
-      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
-        Proc18_124F;
-      Proc17_38C4;
-      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
-        Proc18_155B;
-      Far8062(PRec6532(P6532)^.P184^);
-      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
-        Proc18_1836;
-      Proc18_1919;
-    end;
-  end
-  else
-    StubFFFF22C6(PRec6532(P6532)^.P184^);
-end;""",
-            'hand-written: 181 bytes, 53/53 instruction agreement with only the two-immediate far-call operands differing, probe .scratch/seg17-7fb1e/s17v.pas; the two far-pointer arguments use the var-formal deref spelling Far8062(PRec6532(P6532)^.P184^) which lowers to les di,[base] / les di,es:[di+$184] / push es / push di (a Pointer-by-value formal pushes the raw pair instead); the three gates are (W6056 <= $15) and (W6056 >= 8) or (W6056 = 6) or (W6056 = 7) written with SmallInt() casts because the original compares signed (jg/jge) while MAP declares W6056 Word; guard 1 false path jumps to guard 2, guard 2 false path to the epilogue, twelve mov [bp-1],1 sites; original callers 2:0x254d, 4:0x07dc, 12:0x05cb are all unrecovered units, so the init block keeps the procedure alive (linker drop, patch8 rationale)',
-        ),
-        (
-            'procedure Far8062(var A0: THold17);',
-            """procedure Far8062(var A0: THold17);
-begin
-end;""",
-            'shape only: callee 29:0x13 by offset-unique entry, one far argument pushed es/di at 17:0x8027 with real segword 0x8062; var formal so the caller lowers to the les/push-es/push-di pair',
-        ),
-        (
-            'procedure StubFFFF22C6(var A0: THold17);',
-            """procedure StubFFFF22C6(var A0: THold17);
-begin
-end;""",
-            'shape only: same callee 29:0x13 at the second site 17:0x805f, original bytes 9a c6 22 ff ff (offset 0x22c6, segment word 0xFFFF); FFFF-stub naming follows StubFFFF75E',
-        ),
-        (
-            'procedure Proc17_80A7;',
-            """procedure Proc17_80A7;
-begin
-end;""",
-            'shape only: 571 instructions, 72 call(s), absolute address means it is not expressible, near',
-        ),
+        ('procedure Proc17_7FB1;', 'procedure Proc17_7FB1;\nbegin\n  Proc17_7A14;\n  if Data0000_004E[$6] <> 0 then\n  begin\n    if G0056 = 1 then\n    begin\n      Proc18_2373;\n      Proc17_385D;\n      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then\n        Proc18_124F;\n      Proc17_38C4;\n      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then\n        Proc18_155B;\n      TImage(PRec6532(P6532)^.P184).Refresh;\n      if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then\n        Proc18_1836;\n      Proc18_1919;\n    end;\n  end\n  else\n    TImage(PRec6532(P6532)^.P184).Refresh;\nend;', 'hand-written: replace both empty refresh placeholders with inherited TControl.Refresh on actual TImage component184; isolated 181B, 53/53 shapes, 111/181 raw bytes; both complete nineteen-byte Refresh bodies raw-identical; no raw caller match claimed'),
+        ('procedure Proc17_80A7;', "{$I-}\nprocedure Proc17_80A7;\ntype TRoot80A7 = string;\nvar\n  I: Integer;\n  J, K: ShortInt;\n  L: Integer;\n  F: Text;\n  Line: string;\n  Counts: TAnimationCountData17 absolute DataVal.Data3600;\n  ByteRows: PAnimationByteRows17 absolute MAP.Pad717E;\n  FileRoot: TRoot80A7 absolute MAP.G4DE2;\nbegin\n  Assign(F, FileRoot + 'animdat1.dat');\n  Reset(F);\n  for I := 0 to $2AA do\n  begin\n    if not Eof(F) then Readln(F, Line) else Halt(0);\n    for J := 0 to 10 do\n    begin\n      PAnimationSpriteWords17(G6FEA)^[I, J] := StrToInt(Copy(Line, 1, 5));\n      Delete(Line, 1, 5);\n    end;\n  end;\n  Close(F);\n  for I := 0 to 39 do\n    for L := 0 to 46 do\n      for K := 0 to 3 do\n        PByteFrameGrid17(Table)^[I, L, K] := 0;\n  Assign(F, FileRoot + 'animdat2.dat');\n  Reset(F);\n  for I := 0 to 39 do\n  begin\n    L := 0;\n    repeat\n      if not Eof(F) then Readln(F, Line) else Halt(0);\n      for K := 0 to 3 do\n      begin\n        PByteFrameGrid17(Table)^[I, L, K] := StrToInt(Copy(Line, 1, 5));\n        Delete(Line, 1, 5);\n      end;\n      Inc(L);\n    until PByteFrameGrid17(Table)^[I, L - 1, 3] = $FF;\n  end;\n  Close(F);\n  Assign(F, FileRoot + 'neintrag.dat');\n  Reset(F);\n  for I := 0 to 100 do\n  begin\n    if not Eof(F) then Readln(F, Line) else Halt(0);\n    for L := 0 to 3 do\n    begin\n      ByteRows^[I, L] := StrToInt(Copy(Line, 1, 3));\n      Delete(Line, 1, 3);\n    end;\n  end;\n  Close(F);\n  Assign(F, FileRoot + 'animdat3.dat');\n  Reset(F);\n  for I := 0 to 15 do\n    for L := 0 to Counts.Rows[I].LastFrame do\n    begin\n      if not Eof(F) then Readln(F, Line) else Halt(0);\n      PCoordinateFrameBanks17(G6FE2)^[I, L].X := StrToInt(Copy(Line, 1, 5));\n      Delete(Line, 1, 5);\n      PCoordinateFrameBanks17(G6FE2)^[I, L].Y := StrToInt(Copy(Line, 1, 5));\n      Delete(Line, 1, 5);\n      PCoordinateFrameBanks17(G6FE2)^[I, L].Direction := StrToInt(Copy(Line, 1, 5));\n      Delete(Line, 1, 5);\n    end;\n  Close(F);\n  Assign(F, FileRoot + 'animdat4.dat');\n  Reset(F);\n  for I := 0 to 7 do\n    for L := 0 to 15 do\n    begin\n      if not Eof(F) then Readln(F, Line) else Halt(0);\n      PAnimationFrames17(G6FC6)^[I, L].X := StrToInt(Copy(Line, 1, 5));\n      Delete(Line, 1, 5);\n      PAnimationFrames17(G6FC6)^[I, L].Y := StrToInt(Copy(Line, 1, 5));\n      Delete(Line, 1, 5);\n      PAnimationFrames17(G6FC6)^[I, L].Direction := StrToInt(Copy(Line, 1, 5));\n      Delete(Line, 1, 5);\n    end;\n  Close(F);\nend;\n{$I+}", 'near; hand-written: five native text-table passes with unchecked I/O, EOF Halt0, exact field widths, count-row bounds and existing heap owners'),
         (
             'procedure Proc17_868C;',
             """procedure Proc17_868C;
+type
+  PPointer868C = ^Pointer;
+  TSlot868C = packed record
+    W0, W1, W2, W3, W4, W5, W6, W7, W8, W9: Word;
+    B14, B15, B16, B17: Byte;
+    W18: Word;
+    L1A: LongInt;
+    Tail: array[0..9] of Byte;
+  end;
+  TSlots868C = array[0..0] of TSlot868C;
+  PSlots868C = ^TSlots868C;
+var I, J: Integer;
 begin
+  GetMem(SortSlots17, $258C);
+  GetMem(Slots, $FA28);
+  GetMem(G6FEA, $3AB2);
+  GetMem(Table, $1D60);
+  GetMem(MapTile1, $F619);
+  GetMem(MapTile2, $F619);
+  GetMem(PPointer868C(@Pad717E[0])^, $194);
+  GetMem(G6FE2, $BA0);
+  GetMem(G6FC6, $300);
+  for I := 0 to $FA do
+    for J := 0 to $FA do
+    begin
+      MapTile1^[I, J] := $FF;
+      MapTile2^[I, J] := $FF;
+    end;
+  for I := 1 to $640 do
+  begin
+    PSlots868C(Slots)^[I].W0 := 0;
+    PSlots868C(Slots)^[I].W1 := 0;
+    PSlots868C(Slots)^[I].W2 := 0;
+    PSlots868C(Slots)^[I].W3 := 0;
+    PSlots868C(Slots)^[I].W4 := 0;
+    PSlots868C(Slots)^[I].W5 := 0;
+    PSlots868C(Slots)^[I].W6 := 0;
+    PSlots868C(Slots)^[I].W7 := 0;
+    PSlots868C(Slots)^[I].W8 := 0;
+    PSlots868C(Slots)^[I].W9 := 0;
+    PSlots868C(Slots)^[I].B16 := 0;
+    PSlots868C(Slots)^[I].B17 := 0;
+    PSlots868C(Slots)^[I].W18 := 0;
+    PSlots868C(Slots)^[I].L1A := 100;
+  end;
+  for I := 1 to $23 do
+    PSlots868C(Slots)^[I].B17 := 6;
+  for I := 0 to $640 do
+  begin
+    PSlots868C(Slots)^[I].B14 := 1;
+    PSlots868C(Slots)^[I].B15 := 0;
+  end;
+  HighMark17 := $2F;
+  G6FF0 := 0;
+  G6FEE := 0;
+  Proc17_80A7;
 end;""",
             'shape only: 166 instructions, 10 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc17_88BB;',
             """procedure Proc17_88BB;
+type
+  PPointer88BB = ^Pointer;
 begin
+  FreeMem(Slots, $FA28);
+  FreeMem(G6FEA, $3AB2);
+  FreeMem(Table, $1D60);
+  FreeMem(MapTile1, $F619);
+  FreeMem(MapTile2, $F619);
+  FreeMem(PPointer88BB(@Pad717E[0])^, $194);
+  FreeMem(G6FE2, $BA0);
+  FreeMem(SortSlots17, $258C);
+  FreeMem(G6FC6, $300);
 end;""",
             'shape only: 40 instructions, 9 call(s), absolute address means it is not expressible',
         ),
-        (
-            'procedure Proc17_8950(A0, A1: Word);',
-            """procedure Proc17_8950;
-begin
-end;""",
-            'shape only: 92 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
-        (
-            'procedure Proc17_8A07(A0, A1: Word);',
-            """procedure Proc17_8A07;
-begin
-end;""",
-            'shape only: 92 instructions, 8 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
+        ('procedure Proc17_8950(var A0: file);', '{$I-}\nprocedure Proc17_8950(var A0: file);\ntype PPointerSerial17 = ^Pointer;\nvar ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  BlockWrite(A0, ControlData.Deltas, 20);\n  BlockWrite(A0, Slots^, $FA28);\n  BlockWrite(A0, Table^, $1D60);\n  BlockWrite(A0, PPointerSerial17(@Pad717E[0])^^, $194);\n  BlockWrite(A0, G6FE2^, $BA0);\n  BlockWrite(A0, HighMark17, 2);\n  BlockWrite(A0, G6FEE, 2);\n  BlockWrite(A0, G6FF0, 2);\nend;\n{$I+}', 'hand-written: eight native binary serialization blocks over logical3C2E directions and existing heap/counter owners; filevar4, optional result nil, retf4; operand measurement recorded separately'),
+        ('procedure Proc17_8A07(var A0: file);', '{$I-}\nprocedure Proc17_8A07(var A0: file);\ntype PPointerSerial17 = ^Pointer;\nvar ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  BlockRead(A0, ControlData.Deltas, 20);\n  BlockRead(A0, Slots^, $FA28);\n  BlockRead(A0, Table^, $1D60);\n  BlockRead(A0, PPointerSerial17(@Pad717E[0])^^, $194);\n  BlockRead(A0, G6FE2^, $BA0);\n  BlockRead(A0, HighMark17, 2);\n  BlockRead(A0, G6FEE, 2);\n  BlockRead(A0, G6FF0, 2);\nend;\n{$I+}', 'hand-written: eight native binary serialization blocks over logical3C2E directions and existing heap/counter owners; filevar4, optional result nil, retf4; operand measurement recorded separately'),
         (
             'procedure Proc17_571E(Idx: Word);',
             """procedure Proc17_571E(Idx: Word);
@@ -14301,32 +14528,7 @@ begin
 end;""",
             "hand-written: nine-direction neighbour eraser from the byte-exact probe build/probes/erase584.pas (round 718: case on the 188-byte table record's B3, four direction arms + else, each clearing both maps; far retf 2 with Idx at bp+6 - the probe header says NEAR but the image says far, round 630)",
         ),
-        (
-            'procedure Proc17_0025(Idx: Word; P26, P24, P22, P20, P1E, P1C: Word;\n  P1A, P18, P16, P14: Byte; P12: Word; L10: LongInt;\n  PC, PA, P8, P6, P4: Word);',
-            """procedure Proc17_0025(Idx: Word; P26, P24, P22, P20, P1E, P1C: Word;
-               P1A, P18, P16, P14: Byte; P12: Word; L10: LongInt;
-               PC, PA, P8, P6, P4: Word);
-begin
-  PSlotArrF17(Slots)^[Idx].W0 := P26;
-  PSlotArrF17(Slots)^[Idx].W1 := P24;
-  PSlotArrF17(Slots)^[Idx].W2 := P22;
-  PSlotArrF17(Slots)^[Idx].W3 := P20;
-  PSlotArrF17(Slots)^[Idx].W4 := P1E;
-  PSlotArrF17(Slots)^[Idx].W5 := P1C;
-  PSlotArrF17(Slots)^[Idx].B14 := P1A;
-  PSlotArrF17(Slots)^[Idx].B15 := P18;
-  PSlotArrF17(Slots)^[Idx].B16 := P16;
-  PSlotArrF17(Slots)^[Idx].B17 := P14;
-  PSlotArrF17(Slots)^[Idx].W18 := P12;
-  PSlotArrF17(Slots)^[Idx].L1A := L10;
-  PSlotArrF17(Slots)^[Idx].W1E := PC;
-  PSlotArrF17(Slots)^[Idx].W20 := PA;
-  PSlotArrF17(Slots)^[Idx].W22 := P8;
-  PSlotArrF17(Slots)^[Idx].W24 := P6;
-  PSlotArrF17(Slots)^[Idx].W26 := P4;
-end;""",
-            'hand-written: nineteen-parameter record fill from the byte-exact probe build/probes/fill17.pas (round 657: straight-line, no branches; the 40-byte record viewed through its field layout, cells = Slots at 0x6fd6; near ret 0x26, round 632, near',
-        ),
+        # Private initializer emitted before its first caller.
         (
             'function Proc17_4AE2(Col, Row, Kind, Unused: Word): Boolean;',
             """function Proc17_4AE2(Col, Row, Kind, Unused: Word): Boolean;
@@ -22100,6 +22302,15 @@ end;""",
 
 _RECOVERED_METHOD_PARAMS: dict[tuple[str, str], str] = {('TSabowin', 'ErneuerFenster'): 'I: ShortInt', ('TSabowin', 'Schreibaufunpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Schreibaufpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Malbuttonunpressed'): 'I: ShortInt', ('TSabowin', 'Malbuttonpressed'): 'I: ShortInt'}
 
+# Nested procedures retain the native compiler-supplied BP argument.
+_NESTED_FREE_DECLARATIONS: dict[tuple[str, str], tuple[str, ...]] = {
+    ("THauptschirm", "FormKeyDown"): (
+        'procedure Proc4_2D31(A0: Byte);',
+        'procedure Proc4_2D4C(A0, A1: Integer);',
+        'procedure Proc4_2DAA(A0: Byte);',
+    ),
+}
+
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
     ('TAuktionsform', 'knopfimageMouseDown'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\n',
     ('TAuktionsform', 'FormKeyDown'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\n',
@@ -22124,6 +22335,29 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
     ('TSabowin', 'FormHide'): 'var C5: TStateC5 absolute MAP.Pad65C0;\n',
     ("THintergrund", "Timer1Timer"): 'type\n PPointer2=^Pointer;PLong2=^LongInt;PString2=^string;\n TPath2=string[144];PPath2=^TPath2;\n TStartInit2=START.TRecP;PStartInit2=^TStartInit2;\n TOptionWords2=DataVal.TOptionWords;\n TStartOptions2=packed record\n  Pad:array[0..$3474]of Byte;Name:string[255];\n  Gap:array[0..$2D]of Byte;Options:TOptionWords2;\n end;\n PStartOptions2=^TStartOptions2;\n TPlayerFlags2=packed record Pad:array[0..$7E]of Byte;Disabled:array[0..8]of Byte;end;\n PPlayerFlags2=^TPlayerFlags2;\n TWords2=packed record Lo,Hi:Word;end;\n TRead2=procedure(S:string);\n TReadView2=packed record case Boolean of\n False:(Address:Pointer);True:(Invoke:TRead2);end;\n{ shortcut: retain the reviewed string ABI until HAUS.Proc9_2A19 is typed. }\nvar I:Integer;Reader:TReadView2;\n',
     ("TDummyForm", "FormKeyDown"): "type PPointer0 = ^Pointer;\n",
+    ("THauptschirm", "AnimationsTimerTimer"): "type\n  PTimerState = ^TState4;\n  PTimerPointer = ^Pointer;\n  TTimerCell = GFX.TCell6;\n  PTimerCell = ^TTimerCell;\n  TTimerHint = procedure(X, Y: Integer; Index: ShortInt; Receiver: Pointer);\n  TTimerHintRoot = packed record\n    Prefix: array[0..$FB] of Byte;\n    Window: TWinControl;\n    Tail: array[0..3] of Byte;\n  end;\n  TTimerRect = packed record Left, Top, Right, Bottom: Integer; end;\n  TTimerRects = array[0..255] of TTimerRect;\n  PTimerRects = ^TTimerRects;\n  TTimerMoney = packed record\n    Prefix: array[0..$183] of Byte;\n    Image: TImage;\n    Gap: array[0..$509] of Byte;\n    Rects: PTimerRects;\n    Busy: Byte;\n  end;\n  PTimerMoney = ^TTimerMoney;\n  TTimerOverview = packed record\n    Prefix: array[0..$187] of Byte;\n    Image: TImage;\n    Gap: array[0..$81] of Byte;\n    Rects: UEBERMAP.PGrid8;\n    Busy: Byte;\n    Mode: ShortInt;\n  end;\n  PTimerOverview = ^TTimerOverview;\n  TTimerMenuData = packed record\n    Prefix: array[0..$15] of Byte;\n    Bounds: array[0..22] of packed record Left, Right: Integer; end;\n  end;\n  TTimerHints = packed record\n    case Byte of\n      0: (Prefix26: array[0..$25] of Byte; Overview: array[0..255] of Byte);\n      1: (Prefix27: array[0..$26] of Byte; Money: array[0..255] of Byte);\n      2: (Prefix3C: array[0..$3B] of Byte; Main: array[0..255] of Byte);\n  end;\n  TTimerScratch = packed record\n    case Byte of\n      0: (DateText: string);\n      1: (Padding: array[0..251] of Byte; Hover: Pointer);\n  end;\nconst EmptyStatus: string[1] = '';\nvar\n  Reserved: Word;\n  I, K, J: ShortInt;\n  Cursor: TPoint;\n  Found: Boolean;\n  Scratch: TTimerScratch;\n  Hint: TTimerHint;\n  HintRoot: TTimerHintRoot absolute MAP.TileAnchorB;\n  MenuData: TTimerMenuData absolute DataVal.Pair12AA;\n  Hints: TTimerHints absolute DataVal.Data1600;\n  Period: LongInt absolute DataVal.Pair0096;\n  StatusTicks: Integer absolute DataVal.Pair009A;\n  FrameTick: Integer absolute DataVal.Pair009E;\n",
+    ("THauptschirm", "FormKeyDown"): 'type\n  TDirectionKeys2E09 = array[0..3] of Byte;\n  PDirectionKeys2E09 = ^TDirectionKeys2E09;\nvar Reserved: Word;\n',
+    ('THauptschirm', 'HauptbildMouseDown'): 'type\n  PState1984 = ^TState4;\n  PInteger1984 = ^Integer;\nvar Cursor: TPoint;\n',
+    ('THauptschirm', 'WOScrollBildMouseDown'): 'type\n  PState151A = ^TState4;\n  PInteger151A = ^Integer;\n  PLongInt151A = ^LongInt;\nvar Src, Dest: Word;\n',
+    ('THauptschirm', 'WOScrollbildMouseMove'): 'type\n  PState172A = ^TState4;\n  PInteger172A = ^Integer;\n  PLongInt172A = ^LongInt;\nvar T: Integer; Reserved: Word;\n',
+    ('THauptschirm', 'NSScrollbildMouseMove'): 'type\n  PState0FA2 = ^TState4;\n  PInteger0FA2 = ^Integer;\n  PLongInt0FA2 = ^LongInt;\nvar T: LongInt;\n',
+    ('THauptschirm', 'NSScrollBildMouseDown'): 'type\n  PState0D92 = ^TState4;\n  PInteger0D92 = ^Integer;\n  PLongInt0D92 = ^LongInt;\n  PPointer0D92 = ^Pointer;\nvar Src, Dest: Word;\n',
+    ('THauptschirm', 'WOScrollBildMouseUp'): 'type\n  PPointer181F = ^Pointer;\nvar Src, Dest: Word;\n',
+    ('THauptschirm', 'NSScrollBildMouseUp'): 'type\n  PPointer10B6 = ^Pointer;\nvar Src, Dest: Word;\n',
+    ("THauptschirm", "HauptbildMouseUp"): 'type\n  PState1B31 = ^TState4;\n',
+    ("TEndeform", "FormShow"): 'type\n  TBitmap3B5F = Graphics.TBitmap;\n  PBitmap3B5F = ^TBitmap3B5F;\n  TRoot3B5F = string;\n  PRoot3B5F = ^TRoot3B5F;\n  PSize3B5F = ^Integer;\n  PReceiver3B5F = ^Byte;\nvar Src, Dest: Word;\n',
+    ("TEndeform", "EndeImageMouseUp"): 'type\n  TFileAction395F = procedure(S: string);\n  PPointer395F = ^Pointer;\n  TRoot395F = string;\n  PRoot395F = ^TRoot395F;\n  PReceiver395F = ^Byte;\n  PHeight395F = ^Integer;\nvar FileAction: TFileAction395F;\n',
+    ("TEndeform", "FormKeyDown"): 'type\n  TFileAction3D30 = procedure(S: string);\n  PPointer3D30 = ^Pointer;\n  TRoot3D30 = string;\n  PRoot3D30 = ^TRoot3D30;\nvar FileAction: TFileAction3D30;\n',
+    ("TEndeform", "EndeImageMouseDown"): 'type\n  PPoint37DD = ^TPoint;\n  PReceiver37DD = ^Byte;\n',
+    ("TEndeform", "EndeImageMouseMove"): 'type\n  PPoint38D4 = ^TPoint;\n',
+    ("THauptschirm", "UeberschriftbildMouseMove"): 'type\n  PPoint1BD9 = ^TPoint;\n',
+    ("THauptschirm", "UeberschriftbildMouseDown"): 'type\n  PState1B8E = ^TState4;\n  PPoint1B8E = ^TPoint;\n',
+    ("THauptschirm", "FormShow"): 'type\n  TOuter2DAA = packed record\n    Pad0: array[0..$183] of Byte;\n    F184: Pointer;\n  end;\n  POuter2DAA = ^TOuter2DAA;\n  TInner2DAA = packed record\n    Pad0: array[0..$B] of Byte;\n    F0C: Pointer;\n  end;\n  PInner2DAA = ^TInner2DAA;\nvar Saved: Pointer;\n',
+    ("THauptschirm", "HauptbildMouseMove"): "type\n  PMain1AE6 = ^TState4;\n",
+    ("THauptschirm", "ButtonImageMouseMove"): "var Reserved: Word; { Preserve the native two-byte frame. }\n",
+    ("THauptschirm", "eckimageMouseDown"): "type\n  PEck3214 = ^TState4;\n",
+    ("THauptschirm", "UeberschriftbildMouseUp"): "type\n  PState1C58 = ^TState4;\n  PHeight1C58 = ^Integer;\n",
+    ("TEndeform", "FormHide"): "type\n  PObject3D05 = ^TObject;\n",
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
@@ -22152,12 +22386,38 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ('TAuktionsform', 'leisteMouseMove'): 'if (A.B6599 = 5) and (ssLeft in Shift) then begin\n GetCursorPos(CursorPoint);\n TAuktionsform(A.Form).Left := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FC) - TAuktionsform(A.Form).Width),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.X - DragOrigin.X))));\n TAuktionsform(A.Form).Top := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FE) - TAuktionsform(A.Form).Height),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.Y - DragOrigin.Y))));\nend;',
     ('TAuktionsform', 'Timer3Timer'): "  if A.Active then begin\n    Inc(A.Ticks);\n    if A.Phase <> $FF then\n      if A.Ticks > A.Limit + 10 then begin\n        if Random(20) = 1 then begin\n          Inc(A.Phase);\n          A.TickStamp := GetTickCount;\n          case A.Phase of\n            1: SOUND.Proc20_30B6($1A);\n            2: SOUND.Proc20_30B6($1B);\n            3: SOUND.Proc20_30B6($1C);\n          end;\n          A.B65B8 := True;\n          Proc5_05A3(A.Bidder);\n          A.Limit := 0;\n          A.Ticks := 0;\n          if A.Phase = 3 then begin\n            A.H658C := A.B657C.Canvas.Handle;\n            A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\n            BitBlt(A.H658A,\n              Tables.R1654[2].Left,\n              Tables.R1654[2].Top,\n              $154, $41, A.H658C, 0, 0, SRCCOPY);\n            GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,\n              Names[A.Bidder]\n              + ' ' + A.Texts^[9]);\n            TAuktionsform(A.Form).Timer1.Enabled := True;\n          end;\n        end;\n        if Random(15) = 1 then\n          if not A.B65B8 then A.B65B9 := True;\n      end;\n    if not TAuktionsform(A.Form).Timer1.Enabled then begin\n      N := Random(7) + 2;\n      if LongInt(A.Bidder) <> N then\n        if A.B6599 = 0 then\n          if Random(30) = 1 then\n            if A.Amounts[Integer(N)] > A.Amounts[0] then\n              Proc5_15EF(Integer(N));\n    end;\n    if TAuktionsform(A.Form).AuktionsImage.Visible = True then Proc5_0221;\n  end;",
     ('TSabowin', 'FormHide'): '  SOUND.Proc20_30B6($E);\n  C5.B65C4.Free;\n  C5.B65CC.Free;',
-    ("THintergrund", "Timer1Timer"): " Reader.Address:=@HAUS.Proc9_2A19;\n case Word(Timer1.Tag)of\n  100:begin\n   GFX.Proc6_38A3;\n   MAP.ShutdownObjects[0]:=TBitmap.Create;\n   MAP.ShutdownObjects[1]:=TBitmap.Create;\n   MAP.ShutdownObjects[2]:=TBitmap.Create;\n   MAP.ShutdownObjects[3]:=TBitmap.Create;\n   MAP.ShutdownObjects[4]:=TBitmap.Create;\n   MAP.ShutdownObjects[5]:=TBitmap.Create;\n   MAP.ShutdownObjects[6]:=TBitmap.Create;\n   MAP.ShutdownObjects[7]:=TBitmap.Create;\n   MAP.ShutdownObjects[8]:=TBitmap.Create;\n   TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(PPath2(@MAP.G4F98)^+'close.bmp');\n   TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(PPath2(@MAP.G4F98)^+'closepre.bmp');\n   TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1.bmp');\n   TBitmap(MAP.ShutdownObjects[3]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1pr.bmp');\n   TBitmap(MAP.ShutdownObjects[4]).LoadFromFile(PPath2(@MAP.G4F98)^+'datListe.bmp');\n   TBitmap(MAP.ShutdownObjects[5]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDow.bmp');\n   TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDowPr.bmp');\n   TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUp.bmp');\n   TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUpPr.bmp');\n   SOUND.Proc20_2518;\n   Timer1.Tag:=110;\n   Timer1.Interval:=1;\n  end;\n  110:begin\n   FilmPanel.Height:=320;\n   FilmPanel.Width:=432;\n   FilmPanel.Top:=(Height-FilmPanel.Height)div 2;\n   FilmPanel.Left:=(Width-FilmPanel.Width)div 2;\n   if(Height>=580)and(Width>=780)and(Height<=620)and(Width<=820)then\n   begin MAP.W54FC:=800;MAP.W54FE:=600;end\n   else if(Height>=460)and(Width>=620)and(Height<=500)and(Width<=660)then\n   begin MAP.W54FC:=640;MAP.W54FE:=480;end\n   else if(Width>=1004)and(Width<=1044)and(Height>=748)and(Height<=788)then\n   begin MAP.W54FC:=1024;MAP.W54FE:=768;end\n   else if(Width>=1132)and(Width<=1172)and(Height>=850)and(Height<=890)then\n   begin MAP.W54FC:=1152;MAP.W54FE:=870;end\n   else if(Width>=1260)and(Width<=1300)and(Height>=1004)and(Height<=1044)then\n   begin MAP.W54FC:=1280;MAP.W54FE:=1024;end\n   else begin MAP.W54FC:=Width;MAP.W54FE:=Height;end;\n   backgroundimage.Width:=MAP.W54FC;\n   backgroundimage.Height:=MAP.W54FE;\n   backgroundimage.Top:=0;\n   backgroundimage.Left:=0;\n   Timer1.Tag:=300;\n   Timer1.Interval:=1;\n  end;\n  300:begin\n   Timer1.Tag:=400;\n   Timer1.Interval:=1;\n  end;\n  400:begin\n   Timer1.Tag:=410;\n   Timer1.Interval:=200;\n   Enabled:=True;\n   backgroundimage.Enabled:=True;\n   FilmPanel.Enabled:=True;\n   FilmPanel.Show;\n   FilmPanel.BringToFront;\n   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'sunflow.avi';\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Open;\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play\n   else Timer1.Tag:=420;\n  end;\n  410:begin\n   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then\n   begin Timer1.Tag:=420;Timer1.Interval:=1;end;\n  end;\n  420:begin\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Rewind;\n   FilmMediaPlayer.Close;\n   FilmPanel.Hide;\n   Enabled:=False;\n   backgroundimage.Enabled:=False;\n   GFX.Proc6_2B7E;\n   GFX.Proc6_2B19;\n   Timer1.Interval:=10;\n   Timer1.Tag:=422;\n  end;\n  422:begin\n   MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';\n   MusikMediaPlayer.Open;\n   Timer1.Interval:=1;\n   Timer1.Tag:=424;\n  end;\n  424:begin\n   if MusikMediaPlayer.Error=0 then MusikMediaPlayer.Play;\n   Timer1.Interval:=1000;\n   Timer1.Tag:=430;\n  end;\n  430:begin\n   if (MAP.W54FC=800)and(MAP.W54FE=600)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit80x60.BMP')\n   else if (MAP.W54FC=640)and(MAP.W54FE=480)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit64x48.BMP')\n   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit10x76.BMP')\n   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit11x87.BMP')\n   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit12x10.BMP');\n   Timer1.Interval:=1;\n   Timer1.Tag:=440;\n  end;\n  440:begin\n   backgroundimage.Show;\n   Timer1.Interval:=3000;\n   Timer1.Tag:=450;\n  end;\n  450:begin\n   if (MAP.W54FC=800)and(MAP.W54FE=600)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')\n   else if (MAP.W54FC=640)and(MAP.W54FE=480)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')\n   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')\n   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')\n   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');\n   Timer1.Interval:=1;\n   Timer1.Tag:=500;\n  end;\n  500:begin\n   Timer1.Enabled:=False;\n   Enabled:=False;\n   PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));\n   START.Proc11_27E6(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);\n   SOUND.Proc20_254F;\n   START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));\n  end;\n  700:begin\n   Timer1.Enabled:=False;\n   Enabled:=False;\n   GFX.Proc6_390E;\n   HAUS.Proc9_2D72(Seg(MAP.TileAnchorA[$1E2]),Ofs(MAP.TileAnchorA[$1E2]));\n   START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));\n  end;\n  1000:begin\n   START.Proc11_3B61(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));\n   if UnrecoveredState[1]<>0 then\n   begin\n    PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Name;\n    Move(DataVal.D0074,MAP.Pad634E,8);\n    DataVal.D1330:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Options;\n   end;\n   TObject(PPointer2(@MAP.Pad66CA)^).Free;\n   Timer1.Tag:=1111;\n   Timer1.Interval:=1;\n  end;\n  1111:begin\n   Timer1.Tag:=1113;\n   Timer1.Interval:=200;\n   Enabled:=True;\n   SOUND.Proc20_2518;\n   backgroundimage.Enabled:=True;\n   FilmPanel.Enabled:=True;\n   TForm(MAP.G6624).SetFocus;\n   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'titel.avi';\n   FilmMediaPlayer.Open;\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play\n   else Timer1.Tag:=1120;\n   Application.ProcessMessages;\n   FilmPanel.Show;\n   FilmPanel.BringToFront;\n  end;\n  1113:begin\n   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then\n   begin Timer1.Tag:=1120;Timer1.Interval:=1;end;\n  end;\n  1120:begin\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Rewind;\n   FilmMediaPlayer.Close;\n   FilmPanel.Hide;\n   Enabled:=False;\n   backgroundimage.Enabled:=False;\n   SOUND.Proc20_254F;\n   GFX.Proc6_2B7E;\n   GFX.Proc6_2B19;\n   Timer1.Interval:=10;\n   Timer1.Tag:=1200;\n  end;\n  1130:begin\n   if (MAP.W54FC=800)and(MAP.W54FE=600)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')\n   else if (MAP.W54FC=640)and(MAP.W54FE=480)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')\n   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')\n   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')\n   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');\n   Timer1.Interval:=10;\n   Timer1.Tag:=1140;\n  end;\n  1140:begin\n   backgroundimage.Show;\n   Timer1.Interval:=10;\n   Timer1.Tag:=1200;\n  end;\n  1200:begin\n   MAP.G71F2[15]:=Pointer(HIGHSCOR.TWasNunForm.Create(Self));\n   HIGHSCOR.Proc8_38A1(Seg(MAP.G71F2[15]^),Ofs(MAP.G71F2[15]^));\n   Enabled:=False;\n   Timer1.Tag:=1210;\n   Timer1.Interval:=10;\n  end;\n  1210:begin\n   Timer1.Enabled:=False;\n   Timer1.Tag:=1220;\n   Timer1.Interval:=10;\n   GFX.Proc6_390E;\n   Timer1.Enabled:=True;\n  end;\n  1220:begin\n   Timer1.Enabled:=False;\n   Timer1.Tag:=1225;\n   Timer1.Interval:=200;\n   HIGHSCOR.Proc8_3748(2,HIGHSCOR.PRec8(MAP.G71F2[15]));\n   GFX.Proc6_3932;\n   Timer1.Tag:=1500;\n   Timer1.Interval:=2;\n   Timer1.Enabled:=True;\n  end;\n  1225:;\n  1500:begin\n   DATWIN.Proc4_2501(Seg(MAP.P6532^),Ofs(MAP.P6532^));\n   Timer1.Enabled:=False;\n   if UnrecoveredState[0]<>0 then\n   begin\n    HIGHSCOR.Proc8_3748(0,HIGHSCOR.PRec8(MAP.G71F2[15]));\n    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n    DATEN.Proc2_26EA;\n    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n    Reader.Invoke(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.D1322);\n    DATEN.Proc2_2820;\n   end;\n   if UnrecoveredState[1]<>0 then\n   begin\n    HIGHSCOR.Proc8_3748(0,HIGHSCOR.PRec8(MAP.G71F2[15]));\n    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n    DATEN.Proc2_26EA;\n    case DataVal.D0054[$1A]of\n     1:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');\n     2:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');\n     3:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');\n     4:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');\n     5:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');\n     6:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');\n    end;\n    DataVal.D0902[1]:=PString2(@MAP.Pad634E[8])^;\n    Move(MAP.Pad634E,DataVal.D0074,8);\n    DataVal.D008C:=DataVal.D1330.W0;\n    case DataVal.D008C of\n     0:begin\n      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;\n      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      DataVal.D0054[$11]:=0;\n      DataVal.D133C:=1;\n     end;\n     1:begin\n      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^;\n      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      DataVal.D0054[$11]:=1;\n      DataVal.D133C:=0;\n     end;\n     2:begin\n      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      DataVal.D0054[$11]:=1;\n      DataVal.D133C:=0;\n     end;\n    end;\n    PLong2(@MAP.Pad64C2[$10])^:=6;\n    PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;\n    SEG15.Proc15_0466(TWords2(PLong2(@MAP.Pad64C2[$14])^).Hi,\n     TWords2(PLong2(@MAP.Pad64C2[$14])^).Lo,1);\n    case DataVal.D0054[$1A]of\n     1:begin\n      DataVal.D1478[0]:=1;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign1.dat');\n      Proc0_21A0;\n     end;\n     2:begin\n      DataVal.D1478[0]:=3;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign2.dat');\n     end;\n     3:begin\n      DataVal.D1478[0]:=7;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign3.dat');\n     end;\n     4:begin\n      DataVal.D1478[0]:=2;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign4.dat');\n      Proc0_21A0;\n     end;\n     5:begin\n      DataVal.D1478[0]:=3;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign5.dat');\n     end;\n     6:begin\n      DataVal.D1478[0]:=0;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign6.dat');\n      Proc0_21A0;\n     end;\n    end;\n    DataVal.D1478[1]:=DataVal.D1478[0]+1;\n    for I:=1 to DataVal.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;\n    for I:=DataVal.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;\n    GELD.Proc14_2653(GELD.PFar14L(MAP.G6F04));\n    DataVal.D0054[$12]:=1;\n    DataVal.D0054[$7]:=1;\n    BAUEN.Proc21_0002;\n    DATEN.Proc2_2820;\n   end;\n   HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n   HIGHSCOR.Proc8_390F(HIGHSCOR.PRec8(MAP.G71F2[15]));\n   TObject(MAP.G71F2[15]).Free;\n   DATWIN.Proc4_283B(Seg(MAP.P6532^),Ofs(MAP.P6532^));\n  end;\n end;",
+    ("THintergrund", "Timer1Timer"): " Reader.Address:=@HAUS.Proc9_2A19;\n case Word(Timer1.Tag)of\n  100:begin\n   GFX.Proc6_38A3;\n   MAP.ShutdownObjects[0]:=TBitmap.Create;\n   MAP.ShutdownObjects[1]:=TBitmap.Create;\n   MAP.ShutdownObjects[2]:=TBitmap.Create;\n   MAP.ShutdownObjects[3]:=TBitmap.Create;\n   MAP.ShutdownObjects[4]:=TBitmap.Create;\n   MAP.ShutdownObjects[5]:=TBitmap.Create;\n   MAP.ShutdownObjects[6]:=TBitmap.Create;\n   MAP.ShutdownObjects[7]:=TBitmap.Create;\n   MAP.ShutdownObjects[8]:=TBitmap.Create;\n   TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(PPath2(@MAP.G4F98)^+'close.bmp');\n   TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(PPath2(@MAP.G4F98)^+'closepre.bmp');\n   TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1.bmp');\n   TBitmap(MAP.ShutdownObjects[3]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1pr.bmp');\n   TBitmap(MAP.ShutdownObjects[4]).LoadFromFile(PPath2(@MAP.G4F98)^+'datListe.bmp');\n   TBitmap(MAP.ShutdownObjects[5]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDow.bmp');\n   TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDowPr.bmp');\n   TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUp.bmp');\n   TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUpPr.bmp');\n   SOUND.Proc20_2518;\n   Timer1.Tag:=110;\n   Timer1.Interval:=1;\n  end;\n  110:begin\n   FilmPanel.Height:=320;\n   FilmPanel.Width:=432;\n   FilmPanel.Top:=(Height-FilmPanel.Height)div 2;\n   FilmPanel.Left:=(Width-FilmPanel.Width)div 2;\n   if(Height>=580)and(Width>=780)and(Height<=620)and(Width<=820)then\n   begin MAP.W54FC:=800;MAP.W54FE:=600;end\n   else if(Height>=460)and(Width>=620)and(Height<=500)and(Width<=660)then\n   begin MAP.W54FC:=640;MAP.W54FE:=480;end\n   else if(Width>=1004)and(Width<=1044)and(Height>=748)and(Height<=788)then\n   begin MAP.W54FC:=1024;MAP.W54FE:=768;end\n   else if(Width>=1132)and(Width<=1172)and(Height>=850)and(Height<=890)then\n   begin MAP.W54FC:=1152;MAP.W54FE:=870;end\n   else if(Width>=1260)and(Width<=1300)and(Height>=1004)and(Height<=1044)then\n   begin MAP.W54FC:=1280;MAP.W54FE:=1024;end\n   else begin MAP.W54FC:=Width;MAP.W54FE:=Height;end;\n   backgroundimage.Width:=MAP.W54FC;\n   backgroundimage.Height:=MAP.W54FE;\n   backgroundimage.Top:=0;\n   backgroundimage.Left:=0;\n   Timer1.Tag:=300;\n   Timer1.Interval:=1;\n  end;\n  300:begin\n   Timer1.Tag:=400;\n   Timer1.Interval:=1;\n  end;\n  400:begin\n   Timer1.Tag:=410;\n   Timer1.Interval:=200;\n   Enabled:=True;\n   backgroundimage.Enabled:=True;\n   FilmPanel.Enabled:=True;\n   FilmPanel.Show;\n   FilmPanel.BringToFront;\n   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'sunflow.avi';\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Open;\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play\n   else Timer1.Tag:=420;\n  end;\n  410:begin\n   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then\n   begin Timer1.Tag:=420;Timer1.Interval:=1;end;\n  end;\n  420:begin\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Rewind;\n   FilmMediaPlayer.Close;\n   FilmPanel.Hide;\n   Enabled:=False;\n   backgroundimage.Enabled:=False;\n   GFX.Proc6_2B7E;\n   GFX.Proc6_2B19;\n   Timer1.Interval:=10;\n   Timer1.Tag:=422;\n  end;\n  422:begin\n   MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';\n   MusikMediaPlayer.Open;\n   Timer1.Interval:=1;\n   Timer1.Tag:=424;\n  end;\n  424:begin\n   if MusikMediaPlayer.Error=0 then MusikMediaPlayer.Play;\n   Timer1.Interval:=1000;\n   Timer1.Tag:=430;\n  end;\n  430:begin\n   if (MAP.W54FC=800)and(MAP.W54FE=600)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit80x60.BMP')\n   else if (MAP.W54FC=640)and(MAP.W54FE=480)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit64x48.BMP')\n   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit10x76.BMP')\n   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit11x87.BMP')\n   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit12x10.BMP');\n   Timer1.Interval:=1;\n   Timer1.Tag:=440;\n  end;\n  440:begin\n   backgroundimage.Show;\n   Timer1.Interval:=3000;\n   Timer1.Tag:=450;\n  end;\n  450:begin\n   if (MAP.W54FC=800)and(MAP.W54FE=600)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')\n   else if (MAP.W54FC=640)and(MAP.W54FE=480)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')\n   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')\n   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')\n   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');\n   Timer1.Interval:=1;\n   Timer1.Tag:=500;\n  end;\n  500:begin\n   Timer1.Enabled:=False;\n   Enabled:=False;\n   PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));\n   START.Proc11_27E6(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);\n   SOUND.Proc20_254F;\n   START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));\n  end;\n  700:begin\n   Timer1.Enabled:=False;\n   Enabled:=False;\n   GFX.Proc6_390E;\n   HAUS.Proc9_2D72(Seg(MAP.TileAnchorA[$1E2]),Ofs(MAP.TileAnchorA[$1E2]));\n   START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));\n  end;\n  1000:begin\n   START.Proc11_3B61(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));\n   if UnrecoveredState[1]<>0 then\n   begin\n    PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Name;\n    Move(DataVal.D0074,MAP.Pad634E,8);\n    DataVal.D1330:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Options;\n   end;\n   TObject(PPointer2(@MAP.Pad66CA)^).Free;\n   Timer1.Tag:=1111;\n   Timer1.Interval:=1;\n  end;\n  1111:begin\n   Timer1.Tag:=1113;\n   Timer1.Interval:=200;\n   Enabled:=True;\n   SOUND.Proc20_2518;\n   backgroundimage.Enabled:=True;\n   FilmPanel.Enabled:=True;\n   TForm(MAP.G6624).SetFocus;\n   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'titel.avi';\n   FilmMediaPlayer.Open;\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play\n   else Timer1.Tag:=1120;\n   Application.ProcessMessages;\n   FilmPanel.Show;\n   FilmPanel.BringToFront;\n  end;\n  1113:begin\n   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then\n   begin Timer1.Tag:=1120;Timer1.Interval:=1;end;\n  end;\n  1120:begin\n   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Rewind;\n   FilmMediaPlayer.Close;\n   FilmPanel.Hide;\n   Enabled:=False;\n   backgroundimage.Enabled:=False;\n   SOUND.Proc20_254F;\n   GFX.Proc6_2B7E;\n   GFX.Proc6_2B19;\n   Timer1.Interval:=10;\n   Timer1.Tag:=1200;\n  end;\n  1130:begin\n   if (MAP.W54FC=800)and(MAP.W54FE=600)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')\n   else if (MAP.W54FC=640)and(MAP.W54FE=480)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')\n   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')\n   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')\n   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then\n    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');\n   Timer1.Interval:=10;\n   Timer1.Tag:=1140;\n  end;\n  1140:begin\n   backgroundimage.Show;\n   Timer1.Interval:=10;\n   Timer1.Tag:=1200;\n  end;\n  1200:begin\n   MAP.G71F2[15]:=Pointer(HIGHSCOR.TWasNunForm.Create(Self));\n   HIGHSCOR.Proc8_38A1(Seg(MAP.G71F2[15]^),Ofs(MAP.G71F2[15]^));\n   Enabled:=False;\n   Timer1.Tag:=1210;\n   Timer1.Interval:=10;\n  end;\n  1210:begin\n   Timer1.Enabled:=False;\n   Timer1.Tag:=1220;\n   Timer1.Interval:=10;\n   GFX.Proc6_390E;\n   Timer1.Enabled:=True;\n  end;\n  1220:begin\n   Timer1.Enabled:=False;\n   Timer1.Tag:=1225;\n   Timer1.Interval:=200;\n   HIGHSCOR.Proc8_3748(2,HIGHSCOR.PRec8(MAP.G71F2[15]));\n   GFX.Proc6_3932;\n   Timer1.Tag:=1500;\n   Timer1.Interval:=2;\n   Timer1.Enabled:=True;\n  end;\n  1225:;\n  1500:begin\n   DATWIN.Proc4_2501(DATWIN.TState4(MAP.P6532^));\n   Timer1.Enabled:=False;\n   if UnrecoveredState[0]<>0 then\n   begin\n    HIGHSCOR.Proc8_3748(0,HIGHSCOR.PRec8(MAP.G71F2[15]));\n    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n    DATEN.Proc2_26EA;\n    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n    Reader.Invoke(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.D1322);\n    DATEN.Proc2_2820;\n   end;\n   if UnrecoveredState[1]<>0 then\n   begin\n    HIGHSCOR.Proc8_3748(0,HIGHSCOR.PRec8(MAP.G71F2[15]));\n    HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n    DATEN.Proc2_26EA;\n    case DataVal.D0054[$1A]of\n     1:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');\n     2:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');\n     3:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');\n     4:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');\n     5:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');\n     6:Reader.Invoke(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');\n    end;\n    DataVal.D0902[1]:=PString2(@MAP.Pad634E[8])^;\n    Move(MAP.Pad634E,DataVal.D0074,8);\n    DataVal.D008C:=DataVal.D1330.W0;\n    case DataVal.D008C of\n     0:begin\n      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;\n      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      DataVal.D0054[$11]:=0;\n      DataVal.D133C:=1;\n     end;\n     1:begin\n      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^;\n      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      DataVal.D0054[$11]:=1;\n      DataVal.D133C:=0;\n     end;\n     2:begin\n      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;\n      DataVal.D0054[$11]:=1;\n      DataVal.D133C:=0;\n     end;\n    end;\n    PLong2(@MAP.Pad64C2[$10])^:=6;\n    PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;\n    SEG15.Proc15_0466(TWords2(PLong2(@MAP.Pad64C2[$14])^).Hi,\n     TWords2(PLong2(@MAP.Pad64C2[$14])^).Lo,1);\n    case DataVal.D0054[$1A]of\n     1:begin\n      DataVal.D1478[0]:=1;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign1.dat');\n      Proc0_21A0;\n     end;\n     2:begin\n      DataVal.D1478[0]:=3;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign2.dat');\n     end;\n     3:begin\n      DataVal.D1478[0]:=7;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign3.dat');\n     end;\n     4:begin\n      DataVal.D1478[0]:=2;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign4.dat');\n      Proc0_21A0;\n     end;\n     5:begin\n      DataVal.D1478[0]:=3;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign5.dat');\n     end;\n     6:begin\n      DataVal.D1478[0]:=0;\n      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign6.dat');\n      Proc0_21A0;\n     end;\n    end;\n    DataVal.D1478[1]:=DataVal.D1478[0]+1;\n    for I:=1 to DataVal.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;\n    for I:=DataVal.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;\n    GELD.Proc14_2653(GELD.PFar14L(MAP.G6F04));\n    DataVal.D0054[$12]:=1;\n    DataVal.D0054[$7]:=1;\n    BAUEN.Proc21_0002;\n    DATEN.Proc2_2820;\n   end;\n   HIGHSCOR.Proc8_376E(100,MAP.G71F2[15]);\n   HIGHSCOR.Proc8_390F(HIGHSCOR.PRec8(MAP.G71F2[15]));\n   TObject(MAP.G71F2[15]).Free;\n   DATWIN.Proc4_283B(@DATWIN.TState4(MAP.P6532^));\n  end;\n end;",
     ("THintergrund", "FormShow"): '  if DataVal.D1320 <> 0 then\n  begin\n    FilmPanel.Hide;\n    backgroundimage.Hide;\n    Timer1.Interval := 1;\n    Timer1.Tag := 100;\n    Timer1.Enabled := True;\n    DataVal.D1320 := 0;\n  end;',
     ("THintergrund", "AppOnActivate"): '  if DataVal.D00A0 <> 0 then\n    DATEN.Proc2_2A5A;',
     ("THintergrund", "FilmPanelClick"): '  if Timer1.Tag = $459 then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $460;\n  end;\n  if Timer1.Tag = $19A then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $1A4;\n  end;',
     ("THintergrund", "FormKeyDown"): '  Timer1.Interval := 1;\n  if Timer1.Tag = $459 then Timer1.Tag := $460;\n  if Timer1.Tag = $19A then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $1A4;\n  end;',
     ("TDummyForm", "FormKeyDown"): '  if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then\n    SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)\n  else\n    THINTERG.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);',
+    ("THauptschirm", "AnimationsTimerTimer"): '  @Hint := @HIGHSCOR.Proc8_3DC7;\n  DATEN.Proc2_2A0C;\n  if StatusTicks > 0 then\n  begin\n    Dec(StatusTicks);\n    if StatusTicks = 0 then GFX.Proc6_22DE(Seg(EmptyStatus), Ofs(EmptyStatus));\n  end;\n  if DataVal.Pair0060[0] <> 0 then\n  begin\n    Found := False;\n    Scratch.Hover := MAP.G6F04;\n    if (TWinControl(Scratch.Hover).Focused or HintRoot.Window.Focused)\n        and TControl(Scratch.Hover).Enabled and (PTimerMoney(MAP.G6F04)^.Busy = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      for I := 9 to 14 do\n        if GELD.Proc14_0294(Cursor.X - (PTimerMoney(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left),\n            Cursor.Y - (TControl(Scratch.Hover).Top + PTimerMoney(Scratch.Hover)^.Image.Top),\n            I, GELD.PRec0DEA(Scratch.Hover)^) <> 0 then\n        begin\n          Hint(PTimerMoney(Scratch.Hover)^.Rects^[I].Left + PTimerMoney(Scratch.Hover)^.Image.Left\n              + TControl(Scratch.Hover).Left,\n            PTimerMoney(Scratch.Hover)^.Rects^[I].Bottom + TControl(Scratch.Hover).Top\n              + PTimerMoney(Scratch.Hover)^.Image.Top,\n            Hints.Money[I], @PTimerMoney(HintRoot.Window)^);\n          TWinControl(Scratch.Hover).SetFocus;\n          Found := True;\n          Break;\n        end;\n    end;\n    Scratch.Hover := MAP.G723A;\n    if (TWinControl(Scratch.Hover).Focused or HintRoot.Window.Focused)\n        and TControl(Scratch.Hover).Enabled and (PTimerOverview(MAP.G723A)^.Busy = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      for K := 16 to 20 do\n        if UEBERMAP.Proc23_02E9(Cursor.X - (PTimerOverview(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left),\n            Cursor.Y - (TControl(Scratch.Hover).Top + PTimerOverview(Scratch.Hover)^.Image.Top),\n            K, @PTimerOverview(Scratch.Hover)^) <> 0 then\n        begin\n          Hint(Integer(PTimerOverview(Scratch.Hover)^.Rects^[PTimerOverview(Scratch.Hover)^.Mode, K].W0)\n              + PTimerOverview(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left,\n            Integer(PTimerOverview(Scratch.Hover)^.Rects^[PTimerOverview(Scratch.Hover)^.Mode, K].W3)\n              + TControl(Scratch.Hover).Top + PTimerOverview(Scratch.Hover)^.Image.Top,\n            Hints.Overview[K], @PTimerOverview(HintRoot.Window)^);\n          TWinControl(Scratch.Hover).SetFocus;\n          Found := True;\n          Break;\n        end;\n    end;\n    if (Focused or HintRoot.Window.Focused) and Enabled and (UnrecoveredState[$22] = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)\n          and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then\n      begin\n        BAUFEN.Proc3_394E;\n        asm mov J, al end;\n        if J <> 23 then\n        begin\n          Hint(MenuData.Bounds[J].Left + Left, Top + 59,\n            Hints.Main[J], @PTimerState(HintRoot.Window)^);\n          SetFocus;\n          Found := True;\n        end;\n      end;\n    end;\n    { shortcut: inline the proven25B hide helper until its external provider has the correct Self ABI. }\n    if not Found then\n      if HintRoot.Window.Height <> 0 then HintRoot.Window.Height := 0;\n  end;\n  if DataVal.Pair0066[1] = 0 then\n  begin\n    Inc(PTimerState(Self)^.W1D6);\n    Inc(PTimerState(Self)^.W1D8);\n    case PTimerState(Self)^.W1D8 of\n      1: DATEN.Proc2_3084;\n      2: SOUND.Proc20_117E;\n      3: DATEN.Proc2_129E;\n      4: ;\n      5: ABRECHNE.Proc1_1B4B;\n    end;\n    if LongInt(PTimerState(Self)^.W1D8) >= Period * 6 then\n    begin\n      PTimerState(Self)^.W1D8 := 0;\n      GFX.Proc6_00EB(GFX.PCur6(MAP.G65D6)^);\n      { shortcut: explicit result buffer until the external date formatter exposes its native string ABI. }\n      GFX.Proc6_0148(PTimerPointer(@Scratch.DateText)^, PTimerCell(MAP.G65D6)^);\n      GFX.Proc6_228D(Seg(Scratch.DateText), Ofs(Scratch.DateText));\n      BAUFEN.Proc3_367E;\n    end;\n    if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then\n    begin\n      PTimerState(Self)^.W1D6 := 0;\n      ABRECHNE.Proc1_5307;\n    end;\n  end;\n  Inc(FrameTick);\n  FrameTick := FrameTick mod 30;\n  SEG15.Proc15_0002(FrameTick);\n  case Word(THauptschirm(MAP.P6532).AnimationsTimer.Tag) of\n    0: ;\n    1: Proc4_0CF7(-1, PTimerState(Self)^);\n    2: Proc4_0CF7(-16, PTimerState(Self)^);\n    3: Proc4_0CF7(16, PTimerState(Self)^);\n    4: Proc4_0CF7(1, PTimerState(Self)^);\n    5: Proc4_147F(-1, PTimerState(Self)^);\n    6: Proc4_147F(-18, PTimerState(Self)^);\n    7: Proc4_147F(18, PTimerState(Self)^);\n    8: Proc4_147F(1, PTimerState(Self)^);\n  end;\n  if DataVal.Pair0086[1] = 1 then\n  begin\n    TControl(MAP.P6532).Left := LongInt(TControl(MAP.P6532).Left) + LongInt(Word(Random(7))) - 3;\n    TControl(MAP.P6532).Top := LongInt(TControl(MAP.P6532).Top) + LongInt(Word(Random(7))) - 3;\n    if PTimerState(Self)^.W1D6 = 1 then SOUND.Proc20_0D1C;\n  end;\n  if Byte(TControl(MAP.G6628).Visible) = 1 then HAUS.Proc9_1B3E;\n  if DataVal.Data0000_004E[6] <> 0 then\n  begin\n    EREIGN.Proc18_5293;\n    if DataVal.G0056 = 1 then\n    begin\n      EREIGN.Proc18_2373;\n      ANIM.Proc17_385D;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_124F;\n      ANIM.Proc17_38C4;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_155B;\n      THauptschirm(MAP.P6532).Hauptbild.Repaint;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_1836;\n      EREIGN.Proc18_1919;\n    end;\n  end\n  else THauptschirm(MAP.P6532).Hauptbild.Repaint;',
+    ("THauptschirm", "FormKeyDown"): '  if (Shift = []) or (Shift = [ssShift]) then\n    case Key of\n      $1B, $51: if PRec6612(MAP.P6612)^.B180 = 0 then\n        TForm(MAP.P6612).Show;\n      $31, $44: Proc4_2DAA(0);\n      $32, $13, $50: Proc4_2DAA(1);\n      $33, $4F: Proc4_2DAA(2);\n      $34, $4E: Proc4_2DAA(3);\n      $35, $47: Proc4_2DAA(4);\n      $36, $55, $BA: Proc4_2DAA(5);\n      $37, $48: Proc4_2DAA(6);\n      $38, $53: Proc4_2DAA(7);\n      $39, $41: Proc4_2DAA(8);\n      $30, $59: Proc4_2DAA(21);\n      $DB, $49: Proc4_2DAA(22);\n      $70: Proc4_2DAA(9);\n      $71: Proc4_2DAA(10);\n      $72: Proc4_2DAA(11);\n      $73: Proc4_2DAA(12);\n      $74: Proc4_2DAA(13);\n      $75: Proc4_2DAA(14);\n      $76: Proc4_2DAA(15);\n      $77: Proc4_2DAA(16);\n      $78: Proc4_2DAA(17);\n      $79: Proc4_2DAA(18);\n      $7A: Proc4_2DAA(19);\n      $7B: Proc4_2DAA(20);\n      $23, $61: Proc4_2D4C(-2, 2);\n      $28, $62: Proc4_2D4C(0, 2);\n      $22, $63: Proc4_2D4C(2, 2);\n      $25, $64: Proc4_2D4C(-2, 0);\n      $27, $66: Proc4_2D4C(2, 0);\n      $24, $67: Proc4_2D4C(-2, -2);\n      $26, $68: Proc4_2D4C(0, -2);\n      $21, $69: Proc4_2D4C(2, -2);\n      $2D, $60: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[0])^[DataVal.Pred7c]);\n      $2E, $6E: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[4])^[DataVal.Pred7c]);\n    end\n  else if Shift = [ssCtrl] then\n    case Key of\n      $23, $61: Proc4_2D4C(-6, 6);\n      $28, $62: Proc4_2D4C(0, 6);\n      $22, $63: Proc4_2D4C(6, 6);\n      $25, $64: Proc4_2D4C(-6, 0);\n      $27, $66: Proc4_2D4C(6, 0);\n      $24, $67: Proc4_2D4C(-6, -6);\n      $26, $68: Proc4_2D4C(0, -6);\n      $21, $69: Proc4_2D4C(6, -6);\n    end\n  else if Shift = [ssAlt] then\n  begin\n    if Key = $73 then\n    begin\n      Key := $FF;\n      if PRec6612(MAP.P6612)^.B180 = 0 then\n        TForm(MAP.P6612).Show;\n    end;\n  end\n  else if Shift = [ssShift, ssAlt, ssCtrl] then\n    case Key of\n      $47: begin\n        SEG15.Proc15_01E7($3B9A, $CA00, 1);\n        DataVal.Pair006E[1] := 1;\n      end;\n      $4E: AnimationsTimer.Interval := Word(GFX.Proc6_0F19(10, LongInt(Word(AnimationsTimer.Interval - 10))));\n      $4D: AnimationsTimer.Interval := Word(GFX.Proc6_0F53(200, LongInt(Word(AnimationsTimer.Interval + 10))));\n    end;',
+    ('THauptschirm', 'HauptbildMouseDown'): '  if Shift = [] then UnrecoveredState[$24F] := 0\n  else UnrecoveredState[$24F] := 1;\n  PMouseHistory4(@MAP.Pad7044[0])^.X := X;\n  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;\n  if Shift = [ssLeft] then\n  begin\n    AUKTION.Proc5_3DD0;\n    case MAP.W6056 of\n      $10: Proc16_3195;\n      $16: begin\n        MAP.Pad645A[$5E] := 0;\n        Proc4_04BC(@PState1984(Self)^);\n      end;\n    end;\n  end\n  else if Shift = [ssLeft, ssDouble] then\n  begin\n    case MAP.W6056 of\n      $16: begin\n        MAP.Pad645A[$5E] := 1;\n        Proc4_04BC(@PState1984(Self)^);\n      end;\n    end;\n  end\n  else if Shift = [ssRight] then\n  begin\n    PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.P6532).Left + Hauptbild.Left + Hauptbild.Width div 2;\n    PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.P6532).Top + Hauptbild.Top + Hauptbild.Height div 2;\n    WinProcs.GetCursorPos(Cursor);\n    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n    Proc4_07DC((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,\n      (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);\n    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n    Proc4_05A7(@PState1984(Self)^);\n  end\n  else Hauptbild.Cursor := 0;',
+    ('THauptschirm', 'WOScrollBildMouseDown'): '  if Shift = [ssLeft] then\n  begin\n    if X <= 16 then\n    begin\n      Src := Graphics.TBitmap(MAP.G602A).Canvas.Handle;\n      Dest := WOScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$16] := 1;\n      WOScrollbild.Refresh;\n      Proc4_147F(-1, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 5;\n    end\n    else if WOScrollbild.Width - 16 <= X then\n    begin\n      Src := Graphics.TBitmap(MAP.G602E).Canvas.Handle;\n      Dest := WOScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$17] := 1;\n      WOScrollbild.Refresh;\n      Proc4_147F(1, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 8;\n    end\n    else if LongInt(X) < Proc4_12C0(PState151A(Self)^) then\n    begin\n      Proc4_147F(-18, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 6;\n    end\n    else if LongInt(X) > Proc4_12C0(PState151A(Self)^) + 15 then\n    begin\n      Proc4_147F(18, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 7;\n    end\n    else\n    begin\n      PInteger151A(@UnrecoveredState[0])^ := LongInt(X) - Proc4_12C0(PState151A(Self)^);\n      UnrecoveredState[$14] := 1;\n      PLongInt151A(@UnrecoveredState[$10])^ := X - PInteger151A(@UnrecoveredState[0])^;\n    end;\n  end;',
+    ('THauptschirm', 'WOScrollbildMouseMove'): '  if (ssLeft in Shift) and (UnrecoveredState[$14] <> 0) and\n     (X > 16) and (WOScrollbild.Width - 16 > X) then\n  begin\n    T := X - PInteger172A(@UnrecoveredState[0])^;\n    if T < 0 then\n      T := 0\n    else if T > WOScrollbild.Width - 14 then\n      T := WOScrollbild.Width - 14;\n    Proc4_147F(Integer(((LongInt(T) - PLongInt172A(@UnrecoveredState[$10])^) *\n      LongInt(PInteger172A(@UnrecoveredState[$A])^ - PInteger172A(@UnrecoveredState[$C])^) +\n      LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PState172A(Self)^);\n    PLongInt172A(@UnrecoveredState[$10])^ := T;\n  end;',
+    ('THauptschirm', 'NSScrollbildMouseMove'): '  if (ssLeft in Shift) and (UnrecoveredState[$15] <> 0) and\n     (Y > 16) and (NSScrollbild.Height - 16 > Y) then\n  begin\n    T := Y - PInteger0FA2(@UnrecoveredState[2])^;\n    if T < 0 then\n      T := 0\n    else if T > NSScrollbild.Height - 14 then\n      T := NSScrollbild.Height - 14;\n    Proc4_0CF7(Integer(((T - PLongInt0FA2(@UnrecoveredState[$10])^) *\n      LongInt(PInteger0FA2(@UnrecoveredState[4])^ - PInteger0FA2(@UnrecoveredState[6])^) +\n      LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PState0FA2(Self)^);\n    PLongInt0FA2(@UnrecoveredState[$10])^ := T;\n  end;',
+    ('THauptschirm', 'NSScrollBildMouseDown'): '  if Shift = [ssLeft] then\n  begin\n    if Y <= 16 then\n    begin\n      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$3E])^).Canvas.Handle;\n      Dest := NSScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$18] := 1;\n      NSScrollbild.Refresh;\n      Proc4_0CF7(-1, PState0D92(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 1;\n    end\n    else if NSScrollbild.Height - 16 <= Y then\n    begin\n      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$42])^).Canvas.Handle;\n      Dest := NSScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$19] := 1;\n      NSScrollbild.Refresh;\n      Proc4_0CF7(1, PState0D92(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 4;\n    end\n    else if LongInt(Y) < Proc4_0B38(PState0D92(Self)^) then\n    begin\n      Proc4_0CF7(-16, PState0D92(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 2;\n    end\n    else if LongInt(Y) > Proc4_0B38(PState0D92(Self)^) + 15 then\n    begin\n      Proc4_0CF7(16, PState0D92(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 3;\n    end\n    else\n    begin\n      PInteger0D92(@UnrecoveredState[2])^ := LongInt(Y) - Proc4_0B38(PState0D92(Self)^);\n      UnrecoveredState[$15] := 1;\n      PLongInt0D92(@UnrecoveredState[$10])^ := Y - PInteger0D92(@UnrecoveredState[2])^;\n    end;\n  end;',
+    ('THauptschirm', 'WOScrollBildMouseUp'): '  if UnrecoveredState[$17] <> 0 then\n  begin\n    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;\n    Dest := WOScrollbild.Canvas.Handle;\n    WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,\n      Src, WOScrollbild.Width - 16, 0, $00CC0020);\n    UnrecoveredState[$17] := 0;\n    WOScrollbild.Refresh;\n  end;\n  if UnrecoveredState[$16] <> 0 then\n  begin\n    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;\n    Dest := WOScrollbild.Canvas.Handle;\n    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);\n    UnrecoveredState[$16] := 0;\n    WOScrollbild.Refresh;\n  end;\n  UnrecoveredState[$14] := 0;\n  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;',
+    ('THauptschirm', 'NSScrollBildMouseUp'): '  if UnrecoveredState[$19] <> 0 then\n  begin\n    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n    Dest := NSScrollbild.Canvas.Handle;\n    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,\n      Src, 0, NSScrollbild.Height - 16, $00CC0020);\n    UnrecoveredState[$19] := 0;\n    NSScrollbild.Refresh;\n  end;\n  if UnrecoveredState[$18] <> 0 then\n  begin\n    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n    Dest := NSScrollbild.Canvas.Handle;\n    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);\n    UnrecoveredState[$18] := 0;\n    NSScrollbild.Refresh;\n  end;\n  UnrecoveredState[$15] := 0;\n  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;',
+    ("THauptschirm", "HauptbildMouseUp"): '  if Shift = [] then\n    PState1B31(Self)^.B407 := 0\n  else\n    PState1B31(Self)^.B407 := 1;\n  Hauptbild.Cursor := 0;\n  case MAP.W6056 of\n    $10: if Button = mbLeft then Proc16_31ED;\n    $16: if MAP.Pad645A[$5E] = 0 then Proc4_050B(@PState1B31(Self)^);\n  end;',
+    ("TEndeform", "FormShow"): "  Proc4_24A0;\n  DATEN.Proc2_2970(3);\n  Enabled := True;\n  Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1800_0000[$C0])^) div 2;\n  Left := (Integer(MAP.W54FC) - PSize3B5F(@Data1800_0000[$BE])^) div 2;\n  Width := PSize3B5F(@Data1800_0000[$BE])^ + 1;\n  Height := PSize3B5F(@Data1800_0000[$C0])^ + 1;\n  EndeImage.Top := 0;\n  EndeImage.Left := 0;\n  EndeImage.Width := PSize3B5F(@Data1800_0000[$BE])^ + 1;\n  EndeImage.Height := PSize3B5F(@Data1800_0000[$C0])^ + 1;\n  PBitmap3B5F(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;\n  PBitmap3B5F(@MAP.Pad6616[0])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'Exitform.BMP');\n  PBitmap3B5F(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;\n  PBitmap3B5F(@MAP.Pad6616[4])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'BilButPr.BMP');\n  Src := PBitmap3B5F(@MAP.Pad6616[0])^.Canvas.Handle;\n  Dest := EndeImage.Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);\n  Proc4_3AAD(@PReceiver3B5F(Self)^);\n  EndeImage.Refresh;",
+    ("TEndeform", "EndeImageMouseUp"): "  if Button = mbLeft then\n  begin\n    if MAP.Pad6616[8] = 1 then\n    begin\n      Proc4_367C(1, @PReceiver395F(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(10);\n      if Proc4_347D(X, Y, 1) then\n      begin\n        Hide;\n        Proc4_24B7;\n      end;\n    end\n    else if MAP.Pad6616[8] = 5 then\n    begin\n      Proc4_367C(4, @PReceiver395F(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(10);\n      if Proc4_347D(X, Y, 5) then\n      begin\n        Hide;\n        Proc4_24B7;\n      end;\n    end\n    else if MAP.Pad6616[8] = 7 then\n    begin\n      Proc4_367C(6, @PReceiver395F(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(10);\n      if Proc4_347D(X, Y, 7) then\n      begin\n        Hide;\n        PRec6612(Self)^.B180 := 1;\n        Application.ProcessMessages;\n        { shortcut: typed call view until the owning file declaration exposes its proven string argument. }\n        @FileAction := @HAUS.Proc9_2BAE;\n        FileAction(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');\n        SCHLUSS.Proc13_0F52(Seg(PPointer395F(@MAP.Pad1751[4])^^), Ofs(PPointer395F(@MAP.Pad1751[4])^^));\n        PRec6612(Self)^.B180 := 0;\n      end;\n    end\n    else if MAP.Pad6616[8] = 2 then\n      Height := PHeight395F(@Data1800_0000[$C0])^ + 1;\n    MAP.Pad6616[8] := 0;\n  end;",
+    ("TEndeform", "FormKeyDown"): "  case Key of\n  $20, $1B:\n    if PRec6612(Self)^.B180 = 0 then\n    begin\n      Hide;\n      Proc4_24B7;\n    end;\n  $0D:\n    begin\n      Hide;\n      PRec6612(Self)^.B180 := 1;\n      Application.ProcessMessages;\n      { shortcut: typed call view until the owning file declaration exposes its proven string argument. }\n      @FileAction := @HAUS.Proc9_2BAE;\n      FileAction(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');\n      SCHLUSS.Proc13_0F52(Seg(PPointer3D30(@MAP.Pad1751[4])^^), Ofs(PPointer3D30(@MAP.Pad1751[4])^^));\n      PRec6612(Self)^.B180 := 0;\n    end;\n  end;",
+    ("TEndeform", "EndeImageMouseDown"): '  if Button = mbLeft then\n  begin\n    if Proc4_347D(X, Y, 1) then\n    begin\n      MAP.Pad6616[8] := 1;\n      Proc4_36CE(1, @PReceiver37DD(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc4_347D(X, Y, 5) then\n    begin\n      MAP.Pad6616[8] := 5;\n      Proc4_36CE(4, @PReceiver37DD(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc4_347D(X, Y, 7) then\n    begin\n      MAP.Pad6616[8] := 7;\n      Proc4_36CE(6, @PReceiver37DD(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc4_347D(X, Y, 2) then\n    begin\n      MAP.Pad6616[8] := 2;\n      WinProcs.GetCursorPos(PPoint37DD(@MAP.P6046)^);\n      PPoint37DD(@MAP.P6046)^.X := PPoint37DD(@MAP.P6046)^.X - Left;\n      PPoint37DD(@MAP.P6046)^.Y := PPoint37DD(@MAP.P6046)^.Y - Top;\n      Height := $10;\n    end;\n  end;',
+    ("TEndeform", "EndeImageMouseMove"): '  if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then\n  begin\n    WinProcs.GetCursorPos(PPoint38D4(@MAP.P6042)^);\n    TControl(Self).Left := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FC) - TControl(Self).Width),\n      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.X - PPoint38D4(@MAP.P6046)^.X))));\n    TControl(Self).Top := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FE) - TControl(Self).Height),\n      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.Y - PPoint38D4(@MAP.P6046)^.Y))));\n  end;',
+    ("THauptschirm", "UeberschriftbildMouseMove"): '  if ssLeft in Shift then\n  begin\n    WinProcs.GetCursorPos(PPoint1BD9(@MAP.P6042)^);\n    TControl(MAP.P6532).Left := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width),\n      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.X - PPoint1BD9(@MAP.P6046)^.X))));\n    TControl(MAP.P6532).Top := Integer(GFX.Proc6_0F53(\n      LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height),\n      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));\n  end;',
+    ("THauptschirm", "UeberschriftbildMouseDown"): '  PState1B8E(Self)^.B1DA := Byte(ssDouble in Shift);\n  WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);\n  PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.P6532).Left;\n  PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.P6532).Top;\n  TForm(MAP.P6532).ClientHeight := $10;',
+    ("THauptschirm", "FormShow"): '  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;\n  Application.ProcessMessages;\n  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;\n  DARSTELL.Proc10_2700;',
+    ("THauptschirm", "HauptbildMouseMove"): "  if Byte(Shift) = 0 then\n    PMain1AE6(Self)^.B407 := 0\n  else\n    PMain1AE6(Self)^.B407 := 1;\n  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);\n  if MAP.B6054 = 0 then\n  begin\n    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;\n    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;\n  end;\n  PMouseHistory4(@MAP.Pad7044[0])^.X := X;\n  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;\n  BAUFEN.Proc3_399A;",
+    ("THauptschirm", "ButtonImageMouseMove"): "  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);\n  if MAP.B6054 = 0 then\n  begin\n    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;\n    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;\n  end;\n  PMouseHistory4(@MAP.Pad7044[0])^.X := X;\n  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;\n  BAUFEN.Proc3_399A;",
+    ("THauptschirm", "eckimageMouseDown"): "  if Proc24_0797(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0 then\n    TControl(PEck3214(Self)^.Ptr19C).Refresh;",
+    ("THauptschirm", "CloseBildMouseUp"): "  if PCloseView324C(Self)^.Disp324C.Release32C0(X, Y, PCloseView324C(Self)^.Stored324C) then\n    TControl(PCloseView324C(Self)^.Stored324C).Refresh;",
+    ("THauptschirm", "CloseBildMouseDown"): "  if PCloseView324C(Self)^.Disp324C.Hit32C0(X, Y, PCloseView324C(Self)^.Stored324C) then\n    TControl(PCloseView324C(Self)^.Stored324C).Refresh;",
+    ("THauptschirm", "KleinbildMouseUp"): "  if PView32C0(Self)^.Disp32C0.Release32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then\n    TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;",
+    ("THauptschirm", "UeberschriftbildMouseUp"): "  if PState1C58(Self)^.B1DA = 0 then\n    TForm(MAP.P6532).ClientHeight := PHeight1C58(@Data1400[$17A])^;",
+    ("TEndeform", "FormHide"): "  PObject3D05(@MAP.Pad6616[0])^.Free;\n  PObject3D05(@MAP.Pad6616[4])^.Free;\n  DATEN.Proc2_29CC;",
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
         "    1: Proc23_2869(-5, POver23(Self)^);\n"
@@ -22205,6 +22465,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TPauseform", "FormClose"): "  Action := caFree;",
     ("TOptionenform", "FormClose"): "  Action := caFree;",
     ("TGeldmenuform", "MenuImageMouseMove"): "",
+    ("THauptschirm", "ButtonImageClick"): "  Proc2_2C20;",
     ("THauptschirm", "InselboxOkbuttonClick"): "",
     ("THauptschirm", "GlobalboxOkbuttonClick"): "",
     ("TFernseher", "FormHide"): "  if MAP.B662C <> 0 then Proc9_034F;\n  Proc20_254F;\n  Proc20_2453(MAP.P6334);",
@@ -22761,6 +23022,14 @@ def class_block(
                                          for line in statements.splitlines())
             statements = f"{statements}\n" if statements else ""
             locals_decl = _RECOVERED_METHOD_LOCALS.get((cls, method), "")
+            nested = _NESTED_FREE_DECLARATIONS.get((cls, method), ())
+            if nested:
+                nested_rows = [row for row in _RECOVERED_FREE_BODIES.get(segment_of_class(cls), [])
+                               if row[0] in nested]
+                if len(nested_rows) != len(nested):
+                    raise ValueError(f"Missing nested definition for {cls}.{method}")
+                locals_decl += "".join("\n{$F-}\n" + body + "\n{$F+}\n"
+                                       for _decl, body, _note in nested_rows)
             stubs += f"\n{decl}\n{locals_decl}begin\n{statements}end;\n"
         if cls == "TOptionenform":
             stubs += "\nprocedure TOptionenform.M17E1(A0: Word);\nbegin\nend;\n"
@@ -22827,7 +23096,9 @@ def unit_source(
             "{ ShutdownObjects (nine shutdown references) now lives in MAP's DGROUP row so it\n"
             "  lands at its original 0x54B8; reconstruction choice per close-handler-codegen.md. }\n"
         )
-    free = _RECOVERED_FREE_BODIES.get(index, [])
+    nested_decls = {decl for (owner, _method), declarations in _NESTED_FREE_DECLARATIONS.items()
+                    if owner in classes for decl in declarations}
+    free = [row for row in _RECOVERED_FREE_BODIES.get(index, []) if row[0] not in nested_decls]
     callers = wrap_callers(index, _MEASURED_CALLERS.get(index, ""))
     measured = _MEASURED_TYPES.get(index, "")
     # an object method (`TDispatch.Call`) belongs to its type block: naming it in the
@@ -23168,6 +23439,10 @@ def main() -> int:
         if index == 5 and "DATAVAL" not in sibling:
             sibling.append("DATAVAL")
         if index == 24 and "WinProcs" not in sibling:
+            sibling.append("WinProcs")
+        if index == 4:
+            sibling.extend(name for name in ("WinProcs", "WinTypes") if name not in sibling)
+        if index == 17 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")

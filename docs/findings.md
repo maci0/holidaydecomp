@@ -138,6 +138,7 @@ The nine existing no-ops are `5:0x3e3a`, `5:0x3e41`, `24:0x00b3`, `24:0x0116`, `
 For indirect-dispatch rows, the existing object model inserts an implicit Self argument; the native code pushes only the explicit arguments, loads a near table pointer from record +9, then calls its slot. The next action is to establish the table entry type and complete receiver extent without that extra argument. For direct-call rows, resolve the indicated call using NE fixups and bind its actual Pascal signature/provider before emitting it; the on-disk selector is a relocation-chain artifact, not provider identity. A known field offset alone does not establish allocation ownership.
 
 | Native identity | Bytes | Initial analysis question |
+| Native identity | Bytes | Concrete blocker and next evidence |
 | --- | ---: | --- |
 | `5:0x01d4` | 77 | resolve `lcall 0x638, 0x1517`. Confirm callee signature and operand ownership. |
 | `5:0x0221` | 597 | Bind DS storage 0x6590, 0x6594, 0x6544; resolve `lcall 0x238, 0x56ac` and 21 other call sites. Confirm callee signature and operand ownership. |
@@ -3579,3 +3580,298 @@ The actual linked program block is 527 bytes against native 512. The sole added 
 The shared complete-tail call resolver changes native chain accounting to 1973 chains, 969 covered, 20 strict pairs and 23 sibling chains. The emitter regression now asserts those counts while retaining every independent offset/link check. Final import review finds 229 native ordinal imports, no extras, and twelve still missing in foreign providers. All 79 initial lane identities are accounted: 73 candidate bodies including this program, three stock helpers and three genuinely empty native routines; no active lane blocker remains.
 
 Final validation: make check runs 140 tests with only the seven independently reproduced baseline native subtest failures and one existing skip. Ruff, 1304 managed bindings, 23 form layouts, documentation links and locally regenerated status freshness pass. Logical-data and byte-match regression checks pass. No native gameplay execution was performed. STATUS.md and status.json are restored before committing for coordinator regeneration.
+## 2026-11-13 - ANIM 0002 logical flag owner
+
+Applied the two authorized G04 commits; findings conflict resolved with G04's
+version. Logical-segment tests pass and regenerated DataVal covers19074
+initialized bytes. Read logical3C2E's five signed coordinate pairs
+(1,0),(-1,0),(0,-1),(0,1),(0,0), plus flag3C42=0. Added a67B
+non-owning typed view over existing512B DataVal.Data3C00; no second
+allocation or replacement initial values. Proc17_0002 now clears its flag.
+Probe:10B,5/5 shapes,8/10 raw bytes, only the DS displacement differs
+(`.scratch/0002-probe-identity.json`). Full locked build/NE comparison and
+recovered-form/logical-segment/internal-call checks pass. No raw linked
+function or live animation claim. Next recover the binary serializers.
+
+## 2026-11-13 - ANIM 8950 binary save
+
+Recovered eight ordered BlockWrite calls: logical direction pairs20B,
+slotsFA28B, table1D60B, direction rows194B, frame banksBA0B, and three
+Word counters6FF4/6FEE/6FF0. Retyped the file parameter to var file,
+retaining four physical bytes; no existing source callers. The194B root
+is the existing Pointer view of MAP.Pad717E (native6FDE), not new storage.
+Preserved native unchecked I/O with a scoped I- directive; I+ added eight
+extra IOCheck calls in the rejecting probe. Final probe183B/92 shapes,
+135/183 raw bytes; all other bytes agree after excluding the eight proven
+calls, DS displacements and four proven DS-address immediates
+(`8950-probe-identity.json`). Full locked build and59 focused checks pass.
+No live file round trip or raw linked match claimed.
+
+## 2026-11-13 - ANIM 8A07 binary load
+
+Recovered the inverse eight BlockRead calls into the same existing owners,
+including the mutable five-pair direction bank, and retained scoped I-.
+The physical file parameter remains4B, now var file. Logical body183B,
+92/92 instruction shapes,135/183 raw bytes equal, only proven addresses
+and direct-call operands differ (`8a07-probe-identity.json`). The native
+stores182 bytes; its last return-immediate high byte is the evidenced
+zero-filled allocation tail. This is not a182B truncated-function match.
+Locked full build and59 focused checks pass; live file round trips remain
+unverified. Next implement the451B orientation projection.
+
+## 2026-11-13 - ANIM 4C55 logical orientation projection
+
+Added a1056B non-owning typed span over DataVal's existing contiguous
+3200..361F initializer: four8-Word direction banks33F0, four16-Word
+banks3430, four three-pair banks34B0, and four40-Word frame maps34E0.
+Read every logical Word. The full19074B native initializer occurs uniquely
+and raw-identically at offset64 in the rebuilt data segment; all four
+map payloads and cross-chunk continuity are asserted in
+`.scratch/animation-map-owner-identity.json`. Thus the span crosses only
+artificial512B generator chunks, not another storage allocation. No copied
+or zero-filled table was added. Existing loader40x47x4 byte frames and
+683x22B sprite dimensions establish the heap extents.
+
+Recovered4C55's sprite selection, signed dimension halves, remapped frame
+coordinates and four terrain exceptions. Complete68B THINTERG3E0D is its
+only game callee. Probe451B,147/147 shapes,385/451 raw bytes; every byte
+outside proven DS absolute/indexed addresses and its direct call agrees
+(`4c55-probe-identity.json`). Locked full build and59 checks pass.
+No raw linked function or live projection claim. Next recover6EE7.
+
+## 2026-11-13 - ANIM 6EE7 two-kind frame projection
+
+Recovered kinds20/21 sprite selection and signed pixel placement through
+logical33F0. Added only a typed view of the existing768B frame heap:
+eight banks of sixteen six-byte records (signed X/Y and direction).
+The allocation/free and loader stores establish its extent. Reused the
+verified initialized map span and22B sprite dimensions; no new storage.
+Probe452B,160/160 shapes,394/452 raw bytes; only proven DS absolute/indexed
+operands differ (`6ee7-probe-identity.json`), with no calls to mask.
+Locked full build and59 focused checks pass. Live frame placement remains
+unchecked. The earlier4C55 commit was amended after correcting its MAP
+Table declaration mismatch with a non-owning40x47x4 byte-grid view.
+
+## 2026-11-13 - ANIM 6CBA three-kind frame projection
+
+Recovered kinds22/23/24 with sprite-base133 and successive8/16 offsets,
+then shared signed dimension halves and remapped frame coordinates.
+Reused the exact initialized direction banks and existing768B frame heap.
+Probe557B,195/195 shapes,479/557 raw bytes; every non-address byte agrees,
+with no call operands to exclude (`6cba-probe-identity.json`). Locked
+full build and59 focused checks pass. Live sprite movement is unchecked.
+
+## 2026-11-13 - DATWIN 2501 initialized mouse VMTs and setup
+
+Read logical VMT150A (32B,280B instance) and152A/154E (36B each,
+278B instances), their selector fixups and all virtual providers. The
+six/seven slot maps resolve to actual DATWIN, DATEN and SEG24 functions.
+Emitted typed VMT constants with those procedure addresses; copied native
+selector-chain Words are not used as executable pointers. The actual
+constructor helper's near-VMT store at instance+9 is preserved. Retyped
+the existing addressless Virt1 view to its proven Pointer argument, so
+all three component attachments retain native virtual slot+C dispatch.
+No synthetic VMT is installed. P7376/P737A remain unchanged.
+
+Recovered all initializer operations, bitmap names, mouse object creation,
+geometry, scrollbar ranges and final paints. The receiver is var TState4
+(four physical bytes); the unused heading helper now has its corresponding
+Pointer argument, with its one source fixture updated. Constructor
+argument groups are proven from complete125B/144B callee bodies, with
+local typed views of the actual SEG24 symbols until those external
+all-Word headers converge. Their four/eight-byte arguments retain native
+cleanup30/28. Other native game/provider bodies remain unrecovered.
+
+The full-source isolated program improves883B to844B vs native826B,
+316 vs308 instructions, shape F1 .9262821,238/826 aligned raw bytes.
+The complete18B gap is two12B actual-symbol bindings less6B saved by three
+indirect call encodings; the frame grows8B. After these explicit changes,
+local-slot adjustment, three equivalent VMT push-register choices and
+proven address operands, every remaining byte agrees. The audit verifies
+all seven caption/filename literals and all three relocated VMT headers,
+slot counts and actual callback cleanup sizes:
+`.scratch/2501-accounted-identity.json`. This is accounted source agreement,
+not raw function equality. Full locked build and59 focused checks pass.
+No live initialization is claimed; SEG24 constructor stubs must be
+recovered before runtime use of their freshly installed mouse objects.
+
+## 2026-11-13 - ANIM 5386 neighbor route classification
+
+Recovered the native Boolean result, occupancy guard, four ordered terrain
+branches and six-Byte route-kind arguments. Restored4F4F's proven Boolean
+signature (two Words and six Bytes, still16 physical bytes); its body is
+next in the remaining work. No other source callers needed conversion.
+Reused mutable five-pair logical3C2E and existing slot/grid storage.
+Probe920B,313/313 shapes,768/920 aligned raw bytes. All twenty indexed
+direction operands preserve their paired two-byte field offsets; all24
+jump-table entries reach the corresponding native instruction. Every
+other byte outside proven addresses/direct calls agrees
+(`5386-probe-identity.json`, `5386-table-identity.json`). Locked full
+build and59 focused checks pass. No live neighbor-routing claim.
+
+## 2026-11-13 - ANIM 75DE paired-frame projection
+
+Recovered signed LongInt parity, primary/paired sprite selection,
+dimension halves and terrain-height placement, retaining both identical
+native branch arms. Added only a typed16x31x6B view of existing2976B
+coordinate frame banks6FE2; allocation, loader and serializers establish
+that full extent. Reused initialized directions33F0/3430 and8x16x6B
+frames6FC6. Complete System multiply and178B GFX height providers already
+reviewed. Probe930B,320/320 shapes,794/930 raw bytes; all other bytes
+outside proven data addresses and calls agree (`75de-probe-identity.json`).
+Corrected a generated line over Delphi's126-character limit and rebuilt
+before amending the commit. Locked full build and59 focused checks pass.
+Live paired sprites remain unchecked.
+
+## 2026-11-13 - ANIM 4F4F route predicate
+
+Recovered both independent opposite-grid vacancy guards and all twelve
+Byte comparisons, preserving repeated reads and no early exit. The
+Boolean ABI has two Word indices and six Byte values,16 physical bytes;
+its caller5386 already uses this proven signature. Reused mutable3C2E
+pairs and existing occupancy grids, with no allocation or callees.
+Probe1031B,325/325 shapes,891/1031 aligned raw bytes; every byte outside
+proven DS absolute/indexed operands agrees (`4f4f-probe-identity.json`).
+Locked full build and59 focused checks pass. Live route decisions unchecked.
+
+## 2026-11-13 - ANIM 7A14 kind projection dispatch
+
+Recovered the complete1601-slot kind dispatch, all coordinate updates and
+actual OBJEKT/GFX/ANIM providers. Typed the biased31E0 read through the
+coordinate cells at3380 and3356 through the six sprite Words at33C0;
+Direction8 and all existing map field offsets remain unchanged. The65
+coordinate reader has a3152B non-owning span at3600: its signed-orientation
+and Byte-terrain address formula is exhaustively checked over all256x256
+combinations,3658..424F, inside the existing initialized copy. Its second
+index retains native unchecked indexing; this is a bounded DS read view,
+not a new allocation or a claim that the whole span is one semantic table.
+
+Grouped the existing X/Y words into one LongInt argument through a local
+typed view of actual GFX154C, whose normal arguments and var result occupy
+the same8 bytes. This removes five redundant40-byte-slot recomputations:
+1281B becomes1233B vs native1231B. The remaining2B gap is12B actual-symbol
+binding less10B saved by five indirect calls; frame grows4B. All direct
+branch targets and all74 jump-table entries reach corresponding native
+instructions. After this explicit bridge re-encoding and proven address
+operands, all other bytes agree (`7a14-accounted-identity.json`). Source
+70AB's private empty definition also needed its already-declared Word
+formal to preserve the native near ret2; its body remains the next task.
+Locked full build and59 focused checks pass. No raw or live dispatch claim.
+
+## 2026-11-13 - ANIM 70AB paired sprite mapping
+
+Recovered all kind7/8/9 branches, special frame banks10/13 at the proven
+six-byte-record offsets748/976, and general bank/frame lookup. Reused the
+logical8-direction map and existing2976B coordinate heap; no storage or
+callee added. The private Word argument retains native near ret2.
+Probe1331B,463/463 shapes,1155/1331 aligned raw bytes; every byte outside
+proven DS absolute/indexed addresses agrees (`70ab-probe-identity.json`).
+Locked full build and59 focused checks pass. Live sprite mapping unchecked.
+
+## 2026-11-13 - ANIM 80A7 text data loader
+
+Recovered all five text passes, EOF Halt guards, fixed-width conversions,
+frame terminators and ordered closes with scoped I-. Added non-owning typed
+views for the existing683x11 Integer sprite heap,101x4 Byte rows and signed
+initialized frame counts at3620/3622. Audited all five filename literals,
+72 actual call operands and every heap extent against their existing owners.
+Probe1509B,571/571 shapes,1177/1509 aligned raw bytes; every byte outside
+proven addresses agrees (`80a7-probe-identity.json`). Locked full build and
+59 focused checks pass. Live text loading and external providers unchecked.
+
+## 2026-11-13 - ANIM 5F3E terrain restoration
+
+Recovered both vacancy-selected grids and four explicit direction arms,
+using the existing101x4 Byte heap and mutable logical3C2E coordinate pairs.
+Preserved repeated signed terrain calls and the native order that clears
+both current occupancy cells before the final two comparisons. Probe2091B,
+663/663 shapes,1743/2091 aligned raw bytes; only proven DS/call operands
+differ (`5f3e-probe-identity.json`). Locked full build and59 focused checks
+pass. Live terrain restoration unchecked.
+
+## 2026-11-13 - DATWIN 1E9B main animation timer
+
+Recovered all three focus/hit/hint paths, exact signed timer periods,
+calendar update, scrolling dispatch, random shaking and redraw order.
+The92B menu bounds at12C0 and hint-byte views at1626/1627/163C borrow the
+existing verified19074B logical initializer. The existing TileAnchorB
+contains the hint root at+FC; no new global storage. Money/overview image,
+rectangle, busy and mode offsets are checked against complete callees.
+P7376/P737A unchanged.
+
+Full linked body1615B vs1541,554 vs528 instructions, shape F1 .957486;
+74B gap remains (`timer-full-identity.json`, `timer-measure.log`). Typed
+actual tooltip binding adds4B frame; pointer caches emit extra loads.
+The25B native8:3EAD hide helper is inlined because HIGHSCOR.TObj8.Probe
+passes its object by value to an unresolved setter wrapper. The date
+formatter's current var-result procedure pops8 vs native string-function
+4, requiring an explicit result-buffer repush. Empty status is a typed
+DS constant rather than a CS literal. All are source/codegen gaps, not
+raw identity claims; no guessed callee is installed. BAUFEN394E's proven
+Byte result is captured from AL after the existing actual provider call.
+Locked full build and59 focused checks pass. External provider bodies
+and live timer/gameplay remain unchecked.
+
+## 2026-11-13 - ANIM 3A19 sprite and occlusion renderer
+
+Recovered all five source modes, both distinct occlusion/clipping passes,
+kind1 text output and exact signed projection/read order. The four30-row
+maps at37A2 are960B of the verified logical initializer, not another
+allocation. Reused existing image, DC, tile, pattern and sprite owners;
+corrected coordinate signedness and the two Byte selectors while retaining
+14 physical argument bytes. Updated the earlier signature fixture.
+
+Full linked4295B vs4285,1401 vs1397 instructions, shape F1 .997856.
+The entire10B gap is the12B actual GFX11A0 formatter binding less2B for
+its indirect call; frame grows4B. After this explicit bridge adjustment,
+all other bytes agree outside verified addresses. All109 direct branches
+and60 jump-table entries reach corresponding native instructions
+(`3a19-accounted-identity.json`). Locked full build and59 focused checks
+pass. External formatter body and live rendering remain unchecked.
+
+## 2026-11-13 - ANIM 0324 complete spawn dispatcher
+
+Recovered normal-slot allocation, all79 kind cases, paired vehicle/shadow
+allocation, all sound branches and native high-water updates. The62-Word
+lookup at3BB2, counts3620/3622, coordinate maps and terrain deltas reuse
+existing logical storage. Native vehicle indexing multiplies by18 bytes,
+not10:36A0/36AA are the two coordinate views in an18-byte row. Twelve
+initialized rows have alternating25/31 kinds; the typed DS read span
+33D0..45CF preserves every Byte terrain index including native unchecked
+out-of-domain reads. It is a view of DGROUP, not a new allocation or a
+claim that all256 indexed rows are valid vehicle entries.
+
+Moved the unchanged private near0025 initializer before its first source
+caller. Four local typed views bind actual GFX154C, THINTERG3E51,
+OBJEKT00EF and ANIM000C; grouping existing coordinate words removes16
+redundant slot-base computations. Full linked10410B vs10464,3561 vs3545
+instructions, shape F1 .983394. The complete minus54B gap is48B bindings
+less102B saved by51 indirect calls; frame grows16B. After this explicit
+bridge adjustment and proven address operands, every other byte agrees.
+All153 direct branches,129 jump-table entries and39 near initializer
+calls verified (`0324-accounted-identity.json`). Locked full build and59
+focused checks pass. External providers and live spawning remain unchecked.
+
+## 2026-11-13 - completed logical-owner recovery checkpoint
+
+All17 previously blocked DATWIN/ANIM bodies are now committed individually.
+Twelve agree outside proven address operands; four have fully accounted
+typed-provider bridge differences. The timer retains its measured74B gap.
+The lane has six verified native no-ops and zero unclassified empty native
+bodies (`g03-lane-completed-audit.json`); old owner-blocker notes are superseded.
+
+Final locked image SHA256:
+4129e6e2191c72ed303bc5bfd2cf62f535aa2b4b641ba05f21b5068f79536b62.
+Full make check:169 tests,8 failures,1 skip. All eight failure identities
+match the saved baseline after excluding its archive-only git fixture and
+the now-corrected loader-chain expectation. Seven are existing native
+integration failures; the eighth is deliberately frozen status freshness.
+Ruff, metadata freshness,23 form layouts and documentation checks pass.
+The59 focused checks pass after every recovered body. All224 baseline
+import pairs and12 module entries remain unchanged;17 reference imports
+are still absent, with none added. P7376/P737A remain unchanged. No live
+gameplay or raw whole-image identity claim is made.
+
+2026-11-13: DATWIN4:3A78 (395F mouse release) loads LES DI,[6EEE], PUSH ES, PUSH DI before3A7E->13:0F52: offset Word6EEE, segment Word6EF0. Compiling the actual MAP declarations proves Pad1751=G6EE8+2 and G6F04-Pad1751=26, so index5 selected6EEF; corrected to4. Linked body remains348B vs334,123 vs118 instructions (same existing adapter gap); exactly two LES operands decrease by1, and their new address is22B before the actual main timer's G6F04 root. Locked build and59 focused checks pass (`pointer-395f-verified.json`).
+
+2026-11-13: DATWIN4:3D9F (3D30 keyboard) has the same LES DI,[6EEE], PUSH ES, PUSH DI before3DA5->13:0F52; corrected its Pad1751 index5 to4 too. Linked149B vs135,52 vs47 instructions: only the two LES operands decrease by1; offset/segment now select6EEE/6EF0, with unchanged existing14B adapter gap. Locked build and59 focused checks pass (`pointer-3d30-verified.json`); both sites use the same cell as ABRECHNE, not separate6EEF storage.
