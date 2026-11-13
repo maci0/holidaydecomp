@@ -10,6 +10,36 @@ interface
 
 uses Classes;
 
+type
+  TEventSite18 = packed record
+    X, Y, Field4, Field6, Kind, AltX, AltY, FieldE, Field10: Word;
+  end;
+  TEventSites18 = array[0..11] of TEventSite18;
+const
+  EventSitesSize18 = 1 div Ord(SizeOf(TEventSites18) = 216);
+  EventSites18: TEventSites18 = (
+    (X: 2; Y: 1; Field4: 3; Field6: 5; Kind: 25; AltX: 2; AltY: 1; FieldE: 3; Field10: 5),
+    (X: 1; Y: 2; Field4: 1; Field6: 5; Kind: 31; AltX: 1; AltY: 2; FieldE: 1; Field10: 5),
+    (X: 3; Y: 2; Field4: 8; Field6: 11; Kind: 25; AltX: 3; AltY: 0; FieldE: 0; Field10: 3),
+    (X: 2; Y: 3; Field4: 2; Field6: 11; Kind: 31; AltX: 0; AltY: 3; FieldE: 0; Field10: 9),
+    (X: 3; Y: 1; Field4: 4; Field6: 7; Kind: 25; AltX: 3; AltY: 1; FieldE: 4; Field10: 7),
+    (X: 1; Y: 3; Field4: 1; Field6: 7; Kind: 31; AltX: 1; AltY: 3; FieldE: 1; Field10: 7),
+    (X: 5; Y: 2; Field4: 12; Field6: 17; Kind: 25; AltX: 5; AltY: 0; FieldE: 0; Field10: 5),
+    (X: 2; Y: 5; Field4: 2; Field6: 17; Kind: 31; AltX: 0; AltY: 5; FieldE: 0; Field10: 15),
+    (X: 4; Y: 2; Field4: 10; Field6: 14; Kind: 25; AltX: 4; AltY: 2; FieldE: 10; Field10: 14),
+    (X: 2; Y: 4; Field4: 2; Field6: 14; Kind: 31; AltX: 2; AltY: 4; FieldE: 2; Field10: 14),
+    (X: 6; Y: 4; Field4: 28; Field6: 34; Kind: 25; AltX: 6; AltY: 0; FieldE: 0; Field10: 6),
+    (X: 4; Y: 6; Field4: 4; Field6: 34; Kind: 31; AltX: 0; AltY: 6; FieldE: 0; Field10: 30));
+type
+  TSpawnOffset18 = packed record X1, Y1, X2, Y2, X3, Y3: Integer; end;
+  TSpawnOffsets18 = array[0..3] of TSpawnOffset18;
+const
+  SpawnOffsetsSize18 = 1 div Ord(SizeOf(TSpawnOffsets18) = 48);
+  SpawnOffsets18: TSpawnOffsets18 = (
+    (X1: 1; Y1: 1; X2: 2; Y2: 2; X3: 3; Y3: 3),
+    (X1: 0; Y1: 1; X2: 0; Y2: 2; X3: 0; Y3: 3),
+    (X1: 0; Y1: 0; X2: 0; Y2: 0; X3: 0; Y3: 0),
+    (X1: 1; Y1: 0; X2: 2; Y2: 0; X3: 3; Y3: 0));
 procedure Proc18_0014;
 procedure Proc18_124F;
 procedure Proc18_155B;
@@ -17,9 +47,9 @@ procedure Proc18_1836;
 procedure Far190B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far1A08(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Proc18_1919;
-procedure Proc18_1A25(A0, A1: Word);
+procedure Proc18_1A25(Coord: LongInt);
 procedure Proc18_2373;
-procedure Proc18_2CE5(A0: Word);
+procedure Proc18_2CE5(N: Word);
 procedure Proc18_5293;
 
 
@@ -29,7 +59,438 @@ uses THINTERG, TDUMMYFO, BAUFEN, GFX, DARSTELL, SEG15, MENU, ANIM, OBJEKT, SOUND
 
 { ADDRESS: MAIN 0x00120014 }
 procedure Proc18_0014;
+label Footprint0014;
+type
+  TActor0014 = MAP.TSlotF17;
+  TActors0014 = array[0..1600] of TActor0014; PActors0014 = ^TActors0014;
+  TPoint0014 = GFX.TCoord6;
+  TPreview0014 = packed record Count, X, Y: Integer; Tail: Word; end;
+  TMoney0014 = packed record Pad: LongInt; Amount: LongInt; end;
+  TKindSet0014 = set of Byte;
+  TExistingSet0014 = packed record Pad: array[0..13] of Byte; Kinds: TKindSet0014; Tail: array[0..17] of Byte; end;
+  TRestrictedSet0014 = packed record Pad: array[0..109] of Byte; Kinds: TKindSet0014; end;
+  TBlueprint0014 = packed record
+    Pad: array[0..$221] of Byte; Cost: LongInt; Allowed: array[0..5] of Word;
+  end;
+  TBlueprints0014 = array[0..8] of TBlueprint0014; PBlueprints0014 = ^TBlueprints0014;
+  TDimensions0014 = packed record Pad: array[0..5] of Byte; Width, Height: Word; Tail: array[0..5] of Byte; end;
+  TDimensionsBank0014 = array[0..126] of TDimensions0014; PDimensionsBank0014 = ^TDimensionsBank0014;
+  TProperty0014 = packed record Pad: array[0..9] of Byte; Kind: Word; Tail: array[0..7] of Byte; end;
+  TProperties0014 = array[0..126] of TProperty0014; PProperties0014 = ^TProperties0014;
+  TSprite0014 = function(X, Y: Word): Byte;
+  TSpriteBits0014 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TSprite0014); end;
+  TLineTest0014 = function(X, Y: Word): Boolean;
+  TLineTestBits0014 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TLineTest0014); end;
+const
+  ActorSize0014 = 1 div Ord(SizeOf(TActors0014) = $FA28);
+  BlueprintSize0014 = 1 div Ord(SizeOf(TBlueprints0014) = $13C2);
+  DimensionsSize0014 = 1 div Ord(SizeOf(TDimensionsBank0014) = $7F0);
+  PropertiesSize0014 = 1 div Ord(SizeOf(TProperties0014) = $9EC);
+  KindSetSize0014 = 1 div Ord(SizeOf(TKindSet0014) = 32);
+  { shortcut: typed return view until the owner exports the native function. }
+  LineTest0014: TLineTestBits0014 = (Address: @MENU.Proc16_2831);
+  Sprite0014: TSpriteBits0014 = (Address: @ANIM.Proc17_4BFA);
+var
+  I, J, N: Integer;
+  Value: LongInt;
+  Invalid: Boolean;
+  K: Integer;
+  StartX: Integer absolute MAP.G6344;
+  StartY: Integer absolute MAP.G6346;
+  Endpoint: TPoint0014 absolute MAP.P6348;
+  Origin: TPoint0014 absolute MAP.SortPad17;
+  SelectedKind: Word absolute MAP.Pad6058;
+  PreviewKind: Word absolute MAP.Pad6FF2;
+  Preview: TPreview0014 absolute MAP.Pad6FCE;
+  Money: TMoney0014 absolute MAP.Pad64EA;
+  Existing: TExistingSet0014 absolute DataVal.Pair134A;
+  Restricted: TRestrictedSet0014 absolute DataVal.PadData1200_018A;
 begin
+  if (MAP.W6056 = $10) and (MAP.G634C = 1) then
+  begin
+    Preview.Count := 0;
+    Endpoint.X := MAP.W605A;
+    Endpoint.Y := MAP.W605C;
+    if (MAP.Pad7044[10] <> 2) and (MAP.Pad7044[10] <> 3) then
+    begin
+      if Abs(Endpoint.X - StartX) > Abs(Endpoint.Y - StartY) then
+      begin
+        if StartX < Endpoint.X then
+        begin
+          I := StartX;
+          while (LineTest0014.Invoke(I, StartY) = True) and (I <= Endpoint.X) do
+          begin
+            if (THINTERG.Proc0_3DC9(I, StartY) = $FF) or (THINTERG.Proc0_3DC9(I, StartY) = $C) then
+            begin
+              N := Preview.Count + 1;
+              PActors0014(MAP.Slots)^[N].W0 := I;
+              PActors0014(MAP.Slots)^[N].W1 := StartY;
+              PActors0014(MAP.Slots)^[N].W2 := 0;
+              PActors0014(MAP.Slots)^[N].W3 := 0;
+              PActors0014(MAP.Slots)^[N].B14 := 1;
+              PActors0014(MAP.Slots)^[N].B15 := 1;
+              PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(I, StartY);
+              Preview.X := PActors0014(MAP.Slots)^[N].W0;
+              Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+              PActors0014(MAP.Slots)^[N].B16 := 1;
+              PActors0014(MAP.Slots)^[N].B17 := 6;
+              ANIM.Proc17_3496(N);
+              Inc(Preview.Count);
+            end;
+            Inc(I);
+          end;
+        end
+        else
+        begin
+          I := StartX;
+          while (LineTest0014.Invoke(I, StartY) = True) and (I >= Endpoint.X) do
+          begin
+            if (THINTERG.Proc0_3DC9(I, StartY) = $FF) or (THINTERG.Proc0_3DC9(I, StartY) = $C) then
+            begin
+              N := Preview.Count + 1;
+              PActors0014(MAP.Slots)^[N].W0 := I;
+              PActors0014(MAP.Slots)^[N].W1 := StartY;
+              PActors0014(MAP.Slots)^[N].W2 := 0;
+              PActors0014(MAP.Slots)^[N].W3 := 0;
+              PActors0014(MAP.Slots)^[N].B14 := 1;
+              PActors0014(MAP.Slots)^[N].B15 := 1;
+              PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(I, StartY);
+              Preview.X := PActors0014(MAP.Slots)^[N].W0;
+              Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+              PActors0014(MAP.Slots)^[N].B16 := 1;
+              PActors0014(MAP.Slots)^[N].B17 := 6;
+              ANIM.Proc17_3496(N);
+              Inc(Preview.Count);
+            end;
+            Dec(I);
+          end;
+        end;
+      end
+      else
+      begin
+        if StartY < Endpoint.Y then
+        begin
+          J := StartY;
+          while (LineTest0014.Invoke(StartX, J) = True) and (J <= Endpoint.Y) do
+          begin
+            if (THINTERG.Proc0_3DC9(StartX, J) = $FF) or (THINTERG.Proc0_3DC9(StartX, J) = $C) then
+            begin
+              N := Preview.Count + 1;
+              PActors0014(MAP.Slots)^[N].W0 := StartX;
+              PActors0014(MAP.Slots)^[N].W1 := J;
+              PActors0014(MAP.Slots)^[N].W2 := 0;
+              PActors0014(MAP.Slots)^[N].W3 := 0;
+              PActors0014(MAP.Slots)^[N].B14 := 1;
+              PActors0014(MAP.Slots)^[N].B15 := 1;
+              PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(StartX, J);
+              Preview.X := PActors0014(MAP.Slots)^[N].W0;
+              Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+              PActors0014(MAP.Slots)^[N].B16 := 1;
+              PActors0014(MAP.Slots)^[N].B17 := 6;
+              ANIM.Proc17_3496(N);
+              Inc(Preview.Count);
+            end;
+            Inc(J);
+          end;
+        end
+        else
+        begin
+          J := StartY;
+          while (LineTest0014.Invoke(StartX, J) = True) and (J >= Endpoint.Y) do
+          begin
+            if (THINTERG.Proc0_3DC9(StartX, J) = $FF) or (THINTERG.Proc0_3DC9(StartX, J) = $C) then
+            begin
+              N := Preview.Count + 1;
+              PActors0014(MAP.Slots)^[N].W0 := StartX;
+              PActors0014(MAP.Slots)^[N].W1 := J;
+              PActors0014(MAP.Slots)^[N].W2 := 0;
+              PActors0014(MAP.Slots)^[N].W3 := 0;
+              PActors0014(MAP.Slots)^[N].B14 := 1;
+              PActors0014(MAP.Slots)^[N].B15 := 1;
+              PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(StartX, J);
+              Preview.X := PActors0014(MAP.Slots)^[N].W0;
+              Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+              PActors0014(MAP.Slots)^[N].B16 := 1;
+              PActors0014(MAP.Slots)^[N].B17 := 6;
+              ANIM.Proc17_3496(N);
+              Inc(Preview.Count);
+            end;
+            Dec(J);
+          end;
+        end;
+      end;
+    end
+    else
+    begin
+      if Abs(Endpoint.X - StartX) > Abs(Endpoint.Y - StartY) then
+      begin
+        if StartX < Endpoint.X then
+        begin
+          I := StartX;
+          while (MENU.Proc16_2A82(I, StartY) = True) and (I <= Endpoint.X) do
+          begin
+            N := Preview.Count + 1;
+            PActors0014(MAP.Slots)^[N].W0 := I;
+            PActors0014(MAP.Slots)^[N].W1 := StartY;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(I, StartY);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+            Inc(I);
+          end;
+        end
+        else
+        begin
+          I := StartX;
+          while (MENU.Proc16_2A82(I, StartY) = True) and (I >= Endpoint.X) do
+          begin
+            N := Preview.Count + 1;
+            PActors0014(MAP.Slots)^[N].W0 := I;
+            PActors0014(MAP.Slots)^[N].W1 := StartY;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(I, StartY);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+            Dec(I);
+          end;
+        end;
+      end
+      else
+      begin
+        if StartY < Endpoint.Y then
+        begin
+          J := StartY;
+          while (MENU.Proc16_2A82(StartX, J) = True) and (J <= Endpoint.Y) do
+          begin
+            N := Preview.Count + 1;
+            PActors0014(MAP.Slots)^[N].W0 := StartX;
+            PActors0014(MAP.Slots)^[N].W1 := J;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(StartX, J);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+            Inc(J);
+          end;
+        end
+        else
+        begin
+          J := StartY;
+          while (MENU.Proc16_2A82(StartX, J) = True) and (J >= Endpoint.Y) do
+          begin
+            N := Preview.Count + 1;
+            PActors0014(MAP.Slots)^[N].W0 := StartX;
+            PActors0014(MAP.Slots)^[N].W1 := J;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(StartX, J);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+            Dec(J);
+          end;
+        end;
+      end;
+    end;
+  end
+  else
+  begin
+    Origin.X := MAP.W605A;
+    Origin.Y := MAP.W605C;
+    if Origin.X < 0 then Origin.X := 0;
+    if Origin.Y < 0 then Origin.Y := 0;
+    if Origin.X > 250 then Origin.X := 250;
+    if Origin.Y > 250 then Origin.Y := 250;
+    if (MAP.W6056 = 8) or (MAP.W6056 = $15) then
+      if (THINTERG.Proc0_3DC9(MAP.W605A, MAP.W605C) < $FF) and
+         (THINTERG.Proc0_3DC9(MAP.W605A, MAP.W605C) <> $C) then
+      begin
+        GFX.Proc6_154C(MAP.W605C, MAP.W605A, Origin);
+        PreviewKind := THINTERG.Proc0_3DC9(Origin.X, Origin.Y);
+      end;
+    Preview.Count := 0;
+    Invalid := False;
+    if (MAP.W6056 <> 8) and (MAP.W6056 <> $10) and (MAP.W6056 <> $15) then
+    begin
+      PreviewKind := SelectedKind;
+      if GFX.Proc6_04E3(Origin.X, Origin.Y, Byte(PreviewKind), 1, Value) = 0 then
+        Invalid := False
+      else
+        Invalid := True;
+    end
+    else if MAP.W6056 = $10 then
+    begin
+      PreviewKind := 0;
+      if GFX.Proc6_1FC2(Origin.Y, Origin.X) then
+      begin
+        if (MENU.Proc16_2A82(Origin.X, Origin.Y) or MENU.Proc16_29D8(Origin.X, Origin.Y)) and
+           not (SEG15.Proc15_0191(1) < Money.Amount) then
+        begin
+          if (MAP.MapTileA^[Origin.X, Origin.Y] >= $37) and
+             (MAP.MapTileA^[Origin.X, Origin.Y] <= $5E) then
+            Invalid := not (MAP.MapTileA^[Origin.X, Origin.Y] in Restricted.Kinds)
+          else
+            Invalid := False;
+        end
+        else Invalid := True;
+      end
+      else Invalid := True;
+    end
+    else if MAP.W6056 = $15 then
+    begin
+      Invalid := True;
+      if GFX.Proc6_1FC2(Origin.Y, Origin.X) then
+        if MAP.G5514^[Origin.X, Origin.Y] <> 1 then
+        begin
+          if Boolean(1) then
+            if PBlueprints0014(MAP.G65BC)^[ShortInt(MAP.Pad653E[$7C])].Cost > SEG15.Proc15_0191(1) then
+              goto Footprint0014;
+          case ShortInt(MAP.Pad653E[$7C]) of
+            0:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then
+              begin
+                K := 0;
+                while K <= 5 do
+                begin
+                  if MAP.MapTileMid^[Origin.X, Origin.Y] =
+                     PBlueprints0014(MAP.G65BC)^[ShortInt(MAP.Pad653E[$7C])].Allowed[K] then
+                  begin
+                    K := 5;
+                    Invalid := False;
+                  end;
+                  Inc(K);
+                end;
+              end;
+            3:
+              if (MAP.MapTileC^[Origin.X, Origin.Y] = $10) and
+                 (MAP.MapTileA^[Origin.X, Origin.Y] = 2) then Invalid := False;
+            1:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+            2:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+            4:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+            5:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) and
+                 (PProperties0014(MAP.G7372)^[MAP.MapTileMid^[Origin.X, Origin.Y]].Kind = 9) then Invalid := False;
+            6:
+              if MAP.MapTileMid^[Origin.X, Origin.Y] = $1F then Invalid := False;
+            7:
+              if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
+            8:
+              if (MAP.MapTileA^[Origin.X, Origin.Y] >= $A) and
+                 (MAP.MapTileA^[Origin.X, Origin.Y] <= $3A) then Invalid := False;
+          end;
+        end;
+    end;
+  Footprint0014:
+    for I := 0 to PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Width - 1 do
+      for J := 0 to PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Height - 1 do
+      begin
+        N := J + 1 + Integer(PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Height * Word(I));
+        case MAP.W6056 of
+          8, $15:
+            if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then
+            begin
+              if not Invalid then
+              begin
+                PActors0014(MAP.Slots)^[N].W0 := Origin.X + I;
+                PActors0014(MAP.Slots)^[N].W1 := Origin.Y + J;
+                PActors0014(MAP.Slots)^[N].W2 := 0;
+                PActors0014(MAP.Slots)^[N].W3 := 0;
+                PActors0014(MAP.Slots)^[N].B14 := 1;
+                PActors0014(MAP.Slots)^[N].B15 := 1;
+                PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(Origin.X + I, Origin.Y + J);
+                Preview.X := PActors0014(MAP.Slots)^[N].W0;
+                Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+                PActors0014(MAP.Slots)^[N].B16 := 1;
+                PActors0014(MAP.Slots)^[N].B17 := 6;
+                ANIM.Proc17_3496(N);
+                Inc(Preview.Count);
+              end
+              else
+              begin
+                PActors0014(MAP.Slots)^[N].W0 := Origin.X + I;
+                PActors0014(MAP.Slots)^[N].W1 := Origin.Y + J;
+                PActors0014(MAP.Slots)^[N].W2 := 0;
+                PActors0014(MAP.Slots)^[N].W3 := 0;
+                PActors0014(MAP.Slots)^[N].B14 := 1;
+                PActors0014(MAP.Slots)^[N].B15 := 1;
+                PActors0014(MAP.Slots)^[N].W5 := $17C + Sprite0014.Invoke(Origin.X + I, Origin.Y + J);
+                Preview.X := PActors0014(MAP.Slots)^[N].W0;
+                Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+                PActors0014(MAP.Slots)^[N].B16 := 1;
+                PActors0014(MAP.Slots)^[N].B17 := 6;
+                ANIM.Proc17_3496(N);
+                Inc(Preview.Count);
+              end;
+            end
+            else
+            begin
+              I := PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Width - 1;
+              J := PDimensionsBank0014(MAP.Sel10Board)^[PreviewKind].Height - 1;
+            end;
+        else
+          if not Invalid then
+          begin
+            PActors0014(MAP.Slots)^[N].W0 := Origin.X + I;
+            PActors0014(MAP.Slots)^[N].W1 := Origin.Y + J;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := DataVal.PadData1200_0000[$B] + Sprite0014.Invoke(Origin.X + I, Origin.Y + J);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+          end
+          else
+          begin
+            PActors0014(MAP.Slots)^[N].W0 := Origin.X + I;
+            PActors0014(MAP.Slots)^[N].W1 := Origin.Y + J;
+            PActors0014(MAP.Slots)^[N].W2 := 0;
+            PActors0014(MAP.Slots)^[N].W3 := 0;
+            PActors0014(MAP.Slots)^[N].B14 := 1;
+            PActors0014(MAP.Slots)^[N].B15 := 1;
+            PActors0014(MAP.Slots)^[N].W5 := $17C + Sprite0014.Invoke(Origin.X + I, Origin.Y + J);
+            Preview.X := PActors0014(MAP.Slots)^[N].W0;
+            Preview.Y := PActors0014(MAP.Slots)^[N].W1;
+            PActors0014(MAP.Slots)^[N].B16 := 1;
+            PActors0014(MAP.Slots)^[N].B17 := 6;
+            ANIM.Proc17_3496(N);
+            Inc(Preview.Count);
+          end;
+        end;
+      end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x0012124f }
@@ -299,29 +760,1475 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00121a25 }
-procedure Proc18_1A25;
+procedure Proc18_1A25(Coord: LongInt);
+type
+  TCoordPair18 = packed record
+    case Word of
+      0: (Value: LongInt);
+      1: (X, Y: Integer);
+  end;
+var Reserved0, P, Q, Reserved1: LongInt; Reserved2: Word;
 begin
+  P := Coord;
+  case THINTERG.Proc0_3DC9(TCoordPair18(Coord).X, TCoordPair18(Coord).Y) of
+    $7:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $4, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $4);
+    $3A:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $42, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $42);
+    $6:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $43, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $43);
+    $49:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if Random(2) = 1 then
+        begin
+          if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $44, 0) then
+            ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $44);
+        end
+        else
+        begin
+          if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $45, 0) then
+            ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $45);
+        end;
+      end;
+    $57:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $30, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $30);
+    $4E:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $31, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $31);
+      end;
+    $50:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $32, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $32);
+      end;
+    $46:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $34, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $34);
+      end;
+    $41:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        case Random(6) of
+          0:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $47, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $47);
+          1:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $48, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $48);
+          2:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $49, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $49);
+          3:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4A, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $4A);
+          4:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4B, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $4B);
+          5:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4C, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $4C);
+        end;
+      end;
+    $4A:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3B, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3B);
+      end;
+    $37:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3C, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3C);
+      end;
+    $26:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3D, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3D);
+      end;
+    $38:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X3 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y3 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3E, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3E);
+      end;
+    $27:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $40, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $40);
+      end;
+    $40:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3F, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $3F);
+      end;
+    $20:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1A, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1A);
+      end;
+    $21:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1B, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1B);
+      end;
+    $14:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $27, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $27);
+    $17:
+      if THINTERG.Proc0_3D54(0, TCoordPair18(P).Y, TCoordPair18(P).X) = $FF then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $2E);
+    $48:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $28, 0) then
+          ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $28);
+      end;
+    $39:
+      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $29, 0) then
+        ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $29);
+    $45:
+      if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      begin
+        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        case Random(4) of
+          0:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1C, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1C);
+          1:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1D, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1D);
+          2:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1E, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1E);
+          3:
+            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1F, 0) then
+              ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $1F);
+        end;
+      end;
+    $28..$33:
+      if Random($23) = 12 then
+        if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+          case Random(3) of
+            0:
+              if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $7, 0) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $7);
+            1:
+              if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $8, 0) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $8);
+            2:
+              if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $9, 0) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $9);
+          end;
+    $58..$6B:
+      if Random($1E) < 1 then
+        if THINTERG.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+          case Random(3) of
+            0:
+              if not ANIM.Proc17_4B93(TCoordPair18(P).Y, TCoordPair18(P).X) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $22);
+            1:
+              if not ANIM.Proc17_4B93(TCoordPair18(P).Y, TCoordPair18(P).X) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $23);
+            2:
+              if not ANIM.Proc17_4B93(TCoordPair18(P).Y, TCoordPair18(P).X) then
+                ANIM.Proc17_0324(TCoordPair18(P).Y, TCoordPair18(P).X, $24);
+          end;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00122373 }
 procedure Proc18_2373;
+type
+  TPoint2373 = packed record X, Y: Integer; end;
+  TVisibleGrid2373 = array[0..10, 0..60] of TPoint2373;
+  PVisibleGrid2373 = ^TVisibleGrid2373;
+  TPairDirections2373 = array[0..3, 123..124] of TPoint2373;
+  TFourDirections2373 = array[0..3, 104..107] of TPoint2373;
+  TPairSpan2373 = packed record
+    Pad: array[0..$43] of Byte; Directions: TPairDirections2373; Tail: array[0..$19B] of Byte;
+  end;
+  TFourSpan2373 = packed record
+    Pad: array[0..$17F] of Byte; Directions: TFourDirections2373; Tail: array[0..$3F] of Byte;
+  end;
+  TVisible2373 = function(X, Y: Integer): Boolean;
+  TVisibleBits2373 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TVisible2373); end;
+const
+  PairSpanSize2373 = 1 div Ord(SizeOf(TPairSpan2373) = 512);
+  FourSpanSize2373 = 1 div Ord(SizeOf(TFourSpan2373) = 512);
+  GridSize2373 = 1 div Ord(SizeOf(TVisibleGrid2373) = 2684);
+  { shortcut: typed return view until the owner exports the native function. }
+  Visible2373: TVisibleBits2373 = (Address: @DARSTELL.Proc10_245B);
+var
+  I, J, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
+  Pairs: TPairSpan2373 absolute DataVal.Data3C00;
+  Fours: TFourSpan2373 absolute DataVal.Data3200;
 begin
+  if DataVal.Data0000_004E[7] <> 0 then
+  begin
+    X := Random(250);
+    Y := Random(250);
+    if (THINTERG.Proc0_3E8D(X, Y) = $10) and
+       (THINTERG.Proc0_3E0D(X, Y) = 2) and (Integer(MAP.G6FF0) < 10) and
+       not ANIM.Proc17_4AE2(Y, X, 3, 0) then
+    begin
+      ANIM.Proc17_0324(Y, X, 3);
+      Inc(MAP.G6FF0);
+      if ((THINTERG.Proc0_3E0D(X + 2, Y) = 0) or
+          (THINTERG.Proc0_3E0D(X - 2, Y) = 0) or
+          (THINTERG.Proc0_3E0D(X, Y + 2) = 0) or
+          (THINTERG.Proc0_3E0D(X, Y - 2) = 0)) and (X > 3) then
+        X := X - 3;
+    end;
+    X := Random(250);
+    Y := Random(250);
+    if (THINTERG.Proc0_3E8D(X, Y) = $10) and
+       (THINTERG.Proc0_3E0D(X, Y) = 2) and (Integer(MAP.G6FEE) < 10) and
+       not ANIM.Proc17_4AE2(Y, X, 2, 0) then
+    begin
+      ANIM.Proc17_0324(Y, X, 2);
+      Inc(MAP.G6FEE);
+    end;
+    for I := 0 to 60 do
+      for J := 0 to 10 do
+      begin
+        X := PVisibleGrid2373(@MAP.Pad5536)^[J, I].X + Integer(MAP.W5530);
+        Y := PVisibleGrid2373(@MAP.Pad5536)^[J, I].Y + Integer(MAP.W5532);
+        if (X < 250) and (X > 0) and (Y < 250) and (Y > 0) then
+          case THINTERG.Proc0_3DC9(X, Y) of
+            $70:
+              if THINTERG.Proc0_3ED1(X, Y) = 0 then
+              begin
+                X2 := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].X2 + X;
+                Y2 := SpawnOffsets18[ShortInt(DataVal.PredPair[0])].Y2 + Y;
+                if not ANIM.Proc17_4AE2(Y2, X2, $4D, 0) then
+                  ANIM.Proc17_0324(Y, X, $4D);
+                if not ANIM.Proc17_4AE2(Y2, X2, $4E, 0) then
+                  ANIM.Proc17_0324(Y, X, $4E);
+                if not ANIM.Proc17_4AE2(Y2, X2, $4F, 0) then
+                  ANIM.Proc17_0324(Y, X, $4F);
+                if not ANIM.Proc17_4AE2(Y2, X2, $50, 0) then
+                  ANIM.Proc17_0324(Y, X, $50);
+              end;
+            $7C, $7B:
+              if THINTERG.Proc0_3ED1(X, Y) = 0 then
+              begin
+                X2 := Pairs.Directions[ShortInt(DataVal.PredPair[0]), THINTERG.Proc0_3DC9(X, Y)].X + X;
+                Y2 := Pairs.Directions[ShortInt(DataVal.PredPair[0]), THINTERG.Proc0_3DC9(X, Y)].Y + Y;
+                if not ANIM.Proc17_4AE2(Y, X, $41, 0) then
+                  ANIM.Proc17_0324(Y, X, $41);
+              end;
+            $1F:
+              if (THINTERG.Proc0_3ED1(X, Y) = 0) and (Random(50) = 1) then
+                if not ANIM.Proc17_4AE2(Y, X, $26, 0) then
+                  ANIM.Proc17_0324(Y, X, $26);
+            $28..$33:
+              if Random(100) = 1 then
+                case THINTERG.Proc0_3DC9(X, Y) of
+                  $28:
+                    if THINTERG.Proc0_3ED1(X, Y) = $5 then
+                    begin
+                      MAP.W6FCC := 3;
+                      if not ANIM.Proc17_4AE2(Y, X, $3A, 0) then
+                        ANIM.Proc17_0324(Y, X, $3A);
+                    end;
+                  $29:
+                    if THINTERG.Proc0_3ED1(X, Y) = $5 then
+                    begin
+                      MAP.W6FCC := 3;
+                      if not ANIM.Proc17_4AE2(Y, X, $39, 0) then
+                        ANIM.Proc17_0324(Y, X, $39);
+                    end;
+                  $2A:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $3 then
+                      begin
+                        MAP.W6FCC := 4;
+                        if not ANIM.Proc17_4AE2(Y, X, $3A, 0) then
+                          ANIM.Proc17_0324(Y, X, $3A);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $B then
+                      begin
+                        MAP.W6FCC := 4;
+                        if not ANIM.Proc17_4AE2(Y, X, $3A, 0) then
+                          ANIM.Proc17_0324(Y, X, $3A);
+                      end;
+                    end;
+                  $2B:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $9 then
+                      begin
+                        MAP.W6FCC := 4;
+                        if not ANIM.Proc17_4AE2(Y, X, $39, 0) then
+                          ANIM.Proc17_0324(Y, X, $39);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $B then
+                      begin
+                        MAP.W6FCC := 4;
+                        if not ANIM.Proc17_4AE2(Y, X, $39, 0) then
+                          ANIM.Proc17_0324(Y, X, $39);
+                      end;
+                    end;
+                  $2C:
+                    if THINTERG.Proc0_3ED1(X, Y) = $7 then
+                    begin
+                      MAP.W6FCC := 4;
+                      if not ANIM.Proc17_4AE2(Y, X, $38, 0) then
+                        ANIM.Proc17_0324(Y, X, $38);
+                    end;
+                  $2D:
+                    if THINTERG.Proc0_3ED1(X, Y) = $7 then
+                    begin
+                      MAP.W6FCC := 4;
+                      if not ANIM.Proc17_4AE2(Y, X, $37, 0) then
+                        ANIM.Proc17_0324(Y, X, $37);
+                    end;
+                  $2E:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $5 then
+                      begin
+                        MAP.W6FCC := 6;
+                        if not ANIM.Proc17_4AE2(Y, X, $38, 0) then
+                          ANIM.Proc17_0324(Y, X, $38);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $11 then
+                      begin
+                        MAP.W6FCC := 6;
+                        if not ANIM.Proc17_4AE2(Y, X, $38, 0) then
+                          ANIM.Proc17_0324(Y, X, $38);
+                      end;
+                    end;
+                  $2F:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $F then
+                      begin
+                        MAP.W6FCC := 6;
+                        if not ANIM.Proc17_4AE2(Y, X, $37, 0) then
+                          ANIM.Proc17_0324(Y, X, $37);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $11 then
+                      begin
+                        MAP.W6FCC := 6;
+                        if not ANIM.Proc17_4AE2(Y, X, $37, 0) then
+                          ANIM.Proc17_0324(Y, X, $37);
+                      end;
+                    end;
+                  $30:
+                    if THINTERG.Proc0_3ED1(X, Y) = $E then
+                    begin
+                      MAP.W6FCC := 5;
+                      if not ANIM.Proc17_4AE2(Y, X, $36, 0) then
+                        ANIM.Proc17_0324(Y, X, $36);
+                    end;
+                  $31:
+                    if THINTERG.Proc0_3ED1(X, Y) = $E then
+                    begin
+                      MAP.W6FCC := 5;
+                      if not ANIM.Proc17_4AE2(Y, X, $35, 0) then
+                        ANIM.Proc17_0324(Y, X, $35);
+                    end;
+                  $32:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $6 then
+                      begin
+                        MAP.W6FCC := 7;
+                        if not ANIM.Proc17_4AE2(Y, X, $36, 0) then
+                          ANIM.Proc17_0324(Y, X, $36);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $22 then
+                      begin
+                        MAP.W6FCC := 7;
+                        if not ANIM.Proc17_4AE2(Y, X, $36, 0) then
+                          ANIM.Proc17_0324(Y, X, $36);
+                      end;
+                    end;
+                  $33:
+                    if Random(2) = 1 then
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $1E then
+                      begin
+                        MAP.W6FCC := 7;
+                        if not ANIM.Proc17_4AE2(Y, X, $35, 0) then
+                          ANIM.Proc17_0324(Y, X, $35);
+                      end;
+                    end
+                    else
+                    begin
+                      if THINTERG.Proc0_3ED1(X, Y) = $22 then
+                      begin
+                        MAP.W6FCC := 7;
+                        if not ANIM.Proc17_4AE2(Y, X, $35, 0) then
+                          ANIM.Proc17_0324(Y, X, $35);
+                      end;
+                    end;
+                end;
+            $58..$6B:
+            begin
+              if (Random(500) = 1) and Visible2373.Invoke(X, Y) then
+                case Random(2) of
+                  0: SOUND.Proc20_30B6($22);
+                  1: SOUND.Proc20_30B6($10);
+                end;
+              case THINTERG.Proc0_3DC9(X, Y) of
+                $68..$6B:
+                  if THINTERG.Proc0_3ED1(X, Y) = 0 then
+                  begin
+                    X2 := Fours.Directions[ShortInt(DataVal.PredPair[0]), THINTERG.Proc0_3DC9(X, Y)].X + X;
+                    Y2 := Fours.Directions[ShortInt(DataVal.PredPair[0]), THINTERG.Proc0_3DC9(X, Y)].Y + Y;
+                    if Random(10) = 1 then
+                      if not ANIM.Proc17_4AE2(Y2, X2, $33, 0) then
+                        ANIM.Proc17_0324(Y, X, $33);
+                  end;
+              end;
+            end;
+          end;
+      end;
+  end;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00122c1f }
-procedure Proc18_2C1F;
+function Proc18_2C1F(N: Word): Boolean;
+var Kind: Integer; Base: GFX.TCoord6;
 begin
+  with MAP.PSlotArrF17(MAP.Slots)^[N] do
+  begin
+    Kind := THINTERG.Proc0_3DC9(W22, W24);
+    if (Kind >= 40) and (Kind <= 51) then
+    begin
+      GFX.Proc6_154C(W24, W22, Base);
+      if ((EventSites18[Kind - 40].X + Base.X = W22) and
+          (EventSites18[Kind - 40].Y + Base.Y = W24)) or
+         (EventSites18[Kind - 40].AltX + Base.X = W22) or
+         (EventSites18[Kind - 40].AltY + Base.Y = W24) then
+        Proc18_2C1F := True
+      else
+        Proc18_2C1F := False;
+    end
+    else
+      Proc18_2C1F := False;
+  end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00122ce5 }
-procedure Proc18_2CE5;
+procedure Proc18_2CE5(N: Word);
+type
+  TPoint18 = packed record case Byte of
+    0: (X, Y: Integer); 1: (Value: LongInt); 2: (Raw: Pointer);
+  end;
+  TA18 = packed record
+    Pos: TPoint18; DX, DY, State: Integer; Sprite: Word;
+    Pad: array[0..7] of Byte; B14, B15, B16, Kind: Byte;
+    Motion: Word; Age: LongInt; Target: TPoint18;
+    GridX, GridY, Counter: Integer;
+  end;
+  TActors18 = array[0..1600] of TA18; PA18 = ^TActors18;
+  TAction18 = packed record F0, F2, F4: Word; end;
+  TActions18 = array[0..15, 0..30] of TAction18; PActions18 = ^TActions18;
+  TSprite18 = packed record W0, W2: Integer; Tail: array[0..17] of Byte; end;
+  TSprites18 = array[0..682] of TSprite18; PSprites18 = ^TSprites18;
+  TGrid18 = array[0..250, 0..250] of Byte; PGrid18 = ^TGrid18;
+  TTiming18 = packed record Limit, Initial: Integer; end;
+  TEventData18 = packed record
+    Pad: array[0..$1F] of Byte;
+    Timing: array[0..15] of TTiming18;
+    Delta: array[0..15] of TPoint18;
+    SiteGap: array[0..215] of Byte;
+    StateMotion: array[0..24] of Byte; Alignment: Byte;
+    Directions: array[0..15] of Byte; Tail: array[0..93] of Byte;
+  end;
+  TFrameData18 = packed record
+    Pad: array[0..$1EF] of Byte;
+    Sprite: array[0..3, 0..7] of Integer;
+    Motion: array[0..3, 0..15] of Word;
+    Tail: array[0..335] of Byte;
+  end;
+  THeightData18 = packed record Pad: array[0..7] of Byte;
+    Values: array[0..18] of Integer; Tail: array[0..47] of Byte;
+  end;
+  THeight18 = function(X, Y: Word): Integer;
+  THeightBits18 = packed record case Byte of
+    0: (Address: Pointer); 1: (Invoke: THeight18);
+  end;
+  TDestination18 = function(Y, X: Word): LongInt;
+  TDestinationBits18 = packed record case Byte of
+    0: (Address: Pointer); 1: (Invoke: TDestination18);
+  end;
+  TSoundResult18 = function(Y, X: Word; Kind: Byte): Boolean;
+  TSoundBits18 = packed record case Byte of
+    0: (Address: Pointer); 1: (Invoke: TSoundResult18);
+  end;
+  TSpriteResult18 = function(X, Y: Word): Byte;
+  TSpriteBits18 = packed record case Byte of
+    0: (Address: Pointer); 1: (Invoke: TSpriteResult18);
+  end;
+const
+  ActorsSize18 = 1 div Ord(SizeOf(TActors18) = $FA28);
+  ActionsSize18 = 1 div Ord(SizeOf(TActions18) = $BA0);
+  SpritesSize18 = 1 div Ord(SizeOf(TSprites18) = $3AB2);
+  GridSize18 = 1 div Ord(SizeOf(TGrid18) = $F619);
+  EventDataSize18 = 1 div Ord(SizeOf(TEventData18) = 512);
+  FrameDataSize18 = 1 div Ord(SizeOf(TFrameData18) = 1024);
+  HeightDataSize18 = 1 div Ord(SizeOf(THeightData18) = 94);
+  { shortcut: typed result views until the owning lanes export the native functions. }
+  Height18: THeightBits18 = (Address: @THINTERG.Proc0_3E51);
+  Destination18: TDestinationBits18 = (Address: @OBJEKT.Proc19_00EF);
+  Sound18: TSoundBits18 = (Address: @SOUND.Proc20_0EC8);
+  Sprite18: TSpriteBits18 = (Address: @ANIM.Proc17_4BFA);
+var
+  Reserved0, Direction, Reserved1, Reserved2: Integer;
+  Deferred: Boolean;
+  Data: TEventData18 absolute DataVal.Data3600;
+  Frames: TFrameData18 absolute DataVal.Data3200;
+  Heights: THeightData18 absolute DataVal.Pair00A4;
+  HalfX: Integer absolute MAP.G6FE6;
+  HalfY: Integer absolute MAP.Pad6FE8;
 begin
+  Deferred := False;
+  if DataVal.Data0000_004E[7] <> 0 then
+    case PA18(MAP.Slots)^[N].Kind of
+      7, 8, 9:
+      begin
+        Inc(PA18(MAP.Slots)^[N].Age);
+        if (PA18(MAP.Slots)^[N].State <> $1B) and (PA18(MAP.Slots)^[N].State <> $23) then
+        begin
+          case PA18(MAP.Slots)^[N].State of
+            $19, $1A, 0..$18, $1D, $1E, $1F, $20, $24..$3C, $22:
+              if PA18(MAP.Slots)^[N].Age > Data.Timing[PA18(MAP.Slots)^[N].Motion].Limit then
+              begin
+                PA18(MAP.Slots)^[N].Age := 0;
+                PA18(MAP.Slots)^[N].Pos.X := PA18(MAP.Slots)^[N].Pos.X + Data.Delta[PA18(MAP.Slots)^[N].Motion].X;
+                PA18(MAP.Slots)^[N].Pos.Y := PA18(MAP.Slots)^[N].Pos.Y + Data.Delta[PA18(MAP.Slots)^[N].Motion].Y;
+                PA18(MAP.Slots)^[N + $64].Pos.X := PA18(MAP.Slots)^[N].Pos.X;
+                PA18(MAP.Slots)^[N + $64].Pos.Y := PA18(MAP.Slots)^[N].Pos.Y;
+              end;
+            $3D: if PA18(MAP.Slots)^[N].Age > Data.Timing[0].Limit then Deferred := True;
+            $3E: if PA18(MAP.Slots)^[N].Age > Data.Timing[4].Limit then Deferred := True;
+            $1C:
+              if PA18(MAP.Slots)^[N].Age > Data.Timing[9].Limit then
+              begin PA18(MAP.Slots)^[N].State := $1B; PA18(MAP.Slots)^[N].Age := 0; end;
+            $21:
+              if PA18(MAP.Slots)^[N].Age > Data.Timing[12].Limit then
+              begin PA18(MAP.Slots)^[N].State := $23; PA18(MAP.Slots)^[N].Age := 0; end;
+          end;
+          if (PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F0 = $1F) and
+            (PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F2 = $F) then
+            case PA18(MAP.Slots)^[N].State of
+              0..24:
+              begin
+                Inc(PA18(MAP.Slots)^[N].State);
+                if PA18(MAP.Slots)^[N].State = 24 then
+                begin
+                  if Proc18_2C1F(N) then
+                  begin
+                    if PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] = $FF then
+                    begin
+                      PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := 0;
+                      PA18(MAP.Slots)^[N].State := 26;
+                      PA18(MAP.Slots)^[N].Motion := 0;
+                      PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                      PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                        Frames.Sprite[ShortInt(DataVal.PredPair[0]), PA18(MAP.Slots)^[N].Motion];
+                    end
+                    else
+                    begin
+                      PA18(MAP.Slots)^[N].State := 0;
+                      PA18(MAP.Slots)^[N].Motion := Data.StateMotion[PA18(MAP.Slots)^[N].State];
+                      PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                      PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                        Frames.Sprite[ShortInt(DataVal.PredPair[0]), PA18(MAP.Slots)^[N].Motion];
+                    end;
+                  end
+                  else
+                  begin
+                    PA18(MAP.Slots)^[N].Target.Value := Destination18.Invoke(PA18(MAP.Slots)^[N].Pos.Y,
+                      PA18(MAP.Slots)^[N].Pos.X);
+                    PA18(MAP.Slots)^[N].State := 30;
+                    PA18(MAP.Slots)^[N].Age := 0;
+                    PA18(MAP.Slots)^[N].Motion := 3;
+                    PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                      Frames.Sprite[ShortInt(DataVal.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion,
+                      Word(PA18(MAP.Slots)^[N].Age)].F4];
+                  end;
+                end
+                else
+                begin
+                  PA18(MAP.Slots)^[N].Motion := Data.StateMotion[PA18(MAP.Slots)^[N].State];
+                  PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                  PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                    Frames.Sprite[ShortInt(DataVal.PredPair[0]), PA18(MAP.Slots)^[N].Motion];
+                end;
+              end;
+              36..60:
+              begin
+                Inc(PA18(MAP.Slots)^[N].State);
+                if PA18(MAP.Slots)^[N].State = 60 then
+                begin
+                  if Proc18_2C1F(N) then
+                  begin
+                    if PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] = $FF then
+                    begin
+                      PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := 0;
+                      PA18(MAP.Slots)^[N].State := 32;
+                      PA18(MAP.Slots)^[N].Motion := 2;
+                      PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                      PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                        Frames.Sprite[ShortInt(DataVal.PredPair[0]), PA18(MAP.Slots)^[N].Motion];
+                    end
+                    else
+                    begin
+                      PA18(MAP.Slots)^[N].State := 36;
+                      PA18(MAP.Slots)^[N].Motion := Data.StateMotion[PA18(MAP.Slots)^[N].State - $24];
+                      PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                      PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                        Frames.Sprite[ShortInt(DataVal.PredPair[0]), PA18(MAP.Slots)^[N].Motion];
+                    end;
+                  end
+                  else
+                  begin
+                    PA18(MAP.Slots)^[N].Target.Value := Destination18.Invoke(PA18(MAP.Slots)^[N].Pos.Y,
+                      PA18(MAP.Slots)^[N].Pos.X);
+                    PA18(MAP.Slots)^[N].State := 30;
+                    PA18(MAP.Slots)^[N].Age := 0;
+                    PA18(MAP.Slots)^[N].Motion := 3;
+                    PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                      Frames.Sprite[ShortInt(DataVal.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion,
+                      Word(PA18(MAP.Slots)^[N].Age)].F4];
+                  end;
+                end
+                else
+                begin
+                  PA18(MAP.Slots)^[N].Motion := Data.StateMotion[PA18(MAP.Slots)^[N].State - $24];
+                  PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                  PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                    Frames.Sprite[ShortInt(DataVal.PredPair[0]), PA18(MAP.Slots)^[N].Motion];
+                end;
+              end;
+              $19, $1E, $1F:
+              begin
+                Direction := 0;
+                if PA18(MAP.Slots)^[N].Pos.X > PA18(MAP.Slots)^[N].Target.X then Direction := Direction + 1;
+                if PA18(MAP.Slots)^[N].Pos.X < PA18(MAP.Slots)^[N].Target.X then Direction := Direction + 2;
+                if PA18(MAP.Slots)^[N].Pos.Y > PA18(MAP.Slots)^[N].Target.Y then Direction := Direction + 4;
+                if PA18(MAP.Slots)^[N].Pos.Y < PA18(MAP.Slots)^[N].Target.Y then Direction := Direction + 8;
+                if Data.Directions[Direction] = $FF then
+                  case PA18(MAP.Slots)^[N].State of
+                    $19:
+                    begin
+                      if Proc18_2C1F(N) then
+                      begin
+                        if PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] = $FF then
+                        begin
+                          PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := 0;
+                          PA18(MAP.Slots)^[N].State := 26;
+                          PA18(MAP.Slots)^[N].Motion := 0;
+                          PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                          PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                            Frames.Sprite[ShortInt(DataVal.PredPair[0]),
+                            PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F4];
+                        end
+                        else
+                        begin
+                          PA18(MAP.Slots)^[N].State := 0;
+                          PA18(MAP.Slots)^[N].Motion := 2;
+                          PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                          PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                            Frames.Sprite[ShortInt(DataVal.PredPair[0]), PA18(MAP.Slots)^[N].Motion];
+                        end;
+                      end
+                      else
+                      begin
+                        PA18(MAP.Slots)^[N].Target.Value := Destination18.Invoke(PA18(MAP.Slots)^[N].Pos.Y,
+                          PA18(MAP.Slots)^[N].Pos.X);
+                        PA18(MAP.Slots)^[N].State := 30;
+                        PA18(MAP.Slots)^[N].Age := 0;
+                        PA18(MAP.Slots)^[N].Motion := 3;
+                        PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                          Frames.Sprite[ShortInt(DataVal.PredPair[0]),
+                          PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F4];
+                      end;
+                    end;
+                    $1E: ANIM.Proc17_2DF2(N);
+                    $1F:
+                    begin
+                      if Proc18_2C1F(N) then
+                      begin
+                        if PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] = $FF then
+                        begin
+                          PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := 0;
+                          PA18(MAP.Slots)^[N].State := 32;
+                          PA18(MAP.Slots)^[N].Motion := 2;
+                          PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                          PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                            Frames.Sprite[ShortInt(DataVal.PredPair[0]),
+                            PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F4];
+                        end
+                        else
+                        begin
+                          PA18(MAP.Slots)^[N].State := 36;
+                          PA18(MAP.Slots)^[N].Motion := 2;
+                          PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                          PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                            Frames.Sprite[ShortInt(DataVal.PredPair[0]), PA18(MAP.Slots)^[N].Motion];
+                        end;
+                      end
+                      else
+                      begin
+                        PA18(MAP.Slots)^[N].Target.Value := Destination18.Invoke(PA18(MAP.Slots)^[N].Pos.Y,
+                          PA18(MAP.Slots)^[N].Pos.X);
+                        PA18(MAP.Slots)^[N].State := 30;
+                        PA18(MAP.Slots)^[N].Age := 0;
+                        PA18(MAP.Slots)^[N].Motion := 3;
+                        PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                          Frames.Sprite[ShortInt(DataVal.PredPair[0]),
+                          PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F4];
+                      end;
+                    end;
+                  end
+                else
+                  if (PA18(MAP.Slots)^[N].State < 0) or (PA18(MAP.Slots)^[N].State > $18) then
+                    if (PA18(MAP.Slots)^[N].State < $24) or (PA18(MAP.Slots)^[N].State > $3C) then
+                    begin
+                      PA18(MAP.Slots)^[N].Motion := Data.Directions[Direction];
+                      PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                      PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                        Frames.Sprite[ShortInt(DataVal.PredPair[0]), PA18(MAP.Slots)^[N].Motion];
+                    end;
+              end;
+              $1A, $20:
+                if PA18(MAP.Slots)^[N].Counter - 3 > (Height18.Invoke(PA18(MAP.Slots)^[N].Pos.X,
+                  PA18(MAP.Slots)^[N].Pos.Y) - 1) * 9 + Heights.Values[THINTERG.Proc0_3E8D(PA18(MAP.Slots)^[N].Pos.X,
+                  PA18(MAP.Slots)^[N].Pos.Y)] then
+                  PA18(MAP.Slots)^[N].Counter := PA18(MAP.Slots)^[N].Counter - 3
+                else
+                begin
+                  if ANIM.Proc17_000C(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X) <> 0 then
+                    SOUND.Proc20_30B6($12);
+                  PA18(MAP.Slots)^[N].B15 := 0;
+                  PA18(MAP.Slots)^[N + $64].B15 := 0;
+                  PA18(MAP.Slots)^[N].Counter := (Height18.Invoke(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y)
+                    - 1) * 9 + Heights.Values[THINTERG.Proc0_3E8D(PA18(MAP.Slots)^[N].Pos.X,
+                    PA18(MAP.Slots)^[N].Pos.Y)];
+                end;
+              $1D, $22:
+                if PA18(MAP.Slots)^[N].Counter - 3 <= (Height18.Invoke(PA18(MAP.Slots)^[N].Pos.X,
+                  PA18(MAP.Slots)^[N].Pos.Y) - 1) * 9 + Heights.Values[THINTERG.Proc0_3E8D(PA18(MAP.Slots)^[N].Pos.X,
+                  PA18(MAP.Slots)^[N].Pos.Y)] then
+                begin
+                  if (THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) >= $28) and
+                    (THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) <= $33) then
+                  begin
+                    if (THINTERG.Proc0_3ED1(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) =
+                      Integer(EventSites18[THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) -
+                      40].Field6)) or (THINTERG.Proc0_3ED1(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) =
+                      Integer(EventSites18[THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) -
+                      40].Field10)) then
+                    begin
+                      PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := $FF;
+                      PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y] := $FF;
+                      PA18(MAP.Slots)^[N].B15 := 1;
+                      PA18(MAP.Slots)^[N + $64].B15 := 1;
+                      PA18(MAP.Slots)^[N].Counter := PA18(MAP.Slots)^[N].Counter + 3;
+                      if ANIM.Proc17_000C(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X) <> 0 then
+                        SOUND.Proc20_30B6($18);
+                    end;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X, $19);
+                    ANIM.Proc17_2DF2(N);
+                    Deferred := True;
+                  end;
+                end
+                else
+                begin
+                  PA18(MAP.Slots)^[N].Counter := PA18(MAP.Slots)^[N].Counter + 3;
+                  if PA18(MAP.Slots)^[N].Counter >= $DC then
+                  begin
+                    PA18(MAP.Slots)^[N].Counter := $DC;
+                    PA18(MAP.Slots)^[N].State := 30;
+                    PA18(MAP.Slots)^[N].Age := 0;
+                    PA18(MAP.Slots)^[N].Motion := 3;
+                    PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                      Frames.Sprite[ShortInt(DataVal.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion,
+                      Word(PA18(MAP.Slots)^[N].Age)].F4];
+                  end;
+                end;
+              $3D: ;
+              $3E: ;
+              $1C: begin PA18(MAP.Slots)^[N].State := $1B; PA18(MAP.Slots)^[N].Age := 0; end;
+              $21: begin PA18(MAP.Slots)^[N].State := $23; PA18(MAP.Slots)^[N].Age := 0; end;
+            end
+          else
+            case PA18(MAP.Slots)^[N].State of
+              $1A, $20:
+                if PA18(MAP.Slots)^[N].Counter - 3 > (Height18.Invoke(PA18(MAP.Slots)^[N].Pos.X,
+                  PA18(MAP.Slots)^[N].Pos.Y) - 1) * 9 + Heights.Values[THINTERG.Proc0_3E8D(PA18(MAP.Slots)^[N].Pos.X,
+                  PA18(MAP.Slots)^[N].Pos.Y)] then
+                  PA18(MAP.Slots)^[N].Counter := PA18(MAP.Slots)^[N].Counter - 3
+                else
+                  if (THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) >= $28) and
+                    (THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) <= $33) then
+                  begin
+                    if ANIM.Proc17_000C(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X) <> 0 then
+                      SOUND.Proc20_30B6($12);
+                    PA18(MAP.Slots)^[N].B15 := 0;
+                    PA18(MAP.Slots)^[N + $64].B15 := 0;
+                    PA18(MAP.Slots)^[N].Counter := (Height18.Invoke(PA18(MAP.Slots)^[N].Pos.X,
+                      PA18(MAP.Slots)^[N].Pos.Y) - 1) * 9 +
+                      Heights.Values[THINTERG.Proc0_3E8D(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y)];
+                    if (THINTERG.Proc0_3ED1(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) =
+                      Integer(EventSites18[THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) -
+                      40].Field4)) or (THINTERG.Proc0_3ED1(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) =
+                      Integer(EventSites18[THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) -
+                      40].FieldE)) then
+                      case PA18(MAP.Slots)^[N].State of
+                        26:
+                          if Sound18.Invoke(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X, 5) then
+                          begin
+                            PA18(MAP.Slots)^[N].State := 61;
+                            PA18(MAP.Slots)^[N].Age := 0;
+                            PA18(MAP.Slots)^[N].Motion := 0;
+                            PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                              Frames.Sprite[ShortInt(DataVal.PredPair[0]),
+                              PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F4];
+                          end
+                          else
+                          begin
+                            PA18(MAP.Slots)^[N].State := 28;
+                            PA18(MAP.Slots)^[N].Age := 0;
+                            PA18(MAP.Slots)^[N].Motion := 9;
+                            PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                              Frames.Sprite[ShortInt(DataVal.PredPair[0]),
+                              PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F4];
+                          end;
+                        32:
+                          if Sound18.Invoke(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X, 5) then
+                          begin
+                            PA18(MAP.Slots)^[N].State := 62;
+                            PA18(MAP.Slots)^[N].Age := 0;
+                            PA18(MAP.Slots)^[N].Motion := 2;
+                            PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                              Frames.Sprite[ShortInt(DataVal.PredPair[0]),
+                              PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F4];
+                          end
+                          else
+                          begin
+                            PA18(MAP.Slots)^[N].State := 33;
+                            PA18(MAP.Slots)^[N].Age := 0;
+                            PA18(MAP.Slots)^[N].Motion := 12;
+                            PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                              Frames.Sprite[ShortInt(DataVal.PredPair[0]),
+                              PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion, Word(PA18(MAP.Slots)^[N].Age)].F4];
+                          end;
+                      end;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X, $19);
+                    Deferred := True;
+                    ANIM.Proc17_2DF2(N);
+                  end;
+              $3D: ;
+              $3E: ;
+              $1C:
+              begin
+                PA18(MAP.Slots)^[N].Motion := 9;
+                PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                  Frames.Sprite[ShortInt(DataVal.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion,
+                  Word(PA18(MAP.Slots)^[N].Age)].F4];
+              end;
+              $21:
+              begin
+                PA18(MAP.Slots)^[N].Motion := 12;
+                PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                  Frames.Sprite[ShortInt(DataVal.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion,
+                  Word(PA18(MAP.Slots)^[N].Age)].F4];
+              end;
+              $1D, $22:
+                if PA18(MAP.Slots)^[N].Counter - 3 <= (Height18.Invoke(PA18(MAP.Slots)^[N].Pos.X,
+                  PA18(MAP.Slots)^[N].Pos.Y) - 1) * 9 + Heights.Values[THINTERG.Proc0_3E8D(PA18(MAP.Slots)^[N].Pos.X,
+                  PA18(MAP.Slots)^[N].Pos.Y)] then
+                begin
+                  if (THINTERG.Proc0_3ED1(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) =
+                    Integer(EventSites18[THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) -
+                    40].Field6)) or (THINTERG.Proc0_3ED1(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) =
+                    Integer(EventSites18[THINTERG.Proc0_3DC9(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y) -
+                    40].Field10)) then
+                  begin
+                    PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y] := $FF;
+                    PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := $FF;
+                    PA18(MAP.Slots)^[N].B15 := 1;
+                    PA18(MAP.Slots)^[N + $64].B15 := 1;
+                    PA18(MAP.Slots)^[N].Counter := PA18(MAP.Slots)^[N].Counter + 3;
+                    if ANIM.Proc17_000C(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X) <> 0 then
+                      SOUND.Proc20_30B6($18);
+                  end;
+                end
+                else
+                begin
+                  PA18(MAP.Slots)^[N].Counter := PA18(MAP.Slots)^[N].Counter + 3;
+                  if PA18(MAP.Slots)^[N].Counter >= $DC then
+                  begin
+                    PA18(MAP.Slots)^[N].Counter := $DC;
+                    PA18(MAP.Slots)^[N].State := 30;
+                    PA18(MAP.Slots)^[N].Age := 0;
+                    PA18(MAP.Slots)^[N].Motion := 3;
+                    PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                      Frames.Sprite[ShortInt(DataVal.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion,
+                      Word(PA18(MAP.Slots)^[N].Age)].F4];
+                  end;
+                end;
+            end;
+        end
+        else
+          if PA18(MAP.Slots)^[N].Age > 100 then
+            case PA18(MAP.Slots)^[N].State of
+              27:
+              begin
+                PA18(MAP.Slots)^[N].State := 29;
+                PA18(MAP.Slots)^[N].Motion := 10;
+                PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                PA18(MAP.Slots)^[N].Target.Value := Destination18.Invoke(PA18(MAP.Slots)^[N].Pos.Y,
+                  PA18(MAP.Slots)^[N].Pos.X);
+                PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                  Frames.Sprite[ShortInt(DataVal.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion,
+                  Word(PA18(MAP.Slots)^[N].Age)].F4];
+              end;
+              35:
+              begin
+                PA18(MAP.Slots)^[N].State := 34;
+                PA18(MAP.Slots)^[N].Motion := 13;
+                PA18(MAP.Slots)^[N].Age := Data.Timing[PA18(MAP.Slots)^[N].Motion].Initial;
+                PA18(MAP.Slots)^[N].Target.Value := Destination18.Invoke(PA18(MAP.Slots)^[N].Pos.Y,
+                  PA18(MAP.Slots)^[N].Pos.X);
+                PA18(MAP.Slots)^[N].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $6B +
+                  Frames.Sprite[ShortInt(DataVal.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion,
+                  Word(PA18(MAP.Slots)^[N].Age)].F4];
+              end;
+            end;
+        if (PA18(MAP.Slots)^[N].State <> $1B) and (PA18(MAP.Slots)^[N].State <> $23) and (not Deferred) then
+        begin
+          HalfX := PSprites18(MAP.G6FEA)^[PA18(MAP.Slots)^[N].Sprite].W2 div 2;
+          HalfY := PSprites18(MAP.G6FEA)^[PA18(MAP.Slots)^[N].Sprite].W0 div 2;
+          PA18(MAP.Slots)^[N].DX := Integer(PActions18(MAP.G6FE2)^[Frames.Motion[ShortInt(DataVal.PredPair[0]),
+            PA18(MAP.Slots)^[N].Motion], Word(PA18(MAP.Slots)^[N].Age)].F0) - HalfX;
+          PA18(MAP.Slots)^[N].DY := Integer(PActions18(MAP.G6FE2)^[Frames.Motion[ShortInt(DataVal.PredPair[0]),
+            PA18(MAP.Slots)^[N].Motion], Word(PA18(MAP.Slots)^[N].Age)].F2) - PA18(MAP.Slots)^[N].Counter - 5 +
+            (Integer(ANIM.Proc17_4C27(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y)) - 1) * 9 +
+            Heights.Values[Sprite18.Invoke(PA18(MAP.Slots)^[N].Pos.X, PA18(MAP.Slots)^[N].Pos.Y)] - HalfY;
+          PA18(MAP.Slots)^[N + $64].Sprite := ((Integer(PA18(MAP.Slots)^[N].Kind) - 7) shl 3) + $83 +
+            Frames.Sprite[ShortInt(DataVal.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[N].Motion,
+            Word(PA18(MAP.Slots)^[N].Age)].F4];
+          PA18(MAP.Slots)^[N + $64].DX := Integer(PActions18(MAP.G6FE2)^[Frames.Motion[ShortInt(DataVal.PredPair[0]),
+            PA18(MAP.Slots)^[N].Motion], Word(PA18(MAP.Slots)^[N].Age)].F0) - HalfX;
+          PA18(MAP.Slots)^[N + $64].DY := Integer(PActions18(MAP.G6FE2)^[Frames.Motion[ShortInt(DataVal.PredPair[0]),
+            PA18(MAP.Slots)^[N].Motion], Word(PA18(MAP.Slots)^[N].Age)].F2) - HalfY;
+        end
+        else
+          if Deferred then
+            case PA18(MAP.Slots)^[N].State of
+              61:
+              begin
+                SOUND.Proc20_0E17(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X);
+                PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := $FF;
+                Dec(PA18(MAP.Slots)^[N].Pos.X);
+                ANIM.Proc17_0324(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X, $19);
+                SEG15.Proc15_280B(PA18(MAP.Slots)^[N].Pos.Raw, 0);
+                ANIM.Proc17_2DF2(N);
+              end;
+              62:
+              begin
+                SOUND.Proc20_0E17(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X);
+                PGrid18(MAP.MapTile1)^[PA18(MAP.Slots)^[N].GridX, PA18(MAP.Slots)^[N].GridY] := $FF;
+                Dec(PA18(MAP.Slots)^[N].Pos.Y);
+                ANIM.Proc17_0324(PA18(MAP.Slots)^[N].Pos.Y, PA18(MAP.Slots)^[N].Pos.X, $19);
+                SEG15.Proc15_280B(PA18(MAP.Slots)^[N].Pos.Raw, 0);
+                ANIM.Proc17_2DF2(N);
+              end;
+            end;
+      end;
+    end;
 end;
 
 { ADDRESS: MAIN 0x00125293 }
 procedure Proc18_5293;
+type
+  TActor5293 = MAP.TSlotF17;
+  TActors5293 = array[0..1600] of TActor5293; PActors5293 = ^TActors5293;
+  TStep5293 = packed record B0, B1, B2, B3: Byte; end;
+  TPaths5293 = array[0..39, 0..46] of TStep5293; PPaths5293 = ^TPaths5293;
+  TTransitions5293 = array[0..100] of TStep5293; PTransitions5293 = ^TTransitions5293;
+  TCountdowns5293 = packed record Pad: Word; Values: array[1..42] of Integer; end;
+  TCanMove5293 = function(Direction, Actor: Word): Boolean;
+  TCanMoveBits5293 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TCanMove5293); end;
+const
+  ActorsSize5293 = 1 div Ord(SizeOf(TActors5293) = $FA28);
+  PathsSize5293 = 1 div Ord(SizeOf(TPaths5293) = $1D60);
+  TransitionsSize5293 = 1 div Ord(SizeOf(TTransitions5293) = $194);
+  { shortcut: typed return view until the owner exports the native function. }
+  CanMove5293: TCanMoveBits5293 = (Address: @ANIM.Proc17_5386);
+var
+  I, Kind, Reserved0, Reserved1, Reserved2: Integer;
+  Countdowns: TCountdowns5293 absolute MAP.SwapP22A;
+  TransitionPtr: Pointer absolute MAP.Pad717E;
 begin
+  for I := 1 to 42 do
+    if Countdowns.Values[I] > 0 then Dec(Countdowns.Values[I]);
+  for I := 36 to 1600 do
+  begin
+    OBJEKT.Proc19_109F(I);
+    Proc18_2CE5(I);
+    if DataVal.Data0000_004E[7] <> 0 then
+      case PActors5293(MAP.Slots)^[I].B17 of
+        17, 18, 19, 20, 21, 22:
+        begin
+          Inc(PActors5293(MAP.Slots)^[I].L1A);
+          Kind := THINTERG.Proc0_3E0D(PActors5293(MAP.Slots)^[I].W0, PActors5293(MAP.Slots)^[I].W1) - 10;
+          case PPaths5293(MAP.Table)^[PActors5293(MAP.Slots)^[I].W18, Word(PActors5293(MAP.Slots)^[I].L1A)].B3 of
+            0: ANIM.Proc17_4C55(I);
+            1:
+            begin
+              case PActors5293(MAP.Slots)^[I].W18 of
+                0:
+                  if not ANIM.Proc17_4E18(0, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 24;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                1:
+                  if not ANIM.Proc17_4E18(1, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 25;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                2:
+                  if not ANIM.Proc17_4E18(2, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 26;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                3:
+                  if not ANIM.Proc17_4E18(3, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 27;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                12:
+                  if not ANIM.Proc17_4E18(0, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 28;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                13:
+                  if not ANIM.Proc17_4E18(1, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 29;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                14:
+                  if not ANIM.Proc17_4E18(2, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 30;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                15:
+                  if not ANIM.Proc17_4E18(3, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 31;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                16:
+                  if not ANIM.Proc17_4E18(0, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 32;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                17:
+                  if not ANIM.Proc17_4E18(1, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 33;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                18:
+                  if not ANIM.Proc17_4E18(3, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 34;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                19:
+                  if not ANIM.Proc17_4E18(2, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 35;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                20:
+                  if not ANIM.Proc17_4E18(3, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 36;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                21:
+                  if not ANIM.Proc17_4E18(2, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 37;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                22:
+                  if not ANIM.Proc17_4E18(0, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 38;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+                23:
+                  if not ANIM.Proc17_4E18(1, I) then
+                  begin
+                    ANIM.Proc17_571E(I);
+                    PActors5293(MAP.Slots)^[I].W18 := 39;
+                    PActors5293(MAP.Slots)^[I].L1A := 0;
+                  end;
+              end;
+              case PActors5293(MAP.Slots)^[I].W18 of
+                0, 9, 10, 12, 16, 22:
+                  if not CanMove5293.Invoke(0, I) then
+                    ANIM.Proc17_5F3E(I, 0)
+                  else if PActors5293(MAP.Slots)^[I].L1A <> 0 then
+                  begin
+                    Dec(PActors5293(MAP.Slots)^[I].L1A);
+                    if ANIM.Proc17_000C(PActors5293(MAP.Slots)^[I].W1, MAP.Slots^[I].W0) <> 0 then
+                      ANIM.Proc17_68F1(I);
+                  end;
+                1, 5, 6, 13, 17, 23:
+                  if not CanMove5293.Invoke(1, I) then
+                    ANIM.Proc17_5F3E(I, 1)
+                  else if PActors5293(MAP.Slots)^[I].L1A <> 0 then
+                  begin
+                    Dec(PActors5293(MAP.Slots)^[I].L1A);
+                    if ANIM.Proc17_000C(PActors5293(MAP.Slots)^[I].W1, MAP.Slots^[I].W0) <> 0 then
+                      ANIM.Proc17_68F1(I);
+                  end;
+                2, 4, 11, 14, 19, 21:
+                  if not CanMove5293.Invoke(2, I) then
+                    ANIM.Proc17_5F3E(I, 2)
+                  else if PActors5293(MAP.Slots)^[I].L1A <> 0 then
+                  begin
+                    Dec(PActors5293(MAP.Slots)^[I].L1A);
+                    if ANIM.Proc17_000C(PActors5293(MAP.Slots)^[I].W1, MAP.Slots^[I].W0) <> 0 then
+                      ANIM.Proc17_68F1(I);
+                  end;
+                3, 7, 8, 15, 18, 20:
+                  if not CanMove5293.Invoke(3, I) then
+                    ANIM.Proc17_5F3E(I, 3)
+                  else if PActors5293(MAP.Slots)^[I].L1A <> 0 then
+                  begin
+                    Dec(PActors5293(MAP.Slots)^[I].L1A);
+                    if ANIM.Proc17_000C(PActors5293(MAP.Slots)^[I].W1, MAP.Slots^[I].W0) <> 0 then
+                      ANIM.Proc17_68F1(I);
+                  end;
+              end;
+            end;
+            2:
+            begin
+              if (Kind = 2) or (Kind = 3) or (Kind = 6) or
+                 (Kind = 17) or (Kind = 18) or (Kind = 21) then
+                if not CanMove5293.Invoke(3, I) then
+                  ANIM.Proc17_6769(I, 7, 0);
+              ANIM.Proc17_4C55(I);
+            end;
+            3:
+            begin
+              if (Kind = 2) or (Kind = 5) or (Kind = 6) or
+                 (Kind = 17) or (Kind = 20) or (Kind = 21) then
+                if (not ANIM.Proc17_4E18(0, I)) or not CanMove5293.Invoke(2, I) then
+                  ANIM.Proc17_6769(I, 4, 0);
+              ANIM.Proc17_4C55(I);
+            end;
+            4:
+            begin
+              if (Kind = 4) or (Kind = 5) or (Kind = 6) or
+                 (Kind = 19) or (Kind = 20) or (Kind = 21) then
+                if not CanMove5293.Invoke(2, I) then
+                  ANIM.Proc17_6769(I, 11, 1);
+              ANIM.Proc17_4C55(I);
+            end;
+            5:
+            begin
+              if (Kind = 3) or (Kind = 4) or (Kind = 6) or
+                 (Kind = 18) or (Kind = 19) or (Kind = 21) then
+                if (not ANIM.Proc17_4E18(1, I)) or not CanMove5293.Invoke(3, I) then
+                  ANIM.Proc17_6769(I, 8, 1);
+              ANIM.Proc17_4C55(I);
+            end;
+            6:
+            begin
+              if (Kind = 4) or (Kind = 3) or (Kind = 6) or
+                 (Kind = 19) or (Kind = 18) or (Kind = 21) then
+                if not CanMove5293.Invoke(0, I) then
+                  ANIM.Proc17_6769(I, 9, 2);
+              ANIM.Proc17_4C55(I);
+            end;
+            7:
+            begin
+              if (Kind = 3) or (Kind = 2) or (Kind = 6) or
+                 (Kind = 18) or (Kind = 17) or (Kind = 21) then
+                if (not ANIM.Proc17_4E18(2, I)) or not CanMove5293.Invoke(1, I) then
+                  ANIM.Proc17_6769(I, 6, 2);
+              ANIM.Proc17_4C55(I);
+            end;
+            8:
+            begin
+              if (Kind = 2) or (Kind = 5) or (Kind = 6) or
+                 (Kind = 17) or (Kind = 20) or (Kind = 21) then
+                if not CanMove5293.Invoke(1, I) then
+                  ANIM.Proc17_6769(I, 5, 3);
+              ANIM.Proc17_4C55(I);
+            end;
+            9:
+            begin
+              if (Kind = 4) or (Kind = 5) or (Kind = 6) or
+                 (Kind = 19) or (Kind = 20) or (Kind = 21) then
+                if (not ANIM.Proc17_4E18(3, I)) or not CanMove5293.Invoke(0, I) then
+                  ANIM.Proc17_6769(I, 10, 3);
+              ANIM.Proc17_4C55(I);
+            end;
+            10: ANIM.Proc17_4C55(I);
+            11: ANIM.Proc17_4C55(I);
+            12: ANIM.Proc17_4C55(I);
+            13: ANIM.Proc17_4C55(I);
+            $FF:
+            begin
+              case PPaths5293(MAP.Table)^[PActors5293(MAP.Slots)^[I].W18, Word(PActors5293(MAP.Slots)^[I].L1A)].B2 of
+                0:
+                begin
+                  if ANIM.Proc17_4E18(0, I) = True then
+                  begin
+                    PActors5293(MAP.Slots)^[I].W18 :=
+                      PTransitions5293(TransitionPtr)^[(THINTERG.Proc0_3E0D(
+                        PActors5293(MAP.Slots)^[I].W0 + 1, PActors5293(MAP.Slots)^[I].W1) - 10)].B0;
+                    PActors5293(MAP.Slots)^[I].W0 := PActors5293(MAP.Slots)^[I].W0 + 1;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PActors5293(MAP.Slots)^[I].W1, PActors5293(MAP.Slots)^[I].W0, $19);
+                    ANIM.Proc17_2DF2(I);
+                  end;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                end;
+                1:
+                begin
+                  if ANIM.Proc17_4E18(1, I) = True then
+                  begin
+                    PActors5293(MAP.Slots)^[I].W18 :=
+                      PTransitions5293(TransitionPtr)^[(THINTERG.Proc0_3E0D(
+                        PActors5293(MAP.Slots)^[I].W0 - 1, PActors5293(MAP.Slots)^[I].W1) - 10)].B1;
+                    PActors5293(MAP.Slots)^[I].W0 := PActors5293(MAP.Slots)^[I].W0 - 1;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PActors5293(MAP.Slots)^[I].W1, PActors5293(MAP.Slots)^[I].W0, $19);
+                    ANIM.Proc17_2DF2(I);
+                  end;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                end;
+                2:
+                begin
+                  if ANIM.Proc17_4E18(2, I) = True then
+                  begin
+                    PActors5293(MAP.Slots)^[I].W18 :=
+                      PTransitions5293(TransitionPtr)^[(THINTERG.Proc0_3E0D(
+                        PActors5293(MAP.Slots)^[I].W0, PActors5293(MAP.Slots)^[I].W1 - 1) - 10)].B2;
+                    PActors5293(MAP.Slots)^[I].W1 := PActors5293(MAP.Slots)^[I].W1 - 1;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PActors5293(MAP.Slots)^[I].W1, PActors5293(MAP.Slots)^[I].W0, $19);
+                    ANIM.Proc17_2DF2(I);
+                  end;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                end;
+                3:
+                begin
+                  if ANIM.Proc17_4E18(3, I) = True then
+                  begin
+                    PActors5293(MAP.Slots)^[I].W18 :=
+                      PTransitions5293(TransitionPtr)^[(THINTERG.Proc0_3E0D(
+                        PActors5293(MAP.Slots)^[I].W0, PActors5293(MAP.Slots)^[I].W1 + 1) - 10)].B3;
+                    PActors5293(MAP.Slots)^[I].W1 := PActors5293(MAP.Slots)^[I].W1 + 1;
+                  end
+                  else
+                  begin
+                    ANIM.Proc17_0324(PActors5293(MAP.Slots)^[I].W1, PActors5293(MAP.Slots)^[I].W0, $19);
+                    ANIM.Proc17_2DF2(I);
+                  end;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                  PActors5293(MAP.Slots)^[I].L1A := 0;
+                end;
+                4:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 1;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                5:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 0;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                6:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 3;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                7:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 2;
+                  PActors5293(MAP.Slots)^[I].L1A := 14;
+                end;
+                8:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 13;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                9:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 12;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                10:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 15;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                11:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 14;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                12:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 17;
+                  PActors5293(MAP.Slots)^[I].L1A := 14;
+                end;
+                13:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 16;
+                  PActors5293(MAP.Slots)^[I].L1A := 14;
+                end;
+                14:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 19;
+                  PActors5293(MAP.Slots)^[I].L1A := 14;
+                end;
+                15:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 18;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                16:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 21;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                17:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 20;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                18:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 23;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+                19:
+                begin
+                  PActors5293(MAP.Slots)^[I].W18 := 22;
+                  PActors5293(MAP.Slots)^[I].L1A := 15;
+                end;
+              end;
+              ANIM.Proc17_4C55(I);
+            end;
+          end;
+        end;
+      end;
+  end;
 end;
 end.

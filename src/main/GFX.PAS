@@ -23,6 +23,11 @@ type
     B2: PChar;
   end;
   PThree6 = ^TThree6;
+  TSlot15_6 = String[15];
+  TStrings15_6 = array[1..12] of TSlot15_6;
+  PStrings15_6 = ^TStrings15_6;
+  TMessageSlots6 = array[1..31] of String;
+  PMessageSlots6 = ^TMessageSlots6;
   { The cursor record the three field getters 0382/0397/03AC read: +4 and +5
     are the two Byte counters 0x00EB advances, +6 the Word page they report. }
   TCur6 = packed record
@@ -70,14 +75,8 @@ type
   TCell16 = array[0..15] of Byte;
   TCell16Grid = array[0..0] of TCell16;
   PCell16Grid = ^TCell16Grid;
-  { The dispatch twins Proc6_03EC4 and Proc6_03F22: flag byte at +8 and a
-    dispatch-table pointer at +9 of the receiver (docs/object-model.md
-    six-field record, 30-entry far-pointer table at 4-byte stride), sub-records
-    embedded at +0x18c and +0x2a2, each 9 + pointer + Rest = 0x116 bytes, so
-    the call sites address them exactly. The +9 pointer is two bytes in the
-    original (mov di, word then lcall [di+slot]); the P-minus switch around the
-    two-typed-pointer declaration left it four bytes in both placements tried,
-    so PDisp1C/PDisp20 stay far here and the row notes carry the divergence. }
+  { Byte-extent views for embedded credit controls. The published callbacks
+    use OPTION.PDispatch for the native near VMT pointer at +9. }
   TDisp1C = packed record
     Pad: array[0..$1B] of Byte;
     Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;
@@ -151,18 +150,12 @@ type
   end;
   TRecE16Arr = array[0..0] of TRecE16;
   PRecE16 = ^TRecE16Arr;
-  TGrid6 = packed record
-    Pad: array[0..191] of Byte;
-  end;
-  PGrid6 = ^TGrid6;
-  { The cell Proc6_000D initialises: Grid at +0 takes New (192 bytes = 12
-    16-byte cells) and the helper writes the near pointer at +8, while
-    B4/B5/W6 at +4/+5/+6 sit where TCur6 and TCell6 put them. Kept apart
-    from TCell6 so Proc6_0148's var record keeps its untyped Pointer. }
-  TCell6G = packed record
-    Grid: PGrid6;
+  { The native object has eight data bytes followed by its constructor VMT word. }
+  TCell6G = object
+    Grid: PStrings15_6;
     B4, B5: Byte;
     W6: Word;
+    constructor Proc6_000D;
   end;
   PCell6G = ^TCell6G;
   TPair2 = packed record
@@ -174,6 +167,9 @@ type
   PThingQ = ^TThingQ;
   TCharWq = array[0..0] of Byte;
   PCharWq = ^TCharWq;
+  TNameMap6 = array[0..11] of ShortInt;
+const
+  NameMap6: TNameMap6 = (2, 0, 0, 1, 3, 4, 5, 10, 2, 6, 6, 0);
 function Proc6_0AF2(var Buf: PChar; Ch: Char): Byte;
 function Proc6_0CAF(S: PThree6; C1, C2, C3: Word): Byte;
 function Proc6_0EE7(A: LongInt): LongInt;
@@ -185,7 +181,6 @@ function Proc6_1E62(Row, Col: SmallInt): Word;
 function Proc6_1F93(A, B: Integer): Boolean;
 function Proc6_1FC2(A0, A1: Word): Boolean;
 procedure Clear6(P: PPByte6);
-procedure Proc6_000D(A0: Word; A1: PCell6G);
 procedure Far0468;
 procedure Far15CDB(A0, A1, A2: string);
 procedure Far625;
@@ -206,44 +201,41 @@ procedure Far164CP(A0: Pointer);
 procedure Far164C0;
 procedure Far764(A0: Pointer; A1: LongInt);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
-procedure Proc6_0263(Dest: PChar; Limit: LongInt; var Obj: TCell6);
-procedure Far22C6(var A0);
-procedure Proc6_03EC4(A0, A1, A2, A3, A4, A5: Word; P: POut6A);
-procedure Proc6_03F22(A0, A1, A2, A3, A4, A5: Word; P: POut6B);
+function Proc6_0263(Limit: LongInt; var Obj: TCell6): String;
 procedure Far15E7B(var A0, A1; A2: Word);
 procedure Far16E9(A0: string; A1: Char);
 procedure Far1716A(A0, A1: string; A2, A3: Word);
 procedure Far1716B(A0: string; A1, A2: Word);
-procedure Proc6_0FDD(var A0: Pointer; A1: string);
-procedure Proc6_02EF(A0, A1, A2, A3: Word);
-procedure Proc6_032C(A0, A1: Word);
-procedure Proc6_0357(A0, A1: Word);
+function Proc6_0FDD(S: String): String;
+function Proc6_02EF(A: LongInt; var P: TCur6): String;
+function Proc6_032C(var P: TCell6): String;
+function Proc6_0357(var P: TCur6): String;
 function Proc6_0382(P: PCur6): Byte;
 function Proc6_0397(P: PCur6): Byte;
 function Proc6_03AC(P: PCur6): Word;
-procedure Proc6_03C1(A0, A1, A2, A3: Word);
-procedure Proc6_0413(A0, A1, A2, A3: Word);
-procedure Proc6_0465(A0: Word);
+procedure Proc6_03C1(var F: File; var P: TCur6);
+procedure Proc6_0413(var F: File; var P: TCur6);
+function Proc6_0465(N: Byte): String;
 function Proc6_04E3(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;
-procedure Proc6_0AD2(A0, A1: Word);
-function Proc6_0B3D(P: PPByte6; N: Byte): Byte;
-procedure Proc6_0B76(A0, A1, A2: Word);
+procedure Proc6_0AD2(var P: PByte6);
+function Proc6_0B3D(var P: PByte6; N: Byte): Byte;
+function Proc6_0B76(var P: PByte6; N: Byte): Byte;
 function Proc6_0C01(P: PPByte6): Byte;
 procedure Proc6_0C18(P: PPByte6);
-procedure Proc6_0C29(A0, A1: Word);
-procedure Proc6_0C42(A0, A1, A2, A3: Word);
-procedure Proc6_0C62(A0, A1, A2, A3: Word);
-procedure Proc6_0C82(A0, A1: Word);
-procedure Proc6_0D20(A0, A1, A2, A3, A4: Word);
-procedure Proc6_0D71(A0, A1, A2: Word);
+procedure Proc6_0C29(var P: PByte6);
+procedure Proc6_0C42(var F: File; var P: PByte6);
+procedure Proc6_0C62(var F: File; var P: PByte6);
+procedure Proc6_0C82(var P: TThree6);
+function Proc6_0D20(var P: TThree6; N: Byte; var R: TCoord6): Byte;
+function Proc6_0D71(var P: TThree6; N: Byte): Byte;
 function Proc6_0DCB(R: PThree6Ptr): Byte;
 procedure Proc6_0E15(R: PThree6Ptr);
-procedure Proc6_0E42(A0, A1: Word);
-procedure Proc6_0E6F(A0, A1, A2, A3: Word);
-procedure Proc6_0EAB(A0, A1, A2, A3: Word);
-procedure Proc6_0F8D(A0, A1: Word);
+procedure Proc6_0E42(var P: TThree6);
+procedure Proc6_0E6F(var F: File; var P: TThree6);
+procedure Proc6_0EAB(var F: File; var P: TThree6);
+function Proc6_0F8D(A: LongInt): LongInt;
 function Proc6_11A0(Value: LongInt): string;
-procedure Proc6_13DA(A0, A1: Word);
+function Proc6_13DA(Value: LongInt): String;
 procedure Proc6_1418;
 procedure Proc6_154C(A0, A1: Integer; var P: TCoord6);
 function Proc6_16A2(A0, A1, A2: Integer): Byte;
@@ -251,27 +243,22 @@ function Proc6_1706(A0, A1, A2, A3: Integer): Word;
 function Proc6_180D(Row, Col: Integer): Byte;
 procedure Proc6_185D(A0, A1: Integer; A2, A3: LongInt; A4: Byte);
 procedure Proc6_1D10(A0, A1: Integer; A2, A3: Byte);
-procedure Proc6_1DAA(A0, A1, A2, A3: Word);
+procedure Proc6_1DAA(A0, A1: Integer; A2: LongInt);
 procedure Proc6_1DC6(A0, A1: Integer; A2, A3: Byte);
 function Proc6_1FDB(A0, A1: SmallInt): Byte;
 function Proc6_208D(A0, A1: SmallInt): Byte;
 procedure Proc6_213F(A0, A1: Word);
 procedure Proc6_21A8(A0, A1: Word);
-procedure Proc6_2211(A0, A1: Word);
-procedure Proc6_228D(A0, A1: Word);
-procedure Proc6_22DE(A0, A1: Word);
+procedure Proc6_2211(S: String);
+procedure Proc6_228D(S: String);
+procedure Proc6_22DE(S: String);
 procedure Proc6_232D(A0: Word);
 procedure Proc6_235A(A0, A1: Word);
 procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer; A5: Byte; A6: Word; A7: string);
-procedure Far28EA(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure FarFFFF(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-function Far1F2E(A0: Pointer): Word;
-function Proc6_E60(var A0): Pointer;
-function Proc6_56AC(var A0): Pointer;
 procedure Proc6_2B19;
 procedure Proc6_2B7E;
-procedure Proc6_2BAE(A0, A1: Word);
-procedure Proc6_2BC5(A0, A1: Word);
+procedure Proc6_2BAE(var F: File);
+procedure Proc6_2BC5(var F: File);
 procedure Far19C(A0: Pointer; A1: Word);
 procedure Proc6_38A3;
 procedure Proc6_38DA;
@@ -289,10 +276,8 @@ procedure Proc6_390E;
 procedure Proc6_3932;
 procedure Proc6_3974;
 procedure Proc6_3C0F(A0, A1: Word);
-procedure Proc6_3C42(A0, A1: Word);
-procedure Proc6_3E6F(A0, A1: Word);
-procedure Proc6_3EC4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc6_3F22(A0, A1, A2, A3, A4, A5, A6, A7: Word);
+procedure Proc6_3C42(P: Pointer);
+procedure Proc6_3E6F(P: Pointer);
 procedure SetTwo6(A: Pointer; var P: TFlag6);
 procedure SetTwo6B(A: Pointer; var P: TFlag6);
 var
@@ -314,7 +299,8 @@ type
 implementation
 
 uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, KOMPASS, HIGHSCOR, HAUS,
-  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal;
+  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTION, WinProcs,
+  WinTypes;
 
 { ADDRESS: MAIN 0x00060af2 }
 function Proc6_0AF2(var Buf: PChar; Ch: Char): Byte;
@@ -429,10 +415,29 @@ begin
   P^^ := 0;
 end;
 
+{$I-}
 { ADDRESS: MAIN 0x0006000d }
-procedure Proc6_000D(A0: Word; A1: PCell6G);
+constructor TCell6G.Proc6_000D;
+type PString6 = ^String;
+var I: Byte; F: Text; S: String;
 begin
+  GetMem(Grid, $C0);
+  Assign(F, PString6(@MAP.AuktionTxt)^ + 'Monate.txt');
+  Reset(F);
+  for I := 1 to 12 do
+    if not Eof(F) then
+    begin
+      ReadLn(F, S);
+      Grid^[I] := S;
+    end
+    else
+      Halt(0);
+  Close(F);
+  B4 := 1;
+  B5 := 1;
+  W6 := $7CC;
 end;
+{$I+}
 
 procedure Far0468;
 begin
@@ -566,32 +571,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060263 }
-procedure Proc6_0263(Dest: PChar; Limit: LongInt; var Obj: TCell6);
+function Proc6_0263(Limit: LongInt; var Obj: TCell6): String;
 begin
   if (Obj.W6 - $7CC) * 12 + Obj.B5 > Limit then
-    Far15E7(
-      PChar(@PCell16Grid(Obj.Ptr)^[Integer(((Obj.B5 + $1D4BF - Limit) mod 12) + 1)]) - 16,
-      Dest, $FF)
+    Proc6_0263 := PStrings15_6(Obj.Ptr)^[((Obj.B5 + $1D4BF - Limit) mod 12) + 1]
   else
-    Far15E7(PChar(@PCell16Grid(Obj.Ptr)^[0]), Dest, $FF);
-end;
-
-procedure Far22C6(var A0);
-begin
-end;
-
-procedure Proc6_03EC4(A0, A1, A2, A3, A4, A5: Word; P: POut6A);
-begin
-  if P^.Sub2.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub2) or
-     P^.Sub1.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub1) then
-    Far22C6(P^.F17C^);
-end;
-
-procedure Proc6_03F22(A0, A1, A2, A3, A4, A5: Word; P: POut6B);
-begin
-  if P^.Sub2.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub2) or
-     P^.Sub1.Disp^.Handler(A4, A5, P^.F17C, @P^.Sub1) then
-    Far22C6(P^.F17C^);
+    Proc6_0263 := PStrings15_6(Obj.Ptr)^[1];
 end;
 
 procedure Far15E7B(var A0, A1; A2: Word);
@@ -612,92 +597,70 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0006108b }
-procedure Proc6_0108B(var A0: Pointer; A1: string);
-const
-  C0 = '0';
+function Proc6_0108B(S: String): String;
 var
-  W102, W104: SmallInt;
-  B105, B106: Char;
-  S2: string;
+  I, Sign: Integer;
+  DecimalSep, GroupSep: Char;
 begin
   case MAP.Pad64BE[0] of
-    0:
-    begin
-      B105 := ',';
-      B106 := '.';
-    end;
-    3:
-    begin
-      B105 := '.';
-      B106 := '_';
-    end;
+    0: begin DecimalSep := ','; GroupSep := '.'; end;
+    3: begin DecimalSep := '.'; GroupSep := '_'; end;
   else
-    begin
-      B105 := '.';
-      B106 := ',';
-    end;
+    DecimalSep := '.'; GroupSep := ',';
   end;
-  if A1[1] = '-' then
-    W104 := 1
-  else
-    W104 := 0;
-  while Length(A1) - W104 < 3 do
-    Far1716A(C0, A1, $FF, W104 + 1);
-  W102 := Length(A1) - 1;
-  Far16E9(S2, B105);
-  Far1716B(A1, $FF, W102);
-  W102 := W102 - 5;
-  while W104 + 2 <= W102 do
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Length(S) - Sign < 3 do
+    Insert('0', S, Sign + 1);
+  I := Length(S) - 1;
+  Insert(DecimalSep, S, I);
+  I := I - 5;
+  while Sign + 2 <= I do
   begin
-    Far16E9(S2, B106);
-    Far1716B(A1, $FF, W102);
-    W102 := W102 - 3;
+    Insert(GroupSep, S, I);
+    I := I - 3;
   end;
-  Far15E7B(A1, A0, $FF);
+  Proc6_0108B := S;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00060fdd }
-procedure Proc6_0FDD(var A0: Pointer; A1: string);
+function Proc6_0FDD(S: String): String;
 var
-  W102, W104: SmallInt;
-  B105: Char;
-  Spare: Byte;
-  S2: string;
+  I, Sign: Integer;
+  GroupSep: Char;
 begin
   case MAP.Pad64BE[0] of
-    0: B105 := '.';
-    3: B105 := '_';
+    0: GroupSep := '.';
+    3: GroupSep := '_';
   else
-    B105 := ',';
+    GroupSep := ',';
   end;
-  W102 := Length(A1) - 2;
-  if A1[1] = '-' then
-    W104 := 1
-  else
-    W104 := 0;
-  while W104 + 2 <= W102 do
+  I := Length(S) - 2;
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Sign + 2 <= I do
   begin
-    Far16E9(S2, B105);
-    Far1716B(A1, $FF, W102);
-    W102 := W102 - 3;
+    Insert(GroupSep, S, I);
+    I := I - 3;
   end;
-  Far15E7B(A1, A0, $FF);
+  Proc6_0FDD := S;
 end;
 
 { ADDRESS: MAIN 0x000602ef }
-procedure Proc6_02EF;
+function Proc6_02EF;
 begin
+  Proc6_02EF := IntToStr(Proc6_0F19($7CC, P.W6 - A));
 end;
 
 { ADDRESS: MAIN 0x0006032c }
-procedure Proc6_032C;
+function Proc6_032C;
 begin
+  Proc6_032C := PStrings15_6(P.Ptr)^[P.B5];
 end;
 
 { ADDRESS: MAIN 0x00060357 }
-procedure Proc6_0357;
+function Proc6_0357;
 begin
+  Proc6_0357 := IntToStr(P.W6);
 end;
 
 { ADDRESS: MAIN 0x00060382 }
@@ -721,16 +684,34 @@ end;
 { ADDRESS: MAIN 0x000603c1 }
 procedure Proc6_03C1;
 begin
+  {$I-}
+  BlockWrite(F, P.B4, 1);
+  BlockWrite(F, P.B5, 1);
+  BlockWrite(F, P.W6, 2);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00060413 }
 procedure Proc6_0413;
 begin
+  {$I-}
+  BlockRead(F, P.B4, 1);
+  BlockRead(F, P.B5, 1);
+  BlockRead(F, P.W6, 2);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00060465 }
-procedure Proc6_0465;
+function Proc6_0465(N: Byte): String;
+type
+  TNameSlots6 = array[0..7] of String[25];
+  PNameSlots6 = ^TNameSlots6;
 begin
+  if (N >= 2) and (N <> 7) and (N <= 11) then
+    if N <= 10 then
+      Proc6_0465 := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[NameMap6[N]]
+    else
+      Proc6_0465 := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[7];
 end;
 
 { ADDRESS: MAIN 0x000604e3 }
@@ -870,20 +851,32 @@ end;
 { ADDRESS: MAIN 0x00060ad2 }
 procedure Proc6_0AD2;
 begin
+  GetMem(P, $100);
+  P^ := 0;
 end;
 
 { ADDRESS: MAIN 0x00060b3d }
-function Proc6_0B3D(P: PPByte6; N: Byte): Byte;
+function Proc6_0B3D(var P: PByte6; N: Byte): Byte;
 begin
-  if (Proc6_0C01(P) >= N) and (N > 0) then
-    Proc6_0B3D := Ord(PChar(P^)[N])
+  if (Proc6_0C01(@P) >= N) and (N > 0) then
+    Proc6_0B3D := Ord(PChar(P)[N])
   else
     Proc6_0B3D := $FF;
 end;
 
 { ADDRESS: MAIN 0x00060b76 }
-procedure Proc6_0B76;
+function Proc6_0B76;
+var I: Byte;
 begin
+  if (Proc6_0C01(@P) >= N) and (N > 0) then
+  begin
+    Proc6_0B76 := Ord(PChar(P)[N]);
+    for I := N to Proc6_0C01(@P) - 1 do
+      PChar(P)[I] := PChar(P)[I + 1];
+    Dec(P^);
+  end
+  else
+    Proc6_0B76 := $FF;
 end;
 
 { ADDRESS: MAIN 0x00060c01 }
@@ -901,31 +894,52 @@ end;
 { ADDRESS: MAIN 0x00060c29 }
 procedure Proc6_0C29;
 begin
+  FreeMem(P, $100);
 end;
 
 { ADDRESS: MAIN 0x00060c42 }
 procedure Proc6_0C42;
 begin
+  {$I-}
+  BlockWrite(F, P^, $100);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00060c62 }
 procedure Proc6_0C62;
 begin
+  {$I-}
+  BlockRead(F, P^, $100);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00060c82 }
 procedure Proc6_0C82;
 begin
+  Proc6_0AD2(PPByte6(@P.B0)^);
+  Proc6_0AD2(PPByte6(@P.B1)^);
+  Proc6_0AD2(PPByte6(@P.B2)^);
 end;
 
 { ADDRESS: MAIN 0x00060d20 }
-procedure Proc6_0D20;
+function Proc6_0D20;
 begin
+  R.X := Proc6_0B3D(PPByte6(@P.B1)^, N);
+  R.Y := Proc6_0B3D(PPByte6(@P.B2)^, N);
+  Proc6_0D20 := Proc6_0B3D(PPByte6(@P.B0)^, N);
 end;
 
 { ADDRESS: MAIN 0x00060d71 }
-procedure Proc6_0D71;
+function Proc6_0D71;
+var V: Byte;
 begin
+  V := Proc6_0B76(PPByte6(@P.B0)^, N);
+  if (V <> $FF) and
+     (Proc6_0B76(PPByte6(@P.B2)^, N) <> $FF) and
+     (Proc6_0B76(PPByte6(@P.B1)^, N) <> $FF) then
+    Proc6_0D71 := V
+  else
+    Proc6_0D71 := $FF;
 end;
 
 { ADDRESS: MAIN 0x00060dcb }
@@ -951,42 +965,75 @@ end;
 { ADDRESS: MAIN 0x00060e42 }
 procedure Proc6_0E42;
 begin
+  Proc6_0C29(PPByte6(@P.B0)^);
+  Proc6_0C29(PPByte6(@P.B1)^);
+  Proc6_0C29(PPByte6(@P.B2)^);
 end;
 
 { ADDRESS: MAIN 0x00060e6f }
 procedure Proc6_0E6F;
 begin
+  Proc6_0C42(F, PPByte6(@P.B0)^);
+  Proc6_0C42(F, PPByte6(@P.B1)^);
+  Proc6_0C42(F, PPByte6(@P.B2)^);
 end;
 
 { ADDRESS: MAIN 0x00060eab }
 procedure Proc6_0EAB;
 begin
+  Proc6_0C62(F, PPByte6(@P.B0)^);
+  Proc6_0C62(F, PPByte6(@P.B1)^);
+  Proc6_0C62(F, PPByte6(@P.B2)^);
 end;
 
 { ADDRESS: MAIN 0x00060f8d }
-procedure Proc6_0F8D;
+function Proc6_0F8D;
 begin
+  Proc6_0F8D := A * A;
 end;
-
-{$F-}
-procedure Proc6_108B;
-begin
-end;
-{$F+}
 
 { ADDRESS: MAIN 0x000611a0 }
 function Proc6_11A0(Value: LongInt): string;
+var Cents: LongInt; Sign: String[1];
 begin
+  if Value < 0 then Sign := '-' else Sign := '';
+  Value := Abs(Value);
+  if Value < $7FFFFFFF div MAP.PLong22(@MAP.TileAnchorB[$100])^ then
+    Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Value * MAP.PLong22(@MAP.TileAnchorB[$100])^))
+  else
+  begin
+    Cents := (Value mod 100) * MAP.PLong22(@MAP.TileAnchorB[$100])^;
+    Value := (Value div 100) * MAP.PLong22(@MAP.TileAnchorB[$100])^ + Cents div 100;
+    Cents := Cents mod 100;
+    if Value = 0 then
+      Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Cents))
+    else if Cents < 10 then
+      Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Value) + '0' + IntToStr(Cents))
+    else
+      Proc6_11A0 := Sign + Proc6_0FDD(IntToStr(Value) + IntToStr(Cents));
+  end;
 end;
 
 { ADDRESS: MAIN 0x000613da }
-procedure Proc6_13DA;
+function Proc6_13DA;
 begin
+  Proc6_13DA := Proc6_0108B(IntToStr(Value * MAP.PLong22(@MAP.TileAnchorB[$100])^));
 end;
 
 { ADDRESS: MAIN 0x00061418 }
 procedure Proc6_1418;
+type PWord6 = ^Word;
 begin
+  MAP.W5FC0 := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).Canvas.Handle;
+  MAP.W5FC2 := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FC4[$0])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FC4[$2])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FC4[$4])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FC4[$6])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).Canvas.Handle;
+  MAP.W5FCE := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FD0[$2])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FD0[$6])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).Canvas.Handle;
+  PWord6(@MAP.Pad5FD0[$E])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).Canvas.Handle;
 end;
 
 { ADDRESS: MAIN 0x0006154c }
@@ -1007,7 +1054,26 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000615d2 }
 function Proc6_15D2(A0, A1, A2: Word): Boolean;
+type
+  TKind20 = packed record
+    Pad0: array[0..9] of Byte;
+    WA: Word;
+    Tail: array[0..7] of Byte;
+  end;
+  TKindArray20 = array[0..0] of TKind20;
+  PKindArray20 = ^TKindArray20;
+var R: Boolean;
 begin
+  R := False;
+  if Proc6_1F93(Integer(A1), Integer(A2)) and
+     (Proc6_1E62(Integer(A1), Integer(A2)) = A0) then
+    if (MAP.MapTileA^[A1, A2] >= $A) and (MAP.MapTileA^[A1, A2] <= $3A) then
+      R := True
+    else if (MAP.MapTileMid^[A1, A2] <= $7F) and
+      ((PKindArray20(MAP.G7372)^[MAP.MapTileMid^[A1, A2]].WA = 9) or
+       (PKindArray20(MAP.G7372)^[MAP.MapTileMid^[A1, A2]].WA = $A)) then
+      R := True;
+  Proc6_15D2 := R;
 end;
 {$F+}
 
@@ -1070,13 +1136,42 @@ end;
 
 { ADDRESS: MAIN 0x0006185d }
 procedure Proc6_185D(A0, A1: Integer; A2, A3: LongInt; A4: Byte);
+var HX, HY, I, J, F, D, Reserved: LongInt;
 begin
+  if A2 = 100 then Exit;
+  HX := A0 div 2;
+  HY := A1 div 2;
+  for I := Proc6_0F19(0, HX - A3) to Proc6_0F53(125, HX + A3) do
+    for J := Proc6_0F19(0, HY - A3) to Proc6_0F53(125, HY + A3) do
+    begin
+      D := Abs(HX - I) + Abs(HY - J);
+      F := (A2 - 100) * Proc6_0F19(0, A3 + 1 - D) div (A3 + 1) + 100;
+      if A4 <> 0 then F := (F div 2 + 10000) div F;
+      MAP.G5524^[I, J] := Byte(Proc6_0F19(2,
+        Proc6_0F53(255, (MAP.G5524^[I, J] * F + 50) div 100)));
+    end;
+  UEBERMAP.Proc23_15C4(Word(Proc6_0F19(0, A0 - A3)),
+    Word(Proc6_0F19(0, A1 - A3)), Word(Proc6_0F53(250, A0 + A3)),
+    Word(Proc6_0F53(250, A1 + A3)), @PByte6(MAP.G723A)^);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00061ae9 }
 procedure Proc6_1AE9(A0, A1: Integer; A2, A3: LongInt; A4: Byte);
+var HX, HY, I, J, F, D, Reserved: LongInt;
 begin
+  if A2 = 100 then Exit;
+  HX := A0 div 2;
+  HY := A1 div 2;
+  for I := Proc6_0F19(0, HX - A3) to Proc6_0F53(125, HX + A3) do
+    for J := Proc6_0F19(0, HY - A3) to Proc6_0F53(125, HY + A3) do
+    begin
+      D := Abs(HX - I) + Abs(HY - J);
+      F := (A2 - 100) * Proc6_0F19(0, A3 + 1 - D) div (A3 + 1) + 100;
+      if A4 <> 0 then F := (F div 2 + 10000) div F;
+      MAP.G5524^[I, J] := Byte(Proc6_0F19(2,
+        Proc6_0F53(255, (MAP.G5524^[I, J] * F + 50) div 100)));
+    end;
 end;
 {$F+}
 
@@ -1095,6 +1190,7 @@ end;
 { ADDRESS: MAIN 0x00061daa }
 procedure Proc6_1DAA;
 begin
+  Proc6_1AE9(A0, A1, A2, 3, 0);
 end;
 
 { ADDRESS: MAIN 0x00061dc6 }
@@ -1133,37 +1229,76 @@ end;
 
 { ADDRESS: MAIN 0x0006213f }
 procedure Proc6_213F;
+var Dst, Src: Word;
 begin
+  Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).Canvas.Handle;
+  Dst := DATWIN.THauptschirm(MAP.P6532).InfoImage.Canvas.Handle;
+  BitBlt(Dst, A0, 0, A1, DATWIN.THauptschirm(MAP.P6532).InfoImage.Height,
+    Src, A0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000621a8 }
 procedure Proc6_21A8;
+var Dst, Src: Word;
 begin
+  Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).Canvas.Handle;
+  Dst := DATWIN.THauptschirm(MAP.P6532).Statusimage.Canvas.Handle;
+  BitBlt(Dst, A0, 0, A1, DATWIN.THauptschirm(MAP.P6532).Statusimage.Height,
+    Src, A0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00062211 }
 procedure Proc6_2211;
 begin
+  Proc6_213F(0, $98);
+  if S[1] = '-' then
+    Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).InfoImage, $B, 4, 1, $78, 1, 2, S)
+  else
+    Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).InfoImage, $A, 4, 1, $78, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
 procedure Proc6_228D;
 begin
+  Proc6_213F($190, $280);
+  Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).InfoImage, $A, $1C2, 1, $B6, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x000622de }
 procedure Proc6_22DE;
 begin
+  Proc6_21A8(0, $DC);
+  Proc6_23D3(DATWIN.THauptschirm(MAP.P6532).Statusimage, $B, 2, 0, $C8, 1, 1, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
 procedure Proc6_232D;
 begin
+  DataVal.G009A := $14;
+  Proc6_22DE(PMessageSlots6(MAP.G734A)^[A0]);
+  SOUND.Proc20_30B6($C);
 end;
 
 { ADDRESS: MAIN 0x0006235a }
 procedure Proc6_235A;
+type
+  TTileMessages6 = array[0..126] of String;
+  PTileMessages6 = ^TTileMessages6;
+var N: Byte;
 begin
+  N := MAP.MapTileMid^[A1, A0];
+  if N < $7F then
+  begin
+    if N <> $C then
+    begin
+      DataVal.G009A := $14;
+      Proc6_22DE(PTileMessages6(MAP.G7366)^[N] + ' ' +
+        PMessageSlots6(MAP.G734A)^[30]);
+      SOUND.Proc20_30B6($C);
+    end;
+  end
+  else
+    Proc6_232D(1);
 end;
 
 { ADDRESS: MAIN 0x000623d3 }
@@ -1179,8 +1314,8 @@ procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer;
             begin
               if Length(A7) <= 0 then
                 goto Done;
-              W102 := Far1F2E(Proc6_E60(PThingQ(A0)^));
-              MAP.W65E6 := Far1F2E(Proc6_56AC(PThingQ(MAP.G65E2)^));
+              W102 := TImage(@PByte6(A0)^).Canvas.Handle;
+              MAP.W65E6 := Graphics.TBitmap(MAP.G65E2).Canvas.Handle;
               Idx := 0;
               goto Check1;
               repeat
@@ -1308,10 +1443,10 @@ procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer;
               begin
                 for Idx := Slot[Cnt - 1].X + 1 to Slot[Cnt].X do
                 begin
-                  Far28EA(W102, Sum, A3, $C, $E, MAP.W65E6,
-                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, 0, $88, $C6);
-                  FarFFFF(W102, Sum, A3, $C, $E, MAP.W65E6,
-                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, A1 * 14, $66, $46);
+                  WinProcs.BitBlt(W102, Sum, A3, $C, $E, MAP.W65E6,
+                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, 0, SRCAND);
+                  WinProcs.BitBlt(W102, Sum, A3, $C, $E, MAP.W65E6,
+                    PCharWq(MAP.G65DA)^[Ord(A7[Idx])] * 12, A1 * 14, SRCINVERT);
                   Sum := Sum + PCharWq(MAP.G65DE)^[Ord(A7[Idx])];
                 end;
                 Inc(Cnt);
@@ -1320,61 +1455,99 @@ procedure Proc6_23D3(A0: Pointer; A1: Word; A2, A3, A4: Integer;
               end;
             Final:
               if A5 <> 0 then
-                Far22C6(PThingQ(A0)^);
+                TImage(@PByte6(A0)^).Refresh;
             Done:
             end;
 
-            procedure Far28EA(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-            begin
-            end;
-
-            procedure FarFFFF(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-            begin
-            end;
-
-            function Far1F2E(A0: Pointer): Word;
-            begin
-            end;
-
-            function Proc6_E60(var A0): Pointer;
-            begin
-            end;
-
-            function Proc6_56AC(var A0): Pointer;
-            begin
-            end;
-
 {$F-}
+{$I-}
 { ADDRESS: MAIN 0x00062972 }
 procedure Proc6_2972;
+type PString6 = ^String;
+var I, J: Integer; F: Text; S: String;
 begin
+  Assign(F, PString6(@MAP.G4DE2)^ + 'fontdat1.dat');
+  Reset(F);
+  for I := 0 to 31 do
+  begin
+    if not Eof(F) then ReadLn(F, S) else Halt(0);
+    for J := 0 to 7 do
+    begin
+      PCharWq(MAP.G65DA)^[I * 8 + J] := Byte(StrToInt(Copy(S, 1, 5)));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
+  Assign(F, PString6(@MAP.G4DE2)^ + 'fontdat2.dat');
+  Reset(F);
+  for I := 0 to 31 do
+  begin
+    if not Eof(F) then ReadLn(F, S) else Halt(0);
+    for J := 0 to 7 do
+    begin
+      PCharWq(MAP.G65DE)^[I * 8 + J] := Byte(StrToInt(Copy(S, 1, 5)));
+      Delete(S, 1, 5);
+    end;
+  end;
+  Close(F);
 end;
+{$I+}
 {$F+}
 
 { ADDRESS: MAIN 0x00062b19 }
 procedure Proc6_2B19;
+type PString6 = ^String;
 begin
+  MAP.G65E2 := Pointer(Graphics.TBitmap.Create);
+  Graphics.TBitmap(MAP.G65E2).LoadFromFile(PString6(@MAP.G4F98)^ + 'font.BMP');
+  GetMem(MAP.G65DE, $100);
+  GetMem(MAP.G65DA, $100);
+  Proc6_2972;
 end;
 
 { ADDRESS: MAIN 0x00062b7e }
 procedure Proc6_2B7E;
 begin
+  TObject(MAP.G65E2).Free;
+  FreeMem(MAP.G65DE, $100);
+  FreeMem(MAP.G65DA, $100);
 end;
 
 { ADDRESS: MAIN 0x00062bae }
 procedure Proc6_2BAE;
 begin
+  Proc6_03C1(F, PCur6(MAP.G65D6)^);
 end;
 
 { ADDRESS: MAIN 0x00062bc5 }
 procedure Proc6_2BC5;
 begin
+  Proc6_0413(F, PCur6(MAP.G65D6)^);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00062bdc }
 procedure Proc6_2BDC;
+type
+  PPair2_6 = ^TPair2;
+  TCoordGrid6 = array[0..10, 0..60] of TPair2;
+  PCoordGrid6 = ^TCoordGrid6;
+{ Preserve the native $18-byte frame and counters at bp-$C and bp-$E. }
+var
+  ReservedBefore: array[0..9] of Byte;
+  Col, Row: Integer;
+  ReservedAfter: array[0..9] of Byte;
 begin
+  MAP.W5530 := $14;
+  MAP.W5532 := $14;
+  PPair2_6(@MAP.P604C)^.X := $14;
+  PPair2_6(@MAP.P604C)^.Y := $14;
+  for Row := 0 to 60 do
+    for Col := 0 to 10 do
+    begin
+      PCoordGrid6(@MAP.Pad5536)^[Col, Row].X := (Row + 1) div 2 + Col;
+      PCoordGrid6(@MAP.Pad5536)^[Col, Row].Y := -Col + Row div 2;
+    end;
 end;
 {$F+}
 
@@ -1382,6 +1555,15 @@ end;
 { ADDRESS: MAIN 0x00062c5f }
 procedure Proc6_2C5F;
 begin
+  GetMem(MAP.Map0, $F619);
+  GetMem(MAP.MapTileC, $F619);
+  GetMem(MAP.MapTileA, $F619);
+  GetMem(MAP.MapTileMid, $F619);
+  GetMem(MAP.G5510, $F619);
+  GetMem(MAP.G5514, $F619);
+  GetMem(MAP.G5518, $F619);
+  GetMem(MAP.HalfMap, $F714);
+  GetMem(MAP.G5524, $3E04);
 end;
 {$F+}
 
@@ -1389,6 +1571,15 @@ end;
 { ADDRESS: MAIN 0x00062ceb }
 procedure Proc6_2CEB;
 begin
+  FreeMem(MAP.Map0, $F619);
+  FreeMem(MAP.MapTileC, $F619);
+  FreeMem(MAP.MapTileA, $F619);
+  FreeMem(MAP.MapTileMid, $F619);
+  FreeMem(MAP.G5510, $F619);
+  FreeMem(MAP.G5514, $F619);
+  FreeMem(MAP.G5518, $F619);
+  FreeMem(MAP.HalfMap, $F714);
+  FreeMem(MAP.G5524, $3E04);
 end;
 {$F+}
 
@@ -1396,6 +1587,19 @@ end;
 { ADDRESS: MAIN 0x00062d80 }
 procedure Proc6_2D80;
 begin
+  GetMem(PPtr6(@MAP.Pad54F6)^, $3F18);
+  GetMem(MAP.Sel10Board, $7F0);
+  GetMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
+  GetMem(MAP.Tbl54E6, $17C);
+  GetMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
+  GetMem(PPtr6(@MAP.Pad54EA)^, $21C);
+  GetMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
+  GetMem(MAP.G736E, $7F0);
+  GetMem(MAP.G7372, $9EC);
+  GetMem(MAP.G734A, $1F00);
+  GetMem(MAP.G7366, $7F00);
+  GetMem(MAP.G736A, $7F00);
+  GetMem(MAP.G7362, $800);
 end;
 {$F+}
 
@@ -1403,6 +1607,18 @@ end;
 { ADDRESS: MAIN 0x00062e48 }
 procedure Proc6_2E48;
 begin
+  HAUS.Proc9_2DFF;
+  HAUS.Proc9_2ED8;
+  HAUS.Proc9_2FBD;
+  HAUS.Proc9_3098;
+  HAUS.Proc9_3172;
+  HAUS.Proc9_3256;
+  HAUS.Proc9_3339;
+  HAUS.Proc9_341C;
+  HAUS.Proc9_34EE;
+  HAUS.Proc9_387C;
+  HAUS.Proc9_358F;
+  HAUS.Proc9_36B2;
 end;
 {$F+}
 
@@ -1410,6 +1626,8 @@ end;
 { ADDRESS: MAIN 0x00062e89 }
 procedure Proc6_2E89;
 begin
+  Proc6_2D80;
+  Proc6_2E48;
 end;
 {$F+}
 
@@ -1440,14 +1658,126 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0006307a }
 procedure Proc6_307A;
+type PString6 = ^String;
 begin
+  PPtr6(@MAP.Pad5FE4[$1E])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad6032[$C])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$2A])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$2E])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$26])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$22])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$36])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$3A])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$32])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$3E])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$42])^ := Pointer(Graphics.TBitmap.Create);
+  MAP.G602A := Pointer(Graphics.TBitmap.Create);
+  MAP.G602E := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad6032[$4])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad6032[$8])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$2])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$6])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$A])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$E])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$12])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$16])^ := Pointer(Graphics.TBitmap.Create);
+  PPtr6(@MAP.Pad5FE4[$1A])^ := Pointer(Graphics.TBitmap.Create);
+  HIGHSCOR.Proc8_376E(9, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'second.bmp');
+  HIGHSCOR.Proc8_376E(11, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'auto.bmp');
+  HIGHSCOR.Proc8_376E(13, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'statusle.bmp');
+  HIGHSCOR.Proc8_376E(15, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'infolei.bmp');
+  HIGHSCOR.Proc8_376E(16, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$26])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'buttoff.bmp');
+  HIGHSCOR.Proc8_376E(18, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$22])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'button.bmp');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$36])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scronosu.BMP');
+  HIGHSCOR.Proc8_376E(20, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scroweos.BMP');
+  HIGHSCOR.Proc8_376E(22, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$32])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scroll1.BMP');
+  HIGHSCOR.Proc8_376E(24, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutno.BMP');
+  HIGHSCOR.Proc8_376E(25, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$42])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutsu.BMP');
+  HIGHSCOR.Proc8_376E(26, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(MAP.G602A).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutwe.BMP');
+  HIGHSCOR.Proc8_376E(27, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(MAP.G602E).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutos.BMP');
+  HIGHSCOR.Proc8_376E(28, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'groundan.BMP');
+  HIGHSCOR.Proc8_376E(30, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'granim2.BMP');
+  HIGHSCOR.Proc8_376E(33, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxPalm2.BMP');
+  HIGHSCOR.Proc8_376E(35, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxflug.BMP');
+  HIGHSCOR.Proc8_376E(37, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxgroun.BMP');
+  HIGHSCOR.Proc8_376E(40, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus1.BMP');
+  HIGHSCOR.Proc8_376E(42, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus6.BMP');
+  HIGHSCOR.Proc8_376E(45, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus5.BMP');
+  HIGHSCOR.Proc8_376E(47, @PByte6(MAP.G71F2[15])^);
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus9.BMP');
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000636e5 }
 procedure Proc6_36E5;
+type
+  TPair6 = packed record Lo, Hi: Word; end;
+  PPair6 = ^TPair6;
 begin
+  Screen.Cursor := -13;
+  MAP.W6056 := 22;
+  DATEN.Proc2_2FA9;
+  MAP.G65D6 := New(PCell6G, Proc6_000D);
+  HIGHSCOR.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);
+  ABRECHNE.Proc1_57DC;
+  HIGHSCOR.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);
+  ANIM.Proc17_868C;
+  HIGHSCOR.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);
+  BAUEN.Proc21_388B;
+  HIGHSCOR.Proc8_376E(62, @PByte6(MAP.G71F2[15])^);
+  AUKTION.Proc5_361F;
+  HIGHSCOR.Proc8_376E(65, @PByte6(MAP.G71F2[15])^);
+  HIGHSCOR.Proc8_154D;
+  HIGHSCOR.Proc8_376E(67, @PByte6(MAP.G71F2[15])^);
+  SEG15.Proc15_3271;
+  HIGHSCOR.Proc8_376E(70, @PByte6(MAP.G71F2[15])^);
+  HAUS.Proc9_1FFD;
+  HIGHSCOR.Proc8_376E(72, @PByte6(MAP.G71F2[15])^);
+  AUKTION.Proc5_2449;
+  HIGHSCOR.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);
+  BAUFEN.Proc3_2FA2(PPair6(@MAP.P6516)^.Hi, PPair6(@MAP.P6516)^.Lo);
+  HIGHSCOR.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);
+  UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^));
+  HIGHSCOR.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);
+  KOMPASS.Proc7_1F69(PPair6(@MAP.P65FC)^.Hi, PPair6(@MAP.P65FC)^.Lo);
+  HIGHSCOR.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
+  GELD.Proc14_2E6C(PPtr6(@MAP.G6F04)^);
+  HIGHSCOR.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);
+  DATEN.Proc2_3AB4;
+  HIGHSCOR.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);
+  DARSTELL.Proc10_2D4C;
+  HIGHSCOR.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);
+  SOUND.Proc20_0F6C;
+  HIGHSCOR.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);
+  BAUFEN.Proc3_37DE;
+  HIGHSCOR.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);
+  HIGHSCOR.Proc8_3D02(PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Hi, PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Lo);
+  HIGHSCOR.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);
+  HIGHSCOR.Proc8_3183(PPair6(@MAP.G6EE0)^.Hi, PPair6(@MAP.G6EE0)^.Lo);
+  HIGHSCOR.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);
+  KOMPASS.Proc7_2C04(PPair6(@MAP.G6620)^.Hi, PPair6(@MAP.G6620)^.Lo);
+  Screen.Cursor := crDefault;
 end;
 {$F+}
 
@@ -1523,39 +1853,163 @@ end;
 { ADDRESS: MAIN 0x0006390e }
 procedure Proc6_390E;
 begin
+  Screen.Cursor := -13;
+  MAP.Proc22_52D4;
+  Screen.Cursor := crDefault;
 end;
 
 { ADDRESS: MAIN 0x00063932 }
 procedure Proc6_3932;
 begin
+  HIGHSCOR.Proc8_376E(1, @PByte6(MAP.G71F2[15])^);
+  Proc6_2E48;
+  HIGHSCOR.Proc8_376E(7, @PByte6(MAP.G71F2[15])^);
+  Proc6_307A;
+  HIGHSCOR.Proc8_376E($32, @PByte6(MAP.G71F2[15])^);
+  Proc6_36E5;
+  HIGHSCOR.Proc8_376E($64, @PByte6(MAP.G71F2[15])^);
 end;
 
 { ADDRESS: MAIN 0x00063974 }
 procedure Proc6_3974;
+type
+  TPair6 = packed record Lo, Hi: Word; end;
+  PPair6 = ^TPair6;
+  PFinance6 = ^TRec38D2;
 begin
+  DataVal.G0056 := 0;
+  DATWIN.Proc4_24A0;
+  TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
+  AUKTION.Proc5_38F8;
+  BAUFEN.Proc3_3203(PPair6(@MAP.P6516)^.Hi, PPair6(@MAP.P6516)^.Lo);
+  SEG15.Proc15_33C6;
+  ANIM.Proc17_88BB;
+  BAUEN.Proc21_3A6C;
+  HAUS.Proc9_249D;
+  AUKTION.Proc5_24F1;
+  UEBERMAP.Proc23_4B29(PPair6(@MAP.G723A)^.Hi, PPair6(@MAP.G723A)^.Lo);
+  KOMPASS.Proc7_2302(PPair6(@MAP.P65FC)^.Hi, PPair6(@MAP.P65FC)^.Lo);
+  BAUFEN.Proc3_3814;
+  GELD.Proc14_38D2(PFinance6(MAP.G6F04)^);
+  ABRECHNE.Proc1_582F;
+  DATEN.Proc2_3E75;
+  SOUND.Proc20_0FEC;
+  DARSTELL.Proc10_2DF8;
+  HIGHSCOR.Proc8_3DB1(PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Hi, PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Lo);
+  HIGHSCOR.Proc8_315C(PPair6(@MAP.G6EE0)^.Hi, PPair6(@MAP.G6EE0)^.Lo);
+  KOMPASS.Proc7_30B7(KOMPASS.PBlk7(@PByte6(MAP.G6620)^));
+  FreeMem(MAP.G65D6, SizeOf(TCell6G));
+  TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$A])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$E])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$12])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$16])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$1A])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$3E])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$42])^).Free;
+  TObject(MAP.G602A).Free;
+  TObject(MAP.G602E).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$1E])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$2A])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$26])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$22])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$36])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$3A])^).Free;
+  TObject(PPtr6(@MAP.Pad5FE4[$32])^).Free;
+  TObject(PPtr6(@MAP.Pad6032[$C])^).Free;
+  TObject(PPtr6(@MAP.Pad6032[$4])^).Free;
+  Proc6_38DA;
 end;
 
 { ADDRESS: MAIN 0x00063c0f }
 procedure Proc6_3C0F;
 begin
+  Proc6_3E6F(@PByte6(MAP.G71F2[16])^);
 end;
 
 { ADDRESS: MAIN 0x00063c42 }
-procedure Proc6_3C42;
+procedure Proc6_3C42(P: Pointer);
+type
+  PCreditSetup6 = ^TCreditSetup6;
+  TCreditSetup6 = packed record
+    Pad0: array[0..$17B] of Byte;
+    Bild: TImage;
+    Bitmap0, Bitmap1, Bitmap2: Graphics.TBitmap;
+    Sub1, Sub2: array[0..$115] of Byte;
+  end;
+  PCaption6 = ^TCaption6;
+  TCaption6 = packed record Pad0: array[0..$CFF] of Byte; S: String; end;
+  PString6 = ^String;
+  TCreditVMT6 = packed record
+    Size: Word;
+    NegSize: Integer;
+    Reserved: LongInt;
+    Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7: Pointer;
+  end;
+const
+  SetupSizeCheck6 = 1 div Ord(SizeOf(TCreditSetup6) = $3B8);
+  VMTSizeCheck6 = 1 div Ord(SizeOf(TCreditVMT6) = 36);
+  EmptyCaptionLength6: Byte = 0;
+  { shortcut: explicit native VMT until the shared object types are recovered. }
+  CreditVMT6: TCreditVMT6 = (
+    Size: $116; NegSize: -$116; Reserved: 0;
+    Slot1: @Proc6_3C0F;
+    Slot2: @SEG24.TControl24.Slot0C;
+    Slot3: @SEG24.TControl24.Slot10;
+    Slot4: @DATEN.Proc2_1432;
+    Slot5: @SEG24.TControl24.Slot18;
+    Slot6: @DATEN.Proc2_14C1;
+    Slot7: @DATEN.Proc2_14F7);
+  { shortcut: word-ABI views of SEG24 object constructors until GELD/GFX declare their derived object types. }
+  Button6: record case Byte of
+    0: (Address: Pointer);
+    1: (Invoke: procedure(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word))
+  end =
+    (Address: @SEG24.TButton24.Proc24_083B);
 begin
+  PCreditSetup6(P)^.Bitmap0 := Graphics.TBitmap.Create;
+  PCreditSetup6(P)^.Bitmap1 := Graphics.TBitmap.Create;
+  PCreditSetup6(P)^.Bitmap2 := Graphics.TBitmap.Create;
+  PCreditSetup6(P)^.Bitmap0.LoadFromFile(PString6(@MAP.G4F98)^ + 'credits.bmp');
+  PCreditSetup6(P)^.Bitmap1.LoadFromFile(PString6(@MAP.G4F98)^ + 'stkn.bmp');
+  PCreditSetup6(P)^.Bitmap2.LoadFromFile(PString6(@MAP.G4F98)^ + 'stknpr.bmp');
+  Button6.Invoke(
+    Seg(PCreditSetup6(P)^.Bitmap1), Ofs(PCreditSetup6(P)^.Bitmap1),
+    Seg(PCreditSetup6(P)^.Bitmap2), Ofs(PCreditSetup6(P)^.Bitmap2),
+    Seg(PCaption6(PPtr6(@MAP.Pad734E)^)^.S),
+    Ofs(PCaption6(PPtr6(@MAP.Pad734E)^)^.S),
+    9, $F8, $1C4, $90, $16, Ofs(CreditVMT6),
+    Seg(PCreditSetup6(P)^.Sub1), Ofs(PCreditSetup6(P)^.Sub1));
+  Button6.Invoke(
+    Seg(MAP.ShutdownObjects[0]), Ofs(MAP.ShutdownObjects[0]),
+    Seg(MAP.ShutdownObjects[1]), Ofs(MAP.ShutdownObjects[1]),
+    Seg(EmptyCaptionLength6), Ofs(EmptyCaptionLength6),
+    9, 0, 0, $10, $10, Ofs(CreditVMT6),
+    Seg(PCreditSetup6(P)^.Sub2), Ofs(PCreditSetup6(P)^.Sub2));
+  PCreditSetup6(P)^.Bild.Height := 480;
+  PCreditSetup6(P)^.Bild.Width := 640;
+  PCreditSetup6(P)^.Bild.Top := 0;
+  PCreditSetup6(P)^.Bild.Left := 0;
+  PCreditSetup6(P)^.Bild.Canvas.Draw(0, 0, PCreditSetup6(P)^.Bitmap0);
+  TForm(P).Height := 480;
+  TForm(P).Width := 640;
+  TForm(P).Top := (Integer(MAP.W54FE) - 480) div 2;
+  TForm(P).Left := (Integer(MAP.W54FC) - 640) div 2;
+  OPTION.PDispatch(@PCreditSetup6(P)^.Sub2)^.Slot2(PCreditSetup6(P)^.Bild);
+  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := False;
+  TForm(P).Show;
 end;
 
 { ADDRESS: MAIN 0x00063e6f }
 procedure Proc6_3E6F;
 begin
-end;
-
-procedure Proc6_3EC4;
-begin
-end;
-
-procedure Proc6_3F22;
-begin
+  TCreditform(P).Hide;
+  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := True;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[0])^).Free;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[4])^).Free;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[8])^).Free;
+  TCreditform(P).Close;
 end;
 
 procedure SetTwo6(A: Pointer; var P: TFlag6);
@@ -1571,11 +2025,17 @@ end;
 { ADDRESS: MAIN 0x00063ec4 }
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if OPTION.PDispatch(@POut6A(Self)^.Sub2)^.Slot6(X, Y, POut6A(Self)^.F17C) or
+     OPTION.PDispatch(@POut6A(Self)^.Sub1)^.Slot6(X, Y, POut6A(Self)^.F17C) then
+    Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00063f22 }
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if OPTION.PDispatch(@POut6B(Self)^.Sub2)^.Slot7(X, Y, POut6B(Self)^.F17C) or
+     OPTION.PDispatch(@POut6B(Self)^.Sub1)^.Slot7(X, Y, POut6B(Self)^.F17C) then
+    Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00063f80 }

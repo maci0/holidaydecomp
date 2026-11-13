@@ -2019,7 +2019,6 @@ type
       0: (DateText: string);
       1: (Padding: array[0..251] of Byte; Hover: Pointer);
   end;
-const EmptyStatus: string[1] = '';
 var
   Reserved: Word;
   I, K, J: ShortInt;
@@ -2039,7 +2038,7 @@ begin
   if StatusTicks > 0 then
   begin
     Dec(StatusTicks);
-    if StatusTicks = 0 then GFX.Proc6_22DE(Seg(EmptyStatus), Ofs(EmptyStatus));
+    if StatusTicks = 0 then GFX.Proc6_22DE('');
   end;
   if DataVal.Pair0060[0] <> 0 then
   begin
@@ -2122,7 +2121,7 @@ begin
       GFX.Proc6_00EB(GFX.PCur6(MAP.G65D6)^);
       { shortcut: explicit result buffer until the external date formatter exposes its native string ABI. }
       GFX.Proc6_0148(PTimerPointer(@Scratch.DateText)^, PTimerCell(MAP.G65D6)^);
-      GFX.Proc6_228D(Seg(Scratch.DateText), Ofs(Scratch.DateText));
+      GFX.Proc6_228D(Scratch.DateText);
       BAUFEN.Proc3_367E;
     end;
     if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then

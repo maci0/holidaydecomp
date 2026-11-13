@@ -1552,7 +1552,7 @@ begin
     1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);
     2:OPTION.Proc12_0E80(Seg(PPointer2(@MAP.Pad6ED4[8])^^),Ofs(PPointer2(@MAP.Pad6ED4[8])^^));
     3:HAUS.Proc9_077A;
-    4:GELD.Proc14_2BB4(Seg(MAP.G6F04^),Ofs(MAP.G6F04^));
+    4:GELD.Proc14_2BB4(@GELD.TFar14L(MAP.G6F04^));
     5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
     6:Proc2_2B60;
     7:Proc2_2B60;

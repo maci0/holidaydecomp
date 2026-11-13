@@ -23,3 +23,412 @@ kind = "GLOBAL"
 note = "Single DATWIN storage owner; native DS pointer written by 4:3EA6 and released by 4:3F02. Heap extent 1085 bytes; code references establish pointer identity. Raw-link DS placement and live lifecycle remain unverified."
 updated_by = "data"
 updated_at = "2026-11-12T15:01:15+00:00"
+["MAIN.0x0022323e"]
+storage_kind = "literal"
+type = "TModeByItem14"
+name = "ModeByItem14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Function-local literal in TGeldmenuform.MenuImageMouseDown. Expanded native DGROUP bytes 000102030405; lower bound 9 explains operand 3235. Only GELD reads it. Logical initialized bytes exceed the current encoded NE loader view; no placement or byte verdict is claimed."
+updated_by = "data"
+updated_at = "2026-11-12T19:59:43+00:00"
+
+["MAIN.0x00223232"]
+storage_kind = "literal"
+type = "TModeCycle14"
+name = "PreviousMode14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Function-local typed literal in TGeldmenuform.FormKeyDown. Expanded native DGROUP bytes 050001020304; direct indexed loads verified against disassembly and all-section xrefs find only GELD reads. Canonical owner is this literal; no placement or byte verdict claimed while the loader exposes encoded data."
+updated_by = "data"
+updated_at = "2026-11-12T20:05:20+00:00"
+
+["MAIN.0x00223238"]
+storage_kind = "literal"
+type = "TModeCycle14"
+name = "NextMode14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Function-local typed literal in TGeldmenuform.FormKeyDown. Expanded native DGROUP bytes 010203040500; direct indexed loads verified against disassembly and all-section xrefs find only GELD reads. Canonical owner is this literal; no placement or byte verdict claimed while the loader exposes encoded data."
+updated_by = "data"
+updated_at = "2026-11-12T20:05:20+00:00"
+
+["MAIN.0x00223244"]
+storage_kind = "literal"
+type = "TSelectedItems14"
+name = "SelectedItem14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Function-local typed literal in Proc14_1F79, complete expanded native bytes 090a0b0c0d0e. Mode 0..5 selects item 9..14; all-section xrefs find only GELD reads. This is the canonical literal owner, not a second allocation in generated DATAVAL. Placement and byte verdict remain unverified."
+updated_by = "data"
+updated_at = "2026-11-12T20:08:17+00:00"
+
+["MAIN.0x00223d5c"]
+storage_kind = "literal"
+type = "TCreditVMT6"
+name = "CreditVMT6"
+size = 36
+section = ".data"
+file = "src/main/GFX.PAS"
+kind = "VTABLE"
+note = "Function-local native credit button VMT in Proc6_3C42; header size278, negative size-278, reserved0. Logical iterated DGROUP relocation chains prove slots6:3C0F,24:00BA,24:00E4,2:1432,24:011D,2:14C1,2:14F7. Explicit canonical owner until the shared object type is recovered; do not duplicate during DATAVAL regeneration. No placement or byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:11:53+00:00"
+
+["MAIN.0x00063c41"]
+storage_kind = "literal"
+type = "Byte"
+name = "EmptyCaptionLength6"
+size = 1
+section = ".text"
+file = "src/main/GFX.PAS"
+kind = "STRING"
+note = "Native zero-length Pascal string prefix before Proc6_3C42. Function-local Byte0 is an equivalent empty caption; current candidate places it in DS rather than native CS, a documented placement gap. No byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:11:53+00:00"
+
+["MAIN.0x0022134c"]
+storage_kind = "literal"
+type = "TNameMap6"
+name = "NameMap6"
+size = 12
+section = ".data"
+file = "src/main/GFX.PAS"
+kind = "DATA"
+note = "Public canonical signed map, expanded native bytes020000010304050a02060600, used by GFX6:0465 and DATEN2:2493. Complete all-section read scan and DATEN body confirm read-only mapping; no duplicate literal owner. Existing encoded DATAVAL.Pair134A is a stale layout view, not this logical object; rebind DATEN to GFX.NameMap6 when its owner integrates the loader fix. No placement or byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:14:20+00:00"
+
+["MAIN.0x002236a0"]
+storage_kind = "literal"
+type = "TEventSites18"
+name = "EventSites18"
+size = 216
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Public canonical initialized event-site table: twelve packed eighteen-byte rows. Complete logical iterated DGROUP contents, ANIM17:0324 and EREIGN18:2C1F/2CE5 reads establish row/field extents; scan finds no stores or escaped data pointer. This owner is shared with future EREIGN/ANIM recovery; do not duplicate during logical DATAVAL regeneration. No placement or byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:17:26+00:00"
+
+["MAIN.0x002234b0"]
+storage_kind = "literal"
+type = "TSpawnOffsets18"
+name = "SpawnOffsets18"
+size = 48
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Public canonical four-row twelve-byte orientation-offset table for EREIGN18:1A25 and ANIM17:0324. All six fields per row and signed orientation index are proven by native loads; complete logical iterated contents checked against probe. Read-only cell, no duplicate owner during DATAVAL regeneration. ANIM should bind this owner at integration; no placement or byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T20:30:14+00:00"
+
+["MAIN.0x0022645a"]
+storage_kind = "span"
+type = "array[0..95] of Byte"
+name = "Pad645A"
+size = 96
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "DATA"
+note = "Existing MAP-owned 96-byte layout span, not a new game allocation. Native DS645A..64B9 covers the company/tax-bank pointer views at +56/+5A; no standalone duplicate storage is emitted by GELD."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x002264b0"]
+storage_kind = "alias"
+backing = "Pad645A"
+type = "PCompanyNames14"
+name = "CompaniesPointer14"
+size = 4
+section = ".bss"
+file = "src/main/GELD.PAS"
+kind = "GLOBAL"
+note = "Names.Companies is a zero-storage TNameBanks14 view at MAP.Pad645A+86. Complete DATEN2:064A allocator proves168 bytes, eight String[20] rows; DATEN2:0414 reads indices0..7 with21-byte stride and maximum20. Canonical pointer storage remains MAP; no placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x002264b4"]
+storage_kind = "alias"
+backing = "Pad645A"
+type = "PTaxNames14"
+name = "TaxesPointer14"
+size = 4
+section = ".bss"
+file = "src/main/GELD.PAS"
+kind = "GLOBAL"
+note = "Names.Taxes is a zero-storage TNameBanks14 view at MAP.Pad645A+90. Complete DATEN2:064A allocator proves126 bytes, six String[20] rows; DATEN2:0414 reads indices0..5 with21-byte stride and maximum20. Canonical pointer storage remains MAP; no placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x002212ca"]
+storage_kind = "span"
+type = "array[0..127] of Byte"
+name = "PadData1200_00CA"
+size = 128
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing generated logical DATAVAL layout span DS12CA..1349,128 initialized bytes. It is the backing span for the mutable tax-mode byte, not a separate gameplay object. Contents come from the corrected logical NE view."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x00221334"]
+storage_kind = "alias"
+backing = "PadData1200_00CA"
+type = "Byte"
+name = "TaxModeCurrent14"
+size = 1
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "GLOBAL"
+note = "TaxMode.Current is the zero-storage TTaxModeData14 field at logical DATAVAL.PadData1200_00CA+106 (DS1334). Native GELD04D3 mutates this same byte;270F reads it. The source view is exactly128 bytes and adds no allocation; no placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T21:29:04+00:00"
+
+["MAIN.0x00223200"]
+storage_kind = "span"
+type = "array[0..511] of Byte"
+name = "Data3200"
+size = 512
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing generated logical initialized layout span DS3200..33FF. Typed GELD mode/name and tax-cycle views add no storage. This span is not a claim that raw copied VMT pointer words provide current linked methods."
+updated_by = "data"
+updated_at = "2026-11-12T22:08:59+00:00"
+
+["MAIN.0x0022328e"]
+storage_kind = "alias"
+backing = "Data3200"
+type = "array[0..5] of ShortInt"
+name = "ModeLabelIndices14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "ModeNames.Indices is the zero-storage six-byte view at DataVal.Data3200+142. Complete logical native bytes29,30,31,32,33,34 index the35-row String30 bank for modes0..5. No copied private literal and no placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T22:08:59+00:00"
+
+["MAIN.0x00223294"]
+storage_kind = "alias"
+backing = "Data3200"
+type = "array[0..5] of Byte"
+name = "PreviousTaxModes14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Zero-storage TaxCycles.Previous view of existing logical Data3200+148; native 04D3 indexes all six initialized bytes5,1,1,2,3,4. No new allocation or data verdict."
+updated_by = "data"
+updated_at = "2026-11-12T22:11:32+00:00"
+
+["MAIN.0x0022329a"]
+storage_kind = "alias"
+backing = "Data3200"
+type = "array[0..5] of Byte"
+name = "NextTaxModes14"
+size = 6
+section = ".data"
+file = "src/main/GELD.PAS"
+kind = "DATA"
+note = "Zero-storage TaxCycles.Next view of existing logical Data3200+154; six initialized bytes0,2,3,4,5,0 from native04D3. No copied private mutable state."
+updated_by = "data"
+updated_at = "2026-11-12T22:11:32+00:00"
+
+["MAIN.0x00223c00"]
+storage_kind = "span"
+type = "array[0..511] of Byte"
+name = "Data3C00"
+size = 512
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing generated logical512-byte initialized layout span. EREIGN2373 views the complete32-byte paired-kind direction table at+68; no extra storage or placement verdict."
+updated_by = "data"
+updated_at = "2026-11-12T22:25:47+00:00"
+
+["MAIN.0x00223c44"]
+storage_kind = "alias"
+backing = "Data3C00"
+type = "array[0..3,123..124] of packed record X,Y:Integer end"
+name = "PairedEventDirections18"
+size = 32
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "EREIGN2373 full four-orientation/two-kind table, native3A58 + kind*4 + orientation*8. Logical bytes3C44..3C63 checked completely; zero-storage Directions field at DataVal.Data3C00+68."
+updated_by = "data"
+updated_at = "2026-11-12T22:25:47+00:00"
+
+["MAIN.0x00223380"]
+storage_kind = "alias"
+backing = "Data3200"
+type = "array[0..3,104..107] of packed record X,Y:Integer end"
+name = "FourEventDirections18"
+size = 64
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "EREIGN2373 full four-orientation/four-kind table, native31E0 + kind*4 + orientation*16. Logical3380..33BF checked completely; zero-storage view at Data3200+384."
+updated_by = "data"
+updated_at = "2026-11-12T22:25:47+00:00"
+
+["MAIN.0x00221358"]
+storage_kind = "span"
+type = "TKindSet0014"
+name = "ExistingKindsView18"
+size = 32
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Zero-storage layout view Existing.Kinds, full32-byte native set. Backing is existing DATAVAL Pair134A[14..31] followed by Pair136A[0..13]; complete64-byte adjoining chunk layout is checked in the current linked image. No new allocation, private set copy or storage-owner claim."
+updated_by = "data"
+updated_at = "2026-11-12T23:09:20+00:00"
+
+["MAIN.0x002213f8"]
+storage_kind = "span"
+type = "TKindSet0014"
+name = "RestrictedKindsView18"
+size = 32
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Zero-storage layout view Restricted.Kinds, full32-byte native set. Backing is PadData1200_018A[110..117] and Data1400[0..23]; complete142-byte adjoining chunk layout checked in current link. Existing legacy Set1358 aliases use different logical cells and are not reused. No new global allocation or byte verdict."
+updated_by = "data"
+updated_at = "2026-11-12T23:09:20+00:00"
+
+["MAIN.0x00223600"]
+storage_kind = "span"
+type = "array[0..511] of Byte"
+name = "Data3600"
+size = 512
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing generated logical initialized DATAVAL span; EREIGN2CE5 adds bounded zero-storage timing, displacement, state-motion and direction views. Full512 bytes checked separately from placement; no new allocation."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223620"]
+storage_kind = "alias"
+backing = "Data3600"
+type = "array[0..15] of packed record Limit,Initial:Integer end"
+name = "WorkerTiming18"
+size = 64
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Sixteen four-byte timing records indexed by actor Motion. Signed comparison limit at+0 and signed initial age at+2; explicit native rows9 and12 occur in2CE5. Backing is Data3600; absolute view adds no storage or verdict."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223660"]
+storage_kind = "alias"
+backing = "Data3600"
+type = "array[0..15] of packed record X,Y:Integer end"
+name = "WorkerDelta18"
+size = 64
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Sixteen signed four-byte XY displacements used after the age limit. Native MUL4 indexing and both words agree. Backing is Data3600; absolute view adds no storage or verdict."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223778"]
+storage_kind = "alias"
+backing = "Data3600"
+type = "array[0..24] of Byte"
+name = "WorkerStateMotion18"
+size = 25
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Twenty-five Byte mappings for states0..24 and36..60; latter subtract36. Exact complete logical bytes checked. Backing is Data3600; absolute view adds no storage or verdict."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223792"]
+storage_kind = "alias"
+backing = "Data3600"
+type = "array[0..15] of Byte"
+name = "WorkerDirections18"
+size = 16
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Sixteen direction-mask bytes for signed target comparisons, FF sentinel and motion values0..7; exact contents checked. Backing is Data3600; absolute view adds no storage or verdict."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223400"]
+storage_kind = "span"
+type = "array[0..511] of Byte"
+name = "Data3400"
+size = 512
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing logical initialized DATAVAL layout span adjacent to Data3200; the complete1024-byte adjoining view is checked in the current link. No new allocation."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x002233f0"]
+storage_kind = "span"
+type = "array[0..3,0..7] of Integer"
+name = "WorkerSpriteFrames18"
+size = 64
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Zero-storage Frames.Sprite view at Data3200+496 crossing into Data3400. Native orientation stride16 and selector stride2 prove four rows of8; all64 logical bytes checked. Composite layout span, not another owner."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x00223430"]
+storage_kind = "alias"
+backing = "Data3400"
+type = "array[0..3,0..15] of Word"
+name = "WorkerMotionFrames18"
+size = 128
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Zero-storage Frames.Motion view at Data3400+48; native orientation stride32 and motion stride2 prove4x16 Words. All128 bytes checked."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x002200a4"]
+storage_kind = "span"
+type = "array[0..93] of Byte"
+name = "Pair00A4"
+size = 94
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "DATA"
+note = "Existing94-byte logical DATAVAL chunk; zero-storage height view begins at+8. Complete chunk checked, no new allocation."
+updated_by = "data"
+updated_at = "2026-11-12T23:37:16+00:00"
+
+["MAIN.0x002200ac"]
+storage_kind = "alias"
+backing = "Pair00A4"
+type = "array[0..18] of Integer"
+name = "WorkerHeights18"
+size = 38
+section = ".data"
+file = "src/main/EREIGN.PAS"
+kind = "DATA"
+note = "Signed height adjustments at Pair00A4+8; the bounded view retains the19-Word logical sequence read by2CE5. All38 bytes checked, with no storage or verdict added. ANIM4BFA returns AL using a19-byte orientation stride; its owning declaration remains a shared integration dependency."
+updated_by = "data"
+updated_at = "2026-11-12T23:39:28+00:00"
