@@ -8418,10 +8418,8 @@ end;""",
         ),
         (
             'procedure Proc10_0002(A0: ShortInt);',
-            """procedure Proc10_0002;
-begin
-end;""",
-            'blocked: DS12c0 indexes logical iterated-data coordinates; DataVal.Pair12AA currently contains encoded bytes, not those rows; native canvas callees reviewed and complete 114-byte probe measured; bind logical storage after the loader fix, see docs/findings.md',
+            'procedure Proc10_0002(A0: ShortInt);\ntype\n  PPointer10=^Pointer;\n  PWord10=^Word;\n  TButtonRange10=packed record Left,Right:Integer;end;\n  TButtonRanges10=array[0..22]of TButtonRange10;\n  PButtonRanges10=^TButtonRanges10;\n  TImageSlot10=packed record Pad:array[0..$17F]of Byte;Image:TImage;end;\n  PImageSlot10=^TImageSlot10;\nbegin\n  PWord10(@MAP.Pad604A[0])^:=TBitmap(PPointer10(@MAP.Pad5FE4[$22])^).Canvas.Handle;\n  MAP.W5FE2:=PImageSlot10(MAP.P6532)^.Image.Canvas.Handle;\n  BitBlt(MAP.W5FE2,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,25,25,\n    PWord10(@MAP.Pad604A[0])^,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,$00CC0020);\nend;\n',
+            'native 10:0002: signed button index, existing6006 bitmap and604A DC, main image180 and native12C0 logical ranges; narrow pointer views reuse G05 Pad5FE4+$22 and G03 scalar-view approach, no allocations or negative/raw address views;114/native114 bytes, all44 instructions, five globals and five real VCL/GDI calls checked in both contexts; normalized agreement only',
         ),
         (
             'procedure Proc10_0074(A0: ShortInt);',

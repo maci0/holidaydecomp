@@ -461,6 +461,99 @@ class LaneBodiesTest(unittest.TestCase):
                 checked += 1
         self.assertGreaterEqual(checked,2)
 
+    def test_button_press_blit_preserves_logical_coordinates_and_real_providers(self):
+        self.assert_logical_button_blit(0x2,114,0x6006,1)
+
+    def assert_logical_button_blit(self, offset, size, bitmap, blits):
+        import struct
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        from rebrew.formats.import_table import parse_imports
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        logical = native.segments[34].data
+        starts = (0,25,50,88,113,138,176,201,226,264,289,314,339,364,389,414,439,464,489,514,539,577,615)
+        self.assertEqual([struct.unpack_from('<hh',logical,0x12C0+i*4) for i in range(23)],
+                         [(x,x+24) for x in starts])
+        declarations = (ROOT/'src/main/DATAVAL.PAS').read_text()
+        def data_bytes(name):
+            match = re.search(r'\b'+name+r': array\[[^\]]+\] of Byte = \(\s*(.*?)\);',declarations,re.S)
+            self.assertIsNotNone(match)
+            return bytes(int(x,16) for x in re.findall(r'\$([0-9A-Fa-f]{2})',match[1]))
+        self.assertEqual((data_bytes('Pair12AA')+data_bytes('PadData1200_00CA'))[22:114],logical[0x12C0:0x131C])
+        declaration = f'procedure Proc10_{offset:04X}(A0: ShortInt);'
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d==declaration)
+        source = ROOT/f'.scratch/g10-button-{offset:04x}-test.pas'
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Pair12AA:array[0..31]of Byte;\nGap12CA:array[0..$4D17]of Byte;\nW5FE2:Word;\nPad5FE4:array[0..69]of Byte;\nGap602A:array[0..31]of Byte;\nPad604A:array[0..1]of Byte;\nGap604C:array[0..$4E5]of Byte;\nP6532:Pointer;\nAnchor:Word;\n'+body.replace('MAP.','').replace('DataVal.','')+
+                          f'\nprocedure Run;begin Proc10_{offset:04X}(0);Anchor:=Ofs(W5FE2);end;\nend.\n')
+        probes = byte_match.compile_probe(source,f'g10-button-{offset:04x}-test','Run;','-$S-')
+        self.assertEqual(len(probes),2)
+        self.assert_anchor_fields(native,probes,offset,size,(0x12C0,0x5FE2,bitmap,0x604A,0x6532),0x5FE2,10)
+        raw = native.segments[10].data[offset:offset+size]
+        instructions = list(decompile.engine().disasm(raw,0))
+        original_records = read_segment_fixups(native.data,native.native.segment_records[10],native.segments[10].data)
+        for path in probes:
+            built = decompile.Image(path)
+            matches = self.body_matches(native,built,10,offset,size)
+            self.assertEqual(len(matches),1)
+            segment,entry = matches[0]
+            code = built.segments[segment]
+            records = read_segment_fixups(built.data,built.native.segment_records[segment],code.data)
+            imported = parse_imports(path)
+            providers = {}
+            for ins in instructions:
+                if ins.mnemonic!='lcall':
+                    continue
+                at = ins.address
+                record = original_records.get(offset+at+1) or original_records[offset+at+3]
+                other = records.get(entry+at+1) or records[entry+at+3]
+                if record.flags&3==1:
+                    self.assertEqual((record.target2,other.flags&3,other.target2),(34,1,34))
+                    self.assertEqual(imported[other.target1-1]['dll'],'GDI')
+                    identity = 'BitBlt'
+                else:
+                    identity = self.ne_pointer_target(native.segments[10].data,original_records,offset+at+1)
+                    self.assertIn(identity,((28,0x56AC),(28,0x1F2E),(27,0xE60)))
+                    target = self.ne_pointer_target(code.data,records,entry+at+1)
+                    if identity==(27,0xE60):
+                        provider = built.segments[target[0]].data[target[1]:target[1]+247]
+                        self.assertEqual(provider[:22],native.segments[27].data[0xE60:0xE60+22])
+                        self.assertEqual(provider[-4:],bytes.fromhex('c9ca0400'))
+                    elif identity==(28,0x56AC):
+                        expected = bytearray(native.segments[28].data[0x56AC:0x573B])
+                        provider = built.segments[target[0]].data[target[1]:target[1]+143]
+                        provider_records = read_segment_fixups(built.data,built.native.segment_records[target[0]],
+                                                              built.segments[target[0]].data)
+                        native_provider_records = read_segment_fixups(native.data,native.native.segment_records[28],
+                                                                     native.segments[28].data)
+                        for at,callee in ((0x21,0x4D2B),(0x3B,0x3DBE),(0x5A,0x554B)):
+                            self.assertEqual(expected[at:at+1],b'\xb8')
+                            selector = provider_records[target[1]+at+4]
+                            self.assertEqual((selector.source,selector.flags&3),(2,0))
+                            pointer = selector.target1-1,int.from_bytes(provider[at+1:at+3],'little')
+                            if callee==0x4D2B:
+                                # The first pointer is TBitmapCanvas's VMT, not a callback.
+                                vmt = built.segments[pointer[0]].data
+                                self.assertEqual(vmt[pointer[1]+24:pointer[1]+38],b'\x0dTBitmapCanvas')
+                                self.assertEqual(vmt[pointer[1]-22:pointer[1]-20],b'\x33\x00')
+                            else:
+                                callback = next(f for f in decompile.discover(native.segments[28]) if f.offset==callee)
+                                self.assertIn(pointer,self.body_matches(native,built,28,callee,callback.size))
+                            expected[at+1:at+3] = provider[at+1:at+3]
+                            expected[at+4:at+6] = provider[at+4:at+6]
+                        for at,callee in ((0x13,0x5861),(0x29,0x4DFF)):
+                            self.assertEqual(self.ne_pointer_target(native.segments[28].data,native_provider_records,
+                                                                   0x56AC+at+1),(28,callee))
+                            pointer = self.ne_pointer_target(built.segments[target[0]].data,provider_records,target[1]+at+1)
+                            called = next(f for f in decompile.discover(built.segments[pointer[0]]) if f.offset==pointer[1])
+                            original_called = next(f for f in decompile.discover(native.segments[28]) if f.offset==callee)
+                            self.assertEqual(called.size,original_called.size)
+                            expected[at+1:at+5] = provider[at+1:at+5]
+                        self.assertEqual(expected,provider)
+                    else:
+                        function = next(f for f in decompile.discover(native.segments[identity[0]]) if f.offset==identity[1])
+                        self.assertIn(target,self.body_matches(native,built,identity[0],identity[1],function.size))
+                providers[identity] = providers.get(identity,0)+1
+            self.assertEqual(providers,{(28,0x56AC):blits,(28,0x1F2E):2*blits,(27,0xE60):blits,'BitBlt':blits})
+
     def test_accounting_phases_preserve_full_body_branches_storage_and_providers(self):
         from rebrew.formats.ne_relocations import read_segment_fixups
         native = decompile.Image(ROOT/'original/holiday.exe')

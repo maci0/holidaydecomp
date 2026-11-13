@@ -2143,3 +2143,33 @@ Twelve `test_chained_head.py` tests also pass, including explicit direct-record
 precedence, imports, bounds, cycles and zero-offset chains. Same reference hash
 as the logical-segment receipt. This resolves call identities, not raw linkage
 or function match verdicts.
+
+## 2026-11-13: logical backing unblocks button press at 10:0002
+
+The authorized G04 fixes7060484/1e435ed are integrated. Their only conflict
+was the appended findings; G04's loader finding is preserved alongside the
+existing lane evidence. Logical-segment tests pass: physical11641 bytes expand
+to19074, and generated DataVal now supplies the original initialized bytes.
+This supersedes the earlier0002 logical-data blocker.
+
+Read-only G03/G05 generator snapshots were checked before declaring views.
+G05 creates6006/600A through PPtr6(@MAP.Pad5FE4[$22/$26])^ and loads
+button.bmp/buttoff.bmp. Reuse that existing owner and pointer-view approach.
+No new DGROUP allocation, raw address cast or negative array view is added.
+
+| Native cell | Existing backing and evidence |
+| --- | --- |
+| 6006, four bytes | MAP.Pad5FE4+$22; G05 bitmap creation/load/free and native LES before Canvas getter. |
+| 604A, two bytes | Existing MAP.Pad604A[0]; native stores the Canvas.Handle Word then pushes it as source DC. |
+| 5FE2, two bytes | Existing MAP.W5FE2; native target Canvas.Handle store and BitBlt destination. |
+| 6532, four bytes | Existing MAP.P6532; native dereferences the TImage pointer at heap offset180. |
+| 12C0..131B,92 bytes | Existing DataVal.Pair12AA+$16 followed by PadData1200_00CA;23 logical Left/Right pairs, each Right=Left+24. First origins0/25/50 and last577/615 are checked against generated initializers. |
+
+Proc10_0002(ShortInt) emits114/native114 bytes,44/44 instruction shapes in
+both fresh contexts, with native far ret2. The complete normalized body checks
+all five DS bindings, signed index extension,25x25 dimensions, SRCCOPY and all
+five VCL/GDI calls. The stock bitmap getter's143 bytes are checked after
+resolved far calls, its51-byte TBitmapCanvas VMT/name and two real callbacks;
+stock image/handle providers and imported GDI34 BitBlt remain bound.
+Whole build and NE comparison run; images still differ. No raw linked equality
+or managed byte verdict is claimed.
