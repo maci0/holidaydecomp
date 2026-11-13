@@ -17599,3 +17599,94 @@ missing managed binding is a concrete accounting gap, not an empty procedure.
 The external logical DGROUP A2 seed mismatch recorded above remains open
 for the loader/data owner; full byte identity and provider closure remain
 unfinished project work.
+
+## 2026-11-13: DCC unit link order and code segment packing
+
+### Claim and confidence
+
+Measured on toy programs and the project tree with the `delphi-1.0` profile
+(`-B -$S- -GS -GD`, reference `dfdfe07f…dd07`, tree `1cb0568`); the receipt is
+[link-order.json](evidence/link-order.json). The rule below predicts all 34
+rebuilt code segments from the DCC log and the map's unit lengths.
+
+1. **Link order** is the program, then every unit in reverse order of its first
+   compile completion. DCC compiles depth first: it walks the program's uses
+   list, and for each unit its interface uses, then its implementation uses,
+   compiling every unit not yet started. A unit already in progress is skipped.
+   Interface and implementation uses act the same (toys e02/e03, e04/e05).
+   Uses order decides; code references and call order do not (e10, e12). A
+   unit recompiled inside a cycle (SCHLUSS through OPTION) counts at its first
+   completion. Precompiled units enter at their DCU load points.
+2. **Data follows the same order.** Typed constants of all units, then vars of
+   all units, are laid out in link order (toys e01/e04/e09).
+3. **Packing is first fit.** In link order, each unit goes into the
+   lowest-numbered existing segment of its attribute class whose end plus the
+   unit's length is at most 16,384 bytes; otherwise it opens a new segment at
+   offset 2 (p01, lim: end 16,384 fits, 16,385 opens a new segment). A unit
+   larger than 16,384 bytes fills a segment alone (ANIM, 35,037 bytes). Segments
+   are numbered in the order they open, so a small late unit backfills an
+   earlier segment: SEG24 (7,092 bytes) lands after HIGHSCOR (8,430 bytes).
+4. **`{$C}` attributes separate classes.** A `{$C PRELOAD}` or
+   `{$C FIXED PRELOAD PERMANENT}` unit never shares a segment with default units
+   (p03). Native flags: segments 0-25 `0x1D10` (MOVEABLE, DISCARDABLE, demand
+   loaded), 26-31 `0x1D50` (+PRELOAD), 32-33 `0x0D50`, DGROUP `0x0D59`
+   ([segments.json](../layout/main/segments.json)). The rebuild already has the
+   same flags, so no game unit needs a `{$C}` directive.
+
+Not established: the order in which DCU dependencies load, the native unit
+boundaries in segment 0 (the reconstruction binds 0x3D0C to TDUMMYFO and later
+addresses from 0x3D54 to THINTERG), and
+whether the native DGROUP follows native unit order beyond three points
+(native NameMap6 0x134C before SpawnOffsets18 0x34B0 and EventSites18 0x36A0).
+
+### Evidence
+
+`.scratch/linkorder/toy.py <spec>` writes and builds one toy;
+`mirror.py` copies the project's uses graph into a toy; `simulate.py` applies
+the rule; `chain.py` rewrites a copy of the tree; `placement.py`, `unitcmp.py`
+and `measure.py` report procedure placement, per-unit fixup targets and the
+`gen_status.py --measure` metrics. The scratch baseline is byte-identical to
+`status.json` (`aa1cad93…`): window 379,439, same-offset 16,588, 29 of 1,268
+counted bound game procedures at their native in-segment offset, none at their
+native segment index.
+
+Candidate v2: each chain unit's native successor first in its implementation
+uses (THINTERG, ABRECHNE, …, UEBERMAP, SEG24, then TDUMMYFO; 17 edges reordered,
+8 added: THINTERG→ABRECHNE, KOMPASS→HIGHSCOR, DARSTELL→START, START→OPTION,
+OPTION→SCHLUSS, MENU→ANIM, UEBERMAP→SEG24, SEG24→TDUMMYFO), and the DPR listing
+POOLS, TABLES, DATAVAL before THINTERG. Segments 0-23 then hold HOLIDAY+THINTERG,
+ABRECHNE, DATEN, … UEBERMAP at their native indices; SEG24 backfills segment 8,
+MPlayer, Dialogs and ExtCtrls move to 24-26, Pools opens 27, Graphics-System
+stay at 28-33. 29 procedures reach native segment and offset; the in-segment
+offset count stays 29; window 379,567 (+128), same-offset 16,688 (+100). Every
+unit keeps its length and every fixup resolves to the same unit and offset, but
+554 of 617 DGROUP publics move (NameMap6 0x48→0xDC, Data0000_0000 0x510→0x7CC,
+MapShift22 0x5BAE→0x5CE4).
+
+### Interpretation
+
+The reorder is a uses-clause change with no code-resolution effect, but it
+moves DGROUP, which the DGROUP layout generators own. It is not applied.
+
+Plan, in order:
+
+1. The DGROUP layout work computes its layout for the native link order, or
+   lands first and this change rebases on it; either way the two land together
+   with one fresh measurement.
+2. In `tools/gen_tree.py` `main()`, after each unit's `sibling` list is final,
+   move the native successor to the front (adding the eight edges above). In
+   the DPR renderer, list POOLS, TABLES and DATAVAL before the chain and keep
+   REACH last, as in v2.
+3. Predicted table: v2 above. SEG24 opens segment 24 once no earlier segment
+   has 7,092 bytes free; only HIGHSCOR's does now, so HIGHSCOR must reach 9,291
+   bytes (native segment 8 is 16,070). TDUMMYFO joins segment 0 after THINTERG
+   once 2 + HOLIDAY + THINTERG + TDUMMYFO is at most 16,384 (now 16,576).
+   Removing POOLS (14,323 bytes of code) frees segment 27. Dropping the three
+   5-byte Load calls from the program body would move THINTERG from 0x252 to the
+   native 0x243 if the rest of the body keeps its length. Libraries are aligned
+   at 25-33 only when both SEG24 and the POOLS removal hold.
+
+### Next action
+
+Agree the order with the DGROUP layout owner, then apply step 2 and rerun
+`./build.sh` and `gen_status.py --measure`.
