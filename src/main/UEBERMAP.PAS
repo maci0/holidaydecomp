@@ -246,7 +246,6 @@ procedure Proc23_1765(A0: TSet7; A1, A2, A3, A4: Word; A5, A6: Byte; var A7: TOv
 procedure Proc23_17CF(A0: TSet7; A1, A2, A3, A4: Word; A5: Byte; var A6: TOver23);
 procedure Proc23_1A49(var Obj: TOver23);
 procedure Proc23_1A6E(DX, DY: Integer; var Obj: TOver23);
-procedure Proc23_1C74(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_1E25(var Obj: TOver23);
 procedure Proc23_1E4A(A0, A1, A2: Word; var Obj: TOver23);
@@ -259,8 +258,6 @@ procedure Proc23_20F2(A0: Integer; var Obj: TOver23);
 procedure Proc23_216E(A, B: Word; R: POuter);
 procedure Proc23_21C7(A0: Integer; A1: Pointer);
 procedure Proc23_21FA(A0: Pointer);
-procedure Proc23_222B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc23_2421(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_257F(A0, A1, A2: Integer; var Obj: TOver23);
 procedure Proc23_25A8(Value: Integer; var Obj: TOver23);
@@ -272,20 +269,12 @@ procedure Proc23_2869(A0: Integer; var Obj: TOver23);
 procedure Proc23_28E5(A, B: Word; R: POuter2);
 procedure Proc23_293E(A0: Integer; A1: Pointer);
 procedure Proc23_2971(A0: Pointer);
-procedure Proc23_29A2;
-procedure Proc23_2DD3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc23_2E01(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_303E(A0: ShortInt; var A1: TOver23);
 procedure Proc23_31F8(var A0; A1: ShortInt; var A2; var A3: TOver23);
 procedure Proc23_3363(Image: TImage; Mode: ShortInt; var Obj: TOver23);
 procedure Proc23_346A(var Image; Mode: ShortInt; var Bitmap; var Obj: TOver23);
 procedure Proc23_3553(var Obj: TOver23);
-procedure Proc23_37F5(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc23_3AAB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc23_3AC3(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc23_3C9B(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc23_3D2B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc23_3E73(var Obj: TOver23);
 procedure Proc23_3EEE(var Obj: TOver23);
 procedure Proc23_3F7F(var Obj: TOver23);
@@ -301,7 +290,6 @@ procedure Far179D(A0: Word; A1: Pointer);
 procedure Far177B(A0: Word; A1: Pointer);
 procedure Far56E1(A0: Pointer);
 procedure Proc23_4B29(var Obj: TOver23);
-procedure Proc23_4C95(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc23_4E34(var A0: file; var A1: TOver23);
 procedure Proc23_50DE(var A0: file; var A1: TOver23);
 procedure Far22C6(var A0);
@@ -951,10 +939,6 @@ begin
   TImage(Obj.F18C).Refresh;
 end;
 
-procedure Proc23_1C74;
-begin
-end;
-
 procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 var
   T1, T2: Word;
@@ -1094,14 +1078,6 @@ begin
   G0056 := 1;
 end;
 
-procedure Proc23_222B;
-begin
-end;
-
-procedure Proc23_2421;
-begin
-end;
-
 procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 var
   Pad4: LongInt;
@@ -1233,18 +1209,6 @@ begin
   TUebersichtsmap2(G723A).WOScrolltimer.Tag := 0;
   TUebersichtsmap2(G723A).WOScrolltimer.Enabled := False;
   G0056 := 1;
-end;
-
-procedure Proc23_29A2;
-begin
-end;
-
-procedure Proc23_2DD3;
-begin
-end;
-
-procedure Proc23_2E01;
-begin
 end;
 
 procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
@@ -1409,26 +1373,6 @@ begin
   Proc23_3EEE(Obj);
   GFX.Proc6_23D3(Pointer(Obj.F17C), 9, 0, 2,
     Integer(Obj.F20E^[Obj.F213, 1].W2), 1, 1, PText23(Obj.F1AC)^);
-end;
-
-procedure Proc23_37F5;
-begin
-end;
-
-procedure Proc23_3AAB;
-begin
-end;
-
-procedure Proc23_3AC3;
-begin
-end;
-
-procedure Proc23_3C9B;
-begin
-end;
-
-procedure Proc23_3D2B;
-begin
 end;
 
 { ADDRESS: MAIN 0x00173e73 }
@@ -1755,10 +1699,6 @@ begin
   FreeMem(Obj.F1A8, SizeOf(TTab8));
   FreeMem(Obj.F20E, SizeOf(TGrid8));
   FreeMem(Obj.F1AC, $100);
-end;
-
-procedure Proc23_4C95;
-begin
 end;
 
 { ADDRESS: MAIN 0x00174e34 }

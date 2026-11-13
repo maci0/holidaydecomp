@@ -44,7 +44,14 @@ class TestProject(unittest.TestCase):
         close = metadata[("MAIN", 0x32C71)]
         self.assertEqual(close["symbol"], "TBaumenue.M2C71")
         self.assertEqual(close["note"], "Source body: candidate; not a byte-match verdict.")
-        self.assertNotIn("Proc3_2C71", (ROOT / "src/main/BAUFEN.PAS").read_text())
+        # Bound event methods own these VAs (23:2dd3 lies inside 23:29a2); no placeholder copy remains.
+        duplicates = {"BAUFEN": "0208 0461 2C71 2D12 3175 3290",
+                      "UEBERMAP": "1C74 222B 2421 29A2 2DD3 2E01 37F5 3AAB 3AC3 3C9B 3D2B 4C95"}
+        for unit, offsets in duplicates.items():
+            source = (ROOT / f"src/main/{unit}.PAS").read_text()
+            segment = 3 if unit == "BAUFEN" else 23
+            for offset in offsets.split():
+                self.assertNotIn(f"Proc{segment}_{offset}", source)
         inventory = json.loads((ROOT / "src/main/function_structure.json").read_text())
         self.assertEqual({va for module, va in metadata if module == "MAIN"}, {row["va"] for row in inventory})
         for (module, va), row in metadata.items():

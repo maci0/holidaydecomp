@@ -51,8 +51,6 @@ type
   PBuildHit3 = ^TBuildHit3;
 
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
-procedure Proc3_0208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc3_0461(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_080F(var Obj: TBuildHit3);
 procedure Proc3_0E4D(var Obj: TBuildHit3);
 procedure Proc3_10A9(var Obj: TBuildHit3);
@@ -83,11 +81,8 @@ procedure Proc3_26B9(A0: Byte; var A1);
 procedure Proc3_29F7(var A0);
 procedure Proc3_2A17(var Obj: TBuildHit3);
 procedure Proc3_2B01(var Obj: TBuildHit3);
-procedure Proc3_2D12(A0, A1, A2, A3: Word);
 procedure Proc3_2FA2(var Obj: TBuildHit3);
-procedure Proc3_3175(A0, A1, A2, A3: Word);
 procedure Proc3_3203(var Obj: TBuildHit3);
-procedure Proc3_3290(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc3_3350(var F: file; var Obj: TBuildHit3);
 procedure Proc3_34A0(var F: file; var Obj: TBuildHit3);
 procedure Proc3_35F0(Value: LongInt);
@@ -136,14 +131,6 @@ begin
   Proc3_015F := GFX.Proc6_1517(A0, A1,
     Obj.F1FA^[Obj.F1EC, A2].W0, Obj.F1FA^[Obj.F1EC, A2].W2,
     Obj.F1FA^[Obj.F1EC, A2].W4, Obj.F1FA^[Obj.F1EC, A2].W6);
-end;
-
-procedure Proc3_0208;
-begin
-end;
-
-procedure Proc3_0461;
-begin
 end;
 
 { ADDRESS: MAIN 0x0003080f }
@@ -845,10 +832,6 @@ begin
   SOUND.Proc20_30B6(13);
 end;
 
-procedure Proc3_2D12;
-begin
-end;
-
 { ADDRESS: MAIN 0x00032fa2 }
 procedure Proc3_2FA2;
 var
@@ -882,10 +865,6 @@ begin
   TBaumenue(@Obj).Left := Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1;
 end;
 
-procedure Proc3_3175;
-begin
-end;
-
 { ADDRESS: MAIN 0x00033203 }
 procedure Proc3_3203(var Obj: TBuildHit3);
 begin
@@ -896,10 +875,6 @@ begin
   FreeMem(Obj.F1F5, $0C00);
   FreeMem(Obj.F1FA, SizeOf(THitTable3));
   TBaumenue(@Obj).Hide;
-end;
-
-procedure Proc3_3290;
-begin
 end;
 
 { ADDRESS: MAIN 0x00033350 }

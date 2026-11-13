@@ -3097,3 +3097,18 @@ gives `enter 4` but adds 100 bytes of reloads. No tested spelling gives
 native's six bytes with two used Integer locals and a single pointer
 load per `with`. OBJEKT is not linked into HOLIDAY.EXE, so there is no
 raw linked image or verdict.
+
+## Lane placeholder stubs were duplicates of bound event methods, 2026-11-13
+
+The seventeen remaining empty BAUFEN/UEBERMAP bodies were never called.
+Sixteen sat at VAs whose metadata rows already bind the published form
+methods with recovered bodies (BAUFEN 0208/0461/2d12/3175/3290 are
+TBaumenue BaumenuebildMouseDown/MouseMove, FormCreate, FormDestroy and
+FormKeyDown; UEBERMAP 1c74..4c95 are the TUebersichtsmap2 mouse,
+scroll and key handlers). `23:0x2dd3` is no function: it starts inside
+`push 0x20` at 2dd0 in MenubildMouseDown (29a2, 1119 bytes to 2e01) and
+has no inventory row. All seventeen were removed from the generator,
+like the earlier 3:2c71 duplicate. The rebuilt HOLIDAY.EXE is
+byte-identical to the image before the removal. Lane metadata rows with
+empty bodies are now only the two measured seven-byte no-ops 3:38f6 and
+3:38fd; no lane integration blocker remains.

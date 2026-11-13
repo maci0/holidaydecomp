@@ -349,3 +349,11 @@ DCC's four-byte far with temp). Verified all 99 callees by position,
 both CS tables and all 590 DS operand owners and offsets in
 `tools/test_objekt_dispatch.py`. OBJEKT is not linked into HOLIDAY.EXE,
 so no raw linked or runtime claim.
+
+## 2026-11-13: lane placeholder duplicates removed
+
+Removed seventeen unused empty Proc3_/Proc23_ stubs: sixteen duplicate
+VAs already bound to recovered BAUFEN/UEBERMAP event methods in
+rebrew-functions.toml, and 23:2dd3 lies inside 23:29a2 with no inventory
+row. Verified by `cmp` of HOLIDAY.EXE before and after (identical) and a
+test_project assertion that the names stay absent.

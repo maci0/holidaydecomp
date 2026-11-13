@@ -2202,20 +2202,6 @@ end;""",
             'function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;\nbegin\n  Proc3_015F := GFX.Proc6_1517(A0, A1,\n    Obj.F1FA^[Obj.F1EC, A2].W0, Obj.F1FA^[Obj.F1EC, A2].W2,\n    Obj.F1FA^[Obj.F1EC, A2].W4, Obj.F1FA^[Obj.F1EC, A2].W6);\nend;',
             'native 3:015f: signed rectangle gate; byte row, signed byte column, 256-byte row stride and lower bound1; F1FA allocation/free pair512 bytes; complete169-byte extent',
         ),
-        (
-            'procedure Proc3_0208(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc3_0208;
-begin
-end;""",
-            'shape only: 211 instructions, 32 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
-        (
-            'procedure Proc3_0461(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc3_0461;
-begin
-end;""",
-            'shape only: 57 instructions, 7 call(s), indexed absolute means it is not expressible, pops 7 word(s)',
-        ),
 
         (
             'procedure Proc3_080F(var Obj: TBuildHit3);',
@@ -2374,35 +2360,14 @@ end;""",
         ),
 
         (
-            'procedure Proc3_2D12(A0, A1, A2, A3: Word);',
-            """procedure Proc3_2D12;
-begin
-end;""",
-            'shape only: 246 instructions, 36 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
-        ),
-        (
             'procedure Proc3_2FA2(var Obj: TBuildHit3);',
             'procedure Proc3_2FA2;\nvar\n  Index: Byte;\nbegin\n  GetMem(Obj.F180, 12);\n  GetMem(Obj.F184, 1920);\n  GetMem(Obj.F1F1, SizeOf(TBuildStrings3));\n  GetMem(Obj.F1F5, 3072);\n  GetMem(Obj.F1FA, SizeOf(THitTable3));\n  Proc3_080F(Obj);\n  GetMem(Obj.F1ED, SizeOf(TModeWords3));\n  for Index := 9 to 20 do\n  begin\n    Obj.F1AE[Index] := 0;\n    Obj.F1DE[Index] := 0;\n    Obj.F1C6[Index] := Obj.F180^[Index];\n    Obj.F1ED^[Index] := 0;\n  end;\n  Obj.F1EB := 0;\n  TBaumenue(@Obj).Height := 0;\n  TBaumenue(@Obj).Show;\n  Obj.F1EC := 2;\n  Obj.F17C.Width := Obj.F1FA^[Obj.F1EC, 0].W4 + 1;\n  Obj.F17C.Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;\n  Obj.F17C.Left := 0;\n  Obj.F17C.Top := 0;\n  Proc3_11CE(0, Obj);\n  Obj.F1FE := 0;\n  TBaumenue(@Obj).Top := (Integer(MAP.W54FE) - 480) div 2 + 59;\n  TBaumenue(@Obj).Left := Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1;\nend;',
             'native 3:2fa2: complete467-byte buffer/state initializer; six GetMem sizes12/1920/2560/3072/512/24, loader receiver, twelve mode slots, collapsed Show and inclusive image bounds, signed screen positioning; byte loop local, cleanup4; candidate not a byte verdict',
         ),
         (
-            'procedure Proc3_3175(A0, A1, A2, A3: Word);',
-            """procedure Proc3_3175;
-begin
-end;""",
-            'shape only: 49 instructions, 9 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
-        ),
-        (
             'procedure Proc3_3203(var Obj: TBuildHit3);',
             'procedure Proc3_3203(var Obj: TBuildHit3);\nbegin\n  FreeMem(Obj.F1ED, SizeOf(TModeWords3));\n  FreeMem(Obj.F180, SizeOf(TModeBytes3));\n  FreeMem(Obj.F184, $0780);\n  FreeMem(Obj.F1F1, SizeOf(TBuildStrings3));\n  FreeMem(Obj.F1F5, $0C00);\n  FreeMem(Obj.F1FA, SizeOf(THitTable3));\n  TBaumenue(@Obj).Hide;\nend;',
             'native 3:3203: release six owned buffers24/12/1920/2560/3072/512 bytes then Hide; var receiver, complete141-byte extent; SystemFreeMem and FormsHide bindings resolved',
-        ),
-        (
-            'procedure Proc3_3290(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc3_3290;
-begin
-end;""",
-            'shape only: 72 instructions, 7 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
             'procedure Proc3_3350(var F: file; var Obj: TBuildHit3);',
@@ -18556,13 +18521,6 @@ end;""",
             'native Proc23_1A6E: complete scroll-family body; private full-body comparison and real VCL linkage required before integration.'
         ),
         (
-            'procedure Proc23_1C74(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc23_1C74;
-begin
-end;""",
-            'shape only: 62 instructions, 9 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
-        (
             "procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);",
             """procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 var
@@ -18662,20 +18620,6 @@ end;""",
             'native 23:21fa: global G723A receiver +190, LongInt Tag at +0c, Boolean setter 27:123d, G0056 store; unused receiver parameter retained'
         ),
         (
-            'procedure Proc23_222B(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc23_222B;
-begin
-end;""",
-            'shape only: 189 instructions, 28 call(s), absolute address means it is not expressible, pops 8 word(s)',
-        ),
-        (
-            'procedure Proc23_2421(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc23_2421;
-begin
-end;""",
-            'shape only: 48 instructions, 2 call(s), indexed absolute means it is not expressible, pops 7 word(s)',
-        ),
-        (
             'procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);',
             'procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);\nvar\n  Pad4: LongInt;\nbegin\n  if A6^.F1A7 <> 0 then\n  begin\n    if A6^.F213 = 0 then\n      Proc23_31F8(A6^.F184, 8, A6^.F206, A6^)\n    else\n      Proc23_31F8(A6^.F184, 8, A6^.F20A, A6^);\n    A6^.F1A7 := 0;\n    Far22C6(A6^.F184^);\n  end;\n  if A6^.F1A6 <> 0 then\n  begin\n    if A6^.F213 = 0 then\n      Proc23_31F8(A6^.F184, 6, A6^.F206, A6^)\n    else\n      Proc23_31F8(A6^.F184, 6, A6^.F20A, A6^);\n    A6^.F1A6 := 0;\n    Far22C6(A6^.F184^);\n  end;\n  A6^.F1A5 := 0;\n  Proc23_21FA(A6);\nend;',
             'hand-written: the pair of deferred label draws (82 instructions, enter 4 bought by an unused LongInt the way 2E99 does, far retf 0x10 = six Words plus POver23 at bp+6, round seg23 decode): each half is the same shape - if the flag byte (F1A7, then F1A6) is set, draw with Proc23_31F8(@F184, 8 or 6, @F206 when F213 = 0 else @F20A, A6), clear the flag and Far22C6(A6^.F184^); the two halves branch to the F1A6 test and the tail respectively (je 0x2508 and je 0x256b, both confirmed against the body starts). The tail clears F1A5 and calls Proc23_21FA(A6), whose own profile shows push bp, no parameter read and retf 4 - an unused far Pointer, the same signature reading as Proc23_2971'
@@ -18750,27 +18694,6 @@ end;""",
             'procedure Proc23_2971;\nbegin\n  TUebersichtsmap2(G723A).WOScrolltimer.Tag := 0;\n  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := False;\n  G0056 := 1;\nend;',
             'native 23:2971: global G723A receiver +194, LongInt Tag at +0c, Boolean setter 27:123d, G0056 store; unused receiver parameter retained'
         ),
-        (
-            'procedure Proc23_29A2;',
-            """procedure Proc23_29A2;
-begin
-end;""",
-            'shape only: 383 instructions, 46 call(s), absolute address means it is not expressible',
-        ),
-        (
-            'procedure Proc23_2DD3(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc23_2DD3;
-begin
-end;""",
-            'shape only: 15 instructions, 3 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
-        (
-            'procedure Proc23_2E01(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc23_2E01;
-begin
-end;""",
-            'shape only: 52 instructions, 2 call(s), indexed absolute means it is not expressible, pops 7 word(s)',
-        ),
                 (
             'procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);',
             'procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);\nvar\n  Pad4: LongInt;\nbegin\n  if A6^.F19A = $C then\n  begin\n    if A6^.F213 = 0 then\n      Proc23_31F8(A6^.F188, $C, A6^.F1FA, A6^)\n    else\n      Proc23_31F8(A6^.F188, $C, A6^.F1FE, A6^);\n    Far22C6(A6^.F188^);\n  end\n  else if A6^.F19A = $E then\n  begin\n    if A6^.F213 = 0 then\n      Proc23_31F8(A6^.F188, $E, A6^.F1FA, A6^)\n    else\n      Proc23_31F8(A6^.F188, $E, A6^.F1FE, A6^);\n    Far22C6(A6^.F188^);\n  end\n  else if (A6^.F19A >= $10) and (A6^.F19A <= $14) then\n  begin\n    if Proc23_02E9(A4, A5, A6^.F19A, A6^) <> 0 then\n      Proc23_303E(A6^.F19A, A6^);\n  end\n  else if A6^.F19A = $15 then\n  begin\n    if A6^.F213 = 0 then\n      Proc23_31F8(A6^.F188, $15, A6^.F1FA, A6^)\n    else\n      Proc23_31F8(A6^.F188, $15, A6^.F1FE, A6^);\n    Proc23_3EEE(A6^);\n    Far22C6(A6^.F188^);\n    Proc20_30B6($A);\n    if Proc23_02E9(A4, A5, A6^.F19A, A6^) <> 0 then\n      Proc23_3F7F(A6^);\n  end;\n  A6^.F19A := 0;\n  Proc23_2971(A6);\nend;',
@@ -18801,42 +18724,7 @@ end;""",
             'procedure Proc23_3553;\ntype\n  TText23 = string[255];\n  PText23 = ^TText23;\nbegin\n  Proc23_3363(TImage(Obj.F18C), 9, Obj);\n  Proc23_3363(Obj.F17C, 1, Obj);\n  Proc23_3363(TImage(Obj.F184), 5, Obj);\n  Proc23_3363(TImage(Obj.F180), 4, Obj);\n  Proc23_3363(TImage(Obj.F188), 10, Obj);\n  Obj.F19D := Integer(Obj.F20E^[Obj.F213, 9].W3) - Integer(Obj.F20E^[Obj.F213, 9].W1) + 1;\n  Obj.F19B := Integer(Obj.F20E^[Obj.F213, 9].W2) - Integer(Obj.F20E^[Obj.F213, 9].W0) + 1;\n  Obj.F1B2 := GFX.Proc6_0F53(Integer(Obj.F1B2), 502 - Obj.F19D);\n  Obj.F1B0 := GFX.Proc6_0F53(Integer(Obj.F1B0), 1002 - Obj.F19B);\n  Proc23_1E4A(0, 502 - Obj.F19D, Obj.F1B2, Obj);\n  Proc23_257F(0, 1002 - Obj.F19B, Obj.F1B0, Obj);\n  if Obj.F213 = 0 then\n  begin\n    Proc23_346A(Obj.F17C, 1, Obj.F1DA, Obj);\n    Proc23_346A(Obj.F184, 5, Obj.F206, Obj);\n    Proc23_346A(Obj.F188, 10, Obj.F1FA, Obj);\n  end\n  else\n  begin\n    Proc23_346A(Obj.F17C, 1, Obj.F1DE, Obj);\n    Proc23_346A(Obj.F184, 5, Obj.F20A, Obj);\n    Proc23_346A(Obj.F188, 10, Obj.F1FE, Obj);\n  end;\n  if Obj.F19F = 1 then\n    Proc23_346A(Obj.F180, 4, Obj.F1EE, Obj)\n  else\n    Proc23_346A(Obj.F180, 4, Obj.F1EA, Obj);\n  Proc23_3EEE(Obj);\n  GFX.Proc6_23D3(Pointer(Obj.F17C), 9, 0, 2,\n    Integer(Obj.F20E^[Obj.F213, 1].W2), 1, 1, PText23(Obj.F1AC)^);\nend;',
             'native 23:3553: complete674-byte overview layout refresh; five image bounds, signed range clamps, eight origin-copy branches, caption and256-byte buffer string; zero local frame and var receiver,19 evidenced calls, candidate not a byte verdict',
         ),
-        (
-            'procedure Proc23_37F5(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc23_37F5;
-begin
-end;""",
-            'shape only: 148 instructions, 9 call(s), absolute address means it is not expressible, pops 8 word(s)',
-        ),
 
-        (
-            'procedure Proc23_3AAB(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc23_3AAB;
-begin
-end;""",
-            'shape only: 10 instructions, 1 call(s), absolute address means it is not expressible, pops 8 word(s)',
-        ),
-        (
-            'procedure Proc23_3AC3(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc23_3AC3;
-begin
-end;""",
-            'shape only: 159 instructions, 18 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
-        (
-            'procedure Proc23_3C9B(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc23_3C9B;
-begin
-end;""",
-            'shape only: 58 instructions, 7 call(s), indexed absolute means it is not expressible, pops 7 word(s)',
-        ),
-        (
-            'procedure Proc23_3D2B(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc23_3D2B;
-begin
-end;""",
-            'shape only: 119 instructions, 12 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
         ('procedure Proc23_3E73(var Obj: TOver23);', 'procedure Proc23_3E73;\nbegin\n  TUebersichtsmap2(@Obj).Height := 0;\n  TUebersichtsmap2(@Obj).Width := Integer(Obj.F20E^[Obj.F213, 0].W2) + 1;\n  Proc23_3553(Obj);\n  Proc23_303E($A, Obj);\n  Proc23_1E25(Obj);\n  TUebersichtsmap2(@Obj).Height := Integer(Obj.F20E^[Obj.F213, 0].W3) + 1;\nend;', 'native Proc23_3E73: frame, field offsets and complete-body codegen require private verification'),
                 (
             'procedure Proc23_3EEE(var Obj: TOver23);',
@@ -18969,13 +18857,6 @@ end;""",
             'procedure Proc23_4C59(DX, DY: Integer);',
             'procedure Proc23_4C59(DX, DY: Integer);\nbegin\n  Proc23_1A6E(DX, DY, POver23(Self)^);\n  Proc23_1E25(POver23(Self)^);\n  MapBild.Refresh;\nend;',
             'native 23:4c59: near nested keyboard pan, static-link receiver at parentbp+6, two Integer coordinates and parent frame word; complete60-byte extent',
-        ),
-        (
-            'procedure Proc23_4C95(A0, A1, A2, A3, A4, A5, A6: Word);',
-            """procedure Proc23_4C95;
-begin
-end;""",
-            'shape only: 171 instructions, 17 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
             "procedure Proc23_4E34(var A0: file; var A1: TOver23);",
