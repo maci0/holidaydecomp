@@ -383,7 +383,30 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150987 }
-procedure Proc21_0987(Actor: Byte);
+function Proc21_0987(Actor: Byte): Boolean;
+type
+  TCoords21 = array[2..8] of TFit21;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+  TDecisionRegion21 = packed record
+    Pad0: array[0..2] of Byte;
+    B3: Byte;
+    Pad4: array[0..$1D] of Byte;
+    L22: LongInt;
+    Pad26: array[0..$27] of Byte;
+    L4E: LongInt;
+    Pad52: array[0..$27] of Byte;
+    L7A: LongInt;
+    Pad7E: array[0..$27] of Byte;
+    LA6: LongInt;
+    PadAA: array[0..$27] of Byte;
+    LD2, LD6, LDA, LDE, LE2, LE6, LEA: LongInt;
+  end;
+  PDecisionRegion21 = ^TDecisionRegion21;
+var
+  Coord: TFit21;
+  Region: Word;
+  Info: PDecisionRegion21;
 { ADDRESS: MAIN 0x00150927 }
   function Proc21_0927(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
   type
@@ -400,6 +423,39 @@ procedure Proc21_0987(Actor: Byte);
     end;
   end;
 begin
+  Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
+  Region := GFX.Proc6_1E62(Coord.Lo, Coord.Hi);
+  if Region = 0 then
+    Proc21_0987 := False
+  else if PByte21(G70D2)^[Actor] <> 0 then
+  begin
+    PByte21(G70CE)^[Actor] := 0;
+    Proc21_0987 := True;
+  end
+  else
+  begin
+    Proc21_0987 := True;
+    SCHLUSS.Proc13_2591(Region);
+    asm
+      mov word ptr Info, ax
+      mov word ptr Info+2, dx
+    end;
+    with Info^ do
+    begin
+      if Proc21_0927(LDE, L22, 0) then Exit;
+      if Proc21_0927(LE2 + Random(50), L22 * 3 div 5, 1) then Exit;
+      if Proc21_0927(LE6 + Random(50), L22 * 3 div 5, 2) then Exit;
+      if Proc21_0927(LEA + Random(50), L22 * 3 div 5, 3) then Exit;
+      if Proc21_0927(B3 + Random(20), 51, 4) then Exit;
+      if Proc21_0927(LDA + Random(40), L22 * 3 div 5, 4) then Exit;
+      if Proc21_0927(LD6 + Random(40), L22 * 3 div 5, 5) then Exit;
+      if Proc21_0927(L7A + Random(40), L22 * 3 div 5, 6) then Exit;
+      if Proc21_0927(LD2 + Random(40), L22 * 3 div 5, 7) then Exit;
+      if not Proc21_0927(LA6 + Random(40), L22 * 3 div 5, 9) then
+        if not Proc21_0927(L4E + Random(40), L22 * 3 div 5, 8) then
+          PByte21(G70CE)^[Actor] := 10;
+    end;
+  end;
 end;
 {$F+}
 

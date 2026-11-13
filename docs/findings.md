@@ -2390,3 +2390,24 @@ consistent roots6512/70CE, including frame2, signed indexing/comparison and
 ret12. This supersedes the prior sixteen-byte gap. Whole build succeeds and
 differs; all58 focused checks and managed binding refresh pass. No application
 caller was added; linked/stored EXACT is not claimed.
+
+## 2026-11-13: ordered regional choice selector 21:0987
+
+Native21:0x0987 (815 bytes, reference/profile as above) snapshots actor70A2,
+looks up its region, returns false for region zero, and chooses mode zero
+when flag70D2 is set. Otherwise eleven nested predicate calls select the first
+eligible mode. The priority is0,1,2,3,4,4,5,6,7,9,8; the first mode4 test uses
+Byte3 plus Random20 and fixed limit51, while the second uses LongDA plus
+Random40. Remaining randomized limits preserve Long22*3 div5. Exhaustion sets
+mode10 and still returns true. No nil check or changed random call order is
+introduced. The region view only describes observed fields through EE; it
+allocates no storage. Native getter13:2591's complete108-byte body establishes
+Word key, AX:DX result and pop2; the local bridge retains the shared declaration.
+
+The isolated parent measures289/289 instructions, F1 1.00 and815 bytes, no raw
+occurrence. `.scratch/check0987.py` checks every non-address byte, three distinct
+roots, 41 callee bindings, all eleven static links, and the nested96-byte body
+outside its two roots. Multiply61, division46 and Random29 controls pass outside
+addresses; the region/getter controls prove ABI only. The last two tests use
+nested negative conditions to retain native short exits. Whole build succeeds
+and differs; all58 focused checks pass. No linked/stored EXACT is claimed.
