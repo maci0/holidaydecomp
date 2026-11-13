@@ -1258,10 +1258,8 @@ end;""",
         ),
         (
             'procedure Proc1_0512;',
-            """procedure Proc1_0512;
-begin
-end;""",
-            'shape only: 70 instructions, 10 call(s), absolute address means it is not expressible, near',
+            'procedure Proc1_0512;\ntype\n  PLong1=^LongInt;\n  PPointer1=^Pointer;\n  TTitle1=string[7];PTitle1=^TTitle1;\n{$F+}\n  TScore1=function(Owner:Byte):LongInt;\n  TFormat1=function(N:LongInt):string;\n  TReport1=procedure(Title,Day,Amount:string;Value:LongInt;Target:Pointer);\n  TShow1=procedure(Target:Pointer);\n{$F-}\n  TScoreView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TScore1);end;\n  TFormatView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TFormat1);end;\n  TReportView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TReport1);end;\n  TShowView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TShow1);end;\nconst\n  Score:TScoreView1=(Address:@DATEN.Proc2_0FAA);\n  Format:TFormatView1=(Address:@GFX.Proc6_11A0);\n  Report:TReportView1=(Address:@HIGHSCOR.Proc8_1BDF);\n  Show:TShowView1=(Address:@SCHLUSS.Proc13_1016);\nbegin\n  if DataVal.Pair0070[1]=0 then\n    if Proc1_0297 then\n    begin\n      DataVal.Pair0070[1]:=1;\n      if (DataVal.Pair006E[1]=0) and (DataVal.Pair0070[0]=0) then\n      begin\n        PLong1(@DataVal.Pair0068[0])^:=Score.Invoke(1);\n        Report.Invoke(PTitle1(@DataVal.Data0A00[2])^,DateToStr(Date),Format.Invoke(Proc1_0C6E(1)),\n          PLong1(@DataVal.Pair0068[0])^,@MAP.G6EE0^);\n        DataVal.Pair0068[4]:=1;\n      end\n      else\n      begin\n        DataVal.Pair0068[4]:=0;\n        PLong1(@DataVal.Pair0068[0])^:=0;\n      end;\n      Show.Invoke(@PPointer1(@MAP.Pad1751[4])^^);\n    end\n    else if Proc1_042B then\n    begin\n      DataVal.Pair0070[1]:=0;\n      PLong1(@DataVal.Pair0068[0])^:=0;\n      DataVal.Pair0068[4]:=0;\n      Show.Invoke(@PPointer1(@MAP.Pad1751[4])^^);\n    end;\nend;\n',
+            'native 1:0512: gate71 and report/reset predicates, logical Holiday title0A02, score68/result6C, original DateToStr/format/report/show sequence; canonical Pair0068/Pair0070/Data0A00 and G03-style Pad1751 pointer view with proved offset4 selecting6EEE;194/native199 bytes fromfive bound far call views, frame512 and all70 instructions checked; normalized agreement only, near',
         ),
         (
             'function Proc1_05D9(A0: Byte): LongInt;',

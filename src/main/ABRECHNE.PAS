@@ -239,8 +239,53 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010512 }
 procedure Proc1_0512;
+type
+  PLong1=^LongInt;
+  PPointer1=^Pointer;
+  TTitle1=string[7];PTitle1=^TTitle1;
+{$F+}
+  TScore1=function(Owner:Byte):LongInt;
+  TFormat1=function(N:LongInt):string;
+  TReport1=procedure(Title,Day,Amount:string;Value:LongInt;Target:Pointer);
+  TShow1=procedure(Target:Pointer);
+{$F-}
+  TScoreView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TScore1);end;
+  TFormatView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TFormat1);end;
+  TReportView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TReport1);end;
+  TShowView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TShow1);end;
+const
+  Score:TScoreView1=(Address:@DATEN.Proc2_0FAA);
+  Format:TFormatView1=(Address:@GFX.Proc6_11A0);
+  Report:TReportView1=(Address:@HIGHSCOR.Proc8_1BDF);
+  Show:TShowView1=(Address:@SCHLUSS.Proc13_1016);
 begin
+  if DataVal.Pair0070[1]=0 then
+    if Proc1_0297 then
+    begin
+      DataVal.Pair0070[1]:=1;
+      if (DataVal.Pair006E[1]=0) and (DataVal.Pair0070[0]=0) then
+      begin
+        PLong1(@DataVal.Pair0068[0])^:=Score.Invoke(1);
+        Report.Invoke(PTitle1(@DataVal.Data0A00[2])^,DateToStr(Date),Format.Invoke(Proc1_0C6E(1)),
+          PLong1(@DataVal.Pair0068[0])^,@MAP.G6EE0^);
+        DataVal.Pair0068[4]:=1;
+      end
+      else
+      begin
+        DataVal.Pair0068[4]:=0;
+        PLong1(@DataVal.Pair0068[0])^:=0;
+      end;
+      Show.Invoke(@PPointer1(@MAP.Pad1751[4])^^);
+    end
+    else if Proc1_042B then
+    begin
+      DataVal.Pair0070[1]:=0;
+      PLong1(@DataVal.Pair0068[0])^:=0;
+      DataVal.Pair0068[4]:=0;
+      Show.Invoke(@PPointer1(@MAP.Pad1751[4])^^);
+    end;
 end;
+
 {$F+}
 
 { ADDRESS: MAIN 0x000105d9 }

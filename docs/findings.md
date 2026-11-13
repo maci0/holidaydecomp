@@ -2193,3 +2193,39 @@ Complete normalized checks verify both branches, all five DS cells, all ten
 VCL/GDI call bindings,640/25 constants and literal SRCCOPY. Logical-segment
 and routine checks pass. Whole build and NE comparison run; images differ.
 No raw linked equality or managed byte verdict is claimed.
+
+## 2026-11-13: logical backing unblocks score submission at 1:0512
+
+Recovered the complete199-byte near procedure with its original512-byte frame
+and two compiler string temporaries. Gate71, predicates0297/042B, score68,
+report flag6C, settings6F/70, DateToStr(Date), number formatting, report target
+and both show paths retain native order. The title is the logical eight-byte
+ShortString at0A02, length7 plus Holiday; gate71 initializes to0. Both are
+checked against generated DataVal, superseding the earlier0512 blocker.
+
+Read-only G05 uses PLong11(@Pair0068[0])^ and Pair0068[4]; reuse that six-byte
+owner for the LongInt score and report flag. Pair006E[1], Pair0070[0/1],
+Data0A00[2] and MAP.G6EE0 remain their existing owners. The title's typed view
+is string[7], wholly inside Data0A00. No new storage is allocated.
+
+G03 uses a pointer view at Pad1751[5] for its Schluss receiver. Reuse its
+pointer-view approach, but the fresh anchored fixture proves index5 selects
+6EEF, one byte above this caller's native6EEE. DCC aligns the26-byte array
+after G6EE8; index4 selects6EEE. This routine uses index4, with a complete
+relative-anchor check against6EE0. G03's source is unchanged; the coordinator
+should review that one-byte discrepancy before integrating its receiver view.
+
+Four static call views bind actual DATEN0FAA, GFX11A0, HIGHSCOR1BDF and
+SCHLUSS1016 without changing out-of-lane declarations. Five sites save one
+byte each;16 support-data bytes are explicit. GFX's570-byte native formatter
+returns a String with retf4, retaining its result pointer for the enclosing
+report's String argument. Date and DateToStr are actual stock SysUtils
+providers; DateToStr's format pointer is checked against the compiler's
+ShortDateFormat global rather than masked without an identity.
+
+Both fresh contexts emit194/native199 bytes and70 instructions. Every
+branch target, all eight DS cells, the0A02 address, both near predicates and
+all eight far sites are checked; CLI reports65/70 matching shapes, F1 .93.
+Logical-segment, return-convention and routine checks pass. Whole build and
+NE comparison run; images differ. No raw linked equality or managed byte
+verdict is claimed. All three formerly blocked game stubs are recovered.

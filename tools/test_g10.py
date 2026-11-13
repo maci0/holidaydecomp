@@ -29,8 +29,8 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0xF37, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x4F64, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
-                 10: (0x144, 0x75E, 0xE68, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26AE, 0x26C8, 0x2700, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
+        cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x512, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0xF37, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x4F64, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
+                 10: (0x2, 0x74, 0x144, 0x75E, 0xE68, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26AE, 0x26C8, 0x2700, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0x2D9, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0xEA8, 0x1141, 0x145F, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3216, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
             unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
@@ -460,6 +460,110 @@ class LaneBodiesTest(unittest.TestCase):
                 self.assert_anchor_fields(adapted,[path],0x5307,153,(0x4A84,0x4A86,0x4A88,0x65D6),0x3E9A)
                 checked += 1
         self.assertGreaterEqual(checked,2)
+
+    def test_score_submission_preserves_logical_title_flags_stack_and_all_operands(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        native = decompile.Image(ROOT/'original/holiday.exe')
+        raw = native.segments[1].data[0x512:0x5D9]
+        original = list(decompile.engine().disasm(raw,0x512))
+        self.assertEqual((len(original),len(raw)),(70,199))
+        self.assertEqual(native.segments[34].data[0xA02:0xA0A],b'\x07Holiday')
+        self.assertEqual(native.segments[34].data[0x71],0)
+        data = (ROOT/'src/main/DATAVAL.PAS').read_text()
+        def initialized(name):
+            match = re.search(r'\b'+name+r': array\[[^\]]+\] of Byte = \(\s*(.*?)\);',data,re.S)
+            self.assertIsNotNone(match)
+            return bytes(int(x,16) for x in re.findall(r'\$([0-9A-Fa-f]{2})',match[1]))
+        self.assertEqual(initialized('Data0A00')[2:10],b'\x07Holiday')
+        self.assertEqual(initialized('Pair0070')[1],0)
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure Proc1_0512;')
+        fixture = body
+        for prefix in ('DataVal.','MAP.','DATEN.','GFX.','HIGHSCOR.','SCHLUSS.'):
+            fixture = fixture.replace(prefix,'')
+        source = ROOT/'.scratch/g10-score-submission-test.pas'
+        source.write_text("unit BMATCHU;\n{$F+}\ninterface\nuses SysUtils;\nprocedure Run;\nimplementation\nvar Pair0068:array[0..5]of Byte;\nPair006E:array[0..1]of Byte;Pair0070:array[0..11]of Byte;\nGap007C:array[0..$983]of Byte;\nData0A00:array[0..511]of Byte;\nGap0C00:array[0..$62DF]of Byte;\nG6EE0:Pointer;Gap6EE4:array[0..3]of Byte;G6EE8:Byte;\nPad1751:array[0..25]of Byte;\nAnchor,Marker,FormatAnchor:Word;\nfunction Proc2_0FAA(A:Byte):LongInt;begin Marker:=$FAA;Proc2_0FAA:=0;end;\nfunction Proc6_11A0(N:LongInt):string;begin Marker:=$11A0;Proc6_11A0:='';end;\nprocedure Proc8_1BDF(A,B,C:string;N:LongInt;P:Pointer);begin Marker:=$1BDF;end;\nprocedure Proc13_1016(P:Pointer);begin Marker:=$1016;end;\nfunction Proc1_0C6E(A:Byte):LongInt;begin Marker:=$C6E;Proc1_0C6E:=0;end;\n{$F-}\nfunction Proc1_0297:Boolean;begin Marker:=$297;Proc1_0297:=False;end;\nfunction Proc1_042B:Boolean;begin Marker:=$42B;Proc1_042B:=False;end;\n"+fixture+'\n{$F+}\nprocedure Run;begin Proc1_0512;Anchor:=Ofs(G6EE0);FormatAnchor:=Ofs(SysUtils.ShortDateFormat);end;\nend.\n')
+        probes = byte_match.compile_probe(source,'g10-score-submission-test','Run;','-$S-')
+        self.assertEqual(len(probes),2)
+        native_records = read_segment_fixups(native.data,native.native.segment_records[1],native.segments[1].data)
+        native_indices = {i.address:n for n,i in enumerate(original)}
+        contracts = {(2,0xFAA):2,(6,0x11A0):4,(8,0x1BDF):20,(13,0x1016):4,(1,0xC6E):2}
+        fields = {0x68,0x6A,0x6C,0x6F,0x70,0x71,0x6EE0,0x6EEE}
+        for path in probes:
+            built = decompile.Image(path)
+            code = built.segments[0]
+            functions = list(decompile.discover(code))
+            candidates = [f for f in functions if f.size==194]
+            self.assertEqual(len(candidates),1)
+            function = candidates[0]
+            actual = list(decompile.procedure_body(code,function))
+            self.assertEqual(len(actual),70)
+            indices = {i.address:n for n,i in enumerate(actual)}
+            records = read_segment_fixups(built.data,built.native.segment_records[0],code.data)
+            group = next(s for s in built.segments if built.native.segment_records[s.index].flags&1)
+            data_records = read_segment_fixups(built.data,built.native.segment_records[group.index],group.data)
+            run = min((f for f in functions if f.offset>function.offset),key=lambda f:f.offset)
+            anchors = [i.operands[-1].imm for i in decompile.procedure_body(code,run)
+                       if i.mnemonic=='mov' and i.op_str.startswith('ax, 0x')]
+            self.assertEqual(len(anchors),2)
+            anchor,format_anchor = anchors
+            delta = anchor-0x6EE0
+            checked,bridges,providers = set(),0,{}
+            for left,right in zip(original,actual):
+                expected,got = bytearray(left.bytes),bytearray(right.bytes)
+                if left.mnemonic=='lcall':
+                    identity = self.ne_pointer_target(native.segments[1].data,native_records,left.address+1)
+                    if len(right.operands)==2:
+                        target = self.ne_pointer_target(code.data,records,right.address+1)
+                    else:
+                        self.assertEqual(right.bytes[:2],bytes.fromhex('ff1e'))
+                        target = self.ne_pointer_target(group.data,data_records,right.disp)
+                        self.assertIn(identity,contracts)
+                        bridges += 1
+                    if identity in contracts:
+                        native_function = next(f for f in decompile.discover(native.segments[identity[0]]) if f.offset==identity[1])
+                        ret = decompile.procedure_body(native.segments[identity[0]],native_function)[-1]
+                        self.assertEqual((ret.mnemonic,ret.operands[0].imm),('retf',contracts[identity]))
+                        self.assert_marker_target(built,target,identity[1],contracts[identity])
+                    else:
+                        self.assertIn(identity,((32,0x1142),(32,0x1808)))
+                        native_function = next(f for f in decompile.discover(native.segments[32]) if f.offset==identity[1])
+                        if identity[1]==0x1808:
+                            self.assertEqual(native_function.size,37)
+                            self.assertIn(target,self.body_matches(native,built,32,0x1808,37,(0xB,)))
+                            provider = built.segments[target[0]].data
+                            format_address = int.from_bytes(provider[target[1]+12:target[1]+14],'little')
+                            self.assertEqual(format_address,format_anchor)
+                        else:
+                            self.assertIn(target,self.body_matches(native,built,32,identity[1],native_function.size))
+                    providers[identity] = providers.get(identity,0)+1
+                    continue
+                if left.mnemonic=='call':
+                    self.assertEqual(right.mnemonic,'call')
+                    self.assertIn(left.operands[-1].imm,(0x297,0x42B))
+                    called = next(f for f in functions if f.offset==right.operands[-1].imm)
+                    instructions = decompile.procedure_body(code,called)
+                    self.assertTrue(any(i.mnemonic=='mov' and i.operands[-1].type==decompile.capstone.CS_OP_IMM
+                                        and i.operands[-1].imm==left.operands[-1].imm for i in instructions))
+                    self.assertEqual(instructions[-1].mnemonic,'ret')
+                    expected[left.imm_offset:left.imm_offset+left.imm_size]=got[right.imm_offset:right.imm_offset+right.imm_size]
+                elif left.mnemonic.startswith('j'):
+                    self.assertEqual(native_indices[left.operands[-1].imm],indices[right.operands[-1].imm])
+                    expected[left.imm_offset:left.imm_offset+left.imm_size]=got[right.imm_offset:right.imm_offset+right.imm_size]
+                elif self.is_ds_address(left):
+                    self.assertTrue(self.is_ds_address(right))
+                    self.assertEqual(right.disp-left.disp,delta,(left.op_str,right.op_str))
+                    checked.add(left.disp)
+                    expected[left.disp_offset:left.disp_offset+left.disp_size]=got[right.disp_offset:right.disp_offset+right.disp_size]
+                elif left.address==0x54B:
+                    self.assertEqual((left.mnemonic,left.op_str),('mov','di, 0xa02'))
+                    self.assertEqual(right.operands[-1].imm-left.operands[-1].imm,delta)
+                    expected[left.imm_offset:left.imm_offset+left.imm_size]=got[right.imm_offset:right.imm_offset+right.imm_size]
+                self.assertEqual(expected,got,(left.op_str,right.op_str))
+            self.assertEqual(checked,fields)
+            self.assertEqual(bridges,5)
+            self.assertEqual(providers,{(2,0xFAA):1,(32,0x1142):1,(32,0x1808):1,(1,0xC6E):1,
+                                        (6,0x11A0):1,(8,0x1BDF):1,(13,0x1016):2})
+        self.assertIn(body,(ROOT/'src/main/ABRECHNE.PAS').read_text())
 
     def test_button_press_blit_preserves_logical_coordinates_and_real_providers(self):
         self.assert_logical_button_blit(0x2,114,0x6006,1)
