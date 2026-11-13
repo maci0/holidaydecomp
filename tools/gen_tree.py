@@ -2354,11 +2354,9 @@ end;""",
             'native 3:237f: signed pixel step divided15 plus mode base, guarded selection store and redraw/update calls; mode arrays9..20 from initializer loop and24-byte F1ED allocation/free; complete121-byte extent',
         ),
         (
-            'procedure Proc3_23F8(A0, A1, A2: Word);',
-            """procedure Proc3_23F8;
-begin
-end;""",
-            'shape only: 230 instructions, 0 call(s), absolute address means it is not expressible, pops 3 word(s)',
+            'procedure Proc3_23F8(A0: Byte; var Obj: TBuildHit3);',
+            'procedure Proc3_23F8;\ntype\n  TModeMap3 = packed record\n    Prefix: array[0..$45] of Byte;\n    Modes: array[0..11] of Integer;\n  end;\n  TKind20_3 = packed record\n    Prefix: array[0..9] of Byte;\n    Kind: Word;\n    Tail: array[0..7] of Byte;\n  end;\n  TKindBank3 = array[0..126] of TKind20_3;\n  PKindBank3 = ^TKindBank3;\n  TAlternate16_3 = packed record\n    Pad00, Alternate: Word;\n    Tail: array[0..11] of Byte;\n  end;\n  TAlternates3 = array[0..126] of TAlternate16_3;\n  PAlternates3 = ^TAlternates3;\n  TChoices3 = array[9..20, 0..19, 0..3] of Integer;\n  PChoices3 = ^TChoices3;\nvar\n  Mode: Integer;\n  ModeMap: TModeMap3 absolute DataVal.Pair00A4;\nbegin\n  Mode := ModeMap.Modes[PKindBank3(MAP.G7372)^[A0].Kind];\n  if Obj.F180^[Mode] < 20 then\n  begin\n    PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 0] := A0;\n    case A0 of\n    113, 117, 88, 92, 96, 100, 104:\n    begin\n      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 1] := A0 + 1;\n      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 2] := A0 + 2;\n      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 3] := A0 + 3;\n    end;\n    else if PAlternates3(MAP.Sel10Board)^[A0].Alternate <> A0 then\n    begin\n      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 1] := PAlternates3(MAP.Sel10Board)^[A0].Alternate;\n      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 2] := A0;\n      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 3] := PAlternates3(MAP.Sel10Board)^[A0].Alternate;\n    end\n    else\n    begin\n      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 1] := -1;\n      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 2] := -1;\n      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 3] := -1;\n    end;\n    end;\n    Inc(Obj.F180^[Mode]);\n    Inc(Obj.F1C6[Mode]);\n  end;\nend;',
+            'candidate: native3:23F8 full705 bytes, byte ID and typed var receiver; signed mode-map view of existing Pair00A4+46, original capacity20 and variant/alternate writes, byte count and F1C6 increments; native allocated127 by20/16 banks and1920 choices, no new initialized owner or raw identity claim',
         ),
         (
             'procedure Proc3_26B9(A0: Word; var A1);',

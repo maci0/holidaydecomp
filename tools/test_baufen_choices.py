@@ -1,0 +1,76 @@
+"""Verify build-menu choice updates and their existing logical mode-map owner."""
+
+import re
+import shutil
+import tomllib
+import unittest
+from pathlib import Path
+
+import decompile
+from rebrew.compiler.delphi16 import compile_ne
+
+ROOT = Path(__file__).resolve().parent.parent
+ORIGINAL = ROOT / "original/holiday.exe"
+TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"]["timeout"]
+
+
+@unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
+class BaufenChoicesTest(unittest.TestCase):
+    def test_complete_insert_and_mode_map(self):
+        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
+        declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_23F8("))
+        start = source.index("procedure Proc3_23F8;", source.index("\nimplementation\n"))
+        body = source[start:source.index("\nend;", start) + 5]
+        work = ROOT / ".scratch/baufen-choices-test"
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes;\n" + types
+                                          + declaration + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildHit3;\n"
+                                          "implementation\nuses MAP,DataVal;\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
+                                          + body + "\nend.\n")
+        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        constant = re.search(r"^  Pair00A4:.*?\);", data, re.M | re.S)[0]
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constant + "\nimplementation\nend.\n")
+        maps = (ROOT / "src/main/MAP.PAS").read_text()
+        globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
+                    for name in ("G7372", "Sel10Board")]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
+        program = work / "PROBE.DPR"
+        program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;begin\n"
+                           "Inspect(DataVal.Pair00A4,DataVal.Pair00A4[$46],MAP.G7372,MAP.Sel10Board,DataVal.Pair00A4[93]);\n"
+                           "Proc3_23F8(1,ProbeObj);end.\n")
+        result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
+        image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
+        segment = image.segments[0]
+        functions = decompile.discover(segment, [])
+        targets = decompile.internal_call_address_targets(image)
+        sites = [site for (seg, site), target in targets.items() if seg == 0
+                 and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1400")]
+        self.assertEqual(len(sites), 1)
+        caller = next(f for f in functions if f.offset <= sites[0] < f.offset + f.size)
+        ins = list(decompile.engine().disasm(segment.data[caller.offset:sites[0]], caller.offset))
+        owners = [i.operands[1].imm for i in ins if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-5:]
+        self.assertEqual(len(owners), 5)
+        self.assertEqual((owners[1] - owners[0], owners[4] - owners[0]), (70, 93))
+        native = original.segments[3].data[0x23F8:0x26B9]
+        references = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x7372, 0xEA, 0x54F2)]
+        excluded = {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        self.assertEqual(len(excluded), 10)
+        matches = []
+        for f in functions:
+            if f.size == 705:
+                actual = segment.data[f.offset:f.offset + 705]
+                if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded):
+                    matches.append(actual)
+        self.assertEqual(len(matches), 1)
+        expected = {0x7372: owners[2], 0xEA: owners[1], 0x54F2: owners[3]}
+        for i in references:
+            site = i.address + i.disp_offset
+            self.assertEqual(int.from_bytes(matches[0][site:site + 2], "little"), expected[i.disp])
+        self.assertEqual(image.segments[-1].data[owners[0]:owners[0] + 94], original.segments[34].data[0xA4:0x102])
+        allocation = list(decompile.engine().disasm(original.segments[6].data[0x2D80:0x2E48], 0x2D80))
+        found = {}
+        for n, i in enumerate(allocation):
+            if i.mnemonic == "mov" and i.disp in (0x54F2, 0x7372) and i.op_str.endswith(", ax"):
+                found[i.disp] = allocation[n - 2].operands[0].imm
+        self.assertEqual(found, {0x54F2: 127 * 16, 0x7372: 127 * 20})

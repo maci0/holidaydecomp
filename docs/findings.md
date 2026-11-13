@@ -2925,3 +2925,22 @@ known 104h ABI frame: it selects the actual 597-byte body, 213 versus
 prefix. Both results are retained in the receipt; the unrelated CLI
 window is not presented as this procedure measurement. The complete
 explicit-ABI regression is the stronger check described above.
+
+## Build choice insertion on the logical mode map, 2026-11-13
+
+**Measured candidate:** native `3:23f8` and candidate both span705 bytes.
+All695 bytes outside five global displacements agree; each excluded
+operand is independently checked against the actual DataVal or MAP owner.
+The94 initialized bytes of Pair00A4 agree with logical DGROUP A4..101,
+including the signed twelve-entry mode map at EA. Existing storage is
+viewed through an absolute record; no second initialized owner is added.
+The native127-by20 kind bank and127-by16 alternate bank allocation sites
+are checked. The special-ID case preserves its original comparison order,
+four variant columns, capacity20 and both count updates.
+
+Full locked build and the complete insertion regression pass. The project
+byte_match API on that same compiled fixture reports230/230 instructions,
+shape F1 1.0 and14 raw prefix bytes. Receipts: `.scratch/23f8-case-build.log`,
+`.scratch/23f8-case-test.log`, `.scratch/23f8-byte-match.log`.
+This resolves the prior23f8 integration blocker; raw linked equality and
+runtime operation remain unverified.

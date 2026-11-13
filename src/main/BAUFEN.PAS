@@ -79,7 +79,7 @@ procedure Proc3_2265(var A0);
 procedure Proc3_2278(var Obj: TBuildHit3);
 procedure Proc3_236C(var A0);
 procedure Proc3_237F(A0: Integer; var Obj: TBuildHit3);
-procedure Proc3_23F8(A0, A1, A2: Word);
+procedure Proc3_23F8(A0: Byte; var Obj: TBuildHit3);
 procedure Proc3_26B9(A0: Word; var A1);
 procedure Proc3_29F7(var A0);
 procedure Proc3_2A17(var Obj: TBuildHit3);
@@ -691,7 +691,57 @@ end;
 
 { ADDRESS: MAIN 0x000323f8 }
 procedure Proc3_23F8;
+type
+  TModeMap3 = packed record
+    Prefix: array[0..$45] of Byte;
+    Modes: array[0..11] of Integer;
+  end;
+  TKind20_3 = packed record
+    Prefix: array[0..9] of Byte;
+    Kind: Word;
+    Tail: array[0..7] of Byte;
+  end;
+  TKindBank3 = array[0..126] of TKind20_3;
+  PKindBank3 = ^TKindBank3;
+  TAlternate16_3 = packed record
+    Pad00, Alternate: Word;
+    Tail: array[0..11] of Byte;
+  end;
+  TAlternates3 = array[0..126] of TAlternate16_3;
+  PAlternates3 = ^TAlternates3;
+  TChoices3 = array[9..20, 0..19, 0..3] of Integer;
+  PChoices3 = ^TChoices3;
+var
+  Mode: Integer;
+  ModeMap: TModeMap3 absolute DataVal.Pair00A4;
 begin
+  Mode := ModeMap.Modes[PKindBank3(MAP.G7372)^[A0].Kind];
+  if Obj.F180^[Mode] < 20 then
+  begin
+    PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 0] := A0;
+    case A0 of
+    113, 117, 88, 92, 96, 100, 104:
+    begin
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 1] := A0 + 1;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 2] := A0 + 2;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 3] := A0 + 3;
+    end;
+    else if PAlternates3(MAP.Sel10Board)^[A0].Alternate <> A0 then
+    begin
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 1] := PAlternates3(MAP.Sel10Board)^[A0].Alternate;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 2] := A0;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 3] := PAlternates3(MAP.Sel10Board)^[A0].Alternate;
+    end
+    else
+    begin
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 1] := -1;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 2] := -1;
+      PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 3] := -1;
+    end;
+    end;
+    Inc(Obj.F180^[Mode]);
+    Inc(Obj.F1C6[Mode]);
+  end;
 end;
 
 { ADDRESS: MAIN 0x000326b9 }
