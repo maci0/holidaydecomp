@@ -130,3 +130,138 @@ Pinned `rebrew==6.31.0` in `pyproject.toml` (requirement and wheel URL), relocke
 ## 2026-11-12 - bump rebrew 6.31.0 to 6.32.1
 
 Pinned `rebrew==6.32.1` in `pyproject.toml` (requirement and wheel URL), relocked with uv 0.13.6 (`uv lock`: only rebrew changed), updated the README version line. Latest release per `gh release list -R maci0/rebrew` (v6.32.1, 2026-11-11). After a fresh `./build.sh` and `tools/gen_status.py --measure`: overlap 198,465 of 672,992 bytes, same-offset 9,125, rebuild 321,536, identical to 6.31.0. Suite: 130 tests, 1 failure (`test_build_menu_keyboard_binds_its_native_receiver_helper`), same as under 6.31.0.
+
+## 2026-11-12 - rectangle flags and signed record predicates
+
+G04 reviewed the 90 initially empty AUKTION/SEG24 bindings on `work/hd-g04`.
+Recovered SEG24 004d (15/15 raw probe bytes), 005c (15/15), 03cc (27/27), and
+03e7 (33/34, ENTER reserves six bytes rather than two). Each procedure has its
+own commit and measurement in [findings](findings.md). These are isolated probe
+results, not managed EXACT verdicts or whole-image equality. Nine native no-ops
+were retained; all 77 remaining stubs have address-specific ABI/provider
+blockers in the same findings entry. No other Pascal unit changed.
+
+The frozen Delphi build succeeds. Ruff, the 15 patch-generator tests, metadata
+freshness and docs checks pass. The final full suite ran 130 tests with eight
+failures and one skip: seven native subtest failures also reproduced with the
+unchanged af155c0 SEG24 baseline, plus the expected generated status-freshness
+failure. A final native-only run after the last build reproduces the same seven
+failures. STATUS.md and status.json were restored for coordinator regeneration.
+Kuna rejects the NE file; signature scanning has no installed signatures.
+No gameplay check or whole-file equality is claimed.
+
+## 2026-11-12 - shared rectangle blits
+
+Recovered five additional SEG24 procedures with genuine stock VCL/GDI calls:
+011d (100 bytes, 36 normalized instructions), 04ed (101/37), 05d6 (144/52),
+08cb (141/52), 01dc (198/70). Each complete isolated probe matches every
+normalized instruction; calls differ, so none is raw equality. The two
+conditional bitmap layouts, square extent and signed percentage arithmetic
+remain distinct. Individual commits, native providers and commands are recorded
+in [findings](findings.md). Initial routine-analysis labels for the remaining
+stubs were corrected to a worklist, not accepted blockers.
+
+## 2026-11-12 - logical data and whole-object dispatch
+
+Committed logical iterated-segment expansion and complete internal call-chain
+walks as separate tooling fixes with real-loader and malformed-input tests.
+DGROUP expands 11641 stored bytes to 19074 logical bytes; data extraction and a
+fresh 329216-byte build succeed. The seven baseline native assertions still
+fail, unchanged. Updated the stale chain census after the map resolved 196
+additional chains; all three byte-emission regression tests pass.
+
+Recovered 24:19c0 (23 bytes / ten instructions), 24:00ba (42/17), 24:00e4
+(50/21), and auction 5:24f1 (21/8), 5:35ee (36/14), 5:38f8 (84/24).
+Complete probes agree outside documented call/data operands. Object dispatch
+uses the whole receiver, VMT at +9, with no duplicated explicit Self argument;
+addressless forwarding support remains uninstantiated and smart-linked away.
+Native providers, storage extents, compiler receipts and limits are in
+[findings](findings.md). No function match verdict is inferred from these notes.
+
+## 2026-11-12 - segment 24 dispatch continuation 4
+
+Recovered the individually committed 24:06fe, 24:06c7, 24:0958, 24:07fa entries using native-derived whole-object views. Complete isolated results, two bounded compiler gaps, actual callee/slot assertions and per-procedure build/test receipts are recorded in [findings](findings.md). No linked equality or stored byte verdict is inferred.
+
+## 2026-11-12 - segment 24 dispatch continuation 8
+
+Recovered the individually committed 24:0998, 24:0666, 24:0797, 24:1c1b entries using native-derived whole-object views. Complete isolated results, two bounded compiler gaps, actual callee/slot assertions and per-procedure build/test receipts are recorded in [findings](findings.md). No linked equality or stored byte verdict is inferred.
+
+## 2026-11-12 - segment 24 dispatch continuation 11
+
+Recovered the individually committed 24:0431, 24:0f10, 24:0e21 entries using native-derived whole-object views. Complete isolated results, two bounded compiler gaps, actual callee/slot assertions and per-procedure build/test receipts are recorded in [findings](findings.md). No linked equality or stored byte verdict is inferred.
+
+## 2026-11-12 - segment 24 large controls 3
+
+Recovered 24:0aec, 24:0fe3, 24:13b0, each in its own build-verified commit. Complete-body comparisons and all actual call/import bindings are documented in [findings](findings.md); direct-call operands remain layout dependent.
+
+## 2026-11-12 - segment 24 large controls 5
+
+Recovered 24:15f7, 24:19d7, each in its own build-verified commit. Complete-body comparisons and all actual call/import bindings are documented in [findings](findings.md); direct-call operands remain layout dependent.
+
+## 2026-11-12 - auction selection and bounds
+
+Recovered 5:08AC, 5:01D4 and 5:2AD7, one procedure per commit. Native signed table indexing, existing DS backing views and actual timer/callee signatures are retained. Complete isolated comparisons and main build receipts are in [findings](findings.md).
+
+## 2026-11-12 - auction display and animation
+
+Recovered 5:0476, 5:0221, 5:05A3 and 5:15EF, each in its own build-verified commit. Full Detailed-MAP bounded isolated bodies agree after explicit address/call exclusions. Existing storage ownership and native timer/bitmap transitions are preserved; measurements are in [findings](findings.md).
+
+## 2026-11-12 - auction continuation 25f4
+
+Recovered 5:3c90, 5:2449, 5:2506, 5:25f4, one procedure per build-verified commit. Native storage, stack cleanup and actual called interfaces are retained. Detailed-MAP bounded comparisons and exclusions are documented in [findings](findings.md).
+
+## 2026-11-12 - auction continuation 2ecc
+
+Recovered 5:361f, 5:1973, 5:1c4d, 5:2ecc, one procedure per build-verified commit. Native storage, stack cleanup and actual called interfaces are retained. Detailed-MAP bounded comparisons and exclusions are documented in [findings](findings.md).
+
+## 2026-11-12 - auction continuation 2b9f
+
+Recovered 5:1ce0, 5:2208, 5:33d0, 5:2b9f, one procedure per build-verified commit. Native storage, stack cleanup and actual called interfaces are retained. Detailed-MAP bounded comparisons and exclusions are documented in [findings](findings.md).
+
+## 2026-11-12 - auction continuation 3079
+
+Recovered 5:2b24, 5:2c18, 5:2c62, 5:3079, one procedure per build-verified commit. Native storage, stack cleanup and actual called interfaces are retained. Detailed-MAP bounded comparisons and exclusions are documented in [findings](findings.md).
+
+## 2026-11-12 - auction continuation 394c
+
+Recovered 5:34a2, 5:2d67, 5:2f4e, 5:394c, one procedure per build-verified commit. Native storage, stack cleanup and actual called interfaces are retained. Detailed-MAP bounded comparisons and exclusions are documented in [findings](findings.md).
+
+## 2026-11-12 - final auction group 4
+
+Recovered 5:3d93, 5:3cb1, 5:3a68, 5:3b7c, one native procedure per build-verified commit. Current external Word ABIs remain unchanged; explicit local views preserve real argument values. Complete code extents, six bounded compiler gaps and timer fixtures are recorded in [findings](findings.md).
+
+## 2026-11-12 - final auction group 8
+
+Recovered 5:3dd0, 5:08e7, 5:190d, 5:0c82, one native procedure per build-verified commit. Current external Word ABIs remain unchanged; explicit local views preserve real argument values. Complete code extents, six bounded compiler gaps and timer fixtures are recorded in [findings](findings.md).
+
+## 2026-11-12 - final auction group 13
+
+Recovered 5:0dde, 5:1940, 5:1b77, 5:26e4, 5:1e23, one native procedure per build-verified commit. Current external Word ABIs remain unchanged; explicit local views preserve real argument values. Complete code extents, six bounded compiler gaps and timer fixtures are recorded in [findings](findings.md).
+
+## 2026-11-12 - native object ownership 5
+
+Migrated 24:00B3, 24:00BA, 24:00E4, 24:0116, 24:011D, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
+
+## 2026-11-12 - native object ownership 10
+
+Migrated 24:003E, 24:0002, 24:02A2, 24:01DC, 24:0181, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
+
+## 2026-11-12 - native object ownership 15
+
+Migrated 24:05D6, 24:0725, 24:0559, 24:072C, 24:19C0, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
+
+## 2026-11-12 - native object ownership 20
+
+Migrated 24:1930, 24:08CB, 24:0958, 24:0998, 24:083B, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
+
+## 2026-11-12 - native object ownership 25
+
+Migrated 24:0AEC, 24:191B, 24:1922, 24:1929, 24:09EB, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
+
+## 2026-11-12 - native object ownership 30
+
+Migrated 24:04ED, 24:0552, 24:0431, 24:039D, 24:0316, one reviewed native source claim per build-verified commit. Canonical old-object methods, constructor ABI, actual VMT providers and required static base-call compatibility are measured in [findings](findings.md); support remains addressless and unmatched.
+
+## 2026-11-12 - G04 final lane audit
+
+Closed the original 77-entry continuation list: all 81 initial non-no-op identities have candidate bodies, with nine genuine native no-ops retained. Completed thirty guarded native ownership transitions, including eleven constructors/destructors. Final isolated AUKTION checks verify 665 actual call targets and eleven initialized data regions; six caller code-generation gaps and the stock loader's $40/0 mode difference remain explicit. Whole-suite verification has the seven established native failures, intentional stale-status failure and one missing legacy-fixture skip, with no new failures. Metadata and form checks pass. Commands, hashes, source extents, compatibility support and runtime limits are recorded in [findings](findings.md).

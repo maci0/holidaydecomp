@@ -467,6 +467,7 @@ _MAIN_FORM_CLOSE_OBJECT_COUNT = 4
 #: Without a caller a procedure the generator declares is dropped and its bytes never appear in
 #: the built image, which is what round 249 found (the body compiled and emitted nothing).
 _MEASURED_TYPES: dict[int, str] = {
+    5: 'type\n  TStrings5 = array[0..11] of string[30];\n  PStrings5 = ^TStrings5;\n  TState5 = packed record\n    Prefix: array[0..5] of Byte;\n    Form: Pointer;\n    Gap6548: Word;\n    Amounts: array[0..0] of LongInt;\n    Gap654E: array[0..31] of Byte;\n    Selector: Integer;\n    Gap6570: array[0..43] of Byte;\n    Snapshot: LongInt;\n    Gap65A0: array[0..15] of Byte;\n    Texts: PStrings5;\n  end;\n  TStateC5 = packed record\n    Form: Pointer;\n    B65C4: TBitmap;\n    Gap65C8: LongInt;\n    B65CC: TBitmap;\n    Gap65D0: Word;\n    P65D2: Pointer;\n  end;\n  TState735 = packed record\n    Prefix: array[0..7] of Byte;\n    P7356, P735A, P735E: Pointer;\n  end;\n  TBounds5 = packed record\n    Left, Top, Right, Bottom: Integer;\n  end;\n  TBoundsArray5 = array[0..14] of TBounds5;\n  TAuctionBounds5 = array[0..6] of TBounds5;\n  PAuctionBounds5 = ^TAuctionBounds5;\n  PBoundsArray5 = ^TBoundsArray5;\n\n  PString5 = ^string;\n  PByte5 = ^Byte;\n  TPointValue5 = packed record\n    case Byte of\n      0: (X,Y:Integer);\n      1: (Value:Pointer);\n  end;\n  TAuctionState5 = packed record\n    Prefix: array[0..5] of Byte;\n    Form: Pointer;                         {6544}\n    Bidder: Integer;                            {6548}\n    Amounts: array[0..8] of LongInt;            {654A..656D}\n    Selector: Integer;                         {656E}\n    B6570, B6574, B6578, B657C, B6580: Graphics.TBitmap;\n    H6584, H6586, H6588, H658A, H658C: Word;\n    H658E: Word;\n    B6590: Graphics.TBitmap;\n    H6594: Word;\n    W6596: Word;\n    B6598, B6599: Byte;\n    B659A,Gap659B:Byte;\n    Snapshot: LongInt;                         {659C}\n    Phase: Integer;                            {65A0}\n    Ticks, Limit, TickStamp: LongInt;           {65A2,65A6,65AA}\n    Active: Boolean;                           {65AE}\n    Gap65AF: Byte;\n    Texts: PStrings5;                          {65B0}\n    W65B4, W65B6: Word;\n    B65B8, B65B9: Boolean;\n    B65BA:ShortInt;\n    Gap65BB:Byte;\n  end;\n  TLabels5 = array[0..1] of string[20];\n  PLabels5 = ^TLabels5;\n  TSaboState5 = packed record\n    Form:Pointer;\n    B65C4,B65C8,B65CC:Graphics.TBitmap;\n    Pressed,Gap65D1:Byte;\n    Labels:PLabels5;\n  end;\n  TR7352 = packed record\n    Prefix:array[0..3] of Byte;\n    Currency,P7356,P735A,P735E:PString5;\n  end;\n  TSaboItem5 = packed record\n    Name:string[20];\n    ImageName:string[12];\n    Description,Description2:string;\n    Cost:LongInt;\n    Values:array[0..5] of Integer;\n  end;\n  TSaboItems5 = array[0..8] of TSaboItem5;\n  PSaboItems5 = ^TSaboItems5;\n  TBuildingNames5 = array[0..0] of string[38];\n  PBuildingNames5 = ^TBuildingNames5;\n  TActorMap5 = packed record\n    Prefix:array[0..2] of Byte;\n    Values:array[0..8] of Byte;\n  end;\n  TPlayerNames5 = array[0..8] of string;\n  TTableViews5 = packed record\n    Prefix:array[0..$53] of Byte;\n    R1654:array[0..6] of TBounds5;\n    P168C:array[0..6] of TPoint;\n    P16A8:array[0..3] of TPoint;\n    R16B8:array[0..14] of TBounds5;\n    Order1730:array[0..9] of Byte;\n    Order173A:array[0..8] of Byte;\n  end;\n  PRecord6536 = ^TRecord6536;\n  TRecord6536 = packed record\n    case Byte of\n      0:(Prefix200:array[0..$1FF] of Byte;\n         L200,L204:LongInt;\n         Gap208:array[0..$2B] of Byte;\n         W234:Word);\n      1:(PrefixW200:array[0..$1FF] of Byte;\n         W200,Gap202,W204,W206:Word);\n  end;\n  TWordPair5 = array[0..1] of Word;\n  PWordPair5 = ^TWordPair5;\n',
     3: 'type\n  { shortcut: byte-index view; table bounds remain to be recovered from callers. }\n  TKeyTable3 = array[0..255] of Byte;\n  PKeyTable3 = ^TKeyTable3;',
     11: "type\n  TThing412F = packed record\n    Pad: array[0..0] of Byte;\n  end;\n"
         "  PThing412F = ^TThing412F;\n"
@@ -488,7 +489,7 @@ _MEASURED_TYPES: dict[int, str] = {
     21: "type\n  TFit21 = packed record\n    Lo: Integer;\n    Hi: Integer;\n  end;\n  PFitting21 = ^TFit21;\n  TByte21 = array[2..384] of Byte;\n  PByte21 = ^TByte21;\n  TGuard21 = array[-127..255] of Byte;\n  PGuard21 = ^TGuard21;\n  TRec736E = packed record\n    A: LongInt;\n    Gap4: array[0..3] of Byte;\n    C: LongInt;\n    GapC: array[0..3] of Byte;\n  end;\n  TRec736ETab = array[0..255] of TRec736E;\n  PRec736E = ^TRec736ETab;\n  TVar21 = packed record\n    case Word of\n      0: (W: TFit21);\n      1: (Ptr: Pointer);\n  end;\n  TCell12 = packed record\n    P0: array[0..1] of Byte;\n    B2: Byte;\n    P3: Byte;\n    B4: Byte;\n    P5: array[0..2] of Byte;\n    B8: Byte;\n    P9: Byte;\n    B10: Byte;\n    P11: Byte;\n  end;\n  TCell12Tab = array[2..257] of TCell12;\n  PCell12 = ^TCell12Tab;\n  TSel21 = packed record\n    P0: array[0..9] of Byte;\n    W10: Integer;\n    P12: array[0..3] of Byte;\n  end;\n  TSel21Tab = array[0..255] of TSel21;\n  PSel21 = ^TSel21Tab;",
     22: "type\n  TThree22 = packed record\n    A: Byte;\n    B: Byte;\n    C: Byte;\n  end;\n\n  PFar4 = ^TFar4;\n  TFar4 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TCell22 = packed record\n    X: Word;\n    Y: Word;\n  end;\n  PCell22 = ^TCell22;\n  TBytes22 = array[0..0] of Byte;\n  PBytes22 = ^TBytes22;\n  TGrid22 = array[0..0, 0..250] of Byte;\n  PGrid22 = ^TGrid22;\n  THalfGrid22 = array[0..0, 0..250] of Word;\n  PWords22 = ^THalfGrid22;\n  TSlot22W = packed record\n    W0, W1: Word;\n    Pad: array[0..19] of Byte;\n    W18: Word;\n    Rest: array[0..13] of Byte;\n  end;\n  TSlotArr22W = array[0..0] of TSlot22W;\n  PSlotArr22W = ^TSlotArr22W;\n  TSlot22B = packed record\n    W0, W1: Word;\n    Pad: array[0..19] of Byte;\n    B18: Byte;\n    Rest: array[0..14] of Byte;\n  end;\n  TSlotArr22B = array[0..0] of TSlot22B;\n  PSlotArr22B = ^TSlotArr22B;\n  TNarrow22 = array[0..0, 0..125] of Byte;\n  PNarrow22 = ^TNarrow22;\n  TSlot22WA = packed record\n    W0, W1: Word;\n    Pad: array[0..19] of Byte;\n    W18, W1A: Word;\n    Rest: array[0..11] of Byte;\n  end;\n  PSlotArrWA22 = ^TSlotArr22WA;\n  TSlotArr22WA = array[0..0] of TSlot22WA;\n  TFour22 = packed record B0, B1, B2, B3: Byte; end;\n  TTableRow22 = array[0..46] of TFour22;\n  TTable22 = array[0..0] of TTableRow22;\n  PTable22 = ^TTable22;\n  TSlotF17 = packed record\n    W0, W1, W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotArrF17 = array[0..0] of TSlotF17;\n  PSlotArrF17 = ^TSlotArrF17;\n  PLong22 = ^LongInt;\n  TGrid5W22 = array[0..4, 0..4] of Word;\n  PGrid5W22 = ^TGrid5W22;\n  PByte22 = ^Byte;\n  TFar4Arr22 = array[0..63] of TFar4;\n  PFar4Arr22 = ^TFar4Arr22;\n  TGridM50W22 = array[-50..50, -50..50] of Word;\n  PTGridM50W22 = ^TGridM50W22;\n  TMask20 = record\n    Cells: array[-20..20, -20..20] of Byte;\n  end;\n  PMask20 = ^TMask20;\n  PW22 = ^Word;\n  TEnt2 = packed record\n    F0: Byte;\n    F1: Byte;\n  end;\n  TEntArr = array[0..0] of TEnt2;\n  PTEntArr = ^TEntArr;\n  TRec6456 = packed record\n    Pad: array[0..399] of Byte;\n    B190: Byte;\n    B191: Byte;\n  end;\n  PTRec6456 = ^TRec6456;\n  TRecLad22 = packed record\n    Pad: array[0..279] of Byte;\n  end;\n  TLad22 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TRecLad22;\n  end;\n  PLad22 = ^TLad22;\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  TFar22L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar22L = ^TFar22L;\n  TPair653A = array[0..1] of Word;",
     23: 'type\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  TInner = packed record\n    Pad: array[0..11] of Byte;\n    Sel: Word;\n    More: Word;\n  end;\n  PInner = ^TInner;\n  TOuter = packed record\n    Pad: array[0..$18f] of Byte;\n    Inner: PInner;\n  end;\n  POuter = ^TOuter;\n  TOuter2 = packed record\n    Pad: array[0..$193] of Byte;\n    Inner: PInner;\n  end;\n  POuter2 = ^TOuter2;\n  TCell8 = packed record W0, W1, W2, W3: Word; end;\n  TRec176 = packed record Pad00: array[0..$67] of Byte; W68, W6A, W6C: Integer; end;\n  TArr176 = array[0..255] of TRec176;\n  PArr176 = ^TArr176;\n  TGrid8 = array[0..255, 0..21] of TCell8;\n  PGrid8 = ^TGrid8;\n  TTab8 = array[16..255] of TCell8;\n  PTab8 = ^TTab8;\n  PPtr23 = ^Pointer;\n  TThing23 = class(TObject)\n    procedure Slot0; virtual;\n    procedure Slot1; virtual;\n    procedure Slot2; virtual;\n    procedure Slot3; virtual;\n    procedure Slot4; virtual;\n    procedure Slot5; virtual;\n    procedure Slot6; virtual;\n    procedure Slot7; virtual;\n    procedure Slot8; virtual;\n    procedure Slot9; virtual;\n    procedure Slot10; virtual;\n    procedure Slot11; virtual;\n    procedure Slot12; virtual;\n  end;\n  TRec18C = packed record\n    Pad: array[0..$21] of Byte;\n    W22: Integer;\n    W24: Integer;\n  end;\n  PRec18C = ^TRec18C;\n  TRec20N = packed record\n    W0, W2: Integer;\n    Pad: array[0..15] of Byte;\n  end;\n  TArr20N = array[0..255] of TRec20N;\n  TSet7 = set of 0..7;\n  TRec7372N = packed record\n    Pad: array[0..9] of Byte;\n    W0A: Word;\n    Rest: array[0..7] of Byte;\n  end;\n  TArr7372N = array[0..126] of TRec7372N;\n  PArr7372N = ^TArr7372N;\n  TOverState23 = packed record\n    F198: ShortInt;\n    F199: ShortInt;\n    F19A: Byte;\n    F19B: Integer;\n    F19D: Integer;\n    F19F: Byte;\n    F1A0: Word;\n    F1A2: Word;\n    F1A4: Byte;\n    F1A5: Byte;\n    F1A6: Byte;\n    F1A7: Byte;\n    F1A8: PTab8;\n    F1AC: Pointer;\n    F1B0: Word;\n    F1B2: Word;\n    Pad1B4: array[0..7] of Byte;\n    F1BC: Integer;\n    F1BE: Word;\n    F1C0, F1C2: Integer;\n    F1C4: Word;\n    F1C6: Integer;\n    F1C8: Integer;\n    F1CA: Integer;\n    Pad1CC: array[0..5] of Byte;\n    F1D2: TThing23;\n    F1D6: TThing23;\n    F1DA: TThing23;\n    F1DE: TThing23;\n    F1E2: TThing23;\n    F1E6: TThing23;\n    F1EA: TThing23;\n    F1EE: TThing23;\n    F1F2: TThing23;\n    F1F6: TThing23;\n    F1FA: TThing23;\n    F1FE: TThing23;\n    F202: TThing23;\n    F206: TThing23;\n    F20A: TThing23;\n    F20E: PGrid8;\n    Pad212: Byte;\n    F213: ShortInt;\n  end;\n  TOver23 = packed record\n    Pad000: array[0..$23] of Byte;\n    F24: Integer;\n    Pad26: array[0..$159] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: PRec18C;\n    Pad190: array[0..7] of Byte;\n    F198: ShortInt;\n    F199: ShortInt;\n    F19A: Byte;\n    F19B: Integer;\n    F19D: Integer;\n    F19F: Byte;\n    F1A0: Word;\n    F1A2: Word;\n    F1A4: Byte;\n    F1A5: Byte;\n    F1A6: Byte;\n    F1A7: Byte;\n    F1A8: PTab8;\n    F1AC: Pointer;\n    F1B0: Word;\n    F1B2: Word;\n    Pad1B4: array[0..7] of Byte;\n    F1BC: Integer;\n    F1BE: Word;\n    F1C0, F1C2: Integer;\n    F1C4: Integer;\n    F1C6: Integer;\n    F1C8: Integer;\n    F1CA: Integer;\n    Pad1CC: array[0..5] of Byte;\n    F1D2: TThing23;\n    F1D6: TThing23;\n    F1DA: TThing23;\n    F1DE: TThing23;\n    F1E2: TThing23;\n    F1E6: TThing23;\n    F1EA: TThing23;\n    F1EE: TThing23;\n    F1F2: TThing23;\n    F1F6: TThing23;\n    F1FA: TThing23;\n    F1FE: TThing23;\n    F202: TThing23;\n    F206: TThing23;\n    F20A: TThing23;\n    F20E: PGrid8;\n    Pad212: Byte;\n    F213: ShortInt;\n  end;\n  POver23 = ^TOver23;\n  TCallback23 = function(A0, A1: Word): Word;\n  TRec6532 = packed record\n    Pad: array[0..$407] of Byte;\n    W408: Integer;\n    W40A: Integer;\n  end;\n  PRec6532 = ^TRec6532;',
-    24: "type\n  { The far-procedure directive above makes procedure variables far, so a table entry can\n    hold a loader-assigned selector:offset pair and still be callable. Without it an entry\n    is a near pointer and the far indirect call cannot be expressed at all (round 246). }\n  TDispatchMethod = procedure(Second, First: Word; P: Pointer);\n  { Wrapped in a record so `^TDispatch` is a NEAR pointer: the target loads it with\n    `mov di, [es:di + 9]`, and a pointer to an array type compiles far (round 252). }\n  { A Turbo Pascal `object` with virtual methods: the instance carries a NEAR VMT offset\n    at its start, the VMT lives in the data segment, and a virtual call compiles to\n    `mov di, [es:di + 9]` then `lcall [di + slot]` \u00e2\u0080\u0094 exactly the target's pair (round 259). }\n  TDispatch = object\n    procedure Call(Second, First: Word; P: Pointer); virtual;\n    procedure Slot2(Second, First: Word; P: Pointer); virtual;\n    procedure Slot3(Second, First: Word; P: Pointer); virtual;\n    procedure Slot4(Second, First: Word; P: Pointer); virtual;\n    procedure Slot5(Second, First: Word; P: Pointer); virtual;\n    procedure Slot6(Second, First: Word; P: Pointer); virtual;\n  end;\n  PDispatch = ^TDispatch;\n\n  PRecord24 = ^TRecord24;\n  TRecord24 = packed record\n    Pad0: array[0..7] of Byte;\n    Flag: Byte;\n    Dispatch: TDispatch;   { an INLINE object: its first word at +0x09 is the VMT offset }\n    Left: SmallInt;\n    Top: SmallInt;\n    Height: SmallInt;\n    Width: SmallInt;\n    Word0F: Word;\n    Field15: SmallInt;\n    Field17: Word;\n    Field19: Word;\n    Field1B: SmallInt;\n    Field1D: SmallInt;\n    Field1F: SmallInt;\n    Pad21: array[0..$16] of Byte;   { 0x21 .. 0x37 }\n    Field38: Word;                  { 0x38 }\n    Pad3A: array[0..2] of Byte;     { 0x3a .. 0x3c }\n    Field3D: Word;                  { 0x3d }\n    Pad3F: Byte;                    { 0x3f }\n    Pad40: array[0..$CE] of Byte;   { through +0x10E }\n    Byte10F: Byte;                  { 0x10f }\n  end;\n  TRectState = object\n    Left, Top, Height, Width: SmallInt;\n    Enabled: Byte;\n    constructor Init(E: Byte; W, H, T, L: SmallInt);\n  end;\n\ntype\n  { The record the flag setters write and RectContains reads: four SmallInt\n    fields and a Byte, the nine-byte layout the constructor allocates. }\n  PRectState = ^TRectState;\n  PByteArray = ^TByteArray;\n  TByteArray = array[0..32767] of Byte;\n  TRect24 = packed record\n    Left: Integer;\n    Top: Integer;\n    Height: Integer;\n    Width: Integer;\n    Valid: Boolean;\n  end;\n  PRect24 = ^TRect24;\n  TRectState24 = packed record\n    Left, Top, Height, Width: SmallInt;\n    Valid: Byte;\n  end;\n  TRec409 = packed record\n    Pad: array[0..$1A] of Byte;\n    F1B: Integer;\n    F1D: Integer;\n  end;\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  T74CA = class\n    function M6F58: Byte;\n  end;",
+    24: "type\n  { The far-procedure directive above makes procedure variables far, so a table entry can\n    hold a loader-assigned selector:offset pair and still be callable. Without it an entry\n    is a near pointer and the far indirect call cannot be expressed at all (round 246). }\n  TDispatchMethod = procedure(Second, First: Word; P: Pointer);\n  { Wrapped in a record so `^TDispatch` is a NEAR pointer: the target loads it with\n    `mov di, [es:di + 9]`, and a pointer to an array type compiles far (round 252). }\n  { A Turbo Pascal `object` with virtual methods: the instance carries a NEAR VMT offset\n    at its start, the VMT lives in the data segment, and a virtual call compiles to\n    `mov di, [es:di + 9]` then `lcall [di + slot]` â\x80\x94 exactly the target's pair (round 259). }\n  TDispatch = object\n    procedure Call(Second, First: Word; P: Pointer); virtual;\n    procedure Slot2(Second, First: Word; P: Pointer); virtual;\n    procedure Slot3(Second, First: Word; P: Pointer); virtual;\n    procedure Slot4(Second, First: Word; P: Pointer); virtual;\n    procedure Slot5(Second, First: Word; P: Pointer); virtual;\n    procedure Slot6(Second, First: Word; P: Pointer); virtual;\n  end;\n  PDispatch = ^TDispatch;\n\n  PRecord24 = ^TRecord24;\n  TRecord24 = packed record\n    Pad0: array[0..7] of Byte;\n    Flag: Byte;\n    Dispatch: TDispatch;   { an INLINE object: its first word at +0x09 is the VMT offset }\n    Left: SmallInt;\n    Top: SmallInt;\n    Height: SmallInt;\n    Width: SmallInt;\n    Word0F: Word;\n    Field15: SmallInt;\n    Field17: Word;\n    Field19: Word;\n    Field1B: SmallInt;\n    Field1D: SmallInt;\n    Field1F: SmallInt;\n    Pad21: array[0..$16] of Byte;   { 0x21 .. 0x37 }\n    Field38: Word;                  { 0x38 }\n    Pad3A: array[0..2] of Byte;     { 0x3a .. 0x3c }\n    Field3D: Word;                  { 0x3d }\n    Pad3F: Byte;                    { 0x3f }\n    Pad40: array[0..$CE] of Byte;   { through +0x10E }\n    Byte10F: Byte;                  { 0x10f }\n  end;\n  TRectState = object\n    Left, Top, Height, Width: SmallInt;\n    Enabled: Byte;\n    constructor Init(E: Byte; W, H, T, L: SmallInt);\n  end;\n\ntype\n  { The record the flag setters write and RectContains reads: four SmallInt\n    fields and a Byte, the nine-byte layout the constructor allocates. }\n  PRectState = ^TRectState;\n  PByteArray = ^TByteArray;\n  TByteArray = array[0..32767] of Byte;\n  TRect24 = packed record\n    Left: Integer;\n    Top: Integer;\n    Height: Integer;\n    Width: Integer;\n    Valid: Boolean;\n  end;\n  PRect24 = ^TRect24;\n  TRectState24 = packed record\n    Left, Top, Height, Width: SmallInt;\n    Valid: Byte;\n  end;\n  TRec409 = packed record\n    Pad: array[0..$1A] of Byte;\n    F1B: Integer;\n    F1D: Integer;\n  end;\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  { Whole receiver view: VMT at +9; never instantiate this support type. }\n  TNative24View = object\n    Left, Top, Height, Width: Integer;\n    Enabled: Byte;\n    procedure Slot08; virtual;\n    procedure Slot0C(C: Pointer); virtual;\n    procedure Slot10(C: Pointer; var Back: TBitmap); virtual;\n    procedure Slot14(C: Pointer); virtual;\n    procedure Slot18(C: Pointer; var Back: TBitmap); virtual;\n  end;\n  PRectState24View = ^TRectState24;\n  TToggle24View = object(TNative24View)\n    Pad0B: array[0..$103] of Byte;\n    State: Byte;\n    procedure Slot1C; virtual;\n  end;\n  PToggle24View = ^TToggle24View;\n  TButton24View = object(TNative24View)\n    Pressed: Byte;\n  end;\n  TEdit24View = object(TNative24View)\n    Pad0B: array[0..3] of Byte;\n    Active: Byte;\n  end;\n  TSlider24View = object(TNative24View)\n    Orientation: Byte;\n    Images: array[0..5] of Pointer;\n    Minimum, Maximum, Value, Step, Page: LongInt;\n    State: Byte;\n    PosY, PosX: Integer;\n    Changed: Byte;\n    procedure Slot1C; virtual;\n    procedure Slot20; virtual;\n    procedure Slot24; virtual;\n  end;\n  TList24View = object(TNative24View)\n    BitmapRef: Pointer;\n    Word0F, Word11, CellWidth, Capacity: Integer;\n    Storage: Pointer;\n    Selected, Count, First: Integer;\n    procedure Slot1C; virtual;\n  end;\n  TText24View = object(TNative24View)\n    Word0B, Word0D: Word;\n    Active, Byte10: Byte;\n    Text: string;\n    Cursor, Capacity: Byte;\n  end;\n  PBitmap24Ref = ^TBitmap;\n  { Owning types: no construction until all native VMT providers are migrated. }\n  POwnedBitmap24 = ^TBitmap;\n  TControl24 = object\n   Left,Top,Height,Width:Integer;\n   Enabled:Byte;\n    procedure Slot08; virtual;\n    procedure Slot0C(C:Pointer); virtual;\n    procedure Slot10(C:Pointer;var Back:TBitmap); virtual;\n    procedure Slot14(C:Pointer); virtual;\n    procedure Slot18(C:Pointer;var Back:TBitmap); virtual;\n    destructor Proc24_003E;\n    constructor Proc24_0002(T,L,H,W:Integer;E:Byte);\n  end;\n  TLabel24 = object(TControl24)\n   Text:string;\n   Mode,Color:Word;\n    constructor Proc24_02A2(S:string;M,C:Word;T,L,H,W:Integer);\n  end;\n  TPercent24 = object(TControl24)\n   BitmapRef,OverlayRef:POwnedBitmap24;\n   Percent:LongInt;\n    procedure Slot14(C:Pointer); virtual;\n    constructor Proc24_0181(B,O:POwnedBitmap24;T,L,H,W:Integer);\n  end;\n  TToggle24 = object(TLabel24)\n   State:Byte;\n   Normal,Selected:POwnedBitmap24;\n    procedure Slot14(C:Pointer); virtual;\n    procedure Slot1C; virtual;\n    constructor Proc24_0559(N,P:POwnedBitmap24;S:string;M,C:Word;T,L,H,W:Integer);\n  end;\n  TExtendedToggle24 = object(TToggle24)\n   Word118:Word;\n    constructor Proc24_072C(N,P:POwnedBitmap24;S:string;M,C,A:Word;T,L,H,W:Integer);\n  end;\n  TText24 = object(TControl24)\n   Word0B,Word0D:Word;\n   Active,Byte10:Byte;\n   Text:string;\n   Cursor,Capacity:Byte;\n    procedure Slot14(C:Pointer); virtual;\n    constructor Proc24_1930(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer);\n  end;\n  TButton24 = object(TControl24)\n   Pressed:Byte;\n   Normal,Selected:POwnedBitmap24;\n   Text:string;\n   Word114:Word;\n    procedure Slot14(C:Pointer); virtual;\n    function Slot1C(Y,X:Word;C:Pointer):Boolean; virtual;\n    function Slot20(Y,X:Word;C:Pointer):Boolean; virtual;\n    constructor Proc24_083B(N,P:POwnedBitmap24;S:string;A:Word;T,L,H,W:Integer);\n  end;\n  TSlider24 = object(TControl24)\n   Orientation:Byte;\n   Images:array[0..5]of POwnedBitmap24;\n   Minimum,Maximum,Value,Step,Page:LongInt;\n   State:Byte;\n   PosY,PosX:Integer;\n   ChangedFlag:Byte;\n    procedure Slot14(C:Pointer); virtual;\n    procedure Slot1C; virtual;\n    procedure Slot20; virtual;\n    procedure Slot24; virtual;\n    constructor Proc24_09EB(I0,I1,I2,I3,I4,I5:POwnedBitmap24;T,L,H,W:Integer);\n  end;\n  TList24 = object(TControl24)\n   BitmapRef:POwnedBitmap24;\n   Word0F,Word11,CellWidth,Capacity:Integer;\n   Storage:Pointer;\n   Selected,Count,First:Integer;\n    procedure Slot14(C:Pointer); virtual;\n    procedure Slot1C; virtual;\n    function Slot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean; virtual;\n    destructor Proc24_039D;\n    constructor Proc24_0316(B:POwnedBitmap24;A,B1,C,T,L,H,W:Integer);\n  end;\n  TControl24StaticBridge = object(TControl24)\n    procedure CallBaseSlot08;\n    procedure CallBaseSlot0C(C:Pointer);\n    procedure CallBaseSlot10(C:Pointer;var Back:TBitmap);\n    procedure CallBaseSlot14(C:Pointer);\n    procedure CallBaseSlot18(C:Pointer;var Back:TBitmap);\n  end;\n  PTControl24StaticBridge = ^TControl24StaticBridge;\n  TPercent24StaticBridge = object(TPercent24)\n    procedure CallBaseSlot14(C:Pointer);\n  end;\n  PTPercent24StaticBridge = ^TPercent24StaticBridge;\n  TToggle24StaticBridge = object(TToggle24)\n    procedure CallBaseSlot14(C:Pointer);\n    procedure CallBaseSlot1C;\n  end;\n  PTToggle24StaticBridge = ^TToggle24StaticBridge;\n  TText24StaticBridge = object(TText24)\n    procedure CallBaseSlot14(C:Pointer);\n  end;\n  PTText24StaticBridge = ^TText24StaticBridge;\n  TButton24StaticBridge = object(TButton24)\n    procedure CallBaseSlot14(C:Pointer);\n    function CallBaseSlot1C(Y,X:Word;C:Pointer):Boolean;\n    function CallBaseSlot20(Y,X:Word;C:Pointer):Boolean;\n  end;\n  PTButton24StaticBridge = ^TButton24StaticBridge;\n  TSlider24StaticBridge = object(TSlider24)\n    procedure CallBaseSlot1C;\n    procedure CallBaseSlot20;\n    procedure CallBaseSlot24;\n  end;\n  PTSlider24StaticBridge = ^TSlider24StaticBridge;\n  TList24StaticBridge = object(TList24)\n    procedure CallBaseSlot14(C:Pointer);\n    procedure CallBaseSlot1C;\n    function CallBaseSlot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;\n  end;\n  PTList24StaticBridge = ^TList24StaticBridge;\n  T74CA = class\n    function M6F58: Byte;\n  end;",
 }
 
 _MEASURED_CALLERS: dict[int, str] = {
@@ -3467,67 +3468,49 @@ end;""",
         ),
     ],
     5: [        (
-            'procedure Proc5_01D4(A0, A1, A2: Word);',
-            """procedure Proc5_01D4;
-begin
-end;""",
-            'shape only: 28 instructions, 1 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
+            'function Proc5_01D4(X,Y:Integer;I:ShortInt):Boolean;',
+            'function Proc5_01D4(X,Y:Integer;I:ShortInt):Boolean;\nbegin\n Proc5_01D4:=GFX.Proc6_1517(X,Y,\n PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Left,\n PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Top,\n PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Right,\n PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Bottom);\nend;',
+            'hand-written: native 5:0x01d4; isolated DCC probe .scratch/auction-01d4.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md, near',
         ),
         (
             'procedure Proc5_0221;',
-            """procedure Proc5_0221;
-begin
-end;""",
-            'shape only: 204 instructions, 22 call(s), absolute address means it is not expressible, near',
+            'procedure Proc5_0221;\nvar Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\nbegin\nA.H6594 := A.B6590.Canvas.Handle;\nA.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;\nif A.TickStamp + 800 < LongInt(GetTickCount) then\n WinProcs.BitBlt(A.H6588, 240, 77, 20, 18, A.H6594, 0, 0, $00CC0020)\nelse\n WinProcs.BitBlt(A.H6588, 240, 77, 20, 18, A.H6594, Random(7) * 20, 0, $00CC0020);\nif Random(20) = 1 then\n WinProcs.BitBlt(A.H6588, 237, 53, 24, 8, A.H6594, (Random(4) + 1) * 24, 18, $00CC0020)\nelse\n WinProcs.BitBlt(A.H6588, 237, 53, 24, 8, A.H6594, 0, 18, $00CC0020);\nif Random(20) = 1 then\n WinProcs.BitBlt(A.H6588, 234, 37, 32, 15, A.H6594, (Random(4) + 1) * 32, 26, $00CC0020)\nelse\n WinProcs.BitBlt(A.H6588, 234, 37, 32, 15, A.H6594, 0, 26, $00CC0020);\nif A.B65B8 = True then begin\n WinProcs.BitBlt(A.H6588, 194, 124, 54, 34, A.H6594, Tables.P168C[A.W65B4].X, Tables.P168C[A.W65B4].Y, $00CC0020);\n Inc(A.W65B4);\nif A.W65B4 = 5 then SOUND.Proc20_30B6(20);\nif A.W65B4 = 7 then begin A.W65B4 := 0; A.B65B8 := False; end;\nend else\n WinProcs.BitBlt(A.H6588, 194, 124, 54, 34, A.H6594, Tables.P168C[0].X, Tables.P168C[0].Y, $00CC0020);\nif A.B65B9 = True then begin\n WinProcs.BitBlt(A.H6588, 282, 149, 52, 30, A.H6594, Tables.P16A8[A.W65B6].X, Tables.P16A8[A.W65B6].Y, $00CC0020);\n Inc(A.W65B6);\nif A.W65B6 = 4 then begin A.W65B6 := 0; A.B65B9 := False; end;\nend else\n WinProcs.BitBlt(A.H6588, 282, 149, 52, 30, A.H6594, Tables.P16A8[0].X, Tables.P16A8[0].Y, $00CC0020);\nTAuktionsform(A.Form).AuktionsImage.Refresh;\nend;',
+            'hand-written: native 5:0221; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_0476;',
-            """procedure Proc5_0476;
-begin
-end;""",
-            'shape only: 101 instructions, 19 call(s), absolute address means it is not expressible',
+            'procedure Proc5_0476;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nbegin\nTAuktionsform(A.Form).Timer1.Tag := 1;\nTAuktionsform(A.Form).Timer3.Enabled := False;\nTAuktionsform(A.Form).ClientWidth := 0;\nTAuktionsform(A.Form).ClientHeight := 0;\nTAuktionsform(A.Form).AuktionsImage.Width := 0;\nTAuktionsform(A.Form).AuktionsImage.Height := 0;\nTAuktionsform(A.Form).knopfimage.Width := 0;\nTAuktionsform(A.Form).knopfimage.Height := 0;\nTAuktionsform(A.Form).leiste.Width := 0;\nTAuktionsform(A.Form).leiste.Height := 0;\nTAuktionsform(A.Form).AuktionsImage.Visible := False;\nTAuktionsform(A.Form).leiste.Visible := False;\nTAuktionsform(A.Form).knopfimage.Visible := False;\nTAuktionsform(A.Form).Visible := False;\nTForm(MAP.P6532).Show;\nA.B6574.Free;\nA.B6570.Free;\nA.B6590.Free;\nDATWIN.Proc4_24B7;\nDATEN.Proc2_29CC;\nend;',
+            'hand-written: native 5:0476; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
-            'procedure Proc5_05A3(A0: Word);',
-            """procedure Proc5_05A3;
-begin
-end;""",
-            'shape only: 264 instructions, 28 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'procedure Proc5_05A3(Bidder: Integer);',
+            "procedure Proc5_05A3(Bidder: Integer);\nvar Tables:TTableViews5 absolute DATAVAL.Data1600;\nNames:TPlayerNames5 absolute DATAVAL.Buf0902;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\nbegin\nif TAuktionsform(A.Form).Timer1.Enabled then Exit;\nA.H658C := A.B657C.Canvas.Handle;\nA.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, $154, $41, A.H658C, 0, 0, $00CC0020);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);\nif (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);\nend else begin\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[3]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 20, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 32, 128, 0, 1, A.Texts^[4] + ' ' + Names[Bidder]);\ncase A.Phase of\n1: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[5]);\n2: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[6]);\n3: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[7]);\nend;\nend;\nTAuktionsform(A.Form).knopfimage.Refresh;\nend;",
+            'hand-written: native 5:05A3; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
-            'procedure Proc5_08AC(A0, A1, A2, A3: Word);',
-            """procedure Proc5_08AC;
-begin
-end;""",
-            'shape only: 19 instructions, 1 call(s), absolute address means it is not expressible, pops 4 word(s)',
+            'procedure Proc5_08AC(Selector,Amount:LongInt);',
+            'procedure Proc5_08AC(Selector,Amount:LongInt);\nvar S5:TState5 absolute MAP.Pad653E;\n Unused:Word;\nbegin\n S5.Amounts[0]:=Amount;\n S5.Snapshot:=S5.Amounts[0];\n S5.Selector:=Integer(Selector);\n TAuktionsform(S5.Form).Timer2.Enabled:=True;\nend;',
+            'hand-written: native 5:0x08ac; isolated DCC probe .scratch/auction-08ac.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md',
         ),
         (
             'procedure Proc5_08E7;',
-            """procedure Proc5_08E7;
-begin
-end;""",
-            'shape only: 314 instructions, 33 call(s), absolute address means it is not expressible, near',
+            'procedure Proc5_08E7;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nDateValue: LongInt;\nDateWords:TWordPair5 absolute DateValue;\nLong5530:LongInt absolute MAP.W5530;\nRecord6536: PRecord6536 absolute MAP.Pad6536;\nbegin\nDateValue := -A.Amounts[0];\nSEG15.Proc15_01E7(DateWords[1],DateWords[0],Byte(A.Bidder));\nif A.Bidder = 1 then begin\n GELD.Proc14_1419($67,-A.Amounts[0],@GELD.PFar14L(MAP.G6F04)^);\n GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);\nend;\nDateValue := Long5530;\ncase A.Selector of\n7: begin\n HAUS.Proc9_0A54(37,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(113, Byte(A.Bidder));\nend;\n85: begin\n HAUS.Proc9_0A54(86,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(121, Byte(A.Bidder));\nend;\n10: begin\n HAUS.Proc9_0A54(11,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(30, Byte(A.Bidder));\nend;\n1: begin\n HAUS.Proc9_0A54(2,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(29, Byte(A.Bidder));\nend;\n6: begin\n HAUS.Proc9_0A54(39,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nend;\n8: begin\n HAUS.Proc9_0A54(40,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(111, Byte(A.Bidder));\nend;\n13: begin\n HAUS.Proc9_0A54(14,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(60, Byte(A.Bidder));\nend;\n16: begin\n HAUS.Proc9_0A54(17,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(35, Byte(A.Bidder));\nend;\n21: begin\n HAUS.Proc9_0A54(41,Record6536^.W200,A.Bidder,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,\n  Record6536^.W206,Record6536^.W204,1);\n SOUND.Proc20_03CA(Record6536^.W206,Record6536^.W204,Byte(A.Bidder));\n SEG15.Proc15_01E7(PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],Byte(Record6536^.W200));\nend;\n22: begin\n HAUS.Proc9_0A54(42,Record6536^.W234,A.Bidder,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,\n  DateWords[1],DateWords[0],0);\n SOUND.Proc20_0346(Byte(Record6536^.W234),Byte(A.Bidder));\nend;\n60: begin\n HAUS.Proc9_0A54(61,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(110, Byte(A.Bidder));\nend;\n51: begin\n HAUS.Proc9_0A54(52,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(108, Byte(A.Bidder));\nend;\n19: begin\n HAUS.Proc9_0A54(20,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(37, Byte(A.Bidder));\nend;\n57: begin\n HAUS.Proc9_0A54(58,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(126, Byte(A.Bidder));\nend;\n54: begin\n HAUS.Proc9_0A54(55,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],\n  DateWords[0],0);\nSOUND.Proc20_0691(125, Byte(A.Bidder));\nend;\nend;\nend;',
+            'hand-written: native 5:08E7; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_0C82;',
-            """procedure Proc5_0C82;
-begin
-end;""",
-            'shape only: 94 instructions, 12 call(s), absolute address means it is not expressible, near',
+            'procedure Proc5_0C82;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nRecord6536: PRecord6536 absolute MAP.Pad6536;\nN: Integer;\nOffer,Bidder: LongInt;\nbegin\nif GFX.Proc6_0F19(A.Amounts[2], GFX.Proc6_0F19(A.Amounts[3], GFX.Proc6_0F19(A.Amounts[4],\n  GFX.Proc6_0F19(A.Amounts[5],\n  GFX.Proc6_0F19(A.Amounts[6], GFX.Proc6_0F19(A.Amounts[7], A.Amounts[8])))))) > A.Amounts[0] then begin\n for N := 0 to 100 do begin\n  Offer := A.Amounts[0] + (A.Amounts[0] div 20) * LongInt(Random(20));\n  Bidder := Random(7) + 2;\n  if A.Amounts[Integer(Bidder)] > Offer then begin\n   N := 100;\n   A.Bidder := Integer(Bidder);\n   A.Amounts[0] := Offer;\n   Proc5_08E7;\n  end;\n end;\nend else if A.Selector = 22 then\n SOUND.Proc20_09EA(Byte(Record6536^.W234));\nend;',
+            'hand-written: native 5:0C82; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
-            'procedure Proc5_0DDE(A0, A1, A2, A3: Word);',
-            """procedure Proc5_0DDE;
-begin
-end;""",
-            'shape only: 739 instructions, 111 call(s), absolute address means it is not expressible, pops 4 word(s), near',
+            'procedure Proc5_0DDE(Selector, Amount: LongInt);',
+            "procedure Proc5_0DDE(Selector, Amount: LongInt);\nvar Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\nRecord6536: PRecord6536 absolute MAP.Pad6536;\nBuildingNames: PBuildingNames5 absolute MAP.G6630;\nAmountWords:TWordPair5 absolute Amount;\nbegin\nBAUEN.Proc21_0373(AmountWords[1],AmountWords[0]);\nif (Selector = 21) and (Record6536^.L200 = 1) then begin\n Proc5_0C82;\nend else begin\nTAuktionsform(A.Form).Timer1.Tag := 0;\nTAuktionsform(A.Form).Top := (Integer(MAP.W54FE) - 235) div 2;\nTAuktionsform(A.Form).Left := (Integer(MAP.W54FC) - 340) div 2;\nTAuktionsform(A.Form).ClientWidth := 340;\nTAuktionsform(A.Form).ClientHeight := 316;\nTAuktionsform(A.Form).AuktionsImage.Top := 16;\nTAuktionsform(A.Form).AuktionsImage.Left := 0;\nTAuktionsform(A.Form).knopfimage.Top := 251;\nTAuktionsform(A.Form).knopfimage.Left := 0;\nTAuktionsform(A.Form).leiste.Top := 0;\nTAuktionsform(A.Form).leiste.Left := 0;\nTAuktionsform(A.Form).AuktionsImage.Width := 340;\nTAuktionsform(A.Form).AuktionsImage.Height := 235;\nTAuktionsform(A.Form).knopfimage.Width := 340;\nTAuktionsform(A.Form).knopfimage.Height := 65;\nTAuktionsform(A.Form).leiste.Width := 340;\nTAuktionsform(A.Form).leiste.Height := 16;\nA.B6570 := Graphics.TBitmap.Create;\nA.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktbild.BMP');\nA.H6584 := A.B6570.Canvas.Handle;\nA.H6586 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;\nWinProcs.BitBlt(A.H6586, 0, 0, 340, 235, A.H6584, 0, 0, $00CC0020);\nA.B6570.Free;\nA.B6570 := Graphics.TBitmap.Create;\nA.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');\nA.H6584 := A.B6570.Canvas.Handle;\nA.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;\nWinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H6584, 0, 0, $00CC0020);\nA.B6570.Free;\nGFX.Proc6_23D3(TAuktionsform(A.Form).leiste, 10, 0, 1, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,\n  A.Texts^[10]);\nA.B6570 := Graphics.TBitmap.Create;\nA.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktfens.BMP');\nA.H6584 := A.B6570.Canvas.Handle;\nA.H6586 := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H6586, 0, 0, 340, 65, A.H6584, 0, 0, $00CC0020);\nA.B6570.Free;\nA.B6590 := Graphics.TBitmap.Create;\nA.B6590.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktanim.BMP');\nA.B6570 := Graphics.TBitmap.Create;\nA.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + BuildingNames^[Integer(Selector)]);\nA.H6584 := A.B6570.Canvas.Handle;\nA.H6586 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;\nWinProcs.BitBlt(A.H6586, 54, 42, 125, 125, A.H6584, 0, 0, $00CC0020);\nA.B6570.Free;\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +\n  R.Currency^);\nif DATAVAL.Pair0060[3] <> 0 then begin\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);\nA.Active := False;\nend else begin\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);\nA.Active := True;\nend;\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);\nKOMPASS.Proc7_1EE0(@MAP.P65FC^);\nHAUS.Proc9_077A;\nTAuktionsform(A.Form).AuktionsImage.Enabled := True;\nTAuktionsform(A.Form).knopfimage.Enabled := True;\nTAuktionsform(A.Form).leiste.Enabled := True;\nTAuktionsform(A.Form).Enabled := True;\nTAuktionsform(A.Form).AuktionsImage.Visible := True;\nTAuktionsform(A.Form).knopfimage.Visible := True;\nTAuktionsform(A.Form).leiste.Visible := True;\nTAuktionsform(A.Form).Visible := True;\nTAuktionsform(A.Form).Show;\nTAuktionsform(A.Form).AuktionsImage.Refresh;\nTAuktionsform(A.Form).knopfimage.Refresh;\nTAuktionsform(A.Form).leiste.Refresh;\nA.B6574 := Graphics.TBitmap.Create;\nA.B6574.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktbild.BMP');\nA.H6586 := A.B6574.Canvas.Handle;\nA.B6570 := Graphics.TBitmap.Create;\nA.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + 'aukthand.BMP');\nA.H6584 := A.B6570.Canvas.Handle;\nA.B657C := Graphics.TBitmap.Create;\nA.B657C.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktfens.BMP');\nA.W6596 := 1;\nA.Bidder := 0;\nA.Phase := $FF;\nDATWIN.Proc4_24A0;\nDATEN.Proc2_2970(0);\nA.B6599 := 0;\nTAuktionsform(A.Form).Timer3.Enabled := True;\nA.Limit := 0;\nA.Ticks := 0;\nA.TickStamp := 0;\nend;\nend;",
+            'hand-written: native 5:0DDE; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
-            'procedure Proc5_15EF(A0: Word);',
-            """procedure Proc5_15EF;
-begin
-end;""",
-            'shape only: 276 instructions, 36 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'procedure Proc5_15EF(Bidder: Integer);',
+            'procedure Proc5_15EF(Bidder: Integer);\nvar ActorMap:TActorMap5 absolute DATAVAL.Pair0070;\nA: TAuctionState5 absolute MAP.Pad653E;\nStamp: LongInt;\nY: Integer;\nbegin\nTAuktionsform(A.Form).Timer3.Enabled := False;\nA.W6596 := ActorMap.Values[Bidder];\nA.Phase := 0;\nA.Amounts[0] := A.Amounts[0] div 20 + A.Amounts[0];\nA.Snapshot := A.Amounts[0];\nA.Bidder := Bidder;\nProc5_05A3(Bidder);\nA.H6584 := A.B6570.Canvas.Handle;\nA.H6586 := A.B6574.Canvas.Handle;\nA.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;\nStamp := GetTickCount;\nY := $EB;\nwhile Y > $A7 do begin\n A.H6584 := A.B6570.Canvas.Handle;\n A.H6586 := A.B6574.Canvas.Handle;\n A.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, $A7, 24, 68, A.H6586, A.W6596 * 40 - 20, $A7, $00CC0020);\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, 0, 0, $008800C6);\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, A.W6596 * 24, 0, $00660046);\nTAuktionsform(A.Form).AuktionsImage.Refresh;\nrepeat until Stamp + 25 <= LongInt(GetTickCount);\nStamp := GetTickCount;\nY := Y - 4;\nend;\nY := $A7;\nwhile Y < $EE do begin\n A.H6584 := A.B6570.Canvas.Handle;\n A.H6586 := A.B6574.Canvas.Handle;\n A.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, $A7, 24, 68, A.H6586, A.W6596 * 40 - 20, $A7, $00CC0020);\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, 0, 0, $008800C6);\nWinProcs.BitBlt(A.H6588, A.W6596 * 40 - 20, Y, 24, 68, A.H6584, A.W6596 * 24, 0, $00660046);\nTAuktionsform(A.Form).AuktionsImage.Refresh;\nrepeat until Stamp + 25 <= LongInt(GetTickCount);\nStamp := GetTickCount;\nY := Y + 4;\nend;\nProc5_05A3(Bidder);\nTAuktionsform(A.Form).Timer3.Enabled := True;\nend;',
+            'hand-written: native 5:15EF; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_190D(A0, A1, A2, A3: Word);',
@@ -3587,31 +3570,23 @@ end;""",
         ),
         (
             'procedure Proc5_2449;',
-            """procedure Proc5_2449;
-begin
-end;""",
-            'shape only: 62 instructions, 9 call(s), absolute address means it is not expressible',
+            "{$I-}\nprocedure Proc5_2449;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nI: ShortInt;\nTemp: string;\nF: Text;\nbegin\nGetMem(A.Texts, $174);\nAssign(F, PString5(@MAP.AuktionTxt)^ + 'auktion.txt');\nReset(F);\nfor I := 0 to 11 do begin\n ReadLn(F, Temp);\n A.Texts^[I] := Temp;\nend;\nClose(F);\nA.B65B8 := False;\nA.B65B9 := False;\nA.W65B4 := 0;\nA.W65B6 := 0;\nend;\n{$I+}",
+            'hand-written: native 5:2449; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_24F1;',
-            """procedure Proc5_24F1;
-begin
-end;""",
-            'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
+            'procedure Proc5_24F1;\nvar S5:TState5 absolute MAP.Pad653E;\nbegin\n FreeMem(S5.Texts, $174);\nend;',
+            'hand-written: native 5:0x24f1; isolated DCC probe .scratch/auction-24f1.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md',
         ),
         (
-            'procedure Proc5_2506(A0, A1: Word);',
-            """procedure Proc5_2506;
-begin
-end;""",
-            'shape only: 125 instructions, 11 call(s), pops 2 word(s)',
+            'procedure Proc5_2506(var F: file);',
+            '{$I-}\nprocedure Proc5_2506(var F: file);\nvar A: TAuctionState5 absolute MAP.Pad653E;\nbegin\nBlockRead(F, A.Bidder, 2);\nBlockRead(F, A.Amounts[0], 4);\nBlockRead(F, A.W6596, 2);\nBlockRead(F, A.Selector, 2);\nBlockRead(F, A.B6598, 1);\nBlockRead(F, A.B6599, 1);\nBlockRead(F, A.B659A, 1);\nBlockRead(F, A.Snapshot, 4);\nBlockRead(F, A.Phase, 2);\nBlockRead(F, A.Ticks, 4);\nBlockRead(F, A.Limit, 4);\nend;\n{$I+}',
+            'hand-written: native 5:2506; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
-            'procedure Proc5_25F4(A0, A1: Word);',
-            """procedure Proc5_25F4;
-begin
-end;""",
-            'shape only: 125 instructions, 11 call(s), pops 2 word(s)',
+            'procedure Proc5_25F4(var F: file);',
+            '{$I-}\nprocedure Proc5_25F4(var F: file);\nvar A: TAuctionState5 absolute MAP.Pad653E;\nbegin\nBlockWrite(F, A.Bidder, 2);\nBlockWrite(F, A.Amounts[0], 4);\nBlockWrite(F, A.W6596, 2);\nBlockWrite(F, A.Selector, 2);\nBlockWrite(F, A.B6598, 1);\nBlockWrite(F, A.B6599, 1);\nBlockWrite(F, A.B659A, 1);\nBlockWrite(F, A.Snapshot, 4);\nBlockWrite(F, A.Phase, 2);\nBlockWrite(F, A.Ticks, 4);\nBlockWrite(F, A.Limit, 4);\nend;\n{$I+}',
+            'hand-written: native 5:25F4; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_26E4(A0, A1, A2, A3, A4, A5, A6: Word);',
@@ -3621,11 +3596,9 @@ end;""",
             'shape only: 183 instructions, 24 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
-            'procedure Proc5_2AD7(A0, A1, A2: Word);',
-            """procedure Proc5_2AD7;
-begin
-end;""",
-            'shape only: 28 instructions, 1 call(s), indexed absolute means it is not expressible, pops 3 word(s), near',
+            'function Proc5_2AD7(X,Y:Integer;I:ShortInt):Boolean;',
+            'function Proc5_2AD7(X,Y:Integer;I:ShortInt):Boolean;\nbegin\n Proc5_2AD7:=GFX.Proc6_1517(X,Y,\n PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Left,\n PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Top,\n PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Right,\n PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Bottom);\nend;',
+            'hand-written: native 5:0x2ad7; isolated DCC probe .scratch/auction-2ad7.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md, near',
         ),
         (
             'procedure Proc5_2B24(A0, A1, A2, A3, A4: Word);',
@@ -3706,17 +3679,13 @@ end;""",
         ),
         (
             'procedure Proc5_361F;',
-            """procedure Proc5_361F;
-begin
-end;""",
-            'shape only: 258 instructions, 39 call(s), absolute address means it is not expressible',
+            "{$I-}\nprocedure Proc5_361F;\nvar C: TSaboState5 absolute MAP.Pad65C0;\nA:TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\nItems:PSaboItems5 absolute MAP.G65BC;\nJ:Integer;\nF:Text;\nI:ShortInt;\nTemp:string;\nK:Integer;\nFlags:array[0..0] of Byte absolute MAP.B54FA;\nbegin\nGetMem(R.P7356,$100);\nGetMem(R.P735A,$100);\nGetMem(R.P735E,$100);\nGetMem(Items,$13C2);\nGetMem(C.Labels,$2A);\nAssign(F,PString5(@MAP.AuktionTxt)^ + 'sabotage.txt');\nReset(F);\nReadLn(F,Temp); C.Labels^[0] := Temp;\nReadLn(F,Temp); C.Labels^[1] := Temp;\nfor I := 0 to 8 do begin\n if not EOF(F) then begin\n  ReadLn(F,Temp); Items^[I].Name := Temp;\n  ReadLn(F,Temp); Items^[I].ImageName := Temp;\n  ReadLn(F,Temp); Items^[I].Description := Temp;\n  ReadLn(F,Temp); Items^[I].Description2 := Temp;\n  ReadLn(F,Temp); Items^[I].Cost := StrToInt(Temp);\n  ReadLn(F,Temp);\n  for K := 0 to 5 do begin\n   Items^[I].Values[K] := Integer(StrToInt(Copy(Temp,1,5)));\n   Delete(Temp,1,5);\n  end;\n end else Halt(0);\nend;\nClose(F);\nHAUS.Proc9_375E;\nfor J := 0 to 0 do Flags[J] := 0;\nA.B65BA := 0;\nend;\n{$I+}",
+            'hand-written: native 5:361F; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_38F8;',
-            """procedure Proc5_38F8;
-begin
-end;""",
-            'shape only: 24 instructions, 5 call(s), absolute address means it is not expressible',
+            'procedure Proc5_38F8;\nvar C5:TStateC5 absolute MAP.Pad65C0;\n R735:TState735 absolute MAP.Pad734E;\nbegin\n FreeMem(R735.P7356,$100);\n FreeMem(R735.P735A,$100);\n FreeMem(R735.P735E,$100);\n FreeMem(MAP.G65BC,$13C2);\n FreeMem(C5.P65D2,$2A);\nend;',
+            'hand-written: native 5:0x38f8; isolated DCC probe .scratch/auction-38f8.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md',
         ),
         (
             'procedure Proc5_394C(A0, A1, A2, A3, A4, A5, A6: Word);',
@@ -3726,32 +3695,24 @@ end;""",
             'shape only: 97 instructions, 14 call(s), absolute address means it is not expressible, pops 7 word(s)',
         ),
         (
-            'procedure Proc5_3A68(A0: Word);',
-            """procedure Proc5_3A68;
-begin
-end;""",
-            'shape only: 109 instructions, 12 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'procedure Proc5_3A68(Actor:Byte);',
+            'procedure Proc5_3A68(Actor:Byte);\nvar Cost:LongInt;\nCostWords:array[0..1] of Word absolute Cost;\nFlag:Word;\nDelta:LongInt;\nDeltaWords:TWordPair5 absolute Delta;\nP:TPoint;\nbegin\nBAUFEN.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_1907(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Pad[19] := 0;\nif Flag = 0 then begin\n Delta := -Cost;\nSEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);\n GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);\n GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);\n ANIM.Proc17_0153(P.Y,P.X,CostWords[1],CostWords[0]);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)\nelse GFX.Proc6_232D(Flag);\nend;',
+            'hand-written: native 5:3A68; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
-            'procedure Proc5_3B7C(A0: Word);',
-            """procedure Proc5_3B7C;
-begin
-end;""",
-            'shape only: 109 instructions, 12 call(s), absolute address means it is not expressible, pops 1 word(s), near',
+            'procedure Proc5_3B7C(Actor:Byte);',
+            'procedure Proc5_3B7C(Actor:Byte);\nvar Cost:LongInt;\nCostWords:array[0..1] of Word absolute Cost;\nFlag:Word;\nDelta:LongInt;\nDeltaWords:TWordPair5 absolute Delta;\nP:TPoint;\nbegin\nBAUFEN.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_069F(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Pad[19] := 0;\nif Flag = 0 then begin\n Delta := -Cost;\nSEG15.Proc15_01E7(DeltaWords[1],DeltaWords[0],Actor);\n GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);\n GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);\n ANIM.Proc17_0153(P.Y,P.X,CostWords[1],CostWords[0]);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)\nelse GFX.Proc6_232D(Flag);\nend;',
+            'hand-written: native 5:3B7C; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
-            'procedure Proc5_3C90(A0: Word);',
-            """procedure Proc5_3C90;
-begin
-end;""",
-            'shape only: 12 instructions, 2 call(s), pops 1 word(s), near',
+            'procedure Proc5_3C90(Actor:Byte);',
+            'procedure Proc5_3C90(Actor:Byte);\nvar P:TPointValue5;\nbegin\nBAUFEN.Proc3_3D8D(P);\nSEG15.Proc15_280B(P.Value,Actor);\nend;',
+            'hand-written: native 5:3C90; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
-            'procedure Proc5_3CB1(A0: Word);',
-            """procedure Proc5_3CB1(A0: Word);
-begin
-end;""",
-            'shape only: 41 instructions, 6 call(s), absolute address means it is not expressible, pops 1 word(s); the implementation header carries the Word parameter because a near row has no interface line to carry it, so the eleven thunks can call it, near',
+            'procedure Proc5_3CB1(Actor:Byte);',
+            'procedure Proc5_3CB1(Actor:Byte);\nvar P:TPoint;\nFlag:Word;\nCost:LongInt;\nCostWords:TWordPair5 absolute Cost;\nMode6058:Byte absolute MAP.Pad6058;\nbegin\nBAUFEN.Proc3_3D8D(P);\nFlag := GFX.Proc6_04E3(P.X,P.Y,Mode6058,Actor,Cost);\nif Flag = 0 then begin\n SOUND.Proc20_30B6(31);\n SEG15.Proc15_1D21(P.Y,P.X,Mode6058,Actor,11,CostWords[1],CostWords[0]);\nend else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)\nelse GFX.Proc6_232D(Flag);\nend;',
+            'hand-written: native 5:3CB1; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_3D25;',
@@ -3843,17 +3804,13 @@ end;""",
         ),
         (
             'procedure Proc5_3D93;',
-            """procedure Proc5_3D93;
-begin
-end;""",
-            'shape only: 11 instructions, 2 call(s), absolute address means it is not expressible, near',
+            'procedure Proc5_3D93;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nbegin\nBAUFEN.Proc3_39B3;\nSOUND.Proc20_1F65(1,A.B65BA,MAP.W605C,MAP.W605A);\nend;',
+            'hand-written: native 5:3D93; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_3DD0;',
-            """procedure Proc5_3DD0;
-begin
-end;""",
-            'shape only: 44 instructions, 15 call(s), absolute address means it is not expressible',
+            'procedure Proc5_3DD0;\nbegin\ncase MAP.W6056 of\n 6: Proc5_3B7C(1);\n 7: Proc5_3A68(1);\n 8: Proc5_3C90(1);\n 9: Proc5_3D25;\n 10: Proc5_3D2F;\n 11: Proc5_3D39;\n 12: Proc5_3D43;\n 13: Proc5_3D4D;\n 14: Proc5_3D57;\n 15: Proc5_3D61;\n 16: begin end;\n 17: Proc5_3D6B;\n 18: Proc5_3D75;\n 19: Proc5_3D7F;\n 20: Proc5_3D89;\n 21: Proc5_3D93;\nend;\nend;',
+            'hand-written: native 5:3DD0; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
             'procedure Proc5_3E3A(A0, A1: Word);',
@@ -4676,11 +4633,11 @@ end;""",
             'shape only: 99 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
         (
-            'procedure Proc6_11A0(A0, A1: Word);',
-            """procedure Proc6_11A0;
+            'function Proc6_11A0(Value: LongInt): string;',
+            """function Proc6_11A0(Value: LongInt): string;
 begin
 end;""",
-            'shape only: 205 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'signature recovered: 6:11A0 is a 570-byte string-result function; Value at bp+6/+8, hidden result at bp+0A, retf4. Declaration-only shared repair; body remains an empty stub, not a reconstructed formatter. Native and controlled compiler ABI evidence in docs/findings.md.',
         ),
         (
             'procedure Proc6_13DA(A0, A1: Word);',
@@ -19366,7 +19323,588 @@ end;""",
 "hand-written: far stub for the original lcall 0x4186, 0x201c in Proc23_4079 (one pointer argument; the Self record; empty inventory attribution like the other unresolved targets, placeholder segment form like Far206A)",
         ),
     ],
-    24: [        (
+    24: [
+        (
+            'constructor TList24.Proc24_0316(B:POwnedBitmap24;A,B1,C,T,L,H,W:Integer);',
+            """constructor TList24.Proc24_0316(B:POwnedBitmap24;A,B1,C,T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ GetMem(Storage,$6400);
+ Word0F:=A;Word11:=B1;CellWidth:=C;BitmapRef:=B;
+ Selected:=0;Count:=0;Capacity:=Width div CellWidth;First:=1;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'destructor TList24.Proc24_039D;',
+            """destructor TList24.Proc24_039D;
+begin
+ inherited Proc24_003E;
+ FreeMem(Storage,$6400);
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'function TList24StaticBridge.CallBaseSlot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;',
+            """function TList24StaticBridge.CallBaseSlot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+begin
+  CallBaseSlot20 := inherited Slot20(A0,A1,A2,A3,A4);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'function TList24.Slot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;',
+            """function TList24.Slot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+var R: TList24 absolute Self;
+    N: Integer;
+    Rect: TRectState24 absolute Self;
+    C: Pointer absolute A4;
+begin
+  Slot20 := False;
+  if Proc24_006B(A0, A1, Rect) then
+    if A2 = $48 then
+    begin
+      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
+      if N = R.Selected then begin R.Slot1C; R.Slot08 end;
+    end
+    else if A2 = $08 then
+    begin
+      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
+      if N > R.Count then N := 0;
+      if N <> R.Selected then
+      begin
+        Slot20 := True;
+        R.Selected := N;
+        R.Slot14(C);
+        R.Slot1C;
+      end;
+    end;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TList24StaticBridge.CallBaseSlot1C;',
+            """procedure TList24StaticBridge.CallBaseSlot1C;
+begin
+  inherited Slot1C;
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TList24.Slot1C;',
+            """procedure TList24.Slot1C;
+begin end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TList24StaticBridge.CallBaseSlot14(C:Pointer);',
+            """procedure TList24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TList24.Slot14(C:Pointer);',
+            """procedure TList24.Slot14(C:Pointer);
+var Dest,Src:Word;
+begin
+ Dest:=TImage(C).Canvas.Handle;Src:=BitmapRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,Top,Left,Height,Width,Src,0,0,$00CC0020);
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'constructor TSlider24.Proc24_09EB(I0,I1,I2,I3,I4,I5:POwnedBitmap24;T,L,H,W:Integer);',
+            """constructor TSlider24.Proc24_09EB(I0,I1,I2,I3,I4,I5:POwnedBitmap24;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ Orientation:=Byte(H>=W);
+ Images[0]:=I0;Images[1]:=I1;Images[2]:=I2;
+ Images[3]:=I3;Images[4]:=I4;Images[5]:=I5;
+ Left:=L;Top:=T;Height:=H;Width:=W;
+ Minimum:=0;Maximum:=100;Value:=1;Step:=1;Page:=10;
+ State:=5;PosY:=0;PosX:=0;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TSlider24StaticBridge.CallBaseSlot24;',
+            """procedure TSlider24StaticBridge.CallBaseSlot24;
+begin
+  inherited Slot24;
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TSlider24.Slot24;',
+            """procedure TSlider24.Slot24;
+begin end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TSlider24StaticBridge.CallBaseSlot20;',
+            """procedure TSlider24StaticBridge.CallBaseSlot20;
+begin
+  inherited Slot20;
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TSlider24.Slot20;',
+            """procedure TSlider24.Slot20;
+begin end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TSlider24StaticBridge.CallBaseSlot1C;',
+            """procedure TSlider24StaticBridge.CallBaseSlot1C;
+begin
+  inherited Slot1C;
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TSlider24.Slot1C;',
+            """procedure TSlider24.Slot1C;
+begin end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TSlider24.Slot14(C:Pointer);',
+            """procedure TSlider24.Slot14(C:Pointer);
+var Dest, Src: Word;
+    R: TSlider24 absolute Self;
+begin
+  Dest := TImage(C).Canvas.Handle;
+  Src := POwnedBitmap24(R.Images[5])^.Canvas.Handle;
+  if R.Orientation <> 0 then
+    WinProcs.BitBlt(Dest,R.Top+R.Width,R.Left,R.Height-2*R.Width,R.Width,Src,0,0,$00CC0020)
+  else
+    WinProcs.BitBlt(Dest,R.Top,R.Left+R.Height,R.Height,R.Width-2*R.Height,Src,0,0,$00CC0020);
+  if R.State = 0 then Src := POwnedBitmap24(R.Images[2])^.Canvas.Handle
+  else Src := POwnedBitmap24(R.Images[0])^.Canvas.Handle;
+  if R.Orientation <> 0 then
+    WinProcs.BitBlt(Dest,R.Top,R.Left,R.Width,R.Width,Src,0,0,$00CC0020)
+  else
+    WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Height,Src,0,0,$00CC0020);
+  if R.State = 4 then Src := POwnedBitmap24(R.Images[3])^.Canvas.Handle
+  else Src := POwnedBitmap24(R.Images[1])^.Canvas.Handle;
+  if R.Orientation <> 0 then
+    WinProcs.BitBlt(Dest,R.Top+R.Height-R.Width,R.Left,R.Width,R.Width,Src,0,0,$00CC0020)
+  else
+    WinProcs.BitBlt(Dest,R.Top,R.Left+R.Width-R.Height,R.Height,R.Height,Src,0,0,$00CC0020);
+  if R.Maximum - R.Minimum <> 0 then
+  begin
+    Src := POwnedBitmap24(R.Images[4])^.Canvas.Handle;
+    if R.Orientation <> 0 then
+      WinProcs.BitBlt(Dest, LongInt(R.Top+R.Width)+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div
+        (R.Maximum-R.Minimum), R.Left, R.Width, R.Width, Src, 0, 0, $00CC0020)
+    else
+      WinProcs.BitBlt(Dest, R.Top, LongInt(R.Left+R.Height)+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div
+        (R.Maximum-R.Minimum), R.Height, R.Height, Src, 0, 0, $00CC0020);
+  end;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'constructor TButton24.Proc24_083B(N,P:POwnedBitmap24;S:string;A:Word;T,L,H,W:Integer);',
+            """constructor TButton24.Proc24_083B(N,P:POwnedBitmap24;S:string;A:Word;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ Normal:=N;Selected:=P;Pressed:=0;Text:=S;Word114:=A;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'function TButton24StaticBridge.CallBaseSlot20(Y,X:Word;C:Pointer):Boolean;',
+            """function TButton24StaticBridge.CallBaseSlot20(Y,X:Word;C:Pointer):Boolean;
+begin
+  CallBaseSlot20 := inherited Slot20(Y,X,C);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'function TButton24.Slot20(Y,X:Word;C:Pointer):Boolean;',
+            """function TButton24.Slot20(Y,X:Word;C:Pointer):Boolean;
+var R: TButton24 absolute Self;
+    Rect: TRectState24 absolute Self;
+begin
+  if R.Pressed <> 0 then
+  begin
+    R.Pressed := 0;
+    R.Slot14(C);
+    if Proc24_006B(Y, X, Rect) then R.Slot08;
+    Slot20 := True;
+  end
+  else Slot20 := False;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'function TButton24StaticBridge.CallBaseSlot1C(Y,X:Word;C:Pointer):Boolean;',
+            """function TButton24StaticBridge.CallBaseSlot1C(Y,X:Word;C:Pointer):Boolean;
+begin
+  CallBaseSlot1C := inherited Slot1C(Y,X,C);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'function TButton24.Slot1C(Y,X:Word;C:Pointer):Boolean;',
+            """function TButton24.Slot1C(Y,X:Word;C:Pointer):Boolean;
+var R: TButton24 absolute Self;
+    Rect: TRectState24 absolute Self;
+begin
+  if Proc24_006B(Y, X, Rect) then
+  begin
+    R.Pressed := 1;
+    R.Slot14(C);
+    Slot1C := True;
+  end
+  else Slot1C := False;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TButton24StaticBridge.CallBaseSlot14(C:Pointer);',
+            """procedure TButton24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TButton24.Slot14(C:Pointer);',
+            """procedure TButton24.Slot14(C:Pointer);
+type
+  POwnedBitmap24 = ^TBitmap;
+  TBlitState = packed record
+    Left, Top, Height, Width: SmallInt;
+    Flag: Byte;
+    Table: Word;
+    FlagB: Byte;
+    Normal, Pressed: POwnedBitmap24;
+  end;
+var Dest, Src: Word;
+  R: TBlitState absolute Self;
+begin
+  Dest := TImage(C).Canvas.Handle;
+  if R.FlagB <> 0 then
+    Src := R.Pressed^.Canvas.Handle
+  else
+    Src := R.Normal^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Height, R.Width,
+    Src, 0, 0, $00CC0020);
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'constructor TText24.Proc24_1930(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer);',
+            """constructor TText24.Proc24_1930(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ Word0D:=B;Active:=0;Word0B:=A;Byte10:=0;Text:=S;
+ Capacity:=Cap;Cursor:=Length(Text);
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TText24StaticBridge.CallBaseSlot14(C:Pointer);',
+            """procedure TText24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TText24.Slot14(C:Pointer);',
+            """procedure TText24.Slot14(C:Pointer);
+begin inherited Slot14(C) end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'constructor TExtendedToggle24.Proc24_072C(N,P:POwnedBitmap24;S:string;M,C,A:Word;T,L,H,W:Integer);',
+            """constructor TExtendedToggle24.Proc24_072C(N,P:POwnedBitmap24;S:string;M,C,A:Word;T,L,H,W:Integer);
+begin
+ inherited Proc24_0559(N,P,S,M,C,T,L,H,W);
+ Word118:=A;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'constructor TToggle24.Proc24_0559(N,P:POwnedBitmap24;S:string;M,C:Word;T,L,H,W:Integer);',
+            """constructor TToggle24.Proc24_0559(N,P:POwnedBitmap24;S:string;M,C:Word;T,L,H,W:Integer);
+begin
+ inherited Proc24_02A2(S,M,C,T,L,H,W);
+ Normal:=N;Selected:=P;State:=0;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TToggle24StaticBridge.CallBaseSlot1C;',
+            """procedure TToggle24StaticBridge.CallBaseSlot1C;
+begin
+  inherited Slot1C;
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TToggle24.Slot1C;',
+            """procedure TToggle24.Slot1C;
+begin end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TToggle24StaticBridge.CallBaseSlot14(C:Pointer);',
+            """procedure TToggle24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TToggle24.Slot14(C:Pointer);',
+            """procedure TToggle24.Slot14(C:Pointer);
+type
+  POwnedBitmap24 = ^TBitmap;
+  TBlitState = packed record
+    Left, Top, Height, Width: SmallInt;
+    Flag: Byte;
+    Table: Word;
+    Pad: array[0..$103] of Byte;
+    Flag10F: Byte;
+    Normal, Pressed: POwnedBitmap24;
+  end;
+var Dest, Src: Word;
+  R: TBlitState absolute Self;
+begin
+  Dest := TImage(C).Canvas.Handle;
+  if R.Flag10F <> 0 then
+    Src := R.Pressed^.Canvas.Handle
+  else
+    Src := R.Normal^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Width, R.Width,
+    Src, 0, 0, $00CC0020);
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'constructor TPercent24.Proc24_0181(B,O:POwnedBitmap24;T,L,H,W:Integer);',
+            """constructor TPercent24.Proc24_0181(B,O:POwnedBitmap24;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ BitmapRef:=B;OverlayRef:=O;Percent:=0;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TPercent24StaticBridge.CallBaseSlot14(C:Pointer);',
+            """procedure TPercent24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TPercent24.Slot14(C:Pointer);',
+            """procedure TPercent24.Slot14(C:Pointer);
+var Dest,Src:Word;
+begin
+ Dest:=TImage(C).Canvas.Handle;Src:=BitmapRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,Top,Left,Height,Width,Src,0,0,$00CC0020);
+ Src:=OverlayRef^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,Top,Left,LongInt(Height)*Percent div 100,Width,Src,0,0,$00CC0020);
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'constructor TLabel24.Proc24_02A2(S:string;M,C:Word;T,L,H,W:Integer);',
+            """constructor TLabel24.Proc24_02A2(S:string;M,C:Word;T,L,H,W:Integer);
+begin
+ inherited Proc24_0002(T,L,H,W,0);
+ Text:=S;Mode:=M;Color:=C;
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'constructor TControl24.Proc24_0002(T,L,H,W:Integer;E:Byte);',
+            """constructor TControl24.Proc24_0002(T,L,H,W:Integer;E:Byte);
+begin Left:=L;Top:=T;Height:=H;Width:=W;Enabled:=E end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'destructor TControl24.Proc24_003E;',
+            """destructor TControl24.Proc24_003E;
+begin end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TControl24StaticBridge.CallBaseSlot18(C:Pointer;var Back:TBitmap);',
+            """procedure TControl24StaticBridge.CallBaseSlot18(C:Pointer;var Back:TBitmap);
+begin
+  inherited Slot18(C,Back);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TControl24.Slot18(C:Pointer;var Back:TBitmap);',
+            """procedure TControl24.Slot18(C:Pointer;var Back:TBitmap);
+var Dest,Src:Word;
+begin
+ Dest:=TImage(C).Canvas.Handle;Src:=Back.Canvas.Handle;
+ WinProcs.BitBlt(Dest,Top,Left,Height,Width,Src,Top,Left,$00CC0020);
+end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TControl24StaticBridge.CallBaseSlot14(C:Pointer);',
+            """procedure TControl24StaticBridge.CallBaseSlot14(C:Pointer);
+begin
+  inherited Slot14(C);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TControl24.Slot14(C:Pointer);',
+            """procedure TControl24.Slot14(C:Pointer);
+begin end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TControl24StaticBridge.CallBaseSlot10(C:Pointer;var Back:TBitmap);',
+            """procedure TControl24StaticBridge.CallBaseSlot10(C:Pointer;var Back:TBitmap);
+begin
+  inherited Slot10(C,Back);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TControl24.Slot10(C:Pointer;var Back:TBitmap);',
+            """procedure TControl24.Slot10(C:Pointer;var Back:TBitmap);
+var R:TRectState24 absolute Self;
+begin if Enabled<>0 then Slot18(C,Back);Proc24_005C(R) end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TControl24StaticBridge.CallBaseSlot0C(C:Pointer);',
+            """procedure TControl24StaticBridge.CallBaseSlot0C(C:Pointer);
+begin
+  inherited Slot0C(C);
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TControl24.Slot0C(C:Pointer);',
+            """procedure TControl24.Slot0C(C:Pointer);
+var R:TRectState24 absolute Self;
+begin if Enabled=0 then Slot14(C);Proc24_004D(R) end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TControl24StaticBridge.CallBaseSlot08;',
+            """procedure TControl24StaticBridge.CallBaseSlot08;
+begin
+  inherited Slot08;
+end;""",
+            'addressless nonvirtual static-base ABI support; never construct this bridge; unmatched code, no native identity',
+        ),
+        (
+            'procedure TControl24.Slot08;',
+            """procedure TControl24.Slot08;
+begin end;""",
+            'native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md',
+        ),
+        (
+            'procedure TToggle24View.Slot1C;',
+            """procedure TToggle24View.Slot1C;
+var Receiver: TToggle24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot1C;
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
+            'procedure TSlider24View.Slot1C;',
+            """procedure TSlider24View.Slot1C;
+var Receiver: TSlider24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot1C;
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
+            'procedure TSlider24View.Slot20;',
+            """procedure TSlider24View.Slot20;
+var Receiver: TSlider24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot20;
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
+            'procedure TSlider24View.Slot24;',
+            """procedure TSlider24View.Slot24;
+var Receiver: TSlider24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot24;
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
+            'procedure TList24View.Slot1C;',
+            """procedure TList24View.Slot1C;
+var Receiver: TList24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot1C;
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
+            'procedure TNative24View.Slot08;',
+            """procedure TNative24View.Slot08;
+var Receiver: TControl24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot08;
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
+            'procedure TNative24View.Slot0C(C: Pointer);',
+            """procedure TNative24View.Slot0C(C: Pointer);
+var Receiver: TControl24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot0C(C);
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
+            'procedure TNative24View.Slot10(C: Pointer; var Back: TBitmap);',
+            """procedure TNative24View.Slot10(C: Pointer; var Back: TBitmap);
+var Receiver: TControl24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot10(C,Back);
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
+            'procedure TNative24View.Slot14(C: Pointer);',
+            """procedure TNative24View.Slot14(C: Pointer);
+var Receiver: TPercent24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot14(C);
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
+            'procedure TNative24View.Slot18(C: Pointer; var Back: TBitmap);',
+            """procedure TNative24View.Slot18(C: Pointer; var Back: TBitmap);
+var Receiver: TControl24StaticBridge absolute Self;
+begin
+  Receiver.CallBaseSlot18(C,Back);
+end;""",
+            'addressless alias support; static bridge to owned native method, never a native VMT provider',
+        ),
+        (
             'function T74CA.M6F58: Byte;',
             """function T74CA.M6F58: Byte;
 begin
@@ -19571,351 +20109,503 @@ begin
 end;""",
             'hand-written: recovered from build-8w7mf6fx/SEG24.PAS, 4 lines',
         ),
+        # Removed unused legacy Proc24_0002 after canonical binding change.
+        # Removed unused legacy Proc24_003E after canonical binding change.
         (
-            'procedure Proc24_0002(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc24_0002;
+            'procedure Proc24_004D(var R: TRectState24);',
+            """procedure Proc24_004D(var R: TRectState24);
 begin
-end;""",
-            'shape only: 20 instructions, 1 call(s), pops 8 word(s)',
-        ),
-        (
-            'procedure Proc24_003E(A0, A1, A2: Word);',
-            """procedure Proc24_003E;
-begin
-end;""",
-            'shape only: 6 instructions, 1 call(s), pops 3 word(s)',
-        ),
-        (
-            'procedure Proc24_004D(A0, A1: Word);',
-            """procedure Proc24_004D;
-begin
+  R.Valid := 1;
 end;""",
             'shape only: 6 instructions, 0 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc24_005C(A0, A1: Word);',
-            """procedure Proc24_005C;
+            'procedure Proc24_005C(var R: TRectState24);',
+            """procedure Proc24_005C(var R: TRectState24);
 begin
+  R.Valid := 0;
 end;""",
             'shape only: 6 instructions, 0 call(s), pops 2 word(s)',
         ),
+        # Removed unused legacy Proc24_00B3 after canonical binding change.
+        # Removed unused legacy Proc24_00BA after canonical binding change.
+        # Removed unused legacy Proc24_00E4 after canonical binding change.
         (
-            'procedure Proc24_00B3(A0, A1: Word);',
-            """procedure Proc24_00B3;
+            'procedure Proc24_0116(C: Pointer; var R);',
+            """procedure Proc24_0116(C: Pointer; var R);
+var Receiver: TControl24StaticBridge absolute R;
 begin
+  Receiver.CallBaseSlot14(C);
 end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
-        (
-            'procedure Proc24_00BA(A0, A1, A2, A3: Word);',
-            """procedure Proc24_00BA;
-begin
-end;""",
-            'shape only: 17 instructions, 2 call(s), pops 4 word(s)',
-        ),
-        (
-            'procedure Proc24_00E4(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_00E4;
-begin
-end;""",
-            'shape only: 21 instructions, 2 call(s), pops 6 word(s)',
-        ),
-        (
-            'procedure Proc24_0116(A0, A1, A2, A3: Word);',
-            """procedure Proc24_0116;
-begin
-end;""",
-            'shape only: 4 instructions, 0 call(s), pops 4 word(s)',
-        ),
-        (
-            'procedure Proc24_011D(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_011D;
-begin
-end;""",
-            'shape only: 36 instructions, 5 call(s), pops 6 word(s)',
-        ),
-        (
-            'procedure Proc24_0181(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);',
-            """procedure Proc24_0181;
-begin
-end;""",
-            'shape only: 32 instructions, 2 call(s), pops 11 word(s)',
-        ),
-        (
-            'procedure Proc24_01DC(A0, A1, A2, A3: Word);',
-            """procedure Proc24_01DC;
-begin
-end;""",
-            'shape only: 70 instructions, 10 call(s), pops 4 word(s)',
-        ),
-        (
-            'procedure Proc24_02A2(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Word);',
-            """procedure Proc24_02A2;
-begin
-end;""",
-            'shape only: 45 instructions, 3 call(s), indexed absolute means it is not expressible, pops 11 word(s)',
-        ),
-        (
-            'procedure Proc24_0316(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11: Word);',
-            """procedure Proc24_0316;
-begin
-end;""",
-            'shape only: 44 instructions, 3 call(s), pops 12 word(s)',
-        ),
-        (
-            'procedure Proc24_039D(A0, A1, A2: Word);',
-            """procedure Proc24_039D;
-begin
-end;""",
-            'shape only: 17 instructions, 3 call(s), pops 3 word(s)',
-        ),
+        # Removed unused legacy Proc24_011D after canonical binding change.
+        # Removed unused legacy Proc24_0181 after canonical binding change.
+        # Removed unused legacy Proc24_01DC after canonical binding change.
+        # Removed unused legacy Proc24_02A2 after canonical binding change.
+        # Removed unused legacy Proc24_0316 after canonical binding change.
+        # Removed unused legacy Proc24_039D after canonical binding change.
         (
             'function Proc24_03CC(A0: Pointer): Boolean;',
             """function Proc24_03CC(A0: Pointer): Boolean;
 begin
+  Proc24_03CC := PRecord24(A0)^.Field1F > 1;
 end;""",
-            'hand-written: retyped per seg7-8-kh request with both sides decoded: 24:0x03cc is enter 2 / retf 4 with ONE parameter slot at bp+6 loaded by les di, ptr and used once, then a single field read at +0x1f (TRecord24.Field1F), so the parameter is one far pointer of four stack bytes, not two Words; the caller 7:0x36d5 computes the pointer fresh (les di,[0x6ed0]; add di,0x180) and pushes that es:di value, then does or al,al / je after the lcall, so it is a value Pointer and the result is Boolean returned in [bp-1]; stack size unchanged, body still empty',
+            'hand-written: retyped per seg7-8-kh request with both sides decoded: 24:0x03cc is enter 2 / retf 4 with ONE parameter slot at bp+6 loaded by les di, ptr and used once, then a single field read at +0x1f (TRecord24.Field1F), so the parameter is one far pointer of four stack bytes, not two Words; the caller 7:0x36d5 computes the pointer fresh (les di,[0x6ed0]; add di,0x180) and pushes that es:di value, then does or al,al / je after the lcall, so it is a value Pointer and the result is Boolean returned in [bp-1]; stack size unchanged, body recovered 2026-11-12; isolated probe agrees in all 27 bytes, no linked verdict',
         ),
         (
             'function Proc24_03E7(A0: Pointer): Boolean;',
             """function Proc24_03E7(A0: Pointer): Boolean;
 begin
+  with PRecord24(A0)^ do
+    Proc24_03E7 := (Field1D - Field15) >= Field1F;
 end;""",
-            'hand-written: retyped per seg7-8-kh request, twin of 03cc with both sides decoded: 24:0x03e7 is enter 2 / retf 4 with ONE parameter slot at bp+6 loaded by les di, ptr, then field reads at +0x1d, +0x15 and +0x1f (TRecord24 tail fields), so the parameter is one far pointer of four stack bytes; the caller 7:0x3776 pushes the same freshly computed es:di (les di,[0x6ed0]; add di,0x180) and does or al,al / je after the lcall, so it is a value Pointer and the result is Boolean returned in [bp-1]; stack size unchanged, body still empty',
+            'hand-written: retyped per seg7-8-kh request, twin of 03cc with both sides decoded: 24:0x03e7 is enter 2 / retf 4 with ONE parameter slot at bp+6 loaded by les di, ptr, then field reads at +0x1d, +0x15 and +0x1f (TRecord24 tail fields), so the parameter is one far pointer of four stack bytes; the caller 7:0x3776 pushes the same freshly computed es:di (les di,[0x6ed0]; add di,0x180) and does or al,al / je after the lcall, so it is a value Pointer and the result is Boolean returned in [bp-1]; stack size unchanged, body recovered 2026-11-12; with spelling has 33/34 raw bytes equal in the isolated minimal probe, enter reserves six instead of two bytes',
         ),
         (
             'function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;',
             """function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;
+var Receiver: TList24StaticBridge absolute A5;
 begin
+  Proc24_0431 := Receiver.CallBaseSlot20(A0,A1,A2,A3,A4);
 end;""",
-            'hand-written: retyped per lead order with seg7-8-kh as second witness: 24:0x0431 is enter 4 / retf 0xe (14 bytes) with slots bp+6, bp+0xa, bp+0xc, bp+0xe (byte: cmp byte ptr [bp + 0xe], 0x48), bp+0x10, bp+0x12, and the caller 7:0x36a2 pushes [bp+0x12], [bp+0x10], the [bp+0xe] byte via ax, [bp+0xc], [bp+0xa] then les di,[bp+6]; push es; push di = five words plus one far address = 14 bytes, and tests AL with or al,al / je after the call, so the result is Boolean in [bp-1]; A5 is a var because a Pointer value from memory pushes as a raw word pair (measured on .scratch/seg45-formal.pas) while a var pass pushes les plus register pushes (seg7-8-kh measured shape 1.00 on .scratch/seg78-cand-3243.pas), and the formal is exactly TRectState24 because the callee forwards A5 to Proc24_006B whose third formal is var R: TRectState24, so 06b needs no change; body still empty',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
             'procedure Proc24_04ED(A0: Pointer; var A1);',
             """procedure Proc24_04ED(A0: Pointer; var A1);
+var Receiver: TList24StaticBridge absolute A1;
 begin
+  Receiver.CallBaseSlot14(A0);
 end;""",
-            'hand-written: retyped per lead order with seg2-3-dat as witness: 24:0x04ed is enter 4 / retf 8 with parameters only at bp+6 and bp+0xa, both loaded with les di, so both hold far addresses (4 + 4 = 8 bytes); the caller 2:0x1838 pushes its own pointer parameter as the raw word pair [bp+0xc] then [bp+0xa] for A0, then les di,[bp+6]; push es; push di for A1, which is the var pass form, so A0 is a Pointer value (raw pair rule, .scratch/seg45-formal.pas) and A1 is an untyped var (Far17E1 and Far22C6 precedent in this tree); the caller never tests AL, so it stays a procedure; body still empty',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
             'procedure Proc24_0552(A0, A1: Word);',
-            """procedure Proc24_0552;
+            """procedure Proc24_0552(A0, A1: Word);
 begin
+  PTList24StaticBridge(Ptr(A0,A1))^.CallBaseSlot1C;
 end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
+        # Removed unused legacy Proc24_0559 after canonical binding change.
         (
-            'procedure Proc24_0559(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14: Word);',
-            """procedure Proc24_0559;
+            'procedure Proc24_05D6(A0: Pointer; var A1);',
+            """procedure Proc24_05D6(A0: Pointer; var A1);
+var Receiver: TToggle24StaticBridge absolute A1;
 begin
+  Receiver.CallBaseSlot14(A0);
 end;""",
-            'shape only: 45 instructions, 2 call(s), indexed absolute means it is not expressible, pops 15 word(s)',
-        ),
-        (
-            'procedure Proc24_05D6(A0, A1, A2, A3: Word);',
-            """procedure Proc24_05D6;
-begin
-end;""",
-            'shape only: 52 instructions, 7 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
             'function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;',
             """function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;
 begin
+  if Proc24_006B(A0, A1, PRectState24View(A3)^) and (PToggle24View(A3)^.State = 0) then
+  begin
+    PToggle24View(A3)^.State := 1;
+    PToggle24View(A3)^.Slot1C;
+    PToggle24View(A3)^.Slot08;
+    PToggle24View(A3)^.Slot14(A2);
+    Proc24_0666 := True;
+  end
+  else Proc24_0666 := False;
 end;""",
-            'hand-written: retyped under the round-714 queue insert from both sides: the callee 24:0x0666 is enter 2 / retf 0xc (12 stack bytes) with A0 word at bp+0x10 and A1 word at bp+0xe pushed first into the Proc24_006B forward (Y and X with the record third through les di,[bp+6]; push es; push di), the 4-byte middle at bp+0xa..bp+0xd forwarded as two raw words high word first (push [bp+0xc]; push [bp+0xa]) into the [di+0x14] slot call, which is the seg45 value-from-memory rule so it is a Pointer rather than two Words or a var, the same middle-slot shape seg11-12-so settled as Pointer on 1C1B and the same bytes a LongInt would push, and the far address at bp+6 with four les loads, the byte test at +0x10f, the near word at +9 feeding [di+0x1c], [di+8] and [di+0x14], pushed es:di at every site (the var-pass form; seg7-8-kh compute their actual with add di and push the pair, which both spellings compile the same); their four identical sites at 7:0x3329 push twelve bytes as two words, a high-first pair from +0x17c/+0x17e and a computed record address, which matches their four-argument arithmetic against the old six-Word guess; the result is the [bp-1] flag returned in al so the function is Boolean; the census indexed absolute claim was wrong, +0x10f is record-relative after the les; body still empty, full decode held for the body step',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained ABI preserved; measured 103 versus native 97 bytes: two redundant receiver LES loads; all remaining operations and projected control flow agree',
         ),
         (
-            'procedure Proc24_06C7(A0, A1, A2, A3: Word);',
-            """procedure Proc24_06C7;
+            'procedure Proc24_06C7(C: Pointer; var A1);',
+            """procedure Proc24_06C7(C: Pointer; var A1);
+var R: TToggle24View absolute A1;
 begin
+  R.State := 1;
+  R.Slot1C;
+  R.Slot08;
+  R.Slot14(C);
 end;""",
-            'shape only: 22 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
             'procedure Proc24_06FE(A0: LongInt; A1: Pointer);',
             """procedure Proc24_06FE(A0: LongInt; A1: Pointer);
 begin
+  with PToggle24View(A1)^ do
+    if State <> 0 then
+    begin
+      State := 0;
+      Slot14(Pointer(A0));
+    end;
 end;""",
-            'hand-written: retyped per round-712 lead order (seg7-8-kh evidence): 24:0x06fe is retf 8 (4 stack words) with les di,[bp+6] so the far pointer is the LAST declared parameter at the lowest slot, then push [bp+0xc]/push [bp+0xa] (LongInt high word first) and push es/push di forward both to lcall [di+0x14]; the four-Word census guess broke KOMPASS/HIGHSCOR ladder callers with Error 85/26. Round-713 status BLOCKED-WITH-EVIDENCE per lead ruling, body stays empty: candidate C2 (typed var A1 form) agrees on 12 of 14 instructions, F1 0.86, the single divergence being rec+9 where the original does mov di, word es:[di+9] then a DS-based lcall [di+0x14] and every candidate emits a 4-byte les plus an es:-based call; plain ^T measures far (4-byte field) in this toolchain, a Word field with a pointer cast assembles a far pointer via xor dx,dx zero extension, {$F+} and {$T+} change nothing (decode-support reruns at F1 0.77 including 24:0x00ba), and a near procedure variable cannot express the [di+0x14] indexing; tools/probes/guarded_slot_24.pas exists on disk and rerun scores 0.77 against 00ba, diverging at the H assignment path (call through a unit-level variable) and the les far load, so the earlier shape-1.00 assertion is withdrawn; decode-support named Inner: Word plus PInner06(Ptr(DS, A1.Inner)) as the unprobed spelling, my attempt fails to compile because DCC1 has no DS identifier, so the queued post-freeze reopen probe needs a Seg-of-DGROUP-global segment constant instead; one reopen probe queued, otherwise this joins the 00BA family wall with the {$P-}/{$F-} facts the codegen docs recorded',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained ABI preserved; measured 40 versus native 39 bytes: only ENTER 4 frame replaces PUSH BP/MOV BP,SP, with raw-equal remaining body',
         ),
         (
             'procedure Proc24_0725(A0, A1: Word);',
-            """procedure Proc24_0725;
+            """procedure Proc24_0725(A0, A1: Word);
 begin
+  PTToggle24StaticBridge(Ptr(A0,A1))^.CallBaseSlot1C;
 end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
-        (
-            'procedure Proc24_072C(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15: Word);',
-            """procedure Proc24_072C;
-begin
-end;""",
-            'shape only: 42 instructions, 2 call(s), indexed absolute means it is not expressible, pops 16 word(s)',
-        ),
+        # Removed unused legacy Proc24_072C after canonical binding change.
         (
             'function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;',
             """function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;
+var R: TToggle24View absolute A3;
+    Rect: TRectState24 absolute A3;
 begin
-  Proc24_0797 := 0;
+  if Proc24_006B(A0, A1, Rect) then
+  begin
+    R.State := Byte(R.State = 0);
+    R.Slot1C;
+    R.Slot08;
+    R.Slot14(A2);
+    Proc24_0797 := 1;
+  end
+  else Proc24_0797 := 0;
 end;""",
-            'hand-written: retyped from the lead-approved signature on 24:0x0797 own prologue (37 instructions, FAR, round 45 decode): enter 2,0 with the byte result at bp-1, then push word [bp+0x10], push word [bp+0xe], les di,[bp+6]; push es; push di, so the twelve-byte argument area is A0 and A1 as Words at bp+0x10 and bp+0xe, a four-byte A2 at bp+0xa that this body never reads, and the far A3 at bp+6 loaded through les - the shape 4:0x3214 pushes, A4, A5, the raw word pair of A6.Ptr19C, then A6.Pad40C. It closes mov byte [bp-1],0; mov al,[bp-1]; leave; retf 0xc, so it returns a Byte and stays a function; the old six-Word declaration matched the stack count but not the materialisation, which is why 4:0x3214 could not type-check against it',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
-            'procedure Proc24_07FA(A0, A1, A2, A3: Word);',
-            """procedure Proc24_07FA;
+            'procedure Proc24_07FA(C: Pointer; var A1);',
+            """procedure Proc24_07FA(C: Pointer; var A1);
+var R: TToggle24View absolute A1;
 begin
+  R.State := Byte(R.State = 0);
+  R.Slot1C;
+  R.Slot08;
+  R.Slot14(C);
 end;""",
-            'shape only: 26 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
+        ),
+        # Removed unused legacy Proc24_083B after canonical binding change.
+        (
+            'procedure Proc24_08CB(A0: Pointer; var A1);',
+            """procedure Proc24_08CB(A0: Pointer; var A1);
+var Receiver: TButton24StaticBridge absolute A1;
+begin
+  Receiver.CallBaseSlot14(A0);
+end;""",
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
-            'procedure Proc24_083B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13: Word);',
-            """procedure Proc24_083B;
+            'function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;',
+            """function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
+var Receiver: TButton24StaticBridge absolute A1;
 begin
+  Proc24_0958 := Receiver.CallBaseSlot1C(Y,X,C);
 end;""",
-            'shape only: 53 instructions, 3 call(s), indexed absolute means it is not expressible, pops 14 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
-            'procedure Proc24_08CB(A0, A1, A2, A3: Word);',
-            """procedure Proc24_08CB;
+            'function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;',
+            """function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;
+var Receiver: TButton24StaticBridge absolute A1;
 begin
+  Proc24_0998 := Receiver.CallBaseSlot20(Y,X,C);
 end;""",
-            'shape only: 52 instructions, 7 call(s), pops 4 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
+        ),
+        # Removed unused legacy Proc24_09EB after canonical binding change.
+        # Removed unused legacy Proc24_0AEC after canonical binding change.
+        (
+            'procedure Proc24_0E21(A0: Byte; var A1);',
+            """procedure Proc24_0E21(A0: Byte; var A1);
+var R: TSlider24View absolute A1;
+begin
+  R.State := A0;
+  case R.State of
+    0,4: begin R.Changed := 1; R.Slot1C end;
+    1: begin
+      R.Value := R.Value - R.Page;
+      if R.Value < R.Minimum then R.Value := R.Minimum;
+      R.State := 5;
+      R.Changed := 1;
+      R.Slot24;
+    end;
+    3: begin
+      R.Value := R.Value + R.Page;
+      if R.Value > R.Maximum then R.Value := R.Maximum;
+      R.State := 5;
+      R.Changed := 1;
+      R.Slot24;
+    end;
+  end;
+end;""",
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
-            'procedure Proc24_0958(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_0958;
+            'procedure Proc24_0F10(A0: Byte; var A1);',
+            """procedure Proc24_0F10(A0: Byte; var A1);
+var R: TSlider24View absolute A1;
 begin
+  if R.State = A0 then
+    case R.State of
+      0: begin
+        R.Value := R.Value - R.Step;
+        if R.Value < R.Minimum then R.Value := R.Minimum;
+        R.Changed := 1;
+        R.Slot20;
+      end;
+      4: begin
+        R.Value := R.Value + R.Step;
+        if R.Value > R.Maximum then R.Value := R.Maximum;
+        R.Changed := 1;
+        R.Slot20;
+      end;
+    end;
+  R.State := 5;
 end;""",
-            'shape only: 23 instructions, 2 call(s), pops 6 word(s)',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
-            'procedure Proc24_0998(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_0998;
+            'function Proc24_0FE3(Y, X: Integer; C: Pointer; var A1): Boolean;',
+            """function Proc24_0FE3(Y, X: Integer; C: Pointer; var A1): Boolean;
+var R: TSlider24View absolute A1;
+    Rect: TRectState24 absolute A1;
 begin
+  R.Changed := 0;
+  if Proc24_006B(Y,X,Rect) and (R.Maximum-R.Minimum <> 0) then
+  begin
+    R.PosY := Y-R.Top;
+    R.PosX := X-R.Left;
+    if R.Orientation <> 0 then
+    begin
+      if R.PosY <= R.Width then Proc24_0E21(0,A1)
+      else if R.PosY <= R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0E21(1, A1)
+      else if R.PosY <= 2*R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0E21(2, A1)
+      else if R.PosY <= R.Height-R.Width then Proc24_0E21(3,A1)
+      else Proc24_0E21(4,A1);
+      R.PosY := R.PosY-(R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum));
+    end
+    else
+    begin
+      if R.PosX <= R.Height then Proc24_0E21(0,A1)
+      else if R.PosX <= R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0E21(1, A1)
+      else if R.PosX <= 2*R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0E21(2, A1)
+      else if R.PosX <= R.Width-R.Height then Proc24_0E21(3,A1)
+      else Proc24_0E21(4,A1);
+      R.PosX := R.PosX-(R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum));
+    end;
+  end;
+  if R.Changed <> 0 then
+  begin
+    R.Slot14(C);
+    R.Slot08;
+  end;
+  Proc24_0FE3 := Boolean(R.Changed);
 end;""",
-            'shape only: 30 instructions, 3 call(s), pops 6 word(s)',
+            'native-derived complete body; isolated DCC bytes identical except direct far-call operands; actual callees retained; see .scratch/g04-large/results.md',
         ),
         (
-            'procedure Proc24_09EB(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18: Word);',
-            """procedure Proc24_09EB;
+            'function Proc24_13B0(Y, X: Integer; C: Pointer; var A1): Boolean;',
+            """function Proc24_13B0(Y, X: Integer; C: Pointer; var A1): Boolean;
+var R: TSlider24View absolute A1;
+    Rect: TRectState24 absolute A1;
+    I, J: Integer;
+    Old: LongInt;
 begin
+  R.Changed := 0;
+  if (R.State = 2) and Proc24_006B(Y,X,Rect) and (R.Maximum-R.Minimum <> 0) then
+  begin
+    Old := R.Value;
+    if R.Orientation <> 0 then
+    begin
+      Y := Y-R.Top;
+      I := Y-R.PosY-R.Width;
+      if I < 0 then I := 0
+      else if I > R.Height-3*R.Width then I := R.Height-3*R.Width;
+      R.Value := (LongInt(I)*(R.Maximum-R.Minimum)+(R.Height-3*R.Width) div 2) div (R.Height-3*R.Width)+R.Minimum;
+    end
+    else
+    begin
+      X := X-R.Left;
+      J := X-R.PosX-R.Height;
+      if J < 0 then J := 0
+      else if J > R.Width-3*R.Height then J := R.Width-3*R.Height;
+      R.Value := (LongInt(J)*(R.Maximum-R.Minimum)+(R.Width-3*R.Height) div 2) div (R.Width-3*R.Height)+R.Minimum;
+    end;
+    R.Changed := Byte(Old <> R.Value);
+  end;
+  if R.Changed <> 0 then
+  begin
+    R.Slot14(C);
+    R.Slot08;
+  end;
+  Proc24_13B0 := Boolean(R.Changed);
 end;""",
-            'shape only: 76 instructions, 2 call(s), pops 19 word(s)',
+            'native-derived complete body; isolated DCC bytes identical except direct far-call operands; actual callees retained; see .scratch/g04-large/results.md',
         ),
         (
-            'procedure Proc24_0AEC(A0, A1, A2, A3: Word);',
-            """procedure Proc24_0AEC;
+            'function Proc24_15F7(Y, X: Integer; C: Pointer; var A1): Boolean;',
+            """function Proc24_15F7(Y, X: Integer; C: Pointer; var A1): Boolean;
+var R: TSlider24View absolute A1;
+    Rect: TRectState24 absolute A1;
 begin
+  R.Changed := 0;
+  if Proc24_006B(Y,X,Rect) and (R.Maximum-R.Minimum <> 0) then
+  begin
+    R.PosY := Y-R.Top;
+    R.PosX := X-R.Left;
+    if R.Orientation <> 0 then
+    begin
+      if R.PosY <= R.Width then Proc24_0F10(0,A1)
+      else if R.PosY <= R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0F10(1, A1)
+      else if R.PosY <= 2*R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0F10(2, A1)
+      else if R.PosY <= R.Height-R.Width then Proc24_0F10(3,A1)
+      else Proc24_0F10(4,A1);
+    end
+    else
+    begin
+      if R.PosX <= R.Height then Proc24_0F10(0,A1)
+      else if R.PosX <= R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0F10(1, A1)
+      else if R.PosX <= 2*R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        Proc24_0F10(2, A1)
+      else if R.PosX <= R.Width-R.Height then Proc24_0F10(3,A1)
+      else Proc24_0F10(4,A1);
+    end;
+  end
+  else if (R.Enabled <> 0) and (R.State <> 5) then
+  begin
+    R.State := 5;
+    R.Slot20;
+    R.Changed := 1;
+  end;
+  if R.Changed <> 0 then
+  begin
+    R.Slot14(C);
+    R.Slot08;
+  end;
+  Proc24_15F7 := Boolean(R.Changed);
 end;""",
-            'shape only: 290 instructions, 26 call(s), pops 4 word(s)',
-        ),
-        (
-            'procedure Proc24_0E21(A0, A1, A2: Word);',
-            """procedure Proc24_0E21;
-begin
-end;""",
-            'shape only: 76 instructions, 3 call(s), pops 3 word(s)',
-        ),
-        (
-            'procedure Proc24_0F10(A0, A1, A2: Word);',
-            """procedure Proc24_0F10;
-begin
-end;""",
-            'shape only: 66 instructions, 2 call(s), pops 3 word(s)',
-        ),
-        (
-            'procedure Proc24_0FE3(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_0FE3;
-begin
-end;""",
-            'shape only: 364 instructions, 25 call(s), pops 6 word(s)',
-        ),
-        (
-            'procedure Proc24_13B0(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_13B0;
-begin
-end;""",
-            'shape only: 215 instructions, 7 call(s), pops 6 word(s)',
-        ),
-        (
-            'procedure Proc24_15F7(A0, A1, A2, A3, A4, A5: Word);',
-            """procedure Proc24_15F7;
-begin
-end;""",
-            'shape only: 299 instructions, 22 call(s), pops 6 word(s)',
+            'native-derived complete body; isolated DCC bytes identical except direct far-call operands; actual callees retained; see .scratch/g04-large/results.md',
         ),
         (
             'procedure Proc24_191B(A0, A1: Word);',
-            """procedure Proc24_191B;
+            """procedure Proc24_191B(A0, A1: Word);
 begin
+  PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot1C;
 end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
             'procedure Proc24_1922(A0, A1: Word);',
-            """procedure Proc24_1922;
+            """procedure Proc24_1922(A0, A1: Word);
 begin
+  PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot20;
 end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
             'procedure Proc24_1929(A0, A1: Word);',
-            """procedure Proc24_1929;
+            """procedure Proc24_1929(A0, A1: Word);
 begin
+  PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot24;
 end;""",
-            'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
+        # Removed unused legacy Proc24_1930 after canonical binding change.
         (
-            'procedure Proc24_1930(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11: Word);',
-            """procedure Proc24_1930;
+            'procedure Proc24_19C0(C: Pointer; var R);',
+            """procedure Proc24_19C0(C: Pointer; var R);
+var Receiver: TText24StaticBridge absolute R;
 begin
+  Receiver.CallBaseSlot14(C);
 end;""",
-            'shape only: 52 instructions, 3 call(s), indexed absolute means it is not expressible, pops 12 word(s)',
-        ),
-        (
-            'procedure Proc24_19C0(A0, A1, A2, A3: Word);',
-            """procedure Proc24_19C0;
-begin
-end;""",
-            'shape only: 10 instructions, 1 call(s), pops 4 word(s)',
+            'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
             'function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;',
             """function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;
+type TShift24 = set of 0..15;
+var R: TText24View absolute A5;
+    Back: TBitmap absolute A4;
+    C: Pointer absolute A3;
+    Handled: Boolean;
+    Shift: TShift24 absolute A1;
 begin
+  if R.Active <> 0 then
+  begin
+    Handled := True;
+    case A0 of
+      $41..$5A:
+        if 0 in Shift then Proc24_1CC1(ShortInt(A0),A5)
+        else Proc24_1CC1(ShortInt(A0-$41+$61),A5);
+      $DE:
+        if 0 in Shift then Proc24_1CC1(-60,A5) else Proc24_1CC1(-28,A5);
+      $C0:
+        if 0 in Shift then Proc24_1CC1(-42,A5) else Proc24_1CC1(-10,A5);
+      $BA:
+        if 0 in Shift then Proc24_1CC1(-36,A5) else Proc24_1CC1(-4,A5);
+      $DB:
+        if 0 in Shift then Proc24_1CC1(63,A5) else Proc24_1CC1(-33,A5);
+      $30..$39,$20: Proc24_1CC1(ShortInt(A0),A5);
+      $60..$69: Proc24_1CC1(ShortInt(A0+$30-$60),A5);
+      8: if R.Cursor > 0 then begin Delete(R.Text,R.Cursor,1); Dec(R.Cursor) end;
+      $24: R.Cursor := 0;
+      $23: R.Cursor := Length(R.Text);
+      $2E: if R.Cursor < Length(R.Text) then Delete(R.Text,R.Cursor+1,1);
+      $25: if R.Cursor > 0 then Dec(R.Cursor);
+      $27: if R.Cursor < Length(R.Text) then Inc(R.Cursor);
+      $0D: begin R.Slot08; R.Active := 0 end;
+      else Handled := False;
+    end;
+    if Handled then begin R.Slot18(C,Back); R.Slot14(C) end;
+    Proc24_19D7 := Handled;
+  end
+  else Proc24_19D7 := False;
 end;""",
-            'hand-written: retyped from the callee-side decode under the round-713 freeze-lifted queue (the same 9A and fixup search used on 24:0x0aec finds no direct caller of 0x19d7, so the slot layout is the witness): enter 2 / retf 0x10 with six slots, A0 word at bp+0x14 is the character (range-compared 0x41..0x5a then 0xde, 0xc0, 0xba, 0xdb, digits 0x30..0x39, 0x20, 0x60..0x69, 8, 0x24, 0x23, 0x2e, 0x25, 0x27, 0xd), A1 word at bp+0x12 is tested as its low byte (test byte [bp+0x12], 1) inside the case branches, A2 and A3 words at bp+0x10 and bp+0xe go raw into the dispatch tail (push [bp+0x10]; push [bp+0xe]), A4 an untyped var at bp+0xa and A5 an untyped var at bp+6 both forward with les di; push es; push di, the 04ED var-pass form, where a Pointer value would push the raw pair instead; the result is the 0/1 local [bp-1] returned in al so the function is Boolean; the census indexed absolute claim was wrong, di+0x111 is a record-relative field read after les di,[bp+6]; body still empty, full decode in .scratch/19d7-decode.md',
+            'native-derived complete body; isolated DCC bytes identical except direct far-call operands; actual callees retained; see .scratch/g04-large/results.md',
         ),
         (
             'function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;',
             """function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;
+var R: TEdit24View absolute A4;
+    Back: TBitmap absolute A3;
 begin
+  if Proc24_006B(A0, A1, A4) and (R.Active = 0) then
+  begin
+    R.Active := 1;
+    R.Slot18(A2, Back);
+    R.Slot14(A2);
+    Proc24_1C1B := True;
+  end
+  else if (R.Active <> 0) and (R.Enabled <> 0) then
+  begin
+    R.Active := 0;
+    R.Slot18(A2, Back);
+    R.Slot14(A2);
+    Proc24_1C1B := True;
+  end
+  else Proc24_1C1B := False;
 end;""",
-            'hand-written: middle slot corrected to Pointer per seg11-12-so probe evidence: 11:0x3cfd pushes the middle pair straight from one Self les as push word es:[di+0x17e] then push word es:[di+0x17c], the raw word pair of a Pointer value at +0x17c/+0x17e (seg45-formal rule), their probe scores 353/353 with Far1C1B(X, Y, Obj, Item3460, Item3464) under A2: Pointer and under A2: LongInt with a LongInt(Obj) cast, while A2, A3: Word cannot type-check against Obj: PThing (Error 26), and the callee never les-es bp+0xe: it only forwards the middle as push [bp+0x10]; push [bp+0xe] with the high word first to both slot calls, so Pointer is the natural spelling; layout 24:0x1c1b is enter 2 / retf 0x10 (16 bytes): A0, A1 words at bp+0x14 and bp+0x12 forwarded to Proc24_006B as Y and X, A2 the 4-byte middle at bp+0xe..bp+0x11, A3 an untyped var at bp+0xa (callee les and push into the +0x18 slot call, the address at +0x3460), A4 var TRectState24 at bp+6 (forwarded to Proc24_006B var R: TRectState24, the address at +0x3464, plus the byte tests at +0xf and +8 and the near pointer word at +9); caller count eight pushes = 16 bytes with or al,al / je 0x412b after the call so the result is Boolean in [bp-1]; earlier this round the row was a procedure with eight Words, size right and shape wrong; body still empty',
+            'native-derived whole-object view; measured isolated DCC probe, see .scratch/g04-next/results.md; canonical native entrypoint retained',
         ),
         (
             'procedure Proc24_1CC1(A0: ShortInt; var A1);',
             """procedure Proc24_1CC1(A0: ShortInt; var A1);
 type
-  TR1C = packed record
-    Pad0: array[0..$10] of Byte;   { 0x00 .. 0x10 }
-    S: string;                       { 0x11 .. 0x110, length byte at 0x11 }
-    N111: Byte;                      { 0x111 }
-    Cap112: Byte;                     { 0x112 }
-  end;
-  PR1C = ^TR1C;
-var
-  S: string;
+ TText24=packed record
+  Pad:array[0..$10] of Byte;
+  S:string;
+  Cursor,Capacity:Byte;
+ end;
+var R:TText24 absolute A1;
 begin
-  if Length(PR1C(@A1)^.S) < PR1C(@A1)^.Cap112 then
-  begin
-    Inc(PR1C(@A1)^.N111);
-    Far16E9(S, Char(A0));
-    Far1716B(PR1C(@A1)^.S, $FF, PR1C(@A1)^.N111);
-  end;
+ if Length(R.S)<R.Capacity then
+ begin
+  Inc(R.Cursor);
+  Insert(Char(A0),R.S,R.Cursor);
+ end;
 end;""",
-            'hand-written: body landed round 714 under the lead rulings (local far stubs are the standing pattern, probe result travels with the landing): probe .scratch/1cc1-body-r7.pas scores shape F1 1.00 with 24 of 24 instructions agreeing and byte prefix 34, the only raw divergence being the two cross-unit call operand words because segment-map records 0x16e9 and 0x1716 as unattributable to a segment, so those windows cannot match raw bytes under any declaration choice; the record decodes as a string at +0x11 (256 bytes ending at +0x110) with the counter at +0x111 and the capacity at +0x112, so the guard is Length(S) < Cap112, which DCC lowers to the original mov al,[di+0x11] against [di+0x112] with jae; the local is a 256-byte string giving the enter 0x100 frame and the lea di / push ss / push di argument; field access goes through the PR1C(@A1) pointer cast on the untyped var with one les per statement group exactly as the original reloads; Far16E9 takes the local string and Char(A0) with no zero extension, the no-widen push the seg6 probe measured; Far1716B takes the record string as a value pass which compiles to the observed add di,$11 address push, then $FF as the three-byte push 68 ff 00 (read at 0x1cc1+47, so a Word formal not Byte) and the counter widened by xor ah,ah; decl evidence carried from the retype: A0 is ShortInt because 24:0x1cc1 reads only mov al,[bp+0xa] and its twelve callers sit inside 24:0x19d7 pushing negative immediates',
+            'recovered: compiler Insert(Char(A0), record string, cursor) uses real RTL 33:16E9 char temporary conversion and 33:1716 insert protocol; local absolute view preserves native fields and no explicit extra string temporary is allocated; measured full-body receipt in docs/findings.md',
         ),
         (
             'procedure ResetAndCall(Second, First: Word; var P: TRecord24);',
@@ -19987,25 +20677,38 @@ begin
 end;""",
             'hand-written: one-line no-op from the pre-breakage snapshot',
         ),
-        (
-            'procedure Far16E9(A0: string; A1: Char);',
-            """procedure Far16E9(A0: string; A1: Char);
-begin
-end;""",
-            'shape only: local far stub for the separator-append helper at offset 0x16e9, per the round-714 ruling that every unit declares its own far stubs for shared targets (Far22C6 exists in many units, seg13-15 declares its own set); segment-map records the real helper as unattributable to a segment, so this stub only gives SEG24 visibility for Proc24_1CC1 and the call operands fail raw windows either way; formals mirror GFX.PAS and the seg6 no-widen probe (string, Char); body empty.',
-        ),
-        (
-            'procedure Far1716B(A0: string; A1, A2: Word);',
-            """procedure Far1716B(A0: string; A1, A2: Word);
-begin
-end;""",
-            'shape only: local far stub for the insert helper at offset 0x1716 in its four-word form (value string, $FF, word), the 2 + 1 + 1 push count Proc24_1CC1 emits; same round-714 standing-pattern ruling as Far16E9 here while GFX keeps its own set; body empty.',
-        ),
+        
+
+        
+
     ],
 }
 
 
+_RECOVERED_METHOD_PARAMS: dict[tuple[str, str], str] = {('TSabowin', 'ErneuerFenster'): 'I: ShortInt', ('TSabowin', 'Schreibaufunpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Schreibaufpressedbutton'): 'I: ShortInt; S: string', ('TSabowin', 'Malbuttonunpressed'): 'I: ShortInt', ('TSabowin', 'Malbuttonpressed'): 'I: ShortInt'}
+
 _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
+    ('TAuktionsform', 'knopfimageMouseDown'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\n',
+    ('TAuktionsform', 'FormKeyDown'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\n',
+    ('TAuktionsform', 'leisteMouseDown'): 'var A: TAuctionState5 absolute MAP.Pad653E;\nDragOrigin:TPoint absolute MAP.P6046;\n',
+    ('TAuktionsform', 'Timer2Timer'): 'var S5:TState5 absolute MAP.Pad653E;\n',
+    ('TAuktionsform', 'Timer1Timer'): 'var S5:TState5 absolute MAP.Pad653E;\n',
+    ('TSabowin', 'FormKeyDown'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nA:TAuctionState5 absolute MAP.Pad653E;\n',
+    ('TSabowin', 'SaboimageMouseUp'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\n',
+    ('TSabowin', 'SaboimageMouseDown'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nA:TAuctionState5 absolute MAP.Pad653E;\nDragOrigin:TPoint absolute MAP.P6046;\n',
+    ('TSabowin', 'FormShow'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nSrc,Dest:Word;\n',
+    ('TSabowin', 'Textefestlegen'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nA:TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\nItems:PSaboItems5 absolute MAP.G65BC;\nI:ShortInt;\nRow:Integer;\nSrc,Dest:Word;\n',
+    ('TSabowin', 'Malbuttonpressed'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nR: TR7352 absolute MAP.Pad734E;\nSrc,Dest: Word;\n',
+    ('TSabowin', 'Malbuttonunpressed'): 'var R: TR7352 absolute MAP.Pad734E;\n',
+    ('TSabowin', 'Schreibaufpressedbutton'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\n',
+    ('TSabowin', 'Schreibaufunpressedbutton'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\n',
+    ('TSabowin', 'ErneuerFenster'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nC: TSaboState5 absolute MAP.Pad65C0;\nSrc,Dest: Word;\n',
+    ('TAuktionsform', 'knopfimageMouseUp'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\nR: TR7352 absolute MAP.Pad734E;\n',
+    ('TAuktionsform', 'leisteMouseUp'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nA: TAuctionState5 absolute MAP.Pad653E;\n',
+    ('TSabowin', 'SaboimageMouseMove'): 'var C: TSaboState5 absolute MAP.Pad65C0;\nCursorPoint: TPoint absolute MAP.P6042;\nDragOrigin: TPoint absolute MAP.P6046;\n',
+    ('TAuktionsform', 'leisteMouseMove'): 'var A: TAuctionState5 absolute MAP.Pad653E;\nCursorPoint: TPoint absolute MAP.P6042;\nDragOrigin: TPoint absolute MAP.P6046;\n',
+    ('TAuktionsform', 'Timer3Timer'): 'var Tables:TTableViews5 absolute DATAVAL.Data1600;\nNames:TPlayerNames5 absolute DATAVAL.Buf0902;\nA:TAuctionState5 absolute MAP.Pad653E;\n  N, Unused: LongInt;\n',
+    ('TSabowin', 'FormHide'): 'var C5: TStateC5 absolute MAP.Pad65C0;\n',
     ("TFernseher", "tvleiimageMouseDown"): "type\n  PPoint9 = ^TPoint;\n",
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
@@ -20013,6 +20716,27 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
+    ('TAuktionsform', 'knopfimageMouseDown'): "if TAuktionsform(A.Form).Timer1.Enabled then Exit;\nif (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin\n if Proc5_01D4(X,Y,3) then begin\n A.B6599 := 3;\nA.B6580 := Graphics.TBitmap.Create;\nA.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');\nA.H658E := A.B6580.Canvas.Handle;\nA.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);\nA.B6580.Free;\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[11]);\nTAuktionsform(A.Form).knopfimage.Refresh;\nend;\nend else if Proc5_01D4(X,Y,3) then begin\nif A.Amounts[0] div 20 + A.Amounts[0] <= A.Amounts[1] then begin\n A.B6599 := 3;\nA.B6580 := Graphics.TBitmap.Create;\nA.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');\nA.H658E := A.B6580.Canvas.Handle;\nA.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);\nA.B6580.Free;\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[2]);\nTAuktionsform(A.Form).knopfimage.Refresh;\nend else GFX.Proc6_232D(14);\nend;\nif Proc5_01D4(X,Y,4) then begin\n A.B6599 := 4;\nA.B6580 := Graphics.TBitmap.Create;\nA.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');\nA.H658E := A.B6580.Canvas.Handle;\nA.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H658A, Tables.R1654[4].Left, Tables.R1654[4].Top, 102, 26, A.H658E, 0, 0, $00CC0020);\nA.B6580.Free;\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 35, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 46, 100, 0, 1, A.Texts^[1]);\nTAuktionsform(A.Form).knopfimage.Refresh;\nProc5_0C82;\nend;",
+    ('TAuktionsform', 'FormKeyDown'): "if (Shift = []) or (Shift = [ssShift]) then begin\n case Key of\n $1B,$20: begin Proc5_0476; Proc5_0C82; end;\n $0D: if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin\n  A.Active := True;\nA.H658C := A.B657C.Canvas.Handle;\nA.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, 340, 65, A.H658C, 0, 0, $00CC0020);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);\nTAuktionsform(A.Form).knopfimage.Refresh;\n end else Proc5_15EF(1);\n end;\nend else if (Shift = [ssAlt]) and (Key = $73) then begin\n Proc5_0476; Proc5_0C82;\nend;",
+    ('TAuktionsform', 'leisteMouseDown'): 'if Proc5_01D4(X,Y,6) then begin\n A.B6599 := 6;\n A.H658E := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;\n A.H658A := TAuktionsform(A.Form).leiste.Canvas.Handle;\n WinProcs.BitBlt(A.H658A, 0, 0, 16, 16, A.H658E, 0, 0, $00CC0020);\n TAuktionsform(A.Form).leiste.Refresh;\n Proc5_0C82;\nend;\nif Proc5_01D4(X,Y,5) then begin\n A.B6599 := 5;\n GetCursorPos(DragOrigin);\n DragOrigin.X := DragOrigin.X - TAuktionsform(A.Form).Left;\n DragOrigin.Y := DragOrigin.Y - TAuktionsform(A.Form).Top;\n TAuktionsform(A.Form).ClientHeight := 16;\n A.B659A := Byte(ssDouble in Shift);\nend;',
+    ('TAuktionsform', 'Timer2Timer'): ' if MAP.B662D=0 then begin\n  TAuktionsform(S5.Form).Timer2.Enabled:=False;\n  Proc5_0DDE(LongInt(S5.Selector),S5.Amounts[0]);\n end;',
+    ('TAuktionsform', 'Timer1Timer'): ' TAuktionsform(S5.Form).Timer1.Enabled:=False;\n if Timer1.Tag=0 then Proc5_0476;\n Proc5_08E7;',
+    ('TSabowin', 'FormKeyDown'): 'if (Shift = []) or (Shift = [ssShift]) then begin\n case Key of\n  $1B,$20: begin TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22; end;\n  $26: if Tables.Order1730[A.B65BA] > 0 then begin\n   Dec(A.B65BA); Textefestlegen; Saboimage.Refresh;\n  end;\n  $28: if Tables.Order1730[A.B65BA] < 8 then begin\n   Inc(A.B65BA); Textefestlegen; Saboimage.Refresh;\n  end;\n  $0D: begin\n   Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);\n   MAP.W6056 := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;\n  end;\n end;\nend else if (Shift = [ssAlt]) and (Key = $73) then begin\n Key := $FF;\n TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22;\nend;',
+    ('TSabowin', 'SaboimageMouseUp'): 'if Button <> mbLeft then Exit;\nif C.Pressed = 2 then begin\n Malbuttonunpressed(2); Saboimage.Refresh; SOUND.Proc20_30B6(10);\n if Proc5_2AD7(X,Y,2) then begin TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22; end;\nend else if C.Pressed = 4 then begin\n Malbuttonunpressed(4); Saboimage.Refresh; SOUND.Proc20_30B6(10);\n if Proc5_2AD7(X,Y,4) then begin TSabowin(C.Form).Hide;\nDATEN.Proc2_2ADE(21);\nDATEN.Proc2_2AC7(22);\nMAP.W6056 := 22; end;\nend else if C.Pressed = 6 then begin\n Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);\n MAP.W6056 := 21;\n MAP.B54FA := 1;\n if Proc5_2AD7(X,Y,6) then TSabowin(C.Form).Hide;\nend else if C.Pressed = 1 then TSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;',
+    ('TSabowin', 'SaboimageMouseDown'): 'C.Pressed := 0;\nif Button <> mbLeft then Exit;\nif Proc5_2AD7(X,Y,2) then begin\n C.Pressed := 2; Malbuttonpressed(2); Saboimage.Refresh; SOUND.Proc20_30B6(8);\nend else if Proc5_2AD7(X,Y,4) then begin\n C.Pressed := 4; Malbuttonpressed(4); Saboimage.Refresh; SOUND.Proc20_30B6(8);\nend else if Proc5_2AD7(X,Y,6) then begin\n C.Pressed := 6; Malbuttonpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(8);\nend else if Proc5_2AD7(X,Y,1) then begin\n C.Pressed := 1;\n GetCursorPos(DragOrigin);\n DragOrigin.X := DragOrigin.X - TSabowin(C.Form).Left;\n DragOrigin.Y := DragOrigin.Y - TSabowin(C.Form).Top;\n TSabowin(C.Form).ClientHeight := 16;\nend else if Proc5_2AD7(X,Y,12) then begin\n C.Pressed := 12;\n if (Y - Tables.R16B8[12].Top) div 14 <= 8 then begin\n  A.B65BA := Tables.Order173A[(Y - Tables.R16B8[12].Top) div 14];\n  Textefestlegen;\n  Saboimage.Refresh;\n end;\n SOUND.Proc20_30B6(9);\nend;',
+    ('TSabowin', 'FormShow'): "TSabowin(C.Form).Saboimage.ClientWidth := Tables.R16B8[0].Right;\nTSabowin(C.Form).Saboimage.ClientHeight := Tables.R16B8[0].Bottom;\nTSabowin(C.Form).ClientWidth := Tables.R16B8[0].Right;\nTSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;\nC.B65C4 := Graphics.TBitmap.Create;\nC.B65C4.LoadFromFile(PString5(@MAP.G4F98)^ + 'samenu.bmp');\nC.B65CC := Graphics.TBitmap.Create;\nC.B65CC.LoadFromFile(PString5(@MAP.G4F98)^ + 'sabupr.BMP');\nSrc := C.B65C4.Canvas.Handle;\nDest := Saboimage.Canvas.Handle;\nWinProcs.BitBlt(Dest, Tables.R16B8[0].Left, Tables.R16B8[0].Top, Tables.R16B8[0].Right - Tables.R16B8[0].Left,\n  Tables.R16B8[0].Bottom -\n  Tables.R16B8[0].Top, Src, 0, 0, $00CC0020);\nTextefestlegen;\nSaboimage.Refresh;\nSOUND.Proc20_30B6(13);",
+    ('TSabowin', 'Textefestlegen'): "Schreibaufunpressedbutton(4,R.P735A^);\nSchreibaufunpressedbutton(6,R.P735E^);\nGFX.Proc6_23D3(Saboimage, 1, Tables.R16B8[1].Left, Tables.R16B8[1].Top, Tables.R16B8[1].Right -\n  Tables.R16B8[1].Left, 0, 1, R.P7356^);\nRow := 0;\nfor I := 0 to 8 do begin\n if I = A.B65BA then\n GFX.Proc6_23D3(Saboimage, 11, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -\n  Tables.R16B8[12].Left, 0,\n  0, Items^[I].Name)\n else\n GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -\n  Tables.R16B8[12].Left, 0,\n  0, Items^[I].Name);\n Inc(Row);\nend;\nErneuerFenster(13);\nGFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[13].Left, Tables.R16B8[13].Top, Tables.R16B8[13].Right -\n  Tables.R16B8[13].Left, 0, 1,\n  Items^[A.B65BA].Name);\nErneuerFenster(14);\nGFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Top, Tables.R16B8[14].Right -\n  Tables.R16B8[14].Left, 0, 1,\n  Items^[A.B65BA].Description);\nGFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 56, Tables.R16B8[14].Right -\n  Tables.R16B8[14].Left, 0, 1,\n  C.Labels^[0]);\nGFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 42, Tables.R16B8[14].Right -\n  Tables.R16B8[14].Left, 0, 1,\n  Items^[A.B65BA].Description2);\nGFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 28, Tables.R16B8[14].Right -\n  Tables.R16B8[14].Left, 0, 1,\n  C.Labels^[1]);\nGFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 14, Tables.R16B8[14].Right -\n  Tables.R16B8[14].Left, 0, 1,\n  GFX.Proc6_11A0(Items^[A.B65BA].Cost) + ' ' + R.Currency^);\nC.B65C8 := Graphics.TBitmap.Create;\nC.B65C8.LoadFromFile(PString5(@MAP.G4F98)^ + Items^[A.B65BA].ImageName);\nSrc := C.B65C8.Canvas.Handle;\nDest := Saboimage.Canvas.Handle;\nWinProcs.BitBlt(Dest, Tables.R16B8[3].Left, Tables.R16B8[3].Top, Tables.R16B8[3].Right - Tables.R16B8[3].Left,\n  Tables.R16B8[3].Bottom -\n  Tables.R16B8[3].Top, Src, 0, 0, $00CC0020);\nC.B65C8.Free;\nTSabowin(C.Form).Saboimage.Refresh;",
+    ('TSabowin', 'Malbuttonpressed'): 'Dest := Saboimage.Canvas.Handle;\ncase I of\n 2: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;\n 4,6: Src := C.B65CC.Canvas.Handle;\nend;\nWinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,\n  Tables.R16B8[I].Bottom -\n  Tables.R16B8[I].Top, Src, 0, 0, $00CC0020);\ncase I of\n 4: Schreibaufpressedbutton(I,R.P735A^);\n 6: Schreibaufpressedbutton(I,R.P735E^);\nend;',
+    ('TSabowin', 'Malbuttonunpressed'): 'ErneuerFenster(I);\ncase I of\n 4: Schreibaufunpressedbutton(I, R.P735A^);\n 6: Schreibaufunpressedbutton(I, R.P735E^);\nend;',
+    ('TSabowin', 'Schreibaufpressedbutton'): 'GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[I].Left + 3, Tables.R16B8[I].Top + 2, Tables.R16B8[I].Right -\n  Tables.R16B8[I].Left, 1, 1, S);',
+    ('TSabowin', 'Schreibaufunpressedbutton'): 'GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[I].Left + 2, Tables.R16B8[I].Top + 1, Tables.R16B8[I].Right -\n  Tables.R16B8[I].Left, 1, 1, S);',
+    ('TSabowin', 'ErneuerFenster'): 'Src := C.B65C4.Canvas.Handle;\nDest := Saboimage.Canvas.Handle;\nWinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,\n  Tables.R16B8[I].Bottom -\n  Tables.R16B8[I].Top, Src, Tables.R16B8[I].Left, Tables.R16B8[I].Top, $00CC0020);',
+    ('TAuktionsform', 'knopfimageMouseUp'): "if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin\n if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then begin\n A.Active := True;\nA.H658C := A.B657C.Canvas.Handle;\nA.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\nWinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, 340, 65, A.H658C, 0, 0, $00CC0020);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +\n  R.Currency^);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);\nGFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);\nTAuktionsform(A.Form).knopfimage.Refresh;\n end;\nend else if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then Proc5_15EF(1);\nif Proc5_01D4(X,Y,4) and (A.B6599 = 4) and (Timer1.Tag = 0) then Proc5_0476;\nA.B6599 := 0;",
+    ('TAuktionsform', 'leisteMouseUp'): "if (A.B6599 = 5) and (A.B659A = 0) then TAuktionsform(A.Form).ClientHeight := 316;\nif Proc5_01D4(X,Y,6) and (A.B6599 = 6) and (Timer1.Tag = 0) then Proc5_0476;\nA.B6578 := Graphics.TBitmap.Create;\nA.B6578.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');\nA.H658A := A.B6578.Canvas.Handle;\nA.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;\nWinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H658A, 0, 0, $00CC0020);\nA.B6578.Free;\nGFX.Proc6_23D3(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,\n  A.Texts^[10]);\nTAuktionsform(A.Form).leiste.Refresh;\nA.B6599 := 0;",
+    ('TSabowin', 'SaboimageMouseMove'): 'if (C.Pressed = 1) and (ssLeft in Shift) then begin\n GetCursorPos(CursorPoint);\n Self.Left := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FC) - Self.Width),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.X - DragOrigin.X))));\n Self.Top := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FE) - Self.Height),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.Y - DragOrigin.Y))));\nend;',
+    ('TAuktionsform', 'leisteMouseMove'): 'if (A.B6599 = 5) and (ssLeft in Shift) then begin\n GetCursorPos(CursorPoint);\n TAuktionsform(A.Form).Left := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FC) - TAuktionsform(A.Form).Width),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.X - DragOrigin.X))));\n TAuktionsform(A.Form).Top := Integer(GFX.Proc6_0F53(\n   LongInt(Integer(MAP.W54FE) - TAuktionsform(A.Form).Height),\n   GFX.Proc6_0F19(0, LongInt(CursorPoint.Y - DragOrigin.Y))));\nend;',
+    ('TAuktionsform', 'Timer3Timer'): "  if A.Active then begin\n    Inc(A.Ticks);\n    if A.Phase <> $FF then\n      if A.Ticks > A.Limit + 10 then begin\n        if Random(20) = 1 then begin\n          Inc(A.Phase);\n          A.TickStamp := GetTickCount;\n          case A.Phase of\n            1: SOUND.Proc20_30B6($1A);\n            2: SOUND.Proc20_30B6($1B);\n            3: SOUND.Proc20_30B6($1C);\n          end;\n          A.B65B8 := True;\n          Proc5_05A3(A.Bidder);\n          A.Limit := 0;\n          A.Ticks := 0;\n          if A.Phase = 3 then begin\n            A.H658C := A.B657C.Canvas.Handle;\n            A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;\n            BitBlt(A.H658A,\n              Tables.R1654[2].Left,\n              Tables.R1654[2].Top,\n              $154, $41, A.H658C, 0, 0, SRCCOPY);\n            GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,\n              Names[A.Bidder]\n              + ' ' + A.Texts^[9]);\n            TAuktionsform(A.Form).Timer1.Enabled := True;\n          end;\n        end;\n        if Random(15) = 1 then\n          if not A.B65B8 then A.B65B9 := True;\n      end;\n    if not TAuktionsform(A.Form).Timer1.Enabled then begin\n      N := Random(7) + 2;\n      if LongInt(A.Bidder) <> N then\n        if A.B6599 = 0 then\n          if Random(30) = 1 then\n            if A.Amounts[Integer(N)] > A.Amounts[0] then\n              Proc5_15EF(Integer(N));\n    end;\n    if TAuktionsform(A.Form).AuktionsImage.Visible = True then Proc5_0221;\n  end;",
+    ('TSabowin', 'FormHide'): '  SOUND.Proc20_30B6($E);\n  C5.B65C4.Free;\n  C5.B65CC.Free;',
     ("TUebersichtsmap2", "WOScrolltimerTimer"):
         "  case POuter2(Self)^.Inner^.Sel of\n"
         "    1: Proc23_2869(-5, POver23(Self)^);\n"
@@ -20594,6 +21318,7 @@ def class_block(
                 params = (
                     _EVENT_SIGNATURES.get(event, _DEFAULT_SIGNATURE) if event else None
                 )
+                params = _RECOVERED_METHOD_PARAMS.get((cls, method), params)
                 decl = (
                     f"procedure {method};"
                     if not params
@@ -20604,6 +21329,7 @@ def class_block(
         for method in class_methods:
             event = event_for(class_handlers, method)
             params = _EVENT_SIGNATURES.get(event) if event else None
+            params = _RECOVERED_METHOD_PARAMS.get((cls, method), params)
             decl = _impl_header(cls, method, params)
             statements = _RECOVERED_METHOD_BODIES.get((cls, method), "")
             if cls in ("TStartform", "TOptionenform"):
@@ -20658,6 +21384,8 @@ def unit_source(
     """
     handlers = handlers or {}
     iface = list(library_uses)
+    if index == 5 and "WinTypes" not in iface:
+        iface.insert(0, "WinTypes")
     if classes and "Forms" not in iface:
         iface.insert(0, "Forms")
     if not iface:
@@ -20711,6 +21439,11 @@ def unit_source(
                        "function WaveMix8(A, B, C, D: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 8;\n" + free_bodies)
     measured_vars = _MEASURED_VARS.get(index, "")
+    if index == 5:
+        sibling_uses = list(sibling_uses)
+        for dependency in ("WinProcs", "DATAVAL"):
+            if dependency not in sibling_uses:
+                sibling_uses.append(dependency)
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
     # the header is wrapped: Delphi 1 stops at 126 characters a line, and a unit
     # holding five form classes names them all (round 463 hit Error 11 here)
@@ -21007,6 +21740,10 @@ def main() -> int:
         # only: round 713 step-1 measured that these edges cost nothing (round 665 rule).
         if index == 23 and "DataVal" not in sibling:
             sibling.append("DataVal")
+        if index == 5 and "DATAVAL" not in sibling:
+            sibling.append("DATAVAL")
+        if index == 24 and "WinProcs" not in sibling:
+            sibling.append("WinProcs")
         if index == 23 and "WinProcs" not in sibling:
             sibling.append("WinProcs")
         if index == 20 and "MAP" not in sibling:

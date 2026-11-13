@@ -2972,413 +2972,413 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000501d4"]
 size = 77
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_01D4"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_01D4"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:38:41+00:00"
 
 ["MAIN.0x00050221"]
 size = 597
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_0221"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_0221"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:45:50+00:00"
 
 ["MAIN.0x00050476"]
 size = 299
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_0476"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_0476"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:45:35+00:00"
 
 ["MAIN.0x000505a3"]
 size = 777
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_05A3"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_05A3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:46:05+00:00"
 
 ["MAIN.0x000508ac"]
 size = 59
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_08AC"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_08AC"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:37:00+00:00"
 
 ["MAIN.0x000508e7"]
 size = 923
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_08E7"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_08E7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:04:18+00:00"
 
 ["MAIN.0x00050c82"]
 size = 348
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_0C82"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_0C82"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:04:45+00:00"
 
 ["MAIN.0x00050dde"]
 size = 2065
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_0DDE"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_0DDE"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:04:58+00:00"
 
 ["MAIN.0x000515ef"]
 size = 798
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_15EF"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_15EF"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:46:19+00:00"
 
 ["MAIN.0x0005190d"]
 size = 51
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.Timer1Timer"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.Timer1Timer"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:04:32+00:00"
 
 ["MAIN.0x00051940"]
 size = 49
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.Timer2Timer"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.Timer2Timer"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:05:11+00:00"
 
 ["MAIN.0x00051973"]
 size = 516
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.Timer3Timer"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.Timer3Timer"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:50:30+00:00"
 
 ["MAIN.0x00051b77"]
 size = 214
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.leisteMouseDown"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.leisteMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:05:24+00:00"
 
 ["MAIN.0x00051c4d"]
 size = 134
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.leisteMouseMove"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.leisteMouseMove"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:50:49+00:00"
 
 ["MAIN.0x00051ce0"]
 size = 308
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.leisteMouseUp"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.leisteMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:51:23+00:00"
 
 ["MAIN.0x00051e23"]
 size = 995
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.knopfimageMouseDown"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.knopfimageMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:05:50+00:00"
 
 ["MAIN.0x00052208"]
 size = 565
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.knopfimageMouseUp"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.knopfimageMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:51:39+00:00"
 
 ["MAIN.0x00052449"]
 size = 168
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_2449"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_2449"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:49:33+00:00"
 
 ["MAIN.0x000524f1"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_24F1"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_24F1"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:08:21+00:00"
 
 ["MAIN.0x00052506"]
 size = 238
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_2506"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_2506"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:49:47+00:00"
 
 ["MAIN.0x000525f4"]
 size = 238
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_25F4"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_25F4"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:50:02+00:00"
 
 ["MAIN.0x000526e4"]
 size = 540
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TAuktionsform.FormKeyDown"
 file = "src/main/AUKTION.PAS"
 symbol = "TAuktionsform.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:05:37+00:00"
 
 ["MAIN.0x00052ad7"]
 size = 77
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_2AD7"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_2AD7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:40:58+00:00"
 
 ["MAIN.0x00052b24"]
 size = 123
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Schreibaufpressedbutton"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.Schreibaufpressedbutton"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:52:22+00:00"
 
 ["MAIN.0x00052b9f"]
 size = 121
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Schreibaufunpressedbutton"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.Schreibaufunpressedbutton"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:52:08+00:00"
 
 ["MAIN.0x00052c18"]
 size = 74
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Malbuttonunpressed"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.Malbuttonunpressed"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:52:36+00:00"
 
 ["MAIN.0x00052c62"]
 size = 261
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Malbuttonpressed"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.Malbuttonpressed"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:52:49+00:00"
 
 ["MAIN.0x00052d67"]
 size = 357
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.SaboimageMouseDown"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.SaboimageMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:53:32+00:00"
 
 ["MAIN.0x00052ecc"]
 size = 130
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.SaboimageMouseMove"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.SaboimageMouseMove"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:51:05+00:00"
 
 ["MAIN.0x00052f4e"]
 size = 297
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.SaboimageMouseUp"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.SaboimageMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:53:45+00:00"
 
 ["MAIN.0x00053079"]
 size = 855
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Textefestlegen"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.Textefestlegen"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:53:03+00:00"
 
 ["MAIN.0x000533d0"]
 size = 188
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.ErneuerFenster"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.ErneuerFenster"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:51:54+00:00"
 
 ["MAIN.0x000534a2"]
 size = 332
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.FormShow"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.FormShow"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:53:19+00:00"
 
 ["MAIN.0x000535ee"]
 size = 36
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.FormHide"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.FormHide"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:13:07+00:00"
 
 ["MAIN.0x0005361f"]
 size = 729
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_361F"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_361F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:50:16+00:00"
 
 ["MAIN.0x000538f8"]
 size = 84
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_38F8"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_38F8"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:17:43+00:00"
 
 ["MAIN.0x0005394c"]
 size = 284
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.FormKeyDown"
 file = "src/main/AUKTION.PAS"
 symbol = "TSabowin.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:53:59+00:00"
 
 ["MAIN.0x00053a68"]
 size = 276
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3A68"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_3A68"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:03:38+00:00"
 
 ["MAIN.0x00053b7c"]
 size = 276
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3B7C"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_3B7C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:03:52+00:00"
 
 ["MAIN.0x00053c90"]
 size = 33
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3C90"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_3C90"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:49:13+00:00"
 
 ["MAIN.0x00053cb1"]
 size = 116
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3CB1"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_3CB1"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:03:25+00:00"
 
 ["MAIN.0x00053d25"]
 size = 10
@@ -3492,23 +3492,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00053d93"]
 size = 61
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D93"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_3D93"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:03:11+00:00"
 
 ["MAIN.0x00053dd0"]
 size = 106
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3DD0"
 file = "src/main/AUKTION.PAS"
 symbol = "Proc5_3DD0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:04:05+00:00"
 
 ["MAIN.0x00053e3a"]
 size = 7
@@ -12504,43 +12504,79 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00180002"]
 size = 60
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:10:13+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0002"
+symbol = "TControl24.Proc24_0002"
+kind = "FUNCTION"
+
+[["MAIN.0x00180002".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:10:01.270352+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180002".binding_history.previous]
+size = 60
 kind = "FUNCTION"
 name = "Proc24_0002"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0002"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180002".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0002"
+symbol = "TControl24.Proc24_0002"
+kind = "FUNCTION"
 ["MAIN.0x0018003e"]
 size = 15
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:09:59+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_003E"
+symbol = "TControl24.Proc24_003E"
+kind = "FUNCTION"
+
+[["MAIN.0x0018003e".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:09:46.784566+00:00"
+counterpart_va = 0
+
+["MAIN.0x0018003e".binding_history.previous]
+size = 15
 kind = "FUNCTION"
 name = "Proc24_003E"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_003E"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0018003e".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_003E"
+symbol = "TControl24.Proc24_003E"
+kind = "FUNCTION"
 ["MAIN.0x0018004d"]
 size = 15
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_004D"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_004D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:42:05+00:00"
 
 ["MAIN.0x0018005c"]
 size = 15
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_005C"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_005C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:45:30+00:00"
 
 ["MAIN.0x0018006b"]
 size = 72
@@ -12555,122 +12591,302 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x001800b3"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:08:29+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_00B3"
+symbol = "TControl24.Slot08"
+kind = "FUNCTION"
+
+[["MAIN.0x001800b3".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:08:29.579409+00:00"
+counterpart_va = 0
+
+["MAIN.0x001800b3".binding_history.previous]
+size = 7
 kind = "FUNCTION"
 name = "Proc24_00B3"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_00B3"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001800b3".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_00B3"
+symbol = "TControl24.Slot08"
+kind = "FUNCTION"
 ["MAIN.0x001800ba"]
 size = 42
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:08:44+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_00BA"
+symbol = "TControl24.Slot0C"
+kind = "FUNCTION"
+
+[["MAIN.0x001800ba".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:08:44.434931+00:00"
+counterpart_va = 0
+
+["MAIN.0x001800ba".binding_history.previous]
+size = 42
 kind = "FUNCTION"
 name = "Proc24_00BA"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_00BA"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001800ba".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_00BA"
+symbol = "TControl24.Slot0C"
+kind = "FUNCTION"
 ["MAIN.0x001800e4"]
 size = 50
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:08:59+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_00E4"
+symbol = "TControl24.Slot10"
+kind = "FUNCTION"
+
+[["MAIN.0x001800e4".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:08:59.537558+00:00"
+counterpart_va = 0
+
+["MAIN.0x001800e4".binding_history.previous]
+size = 50
 kind = "FUNCTION"
 name = "Proc24_00E4"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_00E4"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001800e4".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_00E4"
+symbol = "TControl24.Slot10"
+kind = "FUNCTION"
 ["MAIN.0x00180116"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:09:16+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0116"
+symbol = "TControl24.Slot14"
+kind = "FUNCTION"
+
+[["MAIN.0x00180116".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:09:16.019604+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180116".binding_history.previous]
+size = 7
 kind = "FUNCTION"
 name = "Proc24_0116"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0116"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180116".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0116"
+symbol = "TControl24.Slot14"
+kind = "FUNCTION"
 ["MAIN.0x0018011d"]
 size = 100
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:09:31+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_011D"
+symbol = "TControl24.Slot18"
+kind = "FUNCTION"
+
+[["MAIN.0x0018011d".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:09:31.964167+00:00"
+counterpart_va = 0
+
+["MAIN.0x0018011d".binding_history.previous]
+size = 100
 kind = "FUNCTION"
 name = "Proc24_011D"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_011D"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0018011d".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_011D"
+symbol = "TControl24.Slot18"
+kind = "FUNCTION"
 ["MAIN.0x00180181"]
 size = 91
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:10:59+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0181"
+symbol = "TPercent24.Proc24_0181"
+kind = "FUNCTION"
+
+[["MAIN.0x00180181".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:10:45.944146+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180181".binding_history.previous]
+size = 91
 kind = "FUNCTION"
 name = "Proc24_0181"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0181"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180181".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0181"
+symbol = "TPercent24.Proc24_0181"
+kind = "FUNCTION"
 ["MAIN.0x001801dc"]
 size = 198
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:10:30+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_01DC"
+symbol = "TPercent24.Slot14"
+kind = "FUNCTION"
+
+[["MAIN.0x001801dc".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:10:30.771675+00:00"
+counterpart_va = 0
+
+["MAIN.0x001801dc".binding_history.previous]
+size = 198
 kind = "FUNCTION"
 name = "Proc24_01DC"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_01DC"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001801dc".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_01DC"
+symbol = "TPercent24.Slot14"
+kind = "FUNCTION"
 ["MAIN.0x001802a2"]
 size = 116
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:10:29+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_02A2"
+symbol = "TLabel24.Proc24_02A2"
+kind = "FUNCTION"
+
+[["MAIN.0x001802a2".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:10:15.512786+00:00"
+counterpart_va = 0
+
+["MAIN.0x001802a2".binding_history.previous]
+size = 116
 kind = "FUNCTION"
 name = "Proc24_02A2"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_02A2"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001802a2".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_02A2"
+symbol = "TLabel24.Proc24_02A2"
+kind = "FUNCTION"
 ["MAIN.0x00180316"]
 size = 135
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:15:55+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0316"
+symbol = "TList24.Proc24_0316"
+kind = "FUNCTION"
+
+[["MAIN.0x00180316".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:15:42.321041+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180316".binding_history.previous]
+size = 135
 kind = "FUNCTION"
 name = "Proc24_0316"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0316"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180316".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0316"
+symbol = "TList24.Proc24_0316"
+kind = "FUNCTION"
 ["MAIN.0x0018039d"]
 size = 47
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:15:40+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_039D"
+symbol = "TList24.Proc24_039D"
+kind = "FUNCTION"
+
+[["MAIN.0x0018039d".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:15:27.597461+00:00"
+counterpart_va = 0
+
+["MAIN.0x0018039d".binding_history.previous]
+size = 47
 kind = "FUNCTION"
 name = "Proc24_039D"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_039D"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0018039d".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_039D"
+symbol = "TList24.Proc24_039D"
+kind = "FUNCTION"
 ["MAIN.0x001803cc"]
 size = 27
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_03CC"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_03CC"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:45:30+00:00"
 
 ["MAIN.0x001803e7"]
 size = 34
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_03E7"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_03E7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:45:30+00:00"
 
 ["MAIN.0x00180409"]
 size = 40
@@ -12684,104 +12900,230 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00180431"]
 size = 188
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:15:11+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0431"
+symbol = "TList24.Slot20"
+kind = "FUNCTION"
+
+[["MAIN.0x00180431".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:15:11.636733+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180431".binding_history.previous]
+size = 188
 kind = "FUNCTION"
 name = "Proc24_0431"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0431"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180431".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0431"
+symbol = "TList24.Slot20"
+kind = "FUNCTION"
 ["MAIN.0x001804ed"]
 size = 101
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:14:40+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_04ED"
+symbol = "TList24.Slot14"
+kind = "FUNCTION"
+
+[["MAIN.0x001804ed".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:14:40.523867+00:00"
+counterpart_va = 0
+
+["MAIN.0x001804ed".binding_history.previous]
+size = 101
 kind = "FUNCTION"
 name = "Proc24_04ED"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_04ED"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001804ed".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_04ED"
+symbol = "TList24.Slot14"
+kind = "FUNCTION"
 ["MAIN.0x00180552"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:14:55+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0552"
+symbol = "TList24.Slot1C"
+kind = "FUNCTION"
+
+[["MAIN.0x00180552".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:14:55.524497+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180552".binding_history.previous]
+size = 7
 kind = "FUNCTION"
 name = "Proc24_0552"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0552"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180552".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0552"
+symbol = "TList24.Slot1C"
+kind = "FUNCTION"
 ["MAIN.0x00180559"]
 size = 125
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:11:42+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0559"
+symbol = "TToggle24.Proc24_0559"
+kind = "FUNCTION"
+
+[["MAIN.0x00180559".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:11:30.142322+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180559".binding_history.previous]
+size = 125
 kind = "FUNCTION"
 name = "Proc24_0559"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0559"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180559".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0559"
+symbol = "TToggle24.Proc24_0559"
+kind = "FUNCTION"
 ["MAIN.0x001805d6"]
 size = 144
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:11:01+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_05D6"
+symbol = "TToggle24.Slot14"
+kind = "FUNCTION"
+
+[["MAIN.0x001805d6".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:11:01.211373+00:00"
+counterpart_va = 0
+
+["MAIN.0x001805d6".binding_history.previous]
+size = 144
 kind = "FUNCTION"
 name = "Proc24_05D6"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_05D6"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001805d6".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_05D6"
+symbol = "TToggle24.Slot14"
+kind = "FUNCTION"
 ["MAIN.0x00180666"]
 size = 97
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_0666"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0666"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:59:13+00:00"
 
 ["MAIN.0x001806c7"]
 size = 55
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_06C7"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_06C7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:48:10+00:00"
 
 ["MAIN.0x001806fe"]
 size = 39
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_06FE"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_06FE"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:36:38+00:00"
 
 ["MAIN.0x00180725"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:11:15+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0725"
+symbol = "TToggle24.Slot1C"
+kind = "FUNCTION"
+
+[["MAIN.0x00180725".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:11:15.511606+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180725".binding_history.previous]
+size = 7
 kind = "FUNCTION"
 name = "Proc24_0725"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0725"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180725".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0725"
+symbol = "TToggle24.Slot1C"
+kind = "FUNCTION"
 ["MAIN.0x0018072c"]
 size = 107
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:11:57+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_072C"
+symbol = "TExtendedToggle24.Proc24_072C"
+kind = "FUNCTION"
+
+[["MAIN.0x0018072c".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:11:44.371100+00:00"
+counterpart_va = 0
+
+["MAIN.0x0018072c".binding_history.previous]
+size = 107
 kind = "FUNCTION"
 name = "Proc24_072C"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_072C"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0018072c".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_072C"
+symbol = "TExtendedToggle24.Proc24_072C"
+kind = "FUNCTION"
 ["MAIN.0x00180797"]
 size = 99
 note = "Source body: candidate; not a byte-match verdict."
@@ -12794,193 +13136,391 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001807fa"]
 size = 65
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_07FA"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_07FA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:53:38+00:00"
 
 ["MAIN.0x0018083b"]
 size = 144
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:13:25+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_083B"
+symbol = "TButton24.Proc24_083B"
+kind = "FUNCTION"
+
+[["MAIN.0x0018083b".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:13:12.811542+00:00"
+counterpart_va = 0
+
+["MAIN.0x0018083b".binding_history.previous]
+size = 144
 kind = "FUNCTION"
 name = "Proc24_083B"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_083B"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0018083b".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_083B"
+symbol = "TButton24.Proc24_083B"
+kind = "FUNCTION"
 ["MAIN.0x001808cb"]
 size = 141
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:12:28+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_08CB"
+symbol = "TButton24.Slot14"
+kind = "FUNCTION"
+
+[["MAIN.0x001808cb".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:12:28.828053+00:00"
+counterpart_va = 0
+
+["MAIN.0x001808cb".binding_history.previous]
+size = 141
 kind = "FUNCTION"
 name = "Proc24_08CB"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_08CB"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001808cb".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_08CB"
+symbol = "TButton24.Slot14"
+kind = "FUNCTION"
 ["MAIN.0x00180958"]
 size = 64
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:12:43+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0958"
+symbol = "TButton24.Slot1C"
+kind = "FUNCTION"
+
+[["MAIN.0x00180958".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:12:43.499317+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180958".binding_history.previous]
+size = 64
 kind = "FUNCTION"
 name = "Proc24_0958"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0958"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180958".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0958"
+symbol = "TButton24.Slot1C"
+kind = "FUNCTION"
 ["MAIN.0x00180998"]
 size = 83
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:12:57+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0998"
+symbol = "TButton24.Slot20"
+kind = "FUNCTION"
+
+[["MAIN.0x00180998".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:12:57.956756+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180998".binding_history.previous]
+size = 83
 kind = "FUNCTION"
 name = "Proc24_0998"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0998"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180998".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0998"
+symbol = "TButton24.Slot20"
+kind = "FUNCTION"
 ["MAIN.0x001809eb"]
 size = 257
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:14:38+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_09EB"
+symbol = "TSlider24.Proc24_09EB"
+kind = "FUNCTION"
+
+[["MAIN.0x001809eb".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:14:26.063140+00:00"
+counterpart_va = 0
+
+["MAIN.0x001809eb".binding_history.previous]
+size = 257
 kind = "FUNCTION"
 name = "Proc24_09EB"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_09EB"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001809eb".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_09EB"
+symbol = "TSlider24.Proc24_09EB"
+kind = "FUNCTION"
 ["MAIN.0x00180aec"]
 size = 821
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:13:27+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_0AEC"
+symbol = "TSlider24.Slot14"
+kind = "FUNCTION"
+
+[["MAIN.0x00180aec".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:13:27.389901+00:00"
+counterpart_va = 0
+
+["MAIN.0x00180aec".binding_history.previous]
+size = 821
 kind = "FUNCTION"
 name = "Proc24_0AEC"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0AEC"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00180aec".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_0AEC"
+symbol = "TSlider24.Slot14"
+kind = "FUNCTION"
 ["MAIN.0x00180e21"]
 size = 239
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_0E21"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0E21"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:10:50+00:00"
 
 ["MAIN.0x00180f10"]
 size = 211
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_0F10"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0F10"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:08:51+00:00"
 
 ["MAIN.0x00180fe3"]
 size = 973
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_0FE3"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_0FE3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:23:42+00:00"
 
 ["MAIN.0x001813b0"]
 size = 583
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_13B0"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_13B0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:26:22+00:00"
 
 ["MAIN.0x001815f7"]
 size = 804
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_15F7"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_15F7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:29:40+00:00"
 
 ["MAIN.0x0018191b"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:13:42+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_191B"
+symbol = "TSlider24.Slot1C"
+kind = "FUNCTION"
+
+[["MAIN.0x0018191b".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:13:42.100789+00:00"
+counterpart_va = 0
+
+["MAIN.0x0018191b".binding_history.previous]
+size = 7
 kind = "FUNCTION"
 name = "Proc24_191B"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_191B"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0018191b".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_191B"
+symbol = "TSlider24.Slot1C"
+kind = "FUNCTION"
 ["MAIN.0x00181922"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:13:56+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_1922"
+symbol = "TSlider24.Slot20"
+kind = "FUNCTION"
+
+[["MAIN.0x00181922".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:13:56.772989+00:00"
+counterpart_va = 0
+
+["MAIN.0x00181922".binding_history.previous]
+size = 7
 kind = "FUNCTION"
 name = "Proc24_1922"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_1922"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00181922".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_1922"
+symbol = "TSlider24.Slot20"
+kind = "FUNCTION"
 ["MAIN.0x00181929"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:14:11+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_1929"
+symbol = "TSlider24.Slot24"
+kind = "FUNCTION"
+
+[["MAIN.0x00181929".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:14:11.215278+00:00"
+counterpart_va = 0
+
+["MAIN.0x00181929".binding_history.previous]
+size = 7
 kind = "FUNCTION"
 name = "Proc24_1929"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_1929"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00181929".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_1929"
+symbol = "TSlider24.Slot24"
+kind = "FUNCTION"
 ["MAIN.0x00181930"]
 size = 144
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-11-12T14:12:27+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_1930"
+symbol = "TText24.Proc24_1930"
+kind = "FUNCTION"
+
+[["MAIN.0x00181930".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:12:13.932741+00:00"
+counterpart_va = 0
+
+["MAIN.0x00181930".binding_history.previous]
+size = 144
 kind = "FUNCTION"
 name = "Proc24_1930"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_1930"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00181930".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_1930"
+symbol = "TText24.Proc24_1930"
+kind = "FUNCTION"
 ["MAIN.0x001819c0"]
 size = 23
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T14:11:59+00:00"
+file = "src/main/SEG24.PAS"
+name = "Proc24_19C0"
+symbol = "TText24.Slot14"
+kind = "FUNCTION"
+
+[["MAIN.0x001819c0".binding_history]]
+action = "rebind"
+reason = "Move the existing native source claim to its measured owning Object Pascal method; retain native extent and reviewed history."
+changed_at = "2026-11-12T14:11:59.289067+00:00"
+counterpart_va = 0
+
+["MAIN.0x001819c0".binding_history.previous]
+size = 23
 kind = "FUNCTION"
 name = "Proc24_19C0"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_19C0"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001819c0".binding_history.replacement]
+file = "src/main/SEG24.PAS"
+name = "Proc24_19C0"
+symbol = "TText24.Slot14"
+kind = "FUNCTION"
 ["MAIN.0x001819d7"]
 size = 580
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_19D7"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_19D7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:32:58+00:00"
 
 ["MAIN.0x00181c1b"]
 size = 166
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc24_1C1B"
 file = "src/main/SEG24.PAS"
 symbol = "Proc24_1C1B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:03:00+00:00"
 
 ["MAIN.0x00181cc1"]
 size = 69

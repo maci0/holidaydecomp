@@ -242,7 +242,7 @@ procedure Proc6_0E42(A0, A1: Word);
 procedure Proc6_0E6F(A0, A1, A2, A3: Word);
 procedure Proc6_0EAB(A0, A1, A2, A3: Word);
 procedure Proc6_0F8D(A0, A1: Word);
-procedure Proc6_11A0(A0, A1: Word);
+function Proc6_11A0(Value: LongInt): string;
 procedure Proc6_13DA(A0, A1: Word);
 procedure Proc6_1418;
 procedure Proc6_154C(A0, A1: Integer; var P: TCoord6);
@@ -975,7 +975,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000611a0 }
-procedure Proc6_11A0;
+function Proc6_11A0(Value: LongInt): string;
 begin
 end;
 

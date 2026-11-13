@@ -36,6 +36,7 @@ from pathlib import Path
 
 import capstone
 from rebrew.formats.ne_analysis import NeImage, published_method_candidates
+from rebrew.formats.ne_loader import NeParseError
 from capstone import CS_AC_READ, CS_AC_WRITE
 
 REPO = Path(__file__).resolve().parent.parent
@@ -139,6 +140,27 @@ class Segment:
         return max(0, self.alloc - len(self.data))
 
 
+def logical_segment_bytes(image: NeImage, index: int) -> bytes:
+    """Expand iterated records for address-based reads; keep NeImage physical."""
+    stored = image.seg_bytes(index)
+    if not image.segment_records[index].is_iterated:
+        return stored
+    expanded = bytearray()
+    cursor = 0
+    while cursor < len(stored):
+        if cursor + 4 > len(stored):
+            raise NeParseError(f"segment {index + 1}: truncated iteration header")
+        count, size = struct.unpack_from("<HH", stored, cursor)
+        cursor += 4
+        if not count or not size or cursor + size > len(stored):
+            raise NeParseError(f"segment {index + 1}: invalid iteration payload")
+        if len(expanded) + count * size > NE_SEGMENT_CAPACITY:
+            raise NeParseError(f"segment {index + 1}: iterated data exceeds 64 KiB")
+        expanded.extend(stored[cursor:cursor + size] * count)
+        cursor += size
+    return bytes(expanded)
+
+
 class Image:
     """The NE image, split into segments with helpers for the passes above."""
 
@@ -154,7 +176,7 @@ class Image:
             length, flags, minimum = record.length, record.flags, record.min_allocation
             segment = Segment(
                 i,
-                self.native.seg_bytes(i),
+                logical_segment_bytes(self.native, i),
                 # The segment table's `min alloc` field reads as a *total* for the
                 # 34 code segments (it is `length` in 11 and `length + 1` in 23,
                 # never anything else) but the data segment's value, 30 598, is
@@ -395,7 +417,7 @@ def internal_call_address_targets(
         if got is not None:
             out.setdefault(got[0], got[1])
     for source, atype, offset, target, addend in records:
-        if resolved(source, atype, offset, target, addend) is not None:
+        if atype == 3 and resolved(source, atype, offset, target, addend) is not None:
             continue
         for chained in chained_head_call_sites(data[source], offset):
             buf = data[source]
