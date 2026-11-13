@@ -35,7 +35,7 @@ class BaufenHitTest(unittest.TestCase):
         start = source.index("procedure TBaumenue.BaumenuebildMouseMove", source.index("\nimplementation\n"))
         drag = source[start:source.index("\nend;", start) + 5]
         click_methods = []
-        for name in ("BaumenuebildMouseDown", "M2C71"):
+        for name in ("BaumenuebildMouseDown", "BaumenuebildMouseUp", "M2C71"):
             start = source.index("procedure TBaumenue." + name, source.index("\nimplementation\n"))
             click_methods.append(source[start:source.index("\nend;", start) + 5])
         start = source.index("procedure TBaumenue.FormDestroy", source.index("\nimplementation\n"))
@@ -79,7 +79,7 @@ class BaufenHitTest(unittest.TestCase):
         state = next(line for line in source.splitlines() if line.strip().startswith("UnrecoveredState:"))
         form += "\n  private\n" + state + "\n    procedure M2C71;\n  public "
         declarations = [next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure " + name + "("))
-                        for name in ("BaumenuebildMouseMove", "FormDestroy", "BaumenuebildMouseDown")]
+                        for name in ("BaumenuebildMouseMove", "FormDestroy", "BaumenuebildMouseDown", "BaumenuebildMouseUp")]
         form += "\n".join(declarations) + "\n  end;\n"
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
         start = graphics.index("function Proc6_1517(", graphics.index("\nimplementation\n"))
@@ -103,7 +103,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure Proc3_16C8(var A0);\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\nprocedure InspectForms(var A,B,C,D);\nprocedure InspectListOwners(var A,B,C,D,E,F,G,H,I,J);\n"
             + "var ProbeObj:TBuildHit3;ProbeForm:TBaumenue;\n"
-            + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,THINTERG,MMSystem,SOUND;\n"
+            + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,THINTERG,MMSystem,SOUND,DATEN;\n"
             + "procedure Proc3_16C8(var A0);begin end;\n"
             + "procedure InspectLayout(var A,B,C);begin end;\n"
             + "procedure InspectBitmapStorage(var A,B,C,D,E,F);begin end;\n"
@@ -145,6 +145,10 @@ class BaufenHitTest(unittest.TestCase):
         sound_decl = next(line for line in sound.splitlines() if line.startswith("procedure Proc20_30B6("))
         (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + sound_decl
                                        + "\nimplementation\n" + sound_decl + "begin end;end.\n")
+        dates = (ROOT / "src/main/DATEN.PAS").read_text()
+        mode_decl = next(line for line in dates.splitlines() if line.startswith("procedure Proc2_2BC4("))
+        (work / "DATEN.PAS").write_text("unit DATEN;{$F+}interface\n" + mode_decl
+                                       + "\nimplementation\n" + mode_decl + "begin end;end.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,Controls,DataVal;var P:Pointer;F:file;begin\n"
                            "InspectLayout(MAP.G6EE8,MAP.Pad1751,MAP.G6F04);\n"
@@ -166,7 +170,7 @@ class BaufenHitTest(unittest.TestCase):
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
                            "Proc3_3DD6(F);\nProc3_3E46(F);\nProc3_3350(F,ProbeObj);\nProc3_34A0(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\nProbeForm.BaumenuebildMouseDown(nil,mbLeft,[],0,0);\n"
-                           "Proc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nProc3_35F0(50);\nend.\n")
+                           "ProbeForm.BaumenuebildMouseUp(nil,mbLeft,[],0,0);\nProc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nProc3_35F0(50);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -300,6 +304,7 @@ class BaufenHitTest(unittest.TestCase):
             site = instruction.address + instruction.disp_offset
             actual_address = int.from_bytes(state_matches[0][site:site + instruction.disp_size], "little")
             self.assertEqual(actual_address, (layout_addresses[0] + instruction.disp - 0x6EE8) & 0xFFFF)
+        text_entries = {}
         for offset in (0x1D23, 0x1D50):
             with self.subTest(offset=hex(offset)):
                 native_text = original.segments[3].data[offset:offset + 45]
@@ -314,6 +319,7 @@ class BaufenHitTest(unittest.TestCase):
                     if all(a == b for i, (a, b) in enumerate(zip(actual, native_text)) if i not in excluded):
                         text_matches.append(function)
                 self.assertEqual(len(text_matches), 1)
+                text_entries[offset] = text_matches[0].offset
         for offset, size, excluded_size, callees in (
                 (0x3814, 60, 20, ((0x1EE2, 208), (0x28B5, 246), (0x1B18, 248))),
                 (0x38C5, 49, 16, ((0x1EE2, 208), (0x1B18, 248)))):
@@ -964,3 +970,58 @@ class BaufenHitTest(unittest.TestCase):
         allocation = list(decompile.engine().disasm(original.segments[6].data[0x2E19:0x2E28], 0x2E19))
         self.assertEqual(allocation[0].op_str, "0x7f00")
         self.assertEqual([i.disp for i in allocation if i.mnemonic == "mov"], [0x7366, 0x7368])
+
+        native_up = original.segments[3].data[0x4E7:0x7F7]
+        instructions = list(decompile.engine().disasm(native_up, 0))
+        calls = [i for i in instructions if i.mnemonic == "lcall"]
+        references = [i for i in instructions if i.disp in (0x6516, 0x14C8)]
+        excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+        excluded |= {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        matches = []
+        for function in functions:
+            if function.size == 784:
+                actual = segment.data[function.offset:function.offset + 784]
+                if all(a == b for j, (a, b) in enumerate(zip(actual, native_up)) if j not in excluded):
+                    matches.append(function)
+        self.assertEqual(len(matches), 1)
+        up_entry = matches[0].offset
+        expected = []
+        for action, helper in ((1, 0x1CFF), (29, 0x1D50), (31, 0x1D23), (10, 0x1D12), (5, 0x2265), (7, 0x236C)):
+            expected.append((3, helper))
+            if action in (1, 29, 31):
+                expected.append((29, 0x22C6))
+            expected.extend(((20, 0x30B6), (3, 0x15F)))
+            if action in (1, 29):
+                expected.append((2, 0x2BC4))
+            if action in (1, 29, 31):
+                expected.append((3, 0x2C71))
+            elif action == 10:
+                expected.extend(((3, 0x16C8), (29, 0x22C6)))
+            else:
+                expected.append((6, 0xF19))
+                if action == 7:
+                    expected.append((6, 0xF53))
+                expected.extend(((3, 0x1A43), (29, 0x22C6)))
+        expected.append((30, 0x2E58))
+        self.assertEqual([native_targets[(3, 0x4E7 + i.address)] for i in calls], expected)
+        self.assertEqual(len(calls), 36)
+        self.assertEqual(len(excluded), 154)
+        native_to_actual = {(3, k): (0, v) for k, v in mode_entries.items()}
+        native_to_actual.update({(3, k): (0, v) for k, v in text_entries.items()})
+        native_to_actual.update({(3, 0x15F): (0, hit_entry), (3, 0x2C71): (0, close_matches[0].offset),
+                                 (3, 0x1A43): (0, entry), (30, 0x2E58): client})
+        for call, identity in zip(calls, expected, strict=True):
+            actual_target = targets[(0, up_entry + call.address)]
+            if identity in native_to_actual:
+                self.assertEqual(actual_target, native_to_actual[identity])
+            elif identity[0] in (6, 29):
+                length = 50 if identity == (6, 0xF19) else 58 if identity == (6, 0xF53) else 19
+                self.assertEqual(image.segments[actual_target[0]].data[actual_target[1]:actual_target[1] + length],
+                                 original.segments[identity[0]].data[identity[1]:identity[1] + length])
+            else:
+                self.assertEqual(image.segments[actual_target[0]].data[actual_target[1]:actual_target[1] + 7],
+                                 bytes.fromhex("5589e5c9ca0200" if identity[0] in (2, 20) else "5589e5c9ca0400"))
+        for i in references:
+            site = up_entry + i.address + i.disp_offset
+            self.assertEqual(int.from_bytes(segment.data[site:site + 2], "little"),
+                             form_addresses[0] if i.disp == 0x6516 else owners[0] + 0xC8)

@@ -2944,3 +2944,27 @@ shape F1 1.0 and14 raw prefix bytes. Receipts: `.scratch/23f8-case-build.log`,
 `.scratch/23f8-case-test.log`, `.scratch/23f8-byte-match.log`.
 This resolves the prior23f8 integration blocker; raw linked equality and
 runtime operation remain unverified.
+
+## Bound build-menu mouse release, 2026-11-13
+
+**Measured candidate:** published TBaumenue.BaumenuebildMouseUp owns
+native `3:04e7`,784 bytes. Its empty free alias is removed. All630 bytes
+outside144 call-operand bytes and ten global-address bytes agree. All36
+callee identities are checked against the native call map: existing typed
+helpers, hit gate, refresh, sound, mode dispatch, private close, clamps,
+list population and ClientHeight setter. All five global references resolve
+to the canonical form pointer or logical Data1400 row-limit view.
+
+Native release restores ClientHeight from row cell **zero**, W6, plus one;
+the earlier blocker note's cell-one interpretation was incorrect. Close
+and mode dispatch occur only after successful release hits. Refreshes
+following variant and scroll actions also occur after missed hits. The
+receiver retains its bare BP frame and sixteen-byte far return.
+
+Full locked build and the expanded complete build-menu regression pass
+(1.653s). Project byte_match reports278/278 instructions, F1 1.0 and27
+raw prefix bytes. Receipts: `.scratch/04e7-recovery-build.log`,
+`.scratch/04e7-recovery-test.log`, `.scratch/04e7-byte-match.log`.
+This resolves the04e7 integration blocker. Foreign mode-dispatch source
+remains a stub in its own lane; runtime behavior and raw linked equality
+are not verified here.
