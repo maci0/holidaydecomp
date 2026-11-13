@@ -5825,133 +5825,133 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000901bd"]
 size = 402
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_01BD"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_01BD"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:44:34+00:00"
 
 ["MAIN.0x0009034f"]
 size = 118
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_034F"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_034F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:33:12+00:00"
 
 ["MAIN.0x000903c5"]
 size = 949
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_03C5"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_03C5"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:55:18+00:00"
 
 ["MAIN.0x0009077a"]
 size = 261
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_077A"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_077A"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:01:41+00:00"
 
 ["MAIN.0x0009087f"]
 size = 454
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_087F"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_087F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:58:27+00:00"
 
 ["MAIN.0x00090a54"]
 size = 2197
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_0A54"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_0A54"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:51:56+00:00"
 
 ["MAIN.0x000912e9"]
 size = 688
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_12E9"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_12E9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:42:32+00:00"
 
 ["MAIN.0x00091599"]
 size = 77
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_1599"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_1599"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:38:38+00:00"
 
 ["MAIN.0x000915e6"]
 size = 430
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_15E6"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_15E6"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:05:46+00:00"
 
 ["MAIN.0x00091794"]
 size = 421
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_1794"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_1794"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:22:56+00:00"
 
 ["MAIN.0x00091939"]
 size = 274
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_1939"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_1939"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:09:27+00:00"
 
 ["MAIN.0x00091a4b"]
 size = 238
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_1A4B"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_1A4B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:02:48+00:00"
 
 ["MAIN.0x00091b3e"]
 size = 1107
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_1B3E"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_1B3E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:47:50+00:00"
 
 ["MAIN.0x00091ffd"]
 size = 1184
@@ -5965,33 +5965,33 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0009249d"]
 size = 135
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_249D"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_249D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:16:05+00:00"
 
 ["MAIN.0x00092524"]
 size = 198
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_2524"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_2524"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:16:44+00:00"
 
 ["MAIN.0x000925ea"]
 size = 198
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_25EA"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_25EA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:17:35+00:00"
 
 ["MAIN.0x000926b0"]
 size = 7
@@ -6005,23 +6005,41 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000926b7"]
 size = 63
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:34:49+00:00"
+kind = "FUNCTION"
+name = "StopTV"
+symbol = "StopTV"
+file = "src/main/HAUS.PAS"
+
+[["MAIN.0x000926b7".binding_history]]
+action = "rebind"
+reason = "Four native TFernseher.FormKeyDown calls push BP as the static link. The complete near callee returns that link with RET 2 and never reads it. Its reviewed generator body is the nested StopTV declaration; replace the top-level Word-parameter stand-in."
+changed_at = "2026-11-12T15:34:49.896787+00:00"
+counterpart_va = 0
+
+["MAIN.0x000926b7".binding_history.previous]
+size = 63
 kind = "FUNCTION"
 name = "Proc9_26B7"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_26B7"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x000926b7".binding_history.replacement]
+kind = "FUNCTION"
+name = "StopTV"
+symbol = "StopTV"
+file = "src/main/HAUS.PAS"
 ["MAIN.0x000926f6"]
 size = 373
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFernseher.FormKeyDown"
 file = "src/main/HAUS.PAS"
 symbol = "TFernseher.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:40:01+00:00"
 
 ["MAIN.0x0009286b"]
 size = 18
@@ -6065,13 +6083,13 @@ updated_at = "2026-11-05T12:41:21+00:00"
 
 ["MAIN.0x00092955"]
 size = 141
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFernseher.tvleiimageMouseMove"
 file = "src/main/HAUS.PAS"
 symbol = "TFernseher.tvleiimageMouseMove"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:17:25+00:00"
 
 ["MAIN.0x000929e2"]
 size = 35
@@ -6085,184 +6103,194 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00092a05"]
 size = 20
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_2A05"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_2A05"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:32:17+00:00"
 
 ["MAIN.0x00092a19"]
 size = 405
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_2A19"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_2A19"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:25:19+00:00"
 
 ["MAIN.0x00092bae"]
 size = 452
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_2BAE"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_2BAE"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:26:59+00:00"
 
 ["MAIN.0x00092d72"]
 size = 129
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_2D72"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_2D72"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:16:52+00:00"
 
 ["MAIN.0x00092dff"]
 size = 206
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_2DFF"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_2DFF"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:18:19+00:00"
 
 ["MAIN.0x00092ed8"]
 size = 216
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_2ED8"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_2ED8"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:22:27+00:00"
 
 ["MAIN.0x00092fbd"]
 size = 206
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_2FBD"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_2FBD"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:23:22+00:00"
 
 ["MAIN.0x00093098"]
 size = 207
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_3098"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3098"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:24:06+00:00"
 
 ["MAIN.0x00093172"]
 size = 215
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_3172"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3172"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:24:34+00:00"
 
 ["MAIN.0x00093256"]
 size = 214
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_3256"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3256"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:25:07+00:00"
 
 ["MAIN.0x00093339"]
 size = 214
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_3339"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3339"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:25:44+00:00"
 
 ["MAIN.0x0009341c"]
 size = 197
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_341C"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_341C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:26:07+00:00"
 
 ["MAIN.0x000934ee"]
 size = 148
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_34EE"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_34EE"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:26:31+00:00"
 
 ["MAIN.0x0009358f"]
 size = 279
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_358F"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_358F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:26:49+00:00"
 
 ["MAIN.0x000936b2"]
 size = 159
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_36B2"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_36B2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:27:08+00:00"
 
 ["MAIN.0x0009375e"]
 size = 275
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_375E"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_375E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:27:24+00:00"
 
 ["MAIN.0x0009387c"]
 size = 177
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc9_387C"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_387C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:27:42+00:00"
 
 ["MAIN.0x0009392d"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.GetTypeData: complete 21-byte SDK body equals native raw bytes."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:06:00+00:00"
+
+[["MAIN.0x0009392d".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.GetTypeData: complete 21-byte SDK body equals native raw bytes. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:06:00.042154+00:00"
+counterpart_va = 0
+
+["MAIN.0x0009392d".binding_history.previous]
+size = 21
 kind = "FUNCTION"
 name = "Proc9_392D"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_392D"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0009392d".binding_history.replacement]
 ["MAIN.0x00093942"]
 size = 44
 note = "Source body: candidate; not a byte-match verdict."
@@ -6305,94 +6333,184 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00093a96"]
 size = 75
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.IsStoredProp: complete 75-byte SDK body equals native raw bytes."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:06:16+00:00"
+
+[["MAIN.0x00093a96".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.IsStoredProp: complete 75-byte SDK body equals native raw bytes. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:06:16.628958+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093a96".binding_history.previous]
+size = 75
 kind = "FUNCTION"
 name = "Proc9_3A96"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3A96"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093a96".binding_history.replacement]
 ["MAIN.0x00093ae1"]
 size = 144
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.GetOrdProp: complete 144-byte SDK body equals native raw bytes."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:06:35+00:00"
+
+[["MAIN.0x00093ae1".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.GetOrdProp: complete 144-byte SDK body equals native raw bytes. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:06:35.408673+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093ae1".binding_history.previous]
+size = 144
 kind = "FUNCTION"
 name = "Proc9_3AE1"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3AE1"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093ae1".binding_history.replacement]
 ["MAIN.0x00093b71"]
 size = 128
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.SetOrdProp: complete 128-byte SDK body equals native raw bytes."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:06:52+00:00"
+
+[["MAIN.0x00093b71".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.SetOrdProp: complete 128-byte SDK body equals native raw bytes. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:06:52.559256+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093b71".binding_history.previous]
+size = 128
 kind = "FUNCTION"
 name = "Proc9_3B71"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3B71"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093b71".binding_history.replacement]
 ["MAIN.0x00093bf1"]
 size = 90
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.GetStrProp: complete 90-byte SDK body equals native raw bytes."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:07:07+00:00"
+
+[["MAIN.0x00093bf1".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.GetStrProp: complete 90-byte SDK body equals native raw bytes. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:07:07.875410+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093bf1".binding_history.previous]
+size = 90
 kind = "FUNCTION"
 name = "Proc9_3BF1"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3BF1"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093bf1".binding_history.replacement]
 ["MAIN.0x00093c4b"]
 size = 111
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.SetStrProp: complete 111-byte SDK body equals native raw bytes."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:07:23+00:00"
+
+[["MAIN.0x00093c4b".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.SetStrProp: complete 111-byte SDK body equals native raw bytes. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:07:23.085527+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093c4b".binding_history.previous]
+size = 111
 kind = "FUNCTION"
 name = "Proc9_3C4B"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3C4B"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093c4b".binding_history.replacement]
 ["MAIN.0x00093cba"]
 size = 120
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.GetFloatProp: complete 120-byte SDK body equals native after adjusting only evidenced intra-body code addresses."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:07:38+00:00"
+
+[["MAIN.0x00093cba".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.GetFloatProp: complete 120-byte SDK body equals native after adjusting only evidenced intra-body code addresses. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:07:38.571207+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093cba".binding_history.previous]
+size = 120
 kind = "FUNCTION"
 name = "Proc9_3CBA"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3CBA"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093cba".binding_history.replacement]
 ["MAIN.0x00093d32"]
 size = 152
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.SetFloatProp: complete 152-byte SDK body equals native after adjusting only evidenced intra-body code addresses."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:07:55+00:00"
+
+[["MAIN.0x00093d32".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.SetFloatProp: complete 152-byte SDK body equals native after adjusting only evidenced intra-body code addresses. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:07:55.384160+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093d32".binding_history.previous]
+size = 152
 kind = "FUNCTION"
 name = "Proc9_3D32"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3D32"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093d32".binding_history.replacement]
 ["MAIN.0x00093dca"]
 size = 96
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.GetMethodProp: complete 96-byte SDK body equals native raw bytes."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:08:12+00:00"
+
+[["MAIN.0x00093dca".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.GetMethodProp: complete 96-byte SDK body equals native raw bytes. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:08:12.148304+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093dca".binding_history.previous]
+size = 96
 kind = "FUNCTION"
 name = "Proc9_3DCA"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3DCA"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093dca".binding_history.replacement]
 ["MAIN.0x00093e2a"]
 size = 102
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Stock Delphi 1 TypInfo.SetMethodProp: complete 102-byte SDK body equals native raw bytes."
+updated_by = "rehome"
+updated_at = "2026-11-12T15:08:27+00:00"
+
+[["MAIN.0x00093e2a".binding_history]]
+action = "retire"
+reason = "Stock Delphi 1 TypInfo.SetMethodProp: complete 102-byte SDK body equals native raw bytes. Empty/generated HAUS definition is not the game implementation; retain the stock linked unit."
+changed_at = "2026-11-12T15:08:27.099941+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093e2a".binding_history.previous]
+size = 102
 kind = "FUNCTION"
 name = "Proc9_3E2A"
 file = "src/main/HAUS.PAS"
 symbol = "Proc9_3E2A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00093e2a".binding_history.replacement]
 ["MAIN.0x000a0002"]
 size = 114
 note = "Source body: empty stub; not a byte-match verdict."
@@ -7173,203 +7291,203 @@ updated_at = "2026-11-10T03:09:59+00:00"
 
 ["MAIN.0x000c0163"]
 size = 18
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0163"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0163"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:01:17+00:00"
 
 ["MAIN.0x000c0175"]
 size = 54
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0175"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0175"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:08:48+00:00"
 
 ["MAIN.0x000c01ab"]
 size = 49
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_01AB"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_01AB"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:04:20+00:00"
 
 ["MAIN.0x000c01dc"]
 size = 30
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_01DC"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_01DC"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:46:19+00:00"
 
 ["MAIN.0x000c01fa"]
 size = 42
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_01FA"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_01FA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:54:07+00:00"
 
 ["MAIN.0x000c0224"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0224"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0224"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:56:42+00:00"
 
 ["MAIN.0x000c0239"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0239"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0239"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T11:58:38+00:00"
 
 ["MAIN.0x000c024e"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_024E"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_024E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:01:27+00:00"
 
 ["MAIN.0x000c0263"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0263"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0263"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:04:47+00:00"
 
 ["MAIN.0x000c0278"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0278"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0278"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:07:39+00:00"
 
 ["MAIN.0x000c028d"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_028D"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_028D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:10:32+00:00"
 
 ["MAIN.0x000c02a2"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_02A2"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_02A2"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T12:13:50+00:00"
 
 ["MAIN.0x000c02b7"]
 size = 408
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_02B7"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_02B7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T17:18:57+00:00"
 
 ["MAIN.0x000c044f"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_044F"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_044F"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:46:21+00:00"
 
 ["MAIN.0x000c0464"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0464"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0464"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:46:47+00:00"
 
 ["MAIN.0x000c0479"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0479"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0479"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:47:13+00:00"
 
 ["MAIN.0x000c048e"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_048E"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_048E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:47:42+00:00"
 
 ["MAIN.0x000c04a3"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_04A3"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_04A3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:48:08+00:00"
 
 ["MAIN.0x000c04b8"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_04B8"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_04B8"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:48:34+00:00"
 
 ["MAIN.0x000c04cd"]
 size = 21
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_04CD"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_04CD"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:49:00+00:00"
 
 ["MAIN.0x000c04e2"]
 size = 23
@@ -7493,13 +7611,13 @@ updated_at = "2026-11-05T10:44:50+00:00"
 
 ["MAIN.0x000c05cb"]
 size = 78
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_05CB"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_05CB"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:50:21+00:00"
 
 ["MAIN.0x000c0619"]
 size = 30
@@ -7513,43 +7631,43 @@ updated_at = "2026-11-05T09:37:00+00:00"
 
 ["MAIN.0x000c0637"]
 size = 31
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0637"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0637"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T13:15:28+00:00"
 
 ["MAIN.0x000c0656"]
 size = 100
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0656"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0656"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:53:06+00:00"
 
 ["MAIN.0x000c06ba"]
 size = 100
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_06BA"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_06BA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:54:53+00:00"
 
 ["MAIN.0x000c071e"]
 size = 100
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_071E"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_071E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:56:07+00:00"
 
 ["MAIN.0x000c0782"]
 size = 7
@@ -7563,13 +7681,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000c0789"]
 size = 1776
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0789"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0789"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T16:55:35+00:00"
 
 ["MAIN.0x000c0e79"]
 size = 7
@@ -7583,23 +7701,23 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000c0e80"]
 size = 67
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0E80"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0E80"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:00:19+00:00"
 
 ["MAIN.0x000c0ed0"]
 size = 1315
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_0ED0"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_0ED0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T15:13:37+00:00"
 
 ["MAIN.0x000c14f1"]
 size = 3627
@@ -7613,13 +7731,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x000c231c"]
 size = 232
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc12_231C"
 file = "src/main/OPTION.PAS"
 symbol = "Proc12_231C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-12T14:57:47+00:00"
 
 ["MAIN.0x000c2404"]
 size = 1516

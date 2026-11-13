@@ -7,6 +7,11 @@ import unittest
 from unittest.mock import patch
 import gen_rebrew_functions as bindings
 
+
+def _event(action):
+    return {'action': action, 'reason': 'test', 'changed_at': '2026-01-01T00:00:00+00:00',
+            'previous': {}, 'replacement': {}, 'counterpart_va': 0}
+
 class QualifiedBindingsTests(unittest.TestCase):
 
     def setUp(self):
@@ -22,8 +27,8 @@ class QualifiedBindingsTests(unittest.TestCase):
         self.retired = 1572926
         inventory.write_text(json.dumps([{'va': va, 'size': 7, 'name': f'native_{va:x}'} for va in (self.mouse, self.ctor, self.retired)]))
         self.definitions = [('function TList24.Mouse: Boolean;', 'function TList24.Mouse; begin Result:=True end;', 'native'), ('function Proc24_0431: Boolean;', 'function Proc24_0431; begin Result:=False end;', 'addressless compatibility'), ('constructor TControl24.Proc24_0002;', 'constructor TControl24.Proc24_0002; begin Left:=0 end;', 'native'), ('procedure Proc24_003E;', 'procedure Proc24_003E; begin end;', 'retired wrapper')]
-        fake = SimpleNamespace(ORIGINAL=root / 'missing.exe', generated_units=lambda: [(24, 'SEG24', (), 'test')], _RECOVERED_FREE_BODIES={24: self.definitions})
-        self.state = {('MAIN', self.mouse): {'file': 'src/main/SEG24.PAS', 'name': 'Proc24_0431', 'symbol': 'TList24.Mouse'}, ('MAIN', self.ctor): {'file': 'src/main/SEG24.PAS', 'name': 'Proc24_0002', 'symbol': 'TControl24.Proc24_0002'}, ('MAIN', self.retired): {'name': 'Proc24_003E', 'binding_history': [{'action': 'retire'}]}}
+        fake = SimpleNamespace(ORIGINAL=root / 'missing.exe', generated_units=lambda: [(24, 'SEG24', (), 'test')], _RECOVERED_FREE_BODIES={24: self.definitions}, _RECOVERED_METHOD_LOCALS={})
+        self.state = {('MAIN', self.mouse): {'file': 'src/main/SEG24.PAS', 'name': 'Proc24_0431', 'symbol': 'TList24.Mouse'}, ('MAIN', self.ctor): {'file': 'src/main/SEG24.PAS', 'name': 'Proc24_0002', 'symbol': 'TControl24.Proc24_0002'}, ('MAIN', self.retired): {'name': 'Proc24_003E', 'binding_history': [_event('retire')]}}
         for p in (patch.object(bindings, 'ROOT', root), patch.object(bindings, 'gen_tree', fake), patch.object(bindings, 'load_metadata', return_value=self.state)):
             p.start()
             self.addCleanup(p.stop)
@@ -35,7 +40,7 @@ class QualifiedBindingsTests(unittest.TestCase):
         self.assertEqual(rows[self.ctor]['identity']['symbol'], 'TControl24.Proc24_0002')
         self.assertEqual(rows[self.ctor]['identity']['name'], 'Proc24_0002')
         self.assertNotIn('symbol', rows[self.retired]['identity'])
-        self.state['MAIN', self.mouse]['binding_history'] = [{'action': 'rebind'}]
+        self.state['MAIN', self.mouse]['binding_history'] = [_event('rebind')]
         self.assertEqual(next((r for r in bindings.rows() if r['va'] == self.mouse))['identity']['symbol'], 'TList24.Mouse')
 
     def test_native_suffix_discovers_unclaimed_qualified_constructor(self):

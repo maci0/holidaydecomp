@@ -1550,7 +1550,7 @@ begin
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
     1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);
-    2:OPTION.Proc12_0E80(Seg(PPointer2(@MAP.Pad6ED4[8])^^),Ofs(PPointer2(@MAP.Pad6ED4[8])^^));
+    2:OPTION.Proc12_0E80(OPTION.TRecP(PPointer2(@MAP.Pad6ED4[8])^^));
     3:HAUS.Proc9_077A;
     4:GELD.Proc14_2BB4(@GELD.TFar14L(MAP.G6F04^));
     5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
@@ -1589,7 +1589,7 @@ end;
 HIGHSCOR.Proc8_3A45(@Byte(MAP.G71F2[17]^));
 end;
     2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTION.TOptionenform.Create(Application));
-OPTION.Proc12_0789(Seg(PPointer2(@MAP.Pad6ED4[8])^^),Ofs(PPointer2(@MAP.Pad6ED4[8])^^));
+OPTION.Proc12_0789(OPTION.TRecP(PPointer2(@MAP.Pad6ED4[8])^^));
 end;
     3:begin MAP.B662E:=0;
 HAUS.Proc9_12E9(MAP.W6638);
@@ -1721,17 +1721,15 @@ begin
      case PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Kind of
       0:begin
        HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
-   0 , 0 , P.Hi , P.Lo , 0);
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data) ,
+   0 , LongInt(P) , False);
        AUKTION.Proc5_08AC(LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1),
    LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data));
       end;
       1:begin
        HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
-   0 , 0 , P.Hi , P.Lo , 0);
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data) ,
+   0 , LongInt(P) , False);
        PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State := 1;
       end;
       2:if DataVal.D0054[$11] <> 0 then
@@ -1755,35 +1753,31 @@ begin
          end;
         end;
         HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
-   0 , 0 , P.Hi , P.Lo , 0);
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data) ,
+   0 , LongInt(P) , False);
        end;
       3:begin
        P := PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Position;
        HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
-   0 , 0 , P.Hi , P.Lo , 0);
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data) ,
+   0 , LongInt(P) , False);
        PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State := 1;
       end;
       4:begin
        HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
-   0 , 0 , P.Hi , P.Lo , 0);
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data) ,
+   0 , LongInt(P) , False);
       end;
       5:begin
        P := PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Position;
        HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Hi ,
-   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data.Lo ,
-   0 , 0 , P.Hi , P.Lo , 1);
+   PEvents2(PPointer2(@MAP.Pad6536)^)^[I].W2C , 0 , LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data) ,
+   0 , LongInt(P) , True);
        PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State := 1;
       end;
       6:begin
-       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo , 0 , 0 , 0 , 0 , 
-   0 , 0 , P.Hi , P.Lo , 0);
+       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo , 0 , 0 , 0 ,
+   0 , LongInt(P) , False);
        SOUND.Proc20_0691(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Sound , 0);
       end;
      end;
@@ -1795,15 +1789,15 @@ begin
    if PEvents2(PPointer2(@MAP.Pad6536)^)^[I].State = PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Limit then
     case PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Kind of
      1:begin
-      HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg2.Lo , 0 , 0 , 0 , 0 , 
-   0 , 0 , MAP.W5532 , MAP.W5530 , 0);
+      HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg2.Lo , 0 , 0 , 0 ,
+   0 , PLong2(@MAP.W5530)^ , False);
       AUKTION.Proc5_08AC(LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg2),
    LongInt(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Data));
      end;
      2:if(DataVal.D0086[0] <> 0) or(DataVal.D0086[1] <> 0) or(DataVal.D0086[2] <> 0)then
       begin
-       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg2.Lo , 0 , 0 , 0 , 0 , 
-   0 , 0 , MAP.W5532 , MAP.W5530 , 0);
+       HAUS.Proc9_0A54(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg2.Lo , 0 , 0 , 0 ,
+   0 , PLong2(@MAP.W5530)^ , False);
        case PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Msg1.Lo of
         $2B:begin
          DataVal.D0086[0] := 0;

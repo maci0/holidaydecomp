@@ -345,78 +345,78 @@ end;
 DateValue := Long5530;
 case A.Selector of
 7: begin
- HAUS.Proc9_0A54(37,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(37,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(113, Byte(A.Bidder));
 end;
 85: begin
- HAUS.Proc9_0A54(86,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(86,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(121, Byte(A.Bidder));
 end;
 10: begin
- HAUS.Proc9_0A54(11,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(11,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(30, Byte(A.Bidder));
 end;
 1: begin
- HAUS.Proc9_0A54(2,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(2,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(29, Byte(A.Bidder));
 end;
 6: begin
- HAUS.Proc9_0A54(39,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(39,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 end;
 8: begin
- HAUS.Proc9_0A54(40,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(40,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(111, Byte(A.Bidder));
 end;
 13: begin
- HAUS.Proc9_0A54(14,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(14,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(60, Byte(A.Bidder));
 end;
 16: begin
- HAUS.Proc9_0A54(17,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(17,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(35, Byte(A.Bidder));
 end;
 21: begin
- HAUS.Proc9_0A54(41,Record6536^.W200,A.Bidder,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,
-  Record6536^.W206,Record6536^.W204,1);
+ HAUS.Proc9_0A54(41,Record6536^.W200,A.Bidder,A.Amounts[0],0,
+  Record6536^.L204,True);
  SOUND.Proc20_03CA(Record6536^.W206,Record6536^.W204,Byte(A.Bidder));
  SEG15.Proc15_01E7(PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],Byte(Record6536^.W200));
 end;
 22: begin
- HAUS.Proc9_0A54(42,Record6536^.W234,A.Bidder,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,
-  DateWords[1],DateWords[0],0);
+ HAUS.Proc9_0A54(42,Record6536^.W234,A.Bidder,A.Amounts[0],0,
+  DateValue,False);
  SOUND.Proc20_0346(Byte(Record6536^.W234),Byte(A.Bidder));
 end;
 60: begin
- HAUS.Proc9_0A54(61,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(61,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(110, Byte(A.Bidder));
 end;
 51: begin
- HAUS.Proc9_0A54(52,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(52,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(108, Byte(A.Bidder));
 end;
 19: begin
- HAUS.Proc9_0A54(20,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(20,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(37, Byte(A.Bidder));
 end;
 57: begin
- HAUS.Proc9_0A54(58,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(58,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(126, Byte(A.Bidder));
 end;
 54: begin
- HAUS.Proc9_0A54(55,A.Bidder,0,PWordPair5(@A.Amounts[0])^[1],PWordPair5(@A.Amounts[0])^[0],0,0,DateWords[1],
-  DateWords[0],0);
+ HAUS.Proc9_0A54(55,A.Bidder,0,A.Amounts[0],0,
+  DateValue,False);
 SOUND.Proc20_0691(125, Byte(A.Bidder));
 end;
 end;

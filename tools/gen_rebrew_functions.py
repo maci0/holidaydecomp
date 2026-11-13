@@ -11,6 +11,7 @@ import re
 import gen_tree
 from rebrew.config import load_config
 from rebrew.metadata.functions import load_metadata, record_function_rows
+from rebrew.metadata.binding_history import retired_binding
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -91,9 +92,17 @@ def rows() -> list[dict]:
                 state = "candidate" if stored.get("note") == "Source body: candidate; not a byte-match verdict." else "empty stub"
                 bindings[va] = (stored["file"], name, state)
     bindings[0x43] = ("src/main/HOLIDAY.DPR", "HOLIDAY", "candidate")
+    if "procedure StopTV;" in gen_tree._RECOVERED_METHOD_LOCALS.get(("TFernseher", "FormKeyDown"), ""):
+        bindings[0x926B7] = ("src/main/HAUS.PAS", "StopTV", "candidate")
     result = []
     for native in inventory:
         va = int(native["va"])
+        stored = current.get(("MAIN", va), {})
+        if retired_binding(stored):
+            result.append({"module": "MAIN", "va": va, "identity": {}, "fields": {
+                "size": int(native["size"]), "note": stored.get("note", "Reviewed source claim retired."),
+            }})
+            continue
         identity = {"kind": "FUNCTION", "name": native["name"]}
         library = current.get(("MAIN", va), {})
         if library.get("kind") == "LIBRARY":

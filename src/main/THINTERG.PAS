@@ -893,7 +893,7 @@ begin
    Timer1.Enabled:=False;
    Enabled:=False;
    GFX.Proc6_390E;
-   HAUS.Proc9_2D72(Seg(MAP.TileAnchorA[$1E2]),Ofs(MAP.TileAnchorA[$1E2]));
+   HAUS.Proc9_2D72(PPath2(@MAP.TileAnchorA[$1E2])^);
    START.Proc11_1A30(@Byte(PPointer2(@MAP.Pad66CA)^^));
   end;
   1000:begin

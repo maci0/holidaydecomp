@@ -876,3 +876,218 @@ Conflicts: `tools/gen_tree.py` kept both lanes in `_MEASURED_TYPES`, method loca
 ## 2026-11-13: integrate work/hd-g07
 
 Conflicts: `tools/gen_tree.py` kept both lanes (G07 TDateimenue locals/body beside G05 Geldmenuform; implementation `uses` keeps G07's unit 8 DataVal/WinProcs/Dialogs and G01's TDUMMYFO/unit 0 and 2 DataVal edges). `tools/test_native_recovery.py` kept G05's finance test and G07's Dateimenue key test. `rebrew-data.toml` kept both lanes' rows except one duplicate: G03 (`DATWIN.P737A`) and G07 (`MAP.G737A`) both claimed `MAIN.0x0022737a`. Kept G03's DATWIN row as the single owner, removed G07's MAP declaration (the last MAP variable, so no later MAP cell moves) and its data row, and pointed HIGHSCOR 8:3DC4's tip-row view at `DATWIN.P737A` (HIGHSCOR already uses DATWIN). Cross-lane compile fixes: G07's HIGHSCOR VMT constants now name G04's `TControl24` slot methods and `TPercent24`/`TButton24`/`TExtendedToggle24` constructors (same ADDRESS bindings); TDateimenue.FormHide (8:1525) calls `SEG24.TList24(PDate8(Self)^.Scroll).Proc24_039D`, and the rebuilt body now starts `xor ax,ax; push ax; les di,[bp+6]; add di,293h; push es; push di` like native. Callers of G07's typed HIGHSCOR/START entries (`Proc8_3D02/3183/3DB1` from G05 GFX 6:36E5/6:3974, `Proc8_38A1` and `Proc11_1A30/3B61` from G01 THINTERG 0:2466, `Proc8_3A45` and `Proc11_1A30` from G01 DATEN 2:2C8B/2:25DC) now pass `@T(ptr^)`; every native site emits `les di,[ptr]; push es; push di`. Gate: build, generator check, unit tests with only the known failures.
+### 2026-11-12: HAUS pointer helper
+
+Recovered the return type and body at 9:392d; a Forms probe reproduced all 21
+bytes with no masks. Whole-project build passed; provenance and main-image
+linkage remain separate questions. See [the finding](findings.md#2026-11-12-haus-length-prefixed-pointer-advance).
+
+### 2026-11-12: OPTION selection and lane blocker review
+
+Recovered OPTION 12:01dc selection/forwarding with 10/10 probe instruction
+shapes and no raw equality claim; added a native branch/call-chain regression.
+Confirmed the three native empty callbacks as full seven-byte raw matches in
+the rebuilt image. Reviewed all remaining empty HAUS/OPTION identities and
+recorded 73 preliminary dependency investigations in [the findings](findings.md#2026-11-12-haus-and-option-remaining-native-dependencies).
+Native-test baseline control reproduced seven failures before the OPTION edit;
+source/layout and byte-matcher checks are separate from those failing native checks.
+
+### 2026-11-12: OPTION flag wrappers through track 3
+
+Recovered the shared near flag helper and the first 3 far callbacks through
+12:024e, preserving the receiver Byte reference and literal ordinal.
+Each wrapper built and measured 10/10 probe instruction shapes; native call
+placement remains distinct from raw equality. See [findings](findings.md#2026-11-12-option-shared-track-flag-helper).
+
+### 2026-11-12: OPTION flag wrappers through track 7
+
+Recovered the shared near flag helper and the first 7 far callbacks through
+12:02a2, preserving the receiver Byte reference and literal ordinal.
+Each wrapper built and measured 10/10 probe instruction shapes; native call
+placement remains distinct from raw equality. See [findings](findings.md#2026-11-12-option-shared-track-flag-helper).
+
+### 2026-11-12: HAUS recovery through 25ea
+
+Recovered the HAUS allocation/file operations through 9:25ea, each in
+a separate build/measurement commit. Native schema/loop regressions check
+the source against reference operands. Probe instruction agreement remains
+separate from raw operand and whole-image equality; see [findings](findings.md).
+
+### 2026-11-12: HAUS recovery through 3098
+
+Recovered the HAUS allocation/file operations through 9:3098, each in
+a separate build/measurement commit. Native schema/loop regressions check
+the source against reference operands. Probe instruction agreement remains
+separate from raw operand and whole-image equality; see [findings](findings.md).
+
+### 2026-11-12: HAUS recovery through 3339
+
+Recovered the HAUS allocation/file operations through 9:3339, each in
+a separate build/measurement commit. Native schema/loop regressions check
+the source against reference operands. Probe instruction agreement remains
+separate from raw operand and whole-image equality; see [findings](findings.md).
+
+### 2026-11-12: HAUS recovery through 387c
+
+Recovered the HAUS allocation/file operations through 9:387c, each in
+a separate build/measurement commit. Native schema/loop regressions check
+the source against reference operands. Probe instruction agreement remains
+separate from raw operand and whole-image equality; see [findings](findings.md).
+
+### 2026-11-12: television close helpers
+
+Recovered 9:034f and 9:26b7 after reviewing the stock MPlayer/Controls callees.
+Probes measured 34/34 and 19/19 instruction agreement; the first routine's
+inventory extent includes a two-byte literal after RET, so no complete raw
+118-byte match is claimed. The conditional helper retains its Word cleanup
+and post-call flag recheck. See [findings](findings.md#2026-11-12-conditional-television-stop-at-926b7).
+
+### 2026-11-12: television movement and house reset
+
+Recovered the 9:1599 hit test, 9:2955 cursor dragging and 9:2a05 reset caller
+with complete probe instruction agreement (28/28, 57/57 and 7/7). Checked
+the 9:0a54 grouped argument layout separately; its body remains a scaffold.
+Native chain and stack evidence, probe limits and runtime dependencies are
+recorded in [findings](findings.md).
+
+### 2026-11-12: OPTION song selectors through 3
+
+Recovered the far song callbacks through 12:0479, preserving the
+Word ordinal and receiver Byte reference. Each measured 10/10 probe
+instruction shapes. The shared 12:02b7 ABI is checked; its body is still
+a scaffold. See [findings](findings.md).
+
+### 2026-11-12: OPTION song selectors through 7
+
+Recovered the far song callbacks through 12:04cd, preserving the
+Word ordinal and receiver Byte reference. Each measured 10/10 probe
+instruction shapes. The shared 12:02b7 ABI is checked; its body is still
+a scaffold. See [findings](findings.md).
+
+### 2026-11-12: OPTION animation toggles
+
+Recovered 12:05cb, 0656, 06ba and 071e in separate measured commits.
+All instruction shapes agree (25/25 or 30/30); source flag and peer offsets
+are checked against native code. SDK refresh and native callee ABI evidence
+and remaining scaffold dependencies are in [findings](findings.md).
+
+### 2026-11-12: options and television closure
+
+Recovered the fifteen-object release at 12:231c (79/79 probe instructions),
+options closure at 12:0e80 (25/25), and television closure at 9:077a (82/82).
+The options ABI repair also corrects both pointer-forwarding callers to
+18 bytes/eight instructions. See [findings](findings.md) for operand limits.
+
+### 2026-11-12: stock TypInfo review through GetStrProp
+
+Fresh SDK probes establish the native RTTI helper bodies, including complete
+inline float tables. Removed duplicate HAUS placeholders and retired their
+source claims through locked, digest-checked metadata writes. These are
+library evidence, not game source recovery. See [findings](findings.md).
+
+### 2026-11-12: stock TypInfo review through SetMethodProp
+
+Fresh SDK probes establish the native RTTI helper bodies, including complete
+inline float tables. Removed duplicate HAUS placeholders and retired their
+source claims through locked, digest-checked metadata writes. These are
+library evidence, not game source recovery. See [findings](findings.md).
+
+### 2026-11-12: image buttons and options text
+
+Recovered 9:1939 (92/92 probe instructions) and 12:0ed0 (494/494),
+preserving the shared button latch, relative cursor and all 26 text-field
+destinations. The ten RTTI helper source claims were separately retired
+after complete stock SDK comparisons; those are library evidence and do
+not count as game source recovery. See [findings](findings.md).
+
+### 2026-11-12: load and save orchestration
+
+Recovered 9:2a19 and 9:2bae after checking every serializer's native
+cleanup and parameter cells. Probes expose the existing foreign Word-ABI
+forwarding gaps (409/405 and 454/452 bytes) rather than claiming equality.
+Both project builds and file-header/order regressions pass. See
+[findings](findings.md) for serializer and second-view limitations.
+
+### 2026-11-12: television keyboard and nested media stop
+
+Recovered the wired 9:26f6 callback and moved its existing 9:26b7 helper
+into the correct nested scope. Native BP links, near cleanup and all key
+branches are retained. The helper matches 19/19 probe instructions; the
+callback retains a measured foreign-ABI forwarding gap. Reviewed metadata
+rebinding and Rizin second-view limitations are in [findings](findings.md).
+
+### 2026-11-13: television rendering and mouse controls
+
+Recovered 9:087f, 1a4b and 15e6 with full probe instruction agreement
+(161/161, 82/82, 139/139). Recovered 9:1794 with the measured four-byte
+foreign-ABI receiver gap. All project builds and focused regressions pass.
+The value-template formatter uses the verified custom GFX function through
+a local ABI view, with its distinct measured gap. See [findings](findings.md).
+
+### 2026-11-13: queue window and video startup
+
+Recovered 9:12e9 with measured 699/688-byte gap and 9:01bd with 135/135
+probe instruction agreement. Verified coordinate and SDK callees against
+their own native bodies. Builds, NE comparisons and focused regressions pass;
+[findings](findings.md) retain initialized-data and root-provider limits.
+
+### 2026-11-13: event dispatch, playback timer and options state
+
+Recovered 9:0a54 with the measured 18-byte foreign-ABI gap, 9:1b3e with
+381/381 probe instruction agreement, and 12:0789 with 525/525 agreement.
+The options VMT contracts were cross-checked using logical expanded data,
+constructor instructions and native slot bodies. Full builds and focused
+regressions pass. [Findings](findings.md) retain data-owner/runtime limits.
+
+### 2026-11-13: completed HAUS/OPTION lane audit
+
+All 78 starting native identities are accounted for: 63 recovered game
+bodies, ten retired stock helpers, three raw-equal native no-ops and two
+concrete initialized-data owner blockers (9:2d72 and 12:02b7). Their
+callee bodies, logical data extents and bounded follow-ups are in
+[findings](findings.md#2026-11-12-haus-and-option-remaining-native-dependencies).
+The successful combined build supersedes the initially misreported full
+build receipts; the missing uses edge and Delphi source constraints were
+fixed in separate commits. Final make check runs 169 tests with exactly
+the prior eight baseline/expected failures and one skip; no new failure
+remains. Metadata, forms, lint and docs checks pass. Some bodies are
+smart-linked out of the current program, so isolated shape measurements
+remain separate from linked identity and live execution.
+
+### 2026-11-13: logical data integration and last two empty bodies
+
+Cherry-picked only G04 7060484 and 1e435ed as authorized. The first pick
+had an append conflict in findings; its evidence text was kept intact
+alongside the G08 receipts. Code applied without conflict. Logical-segment
+tests pass and DATAVAL covers both 256-byte map headers and all seven
+13-byte track-name rows. Landed 9:2d72 (129 bytes, 55/57 positional shapes,
+F1 .98) and 12:02b7 (408 bytes, 130/130 shapes) separately. Their complete
+backing spans equal the logical native bytes in the rebuilt DGROUP. Both
+locked builds, NE comparisons and focused regressions pass; no raw linked
+byte identity or live I/O/media execution is claimed. All 78 starting
+identities now reconcile to 65 bodies, ten retired stock helpers and three
+native no-ops. See [findings](findings.md) for the exact receipts.
+
+### 2026-11-13: logical category and final follow-up validation
+
+The logical view exposed the deferred 9:0a54 category-content mismatch:
+its old shared alias used $18d0 rather than native $199e. Landed a typed
+view over the actual DATAVAL payload, verified the full 206-byte span in
+the linked DGROUP and rejected the old payload. The measured 2215/2197-byte
+foreign-ABI gap remains. No other direct DATAVAL source-shift exception
+was found in the lane. Rechecked smart-link removal through exact native
+caller identities; the missing source edges are outside HAUS/OPTION, and
+no replacement entry roots were added.
+
+The imported resolver legitimately changes chain coverage from 773 to 969
+of the same 1973 chains. A same-image counterfactual reproduced the old
+fingerprint, then the test was updated without dropping any operand/link
+assertions. Final make check: 175 tests, the exact eight earlier baseline/
+expected failures and one skip, no new failure. Build, logical segments,
+focused native contracts, metadata, forms, lint and docs checks pass. The
+65/10/3 disposition covers all 78 initial identities with no remaining
+empty game body. [Findings](findings.md) contains measurements and limits.
+
+## 2026-11-13: integrate work/hd-g08
+
+Conflicts: `tools/gen_tree.py` kept both lanes' method locals (G08 TFernseher.FormKeyDown beside G05/G07 entries); `tools/gen_rebrew_functions.py` kept the merged HOLIDAY binding and G08's StopTV (9:26B7) binding plus G08's retired-binding rows; `tools/test_native_recovery.py` kept G05/G07's tests, G08's tests and both helpers (`_credit_image`, `_rebuilt_data`); shared emit/segment tests kept the merged versions. Cross-lane fixes, each checked against native call setup with `.scratch/near.py`: G08 HAUS/OPTION callers of already-merged typed entries now pass `var F: file` directly to 14 file readers/writers (native 9:2A19 emits `lea di,[bp-180h]; push ss; push di`), `@DATWIN.TState4(MAP.P6532^)` to `DATWIN.Proc4_0787` (native 9:0A54/9:1794 `les di,[6532h]; push es; push di`), `@Byte(MAP.G6EE0^)` to `HIGHSCOR.Proc8_2579` (12:0175) and `@Byte(MAP.G71F2[16]^)` to `GFX.Proc6_3C42` (12:01AB, native `les di,[7232h]`); the then-unused far-word views (`MainWords`, two `MainParts`, `SourceParts`, `Parts` and their record types) were removed. Merged callers of G08's typed HAUS/OPTION entries: `HAUS.Proc9_0A54(A0,A1,A2: Word; A3,A4,A5: LongInt; Flag: Boolean)` from G04 AUKTION (15 calls; `A.Amounts[0]`, `DateValue` or `Record6536^.L204`, native 5:08E7 pushes `es:[di+206h]`, `es:[di+204h]` after one `les`) and G01 DATEN 2:3084 (9 calls; `LongInt(...Data)`, `LongInt(P)` or `PLong2(@MAP.W5530)^`, native one address computation per LongInt); `HAUS.Proc9_2D72(PPath2(@MAP.TileAnchorA[$1E2])^)` from THINTERG (native `mov di,5272h; push ds; push di`); `OPTION.Proc12_0789/0E80(OPTION.TRecP(...^^))` from DATEN (native `les di,[6EDCh]`). Test updates: G08's source-text assertions follow the typed call text, and `test_qualified_bindings` builds complete binding-history events because G08's generator validates them with Rebrew's `retired_binding`. Gate: build, generator check, unit tests with only the known failures.
