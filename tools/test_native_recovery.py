@@ -787,7 +787,8 @@ class NativeRecoveryTest(unittest.TestCase):
         record = next(r for r in decompile.relocation_records(image) if r[:4] == (12, 2, 0, 0x1bd))
         self.assertEqual(record[4] - 1, 6)
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_01AB('))
-        self.assertIn('Credits[16] := TCreditform.Create(TComponent(SEG24.P74CA));', body)
+        # DS:74CA is Forms.Application, the library's own variable.
+        self.assertIn('Credits[16] := TCreditform.Create(Application);', body)
         self.assertIn('absolute MAP.G71F2;', body)
         self.assertEqual(0x71f2 + 16 * 4, 0x7232)
         self.assertIn('GFX.Proc6_3C42(@Byte(MAP.G71F2[16]^));', body)

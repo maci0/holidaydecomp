@@ -8,7 +8,7 @@ unit OBJEKT;
 {$F+}
 interface
 
-uses Classes;
+uses DataVal;
 
 function InMap19(Y, X: Word): Boolean;
 function Wrap19(N: Word): Word;
@@ -21,12 +21,12 @@ procedure Proc19_0CE3(A0: Word);
 procedure Proc19_0E6D(A0: Word);
 procedure Proc19_109F(A0: Word);
 var
-  G3CF4: array[0..12, 0..3] of Integer;
+  G3CF4: array[0..12, 0..3] of Integer absolute DataVal.Cell3CF4;
 
 
 implementation
 
-uses THINTERG, TDUMMYFO, ANIM, SOUND, MAP, DataVal;
+uses THINTERG, TDUMMYFO, ANIM, SOUND, MAP;
 
 function InMap19(Y, X: Word): Boolean;
 begin

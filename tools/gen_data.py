@@ -83,6 +83,9 @@ UNIT_VIEWS = {
     0x134C: ("GFX.NameMap6", 12),
     0x34B0: ("EREIGN.SpawnOffsets18", 48),
     0x36A0: ("EREIGN.EventSites18", 216),
+    0x3CF4: ("OBJEKT.G3CF4", 104),     # MAP reads [bx+0x3CF4] rows and row 12 at 0x3D54
+    0x3DCE: ("SOUND.W3DCE", 86),       # read as array[0..42] of Word, [di+0x3DCE]
+    0x3E24: ("SOUND.Pad3E24", 42),     # Loaded[1..42], [bx+0x3E23]; ends at the 0x3E4E VMT
 }
 
 
@@ -335,8 +338,7 @@ def unit_source(image) -> tuple[str, int]:
         "const\n  " + "\n  ".join(decls) + "\n\n"
         + ("var\n" + var_block + "\n" if aliases else "")
         + "implementation\n\n"
-        "var\n  b: Byte;\n\n"
-        "procedure LoadData;\nbegin\n" + "\n".join(refs) + "\nend;\n\nend.\n"
+        "procedure LoadData;\nvar\n  b: Byte;\nbegin\n" + "\n".join(refs) + "\nend;\n\nend.\n"
     )
     return text, total
 

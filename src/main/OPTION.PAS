@@ -524,7 +524,7 @@ procedure Proc12_01AB(A0, A1: Word);
 var
   Credits: array[0..17] of TCreditform absolute MAP.G71F2;
 begin
-  Credits[16] := TCreditform.Create(TComponent(SEG24.P74CA));
+  Credits[16] := TCreditform.Create(Application);
   GFX.Proc6_3C42(@Byte(MAP.G71F2[16]^));
 end;
 

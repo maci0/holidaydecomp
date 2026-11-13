@@ -1683,7 +1683,7 @@ begin
   if (Shift = [ssAlt]) and (Key = $73) then begin
     Key := $00FF;
     Far38DA;
-    G74CA.M6F58;
+    T74CA(Application).M6F58;
   end
   else if Far19D7(Key, Shift, PThing412F(Bild), Item3460, Item3464) then
     Far22C6(PThing412F(Bild)^);
