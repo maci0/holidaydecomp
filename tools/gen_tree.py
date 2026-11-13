@@ -31769,15 +31769,15 @@ var
   procedure Proc22_517B(A0, A1: Byte);
   begin
     if MapTileA^[A0, A1] >= $37 then
-      Far5200(A0, A1, 0, $70);
+      GFX.Proc6_1DAA(A0, A1, $70);
     if MapTileA^[A0, A1] = 2 then
       if MapTileC^[A0, A1] <> $10 then
-        Far5251(A0, A1, 0, $6c);
+        GFX.Proc6_1DAA(A0, A1, $6C);
     if MapTileA^[A0, A1] = 0 then
       if Map0^[A0, A1] <= 1 then
-        Far529E(A0, A1, 0, $65);
+        GFX.Proc6_1DAA(A0, A1, $65);
     if MapTileMid^[A0, A1] <> $FF then
-      Far550C(A0, A1, MapTileMid^[A0, A1], 0);
+      GFX.Proc6_1D10(A0, A1, MapTileMid^[A0, A1], 0);
   end;
 begin
   for i1 := 0 to 250 do
@@ -31785,34 +31785,6 @@ begin
       Proc22_517B(i1, i2);
 end;""",
             'hand-written: the whole-grid sweep (19 instructions + nested 517B at 116, near, round 702): 0-param shell runs for i1/i2 := 0 to 250 (Byte loop vars, const bounds so D1 omits the pre-guard) calling the NESTED tile classifier 517B(A0, A1: Byte) - census had guessed 3 Word params from pops-3 which counts the static link - which walks MapTileA >= $37 -> Far5200(A0, A1, 0, $70); MapTileA = 2 with MapTileC <> $10 -> Far5251(.., $6c); MapTileA = 0 with Map0 <= 1 -> Far529E(.., $65); and MapTileMid <> $FF -> Far550C(A0, A1, MapTileMid[A0, A1], 0) (off 0x1d10); the three 0x1daa helpers take (Byte, Byte, Word, Word); 52A4 is fragment rooted because its only original caller sits in a still-stub body; near',
-        ),
-        (
-            'procedure Far5200(A0, A1: Byte; A2, A3: Word);',
-            """procedure Far5200(A0, A1: Byte; A2, A3: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1daa in segment word 0x5200 (round 702, word1 is the offset)',
-        ),
-        (
-            'procedure Far5251(A0, A1: Byte; A2, A3: Word);',
-            """procedure Far5251(A0, A1: Byte; A2, A3: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1daa in segment word 0x5251 (round 702, word1 is the offset)',
-        ),
-        (
-            'procedure Far529E(A0, A1: Byte; A2, A3: Word);',
-            """procedure Far529E(A0, A1: Byte; A2, A3: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1daa in segment word 0x529e (round 702, word1 is the offset)',
-        ),
-        (
-            'procedure Far550C(A0, A1, A2: Byte; A3: Word);',
-            """procedure Far550C(A0, A1, A2: Byte; A3: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1d10 in segment word 0x550c (round 702, word1 is the offset)',
         ),
         (
             'procedure Proc22_52D4;',

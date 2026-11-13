@@ -219,10 +219,6 @@ function Far4EF8(Arg: Word): Word;
 function Far4F3D(Arg: Word): Word;
 function Far4F6D(Arg: Word): Word;
 function Far5332(Arg: Word): Word;
-procedure Far5200(A0, A1: Byte; A2, A3: Word);
-procedure Far5251(A0, A1: Byte; A2, A3: Word);
-procedure Far529E(A0, A1: Byte; A2, A3: Word);
-procedure Far550C(A0, A1, A2: Byte; A3: Word);
 procedure Proc22_52D4;
 function Far5341(A0: Word): Pointer;
 function Far5379(A0: Word): Pointer;
@@ -3166,15 +3162,15 @@ var
   procedure Proc22_517B(A0, A1: Byte);
   begin
     if MapTileA^[A0, A1] >= $37 then
-      Far5200(A0, A1, 0, $70);
+      GFX.Proc6_1DAA(A0, A1, $70);
     if MapTileA^[A0, A1] = 2 then
       if MapTileC^[A0, A1] <> $10 then
-        Far5251(A0, A1, 0, $6c);
+        GFX.Proc6_1DAA(A0, A1, $6C);
     if MapTileA^[A0, A1] = 0 then
       if Map0^[A0, A1] <= 1 then
-        Far529E(A0, A1, 0, $65);
+        GFX.Proc6_1DAA(A0, A1, $65);
     if MapTileMid^[A0, A1] <> $FF then
-      Far550C(A0, A1, MapTileMid^[A0, A1], 0);
+      GFX.Proc6_1D10(A0, A1, MapTileMid^[A0, A1], 0);
   end;
 begin
   for i1 := 0 to 250 do
@@ -3182,22 +3178,6 @@ begin
       Proc22_517B(i1, i2);
 end;
 {$F+}
-
-procedure Far5200(A0, A1: Byte; A2, A3: Word);
-begin
-end;
-
-procedure Far5251(A0, A1: Byte; A2, A3: Word);
-begin
-end;
-
-procedure Far529E(A0, A1: Byte; A2, A3: Word);
-begin
-end;
-
-procedure Far550C(A0, A1, A2: Byte; A3: Word);
-begin
-end;
 
 { ADDRESS: MAIN 0x001652d4 }
 procedure Proc22_52D4;
