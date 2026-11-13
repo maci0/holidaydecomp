@@ -24,6 +24,8 @@ class ObjektDirectionsTest(unittest.TestCase):
         body += "\n" + source[start:source.index("\nend;", start) + 5]
         start = source.index("function Proc19_0217(", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
+        start = source.index("function Proc19_0002(", source.index("\nimplementation\n"))
+        body = source[start:source.index("\nend;", start) + 5] + "\n" + body
         for prefix in ("function Proc19_0497(", "function Proc19_04CA(", "procedure Proc19_04F9("):
             start = source.index(prefix, source.index("\nimplementation\n"))
             body += "\n" + source[start:source.index("\nend;", start) + 5]
@@ -40,19 +42,19 @@ class ObjektDirectionsTest(unittest.TestCase):
             "unit BMATCHU;{$F+}interface\ntype\n" + record
             + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\n"
             "function Invoke(A0,A1:Word):Byte;function InvokeOther(A0:Integer;A1:Word):Byte;function InvokeFull(A0:Integer;A1:Word):Byte;\nprocedure Inspect(var A,B,C);\nvar Slots:Pointer;\n"
-            "procedure InvokeSearch(A0:Word);\nimplementation\nuses DataVal;\nfunction Proc19_01C0(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
+            "procedure InvokeSearch(A0:Word);function InvokeNeighbor(A0:Word):Word;\nimplementation\nuses DataVal;\nfunction Proc19_01C0(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
             "function Proc0_3E0D(A0,A1:Word):Word;begin Result:=2;end;\n"
             "function Proc0_3E8D(A0,A1:Word):Word;begin Result:=16;end;\n"
-            "function Proc0_3DC9(A0,A1:Word):Word;begin Result:=255;end;\n"
+            "function Proc0_3DC9(A0,A1:Integer):Integer;begin Result:=255;end;\n"
             "function Proc0_3D54(A0,A1,A2:Word):Word;begin Result:=255;end;\n"
             "procedure Proc17_2DF2(A0:Word);begin end;\n"
             "procedure Inspect(var A,B,C);begin end;\n{$F-}\n" + body + "\n{$F+}\n"
             "function Invoke;begin Result:=Proc19_0357(A0,A1);end;\n"
             "function InvokeOther;begin Result:=Proc19_02C3(A0,A1);end;\n"
             "function InvokeFull;begin Result:=Proc19_0217(A0,A1);end;\n"
-            "procedure InvokeSearch;begin Proc19_04F9(A0);end;\nend.\n")
+            "procedure InvokeSearch;begin Proc19_04F9(A0);end;\nfunction InvokeNeighbor;begin Result:=Proc19_0002(A0);end;\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE;uses BMATCHU,DataVal;begin\nInspect(DataVal.Data3600,Slots,DataVal.Data3C00);\nInvoke(0,0);InvokeOther(-1,0);\nInvokeFull(-1,0);InvokeSearch(0);end.\n")
+        program.write_text("program PROBE;uses BMATCHU,DataVal;begin\nInspect(DataVal.Data3600,Slots,DataVal.Data3C00);\nInvoke(0,0);InvokeOther(-1,0);\nInvokeFull(-1,0);InvokeSearch(0);InvokeNeighbor(0);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -150,3 +152,30 @@ class ObjektDirectionsTest(unittest.TestCase):
         self.assertEqual(random[0], 0xE8)
         self.assertEqual(random[3:], original.segments[33].data[0x1D8F:0x1DA9])
         self.assertEqual(image.segments[-1].data[addresses[2]:addresses[2] + 512], original.segments[34].data[0x3C00:0x3E00])
+
+        native = original.segments[19].data[2:0xEF]
+        instructions = list(decompile.engine().disasm(native, 0))
+        calls = [i for i in instructions if i.mnemonic == "lcall"]
+        references = [i for i in instructions if i.disp == 0x6FD6]
+        excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
+        excluded |= {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        self.assertEqual((len(calls), len(references), len(excluded)), (9, 1, 38))
+        matches = []
+        for f in functions:
+            if f.size == 237:
+                actual = segment.data[f.offset:f.offset + f.size]
+                if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded):
+                    matches.append(actual)
+        self.assertEqual(len(matches), 1)
+        i = references[0]
+        self.assertEqual(int.from_bytes(matches[0][i.address + i.disp_offset:i.address + i.disp_offset + 2], "little"), addresses[1])
+        self.assertEqual([decompile.internal_call_address_targets(original)[(19, 2 + i.address)] for i in calls],
+                         [(0, 0x3DC9)] * 8 + [(17, 0x2DF2)])
+        entry = segment.data.find(matches[0])
+        destinations = [targets[(0, entry + i.address)] for i in calls]
+        self.assertEqual(len(set(destinations[:8])), 1)
+        self.assertNotEqual(destinations[0], destinations[-1])
+        self.assertEqual(destinations[-1], bound[(17, 0x2DF2)])
+        seg, offset = destinations[0]
+        expected = bytes.fromhex("c8020000c746feff008b46fec9ca0400")
+        self.assertEqual(image.segments[seg].data[offset:offset + len(expected)], expected)

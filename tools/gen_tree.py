@@ -13213,21 +13213,8 @@ end;""",
         ),
         (
             'function Proc19_0002(A0: Word): Word;',
-            """function Proc19_0002(A0: Word): Word;
-begin
-  with PSlotArrF17(Slots)^[A0] do
-    if (Proc0_3DC9(W0 + 1, W2) >= $58) and (Proc0_3DC9(W0 + 1, W2) <= $6B) then
-      Proc19_0002 := 2
-    else if (Proc0_3DC9(W0 - 1, W2) >= $58) and (Proc0_3DC9(W0 - 1, W2) <= $6B) then
-      Proc19_0002 := 2
-    else if (Proc0_3DC9(W0, W2 - 1) >= $58) and (Proc0_3DC9(W0, W2 - 1) <= $6B) then
-      Proc19_0002 := 0
-    else if (Proc0_3DC9(W0, W2 + 1) >= $58) and (Proc0_3DC9(W0, W2 + 1) <= $6B) then
-      Proc19_0002 := 0
-    else
-      Proc17_2DF2(A0);
-end;""",
-            'hand-written: the neighbour test (84 instructions, NEAR ret 2, one Word param at [bp+4], enter 6 = the Word result at [bp-2] plus the `with` cache of the far pointer at [bp-6]/[bp-4]): four range tests of $58..$6B over the object reached as W0 and W2, in the order (W0+1, W2), (W0-1, W2), (W0, W2-1), (W0, W2+1), each evaluating Proc0_3DC9 twice because D1 does not CSE the call, returning 2, 2, 0, 0 respectively; the final else calls Proc17_2DF2(A0) and leaves the result unassigned, which is why the original loads [bp-2] straight into ax at the end. The object table is reached through the `with` on PSlotArrF17(Slots), so this row needs the round-771 uses MAP edge from step 1, and Proc0_3DC9 must stay a function because ax is compared after every call.',
+            'function Proc19_0002(A0: Word): Word;\nbegin\n  with PSlotArrF17(Slots)^[A0] do\n    if (Proc0_3DC9(W0 + 1, W1) >= $58) and (Proc0_3DC9(W0 + 1, W1) <= $6B) then\n      Proc19_0002 := 2\n    else if (Proc0_3DC9(W0 - 1, W1) >= $58) and (Proc0_3DC9(W0 - 1, W1) <= $6B) then\n      Proc19_0002 := 2\n    else if (Proc0_3DC9(W0, W1 - 1) >= $58) and (Proc0_3DC9(W0, W1 - 1) <= $6B) then\n      Proc19_0002 := 0\n    else if (Proc0_3DC9(W0, W1 + 1) >= $58) and (Proc0_3DC9(W0, W1 + 1) <= $6B) then\n      Proc19_0002 := 0\n    else\n      Proc17_2DF2(A0);\nend;',
+            'candidate, near: native19:0002 full237 bytes, private ret2 and cached slot pointer; neighbor queries use second coordinate W1 at+2 rather than W2 at+4, eight signed grid readers and delete fallback; result on delete branch stays unassigned as native',
         ),
         (
             'function Proc19_00EF(A0, A1: Word): LongInt;',

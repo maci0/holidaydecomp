@@ -12,7 +12,6 @@ uses Classes;
 
 function InMap19(Y, X: Word): Boolean;
 function Wrap19(N: Word): Word;
-function Proc19_0002(A0: Word): Word;
 function Proc19_00EF(A0, A1: Word): LongInt;
 function Proc19_01C0(A1, A2, A3: Word): Boolean;
 procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);
@@ -56,21 +55,23 @@ begin
   Wrap19 := R;
 end;
 
+{$F-}
 { ADDRESS: MAIN 0x00130002 }
 function Proc19_0002(A0: Word): Word;
 begin
   with PSlotArrF17(Slots)^[A0] do
-    if (Proc0_3DC9(W0 + 1, W2) >= $58) and (Proc0_3DC9(W0 + 1, W2) <= $6B) then
+    if (Proc0_3DC9(W0 + 1, W1) >= $58) and (Proc0_3DC9(W0 + 1, W1) <= $6B) then
       Proc19_0002 := 2
-    else if (Proc0_3DC9(W0 - 1, W2) >= $58) and (Proc0_3DC9(W0 - 1, W2) <= $6B) then
+    else if (Proc0_3DC9(W0 - 1, W1) >= $58) and (Proc0_3DC9(W0 - 1, W1) <= $6B) then
       Proc19_0002 := 2
-    else if (Proc0_3DC9(W0, W2 - 1) >= $58) and (Proc0_3DC9(W0, W2 - 1) <= $6B) then
+    else if (Proc0_3DC9(W0, W1 - 1) >= $58) and (Proc0_3DC9(W0, W1 - 1) <= $6B) then
       Proc19_0002 := 0
-    else if (Proc0_3DC9(W0, W2 + 1) >= $58) and (Proc0_3DC9(W0, W2 + 1) <= $6B) then
+    else if (Proc0_3DC9(W0, W1 + 1) >= $58) and (Proc0_3DC9(W0, W1 + 1) <= $6B) then
       Proc19_0002 := 0
     else
       Proc17_2DF2(A0);
 end;
+{$F+}
 
 { ADDRESS: MAIN 0x001300ef }
 function Proc19_00EF(A0, A1: Word): LongInt;

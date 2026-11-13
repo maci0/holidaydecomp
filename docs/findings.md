@@ -3042,3 +3042,19 @@ Full check after insertion, release, removal, binding repair and picker:
 151 tests in39.563s; the same eight baseline failure identities and one
 skip. Compared the failure names explicitly with the previous full-check
 receipt. Receipt: `.scratch/check-after-picker.log`.
+
+## Native near routing provider19:0002, 2026-11-13
+
+Dispatcher call1fb3 targets the private near helper19:0002. Its own complete
+237 bytes establish ret2, a six-byte frame with cached with-pointer,
+and second-coordinate reads at+2. Corrected the old W2(+4) source use to
+W1(+2) and marked the existing definition near; no foreign callers exist.
+The complete regression now agrees in199/237 bytes outside nine far-call
+operands and one Slots displacement. All eight grid queries share the
+signed reader binding; deletion uses the canonical ANIM2df2 binding.
+The undefined result on the native deletion branch remains undefined.
+Full build and combined direction regression pass (1.715s). Project
+byte_match reports84/84 instructions, F1 1.0, ten raw prefix bytes.
+Receipts: `.scratch/19-0002.asm`, `.scratch/0002-provider-build.log`,
+`.scratch/0002-provider-test.log`, `.scratch/0002-byte-match.log`.
+This is a dispatcher dependency repair, not raw linked equality.
