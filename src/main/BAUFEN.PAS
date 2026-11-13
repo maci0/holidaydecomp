@@ -83,7 +83,6 @@ procedure Proc3_26B9(A0: Byte; var A1);
 procedure Proc3_29F7(var A0);
 procedure Proc3_2A17(var Obj: TBuildHit3);
 procedure Proc3_2B01(var Obj: TBuildHit3);
-procedure Proc3_2C71(A0, A1: Word);
 procedure Proc3_2D12(A0, A1, A2, A3: Word);
 procedure Proc3_2FA2(var Obj: TBuildHit3);
 procedure Proc3_3175(A0, A1, A2, A3: Word);
@@ -846,11 +845,6 @@ begin
   SOUND.Proc20_30B6(13);
 end;
 
-{ ADDRESS: MAIN 0x00032c71 }
-procedure Proc3_2C71;
-begin
-end;
-
 procedure Proc3_2D12;
 begin
 end;
@@ -1451,6 +1445,7 @@ begin
   PBuildHit3(Self)^.F188[8].Free;
 end;
 
+{ ADDRESS: MAIN 0x00032c71 }
 procedure TBaumenue.M2C71;
 begin
   SOUND.Proc20_30B6($E);

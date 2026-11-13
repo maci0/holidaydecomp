@@ -2985,3 +2985,21 @@ selection reset. Full locked build and the combined insertion/removal
 regression pass (1.549s). Receipts: `.scratch/26b9-recovery-build.log`,
 `.scratch/26b9-recovery-test.log`, `.scratch/26b9-byte-match.log`.
 This resolves the26b9 integration blocker. No raw linked or runtime claim.
+
+## Canonical private receiver binding at3:2c71, 2026-11-13
+
+The duplicate-binding row is **TBaumenue.M2C71, native3:2c71**,46 bytes.
+The implemented private method is now its canonical managed identity;
+the unused empty Proc3_2C71 declaration/body is removed. The metadata
+writer recognizes explicitly recovered private M<hex> methods, using
+the same body-state accounting as other definitions. Pascal generation
+uses the registered method body instead of a separate hard-coded copy.
+
+The existing complete comparison remains32/46 bytes outside three call
+operands and one global displacement, with native sound, height setter,
+front activation and MAP.P6532 identities verified. The expanded project
+binding regression confirms the exact symbol and absence of the alias.
+Full locked build and build-menu regression pass (1.845s); project tests
+retain only their known generated-status freshness failure. Receipts:
+`.scratch/2c71-binding-build.log`, `.scratch/2c71-binding-test.log`,
+`.scratch/2c71-project-test.log`. No raw linked or runtime claim.

@@ -59,6 +59,11 @@ def rows() -> list[dict]:
                     bindings[segment * 0x10000 + offset] = (
                         f"src/main/{unit}.PAS", f"{owner}.{method}", state,
                     )
+                for (cls, method), body in gen_tree._RECOVERED_METHOD_BODIES.items():
+                    if cls == owner and re.fullmatch(r"M[0-9A-F]+", method):
+                        bindings[segment * 0x10000 + int(method[1:], 16)] = (
+                            f"src/main/{unit}.PAS", f"{owner}.{method}", body_state(body),
+                        )
     else:
         # RTTI addresses were imported with the local reference; preserve them on asset-free clones.
         for (module, va), stored in current.items():

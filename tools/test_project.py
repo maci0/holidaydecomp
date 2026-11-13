@@ -41,6 +41,10 @@ class TestProject(unittest.TestCase):
         self.assertEqual(config.metadata_dir, ROOT)
         self.assertEqual(config.arch, "x86_16")
         metadata = load_metadata(ROOT)
+        close = metadata[("MAIN", 0x32C71)]
+        self.assertEqual(close["symbol"], "TBaumenue.M2C71")
+        self.assertEqual(close["note"], "Source body: candidate; not a byte-match verdict.")
+        self.assertNotIn("Proc3_2C71", (ROOT / "src/main/BAUFEN.PAS").read_text())
         inventory = json.loads((ROOT / "src/main/function_structure.json").read_text())
         self.assertEqual({va for module, va in metadata if module == "MAIN"}, {row["va"] for row in inventory})
         for (module, va), row in metadata.items():
