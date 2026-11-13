@@ -518,7 +518,7 @@ _MEASURED_CALLERS: dict[int, str] = {
 
 _MEASURED_VARS: dict[int, str] = {
     24: "var\n  Pad73AE: array[0..283] of Byte;\n  G74CA: T74CA;\n  P74CA: Pointer absolute G74CA;",
-    19: 'var\n  Pad3C6C: array[0..7] of Byte;\n  G3CD4: array[0..15] of Byte;\n  W3CE4: Word;\n  W3CE6: Word;\n  W3CE8: Word;\n  W3CEA: Word;\n  W3CEC: Word;\n  W3CEE: Word;\n  W3CF0: Word;\n  W3CF2: Word;\n  G3CF4: array[0..12, 0..3] of Integer;{ row 12 covers 0x3d54..0x3d5a; 0:0x3d54 is the grid reader in code space }',
+    19: 'var\n  G3CF4: array[0..12, 0..3] of Integer;\n',
     23: '',
     9: "var\n  W3D94: Word;\n  Pad3D96: array[0..5] of Byte;\n  W3D9C: Word;",
     5: "var\n  Pad3D9E: array[0..17] of Byte;\n  W3DB0: Word;\n  Pad3DB2: array[0..27] of Byte;",
@@ -13218,8 +13218,8 @@ end;""",
         ),
         (
             'function Proc19_00EF(A0, A1: Word): LongInt;',
-            'function Proc19_00EF(A0, A1: Word): LongInt;\ntype\n  TCoordArray19 = array[0..3] of LongInt;\n  PCoordArray19 = ^TCoordArray19;\nvar\n  I: Integer;\n  D: array[0..3] of Integer;\n  Min, Best: Integer;\nbegin\n  Min := 5000;\n  D[0] := Abs(Integer(A1) - Integer(W3CE4)) + Abs(Integer(A0) - Integer(W3CE6));\n  D[1] := Abs(Integer(A1) - Integer(W3CE8)) + Abs(Integer(A0) - Integer(W3CEA));\n  D[2] := Abs(Integer(A1) - Integer(W3CEC)) + Abs(Integer(A0) - Integer(W3CEE));\n  D[3] := Abs(Integer(A1) - Integer(W3CF0)) + Abs(Integer(A0) - Integer(W3CF2));\n  for I := 0 to 3 do\n    if D[I] < Min then\n    begin\n      Min := D[I];\n      Best := I;\n    end;\n  Proc19_00EF := PCoordArray19(@W3CE4)^[Best];\nend;',
-            'native 19:00ef: four signed Manhattan distances, strict minimum below 5000 and packed coordinate result in dx:ax; ties retain first slot; native leaves Best undefined if no distance is below 5000'
+            'function Proc19_00EF(A0, A1: Word): LongInt;\ntype\n  TCoordinateView19 = packed record\n    Prefix: array[0..$E3] of Byte;\n    Points: array[0..3, 0..1] of Word;\n  end;\n  TCoordArray19 = array[0..3] of LongInt;\n  PCoordArray19 = ^TCoordArray19;\nvar\n  I: Integer;\n  D: array[0..3] of Integer;\n  Min, Best: Integer;\n  Coordinates: TCoordinateView19 absolute DataVal.Data3C00;\nbegin\n  Min := 5000;\n  D[0] := Abs(Integer(A1) - Integer(Coordinates.Points[0, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[0, 1]));\n  D[1] := Abs(Integer(A1) - Integer(Coordinates.Points[1, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[1, 1]));\n  D[2] := Abs(Integer(A1) - Integer(Coordinates.Points[2, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[2, 1]));\n  D[3] := Abs(Integer(A1) - Integer(Coordinates.Points[3, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[3, 1]));\n  for I := 0 to 3 do\n    if D[I] < Min then\n    begin\n      Min := D[I];\n      Best := I;\n    end;\n  Proc19_00EF := PCoordArray19(@Coordinates.Points)^[Best];\nend;',
+            'candidate: native19:00EF full209 bytes; four signed Manhattan distances and minimum scan, native Word coordinate pairs read through existing logical DataVal.Data3C00+E4; legacy zero-backed coordinate/global declarations retired, no duplicate owner or byte verdict'
         ),
         (
             'function Proc19_01C0(A1, A2, A3: Word): Boolean;',

@@ -3058,3 +3058,19 @@ byte_match reports84/84 instructions, F1 1.0, ten raw prefix bytes.
 Receipts: `.scratch/19-0002.asm`, `.scratch/0002-provider-build.log`,
 `.scratch/0002-provider-test.log`, `.scratch/0002-byte-match.log`.
 This is a dispatcher dependency repair, not raw linked equality.
+
+## Coordinate selector reads logical initialized storage, 2026-11-13
+
+Retargeted existing `19:00ef` (209 bytes) to a non-owning view of logical
+DataVal.Data3C00+E4, preserving all189 bytes outside ten independently
+verified coordinate operands. The complete512-byte logical owner is also
+checked against native DGROUP. Removed the obsolete sixteen-byte zero
+coordinate allocation and unused G3CD4/Pad3C6C declarations (40 bytes
+in total). Existing G3CF4 remains because separately owned MAP routines
+still use that exported table; it is not used by the dispatcher repair.
+
+Full locked build and the selector/provider regression pass (1.343s).
+Project byte_match reports81/81 instructions, F1 1.0 and14 raw prefix
+bytes. Receipts: `.scratch/00ef-logical-build.log`,
+`.scratch/00ef-logical-test.log`, `.scratch/00ef-byte-match.log`.
+No raw linked or runtime claim.

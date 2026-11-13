@@ -329,3 +329,13 @@ canonical MAP/DataVal storage and all36 release callees. The removal
 receiver retains its untyped ABI for24 existing foreign callers; a local
 absolute view preserves native frame8. Complete comparisons, full builds
 and dedicated regressions pass. No raw linked or runtime claims.
+
+## 2026-11-13: near picker and object routing dependencies
+
+Recovered39c2 with the known foreign Byte-return view:979 candidate bytes
+versus971 native, with the full normalized comparison documented. Fixed
+the actual private M2C71 managed binding and removed its empty duplicate.
+Restored near19:0002 and its +2 coordinate field (199/237 non-binding
+bytes), then retargeted19:00ef to logical DataVal (189/209) without new
+storage. Builds and native regressions pass. Full check after the picker
+retained eight baseline failure identities and one skip across151 tests.

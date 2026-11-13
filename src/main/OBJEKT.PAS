@@ -21,17 +21,8 @@ procedure Proc19_0CE3(A0: Word);
 procedure Proc19_0E6D(A0: Word);
 procedure Proc19_109F(A0: Word);
 var
-  Pad3C6C: array[0..7] of Byte;
-  G3CD4: array[0..15] of Byte;
-  W3CE4: Word;
-  W3CE6: Word;
-  W3CE8: Word;
-  W3CEA: Word;
-  W3CEC: Word;
-  W3CEE: Word;
-  W3CF0: Word;
-  W3CF2: Word;
-  G3CF4: array[0..12, 0..3] of Integer;{ row 12 covers 0x3d54..0x3d5a; 0:0x3d54 is the grid reader in code space }
+  G3CF4: array[0..12, 0..3] of Integer;
+
 
 implementation
 
@@ -76,25 +67,30 @@ end;
 { ADDRESS: MAIN 0x001300ef }
 function Proc19_00EF(A0, A1: Word): LongInt;
 type
+  TCoordinateView19 = packed record
+    Prefix: array[0..$E3] of Byte;
+    Points: array[0..3, 0..1] of Word;
+  end;
   TCoordArray19 = array[0..3] of LongInt;
   PCoordArray19 = ^TCoordArray19;
 var
   I: Integer;
   D: array[0..3] of Integer;
   Min, Best: Integer;
+  Coordinates: TCoordinateView19 absolute DataVal.Data3C00;
 begin
   Min := 5000;
-  D[0] := Abs(Integer(A1) - Integer(W3CE4)) + Abs(Integer(A0) - Integer(W3CE6));
-  D[1] := Abs(Integer(A1) - Integer(W3CE8)) + Abs(Integer(A0) - Integer(W3CEA));
-  D[2] := Abs(Integer(A1) - Integer(W3CEC)) + Abs(Integer(A0) - Integer(W3CEE));
-  D[3] := Abs(Integer(A1) - Integer(W3CF0)) + Abs(Integer(A0) - Integer(W3CF2));
+  D[0] := Abs(Integer(A1) - Integer(Coordinates.Points[0, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[0, 1]));
+  D[1] := Abs(Integer(A1) - Integer(Coordinates.Points[1, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[1, 1]));
+  D[2] := Abs(Integer(A1) - Integer(Coordinates.Points[2, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[2, 1]));
+  D[3] := Abs(Integer(A1) - Integer(Coordinates.Points[3, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[3, 1]));
   for I := 0 to 3 do
     if D[I] < Min then
     begin
       Min := D[I];
       Best := I;
     end;
-  Proc19_00EF := PCoordArray19(@W3CE4)^[Best];
+  Proc19_00EF := PCoordArray19(@Coordinates.Points)^[Best];
 end;
 
 { ADDRESS: MAIN 0x001301c0 }
