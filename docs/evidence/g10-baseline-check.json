@@ -69,6 +69,31 @@
         "seconds": 73.658
       },
       "postchecks": "metadata1304, generated Pascal27, asset-free forms23 and documentation index current; status intentionally stale per coordinator"
+    },
+    {
+      "date": "2026-11-13",
+      "branch_commit": "e11dc3afe425799d0c954487a3e92c7d211170ac",
+      "tests": 218,
+      "seconds": 307.554,
+      "failures": 8,
+      "skipped": 1,
+      "comparison": "same seven native baseline subtests and intentional status freshness; no new failures",
+      "method": "fresh make check after logical DGROUP integration and focused assertion repairs; interrupted stale-census run excluded",
+      "rebuilt_sha256": "4a61f4660ee5298d081c7feb76f2f17014c958ed7b6e040e5e836774c512ba71",
+      "lane_checks": {
+        "tests": 84,
+        "passed": 84,
+        "method": "all test_g10 tests in the completed full-suite run"
+      },
+      "integrated_commits": [
+        "7060484",
+        "1e435ed"
+      ],
+      "skip": {
+        "test": "test_compiled_method_offset_uses_internal_relocation",
+        "reason": "build/HOLIDAY-empty-frame.EXE absent"
+      },
+      "postchecks": "metadata1304, generated Pascal27, asset-free forms23 and documentation index current; status intentionally stale per coordinator"
     }
   ]
 }
