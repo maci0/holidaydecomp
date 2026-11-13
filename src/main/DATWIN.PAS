@@ -1545,7 +1545,7 @@ begin
         { shortcut: typed call view until the owning file declaration exposes its proven string argument. }
         @FileAction := @HAUS.Proc9_2BAE;
         FileAction(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-        SCHLUSS.Proc13_0F52(Seg(PPointer395F(@MAP.Pad1751[5])^^), Ofs(PPointer395F(@MAP.Pad1751[5])^^));
+        SCHLUSS.Proc13_0F52(Seg(PPointer395F(@MAP.Pad1751[4])^^), Ofs(PPointer395F(@MAP.Pad1751[4])^^));
         PRec6612(Self)^.B180 := 0;
       end;
     end
