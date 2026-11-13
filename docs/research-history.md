@@ -4,7 +4,7 @@ The former research repository and worker notebooks were preserved privately bef
 
 ## Historical notebook owners
 
-| Old notebook | Topic now summarized here |
+| Old notebook (path in the private archive) | Current owner |
 | --- | --- |
 | `docs/segment-map.md`, `docs/units.md`, `docs/tree.md` | [Native format](native-format.md), [source layout](source-layout.md), [unit map](units.md) |
 | `docs/codegen-patterns.md`, `docs/signature-recovery-codegen.md` | [Codegen patterns](codegen-patterns.md), [calling convention](calling-convention.md) |
@@ -22,4 +22,4 @@ The retained archive is named `holidaydecomp-private-research-2026-11-05.tar.gz`
 
 If you have that archive, recover the Git bundle into a separate research directory, clone it without checking out files, and use `git show` to inspect a notebook at its recorded revision. Never merge that old history into the current repository merely to retrieve notes: it also contains unrelated extracted inputs and old binaries.
 
-A historical claim should be promoted into a focused current note only after its reference, complete extent, compiler inputs and receipt are identified. Preserve a correction rather than silently replacing the old account; [the provenance ledger](provenance.md) records the present decision.
+A historical claim should be promoted into a focused current note only after its reference, complete extent, compiler inputs and receipt are identified; [evidence rules](evidence.md#historical-evidence) cover corrections.

@@ -1,6 +1,6 @@
 # Data ownership and record views
 
-The [data registry](../rebrew-data.toml) currently has no verified global ownership rows. [Current work](TODO.md) owns that migration. Names in Pascal and old notebooks are working identities, not automatically reviewed storage contracts.
+The [data registry](../rebrew-data.toml) has no rows. [Current work](TODO.md) owns that migration. Names in Pascal and old notebooks are working identities, not automatically reviewed storage contracts.
 
 ## Storage versus views
 
@@ -15,7 +15,7 @@ DGROUP's stored bytes and loader-zeroed allocation are different domains; see [n
 - `ShutdownObjects` is declared in MAP and used by THINTERG's close handler. The array grouping and concrete source owner are reconstruction choices; the native reference addresses and release operations are the underlying evidence.
 - An opaque packed record can expose one observed field without establishing the pointee's total allocation size or original class.
 
-[MAP.PAS](../src/main/MAP.PAS), [THINTERG.PAS](../src/main/THINTERG.PAS) and [SOUND.PAS](../src/main/SOUND.PAS) are the current source owners for those examples.
+[MAP.PAS](../src/main/MAP.PAS) declares all three examples; [THINTERG.PAS](../src/main/THINTERG.PAS) releases `ShutdownObjects` and [SOUND.PAS](../src/main/SOUND.PAS) uses `MAP.P6334`.
 
 ## Layout edits
 

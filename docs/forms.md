@@ -6,17 +6,16 @@ The [form source index](../src/main/forms/README.md) is the canonical list of la
 
 `src/main/forms/layouts.json` is the editable model. It preserves component order, Delphi property wire types, geometry, short labels, font settings and event names. The `.DFM` files are generated readable Delphi text. Rebrew's codec encodes the same model into the local `HOLIDAY.RES` used by the build.
 
-All known form classes must occur exactly once. The model omits binary properties: the observed main-window `Icon.Data` payload was removed. The resource build also does not copy the original standalone application icon. External game bitmaps, movies and sound files are not part of these layouts.
+All known form classes must occur exactly once. The model omits binary properties: the observed main-window `Icon.Data` payload was removed. The resource build also does not copy the original standalone application icon ([freshness](measurement.md#freshness) covers the effect on overlap). External game bitmaps, movies and sound files are not part of these layouts.
 
 ## Edit and rebuild
 
 ```sh
 make forms
-make generate
 make build
 ```
 
-Edit the JSON model first; `make forms` renders DFM snapshots and the callback index. Do not edit only a snapshot and assume it controls the next resource build. The structured model retains wire types which the existing Rebrew decoder/encoder understands; it avoids inventing an untested text-DFM parser.
+Edit the JSON model first; `make forms` renders DFM snapshots and the callback index and needs no reference. `make build` reruns `make generate`, which renders the snapshots again and packs `HOLIDAY.RES` before compiling. Do not edit only a snapshot and assume it controls the next resource build. The structured model keeps the wire types that Rebrew's form decoder/encoder understands; there is no text-DFM parser.
 
 Changes to the component roster or handler names also require review of the Pascal generator and native class layout. The callback check rejects a handler that has no implementation; it does not infer a new private field or original allocation.
 
@@ -32,4 +31,4 @@ The form index derives callback addresses from managed identities. Addresses ann
 
 ## Runtime appearance
 
-The omission of original icons is deliberate and changes resource bytes. The current build must be remeasured; old raw-resource overlap totals do not apply. Layouts can be inspected without the game media, but a visually faithful, functioning UI still requires reconstructed behavior and appropriate local inputs.
+Layouts can be inspected without the game media, but a visually faithful, functioning UI still requires reconstructed behavior and appropriate local inputs.

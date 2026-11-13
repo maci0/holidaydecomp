@@ -13,19 +13,18 @@ uv run --frozen rebrew toolchain pull delphi-1.0
 uv run --frozen rebrew doctor --json
 ```
 
-Existing toolchain installations can be reused. Do not run a bare-machine bootstrap over a provisioned checkout. Rebrew's optional analysis-tool warnings do not mean those tools are required for the Delphi build. Its PE layout generator does not support this NE target; see [layout notes](../layout/main/README.md).
+Existing toolchain installations can be reused: skip the pull when `uv run --frozen rebrew toolchain status delphi-1.0` reports the image is present. Rebrew's optional analysis-tool warnings, and its warning about the absent PE layout package (`rebrew build layout` is PE-only; see [layout notes](../layout/main/README.md)), do not mean those tools are required for the Delphi build.
 
 ## Local inputs
 
-Supply your own German reference at `original/holiday.exe`. The reference SHA-256 and rebuilt SHA-256 for the last measurement are recorded in [status.json](../status.json). Another localization or patched executable is another reference, even if it has the same filename.
+Supply your own German reference at `original/holiday.exe`. The reference SHA-256 and rebuilt SHA-256 for the last measurement are recorded in [status.json](../status.json); [native format](native-format.md) covers other editions.
 
-The reference is needed to regenerate native declarations and the local data-only units. Original executables, media, compiler files, raw reference extracts and compiled resources stay ignored. The [tracked form model](forms.md) contains no binary artwork.
+The reference is needed to regenerate the inventory, the tracked Pascal units (`tools/gen_tree.py` reads it) and the local data-only units. Original executables, media, compiler files, raw reference extracts and compiled resources stay ignored. The [tracked form model](forms.md) contains no binary artwork.
 
 ## Source checks
 
 ```sh
 make check
-make docs-check
 uv run --frozen rebrew init --check
 ```
 
@@ -42,9 +41,9 @@ make status-measure
 make check
 ```
 
-`make generate` renders the tracked form model and packs local `HOLIDAY.RES`, generates local `POOLS.PAS`, `TABLES.PAS`, `DATAVAL.PAS`, and regenerates the tracked Pascal units. It does not replace edited form source from the reference. `make forms` only refreshes the readable DFM snapshots and callback index.
+`make generate` rewrites the tracked [function_structure.json](../src/main/function_structure.json) inventory, reapplying the reviewed [extent merges](../src/main/function_merges.toml), renders the tracked form model and packs local `HOLIDAY.RES`, generates local `POOLS.PAS`, `TABLES.PAS` and `DATAVAL.PAS`, regenerates the tracked Pascal units and copies [templates/REACH.PAS](../templates/REACH.PAS) to `src/main/REACH.PAS`. [Forms](forms.md#edit-and-rebuild) owns the form edit flow. `make build` runs [build.sh](../build.sh), which repeats `make generate` before compiling; the separate first step refreshes sources for `make metadata`.
 
-The compiler switch `-$S-` disables stack checking and is passed by [build.sh](../build.sh). Retain it during comparisons. Compile the complete [HOLIDAY.DPR](../src/main/HOLIDAY.DPR); PE/COFF per-function linking is not the target's build convention.
+`build.sh` passes the compiler switch `-$S-` (stack checking off) and writes `bin/main/HOLIDAY.EXE`, the image `make compare` reads. Retain the switch during comparisons. Compile the complete [HOLIDAY.DPR](../src/main/HOLIDAY.DPR); PE/COFF per-function linking is not the target's build convention.
 
 For serialized generation/build/comparison:
 
@@ -56,8 +55,8 @@ The wrapper treats a differing image as a comparison result; read its output. A 
 
 ## Runtime scope
 
-The tree is a research build, not a validated playable game. It contains empty callbacks. Synthetic retention fragments are not executed: `CallersInit` fragments are omitted at unit initialization (only a comment remains) and `ReachMore` is not called at program startup. Do not reintroduce them into game units or startup; measurement probes belong in private compile-only test artifacts, not the tracked program. [REACH.PAS](../src/main/REACH.PAS) bodies remain unexecuted candidates, not established original startup behavior. Validate the genuine `HOLIDAY.DPR` initialization before attempting runtime validation; [remaining work](TODO.md) owns the follow-up.
+The tree is a research build, not a validated playable game. It contains empty callbacks. Synthetic retention fragments are not executed: `CallersInit` fragments are omitted at unit initialization (only a comment remains) and `ReachMore` is not called at program startup. Do not reintroduce them into game units or startup; measurement probes belong in private compile-only test artifacts, not the tracked program. [REACH.PAS](../src/main/REACH.PAS) bodies remain unexecuted candidates, not established original startup behavior. [Remaining work](TODO.md) owns validating the genuine `HOLIDAY.DPR` initialization before runtime validation.
 
 ## Cleanup
 
-`make clean` removes compiled output, caches, extracted data units and `HOLIDAY.RES`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. Source cleanup has a regression check in [test_project.py](../tools/test_project.py).
+`make clean` removes compiled output (`build`, `bin`, `output`, `dist`), caches (`.rebrew`, `.ruff_cache`, `.pytest_cache`, `__pycache__` under `tools/`), ignored `.scratch/` experiments, extracted data units, `HOLIDAY.RES` and the generator manifest `src/main/.gen_tree_files`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. [test_project.py](../tools/test_project.py) checks that it keeps Pascal, form sources, `rebrew-functions.toml` and `STATUS.md` and removes `DATAVAL.PAS`, `build/` and `.scratch/`.

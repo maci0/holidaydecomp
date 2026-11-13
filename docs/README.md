@@ -1,6 +1,6 @@
 # Knowledge base
 
-Each topic has one owner. Link to it instead of copying its rules, measurements or findings. This follows guild-rebrew's documentation structure, adapted to this Win16 target.
+Each topic has one owner. Link to it instead of copying its rules, measurements or findings.
 
 ## Start here
 
@@ -10,8 +10,10 @@ Each topic has one owner. Link to it instead of copying its rules, measurements 
 | Current measured progress | [Decompilation status](../STATUS.md) |
 | Validation scope and priorities | [Current work](TODO.md) |
 | Build and compare | [Build guide](build.md) |
-| Resume an investigation | [Handoff](HANDOFF.md) |
+| Resume an investigation | [Investigation guide](investigation.md) |
+| Record a new finding | [Finding template](templates/finding.md) |
 | Implementation rules | [AGENTS.md](../AGENTS.md) |
+| Release notes | [Changelog](../CHANGELOG.md) |
 
 ## Workflow
 
@@ -24,6 +26,7 @@ Each topic has one owner. Link to it instead of copying its rules, measurements 
 | Decisions and corrections | [Provenance ledger](provenance.md) |
 | Repeated process mistakes | [Workflow traps](workflow-traps.md) |
 | Historical notebooks | [Research history](research-history.md) |
+| Rebrew design principles (upstream copy) | [Principles](../PRINCIPLES.md) |
 
 ## Technical reference
 
@@ -40,8 +43,6 @@ Each topic has one owner. Link to it instead of copying its rules, measurements 
 | What game concepts are understood? | [Game model](game-model.md) |
 | Which concrete findings can be followed into source? | [Finding index](findings.md) |
 
-## Obsidian and maintenance
+## Maintenance
 
-Open the repository root as a vault and start here. Notes live in `docs/`, attachments in `docs/assets/`; ordinary relative Markdown links work in both Obsidian and GitHub. No community plugins are required. Personal `.obsidian/` settings remain local.
-
-Run `make vault` once to prepare the local settings. Run `make docs` after changes to the unit map and `make docs-check` to check generated pages, local links and anchors. [Status](../STATUS.md), [function metadata](../rebrew-functions.toml), [data metadata](../rebrew-data.toml) and [form sources](../src/main/forms/README.md) remain with their owners.
+Run `make docs` after changing the generated unit list in [gen_tree.py](../tools/gen_tree.py) or the unit roles in [unit_names.py](../tools/unit_names.py); `make docs-check`, also part of `make check`, checks generated pages, local links and anchors. [Status](../STATUS.md), [function metadata](../rebrew-functions.toml), [data metadata](../rebrew-data.toml) and [form sources](../src/main/forms/README.md) remain with their owners.

@@ -1,18 +1,18 @@
 # Current work
 
-[STATUS.md](../STATUS.md) is the current measured inventory; do not copy its counts or headline into this page. [Handoff](HANDOFF.md) describes how to resume one bounded task.
+[STATUS.md](../STATUS.md) is the current measured inventory; do not copy its counts or headline into this page. [Investigation guide](investigation.md) describes how to resume one bounded task.
 
 ## Validation scope
 
-The source restoration was checked with the stock Delphi build and with an asset-free source checkout. Native tests cover selected keyboard/helper bindings, key/hide callback arguments, published field layouts, volume/import behavior and flag-refresh code. They do not establish complete gameplay.
+The source restoration was checked with the stock Delphi build (receipt in [status.json](../status.json)) and with an asset-free source checkout. Native tests cover selected keyboard/helper bindings, key/hide callback arguments, published field layouts, volume/import behavior and flag-refresh code; the [provenance ledger](provenance.md) records which of them currently fail. They do not establish complete gameplay.
 
-Form-source changes and address annotations must pass the current build and [form tests](../tools/test_form_sources.py). The standard Delphi scaffold is checked separately with `rebrew init --check`. The knowledge-base gate checks local links, heading targets and the generated unit map.
+Form-source changes and address annotations must pass the current build and [form tests](../tools/test_form_sources.py). The standard Delphi scaffold is checked separately with `rebrew init --check`.
 
 Current numerical results belong in [status.json](../status.json), and per-function verified verdicts in [rebrew-functions.toml](../rebrew-functions.toml). A stored native comparison may be older than a documentation-only edit; its source/input fingerprint states the scope.
 
 ## Priorities
 
-1. Keep synthetic retention fragments out of executed startup (they are omitted at unit initialization and not called at program startup); validate genuine `HOLIDAY.DPR` initialization before treating a build as runnable.
+1. Keep synthetic retention fragments out of executed startup ([runtime scope](build.md#runtime-scope)); validate genuine `HOLIDAY.DPR` initialization before treating a build as runnable.
 2. Recover empty and unbound routines in the [unit map](units.md); review existing non-empty candidates before claiming them complete.
 3. Resolve callee identities, stack contracts and near/far pointer distinctions for the [blocked codegen families](codegen-walls.md).
 4. Establish global storage ownership and alias extents, then migrate reviewed identities into the [data registry](../rebrew-data.toml).

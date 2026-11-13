@@ -33,15 +33,15 @@ For `MouseMove` (`retf 0xE`):
 
 | Argument | Slot |
 | --- | --- |
-| Self | `[bp+6]` |
+| Self | `[bp+6]` offset / `[bp+8]` segment |
 | Y | `[bp+0xA]` |
 | X | `[bp+0xC]` |
 | Shift | `[bp+0xE]`, byte |
 | Sender | `[bp+0x10]` offset / `[bp+0x12]` segment |
 
-The native `9:0x286B`/`9:0x287D` bodies push `[bp+0xC]` then `[bp+0xA]` — that is X then Y, not Sender, whose slots are never read there. The forwarded pair is a two-word value whose callee-side kind (two Words, LongInt, or pointer-shaped) is not settled by the push order; the callee contract is a separate question from the event frame layout.
+The native `9:0x286B`/`9:0x287D` bodies push `[bp+0xC]` then `[bp+0xA]`: X then Y, not Sender, whose slots are never read there. The forwarded pair is a two-word value whose callee-side kind (two Words, LongInt, or pointer-shaped) is not settled by the push order; the callee contract is a separate question from the event frame layout.
 
-A VCL close notification has `Sender: TObject; var Action: TCloseAction`. Together with Self, the two far arguments explain the reviewed `retf 12` close-handler frame. The Action reference and enum width matter; a Sender-only declaration changes the ABI.
+A VCL close notification has `Sender: TObject; var Action: TCloseAction`. Together with Self, the two far arguments explain the reviewed `retf 0xC` (12-byte) close-handler frame. The Action reference and enum width matter; a Sender-only declaration changes the ABI.
 
 Integer, LongInt and Boolean results can reserve hidden local slots and be reloaded into AX, DX:AX or AL. `enter K,0` includes compiler-created temporaries/results; do not choose source locals from K alone.
 
@@ -57,7 +57,7 @@ Delphi 1 interface declarations are far in the measured families; a nearby `{$F-
 
 ## Inherited-object VMT probes (language mechanism only)
 
-A nonvirtual ancestor holding 9 data bytes places the VMT word at receiver+9; a compiled DCC1 probe (`mov di,es:[di+9]`) reproduces the native byte form at `4:0x32C0` exactly. Each preceding virtual method adds 4 bytes to the dispatch slot: first virtual `lcall [di+8]`, sixth virtual `lcall [di+0x1c]` = 8 + 5x4. Measured DCC1 slot step is 4. A minimal illustrative shape (scratch-only, not a native type claim) is:
+A nonvirtual ancestor holding 9 data bytes places the VMT word at receiver+9; a compiled DCC1 probe (`mov di,es:[di+9]`) reproduces the native byte form at `4:0x32C0` exactly. Each preceding virtual method adds 4 bytes to the dispatch slot: first virtual `lcall [di+8]`, sixth virtual `lcall [di+0x1c]` = 8 + 5x4. A minimal illustrative shape (scratch-only, not a native type claim) is:
 
 ```pascal
 TBase = object F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte; procedure InitBase; end;
@@ -67,8 +67,8 @@ TDerived = object(TBase)
 end;
 ```
 
-That probe's packed record placed the derived object at +0x1DD (421+2+2+52=477) against target +0x1DB, and its push/field forms still differ; both remain open. Native type identity, ancestor, and method names stay unknown. Proof method: single DCC1 compiles of minimal probe units with capstone/NE disassembly, described in `docs/measurement.md`; no raw game bytes cited.
+That probe's packed record placed the derived object at +0x1DD (421+2+2+52=477) against target +0x1DB, and its push/field forms still differ; both remain open. Native type identity, ancestor and method names stay unknown. Method: single DCC1 compiles of minimal probe units, disassembled with capstone and Rebrew's NE loader; no raw game bytes cited.
 
-The reconstruction-only opaque view in the committed 4:0x32C0 source (receiver +0x1DB, VMT+9, slot +0x1C) was separately footprint-tested in standalone private Forms probes, not in the committed HOLIDAY link: no-view FOOTKP totals 125234 bytes code / 3376 bytes data versus with-view PROBEKP at 125292 / 3376, so the view adds +58 bytes of code and 0 bytes of data; DGROUP is byte-identical in both (2402 bytes on disk, 3376 bytes minalloc, 88 fixups). The named receiver offsets (+0x1DB, VMT+9, slot +0x1C) are unchanged by this run. Private proof receipt text: `.scratch/micro-10/probes/vmtfootprint/RECEIPT.txt`; compiler profile delphi-1.0, `-B -$S- -GS`.
+The reconstruction-only opaque view in the committed 4:0x32C0 source (receiver +0x1DB, VMT+9, slot +0x1C) was footprint-tested in standalone private Forms probes (compiler profile delphi-1.0, `-B -$S- -GS`), not in the committed HOLIDAY link. Without the view the probe totals 125234 bytes code / 3376 bytes data; with it, 125292 / 3376, so the view adds 58 bytes of code and no data. DGROUP is byte-identical in both (2402 bytes on disk, 3376 bytes minalloc, 88 fixups), and the named receiver offsets are unchanged. No receipt is retained: the probe wrote ignored `.scratch/micro-10/probes/vmtfootprint/RECEIPT.txt`, which `make clean` deletes. Treat these figures as a historical observation until the probe is rerun and its receipt is kept in `docs/evidence/`.
 
-This zero-DGROUP result is scoped to this non-allocating instance-view spelling in standalone probes only; it does not generalize to all virtual types (Forms/TForm VMT lives in library data), and it claims no original VMT identity or extent. The Far22C6 operand stays unresolved (`lcall 0,0xFFFF`) in the standalone probe, so this is not committed HOLIDAY link proof.
+The unchanged-DGROUP result covers only this non-allocating instance-view spelling in standalone probes. It does not generalize to all virtual types (Forms/TForm VMT lives in library data), claims no original VMT identity or extent, and is not committed HOLIDAY link proof: the Far22C6 operand stays unresolved (`lcall 0,0xFFFF`) in the probe.
