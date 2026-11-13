@@ -320,3 +320,12 @@ foreign string ABI uses G03-style local procedure-variable adaptation.
 Its explicit normalized comparison agrees outside bindings; this is not
 raw equality. Builds and dedicated regressions pass. Full check after
 the map/search work retained the eight baseline failures and one skip.
+
+## 2026-11-13: choice insertion, mouse release and removal
+
+Recovered BAUFEN23f8 (695/705 non-binding bytes), bound published04e7
+(630/784) and26b9 (826/830). Verified every excluded global against
+canonical MAP/DataVal storage and all36 release callees. The removal
+receiver retains its untyped ABI for24 existing foreign callers; a local
+absolute view preserves native frame8. Complete comparisons, full builds
+and dedicated regressions pass. No raw linked or runtime claims.

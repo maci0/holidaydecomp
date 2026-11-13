@@ -2968,3 +2968,20 @@ raw prefix bytes. Receipts: `.scratch/04e7-recovery-build.log`,
 This resolves the04e7 integration blocker. Foreign mode-dispatch source
 remains a stub in its own lane; runtime behavior and raw linked equality
 are not verified here.
+
+## Choice removal with the existing receiver ABI, 2026-11-13
+
+**Measured candidate:** native `3:26b9` and candidate both span830 bytes.
+All826 bytes outside the two global displacements agree. Those operands
+resolve independently to the existing kind bank and logical signed mode
+map. A local absolute view of the untyped var parameter gives the native
+record accesses without an extra pointer or stack slot. The first formal
+is Byte, matching the callee reads; all24 literal-ID callers in THINTERG
+and TDUMMYFO retain their existing var-of-pointee calls unchanged.
+
+The complete comparison covers all four search columns, original loop
+termination, row compaction, final-row clearing, byte/word decrements and
+selection reset. Full locked build and the combined insertion/removal
+regression pass (1.549s). Receipts: `.scratch/26b9-recovery-build.log`,
+`.scratch/26b9-recovery-test.log`, `.scratch/26b9-byte-match.log`.
+This resolves the26b9 integration blocker. No raw linked or runtime claim.

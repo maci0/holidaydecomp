@@ -22,12 +22,15 @@ class BaufenChoicesTest(unittest.TestCase):
         declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_23F8("))
         start = source.index("procedure Proc3_23F8;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
+        remove_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_26B9("))
+        start = source.index("procedure Proc3_26B9;", source.index("\nimplementation\n"))
+        remove = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baufen-choices-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes;\n" + types
-                                          + declaration + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildHit3;\n"
+                                          + declaration + "\n" + remove_decl + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildHit3;\n"
                                           "implementation\nuses MAP,DataVal;\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
-                                          + body + "\nend.\n")
+                                          + body + "\n" + remove + "\nend.\n")
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
         constant = re.search(r"^  Pair00A4:.*?\);", data, re.M | re.S)[0]
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constant + "\nimplementation\nend.\n")
@@ -38,7 +41,7 @@ class BaufenChoicesTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;begin\n"
                            "Inspect(DataVal.Pair00A4,DataVal.Pair00A4[$46],MAP.G7372,MAP.Sel10Board,DataVal.Pair00A4[93]);\n"
-                           "Proc3_23F8(1,ProbeObj);end.\n")
+                           "Proc3_23F8(1,ProbeObj);Proc3_26B9(1,ProbeObj);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -74,3 +77,22 @@ class BaufenChoicesTest(unittest.TestCase):
             if i.mnemonic == "mov" and i.disp in (0x54F2, 0x7372) and i.op_str.endswith(", ax"):
                 found[i.disp] = allocation[n - 2].operands[0].imm
         self.assertEqual(found, {0x54F2: 127 * 16, 0x7372: 127 * 20})
+
+        native = original.segments[3].data[0x26B9:0x29F7]
+        references = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x7372, 0xEA)]
+        excluded = {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
+        self.assertEqual(len(excluded), 4)
+        matches = []
+        for f in functions:
+            if f.size == 830:
+                actual = segment.data[f.offset:f.offset + 830]
+                if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded):
+                    matches.append(actual)
+        self.assertEqual(len(matches), 1)
+        for i in references:
+            site = i.address + i.disp_offset
+            self.assertEqual(int.from_bytes(matches[0][site:site + 2], "little"), expected[i.disp])
+        self.assertTrue(remove_decl.endswith("(A0: Byte; var A1);"))
+        for unit in ("THINTERG.PAS", "TDUMMYFO.PAS"):
+            callers = (ROOT / "src/main" / unit).read_text()
+            self.assertEqual(len(re.findall(r"Proc3_26B9\(\$[0-9A-F]+, P6516\^\);", callers)), 12)
