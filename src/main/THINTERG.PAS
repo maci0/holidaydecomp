@@ -887,17 +887,17 @@ begin
    PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
    START.Proc11_27E6(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);
    SOUND.Proc20_254F;
-   START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));
+   START.Proc11_1A30(@Byte(PPointer2(@MAP.Pad66CA)^^));
   end;
   700:begin
    Timer1.Enabled:=False;
    Enabled:=False;
    GFX.Proc6_390E;
    HAUS.Proc9_2D72(Seg(MAP.TileAnchorA[$1E2]),Ofs(MAP.TileAnchorA[$1E2]));
-   START.Proc11_1A30(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));
+   START.Proc11_1A30(@Byte(PPointer2(@MAP.Pad66CA)^^));
   end;
   1000:begin
-   START.Proc11_3B61(Seg(PPointer2(@MAP.Pad66CA)^^),Ofs(PPointer2(@MAP.Pad66CA)^^));
+   START.Proc11_3B61(@START.TRecP(PPointer2(@MAP.Pad66CA)^^));
    if UnrecoveredState[1]<>0 then
    begin
     PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Name;
@@ -961,7 +961,7 @@ begin
   end;
   1200:begin
    MAP.G71F2[15]:=Pointer(HIGHSCOR.TWasNunForm.Create(Self));
-   HIGHSCOR.Proc8_38A1(Seg(MAP.G71F2[15]^),Ofs(MAP.G71F2[15]^));
+   HIGHSCOR.Proc8_38A1(@HIGHSCOR.TRec8(MAP.G71F2[15]^));
    Enabled:=False;
    Timer1.Tag:=1210;
    Timer1.Interval:=10;

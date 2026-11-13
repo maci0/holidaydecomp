@@ -328,6 +328,29 @@ class NativeRecoveryTest(unittest.TestCase):
                 directive = implementation.rfind('{$F', 0, definition.start())
                 self.assertEqual(implementation[directive:directive + 5], '{$F-}')
 
+    def test_dateimenue_edit_key_preserves_non_operand_bytes(self) -> None:
+        import decompile
+        native, rebuilt = (_image(), decompile.Image(REBUILT))
+        reference = native.segments[8].at(0x0CD3, 60)
+        matches = [(section, offset) for section in rebuilt.segments
+                   for method, offset in decompile.published_methods(section, 'TDateimenue')
+                   if method == 'EditierfensterKeyDown']
+        self.assertEqual(len(matches), 1)
+        section, offset = matches[0]
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), 60)
+        excluded = {byte for ins in instructions if ins.mnemonic == 'lcall'
+                    for byte in range(ins.address + 1, ins.address + ins.size)}
+        for ins in instructions:
+            if ins.disp == 0x6608:
+                self.assertEqual(ins.disp_size, 2)
+                excluded.update(range(ins.address + ins.disp_offset,
+                                      ins.address + ins.disp_offset + 2))
+        self.assertEqual(len(excluded), 12)
+        actual = section.at(offset, 60)
+        self.assertEqual([(i, b) for i, b in enumerate(reference) if i not in excluded],
+                         [(i, b) for i, b in enumerate(actual) if i not in excluded])
+
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
     def test_build_menu_keyboard_binds_its_native_receiver_helper(self) -> None:
         import decompile

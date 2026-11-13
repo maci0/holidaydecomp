@@ -1772,9 +1772,9 @@ begin
   HIGHSCOR.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);
   BAUFEN.Proc3_37DE;
   HIGHSCOR.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);
-  HIGHSCOR.Proc8_3D02(PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Hi, PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Lo);
+  HIGHSCOR.Proc8_3D02(@HIGHSCOR.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));
   HIGHSCOR.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);
-  HIGHSCOR.Proc8_3183(PPair6(@MAP.G6EE0)^.Hi, PPair6(@MAP.G6EE0)^.Lo);
+  HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.G6EE0)^^));
   HIGHSCOR.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);
   KOMPASS.Proc7_2C04(PPair6(@MAP.G6620)^.Hi, PPair6(@MAP.G6620)^.Lo);
   Screen.Cursor := crDefault;
@@ -1895,7 +1895,7 @@ begin
   DATEN.Proc2_3E75;
   SOUND.Proc20_0FEC;
   DARSTELL.Proc10_2DF8;
-  HIGHSCOR.Proc8_3DB1(PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Hi, PPair6(@PPtr6(@MAP.TileAnchorB[$FC])^)^.Lo);
+  HIGHSCOR.Proc8_3DB1(@HIGHSCOR.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
   HIGHSCOR.Proc8_315C(PPair6(@MAP.G6EE0)^.Hi, PPair6(@MAP.G6EE0)^.Lo);
   KOMPASS.Proc7_30B7(KOMPASS.PBlk7(@PByte6(MAP.G6620)^));
   FreeMem(MAP.G65D6, SizeOf(TCell6G));
