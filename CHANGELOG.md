@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Bump Rebrew from 6.20.0 to 6.32.1.
+- Bump Rebrew from 6.20.0 to 6.38.0.
 - Stop executing synthetic `CallersInit` fragments at unit initialization and the `ReachMore` call at program startup.
 - Recover additional procedure bodies as non-empty candidates; current counts are in [STATUS.md](STATUS.md).
 
