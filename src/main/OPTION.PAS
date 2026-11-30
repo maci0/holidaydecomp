@@ -179,7 +179,6 @@ function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function Far797(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
-procedure Far6C7(A0: Pointer; var A1);
 procedure Far7FA(A0: Pointer; var A1);
 procedure Far17E1(A0: Word; var A1);
 procedure Far2AA5(var X);
@@ -248,7 +247,6 @@ procedure Far2A2(A0: string; A1, A2, A3, A4, A5, A6, A7: Word; A8: Pointer);
 procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
 procedure Far83B(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
 procedure Far9EB(A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer);
-procedure FarED0(A0: Pointer);
 
 
 type
@@ -393,10 +391,6 @@ end;
 function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
 begin
   FarFE3 := False;
-end;
-
-procedure Far6C7(A0: Pointer; var A1);
-begin
 end;
 
 procedure Far7FA(A0: Pointer; var A1);
@@ -1308,7 +1302,7 @@ begin
   Far177b(0, A0.F17C);
   Far179d(0, @A0);
   Far177b((MAP.W54FC - A0.F22) div 2, @A0);
-  Fared0(@A0);
+  Proc12_0ED0(A0);
 end;
 
 { ADDRESS: MAIN 0x000c231c }
@@ -1384,10 +1378,6 @@ begin
 end;
 
 procedure Far9EB(A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer);
-begin
-end;
-
-procedure FarED0(A0: Pointer);
 begin
 end;
 
@@ -1553,13 +1543,13 @@ begin
       $35: Far7FA(PThing(Bild), ItemB98);
       $36: Far7FA(PThing(Bild), ItemCB0);
       $37: Far7FA(PThing(Bild), ItemDC8);
-      $61: Far6C7(PThing(Bild), ItemEE0);
-      $62: Far6C7(PThing(Bild), ItemFF8);
-      $63: Far6C7(PThing(Bild), Item1110);
-      $64: Far6C7(PThing(Bild), Item1228);
-      $65: Far6C7(PThing(Bild), Item1340);
-      $66: Far6C7(PThing(Bild), Item1458);
-      $67: Far6C7(PThing(Bild), Item1570);
+      $61: SEG24.Proc24_06C7(PThing(Bild), ItemEE0);
+      $62: SEG24.Proc24_06C7(PThing(Bild), ItemFF8);
+      $63: SEG24.Proc24_06C7(PThing(Bild), Item1110);
+      $64: SEG24.Proc24_06C7(PThing(Bild), Item1228);
+      $65: SEG24.Proc24_06C7(PThing(Bild), Item1340);
+      $66: SEG24.Proc24_06C7(PThing(Bild), Item1458);
+      $67: SEG24.Proc24_06C7(PThing(Bild), Item1570);
       $25: begin
         L16B4 := FarF19B(L16B4 - 1, L16AC);
         Host1688.Slot1;
@@ -1576,9 +1566,9 @@ begin
       $71: Far7FA(PThing(Bild), Item1A8A);
       $72: Far7FA(PThing(Bild), Item1BA2);
       $73: Far7FA(PThing(Bild), Item1CBA);
-      $74: Far6C7(PThing(Bild), Item2C00);
-      $75: Far6C7(PThing(Bild), Item2D18);
-      $76: Far6C7(PThing(Bild), Item2E30);
+      $74: SEG24.Proc24_06C7(PThing(Bild), Item2C00);
+      $75: SEG24.Proc24_06C7(PThing(Bild), Item2D18);
+      $76: SEG24.Proc24_06C7(PThing(Bild), Item2E30);
       $78: Far7FA(PThing(Bild), Item1DD2);
       $79: Far7FA(PThing(Bild), Item1EEA);
       $7A: Far7FA(PThing(Bild), Item2002);

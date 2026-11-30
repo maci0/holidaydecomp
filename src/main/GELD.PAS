@@ -148,7 +148,7 @@ type
     f21B: Pointer;
     f21F: Pointer;
     f223: Pointer;
-    function Pick(mode: ShortInt): Pointer;
+    function Pick(mode: ShortInt): Graphics.TBitmap;
   end;
   TCompanyNames14 = array[0..7] of String[20];
   PCompanyNames14 = ^TCompanyNames14;
@@ -207,13 +207,7 @@ procedure Far54D(A0: Byte);
 procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
 function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;
 function Proc14_0C8B(N: Byte; var P: TRec0DEA): Word;
-function Proc14_0CBD(N: Byte; var P: TRec0DEA): Word;
-function FarCCD(A0: Byte; A1: Pointer): Pointer;
-function Far14C5(A0: Pointer): Pointer;
-function FarCD8(A0: Pointer): Word;
-function FarCFF(A0: Byte; A1: Pointer): Pointer;
-function FarCE3(A0: Pointer): Pointer;
-function Far119D(A0: Pointer): Word;
+function Proc14_0CBD(N: Byte; var P): Word;
 procedure Proc14_0CEF(A0: ShortInt; P: PRec0DEA);
 procedure Far12DA(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Proc14_0DEA(S: ShortInt; R: ShortInt; Q: String; var P: TRec0DEA);
@@ -238,12 +232,6 @@ function Far14E2(var A0: TThing14B4): Word;
 function Far14ED(var A0: TThing14B4): Pointer;
 function Far1F96(var A0: TThing14B4): Word;
 procedure Far20A8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Far15FD(A0: Byte; A1, A2: Word; A3: Pointer);
-procedure Far169D(A0: Byte; A1, A2: Word; A3: Pointer);
-procedure Far165D(A0, A1: Word; A2: Pointer);
-procedure Far1975(A0: Word; A1: Pointer);
-function Far1639(A0: Byte; A1: Double): Word;
-function Far16FE(A0: Byte; A1: Word; A2: Double): Word;
 procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);
 procedure Proc14_16B7(var A0: TRec300);
 procedure Proc14_1BA5(var A0: TRec300);
@@ -523,7 +511,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e0be5 }
-function TObj14.Pick(mode: ShortInt): Pointer;
+function TObj14.Pick(mode: ShortInt): Graphics.TBitmap;
 begin
   if (mode >= 17) and (mode <= 117) then
   begin
@@ -544,43 +532,13 @@ end;
 { ADDRESS: MAIN 0x000e0c8b }
 function Proc14_0C8B(N: Byte; var P: TRec0DEA): Word;
 begin
-  Proc14_0C8B := FarCD8(Far14C5(FarCCD(N, @P)));
+  Proc14_0C8B := TImage(Proc14_0B76(N, @P)).Canvas.Handle;
 end;
 
 { ADDRESS: MAIN 0x000e0cbd }
-function Proc14_0CBD(N: Byte; var P: TRec0DEA): Word;
+function Proc14_0CBD(N: Byte; var P): Word;
 begin
-  Proc14_0CBD := Far119D(FarCE3(FarCFF(N, @P)));
-end;
-
-function FarCCD(A0: Byte; A1: Pointer): Pointer;
-begin
-  FarCCD := NIL;
-end;
-
-function Far14C5(A0: Pointer): Pointer;
-begin
-  Far14C5 := NIL;
-end;
-
-function FarCD8(A0: Pointer): Word;
-begin
-  FarCD8 := 0;
-end;
-
-function FarCFF(A0: Byte; A1: Pointer): Pointer;
-begin
-  FarCFF := NIL;
-end;
-
-function FarCE3(A0: Pointer): Pointer;
-begin
-  FarCE3 := NIL;
-end;
-
-function Far119D(A0: Pointer): Word;
-begin
-  Far119D := 0;
+  Proc14_0CBD := TObj14(P).Pick(N).Canvas.Handle;
 end;
 
 { ADDRESS: MAIN 0x000e0cef }
@@ -785,34 +743,10 @@ procedure Far20A8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 begin
 end;
 
-procedure Far15FD(A0: Byte; A1, A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far169D(A0: Byte; A1, A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far165D(A0, A1: Word; A2: Pointer);
-begin
-end;
-
-procedure Far1975(A0: Word; A1: Pointer);
-begin
-end;
-
-function Far1639(A0: Byte; A1: Double): Word;
-begin
-  Far1639 := 0;
-end;
-
-function Far16FE(A0: Byte; A1: Word; A2: Double): Word;
-begin
-  Far16FE := 0;
-end;
-
 { ADDRESS: MAIN 0x000e151b }
 procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);
+type
+  PRec14B4 = ^TRec14B4;
 var
   i: Integer;
   tmp: Integer;
@@ -834,11 +768,11 @@ begin
     U := B - D;
     Step := U / (A - C);
     T := D;
-    Far15FD(K, D, C, @P);
+    Proc14_14B4(K, D, C, PRec14B4(@P)^);
     for i := C + 1 to A do
     begin
       T := T + Step;
-      Far165D(Far1639(K, T), i, @P);
+      Proc14_14B4(K, Round(T), i, PRec14B4(@P)^);
     end;
   end
   else
@@ -846,11 +780,11 @@ begin
     U := A - C;
     Step := U / (B - D);
     T := C;
-    Far169D(K, D, C, @P);
+    Proc14_14B4(K, D, C, PRec14B4(@P)^);
     for i := D + 1 to B do
     begin
       T := T + Step;
-      Far1975(Far16FE(K, i, T), @P);
+      Proc14_14B4(K, i, Round(T), PRec14B4(@P)^);
     end;
   end;
 end;

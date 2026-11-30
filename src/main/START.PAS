@@ -478,11 +478,8 @@ function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;
-function Far1C1B(A0, A1: Word; A2: Pointer; var A3, A4): Boolean;
 procedure Far125E(A0: Word; var A1: TThing412F);
 procedure Far123D(A0: Word; var A1: TThing412F);
-procedure Far38DA;
-function Far19D7(A0: Word; A1: TShiftState; A2: Pointer; var A3, A4): Boolean;
 procedure Far22C6(var X: TThing412F);
 procedure Proc11_412F(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc11_41FB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -495,7 +492,6 @@ procedure Far177B(A0: Word; A1: Pointer);
 procedure Far179D(A0: Word; A1: Pointer);
 procedure Far17BF(A0: Word; A1: Pointer);
 procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-procedure Far1ED0(A0: Pointer);
 procedure Far2A2(A0: string; A1, A2, A3, A4, A5, A6, A7: Word; A8: Pointer);
 procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
 procedure Far72C(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9, A10: Word; A11: Pointer);
@@ -1323,7 +1319,7 @@ begin
   Far179d((MAP.W54FE - A0.F24) div 2, @A0);
   Far177b((MAP.W54FC - A0.F22) div 2, @A0);
   MAP.Pad66CA[2052] := 0;
-  Far1ed0(@A0);
+  Proc11_1ED0(PStartText11(@A0));
   Far15e7(@MAP.Pad66CA[4], @A0.F40A, $FF);
   A0.S3577.W24 := 0;
   A0.S3577.W28 := 2;
@@ -1415,26 +1411,12 @@ begin
   Far666 := False;
 end;
 
-function Far1C1B(A0, A1: Word; A2: Pointer; var A3, A4): Boolean;
-begin
-  Far1C1B := False;
-end;
-
 procedure Far125E(A0: Word; var A1: TThing412F);
 begin
 end;
 
 procedure Far123D(A0: Word; var A1: TThing412F);
 begin
-end;
-
-procedure Far38DA;
-begin
-end;
-
-function Far19D7(A0: Word; A1: TShiftState; A2: Pointer; var A3, A4): Boolean;
-begin
-  Far19D7 := False;
 end;
 
 procedure TDispatch.Slot1;
@@ -1512,10 +1494,6 @@ begin
 end;
 
 procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-begin
-end;
-
-procedure Far1ED0(A0: Pointer);
 begin
 end;
 
@@ -1643,7 +1621,7 @@ begin
       Far666(X, Y, PThing412F(Bild), Item2FFC) or
       Far666(X, Y, PThing412F(Bild), Item3116) or
       Far666(X, Y, PThing412F(Bild), Item3230) or
-      Far1C1B(X, Y, PThing412F(Bild), Item3460, Item3464)
+      SEG24.Proc24_1C1B(X, Y, PThing412F(Bild), Item3460, Item3464)
   then
     Far22C6(PThing412F(Bild)^);
 end;
@@ -1682,10 +1660,10 @@ begin
 begin
   if (Shift = [ssAlt]) and (Key = $73) then begin
     Key := $00FF;
-    Far38DA;
+    GFX.Proc6_38DA;
     T74CA(Application).M6F58;
   end
-  else if Far19D7(Key, Shift, PThing412F(Bild), Item3460, Item3464) then
+  else if SEG24.Proc24_19D7(Key, Byte(Shift), PThing412F(Bild), Item3460, Item3464) then
     Far22C6(PThing412F(Bild)^);
 end;
 end;

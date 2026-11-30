@@ -314,8 +314,8 @@ procedure Proc24_191B(A0, A1: Word);
 procedure Proc24_1922(A0, A1: Word);
 procedure Proc24_1929(A0, A1: Word);
 procedure Proc24_19C0(C: Pointer; var R);
-function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;
-function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;
+function Proc24_19D7(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
+function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
 procedure Proc24_1CC1(A0: ShortInt; var A1);
 procedure ResetAndCall(Second, First: Word; var P: TRecord24);
 procedure SetFlagOne(var P: TRecord24);
@@ -1220,11 +1220,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001819d7 }
-function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;
+function Proc24_19D7(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
 type TShift24 = set of 0..15;
 var R: TText24View absolute A5;
     Back: TBitmap absolute A4;
-    C: Pointer absolute A3;
     Handled: Boolean;
     Shift: TShift24 absolute A1;
 begin
@@ -1261,11 +1260,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00181c1b }
-function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;
+function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
 var R: TEdit24View absolute A4;
+    Rect: TRectState24 absolute A4;
     Back: TBitmap absolute A3;
 begin
-  if Proc24_006B(A0, A1, A4) and (R.Active = 0) then
+  if Proc24_006B(A0, A1, Rect) and (R.Active = 0) then
   begin
     R.Active := 1;
     R.Slot18(A2, Back);

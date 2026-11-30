@@ -530,7 +530,7 @@ _MEASURED_TYPES: dict[int, str] = {
     9: "type\n  PFar9 = ^TFar9;\n  TFar9 = packed record\n    Len: Byte;\n    Data: array[0..255] of Byte;\n  end;\n  PChar9 = ^Char;\n  PWord9 = ^Word;\n\n  PPointer9 = ^Pointer;\n  TArr9 = array[0..1023] of PChar;\n  PArr9 = ^TArr9;\n  { 9:0x0A54 and 9:0x1FFD share this record: 0x11c = 284 bytes, ten header Words at 0x00..0x12 with 0x00\n    and 0x02 the $FFFF empty sentinel, a 255-byte field at 0x14, one pad byte at 0x113, then the eight\n    tail bytes 0x114..0x11b, so 20 + 255 + 1 + 8 = 284. Initialisation is per caller and not per type.\n    1FFD clears only 0x00..0x12 and FillChars 0x14 for 255 bytes, and never reads the array at all:\n    every es:[di + ...] in that body is a store, and its four es:[di] reads are the VMT loads through\n    0x6650, 0x666c, 0x6666 and 0x6658, not through 0x663a. 0A54 writes the tail at rel 0x1a0, 0x1a5,\n    0x1cd, 0x1d2, 0x2e8, 0x2ed, 0x304 and 0x309 and reads it at rel 0x18b, 0x190, 0x1b8, 0x1bd, 0x344,\n    0x355, 0x469, 0x47a, 0x58e, 0x59f, 0x6b3 and 0x6c4, so the split is safe: 0x113 is touched by\n    neither body, and every tail read in 0A54 sees either loader zero or a value 0A54 itself stored on\n    an earlier call, which is the state the original also has. The one ordering that does matter is the\n    head: 0A54 tests 0x00 and 0x02 against $FFFF at rel 0x1e and 0x25, so 1FFD's clear must already have\n    run. It does, because 1FFD's only caller is GFX 6:0x36E5 while 0A54's 46 sites sit in DATEN, AUKTION\n    and SOUND. }\n  TPair9 = array[0..1] of Word;\n  TRec9 = packed record\n    H00: TPair9;\n    F04, F06: Integer;\n    P08: Pointer;\n    P0C: Pointer;\n    F10, F12: Integer;\n    Buf: array[0..254] of Byte;\n    Pad113: Byte;\n    P114: Pointer;\n    P118: Pointer;\n  end;\n  PRec9 = ^TRec9;\n  TRecArr9 = array[0..25] of TRec9;\n  PRecArr9 = ^TRecArr9;",
     10: "type\n  PPChar10 = ^PChar;\n  TRec10 = packed record\n    K: Byte;\n    P1: array[1..5] of Byte;\n    F6: Byte;\n    F7: Byte;\n    F8: Byte;\n    F9: Byte;\n    FA: Byte;\n    FB: Byte;\n    W0C: Integer;\n    Rest: array[0..7] of Byte;\n  end;\n  PRec10 = ^TRec10;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;",
     13: "type\n  TBoard13 = packed record\n    Data: array[0..$CB] of Byte;\n  end;\n  PNode13 = ^TNode13;\n  TNode13 = packed record\n    Data: Pointer;\n    Next: Pointer;\n  end;\n  PChain8_13 = ^TChain8_13;\n  TChain8_13 = packed record\n    Opaque: array[0..7] of Byte;\n    Next: PChain8_13;\n  end;\n  PChain9_13 = ^TChain9_13;\n  TChain9_13 = packed record\n    Opaque: array[0..8] of Byte;\n    Next: PChain9_13;\n  end;\n  PChain364_13 = ^TChain364_13;\n  TChain364_13 = packed record\n    F0: Integer;\n    F2, F3, F4: Byte;\n    F5: array[0..9] of Byte;\n    FF: Byte;\n    F10: array[0..9] of Byte;\n    F1A, F1E: LongInt;\n    Board22: TBoard13;\n    BoardEE: TBoard13;\n    Board1BA: TBoard13;\n    Board286: TBoard13;\n    F352, F354, F356: Word;\n    First: PNode13;\n    Second: PNode13;\n    Next: PChain364_13;\n  end;\n  PSlot13 = ^Pointer;\n  TRec0E1A = packed record\n    Pad: array[0..$193] of Byte;\n    F194: TObject;\n    F198: TObject;\n    F19C: TObject;\n    F1A0: TObject;\n  end;\n  PRec0E1A = ^TRec0E1A;\n  TDispatchBlock13 = packed record\n    Dispatch: OPTION.TDispatch;\n    Flag: Byte;\n    BitmapA, BitmapB: Pointer;\n    Text: string;\n    Tail: Word;\n  end;\n  TDispatchSmallBlock13 = packed record\n    Dispatch: OPTION.TDispatch;\n    Text: string;\n    A, B: Word;\n  end;\n  TMovieState13 = packed record\n    Opaque: array[0..$17B] of Byte;\n    Bild: TImage;\n    Panel1: TPanel;\n    Filmplayer: TMediaPlayer;\n    Timer1: TTimer;\n    MusikPlayer: TMediaPlayer;\n    Image1: TImage;\n    Bitmaps: array[0..3] of TBitmap;\n    DispatchItems: array[1..5] of TDispatchBlock13;\n    OtherDispatchItems: array[1..8] of TDispatchSmallBlock13;\n    FlagF8A, Mode, Active, MusicActive: Byte;\n  end;\n  PMovieState13 = ^TMovieState13;",
-    14: 'type\n  PFar14 = ^TFar14;\n  TFour14 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TFar14 = packed record\n    Pad: array[0..$48] of Byte;\n    Items: array[0..255] of TFour14;\n  end;\n  TFar14L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar14L = ^TFar14L;\n  TRec14 = record\n    Filler: array[0..379] of Byte;\n    At17C: Pointer;\n    At180: Pointer;\n    At184: Pointer;\n  end;\n  PRec14 = ^TRec14;\n  TItem0DEA = packed record\n    W0: Word;\n    W2: Word;\n    W4: Word;\n    W6: Word;\n  end;\n  PTItems0DEA = ^TItems0DEA;\n  TItems0DEA = array[0..255] of TItem0DEA;\n  TInner0DEA = packed record\n    Pad: array[0..$3FF] of Byte;\n    Str400: String;\n    Str500: String;\n  end;\n  PInner0DEA = ^TInner0DEA;\n  TInner3 = packed record\n    Str0: String;\n  end;\n  PInner3 = ^TInner3;\n  TRec0DEA = packed record\n    Pad: array[0..$188] of Byte;\n    F189: PInner0DEA;\n    F18D: PInner3;\n    PadB: array[0..$500] of Byte;\n    Items: PTItems0DEA;\n  end;\n  PRec0DEA = ^TRec0DEA;\n  TThing38 = packed record W: Word; end;\n  PThing38 = ^TThing38;\n  TThing300 = packed record W: Word; end;\n  PThing300 = ^TThing300;\n  TThing3B27 = packed record W: Word; end;\n  PThing3B27 = ^TThing3B27;\n  TRec2AB8 = packed record\n    Pad: array[0..$1F8] of Byte;\n    A: LongInt;\n    B: LongInt;\n    C: LongInt;\n  end;\n  T2D1345 = array[0..119, 1..8] of LongInt;\n  TTab1345 = packed record\n    Tab: T2D1345;\n    Gap: array[0..7] of Byte;\n    F08: Byte;\n    F09: Byte;\n  end;\n  PTab1345 = ^TTab1345;\n  TRec1345 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PChar;\n  end;\n  TThing14B4 = packed record\n    W: Word;\n  end;\n  PThing14B4 = ^TThing14B4;\n  TRec14B4 = packed record\n    Pad1: array[0..$17F] of Byte;\n    F180: PThing14B4;\n    Pad2: array[0..$8A] of Byte;\n    F20F: PThing14B4;\n  end;\n    TAcc1452 = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..$6A] of LongInt;\n    Acc: LongInt;\n  end;\n  PAcc1452 = ^TAcc1452;\n  TRec3B27 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PThing3B27;\n    Pad2: array[0..$448] of Byte;\n  end;\n  TRec300 = packed record\n    Pad0: array[0..$17F] of Byte;\n    F180: PThing300;\n    Pad1: array[0..3] of Byte;\n    F188: Byte;\n    Pad2: array[0..$7B] of Byte;\n    F205: Byte;\n    Pad3: array[0..$490] of Byte;\n    F697: Byte;\n  end;\n  PRec300 = ^TRec300;\n  TRec38D2 = packed record\n    Pad0: array[0..$188] of Byte;\n    F189: Pointer;\n    F18D: Pointer;\n    Pad1: array[0..$7d] of Byte;\n    F20F: PThing38;\n    F213: PThing38;\n    F217: PThing38;\n    F21B: PThing38;\n    PadGap: array[0..$7] of Byte;\n    F227: PThing38;\n    F22B: PThing38;\n    F22F: PThing38;\n    F233: PThing38;\n    F237: PThing38;\n    Pad2: array[0..$f] of Byte;\n    F24B: Pointer;\n    Pad3: array[0..$442] of Byte;\n    F692: Pointer;\n  end;\n  TObj14 = object\n    pad: array[1..392] of Byte;\n    kind: Byte;\n    gap: array[1..138] of Byte;\n    f213: Pointer;\n    f217: Pointer;\n    f21B: Pointer;\n    f21F: Pointer;\n    f223: Pointer;\n    function Pick(mode: ShortInt): Pointer;\n  end;\n  TCompanyNames14 = array[0..7] of String[20];\n  PCompanyNames14 = ^TCompanyNames14;\n  TTaxNames14 = array[0..5] of String[20];\n  PTaxNames14 = ^TTaxNames14;\n  TNameBanks14 = packed record\n    Pad: array[0..$55] of Byte;\n    Companies: PCompanyNames14; Taxes: PTaxNames14; Tail: Word;\n  end;\n  TTaxModeData14 = packed record\n    Pad: array[0..$69] of Byte; Current: Byte; Tail: array[0..20] of Byte;\n  end;\n  TAccountValues14 = array[$52..$6E] of LongInt;\n  TCurrentStats14 = packed record Pad: array[0..$190] of Byte; Values: TAccountValues14; end;\n  PCurrentStats14 = ^TCurrentStats14;\n\n  TFinanceHistory14 = packed record\n    Rows: array[0..119, 1..8] of LongInt;\n    MaxValue, MinValue: LongInt;\n    Count, First: Byte;\n  end;\n  TFinanceHistories14 = array[2..5] of TFinanceHistory14;\n  PFinanceHistories14 = ^TFinanceHistories14;\n',
+    14: 'type\n  PFar14 = ^TFar14;\n  TFour14 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TFar14 = packed record\n    Pad: array[0..$48] of Byte;\n    Items: array[0..255] of TFour14;\n  end;\n  TFar14L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar14L = ^TFar14L;\n  TRec14 = record\n    Filler: array[0..379] of Byte;\n    At17C: Pointer;\n    At180: Pointer;\n    At184: Pointer;\n  end;\n  PRec14 = ^TRec14;\n  TItem0DEA = packed record\n    W0: Word;\n    W2: Word;\n    W4: Word;\n    W6: Word;\n  end;\n  PTItems0DEA = ^TItems0DEA;\n  TItems0DEA = array[0..255] of TItem0DEA;\n  TInner0DEA = packed record\n    Pad: array[0..$3FF] of Byte;\n    Str400: String;\n    Str500: String;\n  end;\n  PInner0DEA = ^TInner0DEA;\n  TInner3 = packed record\n    Str0: String;\n  end;\n  PInner3 = ^TInner3;\n  TRec0DEA = packed record\n    Pad: array[0..$188] of Byte;\n    F189: PInner0DEA;\n    F18D: PInner3;\n    PadB: array[0..$500] of Byte;\n    Items: PTItems0DEA;\n  end;\n  PRec0DEA = ^TRec0DEA;\n  TThing38 = packed record W: Word; end;\n  PThing38 = ^TThing38;\n  TThing300 = packed record W: Word; end;\n  PThing300 = ^TThing300;\n  TThing3B27 = packed record W: Word; end;\n  PThing3B27 = ^TThing3B27;\n  TRec2AB8 = packed record\n    Pad: array[0..$1F8] of Byte;\n    A: LongInt;\n    B: LongInt;\n    C: LongInt;\n  end;\n  T2D1345 = array[0..119, 1..8] of LongInt;\n  TTab1345 = packed record\n    Tab: T2D1345;\n    Gap: array[0..7] of Byte;\n    F08: Byte;\n    F09: Byte;\n  end;\n  PTab1345 = ^TTab1345;\n  TRec1345 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PChar;\n  end;\n  TThing14B4 = packed record\n    W: Word;\n  end;\n  PThing14B4 = ^TThing14B4;\n  TRec14B4 = packed record\n    Pad1: array[0..$17F] of Byte;\n    F180: PThing14B4;\n    Pad2: array[0..$8A] of Byte;\n    F20F: PThing14B4;\n  end;\n    TAcc1452 = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..$6A] of LongInt;\n    Acc: LongInt;\n  end;\n  PAcc1452 = ^TAcc1452;\n  TRec3B27 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PThing3B27;\n    Pad2: array[0..$448] of Byte;\n  end;\n  TRec300 = packed record\n    Pad0: array[0..$17F] of Byte;\n    F180: PThing300;\n    Pad1: array[0..3] of Byte;\n    F188: Byte;\n    Pad2: array[0..$7B] of Byte;\n    F205: Byte;\n    Pad3: array[0..$490] of Byte;\n    F697: Byte;\n  end;\n  PRec300 = ^TRec300;\n  TRec38D2 = packed record\n    Pad0: array[0..$188] of Byte;\n    F189: Pointer;\n    F18D: Pointer;\n    Pad1: array[0..$7d] of Byte;\n    F20F: PThing38;\n    F213: PThing38;\n    F217: PThing38;\n    F21B: PThing38;\n    PadGap: array[0..$7] of Byte;\n    F227: PThing38;\n    F22B: PThing38;\n    F22F: PThing38;\n    F233: PThing38;\n    F237: PThing38;\n    Pad2: array[0..$f] of Byte;\n    F24B: Pointer;\n    Pad3: array[0..$442] of Byte;\n    F692: Pointer;\n  end;\n  TObj14 = object\n    pad: array[1..392] of Byte;\n    kind: Byte;\n    gap: array[1..138] of Byte;\n    f213: Pointer;\n    f217: Pointer;\n    f21B: Pointer;\n    f21F: Pointer;\n    f223: Pointer;\n    function Pick(mode: ShortInt): Graphics.TBitmap;\n  end;\n  TCompanyNames14 = array[0..7] of String[20];\n  PCompanyNames14 = ^TCompanyNames14;\n  TTaxNames14 = array[0..5] of String[20];\n  PTaxNames14 = ^TTaxNames14;\n  TNameBanks14 = packed record\n    Pad: array[0..$55] of Byte;\n    Companies: PCompanyNames14; Taxes: PTaxNames14; Tail: Word;\n  end;\n  TTaxModeData14 = packed record\n    Pad: array[0..$69] of Byte; Current: Byte; Tail: array[0..20] of Byte;\n  end;\n  TAccountValues14 = array[$52..$6E] of LongInt;\n  TCurrentStats14 = packed record Pad: array[0..$190] of Byte; Values: TAccountValues14; end;\n  PCurrentStats14 = ^TCurrentStats14;\n\n  TFinanceHistory14 = packed record\n    Rows: array[0..119, 1..8] of LongInt;\n    MaxValue, MinValue: LongInt;\n    Count, First: Byte;\n  end;\n  TFinanceHistories14 = array[2..5] of TFinanceHistory14;\n  PFinanceHistories14 = ^TFinanceHistories14;\n',
     15: "type\n  TLinePoint15 = packed record X,Y:SmallInt;end;",
     16: "type\n  TDisp16 = packed record\n    Pad0: array[0..7] of Byte;\n    Action: procedure(Data:Pointer);\n    Paint: procedure(Control,Data:Pointer);\n    Pad10: array[0..3]of Byte;\n    Update: procedure(Control,Data:Pointer);\n    Pad18: array[0..3]of Byte;\n    Press: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp16 = ^TDisp16;\n  TItem16 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: Word;\n    Rest: array[0..266] of Byte;\n  end;\n  PItem16 = ^TItem16;\n  TThing16 = packed record\n    Pad: array[0..1] of Byte;\n  end;\n  PThing16 = ^TThing16;\n  TScrollState16=packed record\n    Pad0:array[0..$23]of Byte;\n    Value24:LongInt;\n    Value28:LongInt;\n    Value2C:LongInt;\n    Pad30:array[0..13]of Byte;\n  end;\n  TOuter16 = packed record\n    Pad0:array[0..$21]of Byte;\n    Width,Height:Integer;\n    Pad26:array[0..$155]of Byte;\n    F17C: PThing16;\n    Bitmaps:array[0..14]of Graphics.TBitmap;\n    Items: array[0..4] of TItem16;\n    B72A: Byte;\n    Pad72B: array[0..7] of Byte;\n    W733: Word;\n    B735: Byte;\n    Bitmap736:Graphics.TBitmap;\n    Obj73A:TScrollState16;\n  end;\n  POuter16 = ^TOuter16;\n  { Call view only: no instance or VMT of this type is constructed. }\n  TWidgetCalls16=object\n    F0,F1,F2,F3,F4,F5,F6,F7,F8:Byte;\n    procedure Slot1;virtual;\n    procedure Slot2(Control:Pointer);virtual;\n    procedure Slot3(Control,Bitmap:Pointer);virtual;\n    procedure Slot4(Control:Pointer);virtual;\n    procedure Slot5(Control,Bitmap:Pointer);virtual;\n    function Slot6(X,Y:Integer;Control:Pointer):Boolean;virtual;\n    function Slot7(X,Y:Integer;Control:Pointer):Boolean;virtual;\n  end;\n  PWidgetCalls16=^TWidgetCalls16;\n",
     17: 'type\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  THold17 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PHold17 = ^THold17;\n  TRec6532 = packed record\n    Pad: array[0..$183] of Byte;\n    P184: PHold17;\n  end;\n  PRec6532 = ^TRec6532;\n  TSlotW17 = packed record\n    W0, W1: SmallInt;\n    W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotWArr17 = array[0..0] of TSlotW17;\n  PSlotWArr17 = ^TSlotWArr17;  { Non-owning typed view of logical DataVal.Data3C00, bytes 0..66. }\n  TDirectionDelta17 = packed record X, Y: Integer; end;\n  TControlData17 = packed record\n    Prefix: array[0..$2D] of Byte;\n    Deltas: array[0..4] of TDirectionDelta17;\n    Flag42: Byte;\n  end;\n  { Typed span of the existing contiguous logical initialized copy, 3200..361F. }\n  TAnimationMaps17 = packed record\n    Prefix: array[0..$17F] of Byte;\n    Terrain51: array[0..3, $68..$6B] of TDirectionDelta17;\n    Sprite53: array[0..3, 53..58] of Integer;\n    Direction8: array[0..3, 0..7] of Integer;\n    Direction16: array[0..3, 0..15] of Integer;\n    Coordinate3: array[0..3, 0..2] of TDirectionDelta17;\n    Frame40: array[0..3, 0..39] of Integer;\n  end;\n  TSpriteDimensions17 = packed record\n    Height, Width: Integer;\n    Rest: array[0..17] of Byte;\n  end;\n  TSpriteDimensionsArray17 = array[0..682] of TSpriteDimensions17;\n  PSpriteDimensions17 = ^TSpriteDimensionsArray17;\n  TByteFrameGrid17 = packed array[0..39, 0..46, 0..3] of Byte;\n  PByteFrameGrid17 = ^TByteFrameGrid17;\n  TAnimationFrame17 = packed record X, Y, Direction: Integer; end;\n  TAnimationFrames17 = array[0..7, 0..15] of TAnimationFrame17;\n  PAnimationFrames17 = ^TAnimationFrames17;\n  TCoordinateFrameBanks17 = array[0..15, 0..30] of TAnimationFrame17;\n  PCoordinateFrameBanks17 = ^TCoordinateFrameBanks17;\n  TPositionSlot17 = packed record Position: LongInt; Tail: array[0..35] of Byte; end;\n  TPositionSlots17 = array[0..1600] of TPositionSlot17;\n  PPositionSlots17 = ^TPositionSlots17;\n  TCoordinateOrigin17 = procedure(Position: LongInt; var Coordinates);\n  { DS read span for signed orientation and every byte-valued terrain result. }\n  TCoordinate65Span17 = packed record\n    Prefix: array[0..$57] of Byte;\n    Cells: array[-128..127, 0..1] of TDirectionDelta17;\n    Overflow: array[0..1015] of Byte;\n  end;\n  TAnimationSpriteWords17 = array[0..682, 0..10] of Integer;\n  PAnimationSpriteWords17 = ^TAnimationSpriteWords17;\n  TAnimationByteRows17 = array[0..100, 0..3] of Byte;\n  PAnimationByteRows17 = ^TAnimationByteRows17;\n  TAnimationCount17 = packed record LastFrame, W2: Integer; end;\n  TAnimationCountData17 = packed record\n    Prefix: array[0..$1F] of Byte;\n    Rows: array[0..15] of TAnimationCount17;\n  end;\n',
@@ -7700,18 +7700,18 @@ end;""",
             'procedure Proc6_38A3;',
             """procedure Proc6_38A3;
 begin
-  Far1E21;
-  Far3C01(G6624^);
-  Far064A;
+  Randomize;
+  THINTERG.Proc0_3C01(G6624^);
+  DATEN.Proc2_064A;
   Proc22_5788;
   Proc6_2C5F;
   Proc6_2E89;
   Proc6_2BDC;
   Proc6_2B19;
-  Far2F5E;
-  Far3EA6;
+  SOUND.Proc20_2F5E;
+  DATWIN.Proc4_3EA6;
 end;""",
-            "hand-written: the root that runs the whole screen half (55 bytes, 17 instructions, push bp frame, retf with no immediate = zero parameters, pure call sequence); probe .scratch/seg6-38-probe.pas tag seg638c is shape F1 1.00 with 17 of 17 instructions agreeing. Ten sites: Far1E21 (called-but-unlocatable per decode-support: four exclusions in .scratch/find_1e21.out, two clean censuses, the segment-1 name refuted as mid-instruction, return-precedence negative at all 15 coincidental boundaries, chain head 6:0x3af6 carrying no atype-2 record so the segment is never named; full list in the Far1E21 stub note), Far3C01 (unit 0 DPR, var formal), Far064A (unit 2 DATEN), Proc22_5788 direct (unit 22, recovered GetMem body, this row is the GFX-side root the unlock pair names), the three near calls Proc6_2C5F/Proc6_2E89/Proc6_2BDC whose shape-only rows already carry the near marker so no edit was needed, Proc6_2B19 direct (unit 6, far entry, retf verified), Far2F5E (unit 20 SOUND), Far3EA6 (unit 4 DATWIN). One global: les di,[0x6624] then push es/push di, the far pointer stored at DGROUP 0x6624 passed into Far3C01's var formal as G6624^, the Far22C6(A6.Ptr19C^) spelling: var formal plus dereference is what emits les plus register pushes (seg45-formal and the Proc4_2A1D-era rules), a Pointer value pushes the raw word pair instead and a cast dereference PPtrFar6(@PadX)^ fell to F1 0.88 with two extra instructions (probe seg638e/seg638f), so the named Pointer G6624 (retyped from Pad0E8C on data-globals' side, same four bytes at the same address) is the form. Callability: sole original caller of Proc22_5788 per lead's queue reading, so this row is the dead chain's route out. Arithmetic floor to be appended after the first build. Classified partial, not recovered. Arithmetic floor, measured after build: 0 of 40 windows for 38a3 (0 of 37 for 38da), and that is the ceiling under region_score rather than a body error: region compares raw bytes, our far-call operands are 9a ff ff 00 00 because the offset lives in the relocation record (fold_far's own doc wording: the folded image carries the offset in the operand INSTEAD), the original carries those offsets inline, and every 16-byte window of these dense short bodies covers at least one such operand. The built bodies verify against the original at mnemonic level: 17 of 17 instructions for 38a3 at file offset 0x15c01 and 16 of 16 for 38da adjacent at 0x15c38, operand values the only difference (seven far calls to placeholder in the first, the near call displacements layout-bound). The same class explains the floors I reported earlier: 0108b 140 of 258, 0FDD 112 of 157, 0148 47 of 268, where the notes say gated until layout; read those as gated until the rebuild carries the original's inline call form, the thing fold_far, emit_chains, prune_chain_records and convert_atype2 are built to measure, not until mere address placement shifts.",
+            'hand-written: screen-half root, 55 bytes, push bp frame, retf, no parameters, pure call sequence. Far-call targets read from the relocation records at 6:0x38a6..0x38d3: System 0x1E21 (Randomize: DOS 2Ch into RandSeed), 0:0x3C01 with the G6624^ var argument (les/push es/push di), 2:0x064A, 22:0x5788, 6:0x2B19, 20:0x2F5E, 4:0x3EA6; the three near calls are Proc6_2C5F/Proc6_2E89/Proc6_2BDC. Sole original caller of Proc22_5788.',
         ),
         (
             'procedure Proc6_38DA;',
@@ -7720,84 +7720,14 @@ begin
   Proc6_2E94;
   Proc22_582A;
   Proc6_2CEB;
-  Far0765;
-  Far1E9B;
+  DATEN.Proc2_0765;
+  THINTERG.Proc0_1E9B;
   Proc6_2B7E;
-  Far2577;
-  Far3F02;
-  Far3CEC(G6624^);
+  SOUND.Proc20_2577;
+  DATWIN.Proc4_3F02;
+  THINTERG.Proc0_3CEC(G6624^);
 end;""",
-            "hand-written: the second root (52 bytes, 16 instructions, push bp frame, retf, zero parameters, pure call sequence); probe .scratch/seg6-38-probe.pas tag seg638d is shape F1 1.00 with 16 of 16 instructions agreeing. Nine sites plus the global arg: the near pair Proc6_2E94/Proc6_2CEB (rows already near-marked), Proc22_582A direct (unit 22, the other unlock target), Far0765 (unit 2 DATEN), Far1E9B (offset entry exists in BOTH unit 0 and unit 4, so the true selector stays open and the unit-neutral stub holds it; unit 4's 0x1e9b is the 00EB row's only original caller, Far1E9B is also where that ambiguity lands if it ever needs one name), Proc6_2B7E direct (unit 6, far, retf verified), Far2577 (unit 20 SOUND), Far3F02 (unit 4 DATWIN), and Far3CEC (unit 0 DPR) taking the same G6624^ pointer argument with les di,[0x6624] / push es / push di, the var-formal rule exactly as in Proc6_38A3. The chain-word at that last call prints 0xFFFF, the terminal placeholder of the original's chain form. Callability: sole original caller of Proc22_582A. Arithmetic floor to be appended after the first build. Classified partial, not recovered. Arithmetic floor, measured after build: 0 of 40 windows for 38a3 (0 of 37 for 38da), and that is the ceiling under region_score rather than a body error: region compares raw bytes, our far-call operands are 9a ff ff 00 00 because the offset lives in the relocation record (fold_far's own doc wording: the folded image carries the offset in the operand INSTEAD), the original carries those offsets inline, and every 16-byte window of these dense short bodies covers at least one such operand. The built bodies verify against the original at mnemonic level: 17 of 17 instructions for 38a3 at file offset 0x15c01 and 16 of 16 for 38da adjacent at 0x15c38, operand values the only difference (seven far calls to placeholder in the first, the near call displacements layout-bound). The same class explains the floors I reported earlier: 0108b 140 of 258, 0FDD 112 of 157, 0148 47 of 268, where the notes say gated until layout; read those as gated until the rebuild carries the original's inline call form, the thing fold_far, emit_chains, prune_chain_records and convert_atype2 are built to measure, not until mere address placement shifts.",
-        ),
-        (
-            'procedure Far1E21;',
-            """procedure Far1E21;
-begin
-end;""",
-            'shape only: zero-argument far stub for the first call of Proc6_38A3, offset 0x1e21 with no procedure entry in any segment discover output; target unit unresolved, decode-support question. Pops zero words. Classification from decode-support, called-but-unlocatable, evidence in .scratch/find_1e21.py and .scratch/find_1e21.out: no prologue at 0x1e21 in any of the 35 segments and no inventory row at VA 0x11e21, and the only containing inventory row (1:0x1bf7) is refuted because decoding from its own prologue no instruction starts at 0x1e21, the offset falls mid-instruction; 15 segments have an instruction coincidentally starting at 0x1e21 (2, 3, 4, 6, 7, 8, 11, 14, 15, 18, 20, 23, 30, 31) and none is preceded by ret, retf or leave and none carries a prologue, so the return-precedence test is negative everywhere; the chain runs 22 sites with segwords 0x3a1d to 0x3b1c and terminates at head 6:0x3af6 with NO atype-2 record, so the target segment is never named (resolve_call unresolved, no offset fixup, not KNOWN_FRAMELESS). The one thing that reopens it is a record appearing for chain head 6:0x3af6, after which a boundary check at 0x1e21 in that named segment decides it in one pass.',
-        ),
-        (
-            'procedure Far3C01(var A0);',
-            """procedure Far3C01(var A0);
-begin
-end;""",
-            'shape only: far stub for the DPR-side call of Proc6_38A3, offset 0x3c01 in unit 0, one untyped var argument taking the G6624^ pointer: les di,[0x6624] / push es / push di is the var-pass form, the raw word pair would be the Pointer-value form. Pops two words.',
-        ),
-        (
-            'procedure Far064A;',
-            """procedure Far064A;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x64a in unit 2 (DATEN), called once from Proc6_38A3. Pops zero words.',
-        ),
-        (
-            'procedure Far2F5E;',
-            """procedure Far2F5E;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x2f5e in unit 20 (SOUND), called once from Proc6_38A3. Pops zero words.',
-        ),
-        (
-            'procedure Far3EA6;',
-            """procedure Far3EA6;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x3ea6 in unit 4 (DATWIN), called once from Proc6_38A3; the same offset carries the nine-byte function docs/segment-map.md tables under 4:0x3ea6. Pops zero words.',
-        ),
-        (
-            'procedure Far0765;',
-            """procedure Far0765;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x765 in unit 2 (DATEN), called once from Proc6_38DA. Pops zero words.',
-        ),
-        (
-            'procedure Far1E9B;',
-            """procedure Far1E9B;
-begin
-end;""",
-            'shape only: zero-argument far stub for Proc6_38DA offset 0x1e9b, which has a procedure entry in BOTH unit 0 and unit 4 so the selector stays ambiguous; unit-neutral name until decode-support reads the site reloc. Pops zero words.',
-        ),
-        (
-            'procedure Far2577;',
-            """procedure Far2577;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x2577 in unit 20 (SOUND), called once from Proc6_38DA. Pops zero words.',
-        ),
-        (
-            'procedure Far3F02;',
-            """procedure Far3F02;
-begin
-end;""",
-            'shape only: zero-argument far stub, offset 0x3f02 in unit 4 (DATWIN), called once from Proc6_38DA. Pops zero words.',
-        ),
-        (
-            'procedure Far3CEC(var A0);',
-            """procedure Far3CEC(var A0);
-begin
-end;""",
-            'shape only: far stub for the closing call of Proc6_38DA, offset 0x3cec in unit 0 (DPR), segment word 0xffff in the original (chain terminal), one untyped var argument taking G6624^ like Far3C01. Pops two words.',
+            'hand-written: second screen root, 52 bytes, push bp frame, retf, no parameters, pure call sequence. Far-call targets read from the relocation records at 6:0x38e0..0x3907: 22:0x582A, 2:0x0765, 0:0x1E9B (selector names segment 0, not 4), 6:0x2B7E, 20:0x2577, 4:0x3F02, 0:0x3CEC with the G6624^ var argument; near calls Proc6_2E94/Proc6_2CEB. Sole original caller of Proc22_582A.',
         ),
         (
             'procedure Proc6_390E;',
@@ -14727,7 +14657,7 @@ begin
   Far179d((MAP.W54FE - A0.F24) div 2, @A0);
   Far177b((MAP.W54FC - A0.F22) div 2, @A0);
   MAP.Pad66CA[2052] := 0;
-  Far1ed0(@A0);
+  Proc11_1ED0(PStartText11(@A0));
   Far15e7(@MAP.Pad66CA[4], @A0.F40A, $FF);
   A0.S3577.W24 := 0;
   A0.S3577.W28 := 2;
@@ -14838,14 +14768,6 @@ end;""",
             'hand-written: far function stub for the original lcall target 24:0x0666, same twelve-word shape',
         ),
         (
-            'function Far1C1B(A0, A1: Word; A2: Pointer; var A3, A4): Boolean;',
-            """function Far1C1B(A0, A1: Word; A2: Pointer; var A3, A4): Boolean;
-begin
-  Far1C1B := False;
-end;""",
-            "hand-written: far function stub for the original lcall target 24:0x1C1B, sixteen bytes: X, Y, one Pointer and two untyped var addresses (seg0-24-sup's Proc24_1C1B row now type-checks the same call cross-unit; the local stub follows the Far13B0 precedent and keeps SEG24 out of START's interface)",
-        ),
-        (
             'procedure Far125E(A0: Word; var A1: TThing412F);',
             """procedure Far125E(A0: Word; var A1: TThing412F);
 begin
@@ -14858,21 +14780,6 @@ end;""",
 begin
 end;""",
             'hand-written: far stub for the original lcall target at 0x123D (Word literal plus a typed var address: push 1, les es:[0x6456], les es:[di+0x184], push es, push di, the shape both probes measured)',
-        ),
-        (
-            'procedure Far38DA;',
-            """procedure Far38DA;
-begin
-end;""",
-            "hand-written: far stub for the original lcall target 29:0x38DA, zero words: the probe's 4381 head calls it with nothing on the stack",
-        ),
-        (
-            'function Far19D7(A0: Word; A1: TShiftState; A2: Pointer; var A3, A4): Boolean;',
-            """function Far19D7(A0: Word; A1: TShiftState; A2: Pointer; var A3, A4): Boolean;
-begin
-  Far19D7 := False;
-end;""",
-            'hand-written: far function stub for the original lcall target 29:0x19D7, sixteen stack words: Key, Shift as TShiftState (the probe rejects Word), Obj, two untyped var record addresses',
         ),
         (
             'procedure TDispatch.Slot1;',
@@ -15008,13 +14915,6 @@ end;""",
 begin
 end;""",
             'hand-written: far stub for the original lcall target 0x1930, 4 parameter group(s) (A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer) from the probe seg1112-probe-27e6.pas',
-        ),
-        (
-            'procedure Far1ED0(A0: Pointer);',
-            """procedure Far1ED0(A0: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target 0x1ED0, 1 parameter group(s) (A0: Pointer) from the probe seg1112-probe-27e6.pas',
         ),
         (
             'procedure Far2A2(A0: string; A1, A2, A3, A4, A5, A6, A7: Word; A8: Pointer);',
@@ -15156,13 +15056,6 @@ begin
   FarFE3 := False;
 end;""",
             'hand-written: far function stub for the original lcall target 24:0x0FE3 (twelve stack words: X, Y, a far pointer, an untyped var record)',
-        ),
-        (
-            'procedure Far6C7(A0: Pointer; var A1);',
-            """procedure Far6C7(A0: Pointer; var A1);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target 0x06C7 (far pointer plus one untyped var address)',
         ),
         (
             'procedure Far7FA(A0: Pointer; var A1);',
@@ -16211,7 +16104,7 @@ begin
   Far177b(0, A0.F17C);
   Far179d(0, @A0);
   Far177b((MAP.W54FC - A0.F22) div 2, @A0);
-  Fared0(@A0);
+  Proc12_0ED0(A0);
 end;""",
             'hand-written: body recovered round 717 from .scratch/seg1112-probe-14f1.pas, byte_match shape F1 0.91 over the whole body (candidate 1449 of 1515 instructions, procedure picked at SEG0:0x2b4, exact occurrences 0) and structural LCS 0.900; the declaration retyped to var A0: TRecP on the same bp+6 far-address evidence as 11:0x27E6, stack shape unchanged. Straight-line chorus of fifteen items: the entry 535A store into the record at 0x18c, the ladder stores, the Far15CD and Far164C cycle (optionen.bmp through Holiday Island and the track-name strings), the Slot12 call per item, the 559-dominated family with A0 field addresses, the finalisation burst (17E1, 17BF, 179D, 177B, the single idiv expression over MAP.W54FC and the field at +0x22) and the closing 0xED0 call. Globals ride the granted edges: MAP.G4F98, MAP.W54FC, MAP.ShutdownObjects and its element 1 as the address argument. Far164C binds GFX; Far17E1 binds this unit own declaration, retyped this round from A1: TObject to the untyped var formal, the only spelling that accepts the pushed record address (a Pointer cast to an object formal is the k23 Error 61 class, and no caller existed for the old formal); ten local stub rows follow. Recorded open classes for the class: the push-1 flag at 15 sites, the class-literal registers at 15 sites, the family word materialisation at 8 sites, the field-value push form against les at the four 0x17c reads, and param-base reload differences',
         ),
@@ -16334,13 +16227,6 @@ end;""",
 begin
 end;""",
             'hand-written: far stub for the original lcall target 0x09EB, 3 parameter group(s) (A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer) from the probe seg1112-probe-14f1.pas',
-        ),
-        (
-            'procedure FarED0(A0: Pointer);',
-            """procedure FarED0(A0: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target 0x0ED0, 1 parameter group(s) (A0: Pointer) from the probe seg1112-probe-14f1.pas',
         ),
         (
             'procedure TThing23.Slot0;',
@@ -18255,8 +18141,8 @@ end;""",
             'hand-written: the range picker (34 instructions, enter 4, retf 6 = ShortInt then a far pointer, byte-exact probe build/probes/pickrange.pas): three signed range tests over k against 0x11..0x75, 8..0x10 and 4..7, each returning one of three far-pointer fields at +0x17C/+0x180/+0x184 of the parameter record; no result assignment on a fall-through path, so the result is whatever the last store left; round 770',
         ),
         (
-            'function TObj14.Pick(mode: ShortInt): Pointer;',
-            """function TObj14.Pick(mode: ShortInt): Pointer;
+            'function TObj14.Pick(mode: ShortInt): Graphics.TBitmap;',
+            """function TObj14.Pick(mode: ShortInt): Graphics.TBitmap;
 begin
   if (mode >= 17) and (mode <= 117) then
   begin
@@ -18279,65 +18165,17 @@ end;""",
             'function Proc14_0C8B(N: Byte; var P: TRec0DEA): Word;',
             """function Proc14_0C8B(N: Byte; var P: TRec0DEA): Word;
 begin
-  Proc14_0C8B := FarCD8(Far14C5(FarCCD(N, @P)));
+  Proc14_0C8B := TImage(Proc14_0B76(N, @P)).Canvas.Handle;
 end;""",
-            'hand-written: the 50-byte three-hop chain (21 instructions, enter 2, retf 6, round-770 decode): the Byte is first declared so it loads from [bp+0xa] and is pushed alone, the far pointer second so it loads with les from [bp+6] and is pushed as es then di; each hop returns dx:ax which the next hop takes as its single pointer argument, the last hop returns ax into the enter-2 Result slot which is reloaded for the return',
+            'hand-written: 50 bytes, enter 2, retf 6. Relocation records at 14:0x0C98/0CA3/0CAE name 14:0x0B76, ExtCtrls 0x0E60 (TImage.GetCanvas) and Graphics 0x1F2E (TCanvas.GetHandle); the selector words 0xCCD/0x14C5/0xCD8 are chain links, not offsets. Exact modulo fixups in the whole build.',
         ),
         (
-            'function Proc14_0CBD(N: Byte; var P: TRec0DEA): Word;',
-            """function Proc14_0CBD(N: Byte; var P: TRec0DEA): Word;
+            'function Proc14_0CBD(N: Byte; var P): Word;',
+            """function Proc14_0CBD(N: Byte; var P): Word;
 begin
-  Proc14_0CBD := Far119D(FarCE3(FarCFF(N, @P)));
+  Proc14_0CBD := TObj14(P).Pick(N).Canvas.Handle;
 end;""",
-            'hand-written: the twin of Proc14_0C8B -- same 21 instructions, same frame and parameter slots, a different chain of three far call sites (segment words 0xcff, 0xce3, 0x119d against 0xccd, 0x14c5, 0xcd8)',
-        ),
-        (
-            'function FarCCD(A0: Byte; A1: Pointer): Pointer;',
-            """function FarCCD(A0: Byte; A1: Pointer): Pointer;
-begin
-  FarCCD := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xb76 in segment word 0xccd (round 770, word1 is the offset)',
-        ),
-        (
-            'function Far14C5(A0: Pointer): Pointer;',
-            """function Far14C5(A0: Pointer): Pointer;
-begin
-  Far14C5 := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xe60 in segment word 0x14c5 (round 770, word1 is the offset)',
-        ),
-        (
-            'function FarCD8(A0: Pointer): Word;',
-            """function FarCD8(A0: Pointer): Word;
-begin
-  FarCD8 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1f2e in segment word 0xcd8 (round 770, word1 is the offset)',
-        ),
-        (
-            'function FarCFF(A0: Byte; A1: Pointer): Pointer;',
-            """function FarCFF(A0: Byte; A1: Pointer): Pointer;
-begin
-  FarCFF := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xbe5 in segment word 0xcff (round 770, word1 is the offset)',
-        ),
-        (
-            'function FarCE3(A0: Pointer): Pointer;',
-            """function FarCE3(A0: Pointer): Pointer;
-begin
-  FarCE3 := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x56ac in segment word 0xce3 (round 770, word1 is the offset)',
-        ),
-        (
-            'function Far119D(A0: Pointer): Word;',
-            """function Far119D(A0: Pointer): Word;
-begin
-  Far119D := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1f2e in segment word 0x119d (round 770, word1 is the offset)',
+            'hand-written: twin of Proc14_0C8B. Relocation records at 14:0x0CCA/0CD5/0CE0 name TObj14.Pick (14:0x0BE5, Self = P), Graphics 0x56AC (TBitmap.GetCanvas) and 0x1F2E (TCanvas.GetHandle). P is untyped so TObj14(P) is a valid variable typecast; Pick returns Graphics.TBitmap because DCC 1 rejects a typecast around an object-method result (Error 122). Exact modulo fixups.',
         ),
         (
             'procedure Proc14_0CEF(A0: ShortInt; P: PRec0DEA);',
@@ -18605,52 +18443,10 @@ end;""",
             'hand-written: far stub for the original lcall 0, 0x20a8 in Proc14_14B4 (site word 0, so named for the target offset 0x20a8; ten Words on the stack)',
         ),
         (
-            'procedure Far15FD(A0: Byte; A1, A2: Word; A3: Pointer);',
-            """procedure Far15FD(A0: Byte; A1, A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x14b4 in segment word 0x15fd (round 771, word1 is the offset); five stack words, Byte, two Words and a far pointer',
-        ),
-        (
-            'procedure Far169D(A0: Byte; A1, A2: Word; A3: Pointer);',
-            """procedure Far169D(A0: Byte; A1, A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x14b4 in segment word 0x169d (round 771, word1 is the offset); the second branch pushes the same five words',
-        ),
-        (
-            'procedure Far165D(A0, A1: Word; A2: Pointer);',
-            """procedure Far165D(A0, A1: Word; A2: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x14b4 in segment word 0x165d (round 771, word1 is the offset); four stack words, the EA0 result, the loop variable and the pointer',
-        ),
-        (
-            'procedure Far1975(A0: Word; A1: Pointer);',
-            """procedure Far1975(A0: Word; A1: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x14b4 in segment word 0x1975 (round 771, word1 is the offset); three stack words, the EA0 result and the pointer',
-        ),
-        (
-            'function Far1639(A0: Byte; A1: Double): Word;',
-            """function Far1639(A0: Byte; A1: Double): Word;
-begin
-  Far1639 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xea0 in segment word 0x1639 (round 771, word1 is the offset); the original passes the Byte on the stack and the Double in ST0 with fld, which a user-level Double formal does not reproduce',
-        ),
-        (
-            'function Far16FE(A0: Byte; A1: Word; A2: Double): Word;',
-            """function Far16FE(A0: Byte; A1: Word; A2: Double): Word;
-begin
-  Far16FE := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xea0 in segment word 0x16fe (round 771, word1 is the offset); the second branch adds the loop variable between the Byte and the Double',
-        ),
-        (
             'procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);',
             """procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);
+type
+  PRec14B4 = ^TRec14B4;
 var
   i: Integer;
   tmp: Integer;
@@ -18672,11 +18468,11 @@ begin
     U := B - D;
     Step := U / (A - C);
     T := D;
-    Far15FD(K, D, C, @P);
+    Proc14_14B4(K, D, C, PRec14B4(@P)^);
     for i := C + 1 to A do
     begin
       T := T + Step;
-      Far165D(Far1639(K, T), i, @P);
+      Proc14_14B4(K, Round(T), i, PRec14B4(@P)^);
     end;
   end
   else
@@ -18684,11 +18480,11 @@ begin
     U := A - C;
     Step := U / (B - D);
     T := C;
-    Far169D(K, D, C, @P);
+    Proc14_14B4(K, D, C, PRec14B4(@P)^);
     for i := D + 1 to B do
     begin
       T := T + Step;
-      Far1975(Far16FE(K, i, T), @P);
+      Proc14_14B4(K, i, Round(T), PRec14B4(@P)^);
     end;
   end;
 end;""",
@@ -29397,13 +29193,13 @@ var
     end;
   end;
 begin
-  Q := Far7B2($A2);
+  GetMem(Q, $A2);
   Q^ := 0;
   PosX := X;
   PosY := Y;
   Flag := 0;
   L := 0;
-  if Far0909(X, Y) = 0 then
+  if not Proc6_1F93(X, Y) then
     Flag := 13
   else
   begin
@@ -29414,8 +29210,8 @@ begin
     else if Map0^[X, Y] > Pred(Pred(250 - Y)) then Flag := 8
     else
     begin
-      G71F2[11] := Far7C1($691);
-      G71F2[12] := FarA7A($691);
+      GetMem(G71F2[11], $691);
+      GetMem(G71F2[12], $691);
       for o1 := -20 to 20 do
         for o2 := -20 to 20 do
           if (X + o1 >= 0) and (X + o1 <= 250) and (Y + o2 >= 0)
@@ -29432,12 +29228,12 @@ begin
           end;
       Proc22_03FA(0, 0);
       if B = 1 then
-        if Far9FB(B) < L then
+        if SEG15.Proc15_0191(B) < L then
           Flag := 14;
       if Flag = 0 then
       begin
-        for o1 := Far941(0, 0, X - 20) to Far91E(0, $fa, X + 20) do
-          for o2 := FarC55(0, 0, Y - 20) to Far956(0, $fa, Y + 20) do
+        for o1 := Proc6_0F19(0, X - 20) to Proc6_0F53($FA, X + 20) do
+          for o2 := Proc6_0F19(0, Y - 20) to Proc6_0F53($FA, Y + 20) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - X, o2 - Y];
@@ -29445,14 +29241,14 @@ begin
               PMask20(G71F2[12])^.Cells[o1 - X, o2 - Y];
             if Map0^[o1, o2] = 1 then
               if Proc22_01F0(Byte(o1), Byte(o2)) <> 0 then
-                Far1A82(Byte(o1), Byte(o2));
+                SEG15.Proc15_09F6(Byte(o1), Byte(o2));
           end;
         Proc22_33BC(V9, VB, VA, VC);
         Proc10_264D(V9, VB, VA + 1, VC + 1);
         Proc23_1504(V9, VB, VA + 1, VC + 1, G723A);
       end;
-      FarA8A(G71F2[11], $691);
-      FarAC5(G71F2[12], $691);
+      FreeMem(G71F2[11], $691);
+      FreeMem(G71F2[12], $691);
     end;
   end;
   if Flag <> 0 then
@@ -29462,110 +29258,10 @@ begin
     W64BC := PosY;
   end;
   Res := Flag;
-  FarE16(Q, $A2);
+  FreeMem(Q, $A2);
   Proc22_069F := Res;
 end;""",
-            'hand-written: the spawn-phase walker (381 instructions, FAR retf 0xa, same signature as 1907, round 706 decode): Q := Far7B2($A2) entry-list buffer (PW22 count + packed F0/F1 record grid written by nested 025B, scanned by nested 01F0), PosX/PosY := X/Y, gate Far0909(X, Y) = 0 -> Flag := 13 else guard chain 4..8 (Map0 >= $14 and Pred(Pred(250 - X))/Pred(Pred(Y))/Pred(Pred(X))/Pred(Pred(250 - Y))), allocs to G71F2[11]/[12] (Far7C1/FarA7A off 0x182), bounded -20..20 fill with in-loop 0..250 guards (out-of-range else 0/$FF), nested 03FA(0, 0) flood (Inc counter variant of 12C7: probes nested 0291 into 2x2 setting shared Flag/PosX/PosY through 2-hop link, clamps V9/VB/VA/VC via Far4CC/4EC/50C/6DF, L += L64DA + 025B append or L64DE, four recursion gates Cells[A0,A1] - Cells[dir] = 2), Far9FB(B) < L clamp, bound-pair copy loops with Map0 = 1 -> 01F0 -> Far1A82 (off 0x9f6), cross-calls 33BC/264D/1504, frees FarA8A/AC5, tail 0324 + W64BA/W64BC + FarE16(Q, $A2) free, Result := Flag; nested order per physical layout 01F0, 025B, 03FA { 0291 }; 64xx globals = approx-address class',
-        ),
-        (
-            'function Far7B2(A0: Word): PW22;',
-            """function Far7B2(A0: Word): PW22;
-begin
-  Far7B2 := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x182 in segment word 0x07b2 (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far7C1(A0: Word): Pointer;',
-            """function Far7C1(A0: Word): Pointer;
-begin
-  Far7C1 := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x182 in segment word 0x07c1 (round 706, word1 is the offset)',
-        ),
-        (
-            'function FarA7A(A0: Word): Pointer;',
-            """function FarA7A(A0: Word): Pointer;
-begin
-  FarA7A := NIL;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x182 in segment word 0x0a7a (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far0909(A0, A1: Word): Byte;',
-            """function Far0909(A0, A1: Word): Byte;
-begin
-  Far0909 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1f93 in segment word 0x0909 (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far9FB(A0: Byte): LongInt;',
-            """function Far9FB(A0: Byte): LongInt;
-begin
-  Far9FB := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x191 in segment word 0x09fb (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far91E(A0, A1: Word; A2: LongInt): Word;',
-            """function Far91E(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far91E := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf53 in segment word 0x091e (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far956(A0, A1: Word; A2: LongInt): Word;',
-            """function Far956(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far956 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf53 in segment word 0x0956 (round 706, word1 is the offset)',
-        ),
-        (
-            'function Far941(A0, A1: Word; A2: LongInt): Word;',
-            """function Far941(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far941 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf19 in segment word 0x0941 (round 706, word1 is the offset)',
-        ),
-        (
-            'function FarC55(A0, A1: Word; A2: LongInt): Word;',
-            """function FarC55(A0, A1: Word; A2: LongInt): Word;
-begin
-  FarC55 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf19 in segment word 0x0c55 (round 706, word1 is the offset)',
-        ),
-        (
-            'procedure Far1A82(A0, A1: Byte);',
-            """procedure Far1A82(A0, A1: Byte);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x9f6 in segment word 0x1a82 (round 706, word1 is the offset)',
-        ),
-        (
-            'procedure FarA8A(A0: Pointer; A1: Word);',
-            """procedure FarA8A(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x0a8a (round 706, word1 is the offset)',
-        ),
-        (
-            'procedure FarAC5(A0: Pointer; A1: Word);',
-            """procedure FarAC5(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x0ac5 (round 706, word1 is the offset)',
-        ),
-        (
-            'procedure FarE16(A0: Pointer; A1: Word);',
-            """procedure FarE16(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x19c in segment word 0x0e16 (round 706, word1 is the offset)',
+            'hand-written: spawn-phase walker, far, retf 0Ah. Relocation records in 22:0x06A6..0x0AC2 name System 0x0182/0x019C (GetMem/FreeMem of Q $A2 and the two $691 masks), GFX 6:0x1F93 (bounds test), SEG15 15:0x0191 (actor balance), GFX 6:0x0F19/0F53 (max/min loop bounds), SEG15 15:0x09F6 (road refresh after the nested 22:0x01F0 test), 22:0x33BC, 10:0x264D, 23:0x1504 and 17:0x0324.',
         ),
         (
             'function Far4CC(A0, A1: LongInt): Byte;',
@@ -31149,74 +30845,26 @@ end;""",
             'hand-written: 398 instructions, 1008 bytes, enter $42 with no parameters, near (leave; ret), recovered from .scratch/probe-3c5c.pas where byte_match reports shape F1 1.00 over the whole body (397 of 398 instructions agree, candidate 398 instructions and 1008 bytes; the single disagreement is ret against the harness far call, MAP compiles this row near under this note); frame solved from the body: A: array[0..12] of packed record lo, hi: Integer at bp-$34..bp-1 for 52 bytes, then R: Integer, S, P, Q, I: Word, K: Integer and the for-loop bound copy at bp-$42, 66 bytes = $42; the four-instruction record copy A[12] := A[0] at rel 0x84 is what makes A a packed record rather than a 2-D array of Word; lo, hi and R must be Integer, Word makes the divide unsigned and widens A[I].lo into a push (F1 0.91) and mixed Integer * Word forces _LMUL (F1 0.92), while Integer * Integer emits F7 /4 mul then cdq and idiv; phases B and C store the P and Q locals and phase D passes both lerp expressions straight to Proc22_3904 with no store, arguments pushed left to right; G3CF4 is the 0x3cf4 table and row 12 folds to the four cells at 0x3d54..0x3d5a, G71F2[5..10] are the grid pointers indexed by G008E and G0090, Proc22_3904 takes three Word parameters, near',
         ),
         (
-            'procedure Proc22_404C(A0, A1, A2, A3, A4: Word);',
-            """procedure Proc22_404C(A0, A1, A2, A3, A4: Word);
+            'procedure Proc22_404C(A0, A1, A2, A3, A4: Integer);',
+            """procedure Proc22_404C(A0, A1, A2, A3, A4: Integer);
 var
   Ext: LongInt;
-  v1: Word;
-  v2: Word;
+  v1: Integer;
+  v2: Integer;
   T: Integer;
 begin
-  Ext := Far406E(A2);
-  A4 := Far40BA(0, $27, A4);
+  Ext := Proc6_0F8D(A2);
+  A4 := Proc6_0F53($27, A4);
   for v1 := A0 - A2 to A0 + A2 do
     for v2 := A1 - A2 to A1 + A2 do
-      if (Far40CA(v2 - A1) + Far4542(v1 - A0) <= Ext) and (Far40F4(A3) = 0) then
+      if (Proc6_0F8D(v2 - A1) + Proc6_0F8D(v1 - A0) <= Ext) and (Random(A3) = 0) then
       begin
-        T := Far416B(A4 - 4) + 4;
+        T := Random(A4 - 4) + 4;
         if (T >= 1) and (T <= 49) then
           Proc22_3904(v1, v2, T);
       end;
 end;""",
-            'hand-written: the circle walker (88 instructions, near ret 0xa = five Word params, round 700): Ext := Far406E(A2) (off 0xf8d, long arg/result), A4 := Far40BA(0, $27, A4) (off 0xf53), double for v1 := A0-A2 to A0+A2 / v2 := A1-A2 to A1+A2 (compiler bound temps at bp-c/bp-e), long compare Far40CA(v2 - A1) + Far4542(v1 - A0) <= Ext (both off 0xf8d, both operands CDQ-widened, result added DX:AX) and Far40F4(A3) = 0 gate, then T := Far416B(A4 - 4) + 4 range-checked 1..49 before Proc22_3904(v1, v2, T) - that call pushes outer var, inner var, T in L2R order; near',
-        ),
-        (
-            'function Far406E(A0: LongInt): LongInt;',
-            """function Far406E(A0: LongInt): LongInt;
-begin
-  Far406E := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf8d in segment word 0x406e (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far40BA(A0, A1: Word; A2: LongInt): Word;',
-            """function Far40BA(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far40BA := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf53 in segment word 0x40ba (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far40CA(A0: LongInt): LongInt;',
-            """function Far40CA(A0: LongInt): LongInt;
-begin
-  Far40CA := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf8d in segment word 0x40ca (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far4542(A0: LongInt): LongInt;',
-            """function Far4542(A0: LongInt): LongInt;
-begin
-  Far4542 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xf8d in segment word 0x4542 (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far40F4(A0: Word): Word;',
-            """function Far40F4(A0: Word): Word;
-begin
-  Far40F4 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1d8c in segment word 0x40f4 (round 700, word1 is the offset)',
-        ),
-        (
-            'function Far416B(A0: Word): Word;',
-            """function Far416B(A0: Word): Word;
-begin
-  Far416B := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1d8c in segment word 0x416b (round 700, word1 is the offset)',
+            'hand-written: circle walker, near, enter 0Eh, ret 0Ah (five Integer formals: native cdq and signed jle/jg loop bounds). Relocation records at 22:0x4056/40B7/40C7 name GFX 6:0x0F8D (square), 22:0x406B names 6:0x0F53 (minimum, LongInt $27 pushed as 0/27h) and 22:0x40E1/40F1 name System 0x1D8C (Random).',
         ),
         (
             'procedure Proc22_412C;',
@@ -32120,15 +31768,15 @@ var
   procedure Proc22_517B(A0, A1: Byte);
   begin
     if MapTileA^[A0, A1] >= $37 then
-      Far5200(A0, A1, 0, $70);
+      GFX.Proc6_1DAA(A0, A1, $70);
     if MapTileA^[A0, A1] = 2 then
       if MapTileC^[A0, A1] <> $10 then
-        Far5251(A0, A1, 0, $6c);
+        GFX.Proc6_1DAA(A0, A1, $6C);
     if MapTileA^[A0, A1] = 0 then
       if Map0^[A0, A1] <= 1 then
-        Far529E(A0, A1, 0, $65);
+        GFX.Proc6_1DAA(A0, A1, $65);
     if MapTileMid^[A0, A1] <> $FF then
-      Far550C(A0, A1, MapTileMid^[A0, A1], 0);
+      GFX.Proc6_1D10(A0, A1, MapTileMid^[A0, A1], 0);
   end;
 begin
   for i1 := 0 to 250 do
@@ -32136,34 +31784,6 @@ begin
       Proc22_517B(i1, i2);
 end;""",
             'hand-written: the whole-grid sweep (19 instructions + nested 517B at 116, near, round 702): 0-param shell runs for i1/i2 := 0 to 250 (Byte loop vars, const bounds so D1 omits the pre-guard) calling the NESTED tile classifier 517B(A0, A1: Byte) - census had guessed 3 Word params from pops-3 which counts the static link - which walks MapTileA >= $37 -> Far5200(A0, A1, 0, $70); MapTileA = 2 with MapTileC <> $10 -> Far5251(.., $6c); MapTileA = 0 with Map0 <= 1 -> Far529E(.., $65); and MapTileMid <> $FF -> Far550C(A0, A1, MapTileMid[A0, A1], 0) (off 0x1d10); the three 0x1daa helpers take (Byte, Byte, Word, Word); 52A4 is fragment rooted because its only original caller sits in a still-stub body; near',
-        ),
-        (
-            'procedure Far5200(A0, A1: Byte; A2, A3: Word);',
-            """procedure Far5200(A0, A1: Byte; A2, A3: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1daa in segment word 0x5200 (round 702, word1 is the offset)',
-        ),
-        (
-            'procedure Far5251(A0, A1: Byte; A2, A3: Word);',
-            """procedure Far5251(A0, A1: Byte; A2, A3: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1daa in segment word 0x5251 (round 702, word1 is the offset)',
-        ),
-        (
-            'procedure Far529E(A0, A1: Byte; A2, A3: Word);',
-            """procedure Far529E(A0, A1: Byte; A2, A3: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1daa in segment word 0x529e (round 702, word1 is the offset)',
-        ),
-        (
-            'procedure Far550C(A0, A1, A2: Byte; A3: Word);',
-            """procedure Far550C(A0, A1, A2: Byte; A3: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x1d10 in segment word 0x550c (round 702, word1 is the offset)',
         ),
         (
             'procedure Proc22_52D4;',
@@ -34718,12 +34338,11 @@ end;""",
             'addressless legacy free ABI compatibility; static bridge into canonical owning method; unmatched support, no native identity',
         ),
         (
-            'function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;',
-            """function Proc24_19D7(A0, A1, A2, A3: Word; var A4; var A5): Boolean;
+            'function Proc24_19D7(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;',
+            """function Proc24_19D7(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
 type TShift24 = set of 0..15;
 var R: TText24View absolute A5;
     Back: TBitmap absolute A4;
-    C: Pointer absolute A3;
     Handled: Boolean;
     Shift: TShift24 absolute A1;
 begin
@@ -34761,12 +34380,13 @@ end;""",
             'native-derived complete body; isolated DCC bytes identical except direct far-call operands; actual callees retained; see .scratch/g04-large/results.md',
         ),
         (
-            'function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;',
-            """function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4: TRectState24): Boolean;
+            'function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;',
+            """function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
 var R: TEdit24View absolute A4;
+    Rect: TRectState24 absolute A4;
     Back: TBitmap absolute A3;
 begin
-  if Proc24_006B(A0, A1, A4) and (R.Active = 0) then
+  if Proc24_006B(A0, A1, Rect) and (R.Active = 0) then
   begin
     R.Active := 1;
     R.Slot18(A2, Back);
@@ -34944,6 +34564,9 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
     ("TGeldmenuform", "MenuImageMouseDown"): 'type TModeByItem14 = array[9..14] of Byte;\nconst ModeByItem14: TModeByItem14 = (0, 1, 2, 3, 4, 5);\nvar I: ShortInt;\n',
     ("TGeldmenuform", "UeberschriftImageMouseDown"): 'type\n  TDrag14 = packed record\n    Pad0: array[0..$205] of Byte;\n    X0, Y0, X1, Y1: Integer;\n  end;\n  PDrag14 = ^TDrag14;\n  PPoint = ^TPoint;\n',
     ("TGeldmenuform", "UeberschriftImageMouseMove"): 'type\n  TDrag14 = packed record\n    Pad0: array[0..$205] of Byte;\n    X0, Y0, X1, Y1: Integer;\n  end;\n  PDrag14 = ^TDrag14;\n  PPoint = ^TPoint;\n',
+    ("TDateimenue", "FormKeyDown"): 'type\n TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;PInt8=^Integer;',
+    ("TDateimenue", "DateimenuebildMouseDown"): 'type\n TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;TWords8=array[0..1]of Word;PWords8=^TWords8;\n PList8=^TList24;PButton8=^TButton24;',
+    ("TDateimenue", "DateimenuebildMouseUp"): 'type\n TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;TWords8=array[0..1]of Word;PWords8=^TWords8;\n PList8=^TList24;PButton8=^TButton24;',
     ("TDateimenue", "FormShow"): 'type\n TVmt5=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..4]of Pointer;end;\n TVmt7=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..6]of Pointer;end;\n TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;\n TListCtor=procedure(B:Pointer;A,B1,C,T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TButtonCtor=procedure(N,P:Pointer;S:string;A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TTextCtor=procedure(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TListBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TListCtor);end;\n TButtonBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TButtonCtor);end;\n TTextBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TTextCtor);end;\nconst\n VScroll:TVmt7=(Size:$21;Neg:-$21;Parent:nil;\n  Slots:(@Proc8_0180,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,\n   @Proc2_1838,@SEG24.TControl24.Slot18,@Proc2_1919,@Proc8_0192));\n VDown:TVmt7=(Size:$116;Neg:-$116;Parent:nil;\n  Slots:(@Proc8_0286,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,\n   @Proc2_1432,@SEG24.TControl24.Slot18,@Proc2_14C1,@Proc2_14F7));\n VUp:TVmt7=(Size:$116;Neg:-$116;Parent:nil;\n  Slots:(@Proc8_0244,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,\n   @Proc2_1432,@SEG24.TControl24.Slot18,@Proc2_14C1,@Proc2_14F7));\n VText:TVmt5=(Size:$113;Neg:-$113;Parent:nil;\n  Slots:(@Proc8_02C8,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,\n   @Proc2_172F,@SEG24.TControl24.Slot18));\n InitList:TListBinding=(Code:@SEG24.TList24.Proc24_0316);\n InitButton:TButtonBinding=(Code:@SEG24.TButton24.Proc24_083B);\n InitText:TTextBinding=(Code:@SEG24.TText24.Proc24_1930);\nvar SourceDC,DestDC:Word;\n',
     ("TFernseher", "FormKeyDown"): 'type\n  TQueueEntry9 = packed record\n    Pad: array[0..$113] of Byte;\n    AX, AY, BX, BY: Word;\n  end;\n  TQueue9 = array[0..25] of TQueueEntry9;\n  PQueue9 = ^TQueue9;\n  TWords6670 = packed record Pad: Word; Value: LongInt; end;\n  PMainKey9 = ^TMainKey9;\n  TMainKey9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;\nvar\n  Queue: PQueue9 absolute MAP.G663A;\n  Words: TWords6670 absolute MAP.Pad6670;\n{$F-}\nprocedure StopTV;\nvar\n  TV: TFernseher absolute MAP.G6628;\nbegin\n  if MAP.B662C = 1 then\n  begin\n    Proc9_034F;\n    if MAP.B662D = 1 then\n    begin\n      TV.MediaPlayer2.Close;\n      Proc20_254F;\n      Proc20_2453(MAP.P6334);\n      MAP.B662D := 0;\n    end;\n  end;\nend;\n{$F+}\n',
     ('TSchlussform', 'Timer1Timer'): 'type\n  TPath144 = string[144];\n  PPath144 = ^TPath144;\n',
@@ -35118,6 +34741,9 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TLadenForm", "FormClose"): "  Action := caFree;",
     ("TPauseform", "PausebildClick"): "  Proc8_3BAC(Self);",
     ("TDateimenue", "FormHide"): '  SEG24.TList24(PDate8(Self)^.Scroll).Proc24_039D;\n  TObject(PPointer8(@MAP.Pad6600[4])^).Free;\n  DATEN.Proc2_29CC;',
+    ("TDateimenue", "FormKeyDown"): '  if SEG24.Proc24_19D7(Key, Byte(Shift), POuter8(Self)^.F17C, MAP.Pad6600[4], PBytes(Self)^[$180]) then\n    TImage(POuter8(Self)^.F17C).Refresh\n  else if (Shift = []) or (Shift = [ssShift]) then\n    case Key of\n      $1B, $20:\n        begin\n          Hide;\n          DATWIN.Proc4_24B7;\n        end;\n      $0D:\n        begin\n          PBytes(Self)^[$18F] := 1;\n          PScrollVmt8(@PBytes(Self)^[$180])^.SetImage(POuter8(Self)^.F17C, @MAP.Pad6600[4]);\n          PScrollVmt8(@PBytes(Self)^[$180])^.Draw(POuter8(Self)^.F17C);\n        end;\n      $4C: Proc8_0F27(@PByte8(Pointer(Self))^);\n      $53: Proc8_0E03(@PByte8(Pointer(Self))^);\n      $51:\n        begin\n          Hide;\n          TForm(MAP.P6612).Show;\n        end;\n      $4E: DATEN.Proc2_25DC;\n      $26:\n        with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do\n          if Integer(Pad1B) > 1 then\n          begin\n            Dec(Pad1B);\n            if Integer(Pad1B) < Position then Dec(Position);\n            PScrollVmt8(@Pad0[0])^.Draw(POuter8(PPointer8(@MAP.Pad6600)^)^.F17C);\n          end;\n      $28:\n        with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do\n          if Integer(Pad1B) < Count then\n          begin\n            Inc(Pad1B);\n            if Position + PInt8(@Pad0[$15])^ <= Integer(Pad1B) then Inc(Position);\n            PScrollVmt8(@Pad0[0])^.Draw(POuter8(PPointer8(@MAP.Pad6600)^)^.F17C);\n          end;\n    end\n  else if (Shift = [ssAlt]) and (Key = $73) then\n  begin\n    Key := $FF;\n    Hide;\n    DATWIN.Proc4_24B7;\n  end;\n  TImage(POuter8(Self)^.F17C).Refresh;',
+    ("TDateimenue", "DateimenuebildMouseDown"): '  if Button = mbLeft then\n    if Proc8_02DA(X, Y, $1) then\n    begin\n      MAP.Pad6600[9] := $1;\n      Proc8_05A4($1, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc8_02DA(X, Y, $12) then\n    begin\n      MAP.Pad6600[9] := $12;\n      Proc8_05A4($11, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc8_02DA(X, Y, $14) then\n    begin\n      MAP.Pad6600[9] := $14;\n      Proc8_05A4($13, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc8_02DA(X, Y, $10) then\n    begin\n      MAP.Pad6600[9] := $10;\n      Proc8_05A4($F, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc8_02DA(X, Y, $9) then\n    begin\n      MAP.Pad6600[9] := $9;\n      Proc8_05A4($8, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc8_02DA(X, Y, $B) then\n    begin\n      MAP.Pad6600[9] := $B;\n      Proc8_05A4($A, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc8_02DA(X, Y, $E) then\n    begin\n      MAP.Pad6600[9] := $E;\n      Proc8_05A4($D, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else if Proc8_02DA(X, Y, 2) then\n    begin\n      MAP.Pad6600[9] := 2;\n      WinProcs.GetCursorPos(TPoint(MAP.P6046));\n      TPoint(MAP.P6046).X := TPoint(MAP.P6046).X - TForm(PPointer8(@MAP.Pad6600)^).Left;\n      TPoint(MAP.P6046).Y := TPoint(MAP.P6046).Y - TForm(PPointer8(@MAP.Pad6600)^).Top;\n      TForm(PPointer8(@MAP.Pad6600)^).ClientHeight := $10;\n    end;\n  if PList8(@PDate8(Self)^.Scroll)^.Slot20(X, Y, Byte(Shift), PWords8(@POuter8(Self)^.F17C)^[1],\n      PWords8(@POuter8(Self)^.F17C)^[0])\n    or SEG24.Proc24_1C1B(X, Y, POuter8(Self)^.F17C, MAP.Pad6600[4], PBytes(Self)^[$180])\n    or PButton8(@PBytes(Self)^[$3CA])^.Slot1C(X, Y, POuter8(Self)^.F17C)\n    or PButton8(@PBytes(Self)^[$2B4])^.Slot1C(X, Y, POuter8(Self)^.F17C) then\n    TImage(POuter8(Self)^.F17C).Refresh;',
+    ("TDateimenue", "DateimenuebildMouseUp"): '  if Button = mbLeft then\n  begin\n    if MAP.Pad6600[9] = $1 then\n    begin\n      Proc8_04D9($1, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc8_02DA(X, Y, $1) then\n      begin\n        TForm(PPointer8(@MAP.Pad6600)^).Hide;\n        DATWIN.Proc4_24B7;\n      end;\n    end\n    else if MAP.Pad6600[9] = $12 then\n    begin\n      Proc8_04D9($11, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc8_02DA(X, Y, $12) then\n      begin\n        TForm(PPointer8(@MAP.Pad6600)^).Hide;\n        DATWIN.Proc4_24B7;\n      end;\n    end\n    else if MAP.Pad6600[9] = $14 then\n    begin\n      Proc8_04D9($13, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc8_02DA(X, Y, $14) then\n      begin\n        TForm(PPointer8(@MAP.Pad6600)^).Hide;\n        DATWIN.Proc4_24B7;\n      end;\n    end\n    else if MAP.Pad6600[9] = $10 then\n    begin\n      Proc8_04D9($F, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc8_02DA(X, Y, $10) then\n      begin\n        TForm(PPointer8(@MAP.Pad6600)^).Hide;\n        TForm(MAP.P6612).Show;\n      end;\n    end\n    else if MAP.Pad6600[9] = $9 then\n    begin\n      Proc8_04D9($8, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc8_02DA(X, Y, $9) then Proc8_0F27(@PByte8(Pointer(Self))^);\n      MAP.Pad6600[8] := 0;\n    end\n    else if MAP.Pad6600[9] = $B then\n    begin\n      Proc8_04D9($A, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc8_02DA(X, Y, $B) then Proc8_0E03(@PByte8(Pointer(Self))^);\n      MAP.Pad6600[8] := 1;\n    end\n    else if MAP.Pad6600[9] = $E then\n    begin\n      Proc8_04D9($D, @PByte8(Pointer(Self))^);\n      TImage(POuter8(Self)^.F17C).Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc8_02DA(X, Y, $E) then DATEN.Proc2_25DC;\n    end\n    else if MAP.Pad6600[9] = 2 then\n      TForm(PPointer8(@MAP.Pad6600)^).ClientHeight :=\n        PMenuBounds8(@DataVal.Data1800_0000[$12])^[0].F06 + 1;\n    MAP.Pad6600[9] := 0;\n  end;\n  if PButton8(@PBytes(Self)^[$3CA])^.Slot20(X, Y, POuter8(Self)^.F17C)\n    or PButton8(@PBytes(Self)^[$2B4])^.Slot20(X, Y, POuter8(Self)^.F17C) then\n    TImage(POuter8(Self)^.F17C).Refresh;',
     ("TDateimenue", "EditierfensterKeyDown"): '  if Key = $0D then begin\n    if MAP.Pad6600[8] = 1 then\n      Proc8_0E03(@PByte8(Pointer(Self))^)\n    else if MAP.Pad6600[8] = 0 then\n      Proc8_0F27(@PByte8(Pointer(Self))^);\n    Key := $FF;\n  end;',
     ("TPauseform", "FormKeyDown"): "  Proc8_3BAC(Self);",
     ("TPauseform", "FormClose"): "  Action := caFree;",
@@ -35138,10 +34764,10 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TStartform", "FormKeyDown"): """begin
   if (Shift = [ssAlt]) and (Key = $73) then begin
     Key := $00FF;
-    Far38DA;
+    GFX.Proc6_38DA;
     T74CA(Application).M6F58;
   end
-  else if Far19D7(Key, Shift, Obj, Item3460, Item3464) then
+  else if SEG24.Proc24_19D7(Key, Byte(Shift), Obj, Item3460, Item3464) then
     Far22C6(Obj^);
 end;""",
     ("TKompassform", "FormKeyDown"): "  DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @MAP.P6532^);",
@@ -35171,7 +34797,7 @@ end;""",
       Far666(X, Y, Obj, Item2857) or Far666(X, Y, Obj, Item296F) or Far666(X, Y, Obj, Item2A87) or
       Far666(X, Y, Obj, Item2CAE) or Far666(X, Y, Obj, Item2DC8) or Far666(X, Y, Obj, Item2EE2) or
       Far666(X, Y, Obj, Item2FFC) or Far666(X, Y, Obj, Item3116) or Far666(X, Y, Obj, Item3230) or
-      Far1C1B(X, Y, Obj, Item3460, Item3464)
+      SEG24.Proc24_1C1B(X, Y, Obj, Item3460, Item3464)
   then
     Far22C6(Obj^);""",
     ("TOptionenform", "FormShow"): "",
@@ -35235,13 +34861,13 @@ end;""",
       $35: Far7FA(Obj, ItemB98);
       $36: Far7FA(Obj, ItemCB0);
       $37: Far7FA(Obj, ItemDC8);
-      $61: Far6C7(Obj, ItemEE0);
-      $62: Far6C7(Obj, ItemFF8);
-      $63: Far6C7(Obj, Item1110);
-      $64: Far6C7(Obj, Item1228);
-      $65: Far6C7(Obj, Item1340);
-      $66: Far6C7(Obj, Item1458);
-      $67: Far6C7(Obj, Item1570);
+      $61: SEG24.Proc24_06C7(Obj, ItemEE0);
+      $62: SEG24.Proc24_06C7(Obj, ItemFF8);
+      $63: SEG24.Proc24_06C7(Obj, Item1110);
+      $64: SEG24.Proc24_06C7(Obj, Item1228);
+      $65: SEG24.Proc24_06C7(Obj, Item1340);
+      $66: SEG24.Proc24_06C7(Obj, Item1458);
+      $67: SEG24.Proc24_06C7(Obj, Item1570);
       $25: begin
         L16B4 := FarF19B(L16B4 - 1, L16AC);
         Host1688.Slot1;
@@ -35258,9 +34884,9 @@ end;""",
       $71: Far7FA(Obj, Item1A8A);
       $72: Far7FA(Obj, Item1BA2);
       $73: Far7FA(Obj, Item1CBA);
-      $74: Far6C7(Obj, Item2C00);
-      $75: Far6C7(Obj, Item2D18);
-      $76: Far6C7(Obj, Item2E30);
+      $74: SEG24.Proc24_06C7(Obj, Item2C00);
+      $75: SEG24.Proc24_06C7(Obj, Item2D18);
+      $76: SEG24.Proc24_06C7(Obj, Item2E30);
       $78: Far7FA(Obj, Item1DD2);
       $79: Far7FA(Obj, Item1EEA);
       $7A: Far7FA(Obj, Item2002);
@@ -35781,7 +35407,7 @@ def unit_source(
         iface.append("Dialogs")
     if index == 13 and "OPTION" not in iface:
         iface.append("OPTION")
-    if index == 23 and "WinTypes" not in iface:
+    if index in (8, 23) and "WinTypes" not in iface:
         iface.insert(0, "WinTypes")
     if index in _DATAVAL_VIEW_UNITS:
         iface.append("DataVal")
