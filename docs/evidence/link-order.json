@@ -1,0 +1,35 @@
+{
+  "claim": "DCC 8.0 (Delphi 1.0) code and data link order and code segment packing, measured on toy programs and on the project tree; not a byte verdict",
+  "date": "2026-11-13",
+  "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
+  "source_revision": "1cb0568",
+  "compiler_profile": "delphi-1.0",
+  "dcc_args": ["-B", "-$S-", "-GS", "-GD"],
+  "build_command": "uv run --frozen rebrew build delphi <dir>/<PROG>.DPR --output <dir>/<PROG>.EXE --map <dir>/<PROG>.MAP --dcc-args='-$S- -GS -GD' --json",
+  "toy_shape": "Program TOY uses the listed units; main calls RunX for each unit. Unit X: interface uses `intf`, `var G: Integer; const KX: Integer = 7; var VX: Integer;`, procedures PX_k of N `Inc(G);` statements (4 bytes each, at most 2500 per procedure) and RunX, which assigns VX := KX, runs `pad` inline($90) bytes, calls its PX_k and the RunY of every unit in `calls` (default: all used units). Implementation uses `impl`. `head` is text before `unit`.",
+  "toy_experiments": [
+    {"id": "e01", "dpr_uses": ["UA", "UB", "UC"], "units": "independent", "map_code_order": ["TOY", "UC", "UB", "UA"]},
+    {"id": "e02", "dpr_uses": ["UA"], "units": "UA impl uses UB, UB impl uses UC", "map_code_order": ["TOY", "UA", "UB", "UC"]},
+    {"id": "e03", "dpr_uses": ["UA"], "units": "UA intf uses UB, UB intf uses UC", "map_code_order": ["TOY", "UA", "UB", "UC"]},
+    {"id": "e04", "dpr_uses": ["UA", "UB", "UC"], "units": "UA impl uses UC", "compile_completion": ["UC", "UA", "UB"], "map_code_order": ["TOY", "UB", "UA", "UC"]},
+    {"id": "e05", "dpr_uses": ["UA", "UB", "UC"], "units": "UA intf uses UC", "map_code_order": ["TOY", "UB", "UA", "UC"]},
+    {"id": "e09", "dpr_uses": ["UA", "UB", "UC", "UD"], "units": "UA impl uses UB, UD; UB impl uses UC, UA; UC impl uses UA, UB", "compile_completion": ["UC", "UB", "UD", "UA"], "map_code_order": ["TOY", "UA", "UD", "UB", "UC"]},
+    {"id": "e10", "dpr_uses": ["UA", "UB", "UC"], "units": "UA impl uses UC but calls nothing in it", "map_code_order": ["TOY", "UB", "UA", "UC"]},
+    {"id": "e12", "dpr_uses": ["UA", "UB", "UC"], "units": "independent; main calls UC, UA, UB", "map_code_order": ["TOY", "UC", "UB", "UA"]},
+    {"id": "data", "runs": ["e01", "e04", "e09"], "result": "typed constants KX at DS 0x40.. and vars VX at DS 0xB0.. appear in the same unit order as the code"},
+    {"id": "p01", "dpr_uses": ["UA", "UB", "UC", "UD"], "sizes_incs": {"UA": 1250, "UB": 1250, "UC": 2500, "UD": 2500}, "segments": [["TOY", "UD", "UB"], ["UC", "UA"], ["System"]], "result": "UB backfills segment 1 (first fit, not next fit)"},
+    {"id": "lim", "dpr_uses": ["UA", "UB"], "sizes_incs": {"UA": 2080, "UB": 2000}, "result": "UA at 1:0x1F70; UA length 8335 and 8336 (pad 1) end at 16383/16384 and stay in segment 1; 8337 (pad 2) moves UA to 2:0x0002"},
+    {"id": "p03", "units": "UB has {$C PRELOAD}, UD has {$C FIXED PRELOAD PERMANENT}", "segments": [["TOY", "UC", "UA"], ["UD"], ["UB"], ["System"]], "flags": {"1": "0x1d10", "2": "0x0d40", "3": "0x1d50", "4": "0x0d50"}},
+    {"id": "m01", "units": "the project's 31 units with their tracked interface/implementation uses clauses and tiny bodies", "result": "compile start and first-completion order identical to the real build; map code order = program + reverse first completion"}
+  ],
+  "project_builds": {
+    "base": {"sha256": "aa1cad939f5e97dbfbb416a5e59a9a04bf27a9a669bcab1f638aec7ecc12fbab", "window_bytes": 379439, "same_offset_bytes": 16588, "procedures_at_native_offset": 29, "procedures_at_native_segment_and_offset": 0, "bound_game_procedures_counted": 1268,
+             "prediction": "first-fit packing (limit 16384 per segment, separate per segment-flag class) of program + reverse first completion from the DCC log reproduces all 34 rebuilt code segments"},
+    "v2": {"change": "native successor moved or added first in each chain unit's implementation uses (THINTERG..SEG24, then SEG24 -> TDUMMYFO); DPR lists POOLS, TABLES, DATAVAL before THINTERG",
+           "sha256": "34607b0c0cf483ff51b20d740bdfdf2568df68c29ddd6fc58d2e319cd094b968", "window_bytes": 379567, "same_offset_bytes": 16688, "procedures_at_native_offset": 29, "procedures_at_native_segment_and_offset": 29,
+           "segments": ["HOLIDAY+THINTERG+Tables+WinProcs", "ABRECHNE", "DATEN+TDUMMYFO+DataVal", "BAUFEN", "DATWIN", "AUKTION", "GFX", "KOMPASS+TypInfo", "HIGHSCOR+SEG24", "HAUS", "DARSTELL+Printers", "START", "OPTION", "SCHLUSS", "GELD", "SEG15", "MENU", "ANIM", "EREIGN", "OBJEKT", "SOUND", "BAUEN", "MAP", "UEBERMAP", "MPlayer", "Dialogs+Buttons+StdCtrls", "ExtCtrls+Menus", "Pools", "Graphics", "Controls", "Forms", "Classes", "SysUtils", "System"],
+           "code_check": "every unit keeps its length; every fixup site resolves to the same (unit, offset-in-unit) target as base",
+           "dgroup": {"NameMap6": ["0x0048", "0x00DC"], "EventSites18": ["0x0252", "0x03E4"], "SpawnOffsets18": ["0x032A", "0x04BC"], "Data0000_0000": ["0x0510", "0x07CC"], "MapShift22": ["0x5BAE", "0x5CE4"], "G4AEE": ["0x6802", "0x6938"], "publics_moved": "554 of 617"}}
+  },
+  "native_segment_flags": {"0-25": "0x1d10", "26-31": "0x1d50", "32-33": "0x0d50", "34": "0x0d59"}
+}
