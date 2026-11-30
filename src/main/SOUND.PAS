@@ -8,7 +8,7 @@ unit SOUND;
 {$F+}
 interface
 
-uses SysUtils, MMSystem;
+uses SysUtils, MMSystem, DataVal;
 
 type
   TRec20Slot = packed record
@@ -104,15 +104,13 @@ procedure Proc20_314C(A0, A1: Word);
 procedure ResetGlobals20;
 procedure SoundTarget20(A, B, C: Word);
 var
-  W3DCE: Word;
-  Pad3DD0: array[0..82] of Byte;
-  B3E23: Byte;
-  Pad3E24: array[0..110] of Byte;
+  W3DCE: Word absolute DataVal.Cell3DCE;
+  Pad3E24: array[0..41] of Byte absolute DataVal.Cell3E24;
 
 implementation
 
 uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, SCHLUSS, GELD,
-  SEG15, ANIM, BAUEN, UEBERMAP, MAP, DataVal, WinProcs;
+  SEG15, ANIM, BAUEN, UEBERMAP, MAP, WinProcs;
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;

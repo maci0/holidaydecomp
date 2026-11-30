@@ -8,7 +8,7 @@ unit EREIGN;
 {$F+}
 interface
 
-uses Classes;
+uses DataVal;
 
 type
   TEventSite18 = packed record
@@ -17,29 +17,15 @@ type
   TEventSites18 = array[0..11] of TEventSite18;
 const
   EventSitesSize18 = 1 div Ord(SizeOf(TEventSites18) = 216);
-  EventSites18: TEventSites18 = (
-    (X: 2; Y: 1; Field4: 3; Field6: 5; Kind: 25; AltX: 2; AltY: 1; FieldE: 3; Field10: 5),
-    (X: 1; Y: 2; Field4: 1; Field6: 5; Kind: 31; AltX: 1; AltY: 2; FieldE: 1; Field10: 5),
-    (X: 3; Y: 2; Field4: 8; Field6: 11; Kind: 25; AltX: 3; AltY: 0; FieldE: 0; Field10: 3),
-    (X: 2; Y: 3; Field4: 2; Field6: 11; Kind: 31; AltX: 0; AltY: 3; FieldE: 0; Field10: 9),
-    (X: 3; Y: 1; Field4: 4; Field6: 7; Kind: 25; AltX: 3; AltY: 1; FieldE: 4; Field10: 7),
-    (X: 1; Y: 3; Field4: 1; Field6: 7; Kind: 31; AltX: 1; AltY: 3; FieldE: 1; Field10: 7),
-    (X: 5; Y: 2; Field4: 12; Field6: 17; Kind: 25; AltX: 5; AltY: 0; FieldE: 0; Field10: 5),
-    (X: 2; Y: 5; Field4: 2; Field6: 17; Kind: 31; AltX: 0; AltY: 5; FieldE: 0; Field10: 15),
-    (X: 4; Y: 2; Field4: 10; Field6: 14; Kind: 25; AltX: 4; AltY: 2; FieldE: 10; Field10: 14),
-    (X: 2; Y: 4; Field4: 2; Field6: 14; Kind: 31; AltX: 2; AltY: 4; FieldE: 2; Field10: 14),
-    (X: 6; Y: 4; Field4: 28; Field6: 34; Kind: 25; AltX: 6; AltY: 0; FieldE: 0; Field10: 6),
-    (X: 4; Y: 6; Field4: 4; Field6: 34; Kind: 31; AltX: 0; AltY: 6; FieldE: 0; Field10: 30));
+var
+  EventSites18: TEventSites18 absolute DataVal.Cell36A0;
 type
   TSpawnOffset18 = packed record X1, Y1, X2, Y2, X3, Y3: Integer; end;
   TSpawnOffsets18 = array[0..3] of TSpawnOffset18;
 const
   SpawnOffsetsSize18 = 1 div Ord(SizeOf(TSpawnOffsets18) = 48);
-  SpawnOffsets18: TSpawnOffsets18 = (
-    (X1: 1; Y1: 1; X2: 2; Y2: 2; X3: 3; Y3: 3),
-    (X1: 0; Y1: 1; X2: 0; Y2: 2; X3: 0; Y3: 3),
-    (X1: 0; Y1: 0; X2: 0; Y2: 0; X3: 0; Y3: 0),
-    (X1: 1; Y1: 0; X2: 2; Y2: 0; X3: 3; Y3: 0));
+var
+  SpawnOffsets18: TSpawnOffsets18 absolute DataVal.Cell34B0;
 procedure Proc18_0014;
 procedure Proc18_124F;
 procedure Proc18_155B;
@@ -55,7 +41,7 @@ procedure Proc18_5293;
 
 implementation
 
-uses THINTERG, TDUMMYFO, BAUFEN, GFX, DARSTELL, SEG15, MENU, ANIM, OBJEKT, SOUND, MAP, DataVal;
+uses THINTERG, TDUMMYFO, BAUFEN, GFX, DARSTELL, SEG15, MENU, ANIM, OBJEKT, SOUND, MAP;
 
 { ADDRESS: MAIN 0x00120014 }
 procedure Proc18_0014;

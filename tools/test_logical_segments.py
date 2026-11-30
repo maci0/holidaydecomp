@@ -27,8 +27,10 @@ class LogicalSegmentsTest(unittest.TestCase):
         def pool(text):
             constants = text.split("const\n", 1)[1].split("\nvar\n", 1)[0]
             return bytes(int(value, 16) for value in re.findall(r"\$([0-9A-F]{2})", constants))
-        self.assertEqual(pool(source), logical)
-        self.assertEqual(pool(untyped), logical)
+        # Only the game's range is copied; DCC and the stock units emit the rest.
+        game = logical[gen_data.GAME_DATA_START:gen_data.GAME_DATA_END]
+        self.assertEqual(pool(source), game)
+        self.assertEqual(pool(untyped), game)
         self.assertIn("D00A0: Byte absolute Data0000_00A0;", source)
         self.assertIn("PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;", source)
         self.assertIn("D1334: array[0..7] of Byte absolute PadData1200_00CA_L006A;", source)

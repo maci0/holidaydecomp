@@ -1952,3 +1952,27 @@ After merging all ten lanes and the docs branch, `./build.sh` rebuilds HOLIDAY.E
 ## 2026-11-15: bump rebrew 6.32.1 to 6.38.0
 
 Pinned `rebrew==6.38.0` in `pyproject.toml` (requirement and wheel URL) and relocked with uv 0.13.6. Besides rebrew, the lock raised click 8.5.0 to 8.5.1, tree-sitter 0.26.0 to 0.26.1 and typer 0.29.0 to 0.29.1 (6.38.0's declared minimums) and dropped zstandard (rebrew now uses the stdlib zstd). Latest release per `gh release list -R maci0/rebrew` (v6.38.0, 2026-11-14). Same tree under both pins, in the same order (`./build.sh`, `tools/gen_status.py --measure`, unit suite): HOLIDAY.EXE 816,640 bytes, overlap 379,439 of 672,992 bytes, same-offset 16,588, identical; `status.json` differs only in `source_sha256`. Unit suite: 354 tests, 7 failures and 1 skip under both, on the same tests. `gen_rebrew_functions.py`, `gen_status.py`, `gen_forms.py` and `gen_docs_index.py --check` all report current under 6.38.0. README version line and the Unreleased changelog entry updated.
+
+## 2026-11-13: DGROUP tables become DataVal views
+
+Lane A of the byte-identity phase (coordinator's assignment). GFX `NameMap6`, EREIGN `SpawnOffsets18` and `EventSites18` were typed constants that duplicated bytes DATAVAL already copies, so DCC allocated 276 extra bytes ahead of DATAVAL. They are now `absolute` views of DataVal pieces cut at their native offsets 0x134C, 0x34B0 and 0x36A0 (unique byte-search hits in the expanded original DGROUP). DATEN's `DataVal.D134E` named the same cells (`2:2493` reads `[di+0x134C]`, [findings](findings.md)), so it reads `GFX.NameMap6` and the D134E view is gone. `test_objekt_directions` now copies a chunk's pieces and alias instead of one declaration.
+
+Measured with `.scratch` copies of the gap-analysis scripts on a `-GS -GD` build: DataVal's DS shift falls from +0x510 to +0x3FC, the delta histogram keeps 8 distinct values over 707 pairs, the census class counts are unchanged, window overlap 379,439 to 386,667 bytes, rebuild 816,640 to 816,384 bytes. Full suite: the seven known native failures, plus `test_status_matches_sources...` because status.json is not regenerated on this branch.
+
+## 2026-11-13: DATAVAL stops copying the library's data
+
+Lane A, second step. DATAVAL copied the whole expanded initialized image, including DCC's 64-byte header and the 3,096 bytes of RTL/VCL typed constants that the stock units emit again after it. `gen_data.py` now copies [0x0040, 0x3E6A). Evidence: both images hold the same header bytes; the rebuilt library block (first public `MsgDlgButtonStyle`) equals the original's [0x3E6A, 0x4A82) in 2,568 of 3,096 bytes, every difference a pointer slot, and its tail stays aligned (`.scratch/cmp_block.py`).
+
+Measured as before: `ExceptList` 0x5B0C to 0x4DA0 (native 0x49E4, so +0x3BC), DataVal shift +0x3FC to +0x3BC, `G4AEE` +0x1C00 to +0xFA8, census class counts unchanged, rebuild 816,384 to 813,312 bytes. Window overlap falls 386,667 to 378,652: the removed copy matched the original verbatim, the stock units' own data differs in pointer slots, and the game segments' share returns from 200,799 to 193,541 (the base value). The remaining +0x3BC is the game units' synthetic typed constants (VMT copies and `Address:@` call bridges).
+
+## 2026-11-13: MAP's BSS block starts at its native offset
+
+Lane A, third step. MAP's block began with `Pad3E93` and a 3,156-byte `MapShift22` whose first 0xBEC bytes stood in for native 0x3E96..0x4A82, the library's initialized data. `MapShift22` is now `array[0..107]` at native 0x4A82 and every record overlaid on it drops 0xBE8 from its leading pad. Evidence: each overlay's first field had native offset 0x4A82 or above (`.scratch/mapshift_users.py`), so no field read the removed span; `Pad3E93` had no users. `test_g10` probes that model the layout (`MapShift22` size, the 0x3E9A base, `Gap004E`, `Gap1600`) now use the native base.
+
+Measured as before: `MapShift22` 0x4E3E and `G4AEE` 0x4EAA, both native + 0x3BC; delta histogram 8 to 7 distinct values, 6,117 of the paired sites at +0x3BC, 509 of 522 affected procedures with a single delta; census class counts unchanged; window 378,651, rebuild 813,312 bytes. Full suite on this tree: the seven known native failures, `test_status_matches_sources...` (status.json not regenerated), and ten `test_g10` probe failures fixed here and rerun green.
+
+## 2026-11-13: BSS duplicates of DataVal cells and of Application removed
+
+Lane A, fourth step. Native game BSS ends at 0x737E, where the stock units' BSS starts (library segment 26 reads 0x737E). The 592 rebuilt bytes after DATWIN `P737A` had no native counterpart: SOUND `W3DCE`/`Pad3DD0`/`B3E23`/`Pad3E24` and OBJEKT `G3CF4` re-declared initialized DataVal cells (SOUND reads 0x3DCE and `[bx+0x3E23]`, MAP reads `[bx+0x3CF4]` and 0x3D54..0x3D5A natively), SEG24 `Pad73AE` had no users, `G74CA`/`P74CA` re-declared `Forms.Application` at 0x74CA, and DataVal's `LoadData` scratch byte was a global. The cells are now `UNIT_VIEWS`, HAUS/OPTION/START read `Application`, and the scratch byte is a local. `test_credit_launcher...` expected the SEG24 slot and now expects `Application`.
+
+Measured as before: `Application` 0x7AD6 to 0x7886 (native + 0x3BC, the shift of every other cell); delta histogram 4 distinct values, 6,144 sites at +0x3BC; census class counts unchanged; window 378,651, rebuild 813,312 bytes.

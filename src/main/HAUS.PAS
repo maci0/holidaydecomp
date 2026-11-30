@@ -231,7 +231,7 @@ var
   TV: TFernseher absolute MAP.G6628;
   Main: THauptschirm absolute MAP.P6532;
   Other: TForm absolute MAP.P65FC;
-  App: TApplication absolute SEG24.P74CA;
+  App: TApplication absolute Forms.Application;
   Words: TWords6670 absolute MAP.Pad6670;
 begin
   if TV.Visible then

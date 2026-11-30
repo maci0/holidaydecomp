@@ -320,10 +320,7 @@ procedure Proc24_1CC1(A0: ShortInt; var A1);
 procedure ResetAndCall(Second, First: Word; var P: TRecord24);
 procedure SetFlagOne(var P: TRecord24);
 procedure SetFlagZero(var P: TRecord24);
-var
-  Pad73AE: array[0..283] of Byte;
-  G74CA: T74CA;
-  P74CA: Pointer absolute G74CA;
+
 
 implementation
 

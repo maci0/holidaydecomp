@@ -33,11 +33,17 @@ class ObjektDirectionsTest(unittest.TestCase):
         start = maps.index("  TSlotF17 = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
-        declaration = re.search(r"^  Data3600:.*?\);", data, re.M | re.S)[0]
-        declaration += "\n" + re.search(r"^  Data3C00:.*?\);", data, re.M | re.S)[0]
+        # A chunk cut at a typed view is several pieces plus an `absolute` alias.
+        declaration = aliases = ""
+        for chunk, following in (("Data3600", "Data3800"), ("Data3C00", "Data3E00")):
+            start = re.search(rf"^  {chunk}(?:_L0000)?: array.*= \($", data, re.M).start()
+            declaration += data[start:data.index(f"\n  {following}", start)] + "\n"
+            alias = re.search(rf"^  {chunk}: array.* absolute .*;$", data, re.M)
+            aliases += alias[0] + "\n" if alias else ""
         work = ROOT / ".scratch/objekt-directions-test"
         work.mkdir(parents=True, exist_ok=True)
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + declaration + "\nimplementation\nend.\n")
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + declaration
+                                          + ("var\n" + aliases if aliases else "") + "implementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\ntype\n" + record
             + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\n"
