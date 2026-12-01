@@ -42,6 +42,11 @@ COMPILER_CONTROL_TYPES = {
     0x193A: ('KOMPASS.TCompassNorthToggle', 'TNativeCompassNorthToggle'),
     0x195A: ('KOMPASS.TCompassWestToggle', 'TNativeCompassWestToggle'),
     0x197A: ('KOMPASS.TCompassCollapseButton', 'TNativeCompassCollapseButton'),
+    0x1E52: ('KOMPASS.TLoaderMapList', 'TNativeLoaderMapList'),
+    0x1E76: ('KOMPASS.TLoaderUpButton', 'TNativeLoaderUpButton'),
+    0x1E9A: ('KOMPASS.TLoaderDownButton', 'TNativeLoaderDownButton'),
+    0x1EBE: ('KOMPASS.TLoaderCancelButton', 'TNativeLoaderCancelButton'),
+    0x1EE2: ('KOMPASS.TLoaderLoadButton', 'TNativeLoaderLoadButton'),
     0x324A: ('GELD.TFinanceMenuButton', 'TNativeFinanceMenuButton'),
     0x326E: ('GELD.TFinanceValueToggle', 'TNativeFinanceValueToggle'),
 }
@@ -516,8 +521,8 @@ CONTROL_VMTS = {
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x178A: ('ScoreVScroll8', 33, (
         'HIGHSCOR.Proc8_0180', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.DrawItems',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.SelectionChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
         'HIGHSCOR.TFileListCallback.HandleFileListPointerEvent')),
     0x17AE: ('ScoreVUp8', 278, (
         'HIGHSCOR.Proc8_0244', 'SEG24.TBitmapControl.Enable',
@@ -560,27 +565,27 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1E52: ('SelectorVmt7', 33, (
-        'KOMPASS.Proc7_3682', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.DrawItems',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.SelectionChangedWithSound',
-        'KOMPASS.TLoaderListCallback.HandleLoaderPointerEvent')),
+        'KOMPASS.TLoaderMapList.Activate', 'SEG24.TBitmapControl.Enable',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
+        'KOMPASS.TLoaderMapList.HandlePointerEvent')),
     0x1E76: ('UpVmt7', 278, (
-        'KOMPASS.Proc7_36D5', 'SEG24.TBitmapControl.Enable',
+        'KOMPASS.TLoaderUpButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1E9A: ('DownVmt7', 278, (
-        'KOMPASS.Proc7_3776', 'SEG24.TBitmapControl.Enable',
+        'KOMPASS.TLoaderDownButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1EBE: ('CancelVmt7', 278, (
-        'KOMPASS.Proc7_3817', 'SEG24.TBitmapControl.Enable',
+        'KOMPASS.TLoaderCancelButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1EE2: ('LoadVmt7', 278, (
-        'KOMPASS.Proc7_3836', 'SEG24.TBitmapControl.Enable',
+        'KOMPASS.TLoaderLoadButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
@@ -927,8 +932,6 @@ def unit_source(image) -> tuple[str, int]:
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
         "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU, GELD;\n\n"
-        "{ Push a short-string descriptor and first word; the following asm constructor consumes both. }\n"
-        "procedure PushCaption9(S:string);inline($6A/$09);\n"
         "procedure LoadData;\n\n"
         'type\n TMenuScrollCtor=procedure(B0,B1,B2,B3,B4,B5:Pointer;L,T,H,W:Integer;Vmt:Word;R:Pointer);\n TMenuScrollBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TMenuScrollCtor);end;\n TBitmapButtonConstructor=procedure(NormalBitmapRef,PressedBitmapRef:Pointer;\n  Caption:string;InitialFontIndex:Word;\n  InitialLeft,InitialTop,InitialWidth,InitialHeight:Integer;VmtOffset:Word;Receiver:Pointer);\n TBitmapButtonConstructorBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TBitmapButtonConstructor);end;\n TScoreToggleCtor=procedure(N,P:Pointer;S:string;M,C,A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreToggleBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreToggleCtor);end;\n TScoreListCtor=procedure(B:Pointer;A,B1,C,T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreListBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreListCtor);end;\n TScoreTextCtor=procedure(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreTextBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreTextCtor);end;\n'
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"

@@ -106,8 +106,8 @@ class LaneBodiesTest(unittest.TestCase):
         methods2.update({0x152D: 'TLabelCallbacks.Draw',
                          0x1572: 'TToggleCallbacks.Draw', 0x15D2: 'TToggleCallbacks.OnStateChange',
                          0x16B5: 'TAlternateToggleCallbacks.Draw', 0x1715: 'TAlternateToggleCallbacks.OnStateChange',
-                         0x172F: 'TTextInputCallbacks.DrawTextWithCaret', 0x1838: 'TListCallbacks.DrawItems',
-                         0x1919: 'TListCallbacks.SelectionChangedWithSound'})
+                         0x172F: 'TTextInputCallbacks.DrawTextWithCaret', 0x1838: 'TListCallbacks.Draw',
+                         0x1919: 'TListCallbacks.OnSelectionChange'})
         def stub_declaration(segment, offset):
             # Object-method stubs include Self in their independently read native cleanup.
             if segment == 24 or (segment == 2 and offset in methods2):

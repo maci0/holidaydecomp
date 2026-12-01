@@ -101,3 +101,20 @@ The calibration program explicitly retains these types, checks their zero-size
 anchors and transfers only views in the fully checked shared pool. The pool
 still starts at 0040 and initialized data remains 19166 bytes. Native original
 unit ownership remains unresolved.
+
+## Compiler-owned loader tables
+
+The selector at DS:1E52 and up/down/cancel/load buttons at DS:1E76, 1E9A, 1EBE
+and 1EE2 now use compiler-owned tables through zero-size anchor records. The
+selector has a 33-byte instance and 36-byte table; each button has a 278-byte
+instance and 36-byte table. These five tables replace manual owners in place.
+The address/type selection map now covers 13 compiler-owned tables; the full
+shared-pool check still covers 107 headers and 692 virtual targets. Initialized
+data remains 19166 bytes and the pool begins at 0040.
+
+TLadenForm's Selector field uses the actual TLoaderMapList object instead of
+an opaque 33-byte array. Its extent and all following field offsets are unchanged.
+The scroll actions use the object's DS-relative VMT operations. The previous
+PSub7.Disp far-pointer view was not a valid representation of the native near
+VMT offset. The list's two nonvirtual scroll queries now belong to TBitmapList;
+their complete 27-byte and 34-byte bodies agree with the native image.

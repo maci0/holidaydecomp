@@ -32,6 +32,7 @@ class LogicalSegmentsTest(unittest.TestCase):
         logical = (bytes(range(256)) * 75)[:19074]
         image = SimpleNamespace(data_segment=lambda: SimpleNamespace(data=logical))
         source, size = gen_data.unit_source(image)
+        self.assertNotRegex(source, r'(?im)^\s*asm\b|\binline\s*\(')
         with mock.patch.object(gen_data, "LOGICAL_VIEWS", {}):
             untyped, untyped_size = gen_data.unit_source(image)
         self.assertEqual(size, untyped_size)

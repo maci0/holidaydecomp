@@ -124,6 +124,14 @@ class FormSourcesTest(unittest.TestCase):
 
 
 class AddressCommentTest(unittest.TestCase):
+    def test_reconstructed_pascal_has_no_assembly_implementations(self):
+        sources = sorted((ROOT / 'src/main').glob('*.PAS'))
+        self.assertTrue(sources)
+        for source in sources:
+            with self.subTest(source=source.name):
+                self.assertNotRegex(source.read_text(encoding='cp1252'),
+                                    r'(?im)^\s*asm\b|\binline\s*\(')
+
     def test_annotations_use_delphi1_syntax_and_only_bind_implementations(self):
         source = "unit U;\ninterface\nprocedure P;\nimplementation\nprocedure P;\nbegin end;\nend.\n"
         rows = {("MAIN", 0x40010): {"file": "src/main/U.PAS", "symbol": "P"}}

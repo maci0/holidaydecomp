@@ -13,6 +13,18 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
 
 type
+  TLoaderUpButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TLoaderDownButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TLoaderCancelButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TLoaderLoadButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
   TCompassSouthToggle = object(DATEN.TToggleCallbacks)
     procedure Activate;virtual;
   end;
@@ -28,9 +40,9 @@ type
   TCompassCollapseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
-  { Unconstructed callback view; the native shared VMT supplies this method. }
-  TLoaderListCallback = object(SEG24.TBitmapList)
-    function HandleLoaderPointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+  TLoaderMapList = object(DATEN.TListCallbacks)
+    procedure Activate;virtual;
+    function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;virtual;
   end;
   TCompassDragState = packed record
     Active: Byte;
@@ -289,11 +301,6 @@ procedure Far348A(A0: Pointer);
 procedure Proc7_346F(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc7_34FC(A0, A1, A2, A3, A4, A5: Word; var A6: TObs3329);
 procedure Proc7_3557(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc7_3682(A0: Pointer);
-procedure Proc7_36D5(A0: PSub7);
-procedure Proc7_3776(A0: PSub7);
-procedure Proc7_3817(A0, A1: Word);
-procedure Proc7_3836(A0, A1: Word);
 procedure Proc7_3A13(var A0: TObs7);
 procedure QueueSelectedMapLoad(var State: TObs7);
 procedure Proc7_3DFA(var A0: TObs7);
@@ -322,7 +329,7 @@ type
   TLadenForm = class(TForm)
     Bild: TImage;
   private
-    Selector: array[0..$20] of Byte;
+    Selector: TLoaderMapList;
     UpButton, DownButton, LoadButton, CancelButton: array[0..$115] of Byte;
     BackgroundBitmap: Graphics.TBitmap;
   public
@@ -1466,59 +1473,61 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073682 }
-procedure Proc7_3682(A0: Pointer);
+procedure TLoaderMapList.Activate;
 type
   PCheck7 = ^TListSelectionView;
 begin
-  if HasValidListSelection(PCheck7(A0)^) then
+  if HasValidListSelection(PCheck7(@Self)^) then
     QueueSelectedMapLoad(PObs7(G6ED0)^);
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
-function TLoaderListCallback.HandleLoaderPointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+function TLoaderMapList.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
 begin
-  if inherited HandlePointerEvent(A0,A1,A2,A3,A4) then
-    HandleLoaderPointerEvent := True
+  if inherited HandlePointerEvent(PointerX,PointerY,ShiftState,C) then
+    HandlePointerEvent := True
   else
-    HandleLoaderPointerEvent := False;
+    HandlePointerEvent := False;
 end;
 
 { ADDRESS: MAIN 0x000736d5 }
-procedure Proc7_36D5(A0: PSub7);
-var
-  Q: PSub7;
+procedure TLoaderUpButton.Activate;
 begin
-  Q := @PObs7(G6ED0)^.Sub180;
-  if CanScrollListBackward(Q) then
+  with TLadenForm(G6ED0).Selector do
   begin
-    Q^.W1F := Q^.W1F - 1;
-    Q^.Disp^.H14(PObs7(G6ED0)^.F17C, Q);
+    if CanScrollBackward then
+    begin
+      Dec(FirstVisibleIndex);
+      Draw(Pointer(TLadenForm(G6ED0).Bild));
+    end;
+    if not CanScrollBackward then
+      Self.Disable(Pointer(TLadenForm(G6ED0).Bild), TLadenForm(G6ED0).BackgroundBitmap);
+    if CanScrollForward then
+      SEG24.PBitmapControlCallView(@TLadenForm(G6ED0).DownButton)^.Enable(
+        Pointer(TLadenForm(G6ED0).Bild));
   end;
-  if not CanScrollListBackward(Q) then
-    A0^.Disp^.H10(PObs7(G6ED0)^.F17C, @PObs7(G6ED0)^.Sub5F9, A0);
-  if CanScrollListForward(Q) then
-    PObs7(G6ED0)^.Items[1].Disp^.H0C(PObs7(G6ED0)^.F17C, @PObs7(G6ED0)^.Items[1]);
 end;
 
 { ADDRESS: MAIN 0x00073776 }
-procedure Proc7_3776(A0: PSub7);
-var
-  Q: PSub7;
+procedure TLoaderDownButton.Activate;
 begin
-  Q := @PObs7(G6ED0)^.Sub180;
-  if CanScrollListForward(Q) then
+  with TLadenForm(G6ED0).Selector do
   begin
-    Q^.W1F := Q^.W1F + 1;
-    Q^.Disp^.H14(PObs7(G6ED0)^.F17C, Q);
+    if CanScrollForward then
+    begin
+      Inc(FirstVisibleIndex);
+      Draw(Pointer(TLadenForm(G6ED0).Bild));
+    end;
+    if not CanScrollForward then
+      Self.Disable(Pointer(TLadenForm(G6ED0).Bild), TLadenForm(G6ED0).BackgroundBitmap);
+    if CanScrollBackward then
+      SEG24.PBitmapControlCallView(@TLadenForm(G6ED0).UpButton)^.Enable(
+        Pointer(TLadenForm(G6ED0).Bild));
   end;
-  if not CanScrollListForward(Q) then
-    A0^.Disp^.H10(PObs7(G6ED0)^.F17C, @PObs7(G6ED0)^.Sub5F9, A0);
-  if CanScrollListBackward(Q) then
-    PObs7(G6ED0)^.Items[0].Disp^.H0C(PObs7(G6ED0)^.F17C, @PObs7(G6ED0)^.Items[0]);
 end;
 
 { ADDRESS: MAIN 0x00073817 }
-procedure Proc7_3817;
+procedure TLoaderCancelButton.Activate;
 type
   PControl7 = ^TControl;
 begin
@@ -1527,7 +1536,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073836 }
-procedure Proc7_3836;
+procedure TLoaderLoadButton.Activate;
 type
   PCheck7 = ^TListSelectionView;
 begin
@@ -1660,129 +1669,25 @@ end;
 { ADDRESS: MAIN 0x00073b46 }
 procedure TLadenForm.InitializeMapLoader;
 type
-  TVmt7 = packed record
-    Size, NegSize: Word;
-    Reserved: LongInt;
-    Action, Draw, Command, Paint, Destroy, Press, Release: Pointer;
-  end;
   TDirectory7 = string[247];
   PDirectory7 = ^TDirectory7;
-const
-  EmptyCaption = '';
+  TLoaderCaptions=array[0..7]of String;PLoaderCaptions=^TLoaderCaptions;
 var
   Store: TTextStore7 absolute MAP.Pad6ED4;
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'datwin2a.bmp');
-  asm
-    mov di, offset MAP.ShutdownObjects
-    push ds
-    push di
-    mov di, offset MAP.ShutdownObjects+4
-    push ds
-    push di
-  end;
-  DataVal.PushCaption9(EmptyCaption);
-  asm
-    push 0
-    push 0
-    push 16
-    push 16
-    mov ax, offset DataVal.CancelVmt7
-    push ax
-    les di, Self
-    add di, $4E3
-    push es
-    push di
-    call SEG24.TBitmapButton.Initialize
-  end;
-  asm
-    mov di, offset MAP.ShutdownObjects+8
-    push ds
-    push di
-    mov di, offset MAP.ShutdownObjects+12
-    push ds
-    push di
-    les di, dword ptr MAP.Pad734E[0]
-    add di, $700
-    push es
-    push di
-    push 9
-    push 34
-    push 186
-    push 78
-    push 17
-    mov ax, offset DataVal.LoadVmt7
-    push ax
-    les di, Self
-    add di, $3CD
-    push es
-    push di
-    call SEG24.TBitmapButton.Initialize
-  end;
-  asm
-    mov di, offset MAP.ShutdownObjects+16
-    push ds
-    push di
-    push 9
-    push 10
-    push 15
-    push 24
-    push 46
-    push 96
-    push 108
-    mov ax, offset DataVal.SelectorVmt7
-    push ax
-    les di, Self
-    add di, $180
-    push es
-    push di
-    call SEG24.TBitmapList.Initialize
-  end;
-  asm
-    mov di, offset MAP.ShutdownObjects+20
-    push ds
-    push di
-    mov di, offset MAP.ShutdownObjects+24
-    push ds
-    push di
-  end;
-  DataVal.PushCaption9(EmptyCaption);
-  asm
-    push 57
-    push 159
-    push 28
-    push 17
-    mov ax, offset DataVal.DownVmt7
-    push ax
-    les di, Self
-    add di, $2B7
-    push es
-    push di
-    call SEG24.TBitmapButton.Initialize
-  end;
-  asm
-    mov di, offset MAP.ShutdownObjects+28
-    push ds
-    push di
-    mov di, offset MAP.ShutdownObjects+32
-    push ds
-    push di
-  end;
-  DataVal.PushCaption9(EmptyCaption);
-  asm
-    push 57
-    push 25
-    push 28
-    push 17
-    mov ax, offset DataVal.UpVmt7
-    push ax
-    les di, Self
-    add di, $1A1
-    push es
-    push di
-    call SEG24.TBitmapButton.Initialize
-  end;
+  DataVal.PNativeLoaderCancelButton(@CancelButton)^.Initialize(
+    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+  DataVal.PNativeLoaderLoadButton(@LoadButton)^.Initialize(
+    @MAP.ShutdownObjects[2], @MAP.ShutdownObjects[3],
+    PLoaderCaptions(GFX.PPtr6(@MAP.Pad734E)^)^[7], 9, 34, 186, 78, 17);
+  DataVal.PNativeLoaderMapList(@Selector)^.Initialize(
+    @MAP.ShutdownObjects[4], 9, 10, 15, 24, 46, 96, 108);
+  DataVal.PNativeLoaderDownButton(@DownButton)^.Initialize(
+    @MAP.ShutdownObjects[5], @MAP.ShutdownObjects[6], '', 9, 57, 159, 28, 17);
+  DataVal.PNativeLoaderUpButton(@UpButton)^.Initialize(
+    @MAP.ShutdownObjects[7], @MAP.ShutdownObjects[8], '', 9, 57, 25, 28, 17);
   Store.Loaded := False;
   Proc7_3A13(PObs7(Self)^);
   Height := 210;
@@ -1795,9 +1700,9 @@ begin
   Left := (Integer(MAP.W54FC) - Width) div 2;
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
   SEG24.PBitmapControlCallView(@Selector)^.Enable(Pointer(Bild));
-  if SEG24.CanScrollListBackward(@Selector) then
+  if Selector.CanScrollBackward then
     SEG24.PBitmapControlCallView(@UpButton)^.Enable(Pointer(Bild));
-  if SEG24.CanScrollListForward(@Selector) then
+  if Selector.CanScrollForward then
     SEG24.PBitmapControlCallView(@DownButton)^.Enable(Pointer(Bild));
   SEG24.PBitmapControlCallView(@LoadButton)^.Enable(Pointer(Bild));
   SEG24.PBitmapControlCallView(@CancelButton)^.Enable(Pointer(Bild));

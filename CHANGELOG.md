@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Replace the remaining loader assembly with Pascal and restore native list-scroll dispatch and receiver contracts.
+
 - Replace compass constructor assembly with inherited Pascal construction and compiler-owned native tables.
 
 - Use direct Pascal construction and compiler-owned native finance tables, removing 72 excess initialized bytes.

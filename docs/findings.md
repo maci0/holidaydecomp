@@ -21021,3 +21021,68 @@ in 324.244 seconds: 431 pass and one integration check is skipped. Ruff and
 metadata/status/forms/documentation freshness checks pass. Lint reports zero
 errors and 163 warnings. Receipts: `.scratch/compass-preservation.json`,
 `.scratch/compass-full-check.log` and `.scratch/compass-lint.json`.
+
+## Pascal loader construction and native scrolling (2026-12-01)
+
+The loader initializer at MAIN.0x00073B46 now uses inherited Pascal constructors
+for its selector and four buttons. DataVal's compiler-owned descendants replace
+the existing SelectorVmt7, UpVmt7, DownVmt7, CancelVmt7 and LoadVmt7 tables at
+native DS:1E52, 1E76, 1E9A, 1EBE and 1EE2. Their zero-size anchors preserve the shared
+pool and allocate no duplicate tables. The complete initializer remains 692 bytes
+and 269 instructions, with all constructor packets, targets, virtual operations,
+code literals and data operands checked. The final eight assembly blocks and
+PushCaption9 helper are removed. A source check rejects assembly and byte-inline
+implementations in reconstructed Pascal units and the data emitter.
+
+DATEN's list Draw and OnSelectionChange methods override the actual operations.
+TLoaderMapList overrides Activate and HandlePointerEvent. The base handler,
+its static bridge, the loader callback and high-score callback pass a real far
+image pointer instead of its two words. The existing 14-byte cleanup is preserved;
+the pointer upgrade itself preserves their linked code bytes. The published
+high-score mouse caller passes the same image pointer directly. No form/event
+RTTI names change.
+
+The initial loader prototype shortened the up/down actions from 194 to 190 bytes,
+but still exposed an existing dispatch error. PSub7.Disp was treated as a far
+pointer, producing LES and ES-relative calls where native code loads a DS-relative
+VMT word. The final actions at MAIN.0x000736D5 and MAIN.0x00073776 use actual typed
+virtual Draw, Disable and Enable calls within a with scope. Each now reproduces
+the native 161-byte body, including its four-byte receiver capture, all 55
+instructions, branch bytes, position updates and return cleanup. The list field
+has its real 33-byte object type; all following window field offsets are unchanged.
+
+The nonvirtual queries at MAIN.0x001803CC and MAIN.0x001803E7 now belong to
+TBitmapList as CanScrollBackward and CanScrollForward. They read FirstVisibleIndex,
+ItemCount and VisibleCapacity under their native signed widths. Their complete
+27-byte and 34-byte bodies equal the native code bytes. The forward query now
+uses the native two-byte frame, eliminating the previous extra with temporary.
+The two high-score scroll callers at MAIN.0x00080244 and MAIN.0x00080286 retain
+their complete 66-byte bodies and four-byte receiver cleanup. Their unused receiver
+parameters remain in the declarations; omitting parameters in an implementation
+header does not remove them from the interface contract.
+
+A retained complete-body check validates both loader actions, both high-score
+callers, their query provider identities and full query bodies. All other bytes,
+including virtual slots and receiver packets, remain unmasked. A deliberately
+wrong global binding must fail. The existing UI-body and 107-table/692-provider
+checks also pass. Three focused checks pass in 23.012 seconds. Receipt:
+`.scratch/loader-native-proof.log`.
+
+The canonical executable exactly equals the final isolated prototype: 834048
+bytes, SHA-256
+`ce5ad9654fe170036d80964527f9d9fee9ae9b3d629f8a0d524e86dc8f83cc9c`.
+Initialized data remains 19166 bytes with pool base 0040, still 92 bytes over native.
+Window overlap is 424513/672992 and same-offset agreement 18829/672992. Whole-file
+identity remains false. These measurements and operand-bound body comparisons
+do not promote a stored Pascal verdict. Live GUI/input/audio remain unchecked.
+Receipts: `.scratch/probe-loader-constructors.py`, `.scratch/loader-constructors-result.json`,
+`.scratch/probe-loader-actions.py`, `.scratch/loader-actions-result.json`,
+`.scratch/loader-canonical-build-2.log` and `.scratch/loader-data-preview.json`.
+
+Full `make check` runs 434 tests in 298.935 seconds: 433 pass and one integration
+check is skipped. Ruff and metadata/status/forms/documentation freshness checks
+pass. The final coordinate/shift-state parameter-name cleanup preserves the
+executable exactly, and three focused body/source checks pass in 20.344 seconds.
+Lint reports zero errors and 162 warnings. Receipts:
+`.scratch/loader-full-check.log`, `.scratch/loader-final-proof.log`,
+`.scratch/loader-final-image-check.json` and `.scratch/loader-lint.json`.

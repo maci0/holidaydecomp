@@ -112,7 +112,7 @@ type
   PDateText8=^TDateText8;
   { Unconstructed callback view; the native manual VMT supplies this method. }
   TFileListCallback = object(SEG24.TBitmapList)
-    function HandleFileListPointerEvent(X,Y:Word; Button:Byte; ImageSeg,ImageOff:Word):Boolean;
+    function HandleFileListPointerEvent(PointerX,PointerY:Word; ShiftState:Byte; C:Pointer):Boolean;
   end;
   TScoreEntry8 = packed record
     F00, F15: string[20];
@@ -333,10 +333,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00080192 }
-function TFileListCallback.HandleFileListPointerEvent(X,Y:Word; Button:Byte; ImageSeg,ImageOff:Word):Boolean;
+function TFileListCallback.HandleFileListPointerEvent(PointerX,PointerY:Word; ShiftState:Byte; C:Pointer):Boolean;
 var R:TScroll8 absolute Self;
 begin
- if inherited HandlePointerEvent(X,Y,Button,ImageSeg,ImageOff) then begin
+ if inherited HandlePointerEvent(PointerX,PointerY,ShiftState,C) then begin
   HandleFileListPointerEvent:=True;
   if (Integer(R.Pad1B)<=R.Count) and (Integer(R.Pad1B)>=1) then
    PDateText8(PPointer8(@MAP.Pad6600)^)^.Text:=
@@ -352,7 +352,7 @@ end;
 procedure Proc8_0244;
 begin
  with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do begin
-  if CanScrollListBackward(@Pad0[0]) then begin
+  if SEG24.PBitmapList(@Pad0[0])^.CanScrollBackward then begin
    Dec(Position);
    PScrollVmt8(@Pad0[0])^.Draw(Pointer(PBitmapForm8(PPointer8(@MAP.Pad6600)^)^.Image));
   end;
@@ -363,7 +363,7 @@ end;
 procedure Proc8_0286;
 begin
  with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do begin
-  if CanScrollListForward(@Pad0[0]) then begin
+  if SEG24.PBitmapList(@Pad0[0])^.CanScrollForward then begin
    Inc(Position);
    PScrollVmt8(@Pad0[0])^.Draw(Pointer(PBitmapForm8(PPointer8(@MAP.Pad6600)^)^.Image));
   end;
@@ -1382,8 +1382,7 @@ type
       TPoint(MAP.P6046).Y := TPoint(MAP.P6046).Y - TForm(PPointer8(@MAP.Pad6600)^).Top;
       TForm(PPointer8(@MAP.Pad6600)^).ClientHeight := $10;
     end;
-  if PList8(@PDate8(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift), PWords8(@POuter8(Self)^.F17C)^[1],
-      PWords8(@POuter8(Self)^.F17C)^[0])
+  if PList8(@PDate8(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift), POuter8(Self)^.F17C)
     or SEG24.HandleTextInputPointer(X, Y, POuter8(Self)^.F17C, MAP.Pad6600[4], PBytes(Self)^[$180])
     or PButton8(@PBytes(Self)^[$3CA])^.HandleMouseDown(X, Y, POuter8(Self)^.F17C)
     or PButton8(@PBytes(Self)^[$2B4])^.HandleMouseDown(X, Y, POuter8(Self)^.F17C) then

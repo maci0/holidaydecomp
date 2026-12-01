@@ -104,12 +104,17 @@ def _linked_symbols():
                                ' ValueAnchorCheck=1 div Ord(SizeOf(FinanceValueToggleVMTAnchor)=0);\n'
                                ' CompassAnchorCheck=1 div Ord((SizeOf(SouthVmt7Anchor)+SizeOf(EastVmt7Anchor)+\n'
                                '  SizeOf(NorthVmt7Anchor)+SizeOf(WestVmt7Anchor)+SizeOf(MouseVmt7Anchor))=0);\n'
+                               ' LoaderAnchorCheck=1 div Ord((SizeOf(SelectorVmt7Anchor)+SizeOf(UpVmt7Anchor)+\n'
+                               '  SizeOf(DownVmt7Anchor)+SizeOf(CancelVmt7Anchor)+SizeOf(LoadVmt7Anchor))=0);\n'
                                'var LabelProbe:TNativeTextLabel;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
                                ' ValueProbe:TNativeFinanceValueToggle;\n'
                                ' SouthProbe:TNativeCompassSouthToggle;EastProbe:TNativeCompassEastToggle;\n'
                                ' NorthProbe:TNativeCompassNorthToggle;WestProbe:TNativeCompassWestToggle;\n'
                                ' CollapseProbe:TNativeCompassCollapseButton;\n'
+                               ' SelectorProbe:TNativeLoaderMapList;UpProbe:TNativeLoaderUpButton;\n'
+                               ' DownProbe:TNativeLoaderDownButton;CancelProbe:TNativeLoaderCancelButton;\n'
+                               ' LoadProbe:TNativeLoaderLoadButton;\n'
                                "begin LoadData;LabelProbe.Initialize('',0,0,0,0,0,0);\n"
                                " MenuProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " ValueProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
@@ -117,7 +122,12 @@ def _linked_symbols():
                                " EastProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " NorthProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " WestProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
-                               " CollapseProbe.Initialize(nil,nil,'',0,0,0,0,0);end.\n")
+                               " CollapseProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " SelectorProbe.Initialize(nil,0,0,1,0,0,0,0);\n"
+                               " UpProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " DownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " CancelProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " LoadProbe.Initialize(nil,nil,'',0,0,0,0,0);end.\n")
             probe = compile_ne(program, workdir=work / 'build', extra_args=['-$S-', '-GS', '-GD'],
                                map_file=True)
             probe_image = decompile.Image(probe.exe_path)
@@ -143,10 +153,12 @@ def _linked_symbols():
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
             ('KOMPASS', ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader',
-                         'TLoaderListCallback.HandleLoaderPointerEvent', 'TInfoBoxState.SetFlag',
+                         'TLoaderMapList.HandlePointerEvent', 'TInfoBoxState.SetFlag',
                          'TCompassSouthToggle.Activate', 'TCompassEastToggle.Activate',
                          'TCompassNorthToggle.Activate', 'TCompassWestToggle.Activate',
-                         'TCompassCollapseButton.Activate')),
+                         'TCompassCollapseButton.Activate', 'TLoaderMapList.Activate',
+                         'TLoaderUpButton.Activate', 'TLoaderDownButton.Activate',
+                         'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
             ('GELD', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate')),
             ('DATEN', ('TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.ArrowPressedWithSound',
@@ -154,7 +166,7 @@ def _linked_symbols():
                        'TLabelCallbacks.Draw', 'TToggleCallbacks.Draw',
                        'TToggleCallbacks.OnStateChange', 'TAlternateToggleCallbacks.Draw',
                        'TAlternateToggleCallbacks.OnStateChange', 'TTextInputCallbacks.DrawTextWithCaret',
-                       'TListCallbacks.DrawItems', 'TListCallbacks.SelectionChangedWithSound',
+                       'TListCallbacks.Draw', 'TListCallbacks.OnSelectionChange',
                        'TExtendedToggleCallbacks.DrawCaptionForState', 'TExtendedToggleCallbacks.StateChangedWithSound')),
             ('HIGHSCOR', ('Proc8_0D0F', 'TFileListCallback.HandleFileListPointerEvent')),
             ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_03A6', 'Proc21_0582',
@@ -235,7 +247,8 @@ def _linked_symbols():
                ('constructor', 'TBitmapButton.Initialize'), ('constructor', 'TBitmapToggle.Initialize'),
                ('constructor', 'TBitmapSlider.Initialize'), ('constructor', 'TTextLabel.Initialize'),
                ('constructor', 'TBitmapList.Initialize'),
-               ('function', 'TBitmapList.HandlePointerEvent'), ('procedure', 'TBitmapButton.Draw'),
+               ('function', 'TBitmapList.HandlePointerEvent'),
+               ('function', 'TBitmapList.CanScrollBackward'), ('function', 'TBitmapList.CanScrollForward'), ('procedure', 'TBitmapButton.Draw'),
                ('function', 'TBitmapButton.HandleMouseDown'), ('function', 'TBitmapButton.HandleMouseUp'),
                ('procedure', 'TBitmapSlider.Draw'),
                ('procedure', 'TBitmapSlider.OnArrowPress'), ('procedure', 'TBitmapSlider.OnRelease'),
@@ -257,6 +270,7 @@ def _linked_symbols():
 
 # Native DS cells and their canonical storage owners; record interiors are views.
 _LINKED_DATA = {
+    0x6ED0: ('G6ED0', 0),
     0x6F08: ('W6F08', 0), 0x6F0A: ('W6F0A', 0),
     0x6514: ('Pad64F6', 0x1E),
     **{0x70A2 + offset: ('Pad7080', 0x22 + offset) for offset in range(0, 32, 2)},
@@ -649,6 +663,51 @@ class NativeRecoveryTest(unittest.TestCase):
             wrong[2] ^= 2
             with self.assertRaises(AssertionError):
                 _assert_data_operands(code, wrong)
+
+    def test_list_scroll_actions_preserve_complete_native_bodies_and_providers(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        providers = {(24, 0x03CC): ('SEG24.TBitmapList.CanScrollBackward', 27),
+                     (24, 0x03E7): ('SEG24.TBitmapList.CanScrollForward', 34)}
+        for segment, start, size, name in (
+                (7, 0x36D5, 161, 'KOMPASS.TLoaderUpButton.Activate'),
+                (7, 0x3776, 161, 'KOMPASS.TLoaderDownButton.Activate'),
+                (8, 0x0244, 66, 'HIGHSCOR.Proc8_0244'),
+                (8, 0x0286, 66, 'HIGHSCOR.Proc8_0286')):
+            with self.subTest(name=name):
+                owner, entry = symbols[name]
+                self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry), size)
+                reference = native.segments[segment].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                count = 0
+                for ins in instructions:
+                    if ins.mnemonic == 'lcall' and len(ins.operands) == 2:
+                        target = native_calls[segment, start + ins.address]
+                        provider, length = providers[target]
+                        linked = calls[owner, entry + ins.address]
+                        self.assertEqual(linked, symbols[provider])
+                        self.assertEqual(rebuilt.segments[linked[0]].at(linked[1], length),
+                                         native.segments[target[0]].at(target[1], length))
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                        count += 1
+                self.assertEqual(count, 3 if segment == 7 else 1)
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+                operand = next(ins for ins in instructions if ins.disp in _LINKED_DATA)
+                wrong = bytearray(actual)
+                position = operand.address + operand.disp_offset
+                value = int.from_bytes(wrong[position:position + 2], 'little')
+                wrong[position:position + 2] = (value + 2).to_bytes(2, 'little')
+                with self.assertRaises(AssertionError):
+                    _assert_data_operands(instructions, wrong)
 
     def test_info_box_reference_initialization_preserves_complete_native_protocol(self) -> None:
         import decompile
@@ -1088,7 +1147,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(symbols['FinanceMenuButtonVMTAnchor'], (data_segment, 0x324A))
         self.assertEqual(symbols['FinanceValueToggleVMTAnchor'], (data_segment, 0x326E))
         for address, name in ((0x18FA, 'SouthVmt7'), (0x191A, 'EastVmt7'),
-                              (0x193A, 'NorthVmt7'), (0x195A, 'WestVmt7'), (0x197A, 'MouseVmt7')):
+                              (0x193A, 'NorthVmt7'), (0x195A, 'WestVmt7'), (0x197A, 'MouseVmt7'),
+                              (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
+                              (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
@@ -4761,7 +4822,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
 
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['KOMPASS.TLoaderListCallback.HandleLoaderPointerEvent']
+        owner, entry = symbols['KOMPASS.TLoaderMapList.HandlePointerEvent']
         self.assertEqual(rebuilt.segments[owner].at(entry + 48, 3), b'\xca\x0e\x00')
         self.assertEqual(native.segments[7].at(0x36A2 + 48, 3), b'\xca\x0e\x00')
 
@@ -5370,9 +5431,10 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_ui_actions_preserve_complete_bodies_and_receiver_abi(self) -> None:
         import gen_tree
-        compass = next(body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[7]
-                       if declaration == 'procedure TKompassform.InitializeCompass;')
-        self.assertNotRegex(compass, r'\basm\b|\binline\s*\(|PushCaption')
+        for name in ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader'):
+            body = next(body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[7]
+                        if declaration == 'procedure ' + name + ';')
+            self.assertNotRegex(body, r'\basm\b|\binline\s*\(|PushCaption')
         import collections
         import decompile
         from capstone.x86 import X86_OP_IMM
@@ -5403,7 +5465,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (4, 0x395F, 334, 118, 'EndeImageMouseUp', ['Last.map']),
                  (4, 0x3D30, 135, 47, 'FormKeyDown', ['Last.map']),
                  (8, 0x0192, 178, 60, 'HIGHSCOR.TFileListCallback.HandleFileListPointerEvent', []),
-                 (7, 0x36A2, 51, 19, 'KOMPASS.TLoaderListCallback.HandleLoaderPointerEvent', []),
+                 (7, 0x36A2, 51, 19, 'KOMPASS.TLoaderMapList.HandlePointerEvent', []),
                  (8, 0x3DC7, 230, 90, 'HIGHSCOR.Proc8_3DC7', []),
                  (2, 0x1432, 143, 54, 'DATEN.TButtonCallbacks.Draw', []),
                  (2, 0x14C1, 54, 19, 'DATEN.TButtonCallbacks.HandleMouseDown', []),
@@ -5417,8 +5479,8 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x16B5, 96, 35, 'DATEN.TAlternateToggleCallbacks.Draw', []),
                  (2, 0x1715, 24, 10, 'DATEN.TAlternateToggleCallbacks.OnStateChange', []),
                  (2, 0x172F, 193, 72, 'DATEN.TTextInputCallbacks.DrawTextWithCaret', ['|']),
-                 (2, 0x1838, 225, 81, 'DATEN.TListCallbacks.DrawItems', []),
-                 (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.SelectionChangedWithSound', []),
+                 (2, 0x1838, 225, 81, 'DATEN.TListCallbacks.Draw', []),
+                 (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.OnSelectionChange', []),
                  (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState', []),
                  (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound', []),
                  (8, 0x2579, 710, 239, 'HIGHSCOR.Proc8_2579', []),

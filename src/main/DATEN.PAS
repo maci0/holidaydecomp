@@ -27,8 +27,8 @@ type
     procedure DrawTextWithCaret(A0:Pointer);
   end;
   TListCallbacks = object(SEG24.TBitmapList)
-    procedure DrawItems(A0:Pointer);
-    procedure SelectionChangedWithSound;
+    procedure Draw(C:Pointer);virtual;
+    procedure OnSelectionChange;virtual;
   end;
   TExtendedToggleCallbacks = object(SEG24.TExtendedBitmapToggle)
     procedure DrawCaptionForState(A0:Pointer);
@@ -782,7 +782,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021838 }
-procedure TListCallbacks.DrawItems;
+procedure TListCallbacks.Draw;
 type
   { One element is enough: the array only exists to make D1 scale by 256, which
     is the size of a string in a record. It starts at 1 so that indexing it
@@ -804,18 +804,18 @@ var
   Idx: Integer;
   G: Word;
 begin
-  inherited Draw(A0);
+  inherited Draw(C);
   G := 0;
   for Idx := R.FirstVisibleIndex to
             Integer(MinInt32(LongInt(R.FirstVisibleIndex + R.VisibleCapacity - 1),
                                LongInt(R.ItemCount))) do
   begin
     if Idx = R.SelectedIndex then
-      DrawBitmapText(A0, R.SelectedFontIndex, R.Left,
+      DrawBitmapText(C, R.SelectedFontIndex, R.Left,
                  G * R.RowHeight + R.Top,
                  R.Width, 0, 1, PStrVec(R.Items)^[Idx])
     else
-      DrawBitmapText(A0, R.NormalFontIndex, R.Left,
+      DrawBitmapText(C, R.NormalFontIndex, R.Left,
                  G * R.RowHeight + R.Top,
                  R.Width, 0, 1, PStrVec(R.Items)^[Idx]);
     Inc(G);
@@ -823,7 +823,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021919 }
-procedure TListCallbacks.SelectionChangedWithSound;
+procedure TListCallbacks.OnSelectionChange;
 begin
   inherited OnSelectionChange;
   SOUND.Proc20_30B6(9);

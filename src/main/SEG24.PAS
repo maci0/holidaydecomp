@@ -228,6 +228,7 @@ type
       ThumbBitmapRef:POwnedBitmapReference; TrackBitmapRef:POwnedBitmapReference; InitialLeft:Integer;
       InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
   end;
+  PBitmapList = ^TBitmapList;
   TBitmapList = object(TBitmapControl)
    BackgroundBitmap:POwnedBitmapReference;
    NormalFontIndex,SelectedFontIndex,RowHeight,VisibleCapacity:Integer;
@@ -235,11 +236,13 @@ type
    SelectedIndex,ItemCount,FirstVisibleIndex:Integer;
     procedure Draw(C:Pointer); virtual;
     procedure OnSelectionChange; virtual;
-    function HandlePointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean; virtual;
+    function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean; virtual;
     destructor Destroy;
     constructor Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;
       InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;
       InitialWidth:Integer; InitialHeight:Integer);
+    function CanScrollBackward:Boolean;
+    function CanScrollForward:Boolean;
   end;
   TBitmapControlBaseMethods = object(TBitmapControl)
     procedure CallBaseActivate;
@@ -277,7 +280,7 @@ type
   TBitmapListBaseMethods = object(TBitmapList)
     procedure CallBaseDraw(C:Pointer);
     procedure CallBaseOnSelectionChange;
-    function CallBaseHandlePointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+    function CallBaseHandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
   end;
   PBitmapListBaseMethods = ^TBitmapListBaseMethods;
   T74CA = class
@@ -310,8 +313,6 @@ procedure MakeNine(A, B, C: Word);
 procedure MarkControlEnabled(var R: TControlBoundsView);
 procedure MarkControlDisabled(var R: TControlBoundsView);
 procedure DrawControlBase(C: Pointer; var R);
-function CanScrollListBackward(A0: Pointer): Boolean;
-function CanScrollListForward(A0: Pointer): Boolean;
 function HandleListPointerEventBase(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TControlBoundsView): Boolean;
 procedure DrawBitmapListBase(A0: Pointer; var A1);
 procedure NotifyListSelectionBase(A0, A1: Word);
@@ -367,28 +368,27 @@ begin
  FreeMem(Items,$6400);
 end;
 
-function TBitmapListBaseMethods.CallBaseHandlePointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+function TBitmapListBaseMethods.CallBaseHandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
 begin
-  CallBaseHandlePointerEvent := inherited HandlePointerEvent(A0,A1,A2,A3,A4);
+  CallBaseHandlePointerEvent := inherited HandlePointerEvent(PointerX,PointerY,ShiftState,C);
 end;
 
 { ADDRESS: MAIN 0x00180431 }
-function TBitmapList.HandlePointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+function TBitmapList.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
 var R: TBitmapList absolute Self;
     N: Integer;
     Rect: TControlBoundsView absolute Self;
-    C: Pointer absolute A4;
 begin
   HandlePointerEvent := False;
-  if ControlContainsPoint(A0, A1, Rect) then
-    if A2 = $48 then
+  if ControlContainsPoint(PointerX, PointerY, Rect) then
+    if ShiftState = $48 then
     begin
-      N := (Integer(A1) - R.Top) div R.RowHeight + R.FirstVisibleIndex;
+      N := (Integer(PointerY) - R.Top) div R.RowHeight + R.FirstVisibleIndex;
       if N = R.SelectedIndex then begin R.OnSelectionChange; R.Activate end;
     end
-    else if A2 = $08 then
+    else if ShiftState = $08 then
     begin
-      N := (Integer(A1) - R.Top) div R.RowHeight + R.FirstVisibleIndex;
+      N := (Integer(PointerY) - R.Top) div R.RowHeight + R.FirstVisibleIndex;
       if N > R.ItemCount then N := 0;
       if N <> R.SelectedIndex then
       begin
@@ -773,7 +773,7 @@ end;
 function TBitmapListCallView.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;Control:Pointer):Boolean;
 var Receiver:TBitmapListBaseMethods absolute Self;
 begin
-  HandlePointerEvent := Receiver.CallBaseHandlePointerEvent(PointerX,PointerY,ShiftState,Seg(Control^),Ofs(Control^));
+  HandlePointerEvent := Receiver.CallBaseHandlePointerEvent(PointerX,PointerY,ShiftState,Control);
 end;
 
 procedure TBitmapListCallView.OnSelectionChange;
@@ -960,22 +960,22 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001803cc }
-function CanScrollListBackward(A0: Pointer): Boolean;
+function TBitmapList.CanScrollBackward;
 begin
-  CanScrollListBackward := PControlProbeLayout(A0)^.Field1F > 1;
+  CanScrollBackward := FirstVisibleIndex > 1;
 end;
 
 { ADDRESS: MAIN 0x001803e7 }
-function CanScrollListForward(A0: Pointer): Boolean;
+function TBitmapList.CanScrollForward;
 begin
-  with PControlProbeLayout(A0)^ do
-    CanScrollListForward := (Field1D - Field15) >= Field1F;
+  CanScrollForward := (ItemCount - VisibleCapacity) >= FirstVisibleIndex;
 end;
 
 function HandleListPointerEventBase(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TControlBoundsView): Boolean;
 var Receiver: TBitmapListBaseMethods absolute A5;
+    C:Pointer absolute A4;
 begin
-  HandleListPointerEventBase := Receiver.CallBaseHandlePointerEvent(A0,A1,A2,A3,A4);
+  HandleListPointerEventBase := Receiver.CallBaseHandlePointerEvent(A0,A1,A2,C);
 end;
 
 procedure DrawBitmapListBase(A0: Pointer; var A1);
