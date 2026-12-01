@@ -330,7 +330,8 @@ def _linked_symbols():
                          'TCompassCollapseButton.Activate', 'TLoaderMapList.Activate',
                          'TLoaderUpButton.Activate', 'TLoaderDownButton.Activate',
                          'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
-            ('GELD', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate')),
+            ('GELD', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
+                      'TFinanceBackgroundBitmapView.SelectBitmap')),
             ('DATEN', ('TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
                        'TSliderCallbacks.OnRelease', 'TSliderCallbacks.OnPageStep',
@@ -1810,6 +1811,20 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(count, 44)
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
         self.assertEqual(source.count('Integer(DUMMY.Proc0_3E51('), 6)
+
+    def test_finance_text_and_background_use_native_shared_providers(self) -> None:
+        import decompile
+        rebuilt = decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        calls = decompile.internal_call_address_targets(rebuilt)
+        owner, entry = symbols['GELD.DrawFinanceText']
+        sites = (0xD0, 0x142, 0x1B4, 0x226, 0x298, 0x30D)
+        for site in sites:
+            self.assertEqual(calls[owner,entry+site],symbols['GFX.DrawBitmapText'])
+        blit_owner, blit_entry = symbols['GELD.RestoreFinanceItemBackground']
+        self.assertEqual(_far_ordinal_import_sites(rebuilt)[blit_owner,blit_entry+0xDF],('GDI',34))
+        for obsolete in ('Far12DA','FarF2F','FarFA1','Far1013','Far1085','Far10FA','Far1375'):
+            self.assertNotIn('GELD.'+obsolete,symbols)
 
     def test_finance_captions_use_native_control_slots_and_repaint_provider(self) -> None:
         import decompile
@@ -5817,7 +5832,13 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((14, 0x1D1F, 460, 149, 'GELD.RefreshFinanceValueCaptions', ['_']),
+        cases = ((14, 0x0CEF, 231, 84, 'GELD.RestoreFinanceItemBackground', []),
+                 (14, 0x0DEA, 790, 295, 'GELD.DrawFinanceText', []),
+                 (14, 0x0B76, 111, 34, 'GELD.SelectFinanceItemImage', []),
+                 (14, 0x0BE5, 166, 51, 'GELD.TFinanceBackgroundBitmapView.SelectBitmap', []),
+                 (14, 0x0C8B, 50, 21, 'GELD.GetFinanceItemImageDC', []),
+                 (14, 0x0CBD, 50, 21, 'GELD.GetFinanceItemBackgroundDC', []),
+                 (14, 0x1D1F, 460, 149, 'GELD.RefreshFinanceValueCaptions', ['_']),
                  (14, 0x1EEB, 84, 34, 'GELD.RedrawFinanceWindow', []),
                  (16, 0x1C3B, 537, 173, 'MENU.Tumenuform.BildMouseDown', []),
                  (16, 0x1E54, 196, 75, 'MENU.Tumenuform.BildMouseMove', []),
@@ -5940,6 +5961,7 @@ class NativeRecoveryTest(unittest.TestCase):
                   ['komp.bmp', 'kompsu.bmp', 'kompsupr.bmp', 'kompos.bmp', 'kompospr.bmp',
                    'kompno.bmp', 'kompnopr.bmp', 'kompwe.bmp', 'kompwepr.bmp'] + [''] * 5),
                  (7, 0x3B46, 692, 269, 'KOMPASS.TLadenForm.InitializeMapLoader', ['datwin2a.bmp'] + [''] * 3))
+        switch_tables = (decompile.jump_tables(native), decompile.jump_tables(rebuilt))
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
@@ -6007,6 +6029,25 @@ class NativeRecoveryTest(unittest.TestCase):
                         self.assertEqual(rebuilt.data_segment().at(vmt, 8), native.data_segment().at(0x1744, 8))
                         fields.update((position, position + 1))
                         totals['calendar'] += 1
+                    if ins.mnemonic == 'jmp' and 'cs:[' in ins.op_str:
+                        self.assertEqual(name, 'GELD.DrawFinanceText')
+                        source = next(row for row in switch_tables[0]
+                                      if row['segment'] == segment and row['site'] == offset + ins.address)
+                        target = next(row for row in switch_tables[1]
+                                      if row['segment'] == owner and row['site'] == entry + ins.address)
+                        self.assertEqual((source['base'], source['bound'], source['count']),
+                                         (target['base'], target['bound'], target['count']))
+                        self.assertEqual(source['count'], 10)
+                        self.assertEqual((source['table'] - offset, target['table'] - entry), (-20, -20))
+                        self.assertEqual(source['table'], ins.disp)
+                        position = ins.address + ins.disp_offset
+                        self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'), target['table'])
+                        self.assertTrue(all(offset <= point < offset + size for point in source['entries']))
+                        self.assertTrue(all(entry <= point < entry + size for point in target['entries']))
+                        self.assertEqual([point - offset for point in source['entries']],
+                                         [point - entry for point in target['entries']])
+                        fields.update((position, position + 1))
+                        totals['case_table'] += source['count']
                     address, position = None, None
                     if ins.disp_size == 2 and ins.disp >= 0x3E6A:
                         address, position = ins.disp, ins.address + ins.disp_offset
@@ -6050,7 +6091,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 857, 'near': 25, 'data': 449, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 21981, 'import': 6})
+        self.assertEqual(dict(totals), {'far': 873, 'near': 25, 'data': 449, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 23309, 'import': 7, 'case_table': 10})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

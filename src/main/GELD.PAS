@@ -34,13 +34,13 @@ type
     Items: array[0..255] of LongInt;
   end;
   PFar14L = ^TFar14L;
-  TRec14 = record
+  TFinanceImageView = record
     Filler: array[0..379] of Byte;
-    At17C: Pointer;
-    At180: Pointer;
-    At184: Pointer;
+    HeadingImage: Pointer;
+    Image: Pointer;
+    MenuImage: Pointer;
   end;
-  PRec14 = ^TRec14;
+  PFinanceImageView = ^TFinanceImageView;
   TFinanceItemBounds = packed record
     Left: Word;
     Top: Word;
@@ -145,16 +145,12 @@ type
     Pad3: array[0..$442] of Byte;
     F692: Pointer;
   end;
-  TObj14 = object
-    pad: array[1..392] of Byte;
-    kind: Byte;
-    gap: array[1..138] of Byte;
-    f213: Pointer;
-    f217: Pointer;
-    f21B: Pointer;
-    f21F: Pointer;
-    f223: Pointer;
-    function Pick(mode: ShortInt): Graphics.TBitmap;
+  TFinanceBackgroundBitmapView = object
+    Pad0: array[1..392] of Byte;
+    Mode: Byte;
+    Pad189: array[1..138] of Byte;
+    Mode0Bitmap, Mode1Bitmap, OtherModeBitmap, MenuBitmap, HeadingBitmap: Graphics.TBitmap;
+    function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
   end;
   TFinanceCompanyNames = array[0..7] of String[20];
   PFinanceCompanyNames = ^TFinanceCompanyNames;
@@ -220,18 +216,11 @@ procedure Far48B(A0: Byte);
 procedure Far4CB(A0: Byte);
 procedure Far54D(A0: Byte);
 procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
-function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;
-function Proc14_0C8B(N: Byte; var P: TRec0DEA): Word;
-function Proc14_0CBD(N: Byte; var P): Word;
-procedure Proc14_0CEF(A0: ShortInt; P: PRec0DEA);
-procedure Far12DA(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Proc14_0DEA(S: ShortInt; R: ShortInt; Q: String; var P: TRec0DEA);
-procedure FarF2F(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-procedure FarFA1(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-procedure Far1013(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-procedure Far1085(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-procedure Far10FA(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-procedure Far1375(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
+function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceImageView): Pointer;
+function GetFinanceItemImageDC(ItemIndex: Byte; var Window: TRec0DEA): Word;
+function GetFinanceItemBackgroundDC(ItemIndex: Byte; var Window): Word;
+procedure RestoreFinanceItemBackground(ItemIndex: ShortInt; Window: PRec0DEA);
+procedure DrawFinanceText(ItemIndex, Style: ShortInt; Text: String; var Window: TRec0DEA);
 procedure Proc14_1100(A0: Byte; var A1: TRec0DEA);
 procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);
 function Proc14_1345(A0: Byte; var A1: TRec1345): LongInt;
@@ -505,135 +494,103 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e0b76 }
-function Proc14_0B76(k: ShortInt; P: PRec14): Pointer;
+function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceImageView): Pointer;
 begin
-  if (k >= $11) and (k <= $75) then
-    Result := P^.At180
-  else if (k >= 8) and (k <= $10) then
-    Result := P^.At184
-  else if (k >= 4) and (k <= 7) then
-    Result := P^.At17C;
+  if (ItemIndex >= $11) and (ItemIndex <= $75) then
+    Result := Window^.Image
+  else if (ItemIndex >= 8) and (ItemIndex <= $10) then
+    Result := Window^.MenuImage
+  else if (ItemIndex >= 4) and (ItemIndex <= 7) then
+    Result := Window^.HeadingImage;
 end;
 
 { ADDRESS: MAIN 0x000e0be5 }
-function TObj14.Pick(mode: ShortInt): Graphics.TBitmap;
+function TFinanceBackgroundBitmapView.SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
 begin
-  if (mode >= 17) and (mode <= 117) then
+  if (ItemIndex >= 17) and (ItemIndex <= 117) then
   begin
-    case kind of
-      0: Pick := f213;
-      1: Pick := f217;
+    case Mode of
+      0: SelectBitmap := Mode0Bitmap;
+      1: SelectBitmap := Mode1Bitmap;
     else
-      Pick := f21B;
+      SelectBitmap := OtherModeBitmap;
     end;
     Exit;
   end;
-  if (mode >= 8) and (mode <= 16) then
-    Pick := f21F
-  else if (mode >= 4) and (mode <= 7) then
-    Pick := f223;
+  if (ItemIndex >= 8) and (ItemIndex <= 16) then
+    SelectBitmap := MenuBitmap
+  else if (ItemIndex >= 4) and (ItemIndex <= 7) then
+    SelectBitmap := HeadingBitmap;
 end;
 
 { ADDRESS: MAIN 0x000e0c8b }
-function Proc14_0C8B(N: Byte; var P: TRec0DEA): Word;
+function GetFinanceItemImageDC(ItemIndex: Byte; var Window: TRec0DEA): Word;
 begin
-  Proc14_0C8B := TImage(Proc14_0B76(N, @P)).Canvas.Handle;
+  GetFinanceItemImageDC := TImage(SelectFinanceItemImage(ItemIndex, @Window)).Canvas.Handle;
 end;
 
 { ADDRESS: MAIN 0x000e0cbd }
-function Proc14_0CBD(N: Byte; var P): Word;
+function GetFinanceItemBackgroundDC(ItemIndex: Byte; var Window): Word;
 begin
-  Proc14_0CBD := TObj14(P).Pick(N).Canvas.Handle;
+  GetFinanceItemBackgroundDC := TFinanceBackgroundBitmapView(Window).SelectBitmap(ItemIndex).Canvas.Handle;
 end;
 
 { ADDRESS: MAIN 0x000e0cef }
-procedure Proc14_0CEF(A0: ShortInt; P: PRec0DEA);
-var
-  Vcbd: Word;
-  Vc8b: Word;
+procedure RestoreFinanceItemBackground(ItemIndex: ShortInt; Window: PRec0DEA);
+var SourceDC, DestDC: Word;
 begin
-  Vcbd := Proc14_0CBD(A0, P^);
-  Vc8b := Proc14_0C8B(A0, P^);
-  Far12DA(Vc8b,
-          P^.Items^[A0].Left,
-          P^.Items^[A0].Top,
-          P^.Items^[A0].Right - P^.Items^[A0].Left + 1,
-          P^.Items^[A0].Bottom - P^.Items^[A0].Top + 1,
-          Vcbd,
-          P^.Items^[A0].Left,
-          P^.Items^[A0].Top,
-          $CC,
-          $20);
-end;
-
-procedure Far12DA(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
+  SourceDC := GetFinanceItemBackgroundDC(ItemIndex, Window^);
+  DestDC := GetFinanceItemImageDC(ItemIndex, Window^);
+  WinProcs.BitBlt(DestDC,
+    Window^.Items^[ItemIndex].Left,
+    Window^.Items^[ItemIndex].Top,
+    Window^.Items^[ItemIndex].Right - Window^.Items^[ItemIndex].Left + 1,
+    Window^.Items^[ItemIndex].Bottom - Window^.Items^[ItemIndex].Top + 1,
+    SourceDC,
+    Window^.Items^[ItemIndex].Left,
+    Window^.Items^[ItemIndex].Top,
+    SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000e0dea }
-procedure Proc14_0DEA(S: ShortInt; R: ShortInt; Q: String; var P: TRec0DEA);
-var
-  T: Pointer;
+procedure DrawFinanceText(ItemIndex, Style: ShortInt; Text: String; var Window: TRec0DEA);
+var Image: Pointer;
 begin
-  case R of
+  case Style of
     4, 7, 5, 6:
-      Proc14_0CEF(S, @P);
+      RestoreFinanceItemBackground(ItemIndex, @Window);
   end;
-  T := Proc14_0B76(S, PRec14(@P));
-  case R of
+  Image := SelectFinanceItemImage(ItemIndex, PFinanceImageView(@Window));
+  case Style of
     2, 6:
-      FarF2F(T, 9, P.Items^[S].Left, P.Items^[S].Top,
-             P.Items^[S].Right - P.Items^[S].Left + 1, 0, 0, Q);
+      GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
+        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 0, Text);
     1, 5, 9:
-      FarFA1(T, 9, P.Items^[S].Left, P.Items^[S].Top,
-             P.Items^[S].Right - P.Items^[S].Left + 1, 0, 1, Q);
+      GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
+        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 1, Text);
     3:
-      Far1013(T, 1, P.Items^[S].Left, P.Items^[S].Top,
-              P.Items^[S].Right - P.Items^[S].Left + 1, 0, 1, Q);
+      GFX.DrawBitmapText(Image, 1, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
+        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 1, Text);
     0, 4:
-      Far1085(T, 9, P.Items^[S].Left, P.Items^[S].Top,
-              P.Items^[S].Right - P.Items^[S].Left + 1, 0, 2, Q);
+      GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
+        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 2, Text);
     7:
-      Far10FA(T, 11, P.Items^[S].Left, P.Items^[S].Top,
-              P.Items^[S].Right - P.Items^[S].Left + 1, 0, 2, Q);
+      GFX.DrawBitmapText(Image, 11, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
+        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 2, Text);
     8:
-      Far1375(T, 9, P.Items^[S].Left + 1, P.Items^[S].Top + 1,
-              P.Items^[S].Right - P.Items^[S].Left + 1, 0, 1, Q);
+      GFX.DrawBitmapText(Image, 9, Window.Items^[ItemIndex].Left + 1, Window.Items^[ItemIndex].Top + 1,
+        Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1, 0, 1, Text);
   end;
-end;
-
-procedure FarF2F(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-begin
-end;
-
-procedure FarFA1(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-begin
-end;
-
-procedure Far1013(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-begin
-end;
-
-procedure Far1085(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-begin
-end;
-
-procedure Far10FA(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-begin
-end;
-
-procedure Far1375(A0: Pointer; A1, A2, A3, A4, A5, A6: Word; A7: String);
-begin
 end;
 
 { ADDRESS: MAIN 0x000e1100 }
 procedure Proc14_1100(A0: Byte; var A1: TRec0DEA);
 begin
-  Proc14_0CEF(A0, @A1);
+  RestoreFinanceItemBackground(A0, @A1);
   case A0 of
-    $17: Proc14_0DEA($20, 9, A1.F189^.Str400, A1);
-    $18: Proc14_0DEA($21, 9, A1.F189^.Str500, A1);
-    $0F: Proc14_0DEA($10, 9, A1.F18D^.Str0, A1);
+    $17: DrawFinanceText($20, 9, A1.F189^.Str400, A1);
+    $18: DrawFinanceText($21, 9, A1.F189^.Str500, A1);
+    $0F: DrawFinanceText($10, 9, A1.F18D^.Str0, A1);
   end;
 end;
 
@@ -642,7 +599,7 @@ procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);
 type PImages14 = ^TRec38D2;
 var Src, Dst: Word;
 begin
-  Dst := Proc14_0C8B(Byte(N), P);
+  Dst := GetFinanceItemImageDC(Byte(N), P);
   case N of
     5: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
     $17, $18: Src := Graphics.TBitmap(PImages14(@P)^.F22B).Canvas.Handle;
@@ -654,9 +611,9 @@ begin
     P.Items^[N].Right - P.Items^[N].Left + 1,
     P.Items^[N].Bottom - P.Items^[N].Top + 1, Src, 0, 0, SRCCOPY);
   case N of
-    $17: Proc14_0DEA($20, 8, P.F189^.Str400, P);
-    $18: Proc14_0DEA($21, 8, P.F189^.Str500, P);
-    $F: Proc14_0DEA($10, 8, P.F18D^.Str0, P);
+    $17: DrawFinanceText($20, 8, P.F189^.Str400, P);
+    $18: DrawFinanceText($21, 8, P.F189^.Str500, P);
+    $F: DrawFinanceText($10, 8, P.F18D^.Str0, P);
   end;
 end;
 
@@ -831,25 +788,25 @@ begin
                 Round(Rows[(First + Sample) mod 120, Series] * Scale + Origin),
                 PFar14(@A0)^);
         end;
-        Proc14_0DEA($74, 2, GFX.GetEarlierCalendarMonthName(120, PCalendar14(MAP.GameCalendar)^) + ' ' +
+        DrawFinanceText($74, 2, GFX.GetEarlierCalendarMonthName(120, PCalendar14(MAP.GameCalendar)^) + ' ' +
           GFX.FormatEarlierCalendarYear(10, GFX.PCalendarFieldsView(MAP.GameCalendar)^), PRec0DEA(@A0)^);
-        Proc14_0DEA($75, 0, GFX.GetCalendarMonthName(PCalendar14(MAP.GameCalendar)^) + ' ' +
+        DrawFinanceText($75, 0, GFX.GetCalendarMonthName(PCalendar14(MAP.GameCalendar)^) + ' ' +
           GFX.FormatCalendarYear(GFX.PCalendarFieldsView(MAP.GameCalendar)^), PRec0DEA(@A0)^);
         case A0.F188 of
           2, 3:
           begin
-            Proc14_0DEA($71, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
+            DrawFinanceText($71, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
               PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
-            Proc14_0DEA($72, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
+            DrawFinanceText($72, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
               PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
-            Proc14_0DEA($73, 2, GFX.FormatScaledInteger(MinValue) + '_' +
+            DrawFinanceText($73, 2, GFX.FormatScaledInteger(MinValue) + '_' +
               PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
           end;
           4, 5:
           begin
-            Proc14_0DEA($71, 0, IntToStr(MaxValue), PRec0DEA(@A0)^);
-            Proc14_0DEA($72, 0, IntToStr((MaxValue + MinValue) div 2), PRec0DEA(@A0)^);
-            Proc14_0DEA($73, 0, IntToStr(MinValue), PRec0DEA(@A0)^);
+            DrawFinanceText($71, 0, IntToStr(MaxValue), PRec0DEA(@A0)^);
+            DrawFinanceText($72, 0, IntToStr((MaxValue + MinValue) div 2), PRec0DEA(@A0)^);
+            DrawFinanceText($73, 0, IntToStr(MinValue), PRec0DEA(@A0)^);
           end;
         end;
       end;
@@ -933,7 +890,7 @@ end;
 procedure RedrawFinanceWindow(var P: TRec300);
 begin
   Proc14_1BA5(P);
-  Proc14_0CEF($11, @P);
+  RestoreFinanceItemBackground($11, @P);
   Proc14_28D3(P);
   Proc14_270F(P);
   Proc14_16B7(P);
@@ -947,9 +904,9 @@ type
   TMessageSlots14 = array[0..14] of String;
   PMessageSlots14 = ^TMessageSlots14;
 begin
-  Proc14_0CEF(4, PRec0DEA(@P));
-  Proc14_0DEA(7, 3, PMessageSlots14(GFX.PPtr6(@MAP.Pad734E)^)^[14], PRec0DEA(@P)^);
-  TImage(PRec14(@P)^.At180).Refresh;
+  RestoreFinanceItemBackground(4, PRec0DEA(@P));
+  DrawFinanceText(7, 3, PMessageSlots14(GFX.PPtr6(@MAP.Pad734E)^)^[14], PRec0DEA(@P)^);
+  TImage(PFinanceImageView(@P)^.Image).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000e1f79 }
@@ -971,7 +928,7 @@ const
   PaintViewSize14 = 1 div Ord(SizeOf(TSelectionPaint14) = $696);
 var Src, Dst: Word; N: ShortInt;
 begin
-  Proc14_0CEF(8, PRec0DEA(@PSelectionPaint14(@P)^));
+  RestoreFinanceItemBackground(8, PRec0DEA(@PSelectionPaint14(@P)^));
   Src := PSelectionPaint14(@P)^.Bitmap227.Canvas.Handle;
   Dst := PSelectionPaint14(@P)^.MenuImage.Canvas.Handle;
   N := FinanceModeTables.SelectedItem[PSelectionPaint14(@P)^.Mode];
@@ -1124,22 +1081,22 @@ begin
   case A0.F188 of
     0:
     begin
-      Proc14_0DEA($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(@A0)^);
-      Proc14_0DEA($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
+      DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(@A0)^);
+      DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
         PSummaryLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
-      Proc14_0DEA($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(@A0)^);
+      DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(@A0)^);
       for I := $6C to $6E do
         if PFinanceCurrentStats(@A0)^.Values[I] >= 0 then
-          Proc14_0DEA(I, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^)
+          DrawFinanceText(I, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^)
         else
-          Proc14_0DEA(I, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^);
+          DrawFinanceText(I, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^);
     end;
     1:
       for I := $52 to $6E do
         if PFinanceCurrentStats(@A0)^.Values[I] >= 0 then
-          Proc14_0DEA(I, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^)
+          DrawFinanceText(I, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^)
         else
-          Proc14_0DEA(I, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^);
+          DrawFinanceText(I, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^);
   end;
 end;
 
@@ -1165,27 +1122,27 @@ begin
     0:
     begin
       for I := 28 to 28 do
-        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
       for I := 30 to 30 do
-        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
       for I := 29 to 29 do
-        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
       for I := 51 to 52 do
-        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
       for I := 79 to 81 do
-        Proc14_0DEA(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+        DrawFinanceText(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
       for I := 32 to 33 do
-        Proc14_0DEA(I, 1, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+        DrawFinanceText(I, 1, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
     end;
     1:
     begin
       for I := 34 to 52 do
-        Proc14_0DEA(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
       for I := 53 to 81 do
-        Proc14_0DEA(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+        DrawFinanceText(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
     end;
     2, 3, 4, 5:
-      Proc14_0DEA($70, 1, LabelTail.Bank^[DataVal.FinanceModeNameIndices[ShortInt(A0.F188)]], PRec0DEA(@A0)^);
+      DrawFinanceText($70, 1, LabelTail.Bank^[DataVal.FinanceModeNameIndices[ShortInt(A0.F188)]], PRec0DEA(@A0)^);
   end;
 end;
 
@@ -1698,7 +1655,7 @@ begin
           if Proc14_0294(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
           begin
             TaxMode.Current := TaxCycles.Next[TaxMode.Current];
-            Proc14_0DEA($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
+            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
           SOUND.Proc20_30B6(10);
@@ -1709,7 +1666,7 @@ begin
           if Proc14_0294(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
           begin
             TaxMode.Current := TaxCycles.Previous[TaxMode.Current];
-            Proc14_0DEA($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
+            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
           SOUND.Proc20_30B6(10);
@@ -1720,8 +1677,8 @@ begin
           if Proc14_0294(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
           begin
             GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByte6(MAP.G6F24)^) - 1));
-            Proc14_0DEA($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
-            Proc14_0DEA($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
+            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
+            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
@@ -1733,8 +1690,8 @@ begin
           if Proc14_0294(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
           begin
             GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByte6(MAP.G6F24)^) + 1));
-            Proc14_0DEA($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
-            Proc14_0DEA($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
+            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
+            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;

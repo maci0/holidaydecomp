@@ -21818,3 +21818,57 @@ offset 22C6, and no Far1F73 symbol remains in the linked image.
 Receipts: `.scratch/finance-captions-full-check.log`,
 `.scratch/finance-captions-lint.json` and
 `.scratch/finance-captions-build.log`. Live gameplay remains unchecked.
+
+## Native finance text and background drawing providers
+
+Native relocation resolution identifies all six text branches in GELD14:0DEA
+as calls to GFX.DrawBitmapText at 6:23D3. The prior FarF2F, FarFA1, Far1013,
+Far1085, Far10FA and Far1375 names came from raw relocation-chain operands;
+they were separate empty procedures and did not draw text. DrawFinanceText
+now calls the existing renderer directly for every style. Font indices,
+text alignment, inclusive widths and the one-pixel style-eight offsets
+remain native. Styles four through seven still restore the background first.
+
+GELD14:0CEF is RestoreFinanceItemBackground. Its final native call is GDI
+ordinal 34, BitBlt, not the empty Far12DA procedure. The existing source and
+destination DCs, inclusive rectangle and SRCCOPY raster operation are
+preserved. All seven empty declarations/bodies are removed from the
+generator rather than replaced with forwarding wrappers. No library code
+is copied, patched or introduced as a new runtime root.
+
+The surrounding pipeline now has descriptive names: SelectFinanceItemImage,
+GetFinanceItemImageDC, GetFinanceItemBackgroundDC and
+TFinanceBackgroundBitmapView.SelectBitmap. TFinanceImageView names the
+heading, main and menu image pointers. The unconstructed background view
+names Mode and its five bitmap references. Existing offsets, pointer widths,
+mode branches and undefined results outside the original item ranges are
+preserved; the views allocate no storage.
+
+Complete comparisons cover all six routines: 231/84 bytes/instructions for
+the blit, 790/295 for text, 111/34 for image selection, 166/51 for background
+selection and 50/21 for each DC getter. The 1398 routine bytes are checked
+with their actual callees and import target. The ten-entry text-style jump
+table remains twenty bytes before the procedure. The existing jump-table
+reader checks its bound, count and every destination relative to the entry;
+the new displacement check does not widen any instruction acceptance.
+A frozen caller check binds all six text sites to the canonical renderer
+and the blit to GDI ordinal 34. No removed proxy symbol remains linked.
+
+Initialized data remains 19074 bytes, with MAP.Map0 at native DS:5500.
+The rebuilt file shrinks by 256 bytes to 832512 bytes, SHA-256
+bbc3b197f79673f512fb3e97b5077e6f729c56063c17f8cc36f2550ede01e30b.
+Matching-window coverage is 523694/672992 bytes, with 19065 same-offset
+bytes. The reference hash is unchanged. Whole-file equality remains false,
+and these checks do not assign stored function byte verdicts.
+
+Validation: `make check` passes 435 tests in 281.642 seconds, with 434
+passing and one skipped. Ruff and metadata/status/forms/documentation
+checks pass. Lint reports zero errors and 162 warnings. The expanded UI
+aggregate adds 1328 fixed bytes, sixteen far calls, one GDI import site
+and ten checked case destinations. The project binding assertion now uses
+the descriptive picker name while retaining native VA 0E:0BE5, size 166
+and the candidate-only source note. Its focused check passes.
+Receipts: `.scratch/finance-text-full-check.log`,
+`.scratch/finance-text-project-binding.log`, `.scratch/finance-text-lint.json`
+and `.scratch/finance-text-build.log`. The prior rebuilt image and status
+are retained in `.scratch/finance-text-baseline/`. Live gameplay is unchecked.

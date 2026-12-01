@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bind finance text and background drawing to the native shared renderer and GDI blitter, remove seven empty proxies, and name the image-selection pipeline.
+
 - Restore typed finance caption refresh and replace the empty redraw proxy with the native VCL image refresh method.
 
 - Restore native menu mouse dispatch through named controls and drag points, removing three function-pointer bridges and 169 excess code bytes.
