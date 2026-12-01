@@ -5177,9 +5177,9 @@ updated_at = "2026-11-12T20:31:08+00:00"
 size = 19
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_3243"
+name = "CollapseCompass"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_3243"
+symbol = "CollapseCompass"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 

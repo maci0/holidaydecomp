@@ -309,7 +309,7 @@ begin
   if A0.B10F <> 0 then
     Proc7_314F(MAP.G6620^)
   else
-    Proc7_3243(MAP.G6620^);
+    CollapseCompass(MAP.G6620^);
 end;
 
 { ADDRESS: MAIN 0x00040480 }

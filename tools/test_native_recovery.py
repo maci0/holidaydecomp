@@ -545,6 +545,43 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(actual[-3:], b'\xc2\x02\x00')
         self.assertEqual((checked_near, checked_far), (4, 7))
 
+    def test_compass_collapse_binds_stock_height_setter_and_preserves_callers(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['KOMPASS.' + _native_symbols()[7, 0x3243]]
+        function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        self.assertEqual(function.size, 19)
+        reference = native.segments[7].at(0x3243, 19)
+        actual = rebuilt.segments[owner].at(entry, 19)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual((len(instructions), sum(ins.size for ins in instructions)), (9, 19))
+        calls = decompile.internal_call_address_targets(rebuilt)
+        provider = (symbols['CONTROLS.$CODE'][0], 0x17E1)
+        self.assertEqual(calls[owner, entry + 10], provider)
+        self.assertEqual(actual[:11] + actual[15:], reference[:11] + reference[15:])
+        self.assertEqual(rebuilt.segments[provider[0]].at(provider[1], 34),
+                         native.segments[29].at(0x17E1, 34))
+        self.assertEqual(actual[-3:], b'\xca\x04\x00')
+        self.assertEqual(rebuilt.segments[provider[0]].at(provider[1] + 31, 3), b'\xca\x06\x00')
+        callers = [(unit, site) for (unit, site), target in calls.items() if target == (owner, entry)]
+        self.assertEqual(len(callers), 2)
+        callers_by_owner = dict(callers)
+        for unit, native_unit, native_site in ((symbols['DATWIN.Proc4_0456'][0], 4, 0x0477),
+                                               (owner, 7, 0x2B64)):
+            site = callers_by_owner[unit]
+            expected = native.segments[native_unit].at(native_site - 6, 11)
+            packet = rebuilt.segments[unit].at(site - 6, 11)
+            code = list(decompile.engine().disasm(expected, 0))
+            _assert_data_operands(code, packet)
+            fields = _data_operand_bytes(code) | set(range(7, 11))
+            self.assertEqual(bytes(v for at, v in enumerate(packet) if at not in fields),
+                             bytes(v for at, v in enumerate(expected) if at not in fields))
+            wrong = bytearray(packet)
+            wrong[2] ^= 2
+            with self.assertRaises(AssertionError):
+                _assert_data_operands(code, wrong)
+
     def test_info_box_reference_initialization_preserves_complete_native_protocol(self) -> None:
         import decompile
         import gen_tree

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Bind compass collapse to the native VCL height setter instead of an empty local proxy.
 - Replace compass and map-loader enable assembly with native-equivalent Pascal virtual calls and name their initializers.
 - Replace info-box assembly with a typed Pascal reference while preserving the rebuilt image bytes.
 

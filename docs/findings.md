@@ -20739,3 +20739,40 @@ The full `make check` passes 430 tests in 301.810 seconds: 429 pass and one is
 skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
 Lint reports zero errors and 164 warnings. Receipts:
 `.scratch/control-enable-full-check.log` and `.scratch/control-enable-lint.json`.
+
+## Compass collapse calls the native height setter (2026-12-01)
+
+CollapseCompass replaces the local empty Far17E1 call with the existing VCL
+Height property setter. Native 7:3243 passes zero and its receiver to Controls
+29:17E1. The former reconstruction retained the nine-instruction call shape
+but resolved it to KOMPASS 9:0362, an empty proxy. A matching shape therefore
+hid a different provider and a collapse operation that did not set the height.
+The routine and its receiver now have semantic names; both game callers and
+the managed identity use CollapseCompass.
+
+The retained regression first fails on the old local target in 21.320 seconds,
+then passes on the corrected target in 20.941 seconds. It compares all nineteen
+routine bytes except the four independently resolved call-operand bytes, checks
+the complete 34-byte stock setter including its virtual SetBounds slot at 4C,
+and checks both eleven-byte caller packets from 4:0477 and 7:2B64. The global
+G6620 binding and the four-byte receiver/six-byte setter cleanup remain explicit.
+Both caller checks reject a deliberately wrong data binding. Receipts:
+`.scratch/compass-collapse-before.log` and `.scratch/compass-collapse-after.log`.
+
+The canonical build equals the isolated setter-fix prototype. Initialized data
+bytes are unchanged at 19242 against native 19074. All 241 ordinal import
+identities agree, with no named imports. The file is still 834048 bytes. Exact
+16-byte window overlap remains 423433 of 672992 reference bytes, with 18886
+same-offset bytes; these metrics do not detect the provider correction and
+are not verdicts. SHA-256:
+`b833d201a8b066e03b38ecb4847e960cc4aa9e141c24b5e68869ba3ab2af21ec`.
+Receipts: `.scratch/compass-collapse-result.json`,
+`.scratch/compass-collapse-image-check.json` and
+`.scratch/compass-collapse-canonical-build.log`. No stored verdict is promoted.
+Other proxy calls and remaining assembly still need recovery. Whole-file
+agreement is false, and live GUI/input/audio remain unchecked.
+
+The full `make check` passes 431 tests in 328.821 seconds: 430 pass and one is
+skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
+Lint reports zero errors and 164 warnings. Receipts:
+`.scratch/compass-collapse-full-check.log` and `.scratch/compass-collapse-lint.json`.

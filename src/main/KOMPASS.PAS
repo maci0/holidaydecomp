@@ -272,7 +272,7 @@ procedure Proc7_2AFD(A0, A1: Word);
 procedure Proc7_2B5B(A0: Pointer);
 procedure Proc7_30B7(P: PBlk7);
 procedure Proc7_314F(var A0);
-procedure Proc7_3243(var A0);
+procedure CollapseCompass(var Window);
 procedure Proc7_3256(var A0: TCompassStateView);
 procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);
 procedure Far348A(A0: Pointer);
@@ -1286,7 +1286,7 @@ end;
 { ADDRESS: MAIN 0x00072b5b }
 procedure Proc7_2B5B(A0: Pointer);
 begin
-  Proc7_3243(G6620^);
+  CollapseCompass(G6620^);
   ResetBitmapToggle(LongInt(PSeg7(P6532)^.F19C), @PSeg7(P6532)^.Sub40C);
   Far22C6(PSeg7(P6532)^.F19C^);
 end;
@@ -1544,9 +1544,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073243 }
-procedure Proc7_3243(var A0);
+procedure CollapseCompass(var Window);
 begin
-  Far17E1(0, A0);
+  TForm(@Window).Height := 0;
 end;
 
 { ADDRESS: MAIN 0x00073256 }
