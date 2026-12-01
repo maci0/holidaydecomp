@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native options window bounds and centering through VCL properties, removing four empty setter proxies.
+
 ## 0.9.0 (2026-12-01)
 
 - Restore 14 typed settings toggles and named callbacks, completing direct construction of all 45 options controls.

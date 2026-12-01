@@ -290,7 +290,6 @@ function Far797(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
 procedure Far7FA(A0: Pointer; var A1);
-procedure Far17E1(A0: Word; var A1);
 procedure Far2AA5(var X);
 procedure Far185(var X);
 function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;
@@ -313,9 +312,6 @@ procedure Proc12_2C72(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc12_33CB(A0, A1, A2, A3, A4, A5: Word);
 function Far535A(A0: Byte; A1: Pointer): TThing23;
 procedure Far15CD(A0, A1: Pointer);
-procedure Far177B(A0: Word; A1: Pointer);
-procedure Far179D(A0: Word; A1: Pointer);
-procedure Far17BF(A0: Word; A1: Pointer);
 
 
 type
@@ -463,10 +459,6 @@ begin
 end;
 
 procedure Far7FA(A0: Pointer; var A1);
-begin
-end;
-
-procedure Far17E1(A0: Word; var A1);
 begin
 end;
 
@@ -1369,14 +1361,14 @@ begin
   DataVal.PNativeTextLabel(@A0.F28D3)^.Initialize('', 0, 9, $B3, $17, $96, $10);
   DataVal.PNativeTextLabel(@A0.F29E2)^.Initialize('', 0, 9, $B3, $78, $96, $10);
   DataVal.PNativeTextLabel(@A0.F2AF1)^.Initialize('', 0, 9, $B3, $C6, $96, $10);
-  Far17e1($179, A0);
-  Far17bf($156, @A0);
-  Far17e1($179, A0.F17C);
-  Far17bf($156, A0.F17C);
-  Far179d(0, A0.F17C);
-  Far177b(0, A0.F17C);
-  Far179d(0, @A0);
-  Far177b((MAP.W54FC - A0.F22) div 2, @A0);
+  TControl(@A0).Height := $179;
+  TControl(@A0).Width := $156;
+  TControl(A0.F17C).Height := $179;
+  TControl(A0.F17C).Width := $156;
+  TControl(A0.F17C).Top := 0;
+  TControl(A0.F17C).Left := 0;
+  TControl(@A0).Top := 0;
+  TControl(@A0).Left := (Integer(MAP.W54FC) - TControl(@A0).Width) div 2;
   Proc12_0ED0(A0);
 end;
 
@@ -1425,18 +1417,6 @@ begin
 end;
 
 procedure Far15CD(A0, A1: Pointer);
-begin
-end;
-
-procedure Far177B(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far179D(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far17BF(A0: Word; A1: Pointer);
 begin
 end;
 

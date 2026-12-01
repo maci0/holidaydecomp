@@ -21404,3 +21404,34 @@ Release validation: `make check` ran 438 tests in 308.645 seconds, with
 437 passing and one skipped. Metadata, status, form and documentation checks
 passed. Rebrew lint reports zero errors and 164 warnings. Whole-file equality
 and live gameplay remain unverified.
+
+## Complete options initializer and native bounds
+
+The final eight calls in native 12:14F1 resolve to Controls setters at
+29:17E1 (Height), 17BF (Width), 179D (Top) and 177B (Left). Their stock
+bodies pass the corresponding native fields to virtual SetBounds slot 4C.
+The options unit instead called four empty local proxies. Direct TControl
+property assignments restore the window and image bounds and signed horizontal
+centering without adding assembly or storage. The unused proxies are removed.
+
+The complete 3627-byte initializer now passes the existing binding-aware UI
+body comparison: 1515 instructions, 99 direct callees, 18 data references,
+15 TBitmap class references, 56 literal references and 3023 remaining fixed
+bytes. The control argument check independently covers all 45 constructors.
+The full-body check includes signed division, receiver reloads and return
+width; a deliberately wrong centering global is rejected. These checks do
+not establish raw linked-byte equality or live GUI behavior.
+
+The rebuilt image remains 833792 bytes, SHA-256
+`24f640c45dfe1af9b5d0c09f043660a9e3d0fbb5f3123ba7d02f7df4eb0a1919`.
+Matching-window overlap remains 425752/672992; same-offset agreement rises
+from 18737 to 18798 bytes. Complete-file equality remains false. Focused
+constructor and complete-body checks pass. The native setter bodies use
+the expected field positions and virtual SetBounds dispatch.
+
+Final validation: `make check` passes 438 tests in 304.199 seconds,
+with 437 passing and one skipped. Ruff and metadata/status/forms/documentation
+checks pass. Rebrew lint reports zero errors and 165 warnings; the additional
+W022 warning treats a Pascal property assignment as a C global initializer.
+Receipts are `.scratch/options-properties-proof-final.log`,
+`.scratch/options-properties-check.log` and `.scratch/options-properties-lint.json`.

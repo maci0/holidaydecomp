@@ -1172,7 +1172,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(observed), 45)
         self.assertEqual(sum(text == '' for _, _, _, text in observed), 34)
         source = (ROOT / 'src/main/OPTION.PAS').read_text()
-        for obsolete in ('Far559', 'Far9EB', 'Far83B', 'Far2A2'):
+        for obsolete in ('Far559', 'Far9EB', 'Far83B', 'Far2A2',
+                         'Far17E1', 'Far17BF', 'Far179D', 'Far177B'):
             self.assertNotIn('procedure ' + obsolete, source)
 
     def test_score_window_constructor_preserves_complete_native_protocol(self) -> None:
@@ -5854,7 +5855,13 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
         form_owner = symbols['DATWIN.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
-        cases = ((2, 0x25DC, 270, 96, 'DATEN.Proc2_25DC', ['Last.map', 'holiday.mid']),
+        cases = ((12, 0x14F1, 3627, 1515, 'OPTION.InitializeOptionsWindow',
+                  ['optionen.bmp', 'optch.bmp', 'optchpr.bmp', 'optra.bmp', 'optrapr.bmp',
+                   'optkn.bmp', 'optknpr.bmp', 'opttop.bmp', 'opttoppr.bmp', 'optli.bmp',
+                   'optlipr.bmp', 'optre.bmp', 'optrepr.bmp', 'optscrol.bmp', 'optpanel.bmp']
+                  + [''] * 5 + ['Anotrian', "Dub'o'What?", "Floatin'", 'Samba do...',
+                                 'Ukanchi', 'Cuban Memories', 'Holiday Island'] + [''] * 29),
+                 (2, 0x25DC, 270, 96, 'DATEN.Proc2_25DC', ['Last.map', 'holiday.mid']),
                  (8, 0x0E03, 287, 102, 'HIGHSCOR.Proc8_0E03', ['.map', 'Dateiname ungültig']),
                  (8, 0x0F27, 137, 46, 'HIGHSCOR.Proc8_0F27', ['.map']),
                  (4, 0x395F, 334, 118, 'EndeImageMouseUp', ['Last.map']),
@@ -5943,7 +5950,8 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'KOMPASS.TKompassform.InitializeCompass',
+                bitmap_constructor = name in {'OPTION.InitializeOptionsWindow',
+                                              'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
@@ -6020,7 +6028,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 length = data[at]
                                 self.assertLess(at + length, len(data))
                                 texts.append(data[at + 1:at + 1 + length].decode('cp1252'))
-                                if bitmap_constructor and length == 0:
+                                if bitmap_constructor and name != 'OPTION.InitializeOptionsWindow' and length == 0:
                                     self.assertEqual(at, (offset if image is native else entry) - 1)
                             self.assertEqual(texts[0], texts[1])
                             literals.append(texts[0])
@@ -6038,8 +6046,9 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if name.startswith('HIGHSCOR.THighScoreCategory'):
-                    operand = next(ins for ins in instructions if ins.disp == 0x6EE8)
+                if name.startswith('HIGHSCOR.THighScoreCategory') or name == 'OPTION.InitializeOptionsWindow':
+                    address = 0x54FC if name == 'OPTION.InitializeOptionsWindow' else 0x6EE8
+                    operand = next(ins for ins in instructions if ins.disp == address)
                     position = operand.address + operand.disp_offset
                     wrong = bytearray(actual)
                     value = int.from_bytes(wrong[position:position + 2], 'little')
@@ -6047,7 +6056,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 384, 'near': 18, 'data': 276, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 7859, 'import': 1})
+        self.assertEqual(totals, {'far': 483, 'near': 18, 'data': 294, 'literal': 83, 'class': 26, 'calendar': 1, 'fixed': 10882, 'import': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
