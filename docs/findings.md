@@ -22335,3 +22335,44 @@ errors and 159 warnings. Receipts are .scratch/overview-activation-focused.log,
 .scratch/overview-activation-full-check.log, .scratch/overview-activation-lint.json
 and .scratch/overview-activation-build.log. The previous image remains in
 .scratch/overview-open-baseline/HOLIDAY.EXE.
+
+
+## Native ending text financial calls and nested skip helper
+
+LoadEndingText names SCHLUSS 13:0288, and SkipEndingTextLines names its
+nested helper at 13:023A. Window, TextFile, TextLine, Stream, LineCount and
+LineIndex replace the local placeholders. TEndingTextPath/PEndingTextPath
+retain the existing bounded string[144] path. The finance receiver now uses
+the canonical GELD.PFinanceWindowStateView without a duplicate local alias.
+
+The accounting function at 1:0C6E already returns LongInt, and the shared
+formatter already accepts LongInt and returns string. Two obsolete variant
+function-pointer slots adapted those same return types. Direct calls remove
+their initialization and indirect dispatch, reduce the loader from 1809 to
+1783 bytes, and restore the native 0400-byte stack frame from 0408 bytes.
+The path, Schluss.txt filename, eight-way text selection, string concatenation,
+recent-history query and unchecked I/O policy remain unchanged.
+
+The helper remains genuinely nested. Its hidden parent-frame word, explicit
+Text pointer and unsigned line count retain the native near-return cleanup.
+Fresh compiler line records identify its entry independently of the outer
+public symbol. The complete 48-byte/18-instruction helper and complete
+1783-byte/688-instruction loader agree under the body and operand comparison.
+The checks include 105 far callees, sixteen near-helper calls, seven literals,
+two global operands and every entry of the eight-way case table. They add
+1359 fixed bytes to the shared complete-body regression. No stored Pascal
+byte-match verdict is assigned.
+
+The rebuilt file remains 829952 bytes, SHA-256
+82d9b29a69188ed7f86d8105ff24477c50aa5a75356bce9821261ba8e20834cf.
+Matching-window coverage rises by 373 bytes to 525400/672992, with 19041
+same-offset bytes. Complete-file equality remains false. Live ending-text
+loading and financial display are unchecked.
+
+Validation: both focused regressions pass in 25.718 seconds, including the
+sole loader caller's unchanged receiver packet. make check ran 437 tests in
+274.146 seconds, with 436 passing and one skipped. Ruff, metadata, status,
+forms and documentation checks pass. Lint reports zero errors and 159 warnings.
+Receipts are .scratch/ending-text-focused.log, .scratch/ending-text-full-check.log,
+.scratch/ending-text-lint.json and .scratch/ending-text-build.log. The previous
+image remains in .scratch/ending-text-baseline/HOLIDAY.EXE.

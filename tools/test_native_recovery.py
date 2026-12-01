@@ -353,6 +353,7 @@ def _linked_symbols():
                          'THighScoreCategory5Toggle.Activate',
                          'THighScoreCategory6Toggle.Activate',
                          'THighScoreCategory0Toggle.Activate')),
+            ('SCHLUSS', ('SkipEndingTextLines',)),
             ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_03A6', 'Proc21_0582',
                        'Proc21_0927', 'Proc21_0987', 'Proc21_14B2', 'TryActorConstruction',
                        'ExtendActorBuildRoute', 'SelectQueuedBuildCandidate',
@@ -369,6 +370,8 @@ def _linked_symbols():
             prefix = '\nbegin\n  if (Player >=' if name == 'Proc21_0221' else '\nbegin\n'
             if name == 'DispatchAccountingTick':
                 prefix = '\nbegin\n  if GetCalendarDay('
+            if name == 'SkipEndingTextLines':
+                prefix = '\nbegin for '
             if name == 'Proc21_0927':
                 prefix = '\n  begin\n'
             begin = source.index(prefix, implementation + declaration.start()) + 1
@@ -5836,7 +5839,9 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((23, 0x4079, 282, 107, 'UEBERMAP.ActivateOverviewWindow', []),
+        cases = ((13, 0x0288, 1783, 688, 'SCHLUSS.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
+                 (13, 0x023A, 48, 18, 'SCHLUSS.SkipEndingTextLines', []),
+                 (23, 0x4079, 282, 107, 'UEBERMAP.ActivateOverviewWindow', []),
                  (7, 0x30B7, 152, 53, 'KOMPASS.ReleaseCompassWindowResources', []),
                  (4, 0x2909, 532, 256, 'DATWIN.WriteMainWindowState', []),
                  (4, 0x2B1D, 532, 256, 'DATWIN.ReadMainWindowState', []),
@@ -6072,6 +6077,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         expected_count, expected_table = {
                             'GELD.DrawFinanceText': (10, -20),
                             'EREIGN.UpdateConstructionPreview': (9, -18),
+                            'SCHLUSS.LoadEndingText': (8, -18),
                         }[name]
                         source = next(row for row in switch_tables[0]
                                       if row['segment'] == segment and row['site'] == offset + ins.address)
@@ -6134,7 +6140,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1131, 'near': 25, 'data': 846, 'literal': 114, 'class': 48, 'calendar': 1, 'fixed': 34611, 'import': 8, 'case_table': 19, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1236, 'near': 41, 'data': 848, 'literal': 121, 'class': 48, 'calendar': 1, 'fixed': 35970, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6155,6 +6161,14 @@ class NativeRecoveryTest(unittest.TestCase):
                                  bytes.fromhex('c43e') + struct.pack('<H', native_data) + bytes.fromhex('0657'))
                 self.assertEqual(rebuilt.segments[caller_owner].at(sites[0] - 6, 6),
                                  bytes.fromhex('c43e') + struct.pack('<H', symbols[data_name][1]) + bytes.fromhex('0657'))
+        text_calls = [(owner, site) for (owner, site), target in actual_calls.items()
+                      if target == symbols['SCHLUSS.LoadEndingText']]
+        self.assertEqual(len(text_calls), 1)
+        caller_owner, caller_entry = symbols['SCHLUSS.Proc13_09A5']
+        self.assertEqual(text_calls[0][0], caller_owner)
+        self.assertGreater(text_calls[0][1], caller_entry)
+        self.assertEqual(native.segments[13].at(0x0E00 - 5, 5), bytes.fromhex('c47e060657'))
+        self.assertEqual(rebuilt.segments[caller_owner].at(text_calls[0][1] - 5, 5), bytes.fromhex('c47e060657'))
         for obsolete in ('KOMPASS.Far56CE', 'KOMPASS.Far20C4', 'UEBERMAP.Far201C', 'UEBERMAP.Far17E1'):
             self.assertNotIn(obsolete, symbols)
         highscor_owner = symbols['HIGHSCOR.Proc8_3DC7'][0]

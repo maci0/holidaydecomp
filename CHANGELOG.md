@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore direct ending-text financial calls and the native stack frame, remove two function-pointer slots, and name the text loader and line-skip helper.
+
 - Restore typed overview activation and native control providers, remove two empty proxies, and eliminate 23 excess bytes from the activation body.
 
 - Restore native compass cleanup through the existing form and bitmap owners, remove two empty proxies and the redundant resource record, and name the release routine.

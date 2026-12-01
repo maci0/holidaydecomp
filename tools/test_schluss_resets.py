@@ -67,15 +67,15 @@ class SchlussResetTest(unittest.TestCase):
         self.assertEqual(body[-1].operands[0].imm, 8)
         self.assertFalse(any(o.type == X86_OP_MEM and o.mem.base == X86_REG_BP and o.mem.disp == 4
                              for i in body for o in i.operands))
-        row = next(r for r in gen_tree._RECOVERED_FREE_BODIES[13] if "Proc13_023A(" in r[0])
+        row = next(r for r in gen_tree._RECOVERED_FREE_BODIES[13] if "SkipEndingTextLines(" in r[0])
         self.assertTrue(gen_tree._near(row[2]))
         source = (ROOT / "src/main/SCHLUSS.PAS").read_text()
         interface, implementation = source.split("\nimplementation\n", 1)
-        self.assertNotIn("procedure Proc13_023A(", interface)
-        declaration = "procedure Proc13_023A(P:Pointer;N:Word);"
+        self.assertNotIn("procedure SkipEndingTextLines(", interface)
+        declaration = "procedure SkipEndingTextLines(Stream:Pointer;LineCount:Word);"
         self.assertIn(declaration, implementation)
         self.assertGreater(implementation.index(declaration),
-                           implementation.index("procedure Proc13_0288(var R:TMovieState13);"))
+                           implementation.index("procedure LoadEndingText(var Window:TMovieState13);"))
         prefix = implementation[:implementation.index(declaration)]
         self.assertEqual(prefix.rsplit("{$F", 1)[-1][:1], "-")
         caller = list(decompile.engine().disasm(native.segments[13].at(0x0288, 1783), 0x0288))

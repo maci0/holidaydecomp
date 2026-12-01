@@ -87,7 +87,7 @@ procedure Proc13_01B3(A0, A1: Word);
 procedure Proc13_01DF(A0, A1: Word);
 procedure Proc13_0201(A0, A1: Word);
 procedure Proc13_0218(A0, A1: Word);
-procedure Proc13_0288(var R:TMovieState13);
+procedure LoadEndingText(var Window:TMovieState13);
 procedure Proc13_09A5(var R:TMovieState13);
 procedure Proc13_0E1A(var P: TRec0E1A);
 procedure Proc13_0E68(var R: TMovieState13);
@@ -229,99 +229,92 @@ begin
 end;
 
 {$F-}
-{ Proc13_023A is defined in Proc13_0288 below. }
+{ SkipEndingTextLines is defined in LoadEndingText below. }
 {$F+}
 
 { ADDRESS: MAIN 0x000d0288 }
-procedure Proc13_0288(var R:TMovieState13);
+procedure LoadEndingText(var Window:TMovieState13);
 type
- TPath144=string[144];PPath144=^TPath144;
- TBalance=function(Actor:Byte):LongInt;
- TFormat=function(N:LongInt):string;
- TBalanceSlot=packed record case Byte of 0:(Call:TBalance);1:(Code:Pointer);end;
- TFormatSlot=packed record case Byte of 0:(Call:TFormat);1:(Code:Pointer);end;
- TFinance=GELD.TFinanceWindowStateView;PFinance=^TFinance;
+ TEndingTextPath=string[144];PEndingTextPath=^TEndingTextPath;
  PLongInt=^LongInt;
-var F:Text;Line:string;BalanceSlot:TBalanceSlot;FormatSlot:TFormatSlot;
+var TextFile:Text;TextLine:string;
 {$F-}
 { ADDRESS: MAIN 0x000d023a }
-procedure Proc13_023A(P:Pointer;N:Word);
+procedure SkipEndingTextLines(Stream:Pointer;LineCount:Word);
 type PText=^Text;
-var I:Word;
+var LineIndex:Word;
 {$I-}
-begin for I:=1 to N do ReadLn(PText(P)^);end;
+begin for LineIndex:=1 to LineCount do ReadLn(PText(Stream)^);end;
 {$F+}
 {$I-}
 begin
- { shortcut: use canonical return types when the external declarations are unified. }
- BalanceSlot.Code:=@ABRECHNE.Proc1_0C6E;
- FormatSlot.Code:=@GFX.FormatScaledInteger;
- Assign(F,PPath144(@MAP.AuktionTxt)^+'Schluss.txt');Reset(F);
- ReadLn(F,Line);R.OtherDispatchItems[1].Text:=Line;
- ReadLn(F,Line);R.OtherDispatchItems[2].Text:=Line;
+ Assign(TextFile,PEndingTextPath(@MAP.AuktionTxt)^+'Schluss.txt');Reset(TextFile);
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[1].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[2].Text:=TextLine;
  if (DataVal.Pair0070[1]<>0) and (DataVal.Pair006E[1]=0) then
- begin ReadLn(F,Line);R.OtherDispatchItems[3].Text:=Line;ReadLn(F);end
- else begin ReadLn(F);ReadLn(F,Line);R.OtherDispatchItems[3].Text:=Line;end;
+ begin ReadLn(TextFile,TextLine);Window.OtherDispatchItems[3].Text:=TextLine;ReadLn(TextFile);end
+ else begin ReadLn(TextFile);ReadLn(TextFile,TextLine);Window.OtherDispatchItems[3].Text:=TextLine;end;
  if DataVal.Pair006E[1]<>0 then
- begin ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;Proc13_023A(@F,16);end
+ begin ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;SkipEndingTextLines(@TextFile,16);end
  else
  begin
-  ReadLn(F);
-  if DataVal.Pair0070[1]=0 then Proc13_023A(@F,8);
+  ReadLn(TextFile);
+  if DataVal.Pair0070[1]=0 then SkipEndingTextLines(@TextFile,8);
   case ShortInt(DataVal.Pair006E[0]) of
    0:begin
-    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
-    Proc13_023A(@F,7);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,7);
    end;
    7:begin
-    ReadLn(F);
-    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
-    Proc13_023A(@F,6);
+    ReadLn(TextFile);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,6);
    end;
    1:begin
-    Proc13_023A(@F,2);
-    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
-    Proc13_023A(@F,5);
+    SkipEndingTextLines(@TextFile,2);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,5);
    end;
    2:begin
-    Proc13_023A(@F,3);
-    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
-    Proc13_023A(@F,4);
+    SkipEndingTextLines(@TextFile,3);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,4);
    end;
    3:begin
-    Proc13_023A(@F,4);
-    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
-    Proc13_023A(@F,3);
+    SkipEndingTextLines(@TextFile,4);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,3);
    end;
    4:begin
-    Proc13_023A(@F,5);
-    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
-    Proc13_023A(@F,2);
+    SkipEndingTextLines(@TextFile,5);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,2);
    end;
    5:begin
-    Proc13_023A(@F,6);
-    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
-    Proc13_023A(@F,1);
+    SkipEndingTextLines(@TextFile,6);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,1);
    end;
    6:begin
-    Proc13_023A(@F,7);
-    ReadLn(F,Line);R.OtherDispatchItems[4].Text:=Line;
+    SkipEndingTextLines(@TextFile,7);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
    end;
   end;
-  if DataVal.Pair0070[1]<>0 then Proc13_023A(@F,8);
+  if DataVal.Pair0070[1]<>0 then SkipEndingTextLines(@TextFile,8);
  end;
- ReadLn(F,Line);R.OtherDispatchItems[5].Text:=Line+' '+FormatSlot.Call(BalanceSlot.Call(1));
- ReadLn(F,Line);R.OtherDispatchItems[5].Text:=R.OtherDispatchItems[5].Text+' '+Line;
- ReadLn(F,Line);R.OtherDispatchItems[6].Text:=Line+' '+IntToStr(GELD.SumRecentFinanceHistory(1,PFinance(MAP.G6F04)^));
- ReadLn(F,Line);R.OtherDispatchItems[6].Text:=R.OtherDispatchItems[6].Text+' '+Line;
- ReadLn(F,Line);R.OtherDispatchItems[7].Text:=Line+' '+IntToStr(PLongInt(@DataVal.Pair0068)^);
- ReadLn(F,Line);R.OtherDispatchItems[7].Text:=R.OtherDispatchItems[7].Text+' '+Line;
- ReadLn(F,Line);R.OtherDispatchItems[8].Text:=Line;
- ReadLn(F,Line);R.DispatchItems[1].Text:=Line;
- ReadLn(F,Line);R.DispatchItems[2].Text:=Line;
- ReadLn(F,Line);R.DispatchItems[3].Text:=Line;
- ReadLn(F,Line);R.DispatchItems[4].Text:=Line;
- Close(F);
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=TextLine+' '+GFX.FormatScaledInteger(ABRECHNE.Proc1_0C6E(1));
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=Window.OtherDispatchItems[5].Text+' '+TextLine;
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=TextLine+' '+IntToStr(GELD.SumRecentFinanceHistory(1,
+  GELD.PFinanceWindowStateView(MAP.G6F04)^));
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=Window.OtherDispatchItems[6].Text+' '+TextLine;
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=TextLine+' '+IntToStr(PLongInt(@DataVal.Pair0068)^);
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=Window.OtherDispatchItems[7].Text+' '+TextLine;
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[8].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.DispatchItems[1].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.DispatchItems[2].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.DispatchItems[3].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.DispatchItems[4].Text:=TextLine;
+ Close(TextFile);
 end;
 {$I+}
 
@@ -368,7 +361,7 @@ begin
  TControl(@R).Top:=(SmallInt(MAP.W54FE)-TControl(@R).Height) div 2;
  TControl(@R).Left:=(SmallInt(MAP.W54FC)-TControl(@R).Width) div 2;
  TControl(@R).Enabled:=True;
- Proc13_0288(R);
+ LoadEndingText(R);
  R.Timer1.Enabled:=True;
 end;
 

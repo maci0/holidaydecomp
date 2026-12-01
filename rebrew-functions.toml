@@ -8199,9 +8199,9 @@ updated_at = "2026-11-12T15:23:32+00:00"
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc13_023A"
+name = "SkipEndingTextLines"
 file = "src/main/SCHLUSS.PAS"
-symbol = "Proc13_023A"
+symbol = "SkipEndingTextLines"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 
@@ -8209,9 +8209,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 1783
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc13_0288"
+name = "LoadEndingText"
 file = "src/main/SCHLUSS.PAS"
-symbol = "Proc13_0288"
+symbol = "LoadEndingText"
 updated_by = "intake"
 updated_at = "2026-11-12T21:01:03+00:00"
 
