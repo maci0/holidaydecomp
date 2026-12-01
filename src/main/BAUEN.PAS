@@ -11,11 +11,10 @@ interface
 uses Classes;
 
 type
-  TFit21 = packed record
-    Lo: Integer;
-    Hi: Integer;
+  TBuildCoordinate = packed record
+    X: Integer;
+    Y: Integer;
   end;
-  PFitting21 = ^TFit21;
   TByte21 = array[2..384] of Byte;
   PByte21 = ^TByte21;
   TGuard21 = array[-127..255] of Byte;
@@ -30,7 +29,7 @@ type
   PRec736E = ^TRec736ETab;
   TVar21 = packed record
     case Word of
-      0: (W: TFit21);
+      0: (W: TBuildCoordinate);
       1: (Ptr: Pointer);
   end;
   TCell12 = packed record
@@ -73,14 +72,14 @@ uses DATEN, GFX, SCHLUSS, SEG15, ANIM, MAP, DataVal;
 procedure Proc21_0002;
 type
   PPointer21 = ^Pointer;
-  TCoords21 = array[2..2] of TFit21;
+  TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   TStreams21 = array[2..2] of GFX.TCoordinateQueue;
   PStreams21 = ^TStreams21;
 var
   Player: Byte;
   Y, X: Integer;
-  Coord: TFit21 absolute X;
+  Coord: TBuildCoordinate absolute X;
 begin
   for Player := 2 to DataVal.Data1400[$79] do
   begin
@@ -94,8 +93,8 @@ begin
           { shortcut: one-row views retain native strides until allocation extents are recorded. }
           PCoords21(PPointer21(@MAP.Pad7080[$22])^)^[Player] := Coord;
           { Aliased stores preserve the native early exit from both for loops. }
-          Coord.Lo := 250;
-          Coord.Hi := 250;
+          Coord.X := 250;
+          Coord.Y := 250;
         end;
   end;
   for X := 1 to 250 do
@@ -249,36 +248,36 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150582 }
-function Proc21_0582(P: PFitting21; Amount, Code: Byte): Boolean;
+function TryOffsetBuildCoordinate(var Coordinate: TBuildCoordinate; Amount, Direction: Byte): Boolean;
 var
-  Ok: Boolean;
+  Success: Boolean;
 begin
-  Ok := True;
-  case Code of
+  Success := True;
+  case Direction of
     0:
-      if (250 - Amount) >= P^.Hi then
-        P^.Hi := Amount + P^.Hi
+      if (250 - Amount) >= Coordinate.Y then
+        Coordinate.Y := Amount + Coordinate.Y
       else
-        Ok := False;
+        Success := False;
     1:
-      if (250 - Amount) >= P^.Lo then
-        P^.Lo := Amount + P^.Lo
+      if (250 - Amount) >= Coordinate.X then
+        Coordinate.X := Amount + Coordinate.X
       else
-        Ok := False;
+        Success := False;
     2:
-      if Amount <= P^.Hi then
-        P^.Hi := P^.Hi - Amount
+      if Amount <= Coordinate.Y then
+        Coordinate.Y := Coordinate.Y - Amount
       else
-        Ok := False;
+        Success := False;
     3:
-      if Amount <= P^.Lo then
-        P^.Lo := P^.Lo - Amount
+      if Amount <= Coordinate.X then
+        Coordinate.X := Coordinate.X - Amount
       else
-        Ok := False;
+        Success := False;
   else
-    Ok := False;
+    Success := False;
   end;
-  Proc21_0582 := Ok;
+  TryOffsetBuildCoordinate := Success;
 end;
 {$F+}
 
@@ -382,7 +381,7 @@ end;
 { ADDRESS: MAIN 0x00150987 }
 function Proc21_0987(Actor: Byte): Boolean;
 type
-  TCoords21 = array[2..8] of TFit21;
+  TCoords21 = array[2..8] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
   TDecisionRegion21 = packed record
@@ -401,7 +400,7 @@ type
   end;
   PDecisionRegion21 = ^TDecisionRegion21;
 var
-  Coord: TFit21;
+  Coord: TBuildCoordinate;
   Region: Word;
   Info: PDecisionRegion21;
 { ADDRESS: MAIN 0x00150927 }
@@ -421,7 +420,7 @@ var
   end;
 begin
   Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
-  Region := GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi);
+  Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
   if Region = 0 then
     Proc21_0987 := False
   else if PByte21(G70D2)^[Actor] <> 0 then
@@ -500,7 +499,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150e30 }
-function Proc21_0E30(Actor: Byte; var Coord: TFit21): Boolean;
+function Proc21_0E30(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
 var
   Found: Boolean;
   Attempts, Region: Word;
@@ -508,8 +507,8 @@ var
 begin
   Found := False;
   Attempts := 0;
-  X := Coord.Lo;
-  Y := Coord.Hi;
+  X := Coord.X;
+  Y := Coord.Y;
   Region := GetRegionIdAtCell(X, Y);
   while not Found and (Attempts < 100) do
   begin
@@ -520,14 +519,14 @@ begin
       if PByte21(G70D2)^[Actor] <> 0 then
       begin
         Found := True;
-        Coord.Lo := X;
-        Coord.Hi := Y;
+        Coord.X := X;
+        Coord.Y := Y;
       end
       else if (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) then
       begin
         Found := True;
-        Coord.Lo := X;
-        Coord.Hi := Y;
+        Coord.X := X;
+        Coord.Y := Y;
       end;
     end;
     Inc(Attempts);
@@ -554,7 +553,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151309 }
-function Proc21_1309(Actor: Byte; var Coord: TFit21): Boolean;
+function Proc21_1309(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
 type
   TShape21 = packed record
     Pad0: array[0..5] of Byte;
@@ -675,8 +674,8 @@ begin
   Kind := PByte21(G70DA)^[Actor];
   Attempts := 0;
   Found := False;
-  X0 := Coord.Lo;
-  Y0 := Coord.Hi;
+  X0 := Coord.X;
+  Y0 := Coord.Y;
   TileId := GetRegionIdAtCell(X0, Y0);
   if TileId <> 0 then
     while not Found and (Attempts <= 50) do
@@ -686,8 +685,8 @@ begin
       if Proc21_1269(X, Y) then
       begin
         Found := True;
-        Coord.Lo := X;
-        Coord.Hi := Y;
+        Coord.X := X;
+        Coord.Y := Y;
       end;
       Inc(Attempts);
     end;
@@ -699,11 +698,11 @@ end;
 { ADDRESS: MAIN 0x001513f6 }
 function Proc21_13F6(A0: Byte): Boolean;
 type
-  TCoords21 = array[2..2] of TFit21;
+  TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
 var
-  Coord: TFit21;
+  Coord: TBuildCoordinate;
   Found: Boolean;
 begin
   { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
@@ -719,11 +718,11 @@ end;
 { ADDRESS: MAIN 0x00151454 }
 function Proc21_1454(A0: Byte): Boolean;
 type
-  TCoords21 = array[2..2] of TFit21;
+  TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
 var
-  Coord: TFit21;
+  Coord: TBuildCoordinate;
   Found: Boolean;
 begin
   { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
@@ -737,7 +736,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001514b2 }
-procedure Proc21_14B2(Kind: Byte; Coord: TFit21; Actor: Byte);
+procedure Proc21_14B2(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);
 type
   TShape21 = packed record
     Pad: array[0..5] of Byte;
@@ -758,10 +757,10 @@ var
   TileSets: TTileSets21 absolute DataVal.PadData1200_00CA;
 begin
   GFX.ClearCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
-  MaxX := PShapes21(Sel10Board)^[Kind].Width + Coord.Lo - 1;
-  MaxY := PShapes21(Sel10Board)^[Kind].Height + Coord.Hi - 1;
-  for I := Coord.Lo - 2 to MaxX + 2 do
-    for J := Coord.Hi - 2 to MaxY + 2 do
+  MaxX := PShapes21(Sel10Board)^[Kind].Width + Coord.X - 1;
+  MaxY := PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1;
+  for I := Coord.X - 2 to MaxX + 2 do
+    for J := Coord.Y - 2 to MaxY + 2 do
       if (MapTileMid^[I, J] in DataVal.Set1358) and
         (MapTileC^[I, J] in TileSets.Occupied) and (GFX.GetMinCellHeight(I, J) > 0) then
       begin
@@ -777,15 +776,15 @@ end;
 { ADDRESS: MAIN 0x0015163b }
 function TryActorConstruction(Actor: Byte): Word;
 type
-  TCoords21 = array[2..2] of TFit21;
+  TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
 var
   Cost: LongInt;
   Code: Word;
 begin
-  Code := GFX.ValidateTilePlacement(PPCoords21(@MAP.Pad7080[$22])^^[Actor].Lo,
-    PPCoords21(@MAP.Pad7080[$22])^^[Actor].Hi, PByte21(G70DA)^[Actor], Actor, Cost);
+  Code := GFX.ValidateTilePlacement(PPCoords21(@MAP.Pad7080[$22])^^[Actor].X,
+    PPCoords21(@MAP.Pad7080[$22])^^[Actor].Y, PByte21(G70DA)^[Actor], Actor, Cost);
   if Code = 14 then
     Code := 0;
   if Code = 0 then
@@ -809,7 +808,7 @@ type
     W0, W1, W2: array[1..8] of Word;
     B0, B1: array[1..8] of Byte;
   end;
-  TCoords21 = array[2..8] of TFit21;
+  TCoords21 = array[2..8] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
   TShape21 = packed record
@@ -828,7 +827,7 @@ type
   PRules21 = ^TRules21;
 var
   Cost: LongInt;
-  Coord: TFit21;
+  Coord: TBuildCoordinate;
   Kind, Low, High, Level: Byte;
   I, J: Integer;
   Done: Boolean;
@@ -843,8 +842,8 @@ begin
     Kind := PByte21(G70DA)^[Actor];
     Low := DataVal.Pair00A2[0];
     High := 0;
-    for I := Coord.Lo - 1 to PShapes21(Sel10Board)^[Kind].Width + Coord.Lo - 1 do
-      for J := Coord.Hi - 1 to PShapes21(Sel10Board)^[Kind].Height + Coord.Hi - 1 do
+    for I := Coord.X - 1 to PShapes21(Sel10Board)^[Kind].Width + Coord.X - 1 do
+      for J := Coord.Y - 1 to PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1 do
       begin
         Low := GFX.MinInt32(Low, Map0^[I, J]);
         High := GFX.MaxInt32(High, Map0^[I, J]);
@@ -882,17 +881,17 @@ begin
       J := Random(Rows);
       while (RowCount <= Rows) and (not Done) do
       begin
-        if (G5514^[I + Coord.Lo - 1, J + Coord.Hi - 1] <> 0) and
-          (G5514^[I + Coord.Lo - 1, J + Coord.Hi - 1] <> Actor) then
+        if (G5514^[I + Coord.X - 1, J + Coord.Y - 1] <> 0) and
+          (G5514^[I + Coord.X - 1, J + Coord.Y - 1] <> Actor) then
         begin
-          Fixed.B1[Actor] := G5514^[I + Coord.Lo - 1, J + Coord.Hi - 1];
+          Fixed.B1[Actor] := G5514^[I + Coord.X - 1, J + Coord.Y - 1];
           Done := True;
           Code := 1;
         end
-        else if Map0^[I + Coord.Lo - 1, J + Coord.Hi - 1] <>
+        else if Map0^[I + Coord.X - 1, J + Coord.Y - 1] <>
           GFX.MinInt32(10, Fixed.B0[Actor]) then
         begin
-          Code := MAP.Proc22_2C83(I + Coord.Lo - 1, J + Coord.Hi - 1,
+          Code := MAP.Proc22_2C83(I + Coord.X - 1, J + Coord.Y - 1,
             GFX.MinInt32(10, Fixed.B0[Actor]), Actor, Cost);
           Done := True;
         end;
@@ -916,7 +915,7 @@ end;
 { ADDRESS: MAIN 0x00151b0a }
 function ExtendActorBuildRoute(Actor: Byte): Boolean;
 type
-  TCoords21 = array[2..8] of TFit21;
+  TCoords21 = array[2..8] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
   TQueues21 = array[2..8] of GFX.TCoordinateQueue;
@@ -925,54 +924,54 @@ type
   PPointer21 = ^Pointer;
 var
   Ok: Boolean;
-  OldCoord, Trial, OutputCoord: TFit21;
+  OldCoord, Trial, OutputCoord: TBuildCoordinate;
   Direction: Byte;
 begin
   OldCoord := PPCoords21(@MAP.Pad7080[$2A])^^[Actor];
   Direction := PByte21(PPointer21(@MAP.Pad7080[$2E])^)^[Actor];
   Trial := OldCoord;
-  if not Proc21_0582(@Trial, 5, Direction) then
+  if not TryOffsetBuildCoordinate(Trial, 5, Direction) then
     Ok := False
   else
   begin
-    Ok := SEG15.Proc15_2396(OldCoord.Hi,OldCoord.Lo,Trial.Hi,Trial.Lo,
+    Ok := SEG15.Proc15_2396(OldCoord.Y,OldCoord.X,Trial.Y,Trial.X,
       SEG15.TConstructionPoint(OutputCoord),Actor);
     if Ok then
     begin
-      Trial.Lo := OutputCoord.Lo;
-      Trial.Hi := OutputCoord.Hi;
+      Trial.X := OutputCoord.X;
+      Trial.Y := OutputCoord.Y;
       PPCoords21(@MAP.Pad7080[$22])^^[Actor] := Trial;
       if PByte21(G70D6)^[Actor] <> 0 then
       begin
         GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
-          OldCoord.Hi, OldCoord.Lo, (Integer(Direction) + 2) mod 4);
-        GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],Trial.Hi,Trial.Lo,Direction);
-        if GFX.GetMaxCellHeight(Trial.Lo, Trial.Hi) = GFX.GetMinCellHeight(Trial.Lo, Trial.Hi) then
+          OldCoord.Y, OldCoord.X, (Integer(Direction) + 2) mod 4);
+        GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],Trial.Y,Trial.X,Direction);
+        if GFX.GetMaxCellHeight(Trial.X, Trial.Y) = GFX.GetMinCellHeight(Trial.X, Trial.Y) then
         begin
           GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
-            Trial.Hi, Trial.Lo, (Integer(Direction) + 1) mod 4);
+            Trial.Y, Trial.X, (Integer(Direction) + 1) mod 4);
           GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
-            Trial.Hi, Trial.Lo, (Integer(Direction) + 3) mod 4);
+            Trial.Y, Trial.X, (Integer(Direction) + 3) mod 4);
         end;
-        if GFX.GetMaxCellHeight(OldCoord.Lo, OldCoord.Hi) = GFX.GetMinCellHeight(OldCoord.Lo, OldCoord.Hi) then
+        if GFX.GetMaxCellHeight(OldCoord.X, OldCoord.Y) = GFX.GetMinCellHeight(OldCoord.X, OldCoord.Y) then
         begin
           GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
-            OldCoord.Hi, OldCoord.Lo, (Integer(Direction) + 1) mod 4);
+            OldCoord.Y, OldCoord.X, (Integer(Direction) + 1) mod 4);
           GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
-            OldCoord.Hi, OldCoord.Lo, (Integer(Direction) + 3) mod 4);
+            OldCoord.Y, OldCoord.X, (Integer(Direction) + 3) mod 4);
         end;
       end
       else
       begin
-        GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],Trial.Hi,Trial.Lo,Direction);
-        if ((GFX.AbsDifference32(Trial.Lo, OldCoord.Lo) >= 2) or
-          (GFX.AbsDifference32(Trial.Hi, OldCoord.Hi) >= 2)) and
-          (GFX.GetMaxCellHeight(Trial.Lo, Trial.Hi) = GFX.GetMinCellHeight(Trial.Lo, Trial.Hi)) then
+        GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],Trial.Y,Trial.X,Direction);
+        if ((GFX.AbsDifference32(Trial.X, OldCoord.X) >= 2) or
+          (GFX.AbsDifference32(Trial.Y, OldCoord.Y) >= 2)) and
+          (GFX.GetMaxCellHeight(Trial.X, Trial.Y) = GFX.GetMinCellHeight(Trial.X, Trial.Y)) then
         begin
           GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
-            Trial.Hi, Trial.Lo, (Integer(Direction) + 1) mod 4);
+            Trial.Y, Trial.X, (Integer(Direction) + 1) mod 4);
           GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
-            Trial.Hi, Trial.Lo, (Integer(Direction) + 3) mod 4);
+            Trial.Y, Trial.X, (Integer(Direction) + 3) mod 4);
         end;
       end;
     end;
@@ -1031,14 +1030,14 @@ end;
 { ADDRESS: MAIN 0x00151f44 }
 function Proc21_1F44(Actor: Byte): Boolean;
 type
-  TCoords21 = array[2..2] of TFit21;
+  TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
   PPByte21 = ^PByte21;
 var
   Found, Empty: Boolean;
   Attempts: LongInt;
-  Coord: TFit21;
+  Coord: TBuildCoordinate;
   Direction, Code: Byte;
 begin
   Found := False;
@@ -1051,15 +1050,15 @@ begin
       Coord := PPCoords21(@MAP.Pad7080[$2A])^^[Actor];
       Direction := PPByte21(@MAP.Pad7080[$2E])^^[Actor];
       if PByte21(G70D6)^[Actor] <> 0 then
-        MAP.Proc22_53FE(Coord.Hi, Coord.Lo, Direction, Actor);
-      if Proc21_0582(@Coord, 1, Direction) then
+        MAP.Proc22_53FE(Coord.Y, Coord.X, Direction, Actor);
+      if TryOffsetBuildCoordinate(Coord, 1, Direction) then
       begin
-        Code := Proc21_064B(Coord.Hi, Coord.Lo);
+        Code := Proc21_064B(Coord.Y, Coord.X);
         if Code = 0 then
           Found := True
         else if Code <> 5 then
           Inc(Attempts)
-        else if MAP.Proc22_53FE(Coord.Hi, Coord.Lo, Direction, Actor) <> 0 then
+        else if MAP.Proc22_53FE(Coord.Y, Coord.X, Direction, Actor) <> 0 then
           Found := True
         else
           Inc(Attempts);
@@ -1089,7 +1088,7 @@ end;
 { ADDRESS: MAIN 0x0015207b }
 function Proc21_207B(Actor: Byte): Boolean;
 type
-  TCoords21 = array[2..2] of TFit21;
+  TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
   PLookup21 = ^TLookup21;
@@ -1102,25 +1101,25 @@ type
     Next: Pointer;
   end;
 var
-  Coord: TFit21;
+  Coord: TBuildCoordinate;
   Attempts: Word;
   Info: PLookup21;
   Region: Word;
 begin
   Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
   Attempts := 0;
-  Region := GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi);
+  Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
   Info := PLookup21(SCHLUSS.FindRegionById(Region));
   while ((Region = 0) or (Info^.W352 < 200)) and (Attempts < 100) do
   begin
     Inc(Attempts);
     case Random(4) of
-      0: Coord.Lo := GFX.MinInt32(250, Coord.Lo + Random(20));
-      1: Coord.Lo := GFX.MaxInt32(0, Coord.Lo - Random(20));
-      2: Coord.Hi := GFX.MinInt32(250, Coord.Hi + Random(20));
-      3: Coord.Hi := GFX.MaxInt32(0, Coord.Hi - Random(20));
+      0: Coord.X := GFX.MinInt32(250, Coord.X + Random(20));
+      1: Coord.X := GFX.MaxInt32(0, Coord.X - Random(20));
+      2: Coord.Y := GFX.MinInt32(250, Coord.Y + Random(20));
+      3: Coord.Y := GFX.MaxInt32(0, Coord.Y - Random(20));
     end;
-    Region := GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi);
+    Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
     Info := PLookup21(SCHLUSS.FindRegionById(Region));
   end;
   if Attempts >= 100 then
@@ -1137,7 +1136,7 @@ end;
 { ADDRESS: MAIN 0x001521de }
 function Proc21_21DE(Actor: Byte): Boolean;
 type
-  TCoords21 = array[2..2] of TFit21;
+  TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
   PLookup21 = ^TLookup21;
@@ -1150,25 +1149,25 @@ type
     Next: Pointer;
   end;
 var
-  Coord: TFit21;
+  Coord: TBuildCoordinate;
   Region: Word;
   Attempts: Word;
   Info: PLookup21;
 begin
   Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
-  Region := GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi);
+  Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
   Info := PLookup21(SCHLUSS.FindRegionById(Region));
   Attempts := 0;
-  while ((GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi) = 0) or
-    (Region = SmallInt(GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi))) or
+  while ((GFX.GetRegionIdAtCell(Coord.X, Coord.Y) = 0) or
+    (Region = SmallInt(GFX.GetRegionIdAtCell(Coord.X, Coord.Y))) or
     (Info^.W352 < 200)) and (Attempts < 50) do
   begin
     Inc(Attempts);
     case Random(4) of
-      0: Coord.Lo := GFX.MinInt32(250, Coord.Lo + Random(15));
-      1: Coord.Lo := GFX.MaxInt32(0, Coord.Lo - Random(15));
-      2: Coord.Hi := GFX.MinInt32(250, Coord.Hi + Random(15));
-      3: Coord.Hi := GFX.MaxInt32(0, Coord.Hi - Random(15));
+      0: Coord.X := GFX.MinInt32(250, Coord.X + Random(15));
+      1: Coord.X := GFX.MaxInt32(0, Coord.X - Random(15));
+      2: Coord.Y := GFX.MinInt32(250, Coord.Y + Random(15));
+      3: Coord.Y := GFX.MaxInt32(0, Coord.Y - Random(15));
     end;
   end;
   if Attempts >= 50 then
@@ -1377,7 +1376,7 @@ type
     Pad0: array[0..7] of Byte;
     case Byte of
       0: (Value: LongInt);
-      1: (Words: TFit21);
+      1: (Words: TBuildCoordinate);
   end;
 var
   Charge: TCharge21 absolute MAP.Pad64C2;
@@ -1393,13 +1392,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00152ade }
-function Proc21_2ADE(var X: TFit21; Actor: Byte): Boolean;
+function Proc21_2ADE(var X: TBuildCoordinate; Actor: Byte): Boolean;
 type
   PFirst21 = ^TFirst21;
   TFirst21 = packed record
     Kind: Byte;
     Pad1: array[0..1] of Byte;
-    Coord: TFit21;
+    Coord: TBuildCoordinate;
     Pad7: Byte;
     Next: PFirst21;
     PadC: array[0..3] of Byte;
@@ -1410,7 +1409,7 @@ type
   TSecond21 = packed record
     Kind: Byte;
     Pad1: array[0..1] of Byte;
-    Coord: TFit21;
+    Coord: TBuildCoordinate;
     Pad7: Byte;
     Next: PSecond21;
     PadC: array[0..8] of Byte;
@@ -1445,7 +1444,7 @@ begin
   while First <> nil do
   begin
     with First^ do
-      if G5514^[Coord.Lo, Coord.Hi] = Actor then
+      if G5514^[Coord.X, Coord.Y] = Actor then
         if PCosts21(G736E)^[Kind].Limit > Weight * Value then
           if Weight * 100 div PRules21(G7372)^[Kind].Capacity < Best then
           begin
@@ -1458,7 +1457,7 @@ begin
   while Second <> nil do
   begin
     with Second^ do
-      if G5514^[Coord.Lo, Coord.Hi] = Actor then
+      if G5514^[Coord.X, Coord.Y] = Actor then
         if PCosts21(G736E)^[Kind].Limit > Percent * Value div 100 then
           if Percent < Best then
             if PRules21(G7372)^[Kind].Mode <> 1 then
@@ -1527,7 +1526,7 @@ begin
           begin
             if Random(100) < 20 then
             begin
-              NormalizeMapPoint(MAP.PLong22(@V.W.Lo)^, Spot);
+              NormalizeMapPoint(MAP.PLong22(@V.W.X)^, Spot);
               Tile := MapTileMid^[Spot.X, Spot.Y];
               if Tile <> $FF then
               begin
@@ -1539,9 +1538,9 @@ begin
             end
             else
             begin
-              Proc17_6975(V.W.Hi, V.W.Lo);
+              Proc17_6975(V.W.Y, V.W.X);
               Proc15_280B(V.Ptr, A0);
-              Proc17_6C5A(V.W.Hi, V.W.Lo);
+              Proc17_6C5A(V.W.Y, V.W.X);
             end;
             PByte21(G70CA)^[A0] := 2;
           end
@@ -1689,7 +1688,7 @@ type
   TActorWords21 = array[2..8] of Word;
   PActorWords21 = ^TActorWords21;
   PPActorWords21 = ^PActorWords21;
-  TActorCoords21 = array[2..8] of TFit21;
+  TActorCoords21 = array[2..8] of TBuildCoordinate;
   PActorCoords21 = ^TActorCoords21;
   PPActorCoords21 = ^PActorCoords21;
   TActorBytes21 = array[2..8] of Byte;
@@ -1716,8 +1715,8 @@ begin
     Fixed.W2[Actor] := 0;
     Fixed.B0[Actor] := 0;
     Fixed.B1[Actor] := 0;
-    PPActorCoords21(@MAP.Pad7080[$22])^^[Actor].Lo := Random(200) + 25;
-    PPActorCoords21(@MAP.Pad7080[$22])^^[Actor].Hi := Random(200) + 25;
+    PPActorCoords21(@MAP.Pad7080[$22])^^[Actor].X := Random(200) + 25;
+    PPActorCoords21(@MAP.Pad7080[$22])^^[Actor].Y := Random(200) + 25;
     PPActorCoords21(@MAP.Pad7080[$26])^^[Actor] := PPActorCoords21(@MAP.Pad7080[$22])^^[Actor];
     PPActorWords21(@MAP.Pad7080[$32])^^[Actor] := Random(7);
     PPActorWords21(@MAP.Pad7080[$36])^^[Actor] := 1;

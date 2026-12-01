@@ -355,7 +355,7 @@ def _linked_symbols():
                          'THighScoreCategory0Toggle.Activate')),
             ('EREIGN', ('Proc18_2C1F',)),
             ('SCHLUSS', ('SkipEndingTextLines',)),
-            ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_03A6', 'Proc21_0582',
+            ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_03A6', 'TryOffsetBuildCoordinate',
                        'Proc21_0927', 'Proc21_0987', 'Proc21_14B2', 'TryActorConstruction',
                        'ExtendActorBuildRoute', 'SelectQueuedBuildCandidate',
                        'Proc21_207B', 'Proc21_21DE', 'Proc21_2A60', 'Proc21_37DA'))):
@@ -557,6 +557,8 @@ _LINKED_DATA = {
     0x6F14: ('W6F14', 0), 0x6F16: ('W6F16', 0),
     0x7366: ('G7366', 0), 0x736E: ('G736E', 0),
     0x337C: ('Data3200', 0x17C),
+    0x6F2C: ('Pad6F30', -4), 0x6F2E: ('Pad6F30', -2),
+    0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
     0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('Pad734E', 4),
     0x54F2: ('Sel10Board', 0),
     0x5504: ('MapTileA', 0), 0x5508: ('MapTileMid', 0), 0x5510: ('G5510', 0),
@@ -1392,7 +1394,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
                 self.assertEqual(len(calls), 3)
                 for ins, symbol, expected in zip(calls,
-                        ('Proc15_01E7', 'AddFinanceAccountValue', 'RefreshFinanceTotalsIfVisible'),
+                        ('AdjustActorBalance', 'AddFinanceAccountValue', 'RefreshFinanceTotalsIfVisible'),
                         ((15, 0x01E7), (14, 0x1419), (14, 0x2617))):
                     self.assertEqual(native_targets[20, start + ins.address], expected)
                     self.assertEqual(targets[owner, entry + ins.address], symbols[symbol])
@@ -3534,7 +3536,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (6, 0x0DCB, 74, 'GetCoordinateQueueCount'),
                  (6, 0x0E15, 45, 'ClearCoordinateQueue'))
         near_providers = {(21, 0x14B2): 'BAUEN.Proc21_14B2',
-                          (21, 0x0582): 'BAUEN.Proc21_0582',
+                          (21, 0x0582): 'BAUEN.TryOffsetBuildCoordinate',
                           (15, 0x1B5E): 'SEG15.Proc15_1B5E'}
         direct_count = near_count = 0
         for segment, start, size, name in roots:
@@ -5011,7 +5013,7 @@ class NativeRecoveryTest(unittest.TestCase):
         _assert_data_operands(instructions, actual)
         fields = _data_operand_bytes(instructions)
         calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
-        providers = ('ScaleCoarseMapDiamondAndRedraw', 'Proc15_01E7', 'AddFinanceAccountValue',
+        providers = ('ScaleCoarseMapDiamondAndRedraw', 'AdjustActorBalance', 'AddFinanceAccountValue',
                      'RefreshFinanceTotalsIfVisible', 'Proc17_2DF2')
         self.assertEqual(len(calls), len(providers))
         targets = decompile.internal_call_address_targets(rebuilt)
@@ -5854,7 +5856,10 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((19, 0x0745, 719, 210, 'OBJEKT.UpdateActorNegativeYOffsets', []),
+        cases = ((21, 0x0582, 201, 75, 'BAUEN.TryOffsetBuildCoordinate', []),
+                 (2, 0x1931, 192, 74, 'DATEN.PurchaseItem', []),
+                 (15, 0x01E7, 639, 223, 'SEG15.AdjustActorBalance', [' ']),
+                 (19, 0x0745, 719, 210, 'OBJEKT.UpdateActorNegativeYOffsets', []),
                  (19, 0x0A14, 719, 210, 'OBJEKT.UpdateActorNegativeXOffsets', []),
                  (13, 0x0288, 1783, 688, 'SCHLUSS.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
                  (13, 0x023A, 48, 18, 'SCHLUSS.SkipEndingTextLines', []),
@@ -6147,9 +6152,10 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative'))
+                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance'))
                         or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
-                    address = (0x6FD6 if name.startswith('OBJEKT.') else
+                    address = (0x6F2C if name == 'SEG15.AdjustActorBalance' else
+                               0x6FD6 if name.startswith('OBJEKT.') else
                                0x54FC if name == 'OPTION.TOptionenform.InitializeOptionsWindow' else 0x6EE8)
                     operand = next(ins for ins in instructions if ins.disp == address)
                     position = operand.address + operand.disp_offset
@@ -6159,7 +6165,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1236, 'near': 41, 'data': 920, 'literal': 121, 'class': 48, 'calendar': 1, 'fixed': 37264, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1251, 'near': 41, 'data': 956, 'literal': 122, 'class': 48, 'calendar': 1, 'fixed': 38162, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

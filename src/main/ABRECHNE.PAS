@@ -1158,7 +1158,7 @@ begin
       begin
         G.Temp:=-G.Rows[10,G.I]+G.Rows[9,G.I]-G.Rows[8,G.I];
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
-        SEG15.Proc15_01E7(G.Temp,Byte(G.I));
+        SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
       GELD.AddFinanceAccountValue($68,-G.Rows[8,1],@GELD.PFinanceWindowStateView(G6F04)^);
       GELD.AddFinanceAccountValue($69,-G.Rows[10,1],@GELD.PFinanceWindowStateView(G6F04)^);
@@ -1368,7 +1368,7 @@ begin
       begin
         G.Temp:=G.Rows[0,G.I]-G.Rows[4,G.I]+G.Rows[1,G.I]-G.Rows[5,G.I];
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
-        SEG15.Proc15_01E7(G.Temp,Byte(G.I));
+        SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
       GELD.AddFinanceAccountValue($5F,G.Rows[0,1],@GELD.PFinanceWindowStateView(G6F04)^);
       GELD.AddFinanceAccountValue($63,-G.Rows[4,1],@GELD.PFinanceWindowStateView(G6F04)^);
@@ -1737,7 +1737,7 @@ begin
       begin
         G.Temp:=G.Rows[2,G.I]-G.Rows[6,G.I]+G.Rows[3,G.I]-G.Rows[7,G.I];
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
-        SEG15.Proc15_01E7(G.Temp,Byte(G.I));
+        SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
       GELD.AddFinanceAccountValue($61,G.Rows[2,1],@GELD.PFinanceWindowStateView(G6F04)^);
       GELD.AddFinanceAccountValue($65,-G.Rows[6,1],@GELD.PFinanceWindowStateView(G6F04)^);
@@ -1922,7 +1922,7 @@ begin
       begin
         if G5514^[X,Y]=1 then
         begin
-          SEG15.Proc15_01E7(-Proc1_0660(Kind,State),G5514^[X,Y]);
+          SEG15.AdjustActorBalance(-Proc1_0660(Kind,State),G5514^[X,Y]);
           GELD.AddFinanceAccountValue($6A,-Proc1_0660(Kind,State),@GELD.PFinanceWindowStateView(G6F04)^);
         end;
         State:=$7F;
@@ -1938,7 +1938,7 @@ begin
       begin
         if G5514^[X,Y]=1 then
         begin
-          SEG15.Proc15_01E7(-Proc1_0660(Kind,State),G5514^[X,Y]);
+          SEG15.AdjustActorBalance(-Proc1_0660(Kind,State),G5514^[X,Y]);
           GELD.AddFinanceAccountValue($6A,-Proc1_0660(Kind,State),@GELD.PFinanceWindowStateView(G6F04)^);
         end;
         State:=$7F;

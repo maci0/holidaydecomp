@@ -22472,3 +22472,59 @@ errors and 159 warnings. Receipts are .scratch/spawn-position-focused.log,
 and .scratch/spawn-position-build.log. The previous image remains in
 .scratch/spawn-position-baseline/HOLIDAY.EXE; the isolated compiler control
 is in .scratch/coordinate-packet-probe/.
+
+
+## Typed build coordinates and canonical payment calls
+
+TryOffsetBuildCoordinate names BAUEN 21:0582. Its var TBuildCoordinate
+receiver retains the native four-byte reference packet and near calling
+convention. The old pointer-value receiver reloaded LES eight extra times.
+The typed reference removes 24 bytes, restoring the complete 201-byte body
+and 75 instructions. Amount and Direction remain Byte parameters, the
+bounds and invalid-direction result are unchanged, and the Boolean result
+keeps its native stack slot and eight-byte near-return cleanup.
+
+TBuildCoordinate replaces TFit21 with signed Integer X/Y fields at the same
+zero/two offsets. All owning-unit arrays, coordinate views, path routines
+and consumers use the canonical name and fields. The now-unused PFitting21
+alias is removed. Both direct helper callers pass their existing trial
+coordinates by reference. No coordinate storage or signedness changes.
+
+PurchaseItem names DATEN 2:1931. Its existing eight-byte item view now names
+Kind, Position and PriceCode, preserving their offsets 0, 3 and 7. The
+receiver still uses the native captured-pointer scope. Three obsolete
+procedure-variable views adapted already-canonical cost, balance and
+animation declarations. Removing them restores direct provider calls and
+reduces the rebuilt frame from 0010 to the native 0004 bytes. The complete body falls
+from 213 to 192 bytes, with 74 native instructions. All four cost queries,
+actor-one accounting/animation, the insufficient-funds message and the final
+7F price-code assignment remain in their native order.
+
+AdjustActorBalance names SEG15 15:01E7. The formatter and signed-info renderer
+already have canonical string declarations, so their two procedure-variable
+slots are removed. The complete body falls from 659 to 639 bytes and matches
+all 223 native instructions. Signed saturation, actor bounds, actor-one
+currency text and the late difficulty subsidy retain their existing order
+and arithmetic. The native string temporaries remain; no renderer or
+formatter adapter is added.
+
+Together the three complete-body cases check 1032 bytes, fifteen far callees,
+36 global operands and the currency separator literal, adding 898 fixed
+bytes to the shared comparison. The actor-balance operands bind to the
+existing Pad6F30 storage, including the lower-bound bias; a deliberately
+shifted balance operand is rejected. The coordinate helper's near marker
+is preserved explicitly. No stored Pascal byte verdict is assigned.
+
+The rebuilt file falls by 256 bytes to 829440 bytes, SHA-256
+2bd44fde1a7024bee74df69c966eb5a32d6310f152dd268b400203a5951d1732.
+Matching-window coverage rises by 400 bytes to 526208/672992, with 19151
+same-offset bytes. Complete-file equality remains false. Live item purchase,
+balance display and build-coordinate interaction are unchecked.
+
+Validation: the shared complete-body regression passes in 25.935 seconds.
+make check ran 437 tests in 285.111 seconds, with 436 passing and one skipped.
+Ruff, metadata, status, forms and documentation checks pass. Lint reports
+zero errors and 159 warnings. Receipts are
+.scratch/coordinate-payments-focused.log, .scratch/coordinate-payments-full-check.log,
+.scratch/coordinate-payments-lint.json and .scratch/coordinate-payments-build.log.
+The previous image remains in .scratch/coordinate-payment-baseline/HOLIDAY.EXE.

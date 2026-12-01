@@ -70,7 +70,7 @@ procedure SetTileKind12(X, Y: Word);
 procedure Proc2_11CD(A0, A1: Word; A2: Byte);
 procedure Proc2_122F(Position: LongInt);
 procedure Proc2_129E;
-procedure Proc2_1931(A0: Pointer; A1: Byte);
+procedure PurchaseItem(Item: Pointer; Actor: Byte);
 procedure Proc2_19F1(A0: Pointer; A1: Byte);
 function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
 function Proc2_1C86(A0: LongInt): LongInt;
@@ -830,36 +830,26 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021931 }
-procedure Proc2_1931;
-type TCostCall2=function(A0,A1:Byte):LongInt;
- TPayCall2=procedure(N:LongInt;Player:Byte);
- TAnimCall2=procedure(Position,Value:LongInt);
- TCostView2=packed record case Boolean of
- False:(Address:Pointer);True:(Invoke:TCostCall2);end;
- TPayView2=packed record case Boolean of
- False:(Address:Pointer);True:(Invoke:TPayCall2);end;
- TAnimView2=packed record case Boolean of
- False:(Address:Pointer);True:(Invoke:TAnimCall2);end;
- TItem2=packed record B00:Byte;Pad01:array[0..1]of Byte;Position:LongInt;B07:Byte;end;
- PItem2=^TItem2;
-{ shortcut: keep the reviewed native ABIs until the foreign declarations are typed. }
-var Cost:TCostView2;Pay:TPayView2;AnimationCall:TAnimView2;
+procedure PurchaseItem(Item: Pointer; Actor: Byte);
+type
+ TItemPurchaseView=packed record
+  Kind:Byte;Reserved:array[0..1]of Byte;Position:LongInt;PriceCode:Byte;
+ end;
+ PItemPurchaseView=^TItemPurchaseView;
 begin
- Cost.Address:=@ABRECHNE.Proc1_0660;
- Pay.Address:=@SEG15.Proc15_01E7;
- AnimationCall.Address:=@ANIM.Proc17_0153;
- with PItem2(A0)^ do
-  if SEG15.Proc15_0191(A1)>=Cost.Invoke(B00,B07)then
+ with PItemPurchaseView(Item)^ do
+  if SEG15.Proc15_0191(Actor)>=ABRECHNE.Proc1_0660(Kind,PriceCode)then
   begin
-   Pay.Invoke(-Cost.Invoke(B00,B07),A1);
-   if A1=1 then
+   SEG15.AdjustActorBalance(-ABRECHNE.Proc1_0660(Kind,PriceCode),Actor);
+   if Actor=1 then
    begin
-    GELD.AddFinanceAccountValue($6A,-Cost.Invoke(B00,B07),@GELD.PFinanceWindowStateView(MAP.G6F04)^);
-    AnimationCall.Invoke(Position,Cost.Invoke(B00,B07));
+    GELD.AddFinanceAccountValue($6A,-ABRECHNE.Proc1_0660(Kind,PriceCode),
+      @GELD.PFinanceWindowStateView(MAP.G6F04)^);
+    ANIM.Proc17_0153(Position,ABRECHNE.Proc1_0660(Kind,PriceCode));
    end;
-   B07:=$7F;
+   PriceCode:=$7F;
   end
-  else if A1=1 then GFX.ShowStatusMessage($E);
+  else if Actor=1 then GFX.ShowStatusMessage($E);
 end;
 
 { ADDRESS: MAIN 0x000219f1 }
@@ -878,7 +868,7 @@ begin
   Speed:=GFX.MinInt32(LongInt(Speed),GFX.MaxInt32(LongInt(Speed-10),
     GFX.ClampNonNegative(LongInt((Speed-PTemplates(MAP.G7372)^[Kind].Base div 4)div 2))+
     LongInt(PTemplates(MAP.G7372)^[Kind].Base div 4)));
-  SEG15.Proc15_01E7(-5000,A1);
+  SEG15.AdjustActorBalance(-5000,A1);
   if A1=1 then
   begin
    GELD.AddFinanceAccountValue($6A,-5000,@GELD.PFinanceWindowStateView(MAP.G6F04)^);
@@ -1258,7 +1248,7 @@ begin
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_04B0(@PMain2(MAP.P6532)^);
- SEG15.Proc15_01E7(0,1);
+ SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  Proc2_2ADE(3);
  Proc2_2AF5;
@@ -1308,7 +1298,7 @@ begin
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_04B0(@PMain2(MAP.P6532)^);
- SEG15.Proc15_01E7(0,1);
+ SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  Proc2_2ADE(3);
  Proc2_2AF5;

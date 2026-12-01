@@ -16,7 +16,7 @@ procedure Proc15_0002(Day: SmallInt);
 function Proc15_014C(A0: Byte): LongInt;
 procedure Proc15_0172(A0: LongInt; A1: Byte);
 function Proc15_0191(Actor: Byte): LongInt;
-procedure Proc15_01E7(Amount: LongInt; Actor: Byte);
+procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);
 procedure Proc15_0466(Amount: LongInt; Actor: Byte);
 function Proc15_057A(A0: Byte): LongInt;
 function Proc15_05A0(A0: Byte): LongInt;
@@ -132,7 +132,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f01e7 }
-procedure Proc15_01E7;
+procedure AdjustActorBalance;
 type
  PString = ^string;
  TBalances = array[1..8] of LongInt;
@@ -140,17 +140,11 @@ type
   Opaque: array[0..3] of Byte;
   Text: PString;
  end;
- TFormat=function(Value:LongInt):string;
- TRender=procedure(S:string);
- TFormatSlot=packed record case Byte of 0:(Call:TFormat);1:(Code:Pointer);end;
- TRenderSlot=packed record case Byte of 0:(Call:TRender);1:(Code:Pointer);end;
 const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.Pad6F30;
  Currency: TCurrencyView absolute MAP.Pad734E;
  Level: Word absolute DataVal.Data0000_008C;
- Format: TFormatSlot;
- Render: TRenderSlot;
 begin
  if (DataVal.Pair0070[0]=0) and (Actor>=1) and (Actor<=DataVal.Data1400[$79]) then
  begin
@@ -167,10 +161,7 @@ begin
   else Balance[Actor]:=Balance[Actor]+Amount;
   if Actor=1 then
   begin
-   { shortcut: use direct string calls when GFX declarations are unified. }
-   Format.Code:=@GFX.FormatScaledInteger;
-   Render.Code:=@GFX.DrawSignedInfoText;
-   Render.Call(Format.Call(Balance[1])+' '+Currency.Text^);
+   GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1])+' '+Currency.Text^);
   end;
   if (Actor>1) and (Amount<0) then
    case Level of
@@ -271,7 +262,7 @@ var
 begin
   if Limit.Value - Amount >= Proc15_057A(Actor) then
   begin
-    Proc15_01E7(Amount, Actor);
+    AdjustActorBalance(Amount, Actor);
     Proc15_04CE(Amount, Actor);
   end
   else
@@ -285,7 +276,7 @@ var
 begin
   if (Proc15_0191(Actor) >= Amount) and (Proc15_057A(Actor) > 0) then
   begin
-    Proc15_01E7(-Amount, Actor);
+    AdjustActorBalance(-Amount, Actor);
     Proc15_04CE(-Amount, Actor);
     Flags[Actor] := 0;
   end;
@@ -977,7 +968,7 @@ var CoordinateWords:TPositionWords absolute Position;
 begin
  if Kind=$0C then DATEN.SetTileKind12(CoordinateWords.HighWord,CoordinateWords.LowWord)
  else Proc15_1B5E(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,Code);
- Proc15_01E7(-Amount,Actor);
+ AdjustActorBalance(-Amount,Actor);
  if Actor=1 then
  begin
   GELD.AddFinanceAccountValue($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
@@ -1134,7 +1125,7 @@ begin
      SmallInt(GFX.MaxInt32(C1,
      C)+1));
     Cost:=Quota.Rate*Count;
-    Proc15_01E7(-Cost,Actor);
+    AdjustActorBalance(-Cost,Actor);
     if Actor=1 then
     begin
      GELD.AddFinanceAccountValue($6A,-Cost,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
@@ -1270,7 +1261,7 @@ begin
       begin GFX.ShowStatusMessage($E);end
       else
       begin
-       Proc15_01E7(-Cost,Actor);
+       AdjustActorBalance(-Cost,Actor);
        if Actor=1 then
        begin GELD.AddFinanceAccountValue($6A,-Cost,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
        GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
@@ -1308,7 +1299,7 @@ begin
         MAP.Proc22_3199(Byte(R0),Byte(C0));MAP.G5514^[R0,C0]:=0;MAP.G5518^[R0,C0]:=0;ANIM.Proc17_6C5A(C0,R0);
        end;
       Cost:=(-GFX.PRecE16(MAP.G736E)^[Kind].A*LongInt(Remaining)) div LongInt(PMetas(MAP.G7372)^[Kind].Count);
-      Proc15_01E7(-Cost,Actor);
+      AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
       begin
        GELD.AddFinanceAccountValue($6A,-Cost,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
@@ -1336,7 +1327,7 @@ begin
      begin GFX.ShowStatusMessage($E);end
      else
      begin
-      Proc15_01E7(-Rate,Actor);ANIM.Proc17_6975(Pos.Y,Pos.X);
+      AdjustActorBalance(-Rate,Actor);ANIM.Proc17_6975(Pos.Y,Pos.X);
       if Actor=1 then
       begin
        GELD.AddFinanceAccountValue($6A,-Rate,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));

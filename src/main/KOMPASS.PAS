@@ -1167,7 +1167,7 @@ begin
   case Action of
     0:
       begin
-        DATEN.Proc2_1931(View.Node.Ptr, 1);
+        DATEN.PurchaseItem(View.Node.Ptr, 1);
         Proc7_1B92(State);
       end;
     1:

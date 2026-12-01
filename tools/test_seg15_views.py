@@ -72,7 +72,7 @@ class Seg15ViewTest(unittest.TestCase):
         from capstone.x86_const import X86_OP_MEM, X86_REG_BP
         native = decompile.Image(ROOT / "original/holiday.exe")
         source = (ROOT / "src/main/SEG15.PAS").read_text()
-        cases = ((0x01E7, 639, "procedure Proc15_01E7(Amount: LongInt; Actor: Byte);",
+        cases = ((0x01E7, 639, "procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);",
                   {(6, 1), (8, 2), (10, 2)}, 6),
                  (0x1D21, 200,
                   "procedure PlaceConstruction(Position: LongInt; Kind, Actor, Code: Byte; Amount: LongInt);",

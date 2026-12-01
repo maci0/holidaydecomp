@@ -2284,7 +2284,7 @@ begin
   else if Shift = [ssShift, ssAlt, ssCtrl] then
     case Key of
       $47: begin
-        SEG15.Proc15_01E7(1000000000, 1);
+        SEG15.AdjustActorBalance(1000000000, 1);
         DataVal.Pair006E[1] := 1;
       end;
       $4E: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));

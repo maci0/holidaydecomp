@@ -197,7 +197,7 @@ var
 begin
   if Index <= Limit then
   begin
-    Proc2_1931(Pointer(Entries^[Index]), 1);
+    PurchaseItem(Pointer(Entries^[Index]), 1);
     DrawMenuRows(MenuMode);
   end;
 end;

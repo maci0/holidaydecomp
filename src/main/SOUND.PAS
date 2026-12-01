@@ -430,7 +430,7 @@ begin
   GFX.ScaleCoarseMapDiamondAndRedraw(G7056, G7058, 50, 30, 1);
   if G7054 <> 0 then
   begin
-    SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
+    SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
     GELD.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
       GELD.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
     GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
@@ -508,7 +508,7 @@ procedure Proc20_0CCE;
 begin
   if G7054 <> 0 then
   begin
-    SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
+    SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
     GELD.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
       GELD.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
     GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
@@ -552,7 +552,7 @@ procedure Proc20_0DDC;
 begin
   if G7054 <> 0 then
   begin
-    SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
+    SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
     GELD.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
       GELD.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
     GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
@@ -907,7 +907,7 @@ var
   Buffer5: PSlots5 absolute MAP.G705A;
   Coord: LongInt absolute X;
 begin
-  SEG15.Proc15_01E7(-PAmounts20(G65BC)^[Kind].Amount, Actor);
+  SEG15.AdjustActorBalance(-PAmounts20(G65BC)^[Kind].Amount, Actor);
   if Actor = 1 then
   begin
     GELD.AddFinanceAccountValue(106, -PAmounts20(G65BC)^[Kind].Amount, @GELD.PFinanceWindowStateView(G6F04)^);

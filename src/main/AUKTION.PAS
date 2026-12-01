@@ -337,7 +337,7 @@ Long5530:LongInt absolute MAP.W5530;
 Record6536: PRecord6536 absolute MAP.Pad6536;
 begin
 DateValue := -A.Amounts[0];
-SEG15.Proc15_01E7(DateValue,Byte(A.Bidder));
+SEG15.AdjustActorBalance(DateValue,Byte(A.Bidder));
 if A.Bidder = 1 then begin
  GELD.AddFinanceAccountValue($67,-A.Amounts[0],@GELD.PFinanceWindowStateView(MAP.G6F04)^);
  GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
@@ -387,7 +387,7 @@ end;
  HAUS.Proc9_0A54(41,Record6536^.W200,A.Bidder,A.Amounts[0],0,
   Record6536^.L204,True);
  SOUND.Proc20_03CA(Record6536^.L204,Byte(A.Bidder));
- SEG15.Proc15_01E7(A.Amounts[0],Byte(Record6536^.W200));
+ SEG15.AdjustActorBalance(A.Amounts[0],Byte(Record6536^.W200));
 end;
 22: begin
  HAUS.Proc9_0A54(42,Record6536^.W234,A.Bidder,A.Amounts[0],0,
@@ -847,7 +847,7 @@ end;
 MAP.Slots^[0].Pad[19] := 0;
 if Flag = 0 then begin
  Delta := -Cost;
-SEG15.Proc15_01E7(Delta,Actor);
+SEG15.AdjustActorBalance(Delta,Actor);
  GELD.AddFinanceAccountValue($6A,-Cost,@GELD.PFinanceWindowStateView(MAP.G6F04)^);
  GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
@@ -875,7 +875,7 @@ end;
 MAP.Slots^[0].Pad[19] := 0;
 if Flag = 0 then begin
  Delta := -Cost;
-SEG15.Proc15_01E7(Delta,Actor);
+SEG15.AdjustActorBalance(Delta,Actor);
  GELD.AddFinanceAccountValue($6A,-Cost,@GELD.PFinanceWindowStateView(MAP.G6F04)^);
  GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);

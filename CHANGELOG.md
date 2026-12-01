@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore typed build-coordinate updates and direct item-payment calls, remove five obsolete procedure-variable slots, and eliminate 65 excess code bytes.
+
 - Restore the packed actor-spawn position across all 82 callers, correct the event countdown view, and remove 80 excess event code bytes.
 
 - Restore four native zero-offset stores in negative-axis actor movement, name both offset routines, and remove 52 excess code bytes.
