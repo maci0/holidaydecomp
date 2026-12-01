@@ -558,6 +558,7 @@ _LINKED_DATA = {
     0x6F14: ('W6F14', 0), 0x6F16: ('W6F16', 0),
     0x7366: ('G7366', 0), 0x736E: ('G736E', 0),
     0x337C: ('Data3200', 0x17C),
+    0x3C2E: ('Data3C00', 0x2E), 0x3C30: ('Data3C00', 0x30),
     0x6F2C: ('Pad6F30', -4), 0x6F2E: ('Pad6F30', -2),
     0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
     0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('Pad734E', 4),
@@ -5857,7 +5858,9 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((6, 0x16A2, 100, 32, 'GFX.GetRegionTileRangeFlag', []),
+        cases = ((17, 0x4E18, 311, 109, 'ANIM.MatchesActorStepTerrain', []),
+                 (17, 0x6769, 380, 120, 'ANIM.UpdateActorMotionForTerrain', []),
+                 (6, 0x16A2, 100, 32, 'GFX.GetRegionTileRangeFlag', []),
                  (2, 0x1EA5, 85, 29, 'DATEN.AreMapTileLayersClear', []),
                  (2, 0x1EFA, 51, 19, 'DATEN.IsRegionTileClear', []),
                  (2, 0x1F2D, 98, 34, 'DATEN.IsClearType2Tile', []),
@@ -6127,7 +6130,8 @@ class NativeRecoveryTest(unittest.TestCase):
                         fields.update((position, position + 1))
                         totals['case_table'] += source['count']
                     address, position = None, None
-                    if ins.disp_size == 2 and ins.disp >= 0x3E6A:
+                    if ins.disp_size == 2 and (ins.disp >= 0x3E6A or
+                            (name == 'ANIM.MatchesActorStepTerrain' and ins.disp in (0x3C2E, 0x3C30))):
                         address, position = ins.disp, ins.address + ins.disp_offset
                     elif (ins.mnemonic == 'mov' and ins.reg_name(ins.operands[0].reg) == 'di'
                           and ins.operands[1].type == X86_OP_IMM):
@@ -6159,9 +6163,10 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear'))
+                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain'))
                         or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
-                    address = (0x551C if name == 'DATEN.AreMapTileLayersClear' else
+                    address = (0x3C2E if name == 'ANIM.MatchesActorStepTerrain' else
+                               0x551C if name == 'DATEN.AreMapTileLayersClear' else
                                0x6F2C if name == 'SEG15.AdjustActorBalance' else
                                0x6FD6 if name.startswith('OBJEKT.') else
                                0x54FC if name == 'OPTION.TOptionenform.InitializeOptionsWindow' else 0x6EE8)
@@ -6173,7 +6178,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1258, 'near': 51, 'data': 962, 'literal': 122, 'class': 48, 'calendar': 1, 'fixed': 39098, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1271, 'near': 51, 'data': 995, 'literal': 122, 'class': 48, 'calendar': 1, 'fixed': 39671, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6202,7 +6207,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertGreater(text_calls[0][1], caller_entry)
         self.assertEqual(native.segments[13].at(0x0E00 - 5, 5), bytes.fromhex('c47e060657'))
         self.assertEqual(rebuilt.segments[caller_owner].at(text_calls[0][1] - 5, 5), bytes.fromhex('c47e060657'))
-        for obsolete in ('KOMPASS.Far56CE', 'KOMPASS.Far20C4', 'UEBERMAP.Far201C', 'UEBERMAP.Far17E1'):
+        for obsolete in ('KOMPASS.Far56CE', 'KOMPASS.Far20C4', 'UEBERMAP.Far201C', 'UEBERMAP.Far17E1', 'ANIM.Far68B9', 'ANIM.Far68F9'):
             self.assertNotIn(obsolete, symbols)
         highscor_owner = symbols['HIGHSCOR.Proc8_3DC7'][0]
         date_methods = dict(decompile.published_methods(rebuilt.segments[highscor_owner], 'TDateimenue'))

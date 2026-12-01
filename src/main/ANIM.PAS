@@ -103,13 +103,11 @@ function Proc17_4BFA(A0, A1: Word): Byte;
 function Far4DD6(A0, A1: Word): Boolean;
 function Proc17_4C27(A0, A1: Word): Byte;
 procedure Proc17_4C55(A0: Word);
-function Proc17_4E18(A0: Byte; A1: Word): Boolean;
+function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
 function Proc17_4F4F(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;
 function Proc17_5386(A0, A1: Word): Boolean;
 procedure Proc17_5F3E(A0, A1: Word);
-function Far68B9(A0: Word): Word;
-function Far68F9(A0: Word): Word;
-procedure Proc17_6769(A0, A1, A2: Word);
+procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 procedure Proc17_68F1(A0: Word);
 procedure Proc17_6975(A0, A1: Integer);
 procedure Proc17_6BAC(A0, A1: SmallInt; A2: Byte);
@@ -2253,9 +2251,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114e18 }
-function Proc17_4E18(A0: Byte; A1: Word): Boolean;
+function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
+var ControlData: TControlData17 absolute DataVal.Data3C00;
 begin
-  Proc17_4E18 := False;
+  if (DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
+      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) < $0A) or
+     ((DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
+      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) > $3A) and
+      (DUMMY.Proc0_3DC9(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
+      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) <> $0B) and
+      (DUMMY.Proc0_3DC9(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
+      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) <> $34)) then
+    MatchesActorStepTerrain := False
+  else
+    MatchesActorStepTerrain := True;
 end;
 
 { ADDRESS: MAIN 0x00114f4f }
@@ -2443,47 +2452,39 @@ begin
     MapTile2^[PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1] := $FF;
 end;
 
-function Far68B9(A0: Word): Word;
-begin
-  Far68B9 := 0;
-end;
-
-function Far68F9(A0: Word): Word;
-begin
-  Far68F9 := 0;
-end;
-
 { ADDRESS: MAIN 0x00116769 }
-procedure Proc17_6769(A0, A1, A2: Word);
+procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 begin
-  if Proc17_4E18(A2, A0) = False then
+  if MatchesActorStepTerrain(Direction, ActorIndex) = False then
   begin
-    case A1 of
+    case MotionState of
       5, 7, 9, $B:
-        if Far68B9($64) < $3C then
+        if Word(Random($64)) < $3C then
         begin
-          Proc17_571E(A0);
-          PSlotArrF17(Slots)^[A0].W18 := A1;
-          Proc17_5E73(A0);
+          Proc17_571E(ActorIndex);
+          PSlotArrF17(Slots)^[ActorIndex].W18 := MotionState;
+          Proc17_5E73(ActorIndex);
         end;
     else
       begin
-        Proc17_571E(A0);
-        PSlotArrF17(Slots)^[A0].W18 := A1;
-        Proc17_5E73(A0);
+        Proc17_571E(ActorIndex);
+        PSlotArrF17(Slots)^[ActorIndex].W18 := MotionState;
+        Proc17_5E73(ActorIndex);
       end;
     end;
   end
-  else if ((MapTile1^[PSlotArrF17(Slots)^[A0].W0, PSlotArrF17(Slots)^[A0].W1] = $FF) and
-           (MapTile2^[PSlotArrF17(Slots)^[A0].W0, PSlotArrF17(Slots)^[A0].W1] = PSlotArrF17(Slots)^[A0].W18)) or
-          ((MapTile2^[PSlotArrF17(Slots)^[A0].W0, PSlotArrF17(Slots)^[A0].W1] = $FF) and
-           (MapTile1^[PSlotArrF17(Slots)^[A0].W0, PSlotArrF17(Slots)^[A0].W1] = PSlotArrF17(Slots)^[A0].W18)) then
+  else if ((MapTile1^[PSlotArrF17(Slots)^[ActorIndex].W0, PSlotArrF17(Slots)^[ActorIndex].W1] = $FF) and
+           (MapTile2^[PSlotArrF17(Slots)^[ActorIndex].W0, PSlotArrF17(Slots)^[ActorIndex].W1] =
+             PSlotArrF17(Slots)^[ActorIndex].W18)) or
+          ((MapTile2^[PSlotArrF17(Slots)^[ActorIndex].W0, PSlotArrF17(Slots)^[ActorIndex].W1] = $FF) and
+           (MapTile1^[PSlotArrF17(Slots)^[ActorIndex].W0, PSlotArrF17(Slots)^[ActorIndex].W1] =
+             PSlotArrF17(Slots)^[ActorIndex].W18)) then
   begin
-    if Far68F9($64) < $32 then
+    if Word(Random($64)) < $32 then
     begin
-      Proc17_571E(A0);
-      PSlotArrF17(Slots)^[A0].W18 := A1;
-      Proc17_5E73(A0);
+      Proc17_571E(ActorIndex);
+      PSlotArrF17(Slots)^[ActorIndex].W18 := MotionState;
+      Proc17_5E73(ActorIndex);
     end;
   end;
 end;

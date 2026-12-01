@@ -10205,9 +10205,9 @@ updated_at = "2026-11-12T20:41:43+00:00"
 size = 311
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc17_4E18"
+name = "MatchesActorStepTerrain"
 file = "src/main/ANIM.PAS"
-symbol = "Proc17_4E18"
+symbol = "MatchesActorStepTerrain"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 
@@ -10275,9 +10275,9 @@ updated_at = "2026-11-12T22:03:38+00:00"
 size = 380
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc17_6769"
+name = "UpdateActorMotionForTerrain"
 file = "src/main/ANIM.PAS"
-symbol = "Proc17_6769"
+symbol = "UpdateActorMotionForTerrain"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 

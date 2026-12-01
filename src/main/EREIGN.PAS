@@ -1846,112 +1846,112 @@ begin
             begin
               case PActors5293(MAP.Slots)^[Index].W18 of
                 0:
-                  if not ANIM.Proc17_4E18(0, Index) then
+                  if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 24;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 1:
-                  if not ANIM.Proc17_4E18(1, Index) then
+                  if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 25;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 2:
-                  if not ANIM.Proc17_4E18(2, Index) then
+                  if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 26;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 3:
-                  if not ANIM.Proc17_4E18(3, Index) then
+                  if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 27;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 12:
-                  if not ANIM.Proc17_4E18(0, Index) then
+                  if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 28;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 13:
-                  if not ANIM.Proc17_4E18(1, Index) then
+                  if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 29;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 14:
-                  if not ANIM.Proc17_4E18(2, Index) then
+                  if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 30;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 15:
-                  if not ANIM.Proc17_4E18(3, Index) then
+                  if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 31;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 16:
-                  if not ANIM.Proc17_4E18(0, Index) then
+                  if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 32;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 17:
-                  if not ANIM.Proc17_4E18(1, Index) then
+                  if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 33;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 18:
-                  if not ANIM.Proc17_4E18(3, Index) then
+                  if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 34;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 19:
-                  if not ANIM.Proc17_4E18(2, Index) then
+                  if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 35;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 20:
-                  if not ANIM.Proc17_4E18(3, Index) then
+                  if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 36;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 21:
-                  if not ANIM.Proc17_4E18(2, Index) then
+                  if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 37;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 22:
-                  if not ANIM.Proc17_4E18(0, Index) then
+                  if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 38;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 23:
-                  if not ANIM.Proc17_4E18(1, Index) then
+                  if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.Proc17_571E(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 39;
@@ -2002,15 +2002,15 @@ begin
               if (Kind = 2) or (Kind = 3) or (Kind = 6) or
                  (Kind = 17) or (Kind = 18) or (Kind = 21) then
                 if not ANIM.Proc17_5386(3, Index) then
-                  ANIM.Proc17_6769(Index, 7, 0);
+                  ANIM.UpdateActorMotionForTerrain(Index, 7, 0);
               ANIM.Proc17_4C55(Index);
             end;
             3:
             begin
               if (Kind = 2) or (Kind = 5) or (Kind = 6) or
                  (Kind = 17) or (Kind = 20) or (Kind = 21) then
-                if (not ANIM.Proc17_4E18(0, Index)) or not ANIM.Proc17_5386(2, Index) then
-                  ANIM.Proc17_6769(Index, 4, 0);
+                if (not ANIM.MatchesActorStepTerrain(0, Index)) or not ANIM.Proc17_5386(2, Index) then
+                  ANIM.UpdateActorMotionForTerrain(Index, 4, 0);
               ANIM.Proc17_4C55(Index);
             end;
             4:
@@ -2018,15 +2018,15 @@ begin
               if (Kind = 4) or (Kind = 5) or (Kind = 6) or
                  (Kind = 19) or (Kind = 20) or (Kind = 21) then
                 if not ANIM.Proc17_5386(2, Index) then
-                  ANIM.Proc17_6769(Index, 11, 1);
+                  ANIM.UpdateActorMotionForTerrain(Index, 11, 1);
               ANIM.Proc17_4C55(Index);
             end;
             5:
             begin
               if (Kind = 3) or (Kind = 4) or (Kind = 6) or
                  (Kind = 18) or (Kind = 19) or (Kind = 21) then
-                if (not ANIM.Proc17_4E18(1, Index)) or not ANIM.Proc17_5386(3, Index) then
-                  ANIM.Proc17_6769(Index, 8, 1);
+                if (not ANIM.MatchesActorStepTerrain(1, Index)) or not ANIM.Proc17_5386(3, Index) then
+                  ANIM.UpdateActorMotionForTerrain(Index, 8, 1);
               ANIM.Proc17_4C55(Index);
             end;
             6:
@@ -2034,15 +2034,15 @@ begin
               if (Kind = 4) or (Kind = 3) or (Kind = 6) or
                  (Kind = 19) or (Kind = 18) or (Kind = 21) then
                 if not ANIM.Proc17_5386(0, Index) then
-                  ANIM.Proc17_6769(Index, 9, 2);
+                  ANIM.UpdateActorMotionForTerrain(Index, 9, 2);
               ANIM.Proc17_4C55(Index);
             end;
             7:
             begin
               if (Kind = 3) or (Kind = 2) or (Kind = 6) or
                  (Kind = 18) or (Kind = 17) or (Kind = 21) then
-                if (not ANIM.Proc17_4E18(2, Index)) or not ANIM.Proc17_5386(1, Index) then
-                  ANIM.Proc17_6769(Index, 6, 2);
+                if (not ANIM.MatchesActorStepTerrain(2, Index)) or not ANIM.Proc17_5386(1, Index) then
+                  ANIM.UpdateActorMotionForTerrain(Index, 6, 2);
               ANIM.Proc17_4C55(Index);
             end;
             8:
@@ -2050,15 +2050,15 @@ begin
               if (Kind = 2) or (Kind = 5) or (Kind = 6) or
                  (Kind = 17) or (Kind = 20) or (Kind = 21) then
                 if not ANIM.Proc17_5386(1, Index) then
-                  ANIM.Proc17_6769(Index, 5, 3);
+                  ANIM.UpdateActorMotionForTerrain(Index, 5, 3);
               ANIM.Proc17_4C55(Index);
             end;
             9:
             begin
               if (Kind = 4) or (Kind = 5) or (Kind = 6) or
                  (Kind = 19) or (Kind = 20) or (Kind = 21) then
-                if (not ANIM.Proc17_4E18(3, Index)) or not ANIM.Proc17_5386(0, Index) then
-                  ANIM.Proc17_6769(Index, 10, 3);
+                if (not ANIM.MatchesActorStepTerrain(3, Index)) or not ANIM.Proc17_5386(0, Index) then
+                  ANIM.UpdateActorMotionForTerrain(Index, 10, 3);
               ANIM.Proc17_4C55(Index);
             end;
             10: ANIM.Proc17_4C55(Index);
@@ -2070,7 +2070,7 @@ begin
               case PPaths5293(MAP.Table)^[PActors5293(MAP.Slots)^[Index].W18, Word(PActors5293(MAP.Slots)^[Index].L1A)].B2 of
                 0:
                 begin
-                  if ANIM.Proc17_4E18(0, Index) = True then
+                  if ANIM.MatchesActorStepTerrain(0, Index) = True then
                   begin
                     PActors5293(MAP.Slots)^[Index].W18 :=
                       PTransitions5293(TransitionPtr)^[(DUMMY.Proc0_3E0D(
@@ -2086,7 +2086,7 @@ begin
                 end;
                 1:
                 begin
-                  if ANIM.Proc17_4E18(1, Index) = True then
+                  if ANIM.MatchesActorStepTerrain(1, Index) = True then
                   begin
                     PActors5293(MAP.Slots)^[Index].W18 :=
                       PTransitions5293(TransitionPtr)^[(DUMMY.Proc0_3E0D(
@@ -2102,7 +2102,7 @@ begin
                 end;
                 2:
                 begin
-                  if ANIM.Proc17_4E18(2, Index) = True then
+                  if ANIM.MatchesActorStepTerrain(2, Index) = True then
                   begin
                     PActors5293(MAP.Slots)^[Index].W18 :=
                       PTransitions5293(TransitionPtr)^[(DUMMY.Proc0_3E0D(
@@ -2118,7 +2118,7 @@ begin
                 end;
                 3:
                 begin
-                  if ANIM.Proc17_4E18(3, Index) = True then
+                  if ANIM.MatchesActorStepTerrain(3, Index) = True then
                   begin
                     PActors5293(MAP.Slots)^[Index].W18 :=
                       PTransitions5293(TransitionPtr)^[(DUMMY.Proc0_3E0D(
