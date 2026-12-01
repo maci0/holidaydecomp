@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.0 (2026-12-01)
+
 - Replace loader mouse dispatch assembly with Pascal while preserving the Shift packet, probe order and compiled bytes.
 - Replace compass redraw and mouse dispatch assembly with byte-preserving Pascal and name the expansion and mode-refresh routines.
 - Bind compass collapse to the native VCL height setter instead of an empty local proxy.
