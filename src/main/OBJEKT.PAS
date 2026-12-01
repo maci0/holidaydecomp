@@ -15,8 +15,8 @@ function Wrap19(N: Word): Word;
 function Proc19_00EF(Position: LongInt): LongInt;
 function Proc19_01C0(A1, A2, A3: Word): Boolean;
 procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);
-procedure Proc19_0745(A0: Word);
-procedure Proc19_0A14(A0: Word);
+procedure UpdateActorNegativeYOffsets(ActorIndex: Word);
+procedure UpdateActorNegativeXOffsets(ActorIndex: Word);
 procedure Proc19_0CE3(A0: Word);
 procedure Proc19_0E6D(A0: Word);
 procedure Proc19_109F(A0: Word);
@@ -318,198 +318,198 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00130745 }
-procedure Proc19_0745;
+procedure UpdateActorNegativeYOffsets(ActorIndex: Word);
 begin
   case Pred7c of
     0:
-      case PSlotArrF17(Slots)^[A0].W20 of
+      case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 8;
-            PSlotArrF17(Slots)^[A0].W3 := 9;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 8;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 9;
           end;
         2:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 16;
-            PSlotArrF17(Slots)^[A0].W3 := 5;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 16;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 5;
           end;
         1:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 24;
-            PSlotArrF17(Slots)^[A0].W3 := 1;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 24;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 1;
           end;
         0:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := PSlotArrF17(Slots)^[A0].W20;
-            PSlotArrF17(Slots)^[A0].W3 := 14;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 0;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 14;
           end;
       end;
     2:
-      case PSlotArrF17(Slots)^[A0].W20 of
+      case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 16;
-            PSlotArrF17(Slots)^[A0].W3 := 5;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 16;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 5;
           end;
         2:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 8;
-            PSlotArrF17(Slots)^[A0].W3 := 9;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 8;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 9;
           end;
         1:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := PSlotArrF17(Slots)^[A0].W20;
-            PSlotArrF17(Slots)^[A0].W3 := 14;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 0;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 14;
           end;
         0:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 24;
-            PSlotArrF17(Slots)^[A0].W3 := 1;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 24;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 1;
           end;
       end;
     1:
-      case PSlotArrF17(Slots)^[A0].W20 of
+      case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 20;
-            PSlotArrF17(Slots)^[A0].W3 := 9;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 20;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 9;
           end;
         2:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 12;
-            PSlotArrF17(Slots)^[A0].W3 := 4;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 12;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 4;
           end;
         1:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 4;
-            PSlotArrF17(Slots)^[A0].W3 := 1;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 4;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 1;
           end;
         0:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 28;
-            PSlotArrF17(Slots)^[A0].W3 := 14;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 28;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 14;
           end;
       end;
     3:
-      case PSlotArrF17(Slots)^[A0].W20 of
+      case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 12;
-            PSlotArrF17(Slots)^[A0].W3 := 4;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 12;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 4;
           end;
         2:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 20;
-            PSlotArrF17(Slots)^[A0].W3 := 9;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 20;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 9;
           end;
         1:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 28;
-            PSlotArrF17(Slots)^[A0].W3 := 14;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 28;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 14;
           end;
         0:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 4;
-            PSlotArrF17(Slots)^[A0].W3 := 1;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 4;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 1;
           end;
       end;
   end;
 end;
 
 { ADDRESS: MAIN 0x00130a14 }
-procedure Proc19_0A14;
+procedure UpdateActorNegativeXOffsets(ActorIndex: Word);
 begin
   case Pred7c of
     3:
-      case PSlotArrF17(Slots)^[A0].W20 of
+      case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 8;
-            PSlotArrF17(Slots)^[A0].W3 := 9;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 8;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 9;
           end;
         2:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 16;
-            PSlotArrF17(Slots)^[A0].W3 := 5;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 16;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 5;
           end;
         1:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 24;
-            PSlotArrF17(Slots)^[A0].W3 := 1;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 24;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 1;
           end;
         0:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := PSlotArrF17(Slots)^[A0].W20;
-            PSlotArrF17(Slots)^[A0].W3 := 14;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 0;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 14;
           end;
       end;
     1:
-      case PSlotArrF17(Slots)^[A0].W20 of
+      case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 16;
-            PSlotArrF17(Slots)^[A0].W3 := 5;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 16;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 5;
           end;
         2:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 8;
-            PSlotArrF17(Slots)^[A0].W3 := 9;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 8;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 9;
           end;
         1:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := PSlotArrF17(Slots)^[A0].W20;
-            PSlotArrF17(Slots)^[A0].W3 := 14;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 0;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 14;
           end;
         0:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 24;
-            PSlotArrF17(Slots)^[A0].W3 := 1;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 24;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 1;
           end;
       end;
     0:
-      case PSlotArrF17(Slots)^[A0].W20 of
+      case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 20;
-            PSlotArrF17(Slots)^[A0].W3 := 9;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 20;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 9;
           end;
         2:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 12;
-            PSlotArrF17(Slots)^[A0].W3 := 4;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 12;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 4;
           end;
         1:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 4;
-            PSlotArrF17(Slots)^[A0].W3 := 1;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 4;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 1;
           end;
         0:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 28;
-            PSlotArrF17(Slots)^[A0].W3 := 14;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 28;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 14;
           end;
       end;
     2:
-      case PSlotArrF17(Slots)^[A0].W20 of
+      case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 12;
-            PSlotArrF17(Slots)^[A0].W3 := 4;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 12;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 4;
           end;
         2:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 20;
-            PSlotArrF17(Slots)^[A0].W3 := 9;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 20;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 9;
           end;
         1:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 28;
-            PSlotArrF17(Slots)^[A0].W3 := 14;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 28;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 14;
           end;
         0:
           begin
-            PSlotArrF17(Slots)^[A0].W2 := 4;
-            PSlotArrF17(Slots)^[A0].W3 := 1;
+            PSlotArrF17(Slots)^[ActorIndex].W2 := 4;
+            PSlotArrF17(Slots)^[ActorIndex].W3 := 1;
           end;
       end;
   end;
@@ -1157,7 +1157,7 @@ begin
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
       begin
         Dec(PSlots19(Slots)^[A0].W20);
-        Proc19_0745(A0);
+        UpdateActorNegativeYOffsets(A0);
         if PSlots19(Slots)^[A0].W20 = 0 then
         begin
           Dec(PSlots19(Slots)^[A0].W1);
@@ -1175,7 +1175,7 @@ begin
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
       begin
         Dec(PSlots19(Slots)^[A0].W20);
-        Proc19_0A14(A0);
+        UpdateActorNegativeXOffsets(A0);
         if PSlots19(Slots)^[A0].W20 = 0 then
         begin
           Dec(PSlots19(Slots)^[A0].W0);

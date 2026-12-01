@@ -22376,3 +22376,44 @@ forms and documentation checks pass. Lint reports zero errors and 159 warnings.
 Receipts are .scratch/ending-text-focused.log, .scratch/ending-text-full-check.log,
 .scratch/ending-text-lint.json and .scratch/ending-text-build.log. The previous
 image remains in .scratch/ending-text-baseline/HOLIDAY.EXE.
+
+
+## Native negative-axis actor movement offsets
+
+UpdateActorNegativeYOffsets names OBJEKT 19:0745, and
+UpdateActorNegativeXOffsets names 19:0A14. Their state-53 and state-54 callers
+decrement the substep field at +20, update the offsets, then decrement the
+logical Y coordinate at +2 or X coordinate at +0 when the substep reaches
+zero. ActorIndex names the existing Word argument. Animation initialization,
+animation refresh, the object dispatcher and dormant callers use the new names.
+The shared actor record and storage ownership are unchanged.
+
+The old reconstructed bodies copied the +20 substep into the +4 offset in
+two branches each. Native code explicitly clears AX and stores zero instead.
+The affected Y cases are orientation 0/substep 0 and orientation 2/substep 1;
+the X cases are orientation 3/substep 0 and orientation 1/substep 1. The
+substep-one cases therefore previously wrote one instead of the native zero.
+Replacing all four copies with explicit zero assignments also removes the
+extra loads and restores the native short branches. Each body falls from
+745 to 719 bytes, for 52 fewer code bytes in total.
+
+The complete-body regression checks both 719-byte/210-instruction bodies,
+including all 32 orientation/substep branches and their stores. All 72 actor
+pool operands bind to the compiler-mapped Slots allocation. A deliberately
+shifted actor-pool binding is rejected for each routine. These cases add
+1294 fixed native bytes; the existing complete dispatcher regression also
+passes with the canonical renamed callees. No Pascal byte verdict is stored.
+
+The rebuilt file falls by 256 bytes to 829696 bytes, SHA-256
+f8b8ad304d23c0b51b21b82ec56ca84cf203a61ec6315ae30401a98058e8aabe.
+Matching-window coverage rises by 240 bytes to 525640/672992, with 19097
+same-offset bytes. Complete-file equality remains false. Live actor motion
+is unchecked.
+
+Validation: both focused regressions pass in 27.238 seconds. make check ran
+437 tests in 272.279 seconds, with 436 passing and one skipped. Ruff, metadata,
+status, forms and documentation checks pass. Lint reports zero errors and
+159 warnings. Receipts are .scratch/object-offsets-focused.log,
+.scratch/object-offsets-full-check.log, .scratch/object-offsets-lint.json and
+.scratch/object-offsets-build.log. The previous image remains in
+.scratch/object-state-baseline/HOLIDAY.EXE.

@@ -5839,7 +5839,9 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((13, 0x0288, 1783, 688, 'SCHLUSS.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
+        cases = ((19, 0x0745, 719, 210, 'OBJEKT.UpdateActorNegativeYOffsets', []),
+                 (19, 0x0A14, 719, 210, 'OBJEKT.UpdateActorNegativeXOffsets', []),
+                 (13, 0x0288, 1783, 688, 'SCHLUSS.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
                  (13, 0x023A, 48, 18, 'SCHLUSS.SkipEndingTextLines', []),
                  (23, 0x4079, 282, 107, 'UEBERMAP.ActivateOverviewWindow', []),
                  (7, 0x30B7, 152, 53, 'KOMPASS.ReleaseCompassWindowResources', []),
@@ -6130,8 +6132,10 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if name.startswith('HIGHSCOR.THighScoreCategory') or name == 'OPTION.TOptionenform.InitializeOptionsWindow':
-                    address = 0x54FC if name == 'OPTION.TOptionenform.InitializeOptionsWindow' else 0x6EE8
+                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative'))
+                        or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
+                    address = (0x6FD6 if name.startswith('OBJEKT.') else
+                               0x54FC if name == 'OPTION.TOptionenform.InitializeOptionsWindow' else 0x6EE8)
                     operand = next(ins for ins in instructions if ins.disp == address)
                     position = operand.address + operand.disp_offset
                     wrong = bytearray(actual)
@@ -6140,7 +6144,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1236, 'near': 41, 'data': 848, 'literal': 121, 'class': 48, 'calendar': 1, 'fixed': 35970, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1236, 'near': 41, 'data': 920, 'literal': 121, 'class': 48, 'calendar': 1, 'fixed': 37264, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

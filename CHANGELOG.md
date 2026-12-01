@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore four native zero-offset stores in negative-axis actor movement, name both offset routines, and remove 52 excess code bytes.
+
 - Restore direct ending-text financial calls and the native stack frame, remove two function-pointer slots, and name the text loader and line-skip helper.
 
 - Restore typed overview activation and native control providers, remove two empty proxies, and eliminate 23 excess bytes from the activation body.

@@ -10665,9 +10665,9 @@ updated_at = "2026-11-12T23:45:06+00:00"
 size = 719
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc19_0745"
+name = "UpdateActorNegativeYOffsets"
 file = "src/main/OBJEKT.PAS"
-symbol = "Proc19_0745"
+symbol = "UpdateActorNegativeYOffsets"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 
@@ -10675,9 +10675,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 719
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc19_0A14"
+name = "UpdateActorNegativeXOffsets"
 file = "src/main/OBJEKT.PAS"
-symbol = "Proc19_0A14"
+symbol = "UpdateActorNegativeXOffsets"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 

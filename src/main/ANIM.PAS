@@ -726,7 +726,7 @@ begin
                 0,
                 0,
                 0);
-              OBJEKT.Proc19_0745(I);
+              OBJEKT.UpdateActorNegativeYOffsets(I);
             end;
             54:
             begin
@@ -749,7 +749,7 @@ begin
                 0,
                 0,
                 0);
-              OBJEKT.Proc19_0A14(I);
+              OBJEKT.UpdateActorNegativeXOffsets(I);
             end;
             55:
             begin
@@ -2823,13 +2823,13 @@ begin
       46: Proc17_75DE(I);
       53:
         begin
-          OBJEKT.Proc19_0745(I);
+          OBJEKT.UpdateActorNegativeYOffsets(I);
           PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,
             PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
         end;
       54:
         begin
-          OBJEKT.Proc19_0A14(I);
+          OBJEKT.UpdateActorNegativeXOffsets(I);
           PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DataVal.Pred7c,
             PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
         end;

@@ -27,8 +27,8 @@ class ObjektDispatchTest(unittest.TestCase):
                                        "function Proc19_0357(", "procedure Proc19_04F9(", "function Proc19_0497(")]
         near_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
                        for header in near_headers]
-        far_headers = [next(line for line in source.splitlines() if line.startswith("procedure Proc19_" + name + "("))
-                       for name in ("03B3", "0745", "0A14", "0CE3", "0E6D")]
+        far_headers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
+                       for name in ("Proc19_03B3", "UpdateActorNegativeYOffsets", "UpdateActorNegativeXOffsets", "Proc19_0CE3", "Proc19_0E6D")]
         animation = (ROOT / "src/main/ANIM.PAS").read_text()
         far_headers += [next(line for line in animation.splitlines() if line.startswith(prefix + " Proc17_" + name + "("))
                         for prefix, name in (("function", "000C"), ("procedure", "2DF2"),
@@ -41,7 +41,7 @@ class ObjektDispatchTest(unittest.TestCase):
             "unit BMATCHU;{$F+}interface\nprocedure Proc19_109F(A0:Word);\nprocedure KeepBindings;\nimplementation\n"
             "uses MAP,DataVal,SOUND;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
             + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
-            + "Proc19_03B3(0,0,0);Proc19_0745(0);Proc19_0A14(0);Proc19_0CE3(0);Proc19_0E6D(0);\n"
+            + "Proc19_03B3(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0);Proc19_0CE3(0);Proc19_0E6D(0);\n"
             "Proc17_000C(0);Proc17_2DF2(0);Proc17_6CBA(0);Proc17_6EE7(0);Proc17_75DE(0);\n"
             "Proc0_3E0D(0,0);Proc0_3E8D(0,0);Proc0_3D54(0,0,0);\n"
             "Proc19_0002(0);Proc19_0217(0,0);Proc19_02C3(0,0);Proc19_0357(0,0);Proc19_04F9(0);Proc19_0497(0);\n"
