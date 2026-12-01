@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.0 (2026-12-02)
+
 - Place calendar, credit and progress tables at native data offsets, removing 72 excess initialized bytes.
 
 - Use named options lifecycle methods, bind native height collapse, and restore bounded caption string assignment.
