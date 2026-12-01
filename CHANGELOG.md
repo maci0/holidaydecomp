@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native menu mouse dispatch through named controls and drag points, removing three function-pointer bridges and 169 excess code bytes.
+
 - Restore native menu keyboard dispatch through named controls, removing 83 excess code bytes and the adapted keyboard comparison.
 
 - Restore direct native menu construction and named callbacks, remove the final constructor adapters, and align initialized data with the native extent.

@@ -9,7 +9,7 @@ unit MENU;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
+uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
 
 type
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
@@ -30,17 +30,6 @@ type
   TMenuCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
-  TMenuControlDispatch = packed record
-    Pad0: array[0..7] of Byte;
-    Activate: procedure(Data:Pointer);
-    Enable: procedure(Control,Data:Pointer);
-    Pad10: array[0..3]of Byte;
-    Draw: procedure(Control,Data:Pointer);
-    Pad18: array[0..3]of Byte;
-    MouseDown: function(A0, A1: Word; A2, A3: Pointer): Boolean;
-    MouseUp: function(A0, A1: Word; A2, A3: Pointer): Boolean;
-  end;
-  PMenuControlDispatch = ^TMenuControlDispatch;
   TMenuButtonState = packed record
     Left, Top, Height, Width: Integer;
     Enabled: Byte;
@@ -81,7 +70,7 @@ type
     MenuOffBitmap: Graphics.TBitmap;
     PurchaseButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
     Dragging: Byte;
-    Pad72B: array[0..7] of Byte;
+    DragOffset,DragPosition:WinTypes.TPoint;
     ExpandedHeight: Word;
     Collapsed: Byte;
     BackgroundBitmap:Graphics.TBitmap;
@@ -141,7 +130,7 @@ type
 
 implementation
 
-uses BACKGROU, DUMMY, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs, DataVal;
+uses BACKGROU, DUMMY, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinProcs, DataVal;
 
 procedure TMenuControlCalls.Activate;
 begin
@@ -1350,29 +1339,10 @@ end;
 
 { ADDRESS: MAIN 0x00101c3b }
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  TDrag16 = packed record
-    Pad: array[0..$72A]of Byte;
-    Offset,Position:TPoint;
-  end;
-  PDrag16 = ^TDrag16;
-  TScroll16 = packed record
-    Pad:array[0..$765]of Byte;
-    Value:LongInt;
-  end;
-  PScroll16 = ^TScroll16;
-  TPress16 = function(X,Y:Integer;Control,Data:Pointer):Boolean;
-  TPressBridge16 = packed record
-    case Boolean of
-      False:(Address:Pointer);
-      True:(Read:TPress16);
-  end;
 var
-  Press:TPressBridge16;
   Mode:Integer absolute MenuMode;
   Index:Integer absolute MenuSelectedIndex;
 begin
-  Press.Address := @HandleSliderMouseDown;
   PMenuWindowState(Self)^.Dragging := 0;
   if ssLeft in Shift then
   begin
@@ -1385,28 +1355,28 @@ begin
     end;
     if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
     begin
-      Index := ((Y-48) div 16)+PScroll16(Self)^.Value;
+      Index := ((Y-48) div 16)+PMenuWindowState(Self)^.ScrollBar.Value;
       DrawMenuRows(Mode);
       TControl(PMenuWindowState(Self)^.Image).Refresh;
     end;
-    if Press.Read(X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.ScrollBar) or
-      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.PurchaseButton.VmtOffset))^.MouseDown(
-        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.PurchaseButton) or
-      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.LocateButton.VmtOffset))^.MouseDown(
-        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.LocateButton) or
-      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.DecreaseButton.VmtOffset))^.MouseDown(
-        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.DecreaseButton) or
-      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.IncreaseButton.VmtOffset))^.MouseDown(
-        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.IncreaseButton) or
-      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.CloseButton.VmtOffset))^.MouseDown(
-        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.CloseButton) then
+    if SEG24.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+      TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) or
+      TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) or
+      TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) or
+      TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) or
+      TMenuCloseButton(PMenuWindowState(Self)^.CloseButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) then
       TControl(PMenuWindowState(Self)^.Image).Refresh
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
       PMenuWindowState(Self)^.Dragging := 1;
-      GetCursorPos(PDrag16(Self)^.Offset);
-      PDrag16(Self)^.Offset.X := PDrag16(Self)^.Offset.X-Left;
-      PDrag16(Self)^.Offset.Y := PDrag16(Self)^.Offset.Y-Top;
+      GetCursorPos(PMenuWindowState(Self)^.DragOffset);
+      PMenuWindowState(Self)^.DragOffset.X := PMenuWindowState(Self)^.DragOffset.X-Left;
+      PMenuWindowState(Self)^.DragOffset.Y := PMenuWindowState(Self)^.DragOffset.Y-Top;
       if PMenuWindowState(Self)^.Collapsed = 0 then
       begin
         PMenuWindowState(Self)^.ExpandedHeight := Height;
@@ -1419,59 +1389,34 @@ end;
 
 { ADDRESS: MAIN 0x00101e54 }
 procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  TDrag16 = packed record
-    Pad: array[0..$72A]of Byte;
-    Offset,Position: TPoint;
-  end;
-  PDrag16 = ^TDrag16;
-  TMove16 = function(X,Y:Integer;Control,Data:Pointer):Boolean;
-  TMoveBridge16 = packed record
-    case Boolean of
-      False: (Address:Pointer);
-      True: (Read:TMove16);
-  end;
-var
-  Move: TMoveBridge16;
 begin
-  Move.Address := @HandleSliderMouseMove;
-  if (Shift = [ssLeft]) and Move.Read(X,Y,PMenuWindowState(Self)^.Image,
-    @PMenuWindowState(Self)^.ScrollBar) then
+  if (Shift = [ssLeft]) and SEG24.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
+    PMenuWindowState(Self)^.ScrollBar) then
     TControl(PMenuWindowState(Self)^.Image).Refresh;
   if (PMenuWindowState(Self)^.Dragging <> 0) and (ssLeft in Shift) then
   begin
-    GetCursorPos(PDrag16(Self)^.Position);
+    GetCursorPos(PMenuWindowState(Self)^.DragPosition);
     Left := MinInt32(Integer(W54FC)-Width,
-      MaxInt32(0,PDrag16(Self)^.Position.X-PDrag16(Self)^.Offset.X));
+      MaxInt32(0,PMenuWindowState(Self)^.DragPosition.X-PMenuWindowState(Self)^.DragOffset.X));
     Top := MinInt32(Integer(W54FE)-Height,
-      MaxInt32(0,PDrag16(Self)^.Position.Y-PDrag16(Self)^.Offset.Y));
+      MaxInt32(0,PMenuWindowState(Self)^.DragPosition.Y-PMenuWindowState(Self)^.DragOffset.Y));
   end;
 end;
 
 { ADDRESS: MAIN 0x00101f18 }
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  TRelease16 = function(X,Y:Integer;Control,Data:Pointer):Boolean;
-  TReleaseBridge16 = packed record
-    case Boolean of
-      False: (Address:Pointer);
-      True: (Read:TRelease16);
-  end;
-var
-  Release: TReleaseBridge16;
 begin
-  Release.Address := @HandleSliderMouseUp;
-  if Release.Read(X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.ScrollBar) or
-    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.PurchaseButton.VmtOffset))^.MouseUp(
-      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.PurchaseButton) or
-    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.LocateButton.VmtOffset))^.MouseUp(
-      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.LocateButton) or
-    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.DecreaseButton.VmtOffset))^.MouseUp(
-      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.DecreaseButton) or
-    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.IncreaseButton.VmtOffset))^.MouseUp(
-      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.IncreaseButton) or
-    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.CloseButton.VmtOffset))^.MouseUp(
-      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.CloseButton) then
+  if SEG24.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+    TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) or
+    TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) or
+    TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) or
+    TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) or
+    TMenuCloseButton(PMenuWindowState(Self)^.CloseButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) then
     TControl(PMenuWindowState(Self)^.Image).Refresh
   else if (PMenuWindowState(Self)^.Dragging <> 0) and (PMenuWindowState(Self)^.Collapsed = 0) then
     Height := PMenuWindowState(Self)^.ExpandedHeight;

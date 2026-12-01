@@ -5797,7 +5797,10 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((16, 0x202B, 647, 217, 'MENU.Tumenuform.FormKeyDown', []),
+        cases = ((16, 0x1C3B, 537, 173, 'MENU.Tumenuform.BildMouseDown', []),
+                 (16, 0x1E54, 196, 75, 'MENU.Tumenuform.BildMouseMove', []),
+                 (16, 0x1F18, 275, 92, 'MENU.Tumenuform.BildMouseUp', []),
+                 (16, 0x202B, 647, 217, 'MENU.Tumenuform.FormKeyDown', []),
                  (16, 0x014C, 51, 17, 'MENU.TMenuPurchaseButton.Activate', []),
                  (16, 0x017F, 51, 17, 'MENU.TMenuLocateButton.Activate', []),
                  (16, 0x01B2, 131, 40, 'MENU.TMenuDecreaseButton.Activate', []),
@@ -6025,7 +6028,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 828, 'near': 24, 'data': 440, 'literal': 111, 'class': 46, 'calendar': 1, 'fixed': 20575, 'import': 4})
+        self.assertEqual(dict(totals), {'far': 845, 'near': 25, 'data': 448, 'literal': 111, 'class': 46, 'calendar': 1, 'fixed': 21489, 'import': 6})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

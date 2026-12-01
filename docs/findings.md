@@ -21720,3 +21720,51 @@ keyboard check passes; the expanded UI comparison adds 507 fixed bytes,
 counts now include that independently checked native body. Receipts:
 `.scratch/menu-keyboard-full-check.log`, `.scratch/menu-keyboard-lint.json`
 and `.scratch/menu-keyboard-build.log`. Live gameplay remains unchecked.
+
+## Native menu mouse dispatch and drag points
+
+Tumenuform.BildMouseDown, BildMouseMove and BildMouseUp now call the
+existing SEG24 slider handlers directly. Their untyped var receiver
+arguments receive the existing ScrollBar field, preserving the native
+far-pointer packet. Button calls use the named menu object types and
+native virtual slots. The raw TMenuControlDispatch record and three local
+function-pointer bridges are removed.
+
+TMenuWindowState now names DragOffset at instance offset 072B and
+DragPosition at 072F using the existing WinTypes.TPoint type. These replace
+the eight-byte padding view without changing instance layout or adding
+storage. Both handlers use the canonical fields instead of private padded
+records. The slider value also uses the existing named field. WinTypes is
+an interface dependency and is not repeated in implementation uses.
+
+The complete native event sizes are restored: mouse down is 537 bytes and
+173 instructions, move is 196 bytes and 75 instructions, and up is 275 bytes
+and 92 instructions. The former bodies were 616, 207 and 354 bytes, so this
+removes 169 excess code bytes. All five press calls use slot 1C and all five
+release calls use slot 20 after the native VMT load. Event return cleanup
+is 16 bytes for down/up and 14 bytes for move.
+
+The three reference-expansion helpers are removed. Their three separate
+adapted tests are consolidated into one frozen canonical contract check,
+and the complete UI comparison now covers all three original native
+bodies. It checks fixed bytes, branch layout, cursor imports, bounds,
+global operands, near/far callees, table slots and return packets without
+new call-length or instruction exceptions.
+
+Initialized data remains 19074 bytes, with MAP.Map0 at native DS:5500.
+The rebuilt file shrinks by 256 bytes to 832768 bytes, SHA-256
+5310ed3ffd744d8f229a23740b4e949ff3512b91f82c6470f405632c44093173.
+Matching-window coverage is 523676/672992 bytes, with 19114 same-offset
+bytes. The reference hash is unchanged. Whole-file equality remains false,
+and no stored function byte verdict is assigned.
+
+Validation: `make check` passes 433 tests in 293.288 seconds, with 432
+passing and one skipped. Two fewer test methods reflect consolidation of
+the three adapted mouse checks into one native contract check; all three
+complete bodies are independently covered by the UI comparison. Ruff and
+metadata/status/forms/documentation checks pass. Lint reports zero errors
+and 162 warnings. The expanded aggregate adds 914 fixed bytes, 17 far calls,
+one near call, eight bound data operands and two cursor-import sites.
+Receipts: `.scratch/menu-mouse-full-check.log`,
+`.scratch/menu-mouse-build.log` and `.scratch/menu-mouse-lint.json`.
+Live gameplay remains unchecked.
