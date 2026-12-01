@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore signed construction-preview coordinates and the native short-circuit cost gate, removing 460 excess code bytes; verify the complete preview routine and its case table.
+
 - Name the finance account operations and graph coordinates, consolidate their window view, and remove 28 unreferenced helper bodies while preserving the rebuilt executable exactly.
 
 - Restore the bounded finance history sum through the native minimum provider and shared history records, remove its empty proxy, and eliminate thirteen excess code bytes.

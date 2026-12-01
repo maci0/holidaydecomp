@@ -10465,9 +10465,9 @@ updated_at = "2026-11-12T20:40:44+00:00"
 size = 4667
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc18_0014"
+name = "UpdateConstructionPreview"
 file = "src/main/EREIGN.PAS"
-symbol = "Proc18_0014"
+symbol = "UpdateConstructionPreview"
 updated_by = "intake"
 updated_at = "2026-11-12T23:07:21+00:00"
 

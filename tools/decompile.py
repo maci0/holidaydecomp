@@ -1612,9 +1612,8 @@ def jump_tables(image: Image | None = None) -> list[dict]:
 
     The compiler emits a `case` over a byte range as a word table in the code
     segment reached through a `cs:` override.  Finding them all is how a state
-    machine is located without reading every procedure: 62 of them are in the
-    program segments, and the ones with a `cmp`/`ja` bound in front are the
-    complete dispatches (`docs/object-types.md`).
+    machine is located without reading every procedure. A preceding comparison
+    supplies the bound used to read the complete dispatch table.
     """
     image = image or Image(ORIGINAL)
     classes = form_classes_by_segment(image)
@@ -1627,10 +1626,11 @@ def jump_tables(image: Image | None = None) -> list[dict]:
             for index, ins in enumerate(insns):
                 if ins.mnemonic != "jmp" or "cs:[" not in ins.op_str:
                     continue
-                match = re.search(r"\[bx \+ (0x[0-9a-f]+)\]", ins.op_str)
+                match = re.search(r"\[bx \+ (0x[0-9a-f]+|\d+)\]", ins.op_str)
                 if match is None:
                     continue
-                table = int(match.group(1), 16)
+                text = match.group(1)
+                table = int(text, 16) if text.startswith("0x") else int(text)
                 bound = base = None
                 for earlier in reversed(insns[max(0, index - 40) : index]):
                     # note: `op_str` carries the operands only, no mnemonic

@@ -39,3 +39,11 @@ Aliases, array elements, unit order and generated data blocks can move DGROUP di
 ## Unit order and code segments
 
 Uses-clause order, not the DPR list, sets the link order: the program first, then units in reverse order of first compile completion in DCC's depth-first walk of interface and implementation uses. Code and DGROUP data both follow it. Code segments are packed first fit: a unit joins the lowest-numbered segment of its `{$C}` attribute class that stays at most 16,384 bytes, otherwise it opens the next segment at offset 2. A small unit can therefore backfill an earlier segment, and reordering uses moves DGROUP. Rule, toy evidence and the native-order plan: [link-order finding](findings.md#2026-11-13-dcc-unit-link-order-and-code-segment-packing).
+
+## Short-circuit literal gates
+
+A literal left operand in a short-circuit Boolean expression can remain a
+runtime test even when a standalone constant condition is folded away.
+UpdateConstructionPreview uses this form to preserve the native six-byte gate
+before its cost comparison. Its complete-body check includes the gate, cost
+branch and nine case destinations. See the [preview finding](findings.md#signed-construction-preview-coordinates-and-literal-gate).

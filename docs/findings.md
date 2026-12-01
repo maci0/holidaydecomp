@@ -22123,3 +22123,54 @@ A direct cmp against `.scratch/finance-accounts-baseline/HOLIDAY.EXE`
 returns zero, independently of the matching SHA-256 values. Receipts:
 `.scratch/finance-accounts-full-check.log`,
 `.scratch/finance-accounts-lint.json` and `.scratch/finance-accounts-build.log`.
+
+## Signed construction preview coordinates and literal gate
+
+UpdateConstructionPreview names EREIGN18:0014. A fresh compiler map of the
+pre-change image located a 5127-byte, 1700-instruction body against the
+native 4667-byte routine. Its first real divergence was coordinate arithmetic:
+Endpoint and Origin reused GFX.TMapPoint's unsigned words while StartX/StartY
+were signed Integers. DCC promoted mixed subtraction, absolute values and
+comparisons to LongInt. The native sequence instead subtracts and compares
+signed words, including the coordinate clamp to 0..250.
+
+The local TConstructionPreviewPoint is a packed pair of signed Integers over
+the same four-byte Endpoint/Origin spans. It adds no storage and leaves the
+canonical GFX.TMapPoint definition and other callers unchanged. The existing
+NormalizeMapPoint API receives its own point storage type through a typed
+pointer view of Origin. The complete native argument packet is retained.
+
+After the signedness repair, only six native bytes were missing: MOV AL,1;
+OR AL,AL; and a short conditional branch before the blueprint cost check.
+The old nested `if Boolean(1)` was folded away. Isolated Pascal controls show
+that the literal left operand of a combined short-circuit AND expression
+retains this gate, while standalone constant conditions are folded. Combining
+the existing literal and cost comparison restores the native branch without
+assembly, padding or an invented call.
+
+The complete body now compares at 4667 bytes and 1453 instructions, a reduction
+of 460 code bytes. The check closes 59 far callees, 382 global operands and
+all nine case destinations, retaining 3665 fixed bytes. New global bindings
+point to the existing MAP declarations plus evidenced offsets; no new global,
+storage owner or runtime root is introduced. The 18-byte case table remains
+immediately before the function. The case finder now accepts Capstone's decimal
+small displacements as well as hexadecimal ones; its old hexadecimal-only
+pattern missed `cs:[bx + 2]`. Independent small-bytecode tests cover decimal
+and hexadecimal table locations.
+
+The rebuilt file shrinks by 512 bytes to 831488 bytes, SHA-256
+f58986cef47bc87886326477929f920af148a6e461824548431740aa5c073afe.
+Matching-window coverage rises from 523837 to 524733 of 672992 bytes; same-offset
+bytes are 18862. The reference hash is unchanged. Complete-file equality
+remains false and no stored byte verdict is assigned. Lint reports zero errors
+and 158 warnings. Live construction interaction is unchecked.
+
+Validation: `make check` ran 437 tests in 295.362 seconds, with 436 passing
+and one skipped. Ruff and metadata/status/forms/documentation checks pass.
+The native complete-body test passes after adding the fifteen new explicit
+MAP backing/offset bindings. Receipts:
+`.scratch/construction-preview-full-check.log`,
+`.scratch/construction-preview-focused.log`, `.scratch/construction-preview-lint.json`,
+`.scratch/construction-preview-build.log`, `.scratch/construction-preview-diff.log`
+and `.scratch/construction-bool-and.log`. The pre-change image is retained
+in `.scratch/construction-preview-baseline/HOLIDAY.EXE`.

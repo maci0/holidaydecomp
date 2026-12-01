@@ -5839,6 +5839,13 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings[0x6EDA] = ('Pad6ED4', 6)
         bindings.update({0x6056: ('W6056', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
+        bindings.update({0x6344: ('G6344', 0), 0x6346: ('G6346', 0),
+                         0x6348: ('P6348', 0), 0x634A: ('P6348', 2), 0x634C: ('G634C', 0),
+                         0x64EE: ('Pad64EA', 4), 0x64F0: ('Pad64EA', 6),
+                         0x65BA: ('Pad653E', 0x7C), 0x6FCE: ('Pad6FCE', 0),
+                         0x6FD0: ('Pad6FCE', 2), 0x6FD2: ('Pad6FCE', 4),
+                         0x6FF2: ('Pad6FF2', 0), 0x6FF6: ('SortPad17', 0),
+                         0x6FF8: ('SortPad17', 2), 0x704E: ('Pad7044', 10)})
         form_owner = symbols['DATWIN.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
         option_owner = symbols['OPTION.TOptionenform.InitializeOptionsWindow'][0]
@@ -5851,7 +5858,8 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((14, 0x13F1, 40, 14, 'GELD.GetFinanceAccountValue', []),
+        cases = ((18, 0x0014, 4667, 1453, 'EREIGN.UpdateConstructionPreview', []),
+                 (14, 0x13F1, 40, 14, 'GELD.GetFinanceAccountValue', []),
                  (14, 0x1419, 57, 22, 'GELD.AddFinanceAccountValue', []),
                  (14, 0x2653, 74, 26, 'GELD.ClearFinanceAccountValues', []),
                  (14, 0x1345, 172, 63, 'GELD.SumRecentFinanceHistory', []),
@@ -6075,15 +6083,19 @@ class NativeRecoveryTest(unittest.TestCase):
                         fields.update((position, position + 1))
                         totals['calendar'] += 1
                     if ins.mnemonic == 'jmp' and 'cs:[' in ins.op_str:
-                        self.assertEqual(name, 'GELD.DrawFinanceText')
+                        expected_count, expected_table = {
+                            'GELD.DrawFinanceText': (10, -20),
+                            'EREIGN.UpdateConstructionPreview': (9, -18),
+                        }[name]
                         source = next(row for row in switch_tables[0]
                                       if row['segment'] == segment and row['site'] == offset + ins.address)
                         target = next(row for row in switch_tables[1]
                                       if row['segment'] == owner and row['site'] == entry + ins.address)
                         self.assertEqual((source['base'], source['bound'], source['count']),
                                          (target['base'], target['bound'], target['count']))
-                        self.assertEqual(source['count'], 10)
-                        self.assertEqual((source['table'] - offset, target['table'] - entry), (-20, -20))
+                        self.assertEqual(source['count'], expected_count)
+                        self.assertEqual((source['table'] - offset, target['table'] - entry),
+                                         (expected_table, expected_table))
                         self.assertEqual(source['table'], ins.disp)
                         position = ins.address + ins.disp_offset
                         self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'), target['table'])
@@ -6136,7 +6148,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 934, 'near': 25, 'data': 451, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 25035, 'import': 8, 'case_table': 10, 'mapped_tail': 1})
+        self.assertEqual(dict(totals), {'far': 993, 'near': 25, 'data': 833, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 28700, 'import': 8, 'case_table': 19, 'mapped_tail': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

@@ -26,7 +26,7 @@ const
   SpawnOffsetsSize18 = 1 div Ord(SizeOf(TSpawnOffsets18) = 48);
 var
   SpawnOffsets18: TSpawnOffsets18 absolute DataVal.Cell34B0;
-procedure Proc18_0014;
+procedure UpdateConstructionPreview;
 procedure Proc18_124F;
 procedure Proc18_155B;
 procedure Proc18_1836;
@@ -44,12 +44,14 @@ implementation
 uses BACKGROU, DUMMY, BAUFEN, GFX, DARSTELL, SEG15, MENU, ANIM, OBJEKT, SOUND, MAP;
 
 { ADDRESS: MAIN 0x00120014 }
-procedure Proc18_0014;
+procedure UpdateConstructionPreview;
 label Footprint0014;
 type
   TActor0014 = MAP.TSlotF17;
   TActors0014 = array[0..1600] of TActor0014; PActors0014 = ^TActors0014;
-  TPoint0014 = GFX.TMapPoint;
+  TConstructionPreviewPoint = packed record X, Y: Integer; end;
+  TMapPointStorage = GFX.TMapPoint;
+  PMapPointStorage = ^TMapPointStorage;
   TPreview0014 = packed record Count, X, Y: Integer; Tail: Word; end;
   TMoney0014 = packed record Pad: LongInt; Amount: LongInt; end;
   TKindSet0014 = set of Byte;
@@ -76,8 +78,8 @@ var
   K: Integer;
   StartX: Integer absolute MAP.G6344;
   StartY: Integer absolute MAP.G6346;
-  Endpoint: TPoint0014 absolute MAP.P6348;
-  Origin: TPoint0014 absolute MAP.SortPad17;
+  Endpoint: TConstructionPreviewPoint absolute MAP.P6348;
+  Origin: TConstructionPreviewPoint absolute MAP.SortPad17;
   SelectedKind: Word absolute MAP.Pad6058;
   PreviewKind: Word absolute MAP.Pad6FF2;
   Preview: TPreview0014 absolute MAP.Pad6FCE;
@@ -309,7 +311,7 @@ begin
       if (DUMMY.Proc0_3DC9(MAP.W605A, MAP.W605C) < $FF) and
          (DUMMY.Proc0_3DC9(MAP.W605A, MAP.W605C) <> $C) then
       begin
-        GFX.NormalizeMapPoint(MAP.PLong22(@MAP.W605A)^, Origin);
+        GFX.NormalizeMapPoint(MAP.PLong22(@MAP.W605A)^, PMapPointStorage(@Origin)^);
         PreviewKind := DUMMY.Proc0_3DC9(Origin.X, Origin.Y);
       end;
     Preview.Count := 0;
@@ -346,9 +348,9 @@ begin
       if GFX.IsValidPackedMapPoint(MAP.PLong22(@Origin.X)^) then
         if MAP.G5514^[Origin.X, Origin.Y] <> 1 then
         begin
-          if Boolean(1) then
-            if PBlueprints0014(MAP.G65BC)^[ShortInt(MAP.Pad653E[$7C])].Cost > SEG15.Proc15_0191(1) then
-              goto Footprint0014;
+          if Boolean(1) and
+             (PBlueprints0014(MAP.G65BC)^[ShortInt(MAP.Pad653E[$7C])].Cost > SEG15.Proc15_0191(1)) then
+            goto Footprint0014;
           case ShortInt(MAP.Pad653E[$7C]) of
             0:
               if not (MAP.MapTileMid^[Origin.X, Origin.Y] in Existing.Kinds) then
@@ -529,7 +531,7 @@ begin
       Proc3_3D8D(W605A);
       PCellArr124(Slots)^[0].B17 := 0;
       PWord124(@Pad6FCE[0])^ := 0;
-      Proc18_0014;
+      UpdateConstructionPreview;
       if W6056 = 8 then
       begin
         PCellArr124(Slots)^[0].B17 := $0D;
