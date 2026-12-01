@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (2026-12-01)
+
+- Consolidate native callback recovery, shared VMT storage and corrected end-screen pointer views on main.
+- Preserve pinned tooling and asset-free forms; validate 433 tests with one existing integration skip.
+
 ## 0.3.0 (2026-11-30)
 
 - Update Rebrew to 6.94.0 and uv to 0.13.10; adapt analysis tools to the released APIs.
