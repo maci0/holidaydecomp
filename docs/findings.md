@@ -22258,3 +22258,39 @@ Validation: make check ran 437 tests in 272.855 seconds, with 436 passing
 and one skipped. Metadata, status, form and documentation checks pass.
 Lint reports zero errors and 159 warnings. Temporary validation logs and
 probe builds are disposable and may be removed during repository cleanup.
+
+
+## Native compass window resource cleanup
+
+ReleaseCompassWindowResources names KOMPASS 7:30B7. Native relocation
+bindings identify the first call as Forms 30:56CE and the following nine as
+System 33:20C4. These are the same stock form-hide and object-free providers
+already checked for finance cleanup. The old compass body called two empty
+local proxies instead.
+
+The replacement hides the supplied form and frees its existing Bitmaps[0..8]
+through TKompassform. An untyped var receiver preserves the native four-byte
+address packet and repeated LES loads. GFX.ReleaseGameSession passes the
+existing MAP.G6620 allocation by reference. No runtime root or storage is added,
+and no nil guard or field clearing absent from the native body is introduced.
+The separate TBlk7/PBlk7 pointer record and the two empty proxy definitions
+are removed. Unrelated helpers in other units are unchanged.
+
+The complete 152-byte body has 53 instructions, ten resolved far calls and
+112 fixed instruction bytes. Its independent comparison passes, including
+the four-byte far return. The shared complete-body regression now checks
+1119 far-call bindings and 34381 fixed bytes across its cases. This operand
+comparison does not assign a stored Pascal byte-match verdict.
+
+The rebuilt file remains 829952 bytes, SHA-256
+0dab6fcff3af3eea886fbf056da84b24afe2e8a16509f0eaea393b5c30513f30.
+Matching-window coverage is 525030/672992 bytes and same-offset agreement is
+19029 bytes. Whole-file equality remains false. Live compass teardown is
+unchecked. The focused complete-body and shutdown-packet regression passes
+in 25.580 seconds.
+
+Validation: make check ran 437 tests in 272.809 seconds, with 436 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Lint reports zero errors and 159 warnings. Receipts are
+.scratch/compass-cleanup-focused.log, .scratch/compass-cleanup-full-check.log,
+.scratch/compass-cleanup-lint.json and .scratch/compass-cleanup-build.log.

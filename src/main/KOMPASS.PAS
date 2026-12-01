@@ -154,19 +154,6 @@ type
     InfoBoxActive: Byte;
     procedure SetFlag;
   end;
-  TBlk7 = packed record
-    Pad180: array[0..$17F] of Byte;
-    F180: Pointer;
-    F184: Pointer;
-    F188: Pointer;
-    F18C: Pointer;
-    F190: Pointer;
-    F194: Pointer;
-    F198: Pointer;
-    F19C: Pointer;
-    F1A0: Pointer;
-  end;
-  PBlk7 = ^TBlk7;
   PByte7 = ^Byte;
   TDisp7 = record
     Pad: array[0..$1F] of Byte;
@@ -268,8 +255,6 @@ type
     B725: Byte;
   end;
 procedure Far22C6(var A0);
-procedure Far56CE(A0: Pointer);
-procedure Far20C4(A0: Pointer);
 procedure Far17E1(A0: Word; var A1);
 procedure Proc7_014B(A0: ShortInt; var A1: TInfoBoxState);
 procedure Proc7_098D(A0: ShortInt; var A1: TInfoBoxState);
@@ -292,7 +277,7 @@ procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 procedure Proc7_2742(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_27B4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_284B(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc7_30B7(P: PBlk7);
+procedure ReleaseCompassWindowResources(var Window);
 procedure ExpandCompass(var Window);
 procedure CollapseCompass(var Window);
 procedure RefreshCompassModeSelection(var Compass: TCompassStateView);
@@ -356,14 +341,6 @@ implementation
 uses DATWIN, GFX, HAUS, SCHLUSS, SEG15, MENU, SOUND, MAP, DataVal, WinProcs, WinTypes;
 
 procedure Far22C6(var A0);
-begin
-end;
-
-procedure Far56CE(A0: Pointer);
-begin
-end;
-
-procedure Far20C4(A0: Pointer);
 begin
 end;
 
@@ -1360,18 +1337,18 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000730b7 }
-procedure Proc7_30B7(P: PBlk7);
+procedure ReleaseCompassWindowResources(var Window);
 begin
-  Far56CE(P);
-  Far20C4(P^.F180);
-  Far20C4(P^.F184);
-  Far20C4(P^.F188);
-  Far20C4(P^.F18C);
-  Far20C4(P^.F190);
-  Far20C4(P^.F194);
-  Far20C4(P^.F198);
-  Far20C4(P^.F19C);
-  Far20C4(P^.F1A0);
+  TForm(@Window).Hide;
+  TKompassform(@Window).Bitmaps[0].Free;
+  TKompassform(@Window).Bitmaps[1].Free;
+  TKompassform(@Window).Bitmaps[2].Free;
+  TKompassform(@Window).Bitmaps[3].Free;
+  TKompassform(@Window).Bitmaps[4].Free;
+  TKompassform(@Window).Bitmaps[5].Free;
+  TKompassform(@Window).Bitmaps[6].Free;
+  TKompassform(@Window).Bitmaps[7].Free;
+  TKompassform(@Window).Bitmaps[8].Free;
 end;
 
 { ADDRESS: MAIN 0x0007314f }

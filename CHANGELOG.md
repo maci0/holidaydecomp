@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native compass cleanup through the existing form and bitmap owners, remove two empty proxies and the redundant resource record, and name the release routine.
+
 ## 0.12.0 (2026-12-02)
 
 - Restore native window-state I/O checking and name the four main and overview serialization routines, removing 345 excess code bytes.

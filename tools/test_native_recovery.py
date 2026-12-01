@@ -5836,7 +5836,8 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((4, 0x2909, 532, 256, 'DATWIN.WriteMainWindowState', []),
+        cases = ((7, 0x30B7, 152, 53, 'KOMPASS.ReleaseCompassWindowResources', []),
+                 (4, 0x2909, 532, 256, 'DATWIN.WriteMainWindowState', []),
                  (4, 0x2B1D, 532, 256, 'DATWIN.ReadMainWindowState', []),
                  (23, 0x4E34, 682, 328, 'UEBERMAP.WriteOverviewWindowState', []),
                  (23, 0x50DE, 682, 328, 'UEBERMAP.ReadOverviewWindowState', []),
@@ -6132,11 +6133,23 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1109, 'near': 25, 'data': 844, 'literal': 114, 'class': 48, 'calendar': 1, 'fixed': 34269, 'import': 8, 'case_table': 19, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1119, 'near': 25, 'data': 844, 'literal': 114, 'class': 48, 'calendar': 1, 'fixed': 34381, 'import': 8, 'case_table': 19, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
                          'HandleListPointerEventBase'):
+            self.assertNotIn(obsolete, symbols)
+        caller_owner, caller_entry = symbols['GFX.ReleaseGameSession']
+        caller = next(f for f in decompile.discover(rebuilt.segments[caller_owner])
+                      if f.offset == caller_entry)
+        cleanup_calls = [site for (owner, site), target in actual_calls.items()
+                         if owner == caller_owner and caller_entry <= site < caller_entry + caller.size
+                         and target == symbols['KOMPASS.ReleaseCompassWindowResources']]
+        self.assertEqual(len(cleanup_calls), 1)
+        self.assertEqual(native.segments[6].at(0x3974 + 145, 6), bytes.fromhex('c43e20660657'))
+        self.assertEqual(rebuilt.segments[caller_owner].at(cleanup_calls[0] - 6, 6),
+                         bytes.fromhex('c43e') + struct.pack('<H', symbols['G6620'][1]) + bytes.fromhex('0657'))
+        for obsolete in ('KOMPASS.Far56CE', 'KOMPASS.Far20C4'):
             self.assertNotIn(obsolete, symbols)
         highscor_owner = symbols['HIGHSCOR.Proc8_3DC7'][0]
         date_methods = dict(decompile.published_methods(rebuilt.segments[highscor_owner], 'TDateimenue'))

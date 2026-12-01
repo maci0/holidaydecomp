@@ -1817,7 +1817,7 @@ begin
   DARSTELL.Proc10_2DF8;
   HIGHSCOR.Proc8_3DB1(@HIGHSCOR.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
   HIGHSCOR.Proc8_315C(@PByte6(MAP.G6EE0)^);
-  KOMPASS.Proc7_30B7(KOMPASS.PBlk7(@PByte6(MAP.G6620)^));
+  KOMPASS.ReleaseCompassWindowResources(MAP.G6620^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));
   TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;
   TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;
