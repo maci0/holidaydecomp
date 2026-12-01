@@ -441,7 +441,7 @@ begin
     DataVal.D1478[1]:=DataVal.D1478[0]+1;
     for I:=1 to DataVal.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
     for I:=DataVal.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
-    GELD.Proc14_2653(@GELD.TFar14L(MAP.G6F04^));
+    GELD.ClearFinanceAccountValues(@GELD.PFinanceWindowStateView(MAP.G6F04)^);
     DataVal.D0054[$12]:=1;
     DataVal.D0054[$7]:=1;
     BAUEN.Proc21_0002;

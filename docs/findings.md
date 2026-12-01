@@ -22075,3 +22075,51 @@ updated completion-predicate fixture. Receipts:
 `.scratch/finance-history-full-check.log`,
 `.scratch/finance-history-focused.log`, `.scratch/finance-history-lint.json`,
 `.scratch/finance-history-build.log` and `.scratch/finance-history-baseline.log`.
+
+## Canonical finance accounts and unused helper cleanup
+
+GetFinanceAccountValue (14:13F1), AddFinanceAccountValue (14:1419),
+RefreshFinanceTotalsIfVisible (14:2617), RefreshFinanceSelection (14:2630),
+ClearFinanceAccountValues (14:2653) and RollFinanceAccountValues (14:269D)
+replace the generic numbered names. They share TFinanceWindowStateView and
+its AccountValues array instead of the duplicated generic array records.
+The signed account indices, LongInt values and native argument packets
+remain unchanged. The typed array's native lower bound 52 folds into the
+same 0049 indexed displacement used by the prior generic view.
+
+The two guarded refresh routines express the signed word at offset 0024
+through the VCL Height property. Clear resets previous indices 52..5E and
+current indices 5F..6B. Rollover first refreshes totals, copies current to
+previous, clears current, then refreshes visible totals. Their reserved
+stack words and loop-local declaration order are retained. Graph drawing
+uses the same window view and names its color, endpoint coordinates,
+interpolated coordinate and swap temporary. The partial interaction view's
+image pointer now has the existing TImage type rather than a fake Word record.
+
+Twenty-six unused Far aliases, the unused Proc14_0AD5 duplicate and the
+unused ItemAt14 accessor are removed from the generator, together with
+four obsolete record types and their pointers. The native 14:0AD5 identity
+continues to bind TGeldmenuform.MenuImageMouseMove; its intentionally empty
+eight-byte body and reserved two-byte frame remain unchanged. No managed
+native identity is deleted and no execution root or storage owner is added.
+All affected callers and isolated compiler fixtures use the shared names.
+The two long SEG15 statements and fixture declarations are wrapped for the
+Delphi line limit without changing their tokens.
+
+The rebuilt executable is byte-for-byte identical to the saved pre-change
+image, SHA-256
+1903da96e21ed4067d26809b5c50f7c83c5777791a72763e46c9ffdc191aa1f0.
+This is a comparison against the previous rebuild, not the original game.
+Its 832000-byte size and 523837/672992 matching-window coverage are unchanged;
+original-file equality remains false. Complete-body cases for the account
+getter, adder and clear routine add 171 fixed native bytes. The guarded
+refreshes and rollover retain their existing complete-body checks. No stored
+byte verdict is assigned. Lint reports zero errors and 158 warnings.
+Live gameplay is unchecked.
+
+Validation: `make check` ran 436 tests in 308.044 seconds, with 435 passing
+and one skipped. Ruff and metadata/status/forms/documentation checks pass.
+A direct cmp against `.scratch/finance-accounts-baseline/HOLIDAY.EXE`
+returns zero, independently of the matching SHA-256 values. Receipts:
+`.scratch/finance-accounts-full-check.log`,
+`.scratch/finance-accounts-lint.json` and `.scratch/finance-accounts-build.log`.

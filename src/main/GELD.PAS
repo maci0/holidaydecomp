@@ -18,22 +18,6 @@ type
   TFinanceValueToggle = object(DATEN.TAlternateToggleCallbacks)
     procedure Activate;virtual;
   end;
-  PFar14 = ^TFar14;
-  TFour14 = packed record
-    Lo: Word;
-    Hi: Word;
-  end;
-  TFar14 = packed record
-    Pad: array[0..$48] of Byte;
-    Items: array[0..255] of TFour14;
-  end;
-  TFar14L = packed record
-    Head: array[0..$23] of Byte;
-    W24: SmallInt;
-    Tail: array[0..34] of Byte;
-    Items: array[0..255] of LongInt;
-  end;
-  PFar14L = ^TFar14L;
   TFinanceImageView = record
     Filler: array[0..379] of Byte;
     HeadingImage: Pointer;
@@ -67,11 +51,9 @@ type
     Items: PFinanceItemBoundsTable;
   end;
   PRec0DEA = ^TRec0DEA;
-  TThing300 = packed record W: Word; end;
-  PThing300 = ^TThing300;
   TRec300 = packed record
     Pad0: array[0..$17F] of Byte;
-    F180: PThing300;
+    F180: TImage;
     Pad1: array[0..3] of Byte;
     F188: Byte;
     Pad2: array[0..$7B] of Byte;
@@ -138,35 +120,7 @@ type
 const
   FinanceWindowStateSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);
 
-function ItemAt14(P: PFar14; N: Byte): TFour14;
 function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt; var Window: TRec0DEA): Byte;
-function Far35A6(A0: Pointer; A1: Pointer; A2: Pointer): Boolean;
-procedure Far381(var A0: TThing300);
-procedure Far3C2(var A0: TThing300);
-procedure Far403(var A0: TThing300);
-procedure Far444(var A0: TThing300);
-procedure Far484(var A0: TThing300);
-procedure Far4C4(var A0: TThing300);
-procedure Far546(var A0: TThing300);
-function Far372(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-function Far3B3(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-function Far3F4(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-function Far435(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-function Far475(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-function Far4B5(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-procedure Far39D(A0: Byte; var A1: TRec300);
-procedure Far3DE(A0: Byte; var A1: TRec300);
-procedure Far41F(A0: Byte; var A1: TRec300);
-procedure Far45F(A0: Byte; var A1: TRec300);
-procedure Far49F(A0: Byte; var A1: TRec300);
-procedure Far4FE(A0: Byte; var A1: TRec300);
-procedure Far3C9(A0: Byte);
-procedure Far40A(A0: Byte);
-procedure Far44B(A0: Byte);
-procedure Far48B(A0: Byte);
-procedure Far4CB(A0: Byte);
-procedure Far54D(A0: Byte);
-procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
 function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceImageView): Pointer;
 function GetFinanceItemImageDC(ItemIndex: Byte; var Window: TRec0DEA): Word;
 function GetFinanceItemBackgroundDC(ItemIndex: Byte; var Window): Word;
@@ -175,11 +129,11 @@ procedure DrawFinanceText(ItemIndex, Style: ShortInt; Text: String; var Window: 
 procedure Proc14_1100(A0: Byte; var A1: TRec0DEA);
 procedure DrawFinancePressedItem(N: ShortInt; var P: TRec0DEA);
 function SumRecentFinanceHistory(SeriesIndex: Byte; var Window: TFinanceWindowStateView): LongInt;
-function Proc14_13F1(X: ShortInt; P: PFar14L): LongInt;
-procedure Proc14_1419(I: ShortInt; N: LongInt; G: PFar14L);
+function GetFinanceAccountValue(AccountIndex: ShortInt; Window: PFinanceWindowStateView): LongInt;
+procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt; Window: PFinanceWindowStateView);
 procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
 procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
-procedure DrawFinanceGraphLine(K: Byte; D, C, B, A: Integer; var P: TFar14);
+procedure DrawFinanceGraphLine(ColorIndex: Byte; X1, Y1, X2, Y2: Integer; var Window: TFinanceWindowStateView);
 procedure Proc14_16B7(var A0: TRec300);
 procedure Proc14_1BA5(var A0: TRec300);
 procedure RefreshFinanceValueCaptions(var Window: TRec300);
@@ -188,10 +142,10 @@ procedure DrawFinanceHeading(var P: TRec300);
 procedure DrawFinanceMenuSelection(var P: TRec0DEA);
 procedure Proc14_20E7(A0: Byte; var P: TRec300);
 procedure Proc14_210A(A0: Pointer);
-procedure Proc14_2617(var P: TFar14L);
-procedure Proc14_2630(var P: TFar14L);
-procedure Proc14_2653(P: PFar14L);
-procedure Proc14_269D(P: PFar14L);
+procedure RefreshFinanceTotalsIfVisible(var Window: TFinanceWindowStateView);
+procedure RefreshFinanceSelection(var Window: TFinanceWindowStateView);
+procedure ClearFinanceAccountValues(Window: PFinanceWindowStateView);
+procedure RollFinanceAccountValues(Window: PFinanceWindowStateView);
 procedure Proc14_270F(var A0: TRec300);
 procedure Proc14_28D3(var A0: TRec300);
 procedure RefreshFinanceAccountSummary(var Window: TFinanceWindowStateView);
@@ -231,11 +185,6 @@ uses ABRECHNE, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, OPTION, WinProcs, MAP, 
 
 var
   FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
-
-function ItemAt14(P: PFar14; N: Byte): TFour14;
-begin
-  ItemAt14 := P^.Items[N];
-end;
 
 { ADDRESS: MAIN 0x000e01e8 }
 procedure TFinanceMenuButton.Activate;
@@ -279,123 +228,6 @@ begin
   Result := Byte(GFX.PointWithinBounds(X, Y,
     Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
     Window.Items^[ItemIndex].Right, Window.Items^[ItemIndex].Bottom));
-end;
-
-function Far35A6(A0: Pointer; A1: Pointer; A2: Pointer): Boolean;
-begin
-Far35A6 := False;
-end;
-
-procedure Far381(var A0: TThing300);
-begin
-end;
-
-procedure Far3C2(var A0: TThing300);
-begin
-end;
-
-procedure Far403(var A0: TThing300);
-begin
-end;
-
-procedure Far444(var A0: TThing300);
-begin
-end;
-
-procedure Far484(var A0: TThing300);
-begin
-end;
-
-procedure Far4C4(var A0: TThing300);
-begin
-end;
-
-procedure Far546(var A0: TThing300);
-begin
-end;
-
-function Far372(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-begin
-Far372 := False;
-end;
-
-function Far3B3(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-begin
-Far3B3 := False;
-end;
-
-function Far3F4(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-begin
-Far3F4 := False;
-end;
-
-function Far435(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-begin
-Far435 := False;
-end;
-
-function Far475(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-begin
-Far475 := False;
-end;
-
-function Far4B5(A0: Pointer; A1: Byte; var A2: TRec300): Boolean;
-begin
-Far4B5 := False;
-end;
-
-procedure Far39D(A0: Byte; var A1: TRec300);
-begin
-end;
-
-procedure Far3DE(A0: Byte; var A1: TRec300);
-begin
-end;
-
-procedure Far41F(A0: Byte; var A1: TRec300);
-begin
-end;
-
-procedure Far45F(A0: Byte; var A1: TRec300);
-begin
-end;
-
-procedure Far49F(A0: Byte; var A1: TRec300);
-begin
-end;
-
-procedure Far4FE(A0: Byte; var A1: TRec300);
-begin
-end;
-
-procedure Far3C9(A0: Byte);
-begin
-end;
-
-procedure Far40A(A0: Byte);
-begin
-end;
-
-procedure Far44B(A0: Byte);
-begin
-end;
-
-procedure Far48B(A0: Byte);
-begin
-end;
-
-procedure Far4CB(A0: Byte);
-begin
-end;
-
-procedure Far54D(A0: Byte);
-begin
-end;
-
-procedure Proc14_0AD5(A, B, C: LongInt; D: Byte);
-var
-  W: Word;
-begin
 end;
 
 { ADDRESS: MAIN 0x000e0b76 }
@@ -538,15 +370,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e13f1 }
-function Proc14_13F1(X: ShortInt; P: PFar14L): LongInt;
+function GetFinanceAccountValue(AccountIndex: ShortInt; Window: PFinanceWindowStateView): LongInt;
 begin
-  Proc14_13F1 := P^.Items[X];
+  GetFinanceAccountValue := Window^.AccountValues[AccountIndex];
 end;
 
 { ADDRESS: MAIN 0x000e1419 }
-procedure Proc14_1419(I: ShortInt; N: LongInt; G: PFar14L);
+procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt; Window: PFinanceWindowStateView);
 begin
-  G^.Items[I] := G^.Items[I] + N;
+  Window^.AccountValues[AccountIndex] := Window^.AccountValues[AccountIndex] + Amount;
 end;
 
 { ADDRESS: MAIN 0x000e1452 }
@@ -572,45 +404,45 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e151b }
-procedure DrawFinanceGraphLine(K: Byte; D, C, B, A: Integer; var P: TFar14);
+procedure DrawFinanceGraphLine(ColorIndex: Byte; X1, Y1, X2, Y2: Integer; var Window: TFinanceWindowStateView);
 var
-  i: Integer;
-  tmp: Integer;
+  Coordinate: Integer;
+  SwapCoordinate: Integer;
   Step: Double;
-  T: Double;
-  U: Double;
+  Interpolated: Double;
+  Delta: Double;
 begin
-  if Abs(C - A) > Abs(D - B) then
+  if Abs(Y1 - Y2) > Abs(X1 - X2) then
   begin
-    if C > A then
+    if Y1 > Y2 then
     begin
-      tmp := C;
-      C := A;
-      A := tmp;
-      tmp := D;
-      D := B;
-      B := tmp;
+      SwapCoordinate := Y1;
+      Y1 := Y2;
+      Y2 := SwapCoordinate;
+      SwapCoordinate := X1;
+      X1 := X2;
+      X2 := SwapCoordinate;
     end;
-    U := B - D;
-    Step := U / (A - C);
-    T := D;
-    DrawFinanceGraphPoint(K, D, C, PFinanceWindowStateView(@P)^);
-    for i := C + 1 to A do
+    Delta := X2 - X1;
+    Step := Delta / (Y2 - Y1);
+    Interpolated := X1;
+    DrawFinanceGraphPoint(ColorIndex, X1, Y1, PFinanceWindowStateView(@Window)^);
+    for Coordinate := Y1 + 1 to Y2 do
     begin
-      T := T + Step;
-      DrawFinanceGraphPoint(K, Round(T), i, PFinanceWindowStateView(@P)^);
+      Interpolated := Interpolated + Step;
+      DrawFinanceGraphPoint(ColorIndex, Round(Interpolated), Coordinate, PFinanceWindowStateView(@Window)^);
     end;
   end
   else
   begin
-    U := A - C;
-    Step := U / (B - D);
-    T := C;
-    DrawFinanceGraphPoint(K, D, C, PFinanceWindowStateView(@P)^);
-    for i := D + 1 to B do
+    Delta := Y2 - Y1;
+    Step := Delta / (X2 - X1);
+    Interpolated := Y1;
+    DrawFinanceGraphPoint(ColorIndex, X1, Y1, PFinanceWindowStateView(@Window)^);
+    for Coordinate := X1 + 1 to X2 do
     begin
-      T := T + Step;
-      DrawFinanceGraphPoint(K, i, Round(T), PFinanceWindowStateView(@P)^);
+      Interpolated := Interpolated + Step;
+      DrawFinanceGraphPoint(ColorIndex, Coordinate, Round(Interpolated), PFinanceWindowStateView(@Window)^);
     end;
   end;
 end;
@@ -649,7 +481,7 @@ begin
                 Round(Rows[(First + Sample - 1) mod 120, Series] * Scale + Origin),
                 Integer(PRec0DEA(@A0)^.Items^[111].Left) + Sample * Width div (Count - 1),
                 Round(Rows[(First + Sample) mod 120, Series] * Scale + Origin),
-                PFar14(@A0)^);
+                PFinanceWindowStateView(@A0)^);
         end;
         DrawFinanceText($74, 2, GFX.GetEarlierCalendarMonthName(120, PCalendar14(MAP.GameCalendar)^) + ' ' +
           GFX.FormatEarlierCalendarYear(10, GFX.PCalendarFieldsView(MAP.GameCalendar)^), PRec0DEA(@A0)^);
@@ -872,57 +704,52 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e2617 }
-procedure Proc14_2617(var P: TFar14L);
-var
-  T: Word;
+procedure RefreshFinanceTotalsIfVisible(var Window: TFinanceWindowStateView);
+var ReservedStackWord: Word;
 begin
-  if P.W24 > 0 then
-    RefreshFinanceAccountTotals(PFinanceWindowStateView(@P)^);
+  if TControl(@Window).Height > 0 then
+    RefreshFinanceAccountTotals(Window);
 end;
 
 { ADDRESS: MAIN 0x000e2630 }
-procedure Proc14_2630(var P: TFar14L);
-var
-  T: Word;
+procedure RefreshFinanceSelection(var Window: TFinanceWindowStateView);
+var ReservedStackWord: Word;
 begin
-  if P.W24 > 0 then
-    RefreshFinanceAccountTotals(PFinanceWindowStateView(@P)^);
-  DrawFinanceMenuSelection(PRec0DEA(@P)^);
+  if TControl(@Window).Height > 0 then
+    RefreshFinanceAccountTotals(Window);
+  DrawFinanceMenuSelection(PRec0DEA(@Window)^);
 end;
 
 { ADDRESS: MAIN 0x000e2653 }
-procedure Proc14_2653(P: PFar14L);
-var
-  I, J: ShortInt;
+procedure ClearFinanceAccountValues(Window: PFinanceWindowStateView);
+var PreviousIndex, CurrentIndex: ShortInt;
 begin
-  I := $52;
-  J := $5F;
-  while I <= $5E do
+  PreviousIndex := $52;
+  CurrentIndex := $5F;
+  while PreviousIndex <= $5E do
   begin
-    P^.Items[I] := 0;
-    P^.Items[J] := 0;
-    Inc(I);
-    Inc(J);
+    Window^.AccountValues[PreviousIndex] := 0;
+    Window^.AccountValues[CurrentIndex] := 0;
+    Inc(PreviousIndex);
+    Inc(CurrentIndex);
   end;
 end;
 
 { ADDRESS: MAIN 0x000e269d }
-procedure Proc14_269D(P: PFar14L);
-var
-  I: ShortInt;
-  J: ShortInt;
+procedure RollFinanceAccountValues(Window: PFinanceWindowStateView);
+var PreviousIndex, CurrentIndex: ShortInt;
 begin
-  RefreshFinanceAccountTotals(PFinanceWindowStateView(P)^);
-  I := $52;
-  J := $5F;
-  while I <= $5E do
+  RefreshFinanceAccountTotals(Window^);
+  PreviousIndex := $52;
+  CurrentIndex := $5F;
+  while PreviousIndex <= $5E do
   begin
-    P^.Items[I] := P^.Items[J];
-    P^.Items[J] := 0;
-    Inc(I);
-    Inc(J);
+    Window^.AccountValues[PreviousIndex] := Window^.AccountValues[CurrentIndex];
+    Window^.AccountValues[CurrentIndex] := 0;
+    Inc(PreviousIndex);
+    Inc(CurrentIndex);
   end;
-  Proc14_2617(P^);
+  RefreshFinanceTotalsIfVisible(Window^);
 end;
 
 { ADDRESS: MAIN 0x000e270f }

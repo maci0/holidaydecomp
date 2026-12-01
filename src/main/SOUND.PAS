@@ -431,9 +431,9 @@ begin
   if G7054 <> 0 then
   begin
     SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
-    GELD.Proc14_1419($6A, PLong20(@MAP.G7050)^,
-      GELD.PFar14L(@PChar(MAP.G6F04)^));
-    GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+    GELD.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
+      GELD.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
+    GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
   end;
   for I := 47 to Integer(HighMark17) do
     if (Slots^[I].Pad[19] = $2B) or (Slots^[I].Pad[19] = $2C) or
@@ -509,9 +509,9 @@ begin
   if G7054 <> 0 then
   begin
     SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
-    GELD.Proc14_1419($6A, PLong20(@MAP.G7050)^,
-      GELD.PFar14L(@PChar(MAP.G6F04)^));
-    GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+    GELD.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
+      GELD.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
+    GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
   end;
 end;
 
@@ -553,9 +553,9 @@ begin
   if G7054 <> 0 then
   begin
     SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
-    GELD.Proc14_1419($6A, PLong20(@MAP.G7050)^,
-      GELD.PFar14L(@PChar(MAP.G6F04)^));
-    GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+    GELD.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
+      GELD.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
+    GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
   end;
 end;
 
@@ -910,8 +910,8 @@ begin
   SEG15.Proc15_01E7(-PAmounts20(G65BC)^[Kind].Amount, Actor);
   if Actor = 1 then
   begin
-    GELD.Proc14_1419(106, -PAmounts20(G65BC)^[Kind].Amount, @GELD.PFar14L(G6F04)^);
-    GELD.Proc14_2617(GELD.PFar14L(G6F04)^);
+    GELD.AddFinanceAccountValue(106, -PAmounts20(G65BC)^[Kind].Amount, @GELD.PFinanceWindowStateView(G6F04)^);
+    GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(G6F04)^);
     ANIM.Proc17_0153(XY, PAmounts20(G65BC)^[Kind].Amount);
   end;
   if Random(100) < 30 then

@@ -1387,7 +1387,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
                 self.assertEqual(len(calls), 3)
                 for ins, symbol, expected in zip(calls,
-                        ('Proc15_01E7', 'Proc14_1419', 'Proc14_2617'),
+                        ('Proc15_01E7', 'AddFinanceAccountValue', 'RefreshFinanceTotalsIfVisible'),
                         ((15, 0x01E7), (14, 0x1419), (14, 0x2617))):
                     self.assertEqual(native_targets[20, start + ins.address], expected)
                     self.assertEqual(targets[owner, entry + ins.address], symbols[symbol])
@@ -4057,7 +4057,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['Proc14_269D']
+        owner, entry = symbols['RollFinanceAccountValues']
         reference = native.segments[14].at(0x269D, 112)
         actual = rebuilt.segments[owner].at(entry, 112)
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -5017,8 +5017,8 @@ class NativeRecoveryTest(unittest.TestCase):
         _assert_data_operands(instructions, actual)
         fields = _data_operand_bytes(instructions)
         calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
-        providers = ('ScaleCoarseMapDiamondAndRedraw', 'Proc15_01E7', 'Proc14_1419',
-                     'Proc14_2617', 'Proc17_2DF2')
+        providers = ('ScaleCoarseMapDiamondAndRedraw', 'Proc15_01E7', 'AddFinanceAccountValue',
+                     'RefreshFinanceTotalsIfVisible', 'Proc17_2DF2')
         self.assertEqual(len(calls), len(providers))
         targets = decompile.internal_call_address_targets(rebuilt)
         original_targets = decompile.internal_call_address_targets(native)
@@ -5851,9 +5851,12 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((14, 0x1345, 172, 63, 'GELD.SumRecentFinanceHistory', []),
-                 (14, 0x2617, 25, 9, 'GELD.Proc14_2617', []),
-                 (14, 0x2630, 35, 13, 'GELD.Proc14_2630', []),
+        cases = ((14, 0x13F1, 40, 14, 'GELD.GetFinanceAccountValue', []),
+                 (14, 0x1419, 57, 22, 'GELD.AddFinanceAccountValue', []),
+                 (14, 0x2653, 74, 26, 'GELD.ClearFinanceAccountValues', []),
+                 (14, 0x1345, 172, 63, 'GELD.SumRecentFinanceHistory', []),
+                 (14, 0x2617, 25, 9, 'GELD.RefreshFinanceTotalsIfVisible', []),
+                 (14, 0x2630, 35, 13, 'GELD.RefreshFinanceSelection', []),
                  (14, 0x2B3A, 122, 43, 'GELD.Proc14_2B3A', []),
                  (14, 0x0294, 108, 36, 'GELD.HitTestFinanceItem', []),
                  (14, 0x1452, 98, 31, 'GELD.RefreshFinanceAccountTotals', []),
@@ -6133,7 +6136,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 934, 'near': 25, 'data': 451, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 24864, 'import': 8, 'case_table': 10, 'mapped_tail': 1})
+        self.assertEqual(dict(totals), {'far': 934, 'near': 25, 'data': 451, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 25035, 'import': 8, 'case_table': 10, 'mapped_tail': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

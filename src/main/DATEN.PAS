@@ -854,7 +854,7 @@ begin
    Pay.Invoke(-Cost.Invoke(B00,B07),A1);
    if A1=1 then
    begin
-    GELD.Proc14_1419($6A,-Cost.Invoke(B00,B07),@GELD.PFar14L(MAP.G6F04)^);
+    GELD.AddFinanceAccountValue($6A,-Cost.Invoke(B00,B07),@GELD.PFinanceWindowStateView(MAP.G6F04)^);
     AnimationCall.Invoke(Position,Cost.Invoke(B00,B07));
    end;
    B07:=$7F;
@@ -881,7 +881,7 @@ begin
   SEG15.Proc15_01E7(-5000,A1);
   if A1=1 then
   begin
-   GELD.Proc14_1419($6A,-5000,@GELD.PFar14L(MAP.G6F04)^);
+   GELD.AddFinanceAccountValue($6A,-5000,@GELD.PFinanceWindowStateView(MAP.G6F04)^);
    ANIM.Proc17_0153(Position,5000);
   end;
   end;
@@ -1227,7 +1227,7 @@ procedure Proc2_26FA;
 type
  TMainState2=DATWIN.TState4;
  PMainState2=^TMainState2;
- TMoneyState2=GELD.TFar14L;
+ TMoneyState2=GELD.TFinanceWindowStateView;
  PMoneyState2=^TMoneyState2;
  TDrawObj2=packed record Native:SEG24.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TMain2=packed record
@@ -1254,7 +1254,7 @@ begin
   KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
- GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
+ GELD.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_04B0(@PMain2(MAP.P6532)^);
@@ -1273,7 +1273,7 @@ procedure Proc2_2820;
 type
  TMainState2=DATWIN.TState4;
  PMainState2=^TMainState2;
- TMoneyState2=GELD.TFar14L;
+ TMoneyState2=GELD.TFinanceWindowStateView;
  PMoneyState2=^TMoneyState2;
  TDrawObj2=packed record Native:SEG24.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TMain2=packed record
@@ -1304,7 +1304,7 @@ begin
   KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
- GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
+ GELD.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_04B0(@PMain2(MAP.P6532)^);
@@ -1513,7 +1513,7 @@ begin
     1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);
     2:OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:HAUS.Proc9_077A;
-    4:GELD.Proc14_2BB4(@GELD.TFar14L(MAP.G6F04^));
+    4:GELD.Proc14_2BB4(@GELD.PFinanceWindowStateView(MAP.G6F04)^);
     5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
     6:Proc2_2B60;
     7:Proc2_2B60;

@@ -339,8 +339,8 @@ begin
 DateValue := -A.Amounts[0];
 SEG15.Proc15_01E7(DateValue,Byte(A.Bidder));
 if A.Bidder = 1 then begin
- GELD.Proc14_1419($67,-A.Amounts[0],@GELD.PFar14L(MAP.G6F04)^);
- GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+ GELD.AddFinanceAccountValue($67,-A.Amounts[0],@GELD.PFinanceWindowStateView(MAP.G6F04)^);
+ GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
 end;
 DateValue := Long5530;
 case A.Selector of
@@ -848,8 +848,8 @@ MAP.Slots^[0].Pad[19] := 0;
 if Flag = 0 then begin
  Delta := -Cost;
 SEG15.Proc15_01E7(Delta,Actor);
- GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);
- GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+ GELD.AddFinanceAccountValue($6A,-Cost,@GELD.PFinanceWindowStateView(MAP.G6F04)^);
+ GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
  SOUND.Proc20_30B6(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
@@ -876,8 +876,8 @@ MAP.Slots^[0].Pad[19] := 0;
 if Flag = 0 then begin
  Delta := -Cost;
 SEG15.Proc15_01E7(Delta,Actor);
- GELD.Proc14_1419($6A,-Cost,@GELD.PFar14L(MAP.G6F04)^);
- GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+ GELD.AddFinanceAccountValue($6A,-Cost,@GELD.PFinanceWindowStateView(MAP.G6F04)^);
+ GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
  SOUND.Proc20_30B6(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)

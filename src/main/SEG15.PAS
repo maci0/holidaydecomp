@@ -980,9 +980,9 @@ begin
  Proc15_01E7(-Amount,Actor);
  if Actor=1 then
  begin
-  GELD.Proc14_1419($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
-    @GELD.PFar14L(MAP.G6F04)^);
-  GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+  GELD.AddFinanceAccountValue($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
+    @GELD.PFinanceWindowStateView(MAP.G6F04)^);
+  GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
   ANIM.Proc17_0153(Position,Amount);
  end;
  if (PInfos(MAP.G7372)^[Kind].FC=1) and (Actor=1) then
@@ -1137,8 +1137,8 @@ begin
     Proc15_01E7(-Cost,Actor);
     if Actor=1 then
     begin
-     GELD.Proc14_1419($6A,-Cost,GELD.PFar14L(@PByte(MAP.G6F04)^));
-     GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+     GELD.AddFinanceAccountValue($6A,-Cost,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
+     GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
      ANIM.Proc17_0153(C2R2,Cost);
     end;
    end
@@ -1272,8 +1272,8 @@ begin
       begin
        Proc15_01E7(-Cost,Actor);
        if Actor=1 then
-       begin GELD.Proc14_1419($6A,-Cost,GELD.PFar14L(@PByte(MAP.G6F04)^));
-       GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+       begin GELD.AddFinanceAccountValue($6A,-Cost,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
+       GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
        end;
        
        GFX.NormalizeMapPoint(MAP.PLong22(@Pos.X)^,PNativeCoord(@At)^);
@@ -1311,7 +1311,8 @@ begin
       Proc15_01E7(-Cost,Actor);
       if Actor=1 then
       begin
-       GELD.Proc14_1419($6A,-Cost,GELD.PFar14L(@PByte(MAP.G6F04)^));GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+       GELD.AddFinanceAccountValue($6A,-Cost,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
+       GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
        ANIM.Proc17_0153(XY,Cost);
       end;
       DARSTELL.Proc10_264D(X,Y,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+Y-1);
@@ -1338,7 +1339,8 @@ begin
       Proc15_01E7(-Rate,Actor);ANIM.Proc17_6975(Pos.Y,Pos.X);
       if Actor=1 then
       begin
-       GELD.Proc14_1419($6A,-Rate,GELD.PFar14L(@PByte(MAP.G6F04)^));GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
+       GELD.AddFinanceAccountValue($6A,-Rate,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
+       GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
        ANIM.Proc17_0153(LongInt(Pos),Rate);
       end;
       MAP.G5514^[Pos.X,Pos.Y]:=0;
