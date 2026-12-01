@@ -22878,3 +22878,58 @@ Validation: make check ran 439 tests in 290.223 seconds, with 438 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 The full receipt is .scratch/start-final-full-check.log. Complete-file
 agreement and live start-window interaction remain unverified.
+
+
+## Native ending-window construction
+
+InitializeEndingWindow names SCHLUSS 13:09A5. Five embedded buttons now use
+compiler-owned ending control types, and eight labels use the existing native
+text-label type. LargeSlot and SmallSlot, their procedure-variable layouts and
+both local pointer slots are removed. The source preserves the native 100h
+stack frame. The complete initializer grows from 1139 to the native 1141 bytes;
+all 465 instructions agree outside 44 bound far-call operands, seven data
+operands, 16 literal references and four bitmap class references. All remaining
+903 bytes agree, including receiver offsets, geometry, signed centering,
+virtual bitmap loads, text loading, timer enable and the far return.
+
+Descriptive callbacks are TEndingResumeButton.Activate, TEndingScoresButton.Activate,
+TEndingReplayButton.Activate, TEndingStartMenuButton.Activate and
+TEndingCloseButton.Activate. They preserve the prior complete 51/17, 44/18,
+34/13, 23/9 and 34/13 byte/instruction extents. Resume restores the main window
+and its timer; scores opens the existing high-score receiver. Replay and the
+close icon retain the same native image-hide and ending-movie path. StartMenu
+cleans up the ending window and invokes the existing start-menu transition.
+These names describe observed actions, not recovered original identifiers.
+Shifted ending-form pointer bindings at DS6EEE are rejected for all five methods.
+
+The five 36-byte VMTs at DS2522, DS2546, DS256A, DS258E and DS25B2 are now
+compiler literals with descriptive Ending...ButtonVMT aliases. Each retains its
+native header, 278-byte instance extent and seven independently resolved slots.
+Their zero-size anchors add no duplicate storage. All 109 configured control
+tables are now emitted through their reviewed compiler-owned types. The shared
+storage regression checks all headers and 699 native slot providers, including
+the default and inherited methods. This does not establish every provider's
+body or all live control behavior. The complete game-data pool outside bound
+slots agrees, and initialized data remains 19074 bytes.
+
+The complete-body, table-storage and initialized-data regressions pass together
+in 27.092 seconds. No padding, copied instruction body, inline assembly or new
+runtime root is introduced. Lint reports zero errors and 163 warnings; no Pascal
+byte verdict is promoted. Receipts are .scratch/ending-controls-focused.log,
+.scratch/ending-controls-build.log and .scratch/ending-controls-lint.json.
+The prior image is in .scratch/ending-controls-baseline/HOLIDAY.EXE.
+
+The rebuilt file is 830208 bytes, 256 more than the prior build, with SHA-256
+38f20033f60568c865c6f05500a4063dfdbaf3a897e9ae860b57388830d76500.
+Matching-window coverage rises by 276 bytes to 527931/672992; same-offset
+agreement is 19112 bytes. Complete-file equality remains false. Native body
+and operand agreement here do not establish raw linked placement or live
+ending-window interaction.
+
+Validation: make check ran 439 tests in 283.518 seconds, with 438 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+The pointer-offset fixture now resolves renamed native identities through the
+managed symbol map while preserving its slot+4 counts and slot+5 rejection;
+its focused check passes in 18.678 seconds. Receipts are
+.scratch/ending-controls-pointer.log and .scratch/ending-controls-full-check.log.
+Complete-file equality and live ending-window behavior remain unverified.

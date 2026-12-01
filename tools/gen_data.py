@@ -36,6 +36,11 @@ GAME_DATA_START = 0x0040
 GAME_DATA_END = 0x3E6A
 
 COMPILER_CONTROL_TYPES = {
+    0x2522: ('SCHLUSS.TEndingResumeButton', 'TNativeEndingResumeButton'),
+    0x2546: ('SCHLUSS.TEndingScoresButton', 'TNativeEndingScoresButton'),
+    0x256A: ('SCHLUSS.TEndingReplayButton', 'TNativeEndingReplayButton'),
+    0x258E: ('SCHLUSS.TEndingStartMenuButton', 'TNativeEndingStartMenuButton'),
+    0x25B2: ('SCHLUSS.TEndingCloseButton', 'TNativeEndingCloseButton'),
     0x1ADA: ('START.TStartTerrainSetting1Slider', 'TNativeStartTerrainSetting1Slider'),
     0x1B02: ('START.TStartTerrainSetting2Slider', 'TNativeStartTerrainSetting2Slider'),
     0x1B2A: ('START.TStartOpponentCountSlider', 'TNativeStartOpponentCountSlider'),
@@ -732,28 +737,28 @@ CONTROL_VMTS = {
         'HIGHSCOR.THighScoreCategory0Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
-    0x2522: ('EndVMT13_2522', 278, (
-        'SCHLUSS.Proc13_0180', 'SEG24.TBitmapControl.Enable',
+    0x2522: ('EndingResumeButtonVMT', 278, (
+        'SCHLUSS.TEndingResumeButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x2546: ('EndHighscoreVMT13', 278, (
-        'SCHLUSS.Proc13_01B3', 'SEG24.TBitmapControl.Enable',
+    0x2546: ('EndingScoresButtonVMT', 278, (
+        'SCHLUSS.TEndingScoresButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x256A: ('EndVMT13_256A', 278, (
-        'SCHLUSS.Proc13_01DF', 'SEG24.TBitmapControl.Enable',
+    0x256A: ('EndingReplayButtonVMT', 278, (
+        'SCHLUSS.TEndingReplayButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x258E: ('EndVMT13_258E', 278, (
-        'SCHLUSS.Proc13_0201', 'SEG24.TBitmapControl.Enable',
+    0x258E: ('EndingStartMenuButtonVMT', 278, (
+        'SCHLUSS.TEndingStartMenuButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x25B2: ('EndVMT13_25B2', 278, (
-        'SCHLUSS.Proc13_0218', 'SEG24.TBitmapControl.Enable',
+    0x25B2: ('EndingCloseButtonVMT', 278, (
+        'SCHLUSS.TEndingCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore typed ending-screen buttons and labels, remove both constructor adapters, name the callbacks and initializer, and verify the complete native setup body.
+
 - Restore all remaining start-window constructors and named callbacks, remove the final three constructor proxies, and verify the complete 4987-byte initializer with its operand bindings.
 
 - Restore typed construction of the three start-mode and six scenario toggles, name their callbacks and tables, and remove the empty extended-toggle proxy.

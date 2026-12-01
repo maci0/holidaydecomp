@@ -9,9 +9,24 @@ unit SCHLUSS;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTION;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTION, DATEN;
 
 type
+  TEndingResumeButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TEndingScoresButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TEndingReplayButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TEndingStartMenuButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TEndingCloseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
   TBoard13 = packed record
     Data: array[0..$CB] of Byte;
   end;
@@ -82,13 +97,8 @@ type
     FlagF8A, Mode, Active, MusicActive: Byte;
   end;
   PMovieState13 = ^TMovieState13;
-procedure Proc13_0180(A0, A1: Word);
-procedure Proc13_01B3(A0, A1: Word);
-procedure Proc13_01DF(A0, A1: Word);
-procedure Proc13_0201(A0, A1: Word);
-procedure Proc13_0218(A0, A1: Word);
 procedure LoadEndingText(var Window:TMovieState13);
-procedure Proc13_09A5(var R:TMovieState13);
+procedure InitializeEndingWindow(var Window:TMovieState13);
 procedure Proc13_0E1A(var P: TRec0E1A);
 procedure Proc13_0E68(var R: TMovieState13);
 procedure Proc13_0F52(P: Pointer);
@@ -152,10 +162,10 @@ type
 
 implementation
 
-uses ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HIGHSCOR, HAUS, GELD, SOUND, MAP, SEG24, DataVal;
+uses ABRECHNE, BAUFEN, DATWIN, GFX, HIGHSCOR, HAUS, GELD, SOUND, MAP, SEG24, DataVal;
 
 { ADDRESS: MAIN 0x000d0180 }
-procedure Proc13_0180;
+procedure TEndingResumeButton.Activate;
 type
   TState = packed record
     Opaque: array[0..3] of Byte;
@@ -172,7 +182,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d01b3 }
-procedure Proc13_01B3;
+procedure TEndingScoresButton.Activate;
 type
   TState = packed record
     Opaque: array[0..3] of Byte;
@@ -187,7 +197,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d01df }
-procedure Proc13_01DF;
+procedure TEndingReplayButton.Activate;
 type
   TState = packed record
     Opaque: array[0..3] of Byte;
@@ -201,7 +211,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0201 }
-procedure Proc13_0201;
+procedure TEndingStartMenuButton.Activate;
 type
   TState = packed record
     Opaque: array[0..3] of Byte;
@@ -215,7 +225,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0218 }
-procedure Proc13_0218;
+procedure TEndingCloseButton.Activate;
 type
   TState = packed record
     Opaque: array[0..3] of Byte;
@@ -319,50 +329,48 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000d09a5 }
-procedure Proc13_09A5(var R:TMovieState13);
+procedure InitializeEndingWindow(var Window:TMovieState13);
 type
  TPath144=string[144];PPath144=^TPath144;
- TInitLarge=procedure(A0,A1:Pointer;S:string;A2,A3,A4,A5,A6,VMT:Word;P:Pointer);
- TInitSmall=procedure(S:string;A0,A1,A2,A3,A4,A5,VMT:Word;P:Pointer);
- TLargeSlot=packed record case Byte of 0:(Call:TInitLarge);1:(Code:Pointer);end;
- TSmallSlot=packed record case Byte of 0:(Call:TInitSmall);1:(Code:Pointer);end;
-var LargeSlot:TLargeSlot;SmallSlot:TSmallSlot;
+
 begin
- LargeSlot.Code:=@SEG24.TBitmapButton.Initialize;
- SmallSlot.Code:=@SEG24.TTextLabel.Initialize;
- R.MusicActive:=0;
- R.Bitmaps[0]:=TBitmap.Create;R.Bitmaps[1]:=TBitmap.Create;
- R.Bitmaps[2]:=TBitmap.Create;R.Bitmaps[3]:=TBitmap.Create;
- R.Bitmaps[1].LoadFromFile(PPath144(@MAP.G4F98)^+'schlrahm.bmp');
- R.Bitmaps[2].LoadFromFile(PPath144(@MAP.G4F98)^+'schlkn.bmp');
- R.Bitmaps[3].LoadFromFile(PPath144(@MAP.G4F98)^+'schlknpr.bmp');
- LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,15,294,90,22,Ofs(DataVal.EndVMT13_2522),@R.DispatchItems[1]);
- LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,119,294,90,22,Ofs(DataVal.EndHighscoreVMT13),@R.DispatchItems[2]);
- LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,223,294,90,22,Ofs(DataVal.EndVMT13_256A),@R.DispatchItems[3]);
- LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,327,294,90,22,Ofs(DataVal.EndVMT13_258E),@R.DispatchItems[4]);
- LargeSlot.Call(@MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16,
-  Ofs(DataVal.EndVMT13_25B2),@R.DispatchItems[5]);
- SmallSlot.Call('',1,1,16,0,416,16,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[1]);
- SmallSlot.Call('',1,9,16,32,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[2]);
- SmallSlot.Call('',1,9,16,74,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[3]);
- SmallSlot.Call('',1,9,16,116,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[4]);
- SmallSlot.Call('',1,9,16,158,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[5]);
- SmallSlot.Call('',1,9,16,200,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[6]);
- SmallSlot.Call('',1,9,16,242,400,16,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[7]);
- SmallSlot.Call('',1,9,16,268,400,16,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[8]);
- TControl(@R).Height:=330;TControl(@R).Width:=442;
- with R.Bild do begin Height:=320;Width:=432;Left:=0;Top:=0;end;
- with R.Image1 do
+ Window.MusicActive:=0;
+ Window.Bitmaps[0]:=TBitmap.Create;Window.Bitmaps[1]:=TBitmap.Create;
+ Window.Bitmaps[2]:=TBitmap.Create;Window.Bitmaps[3]:=TBitmap.Create;
+ Window.Bitmaps[1].LoadFromFile(PPath144(@MAP.G4F98)^+'schlrahm.bmp');
+ Window.Bitmaps[2].LoadFromFile(PPath144(@MAP.G4F98)^+'schlkn.bmp');
+ Window.Bitmaps[3].LoadFromFile(PPath144(@MAP.G4F98)^+'schlknpr.bmp');
+ DataVal.PNativeEndingResumeButton(@Window.DispatchItems[1])^.Initialize(
+  @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,15,294,90,22);
+ DataVal.PNativeEndingScoresButton(@Window.DispatchItems[2])^.Initialize(
+  @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,119,294,90,22);
+ DataVal.PNativeEndingReplayButton(@Window.DispatchItems[3])^.Initialize(
+  @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,223,294,90,22);
+ DataVal.PNativeEndingStartMenuButton(@Window.DispatchItems[4])^.Initialize(
+  @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,327,294,90,22);
+ DataVal.PNativeEndingCloseButton(@Window.DispatchItems[5])^.Initialize(
+  @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
+ DataVal.PNativeTextLabel(@Window.OtherDispatchItems[1])^.Initialize('',1,1,16,0,416,16);
+ DataVal.PNativeTextLabel(@Window.OtherDispatchItems[2])^.Initialize('',1,9,16,32,400,32);
+ DataVal.PNativeTextLabel(@Window.OtherDispatchItems[3])^.Initialize('',1,9,16,74,400,32);
+ DataVal.PNativeTextLabel(@Window.OtherDispatchItems[4])^.Initialize('',1,9,16,116,400,32);
+ DataVal.PNativeTextLabel(@Window.OtherDispatchItems[5])^.Initialize('',1,9,16,158,400,32);
+ DataVal.PNativeTextLabel(@Window.OtherDispatchItems[6])^.Initialize('',1,9,16,200,400,32);
+ DataVal.PNativeTextLabel(@Window.OtherDispatchItems[7])^.Initialize('',1,9,16,242,400,16);
+ DataVal.PNativeTextLabel(@Window.OtherDispatchItems[8])^.Initialize('',1,9,16,268,400,16);
+ TControl(@Window).Height:=330;TControl(@Window).Width:=442;
+ with Window.Bild do begin Height:=320;Width:=432;Left:=0;Top:=0;end;
+ with Window.Image1 do
  begin
   Height:=330;Width:=442;Left:=0;Top:=0;
-  Canvas.Draw(0,0,R.Bitmaps[1]);
+  Canvas.Draw(0,0,Window.Bitmaps[1]);
  end;
- with R.Panel1 do begin Height:=320;Width:=432;Left:=5;Top:=5;end;
- TControl(@R).Top:=(SmallInt(MAP.W54FE)-TControl(@R).Height) div 2;
- TControl(@R).Left:=(SmallInt(MAP.W54FC)-TControl(@R).Width) div 2;
- TControl(@R).Enabled:=True;
- LoadEndingText(R);
- R.Timer1.Enabled:=True;
+ with Window.Panel1 do begin Height:=320;Width:=432;Left:=5;Top:=5;end;
+ TControl(@Window).Top:=(SmallInt(MAP.W54FE)-TControl(@Window).Height) div 2;
+ TControl(@Window).Left:=(SmallInt(MAP.W54FC)-TControl(@Window).Width) div 2;
+ TControl(@Window).Enabled:=True;
+ LoadEndingText(Window);
+ Window.Timer1.Enabled:=True;
 end;
 
 { ADDRESS: MAIN 0x000d0e1a }
@@ -405,7 +413,7 @@ begin
   HAUS.Proc9_077A;
   DATEN.Proc2_2970(14);
   Application.ProcessMessages;
-  Proc13_09A5(PMovieState13(P)^);
+  InitializeEndingWindow(PMovieState13(P)^);
   TSchlussform(P).Show;
   Proc13_0E68(PMovieState13(P)^);
 end;
@@ -424,7 +432,7 @@ begin
  PObj8(PSlot13(@MAP.TileAnchorB[$FC])^)^.Probe;
  HAUS.Proc9_077A;
  DATEN.Proc2_2970(14);
- Proc13_09A5(R);
+ InitializeEndingWindow(R);
  TSchlussform(@R).Show;
  Application.ProcessMessages;
  TForm(MAP.G6624).SetFocus;
