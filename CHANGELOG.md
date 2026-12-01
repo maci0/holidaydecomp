@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore 15 typed music toggles, correct track-state offsets, and bind the native media eject sequence.
+
 - Restore four options sliders with typed value fields, virtual sound callbacks and named MIDI/wave setters.
 
 - Construct eight options labels and four named buttons through native Pascal constructors, restoring 34 empty captions.

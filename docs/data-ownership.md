@@ -147,8 +147,8 @@ arguments as numeric offsets, leaving the linker without references to those
 owners. These arguments now use Ofs on their canonical DataVal aliases. They
 retain the block through the options code's existing argument packets, allowing
 the close table to become compiler-owned and its constructor to be direct. No
-startup loader or artificial runtime references are needed. The options toggle helper
-remains unfinished; labels, buttons and sliders now use native Pascal constructors.
+startup loader or artificial runtime references are needed. The remaining settings-toggle helper
+is unfinished; music toggles, labels, buttons and sliders use native Pascal constructors.
 
 The score conversion brought the selection map to 23 compiler-owned tables. The full pool remains at
 DS:0040 and still contains 107 checked headers and 692 checked virtual targets.
@@ -168,9 +168,9 @@ checked. The button conversion brought the selection map to 27 compiler-owned ta
 
 The eight options labels reuse the existing TNativeTextLabel table at DS:1492.
 No label table or constructor-pointer binding is added. All twelve controls now
-use inherited Pascal construction. The remaining 29 options toggles still pass
-canonical table offsets through their unfinished helper; the four sliders now
-use the compiler-owned tables described below. The
+use inherited Pascal construction. The remaining 14 settings toggles still pass canonical table offsets through
+their unfinished helper. The music toggles and four sliders use the
+compiler-owned tables described below. The
 complete pool stays at DS:0040 with 107 headers and 692 providers; initialized
 data remains 19162 bytes. Original source-unit ownership remains unresolved.
 
@@ -188,6 +188,26 @@ The slider callbacks now use the inherited LongInt Value field at offset 2C
 instead of a generic form-record view. The shared arrow, release and page-step
 sound methods override the corresponding native virtual methods. All four
 constructors call the existing Pascal slider constructor directly; the OPTION
-Far9EB proxy is removed. The selection map covers 31 compiler-owned tables.
+Far9EB proxy is removed. The slider conversion brought the selection map to 31 compiler-owned tables.
 The pool remains at DS:0040 with 107 headers and 692 providers. Initialized data
 remains 19162 bytes, 88 above native. Original source-unit ownership is unresolved.
+
+
+## Compiler-owned music toggles and track-state views
+
+The music master switch, seven track-enable controls and seven track selectors
+use 15 compiler-owned tables at DS:1F96 through 2156, in 32-byte strides.
+Each instance remains 280 bytes. The master and enable controls inherit the
+alternate toggle callbacks; selectors inherit the standard toggle callbacks.
+Zero-size DataVal anchors and alias views preserve placement. Managed rows
+record the complete compiler literals, with native headers and all six
+providers checked independently. The selection map covers 46 compiler-owned
+tables; all 107 headers and 692 virtual providers remain checked.
+
+MAP.Pad1751 is word-aligned after G6EE8. Native enabled bytes at DS:6EF2..6EF8
+are offsets 8..14 from its first byte, and the selected word at DS:6EFA is
+offset 16. Three options views had a nine-byte prefix and addressed these
+fields one byte late. Their prefix is now eight bytes. The enabled-state and
+selection helpers have complete native-body checks, and the linked state-loader
+check compares every track-flag cell reference with native code. No storage,
+new global or allocation is introduced. Initialized data remains 19162 bytes.

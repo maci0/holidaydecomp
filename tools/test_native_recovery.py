@@ -98,7 +98,7 @@ def _linked_symbols():
                     shutil.copyfile(unit, work / unit.name)
             program = work / 'DATAREG.DPR'
             # Retain the compiler-owned tables used by finance and compass construction.
-            program.write_text('program DATAREG;uses DATAVAL;\n'
+            program.write_text('program DATAREG;uses DATAVAL;\nprocedure RetainControlTables;\n'
                                'const AnchorSizeCheck=1 div Ord(SizeOf(LabelVMT2Anchor)=0);\n'
                                ' MenuAnchorCheck=1 div Ord(SizeOf(FinanceMenuButtonVMTAnchor)=0);\n'
                                ' ValueAnchorCheck=1 div Ord(SizeOf(FinanceValueToggleVMTAnchor)=0);\n'
@@ -125,6 +125,22 @@ def _linked_symbols():
                                '  SizeOf(OptionsWaveVolumeSliderVMTAnchor)+\n'
                                '  SizeOf(OptionsAlternateWaveVolumeSliderVMTAnchor)+\n'
                                '  SizeOf(OptionsGameSpeedSliderVMTAnchor))=0);\n'
+                               ' MusicToggleAnchorCheck=1 div Ord((\n'
+                               '  SizeOf(OptionsMusicEnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack1EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack2EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack3EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack4EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack5EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack6EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack7EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack1SelectionToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack2SelectionToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack3SelectionToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack4SelectionToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack5SelectionToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack6SelectionToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsTrack7SelectionToggleVMTAnchor))=0);\n'
                                'var LabelProbe:TNativeTextLabel;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
                                ' ValueProbe:TNativeFinanceValueToggle;\n'
@@ -134,6 +150,21 @@ def _linked_symbols():
                                ' SelectorProbe:TNativeLoaderMapList;UpProbe:TNativeLoaderUpButton;\n'
                                ' DownProbe:TNativeLoaderDownButton;CancelProbe:TNativeLoaderCancelButton;\n'
                                ' LoadProbe:TNativeLoaderLoadButton;\n'
+                               ' OptionsMusicEnabled:TNativeOptionsMusicEnabledToggle;\n'
+                               ' OptionsTrack1Enabled:TNativeOptionsTrack1EnabledToggle;\n'
+                               ' OptionsTrack2Enabled:TNativeOptionsTrack2EnabledToggle;\n'
+                               ' OptionsTrack3Enabled:TNativeOptionsTrack3EnabledToggle;\n'
+                               ' OptionsTrack4Enabled:TNativeOptionsTrack4EnabledToggle;\n'
+                               ' OptionsTrack5Enabled:TNativeOptionsTrack5EnabledToggle;\n'
+                               ' OptionsTrack6Enabled:TNativeOptionsTrack6EnabledToggle;\n'
+                               ' OptionsTrack7Enabled:TNativeOptionsTrack7EnabledToggle;\n'
+                               ' OptionsTrack1Selection:TNativeOptionsTrack1SelectionToggle;\n'
+                               ' OptionsTrack2Selection:TNativeOptionsTrack2SelectionToggle;\n'
+                               ' OptionsTrack3Selection:TNativeOptionsTrack3SelectionToggle;\n'
+                               ' OptionsTrack4Selection:TNativeOptionsTrack4SelectionToggle;\n'
+                               ' OptionsTrack5Selection:TNativeOptionsTrack5SelectionToggle;\n'
+                               ' OptionsTrack6Selection:TNativeOptionsTrack6SelectionToggle;\n'
+                               ' OptionsTrack7Selection:TNativeOptionsTrack7SelectionToggle;\n'
                                ' OptionsMidiVolume:TNativeOptionsMidiVolumeSlider;\n'
                                ' OptionsWaveVolume:TNativeOptionsWaveVolumeSlider;\n'
                                ' OptionsAlternateWaveVolume:TNativeOptionsAlternateWaveVolumeSlider;\n'
@@ -165,6 +196,21 @@ def _linked_symbols():
                                " DownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " CancelProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " LoadProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " OptionsMusicEnabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack1Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack2Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack3Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack4Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack5Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack6Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack7Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack1Selection.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack2Selection.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack3Selection.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack4Selection.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack5Selection.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack6Selection.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsTrack7Selection.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " OptionsMidiVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " OptionsWaveVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " OptionsAlternateWaveVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
@@ -183,7 +229,7 @@ def _linked_symbols():
                                " Score7.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
                                " Score8.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
                                " Score9.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
-                               "end.\n")
+                               "end;\nbegin RetainControlTables;end.\n")
             probe = compile_ne(program, workdir=work / 'build', extra_args=['-$S-', '-GS', '-GD'],
                                map_file=True)
             probe_image = decompile.Image(probe.exe_path)
@@ -205,7 +251,7 @@ def _linked_symbols():
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
             ('AUKTION', ('TryConstructionAtCursor',)),
-            ('OPTION', ('Proc12_02B7', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
+            ('OPTION', ('UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
@@ -339,6 +385,8 @@ def _linked_symbols():
 # Native DS cells and their canonical storage owners; record interiors are views.
 _LINKED_DATA = {
     0x6338: ('L6338', 0), 0x633A: ('L6338', 2),
+    **{0x6EF2 + offset: ('Pad1751', 8 + offset) for offset in range(7)},
+    0x6EFA: ('Pad1751', 16),
     0x6ED0: ('G6ED0', 0),
     0x6F08: ('W6F08', 0), 0x6F0A: ('W6F0A', 0),
     0x6514: ('Pad64F6', 0x1E),
@@ -1032,9 +1080,9 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual((packet[0].mnemonic, packet[0].reg_name(packet[0].operands[0].reg)), ('mov', 'ax'))
             expected.append((constructors[target[1]], packet[0].operands[1].imm, packet[3].operands[1].imm,
                              caption(native, 12, reference, index, constructors[target[1]])))
-            if target[1] in (0x02A2, 0x083B, 0x09EB):
-                count = 34 if target[1] == 0x09EB else (15 if target[1] == 0x02A2 else
-                         (20 if packet[3].operands[1].imm == 0x1C8 else 22))
+            if target[1] in (0x02A2, 0x0559, 0x083B, 0x09EB):
+                count = 23 if target[1] == 0x0559 else (34 if target[1] == 0x09EB else (15 if target[1] == 0x02A2 else
+                         (20 if packet[3].operands[1].imm == 0x1C8 else 22)))
                 packets[expected[-1][1:3]] = reference[index - count:index]
         self.assertEqual(len(expected), 45)
         self.assertEqual(len({table for _, table, _, _ in expected}), 38)
@@ -1044,7 +1092,8 @@ class NativeRecoveryTest(unittest.TestCase):
         helpers = {symbols['OPTION.' + name]: name for name in ('Far559',)}
         direct = {symbols['SEG24.TTextLabel.Initialize']: 'Far2A2',
                   symbols['SEG24.TBitmapButton.Initialize']: 'Far83B',
-                  symbols['SEG24.TBitmapSlider.Initialize']: 'Far9EB'}
+                  symbols['SEG24.TBitmapSlider.Initialize']: 'Far9EB',
+                  symbols['SEG24.TBitmapToggle.Initialize']: 'Far559'}
         helpers.update(direct)
         observed, checked = [], 0
         for index, ins in enumerate(actual):
@@ -1077,16 +1126,17 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked += 1
 
         self.assertEqual(observed, expected)
-        self.assertEqual(checked, 342)
-        self.assertEqual(sum(kind in ('Far2A2', 'Far83B', 'Far9EB') for kind, _, _, _ in observed), 16)
+        self.assertEqual(checked, 687)
+        self.assertEqual(sum(kind != 'Far559' or 0x1F96 <= table < 0x2176
+                             for kind, table, _, _ in observed), 31)
         self.assertEqual(sum(text == '' for _, _, _, text in observed), 34)
-        # Only the toggle helper remains a placeholder; the other sixteen controls call native constructors.
+        # Fourteen other settings toggles still use the remaining placeholder.
         source = (ROOT / 'src/main/OPTION.PAS').read_text()
         body = source.split('procedure InitializeOptionsWindow', 2)[2].split('\nend;', 1)[0]
         views = re.findall(r'Ofs\(DataVal\.(\w+)\),\s*@A0\.(F[\dA-F]+)\);', body)
         self.assertEqual([(symbols[view][1], int(field[1:], 16)) for view, field in views],
                          [(table, receiver) for kind, table, receiver, _ in expected
-                          if kind == 'Far559'])
+                          if kind == 'Far559' and not 0x1F96 <= table < 0x2176])
         self.assertNotIn('procedure Far9EB', source)
         self.assertNotIn('procedure Far83B', source)
         self.assertNotIn('procedure Far2A2', source)
@@ -1449,7 +1499,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 31)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 46)
         self.assertEqual(len(CONTROL_VMTS), 107)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 692)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
@@ -1460,7 +1510,7 @@ class NativeRecoveryTest(unittest.TestCase):
                               (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
                               (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((8566, 'OptionsMidiVolumeSliderVMT'), (8638, 'OptionsWaveVolumeSliderVMT'), (8710, 'OptionsAlternateWaveVolumeSliderVMT'), (9006, 'OptionsGameSpeedSliderVMT'), (7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
+        for address, name in ((8086, 'OptionsMusicEnabledToggleVMT'), (8118, 'OptionsTrack1EnabledToggleVMT'), (8150, 'OptionsTrack2EnabledToggleVMT'), (8182, 'OptionsTrack3EnabledToggleVMT'), (8214, 'OptionsTrack4EnabledToggleVMT'), (8246, 'OptionsTrack5EnabledToggleVMT'), (8278, 'OptionsTrack6EnabledToggleVMT'), (8310, 'OptionsTrack7EnabledToggleVMT'), (8342, 'OptionsTrack1SelectionToggleVMT'), (8374, 'OptionsTrack2SelectionToggleVMT'), (8406, 'OptionsTrack3SelectionToggleVMT'), (8438, 'OptionsTrack4SelectionToggleVMT'), (8470, 'OptionsTrack5SelectionToggleVMT'), (8502, 'OptionsTrack6SelectionToggleVMT'), (8534, 'OptionsTrack7SelectionToggleVMT'), (8566, 'OptionsMidiVolumeSliderVMT'), (8638, 'OptionsWaveVolumeSliderVMT'), (8710, 'OptionsAlternateWaveVolumeSliderVMT'), (9006, 'OptionsGameSpeedSliderVMT'), (7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
@@ -5511,14 +5561,14 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_track_selection_keeps_deselection_media_order_and_name_extent(self) -> None:
         import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_02B7('))
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure SelectMusicTrack('))
         choices = re.findall(r'if N <> ([1-7]) then SEG24\.PBitmapToggle\(@Radios\[([0-6])\]\)\^\.ClearSelection\(Pointer\(Canvas\)\);', body)
         self.assertEqual(choices, [(str(i), str(i - 1)) for i in range(1, 8)])
         self.assertIn('TTrackName12 = string[12];', body)
         self.assertIn('TTrackNames12 = array[0..6] of TTrackName12;', body)
         self.assertIn('TrackData: TTrackData12 absolute DataVal.Data3000;', body)
         self.assertTrue(body.endswith('  else\n    Flag := 0;\nend;'))
-        operations = ['Music^.Player.Stop;', 'Music^.Player.Rewind;', 'Music^.Player.Close;',
+        operations = ['Music^.Player.Stop;', 'Music^.Player.Eject;', 'Music^.Player.Close;',
                       'Tracks.Selected := N - 1;', 'Music^.Player.FileName :=',
                       'Music^.Player.Open;', 'Music^.Player.Play;']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
@@ -5795,6 +5845,23 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.OnSelectionChange', []),
                  (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.Draw', []),
                  (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.OnStateChange', []),
+                 (12, 0x01FA, 42, 17, 'OPTION.UpdateMusicTrackEnabled', []),
+                 (12, 0x02B7, 408, 130, 'OPTION.SelectMusicTrack', []),
+                 (12, 0x01DC, 30, 10, 'OPTION.TOptionsMusicEnabledToggle.Activate', []),
+                 (12, 0x0224, 21, 10, 'OPTION.TOptionsTrack1EnabledToggle.Activate', []),
+                 (12, 0x0239, 21, 10, 'OPTION.TOptionsTrack2EnabledToggle.Activate', []),
+                 (12, 0x024E, 21, 10, 'OPTION.TOptionsTrack3EnabledToggle.Activate', []),
+                 (12, 0x0263, 21, 10, 'OPTION.TOptionsTrack4EnabledToggle.Activate', []),
+                 (12, 0x0278, 21, 10, 'OPTION.TOptionsTrack5EnabledToggle.Activate', []),
+                 (12, 0x028D, 21, 10, 'OPTION.TOptionsTrack6EnabledToggle.Activate', []),
+                 (12, 0x02A2, 21, 10, 'OPTION.TOptionsTrack7EnabledToggle.Activate', []),
+                 (12, 0x044F, 21, 10, 'OPTION.TOptionsTrack1SelectionToggle.Activate', []),
+                 (12, 0x0464, 21, 10, 'OPTION.TOptionsTrack2SelectionToggle.Activate', []),
+                 (12, 0x0479, 21, 10, 'OPTION.TOptionsTrack3SelectionToggle.Activate', []),
+                 (12, 0x048E, 21, 10, 'OPTION.TOptionsTrack4SelectionToggle.Activate', []),
+                 (12, 0x04A3, 21, 10, 'OPTION.TOptionsTrack5SelectionToggle.Activate', []),
+                 (12, 0x04B8, 21, 10, 'OPTION.TOptionsTrack6SelectionToggle.Activate', []),
+                 (12, 0x04CD, 21, 10, 'OPTION.TOptionsTrack7SelectionToggle.Activate', []),
                  (12, 0x04E2, 23, 8, 'OPTION.TOptionsMidiVolumeSlider.Activate', []),
                  (12, 0x050B, 23, 8, 'OPTION.TOptionsWaveVolumeSlider.Activate', []),
                  (12, 0x0534, 25, 9, 'OPTION.TOptionsAlternateWaveVolumeSlider.Activate', []),
@@ -5933,7 +6000,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 350, 'near': 4, 'data': 253, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 6724, 'import': 1})
+        self.assertEqual(totals, {'far': 367, 'near': 18, 'data': 265, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 7378, 'import': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6197,9 +6264,8 @@ class NativeRecoveryTest(unittest.TestCase):
             name = _native_symbols()[12, offset]
             decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[12]
                                 if name in row[0])
-            # Later selectors are recovered in separate commits.
-            if f'Proc12_02B7({ordinal}, A0.B10F);' in body:
-                self.assertIn('var A0: TRecP', decl)
+            self.assertIn(f'SelectMusicTrack({ordinal}, Selected);', body)
+            self.assertTrue(decl.endswith('.Activate;'))
         helper = decompile.procedure_body(image.segments[12], functions[0x2b7])
         self.assertEqual((helper[-1].mnemonic, helper[-1].op_str), ('ret', '6'))
         self.assertIn('byte ptr es:[di], 0', [i.op_str for i in helper])
@@ -6527,17 +6593,41 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         image = _image()
         functions = {f.offset: f for f in decompile.discover(image.segments[12])}
-        bodies = {decl.split('(')[0].split()[-1]: body
+        bodies = {decl.split('(')[0].split()[-1].rstrip(';'): body
                   for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]}
         for offset in (0x224, 0x239, 0x24e, 0x263, 0x278, 0x28d, 0x2a2):
             body = bodies[_native_symbols()[12, offset]]
-            if 'Proc12_01FA(' not in body:
-                continue
             instructions = decompile.procedure_body(image.segments[12], functions[offset])
             ordinal = next(ins.op_str for ins in instructions if ins.mnemonic == 'push' and ins.op_str.isdigit())
-            self.assertIn(f'Proc12_01FA({ordinal}, A0.B10F);', body)
+            self.assertIn(f'UpdateMusicTrackEnabled({ordinal}, Selected);', body)
             self.assertIn('di, 0x10f', [ins.op_str for ins in instructions])
             self.assertIn('0x1fa', [ins.op_str for ins in instructions if ins.mnemonic == 'call'])
+
+    def test_music_track_flags_use_native_cells_in_the_linked_image(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        owner, entry = symbols['OPTION.UpdateMusicTrackEnabled']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        reference = list(decompile.engine().disasm(native.segments[12].at(0x01FA, 42), 0))
+        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
+        offsets = {0x6EF2: 8, 0x6EFA: 16}
+        self.assertEqual({ins.disp for ins in reference if ins.disp >= 0x6EF0}, set(offsets))
+        self.assertEqual(symbols['Pad1751'][0], data_owner)
+        self.assertEqual([ins.disp for ins in actual if ins.disp >= symbols['Pad1751'][1]],
+                         [symbols['Pad1751'][1] + offsets[ins.disp] for ins in reference if ins.disp in offsets])
+        # The options state loader must read the same flag cells as the helpers.
+        from collections import Counter
+        owner, entry = symbols['OPTION.Proc12_0789']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        native_size = next(f.size for f in decompile.discover(native.segments[12]) if f.offset == 0x0789)
+        reference = list(decompile.engine().disasm(native.segments[12].at(0x0789, native_size), 0))
+        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
+        wanted = Counter(ins.disp - 0x6EEA for ins in reference if 0x6EF2 <= ins.disp <= 0x6EFA)
+        base = symbols['Pad1751'][1]
+        observed = Counter(ins.disp - base for ins in actual if base + 8 <= ins.disp <= base + 16)
+        self.assertEqual(set(wanted), set(range(8, 15)) | {16})
+        self.assertEqual(observed, wanted)
 
     def test_option_track_flag_view_matches_native_operands(self) -> None:
         import decompile
@@ -6550,13 +6640,13 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(instructions[-1].mnemonic, 'ret')
         self.assertEqual(instructions[-1].op_str, '6')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
-                    if decl.startswith('procedure Proc12_01FA('))
+                    if decl.startswith('procedure UpdateMusicTrackEnabled('))
         self.assertIn('TTrackFlags12 absolute MAP.Pad1751', body)
-        self.assertIn('Pad: array[0..8] of Byte;', body)
+        self.assertIn('Pad: array[0..7] of Byte;', body)
         self.assertIn('Enabled: array[0..6] of Byte;', body)
         self.assertIn('Gap: Byte;\n    Selected: Word;', body)
-        self.assertEqual(0x6ee9 + 9, 0x6ef2)
-        self.assertEqual(0x6ee9 + 9 + 7 + 1, 0x6efa)
+        self.assertEqual(0x6eea + 8, 0x6ef2)
+        self.assertEqual(0x6eea + 8 + 7 + 1, 0x6efa)
 
     def test_option_flag_callback_uses_building_call_chain(self) -> None:
         import gen_tree
@@ -6567,8 +6657,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<H', data, 0x1f4)[0], 0x4f3)
         self.assertEqual(struct.unpack_from('<H', data, 0x4f1)[0], 0x35f0)
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
-                    if decl.startswith('procedure Proc12_01DC('))
-        self.assertIn('if A0.B10F <> 0 then\n    Proc3_3850\n  else\n    Proc3_38C5;', body)
+                    if decl.startswith('procedure TOptionsMusicEnabledToggle.Activate;'))
+        self.assertIn('if Selected <> 0 then\n    StartMusicPlayback\n  else\n    StopMusicPlayback;', body)
 
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
     def test_build_menu_keyboard_binds_its_native_receiver_helper(self) -> None:

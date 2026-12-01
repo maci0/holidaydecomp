@@ -12,6 +12,51 @@ interface
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN;
 
 type
+  TOptionsMusicEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack1EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack2EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack3EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack4EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack5EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack6EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack7EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack1SelectionToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack2SelectionToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack3SelectionToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack4SelectionToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack5SelectionToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack6SelectionToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsTrack7SelectionToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
   TOptionsMidiVolumeSlider = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;
@@ -212,21 +257,6 @@ function FarF53(A0: LongInt): Word;
 function FarF19B(A0, A1: LongInt): LongInt;
 function FarF53B(A0, A1: LongInt): LongInt;
 procedure Far22C6(var X: TThing);
-procedure Proc12_01DC(var A0: TRecP);
-procedure Proc12_0224(var A0: TRecP);
-procedure Proc12_0239(var A0: TRecP);
-procedure Proc12_024E(var A0: TRecP);
-procedure Proc12_0263(var A0: TRecP);
-procedure Proc12_0278(var A0: TRecP);
-procedure Proc12_028D(var A0: TRecP);
-procedure Proc12_02A2(var A0: TRecP);
-procedure Proc12_044F(var A0: TRecP);
-procedure Proc12_0464(var A0: TRecP);
-procedure Proc12_0479(var A0: TRecP);
-procedure Proc12_048E(var A0: TRecP);
-procedure Proc12_04A3(var A0: TRecP);
-procedure Proc12_04B8(var A0: TRecP);
-procedure Proc12_04CD(var A0: TRecP);
 procedure Proc12_04F9(var A0: TRecP);
 procedure Proc12_0522(var A0: TRecP);
 procedure Proc12_054D(var A0: TRecP);
@@ -535,20 +565,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c01dc }
-procedure Proc12_01DC(var A0: TRecP);
+procedure TOptionsMusicEnabledToggle.Activate;
 begin
-  if A0.B10F <> 0 then
-    Proc3_3850
+  if Selected <> 0 then
+    StartMusicPlayback
   else
-    Proc3_38C5;
+    StopMusicPlayback;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000c01fa }
-procedure Proc12_01FA(N: Word; var Flag: Byte);
+procedure UpdateMusicTrackEnabled(N: Word; var Flag: Byte);
 type
   TTrackFlags12 = packed record
-    Pad: array[0..8] of Byte;
+    Pad: array[0..7] of Byte;
     Enabled: array[0..6] of Byte;
     Gap: Byte;
     Selected: Word;
@@ -564,53 +594,53 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000c0224 }
-procedure Proc12_0224(var A0: TRecP);
+procedure TOptionsTrack1EnabledToggle.Activate;
 begin
-  Proc12_01FA(1, A0.B10F);
+  UpdateMusicTrackEnabled(1, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c0239 }
-procedure Proc12_0239(var A0: TRecP);
+procedure TOptionsTrack2EnabledToggle.Activate;
 begin
-  Proc12_01FA(2, A0.B10F);
+  UpdateMusicTrackEnabled(2, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c024e }
-procedure Proc12_024E(var A0: TRecP);
+procedure TOptionsTrack3EnabledToggle.Activate;
 begin
-  Proc12_01FA(3, A0.B10F);
+  UpdateMusicTrackEnabled(3, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c0263 }
-procedure Proc12_0263(var A0: TRecP);
+procedure TOptionsTrack4EnabledToggle.Activate;
 begin
-  Proc12_01FA(4, A0.B10F);
+  UpdateMusicTrackEnabled(4, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c0278 }
-procedure Proc12_0278(var A0: TRecP);
+procedure TOptionsTrack5EnabledToggle.Activate;
 begin
-  Proc12_01FA(5, A0.B10F);
+  UpdateMusicTrackEnabled(5, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c028d }
-procedure Proc12_028D(var A0: TRecP);
+procedure TOptionsTrack6EnabledToggle.Activate;
 begin
-  Proc12_01FA(6, A0.B10F);
+  UpdateMusicTrackEnabled(6, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c02a2 }
-procedure Proc12_02A2(var A0: TRecP);
+procedure TOptionsTrack7EnabledToggle.Activate;
 begin
-  Proc12_01FA(7, A0.B10F);
+  UpdateMusicTrackEnabled(7, Selected);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000c02b7 }
-procedure Proc12_02B7(N: Word; var Flag: Byte);
+procedure SelectMusicTrack(N: Word; var Flag: Byte);
 type
   TTrackFlags12 = packed record
-    Pad: array[0..8] of Byte;
+    Pad: array[0..7] of Byte;
     Enabled: array[0..6] of Byte;
     Gap: Byte;
     Selected: Word;
@@ -652,7 +682,7 @@ begin
     if DataVal.Pair005A[1] <> 0 then
     begin
       Music^.Player.Stop;
-      Music^.Player.Rewind;
+      Music^.Player.Eject;
       Music^.Player.Close;
     end;
     Tracks.Selected := N - 1;
@@ -669,45 +699,45 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000c044f }
-procedure Proc12_044F(var A0: TRecP);
+procedure TOptionsTrack1SelectionToggle.Activate;
 begin
-  Proc12_02B7(1, A0.B10F);
+  SelectMusicTrack(1, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c0464 }
-procedure Proc12_0464(var A0: TRecP);
+procedure TOptionsTrack2SelectionToggle.Activate;
 begin
-  Proc12_02B7(2, A0.B10F);
+  SelectMusicTrack(2, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c0479 }
-procedure Proc12_0479(var A0: TRecP);
+procedure TOptionsTrack3SelectionToggle.Activate;
 begin
-  Proc12_02B7(3, A0.B10F);
+  SelectMusicTrack(3, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c048e }
-procedure Proc12_048E(var A0: TRecP);
+procedure TOptionsTrack4SelectionToggle.Activate;
 begin
-  Proc12_02B7(4, A0.B10F);
+  SelectMusicTrack(4, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c04a3 }
-procedure Proc12_04A3(var A0: TRecP);
+procedure TOptionsTrack5SelectionToggle.Activate;
 begin
-  Proc12_02B7(5, A0.B10F);
+  SelectMusicTrack(5, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c04b8 }
-procedure Proc12_04B8(var A0: TRecP);
+procedure TOptionsTrack6SelectionToggle.Activate;
 begin
-  Proc12_02B7(6, A0.B10F);
+  SelectMusicTrack(6, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c04cd }
-procedure Proc12_04CD(var A0: TRecP);
+procedure TOptionsTrack7SelectionToggle.Activate;
 begin
-  Proc12_02B7(7, A0.B10F);
+  SelectMusicTrack(7, Selected);
 end;
 
 { ADDRESS: MAIN 0x000c04e2 }
@@ -1004,7 +1034,7 @@ type
     B2F3F: Boolean;
   end;
   TTracks12 = packed record
-    Pad: array[0..8] of Byte; Enabled: array[0..6] of Byte; Gap: Byte; Selected: Word;
+    Pad: array[0..7] of Byte; Enabled: array[0..6] of Byte; Gap: Byte; Selected: Word;
   end;
   TProbe12 = HIGHSCOR.TObj8;
   PProbe12 = ^TProbe12;
@@ -1238,21 +1268,36 @@ begin
     @A0.F1A0, @A0.F1A4, '', 9, $B3, $13E, $46, $16);
   DataVal.PNativeOptionsCreditsButton(@A0.F50A)^.Initialize(
     @A0.F1A0, @A0.F1A4, '', 9, $103, $13E, $46, $16);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $C, $18, $7A, $10, Ofs(DataVal.ControlVMT1F96), @A0.F620);
-  Far559(@A0.F190, @A0.F194, 'Anotrian', 0, 9, $C, $2C, $7A, $10, Ofs(DataVal.ControlVMT1FB6), @A0.F738);
-  Far559(@A0.F190, @A0.F194, 'Dub''o''What?', 0, 9, $C, $3E, $7A, $10, Ofs(DataVal.ControlVMT1FD6), @A0.F850);
-  Far559(@A0.F190, @A0.F194, 'Floatin''', 0, 9, $C, $50, $7A, $10, Ofs(DataVal.ControlVMT1FF6), @A0.F968);
-  Far559(@A0.F190, @A0.F194, 'Samba do...', 0, 9, $C, $62, $7A, $10, Ofs(DataVal.ControlVMT2016), @A0.FA80);
-  Far559(@A0.F190, @A0.F194, 'Ukanchi', 0, 9, $C, $74, $7A, $10, Ofs(DataVal.ControlVMT2036), @A0.FB98);
-  Far559(@A0.F190, @A0.F194, 'Cuban Memories', 0, 9, $C, $86, $7A, $10, Ofs(DataVal.ControlVMT2056), @A0.FCB0);
-  Far559(@A0.F190, @A0.F194, 'Holiday Island', 0, 9, $C, $98, $7A, $10, Ofs(DataVal.ControlVMT2076), @A0.FDC8);
-  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $2C, $10, $10, Ofs(DataVal.ControlVMT2096), @A0.FEE0);
-  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $3E, $10, $10, Ofs(DataVal.ControlVMT20B6), @A0.FFF8);
-  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $50, $10, $10, Ofs(DataVal.ControlVMT20D6), @A0.F1110);
-  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $62, $10, $10, Ofs(DataVal.ControlVMT20F6), @A0.F1228);
-  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $74, $10, $10, Ofs(DataVal.ControlVMT2116), @A0.F1340);
-  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $86, $10, $10, Ofs(DataVal.ControlVMT2136), @A0.F1458);
-  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $98, $10, $10, Ofs(DataVal.ControlVMT2156), @A0.F1570);
+  DataVal.PNativeOptionsMusicEnabledToggle(@A0.F620)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $C, $18, $7A, $10);
+  DataVal.PNativeOptionsTrack1EnabledToggle(@A0.F738)^.Initialize(
+    @A0.F190, @A0.F194, 'Anotrian', 0, 9, $C, $2C, $7A, $10);
+  DataVal.PNativeOptionsTrack2EnabledToggle(@A0.F850)^.Initialize(
+    @A0.F190, @A0.F194, 'Dub''o''What?', 0, 9, $C, $3E, $7A, $10);
+  DataVal.PNativeOptionsTrack3EnabledToggle(@A0.F968)^.Initialize(
+    @A0.F190, @A0.F194, 'Floatin''', 0, 9, $C, $50, $7A, $10);
+  DataVal.PNativeOptionsTrack4EnabledToggle(@A0.FA80)^.Initialize(
+    @A0.F190, @A0.F194, 'Samba do...', 0, 9, $C, $62, $7A, $10);
+  DataVal.PNativeOptionsTrack5EnabledToggle(@A0.FB98)^.Initialize(
+    @A0.F190, @A0.F194, 'Ukanchi', 0, 9, $C, $74, $7A, $10);
+  DataVal.PNativeOptionsTrack6EnabledToggle(@A0.FCB0)^.Initialize(
+    @A0.F190, @A0.F194, 'Cuban Memories', 0, 9, $C, $86, $7A, $10);
+  DataVal.PNativeOptionsTrack7EnabledToggle(@A0.FDC8)^.Initialize(
+    @A0.F190, @A0.F194, 'Holiday Island', 0, 9, $C, $98, $7A, $10);
+  DataVal.PNativeOptionsTrack1SelectionToggle(@A0.FEE0)^.Initialize(
+    @A0.F198, @A0.F19C, '', 0, 9, $92, $2C, $10, $10);
+  DataVal.PNativeOptionsTrack2SelectionToggle(@A0.FFF8)^.Initialize(
+    @A0.F198, @A0.F19C, '', 0, 9, $92, $3E, $10, $10);
+  DataVal.PNativeOptionsTrack3SelectionToggle(@A0.F1110)^.Initialize(
+    @A0.F198, @A0.F19C, '', 0, 9, $92, $50, $10, $10);
+  DataVal.PNativeOptionsTrack4SelectionToggle(@A0.F1228)^.Initialize(
+    @A0.F198, @A0.F19C, '', 0, 9, $92, $62, $10, $10);
+  DataVal.PNativeOptionsTrack5SelectionToggle(@A0.F1340)^.Initialize(
+    @A0.F198, @A0.F19C, '', 0, 9, $92, $74, $10, $10);
+  DataVal.PNativeOptionsTrack6SelectionToggle(@A0.F1458)^.Initialize(
+    @A0.F198, @A0.F19C, '', 0, 9, $92, $86, $10, $10);
+  DataVal.PNativeOptionsTrack7SelectionToggle(@A0.F1570)^.Initialize(
+    @A0.F198, @A0.F19C, '', 0, 9, $92, $98, $10, $10);
   DataVal.PNativeOptionsMidiVolumeSlider(@A0.F1688)^.Initialize(
     @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $BE, $97, $10);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $C, $D7, $7A, $10, Ofs(DataVal.ControlVMT219E), @A0.F16C6);

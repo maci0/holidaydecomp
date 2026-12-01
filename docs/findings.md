@@ -21331,3 +21331,56 @@ Full `make check` passes 437 tests in 323.150 seconds: 436 pass and one check
 is skipped. Ruff and metadata/status/forms/documentation checks pass. Lint reports
 zero errors and 164 warnings, unchanged from the preceding checkpoint. Receipt:
 `.scratch/options-sliders-lint.json`.
+
+
+## Native music controls and aligned track-state cells
+
+The options music master, seven track-enable toggles and seven selectors now
+construct through named Pascal object types. Each callback uses the inherited
+Selected byte at receiver offset 10F. All 15 complete callback bodies match
+native bytes after independently checking callee bindings. The options
+initializer has 31 real constructor calls; their 687 argument-preparation
+instructions, all 45 control table/receiver pairs and all 41 captions are checked.
+Fourteen other settings toggles still use the remaining constructor placeholder.
+
+UpdateMusicTrackEnabled and SelectMusicTrack name the native near helpers at
+12:01FA and 02B7. Native flag addresses and a fresh linker map exposed a one-byte
+error in both helpers and the state loader: their local views skipped nine bytes
+from the word-aligned MAP.Pad1751, but native enabled cells begin eight bytes
+after it. The regression rejects the previous linked addresses. All three
+views now use an eight-byte prefix; no allocation or global layout changes.
+StartMusicPlayback and StopMusicPlayback name the existing BAUFEN MIDI lifecycle
+providers at 3:3850 and 38C5, with all callers updated.
+
+Expanding the selection-helper check also found an incorrect media method.
+The native call targets MPlayer 25:28B5, whose body sends MCI_SET with the door-open
+flag. A stock-compiler probe identifies this as Eject. The source used Rewind,
+which targets 25:29AB and sends MCI_SEEK. Restoring Stop, Eject, Close preserves
+the native sequence. The enabled-state helper now passes its complete 42-byte,
+17-instruction comparison. The selection helper passes its complete 408-byte,
+130-instruction comparison, including every callee and data operand. These are
+binding-aware body checks, not raw linked-byte verdicts.
+
+The calibration program retains all 46 compiler-owned types with local control
+instances. Putting every instance in global storage exceeded Win16's data-segment
+limit; local storage preserves all constructor references and zero-size-anchor
+checks without changing the game image or weakening the complete-pool check.
+
+The image remains 833792 bytes, SHA-256
+`d222c20b1aa0195ad64f2142d60983291d0c977e4ce4236e5bdf9d8ac2ec34be`.
+Initialized data stays 19162 bytes. Matching-window overlap is 425466/672992,
+with 18670 bytes at the same offsets. Full-file equality remains false. Live
+GUI/input/audio remain unchecked. Receipts: `.scratch/music-track-flags-baseline.log`,
+`.scratch/music-toggles-build.log`, `.scratch/music-toggles-proof-final.log`,
+`.scratch/music-helpers-full-body.log`, `.scratch/media-actions-probe.log`
+and `.scratch/music-toggles-full-check.log`.
+
+Final `make check` passes 438 tests in 321.379 seconds: 437 pass and one check
+is skipped. Ruff and metadata/status/forms/documentation checks pass. Lint reports
+zero errors and 164 warnings. The initial complete run caught an over-broad test
+assertion edit; restoring the unchanged options-release parameter check resolves
+it. The final passing run is `.scratch/music-toggles-full-check-final.log`.
+The initial selection-helper mismatch is preserved in
+`.scratch/music-helpers-full-body.log`; its passing complete-body check is in
+`.scratch/music-toggles-proof-final.log`. Lint receipt:
+`.scratch/music-toggles-lint.json`.

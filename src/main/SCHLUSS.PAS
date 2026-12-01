@@ -168,7 +168,7 @@ begin
   TControl(MAP.P6532).BringToFront;
   DATWIN.Proc4_24B7;
   if State.Form.UnrecoveredState[$878] <> 0 then
-    BAUFEN.Proc3_3850;
+    BAUFEN.StartMusicPlayback;
 end;
 
 { ADDRESS: MAIN 0x000d01b3 }
@@ -427,7 +427,7 @@ begin
  R.Active:=0;R.Mode:=0;
  DATWIN.Proc4_24A0;
  R.FlagF8A:=DataVal.Pair005A[1];
- BAUFEN.Proc3_38C5;
+ BAUFEN.StopMusicPlayback;
  PObj8(PSlot13(@MAP.TileAnchorB[$FC])^)^.Probe;
  HAUS.Proc9_077A;
  DATEN.Proc2_2970(14);

@@ -51,6 +51,21 @@ COMPILER_CONTROL_TYPES = {
     0x1F2A: ('OPTION.TOptionsDoneButton', 'TNativeOptionsDoneButton'),
     0x1F4E: ('OPTION.TOptionsScoresButton', 'TNativeOptionsScoresButton'),
     0x1F72: ('OPTION.TOptionsCreditsButton', 'TNativeOptionsCreditsButton'),
+    0x1F96: ('OPTION.TOptionsMusicEnabledToggle', 'TNativeOptionsMusicEnabledToggle'),
+    0x1FB6: ('OPTION.TOptionsTrack1EnabledToggle', 'TNativeOptionsTrack1EnabledToggle'),
+    0x1FD6: ('OPTION.TOptionsTrack2EnabledToggle', 'TNativeOptionsTrack2EnabledToggle'),
+    0x1FF6: ('OPTION.TOptionsTrack3EnabledToggle', 'TNativeOptionsTrack3EnabledToggle'),
+    0x2016: ('OPTION.TOptionsTrack4EnabledToggle', 'TNativeOptionsTrack4EnabledToggle'),
+    0x2036: ('OPTION.TOptionsTrack5EnabledToggle', 'TNativeOptionsTrack5EnabledToggle'),
+    0x2056: ('OPTION.TOptionsTrack6EnabledToggle', 'TNativeOptionsTrack6EnabledToggle'),
+    0x2076: ('OPTION.TOptionsTrack7EnabledToggle', 'TNativeOptionsTrack7EnabledToggle'),
+    0x2096: ('OPTION.TOptionsTrack1SelectionToggle', 'TNativeOptionsTrack1SelectionToggle'),
+    0x20B6: ('OPTION.TOptionsTrack2SelectionToggle', 'TNativeOptionsTrack2SelectionToggle'),
+    0x20D6: ('OPTION.TOptionsTrack3SelectionToggle', 'TNativeOptionsTrack3SelectionToggle'),
+    0x20F6: ('OPTION.TOptionsTrack4SelectionToggle', 'TNativeOptionsTrack4SelectionToggle'),
+    0x2116: ('OPTION.TOptionsTrack5SelectionToggle', 'TNativeOptionsTrack5SelectionToggle'),
+    0x2136: ('OPTION.TOptionsTrack6SelectionToggle', 'TNativeOptionsTrack6SelectionToggle'),
+    0x2156: ('OPTION.TOptionsTrack7SelectionToggle', 'TNativeOptionsTrack7SelectionToggle'),
     0x2176: ('OPTION.TOptionsMidiVolumeSlider', 'TNativeOptionsMidiVolumeSlider'),
     0x21BE: ('OPTION.TOptionsWaveVolumeSlider', 'TNativeOptionsWaveVolumeSlider'),
     0x2206: ('OPTION.TOptionsAlternateWaveVolumeSlider', 'TNativeOptionsAlternateWaveVolumeSlider'),
@@ -179,8 +194,8 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1FF6: ('ControlVMT1FF6', 280, (
-        'OPTION.Proc12_024E', 'SEG24.TBitmapControl.Enable',
+    0x1FF6: ('OptionsTrack3EnabledToggleVMT', 280, (
+        'OPTION.TOptionsTrack3EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
@@ -346,73 +361,73 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1F96: ('ControlVMT1F96', 280, (
-        'OPTION.Proc12_01DC', 'SEG24.TBitmapControl.Enable',
+    0x1F96: ('OptionsMusicEnabledToggleVMT', 280, (
+        'OPTION.TOptionsMusicEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x1FB6: ('ControlVMT1FB6', 280, (
-        'OPTION.Proc12_0224', 'SEG24.TBitmapControl.Enable',
+    0x1FB6: ('OptionsTrack1EnabledToggleVMT', 280, (
+        'OPTION.TOptionsTrack1EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x1FD6: ('ControlVMT1FD6', 280, (
-        'OPTION.Proc12_0239', 'SEG24.TBitmapControl.Enable',
+    0x1FD6: ('OptionsTrack2EnabledToggleVMT', 280, (
+        'OPTION.TOptionsTrack2EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x2016: ('ControlVMT2016', 280, (
-        'OPTION.Proc12_0263', 'SEG24.TBitmapControl.Enable',
+    0x2016: ('OptionsTrack4EnabledToggleVMT', 280, (
+        'OPTION.TOptionsTrack4EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x2036: ('ControlVMT2036', 280, (
-        'OPTION.Proc12_0278', 'SEG24.TBitmapControl.Enable',
+    0x2036: ('OptionsTrack5EnabledToggleVMT', 280, (
+        'OPTION.TOptionsTrack5EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x2056: ('ControlVMT2056', 280, (
-        'OPTION.Proc12_028D', 'SEG24.TBitmapControl.Enable',
+    0x2056: ('OptionsTrack6EnabledToggleVMT', 280, (
+        'OPTION.TOptionsTrack6EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x2076: ('ControlVMT2076', 280, (
-        'OPTION.Proc12_02A2', 'SEG24.TBitmapControl.Enable',
+    0x2076: ('OptionsTrack7EnabledToggleVMT', 280, (
+        'OPTION.TOptionsTrack7EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x2096: ('ControlVMT2096', 280, (
-        'OPTION.Proc12_044F', 'SEG24.TBitmapControl.Enable',
+    0x2096: ('OptionsTrack1SelectionToggleVMT', 280, (
+        'OPTION.TOptionsTrack1SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x20B6: ('ControlVMT20B6', 280, (
-        'OPTION.Proc12_0464', 'SEG24.TBitmapControl.Enable',
+    0x20B6: ('OptionsTrack2SelectionToggleVMT', 280, (
+        'OPTION.TOptionsTrack2SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x20D6: ('ControlVMT20D6', 280, (
-        'OPTION.Proc12_0479', 'SEG24.TBitmapControl.Enable',
+    0x20D6: ('OptionsTrack3SelectionToggleVMT', 280, (
+        'OPTION.TOptionsTrack3SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x20F6: ('ControlVMT20F6', 280, (
-        'OPTION.Proc12_048E', 'SEG24.TBitmapControl.Enable',
+    0x20F6: ('OptionsTrack4SelectionToggleVMT', 280, (
+        'OPTION.TOptionsTrack4SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x2116: ('ControlVMT2116', 280, (
-        'OPTION.Proc12_04A3', 'SEG24.TBitmapControl.Enable',
+    0x2116: ('OptionsTrack5SelectionToggleVMT', 280, (
+        'OPTION.TOptionsTrack5SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x2136: ('ControlVMT2136', 280, (
-        'OPTION.Proc12_04B8', 'SEG24.TBitmapControl.Enable',
+    0x2136: ('OptionsTrack6SelectionToggleVMT', 280, (
+        'OPTION.TOptionsTrack6SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x2156: ('ControlVMT2156', 280, (
-        'OPTION.Proc12_04CD', 'SEG24.TBitmapControl.Enable',
+    0x2156: ('OptionsTrack7SelectionToggleVMT', 280, (
+        'OPTION.TOptionsTrack7SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),

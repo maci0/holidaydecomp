@@ -89,8 +89,8 @@ procedure SetMidiOutputVolume(Value: LongInt);
 procedure Proc3_367E;
 procedure Proc3_37DE;
 procedure Proc3_3814;
-procedure Proc3_3850;
-procedure Proc3_38C5;
+procedure StartMusicPlayback;
+procedure StopMusicPlayback;
 procedure Proc3_38F6(A0, A1: Word);
 procedure Proc3_38FD(A0, A1: Word);
 procedure Proc3_3904;
@@ -1016,7 +1016,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00033850 }
-procedure Proc3_3850;
+procedure StartMusicPlayback;
 type
   TSongView3 = packed record
     Prefix: array[0..$1D5] of Byte;
@@ -1047,7 +1047,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000338c5 }
-procedure Proc3_38C5;
+procedure StopMusicPlayback;
 begin
   if DataVal.Pair005A[1] <> 0 then begin
     THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
