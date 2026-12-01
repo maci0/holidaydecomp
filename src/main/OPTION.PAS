@@ -128,13 +128,7 @@ type
   TOptionsCreditsButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
-  TThing = packed record
-    Pad: array[0..0] of Byte;
-  end;
-  PThing = ^TThing;
-  TItem = packed record
-    B: Byte;
-  end;
+
   { View for the existing control-call sites. Recovered constructors install
     the native near VMT pointer at +9. This declaration supplies partial call
     signatures; its local stubs are not native providers. }
@@ -160,150 +154,13 @@ type
   end;
   PDispatch = ^TDispatch;
 
-  TThing23 = class(TObject)
-    procedure Slot0; virtual;
-    procedure Slot1; virtual;
-    procedure Slot2; virtual;
-    procedure Slot3; virtual;
-    procedure Slot4; virtual;
-    procedure Slot5; virtual;
-    procedure Slot6; virtual;
-    procedure Slot7; virtual;
-    procedure Slot8; virtual;
-    procedure Slot9; virtual;
-    procedure Slot10; virtual;
-    procedure Slot11; virtual;
-    procedure Slot12; virtual;
-  end;
-  TRecP = packed record
-    P0: array[0..33] of Byte;
-    F22: Word;
-    P24: array[0..7] of Byte;
-    L2C: LongInt;
-    P30: array[0..222] of Byte;
-    B10F: Byte;
-    P112: array[0..107] of Byte;
-    F17C: Pointer;
-    P180: array[0..11] of Byte;
-    F18C: TBitmap;
-    F190: TBitmap;
-    F194: TBitmap;
-    F198: TBitmap;
-    F19C: TBitmap;
-    F1A0: TBitmap;
-    F1A4: TBitmap;
-    F1A8: TBitmap;
-    F1AC: TBitmap;
-    F1B0: TBitmap;
-    F1B4: TBitmap;
-    F1B8: TBitmap;
-    F1BC: TBitmap;
-    F1C0: TBitmap;
-    F1C4: TBitmap;
-    F1C8: Pointer;
-    P1CC: array[0..273] of Byte;
-    F2DE: Pointer;
-    P2E2: array[0..273] of Byte;
-    F3F4: Pointer;
-    P3F8: array[0..273] of Byte;
-    F50A: Pointer;
-    P50E: array[0..273] of Byte;
-    F620: Pointer;
-    P624: array[0..275] of Byte;
-    F738: Pointer;
-    P73C: array[0..275] of Byte;
-    F850: Pointer;
-    P854: array[0..275] of Byte;
-    F968: Pointer;
-    P96C: array[0..275] of Byte;
-    FA80: Pointer;
-    PA84: array[0..275] of Byte;
-    FB98: Pointer;
-    PB9C: array[0..275] of Byte;
-    FCB0: Pointer;
-    PCB4: array[0..275] of Byte;
-    FDC8: Pointer;
-    PDCC: array[0..275] of Byte;
-    FEE0: Pointer;
-    PEE4: array[0..275] of Byte;
-    FFF8: Pointer;
-    PFFC: array[0..275] of Byte;
-    F1110: Pointer;
-    P1114: array[0..275] of Byte;
-    F1228: Pointer;
-    P122C: array[0..275] of Byte;
-    F1340: Pointer;
-    P1344: array[0..275] of Byte;
-    F1458: Pointer;
-    P145C: array[0..275] of Byte;
-    F1570: Pointer;
-    P1574: array[0..275] of Byte;
-    F1688: Pointer;
-    P168C: array[0..57] of Byte;
-    F16C6: Pointer;
-    P16CA: array[0..275] of Byte;
-    F17DE: Pointer;
-    P17E2: array[0..57] of Byte;
-    F181C: Pointer;
-    P1820: array[0..275] of Byte;
-    F1934: Pointer;
-    P1938: array[0..57] of Byte;
-    F1972: Pointer;
-    P1976: array[0..275] of Byte;
-    F1A8A: Pointer;
-    P1A8E: array[0..275] of Byte;
-    F1BA2: Pointer;
-    P1BA6: array[0..275] of Byte;
-    F1CBA: Pointer;
-    P1CBE: array[0..275] of Byte;
-    F1DD2: Pointer;
-    P1DD6: array[0..275] of Byte;
-    F1EEA: Pointer;
-    P1EEE: array[0..275] of Byte;
-    F2002: Pointer;
-    P2006: array[0..275] of Byte;
-    F211A: Pointer;
-    P211E: array[0..275] of Byte;
-    F2232: Pointer;
-    P2236: array[0..57] of Byte;
-    F2270: Pointer;
-    P2274: array[0..275] of Byte;
-    F2388: Pointer;
-    P238C: array[0..266] of Byte;
-    F2497: Pointer;
-    P249B: array[0..266] of Byte;
-    F25A6: Pointer;
-    P25AA: array[0..266] of Byte;
-    F26B5: Pointer;
-    P26B9: array[0..266] of Byte;
-    F27C4: Pointer;
-    P27C8: array[0..266] of Byte;
-    F28D3: Pointer;
-    P28D7: array[0..266] of Byte;
-    F29E2: Pointer;
-    P29E6: array[0..266] of Byte;
-    F2AF1: Pointer;
-    P2AF5: array[0..266] of Byte;
-    F2C00: Pointer;
-    P2C04: array[0..275] of Byte;
-    F2D18: Pointer;
-    P2D1C: array[0..275] of Byte;
-    F2E30: Pointer;
-  end;
 procedure Proc12_0782(A0, A1, A2, A3: Word);
-procedure Proc12_0789(var A0: TRecP);
 procedure Proc12_0E79(A0, A1, A2, A3: Word);
-procedure Proc12_0E80(var A0: TRecP);
-procedure Proc12_0ED0(var A0: TRecP);
-procedure InitializeOptionsWindow(var A0: TRecP);
-procedure Proc12_231C(var A0: TRecP);
 procedure Proc12_2404(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc12_29F0(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc12_2B17(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc12_2C72(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc12_33CB(A0, A1, A2, A3, A4, A5: Word);
-function Far535A(A0: Byte; A1: Pointer): TThing23;
-procedure Far15CD(A0, A1: Pointer);
 
 
 type
@@ -372,6 +229,12 @@ type
     OwnershipOverlayToggle: TOptionsOwnershipOverlayToggle;
     DamageOverlayToggle: TOptionsDamageOverlayToggle;
     NoOverlayToggle: TOptionsNoOverlayToggle;
+  public
+    procedure ShowOptionsWindow;
+    procedure CloseOptionsWindow;
+    procedure LoadOptionsText;
+    procedure InitializeOptionsWindow;
+    procedure ReleaseOptionsBitmaps;
   published
     procedure FormShow(Sender: TObject);
     procedure FormHide(Sender: TObject);
@@ -419,29 +282,27 @@ end;
 { ADDRESS: MAIN 0x000c0151 }
 procedure TOptionsCloseButton.Activate;
 type
-  POptions12 = ^TRecP;
   TOptionsCell12 = packed record
     Pad: array[0..7] of Byte;
-    Value: POptions12;
+    Value: TOptionenform;
   end;
 var
   Options: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
-  Proc12_0E80(Options.Value^);
+  Options.Value.CloseOptionsWindow;
 end;
 
 { ADDRESS: MAIN 0x000c0163 }
 procedure TOptionsDoneButton.Activate;
 type
-  POptions12 = ^TRecP;
   TOptionsCell12 = packed record
     Pad: array[0..7] of Byte;
-    Value: POptions12;
+    Value: TOptionenform;
   end;
 var
   Options: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
-  Proc12_0E80(Options.Value^);
+  Options.Value.CloseOptionsWindow;
 end;
 
 { ADDRESS: MAIN 0x000c0175 }
@@ -861,192 +722,115 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0789 }
-procedure Proc12_0789(var A0: TRecP);
+procedure TOptionenform.ShowOptionsWindow;
 type
-  TState12 = packed record
-    Pad0000: array[0..$72E] of Byte;
-    B072F: Byte;
-    Pad0730: array[0..$116] of Byte;
-    B0847: Byte;
-    Pad0848: array[0..$116] of Byte;
-    B095F: Byte;
-    Pad0960: array[0..$116] of Byte;
-    B0A77: Byte;
-    Pad0A78: array[0..$116] of Byte;
-    B0B8F: Byte;
-    Pad0B90: array[0..$116] of Byte;
-    B0CA7: Byte;
-    Pad0CA8: array[0..$116] of Byte;
-    B0DBF: Byte;
-    Pad0DC0: array[0..$116] of Byte;
-    B0ED7: Byte;
-    Pad0ED8: array[0..$116] of Byte;
-    B0FEF: Boolean;
-    Pad0FF0: array[0..$116] of Byte;
-    B1107: Boolean;
-    Pad1108: array[0..$116] of Byte;
-    B121F: Boolean;
-    Pad1220: array[0..$116] of Byte;
-    B1337: Boolean;
-    Pad1338: array[0..$116] of Byte;
-    B144F: Boolean;
-    Pad1450: array[0..$116] of Byte;
-    B1567: Boolean;
-    Pad1568: array[0..$116] of Byte;
-    B167F: Boolean;
-    Pad1680: array[0..$2B] of Byte;
-    L16AC: LongInt;
-    L16B0: LongInt;
-    L16B4: LongInt;
-    Pad16B8: array[0..$11C] of Byte;
-    B17D5: Byte;
-    Pad17D6: array[0..$2B] of Byte;
-    L1802: LongInt;
-    L1806: LongInt;
-    L180A: LongInt;
-    Pad180E: array[0..$11C] of Byte;
-    B192B: Byte;
-    Pad192C: array[0..$2B] of Byte;
-    L1958: LongInt;
-    L195C: LongInt;
-    L1960: LongInt;
-    Pad1964: array[0..$11C] of Byte;
-    B1A81: Byte;
-    Pad1A82: array[0..$116] of Byte;
-    B1B99: Byte;
-    Pad1B9A: array[0..$116] of Byte;
-    B1CB1: Byte;
-    Pad1CB2: array[0..$116] of Byte;
-    B1DC9: Byte;
-    Pad1DCA: array[0..$116] of Byte;
-    B1EE1: Byte;
-    Pad1EE2: array[0..$116] of Byte;
-    B1FF9: Byte;
-    Pad1FFA: array[0..$116] of Byte;
-    B2111: Byte;
-    Pad2112: array[0..$116] of Byte;
-    B2229: Byte;
-    Pad222A: array[0..$2B] of Byte;
-    L2256: LongInt;
-    L225A: LongInt;
-    L225E: LongInt;
-    Pad2262: array[0..$11C] of Byte;
-    B237F: Byte;
-    Pad2380: array[0..$98E] of Byte;
-    B2D0F: Byte;
-    Pad2D10: array[0..$116] of Byte;
-    B2E27: Byte;
-    Pad2E28: array[0..$116] of Byte;
-    B2F3F: Boolean;
-  end;
-  TTracks12 = packed record
+  PControlByte = ^Byte;
+  TMusicTrackStateView = packed record
     Pad: array[0..7] of Byte; Enabled: array[0..6] of Byte; Gap: Byte; Selected: Word;
   end;
-  TProbe12 = HIGHSCOR.TObj8;
-  PProbe12 = ^TProbe12;
-  TProbeCell12 = packed record Pad: array[0..$FB] of Byte; Value: PProbe12; Tail: array[0..3] of Byte; end;
+  TCollapsibleControlCell = packed record Pad: array[0..$FB] of Byte; Value: TControl; Tail: array[0..3] of Byte; end;
 var
-  State: TState12 absolute A0;
-  Tracks: TTracks12 absolute MAP.Pad1751;
-  ProbeCell: TProbeCell12 absolute MAP.TileAnchorB;
-  MusicVolume: LongInt absolute MAP.P6330;
-  Speed: LongInt absolute DataVal.Pair0096;
+  Tracks: TMusicTrackStateView absolute MAP.Pad1751;
+  CollapsibleControl: TCollapsibleControlCell absolute MAP.TileAnchorB;
+  MidiVolume: LongInt absolute MAP.P6330;
+  GameSpeed: LongInt absolute DataVal.Pair0096;
 begin
   DATEN.Proc2_2970($A);
-  ProbeCell.Value^.Probe;
+  { Preserve the native receiver load before passing the control. }
+  HIGHSCOR.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));
   DATWIN.Proc4_24A0;
-  InitializeOptionsWindow(A0);
-  State.B072F := DataVal.Pair005A[1];
-  State.B0847 := Tracks.Enabled[0];
-  State.B095F := Tracks.Enabled[1];
-  State.B0A77 := Tracks.Enabled[2];
-  State.B0B8F := Tracks.Enabled[3];
-  State.B0CA7 := Tracks.Enabled[4];
-  State.B0DBF := Tracks.Enabled[5];
-  State.B0ED7 := Tracks.Enabled[6];
-  State.B0FEF := Tracks.Selected = 0;
-  State.B1107 := Tracks.Selected = 1;
-  State.B121F := Tracks.Selected = 2;
-  State.B1337 := Tracks.Selected = 3;
-  State.B144F := Tracks.Selected = 4;
-  State.B1567 := Tracks.Selected = 5;
-  State.B167F := Tracks.Selected = 6;
-  State.L16AC := 0;
-  State.L16B0 := $64;
-  State.L16B4 := MusicVolume;
-  State.B17D5 := DataVal.Pair0060[1];
-  State.L1802 := 0;
-  State.L1806 := $64;
+  InitializeOptionsWindow;
+  MusicEnabledToggle.Selected := DataVal.Pair005A[1];
+  Track1EnabledToggle.Selected := Tracks.Enabled[0];
+  Track2EnabledToggle.Selected := Tracks.Enabled[1];
+  Track3EnabledToggle.Selected := Tracks.Enabled[2];
+  Track4EnabledToggle.Selected := Tracks.Enabled[3];
+  Track5EnabledToggle.Selected := Tracks.Enabled[4];
+  Track6EnabledToggle.Selected := Tracks.Enabled[5];
+  Track7EnabledToggle.Selected := Tracks.Enabled[6];
+  Track1SelectionToggle.Selected := Ord(Tracks.Selected = 0);
+  Track2SelectionToggle.Selected := Ord(Tracks.Selected = 1);
+  Track3SelectionToggle.Selected := Ord(Tracks.Selected = 2);
+  Track4SelectionToggle.Selected := Ord(Tracks.Selected = 3);
+  Track5SelectionToggle.Selected := Ord(Tracks.Selected = 4);
+  Track6SelectionToggle.Selected := Ord(Tracks.Selected = 5);
+  Track7SelectionToggle.Selected := Ord(Tracks.Selected = 6);
+  MidiVolumeSlider.Minimum := 0;
+  MidiVolumeSlider.Maximum := $64;
+  MidiVolumeSlider.Value := MidiVolume;
+  SoundEffectsEnabledToggle.Selected := DataVal.Pair0060[1];
+  WaveVolumeSlider.Minimum := 0;
+  WaveVolumeSlider.Maximum := $64;
   if DataVal.Pair0060[2] <> 0 then
-    State.L180A := MAP.P6334
+    WaveVolumeSlider.Value := MAP.P6334
   else
-    State.L180A := State.L1802;
-  State.B192B := DataVal.Pair0066[0];
-  State.L1958 := 0;
-  State.L195C := $64;
-  State.L1960 := MAP.L6338;
-  State.B1A81 := DataVal.Pair005C[0];
-  State.B1B99 := DataVal.Pair005C[1];
-  State.B1CB1 := DataVal.Pair005E[0];
-  State.B1DC9 := DataVal.Pair005E[1];
-  State.B1EE1 := DataVal.Pair0060[4];
-  State.B1FF9 := DataVal.Pair0060[3];
-  State.B2111 := DataVal.Pair0060[0];
-  State.B2229 := DataVal.Data0000_004E[7];
-  State.L225E := 100 - Speed;
-  State.L2256 := $50;
-  State.L225A := $63;
-  State.B237F := DataVal.Pair0060[5];
-  State.B2D0F := DataVal.Pair0058[0];
-  State.B2E27 := DataVal.Pair0058[1];
-  State.B2F3F := (DataVal.Pair0058[0] = 0) and (DataVal.Pair0058[1] = 0);
-  TImage(A0.F17C).Canvas.Draw(0, 0, Graphics.TBitmap(A0.F18C));
-  PDispatch(@A0.F1C8)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2DE)^.Slot2(A0.F17C);
-  PDispatch(@A0.F3F4)^.Slot2(A0.F17C);
-  PDispatch(@A0.F50A)^.Slot2(A0.F17C);
-  PDispatch(@A0.F620)^.Slot2(A0.F17C);
-  PDispatch(@A0.F738)^.Slot2(A0.F17C);
-  PDispatch(@A0.F850)^.Slot2(A0.F17C);
-  PDispatch(@A0.F968)^.Slot2(A0.F17C);
-  PDispatch(@A0.FA80)^.Slot2(A0.F17C);
-  PDispatch(@A0.FB98)^.Slot2(A0.F17C);
-  PDispatch(@A0.FCB0)^.Slot2(A0.F17C);
-  PDispatch(@A0.FDC8)^.Slot2(A0.F17C);
-  PDispatch(@A0.FEE0)^.Slot2(A0.F17C);
-  PDispatch(@A0.FFF8)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1110)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1228)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1340)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1458)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1570)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1688)^.Slot2(A0.F17C);
-  PDispatch(@A0.F16C6)^.Slot2(A0.F17C);
-  PDispatch(@A0.F17DE)^.Slot2(A0.F17C);
-  PDispatch(@A0.F181C)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1934)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1972)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1A8A)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1BA2)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1CBA)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1DD2)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1EEA)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2002)^.Slot2(A0.F17C);
-  PDispatch(@A0.F211A)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2232)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2270)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2C00)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2D18)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2E30)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2388)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2497)^.Slot2(A0.F17C);
-  PDispatch(@A0.F25A6)^.Slot2(A0.F17C);
-  PDispatch(@A0.F26B5)^.Slot2(A0.F17C);
-  PDispatch(@A0.F27C4)^.Slot2(A0.F17C);
-  PDispatch(@A0.F28D3)^.Slot2(A0.F17C);
-  PDispatch(@A0.F29E2)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2AF1)^.Slot2(A0.F17C);
-  TForm(@A0).Show;
+    WaveVolumeSlider.Value := WaveVolumeSlider.Minimum;
+  NewsAudioEnabledToggle.Selected := DataVal.Pair0066[0];
+  AlternateWaveVolumeSlider.Minimum := 0;
+  AlternateWaveVolumeSlider.Maximum := $64;
+  AlternateWaveVolumeSlider.Value := MAP.L6338;
+  NewsCategory0EnabledToggle.Selected := DataVal.Pair005C[0];
+  NewsCategory1EnabledToggle.Selected := DataVal.Pair005C[1];
+  NewsCategory2EnabledToggle.Selected := DataVal.Pair005E[0];
+  NewsCategory3EnabledToggle.Selected := DataVal.Pair005E[1];
+  AutoFinanceDisplayToggle.Selected := DataVal.Pair0060[4];
+  AuctionStartPromptToggle.Selected := DataVal.Pair0060[3];
+  ContextHintsEnabledToggle.Selected := DataVal.Pair0060[0];
+  AnimationsEnabledToggle.Selected := DataVal.Data0000_004E[7];
+  GameSpeedSlider.Value := 100 - GameSpeed;
+  GameSpeedSlider.Minimum := $50;
+  GameSpeedSlider.Maximum := $63;
+  DifficultyLinkedToggle.Selected := DataVal.Pair0060[5];
+  OwnershipOverlayToggle.Selected := DataVal.Pair0058[0];
+  DamageOverlayToggle.Selected := DataVal.Pair0058[1];
+  NoOverlayToggle.Selected := Ord((DataVal.Pair0058[0] = 0) and (DataVal.Pair0058[1] = 0));
+  bild.Canvas.Draw(0, 0, BackgroundBitmap);
+  CloseButton.Enable(Pointer(bild));
+  DoneButton.Enable(Pointer(bild));
+  ScoresButton.Enable(Pointer(bild));
+  CreditsButton.Enable(Pointer(bild));
+  MusicEnabledToggle.Enable(Pointer(bild));
+  Track1EnabledToggle.Enable(Pointer(bild));
+  Track2EnabledToggle.Enable(Pointer(bild));
+  Track3EnabledToggle.Enable(Pointer(bild));
+  Track4EnabledToggle.Enable(Pointer(bild));
+  Track5EnabledToggle.Enable(Pointer(bild));
+  Track6EnabledToggle.Enable(Pointer(bild));
+  Track7EnabledToggle.Enable(Pointer(bild));
+  Track1SelectionToggle.Enable(Pointer(bild));
+  Track2SelectionToggle.Enable(Pointer(bild));
+  Track3SelectionToggle.Enable(Pointer(bild));
+  Track4SelectionToggle.Enable(Pointer(bild));
+  Track5SelectionToggle.Enable(Pointer(bild));
+  Track6SelectionToggle.Enable(Pointer(bild));
+  Track7SelectionToggle.Enable(Pointer(bild));
+  MidiVolumeSlider.Enable(Pointer(bild));
+  SoundEffectsEnabledToggle.Enable(Pointer(bild));
+  WaveVolumeSlider.Enable(Pointer(bild));
+  NewsAudioEnabledToggle.Enable(Pointer(bild));
+  AlternateWaveVolumeSlider.Enable(Pointer(bild));
+  NewsCategory0EnabledToggle.Enable(Pointer(bild));
+  NewsCategory1EnabledToggle.Enable(Pointer(bild));
+  NewsCategory2EnabledToggle.Enable(Pointer(bild));
+  NewsCategory3EnabledToggle.Enable(Pointer(bild));
+  AutoFinanceDisplayToggle.Enable(Pointer(bild));
+  AuctionStartPromptToggle.Enable(Pointer(bild));
+  ContextHintsEnabledToggle.Enable(Pointer(bild));
+  AnimationsEnabledToggle.Enable(Pointer(bild));
+  GameSpeedSlider.Enable(Pointer(bild));
+  DifficultyLinkedToggle.Enable(Pointer(bild));
+  OwnershipOverlayToggle.Enable(Pointer(bild));
+  DamageOverlayToggle.Enable(Pointer(bild));
+  NoOverlayToggle.Enable(Pointer(bild));
+  HeaderLabel.Enable(Pointer(bild));
+  MusicVolumeLabel.Enable(Pointer(bild));
+  WaveVolumeLabel.Enable(Pointer(bild));
+  NewsVolumeLabel.Enable(Pointer(bild));
+  GameSpeedLabel.Enable(Pointer(bild));
+  NewsCategoryLabel.Enable(Pointer(bild));
+  OverlayLabel.Enable(Pointer(bild));
+  AutomaticActionsLabel.Enable(Pointer(bild));
+  Show;
 end;
 
 procedure Proc12_0E79;
@@ -1054,229 +838,233 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0e80 }
-procedure Proc12_0E80(var A0: TRecP);
+procedure TOptionenform.CloseOptionsWindow;
 begin
-  TForm(@A0).Hide;
+  Hide;
   DATEN.Proc2_29CC;
   DATEN.Proc2_2ADE(2);
-  Proc12_231C(A0);
+  ReleaseOptionsBitmaps;
   DATWIN.Proc4_24B7;
   TForm(MAP.P6532).SetFocus;
-  TForm(@A0).Close;
+  Close;
 end;
 
 { ADDRESS: MAIN 0x000c0ed0 }
-procedure Proc12_0ED0(var A0: TRecP);
+procedure TOptionenform.LoadOptionsText;
 {$I-}
 type
-  PPath12 = ^string;
+  PPath = ^string;
 var
-  F: Text;
-  S: string;
+  OptionsFile: System.Text;
+  CaptionText: string;
 begin
-  Assign(F, PPath12(@MAP.AuktionTxt)^ + 'Optionen.txt');
-  Reset(F);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2393], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$062B], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$24A2], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$16D1], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$25B1], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1827], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$26C0], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$27CF], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$28DE], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$197D], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1A95], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1BAD], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1CC5], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$29ED], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2C0B], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2D23], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2E3B], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2AFC], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1DDD], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1EF5], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$200D], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2125], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$227B], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$02F2], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$0408], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$051E], $FF);
-  Close(F);
+  System.Assign(OptionsFile, PPath(@MAP.AuktionTxt)^ + 'Optionen.txt');
+  System.Reset(OptionsFile);
+  System.ReadLn(OptionsFile, CaptionText);
+  HeaderLabel.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  MusicEnabledToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  MusicVolumeLabel.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  SoundEffectsEnabledToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  WaveVolumeLabel.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  NewsAudioEnabledToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  NewsVolumeLabel.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  GameSpeedLabel.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  NewsCategoryLabel.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  NewsCategory0EnabledToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  NewsCategory1EnabledToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  NewsCategory2EnabledToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  NewsCategory3EnabledToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  OverlayLabel.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  OwnershipOverlayToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  DamageOverlayToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  NoOverlayToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  AutomaticActionsLabel.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  AutoFinanceDisplayToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  AuctionStartPromptToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  ContextHintsEnabledToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  AnimationsEnabledToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  DifficultyLinkedToggle.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  DoneButton.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  ScoresButton.Text := CaptionText;
+  System.ReadLn(OptionsFile, CaptionText);
+  CreditsButton.Text := CaptionText;
+  System.Close(OptionsFile);
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x000c14f1 }
-procedure InitializeOptionsWindow(var A0: TRecP);
-type PPath12 = ^string;
+procedure TOptionenform.InitializeOptionsWindow;
+type PPath = ^string;
 begin
-  A0.F18C := Graphics.TBitmap.Create;
-  A0.F190 := Graphics.TBitmap.Create;
-  A0.F194 := Graphics.TBitmap.Create;
-  A0.F198 := Graphics.TBitmap.Create;
-  A0.F19C := Graphics.TBitmap.Create;
-  A0.F1A8 := Graphics.TBitmap.Create;
-  A0.F1AC := Graphics.TBitmap.Create;
-  A0.F1A0 := Graphics.TBitmap.Create;
-  A0.F1A4 := Graphics.TBitmap.Create;
-  A0.F1B0 := Graphics.TBitmap.Create;
-  A0.F1B4 := Graphics.TBitmap.Create;
-  A0.F1B8 := Graphics.TBitmap.Create;
-  A0.F1BC := Graphics.TBitmap.Create;
-  A0.F1C0 := Graphics.TBitmap.Create;
-  A0.F1C4 := Graphics.TBitmap.Create;
-  A0.F18C.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optionen.bmp');
-  A0.F190.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optch.bmp');
-  A0.F194.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optchpr.bmp');
-  A0.F198.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optra.bmp');
-  A0.F19C.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optrapr.bmp');
-  A0.F1A8.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optkn.bmp');
-  A0.F1AC.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optknpr.bmp');
-  A0.F1A0.LoadFromFile(PPath12(@MAP.G4F98)^ + 'opttop.bmp');
-  A0.F1A4.LoadFromFile(PPath12(@MAP.G4F98)^ + 'opttoppr.bmp');
-  A0.F1B0.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optli.bmp');
-  A0.F1B4.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optlipr.bmp');
-  A0.F1B8.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optre.bmp');
-  A0.F1BC.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optrepr.bmp');
-  A0.F1C0.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optscrol.bmp');
-  A0.F1C4.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optpanel.bmp');
-  DataVal.PNativeOptionsCloseButton(@A0.F1C8)^.Initialize(
+  BackgroundBitmap := Graphics.TBitmap.Create;
+  ToggleBitmap := Graphics.TBitmap.Create;
+  ToggleSelectedBitmap := Graphics.TBitmap.Create;
+  SelectionBitmap := Graphics.TBitmap.Create;
+  SelectedSelectionBitmap := Graphics.TBitmap.Create;
+  ButtonBitmap := Graphics.TBitmap.Create;
+  ButtonPressedBitmap := Graphics.TBitmap.Create;
+  SmallButtonBitmap := Graphics.TBitmap.Create;
+  SmallButtonPressedBitmap := Graphics.TBitmap.Create;
+  SliderDecreaseBitmap := Graphics.TBitmap.Create;
+  SliderDecreasePressedBitmap := Graphics.TBitmap.Create;
+  SliderIncreaseBitmap := Graphics.TBitmap.Create;
+  SliderIncreasePressedBitmap := Graphics.TBitmap.Create;
+  SliderThumbBitmap := Graphics.TBitmap.Create;
+  SliderTrackBitmap := Graphics.TBitmap.Create;
+  BackgroundBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optionen.bmp');
+  ToggleBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optch.bmp');
+  ToggleSelectedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optchpr.bmp');
+  SelectionBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optra.bmp');
+  SelectedSelectionBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optrapr.bmp');
+  ButtonBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optkn.bmp');
+  ButtonPressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optknpr.bmp');
+  SmallButtonBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'opttop.bmp');
+  SmallButtonPressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'opttoppr.bmp');
+  SliderDecreaseBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optli.bmp');
+  SliderDecreasePressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optlipr.bmp');
+  SliderIncreaseBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optre.bmp');
+  SliderIncreasePressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optrepr.bmp');
+  SliderThumbBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optscrol.bmp');
+  SliderTrackBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optpanel.bmp');
+  DataVal.PNativeOptionsCloseButton(@CloseButton)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
-  DataVal.PNativeOptionsDoneButton(@A0.F2DE)^.Initialize(
-    @A0.F1A8, @A0.F1AC, '', 9, $B3, $158, $96, $16);
-  DataVal.PNativeOptionsScoresButton(@A0.F3F4)^.Initialize(
-    @A0.F1A0, @A0.F1A4, '', 9, $B3, $13E, $46, $16);
-  DataVal.PNativeOptionsCreditsButton(@A0.F50A)^.Initialize(
-    @A0.F1A0, @A0.F1A4, '', 9, $103, $13E, $46, $16);
-  DataVal.PNativeOptionsMusicEnabledToggle(@A0.F620)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $C, $18, $7A, $10);
-  DataVal.PNativeOptionsTrack1EnabledToggle(@A0.F738)^.Initialize(
-    @A0.F190, @A0.F194, 'Anotrian', 0, 9, $C, $2C, $7A, $10);
-  DataVal.PNativeOptionsTrack2EnabledToggle(@A0.F850)^.Initialize(
-    @A0.F190, @A0.F194, 'Dub''o''What?', 0, 9, $C, $3E, $7A, $10);
-  DataVal.PNativeOptionsTrack3EnabledToggle(@A0.F968)^.Initialize(
-    @A0.F190, @A0.F194, 'Floatin''', 0, 9, $C, $50, $7A, $10);
-  DataVal.PNativeOptionsTrack4EnabledToggle(@A0.FA80)^.Initialize(
-    @A0.F190, @A0.F194, 'Samba do...', 0, 9, $C, $62, $7A, $10);
-  DataVal.PNativeOptionsTrack5EnabledToggle(@A0.FB98)^.Initialize(
-    @A0.F190, @A0.F194, 'Ukanchi', 0, 9, $C, $74, $7A, $10);
-  DataVal.PNativeOptionsTrack6EnabledToggle(@A0.FCB0)^.Initialize(
-    @A0.F190, @A0.F194, 'Cuban Memories', 0, 9, $C, $86, $7A, $10);
-  DataVal.PNativeOptionsTrack7EnabledToggle(@A0.FDC8)^.Initialize(
-    @A0.F190, @A0.F194, 'Holiday Island', 0, 9, $C, $98, $7A, $10);
-  DataVal.PNativeOptionsTrack1SelectionToggle(@A0.FEE0)^.Initialize(
-    @A0.F198, @A0.F19C, '', 0, 9, $92, $2C, $10, $10);
-  DataVal.PNativeOptionsTrack2SelectionToggle(@A0.FFF8)^.Initialize(
-    @A0.F198, @A0.F19C, '', 0, 9, $92, $3E, $10, $10);
-  DataVal.PNativeOptionsTrack3SelectionToggle(@A0.F1110)^.Initialize(
-    @A0.F198, @A0.F19C, '', 0, 9, $92, $50, $10, $10);
-  DataVal.PNativeOptionsTrack4SelectionToggle(@A0.F1228)^.Initialize(
-    @A0.F198, @A0.F19C, '', 0, 9, $92, $62, $10, $10);
-  DataVal.PNativeOptionsTrack5SelectionToggle(@A0.F1340)^.Initialize(
-    @A0.F198, @A0.F19C, '', 0, 9, $92, $74, $10, $10);
-  DataVal.PNativeOptionsTrack6SelectionToggle(@A0.F1458)^.Initialize(
-    @A0.F198, @A0.F19C, '', 0, 9, $92, $86, $10, $10);
-  DataVal.PNativeOptionsTrack7SelectionToggle(@A0.F1570)^.Initialize(
-    @A0.F198, @A0.F19C, '', 0, 9, $92, $98, $10, $10);
-  DataVal.PNativeOptionsMidiVolumeSlider(@A0.F1688)^.Initialize(
-    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $BE, $97, $10);
-  DataVal.PNativeOptionsSoundEffectsEnabledToggle(@A0.F16C6)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $C, $D7, $7A, $10);
-  DataVal.PNativeOptionsWaveVolumeSlider(@A0.F17DE)^.Initialize(
-    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $FB, $97, $10);
-  DataVal.PNativeOptionsNewsAudioEnabledToggle(@A0.F181C)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $C, $113, $7A, $10);
-  DataVal.PNativeOptionsAlternateWaveVolumeSlider(@A0.F1934)^.Initialize(
-    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $137, $97, $10);
-  DataVal.PNativeOptionsNewsCategory0EnabledToggle(@A0.F1972)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $2A, $7A, $10);
-  DataVal.PNativeOptionsNewsCategory1EnabledToggle(@A0.F1A8A)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $3C, $7A, $10);
-  DataVal.PNativeOptionsNewsCategory2EnabledToggle(@A0.F1BA2)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $4E, $7A, $10);
-  DataVal.PNativeOptionsNewsCategory3EnabledToggle(@A0.F1CBA)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $60, $7A, $10);
-  DataVal.PNativeOptionsAutoFinanceDisplayToggle(@A0.F1DD2)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $D9, $7A, $10);
-  DataVal.PNativeOptionsAuctionStartPromptToggle(@A0.F1EEA)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $EB, $7A, $10);
-  DataVal.PNativeOptionsContextHintsEnabledToggle(@A0.F2002)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $FD, $7A, $10);
-  DataVal.PNativeOptionsAnimationsEnabledToggle(@A0.F211A)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $10F, $7A, $10);
-  DataVal.PNativeOptionsGameSpeedSlider(@A0.F2232)^.Initialize(
-    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $161, $97, $10);
-  DataVal.PNativeOptionsDifficultyLinkedToggle(@A0.F2270)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $127, $7A, $10);
-  DataVal.PNativeOptionsOwnershipOverlayToggle(@A0.F2C00)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $8B, $7A, $10);
-  DataVal.PNativeOptionsDamageOverlayToggle(@A0.F2D18)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $9D, $7A, $10);
-  DataVal.PNativeOptionsNoOverlayToggle(@A0.F2E30)^.Initialize(
-    @A0.F190, @A0.F194, '', 0, 9, $B3, $AF, $7A, $10);
-  DataVal.PNativeTextLabel(@A0.F2388)^.Initialize('', 1, 1, $10, 0, $146, $10);
-  DataVal.PNativeTextLabel(@A0.F2497)^.Initialize('', 0, 9, $18, $AC, $96, $10);
-  DataVal.PNativeTextLabel(@A0.F25A6)^.Initialize('', 0, 9, $18, $E9, $96, $10);
-  DataVal.PNativeTextLabel(@A0.F26B5)^.Initialize('', 0, 9, $18, $125, $96, $10);
-  DataVal.PNativeTextLabel(@A0.F27C4)^.Initialize('', 0, 9, $18, $14F, $96, $10);
-  DataVal.PNativeTextLabel(@A0.F28D3)^.Initialize('', 0, 9, $B3, $17, $96, $10);
-  DataVal.PNativeTextLabel(@A0.F29E2)^.Initialize('', 0, 9, $B3, $78, $96, $10);
-  DataVal.PNativeTextLabel(@A0.F2AF1)^.Initialize('', 0, 9, $B3, $C6, $96, $10);
-  TControl(@A0).Height := $179;
-  TControl(@A0).Width := $156;
-  TControl(A0.F17C).Height := $179;
-  TControl(A0.F17C).Width := $156;
-  TControl(A0.F17C).Top := 0;
-  TControl(A0.F17C).Left := 0;
-  TControl(@A0).Top := 0;
-  TControl(@A0).Left := (Integer(MAP.W54FC) - TControl(@A0).Width) div 2;
-  Proc12_0ED0(A0);
+  DataVal.PNativeOptionsDoneButton(@DoneButton)^.Initialize(
+    @ButtonBitmap, @ButtonPressedBitmap, '', 9, $B3, $158, $96, $16);
+  DataVal.PNativeOptionsScoresButton(@ScoresButton)^.Initialize(
+    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $B3, $13E, $46, $16);
+  DataVal.PNativeOptionsCreditsButton(@CreditsButton)^.Initialize(
+    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $103, $13E, $46, $16);
+  DataVal.PNativeOptionsMusicEnabledToggle(@MusicEnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $18, $7A, $10);
+  DataVal.PNativeOptionsTrack1EnabledToggle(@Track1EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Anotrian', 0, 9, $C, $2C, $7A, $10);
+  DataVal.PNativeOptionsTrack2EnabledToggle(@Track2EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Dub''o''What?', 0, 9, $C, $3E, $7A, $10);
+  DataVal.PNativeOptionsTrack3EnabledToggle(@Track3EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Floatin''', 0, 9, $C, $50, $7A, $10);
+  DataVal.PNativeOptionsTrack4EnabledToggle(@Track4EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Samba do...', 0, 9, $C, $62, $7A, $10);
+  DataVal.PNativeOptionsTrack5EnabledToggle(@Track5EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Ukanchi', 0, 9, $C, $74, $7A, $10);
+  DataVal.PNativeOptionsTrack6EnabledToggle(@Track6EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Cuban Memories', 0, 9, $C, $86, $7A, $10);
+  DataVal.PNativeOptionsTrack7EnabledToggle(@Track7EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Holiday Island', 0, 9, $C, $98, $7A, $10);
+  DataVal.PNativeOptionsTrack1SelectionToggle(@Track1SelectionToggle)^.Initialize(
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $2C, $10, $10);
+  DataVal.PNativeOptionsTrack2SelectionToggle(@Track2SelectionToggle)^.Initialize(
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $3E, $10, $10);
+  DataVal.PNativeOptionsTrack3SelectionToggle(@Track3SelectionToggle)^.Initialize(
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $50, $10, $10);
+  DataVal.PNativeOptionsTrack4SelectionToggle(@Track4SelectionToggle)^.Initialize(
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $62, $10, $10);
+  DataVal.PNativeOptionsTrack5SelectionToggle(@Track5SelectionToggle)^.Initialize(
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $74, $10, $10);
+  DataVal.PNativeOptionsTrack6SelectionToggle(@Track6SelectionToggle)^.Initialize(
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $86, $10, $10);
+  DataVal.PNativeOptionsTrack7SelectionToggle(@Track7SelectionToggle)^.Initialize(
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $98, $10, $10);
+  DataVal.PNativeOptionsMidiVolumeSlider(@MidiVolumeSlider)^.Initialize(
+    @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
+    @SliderThumbBitmap, @SliderTrackBitmap, $C, $BE, $97, $10);
+  DataVal.PNativeOptionsSoundEffectsEnabledToggle(@SoundEffectsEnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $D7, $7A, $10);
+  DataVal.PNativeOptionsWaveVolumeSlider(@WaveVolumeSlider)^.Initialize(
+    @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
+    @SliderThumbBitmap, @SliderTrackBitmap, $C, $FB, $97, $10);
+  DataVal.PNativeOptionsNewsAudioEnabledToggle(@NewsAudioEnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $113, $7A, $10);
+  DataVal.PNativeOptionsAlternateWaveVolumeSlider(@AlternateWaveVolumeSlider)^.Initialize(
+    @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
+    @SliderThumbBitmap, @SliderTrackBitmap, $C, $137, $97, $10);
+  DataVal.PNativeOptionsNewsCategory0EnabledToggle(@NewsCategory0EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $2A, $7A, $10);
+  DataVal.PNativeOptionsNewsCategory1EnabledToggle(@NewsCategory1EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $3C, $7A, $10);
+  DataVal.PNativeOptionsNewsCategory2EnabledToggle(@NewsCategory2EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $4E, $7A, $10);
+  DataVal.PNativeOptionsNewsCategory3EnabledToggle(@NewsCategory3EnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $60, $7A, $10);
+  DataVal.PNativeOptionsAutoFinanceDisplayToggle(@AutoFinanceDisplayToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $D9, $7A, $10);
+  DataVal.PNativeOptionsAuctionStartPromptToggle(@AuctionStartPromptToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $EB, $7A, $10);
+  DataVal.PNativeOptionsContextHintsEnabledToggle(@ContextHintsEnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $FD, $7A, $10);
+  DataVal.PNativeOptionsAnimationsEnabledToggle(@AnimationsEnabledToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $10F, $7A, $10);
+  DataVal.PNativeOptionsGameSpeedSlider(@GameSpeedSlider)^.Initialize(
+    @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
+    @SliderThumbBitmap, @SliderTrackBitmap, $C, $161, $97, $10);
+  DataVal.PNativeOptionsDifficultyLinkedToggle(@DifficultyLinkedToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $127, $7A, $10);
+  DataVal.PNativeOptionsOwnershipOverlayToggle(@OwnershipOverlayToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $8B, $7A, $10);
+  DataVal.PNativeOptionsDamageOverlayToggle(@DamageOverlayToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $9D, $7A, $10);
+  DataVal.PNativeOptionsNoOverlayToggle(@NoOverlayToggle)^.Initialize(
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $AF, $7A, $10);
+  DataVal.PNativeTextLabel(@HeaderLabel)^.Initialize('', 1, 1, $10, 0, $146, $10);
+  DataVal.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', 0, 9, $18, $AC, $96, $10);
+  DataVal.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', 0, 9, $18, $E9, $96, $10);
+  DataVal.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', 0, 9, $18, $125, $96, $10);
+  DataVal.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', 0, 9, $18, $14F, $96, $10);
+  DataVal.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', 0, 9, $B3, $17, $96, $10);
+  DataVal.PNativeTextLabel(@OverlayLabel)^.Initialize('', 0, 9, $B3, $78, $96, $10);
+  DataVal.PNativeTextLabel(@AutomaticActionsLabel)^.Initialize('', 0, 9, $B3, $C6, $96, $10);
+  Height := $179;
+  Width := $156;
+  bild.Height := $179;
+  bild.Width := $156;
+  bild.Top := 0;
+  bild.Left := 0;
+  Top := 0;
+  Left := (Integer(MAP.W54FC) - Width) div 2;
+  LoadOptionsText;
 end;
 
 { ADDRESS: MAIN 0x000c231c }
-procedure Proc12_231C(var A0: TRecP);
+procedure TOptionenform.ReleaseOptionsBitmaps;
 begin
-  A0.F18C.Free;
-  A0.F1A0.Free;
-  A0.F1A4.Free;
-  A0.F190.Free;
-  A0.F194.Free;
-  A0.F198.Free;
-  A0.F19C.Free;
-  A0.F1A8.Free;
-  A0.F1AC.Free;
-  A0.F1B0.Free;
-  A0.F1B4.Free;
-  A0.F1B8.Free;
-  A0.F1BC.Free;
-  A0.F1C0.Free;
-  A0.F1C4.Free;
+  BackgroundBitmap.Free;
+  SmallButtonBitmap.Free;
+  SmallButtonPressedBitmap.Free;
+  ToggleBitmap.Free;
+  ToggleSelectedBitmap.Free;
+  SelectionBitmap.Free;
+  SelectedSelectionBitmap.Free;
+  ButtonBitmap.Free;
+  ButtonPressedBitmap.Free;
+  SliderDecreaseBitmap.Free;
+  SliderDecreasePressedBitmap.Free;
+  SliderIncreaseBitmap.Free;
+  SliderIncreasePressedBitmap.Free;
+  SliderThumbBitmap.Free;
+  SliderTrackBitmap.Free;
 end;
 
 procedure Proc12_2404;
@@ -1296,66 +1084,6 @@ begin
 end;
 
 procedure Proc12_33CB;
-begin
-end;
-
-function Far535A(A0: Byte; A1: Pointer): TThing23;
-begin
-end;
-
-procedure Far15CD(A0, A1: Pointer);
-begin
-end;
-
-procedure TThing23.Slot0;
-begin
-end;
-
-procedure TThing23.Slot1;
-begin
-end;
-
-procedure TThing23.Slot2;
-begin
-end;
-
-procedure TThing23.Slot3;
-begin
-end;
-
-procedure TThing23.Slot4;
-begin
-end;
-
-procedure TThing23.Slot5;
-begin
-end;
-
-procedure TThing23.Slot6;
-begin
-end;
-
-procedure TThing23.Slot7;
-begin
-end;
-
-procedure TThing23.Slot8;
-begin
-end;
-
-procedure TThing23.Slot9;
-begin
-end;
-
-procedure TThing23.Slot10;
-begin
-end;
-
-procedure TThing23.Slot11;
-begin
-end;
-
-procedure TThing23.Slot12;
 begin
 end;
 
@@ -1562,8 +1290,4 @@ procedure TOptionenform.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
   Action := caFree;
 end;
-{ Synthetic CallersInit12 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

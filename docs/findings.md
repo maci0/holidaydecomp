@@ -21476,3 +21476,58 @@ layout check passes; the initial input-body runs reached only the aggregate
 counter assertion after all complete bodies passed. The final suite contains
 the updated independently counted totals. Receipts are
 `.scratch/options-input-full-check.log` and `.scratch/options-input-lint.json`.
+
+## Typed options lifecycle and bounded captions
+
+The options form now owns ShowOptionsWindow, CloseOptionsWindow,
+LoadOptionsText, InitializeOptionsWindow and ReleaseOptionsBitmaps. Named
+control and bitmap fields replace the raw TRecP and duplicate TState12 views.
+Setup calls each control's Enable method in native order. DATEN lifecycle
+callers and the two close controls invoke the form methods with the same
+four-byte receiver. The shared OPTION dispatch view remains because finance,
+credits and end-screen code still use it. Unused constructor placeholders and
+their fake class are removed. Published names and native form layout remain
+unchanged. No new storage or inline assembly is introduced.
+
+The first complete setup comparison rejected the old HIGHSCOR.TObj8.Probe
+callee. Native instead calls the existing height-collapse provider at 8:3EAD,
+now named CollapseControlHeight. Its callers are updated. A direct control
+variable argument emitted two memory pushes, adding two bytes; the established
+Pascal address form preserves native LES, push ES, push DI.
+
+The complete caption-loader comparison exposed a separate functional mismatch:
+System 33:15E7 copies a short string with a maximum length, but raw Move calls
+System 33:2019 and copies bytes independently of string length. Twenty-six
+named Text assignments now emit the native bounded helper with limit FF.
+The earlier source-only Move checks established destination offsets and an
+argument width, but did not establish this provider or its semantics. They
+are replaced by the complete native-body check. File operations and System.Text
+are qualified in the form method scope to avoid inherited-member collisions.
+
+The five lifecycle bodies total 7017 bytes. The added complete checks cover
+setup (1776 bytes, 525 instructions), close (67 bytes, 25 instructions), captions
+(1315 bytes, 494 instructions) and release (232 bytes, 79 instructions), alongside
+the existing 3627-byte initializer check. The four added bodies bind 111 direct
+providers, 23 global references, one filename and 2898 remaining fixed bytes.
+All control field offsets, string bounds, virtual slots, frames and return
+widths are retained. Raw linked-byte equality remains false. Three older
+source-shape checks are superseded by these stronger complete-body cases.
+
+The rebuilt image remains 833536 bytes, SHA-256
+`5ea79ed7ddd1f4a50e93605451cef254f01857ae6d6ae7d53f9ab693f2f97c2f`.
+Matching-window overlap stays 425795/672992 and same-offset agreement stays
+18956 bytes. Those aggregate metrics do not distinguish the corrected
+callee bindings; the complete-body checks do. Native form size and published
+field offsets remain checked. Live GUI and gameplay remain unchecked.
+
+Final validation: `make check` passes 435 tests in 303.821 seconds,
+with 434 passing and one skipped. Ruff and metadata/status/forms/documentation
+checks pass. Lint reports zero errors and 163 warnings. The initial complete
+run found two stale expectations for the retired record and pointer view.
+The layout probe now imports the real control and form types, preserving
+slider-width, selected-byte and image-pointer checks; both targeted repairs
+pass before the final complete run. Receipts: `.scratch/options-lifecycle-baseline.log`,
+`.scratch/options-lifecycle-proof-receiver.log`,
+`.scratch/options-lifecycle-layout-refresh.log`,
+`.scratch/options-lifecycle-full-check-final.log` and
+`.scratch/options-lifecycle-lint.json`.

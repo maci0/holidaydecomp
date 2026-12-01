@@ -6153,11 +6153,11 @@ updated_at = "2026-11-12T18:31:37+00:00"
 size = 25
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_3EAD"
+name = "CollapseControlHeight"
 updated_by = "intake"
 updated_at = "2026-11-30T12:01:26+00:00"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_3EAD"
+symbol = "CollapseControlHeight"
 
 ["MAIN.0x000901bd"]
 size = 402
@@ -8039,9 +8039,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 1776
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc12_0789"
+name = "TOptionenform.ShowOptionsWindow"
 file = "src/main/OPTION.PAS"
-symbol = "Proc12_0789"
+symbol = "TOptionenform.ShowOptionsWindow"
 updated_by = "intake"
 updated_at = "2026-11-12T16:55:35+00:00"
 
@@ -8059,9 +8059,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 67
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc12_0E80"
+name = "TOptionenform.CloseOptionsWindow"
 file = "src/main/OPTION.PAS"
-symbol = "Proc12_0E80"
+symbol = "TOptionenform.CloseOptionsWindow"
 updated_by = "intake"
 updated_at = "2026-11-12T15:00:19+00:00"
 
@@ -8069,9 +8069,9 @@ updated_at = "2026-11-12T15:00:19+00:00"
 size = 1315
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc12_0ED0"
+name = "TOptionenform.LoadOptionsText"
 file = "src/main/OPTION.PAS"
-symbol = "Proc12_0ED0"
+symbol = "TOptionenform.LoadOptionsText"
 updated_by = "intake"
 updated_at = "2026-11-12T15:13:37+00:00"
 
@@ -8079,9 +8079,9 @@ updated_at = "2026-11-12T15:13:37+00:00"
 size = 3627
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "InitializeOptionsWindow"
+name = "TOptionenform.InitializeOptionsWindow"
 file = "src/main/OPTION.PAS"
-symbol = "InitializeOptionsWindow"
+symbol = "TOptionenform.InitializeOptionsWindow"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 
@@ -8089,9 +8089,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 232
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc12_231C"
+name = "TOptionenform.ReleaseOptionsBitmaps"
 file = "src/main/OPTION.PAS"
-symbol = "Proc12_231C"
+symbol = "TOptionenform.ReleaseOptionsBitmaps"
 updated_by = "intake"
 updated_at = "2026-11-12T14:57:47+00:00"
 

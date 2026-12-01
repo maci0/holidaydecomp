@@ -294,7 +294,7 @@ def _linked_symbols():
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
             ('AUKTION', ('TryConstructionAtCursor',)),
-            ('OPTION', ('UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
+            ('OPTION', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
@@ -1129,7 +1129,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 packets[expected[-1][1:3]] = reference[index - count:index]
         self.assertEqual(len(expected), 45)
         self.assertEqual(len({table for _, table, _, _ in expected}), 38)
-        owner, entry = symbols['OPTION.InitializeOptionsWindow']
+        owner, entry = symbols['OPTION.TOptionenform.InitializeOptionsWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
         direct = {symbols['SEG24.TTextLabel.Initialize']: 'TTextLabel.Initialize',
@@ -1992,7 +1992,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         for segment, start, size, count, name in (
-                (12, 0x14F1, 0x43C, 15, 'InitializeOptionsWindow'),
+                (12, 0x14F1, 0x43C, 15, 'OPTION.TOptionenform.InitializeOptionsWindow'),
                 (11, 0x27E6, 0x79C, 27, 'Proc11_27E6')):
             with self.subTest(name=name):
                 self._assert_bitmap_sequence(native, rebuilt, (segment, start), symbols[name],
@@ -4680,7 +4680,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['Proc8_3EAD']
+        owner, entry = symbols['CollapseControlHeight']
         record = native.native.segment_records[8]
         self.assertEqual(0x3EAD + 25, len(native.segments[8].data))
         self.assertEqual(record.min_allocation, record.length + 1)
@@ -5631,27 +5631,6 @@ class NativeRecoveryTest(unittest.TestCase):
         span = original[0x2E00:0x31D6]
         self.assertEqual(built.count(span), 1, 'complete header span must survive DATAVAL chunk seams')
 
-    def test_options_setup_preserves_native_draw_order_and_state_widths(self) -> None:
-        import decompile
-        import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_0789('))
-        native = list(decompile.engine().disasm(_image().segments[12].at(0x789, 1776), 0x789))
-        expected = []
-        for i, ins in enumerate(native):
-            if ins.mnemonic == 'lcall' and ins.op_str == '[di + 0xc]':
-                add = native[i - 4]
-                self.assertEqual(add.mnemonic, 'add')
-                expected.append(int(add.op_str.split(', ')[1], 0))
-        actual = [int(x, 16) for x in re.findall(r'PDispatch\(@A0.F([0-9A-F]+)\)\^\.Slot2\(A0.F17C\);', body)]
-        self.assertEqual(len(expected), 45)
-        self.assertEqual(actual, expected)
-        self.assertIn('State: TState12 absolute A0;', body)
-        for i in range(7):
-            self.assertIn(f'State.B{0xFEF + i * 0x118:04X} := Tracks.Selected = {i};', body)
-        self.assertIn('State.L225E := 100 - Speed;', body)
-        self.assertIn('State.L180A := State.L1802;', body)
-        self.assertLess(body.index('InitializeOptionsWindow(A0);'), body.index('State.B072F :='))
-        self.assertTrue(body.endswith('  TForm(@A0).Show;\nend;'))
 
     def test_house_queue_insert_keeps_shift_fields_and_category_gates(self) -> None:
         import decompile
@@ -5855,15 +5834,19 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
         form_owner = symbols['DATWIN.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
-        option_owner = symbols['OPTION.InitializeOptionsWindow'][0]
+        option_owner = symbols['OPTION.TOptionenform.InitializeOptionsWindow'][0]
         symbols = dict(symbols)
         symbols.update({'OPTION.TOptionenform.' + name: (option_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[option_owner], 'TOptionenform')})
-        cases = ((12, 0x2C72, 1881, 591, 'OPTION.TOptionenform.FormKeyDown', []),
+        cases = ((12, 0x0789, 1776, 525, 'OPTION.TOptionenform.ShowOptionsWindow', []),
+                 (12, 0x0E80, 67, 25, 'OPTION.TOptionenform.CloseOptionsWindow', []),
+                 (12, 0x0ED0, 1315, 494, 'OPTION.TOptionenform.LoadOptionsText', ['Optionen.txt']),
+                 (12, 0x231C, 232, 79, 'OPTION.TOptionenform.ReleaseOptionsBitmaps', []),
+                 (12, 0x2C72, 1881, 591, 'OPTION.TOptionenform.FormKeyDown', []),
                  (12, 0x2404, 1516, 491, 'OPTION.TOptionenform.bildMouseDown', []),
                  (12, 0x29F0, 295, 107, 'OPTION.TOptionenform.bildMouseMove', []),
                  (12, 0x2B17, 347, 115, 'OPTION.TOptionenform.bildMouseUp', []),
-                 (12, 0x14F1, 3627, 1515, 'OPTION.InitializeOptionsWindow',
+                 (12, 0x14F1, 3627, 1515, 'OPTION.TOptionenform.InitializeOptionsWindow',
                   ['optionen.bmp', 'optch.bmp', 'optchpr.bmp', 'optra.bmp', 'optrapr.bmp',
                    'optkn.bmp', 'optknpr.bmp', 'opttop.bmp', 'opttoppr.bmp', 'optli.bmp',
                    'optlipr.bmp', 'optre.bmp', 'optrepr.bmp', 'optscrol.bmp', 'optpanel.bmp']
@@ -5958,7 +5941,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'OPTION.InitializeOptionsWindow',
+                bitmap_constructor = name in {'OPTION.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
@@ -6036,7 +6019,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 length = data[at]
                                 self.assertLess(at + length, len(data))
                                 texts.append(data[at + 1:at + 1 + length].decode('cp1252'))
-                                if bitmap_constructor and name != 'OPTION.InitializeOptionsWindow' and length == 0:
+                                if bitmap_constructor and name != 'OPTION.TOptionenform.InitializeOptionsWindow' and length == 0:
                                     self.assertEqual(at, (offset if image is native else entry) - 1)
                             self.assertEqual(texts[0], texts[1])
                             literals.append(texts[0])
@@ -6054,8 +6037,8 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if name.startswith('HIGHSCOR.THighScoreCategory') or name == 'OPTION.InitializeOptionsWindow':
-                    address = 0x54FC if name == 'OPTION.InitializeOptionsWindow' else 0x6EE8
+                if name.startswith('HIGHSCOR.THighScoreCategory') or name == 'OPTION.TOptionenform.InitializeOptionsWindow':
+                    address = 0x54FC if name == 'OPTION.TOptionenform.InitializeOptionsWindow' else 0x6EE8
                     operand = next(ins for ins in instructions if ins.disp == address)
                     position = operand.address + operand.disp_offset
                     wrong = bytearray(actual)
@@ -6064,7 +6047,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 573, 'near': 18, 'data': 296, 'literal': 83, 'class': 26, 'calendar': 1, 'fixed': 14549, 'import': 3})
+        self.assertEqual(totals, {'far': 684, 'near': 18, 'data': 319, 'literal': 84, 'class': 26, 'calendar': 1, 'fixed': 17447, 'import': 3})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6128,14 +6111,14 @@ class NativeRecoveryTest(unittest.TestCase):
                           and target[0] == controls_owner and target[1] in setters]
         self.assertEqual(len(native_setters), 8)
         self.assertEqual(actual_setters, native_setters)
-        owner = symbols['HIGHSCOR.Proc8_3EAD'][0]
+        owner = symbols['HIGHSCOR.CollapseControlHeight'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[owner], 'TDateimenue'))
         entry = methods['FormShow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = [target for (segment, site), target in sorted(calls[1].items())
                   if segment == owner and entry <= site < entry + size]
         self.assertEqual(calls[0][8, 0x12CD], (8, 0x3EAD))
-        self.assertEqual(actual[:2], [symbols['DATWIN.Proc4_24A0'], symbols['HIGHSCOR.Proc8_3EAD']])
+        self.assertEqual(actual[:2], [symbols['DATWIN.Proc4_24A0'], symbols['HIGHSCOR.CollapseControlHeight']])
 
     def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
         import gen_tree
@@ -6163,23 +6146,6 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertLess(body.index('HAUS.Proc9_25EA(F);'), body.index('DATWIN.Proc4_2B1D'))
         self.assertNotIn('Rewrite', body)
 
-    def test_option_text_loader_preserves_all_native_destinations_and_copy_width(self) -> None:
-        import decompile
-        import gen_tree
-        image = _image()
-        f = next(f for f in decompile.discover(image.segments[12]) if f.offset == 0xed0)
-        instructions = decompile.procedure_body(image.segments[12], f)
-        native = [i.operands[1].imm for i in instructions if i.mnemonic == 'add' and i.op_str.startswith('di, ')]
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_0ED0('))
-        copied = [int(o, 16) for o in re.findall(r'Move\(S, PChar\(@A0\)\[\$([0-9A-F]+)\], \$FF\);', body)]
-        self.assertEqual(copied, native)
-        self.assertEqual(len(copied), 26)
-        self.assertEqual(body.count('ReadLn(F, S);'), 26)
-        self.assertIn("PPath12(@MAP.AuktionTxt)^ + 'Optionen.txt'", body)
-        self.assertIn('{$I-}', body)
-        self.assertIn('Close(F);', body)
-        self.assertNotIn('Eof', body)
-        self.assertNotIn('$100)', body)
 
     def test_house_image_button_keeps_shared_latch_and_relative_cursor(self) -> None:
         import gen_tree
@@ -6265,31 +6231,17 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
         import gen_tree
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_0E80('))
-        expected = ['TForm(@A0).Hide;', 'DATEN.Proc2_29CC;', 'DATEN.Proc2_2ADE(2);',
-                    'Proc12_231C(A0);', 'DATWIN.Proc4_24B7;',
-                    'TForm(MAP.P6532).SetFocus;', 'TForm(@A0).Close;']
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure TOptionenform.CloseOptionsWindow;'))
+        expected = ['Hide;', 'DATEN.Proc2_29CC;', 'DATEN.Proc2_2ADE(2);',
+                    'ReleaseOptionsBitmaps;', 'DATWIN.Proc4_24B7;',
+                    'TForm(MAP.P6532).SetFocus;', 'Close;']
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
         for offset in (0x151, 0x163):
             body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if _native_symbols()[12, offset] in d)
             self.assertIn('absolute MAP.Pad6ED4;', body)
-            self.assertIn('Proc12_0E80(Options.Value^);', body)
+            self.assertIn('Options.Value.CloseOptionsWindow;', body)
             self.assertNotIn('Pad66CA', body)
 
-    def test_option_release_order_keeps_all_fifteen_fields(self) -> None:
-        import decompile
-        import gen_tree
-        image = _image()
-        f = next(f for f in decompile.discover(image.segments[12]) if f.offset == 0x231c)
-        instructions = decompile.procedure_body(image.segments[12], f)
-        offsets = [i.disp for i in instructions if i.mnemonic == 'les' and i.op_str.startswith('di, ptr es:')]
-        expected = [0x18c, 0x1a0, 0x1a4, 0x190, 0x194, 0x198, 0x19c,
-                    0x1a8, 0x1ac, 0x1b0, 0x1b4, 0x1b8, 0x1bc, 0x1c0, 0x1c4]
-        self.assertEqual(offsets, expected)
-        decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[12] if 'Proc12_231C' in row[0])
-        self.assertIn('var A0: TRecP', decl)
-        self.assertEqual(re.findall(r'A0.F([0-9A-F]+).Free;', body), [f'{o:03X}' for o in expected])
-        self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '4'))
 
     def test_option_animation_controls_keep_flags_and_peer_offsets(self) -> None:
         import decompile
@@ -6474,9 +6426,9 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure TOptionsDoneButton.Activate;'))
         self.assertIn('Pad: array[0..7] of Byte;', body)
-        self.assertIn('Value: POptions12;', body)
+        self.assertIn('Value: TOptionenform;', body)
         self.assertIn('absolute MAP.Pad6ED4;', body)
-        self.assertIn('Proc12_0E80(Options.Value^);', body)
+        self.assertIn('Options.Value.CloseOptionsWindow;', body)
         self.assertEqual(0x6ed4 + 8, 0x6edc)
 
 
@@ -6682,7 +6634,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          [symbols['Pad1751'][1] + offsets[ins.disp] for ins in reference if ins.disp in offsets])
         # The options state loader must read the same flag cells as the helpers.
         from collections import Counter
-        owner, entry = symbols['OPTION.Proc12_0789']
+        owner, entry = symbols['OPTION.TOptionenform.ShowOptionsWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         native_size = next(f.size for f in decompile.discover(native.segments[12]) if f.offset == 0x0789)
         reference = list(decompile.engine().disasm(native.segments[12].at(0x0789, native_size), 0))

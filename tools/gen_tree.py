@@ -506,7 +506,7 @@ _MEASURED_TYPES: dict[int, str] = {
     18: 'type\n  TEventSite18 = packed record\n    X, Y, Field4, Field6, Kind, AltX, AltY, FieldE, Field10: Word;\n  end;\n  TEventSites18 = array[0..11] of TEventSite18;\nconst\n  EventSitesSize18 = 1 div Ord(SizeOf(TEventSites18) = 216);\nvar\n  EventSites18: TEventSites18 absolute DataVal.Cell36A0;\ntype\n  TSpawnOffset18 = packed record X1, Y1, X2, Y2, X3, Y3: Integer; end;\n  TSpawnOffsets18 = array[0..3] of TSpawnOffset18;\nconst\n  SpawnOffsetsSize18 = 1 div Ord(SizeOf(TSpawnOffsets18) = 48);\nvar\n  SpawnOffsets18: TSpawnOffsets18 absolute DataVal.Cell34B0;',
     3: 'type\n  { Native building modes use indices 9 through 20. }\n  TKeyTable3 = array[9..20] of Byte;\n  PKeyTable3 = ^TKeyTable3;\n  THitCell3 = packed record\n    W0, W2, W4, W6: Integer;\n  end;\n  THitTable3 = array[1..2, 0..31] of THitCell3;\n  PHitTable3 = ^THitTable3;\n  TBuildStrings3 = array[0..9] of string[255];\n  PBuildStrings3 = ^TBuildStrings3;\n  TModeBytes3 = array[9..20] of Byte;\n  PModeBytes3 = ^TModeBytes3;\n  TModeWords3 = array[9..20] of Integer;\n  PModeWords3 = ^TModeWords3;\n  { Prefix view only; the original form allocation extent remains unverified. }\n  TBuildHit3 = packed record\n    Pad000: array[0..$17B] of Byte;\n    F17C: TImage;\n    F180: PModeBytes3;\n    F184: Pointer;\n    F188: array[0..8] of TObject;\n    F1AC: Byte;\n    Pad1AD: Byte;\n    F1AE: TModeWords3;\n    F1C6: TModeWords3;\n    F1DE: TModeBytes3;\n    F1EA: Byte;\n    F1EB: Byte;\n    F1EC: Byte;\n    F1ED: PModeWords3;\n    F1F1: PBuildStrings3;\n    F1F5: Pointer;\n    Pad1F9: Byte;\n    F1FA: PHitTable3;\n    F1FE: Byte;\n  end;\n  PBuildHit3 = ^TBuildHit3;\n',
     11: "type\n  TStartText11 = packed record\n    Pad0000: array[0..$2F3] of Byte;\n    S02F4: string;\n    Pad03F4: array[0..$12B] of Byte;\n    S0520: string;\n    Pad0620: array[0..$122] of Byte;\n    S0743: string;\n    Pad0843: array[0..$E] of Byte;\n    S0852: string;\n    Pad0952: array[0..$44A] of Byte;\n    S0D9D: string;\n    Pad0E9D: array[0..$11D] of Byte;\n    S0FBB: string;\n    Pad10BB: array[0..$E] of Byte;\n    S10CA: string;\n    Pad11CA: array[0..$E] of Byte;\n    S11D9: string;\n    Pad12D9: array[0..$E] of Byte;\n    S12E8: string;\n    Pad13E8: array[0..$E] of Byte;\n    S13F7: string;\n    Pad14F7: array[0..$E] of Byte;\n    S1506: string;\n    Pad1606: array[0..$E] of Byte;\n    S1615: string;\n    Pad1715: array[0..$E] of Byte;\n    S1724: string;\n    Pad1824: array[0..$E] of Byte;\n    S1833: string;\n    Pad1933: array[0..$E] of Byte;\n    S1942: string;\n    Pad1A42: array[0..$E] of Byte;\n    S1A51: string;\n    Pad1B51: array[0..$E] of Byte;\n    S1B60: string;\n    Pad1C60: array[0..$E] of Byte;\n    S1C6F: string;\n    Pad1D6F: array[0..$E] of Byte;\n    S1D7E: string;\n    Pad1E7E: array[0..$E] of Byte;\n    S1E8D: string;\n    Pad1F8D: array[0..$E] of Byte;\n    S1F9C: string;\n    Pad209C: array[0..$19] of Byte;\n    S20B6: string;\n    Pad21B6: array[0..$19] of Byte;\n    S21D0: string;\n    Pad22D0: array[0..$9E8] of Byte;\n    S2CB9: string;\n    Pad2DB9: array[0..$19] of Byte;\n    S2DD3: string;\n    Pad2ED3: array[0..$19] of Byte;\n    S2EED: string;\n    Pad2FED: array[0..$19] of Byte;\n    S3007: string;\n    Pad3107: array[0..$19] of Byte;\n    S3121: string;\n    Pad3221: array[0..$19] of Byte;\n    S323B: string;\n    Pad333B: array[0..$22] of Byte;\n    S335E: string;\n  end;\n  PStartText11 = ^TStartText11;\n  PString11 = ^string;\n  TSelectionInput11 = packed record\n    Pad2C: array[0..$2B] of Byte;\n    B2C: Byte;\n  end;\n  PSelectionInput11 = ^TSelectionInput11;\n  TStartBytes11=array[0..$3581]of Byte;\n  PStartBytes11=^TStartBytes11;\n  TThing412F = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PThing412F = ^TThing412F;\n  TItem412F = packed record\n    B: Byte;\n  end;  { The dispatch object the mouse and key bodies call through. Nine field\n    bytes put the instance's near VMT pointer at +9; the VMT header is 8 bytes\n    and seven slots of 4. Nothing in our build writes that pointer: the\n    instances never run, so an unreferenced VMT costs no data (probe). }\n  TDispatch = object\n    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;\n    procedure Slot1; virtual;\n    procedure Slot2(O: Pointer); virtual;\n    { Slot2 and Slot3 arities amended with the lead's nod, 2026-11-01:\n      11:0x02cf carries 26 slot2 sites and 21 slot4 sites at the identical\n      4-push shape, one Pointer argument read in the two-word memory form\n      plus the receiver, and 26 slot3 sites at 6 pushes, two Pointers plus\n      the receiver. The Word, Word, Pointer reading does not compile: no\n      word-typed lvalue exists at +0x17e while +0x17c is the Pointer field\n      that slot4 pushes, the same impossibility that forced the Pointer\n      reading on 1C1B. The landed eight touch slots 1, 4, 6, 7 only, so\n      they are unaffected; slot1 stays no-argument per 2C72 and slot5\n      takes two pointers per native 24:011D. }\n    procedure Slot3(O1, O2: Pointer); virtual;\n    procedure Slot4(O: Pointer); virtual;\n    procedure Slot5(O1, O2: Pointer); virtual;\n    function Slot6(X, Y: Word; O: Pointer): Boolean; virtual;\n    function Slot7(X, Y: Word; O: Pointer): Boolean; virtual;\n  end;\n  PDispatch = ^TDispatch;\n  { What MAP's P6456 points at: data-globals confirmed P6456 spans\n    0x6456..0x6459 with Pad645A after it, so no storage changes here:\n    +0x184 holds the next Pointer and the second record carries\n    L000C at +0x0C. Types only, no allocation. }\n  P6456A = ^T6456A;\n  T6456A = packed record\n    Pad: array[0..387] of Byte;   { 0x000 .. 0x183 }\n    Ptr184: Pointer;              { 0x184 }\n    Pad188: array[0..7] of Byte;\n    B190: Byte;\n    B191: Boolean;\n  end;\n  P6456B = ^T6456B;\n  T6456B = packed record\n    Pad: array[0..11] of Byte;    { 0x00 .. 0x0B }\n    L000C: LongInt;               { 0x0C }\n  end;\n\n  TThing23 = class(TObject)\n    procedure Slot0; virtual;\n    procedure Slot1; virtual;\n    procedure Slot2; virtual;\n    procedure Slot3; virtual;\n    procedure Slot4; virtual;\n    procedure Slot5; virtual;\n    procedure Slot6; virtual;\n    procedure Slot7; virtual;\n    procedure Slot8; virtual;\n    procedure Slot9; virtual;\n    procedure Slot10; virtual;\n    procedure Slot11; virtual;\n    procedure Slot12; virtual;\n  end;\n  TS1E8 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TS226 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TS264 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TS3577 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TS2A2 = packed record\n      P0: array[0..35] of Byte;\n      W24: LongInt;\n      W28: Word;\n      W2A: Word;\n      W2C: LongInt;\n  end;\n  TRecP = packed record\n    P0: array[0..33] of Byte;\n    F22: Word;\n    F24: Word;\n    P26: array[0..341] of Byte;\n    F17C: Pointer;\n    F180: TBitmap;\n    F184: TBitmap;\n    F188: TBitmap;\n    F18C: TBitmap;\n    F190: TBitmap;\n    F194: TBitmap;\n    F198: TBitmap;\n    F19C: TBitmap;\n    F1A0: TBitmap;\n    F1A4: TBitmap;\n    F1A8: TBitmap;\n    F1AC: TBitmap;\n    F1B0: TBitmap;\n    F1B4: TBitmap;\n    F1B8: TBitmap;\n    F1BC: TBitmap;\n    F1C0: TBitmap;\n    F1C4: TBitmap;\n    F1C8: TBitmap;\n    F1CC: TBitmap;\n    F1D0: TBitmap;\n    F1D4: TBitmap;\n    F1D8: TBitmap;\n    F1DC: TBitmap;\n    F1E0: TBitmap;\n    F1E4: TBitmap;\n    S1E8: TS1E8;\n    P218: array[0..13] of Byte;\n    S226: TS226;\n    P256: array[0..13] of Byte;\n    S264: TS264;\n    P294: array[0..13] of Byte;\n    S2A2: TS2A2;\n    P2D2: array[0..13] of Byte;\n    F2E0: Pointer;\n    P2E4: array[0..273] of Byte;\n    F3F6: Pointer;\n    P3FA: array[0..15] of Byte;\n    F40A: Pointer;\n    P40E: array[0..253] of Byte;\n    F50C: Pointer;\n    P510: array[0..273] of Byte;\n    F622: Pointer;\n    P626: array[0..273] of Byte;\n    F738: Pointer;\n    P73C: array[0..266] of Byte;\n    F847: Pointer;\n    P84B: array[0..266] of Byte;\n    F956: Pointer;\n    P95A: array[0..266] of Byte;\n    FA65: Pointer;\n    PA69: array[0..266] of Byte;\n    FB74: Pointer;\n    PB78: array[0..266] of Byte;\n    FC83: Pointer;\n    PC87: array[0..266] of Byte;\n    FD92: Pointer;\n    PD96: array[0..266] of Byte;\n    FEA1: Pointer;\n    PEA5: array[0..266] of Byte;\n    FFB0: Pointer;\n    PFB4: array[0..266] of Byte;\n    F10BF: Pointer;\n    P10C3: array[0..266] of Byte;\n    F11CE: Pointer;\n    P11D2: array[0..266] of Byte;\n    F12DD: Pointer;\n    P12E1: array[0..266] of Byte;\n    F13EC: Pointer;\n    P13F0: array[0..266] of Byte;\n    F14FB: Pointer;\n    P14FF: array[0..266] of Byte;\n    F160A: Pointer;\n    P160E: array[0..266] of Byte;\n    F1719: Pointer;\n    P171D: array[0..266] of Byte;\n    F1828: Pointer;\n    P182C: array[0..266] of Byte;\n    F1937: Pointer;\n    P193B: array[0..266] of Byte;\n    F1A46: Pointer;\n    P1A4A: array[0..266] of Byte;\n    F1B55: Pointer;\n    P1B59: array[0..266] of Byte;\n    F1C64: Pointer;\n    P1C68: array[0..266] of Byte;\n    F1D73: Pointer;\n    P1D77: array[0..266] of Byte;\n    F1E82: Pointer;\n    P1E86: array[0..266] of Byte;\n    F1F91: Pointer;\n    P1F95: array[0..266] of Byte;\n    F20A0: Byte;\n    P20A1: array[0..9] of Byte;\n    F20AB: Pointer;\n    P20AF: array[0..266] of Byte;\n    F21BA: Byte;\n    P21BB: array[0..9] of Byte;\n    F21C5: Pointer;\n    P21C9: array[0..266] of Byte;\n    F22D4: Byte;\n    P22D5: array[0..9] of Byte;\n    F22DF: Pointer;\n    P22E3: array[0..266] of Byte;\n    F23EE: Byte;\n    P23EF: array[0..7] of Byte;\n    F23F7: Pointer;\n    P23FB: array[0..275] of Byte;\n    F250F: Pointer;\n    P2513: array[0..275] of Byte;\n    F2627: Pointer;\n    P262B: array[0..275] of Byte;\n    F273F: Pointer;\n    P2743: array[0..275] of Byte;\n    F2857: Pointer;\n    P285B: array[0..275] of Byte;\n    F296F: Pointer;\n    P2973: array[0..275] of Byte;\n    F2A87: Pointer;\n    P2A8B: array[0..275] of Byte;\n    F2B9F: Pointer;\n    P2BA3: array[0..6] of Byte;\n    F2BAA: Pointer;\n    P2BAE: array[0..255] of Byte;\n    F2CAE: Pointer;\n    P2CB2: array[0..266] of Byte;\n    F2DBD: Byte;\n    P2DBE: array[0..9] of Byte;\n    F2DC8: Pointer;\n    P2DCC: array[0..277] of Byte;\n    F2EE2: Pointer;\n    P2EE6: array[0..277] of Byte;\n    F2FFC: Pointer;\n    P3000: array[0..277] of Byte;\n    F3116: Pointer;\n    P311A: array[0..277] of Byte;\n    F3230: Pointer;\n    P3234: array[0..277] of Byte;\n    F334A: Pointer;\n    P334E: array[0..273] of Byte;\n    F3460: TBitmap;\n    F3464: Pointer;\n    P3468: array[0..270] of Byte;\n    S3577: TS3577;\n  end;\n  TBuf02 = record\n    Pad0: array[0..379] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..103] of Byte;\n    H1E8: TDispatch;\n    Pad1F3: array[0..50] of Byte;\n    H226: TDispatch;\n    Pad231: array[0..50] of Byte;\n    H264: TDispatch;\n    Pad26F: array[0..50] of Byte;\n    H2A2: TDispatch;\n    Pad2AD: array[0..50] of Byte;\n    H2E0: TDispatch;\n    Pad2EB: array[0..266] of Byte;\n    H3F6: TDispatch;\n    Pad401: array[0..8] of Byte;\n    F40A: Byte;\n    Pad40B: array[0..256] of Byte;\n    H50C: TDispatch;\n    Pad517: array[0..266] of Byte;\n    H622: TDispatch;\n    Pad62D: array[0..266] of Byte;\n    H738: TDispatch;\n    Pad743: array[0..259] of Byte;\n    H847: TDispatch;\n    Pad852: array[0..1343] of Byte;\n    HD92: TDispatch;\n    PadD9D: array[0..259] of Byte;\n    HEA1: TDispatch;\n    PadEAC: array[0..259] of Byte;\n    HFB0: TDispatch;\n    PadFBB: array[0..259] of Byte;\n    H10BF: TDispatch;\n    Pad10CA: array[0..259] of Byte;\n    H11CE: TDispatch;\n    Pad11D9: array[0..259] of Byte;\n    H12DD: TDispatch;\n    Pad12E8: array[0..259] of Byte;\n    H13EC: TDispatch;\n    Pad13F7: array[0..259] of Byte;\n    H14FB: TDispatch;\n    Pad1506: array[0..259] of Byte;\n    H160A: TDispatch;\n    Pad1615: array[0..259] of Byte;\n    H1719: TDispatch;\n    Pad1724: array[0..259] of Byte;\n    H1828: TDispatch;\n    Pad1833: array[0..259] of Byte;\n    H1937: TDispatch;\n    Pad1942: array[0..259] of Byte;\n    H1A46: TDispatch;\n    Pad1A51: array[0..259] of Byte;\n    H1B55: TDispatch;\n    Pad1B60: array[0..259] of Byte;\n    H1C64: TDispatch;\n    Pad1C6F: array[0..259] of Byte;\n    H1D73: TDispatch;\n    Pad1D7E: array[0..259] of Byte;\n    H1E82: TDispatch;\n    Pad1E8D: array[0..259] of Byte;\n    H1F91: TDispatch;\n    Pad1F9C: array[0..270] of Byte;\n    H20AB: TDispatch;\n    Pad20B6: array[0..270] of Byte;\n    H21C5: TDispatch;\n    Pad21D0: array[0..270] of Byte;\n    H22DF: TDispatch;\n    Pad22EA: array[0..268] of Byte;\n    H23F7: TDispatch;\n    Pad2402: array[0..268] of Byte;\n    H250F: TDispatch;\n    Pad251A: array[0..268] of Byte;\n    H2627: TDispatch;\n    Pad2632: array[0..268] of Byte;\n    H273F: TDispatch;\n    Pad274A: array[0..268] of Byte;\n    H2857: TDispatch;\n    Pad2862: array[0..268] of Byte;\n    H296F: TDispatch;\n    Pad297A: array[0..268] of Byte;\n    H2A87: TDispatch;\n    Pad2A92: array[0..268] of Byte;\n    H2B9F: TDispatch;\n    Pad2BAA: array[0..259] of Byte;\n    H2CAE: TDispatch;\n    Pad2CB9: array[0..270] of Byte;\n    H2DC8: TDispatch;\n    Pad2DD3: array[0..270] of Byte;\n    H2EE2: TDispatch;\n    Pad2EED: array[0..270] of Byte;\n    H2FFC: TDispatch;\n    Pad3007: array[0..270] of Byte;\n    H3116: TDispatch;\n    Pad3121: array[0..270] of Byte;\n    H3230: TDispatch;\n    Pad323B: array[0..548] of Byte;\n    F3460: TBitmap;\n    H3464: TDispatch;\n    Pad346F: array[0..263] of Byte;\n    H3577: TDispatch;\n  end;\n  PBuf02 = ^TBuf02;\n  PPtr02 = ^Pointer;\n  PRecP = ^TRecP;\n  PWord11 = ^Word;\n  TOrder11 = array[0..8] of Byte;\n  POrder11 = ^TOrder11;",
-    12: "type\n  TOptionsDragState = packed record\n    Active:Byte;\n    OriginX,OriginY,CurrentX,CurrentY,SavedHeight:Integer;\n    Latched:Byte;\n  end;\n  TOptionsSoundEffectsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsAudioEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsCategory0EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsCategory1EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsCategory2EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsCategory3EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsAutoFinanceDisplayToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsAuctionStartPromptToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsContextHintsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsAnimationsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsDifficultyLinkedToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsOwnershipOverlayToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsDamageOverlayToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNoOverlayToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsMusicEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack1EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack2EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack3EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack4EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack5EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack6EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack7EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack1SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack2SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack3SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack4SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack5SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack6SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack7SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsMidiVolumeSlider = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsWaveVolumeSlider = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsAlternateWaveVolumeSlider = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsGameSpeedSlider = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsCloseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsDoneButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsScoresButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsCreditsButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TThing = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PThing = ^TThing;\n  TItem = packed record\n    B: Byte;\n  end;\n  { View for the existing control-call sites. Recovered constructors install\n    the native near VMT pointer at +9. This declaration supplies partial call\n    signatures; its local stubs are not native providers. }\n  TDispatch = object\n    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;\n    procedure Slot1; virtual;\n    procedure Slot2(O: Pointer); virtual;\n    { Slot2 and Slot3 arities amended with the lead's nod, 2026-11-01:\n      11:0x02cf carries 26 slot2 sites and 21 slot4 sites at the identical\n      4-push shape, one Pointer argument read in the two-word memory form\n      plus the receiver, and 26 slot3 sites at 6 pushes, two Pointers plus\n      the receiver. The Word, Word, Pointer reading does not compile: no\n      word-typed lvalue exists at +0x17e while +0x17c is the Pointer field\n      that slot4 pushes, the same impossibility that forced the Pointer\n      reading on 1C1B. The landed eight touch slots 1, 4, 6, 7 only, so\n      they are unaffected; slot1 stays no-argument per 2C72 and slot5\n      stays evidence-open. }\n    procedure Slot3(O1, O2: Pointer); virtual;\n    procedure Slot4(O: Pointer); virtual;\n    procedure Slot5; virtual;\n    function Slot6(X, Y: Word; O: Pointer): Boolean; virtual;\n    function Slot7(X, Y: Word; O: Pointer): Boolean; virtual;\n  end;\n  PDispatch = ^TDispatch;\n\n  TThing23 = class(TObject)\n    procedure Slot0; virtual;\n    procedure Slot1; virtual;\n    procedure Slot2; virtual;\n    procedure Slot3; virtual;\n    procedure Slot4; virtual;\n    procedure Slot5; virtual;\n    procedure Slot6; virtual;\n    procedure Slot7; virtual;\n    procedure Slot8; virtual;\n    procedure Slot9; virtual;\n    procedure Slot10; virtual;\n    procedure Slot11; virtual;\n    procedure Slot12; virtual;\n  end;\n  TRecP = packed record\n    P0: array[0..33] of Byte;\n    F22: Word;\n    P24: array[0..7] of Byte;\n    L2C: LongInt;\n    P30: array[0..222] of Byte;\n    B10F: Byte;\n    P112: array[0..107] of Byte;\n    F17C: Pointer;\n    P180: array[0..11] of Byte;\n    F18C: TBitmap;\n    F190: TBitmap;\n    F194: TBitmap;\n    F198: TBitmap;\n    F19C: TBitmap;\n    F1A0: TBitmap;\n    F1A4: TBitmap;\n    F1A8: TBitmap;\n    F1AC: TBitmap;\n    F1B0: TBitmap;\n    F1B4: TBitmap;\n    F1B8: TBitmap;\n    F1BC: TBitmap;\n    F1C0: TBitmap;\n    F1C4: TBitmap;\n    F1C8: Pointer;\n    P1CC: array[0..273] of Byte;\n    F2DE: Pointer;\n    P2E2: array[0..273] of Byte;\n    F3F4: Pointer;\n    P3F8: array[0..273] of Byte;\n    F50A: Pointer;\n    P50E: array[0..273] of Byte;\n    F620: Pointer;\n    P624: array[0..275] of Byte;\n    F738: Pointer;\n    P73C: array[0..275] of Byte;\n    F850: Pointer;\n    P854: array[0..275] of Byte;\n    F968: Pointer;\n    P96C: array[0..275] of Byte;\n    FA80: Pointer;\n    PA84: array[0..275] of Byte;\n    FB98: Pointer;\n    PB9C: array[0..275] of Byte;\n    FCB0: Pointer;\n    PCB4: array[0..275] of Byte;\n    FDC8: Pointer;\n    PDCC: array[0..275] of Byte;\n    FEE0: Pointer;\n    PEE4: array[0..275] of Byte;\n    FFF8: Pointer;\n    PFFC: array[0..275] of Byte;\n    F1110: Pointer;\n    P1114: array[0..275] of Byte;\n    F1228: Pointer;\n    P122C: array[0..275] of Byte;\n    F1340: Pointer;\n    P1344: array[0..275] of Byte;\n    F1458: Pointer;\n    P145C: array[0..275] of Byte;\n    F1570: Pointer;\n    P1574: array[0..275] of Byte;\n    F1688: Pointer;\n    P168C: array[0..57] of Byte;\n    F16C6: Pointer;\n    P16CA: array[0..275] of Byte;\n    F17DE: Pointer;\n    P17E2: array[0..57] of Byte;\n    F181C: Pointer;\n    P1820: array[0..275] of Byte;\n    F1934: Pointer;\n    P1938: array[0..57] of Byte;\n    F1972: Pointer;\n    P1976: array[0..275] of Byte;\n    F1A8A: Pointer;\n    P1A8E: array[0..275] of Byte;\n    F1BA2: Pointer;\n    P1BA6: array[0..275] of Byte;\n    F1CBA: Pointer;\n    P1CBE: array[0..275] of Byte;\n    F1DD2: Pointer;\n    P1DD6: array[0..275] of Byte;\n    F1EEA: Pointer;\n    P1EEE: array[0..275] of Byte;\n    F2002: Pointer;\n    P2006: array[0..275] of Byte;\n    F211A: Pointer;\n    P211E: array[0..275] of Byte;\n    F2232: Pointer;\n    P2236: array[0..57] of Byte;\n    F2270: Pointer;\n    P2274: array[0..275] of Byte;\n    F2388: Pointer;\n    P238C: array[0..266] of Byte;\n    F2497: Pointer;\n    P249B: array[0..266] of Byte;\n    F25A6: Pointer;\n    P25AA: array[0..266] of Byte;\n    F26B5: Pointer;\n    P26B9: array[0..266] of Byte;\n    F27C4: Pointer;\n    P27C8: array[0..266] of Byte;\n    F28D3: Pointer;\n    P28D7: array[0..266] of Byte;\n    F29E2: Pointer;\n    P29E6: array[0..266] of Byte;\n    F2AF1: Pointer;\n    P2AF5: array[0..266] of Byte;\n    F2C00: Pointer;\n    P2C04: array[0..275] of Byte;\n    F2D18: Pointer;\n    P2D1C: array[0..275] of Byte;\n    F2E30: Pointer;\n  end;",
+    12: "type\n  TOptionsDragState = packed record\n    Active:Byte;\n    OriginX,OriginY,CurrentX,CurrentY,SavedHeight:Integer;\n    Latched:Byte;\n  end;\n  TOptionsSoundEffectsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsAudioEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsCategory0EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsCategory1EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsCategory2EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNewsCategory3EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsAutoFinanceDisplayToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsAuctionStartPromptToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsContextHintsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsAnimationsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsDifficultyLinkedToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsOwnershipOverlayToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsDamageOverlayToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsNoOverlayToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsMusicEnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack1EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack2EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack3EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack4EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack5EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack6EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack7EnabledToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack1SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack2SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack3SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack4SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack5SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack6SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsTrack7SelectionToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsMidiVolumeSlider = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsWaveVolumeSlider = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsAlternateWaveVolumeSlider = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsGameSpeedSlider = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsCloseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsDoneButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsScoresButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TOptionsCreditsButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n\n  { View for the existing control-call sites. Recovered constructors install\n    the native near VMT pointer at +9. This declaration supplies partial call\n    signatures; its local stubs are not native providers. }\n  TDispatch = object\n    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;\n    procedure Slot1; virtual;\n    procedure Slot2(O: Pointer); virtual;\n    { Slot2 and Slot3 arities amended with the lead's nod, 2026-11-01:\n      11:0x02cf carries 26 slot2 sites and 21 slot4 sites at the identical\n      4-push shape, one Pointer argument read in the two-word memory form\n      plus the receiver, and 26 slot3 sites at 6 pushes, two Pointers plus\n      the receiver. The Word, Word, Pointer reading does not compile: no\n      word-typed lvalue exists at +0x17e while +0x17c is the Pointer field\n      that slot4 pushes, the same impossibility that forced the Pointer\n      reading on 1C1B. The landed eight touch slots 1, 4, 6, 7 only, so\n      they are unaffected; slot1 stays no-argument per 2C72 and slot5\n      stays evidence-open. }\n    procedure Slot3(O1, O2: Pointer); virtual;\n    procedure Slot4(O: Pointer); virtual;\n    procedure Slot5; virtual;\n    function Slot6(X, Y: Word; O: Pointer): Boolean; virtual;\n    function Slot7(X, Y: Word; O: Pointer): Boolean; virtual;\n  end;\n  PDispatch = ^TDispatch;\n",
     4: "type\n  TFlagSet4 = set of 0..7;\n  TInnerA = packed record\n    Pad: array[0..35] of Byte;      { 0x00 .. 0x23 }\n    W24: Integer;                   { 0x24 .. 0x25 }\n  end;\n  PInnerA = ^TInnerA;\n  TInnerB = packed record\n    Pad: array[0..33] of Byte;      { 0x00 .. 0x21 }\n    W22: Integer;                   { 0x22 .. 0x23 }\n  end;\n  PInnerB = ^TInnerB;\n  { What TState4.Ptr190 points at: only the word at +0x1c is read, by\n    4:0x2e09 before its MaxInt32 and MinInt32 calls; extent unknown. }\n  TInner190 = packed record\n    Pad: array[0..27] of Byte;      { 0x00 .. 0x1b }\n    W1C: Word;                      { 0x1c .. 0x1d }\n  end;\n  PInner190 = ^TInner190;\n  { What MAP.P6612 points at, read by 4:0x2e09 (Byte at +0x180) and by\n    the mode-2 arm of that ladder; extent unknown, nothing allocated. }\n  TRec6612 = packed record\n    Pad: array[0..383] of Byte;     { 0x000 .. 0x17f }\n    B180: Byte;                     { 0x180 }\n  end;\n  PRec6612 = ^TRec6612;\n  { The dispatch key object behind 4:0x2e09's A2: only the first word is\n    read, as the case selector; extent unknown. }\n  TKey4 = packed record\n    W0: Word;                       { 0x00 .. 0x01 }\n  end;\n  PKey4 = ^TKey4;  { What MAP.G723A points at. Only the far pointer at +0x18c is read,\n    by 4:0x0cf7 before its Far22C6 call, so the object's own extent is\n    not established and nothing here is allocated. }\n  TThing18C = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PThing18C = ^TThing18C;\n  TObj18C = packed record\n    Pad: array[0..395] of Byte;      { 0x00 .. 0x18b }\n    F18C: PThing18C;                 { 0x18c .. 0x18f }\n  end;\n  PObj18C = ^TObj18C;\n  { Borrowed main-form view for the observed timer reference at +0x190. }\n  TRec6532 = packed record\n    Pad: array[0..399] of Byte;      { 0x000 .. 0x18f }\n    F190: Pointer;                   { 0x190 .. 0x193 }\n  end;\n  PTRec6532 = ^TRec6532;  { Four object references the free-four wrapper releases, then the record it sets. }\n  TObj4 = packed record\n    Pad0: array[0..423] of Byte;    { 0x000 .. 0x1a7 }\n    Obj1A8, Obj1AC, Obj1B0, Obj1B4: TObject;  { 0x1a8 .. 0x1b7 }\n  end;\n  { The twenty-one BlockRead/BlockWrite field addresses of 4:0x2909 and 4:0x2b1d. }\n  { Each pad lands on the offset the call site adds to the record base. }\n  TState4 = packed record\n    Pad0: array[0..270] of Byte;      { 0x000 .. 0x10e }\n    B10F: Byte;                       { 0x10f }\n    Pad110: array[0..119] of Byte;    { 0x110 .. 0x187 }\n    Ptr188: PInnerA;                  { 0x188 .. 0x18b }\n    Ptr18C: PInnerB;                  { 0x18c .. 0x18f }\n    Ptr190: PInner190;               { 0x190 .. 0x193 }\n    Pad194: array[0..7] of Byte;      { 0x194 .. 0x19b }\n    Ptr19C: Pointer;                  { 0x19c .. 0x19f }\n    Ptr1A0: Pointer;                  { 0x1a0 .. 0x1a3 }\n    Ptr1A4: Pointer;                  { 0x1a4 .. 0x1a7 }\n    Pad1A8: array[0..15] of Byte;     { 0x1a8 .. 0x1b7 }\n    W1B8: Integer;                    { 0x1b8 .. 0x1b9 }\n    W1BA: Integer;                    { 0x1ba .. 0x1bb }\n    W1BC, W1BE, W1C0: Integer;        { 0x1bc .. 0x1c1 }\n    W1C2, W1C4, W1C6: Integer;        { 0x1c2 .. 0x1c7 }\n    L1C8: LongInt;                    { 0x1c8 .. 0x1cb }\n    B1CC, B1CD, B1CE, B1CF: Byte;     { 0x1cc .. 0x1cf }\n    B1D0, B1D1: Byte;                 { 0x1d0 .. 0x1d1 }\n    L1D2: LongInt;                    { 0x1d2 .. 0x1d5 }\n    W1D6, W1D8: Word;                 { 0x1d6 .. 0x1d9 }\n    B1DA: Byte;                       { 0x1da }\n    Pad1DB: array[0..277] of Byte;    { 0x1db .. 0x2f0 }\n    Pad2F1: array[0..277] of Byte;    { 0x2f1 .. 0x406 }\n    B407: Byte;                       { 0x407 }\n    W408: Integer;                    { 0x408 .. 0x409 }\n    W40A: Integer;                    { 0x40a .. 0x40b }\n    Pad40C: array[0..270] of Byte;    { 0x40c .. 0x51a }\n    B51B: Byte;                       { 0x51b }\n  end;\n  { Reconstruction-only opaque view for 4:0x32C0 KleinbildMouseDown,\n    never allocated in our build: prefix 420B to the stored far\n    pointer at +0x1A4, pointer 4B, gap 51B (0x1DB-0x1A8) to the\n    receiver at +0x1DB. Total before Disp = 420+4+51 = 475\n    = 0x1DB. Receiver is a synthetic nine-byte nonvirtual\n    ancestor (Virt0 to Virt4 plus Hit as the sixth virtual) so\n    the call emits VMT+9 and slot 0x1C; original class/ancestor/\n    VMT slot identity is unknown, and extent beyond receiver\n    plus Hit read is unestablished. No VMT install, constructor\n    or storage is created. Tail 29:22C6 proven as Controls Refresh\n    (19 bytes, 9 instructions, VMT slot 48, retf4); the actual\n    declaring base is TControl, the lowest VCL base checked. }\n  TBase32C0 = object\n    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;\n    procedure InitBase32C0;\n  end;\n  TDerived32C0 = object(TBase32C0)\n    procedure Virt0; virtual;\n    procedure Virt1(Component: Pointer); virtual;\n    procedure Virt2; virtual;\n    procedure Virt3; virtual;\n    procedure Virt4; virtual;\n    function Hit32C0(X, Y: Word; S: Pointer): Boolean; virtual;\n    function Release32C0(X, Y: Word; S: Pointer): Boolean; virtual;\n  end;\n  TView32C0 = packed record\n    Pad0: array[0..419] of Byte;      { 0x000 .. 0x1A3 }\n    StoredFarPtr32C0: Pointer;        { 0x1A4 .. 0x1A7 }\n    Pad1A8: array[0..50] of Byte;     { 0x1A8 .. 0x1DA }\n    Disp32C0: TDerived32C0;           { 0x1DB }\n  end;\n  PView32C0 = ^TView32C0;\n  TMouseHistory4 = packed record\n    X, Y, PrevX, PrevY: Integer;\n    Shift: Byte;\n  end;\n  PMouseHistory4 = ^TMouseHistory4;\n\n  { Non-owning close-button view: stored pointer $1A0, inline receiver $2F1. }\n  TCloseView324C = packed record\n    Pad0: array[0..415] of Byte;\n    Stored324C: Pointer;\n    Pad1A4: array[0..332] of Byte;\n    Disp324C: TDerived32C0;\n  end;\n  PCloseView324C = ^TCloseView324C;\n",
     1: "type\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;",
     2: 'type\n  { Callback providers for shared native control tables. }\n  TLabelCallbacks = object(SEG24.TTextLabel)\n    procedure Draw(C:Pointer);virtual;\n  end;\n  TToggleCallbacks = object(SEG24.TBitmapToggle)\n    procedure Draw(C:Pointer);virtual;\n    procedure OnStateChange;virtual;\n  end;\n  TAlternateToggleCallbacks = object(SEG24.TBitmapToggle)\n    procedure Draw(C:Pointer);virtual;\n    procedure OnStateChange;virtual;\n  end;\n  TTextInputCallbacks = object(SEG24.TTextInput)\n    procedure DrawTextWithCaret(A0:Pointer);\n  end;\n  TListCallbacks = object(SEG24.TBitmapList)\n    procedure Draw(C:Pointer);virtual;\n    procedure OnSelectionChange;virtual;\n  end;\n  TExtendedToggleCallbacks = object(SEG24.TExtendedBitmapToggle)\n    procedure Draw(C:Pointer);virtual;\n    procedure OnStateChange;virtual;\n  end;\n  TSliderCallbacks = object(SEG24.TBitmapSlider)\n    procedure OnArrowPress;virtual;\n    procedure OnRelease;virtual;\n    procedure OnPageStep;virtual;\n  end;\n  TButtonCallbacks = object(SEG24.TBitmapButton)\n    procedure Draw(C:Pointer);virtual;\n    function HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;virtual;\n    function HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;virtual;\n  end;\n  TRow3 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard2 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow3;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard2 = ^TBoard2;\n  PWord2 = ^Word;',
@@ -549,7 +549,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     21: "\nvar\n  ClampRec: TFit21;\nbegin\n  ClampRec.Lo := 0;\n  ClampRec.Hi := 0;\n  if Proc21_0582(@ClampRec, 1, 0) then\n    ClampRec.Lo := 1;\n  if Proc21_0CB6(1, 1, 0, 0, 0) then\n    ClampRec.Hi := 1;\n  Proc21_2D5A(1);\n",
     24: 'var\n  HitRect24: TControlBoundsView;\n  PredRec409: TListSelectionView;\n  CallerRecord: TControlProbeLayout;\nbegin\n  if Past1(@CallerRecord) then CallerRecord.Flag := 0;\n  if HitTest(@CallerRecord, 1, 2) then CallerRecord.Flag := 0;\n  if SpanAtLeast(@CallerRecord) then CallerRecord.Flag := 0;\n  if HasRoom(@CallerRecord) then CallerRecord.Flag := 0;\n  HitRect24.Valid := 0;\n  if ControlContainsPoint(0, 0, HitRect24) then HitRect24.Valid := 1;\n  if HasValidListSelection(PredRec409) then HitRect24.Valid := 1;\n  GuardedCall(0, 0, CallerRecord);\n  GuardedCallEx(0, 0, CallerRecord);\n  ResetAndCall(0, 0, CallerRecord);\n  InsertTextInputCharacter(0, CallerRecord);\n',
     0: "var\n  Rec3C: array[0..$1FF] of Byte;\n  F32E: file;\n  Rec27: START.TRecP;\nbegin\n  if Map0 = nil then;\n  Proc0_21A0;\n  Proc0_3C01(Rec3C);\n  Proc0_032E(F32E);\n  Proc11_02CF(0, 0);\n  Proc11_27E6(Rec27);\n  Proc0_1EA0;\n  Proc0_17BC;\n",
-    12: 'var\n  Rec14: TRecP;\nbegin\n  InitializeOptionsWindow(Rec14);\n',
+    12: '',
 }
 
 _MEASURED_VARS: dict[int, str] = {
@@ -3287,121 +3287,7 @@ end;""",
         ),
         (
             'procedure Proc2_2C8B;',
-            """procedure Proc2_2C8B;
-type
- PPointer2=^Pointer;
- PWord2=^Word;
- TBytes2=array[0..0]of Byte;
- PBytes2=^TBytes2;
- TWordPair2=packed record Lo,Hi:Word;end;
- PWordPair2=^TWordPair2;
-begin
- if MAP.B5FBE<>23 then
- begin
-  SOUND.Proc20_30B6(9);
-  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.B5FBE)]=1 then
-  begin
-   Proc2_2ADE(ShortInt(MAP.B5FBE));
-   case ShortInt(MAP.B5FBE)of
-    0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
-    1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);
-    2:OPTION.Proc12_0E80(OPTION.TRecP(PPointer2(@MAP.Pad6ED4[8])^^));
-    3:HAUS.Proc9_077A;
-    4:GELD.Proc14_2BB4(@GELD.TFar14L(MAP.G6F04^));
-    5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
-    6:Proc2_2B60;
-    7:Proc2_2B60;
-    8:Proc2_2B60;
-    9:Proc2_2B60;
-    10:Proc2_2B60;
-    11:Proc2_2B60;
-    12:Proc2_2B60;
-    13:Proc2_2B60;
-    14:Proc2_2B60;
-    15:Proc2_2B60;
-    16:Proc2_2B60;
-    17:begin Proc2_2B60;
-MAP.G634C:=0;
-end;
-    18:Proc2_2B60;
-    19:Proc2_2B60;
-    20:Proc2_2B60;
-    21:begin TForm(PPointer2(@MAP.Pad65C0)^).Hide;
-Proc2_2B60;
-end;
-    22:begin Proc2_2AC7(22);
-MAP.W6056:=22;
-end;
-   end;
-  end
-  else
-  begin
-   Proc2_2AC7(ShortInt(MAP.B5FBE));
-   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then Proc2_2BE1(MAP.W6056);
-   case ShortInt(MAP.B5FBE)of
-    0:TForm(PPointer2(@MAP.Pad6600)^).Show;
-    1:begin MAP.G71F2[17]:=Pointer(HIGHSCOR.TPauseform.Create(Application));
-HIGHSCOR.Proc8_3A45(@Byte(MAP.G71F2[17]^));
-end;
-    2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTION.TOptionenform.Create(Application));
-OPTION.Proc12_0789(OPTION.TRecP(PPointer2(@MAP.Pad6ED4[8])^^));
-end;
-    3:begin MAP.B662E:=0;
-HAUS.Proc9_12E9(MAP.W6638);
-end;
-    4:GELD.Proc14_2B11(0,GELD.PRec300(MAP.G6F04)^);
-    5:UEBERMAP.Proc23_4079(@UEBERMAP.POver23(MAP.G723A)^);
-    6:MAP.W6056:=6;
-    7:MAP.W6056:=7;
-    8:MAP.W6056:=8;
-    9:begin MAP.W6056:=9;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    10:begin MAP.W6056:=10;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    11:begin MAP.W6056:=11;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    12:begin MAP.W6056:=12;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    13:begin MAP.W6056:=13;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    14:begin MAP.W6056:=14;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    15:begin MAP.W6056:=15;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    16:begin MAP.W6056:=16;
-MAP.G6344:=MAP.W605A;
-MAP.G6346:=MAP.W605C;
-PWordPair2(@MAP.P6348)^.Lo:=MAP.W605A;
-PWordPair2(@MAP.P6348)^.Hi:=MAP.W605C;
-PWord2(@MAP.Pad6058)^:=1;
-end;
-    17:begin MAP.W6056:=17;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    18:begin MAP.W6056:=18;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    19:begin MAP.W6056:=19;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    20:begin MAP.W6056:=20;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-end;
-    21:begin MAP.W6056:=21;
-TForm(PPointer2(@MAP.Pad65C0)^).Show;
-end;
-    22:MAP.W6056:=22;
-   end;
-  end;
- end;
-end;""",
+            'procedure Proc2_2C8B;\ntype\n PPointer2=^Pointer;\n PWord2=^Word;\n TBytes2=array[0..0]of Byte;\n PBytes2=^TBytes2;\n TWordPair2=packed record Lo,Hi:Word;end;\n PWordPair2=^TWordPair2;\nbegin\n if MAP.B5FBE<>23 then\n begin\n  SOUND.Proc20_30B6(9);\n  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.B5FBE)]=1 then\n  begin\n   Proc2_2ADE(ShortInt(MAP.B5FBE));\n   case ShortInt(MAP.B5FBE)of\n    0:TForm(PPointer2(@MAP.Pad6600)^).Hide;\n    1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);\n    2:OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;\n    3:HAUS.Proc9_077A;\n    4:GELD.Proc14_2BB4(@GELD.TFar14L(MAP.G6F04^));\n    5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);\n    6:Proc2_2B60;\n    7:Proc2_2B60;\n    8:Proc2_2B60;\n    9:Proc2_2B60;\n    10:Proc2_2B60;\n    11:Proc2_2B60;\n    12:Proc2_2B60;\n    13:Proc2_2B60;\n    14:Proc2_2B60;\n    15:Proc2_2B60;\n    16:Proc2_2B60;\n    17:begin Proc2_2B60;\nMAP.G634C:=0;\nend;\n    18:Proc2_2B60;\n    19:Proc2_2B60;\n    20:Proc2_2B60;\n    21:begin TForm(PPointer2(@MAP.Pad65C0)^).Hide;\nProc2_2B60;\nend;\n    22:begin Proc2_2AC7(22);\nMAP.W6056:=22;\nend;\n   end;\n  end\n  else\n  begin\n   Proc2_2AC7(ShortInt(MAP.B5FBE));\n   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then Proc2_2BE1(MAP.W6056);\n   case ShortInt(MAP.B5FBE)of\n    0:TForm(PPointer2(@MAP.Pad6600)^).Show;\n    1:begin MAP.G71F2[17]:=Pointer(HIGHSCOR.TPauseform.Create(Application));\nHIGHSCOR.Proc8_3A45(@Byte(MAP.G71F2[17]^));\nend;\n    2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTION.TOptionenform.Create(Application));\nOPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;\nend;\n    3:begin MAP.B662E:=0;\nHAUS.Proc9_12E9(MAP.W6638);\nend;\n    4:GELD.Proc14_2B11(0,GELD.PRec300(MAP.G6F04)^);\n    5:UEBERMAP.Proc23_4079(@UEBERMAP.POver23(MAP.G723A)^);\n    6:MAP.W6056:=6;\n    7:MAP.W6056:=7;\n    8:MAP.W6056:=8;\n    9:begin MAP.W6056:=9;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    10:begin MAP.W6056:=10;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    11:begin MAP.W6056:=11;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    12:begin MAP.W6056:=12;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    13:begin MAP.W6056:=13;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    14:begin MAP.W6056:=14;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    15:begin MAP.W6056:=15;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    16:begin MAP.W6056:=16;\nMAP.G6344:=MAP.W605A;\nMAP.G6346:=MAP.W605C;\nPWordPair2(@MAP.P6348)^.Lo:=MAP.W605A;\nPWordPair2(@MAP.P6348)^.Hi:=MAP.W605C;\nPWord2(@MAP.Pad6058)^:=1;\nend;\n    17:begin MAP.W6056:=17;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    18:begin MAP.W6056:=18;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    19:begin MAP.W6056:=19;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    20:begin MAP.W6056:=20;\nBAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));\nend;\n    21:begin MAP.W6056:=21;\nTForm(PPointer2(@MAP.Pad65C0)^).Show;\nend;\n    22:MAP.W6056:=22;\n   end;\n  end;\n end;\nend;',
             'shape only: 253 instructions, 48 call(s), absolute address means it is not expressible',
         ),
         (
@@ -7837,7 +7723,7 @@ end;""",
             'single-statement if and on the nonzero arm pushes 0 then Self and calls 0x17e1 '
             '(segment 29). Original method name not established',
         ),
-        ('procedure Proc8_3EAD(const P:TControl);', 'procedure Proc8_3EAD(const P:TControl);\nbegin\n  if P.Height<>0 then P.Height:=0;\nend;\n', 'native 8:3EAD: const control receiver retains ES:DI across the height guard; complete26-byte runtime body equals 25 initialized bytes plus the NE zero-fill operand byte, stock34-byte height setter checked; native initialized extent remains25'),
+        ('procedure CollapseControlHeight(const Control:TControl);', 'procedure CollapseControlHeight(const Control:TControl);\nbegin\n  if Control.Height<>0 then Control.Height:=0;\nend;\n', 'native 8:3EAD: const control receiver retains ES:DI across the height guard; complete26-byte runtime body equals 25 initialized bytes plus the NE zero-fill operand byte, stock34-byte height setter checked; native initialized extent remains25'),
     ],
     9: [        (
             'function FieldAddr9(P: PFar9): Pointer;',
@@ -10799,6 +10685,13 @@ end;""",
 
 
 
+
+
+
+
+
+
+
         (
             'procedure TDispatch.Slot1;',
             """procedure TDispatch.Slot1;
@@ -10852,34 +10745,12 @@ end;""",
         ),
         (
             'procedure TOptionsCloseButton.Activate;',
-            """procedure TOptionsCloseButton.Activate;
-type
-  POptions12 = ^TRecP;
-  TOptionsCell12 = packed record
-    Pad: array[0..7] of Byte;
-    Value: POptions12;
-  end;
-var
-  Options: TOptionsCell12 absolute MAP.Pad6ED4;
-begin
-  Proc12_0E80(Options.Value^);
-end;""",
+            'procedure TOptionsCloseButton.Activate;\ntype\n  TOptionsCell12 = packed record\n    Pad: array[0..7] of Byte;\n    Value: TOptionenform;\n  end;\nvar\n  Options: TOptionsCell12 absolute MAP.Pad6ED4;\nbegin\n  Options.Value.CloseOptionsWindow;\nend;',
             'hand-written: shape F1 1.00 9/9 retf4 51/51 minus far segment per byte_match probe 0151-t1 (push [6EDC] then lcall 0x0E80, leave, retf 4); reads absolute Word at 0x6EDC via TP2 absolute MAP.Pad66CA (0x6EDC PAD183A member, no new storage) and calls Proc12_0E80(A0: Word, A1: Word) with that Word as first argument; callee proof segment 12 offset 0x0E80 in OPTION to self, DS segment word masked',
         ),
         (
             'procedure TOptionsDoneButton.Activate;',
-            """procedure TOptionsDoneButton.Activate;
-type
-  POptions12 = ^TRecP;
-  TOptionsCell12 = packed record
-    Pad: array[0..7] of Byte;
-    Value: POptions12;
-  end;
-var
-  Options: TOptionsCell12 absolute MAP.Pad6ED4;
-begin
-  Proc12_0E80(Options.Value^);
-end;""",
+            'procedure TOptionsDoneButton.Activate;\ntype\n  TOptionsCell12 = packed record\n    Pad: array[0..7] of Byte;\n    Value: TOptionenform;\n  end;\nvar\n  Options: TOptionsCell12 absolute MAP.Pad6ED4;\nbegin\n  Options.Value.CloseOptionsWindow;\nend;',
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
@@ -11210,195 +11081,9 @@ end;""",
             'shape only: 4 instructions, 0 call(s), pops 4 word(s)',
         ),
         (
-            'procedure Proc12_0789(var A0: TRecP);',
-            """procedure Proc12_0789(var A0: TRecP);
-type
-  TState12 = packed record
-    Pad0000: array[0..$72E] of Byte;
-    B072F: Byte;
-    Pad0730: array[0..$116] of Byte;
-    B0847: Byte;
-    Pad0848: array[0..$116] of Byte;
-    B095F: Byte;
-    Pad0960: array[0..$116] of Byte;
-    B0A77: Byte;
-    Pad0A78: array[0..$116] of Byte;
-    B0B8F: Byte;
-    Pad0B90: array[0..$116] of Byte;
-    B0CA7: Byte;
-    Pad0CA8: array[0..$116] of Byte;
-    B0DBF: Byte;
-    Pad0DC0: array[0..$116] of Byte;
-    B0ED7: Byte;
-    Pad0ED8: array[0..$116] of Byte;
-    B0FEF: Boolean;
-    Pad0FF0: array[0..$116] of Byte;
-    B1107: Boolean;
-    Pad1108: array[0..$116] of Byte;
-    B121F: Boolean;
-    Pad1220: array[0..$116] of Byte;
-    B1337: Boolean;
-    Pad1338: array[0..$116] of Byte;
-    B144F: Boolean;
-    Pad1450: array[0..$116] of Byte;
-    B1567: Boolean;
-    Pad1568: array[0..$116] of Byte;
-    B167F: Boolean;
-    Pad1680: array[0..$2B] of Byte;
-    L16AC: LongInt;
-    L16B0: LongInt;
-    L16B4: LongInt;
-    Pad16B8: array[0..$11C] of Byte;
-    B17D5: Byte;
-    Pad17D6: array[0..$2B] of Byte;
-    L1802: LongInt;
-    L1806: LongInt;
-    L180A: LongInt;
-    Pad180E: array[0..$11C] of Byte;
-    B192B: Byte;
-    Pad192C: array[0..$2B] of Byte;
-    L1958: LongInt;
-    L195C: LongInt;
-    L1960: LongInt;
-    Pad1964: array[0..$11C] of Byte;
-    B1A81: Byte;
-    Pad1A82: array[0..$116] of Byte;
-    B1B99: Byte;
-    Pad1B9A: array[0..$116] of Byte;
-    B1CB1: Byte;
-    Pad1CB2: array[0..$116] of Byte;
-    B1DC9: Byte;
-    Pad1DCA: array[0..$116] of Byte;
-    B1EE1: Byte;
-    Pad1EE2: array[0..$116] of Byte;
-    B1FF9: Byte;
-    Pad1FFA: array[0..$116] of Byte;
-    B2111: Byte;
-    Pad2112: array[0..$116] of Byte;
-    B2229: Byte;
-    Pad222A: array[0..$2B] of Byte;
-    L2256: LongInt;
-    L225A: LongInt;
-    L225E: LongInt;
-    Pad2262: array[0..$11C] of Byte;
-    B237F: Byte;
-    Pad2380: array[0..$98E] of Byte;
-    B2D0F: Byte;
-    Pad2D10: array[0..$116] of Byte;
-    B2E27: Byte;
-    Pad2E28: array[0..$116] of Byte;
-    B2F3F: Boolean;
-  end;
-  TTracks12 = packed record
-    Pad: array[0..7] of Byte; Enabled: array[0..6] of Byte; Gap: Byte; Selected: Word;
-  end;
-  TProbe12 = HIGHSCOR.TObj8;
-  PProbe12 = ^TProbe12;
-  TProbeCell12 = packed record Pad: array[0..$FB] of Byte; Value: PProbe12; Tail: array[0..3] of Byte; end;
-var
-  State: TState12 absolute A0;
-  Tracks: TTracks12 absolute MAP.Pad1751;
-  ProbeCell: TProbeCell12 absolute MAP.TileAnchorB;
-  MusicVolume: LongInt absolute MAP.P6330;
-  Speed: LongInt absolute DataVal.Pair0096;
-begin
-  DATEN.Proc2_2970($A);
-  ProbeCell.Value^.Probe;
-  DATWIN.Proc4_24A0;
-  InitializeOptionsWindow(A0);
-  State.B072F := DataVal.Pair005A[1];
-  State.B0847 := Tracks.Enabled[0];
-  State.B095F := Tracks.Enabled[1];
-  State.B0A77 := Tracks.Enabled[2];
-  State.B0B8F := Tracks.Enabled[3];
-  State.B0CA7 := Tracks.Enabled[4];
-  State.B0DBF := Tracks.Enabled[5];
-  State.B0ED7 := Tracks.Enabled[6];
-  State.B0FEF := Tracks.Selected = 0;
-  State.B1107 := Tracks.Selected = 1;
-  State.B121F := Tracks.Selected = 2;
-  State.B1337 := Tracks.Selected = 3;
-  State.B144F := Tracks.Selected = 4;
-  State.B1567 := Tracks.Selected = 5;
-  State.B167F := Tracks.Selected = 6;
-  State.L16AC := 0;
-  State.L16B0 := $64;
-  State.L16B4 := MusicVolume;
-  State.B17D5 := DataVal.Pair0060[1];
-  State.L1802 := 0;
-  State.L1806 := $64;
-  if DataVal.Pair0060[2] <> 0 then
-    State.L180A := MAP.P6334
-  else
-    State.L180A := State.L1802;
-  State.B192B := DataVal.Pair0066[0];
-  State.L1958 := 0;
-  State.L195C := $64;
-  State.L1960 := MAP.L6338;
-  State.B1A81 := DataVal.Pair005C[0];
-  State.B1B99 := DataVal.Pair005C[1];
-  State.B1CB1 := DataVal.Pair005E[0];
-  State.B1DC9 := DataVal.Pair005E[1];
-  State.B1EE1 := DataVal.Pair0060[4];
-  State.B1FF9 := DataVal.Pair0060[3];
-  State.B2111 := DataVal.Pair0060[0];
-  State.B2229 := DataVal.Data0000_004E[7];
-  State.L225E := 100 - Speed;
-  State.L2256 := $50;
-  State.L225A := $63;
-  State.B237F := DataVal.Pair0060[5];
-  State.B2D0F := DataVal.Pair0058[0];
-  State.B2E27 := DataVal.Pair0058[1];
-  State.B2F3F := (DataVal.Pair0058[0] = 0) and (DataVal.Pair0058[1] = 0);
-  TImage(A0.F17C).Canvas.Draw(0, 0, Graphics.TBitmap(A0.F18C));
-  PDispatch(@A0.F1C8)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2DE)^.Slot2(A0.F17C);
-  PDispatch(@A0.F3F4)^.Slot2(A0.F17C);
-  PDispatch(@A0.F50A)^.Slot2(A0.F17C);
-  PDispatch(@A0.F620)^.Slot2(A0.F17C);
-  PDispatch(@A0.F738)^.Slot2(A0.F17C);
-  PDispatch(@A0.F850)^.Slot2(A0.F17C);
-  PDispatch(@A0.F968)^.Slot2(A0.F17C);
-  PDispatch(@A0.FA80)^.Slot2(A0.F17C);
-  PDispatch(@A0.FB98)^.Slot2(A0.F17C);
-  PDispatch(@A0.FCB0)^.Slot2(A0.F17C);
-  PDispatch(@A0.FDC8)^.Slot2(A0.F17C);
-  PDispatch(@A0.FEE0)^.Slot2(A0.F17C);
-  PDispatch(@A0.FFF8)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1110)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1228)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1340)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1458)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1570)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1688)^.Slot2(A0.F17C);
-  PDispatch(@A0.F16C6)^.Slot2(A0.F17C);
-  PDispatch(@A0.F17DE)^.Slot2(A0.F17C);
-  PDispatch(@A0.F181C)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1934)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1972)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1A8A)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1BA2)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1CBA)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1DD2)^.Slot2(A0.F17C);
-  PDispatch(@A0.F1EEA)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2002)^.Slot2(A0.F17C);
-  PDispatch(@A0.F211A)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2232)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2270)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2C00)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2D18)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2E30)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2388)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2497)^.Slot2(A0.F17C);
-  PDispatch(@A0.F25A6)^.Slot2(A0.F17C);
-  PDispatch(@A0.F26B5)^.Slot2(A0.F17C);
-  PDispatch(@A0.F27C4)^.Slot2(A0.F17C);
-  PDispatch(@A0.F28D3)^.Slot2(A0.F17C);
-  PDispatch(@A0.F29E2)^.Slot2(A0.F17C);
-  PDispatch(@A0.F2AF1)^.Slot2(A0.F17C);
-  TForm(@A0).Show;
-end;""",
-            'shape only: 525 instructions, 52 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'procedure TOptionenform.ShowOptionsWindow;',
+            'procedure TOptionenform.ShowOptionsWindow;\ntype\n  PControlByte = ^Byte;\n  TMusicTrackStateView = packed record\n    Pad: array[0..7] of Byte; Enabled: array[0..6] of Byte; Gap: Byte; Selected: Word;\n  end;\n  TCollapsibleControlCell = packed record Pad: array[0..$FB] of Byte; Value: TControl; Tail: array[0..3] of Byte; end;\nvar\n  Tracks: TMusicTrackStateView absolute MAP.Pad1751;\n  CollapsibleControl: TCollapsibleControlCell absolute MAP.TileAnchorB;\n  MidiVolume: LongInt absolute MAP.P6330;\n  GameSpeed: LongInt absolute DataVal.Pair0096;\nbegin\n  DATEN.Proc2_2970($A);\n  { Preserve the native receiver load before passing the control. }\n  HIGHSCOR.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));\n  DATWIN.Proc4_24A0;\n  InitializeOptionsWindow;\n  MusicEnabledToggle.Selected := DataVal.Pair005A[1];\n  Track1EnabledToggle.Selected := Tracks.Enabled[0];\n  Track2EnabledToggle.Selected := Tracks.Enabled[1];\n  Track3EnabledToggle.Selected := Tracks.Enabled[2];\n  Track4EnabledToggle.Selected := Tracks.Enabled[3];\n  Track5EnabledToggle.Selected := Tracks.Enabled[4];\n  Track6EnabledToggle.Selected := Tracks.Enabled[5];\n  Track7EnabledToggle.Selected := Tracks.Enabled[6];\n  Track1SelectionToggle.Selected := Ord(Tracks.Selected = 0);\n  Track2SelectionToggle.Selected := Ord(Tracks.Selected = 1);\n  Track3SelectionToggle.Selected := Ord(Tracks.Selected = 2);\n  Track4SelectionToggle.Selected := Ord(Tracks.Selected = 3);\n  Track5SelectionToggle.Selected := Ord(Tracks.Selected = 4);\n  Track6SelectionToggle.Selected := Ord(Tracks.Selected = 5);\n  Track7SelectionToggle.Selected := Ord(Tracks.Selected = 6);\n  MidiVolumeSlider.Minimum := 0;\n  MidiVolumeSlider.Maximum := $64;\n  MidiVolumeSlider.Value := MidiVolume;\n  SoundEffectsEnabledToggle.Selected := DataVal.Pair0060[1];\n  WaveVolumeSlider.Minimum := 0;\n  WaveVolumeSlider.Maximum := $64;\n  if DataVal.Pair0060[2] <> 0 then\n    WaveVolumeSlider.Value := MAP.P6334\n  else\n    WaveVolumeSlider.Value := WaveVolumeSlider.Minimum;\n  NewsAudioEnabledToggle.Selected := DataVal.Pair0066[0];\n  AlternateWaveVolumeSlider.Minimum := 0;\n  AlternateWaveVolumeSlider.Maximum := $64;\n  AlternateWaveVolumeSlider.Value := MAP.L6338;\n  NewsCategory0EnabledToggle.Selected := DataVal.Pair005C[0];\n  NewsCategory1EnabledToggle.Selected := DataVal.Pair005C[1];\n  NewsCategory2EnabledToggle.Selected := DataVal.Pair005E[0];\n  NewsCategory3EnabledToggle.Selected := DataVal.Pair005E[1];\n  AutoFinanceDisplayToggle.Selected := DataVal.Pair0060[4];\n  AuctionStartPromptToggle.Selected := DataVal.Pair0060[3];\n  ContextHintsEnabledToggle.Selected := DataVal.Pair0060[0];\n  AnimationsEnabledToggle.Selected := DataVal.Data0000_004E[7];\n  GameSpeedSlider.Value := 100 - GameSpeed;\n  GameSpeedSlider.Minimum := $50;\n  GameSpeedSlider.Maximum := $63;\n  DifficultyLinkedToggle.Selected := DataVal.Pair0060[5];\n  OwnershipOverlayToggle.Selected := DataVal.Pair0058[0];\n  DamageOverlayToggle.Selected := DataVal.Pair0058[1];\n  NoOverlayToggle.Selected := Ord((DataVal.Pair0058[0] = 0) and (DataVal.Pair0058[1] = 0));\n  bild.Canvas.Draw(0, 0, BackgroundBitmap);\n  CloseButton.Enable(Pointer(bild));\n  DoneButton.Enable(Pointer(bild));\n  ScoresButton.Enable(Pointer(bild));\n  CreditsButton.Enable(Pointer(bild));\n  MusicEnabledToggle.Enable(Pointer(bild));\n  Track1EnabledToggle.Enable(Pointer(bild));\n  Track2EnabledToggle.Enable(Pointer(bild));\n  Track3EnabledToggle.Enable(Pointer(bild));\n  Track4EnabledToggle.Enable(Pointer(bild));\n  Track5EnabledToggle.Enable(Pointer(bild));\n  Track6EnabledToggle.Enable(Pointer(bild));\n  Track7EnabledToggle.Enable(Pointer(bild));\n  Track1SelectionToggle.Enable(Pointer(bild));\n  Track2SelectionToggle.Enable(Pointer(bild));\n  Track3SelectionToggle.Enable(Pointer(bild));\n  Track4SelectionToggle.Enable(Pointer(bild));\n  Track5SelectionToggle.Enable(Pointer(bild));\n  Track6SelectionToggle.Enable(Pointer(bild));\n  Track7SelectionToggle.Enable(Pointer(bild));\n  MidiVolumeSlider.Enable(Pointer(bild));\n  SoundEffectsEnabledToggle.Enable(Pointer(bild));\n  WaveVolumeSlider.Enable(Pointer(bild));\n  NewsAudioEnabledToggle.Enable(Pointer(bild));\n  AlternateWaveVolumeSlider.Enable(Pointer(bild));\n  NewsCategory0EnabledToggle.Enable(Pointer(bild));\n  NewsCategory1EnabledToggle.Enable(Pointer(bild));\n  NewsCategory2EnabledToggle.Enable(Pointer(bild));\n  NewsCategory3EnabledToggle.Enable(Pointer(bild));\n  AutoFinanceDisplayToggle.Enable(Pointer(bild));\n  AuctionStartPromptToggle.Enable(Pointer(bild));\n  ContextHintsEnabledToggle.Enable(Pointer(bild));\n  AnimationsEnabledToggle.Enable(Pointer(bild));\n  GameSpeedSlider.Enable(Pointer(bild));\n  DifficultyLinkedToggle.Enable(Pointer(bild));\n  OwnershipOverlayToggle.Enable(Pointer(bild));\n  DamageOverlayToggle.Enable(Pointer(bild));\n  NoOverlayToggle.Enable(Pointer(bild));\n  HeaderLabel.Enable(Pointer(bild));\n  MusicVolumeLabel.Enable(Pointer(bild));\n  WaveVolumeLabel.Enable(Pointer(bild));\n  NewsVolumeLabel.Enable(Pointer(bild));\n  GameSpeedLabel.Enable(Pointer(bild));\n  NewsCategoryLabel.Enable(Pointer(bild));\n  OverlayLabel.Enable(Pointer(bild));\n  AutomaticActionsLabel.Enable(Pointer(bild));\n  Show;\nend;',
+            'hand-written: native 12:0789 has 1,776 bytes and 525 instructions. The complete body binds the reviewed CollapseControlHeight provider, all seven direct calls, native state cells and all 45 virtual Enable calls. Typed fields replace duplicate byte-offset views. A Pascal address expression preserves the native LES receiver packet. This is operand-bound body agreement, not raw linked equality.',
         ),
         (
             'procedure Proc12_0E79(A0, A1, A2, A3: Word);',
@@ -11408,114 +11093,24 @@ end;""",
             'shape only: 4 instructions, 0 call(s), pops 4 word(s)',
         ),
         (
-            'procedure Proc12_0E80(var A0: TRecP);',
-            """procedure Proc12_0E80(var A0: TRecP);
-begin
-  TForm(@A0).Hide;
-  DATEN.Proc2_29CC;
-  DATEN.Proc2_2ADE(2);
-  Proc12_231C(A0);
-  DATWIN.Proc4_24B7;
-  TForm(MAP.P6532).SetFocus;
-  TForm(@A0).Close;
-end;""",
-            'shape only: 25 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
+            'procedure TOptionenform.CloseOptionsWindow;',
+            'procedure TOptionenform.CloseOptionsWindow;\nbegin\n  Hide;\n  DATEN.Proc2_29CC;\n  DATEN.Proc2_2ADE(2);\n  ReleaseOptionsBitmaps;\n  DATWIN.Proc4_24B7;\n  TForm(MAP.P6532).SetFocus;\n  Close;\nend;',
+            'hand-written: native 12:0E80 has 67 bytes and 25 instructions. Complete comparison preserves all six direct providers, the virtual focus call, lifecycle order and four-byte receiver return. DATEN and both close controls call the named method. Operand-bound body agreement is not raw linked equality.',
         ),
         (
-            'procedure Proc12_0ED0(var A0: TRecP);',
-            """procedure Proc12_0ED0(var A0: TRecP);
-{$I-}
-type
-  PPath12 = ^string;
-var
-  F: Text;
-  S: string;
-begin
-  Assign(F, PPath12(@MAP.AuktionTxt)^ + 'Optionen.txt');
-  Reset(F);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2393], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$062B], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$24A2], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$16D1], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$25B1], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1827], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$26C0], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$27CF], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$28DE], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$197D], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1A95], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1BAD], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1CC5], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$29ED], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2C0B], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2D23], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2E3B], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2AFC], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1DDD], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$1EF5], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$200D], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$2125], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$227B], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$02F2], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$0408], $FF);
-  ReadLn(F, S);
-  Move(S, PChar(@A0)[$051E], $FF);
-  Close(F);
-end;
-{$I+}""",
-            'shape only: 494 instructions, 83 call(s), pops 2 word(s)',
+            'procedure TOptionenform.LoadOptionsText;',
+            "procedure TOptionenform.LoadOptionsText;\n{$I-}\ntype\n  PPath = ^string;\nvar\n  OptionsFile: System.Text;\n  CaptionText: string;\nbegin\n  System.Assign(OptionsFile, PPath(@MAP.AuktionTxt)^ + 'Optionen.txt');\n  System.Reset(OptionsFile);\n  System.ReadLn(OptionsFile, CaptionText);\n  HeaderLabel.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  MusicEnabledToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  MusicVolumeLabel.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  SoundEffectsEnabledToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  WaveVolumeLabel.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  NewsAudioEnabledToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  NewsVolumeLabel.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  GameSpeedLabel.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  NewsCategoryLabel.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  NewsCategory0EnabledToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  NewsCategory1EnabledToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  NewsCategory2EnabledToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  NewsCategory3EnabledToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  OverlayLabel.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  OwnershipOverlayToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  DamageOverlayToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  NoOverlayToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  AutomaticActionsLabel.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  AutoFinanceDisplayToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  AuctionStartPromptToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  ContextHintsEnabledToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  AnimationsEnabledToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  DifficultyLinkedToggle.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  DoneButton.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  ScoresButton.Text := CaptionText;\n  System.ReadLn(OptionsFile, CaptionText);\n  CreditsButton.Text := CaptionText;\n  System.Close(OptionsFile);\nend;\n{$I+}",
+            'hand-written: native 12:0ED0 has 1,315 bytes and 494 instructions. Complete comparison preserves the 0x300 frame, all 83 direct providers, the text path owner, filename and 26 bounded short-string assignments through System 33:15E7. Raw Move through 33:2019 is rejected. The compiler supplies the native 0xFF string bound. Operand-bound body agreement is not raw linked equality.',
         ),
         (
-            'procedure InitializeOptionsWindow(var A0: TRecP);',
-            "procedure InitializeOptionsWindow(var A0: TRecP);\ntype PPath12 = ^string;\nbegin\n  A0.F18C := Graphics.TBitmap.Create;\n  A0.F190 := Graphics.TBitmap.Create;\n  A0.F194 := Graphics.TBitmap.Create;\n  A0.F198 := Graphics.TBitmap.Create;\n  A0.F19C := Graphics.TBitmap.Create;\n  A0.F1A8 := Graphics.TBitmap.Create;\n  A0.F1AC := Graphics.TBitmap.Create;\n  A0.F1A0 := Graphics.TBitmap.Create;\n  A0.F1A4 := Graphics.TBitmap.Create;\n  A0.F1B0 := Graphics.TBitmap.Create;\n  A0.F1B4 := Graphics.TBitmap.Create;\n  A0.F1B8 := Graphics.TBitmap.Create;\n  A0.F1BC := Graphics.TBitmap.Create;\n  A0.F1C0 := Graphics.TBitmap.Create;\n  A0.F1C4 := Graphics.TBitmap.Create;\n  A0.F18C.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optionen.bmp');\n  A0.F190.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optch.bmp');\n  A0.F194.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optchpr.bmp');\n  A0.F198.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optra.bmp');\n  A0.F19C.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optrapr.bmp');\n  A0.F1A8.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optkn.bmp');\n  A0.F1AC.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optknpr.bmp');\n  A0.F1A0.LoadFromFile(PPath12(@MAP.G4F98)^ + 'opttop.bmp');\n  A0.F1A4.LoadFromFile(PPath12(@MAP.G4F98)^ + 'opttoppr.bmp');\n  A0.F1B0.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optli.bmp');\n  A0.F1B4.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optlipr.bmp');\n  A0.F1B8.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optre.bmp');\n  A0.F1BC.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optrepr.bmp');\n  A0.F1C0.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optscrol.bmp');\n  A0.F1C4.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optpanel.bmp');\n  DataVal.PNativeOptionsCloseButton(@A0.F1C8)^.Initialize(\n    @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);\n  DataVal.PNativeOptionsDoneButton(@A0.F2DE)^.Initialize(\n    @A0.F1A8, @A0.F1AC, '', 9, $B3, $158, $96, $16);\n  DataVal.PNativeOptionsScoresButton(@A0.F3F4)^.Initialize(\n    @A0.F1A0, @A0.F1A4, '', 9, $B3, $13E, $46, $16);\n  DataVal.PNativeOptionsCreditsButton(@A0.F50A)^.Initialize(\n    @A0.F1A0, @A0.F1A4, '', 9, $103, $13E, $46, $16);\n  DataVal.PNativeOptionsMusicEnabledToggle(@A0.F620)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $C, $18, $7A, $10);\n  DataVal.PNativeOptionsTrack1EnabledToggle(@A0.F738)^.Initialize(\n    @A0.F190, @A0.F194, 'Anotrian', 0, 9, $C, $2C, $7A, $10);\n  DataVal.PNativeOptionsTrack2EnabledToggle(@A0.F850)^.Initialize(\n    @A0.F190, @A0.F194, 'Dub''o''What?', 0, 9, $C, $3E, $7A, $10);\n  DataVal.PNativeOptionsTrack3EnabledToggle(@A0.F968)^.Initialize(\n    @A0.F190, @A0.F194, 'Floatin''', 0, 9, $C, $50, $7A, $10);\n  DataVal.PNativeOptionsTrack4EnabledToggle(@A0.FA80)^.Initialize(\n    @A0.F190, @A0.F194, 'Samba do...', 0, 9, $C, $62, $7A, $10);\n  DataVal.PNativeOptionsTrack5EnabledToggle(@A0.FB98)^.Initialize(\n    @A0.F190, @A0.F194, 'Ukanchi', 0, 9, $C, $74, $7A, $10);\n  DataVal.PNativeOptionsTrack6EnabledToggle(@A0.FCB0)^.Initialize(\n    @A0.F190, @A0.F194, 'Cuban Memories', 0, 9, $C, $86, $7A, $10);\n  DataVal.PNativeOptionsTrack7EnabledToggle(@A0.FDC8)^.Initialize(\n    @A0.F190, @A0.F194, 'Holiday Island', 0, 9, $C, $98, $7A, $10);\n  DataVal.PNativeOptionsTrack1SelectionToggle(@A0.FEE0)^.Initialize(\n    @A0.F198, @A0.F19C, '', 0, 9, $92, $2C, $10, $10);\n  DataVal.PNativeOptionsTrack2SelectionToggle(@A0.FFF8)^.Initialize(\n    @A0.F198, @A0.F19C, '', 0, 9, $92, $3E, $10, $10);\n  DataVal.PNativeOptionsTrack3SelectionToggle(@A0.F1110)^.Initialize(\n    @A0.F198, @A0.F19C, '', 0, 9, $92, $50, $10, $10);\n  DataVal.PNativeOptionsTrack4SelectionToggle(@A0.F1228)^.Initialize(\n    @A0.F198, @A0.F19C, '', 0, 9, $92, $62, $10, $10);\n  DataVal.PNativeOptionsTrack5SelectionToggle(@A0.F1340)^.Initialize(\n    @A0.F198, @A0.F19C, '', 0, 9, $92, $74, $10, $10);\n  DataVal.PNativeOptionsTrack6SelectionToggle(@A0.F1458)^.Initialize(\n    @A0.F198, @A0.F19C, '', 0, 9, $92, $86, $10, $10);\n  DataVal.PNativeOptionsTrack7SelectionToggle(@A0.F1570)^.Initialize(\n    @A0.F198, @A0.F19C, '', 0, 9, $92, $98, $10, $10);\n  DataVal.PNativeOptionsMidiVolumeSlider(@A0.F1688)^.Initialize(\n    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $BE, $97, $10);\n  DataVal.PNativeOptionsSoundEffectsEnabledToggle(@A0.F16C6)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $C, $D7, $7A, $10);\n  DataVal.PNativeOptionsWaveVolumeSlider(@A0.F17DE)^.Initialize(\n    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $FB, $97, $10);\n  DataVal.PNativeOptionsNewsAudioEnabledToggle(@A0.F181C)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $C, $113, $7A, $10);\n  DataVal.PNativeOptionsAlternateWaveVolumeSlider(@A0.F1934)^.Initialize(\n    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $137, $97, $10);\n  DataVal.PNativeOptionsNewsCategory0EnabledToggle(@A0.F1972)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $2A, $7A, $10);\n  DataVal.PNativeOptionsNewsCategory1EnabledToggle(@A0.F1A8A)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $3C, $7A, $10);\n  DataVal.PNativeOptionsNewsCategory2EnabledToggle(@A0.F1BA2)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $4E, $7A, $10);\n  DataVal.PNativeOptionsNewsCategory3EnabledToggle(@A0.F1CBA)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $60, $7A, $10);\n  DataVal.PNativeOptionsAutoFinanceDisplayToggle(@A0.F1DD2)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $D9, $7A, $10);\n  DataVal.PNativeOptionsAuctionStartPromptToggle(@A0.F1EEA)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $EB, $7A, $10);\n  DataVal.PNativeOptionsContextHintsEnabledToggle(@A0.F2002)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $FD, $7A, $10);\n  DataVal.PNativeOptionsAnimationsEnabledToggle(@A0.F211A)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $10F, $7A, $10);\n  DataVal.PNativeOptionsGameSpeedSlider(@A0.F2232)^.Initialize(\n    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $161, $97, $10);\n  DataVal.PNativeOptionsDifficultyLinkedToggle(@A0.F2270)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $127, $7A, $10);\n  DataVal.PNativeOptionsOwnershipOverlayToggle(@A0.F2C00)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $8B, $7A, $10);\n  DataVal.PNativeOptionsDamageOverlayToggle(@A0.F2D18)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $9D, $7A, $10);\n  DataVal.PNativeOptionsNoOverlayToggle(@A0.F2E30)^.Initialize(\n    @A0.F190, @A0.F194, '', 0, 9, $B3, $AF, $7A, $10);\n  DataVal.PNativeTextLabel(@A0.F2388)^.Initialize('', 1, 1, $10, 0, $146, $10);\n  DataVal.PNativeTextLabel(@A0.F2497)^.Initialize('', 0, 9, $18, $AC, $96, $10);\n  DataVal.PNativeTextLabel(@A0.F25A6)^.Initialize('', 0, 9, $18, $E9, $96, $10);\n  DataVal.PNativeTextLabel(@A0.F26B5)^.Initialize('', 0, 9, $18, $125, $96, $10);\n  DataVal.PNativeTextLabel(@A0.F27C4)^.Initialize('', 0, 9, $18, $14F, $96, $10);\n  DataVal.PNativeTextLabel(@A0.F28D3)^.Initialize('', 0, 9, $B3, $17, $96, $10);\n  DataVal.PNativeTextLabel(@A0.F29E2)^.Initialize('', 0, 9, $B3, $78, $96, $10);\n  DataVal.PNativeTextLabel(@A0.F2AF1)^.Initialize('', 0, 9, $B3, $C6, $96, $10);\n  TControl(@A0).Height := $179;\n  TControl(@A0).Width := $156;\n  TControl(A0.F17C).Height := $179;\n  TControl(A0.F17C).Width := $156;\n  TControl(A0.F17C).Top := 0;\n  TControl(A0.F17C).Left := 0;\n  TControl(@A0).Top := 0;\n  TControl(@A0).Left := (Integer(MAP.W54FC) - TControl(@A0).Width) div 2;\n  Proc12_0ED0(A0);\nend;",
+            'procedure TOptionenform.InitializeOptionsWindow;',
+            "procedure TOptionenform.InitializeOptionsWindow;\ntype PPath = ^string;\nbegin\n  BackgroundBitmap := Graphics.TBitmap.Create;\n  ToggleBitmap := Graphics.TBitmap.Create;\n  ToggleSelectedBitmap := Graphics.TBitmap.Create;\n  SelectionBitmap := Graphics.TBitmap.Create;\n  SelectedSelectionBitmap := Graphics.TBitmap.Create;\n  ButtonBitmap := Graphics.TBitmap.Create;\n  ButtonPressedBitmap := Graphics.TBitmap.Create;\n  SmallButtonBitmap := Graphics.TBitmap.Create;\n  SmallButtonPressedBitmap := Graphics.TBitmap.Create;\n  SliderDecreaseBitmap := Graphics.TBitmap.Create;\n  SliderDecreasePressedBitmap := Graphics.TBitmap.Create;\n  SliderIncreaseBitmap := Graphics.TBitmap.Create;\n  SliderIncreasePressedBitmap := Graphics.TBitmap.Create;\n  SliderThumbBitmap := Graphics.TBitmap.Create;\n  SliderTrackBitmap := Graphics.TBitmap.Create;\n  BackgroundBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optionen.bmp');\n  ToggleBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optch.bmp');\n  ToggleSelectedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optchpr.bmp');\n  SelectionBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optra.bmp');\n  SelectedSelectionBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optrapr.bmp');\n  ButtonBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optkn.bmp');\n  ButtonPressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optknpr.bmp');\n  SmallButtonBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'opttop.bmp');\n  SmallButtonPressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'opttoppr.bmp');\n  SliderDecreaseBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optli.bmp');\n  SliderDecreasePressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optlipr.bmp');\n  SliderIncreaseBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optre.bmp');\n  SliderIncreasePressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optrepr.bmp');\n  SliderThumbBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optscrol.bmp');\n  SliderTrackBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optpanel.bmp');\n  DataVal.PNativeOptionsCloseButton(@CloseButton)^.Initialize(\n    @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);\n  DataVal.PNativeOptionsDoneButton(@DoneButton)^.Initialize(\n    @ButtonBitmap, @ButtonPressedBitmap, '', 9, $B3, $158, $96, $16);\n  DataVal.PNativeOptionsScoresButton(@ScoresButton)^.Initialize(\n    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $B3, $13E, $46, $16);\n  DataVal.PNativeOptionsCreditsButton(@CreditsButton)^.Initialize(\n    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $103, $13E, $46, $16);\n  DataVal.PNativeOptionsMusicEnabledToggle(@MusicEnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $18, $7A, $10);\n  DataVal.PNativeOptionsTrack1EnabledToggle(@Track1EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, 'Anotrian', 0, 9, $C, $2C, $7A, $10);\n  DataVal.PNativeOptionsTrack2EnabledToggle(@Track2EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, 'Dub''o''What?', 0, 9, $C, $3E, $7A, $10);\n  DataVal.PNativeOptionsTrack3EnabledToggle(@Track3EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, 'Floatin''', 0, 9, $C, $50, $7A, $10);\n  DataVal.PNativeOptionsTrack4EnabledToggle(@Track4EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, 'Samba do...', 0, 9, $C, $62, $7A, $10);\n  DataVal.PNativeOptionsTrack5EnabledToggle(@Track5EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, 'Ukanchi', 0, 9, $C, $74, $7A, $10);\n  DataVal.PNativeOptionsTrack6EnabledToggle(@Track6EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, 'Cuban Memories', 0, 9, $C, $86, $7A, $10);\n  DataVal.PNativeOptionsTrack7EnabledToggle(@Track7EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, 'Holiday Island', 0, 9, $C, $98, $7A, $10);\n  DataVal.PNativeOptionsTrack1SelectionToggle(@Track1SelectionToggle)^.Initialize(\n    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $2C, $10, $10);\n  DataVal.PNativeOptionsTrack2SelectionToggle(@Track2SelectionToggle)^.Initialize(\n    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $3E, $10, $10);\n  DataVal.PNativeOptionsTrack3SelectionToggle(@Track3SelectionToggle)^.Initialize(\n    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $50, $10, $10);\n  DataVal.PNativeOptionsTrack4SelectionToggle(@Track4SelectionToggle)^.Initialize(\n    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $62, $10, $10);\n  DataVal.PNativeOptionsTrack5SelectionToggle(@Track5SelectionToggle)^.Initialize(\n    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $74, $10, $10);\n  DataVal.PNativeOptionsTrack6SelectionToggle(@Track6SelectionToggle)^.Initialize(\n    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $86, $10, $10);\n  DataVal.PNativeOptionsTrack7SelectionToggle(@Track7SelectionToggle)^.Initialize(\n    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $98, $10, $10);\n  DataVal.PNativeOptionsMidiVolumeSlider(@MidiVolumeSlider)^.Initialize(\n    @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,\n    @SliderThumbBitmap, @SliderTrackBitmap, $C, $BE, $97, $10);\n  DataVal.PNativeOptionsSoundEffectsEnabledToggle(@SoundEffectsEnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $D7, $7A, $10);\n  DataVal.PNativeOptionsWaveVolumeSlider(@WaveVolumeSlider)^.Initialize(\n    @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,\n    @SliderThumbBitmap, @SliderTrackBitmap, $C, $FB, $97, $10);\n  DataVal.PNativeOptionsNewsAudioEnabledToggle(@NewsAudioEnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $113, $7A, $10);\n  DataVal.PNativeOptionsAlternateWaveVolumeSlider(@AlternateWaveVolumeSlider)^.Initialize(\n    @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,\n    @SliderThumbBitmap, @SliderTrackBitmap, $C, $137, $97, $10);\n  DataVal.PNativeOptionsNewsCategory0EnabledToggle(@NewsCategory0EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $2A, $7A, $10);\n  DataVal.PNativeOptionsNewsCategory1EnabledToggle(@NewsCategory1EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $3C, $7A, $10);\n  DataVal.PNativeOptionsNewsCategory2EnabledToggle(@NewsCategory2EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $4E, $7A, $10);\n  DataVal.PNativeOptionsNewsCategory3EnabledToggle(@NewsCategory3EnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $60, $7A, $10);\n  DataVal.PNativeOptionsAutoFinanceDisplayToggle(@AutoFinanceDisplayToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $D9, $7A, $10);\n  DataVal.PNativeOptionsAuctionStartPromptToggle(@AuctionStartPromptToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $EB, $7A, $10);\n  DataVal.PNativeOptionsContextHintsEnabledToggle(@ContextHintsEnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $FD, $7A, $10);\n  DataVal.PNativeOptionsAnimationsEnabledToggle(@AnimationsEnabledToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $10F, $7A, $10);\n  DataVal.PNativeOptionsGameSpeedSlider(@GameSpeedSlider)^.Initialize(\n    @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,\n    @SliderThumbBitmap, @SliderTrackBitmap, $C, $161, $97, $10);\n  DataVal.PNativeOptionsDifficultyLinkedToggle(@DifficultyLinkedToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $127, $7A, $10);\n  DataVal.PNativeOptionsOwnershipOverlayToggle(@OwnershipOverlayToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $8B, $7A, $10);\n  DataVal.PNativeOptionsDamageOverlayToggle(@DamageOverlayToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $9D, $7A, $10);\n  DataVal.PNativeOptionsNoOverlayToggle(@NoOverlayToggle)^.Initialize(\n    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $AF, $7A, $10);\n  DataVal.PNativeTextLabel(@HeaderLabel)^.Initialize('', 1, 1, $10, 0, $146, $10);\n  DataVal.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', 0, 9, $18, $AC, $96, $10);\n  DataVal.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', 0, 9, $18, $E9, $96, $10);\n  DataVal.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', 0, 9, $18, $125, $96, $10);\n  DataVal.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', 0, 9, $18, $14F, $96, $10);\n  DataVal.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', 0, 9, $B3, $17, $96, $10);\n  DataVal.PNativeTextLabel(@OverlayLabel)^.Initialize('', 0, 9, $B3, $78, $96, $10);\n  DataVal.PNativeTextLabel(@AutomaticActionsLabel)^.Initialize('', 0, 9, $B3, $C6, $96, $10);\n  Height := $179;\n  Width := $156;\n  bild.Height := $179;\n  bild.Width := $156;\n  bild.Top := 0;\n  bild.Left := 0;\n  Top := 0;\n  Left := (Integer(MAP.W54FC) - Width) div 2;\n  LoadOptionsText;\nend;",
             'hand-written: native 12:0x14F1 has 3,627 bytes and 1,515 instructions. The complete initializer preserves fifteen bitmap allocations and loads, 45 direct Pascal control constructors, eight VCL bounds setters and the signed horizontal-centering calculation. Native string helpers and TBitmap class references resolve to stock providers. Retained checks bind all 99 direct callees, 18 data operands, 15 class references, 56 literals, all control-table receiver pairs and the remaining 3,023 fixed bytes. Address-bound body agreement is not raw linked equality.',
         ),
         (
-            'procedure Proc12_231C(var A0: TRecP);',
-            """procedure Proc12_231C(var A0: TRecP);
-begin
-  A0.F18C.Free;
-  A0.F1A0.Free;
-  A0.F1A4.Free;
-  A0.F190.Free;
-  A0.F194.Free;
-  A0.F198.Free;
-  A0.F19C.Free;
-  A0.F1A8.Free;
-  A0.F1AC.Free;
-  A0.F1B0.Free;
-  A0.F1B4.Free;
-  A0.F1B8.Free;
-  A0.F1BC.Free;
-  A0.F1C0.Free;
-  A0.F1C4.Free;
-end;""",
-            'shape only: 79 instructions, 15 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
+            'procedure TOptionenform.ReleaseOptionsBitmaps;',
+            'procedure TOptionenform.ReleaseOptionsBitmaps;\nbegin\n  BackgroundBitmap.Free;\n  SmallButtonBitmap.Free;\n  SmallButtonPressedBitmap.Free;\n  ToggleBitmap.Free;\n  ToggleSelectedBitmap.Free;\n  SelectionBitmap.Free;\n  SelectedSelectionBitmap.Free;\n  ButtonBitmap.Free;\n  ButtonPressedBitmap.Free;\n  SliderDecreaseBitmap.Free;\n  SliderDecreasePressedBitmap.Free;\n  SliderIncreaseBitmap.Free;\n  SliderIncreasePressedBitmap.Free;\n  SliderThumbBitmap.Free;\n  SliderTrackBitmap.Free;\nend;',
+            'hand-written: native 12:231C has 232 bytes and 79 instructions. The complete body preserves all fifteen bitmap receivers, their release order, stock Free provider and four-byte receiver return. Typed form fields replace the raw record view. Operand-bound body agreement is not raw linked equality.',
         ),
         (
             'procedure Proc12_2404(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
@@ -11552,20 +11147,6 @@ begin
 end;""",
             'shape only: 6 instructions, 0 call(s), pops 6 word(s)',
         ),
-        (
-            'function Far535A(A0: Byte; A1: Pointer): TThing23;',
-            """function Far535A(A0: Byte; A1: Pointer): TThing23;
-begin
-end;""",
-            'hand-written: far stub for the original lcall target 0x535A, 2 parameter group(s) (A0: Byte; A1: Pointer) from the probe seg1112-probe-14f1.pas; declaration matches key 23 row and decode-support measured the callee at 91 bytes ending retf 6 over the flag byte and the four-byte pair with the class reference leaving in ax:dx, probe compiles it to three pushes',
-        ),
-        (
-            'procedure Far15CD(A0, A1: Pointer);',
-            """procedure Far15CD(A0, A1: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target 0x15CD, 1 parameter group(s) (A0, A1: Pointer) from the probe seg1112-probe-14f1.pas; second argument is MAP.G4F98, the same pair key23 landed',
-        ),
 
 
 
@@ -11575,71 +11156,21 @@ end;""",
 
 
 
-        (
-            'procedure TThing23.Slot0;',
-            'procedure TThing23.Slot0;\nbegin\nend;',
-            'hand-written: virtual slot 0 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot1;',
-            'procedure TThing23.Slot1;\nbegin\nend;',
-            'hand-written: virtual slot 1 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot2;',
-            'procedure TThing23.Slot2;\nbegin\nend;',
-            'hand-written: virtual slot 2 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot3;',
-            'procedure TThing23.Slot3;\nbegin\nend;',
-            'hand-written: virtual slot 3 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot4;',
-            'procedure TThing23.Slot4;\nbegin\nend;',
-            'hand-written: virtual slot 4 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot5;',
-            'procedure TThing23.Slot5;\nbegin\nend;',
-            'hand-written: virtual slot 5 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot6;',
-            'procedure TThing23.Slot6;\nbegin\nend;',
-            'hand-written: virtual slot 6 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot7;',
-            'procedure TThing23.Slot7;\nbegin\nend;',
-            'hand-written: virtual slot 7 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot8;',
-            'procedure TThing23.Slot8;\nbegin\nend;',
-            'hand-written: virtual slot 8 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot9;',
-            'procedure TThing23.Slot9;\nbegin\nend;',
-            'hand-written: virtual slot 9 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot10;',
-            'procedure TThing23.Slot10;\nbegin\nend;',
-            'hand-written: virtual slot 10 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot11;',
-            'procedure TThing23.Slot11;\nbegin\nend;',
-            'hand-written: virtual slot 11 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
-        (
-            'procedure TThing23.Slot12;',
-            'procedure TThing23.Slot12;\nbegin\nend;',
-            'hand-written: virtual slot 12 of the same lead-approved TThing23 stand-in as key 23 (vmt-spec, approved 2026-10-31, thirteen virtuals with the last at VMT+0x30); this declaring unit needs its own copy because a recovered body passes TThing23 as a value at the Far535A call, D1 binds the local VMT and Error 59 needs the thirteen implementations, which the probe builds already carried',
-        ),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     ],
     13: [        (
             'procedure Proc13_0180(A0, A1: Word);',
@@ -23456,7 +22987,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("THintergrund", "FilmPanelClick"): '  if Timer1.Tag = $459 then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $460;\n  end;\n  if Timer1.Tag = $19A then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $1A4;\n  end;',
     ("THintergrund", "FormKeyDown"): '  Timer1.Interval := 1;\n  if Timer1.Tag = $459 then Timer1.Tag := $460;\n  if Timer1.Tag = $19A then\n  begin\n    Timer1.Interval := 1;\n    Timer1.Tag := $1A4;\n  end;',
     ("TDummyForm", "FormKeyDown"): '  if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then\n    SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)\n  else\n    BACKGROU.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);',
-    ("THauptschirm", "AnimationsTimerTimer"): "  DATEN.Proc2_2A0C;\n  if StatusTicks > 0 then\n  begin\n    Dec(StatusTicks);\n    if StatusTicks = 0 then GFX.DrawStatusText(' ');\n  end;\n  if DataVal.Pair0060[0] <> 0 then\n  begin\n    Found := False;\n    with PTimerMoney(MAP.G6F04)^ do\n    begin\n    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)\n        and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.G6F04)^.Busy = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      for I := 9 to 14 do\n        if GELD.Proc14_0294(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),\n            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),\n            I, GELD.PRec0DEA(@Prefix[0])^) <> 0 then\n        begin\n          HIGHSCOR.Proc8_3DC7(Rects^[I].Left + Image.Left\n              + TControl(@Prefix[0]).Left,\n            Rects^[I].Bottom + TControl(@Prefix[0]).Top\n              + Image.Top,\n            Hints.Money[I], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);\n          TWinControl(@Prefix[0]).SetFocus;\n          Found := True;\n          Break;\n        end;\n    end;\n    end;\n    with PTimerOverview(MAP.G723A)^ do\n    begin\n    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)\n        and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.G723A)^.Busy = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      for K := 16 to 20 do\n        if UEBERMAP.Proc23_02E9(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),\n            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),\n            K, UEBERMAP.POver23(@Prefix[0])^) <> 0 then\n        begin\n          HIGHSCOR.Proc8_3DC7(Integer(Rects^[Mode, K].W0)\n              + Image.Left + TControl(@Prefix[0]).Left,\n            Integer(Rects^[Mode, K].W3)\n              + TControl(@Prefix[0]).Top + Image.Top,\n            Hints.Overview[K], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);\n          TWinControl(@Prefix[0]).SetFocus;\n          Found := True;\n          Break;\n        end;\n    end;\n    end;\n    if (Focused or HintRoot.Window.Focused) and Enabled and (UnrecoveredState[$22] = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)\n          and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then\n      begin\n        J := BAUFEN.Proc3_394E;\n        if J <> 23 then\n        begin\n          HIGHSCOR.Proc8_3DC7(MenuData.Bounds[J].Left + Left, Top + 59,\n            Hints.Main[J], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);\n          SetFocus;\n          Found := True;\n        end;\n      end;\n    end;\n    if not Found then\n      HIGHSCOR.Proc8_3EAD(TControl(@PTimerState(HintRoot.Window)^));\n  end;\n  if DataVal.Pair0066[1] = 0 then\n  begin\n    Inc(PTimerState(Self)^.W1D6);\n    Inc(PTimerState(Self)^.W1D8);\n    case PTimerState(Self)^.W1D8 of\n      1: DATEN.Proc2_3084;\n      2: SOUND.Proc20_117E;\n      3, 5: DATEN.Proc2_129E;\n      4: ABRECHNE.Proc1_1B4B;\n    end;\n    if LongInt(PTimerState(Self)^.W1D8) >= Period * 6 then\n    begin\n      PTimerState(Self)^.W1D8 := 0;\n      GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);\n      GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));\n      BAUFEN.Proc3_367E;\n    end;\n    if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then\n    begin\n      PTimerState(Self)^.W1D6 := 0;\n      ABRECHNE.DispatchAccountingTick;\n    end;\n  end;\n  Inc(FrameTick);\n  FrameTick := FrameTick mod 30;\n  SEG15.Proc15_0002(FrameTick);\n  case Word(THauptschirm(MAP.P6532).AnimationsTimer.Tag) of\n    0: ;\n    1: Proc4_0CF7(-1, PTimerState(Self)^);\n    2: Proc4_0CF7(-16, PTimerState(Self)^);\n    3: Proc4_0CF7(16, PTimerState(Self)^);\n    4: Proc4_0CF7(1, PTimerState(Self)^);\n    5: Proc4_147F(-1, PTimerState(Self)^);\n    6: Proc4_147F(-18, PTimerState(Self)^);\n    7: Proc4_147F(18, PTimerState(Self)^);\n    8: Proc4_147F(1, PTimerState(Self)^);\n  end;\n  if DataVal.Pair0086[1] = 1 then\n  begin\n    TControl(MAP.P6532).Left := LongInt(TControl(MAP.P6532).Left) + LongInt(Word(Random(7))) - 3;\n    TControl(MAP.P6532).Top := LongInt(TControl(MAP.P6532).Top) + LongInt(Word(Random(7))) - 3;\n    if PTimerState(Self)^.W1D6 = 1 then SOUND.Proc20_0D1C;\n  end;\n  if Byte(TControl(MAP.G6628).Visible) = 1 then HAUS.Proc9_1B3E;\n  if DataVal.Data0000_004E[6] <> 0 then\n  begin\n    EREIGN.Proc18_5293;\n    if DataVal.G0056 = 1 then\n    begin\n      EREIGN.Proc18_2373;\n      ANIM.Proc17_385D;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_124F;\n      ANIM.Proc17_38C4;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_155B;\n      THauptschirm(MAP.P6532).Hauptbild.Repaint;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_1836;\n      EREIGN.Proc18_1919;\n    end;\n  end\n  else THauptschirm(MAP.P6532).Hauptbild.Repaint;",
+    ("THauptschirm", "AnimationsTimerTimer"): "  DATEN.Proc2_2A0C;\n  if StatusTicks > 0 then\n  begin\n    Dec(StatusTicks);\n    if StatusTicks = 0 then GFX.DrawStatusText(' ');\n  end;\n  if DataVal.Pair0060[0] <> 0 then\n  begin\n    Found := False;\n    with PTimerMoney(MAP.G6F04)^ do\n    begin\n    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)\n        and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.G6F04)^.Busy = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      for I := 9 to 14 do\n        if GELD.Proc14_0294(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),\n            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),\n            I, GELD.PRec0DEA(@Prefix[0])^) <> 0 then\n        begin\n          HIGHSCOR.Proc8_3DC7(Rects^[I].Left + Image.Left\n              + TControl(@Prefix[0]).Left,\n            Rects^[I].Bottom + TControl(@Prefix[0]).Top\n              + Image.Top,\n            Hints.Money[I], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);\n          TWinControl(@Prefix[0]).SetFocus;\n          Found := True;\n          Break;\n        end;\n    end;\n    end;\n    with PTimerOverview(MAP.G723A)^ do\n    begin\n    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)\n        and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.G723A)^.Busy = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      for K := 16 to 20 do\n        if UEBERMAP.Proc23_02E9(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),\n            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),\n            K, UEBERMAP.POver23(@Prefix[0])^) <> 0 then\n        begin\n          HIGHSCOR.Proc8_3DC7(Integer(Rects^[Mode, K].W0)\n              + Image.Left + TControl(@Prefix[0]).Left,\n            Integer(Rects^[Mode, K].W3)\n              + TControl(@Prefix[0]).Top + Image.Top,\n            Hints.Overview[K], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);\n          TWinControl(@Prefix[0]).SetFocus;\n          Found := True;\n          Break;\n        end;\n    end;\n    end;\n    if (Focused or HintRoot.Window.Focused) and Enabled and (UnrecoveredState[$22] = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)\n          and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then\n      begin\n        J := BAUFEN.Proc3_394E;\n        if J <> 23 then\n        begin\n          HIGHSCOR.Proc8_3DC7(MenuData.Bounds[J].Left + Left, Top + 59,\n            Hints.Main[J], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);\n          SetFocus;\n          Found := True;\n        end;\n      end;\n    end;\n    if not Found then\n      HIGHSCOR.CollapseControlHeight(TControl(@PTimerState(HintRoot.Window)^));\n  end;\n  if DataVal.Pair0066[1] = 0 then\n  begin\n    Inc(PTimerState(Self)^.W1D6);\n    Inc(PTimerState(Self)^.W1D8);\n    case PTimerState(Self)^.W1D8 of\n      1: DATEN.Proc2_3084;\n      2: SOUND.Proc20_117E;\n      3, 5: DATEN.Proc2_129E;\n      4: ABRECHNE.Proc1_1B4B;\n    end;\n    if LongInt(PTimerState(Self)^.W1D8) >= Period * 6 then\n    begin\n      PTimerState(Self)^.W1D8 := 0;\n      GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);\n      GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));\n      BAUFEN.Proc3_367E;\n    end;\n    if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then\n    begin\n      PTimerState(Self)^.W1D6 := 0;\n      ABRECHNE.DispatchAccountingTick;\n    end;\n  end;\n  Inc(FrameTick);\n  FrameTick := FrameTick mod 30;\n  SEG15.Proc15_0002(FrameTick);\n  case Word(THauptschirm(MAP.P6532).AnimationsTimer.Tag) of\n    0: ;\n    1: Proc4_0CF7(-1, PTimerState(Self)^);\n    2: Proc4_0CF7(-16, PTimerState(Self)^);\n    3: Proc4_0CF7(16, PTimerState(Self)^);\n    4: Proc4_0CF7(1, PTimerState(Self)^);\n    5: Proc4_147F(-1, PTimerState(Self)^);\n    6: Proc4_147F(-18, PTimerState(Self)^);\n    7: Proc4_147F(18, PTimerState(Self)^);\n    8: Proc4_147F(1, PTimerState(Self)^);\n  end;\n  if DataVal.Pair0086[1] = 1 then\n  begin\n    TControl(MAP.P6532).Left := LongInt(TControl(MAP.P6532).Left) + LongInt(Word(Random(7))) - 3;\n    TControl(MAP.P6532).Top := LongInt(TControl(MAP.P6532).Top) + LongInt(Word(Random(7))) - 3;\n    if PTimerState(Self)^.W1D6 = 1 then SOUND.Proc20_0D1C;\n  end;\n  if Byte(TControl(MAP.G6628).Visible) = 1 then HAUS.Proc9_1B3E;\n  if DataVal.Data0000_004E[6] <> 0 then\n  begin\n    EREIGN.Proc18_5293;\n    if DataVal.G0056 = 1 then\n    begin\n      EREIGN.Proc18_2373;\n      ANIM.Proc17_385D;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_124F;\n      ANIM.Proc17_38C4;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_155B;\n      THauptschirm(MAP.P6532).Hauptbild.Repaint;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_1836;\n      EREIGN.Proc18_1919;\n    end;\n  end\n  else THauptschirm(MAP.P6532).Hauptbild.Repaint;",
     ("THauptschirm", "FormKeyDown"): '  if (Shift = []) or (Shift = [ssShift]) then\n    case Key of\n      $1B, $51: if PRec6612(MAP.P6612)^.B180 = 0 then\n        TForm(MAP.P6612).Show;\n      $31, $44: Proc4_2DAA(0);\n      $32, $13, $50: Proc4_2DAA(1);\n      $33, $4F: Proc4_2DAA(2);\n      $34, $4E: Proc4_2DAA(3);\n      $35, $47: Proc4_2DAA(4);\n      $36, $55, $BA: Proc4_2DAA(5);\n      $37, $48: Proc4_2DAA(6);\n      $38, $53: Proc4_2DAA(7);\n      $39, $41: Proc4_2DAA(8);\n      $30, $59: Proc4_2DAA(21);\n      $DB, $49: Proc4_2DAA(22);\n      $70: Proc4_2DAA(9);\n      $71: Proc4_2DAA(10);\n      $72: Proc4_2DAA(11);\n      $73: Proc4_2DAA(12);\n      $74: Proc4_2DAA(13);\n      $75: Proc4_2DAA(14);\n      $76: Proc4_2DAA(15);\n      $77: Proc4_2DAA(16);\n      $78: Proc4_2DAA(17);\n      $79: Proc4_2DAA(18);\n      $7A: Proc4_2DAA(19);\n      $7B: Proc4_2DAA(20);\n      $23, $61: Proc4_2D4C(-2, 2);\n      $28, $62: Proc4_2D4C(0, 2);\n      $22, $63: Proc4_2D4C(2, 2);\n      $25, $64: Proc4_2D4C(-2, 0);\n      $27, $66: Proc4_2D4C(2, 0);\n      $24, $67: Proc4_2D4C(-2, -2);\n      $26, $68: Proc4_2D4C(0, -2);\n      $21, $69: Proc4_2D4C(2, -2);\n      $2D, $60: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[0])^[DataVal.Pred7c]);\n      $2E, $6E: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[4])^[DataVal.Pred7c]);\n    end\n  else if Shift = [ssCtrl] then\n    case Key of\n      $23, $61: Proc4_2D4C(-6, 6);\n      $28, $62: Proc4_2D4C(0, 6);\n      $22, $63: Proc4_2D4C(6, 6);\n      $25, $64: Proc4_2D4C(-6, 0);\n      $27, $66: Proc4_2D4C(6, 0);\n      $24, $67: Proc4_2D4C(-6, -6);\n      $26, $68: Proc4_2D4C(0, -6);\n      $21, $69: Proc4_2D4C(6, -6);\n    end\n  else if Shift = [ssAlt] then\n  begin\n    if Key = $73 then\n    begin\n      Key := $FF;\n      if PRec6612(MAP.P6612)^.B180 = 0 then\n        TForm(MAP.P6612).Show;\n    end;\n  end\n  else if Shift = [ssShift, ssAlt, ssCtrl] then\n    case Key of\n      $47: begin\n        SEG15.Proc15_01E7(1000000000, 1);\n        DataVal.Pair006E[1] := 1;\n      end;\n      $4E: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));\n      $4D: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));\n    end;',
     ('THauptschirm', 'HauptbildMouseDown'): '  if Shift = [] then UnrecoveredState[$24F] := 0\n  else UnrecoveredState[$24F] := 1;\n  PMouseHistory4(@MAP.Pad7044[0])^.X := X;\n  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;\n  if Shift = [ssLeft] then\n  begin\n    AUKTION.Proc5_3DD0;\n    case MAP.W6056 of\n      $10: Proc16_3195;\n      $16: begin\n        MAP.Pad645A[$5E] := 0;\n        Proc4_04BC(@PState1984(Self)^);\n      end;\n    end;\n  end\n  else if Shift = [ssLeft, ssDouble] then\n  begin\n    case MAP.W6056 of\n      $16: begin\n        MAP.Pad645A[$5E] := 1;\n        Proc4_04BC(@PState1984(Self)^);\n      end;\n    end;\n  end\n  else if Shift = [ssRight] then\n  begin\n    PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.P6532).Left + Hauptbild.Left + Hauptbild.Width div 2;\n    PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.P6532).Top + Hauptbild.Top + Hauptbild.Height div 2;\n    WinProcs.GetCursorPos(Cursor);\n    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n    Proc4_07DC((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,\n      (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);\n    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n    Proc4_05A7(PState1984(Self)^);\n  end\n  else Hauptbild.Cursor := 0;',
     ('THauptschirm', 'WOScrollBildMouseDown'): '  if Shift = [ssLeft] then\n  begin\n    if X <= 16 then\n    begin\n      Src := Graphics.TBitmap(MAP.G602A).Canvas.Handle;\n      Dest := WOScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$16] := 1;\n      WOScrollbild.Refresh;\n      Proc4_147F(-1, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 5;\n    end\n    else if WOScrollbild.Width - 16 <= X then\n    begin\n      Src := Graphics.TBitmap(MAP.G602E).Canvas.Handle;\n      Dest := WOScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$17] := 1;\n      WOScrollbild.Refresh;\n      Proc4_147F(1, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 8;\n    end\n    else if LongInt(X) < Proc4_12C0(PState151A(Self)^) then\n    begin\n      Proc4_147F(-18, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 6;\n    end\n    else if LongInt(X) > Proc4_12C0(PState151A(Self)^) + 15 then\n    begin\n      Proc4_147F(18, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 7;\n    end\n    else\n    begin\n      PInteger151A(@UnrecoveredState[0])^ := LongInt(X) - Proc4_12C0(PState151A(Self)^);\n      UnrecoveredState[$14] := 1;\n      PLongInt151A(@UnrecoveredState[$10])^ := X - PInteger151A(@UnrecoveredState[0])^;\n    end;\n  end;',
@@ -23490,7 +23021,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TGeldmenuform", "UeberschriftImageMouseMove"): '  if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then\n  begin\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);\n    Left := GFX.MinInt32(Integer(MAP.W54FC) - Width,\n      GFX.MaxInt32(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));\n    Top := GFX.MinInt32(Integer(MAP.W54FE) - Height,\n      GFX.MaxInt32(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));\n  end;',
     ("TGeldmenuform", "MenuImageMouseUp"): '  if Button = mbLeft then\n  begin\n    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot7(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if PRec300(Self)^.F205 = $F then\n    begin\n      Proc14_1100($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n        Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n    end;\n    PRec300(Self)^.F205 := 0;\n  end;',
     ("TGeldmenuform", "UeberschriftImageMouseUp"): '  if (Button = mbLeft) and (PRec300(Self)^.F205 = 5) then\n  begin\n    Proc14_1100(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.Proc20_30B6($A);\n    if Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then\n      Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n  end;\n  if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then\n    TControl(@GFX.PByte6(MAP.G6F04)^).Height :=\n      PRec0DEA(Self)^.Items^[0].Bottom + 1;\n  PRec300(Self)^.F205 := 0;',
-    ("TDateimenue", "FormShow"): "  DATWIN.Proc4_24A0;\n  Proc8_3EAD(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));\n  DATEN.Proc2_2970(2);\n  TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;\n  TForm(PPointer8(@MAP.Pad6600)^).ClientHeight:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;\n  TImage(POuter8(Self)^.F17C).Top:=0;\n  TImage(POuter8(Self)^.F17C).Left:=0;\n  TImage(POuter8(Self)^.F17C).Width:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;\n  TImage(POuter8(Self)^.F17C).Height:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;\n  PPointer8(@MAP.Pad6600[4])^:=TBitmap.Create;\n  TBitmap(PPointer8(@MAP.Pad6600[4])^).LoadFromFile(PString8(@MAP.G4F98)^+'datwin1c.BMP');\n  SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;\n  DestDC:=TImage(POuter8(Self)^.F17C).Canvas.Handle;\n  WinProcs.BitBlt(DestDC,0,0,TForm(PPointer8(@MAP.Pad6600)^).ClientWidth,\n   TForm(PPointer8(@MAP.Pad6600)^).ClientHeight,SourceDC,0,0,$00CC0020);\n  Proc8_11F2(@POuter8(Self)^);\n  DataVal.ScoreInitList8.Invoke(@MAP.ShutdownObjects[4],9,10,15,97,46,96,108,\n  Ofs(DataVal.ScoreVScroll8),@PDate8(Self)^.Scroll);\n  DataVal.BitmapButtonConstructor.Invoke(@MAP.ShutdownObjects[5],@MAP.ShutdownObjects[6],'',9,130,159,28,17,\n  Ofs(DataVal.ScoreVDown8),@PBytes(Self)^[$3CA]);\n  DataVal.BitmapButtonConstructor.Invoke(@MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17,\n  Ofs(DataVal.ScoreVUp8),@PBytes(Self)^[$2B4]);\n  DataVal.ScoreInitText8.Invoke(8,'',9,11,8,90,79,19,Ofs(DataVal.ScoreVText8),@PBytes(Self)^[$180]);\n  PScrollVmt8(@PBytes(Self)^[$180])^.Show(POuter8(Self)^.F17C);\n  MAP.Pad6600[16]:=0;\n  Proc8_1175(@PDate8(Self)^);\n  PScrollVmt8(@PDate8(Self)^.Scroll)^.Show(POuter8(Self)^.F17C);\n  PScrollVmt8(@PBytes(Self)^[$2B4])^.Show(POuter8(Self)^.F17C);\n  PScrollVmt8(@PBytes(Self)^[$3CA])^.Show(POuter8(Self)^.F17C);\n  DATEN.Proc2_2ADE(0);\n  TImage(POuter8(Self)^.F17C).Refresh;",
+    ("TDateimenue", "FormShow"): "  DATWIN.Proc4_24A0;\n  CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));\n  DATEN.Proc2_2970(2);\n  TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;\n  TForm(PPointer8(@MAP.Pad6600)^).ClientHeight:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;\n  TImage(POuter8(Self)^.F17C).Top:=0;\n  TImage(POuter8(Self)^.F17C).Left:=0;\n  TImage(POuter8(Self)^.F17C).Width:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;\n  TImage(POuter8(Self)^.F17C).Height:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;\n  PPointer8(@MAP.Pad6600[4])^:=TBitmap.Create;\n  TBitmap(PPointer8(@MAP.Pad6600[4])^).LoadFromFile(PString8(@MAP.G4F98)^+'datwin1c.BMP');\n  SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;\n  DestDC:=TImage(POuter8(Self)^.F17C).Canvas.Handle;\n  WinProcs.BitBlt(DestDC,0,0,TForm(PPointer8(@MAP.Pad6600)^).ClientWidth,\n   TForm(PPointer8(@MAP.Pad6600)^).ClientHeight,SourceDC,0,0,$00CC0020);\n  Proc8_11F2(@POuter8(Self)^);\n  DataVal.ScoreInitList8.Invoke(@MAP.ShutdownObjects[4],9,10,15,97,46,96,108,\n  Ofs(DataVal.ScoreVScroll8),@PDate8(Self)^.Scroll);\n  DataVal.BitmapButtonConstructor.Invoke(@MAP.ShutdownObjects[5],@MAP.ShutdownObjects[6],'',9,130,159,28,17,\n  Ofs(DataVal.ScoreVDown8),@PBytes(Self)^[$3CA]);\n  DataVal.BitmapButtonConstructor.Invoke(@MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17,\n  Ofs(DataVal.ScoreVUp8),@PBytes(Self)^[$2B4]);\n  DataVal.ScoreInitText8.Invoke(8,'',9,11,8,90,79,19,Ofs(DataVal.ScoreVText8),@PBytes(Self)^[$180]);\n  PScrollVmt8(@PBytes(Self)^[$180])^.Show(POuter8(Self)^.F17C);\n  MAP.Pad6600[16]:=0;\n  Proc8_1175(@PDate8(Self)^);\n  PScrollVmt8(@PDate8(Self)^.Scroll)^.Show(POuter8(Self)^.F17C);\n  PScrollVmt8(@PBytes(Self)^[$2B4])^.Show(POuter8(Self)^.F17C);\n  PScrollVmt8(@PBytes(Self)^[$3CA])^.Show(POuter8(Self)^.F17C);\n  DATEN.Proc2_2ADE(0);\n  TImage(POuter8(Self)^.F17C).Refresh;",
     ('TSchlussform', 'Timer1Timer'): " if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then\n  Proc13_17AD(PMovieState13(Self)^);\n if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then\n begin\n  if MusikPlayer.FileName<>PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid' then\n  begin\n   MusikPlayer.Eject;\n   MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid';\n   MusikPlayer.Open;\n  end;\n  MusikPlayer.Play;\n end;",
     ('TSchlussform', 'BildMouseUp'): '  if DispatchItems[1].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[2].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[3].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[4].Dispatch.Slot7(X, Y, Bild) or\n     DispatchItems[5].Dispatch.Slot7(X, Y, Bild) then\n    Bild.Refresh;',
     ('TSchlussform', 'BildMouseDown'): '  if DispatchItems[1].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[2].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[3].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[4].Dispatch.Slot6(X, Y, Bild) or\n     DispatchItems[5].Dispatch.Slot6(X, Y, Bild) then\n    Bild.Refresh;',
@@ -23874,6 +23405,12 @@ def class_block(
                 "    OwnershipOverlayToggle: TOptionsOwnershipOverlayToggle;",
                 "    DamageOverlayToggle: TOptionsDamageOverlayToggle;",
                 "    NoOverlayToggle: TOptionsNoOverlayToggle;",
+                "  public",
+                "    procedure ShowOptionsWindow;",
+                "    procedure CloseOptionsWindow;",
+                "    procedure LoadOptionsText;",
+                "    procedure InitializeOptionsWindow;",
+                "    procedure ReleaseOptionsBitmaps;",
                 "  published",
             ])
             decls.extend(

@@ -1511,7 +1511,7 @@ begin
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
     1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);
-    2:OPTION.Proc12_0E80(OPTION.TRecP(PPointer2(@MAP.Pad6ED4[8])^^));
+    2:OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:HAUS.Proc9_077A;
     4:GELD.Proc14_2BB4(@GELD.TFar14L(MAP.G6F04^));
     5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
@@ -1550,7 +1550,7 @@ end;
 HIGHSCOR.Proc8_3A45(@Byte(MAP.G71F2[17]^));
 end;
     2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTION.TOptionenform.Create(Application));
-OPTION.Proc12_0789(OPTION.TRecP(PPointer2(@MAP.Pad6ED4[8])^^));
+OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;
 end;
     3:begin MAP.B662E:=0;
 HAUS.Proc9_12E9(MAP.W6638);

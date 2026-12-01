@@ -2062,7 +2062,7 @@ begin
       end;
     end;
     if not Found then
-      HIGHSCOR.Proc8_3EAD(TControl(@PTimerState(HintRoot.Window)^));
+      HIGHSCOR.CollapseControlHeight(TControl(@PTimerState(HintRoot.Window)^));
   end;
   if DataVal.Pair0066[1] = 0 then
   begin

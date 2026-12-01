@@ -248,7 +248,7 @@ procedure Proc8_3C16(A0, A1: Word; P: PByte8; A4, A5: Word);
 procedure Proc8_3D02(P: PBitmapForm8);
 procedure Proc8_3DB1(P: PBlk8);
 procedure Proc8_3DC7(X, Y: Integer; Kind: ShortInt; var P: TBitmapForm8);
-procedure Proc8_3EAD(const P:TControl);
+procedure CollapseControlHeight(const Control:TControl);
 
 
 type
@@ -1279,9 +1279,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083ead }
-procedure Proc8_3EAD(const P:TControl);
+procedure CollapseControlHeight(const Control:TControl);
 begin
-  if P.Height<>0 then P.Height:=0;
+  if Control.Height<>0 then Control.Height:=0;
 end;
 
 
@@ -1300,7 +1300,7 @@ type
 var SourceDC,DestDC:Word;
 begin
   DATWIN.Proc4_24A0;
-  Proc8_3EAD(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));
+  CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));
   DATEN.Proc2_2970(2);
   TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;
   TForm(PPointer8(@MAP.Pad6600)^).ClientHeight:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;
