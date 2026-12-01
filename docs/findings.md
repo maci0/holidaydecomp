@@ -20822,3 +20822,43 @@ Compile-only constructor experiments reject direct procedural-cast invocation
 with DCC error 122 and a typed procedural constructor constant with error 26.
 No constructor change is adopted from these two spellings. Receipt:
 `.scratch/direct-constructor-results.json`.
+
+## Loader mouse dispatch without assembly (2026-12-01)
+
+Both published TLadenForm mouse callbacks now use Pascal Boolean short circuit.
+Mouse down probes the selector first, passing the Shift byte and image pointer,
+then cancel, load, down and up. Mouse up preserves load, cancel, down and up
+order. The selector uses VMT slot 20, button presses use 1C and button releases
+use 20. The common refresh runs only when one probe handles the event.
+
+The existing bitmap-list call view exposes the pointer-event slot with a typed
+four-byte image pointer. Its physical packet matches the owning handler's two
+image words. The support definition follows the existing base-forwarding
+pattern, rather than introducing an empty implementation. The view is not
+constructed and adds no linked code, VMT or initialized data. Delphi 1 rejects
+abstract old-object methods; that unsupported declaration is not adopted.
+Published native form/event names and VMT ownership are unchanged.
+
+The complete 209-byte mouse-down and 166-byte mouse-up checks pass, retaining
+all indirect-call slot bytes, argument loads and branch bytes unmasked. The
+selector's native 14-byte cleanup is now checked explicitly in the linked
+callback and the original. Source checks require both loader and compass mouse
+callbacks to contain no assembly or byte-inline implementation. The retained
+UI-body/provider checks also pass, including the 51-byte selector callback.
+Three focused checks pass in 21.402 seconds. Receipt:
+`.scratch/loader-input-native-proof.log`.
+
+The named canonical executable exactly equals the isolated Pascal prototype
+and the pre-change image: 834048 bytes, SHA-256
+`b833d201a8b066e03b38ecb4847e960cc4aa9e141c24b5e68869ba3ab2af21ec`.
+Receipts: `.scratch/loader-input-pascal-result.json`,
+`.scratch/loader-input-image-check.json` and
+`.scratch/loader-input-canonical-build.log`. No stored verdict is promoted.
+Assembly blocks in KOMPASS fall from 20 to 18; all remaining blocks belong to
+construction. The two caption byte-inline helpers remain. Whole-file equality
+to the original is false, and live GUI/input/audio remain unchecked.
+
+The full `make check` passes 432 tests in 294.135 seconds: 431 pass and one is
+skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
+Lint reports zero errors and 163 warnings. Receipts:
+`.scratch/loader-input-full-check.log` and `.scratch/loader-input-lint.json`.

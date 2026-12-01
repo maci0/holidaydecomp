@@ -131,12 +131,14 @@ type
     procedure OnRelease; virtual;
     procedure OnPageStep; virtual;
   end;
+  PBitmapListCallView = ^TBitmapListCallView;
   TBitmapListCallView = object(TBitmapControlCallView)
     BackgroundBitmap: Pointer;
     NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity: Integer;
     Items: Pointer;
     SelectedIndex, ItemCount, FirstVisibleIndex: Integer;
     procedure OnSelectionChange; virtual;
+    function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;Control:Pointer):Boolean; virtual;
   end;
   TTextInputCallView = object(TBitmapControlCallView)
     InactiveFontIndex, ActiveFontIndex: Word;
@@ -766,6 +768,12 @@ procedure TBitmapSliderCallView.OnPageStep;
 var Receiver: TBitmapSliderBaseMethods absolute Self;
 begin
   Receiver.CallBaseOnPageStep;
+end;
+
+function TBitmapListCallView.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;Control:Pointer):Boolean;
+var Receiver:TBitmapListBaseMethods absolute Self;
+begin
+  HandlePointerEvent := Receiver.CallBaseHandlePointerEvent(PointerX,PointerY,ShiftState,Seg(Control^),Ofs(Control^));
 end;
 
 procedure TBitmapListCallView.OnSelectionChange;

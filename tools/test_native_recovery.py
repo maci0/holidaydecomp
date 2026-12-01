@@ -584,9 +584,10 @@ class NativeRecoveryTest(unittest.TestCase):
                 body = next(body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[7]
                             if declaration.startswith('procedure ' + name + '('))
                 self.assertNotRegex(body, r'\basm\b|\binline\s*\(')
-        for method in ('BildMouseDown', 'BildMouseUp'):
-            self.assertNotRegex(gen_tree._RECOVERED_METHOD_BODIES['TKompassform', method],
-                                r'\basm\b|\binline\s*\(')
+        for form in ('TKompassform', 'TLadenForm'):
+            for method in ('BildMouseDown', 'BildMouseUp'):
+                self.assertNotRegex(gen_tree._RECOVERED_METHOD_BODIES[form, method],
+                                    r'\basm\b|\binline\s*\(')
 
     def test_compass_collapse_binds_stock_height_setter_and_preserves_callers(self) -> None:
         import decompile
@@ -4713,6 +4714,11 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(bytes(v for at, v in enumerate(left) if at not in operands),
                                  bytes(v for at, v in enumerate(right) if at not in operands))
 
+
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['KOMPASS.TLoaderListCallback.HandleLoaderPointerEvent']
+        self.assertEqual(rebuilt.segments[owner].at(entry + 48, 3), b'\xca\x0e\x00')
+        self.assertEqual(native.segments[7].at(0x36A2 + 48, 3), b'\xca\x0e\x00')
 
     def test_infobox_mouse_callbacks_preserve_native_bodies_and_refresh(self) -> None:
         import decompile
