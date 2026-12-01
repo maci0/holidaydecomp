@@ -2017,15 +2017,15 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         for segment, start, size, count, name in (
                 (12, 0x14F1, 0x43C, 15, 'OPTION.TOptionenform.InitializeOptionsWindow'),
-                (11, 0x27E6, 0x79C, 27, 'Proc11_27E6')):
+                (11, 0x27E6, 0x79C, 27, 'InitializeStartWindow')):
             with self.subTest(name=name):
                 self._assert_bitmap_sequence(native, rebuilt, (segment, start), symbols[name],
                                              size, count, symbols)
         # The numeric caption uses the same implicit temporary as the filenames.
-        owner, entry = symbols['Proc11_27E6']
+        owner, entry = symbols['InitializeStartWindow']
         target_calls = decompile.internal_call_address_targets(rebuilt)
         candidates = [site for (segment, site), target in target_calls.items()
-                      if segment == owner and entry <= site < entry + 4930
+                      if segment == owner and entry <= site < entry + next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
                       and target == symbols['IntToStr']]
         self.assertEqual(len(candidates), 1)
         actual = rebuilt.segments[owner].at(candidates[0] - 15, 20)
@@ -2033,6 +2033,136 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(actual[:7], reference[:7])
         self.assertEqual(struct.unpack_from('<H', actual, 7)[0], symbols['Data1400'][1] + 120)
         self.assertEqual(actual[9:16], reference[9:16])
+
+    def test_start_window_labels_preserve_native_constructor_packets(self) -> None:
+        import collections
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        owner, entry = symbols['START.InitializeStartWindow']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        native_calls = decompile.internal_call_address_targets(native)
+        actual_calls = decompile.internal_call_address_targets(rebuilt)
+        packets = []
+        for image, segment, start, extent, target in (
+                (native, 11, 0x27E6, 4987, (24, 0x02A2)),
+                (rebuilt, owner, entry, size, symbols['SEG24.TTextLabel.Initialize'])):
+            calls = native_calls if image is native else actual_calls
+            instructions = list(decompile.engine().disasm(image.segments[segment].at(start, extent), start))
+            found = []
+            for index, ins in enumerate(instructions):
+                if calls.get((segment, ins.address)) != target:
+                    continue
+                previous = [n for n in range(index) if instructions[n].mnemonic == 'lcall']
+                self.assertTrue(previous)
+                boundary = previous[-1]
+                if calls[segment, instructions[boundary].address] == ((32, 0x0764) if image is native else symbols['IntToStr']):
+                    boundary = previous[-2]
+                first = instructions[boundary].address + instructions[boundary].size
+                found.append((first, image.segments[segment].at(first, ins.address + ins.size - first)))
+            self.assertEqual(len(found), 24)
+            packets.append(found)
+        totals, captions = collections.Counter(), []
+        for (native_start, reference), (actual_start, actual) in zip(*packets):
+            self.assertEqual(len(actual), len(reference))
+            instructions = list(decompile.engine().disasm(reference, 0))
+            fields = set()
+            for index, ins in enumerate(instructions):
+                if ins.mnemonic == 'lcall':
+                    target = native_calls[11, native_start + ins.address]
+                    expected = symbols['SEG24.TTextLabel.Initialize'] if target == (24, 0x02A2) else symbols['IntToStr']
+                    self.assertIn(target, ((24, 0x02A2), (32, 0x0764)))
+                    self.assertEqual(actual_calls[owner, actual_start + ins.address], expected)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                    totals['calls'] += 1
+                if ins.mnemonic == 'mov' and ins.op_str.startswith('di, 0x'):
+                    self.assertEqual((instructions[index + 1].mnemonic, instructions[index + 1].op_str), ('push', 'cs'))
+                    position = ins.address + ins.imm_offset
+                    values = []
+                    for image, segment, body in ((native, 11, reference), (rebuilt, owner, actual)):
+                        at = int.from_bytes(body[position:position + 2], 'little')
+                        data = image.segments[segment].data
+                        self.assertLess(at + data[at], len(data))
+                        values.append(data[at + 1:at + 1 + data[at]].decode('cp1252'))
+                    self.assertEqual(values[1], values[0])
+                    captions.append(values[0])
+                    fields.update((position, position + 1))
+                if ins.disp_size and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:')):
+                    self.assertEqual(ins.disp, 0x1478)
+                    self.assertEqual(symbols['Data1400'][0], data_owner)
+                    position = ins.address + ins.disp_offset
+                    self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'), symbols['Data1400'][1] + 120)
+                    fields.update((position, position + 1))
+                    totals['data'] += 1
+            self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                             bytes(v for i, v in enumerate(reference) if i not in fields))
+            totals['fixed'] += len(reference) - len(fields)
+            totals['bytes'] += len(reference)
+        self.assertEqual(captions, ['', '', 'Moritz Baer', 'Niels Kokkelink', 'Rainer Michael'] + [''] * 18)
+        self.assertEqual(dict(totals), {'calls': 25, 'data': 1, 'fixed': 751, 'bytes': 899})
+        self.assertNotIn('START.Far2A2', symbols)
+
+    def test_start_window_setup_tail_preserves_native_geometry_and_defaults(self) -> None:
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        owner, entry = symbols['START.InitializeStartWindow']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        reference = native.segments[11].at(0x397E, 483)
+        actual = rebuilt.segments[owner].at(entry + size - 483, 483)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), 483)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        bindings = {0x54FC: ('W54FC', 0), 0x54FE: ('W54FE', 0),
+                    0x6ECE: ('Pad66CA', 2052), 0x66CE: ('Pad66CA', 4),
+                    0x68CE: ('Pad66CA', 516), 0x8C: ('Data0000_008C', 0),
+                    0x8E: ('G008E', 0), 0x90: ('G0090', 0), 0x92: ('G0092', 0),
+                    0x1478: ('Data1400', 120), 0x8A: ('G008A', 0)}
+        fields, data_fields, providers = set(), [], []
+        for ins in instructions:
+            position, address = None, None
+            if ins.disp_size == 2 and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:')):
+                position, address = ins.address + ins.disp_offset, ins.disp
+            elif ins.mnemonic == 'mov' and ins.op_str.startswith('di, 0x'):
+                position, address = ins.address + ins.imm_offset, ins.operands[1].imm
+            if address is not None:
+                symbol, bias = bindings[address]
+                self.assertEqual(symbols[symbol][0], data_owner)
+                fields.update((position, position + 1))
+                data_fields.append((position, symbols[symbol][1] + bias))
+            if ins.mnemonic == 'lcall':
+                self.assertEqual(ins.operands[0].type, X86_OP_IMM)
+                identity = native_calls[11, 0x397E + ins.address]
+                target = calls[owner, entry + size - 483 + ins.address]
+                if identity == (11, 0x1ED0):
+                    self.assertEqual(target, symbols['START.LoadStartWindowText'])
+                else:
+                    expected_owner = symbols['CONTROLS.$CODE'][0] if identity[0] == 29 else identity[0]
+                    self.assertEqual(target, (expected_owner, identity[1]))
+                    length = 34 if identity[0] == 29 else 36
+                    self.assertEqual(rebuilt.segments[target[0]].at(target[1], length),
+                                     native.segments[identity[0]].at(identity[1], length))
+                providers.append(identity)
+                fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(providers, [(29, 0x17E1), (29, 0x17BF), (29, 0x17E1), (29, 0x17BF),
+                                     (29, 0x179D), (29, 0x177B), (29, 0x179D), (29, 0x177B),
+                                     (11, 0x1ED0), (33, 0x15E7), (33, 0x15E7)])
+        self.assertEqual((len(data_fields), 483 - len(fields)), (11, 417))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+        def check_data(body):
+            for position, address in data_fields:
+                self.assertEqual(int.from_bytes(body[position:position + 2], 'little'), address)
+        check_data(actual)
+        wrong = bytearray(actual)
+        position, address = data_fields[0]
+        wrong[position:position + 2] = (address + 2).to_bytes(2, 'little')
+        with self.assertRaises(AssertionError):
+            check_data(wrong)
+        for name in ('START.Far177B', 'START.Far179D', 'START.Far17BF'):
+            self.assertNotIn(name, symbols)
 
     def test_close_bitmap_form_preserves_complete_native_body(self) -> None:
         import decompile
@@ -6108,7 +6238,7 @@ class NativeRecoveryTest(unittest.TestCase):
                             expected_name = b'\x07TBitmap' if bitmap_constructor else b'\x0aTStartform'
                             self.assertEqual(data[class_at:class_at + len(expected_name)], expected_name)
                         expected_owner = (selectors[0][offset + selector_at] if bitmap_constructor
-                                          else symbols['START.Proc11_27E6'][0])
+                                          else symbols['START.InitializeStartWindow'][0])
                         self.assertEqual(selectors[1][entry + selector_at], expected_owner)
                         fields.update((offset_at, offset_at + 1, selector_at, selector_at + 1))
                         totals['class'] += 1

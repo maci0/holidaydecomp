@@ -259,7 +259,7 @@ begin
    Timer1.Enabled:=False;
    Enabled:=False;
    PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
-   START.Proc11_27E6(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);
+   START.InitializeStartWindow(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);
    SOUND.Proc20_254F;
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
   end;

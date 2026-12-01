@@ -22633,3 +22633,65 @@ and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 The full receipt is .scratch/main-controls-full-check.log; lint is recorded
 in .scratch/main-controls-lint.json. Full-file agreement and live interaction
 remain unverified by these source and native-body checks.
+
+
+## Native start-window labels and setup
+
+InitializeStartWindow names START 11:27E6; LoadStartWindowText names its
+Start.txt and szenario.txt reader at 11:1ED0. Both direct initializer callers
+and the text-loader call retain their existing receivers. No function or data
+byte verdict is promoted.
+
+All 24 label sites now call the existing compiler-owned TNativeTextLabel
+constructor. Native label captions contain twenty empty strings, three author
+names and one formatted numeric value. The previous x placeholders are removed.
+The existing author names and Data1400+120 numeric source remain unchanged.
+The obsolete Far2A2 body is removed. Complete constructor packets cover 899
+bytes, 25 bound calls including IntToStr, one data operand and 23 literal
+references, leaving 751 fixed bytes checked without masking their geometry,
+VMT arguments or receivers. The existing DS1492 table and its providers remain
+the storage owner; no duplicate VMT or control allocation is introduced.
+
+The final 483 bytes, native 11:397E through the far return, now agree outside
+11 bound call operands and 11 independently mapped data operands. All 417
+remaining bytes agree. Eight calls reach the stock VCL height, width, top and
+left setters; their complete 34-byte providers agree. Two string assignments
+reach the stock 36-byte System string-copy body. The other call is the existing
+text reader. Wrong-data binding is rejected by the same operand check.
+
+Typed image setters pass the image pointer value, replacing the old height
+proxy's address-of-pointer argument. Signed Integer centering reproduces the
+native signed division when a window is larger than the screen; Word arithmetic
+previously emitted an unsigned shift. Five non-owning slider views now use the
+existing Minimum, Maximum and Value LongInt layout, preserving native receiver
+setup and complete-width bounds. The mode selector is a case over G008A.
+Stores to window offsets 23EE and 2DBD follow that case unconditionally, as in
+the native branches, instead of running only for mode 2. Both native caption
+copies retain their full 255-byte destination limits.
+
+The three focused bitmap-prefix, label-packet and setup-tail tests pass in
+18.855 seconds. The old three local geometry setter proxies are removed;
+shared proxies still used by other units are left in place. Lint reports zero
+errors and 163 warnings. Its five new W022 warnings point at the five Minimum
+assignments inside the initializer; they are writes through existing receiver
+views, not file-scope zero-initialized allocations. Source lint remains enabled.
+
+The initializer is now 4959 bytes against native 4987, up from 4930 as missing
+native code is restored. Twenty-eight constructor sites in other control
+families still use empty proxies and remain unresolved. This result establishes
+the complete label packets and setup tail, not the entire initializer or live
+start-window behavior. The initialized data extent remains 19074 bytes.
+
+The rebuilt file remains 829952 bytes, with SHA-256
+bd38ef3665837858b4e701a6f7556ff3fbebd005f952b44c9d4640c8afcd493f.
+Matching-window coverage rises by 617 bytes to 527220/672992; same-offset
+agreement is 18890 bytes. Whole-file equality remains false. Build, focused
+and lint receipts are .scratch/start-window-build.log,
+.scratch/start-window-focused.log and .scratch/start-window-lint.json.
+
+Validation: make check ran 439 tests in 277.484 seconds, with 438 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+The full receipt is .scratch/start-window-full-check.log. The remaining 28
+constructor sites are five sliders, five buttons, nine extended toggles,
+eight toggles and one text input. These providers and live start-window
+interaction still require recovery or validation.

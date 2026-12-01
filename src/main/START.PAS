@@ -470,8 +470,8 @@ procedure Proc11_1900(A0, A1: Word);
 procedure Proc11_19DF(A0, A1, A2, A3: Word);
 procedure Proc11_1A29(A0, A1, A2, A3: Word);
 procedure ShowStartWindow(var Window: TStartModeControlsView);
-procedure Proc11_1ED0(P: PStartText11);
-procedure Proc11_27E6(var A0: TRecP);
+procedure LoadStartWindowText(P: PStartText11);
+procedure InitializeStartWindow(var Window: TRecP);
 procedure Proc11_3B61(P: PRecP);
 procedure Proc11_3CFD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;
@@ -486,11 +486,7 @@ procedure Proc11_41FB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc11_4381(A0, A1, A2, A3, A4, A5, A6: Word);
 function Far535A(A0: Byte; A1: Pointer): TThing23;
 procedure Far15CD(A0, A1: Pointer);
-procedure Far177B(A0: Word; A1: Pointer);
-procedure Far179D(A0: Word; A1: Pointer);
-procedure Far17BF(A0: Word; A1: Pointer);
 procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-procedure Far2A2(A0: string; A1, A2, A3, A4, A5, A6, A7: Word; A8: Pointer);
 procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
 procedure Far72C(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9, A10: Word; A11: Pointer);
 procedure Far83B(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
@@ -1047,7 +1043,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1ed0 }
-procedure Proc11_1ED0(P: PStartText11);
+procedure LoadStartWindowText(P: PStartText11);
 var F: Text; S: string;
 begin
   {$I-}
@@ -1139,157 +1135,171 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b27e6 }
-procedure Proc11_27E6(var A0: TRecP);
+procedure InitializeStartWindow(var Window: TRecP);
+type
+  TStartSlider = SEG24.TBitmapSlider;
+  PStartSlider = ^TStartSlider;
 begin
-  A0.F3460 := TBitmap.Create;
-  A0.F180 := TBitmap.Create;
-  A0.F184 := TBitmap.Create;
-  A0.F188 := TBitmap.Create;
-  A0.F18C := TBitmap.Create;
-  A0.F190 := TBitmap.Create;
-  A0.F194 := TBitmap.Create;
-  A0.F198 := TBitmap.Create;
-  A0.F19C := TBitmap.Create;
-  A0.F1A0 := TBitmap.Create;
-  A0.F1A4 := TBitmap.Create;
-  A0.F1A8 := TBitmap.Create;
-  A0.F1AC := TBitmap.Create;
-  A0.F1B0 := TBitmap.Create;
-  A0.F1B4 := TBitmap.Create;
-  A0.F1B8 := TBitmap.Create;
-  A0.F1BC := TBitmap.Create;
-  A0.F1C0 := TBitmap.Create;
-  A0.F1C4 := TBitmap.Create;
-  A0.F1C8 := TBitmap.Create;
-  A0.F1CC := TBitmap.Create;
-  A0.F1D0 := TBitmap.Create;
-  A0.F1D4 := TBitmap.Create;
-  A0.F1D8 := TBitmap.Create;
-  A0.F1DC := TBitmap.Create;
-  A0.F1E0 := TBitmap.Create;
-  A0.F1E4 := TBitmap.Create;
-  A0.F3460.LoadFromFile(PString11(@MAP.G4F98)^ + 'start1.bmp');
-  A0.F180.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrli.bmp');
-  A0.F184.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrre.bmp');
-  A0.F188.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrlipr.bmp');
-  A0.F18C.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrrepr.bmp');
-  A0.F190.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrolli.bmp');
-  A0.F194.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrpanel.bmp');
-  A0.F198.LoadFromFile(PString11(@MAP.G4F98)^ + 'stkn.bmp');
-  A0.F19C.LoadFromFile(PString11(@MAP.G4F98)^ + 'stknpr.bmp');
-  A0.F1A0.LoadFromFile(PString11(@MAP.G4F98)^ + 'strakn.bmp');
-  A0.F1A4.LoadFromFile(PString11(@MAP.G4F98)^ + 'straknpr.bmp');
-  A0.F1A8.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgelb.bmp');
-  A0.F1AC.LoadFromFile(PString11(@MAP.G4F98)^ + 'storan.bmp');
-  A0.F1B0.LoadFromFile(PString11(@MAP.G4F98)^ + 'strot.bmp');
-  A0.F1B4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stlila.bmp');
-  A0.F1B8.LoadFromFile(PString11(@MAP.G4F98)^ + 'strosa.bmp');
-  A0.F1BC.LoadFromFile(PString11(@MAP.G4F98)^ + 'stcyan.bmp');
-  A0.F1C0.LoadFromFile(PString11(@MAP.G4F98)^ + 'stblau.bmp');
-  A0.F1C4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgrue.bmp');
-  A0.F1C8.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgelbpr.bmp');
-  A0.F1CC.LoadFromFile(PString11(@MAP.G4F98)^ + 'storanpr.bmp');
-  A0.F1D0.LoadFromFile(PString11(@MAP.G4F98)^ + 'strotpr.bmp');
-  A0.F1D4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stlilapr.bmp');
-  A0.F1D8.LoadFromFile(PString11(@MAP.G4F98)^ + 'strosapr.bmp');
-  A0.F1DC.LoadFromFile(PString11(@MAP.G4F98)^ + 'stcyanpr.bmp');
-  A0.F1E0.LoadFromFile(PString11(@MAP.G4F98)^ + 'stblaupr.bmp');
-  A0.F1E4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgruepr.bmp');
-  Far9eb(@A0.F180, @A0.F184, @A0.F188, @A0.F18C, @A0.F190, @A0.F194, $142, $C2, $60, $10, $1C6A, @A0.S3577);
-  Far9eb(@A0.F180, @A0.F184, @A0.F188, @A0.F18C, @A0.F190, @A0.F194, $142, $118, $60, $10, $1B52, @A0.S2A2);
-  Far9eb(@A0.F180, @A0.F184, @A0.F188, @A0.F18C, @A0.F190, @A0.F194, $142, $104, $60, $10, $1B02, @A0.S226);
-  Far9eb(@A0.F180, @A0.F184, @A0.F188, @A0.F18C, @A0.F190, @A0.F194, $142, $F0, $60, $10, $1ADA, @A0.S1E8);
-  Far9eb(@A0.F180, @A0.F184, @A0.F188, @A0.F18C, @A0.F190, @A0.F194, $142, $DC, $60, $10, $1B2A, @A0.S264);
-  Far83b(@A0.F198, @A0.F19C, 'x', 9, $152, $132, $90, $16, $1B7A, @A0.F2E0);
-  Far83b(@A0.F198, @A0.F19C, 'x', 9, $12, $132, $90, $16, $1B9E, @A0.F3F6);
-  Far83b(@A0.F198, @A0.F19C, 'x', 9, $B2, $132, $90, $16, $1BC2, @A0.F50C);
-  Far83b(@MAP.ShutdownObjects, @MAP.ShutdownObjects[1], 'x', 9, 0, 0, $10, $10, $1BE6, @A0.F622);
-  Far2a2('x', 1, 1, 0, $3C, $1F4, $10, $1492, @A0.F738);
-  Far2a2('x', 0, $A, $12, $55, $8C, $10, $1492, @A0.F847);
-  Far2a2('Moritz Baer', 0, 9, $AC, $1C, $8C, $18, $1492, @A0.F956);
-  Far2a2('Niels Kokkelink', 0, 9, $AC, $34, $8C, $18, $1492, @A0.FA65);
-  Far2a2('Rainer Michael', 0, 9, $AC, $4C, $8C, $18, $1492, @A0.FB74);
-  Far2a2('x', 1, 9, 0, $68, $1A9, $F, $1492, @A0.FC83);
-  Far2a2('x', 0, 9, $AA, $DC, $B4, $10, $1492, @A0.FD92);
-  Far2a2(IntToStr(DataVal.Data1400[120]), 1, 9, $130, $DC, $10, $10, $1492, @A0.FEA1);
-  Far2a2('x', 0, 9, $AA, $F0, $55, $10, $1492, @A0.FFB0);
-  Far2a2('x', 2, 9, $104, $F0, $34, $10, $1492, @A0.F10BF);
-  Far2a2('x', 0, 9, $1AC, $F0, $3C, $10, $1492, @A0.F11CE);
-  Far2a2('x', 0, 9, $AA, $104, $55, $10, $1492, @A0.F12DD);
-  Far2a2('x', 2, 9, $104, $104, $34, $10, $1492, @A0.F13EC);
-  Far2a2('x', 0, 9, $1AC, $104, $3C, $10, $1492, @A0.F14FB);
-  Far2a2('x', 0, 9, $AA, $118, $55, $10, $1492, @A0.F160A);
-  Far2a2('x', 2, 9, $104, $118, $34, $10, $1492, @A0.F1719);
-  Far2a2('x', 0, 9, $1AC, $118, $3C, $10, $1492, @A0.F1828);
-  Far2a2('x', 1, 9, $12C, $AE, $8C, $10, $1492, @A0.F1C64);
-  Far2a2('x', 2, 9, $104, $C2, $34, $10, $1492, @A0.F1D73);
-  Far2a2('x', 0, 9, $1AC, $C2, $3C, $10, $1492, @A0.F1E82);
-  Far2a2('x', 0, 9, $12, $DC, $76, $10, $1492, @A0.F1937);
-  Far2a2('x', 2, 9, 4, $C2, $41, $10, $1492, @A0.F1A46);
-  Far2a2('x', 2, 9, 4, $AE, $41, $10, $1492, @A0.F1B55);
-  Far72c(@A0.F1A0, @A0.F1A4, 'x', 0, 9, $A, $12, $F0, $76, $10, $1C0A, @A0.F1F91);
-  Far72c(@A0.F1A0, @A0.F1A4, 'x', 0, 9, $A, $12, $118, $76, $10, $1C4A, @A0.F20AB);
-  Far72c(@A0.F1A0, @A0.F1A4, 'x', 0, 9, $A, $12, $104, $76, $10, $1C2A, @A0.F21C5);
-  Far1930($C, @DataVal.Data0A00[2], 9, $B, $4A, $AE, $9C, $10, $14AE, @A0.F3464);
-  Far559(@A0.F1A8, @A0.F1C8, 'x', 0, 9, $4A, $C2, $10, $10, $1C92, @A0.F22DF);
-  Far559(@A0.F1AC, @A0.F1CC, 'x', 0, 9, $5E, $C2, $10, $10, $1CB2, @A0.F23F7);
-  Far559(@A0.F1B0, @A0.F1D0, 'x', 0, 9, $72, $C2, $10, $10, $1CD2, @A0.F250F);
-  Far559(@A0.F1B4, @A0.F1D4, 'x', 0, 9, $86, $C2, $10, $10, $1CF2, @A0.F2627);
-  Far559(@A0.F1B8, @A0.F1D8, 'x', 0, 9, $9A, $C2, $10, $10, $1D12, @A0.F273F);
-  Far559(@A0.F1BC, @A0.F1DC, 'x', 0, 9, $AE, $C2, $10, $10, $1D32, @A0.F2857);
-  Far559(@A0.F1C0, @A0.F1E0, 'x', 0, 9, $C2, $C2, $10, $10, $1D52, @A0.F296F);
-  Far559(@A0.F1C4, @A0.F1E4, 'x', 0, 9, $D6, $C2, $10, $10, $1D72, @A0.F2A87);
-  Far2a2('x', 1, $A, $10, $104, $1D4, $25, $1492, @A0.F2B9F);
-  Far72c(@A0.F1A0, @A0.F1A4, 'x', 0, 9, $A, $12, $DC, $82, $10, $1D92, @A0.F2CAE);
-  Far72c(@A0.F1A0, @A0.F1A4, 'x', 0, 9, $A, $12, $F0, $82, $10, $1DB2, @A0.F2DC8);
-  Far72c(@A0.F1A0, @A0.F1A4, 'x', 0, 9, $A, $B3, $DC, $82, $10, $1DD2, @A0.F2EE2);
-  Far72c(@A0.F1A0, @A0.F1A4, 'x', 0, 9, $A, $B3, $F0, $82, $10, $1DF2, @A0.F2FFC);
-  Far72c(@A0.F1A0, @A0.F1A4, 'x', 0, 9, $A, $153, $DC, $82, $10, $1E12, @A0.F3116);
-  Far72c(@A0.F1A0, @A0.F1A4, 'x', 0, 9, $A, $153, $F0, $82, $10, $1E32, @A0.F3230);
-  Far83b(@A0.F198, @A0.F19C, 'x', 9, 8, $8E, $90, $16, $1AB6, @A0.F334A);
-  Far17e1($14E, A0);
-  Far17bf($1F4, @A0);
-  Far17e1($14E, A0.F17C);
-  Far17bf($1F4, A0.F17C);
-  Far179d(0, A0.F17C);
-  Far177b(0, A0.F17C);
-  Far179d((MAP.W54FE - A0.F24) div 2, @A0);
-  Far177b((MAP.W54FC - A0.F22) div 2, @A0);
+  Window.F3460 := TBitmap.Create;
+  Window.F180 := TBitmap.Create;
+  Window.F184 := TBitmap.Create;
+  Window.F188 := TBitmap.Create;
+  Window.F18C := TBitmap.Create;
+  Window.F190 := TBitmap.Create;
+  Window.F194 := TBitmap.Create;
+  Window.F198 := TBitmap.Create;
+  Window.F19C := TBitmap.Create;
+  Window.F1A0 := TBitmap.Create;
+  Window.F1A4 := TBitmap.Create;
+  Window.F1A8 := TBitmap.Create;
+  Window.F1AC := TBitmap.Create;
+  Window.F1B0 := TBitmap.Create;
+  Window.F1B4 := TBitmap.Create;
+  Window.F1B8 := TBitmap.Create;
+  Window.F1BC := TBitmap.Create;
+  Window.F1C0 := TBitmap.Create;
+  Window.F1C4 := TBitmap.Create;
+  Window.F1C8 := TBitmap.Create;
+  Window.F1CC := TBitmap.Create;
+  Window.F1D0 := TBitmap.Create;
+  Window.F1D4 := TBitmap.Create;
+  Window.F1D8 := TBitmap.Create;
+  Window.F1DC := TBitmap.Create;
+  Window.F1E0 := TBitmap.Create;
+  Window.F1E4 := TBitmap.Create;
+  Window.F3460.LoadFromFile(PString11(@MAP.G4F98)^ + 'start1.bmp');
+  Window.F180.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrli.bmp');
+  Window.F184.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrre.bmp');
+  Window.F188.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrlipr.bmp');
+  Window.F18C.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrrepr.bmp');
+  Window.F190.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrolli.bmp');
+  Window.F194.LoadFromFile(PString11(@MAP.G4F98)^ + 'scrpanel.bmp');
+  Window.F198.LoadFromFile(PString11(@MAP.G4F98)^ + 'stkn.bmp');
+  Window.F19C.LoadFromFile(PString11(@MAP.G4F98)^ + 'stknpr.bmp');
+  Window.F1A0.LoadFromFile(PString11(@MAP.G4F98)^ + 'strakn.bmp');
+  Window.F1A4.LoadFromFile(PString11(@MAP.G4F98)^ + 'straknpr.bmp');
+  Window.F1A8.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgelb.bmp');
+  Window.F1AC.LoadFromFile(PString11(@MAP.G4F98)^ + 'storan.bmp');
+  Window.F1B0.LoadFromFile(PString11(@MAP.G4F98)^ + 'strot.bmp');
+  Window.F1B4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stlila.bmp');
+  Window.F1B8.LoadFromFile(PString11(@MAP.G4F98)^ + 'strosa.bmp');
+  Window.F1BC.LoadFromFile(PString11(@MAP.G4F98)^ + 'stcyan.bmp');
+  Window.F1C0.LoadFromFile(PString11(@MAP.G4F98)^ + 'stblau.bmp');
+  Window.F1C4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgrue.bmp');
+  Window.F1C8.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgelbpr.bmp');
+  Window.F1CC.LoadFromFile(PString11(@MAP.G4F98)^ + 'storanpr.bmp');
+  Window.F1D0.LoadFromFile(PString11(@MAP.G4F98)^ + 'strotpr.bmp');
+  Window.F1D4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stlilapr.bmp');
+  Window.F1D8.LoadFromFile(PString11(@MAP.G4F98)^ + 'strosapr.bmp');
+  Window.F1DC.LoadFromFile(PString11(@MAP.G4F98)^ + 'stcyanpr.bmp');
+  Window.F1E0.LoadFromFile(PString11(@MAP.G4F98)^ + 'stblaupr.bmp');
+  Window.F1E4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgruepr.bmp');
+  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $C2, $60,
+    $10, $1C6A, @Window.S3577);
+  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $118, $60,
+    $10, $1B52, @Window.S2A2);
+  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $104, $60,
+    $10, $1B02, @Window.S226);
+  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $F0, $60,
+    $10, $1ADA, @Window.S1E8);
+  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $DC, $60,
+    $10, $1B2A, @Window.S264);
+  Far83b(@Window.F198, @Window.F19C, 'x', 9, $152, $132, $90, $16, $1B7A, @Window.F2E0);
+  Far83b(@Window.F198, @Window.F19C, 'x', 9, $12, $132, $90, $16, $1B9E, @Window.F3F6);
+  Far83b(@Window.F198, @Window.F19C, 'x', 9, $B2, $132, $90, $16, $1BC2, @Window.F50C);
+  Far83b(@MAP.ShutdownObjects, @MAP.ShutdownObjects[1], 'x', 9, 0, 0, $10, $10, $1BE6, @Window.F622);
+  DataVal.PNativeTextLabel(@Window.F738)^.Initialize('', 1, 1, 0, $3C, $1F4, $10);
+  DataVal.PNativeTextLabel(@Window.F847)^.Initialize('', 0, $A, $12, $55, $8C, $10);
+  DataVal.PNativeTextLabel(@Window.F956)^.Initialize('Moritz Baer', 0, 9, $AC, $1C, $8C, $18);
+  DataVal.PNativeTextLabel(@Window.FA65)^.Initialize('Niels Kokkelink', 0, 9, $AC, $34, $8C, $18);
+  DataVal.PNativeTextLabel(@Window.FB74)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, $18);
+  DataVal.PNativeTextLabel(@Window.FC83)^.Initialize('', 1, 9, 0, $68, $1A9, $F);
+  DataVal.PNativeTextLabel(@Window.FD92)^.Initialize('', 0, 9, $AA, $DC, $B4, $10);
+  DataVal.PNativeTextLabel(@Window.FEA1)^.Initialize(IntToStr(DataVal.Data1400[120]), 1, 9, $130, $DC, $10, $10);
+  DataVal.PNativeTextLabel(@Window.FFB0)^.Initialize('', 0, 9, $AA, $F0, $55, $10);
+  DataVal.PNativeTextLabel(@Window.F10BF)^.Initialize('', 2, 9, $104, $F0, $34, $10);
+  DataVal.PNativeTextLabel(@Window.F11CE)^.Initialize('', 0, 9, $1AC, $F0, $3C, $10);
+  DataVal.PNativeTextLabel(@Window.F12DD)^.Initialize('', 0, 9, $AA, $104, $55, $10);
+  DataVal.PNativeTextLabel(@Window.F13EC)^.Initialize('', 2, 9, $104, $104, $34, $10);
+  DataVal.PNativeTextLabel(@Window.F14FB)^.Initialize('', 0, 9, $1AC, $104, $3C, $10);
+  DataVal.PNativeTextLabel(@Window.F160A)^.Initialize('', 0, 9, $AA, $118, $55, $10);
+  DataVal.PNativeTextLabel(@Window.F1719)^.Initialize('', 2, 9, $104, $118, $34, $10);
+  DataVal.PNativeTextLabel(@Window.F1828)^.Initialize('', 0, 9, $1AC, $118, $3C, $10);
+  DataVal.PNativeTextLabel(@Window.F1C64)^.Initialize('', 1, 9, $12C, $AE, $8C, $10);
+  DataVal.PNativeTextLabel(@Window.F1D73)^.Initialize('', 2, 9, $104, $C2, $34, $10);
+  DataVal.PNativeTextLabel(@Window.F1E82)^.Initialize('', 0, 9, $1AC, $C2, $3C, $10);
+  DataVal.PNativeTextLabel(@Window.F1937)^.Initialize('', 0, 9, $12, $DC, $76, $10);
+  DataVal.PNativeTextLabel(@Window.F1A46)^.Initialize('', 2, 9, 4, $C2, $41, $10);
+  DataVal.PNativeTextLabel(@Window.F1B55)^.Initialize('', 2, 9, 4, $AE, $41, $10);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $F0, $76, $10, $1C0A, @Window.F1F91);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $118, $76, $10, $1C4A, @Window.F20AB);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $104, $76, $10, $1C2A, @Window.F21C5);
+  Far1930($C, @DataVal.Data0A00[2], 9, $B, $4A, $AE, $9C, $10, $14AE, @Window.F3464);
+  Far559(@Window.F1A8, @Window.F1C8, 'x', 0, 9, $4A, $C2, $10, $10, $1C92, @Window.F22DF);
+  Far559(@Window.F1AC, @Window.F1CC, 'x', 0, 9, $5E, $C2, $10, $10, $1CB2, @Window.F23F7);
+  Far559(@Window.F1B0, @Window.F1D0, 'x', 0, 9, $72, $C2, $10, $10, $1CD2, @Window.F250F);
+  Far559(@Window.F1B4, @Window.F1D4, 'x', 0, 9, $86, $C2, $10, $10, $1CF2, @Window.F2627);
+  Far559(@Window.F1B8, @Window.F1D8, 'x', 0, 9, $9A, $C2, $10, $10, $1D12, @Window.F273F);
+  Far559(@Window.F1BC, @Window.F1DC, 'x', 0, 9, $AE, $C2, $10, $10, $1D32, @Window.F2857);
+  Far559(@Window.F1C0, @Window.F1E0, 'x', 0, 9, $C2, $C2, $10, $10, $1D52, @Window.F296F);
+  Far559(@Window.F1C4, @Window.F1E4, 'x', 0, 9, $D6, $C2, $10, $10, $1D72, @Window.F2A87);
+  DataVal.PNativeTextLabel(@Window.F2B9F)^.Initialize('', 1, $A, $10, $104, $1D4, $25);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $DC, $82, $10, $1D92, @Window.F2CAE);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $F0, $82, $10, $1DB2, @Window.F2DC8);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $B3, $DC, $82, $10, $1DD2, @Window.F2EE2);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $B3, $F0, $82, $10, $1DF2, @Window.F2FFC);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $153, $DC, $82, $10, $1E12, @Window.F3116);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $153, $F0, $82, $10, $1E32, @Window.F3230);
+  Far83b(@Window.F198, @Window.F19C, 'x', 9, 8, $8E, $90, $16, $1AB6, @Window.F334A);
+  TControl(@Window).Height := $14E;
+  TControl(@Window).Width := $1F4;
+  TControl(Window.F17C).Height := $14E;
+  TControl(Window.F17C).Width := $1F4;
+  TControl(Window.F17C).Top := 0;
+  TControl(Window.F17C).Left := 0;
+  TControl(@Window).Top := (Integer(MAP.W54FE) - TControl(@Window).Height) div 2;
+  TControl(@Window).Left := (Integer(MAP.W54FC) - TControl(@Window).Width) div 2;
   MAP.Pad66CA[2052] := 0;
-  Proc11_1ED0(PStartText11(@A0));
-  Far15e7(@MAP.Pad66CA[4], @A0.F40A, $FF);
-  A0.S3577.W24 := 0;
-  A0.S3577.W28 := 2;
-  A0.S3577.W2A := 0;
-  A0.S3577.W2C := PWord11(@DataVal.Data0000_008C)^;
-  A0.S2A2.W24 := 0;
-  A0.S2A2.W28 := 10;
-  A0.S2A2.W2A := 0;
-  A0.S2A2.W2C := DataVal.G0092;
-  A0.S226.W24 := 0;
-  A0.S226.W28 := 4;
-  A0.S226.W2A := 0;
-  A0.S226.W2C := DataVal.G0090;
-  A0.S1E8.W24 := 0;
-  A0.S1E8.W28 := 4;
-  A0.S1E8.W2A := 0;
-  A0.S1E8.W2C := DataVal.G008E;
-  A0.S264.W24 := 0;
-  A0.S264.W28 := 7;
-  A0.S264.W2A := 0;
-  A0.S264.W2C := DataVal.Data1400[120];
-  if DataVal.G008A = 0 then begin
-    A0.F20A0 := 1;
-  end
-  else if DataVal.G008A = 1 then begin
-    A0.F22D4 := 1;
-  end
-  else if DataVal.G008A = 2 then begin
-    A0.F21BA := 1;
-    A0.F23EE := 1;
-    A0.F2DBD := 1;
+  LoadStartWindowText(PStartText11(@Window));
+  PString11(@Window.F40A)^ := PString11(@MAP.Pad66CA[4])^;
+  with PStartSlider(@Window.S3577)^ do
+  begin
+    Minimum := 0;
+    Maximum := 2;
+    Value := PWord11(@DataVal.Data0000_008C)^;
   end;
-  Far15e7(@MAP.Pad66CA[516], @A0.F2BAA, $FF);
+  with PStartSlider(@Window.S2A2)^ do
+  begin
+    Minimum := 0;
+    Maximum := 10;
+    Value := DataVal.G0092;
+  end;
+  with PStartSlider(@Window.S226)^ do
+  begin
+    Minimum := 0;
+    Maximum := 4;
+    Value := DataVal.G0090;
+  end;
+  with PStartSlider(@Window.S1E8)^ do
+  begin
+    Minimum := 0;
+    Maximum := 4;
+    Value := DataVal.G008E;
+  end;
+  with PStartSlider(@Window.S264)^ do
+  begin
+    Minimum := 0;
+    Maximum := 7;
+    Value := DataVal.Data1400[120];
+  end;
+  case DataVal.G008A of
+    0: Window.F20A0 := 1;
+    1: Window.F22D4 := 1;
+    2: Window.F21BA := 1;
+  end;
+  Window.F23EE := 1;
+  Window.F2DBD := 1;
+  PString11(@Window.F2BAA)^ := PString11(@MAP.Pad66CA[516])^;
 end;
 
 { ADDRESS: MAIN 0x000b3b61 }
@@ -1410,23 +1420,7 @@ procedure Far15CD(A0, A1: Pointer);
 begin
 end;
 
-procedure Far177B(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far179D(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far17BF(A0: Word; A1: Pointer);
-begin
-end;
-
 procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-begin
-end;
-
-procedure Far2A2(A0: string; A1, A2, A3, A4, A5, A6, A7: Word; A8: Pointer);
 begin
 end;
 

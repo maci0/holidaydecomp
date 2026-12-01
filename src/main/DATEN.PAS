@@ -1208,7 +1208,7 @@ begin
  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Play;
  TControl(MAP.P6456).Enabled:=True;
  PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
- START.Proc11_27E6(PStartRec2(PPointer2(@MAP.Pad66CA)^)^);
+ START.InitializeStartWindow(PStartRec2(PPointer2(@MAP.Pad66CA)^)^);
  START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
  TControl(PPointer2(@MAP.Pad66CA)^).Enabled:=True;
 end;

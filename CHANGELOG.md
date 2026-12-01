@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore start-window geometry, signed centering, captions and default selections; construct all 24 labels through native types and remove four empty proxies.
+
 - Construct the main-window controls through native owning types, name their callbacks and initializer, and remove two adapters and 18 excess code bytes.
 
 ## 0.13.0 (2026-12-02)
