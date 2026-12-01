@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.6.0 (2026-12-01)
+
+- Restore Pascal frame links, shared native control tables and typed credit/finance initialization.
+- Name recovered procedures, controls, types and data from native evidence.
+- Validate 428 passing tests with one integration skip; whole-file byte equality and live gameplay remain unverified.
+
 - Use Rebrew for procedure-region scoring, Win16 resource output, and native far-call fixups. Refresh the pinned tool and project workflow.
 
 ## 0.5.0 (2026-12-01)

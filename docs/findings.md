@@ -20641,3 +20641,11 @@ SHA-256: `45729522723cefb6689b367130f28cca49bd7b3635ca6ae2038f3bd43792a578`.
 Receipts: `.scratch/finance-reference-image-check.json`,
 `.scratch/finance-shared-label-result.json` and
 `.scratch/finance-named-canonical-build.log`. No stored verdict is promoted.
+
+The release validation passes all 429 tests in 355.388 seconds: 428 pass and
+one is skipped. Ruff and metadata/status/forms/documentation freshness checks
+pass. Lint reports zero errors and 163 warnings; the extra W022 warning flags
+the Pascal ViewMode assignment as a C initializer rather than identifying a
+new data allocation. Live GUI/input/audio remain unchecked. The release cleanup
+removes ignored scratch receipts and build caches; these measurements remain
+recorded here and in the generated status tracker.
