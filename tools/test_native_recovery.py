@@ -5836,7 +5836,11 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((11, 0x02CF, 2478, 811, 'START.ToggleStartScenarioMode', ['startsze.bmp', 'start1.bmp']),
+        cases = ((4, 0x2909, 532, 256, 'DATWIN.WriteMainWindowState', []),
+                 (4, 0x2B1D, 532, 256, 'DATWIN.ReadMainWindowState', []),
+                 (23, 0x4E34, 682, 328, 'UEBERMAP.WriteOverviewWindowState', []),
+                 (23, 0x50DE, 682, 328, 'UEBERMAP.ReadOverviewWindowState', []),
+                 (11, 0x02CF, 2478, 811, 'START.ToggleStartScenarioMode', ['startsze.bmp', 'start1.bmp']),
                  (11, 0x1A30, 1161, 367, 'START.ShowStartWindow', []),
                  (18, 0x0014, 4667, 1453, 'EREIGN.UpdateConstructionPreview', []),
                  (14, 0x13F1, 40, 14, 'GELD.GetFinanceAccountValue', []),
@@ -5995,14 +5999,14 @@ class NativeRecoveryTest(unittest.TestCase):
                                       if f.offset == entry), size)
                 reference = native.segments[segment].at(offset, size)
                 if len(reference) != size:
-                    self.assertEqual(name, 'GELD.ReadFinanceWindowState')
+                    self.assertIn(name, ('GELD.ReadFinanceWindowState', 'UEBERMAP.ReadOverviewWindowState'))
                     source = native.segments[segment]
-                    self.assertEqual((len(reference), source.alloc - offset), (208, 209))
+                    self.assertEqual((len(reference), source.alloc - offset), (size - 1, size))
                     self.assertEqual(native.native.segment_records[segment].min_allocation, offset + size)
                     function = decompile.Function(segment, offset, end=len(source.data))
                     mapped = b''.join(bytes(ins.bytes) for ins in decompile.procedure_body(source, function))
                     self.assertEqual(mapped[:len(reference)], reference)
-                    self.assertEqual((len(mapped), mapped[-3:]), (209, bytes.fromhex('ca0800')))
+                    self.assertEqual((len(mapped), mapped[-3:]), (size, bytes.fromhex('ca0800')))
                     totals['mapped_tail'] += len(mapped) - len(reference)
                     reference = mapped
                 actual = rebuilt.segments[owner].at(entry, size)
@@ -6128,7 +6132,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1013, 'near': 25, 'data': 844, 'literal': 114, 'class': 48, 'calendar': 1, 'fixed': 32225, 'import': 8, 'case_table': 19, 'mapped_tail': 1})
+        self.assertEqual(dict(totals), {'far': 1109, 'near': 25, 'data': 844, 'literal': 114, 'class': 48, 'calendar': 1, 'fixed': 34269, 'import': 8, 'case_table': 19, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6209,7 +6213,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('SCHLUSS.Proc13_32DF(@F);', body)
         self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
         self.assertIn('HAUS.Proc9_2524(F);', body)
-        self.assertIn('DATWIN.Proc4_2909(F, PStateFile9(MAP.P6532)^);', body)
+        self.assertIn('DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
         self.assertEqual(body.count('Close(F);'), 2)
         self.assertLess(body.index('Seek(F, FileSize(F));'), body.index('HAUS.Proc9_2524(F);'))
         self.assertNotIn('BlockRead', body)
@@ -6222,9 +6226,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('STATEIO.Proc0_0C6A(F);', body)
         self.assertIn('SCHLUSS.Proc13_32B5(@F);', body)
         self.assertIn('HAUS.Proc9_25EA(F);', body)
-        self.assertIn('DATWIN.Proc4_2B1D(F, PStateFile9(MAP.P6532)^);', body)
+        self.assertIn('DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
         self.assertEqual(body.count('Close(F);'), 1)
-        self.assertLess(body.index('HAUS.Proc9_25EA(F);'), body.index('DATWIN.Proc4_2B1D'))
+        self.assertLess(body.index('HAUS.Proc9_25EA(F);'), body.index('DATWIN.ReadMainWindowState'))
         self.assertNotIn('Rewrite', body)
 
 

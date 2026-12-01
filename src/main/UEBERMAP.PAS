@@ -290,8 +290,8 @@ procedure Far179D(A0: Word; A1: Pointer);
 procedure Far177B(A0: Word; A1: Pointer);
 procedure Far56E1(A0: Pointer);
 procedure Proc23_4B29(var Obj: TOver23);
-procedure Proc23_4E34(var A0: file; var A1: TOver23);
-procedure Proc23_50DE(var A0: file; var A1: TOver23);
+procedure WriteOverviewWindowState(var Stream: File; var Window: TOver23);
+procedure ReadOverviewWindowState(var Stream: File; var Window: TOver23);
 procedure Far22C6(var A0);
 function FarE60(A0: Pointer): Pointer;
 function Far1F2E(A0: Pointer): Word;
@@ -1671,70 +1671,72 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00174e34 }
-procedure Proc23_4E34(var A0: file; var A1: TOver23);
+procedure WriteOverviewWindowState(var Stream: File; var Window: TOver23);
 begin
-  BlockWrite(A0, A1.F198, 1);
-  BlockWrite(A0, A1.F199, 1);
-  BlockWrite(A0, A1.F19A, 1);
-  BlockWrite(A0, A1.F19B, 2);
-  BlockWrite(A0, A1.F19D, 2);
-  BlockWrite(A0, A1.F19F, 1);
-  BlockWrite(A0, A1.F1A0, 2);
-  BlockWrite(A0, A1.F1A2, 2);
-  BlockWrite(A0, A1.F213, 1);
-  BlockWrite(A0, A1.F1A4, 1);
-  BlockWrite(A0, A1.F1A5, 1);
-  BlockWrite(A0, A1.F1A6, 1);
-  BlockWrite(A0, A1.F1A7, 1);
-  BlockWrite(A0, A1.F1B0, 4);
-  BlockWrite(A0, A1.Pad1B4[0], 4);
-  BlockWrite(A0, A1.Pad1B4[4], 4);
-  BlockWrite(A0, A1.F1BC, 2);
-  BlockWrite(A0, A1.F1BE, 2);
-  BlockWrite(A0, A1.F1C0, 2);
-  BlockWrite(A0, A1.F1C2, 2);
-  BlockWrite(A0, A1.F1C4, 2);
-  BlockWrite(A0, A1.F1C6, 2);
-  BlockWrite(A0, A1.F1C8, 2);
-  BlockWrite(A0, A1.F1CA, 2);
-  BlockWrite(A0, A1.Pad1CC[0], 4);
-  BlockWrite(A0, A1.Pad1CC[4], 2);
-  BlockWrite(A0, A1.Pad212, 1);
+  {$I-}
+  BlockWrite(Stream, Window.F198, 1);
+  BlockWrite(Stream, Window.F199, 1);
+  BlockWrite(Stream, Window.F19A, 1);
+  BlockWrite(Stream, Window.F19B, 2);
+  BlockWrite(Stream, Window.F19D, 2);
+  BlockWrite(Stream, Window.F19F, 1);
+  BlockWrite(Stream, Window.F1A0, 2);
+  BlockWrite(Stream, Window.F1A2, 2);
+  BlockWrite(Stream, Window.F213, 1);
+  BlockWrite(Stream, Window.F1A4, 1);
+  BlockWrite(Stream, Window.F1A5, 1);
+  BlockWrite(Stream, Window.F1A6, 1);
+  BlockWrite(Stream, Window.F1A7, 1);
+  BlockWrite(Stream, Window.F1B0, 4);
+  BlockWrite(Stream, Window.Pad1B4[0], 4);
+  BlockWrite(Stream, Window.Pad1B4[4], 4);
+  BlockWrite(Stream, Window.F1BC, 2);
+  BlockWrite(Stream, Window.F1BE, 2);
+  BlockWrite(Stream, Window.F1C0, 2);
+  BlockWrite(Stream, Window.F1C2, 2);
+  BlockWrite(Stream, Window.F1C4, 2);
+  BlockWrite(Stream, Window.F1C6, 2);
+  BlockWrite(Stream, Window.F1C8, 2);
+  BlockWrite(Stream, Window.F1CA, 2);
+  BlockWrite(Stream, Window.Pad1CC[0], 4);
+  BlockWrite(Stream, Window.Pad1CC[4], 2);
+  BlockWrite(Stream, Window.Pad212, 1);
+  {$I+}
 end;
 
-{$I-}
 { ADDRESS: MAIN 0x001750de }
-procedure Proc23_50DE(var A0: file; var A1: TOver23);
+procedure ReadOverviewWindowState(var Stream: File; var Window: TOver23);
 begin
-  BlockRead(A0, A1.F198, 1);
-  BlockRead(A0, A1.F199, 1);
-  BlockRead(A0, A1.F19A, 1);
-  BlockRead(A0, A1.F19B, 2);
-  BlockRead(A0, A1.F19D, 2);
-  BlockRead(A0, A1.F19F, 1);
-  BlockRead(A0, A1.F1A0, 2);
-  BlockRead(A0, A1.F1A2, 2);
-  BlockRead(A0, A1.F213, 1);
-  BlockRead(A0, A1.F1A4, 1);
-  BlockRead(A0, A1.F1A5, 1);
-  BlockRead(A0, A1.F1A6, 1);
-  BlockRead(A0, A1.F1A7, 1);
-  BlockRead(A0, A1.F1B0, 4);
-  BlockRead(A0, A1.Pad1B4[0], 4);
-  BlockRead(A0, A1.Pad1B4[4], 4);
-  BlockRead(A0, A1.F1BC, 2);
-  BlockRead(A0, A1.F1BE, 2);
-  BlockRead(A0, A1.F1C0, 2);
-  BlockRead(A0, A1.F1C2, 2);
-  BlockRead(A0, A1.F1C4, 2);
-  BlockRead(A0, A1.F1C6, 2);
-  BlockRead(A0, A1.F1C8, 2);
-  BlockRead(A0, A1.F1CA, 2);
-  BlockRead(A0, A1.Pad1CC[0], 4);
-  BlockRead(A0, A1.Pad1CC[4], 2);
-  BlockRead(A0, A1.Pad212, 1);
+  {$I-}
+  BlockRead(Stream, Window.F198, 1);
+  BlockRead(Stream, Window.F199, 1);
+  BlockRead(Stream, Window.F19A, 1);
+  BlockRead(Stream, Window.F19B, 2);
+  BlockRead(Stream, Window.F19D, 2);
+  BlockRead(Stream, Window.F19F, 1);
+  BlockRead(Stream, Window.F1A0, 2);
+  BlockRead(Stream, Window.F1A2, 2);
+  BlockRead(Stream, Window.F213, 1);
+  BlockRead(Stream, Window.F1A4, 1);
+  BlockRead(Stream, Window.F1A5, 1);
+  BlockRead(Stream, Window.F1A6, 1);
+  BlockRead(Stream, Window.F1A7, 1);
+  BlockRead(Stream, Window.F1B0, 4);
+  BlockRead(Stream, Window.Pad1B4[0], 4);
+  BlockRead(Stream, Window.Pad1B4[4], 4);
+  BlockRead(Stream, Window.F1BC, 2);
+  BlockRead(Stream, Window.F1BE, 2);
+  BlockRead(Stream, Window.F1C0, 2);
+  BlockRead(Stream, Window.F1C2, 2);
+  BlockRead(Stream, Window.F1C4, 2);
+  BlockRead(Stream, Window.F1C6, 2);
+  BlockRead(Stream, Window.F1C8, 2);
+  BlockRead(Stream, Window.F1CA, 2);
+  BlockRead(Stream, Window.Pad1CC[0], 4);
+  BlockRead(Stream, Window.Pad1CC[4], 2);
+  BlockRead(Stream, Window.Pad212, 1);
+  {$I+}
 end;
-{$I+}
 
 procedure Far22C6(var A0);
 begin

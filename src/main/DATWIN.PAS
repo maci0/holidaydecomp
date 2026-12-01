@@ -201,8 +201,8 @@ procedure Proc4_2501(var A0: TState4);
 procedure Proc4_283B(A0: Pointer);
 procedure Proc4_2866(A0, A1, A2, A3: Word);
 procedure Proc4_28BF(var A0: TObj4; var A1: Byte; var A2: Byte);
-procedure Proc4_2909(var A0: file; var A1: TState4);
-procedure Proc4_2B1D(var A0: file; var A1: TState4);
+procedure WriteMainWindowState(var Stream: File; var Window: TState4);
+procedure ReadMainWindowState(var Stream: File; var Window: TState4);
 procedure Proc4_2E09(A0: Pointer; A1: Pointer; A2: TShiftState; A3: Pointer);
 procedure Proc4_3214(A0, A1, A2, A3, A4, A5: Word; var A6: TState4);
 procedure Proc4_324C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -1027,55 +1027,59 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00042909 }
-procedure Proc4_2909;
+procedure WriteMainWindowState(var Stream: File; var Window: TState4);
 begin
-  BlockWrite(A0, A1.W408, 4);
-  BlockWrite(A0, A1.W1B8, 2);
-  BlockWrite(A0, A1.W1BA, 2);
-  BlockWrite(A0, A1.W1BC, 2);
-  BlockWrite(A0, A1.W1BE, 2);
-  BlockWrite(A0, A1.W1C0, 2);
-  BlockWrite(A0, A1.W1C2, 2);
-  BlockWrite(A0, A1.W1C4, 2);
-  BlockWrite(A0, A1.W1C6, 2);
-  BlockWrite(A0, A1.L1C8, 4);
-  BlockWrite(A0, A1.B1CC, 1);
-  BlockWrite(A0, A1.B1CD, 1);
-  BlockWrite(A0, A1.B1CE, 1);
-  BlockWrite(A0, A1.B1CF, 1);
-  BlockWrite(A0, A1.B1D0, 1);
-  BlockWrite(A0, A1.B1D1, 1);
-  BlockWrite(A0, A1.L1D2, 4);
-  BlockWrite(A0, A1.W1D6, 2);
-  BlockWrite(A0, A1.W1D8, 2);
-  BlockWrite(A0, A1.B1DA, 1);
-  BlockWrite(A0, A1.B51B, 1);
+  {$I-}
+  BlockWrite(Stream, Window.W408, 4);
+  BlockWrite(Stream, Window.W1B8, 2);
+  BlockWrite(Stream, Window.W1BA, 2);
+  BlockWrite(Stream, Window.W1BC, 2);
+  BlockWrite(Stream, Window.W1BE, 2);
+  BlockWrite(Stream, Window.W1C0, 2);
+  BlockWrite(Stream, Window.W1C2, 2);
+  BlockWrite(Stream, Window.W1C4, 2);
+  BlockWrite(Stream, Window.W1C6, 2);
+  BlockWrite(Stream, Window.L1C8, 4);
+  BlockWrite(Stream, Window.B1CC, 1);
+  BlockWrite(Stream, Window.B1CD, 1);
+  BlockWrite(Stream, Window.B1CE, 1);
+  BlockWrite(Stream, Window.B1CF, 1);
+  BlockWrite(Stream, Window.B1D0, 1);
+  BlockWrite(Stream, Window.B1D1, 1);
+  BlockWrite(Stream, Window.L1D2, 4);
+  BlockWrite(Stream, Window.W1D6, 2);
+  BlockWrite(Stream, Window.W1D8, 2);
+  BlockWrite(Stream, Window.B1DA, 1);
+  BlockWrite(Stream, Window.B51B, 1);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00042b1d }
-procedure Proc4_2B1D;
+procedure ReadMainWindowState(var Stream: File; var Window: TState4);
 begin
-  BlockRead(A0, A1.W408, 4);
-  BlockRead(A0, A1.W1B8, 2);
-  BlockRead(A0, A1.W1BA, 2);
-  BlockRead(A0, A1.W1BC, 2);
-  BlockRead(A0, A1.W1BE, 2);
-  BlockRead(A0, A1.W1C0, 2);
-  BlockRead(A0, A1.W1C2, 2);
-  BlockRead(A0, A1.W1C4, 2);
-  BlockRead(A0, A1.W1C6, 2);
-  BlockRead(A0, A1.L1C8, 4);
-  BlockRead(A0, A1.B1CC, 1);
-  BlockRead(A0, A1.B1CD, 1);
-  BlockRead(A0, A1.B1CE, 1);
-  BlockRead(A0, A1.B1CF, 1);
-  BlockRead(A0, A1.B1D0, 1);
-  BlockRead(A0, A1.B1D1, 1);
-  BlockRead(A0, A1.L1D2, 4);
-  BlockRead(A0, A1.W1D6, 2);
-  BlockRead(A0, A1.W1D8, 2);
-  BlockRead(A0, A1.B1DA, 1);
-  BlockRead(A0, A1.B51B, 1);
+  {$I-}
+  BlockRead(Stream, Window.W408, 4);
+  BlockRead(Stream, Window.W1B8, 2);
+  BlockRead(Stream, Window.W1BA, 2);
+  BlockRead(Stream, Window.W1BC, 2);
+  BlockRead(Stream, Window.W1BE, 2);
+  BlockRead(Stream, Window.W1C0, 2);
+  BlockRead(Stream, Window.W1C2, 2);
+  BlockRead(Stream, Window.W1C4, 2);
+  BlockRead(Stream, Window.W1C6, 2);
+  BlockRead(Stream, Window.L1C8, 4);
+  BlockRead(Stream, Window.B1CC, 1);
+  BlockRead(Stream, Window.B1CD, 1);
+  BlockRead(Stream, Window.B1CE, 1);
+  BlockRead(Stream, Window.B1CF, 1);
+  BlockRead(Stream, Window.B1D0, 1);
+  BlockRead(Stream, Window.B1D1, 1);
+  BlockRead(Stream, Window.L1D2, 4);
+  BlockRead(Stream, Window.W1D6, 2);
+  BlockRead(Stream, Window.W1D8, 2);
+  BlockRead(Stream, Window.B1DA, 1);
+  BlockRead(Stream, Window.B51B, 1);
+  {$I+}
 end;
 
 procedure Proc4_2E09;

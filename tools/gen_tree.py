@@ -528,7 +528,7 @@ _MEASURED_TYPES: dict[int, str] = {
 }
 
 _MEASURED_CALLERS: dict[int, str] = {
-    4: "var\n  SaveFile4: file;\n  SaveB4: Byte;\n  SaveState4: TState4;\n  SaveObj4: TObj4;\n  R0B38, R12C0: LongInt;\nbegin\n  Proc4_2909(SaveFile4, SaveState4);\n  Proc4_2B1D(SaveFile4, SaveState4);\n  Proc4_0B0F(0, 0, 0, SaveState4);\n  Proc4_1297(0, 0, 0, SaveState4);\n  Proc4_28BF(SaveObj4, SaveB4, SaveB4);\n  Proc4_04B0(nil);\n  Proc4_051D(nil, nil);\n  Proc4_052E(nil, nil);\n  Proc4_0566(nil, nil);\n  Proc4_067C(nil);\n  Proc4_1946(0, 0, 0, 0);\n  Proc4_0549(0, 0, 0, 0);\n  Proc4_0558(0, 0, 0, 0);\n  Proc4_3F47(0, 0);\n  Proc4_3F4E(0, 0);\n  R0B38 := Proc4_0B38(SaveState4);\n  R12C0 := Proc4_12C0(SaveState4);\n  Proc4_0FA2(0, 0, [], 0, 0, SaveState4);\n  Proc4_172A(0, 0, [], 0, 0, SaveState4);\n  Proc4_3214(0, 0, 0, 0, 0, 0, SaveState4);\n  Proc4_0456(SaveState4);\n  Proc4_24A0;\n  Proc4_24B7;\n",
+    4: 'var\n  SaveFile4: file;\n  SaveB4: Byte;\n  SaveState4: TState4;\n  SaveObj4: TObj4;\n  R0B38, R12C0: LongInt;\nbegin\n  WriteMainWindowState(SaveFile4, SaveState4);\n  ReadMainWindowState(SaveFile4, SaveState4);\n  Proc4_0B0F(0, 0, 0, SaveState4);\n  Proc4_1297(0, 0, 0, SaveState4);\n  Proc4_28BF(SaveObj4, SaveB4, SaveB4);\n  Proc4_04B0(nil);\n  Proc4_051D(nil, nil);\n  Proc4_052E(nil, nil);\n  Proc4_0566(nil, nil);\n  Proc4_067C(nil);\n  Proc4_1946(0, 0, 0, 0);\n  Proc4_0549(0, 0, 0, 0);\n  Proc4_0558(0, 0, 0, 0);\n  Proc4_3F47(0, 0);\n  Proc4_3F4E(0, 0);\n  R0B38 := Proc4_0B38(SaveState4);\n  R12C0 := Proc4_12C0(SaveState4);\n  Proc4_0FA2(0, 0, [], 0, 0, SaveState4);\n  Proc4_172A(0, 0, [], 0, 0, SaveState4);\n  Proc4_3214(0, 0, 0, 0, 0, 0, SaveState4);\n  Proc4_0456(SaveState4);\n  Proc4_24A0;\n  Proc4_24B7;\n',
     5: "begin\n  Proc5_3D25;\n  Proc5_3D2F;\n  Proc5_3D39;\n  Proc5_3D43;\n  Proc5_3D4D;\n  Proc5_3D57;\n  Proc5_3D61;\n  Proc5_3D6B;\n  Proc5_3D75;\n  Proc5_3D7F;\n  Proc5_3D89;\n  Proc5_3E3A(0, 0);\n  Proc5_3E41(0, 0);\n",
     2: '\nvar\n  ProbeBoard: TBoard2;\n  ProbeFee: LongInt;\n  ProbePrice: LongInt;\n  ProbeWalk: Word;\nbegin\n  Proc2_23D6(@ProbeBoard);\n\n  ProbeFee := Proc2_1E05(500);\n\n  ProbePrice := Proc2_1D62(100);\n\n  ProbePrice := Proc2_1C86(1);\n\n  ProbeWalk := Proc2_20E0(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if Proc2_1EFA(1, 2, 3) then;\n\n  ProbeWalk := Proc2_1F8F(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if ProbeWalk = $FFFF then DrawItems(nil, ProbeBoard);\n',
     6: "var\n  CoordinateQueueState: TCoordinateQueue;\n  CallerFlag6: TFlag6;\n  AppendBuf: PChar;\n  Coord6: TMapPoint;\n  Cur6: TCalendarFieldsView;\n  Obj6: TCalendarTextView;\n  Ptr108: Pointer;\n  Text108: String;\nbegin\n\n  AppendBuf := nil;\n  if AppendByteBufferEntry(AppendBuf, 'A') = $FF then AppendBuf := nil;\n  if MinInt32(0, 1) = 0 then AppendBuf := nil;\n  if MaxInt32(0, 1) = 0 then AppendBuf := nil;\n  if PointWithinBounds(0, 0, 0, 0, 0, 0) then AppendBuf := AppendBuf;\n  if ClampNonNegative(1) = 0 then AppendBuf := nil;\n  if IsValidMapPoint(0, 0) then AppendBuf := AppendBuf;\n  if AbsDifference32(0, 1) = 0 then AppendBuf := nil;\n  if AppendCoordinateQueueEntry(@CoordinateQueueState, 1, 2, 3) = $FF then AppendBuf := AppendBuf;\n  if GetRegionIdAtCell(0, 0) > 0 then AppendBuf := nil;\n  if GetCalendarDay(nil) = 0 then AppendBuf := nil;\n  if GetCalendarMonth(nil) = 0 then AppendBuf := nil;\n  if GetCalendarYear(nil) = 0 then AppendBuf := nil;\n  if GetByteBufferCount(nil) = 0 then AppendBuf := nil;\n  ClearByteBuffer(nil);\n  if GetRegionTileRangeFlag(0, 0, 0) <> 0 then AppendBuf := AppendBuf;\n  if GetCoarseMapValue(0, 0) = 0 then AppendBuf := nil;\n  if GetByteBufferEntry(PPByte6(@AppendBuf)^, 1) = 0 then AppendBuf := nil;\n  if GetCoordinateQueueCount(nil) = 0 then AppendBuf := nil;\n  ClearCoordinateQueue(nil);\n  NormalizeMapPoint(0, 0, Coord6);\n  AdvanceCalendarDay(Cur6);\n  if FindEligibleRegionTileDistance(0, 0, 0, 0) = 0 then AppendBuf := nil;\n  GetEarlierCalendarMonthName(nil, 0, Obj6);\n\n\n  Text108 := FormatHundredthsString('x');\n  Text108 := FormatGroupedNumberString('y');\n  FormatCalendarDate(Ptr108, Obj6);\n  SetCloseActionToFree(nil, nil, nil);\n  InitializeGameResources;\n  ReleaseGameResources;\n  if GetMaxCellHeight(1, 1) = 0 then AppendBuf := nil;\n  if GetMinCellHeight(1, 1) = 0 then AppendBuf := nil;\n  ApplyTileCoarseMapEffectAndRedraw(0, 0, 0, 0);\n  ApplyTileCoarseMapEffect(0, 0, 0, 0);\n  if ValidateTilePlacement(1, 1, 1, 0, L64F2) = 0 then AppendBuf := nil;\n",
@@ -540,7 +540,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     19: "begin\n  if InMap19(1, 2) then Wrap19(3);\n  if Proc19_0497(9) = 1 then Wrap19(3);\n  if Proc19_04CA(1, 1, 2) then Wrap19(3);\n  if Proc19_01C0(1, 2, 3) then Wrap19(3);\n  if Proc19_0002(1) = 0 then Wrap19(3);\n  Proc19_0745(1);\n  Proc19_0A14(1);\n  Proc19_0CE3(1);\n  Proc19_0E6D(1);\n  Proc19_109F(1);\n",
     20: "const\n  PairA20: TFar4_20 = (Lo: 1; Hi: 2);\n  PairB20: TFar4_20 = (Lo: 1; Hi: 2);\nbegin\n  CallSound20;\n  if Equal20(PairA20, PairB20) then CallSound20;\n  if EqualPair20(1, 1, 2, 2) then CallSound20;\n  Proc20_0D09;\n  Proc20_0CCE;\n  Proc20_0DDC;\n  Proc20_0FEC;\n  Proc20_0915;\n  Proc20_02AD($00020001, 0);\n  if Proc20_0002($00010002, $00010002) then CallSound20;\n",
     22: "var\n  SwapA22: LongInt;\n  SwapB22: LongInt;\n  Nudge22: TCell22;\n  CallerThree22: TThree22;\n  CallerFour22: TFar4;\nbegin\n  if Div4_22(1) = 2 then Loop22(1);\n  if Lookup22(1, 2) = 3 then Loop22(1);\n  if Init22(@CallerFour22) then Loop22(1);\n  Proc22_4560(@Nudge22, 0);\n  Proc22_371E(SwapP22A, SwapP22B);\n  Proc22_424F(0, 0, 0, 0);\n  Proc22_3030;\n  if Proc22_4786(0, 0) then;\n  Proc22_4DAE;\n  Proc22_29C0;\n  if Proc22_2B9B(1, 1, 1, 0, @SwapA22) = 0 then;\n  if Proc22_53FE(1, 1, 1, 0) = 0 then;\n  if Proc22_2C83(1, 1, 1, 0, @SwapA22) = 0 then;\n  if Proc22_2D70(1, 1, 1) = 0 then;\n  if Proc22_2E03(1, 1, 1) = 0 then;\n  if Proc22_470C(1, 1) = 0 then;\n  if Proc22_47FF(1, 1) = 0 then;\n  if Proc22_4618(PCell22(@SwapA22), PByte22(@SwapB22)) = 0 then;\n  Proc22_41B5(1);\n  if Proc22_4506(PCell22(@SwapA22)) then;\n  Proc22_4D79(1);\n  if Proc22_4BEA(0) = 0 then;\n  if Proc22_48D7(1, 1, 0) = 0 then;\n  Proc22_3199(0, 0);\n  Proc22_52A4;\n  Proc22_52D4;\n",
-    23: 'var\n  N: Word;\n  F: file;\n  R: TOver23;\nbegin\n  N := Const3A(nil);\n  N := Const38(nil);\n  N := Const3C(nil);\n  Proc23_216E(0, 0, POuter(nil));\n  Proc23_28E5(0, 0, POuter2(nil));\n  Proc23_1504(0, 0, 0, 0, nil);\n  Proc23_1534(0, 0, 0, 0, nil);\n  Proc23_1564(0, 0, 0, 0, nil);\n  Proc23_1594(0, 0, 0, 0, nil);\n  Proc23_15C4(0, 0, 0, 0, nil);\n  Proc23_15F4(0, 0, 0, 0, nil);\n  Proc23_1624(0, 0, 0, 0, nil);\n  Proc23_1654(0, 0, 0, 0, nil);\n  Proc23_2E99(0, 0, 0, 0, 0, 0, nil);\n  Proc23_1D21(0, 0, 0, 0, 0, 0, nil);\n  Proc23_24A1(0, 0, 0, 0, 0, 0, nil);\n  if Proc23_25CB(nil) = 0 then Proc23_26A8(nil, 0);\n  Proc23_3FAB(R);\n  Proc23_346A(R.F180, 0, R.F1D2, R);\n  Proc23_4E34(F, R);\n  Proc23_4079(nil);\n  Proc23_4538(nil);\n  Proc23_17CF([], 0, 0, 0, 0, 0, R);\n  Proc23_0C10(0, 0);\n  Proc23_0DD2(0, 0);\n  Proc23_0A0A(0, 0);\n',
+    23: 'var\n  N: Word;\n  F: file;\n  R: TOver23;\nbegin\n  N := Const3A(nil);\n  N := Const38(nil);\n  N := Const3C(nil);\n  Proc23_216E(0, 0, POuter(nil));\n  Proc23_28E5(0, 0, POuter2(nil));\n  Proc23_1504(0, 0, 0, 0, nil);\n  Proc23_1534(0, 0, 0, 0, nil);\n  Proc23_1564(0, 0, 0, 0, nil);\n  Proc23_1594(0, 0, 0, 0, nil);\n  Proc23_15C4(0, 0, 0, 0, nil);\n  Proc23_15F4(0, 0, 0, 0, nil);\n  Proc23_1624(0, 0, 0, 0, nil);\n  Proc23_1654(0, 0, 0, 0, nil);\n  Proc23_2E99(0, 0, 0, 0, 0, 0, nil);\n  Proc23_1D21(0, 0, 0, 0, 0, 0, nil);\n  Proc23_24A1(0, 0, 0, 0, 0, 0, nil);\n  if Proc23_25CB(nil) = 0 then Proc23_26A8(nil, 0);\n  Proc23_3FAB(R);\n  Proc23_346A(R.F180, 0, R.F1D2, R);\n  WriteOverviewWindowState(F, R);\n  Proc23_4079(nil);\n  Proc23_4538(nil);\n  Proc23_17CF([], 0, 0, 0, 0, 0, R);\n  Proc23_0C10(0, 0);\n  Proc23_0DD2(0, 0);\n  Proc23_0A0A(0, 0);\n',
     1: "\nvar\n  RowsBoard: TBoard1;\n  ProbeClampB: Byte;\nbegin\n  Proc1_09C8(@RowsBoard);\n\n  ProbeClampB := Proc1_06B6(1, 1);\n  ProbeClampB := Proc1_0776(1, 1, 1);\n  ProbeClampB := Proc1_0863(1, 1);\n",
     7: 'var\n  State7: TInfoBoxState;\n  Obs3329: TObs3329;\n  Obs34FC: TObs3329;\nbegin\n  Proc7_30B7(nil);\n  State7.SetFlag;\n  CollapseCompass(State7);\n  Proc7_36D5(nil);\n  Proc7_3776(nil);\n  TCompassCollapseButton.Activate(nil);\n  Proc7_3329(0, 0, 0, 0, 0, 0, Obs3329);\n  Proc7_34FC(0, 0, 0, 0, 0, 0, Obs34FC);\n  Proc7_3E24(0, 0, 0, 0, 0, 0, nil);\n  Proc7_3F9B(0, 0, nil, 0, 0);\n  Proc7_3EF5(0, 0, 0, 0, 0, 0, nil);\n  TCompassSouthToggle.Activate(0, 0);\n  TCompassEastToggle.Activate(0, 0);\n  TCompassNorthToggle.Activate(0, 0);\n  TCompassWestToggle.Activate(0, 0);\n',
     8: "\nvar\n  CheckName: string;\n  State8: TObj8;\nbegin\n  CheckName := 'A';\n  if Proc8_0D0F(CheckName) then\n    CheckName := 'B';\n  Proc8_1564(0, 0);\n  Proc8_156B(0, 0);\n  Proc8_310A(nil);\n  Proc8_372C(nil);\n  Proc8_390F(nil);\n  Proc8_3BF4(0, 0, nil);\n  Proc8_3C05(0, 0, 0, 0, 0, nil);\n  Proc8_3C16(0, 0, nil, 0, 0);\n  State8.Probe;\n  Proc8_3748(0, nil);\n",
@@ -4345,60 +4345,14 @@ end;""",
             'hand-written: the free-four wrapper (26 instructions, FAR retf 0xc = var TObj4 A0@bp+6, var Byte A1@bp+0xa, var Byte A2@bp+0xe, round 712 decode): four times it reloads the record base, loads the object pointer held at +0x1a8, +0x1ac, +0x1b0 and +0x1b4 and far-calls the stock TObject.Free at off 0x20c4 with it as the receiver, then writes the constant 2 through the second parameter; the third parameter is never read',
         ),
         (
-            'procedure Proc4_2909(var A0: file; var A1: TState4);',
-            """procedure Proc4_2909;
-begin
-  BlockWrite(A0, A1.W408, 4);
-  BlockWrite(A0, A1.W1B8, 2);
-  BlockWrite(A0, A1.W1BA, 2);
-  BlockWrite(A0, A1.W1BC, 2);
-  BlockWrite(A0, A1.W1BE, 2);
-  BlockWrite(A0, A1.W1C0, 2);
-  BlockWrite(A0, A1.W1C2, 2);
-  BlockWrite(A0, A1.W1C4, 2);
-  BlockWrite(A0, A1.W1C6, 2);
-  BlockWrite(A0, A1.L1C8, 4);
-  BlockWrite(A0, A1.B1CC, 1);
-  BlockWrite(A0, A1.B1CD, 1);
-  BlockWrite(A0, A1.B1CE, 1);
-  BlockWrite(A0, A1.B1CF, 1);
-  BlockWrite(A0, A1.B1D0, 1);
-  BlockWrite(A0, A1.B1D1, 1);
-  BlockWrite(A0, A1.L1D2, 4);
-  BlockWrite(A0, A1.W1D6, 2);
-  BlockWrite(A0, A1.W1D8, 2);
-  BlockWrite(A0, A1.B1DA, 1);
-  BlockWrite(A0, A1.B51B, 1);
-end;""",
-            'hand-written: the record serialiser (256 instructions, FAR retf 8 = var file A0@bp+0xa then var TState4 A1@bp+6, round 712 decode; 9:0x2bae/9:0x2a19 call the pair with a local file and the far pointer read from 0x6532): BlockWrite of twenty-one fields - +0x408(4), nine Words at +0x1b8..+0x1c6, +0x1c8(4), six Bytes at +0x1cc..+0x1d1, +0x1d2(4), +0x1d6(2), +0x1d8(2), +0x1da(1), +0x51b(1) = 40 bytes - each block pushing the file, the field address (les di,[bp+6] then add di,imm16), the byte count and the omitted RecNum the compiler lowers to a nil far pointer, then lcall off 0xcbe (21 sites, none with a fixup: this rebuild writes FFFF where the file holds the segment word)',
+            'procedure WriteMainWindowState(var Stream: File; var Window: TState4);',
+            'procedure WriteMainWindowState(var Stream: File; var Window: TState4);\nbegin\n  {$I-}\n  BlockWrite(Stream, Window.W408, 4);\n  BlockWrite(Stream, Window.W1B8, 2);\n  BlockWrite(Stream, Window.W1BA, 2);\n  BlockWrite(Stream, Window.W1BC, 2);\n  BlockWrite(Stream, Window.W1BE, 2);\n  BlockWrite(Stream, Window.W1C0, 2);\n  BlockWrite(Stream, Window.W1C2, 2);\n  BlockWrite(Stream, Window.W1C4, 2);\n  BlockWrite(Stream, Window.W1C6, 2);\n  BlockWrite(Stream, Window.L1C8, 4);\n  BlockWrite(Stream, Window.B1CC, 1);\n  BlockWrite(Stream, Window.B1CD, 1);\n  BlockWrite(Stream, Window.B1CE, 1);\n  BlockWrite(Stream, Window.B1CF, 1);\n  BlockWrite(Stream, Window.B1D0, 1);\n  BlockWrite(Stream, Window.B1D1, 1);\n  BlockWrite(Stream, Window.L1D2, 4);\n  BlockWrite(Stream, Window.W1D6, 2);\n  BlockWrite(Stream, Window.W1D8, 2);\n  BlockWrite(Stream, Window.B1DA, 1);\n  BlockWrite(Stream, Window.B51B, 1);\n  {$I+}\nend;',
+            'hand-written: ordered native window-state transfer with local I/O checking disabled; complete field addresses, byte counts, runtime provider and eight-byte cleanup checked against native',
         ),
         (
-            'procedure Proc4_2B1D(var A0: file; var A1: TState4);',
-            """procedure Proc4_2B1D;
-begin
-  BlockRead(A0, A1.W408, 4);
-  BlockRead(A0, A1.W1B8, 2);
-  BlockRead(A0, A1.W1BA, 2);
-  BlockRead(A0, A1.W1BC, 2);
-  BlockRead(A0, A1.W1BE, 2);
-  BlockRead(A0, A1.W1C0, 2);
-  BlockRead(A0, A1.W1C2, 2);
-  BlockRead(A0, A1.W1C4, 2);
-  BlockRead(A0, A1.W1C6, 2);
-  BlockRead(A0, A1.L1C8, 4);
-  BlockRead(A0, A1.B1CC, 1);
-  BlockRead(A0, A1.B1CD, 1);
-  BlockRead(A0, A1.B1CE, 1);
-  BlockRead(A0, A1.B1CF, 1);
-  BlockRead(A0, A1.B1D0, 1);
-  BlockRead(A0, A1.B1D1, 1);
-  BlockRead(A0, A1.L1D2, 4);
-  BlockRead(A0, A1.W1D6, 2);
-  BlockRead(A0, A1.W1D8, 2);
-  BlockRead(A0, A1.B1DA, 1);
-  BlockRead(A0, A1.B51B, 1);
-end;""",
-            'hand-written: the record serialiser (256 instructions, FAR retf 8 = var file A0@bp+0xa then var TState4 A1@bp+6, round 712 decode; 9:0x2bae/9:0x2a19 call the pair with a local file and the far pointer read from 0x6532): BlockRead of twenty-one fields - +0x408(4), nine Words at +0x1b8..+0x1c6, +0x1c8(4), six Bytes at +0x1cc..+0x1d1, +0x1d2(4), +0x1d6(2), +0x1d8(2), +0x1da(1), +0x51b(1) = 40 bytes - each block pushing the file, the field address (les di,[bp+6] then add di,imm16), the byte count and the omitted RecNum the compiler lowers to a nil far pointer, then lcall off 0xcb7 (21 sites, none with a fixup: this rebuild writes FFFF where the file holds the segment word)',
+            'procedure ReadMainWindowState(var Stream: File; var Window: TState4);',
+            'procedure ReadMainWindowState(var Stream: File; var Window: TState4);\nbegin\n  {$I-}\n  BlockRead(Stream, Window.W408, 4);\n  BlockRead(Stream, Window.W1B8, 2);\n  BlockRead(Stream, Window.W1BA, 2);\n  BlockRead(Stream, Window.W1BC, 2);\n  BlockRead(Stream, Window.W1BE, 2);\n  BlockRead(Stream, Window.W1C0, 2);\n  BlockRead(Stream, Window.W1C2, 2);\n  BlockRead(Stream, Window.W1C4, 2);\n  BlockRead(Stream, Window.W1C6, 2);\n  BlockRead(Stream, Window.L1C8, 4);\n  BlockRead(Stream, Window.B1CC, 1);\n  BlockRead(Stream, Window.B1CD, 1);\n  BlockRead(Stream, Window.B1CE, 1);\n  BlockRead(Stream, Window.B1CF, 1);\n  BlockRead(Stream, Window.B1D0, 1);\n  BlockRead(Stream, Window.B1D1, 1);\n  BlockRead(Stream, Window.L1D2, 4);\n  BlockRead(Stream, Window.W1D6, 2);\n  BlockRead(Stream, Window.W1D8, 2);\n  BlockRead(Stream, Window.B1DA, 1);\n  BlockRead(Stream, Window.B51B, 1);\n  {$I+}\nend;',
+            'hand-written: ordered native window-state transfer with local I/O checking disabled; complete field addresses, byte counts, runtime provider and eight-byte cleanup checked against native',
         ),
         ('procedure Proc4_2D31(A0: Byte);', 'procedure Proc4_2D31(A0: Byte);\nbegin\n  DATEN.SetMapOrientation(Byte(A0));\n  KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));\nend;', 'near; hand-written: compiler-nested direction helper with Byte argument and hidden BP Word; 33B vs native27, thirteen vs eleven instructions, F1 .9166667; only accounted Word-argument extension and repeated compass-pointer load remain; no raw match claimed'),
         ('procedure Proc4_2D4C(A0, A1: Integer);', 'procedure Proc4_2D4C(A0, A1: Integer);\ntype\n  PState2D4C = ^TState4;\nbegin\n  if Self.UnrecoveredState[$24F] = 0 then\n  begin\n    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n    Proc4_07DC(A0, A1, PState2D4C(Self)^);\n    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n    Proc4_05A7(PState2D4C(Self)^);\n  end;\nend;', 'near; hand-written: nested keyboard movement helper uses compiler static BP link and captured actual Self; removes explicit SS-frame cache; isolated native94B, 33/33 shapes, 68/94 raw bytes, DS/call operands only; no raw match claimed'),
@@ -8430,12 +8384,12 @@ end;""",
         ),
         (
             'procedure Proc9_2A19(FileName: string);',
-            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.Proc13_32B5(@F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E41(Seg(F), Ofs(F));\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));\n  DATEN.Proc2_3E8A(F);\n  GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUFEN.Proc3_3E46(F);\n  BAUFEN.Proc3_38FD(Seg(F), Ofs(F));\n  HAUS.Proc9_25EA(F);\n  BACKGROU.Proc0_3B06(Seg(F), Ofs(F));\n  DATWIN.Proc4_2B1D(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_314C(Seg(F), Ofs(F));\n  SEG15.Proc15_34AD(@F);\n  MENU.Proc16_3C6D(F);\n  DATWIN.Proc4_3F4E(Seg(F), Ofs(F));\n  UEBERMAP.Proc23_50DE(F, UEBERMAP.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.Proc13_32B5(@F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E41(Seg(F), Ofs(F));\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));\n  DATEN.Proc2_3E8A(F);\n  GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUFEN.Proc3_3E46(F);\n  BAUFEN.Proc3_38FD(Seg(F), Ofs(F));\n  HAUS.Proc9_25EA(F);\n  BACKGROU.Proc0_3B06(Seg(F), Ofs(F));\n  DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_314C(Seg(F), Ofs(F));\n  SEG15.Proc15_34AD(@F);\n  MENU.Proc16_3C6D(F);\n  DATWIN.Proc4_3F4E(Seg(F), Ofs(F));\n  UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 158 instructions, 30 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure Proc9_2BAE(FileName: string);',
-            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.Proc13_32DF(@F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E3A(Seg(F), Ofs(F));\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUFEN.Proc3_3DD6(F);\n  BAUFEN.Proc3_38F6(Seg(F), Ofs(F));\n  HAUS.Proc9_2524(F);\n  BACKGROU.Proc0_3AFF(Seg(F), Ofs(F));\n  DATWIN.Proc4_2909(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_3145(Seg(F), Ofs(F));\n  SEG15.Proc15_33E5(@F);\n  MENU.Proc16_3C3C(F);\n  DATWIN.Proc4_3F47(Seg(F), Ofs(F));\n  UEBERMAP.Proc23_4E34(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.Proc13_32DF(@F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E3A(Seg(F), Ofs(F));\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUFEN.Proc3_3DD6(F);\n  BAUFEN.Proc3_38F6(Seg(F), Ofs(F));\n  HAUS.Proc9_2524(F);\n  BACKGROU.Proc0_3AFF(Seg(F), Ofs(F));\n  DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_3145(Seg(F), Ofs(F));\n  SEG15.Proc15_33E5(@F);\n  MENU.Proc16_3C3C(F);\n  DATWIN.Proc4_3F47(Seg(F), Ofs(F));\n  UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 177 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
@@ -20340,74 +20294,14 @@ end;""",
             'native 23:4c59: near nested keyboard pan, static-link receiver at parentbp+6, two Integer coordinates and parent frame word; complete60-byte extent',
         ),
         (
-            "procedure Proc23_4E34(var A0: file; var A1: TOver23);",
-            """procedure Proc23_4E34(var A0: file; var A1: TOver23);
-begin
-  BlockWrite(A0, A1.F198, 1);
-  BlockWrite(A0, A1.F199, 1);
-  BlockWrite(A0, A1.F19A, 1);
-  BlockWrite(A0, A1.F19B, 2);
-  BlockWrite(A0, A1.F19D, 2);
-  BlockWrite(A0, A1.F19F, 1);
-  BlockWrite(A0, A1.F1A0, 2);
-  BlockWrite(A0, A1.F1A2, 2);
-  BlockWrite(A0, A1.F213, 1);
-  BlockWrite(A0, A1.F1A4, 1);
-  BlockWrite(A0, A1.F1A5, 1);
-  BlockWrite(A0, A1.F1A6, 1);
-  BlockWrite(A0, A1.F1A7, 1);
-  BlockWrite(A0, A1.F1B0, 4);
-  BlockWrite(A0, A1.Pad1B4[0], 4);
-  BlockWrite(A0, A1.Pad1B4[4], 4);
-  BlockWrite(A0, A1.F1BC, 2);
-  BlockWrite(A0, A1.F1BE, 2);
-  BlockWrite(A0, A1.F1C0, 2);
-  BlockWrite(A0, A1.F1C2, 2);
-  BlockWrite(A0, A1.F1C4, 2);
-  BlockWrite(A0, A1.F1C6, 2);
-  BlockWrite(A0, A1.F1C8, 2);
-  BlockWrite(A0, A1.F1CA, 2);
-  BlockWrite(A0, A1.Pad1CC[0], 4);
-  BlockWrite(A0, A1.Pad1CC[4], 2);
-  BlockWrite(A0, A1.Pad212, 1);
-end;""",
-            "hand-written: the straight-line record serialiser (328 instructions, push bp frame, far retf 8 = two 4-byte var params, zero branches, round seg23 decode). The header follows Proc4_2909's in-tree row: 'var A0: file; var A1: TState4' becomes var file at bp+0xa (first-declared, highest, pushed straight into BlockWrite) and the record var at bp+6 (les di,[bp+6] then add di,imm16). Twenty-seven BlockWrite calls in dump order; each source line lowers to the observed seven pushes: file far ptr, buffer address, byte count, omitted RecNum as nil far pointer. Counts from the dump: ten ones, the rest 2 or 4 as listed. Addresses land in TOver23's named fields (F198/F199/F19A/F19F/F1A5-F1A7/F1B0/F1BC/F1C6/F1C8/F1CA/F213) or in pad elements at exactly the recorded displacements (F19B/F19D=0x19b/0x19d (Pad19B split into two Integers for 4079's signed reads), F1A0/F1A2/F1A4=0x1a0/0x1a2/0x1a4 (Pad1A0 split by 4538's zeroing run), Pad1B4[0]/[4]=0x1b4/0x1b8, Pad1BE[0,2,4,6]=0x1be-0x1c4, Pad1CC[0]/[4]=0x1cc/0x1d0, Pad212=0x212). Where the original field was wider than our pad element the address and count still reach the byte stream unchanged; only the typed buffer differs and BlockWrite's buffer is untyped, so no size check exists. Offset 0x213 is written ninth, between 0x1a2 and 0x1a4: the order is the dump's, not sorted. Rooted through fragment locals F: file and R: TOver23; roots are never executed (the rebuild is compared, never run). No globals, no new type",
+            'procedure WriteOverviewWindowState(var Stream: File; var Window: TOver23);',
+            'procedure WriteOverviewWindowState(var Stream: File; var Window: TOver23);\nbegin\n  {$I-}\n  BlockWrite(Stream, Window.F198, 1);\n  BlockWrite(Stream, Window.F199, 1);\n  BlockWrite(Stream, Window.F19A, 1);\n  BlockWrite(Stream, Window.F19B, 2);\n  BlockWrite(Stream, Window.F19D, 2);\n  BlockWrite(Stream, Window.F19F, 1);\n  BlockWrite(Stream, Window.F1A0, 2);\n  BlockWrite(Stream, Window.F1A2, 2);\n  BlockWrite(Stream, Window.F213, 1);\n  BlockWrite(Stream, Window.F1A4, 1);\n  BlockWrite(Stream, Window.F1A5, 1);\n  BlockWrite(Stream, Window.F1A6, 1);\n  BlockWrite(Stream, Window.F1A7, 1);\n  BlockWrite(Stream, Window.F1B0, 4);\n  BlockWrite(Stream, Window.Pad1B4[0], 4);\n  BlockWrite(Stream, Window.Pad1B4[4], 4);\n  BlockWrite(Stream, Window.F1BC, 2);\n  BlockWrite(Stream, Window.F1BE, 2);\n  BlockWrite(Stream, Window.F1C0, 2);\n  BlockWrite(Stream, Window.F1C2, 2);\n  BlockWrite(Stream, Window.F1C4, 2);\n  BlockWrite(Stream, Window.F1C6, 2);\n  BlockWrite(Stream, Window.F1C8, 2);\n  BlockWrite(Stream, Window.F1CA, 2);\n  BlockWrite(Stream, Window.Pad1CC[0], 4);\n  BlockWrite(Stream, Window.Pad1CC[4], 2);\n  BlockWrite(Stream, Window.Pad212, 1);\n  {$I+}\nend;',
+            'hand-written: ordered native window-state transfer with local I/O checking disabled; complete field addresses, byte counts, runtime provider and eight-byte cleanup checked against native',
         ),
         (
-            'procedure Proc23_50DE(var A0: file; var A1: TOver23);',
-            """{$I-}
-procedure Proc23_50DE(var A0: file; var A1: TOver23);
-begin
-  BlockRead(A0, A1.F198, 1);
-  BlockRead(A0, A1.F199, 1);
-  BlockRead(A0, A1.F19A, 1);
-  BlockRead(A0, A1.F19B, 2);
-  BlockRead(A0, A1.F19D, 2);
-  BlockRead(A0, A1.F19F, 1);
-  BlockRead(A0, A1.F1A0, 2);
-  BlockRead(A0, A1.F1A2, 2);
-  BlockRead(A0, A1.F213, 1);
-  BlockRead(A0, A1.F1A4, 1);
-  BlockRead(A0, A1.F1A5, 1);
-  BlockRead(A0, A1.F1A6, 1);
-  BlockRead(A0, A1.F1A7, 1);
-  BlockRead(A0, A1.F1B0, 4);
-  BlockRead(A0, A1.Pad1B4[0], 4);
-  BlockRead(A0, A1.Pad1B4[4], 4);
-  BlockRead(A0, A1.F1BC, 2);
-  BlockRead(A0, A1.F1BE, 2);
-  BlockRead(A0, A1.F1C0, 2);
-  BlockRead(A0, A1.F1C2, 2);
-  BlockRead(A0, A1.F1C4, 2);
-  BlockRead(A0, A1.F1C6, 2);
-  BlockRead(A0, A1.F1C8, 2);
-  BlockRead(A0, A1.F1CA, 2);
-  BlockRead(A0, A1.Pad1CC[0], 4);
-  BlockRead(A0, A1.Pad1CC[4], 2);
-  BlockRead(A0, A1.Pad212, 1);
-end;
-{$I+}""",
-            'candidate: native 23:50DE, 681 bytes; 27 BlockRead calls mirror the exact native buffer order and byte counts, including F213 ninth; var file and var TOver23, no locals, retf8; I/O checks disabled as native; complete-body and runtime bindings checked by test_overview_state.py, no raw linked equality claim',
+            'procedure ReadOverviewWindowState(var Stream: File; var Window: TOver23);',
+            'procedure ReadOverviewWindowState(var Stream: File; var Window: TOver23);\nbegin\n  {$I-}\n  BlockRead(Stream, Window.F198, 1);\n  BlockRead(Stream, Window.F199, 1);\n  BlockRead(Stream, Window.F19A, 1);\n  BlockRead(Stream, Window.F19B, 2);\n  BlockRead(Stream, Window.F19D, 2);\n  BlockRead(Stream, Window.F19F, 1);\n  BlockRead(Stream, Window.F1A0, 2);\n  BlockRead(Stream, Window.F1A2, 2);\n  BlockRead(Stream, Window.F213, 1);\n  BlockRead(Stream, Window.F1A4, 1);\n  BlockRead(Stream, Window.F1A5, 1);\n  BlockRead(Stream, Window.F1A6, 1);\n  BlockRead(Stream, Window.F1A7, 1);\n  BlockRead(Stream, Window.F1B0, 4);\n  BlockRead(Stream, Window.Pad1B4[0], 4);\n  BlockRead(Stream, Window.Pad1B4[4], 4);\n  BlockRead(Stream, Window.F1BC, 2);\n  BlockRead(Stream, Window.F1BE, 2);\n  BlockRead(Stream, Window.F1C0, 2);\n  BlockRead(Stream, Window.F1C2, 2);\n  BlockRead(Stream, Window.F1C4, 2);\n  BlockRead(Stream, Window.F1C6, 2);\n  BlockRead(Stream, Window.F1C8, 2);\n  BlockRead(Stream, Window.F1CA, 2);\n  BlockRead(Stream, Window.Pad1CC[0], 4);\n  BlockRead(Stream, Window.Pad1CC[4], 2);\n  BlockRead(Stream, Window.Pad212, 1);\n  {$I+}\nend;',
+            'hand-written: ordered native window-state transfer with local I/O checking disabled; complete field addresses, byte counts, runtime provider and eight-byte cleanup checked against native',
         ),
         (
             'procedure Far22C6(var A0);',

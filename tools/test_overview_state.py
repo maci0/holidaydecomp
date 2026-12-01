@@ -19,23 +19,27 @@ class OverviewStateTest(unittest.TestCase):
         source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
         start = source.index("  TOver23 = packed record")
         record = source[start:source.index("\n  end;", start) + 7]
-        start = source.index("procedure Proc23_50DE(", source.index("\nimplementation\n"))
+        start = source.index("procedure ReadOverviewWindowState(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/overview-state-test"
         work.mkdir(parents=True, exist_ok=True)
-        unit = ("unit BMATCHU;{$F+}{$I-}interface\nuses ExtCtrls,Graphics;\ntype\n"
+        unit = ("unit BMATCHU;{$F+}interface\nuses ExtCtrls,Graphics;\ntype\n"
                 "TThing23=Pointer;PRec18C=Pointer;PTab8=Pointer;PGrid8=Pointer;\n" + record + "\n"
                 + body.splitlines()[0] + "\nvar ProbeFile:file;ProbeObj:TOver23;\nimplementation\n" + body + "\nend.\n")
         (work / "BMATCHU.PAS").write_text(unit)
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE;uses BMATCHU;begin Proc23_50DE(ProbeFile,ProbeObj);end.\n")
+        program.write_text("program PROBE;uses BMATCHU;begin ReadOverviewWindowState(ProbeFile,ProbeObj);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
         native = original.segments[23].data[0x50DE:0x50DE + 681]
         self.assertEqual(len(native), 681)
         self.assertEqual(original.native.segment_records[23].min_allocation - len(original.segments[23].data), 1)
-        native += b"\0"  # Final RETF operand byte comes from the NE zero-filled tail.
+        function = decompile.Function(23, 0x50DE, end=len(original.segments[23].data))
+        mapped = b''.join(bytes(ins.bytes) for ins in decompile.procedure_body(original.segments[23], function))
+        self.assertEqual((len(mapped), mapped[:len(native)], mapped[-3:]),
+                         (682, native, bytes.fromhex('ca0800')))
+        native = mapped
         calls = [i for i in decompile.engine().disasm(native, 0) if i.mnemonic == "lcall"]
         self.assertEqual(len(calls), 27)
         excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}

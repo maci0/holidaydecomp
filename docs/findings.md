@@ -22225,3 +22225,36 @@ The two focused native regressions pass in 25.823 seconds. Receipts:
 `.scratch/start-window-lint.json`, `.scratch/start-window-build.log` and
 `.scratch/start-refresh-diff.log`. The pre-change image remains in
 `.scratch/start-window-baseline/HOLIDAY.EXE`.
+
+
+## Native main and overview window state I/O
+
+WriteMainWindowState and ReadMainWindowState name DATWIN 4:2909 and 4:2B1D.
+WriteOverviewWindowState and ReadOverviewWindowState name UEBERMAP 23:4E34
+and 23:50DE. Stream and Window parameters describe their existing receivers;
+HAUS callers and managed bindings use the same names. No storage is added.
+
+Local I- directives restore the native unchecked block-transfer policy, with
+I+ restored after each body. The main routines retain 21 transfers totaling
+40 bytes each, and the overview routines retain 27 transfers totaling 52
+bytes each, in their existing order. Removing 21, 21 and 27 redundant runtime
+I/O checks removes 345 excess code bytes. The overview reader already used I-.
+
+Complete-body comparisons cover 2428 mapped bytes, including 96 runtime call
+bindings and 2044 fixed bytes. The overview reader has 681 physical bytes
+and one final RETF operand byte in the declared zero-filled NE allocation.
+The canonical procedure decoder supplies that mapped byte; the physical
+prefix remains unchanged and the allocated byte is counted separately.
+The isolated reader fixture now relies on the routine's own I/O directive.
+No stored byte-match verdict is assigned.
+
+The rebuilt image is 829952 bytes, 1024 fewer than the previous build, with
+SHA-256 dda643c66cb99edfb1a55b5dbffcd303c4027a4b2393417f807244beee3379a2.
+Matching-window coverage remains 525029/672992 bytes; same-offset agreement
+is 18999 bytes. Complete-file equality remains false. Live save/load behavior
+is unchecked. The two focused regressions pass in 26.881 seconds.
+
+Validation: make check ran 437 tests in 272.855 seconds, with 436 passing
+and one skipped. Metadata, status, form and documentation checks pass.
+Lint reports zero errors and 159 warnings. Temporary validation logs and
+probe builds are disposable and may be removed during repository cleanup.
