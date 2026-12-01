@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Replace three finance label bindings with direct Pascal constructors and a compiler-owned table at its native data position.
+
 ## 0.7.0 (2026-12-01)
 
 - Replace loader mouse dispatch assembly with Pascal while preserving the Shift packet, probe order and compiled bytes.

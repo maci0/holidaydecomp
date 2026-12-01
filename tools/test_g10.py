@@ -103,7 +103,7 @@ class LaneBodiesTest(unittest.TestCase):
                      0xAEC:'TBitmapSlider.Draw',0x9EB:'TBitmapSlider.Initialize',0x83B:'TBitmapButton.Initialize'}
         methods2 = {offset: metadata['MAIN', 0x20000 + offset]['symbol'] for offset in (0x1432,0x14C1,0x14F7)}
         methods2.update({offset: metadata['MAIN', 0x20000 + offset]['symbol'] for offset in (0x17F0,0x1808,0x1820)})
-        methods2.update({0x152D: 'TLabelCallbacks.DrawText',
+        methods2.update({0x152D: 'TLabelCallbacks.Draw',
                          0x1572: 'TToggleCallbacks.DrawCaption', 0x15D2: 'TToggleCallbacks.StateChangedWithSound',
                          0x16B5: 'TToggleCallbacks.DrawAlternateCaption', 0x1715: 'TToggleCallbacks.AlternateStateChangedWithSound',
                          0x172F: 'TTextInputCallbacks.DrawTextWithCaret', 0x1838: 'TListCallbacks.DrawItems',

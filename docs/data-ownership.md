@@ -47,3 +47,18 @@ map when the unit has no linked code. Operand checks therefore compile a separat
 map, and transfer only views inside the unique complete backing shared by both
 images. Canonical code and BSS bindings still come from the canonical image's
 own fresh map. The calibration helper adds no runtime root or storage.
+
+## Compiler-owned label table
+
+The label table at DS:1492 is emitted by DCC for DataVal's `TNativeTextLabel`,
+an empty descendant of `DATEN.TLabelCallbacks`. Its inherited initializer uses
+the native direct constructor ABI. `LabelVMT2Anchor` is an empty packed record
+with zero size; the `LabelVMT2` and `BytesLabelVMT2` aliases view the following
+28-byte compiler table. They allocate no additional storage. The managed row
+classifies the table as a compiler literal, rather than a typed-constant object.
+
+The map-only `DATAREG` probe explicitly constructs this type so smart linking
+retains the same table as the finance initializer. Its extra construction is
+confined to the calibration program. Complete pool and provider checks remain
+required before transferring its aliases to the game image. Initialized data
+is 19238 bytes, still 164 bytes larger than the reference.

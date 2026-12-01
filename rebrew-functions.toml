@@ -1109,8 +1109,8 @@ note = "Source body: candidate; not a byte-match verdict."
 updated_by = "rename"
 updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TLabelCallbacks.DrawText"
-name = "TLabelCallbacks.DrawText"
+symbol = "TLabelCallbacks.Draw"
+name = "TLabelCallbacks.Draw"
 kind = "FUNCTION"
 
 [["MAIN.0x0002152d".binding_history]]

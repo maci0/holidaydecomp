@@ -97,7 +97,11 @@ def _linked_symbols():
                 if unit.suffix.upper() in {'.PAS', '.RES'}:
                     shutil.copyfile(unit, work / unit.name)
             program = work / 'DATAREG.DPR'
-            program.write_text('program DATAREG;uses DATAVAL;begin LoadData;end.\n')
+            # Retain the compiler-owned label VMT as the real finance caller does.
+            program.write_text('program DATAREG;uses DATAVAL;\n'
+                               'const AnchorSizeCheck=1 div Ord(SizeOf(LabelVMT2Anchor)=0);\n'
+                               'var LabelProbe:TNativeTextLabel;\n'
+                               "begin LoadData;LabelProbe.Initialize('',0,0,0,0,0,0);end.\n")
             probe = compile_ne(program, workdir=work / 'build', extra_args=['-$S-', '-GS', '-GD'],
                                map_file=True)
             probe_image = decompile.Image(probe.exe_path)
@@ -127,7 +131,7 @@ def _linked_symbols():
             ('DATEN', ('TButtonCallbacks.DrawCaption', 'TButtonCallbacks.MouseDownWithSound',
                        'TButtonCallbacks.MouseUpWithSound', 'TSliderCallbacks.ArrowPressedWithSound',
                        'TSliderCallbacks.ReleasedWithSound', 'TSliderCallbacks.PageSteppedWithSound',
-                       'TLabelCallbacks.DrawText', 'TToggleCallbacks.DrawCaption',
+                       'TLabelCallbacks.Draw', 'TToggleCallbacks.DrawCaption',
                        'TToggleCallbacks.StateChangedWithSound', 'TToggleCallbacks.DrawAlternateCaption',
                        'TToggleCallbacks.AlternateStateChangedWithSound', 'TTextInputCallbacks.DrawTextWithCaret',
                        'TListCallbacks.DrawItems', 'TListCallbacks.SelectionChangedWithSound',
@@ -695,9 +699,9 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         owner, entry = symbols['GELD.InitializeFinanceWindow']
         function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
-        self.assertEqual(function.size, 2657)
+        self.assertEqual(function.size, 2660)
         reference = list(decompile.engine().disasm(native.segments[14].at(0x2E6C, 2662), 0))
-        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, 2657), 0))
+        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, 2660), 0))
         self.assertEqual((len(reference), len(actual)), (927, 927))
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -716,21 +720,29 @@ class NativeRecoveryTest(unittest.TestCase):
             if index in vmt_indices:
                 address = vmt_indices[index]
                 self.assertEqual((left.mnemonic, left.op_str), ('mov', f'ax, {address:#x}'))
-                self.assertEqual((right.mnemonic, right.reg_name(right.operands[0].reg)), ('mov', 'di'))
+                register = 'ax' if address == 0x1492 else 'di'
+                self.assertEqual((right.mnemonic, right.reg_name(right.operands[0].reg)), ('mov', register))
                 value = right.operands[1].imm
                 if address == 0x1492:
                     self.assertEqual(value, symbols['LabelVMT2'][1])
+                    self.assertEqual(bytes(left.bytes), bytes(right.bytes))
                 self.assertEqual(tables.setdefault(address, value), value)
                 continue
             if index - 1 in vmt_indices:
                 self.assertEqual((left.mnemonic, left.op_str), ('push', 'ax'))
-                self.assertEqual((right.mnemonic, right.op_str), ('push', 'di'))
+                register = 'ax' if vmt_indices[index - 1] == 0x1492 else 'di'
+                self.assertEqual((right.mnemonic, right.op_str), ('push', register))
                 continue
             if index in constructors:
                 name = 'SEG24.' + constructors[index] + '.Initialize'
                 identity = native_calls[14, 0x2E6C + left.address]
                 self.assertEqual(identity, (24, {'TBitmapButton': 0x083B,
                                  'TBitmapToggle': 0x0559, 'TTextLabel': 0x02A2}[constructors[index]]))
+                if constructors[index] == 'TTextLabel':
+                    self.assertEqual((right.mnemonic, right.size, len(right.operands)), ('lcall', 5, 2))
+                    self.assertEqual(calls[owner, entry + right.address], symbols[name])
+                    direct_calls += 1
+                    continue
                 self.assertEqual((right.mnemonic, right.size, len(right.operands)), ('lcall', 4, 1))
                 self.assertFalse(right.operands[0].mem.base or right.operands[0].mem.index)
                 self.assertEqual(pointer_check.ne_pointer_target(data, fixups, right.disp), symbols[name])
@@ -771,8 +783,8 @@ class NativeRecoveryTest(unittest.TestCase):
                 expected[left.disp_offset:left.disp_offset + 2] = got[right.disp_offset:right.disp_offset + 2]
                 data_operands += 1
             self.assertEqual(expected, got, (index, left.op_str, right.op_str))
-        self.assertEqual((bitmap_classes, literals, len(bindings), len(tables)), (15, 16, 3, 3))
-        self.assertEqual(direct_calls, 74)
+        self.assertEqual((bitmap_classes, literals, len(bindings), len(tables)), (15, 16, 2, 3))
+        self.assertEqual(direct_calls, 77)
         self.assertEqual(data_operands, 4)
         standard = ('SEG24.TBitmapControl.Enable', 'SEG24.TBitmapControl.Disable')
         restore = 'SEG24.TBitmapControl.RestoreBackground'
@@ -782,7 +794,7 @@ class NativeRecoveryTest(unittest.TestCase):
             0x326E: ('RefreshFinanceValueCaption', *standard,
                      'DATEN.TToggleCallbacks.DrawAlternateCaption', restore,
                      'DATEN.TToggleCallbacks.AlternateStateChangedWithSound'),
-            0x1492: ('SEG24.TBitmapControl.Activate', *standard, 'DATEN.TLabelCallbacks.DrawText', restore),
+            0x1492: ('SEG24.TBitmapControl.Activate', *standard, 'DATEN.TLabelCallbacks.Draw', restore),
         }
         for address, names in providers.items():
             self.assertEqual(rebuilt.segments[data_owner].at(tables[address], 8),
@@ -1066,6 +1078,7 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         self.assertEqual(len(CONTROL_VMTS), 105)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 679)
+        self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
             with self.subTest(table=name):
@@ -1102,7 +1115,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual((record.flags, record.additive), (0, False))
             self.assertEqual((record.target1 - 1, target), symbols['SEG24.' + name])
         # Sharing the credit constructor and moving its empty caption to code saves six data bytes.
-        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 168))
+        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 164))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.Proc13_01B3', 'HIGHSCOR.Proc8_2579'),
@@ -5362,7 +5375,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x17F0, 24, 10, 'DATEN.TSliderCallbacks.ArrowPressedWithSound', []),
                  (2, 0x1808, 24, 10, 'DATEN.TSliderCallbacks.ReleasedWithSound', []),
                  (2, 0x1820, 24, 10, 'DATEN.TSliderCallbacks.PageSteppedWithSound', []),
-                 (2, 0x152D, 69, 26, 'DATEN.TLabelCallbacks.DrawText', []),
+                 (2, 0x152D, 69, 26, 'DATEN.TLabelCallbacks.Draw', []),
                  (2, 0x1572, 96, 35, 'DATEN.TToggleCallbacks.DrawCaption', []),
                  (2, 0x15D2, 24, 10, 'DATEN.TToggleCallbacks.StateChangedWithSound', []),
                  (2, 0x16B5, 96, 35, 'DATEN.TToggleCallbacks.DrawAlternateCaption', []),

@@ -822,16 +822,16 @@ updated_by = "rename"
 updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221492"]
-name = "LabelVMT2Storage"
+name = "LabelVMT2"
 kind = "VTABLE"
 type = "TControlVMT5"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 28
-storage_kind = "object"
-note = "Single generated typed-constant owner; LabelVMT2 is a zero-storage alias. Native complete header and all 5 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeTextLabel VMT. LabelVMT2 and BytesLabelVMT2 are views anchored by the zero-size LabelVMT2Anchor record. Complete native header and five providers checked independently; no byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T11:03:52+00:00"
 
 ["MAIN.0x00221bc2"]
 name = "LoadDialogVMT11Storage"

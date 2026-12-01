@@ -11,9 +11,9 @@ interface
 uses MPlayer, Controls, Forms, SysUtils, SEG24;
 
 type
-  { Unconstructed callbacks; existing manual VMTs supply these methods. }
+  { Callback providers for shared native control tables. }
   TLabelCallbacks = object(SEG24.TTextLabel)
-    procedure DrawText(A0:Pointer);
+    procedure Draw(C:Pointer);virtual;
   end;
   TToggleCallbacks = object(SEG24.TBitmapToggle)
     procedure DrawCaption(A0:Pointer);
@@ -631,7 +631,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002152d }
-procedure TLabelCallbacks.DrawText;
+procedure TLabelCallbacks.Draw;
 type
  TCaptionControlView=packed record
   Top,Left,Width,Height:Integer;
@@ -641,8 +641,8 @@ type
  end;
 var R:TCaptionControlView absolute Self;
 begin
- inherited Draw(A0);
- GFX.DrawBitmapText(A0,R.FontIndex,R.Left,R.Top+2,
+ inherited Draw(C);
+ GFX.DrawBitmapText(C,R.FontIndex,R.Left,R.Top+2,
       R.Width,0,R.TextAlignment,R.Text);
 end;
 

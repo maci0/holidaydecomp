@@ -1359,11 +1359,6 @@ const
       Caption:string;TextAlignment,FontIndex:Word;
       InitialLeft,InitialTop,InitialWidth,InitialHeight:Integer;VmtOffset:Word;Receiver:Pointer))
   end = (Code: @SEG24.TBitmapToggle.Initialize);
-  LabelConstructor: record case Byte of
-    0: (Code: Pointer);
-    1: (Invoke: procedure(Caption:string;TextAlignment,FontIndex:Word;
-      InitialLeft,InitialTop,InitialWidth,InitialHeight:Integer;VmtOffset:Word;Receiver:Pointer))
-  end = (Code: @SEG24.TTextLabel.Initialize);
 var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
   Finance:TFinanceWindowStateView absolute Window;
 begin
@@ -1448,12 +1443,15 @@ begin
     @Finance.Bitmaps[11], @Finance.Bitmaps[12],
     PFinanceWindowLabels(Finance.WindowLabels)^[31],
     0, 9, $F2, $7C, $82, $12, Ofs(FinanceValueToggleVMT), @Finance.ValueToggle);
-  LabelConstructor.Invoke(PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[22],
-    0, 9, 10, 124, 200, $12, Ofs(DataVal.LabelVMT2), @Finance.PrimaryCaption);
-  LabelConstructor.Invoke(PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[23],
-    0, 9, 20, 145, 190, $12, Ofs(DataVal.LabelVMT2), @Finance.SecondaryCaption);
-  LabelConstructor.Invoke('',
-    2, 9, 266, 145, 104, $12, Ofs(DataVal.LabelVMT2), @Finance.ValueCaption);
+  DataVal.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
+    PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[22],
+    0, 9, 10, 124, 200, $12);
+  DataVal.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(
+    PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[23],
+    0, 9, 20, 145, 190, $12);
+  DataVal.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(
+    '',
+    2, 9, 266, 145, 104, $12);
   TForm(@Window).Width := Finance.ItemBounds^[0].Right + 1;
   TForm(@Window).Top := 0;
   TForm(@Window).Left := Integer(MAP.W54FC) - Integer(Finance.ItemBounds^[0].Right);

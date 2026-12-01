@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "e9446e6e22f1ed5a58735f3ea08e832c86e522f42c9411adb7407f6774f21978",
+  "source_sha256": "2eb7e51f59b14c10f5c0172d47b18992167f9c235daa2b865f9cd8c9a970e8c7",
   "source_files": 29,
   "procedures": {
     "candidate": 1240,
@@ -154,18 +154,18 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 423433,
+    "covered_bytes": 423421,
     "reference_bytes": 672992,
-    "same_offset_bytes": 18886,
+    "same_offset_bytes": 18831,
     "rebuilt_bytes": 834048,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "b833d201a8b066e03b38ecb4847e960cc4aa9e141c24b5e68869ba3ab2af21ec",
+    "rebuilt_sha256": "026badc2b614d89c215eab348288d374e5bda61f22c07999f58f54e51a7f93db",
     "segments": [
       {
         "index": 0,
         "bytes": 16333,
-        "covered_bytes": 6536
+        "covered_bytes": 6503
       },
       {
         "index": 1,
@@ -175,12 +175,12 @@
       {
         "index": 2,
         "bytes": 16195,
-        "covered_bytes": 7850
+        "covered_bytes": 7851
       },
       {
         "index": 3,
         "bytes": 16053,
-        "covered_bytes": 11091
+        "covered_bytes": 11092
       },
       {
         "index": 4,
@@ -190,7 +190,7 @@
       {
         "index": 5,
         "bytes": 15943,
-        "covered_bytes": 4188
+        "covered_bytes": 4154
       },
       {
         "index": 6,
@@ -210,12 +210,12 @@
       {
         "index": 9,
         "bytes": 16016,
-        "covered_bytes": 6180
+        "covered_bytes": 6178
       },
       {
         "index": 10,
         "bytes": 16036,
-        "covered_bytes": 6931
+        "covered_bytes": 6897
       },
       {
         "index": 11,
@@ -235,7 +235,7 @@
       {
         "index": 14,
         "bytes": 15560,
-        "covered_bytes": 11097
+        "covered_bytes": 11139
       },
       {
         "index": 15,
@@ -265,7 +265,7 @@
       {
         "index": 20,
         "bytes": 12626,
-        "covered_bytes": 7637
+        "covered_bytes": 7665
       },
       {
         "index": 21,
@@ -300,7 +300,7 @@
       {
         "index": 27,
         "bytes": 14990,
-        "covered_bytes": 10356
+        "covered_bytes": 10372
       },
       {
         "index": 28,
@@ -325,7 +325,7 @@
       {
         "index": 32,
         "bytes": 12019,
-        "covered_bytes": 9663
+        "covered_bytes": 9666
       },
       {
         "index": 33,

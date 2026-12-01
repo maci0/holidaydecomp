@@ -478,7 +478,7 @@ CONTROL_VMTS = {
     )),
     0x1492: ('LabelVMT2', 271, (
         'SEG24.TBitmapControl.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TLabelCallbacks.DrawText',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TLabelCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground')),
     0x150A: ('CompassVMT4', 280, (
         'DATWIN.Proc4_0456', 'SEG24.TBitmapControl.Enable',
@@ -802,9 +802,16 @@ def unit_source(image) -> tuple[str, int]:
                 assert blob[first:first + 8] == struct.pack(
                     '<HHI', instance_size, -instance_size & 0xFFFF, 0), view
                 vmt_type = f'TControlVMT{len(slots)}'
-                decls.append(f'{part}: {vmt_type} = (Size:{instance_size}; '
-                             f'NegativeSize:{-instance_size & 0xFFFF}; Parent:0;\n'
-                             f'    Slots:(' + ',\n      '.join('@' + slot for slot in slots) + '));')
+                if address + first == 0x1492:
+                    # The empty record anchors aliases without duplicating the compiler VMT.
+                    part = view + 'Anchor'
+                    decls.append(f'{part}: packed record end = ();\ntype\n'
+                                 '  PNativeTextLabel = ^TNativeTextLabel;\n'
+                                 '  TNativeTextLabel = object(DATEN.TLabelCallbacks) end;\nconst')
+                else:
+                    decls.append(f'{part}: {vmt_type} = (Size:{instance_size}; '
+                                 f'NegativeSize:{-instance_size & 0xFFFF}; Parent:0;\n'
+                                 f'    Slots:(' + ',\n      '.join('@' + slot for slot in slots) + '));')
                 aliases.append(f'  {view}: {vmt_type} absolute {part};')
                 aliases.append(f'  Bytes{view}: array[0..{last - first - 1}] of Byte absolute {part};')
                 touch = f'Bytes{view}'

@@ -20862,3 +20862,45 @@ The full `make check` passes 432 tests in 294.135 seconds: 431 pass and one is
 skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
 Lint reports zero errors and 163 warnings. Receipts:
 `.scratch/loader-input-full-check.log` and `.scratch/loader-input-lint.json`.
+
+## Compiler-owned label table and direct finance construction (2026-12-01)
+
+Delphi 1 accepts an empty packed record as a zero-size address anchor. Two
+isolated probes, using an empty record and an empty variant record, place the
+following typed constant at exactly the anchor address. In the adopted form,
+DataVal declares `LabelVMT2Anchor`, then an empty `TNativeTextLabel` descendant
+of `DATEN.TLabelCallbacks`. DCC emits its 28-byte VMT at DS:1492. The existing
+`LabelVMT2` and byte-array aliases view that compiler-owned table without
+allocating a second copy. See [data ownership](data-ownership.md#compiler-owned-label-table).
+
+`TLabelCallbacks.Draw` now overrides the inherited virtual operation under its
+proper name. Its complete 69-byte native body and all providers remain checked.
+Finance constructs its three caption receivers through `PNativeTextLabel`,
+using the inherited stock initializer. Those calls now emit native AX table
+preparation and direct five-byte far calls, replacing DI preparation and
+four-byte indirect calls. The private four-byte label binding is removed.
+
+The complete finance initializer has 927 instructions and 2660 bytes versus
+2662 native bytes. Its 77 direct calls, two remaining indirect constructor
+bindings, caption literals, bitmap class selectors, data operands and all
+three control tables are independently checked. All 105 shared control tables
+and 679 virtual targets still pass. The map calibration program explicitly
+constructs a label to retain its compiler VMT; a compile-time assertion requires
+the anchor to have size zero. This construction is absent from game startup.
+
+The isolated prototype has initialized data length 19238 with game pool base
+0040. The canonical build has the same data length, down four bytes from 19242;
+MAP's `Map0` moves from 55A8 to 55A4, still 164 bytes after its native 5500 position.
+The canonical executable is 834048 bytes, SHA-256
+`026badc2b614d89c215eab348288d374e5bda61f22c07999f58f54e51a7f93db`.
+Whole-file equality remains false. Window overlap is 423421/672992 and
+same-offset agreement 18831/672992; neither is a function verdict. No stored
+verdict is promoted, and no assembly or byte-inline helper is introduced.
+
+Three focused checks pass in 22.012 seconds. Full `make check` runs 432 tests
+in 305.747 seconds: 431 pass and one integration check is skipped. Ruff and
+metadata/status/forms/documentation freshness checks pass. Lint reports zero
+errors and 163 warnings. Live GUI/input/audio remain unchecked. Receipts:
+`.scratch/probe-marker.py`, `.scratch/marker-0/build/build-q79n73is/MARKER.MAP`,
+`.scratch/label-leaf-result.json`, `.scratch/label-leaf-focused-2.log`,
+`.scratch/label-leaf-full-check.log` and `.scratch/label-leaf-lint.json`.
