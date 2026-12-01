@@ -63,5 +63,5 @@ The current build does not execute synthetic reach/initialization fragments and 
 
 ## Release
 
-Current release: **v0.3.0**. See [CHANGELOG.md](CHANGELOG.md).
+Current release: **v0.5.0**. See [CHANGELOG.md](CHANGELOG.md).
 Full gameplay parity remains unverified. There is no production service to deploy.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-12-01)
+
+- Restore compass and loader tables in shared native storage and preserve native caption arguments.
+- Correct the end-screen receiver view and extend complete-body recovery checks.
+- Validate 433 tests with one existing integration skip; whole-file byte equality remains false.
+
 ## 0.4.0 (2026-12-01)
 
 - Consolidate native callback recovery, shared VMT storage and corrected end-screen pointer views on main.

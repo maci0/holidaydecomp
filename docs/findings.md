@@ -19976,4 +19976,8 @@ Window16 union is419469 /672992; same-offset agreement is19204. SHA-256:
 `3ac7d8fe81bc4d5f2fc39cff680218213546acaba2fa49944329888b1d243c58`.
 Raw NE equality remains false; GUI/input/audio behavior remains untested.
 Ruff and Rebrew lint pass (zero errors,161 existing warnings). Metadata, status,
-forms and docs are current. A full project check follows.
+forms and docs are current. The full `make check` passes:433 tests in501.940
+seconds, with one existing published-method integration skip, followed by all
+metadata, status, form and documentation freshness checks. Scratch receipts and
+local build caches are removed during release cleanup; the tracked regression
+tests retain the acceptance checks.
