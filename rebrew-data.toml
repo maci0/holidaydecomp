@@ -439,40 +439,40 @@ updated_by = "data"
 updated_at = "2026-11-12T23:39:28+00:00"
 
 ["MAIN.0x0022150a"]
-storage_kind = "object"
+storage_kind = "literal"
 type = "TControlVMT6"
-name = "CompassVMT4Storage"
+name = "CompassVMT4"
 size = 32
 section = ".data"
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-note = "Single generated Pascal typed-constant owner; CompassVMT4 is its zero-storage alias. Native 8-byte header and all 6 method providers checked separately from raw relocation encoding. Original source-unit ownership remains unresolved; no byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+note = "Compiler-owned TNativeMainCompassToggle VMT. CompassVMT4Anchor has zero size; its aliases view the following 32-byte table. Native header and all six providers are checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:14:48+00:00"
 
 ["MAIN.0x0022152a"]
-storage_kind = "object"
+storage_kind = "literal"
 type = "TControlVMT7"
-name = "CloseVMT4Storage"
+name = "CloseVMT4"
 size = 36
 section = ".data"
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-note = "Single generated Pascal typed-constant owner; CloseVMT4 is its zero-storage alias. Native 8-byte header and all 7 method providers checked separately from raw relocation encoding. Original source-unit ownership remains unresolved; no byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+note = "Compiler-owned TNativeMainCloseButton VMT. CloseVMT4Anchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers are checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:14:48+00:00"
 
 ["MAIN.0x0022154e"]
-storage_kind = "object"
+storage_kind = "literal"
 type = "TControlVMT7"
-name = "MiniVMT4Storage"
+name = "MiniVMT4"
 size = 36
 section = ".data"
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-note = "Single generated Pascal typed-constant owner; MiniVMT4 is its zero-storage alias. Native 8-byte header and all 7 method providers checked separately from raw relocation encoding. Original source-unit ownership remains unresolved; no byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+note = "Compiler-owned TNativeMainMinimizeButton VMT. MiniVMT4Anchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers are checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:14:48+00:00"
 
 ["MAIN.0x0022178a"]
 file = "src/main/DATAVAL.PAS"

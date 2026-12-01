@@ -9,8 +9,18 @@ unit DATWIN;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, SEG24;
 
+type
+  TMainCompassToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TMainCloseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TMainMinimizeButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
 type
   TFlagSet4 = set of 0..7;
   TInnerA = packed record
@@ -143,9 +153,6 @@ type
   end;
   PCloseView324C = ^TCloseView324C;
 
-procedure Proc4_0456(var A0: TState4);
-procedure Proc4_0480(A0, A1: Word);
-procedure Proc4_049E(A0, A1: Word);
 procedure Proc4_04B0(A0: Pointer);
 procedure Proc4_04BC(A0: Pointer);
 procedure Proc4_050B(A0: Pointer);
@@ -197,7 +204,7 @@ procedure Proc4_1E4F(A0: Pointer);
 procedure Proc4_1E9B(A0, A1, A2, A3: Word);
 procedure Proc4_24A0;
 procedure Proc4_24B7;
-procedure Proc4_2501(var A0: TState4);
+procedure InitializeMainWindowControls(var Window: TState4);
 procedure Proc4_283B(A0: Pointer);
 procedure Proc4_2866(A0, A1, A2, A3: Word);
 procedure Proc4_28BF(var A0: TObj4; var A1: Byte; var A2: Byte);
@@ -300,27 +307,27 @@ type
 
 implementation
 
-uses ABRECHNE, DATEN, BAUFEN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, SCHLUSS, GELD,
-  SEG15, MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, SEG24, DataVal, WinProcs, WinTypes;
+uses ABRECHNE, BAUFEN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, SCHLUSS, GELD, SEG15, MENU,
+  ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00040456 }
-procedure Proc4_0456;
+procedure TMainCompassToggle.Activate;
 begin
-  if A0.B10F <> 0 then
+  if Selected <> 0 then
     ExpandCompass(MAP.G6620^)
   else
     CollapseCompass(MAP.G6620^);
 end;
 
 { ADDRESS: MAIN 0x00040480 }
-procedure Proc4_0480;
+procedure TMainCloseButton.Activate;
 begin
   if PRec6612(MAP.P6612)^.B180 = 0 then
     TForm(MAP.P6612).Show;
 end;
 
 { ADDRESS: MAIN 0x0004049e }
-procedure Proc4_049E;
+procedure TMainMinimizeButton.Activate;
 begin
   Application.Minimize;
 end;
@@ -936,72 +943,63 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00042501 }
-procedure Proc4_2501(var A0: TState4);
+procedure InitializeMainWindowControls(var Window: TState4);
 type
-  PState2501 = ^TState4;
-  PObjects2501 = ^TObj4;
-  PInline2501 = ^TDerived32C0;
-  TRoot2501 = string;
-  PRoot2501 = ^TRoot2501;
-  TButtonInit2501 = procedure(var Normal, Pressed: TObject; Caption: string;
-    Flag: Byte; Font, X, Y, W, H, VMT: Word; var Obj);
-  TIconInit2501 = procedure(var Normal, Pressed: TObject; Caption: string;
-    Font, X, Y, W, H, VMT: Word; var Obj);
-var ButtonInit: TButtonInit2501; IconInit: TIconInit2501;
+  PMainWindowBitmaps = ^TObj4;
+  TAssetRoot = string;
+  PAssetRoot = ^TAssetRoot;
+
 begin
-  A0.B1CC := 0;
-  A0.B1CD := 0;
-  A0.B1CE := 0;
-  A0.B1CF := 0;
-  A0.B1D0 := 0;
-  A0.B1D1 := 0;
-  TControl(@A0).Height := 0;
-  Proc4_1CE9(@A0);
-  Proc4_1DF3(@A0);
-  Proc4_1E4F(@A0);
-  A0.W408 := $F0;
-  A0.W40A := $ED;
-  Proc4_0697(A0);
-  Proc4_0B0F(0, $1DC, A0.W40A, A0);
-  Proc4_1297(0, $1E1, A0.W408, A0);
+  Window.B1CC := 0;
+  Window.B1CD := 0;
+  Window.B1CE := 0;
+  Window.B1CF := 0;
+  Window.B1D0 := 0;
+  Window.B1D1 := 0;
+  TControl(@Window).Height := 0;
+  Proc4_1CE9(@Window);
+  Proc4_1DF3(@Window);
+  Proc4_1E4F(@Window);
+  Window.W408 := $F0;
+  Window.W40A := $ED;
+  Proc4_0697(Window);
+  Proc4_0B0F(0, $1DC, Window.W40A, Window);
+  Proc4_1297(0, $1E1, Window.W408, Window);
   DATEN.Proc2_2B3B;
-  PObjects2501(@A0)^.Obj1A8 := Graphics.TBitmap.Create;
-  PObjects2501(@A0)^.Obj1AC := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PObjects2501(@A0)^.Obj1A8).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'kompkn.bmp');
-  Graphics.TBitmap(PObjects2501(@A0)^.Obj1AC).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'kompknpr.bmp');
-  { shortcut: typed views until SEG24 exposes the proven constructor argument groups. }
-  @ButtonInit := @SEG24.TBitmapToggle.Initialize;
-  ButtonInit(PObjects2501(@A0)^.Obj1A8, PObjects2501(@A0)^.Obj1AC, '', 0,
-    9, 0, 0, 16, 16, Ofs(DataVal.CompassVMT4), A0.Pad40C[0]);
-  PInline2501(@A0.Pad40C[0])^.Virt1(A0.Ptr19C);
-  with TControl(A0.Ptr1A0) do
+  PMainWindowBitmaps(@Window)^.Obj1A8 := Graphics.TBitmap.Create;
+  PMainWindowBitmaps(@Window)^.Obj1AC := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1A8).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompkn.bmp');
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1AC).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompknpr.bmp');
+  DataVal.PNativeMainCompassToggle(@Window.Pad40C[0])^.Initialize(
+    @PMainWindowBitmaps(@Window)^.Obj1A8, @PMainWindowBitmaps(@Window)^.Obj1AC, '', 0, 9, 0, 0, 16, 16);
+  SEG24.PBitmapControlCallView(@Window.Pad40C[0])^.Enable(Window.Ptr19C);
+  with TControl(Window.Ptr1A0) do
   begin
     Height := 16;
     Width := 16;
     Left := 0;
     Top := 0;
   end;
-  with TControl(A0.Ptr1A4) do
+  with TControl(Window.Ptr1A4) do
   begin
     Height := 16;
     Width := 16;
     Left := $270;
     Top := 0;
   end;
-  PObjects2501(@A0)^.Obj1B0 := Graphics.TBitmap.Create;
-  PObjects2501(@A0)^.Obj1B4 := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PObjects2501(@A0)^.Obj1B0).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'minimize.bmp');
-  Graphics.TBitmap(PObjects2501(@A0)^.Obj1B4).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'minimizp.bmp');
-  @IconInit := @SEG24.TBitmapButton.Initialize;
-  IconInit(MAP.ShutdownObjects[0], MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16,
-    Ofs(DataVal.CloseVMT4), A0.Pad2F1[0]);
-  PInline2501(@A0.Pad2F1[0])^.Virt1(A0.Ptr1A0);
-  IconInit(PObjects2501(@A0)^.Obj1B0, PObjects2501(@A0)^.Obj1B4, '', 9, 0, 0, 16, 16,
-    Ofs(DataVal.MiniVMT4), A0.Pad1DB[0]);
-  PInline2501(@A0.Pad1DB[0])^.Virt1(A0.Ptr1A4);
-  TForm(@A0).Show;
-  TControl(@A0).Repaint;
-  THauptschirm(@A0).Hauptbild.Repaint;
+  PMainWindowBitmaps(@Window)^.Obj1B0 := Graphics.TBitmap.Create;
+  PMainWindowBitmaps(@Window)^.Obj1B4 := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B0).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimize.bmp');
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B4).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimizp.bmp');
+  DataVal.PNativeMainCloseButton(@Window.Pad2F1[0])^.Initialize(
+    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+  SEG24.PBitmapControlCallView(@Window.Pad2F1[0])^.Enable(Window.Ptr1A0);
+  DataVal.PNativeMainMinimizeButton(@Window.Pad1DB[0])^.Initialize(
+    @PMainWindowBitmaps(@Window)^.Obj1B0, @PMainWindowBitmaps(@Window)^.Obj1B4, '', 9, 0, 0, 16, 16);
+  SEG24.PBitmapControlCallView(@Window.Pad1DB[0])^.Enable(Window.Ptr1A4);
+  TForm(@Window).Show;
+  TControl(@Window).Repaint;
+  THauptschirm(@Window).Hauptbild.Repaint;
 end;
 
 { ADDRESS: MAIN 0x0004283b }

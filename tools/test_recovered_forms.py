@@ -314,12 +314,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_data_window_minimize_wrapper_uses_application(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_049E(A0, A1: Word);")
+                    if decl == "procedure TMainMinimizeButton.Activate;")
         self.assertIn("Application.Minimize;", body)
 
     def test_data_window_guard_uses_existing_receiver_and_form_show(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_0480(A0, A1: Word);")
+                    if decl == "procedure TMainCloseButton.Activate;")
         self.assertIn("if PRec6612(MAP.P6612)^.B180 = 0 then", body)
         self.assertIn("TForm(MAP.P6612).Show;", body)
 

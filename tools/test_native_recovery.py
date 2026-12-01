@@ -102,6 +102,8 @@ def _linked_symbols():
                                'const AnchorSizeCheck=1 div Ord(SizeOf(LabelVMT2Anchor)=0);\n'
                                ' NativeTableCheck=1 div Ord((SizeOf(CalendarStateVMTAnchor)+\n'
                                '  SizeOf(CreditCloseButtonVMTAnchor)+SizeOf(ProgressPercentIndicatorVMTAnchor))=0);\n'
+                               ' MainAnchorCheck=1 div Ord((SizeOf(CompassVMT4Anchor)+\n'
+                               '  SizeOf(CloseVMT4Anchor)+SizeOf(MiniVMT4Anchor))=0);\n'
                                ' MenuAnchorCheck=1 div Ord(SizeOf(FinanceMenuButtonVMTAnchor)=0);\n'
                                ' ValueAnchorCheck=1 div Ord(SizeOf(FinanceValueToggleVMTAnchor)=0);\n'
                                ' CompassAnchorCheck=1 div Ord((SizeOf(SouthVmt7Anchor)+SizeOf(EastVmt7Anchor)+\n'
@@ -166,6 +168,8 @@ def _linked_symbols():
                                ' MenuIncrease:TNativeMenuIncreaseButton;MenuClose:TNativeMenuCloseButton;\n'
                                ' CalendarProbe:PNativeCalendarState;\n'
                                ' CreditProbe:TNativeCreditCloseButton;ProgressProbe:TNativeProgressPercentIndicator;\n'
+                               ' MainCompass:TNativeMainCompassToggle;\n'
+                               ' MainClose:TNativeMainCloseButton;MainMinimize:TNativeMainMinimizeButton;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
                                ' ValueProbe:TNativeFinanceValueToggle;\n'
                                ' SouthProbe:TNativeCompassSouthToggle;EastProbe:TNativeCompassEastToggle;\n'
@@ -235,6 +239,9 @@ def _linked_symbols():
                                " CalendarProbe:=New(PNativeCalendarState,Initialize);\n"
                                " CreditProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " ProgressProbe.Initialize(nil,nil,0,0,0,0);\n"
+                               " MainCompass.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " MainClose.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " MainMinimize.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " MenuProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " ValueProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " SouthProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
@@ -321,7 +328,8 @@ def _linked_symbols():
             ('AUKTION', ('TryConstructionAtCursor',)),
             ('OPTION', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
-            ('DATWIN', ('Proc4_347D',)),
+            ('DATWIN', ('Proc4_347D', 'TMainCompassToggle.Activate',
+                        'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize', 'TCreditCloseButton.Activate')),
             ('KOMPASS', ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader',
                          'TLoaderMapList.HandlePointerEvent', 'TInfoBoxState.SetFlag',
@@ -848,7 +856,7 @@ class NativeRecoveryTest(unittest.TestCase):
         callers = [(unit, site) for (unit, site), target in calls.items() if target == (owner, entry)]
         self.assertEqual(len(callers), 2)
         callers_by_owner = dict(callers)
-        for unit, native_unit, native_site in ((symbols['DATWIN.Proc4_0456'][0], 4, 0x0477),
+        for unit, native_unit, native_site in ((symbols['DATWIN.TMainCompassToggle.Activate'][0], 4, 0x0477),
                                                (owner, 7, 0x2B64)):
             site = callers_by_owner[unit]
             expected = native.segments[native_unit].at(native_site - 6, 11)
@@ -1495,13 +1503,14 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 73)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 76)
         self.assertEqual(len(CONTROL_VMTS), 109)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 699)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
         self.assertEqual(symbols['FinanceMenuButtonVMTAnchor'], (data_segment, 0x324A))
         self.assertEqual(symbols['FinanceValueToggleVMTAnchor'], (data_segment, 0x326E))
-        for address, name in ((0x18FA, 'SouthVmt7'), (0x191A, 'EastVmt7'),
+        for address, name in ((0x150A, 'CompassVMT4'), (0x152A, 'CloseVMT4'), (0x154E, 'MiniVMT4'),
+                              (0x18FA, 'SouthVmt7'), (0x191A, 'EastVmt7'),
                               (0x193A, 'NorthVmt7'), (0x195A, 'WestVmt7'), (0x197A, 'MouseVmt7'),
                               (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
                               (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
@@ -5835,6 +5844,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x737A: ('P737A', 0)})
         bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
         bindings[0x6EDA] = ('Pad6ED4', 6)
+        bindings[0x6612] = ('P6612', 0)
         bindings.update({0x6056: ('W6056', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
         bindings.update({0x6344: ('G6344', 0), 0x6346: ('G6346', 0),
@@ -5858,7 +5868,12 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((17, 0x4E18, 311, 109, 'ANIM.MatchesActorStepTerrain', []),
+        cases = ((4, 0x2501, 826, 308, 'DATWIN.InitializeMainWindowControls',
+                  ['kompkn.bmp', 'kompknpr.bmp', '', 'minimize.bmp', 'minimizp.bmp', '', '']),
+                 (4, 0x0456, 42, 16, 'DATWIN.TMainCompassToggle.Activate', []),
+                 (4, 0x0480, 30, 11, 'DATWIN.TMainCloseButton.Activate', []),
+                 (4, 0x049E, 18, 8, 'DATWIN.TMainMinimizeButton.Activate', []),
+                 (17, 0x4E18, 311, 109, 'ANIM.MatchesActorStepTerrain', []),
                  (17, 0x6769, 380, 120, 'ANIM.UpdateActorMotionForTerrain', []),
                  (6, 0x16A2, 100, 32, 'GFX.GetRegionTileRangeFlag', []),
                  (2, 0x1EA5, 85, 29, 'DATEN.AreMapTileLayersClear', []),
@@ -6032,7 +6047,7 @@ class NativeRecoveryTest(unittest.TestCase):
             with self.subTest(name=name):
                 bitmap_constructor = name in {'START.ToggleStartScenarioMode', 'MENU.InitializeMenu', 'HIGHSCOR.TDateimenue.FormShow', 'GFX.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
-                                              'KOMPASS.TLadenForm.InitializeMapLoader'}
+                                              'KOMPASS.TLadenForm.InitializeMapLoader', 'DATWIN.InitializeMainWindowControls'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)
@@ -6145,7 +6160,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 length = data[at]
                                 self.assertLess(at + length, len(data))
                                 texts.append(data[at + 1:at + 1 + length].decode('cp1252'))
-                                if bitmap_constructor and name != 'OPTION.TOptionenform.InitializeOptionsWindow' and length == 0:
+                                if bitmap_constructor and name not in {'OPTION.TOptionenform.InitializeOptionsWindow', 'DATWIN.InitializeMainWindowControls'} and length == 0:
                                     self.assertEqual(at, (offset if image is native else entry) - 1)
                             self.assertEqual(texts[0], texts[1])
                             literals.append(texts[0])
@@ -6178,7 +6193,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1271, 'near': 51, 'data': 995, 'literal': 122, 'class': 48, 'calendar': 1, 'fixed': 39671, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1307, 'near': 51, 'data': 1006, 'literal': 129, 'class': 52, 'calendar': 1, 'fixed': 40391, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6207,6 +6222,18 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertGreater(text_calls[0][1], caller_entry)
         self.assertEqual(native.segments[13].at(0x0E00 - 5, 5), bytes.fromhex('c47e060657'))
         self.assertEqual(rebuilt.segments[caller_owner].at(text_calls[0][1] - 5, 5), bytes.fromhex('c47e060657'))
+        initializer = symbols['DATWIN.InitializeMainWindowControls']
+        native_sites = [site for site, target in native_calls.items() if target == (4, 0x2501)]
+        actual_sites = [site for site, target in actual_calls.items() if target == initializer]
+        self.assertEqual((len(native_sites), len(actual_sites)), (1, 1))
+        packets = []
+        for image, (code_owner, site) in ((native, native_sites[0]), (rebuilt, actual_sites[0])):
+            packets.append(image.segments[code_owner].at(site - 6, 6))
+        inputs = list(decompile.engine().disasm(packets[0], 0))
+        _assert_data_operands(inputs, packets[1])
+        fields = _data_operand_bytes(inputs)
+        self.assertEqual(bytes(v for i, v in enumerate(packets[1]) if i not in fields),
+                         bytes(v for i, v in enumerate(packets[0]) if i not in fields))
         for obsolete in ('KOMPASS.Far56CE', 'KOMPASS.Far20C4', 'UEBERMAP.Far201C', 'UEBERMAP.Far17E1', 'ANIM.Far68B9', 'ANIM.Far68F9'):
             self.assertNotIn(obsolete, symbols)
         highscor_owner = symbols['HIGHSCOR.Proc8_3DC7'][0]

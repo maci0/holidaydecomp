@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Construct the main-window controls through native owning types, name their callbacks and initializer, and remove two adapters and 18 excess code bytes.
+
 ## 0.13.0 (2026-12-02)
 
 - Restore the native actor terrain predicate and random state-update calls, name both routines, and remove two zero-returning proxies.

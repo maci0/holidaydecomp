@@ -36,6 +36,9 @@ GAME_DATA_START = 0x0040
 GAME_DATA_END = 0x3E6A
 
 COMPILER_CONTROL_TYPES = {
+    0x150A: ('DATWIN.TMainCompassToggle', 'TNativeMainCompassToggle'),
+    0x152A: ('DATWIN.TMainCloseButton', 'TNativeMainCloseButton'),
+    0x154E: ('DATWIN.TMainMinimizeButton', 'TNativeMainMinimizeButton'),
     0x32A0: ('MENU.TMenuScrollBar', 'TNativeMenuScrollBar'),
     0x32C8: ('MENU.TMenuPurchaseButton', 'TNativeMenuPurchaseButton'),
     0x32EC: ('MENU.TMenuLocateButton', 'TNativeMenuLocateButton'),
@@ -575,16 +578,16 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TLabelCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground')),
     0x150A: ('CompassVMT4', 280, (
-        'DATWIN.Proc4_0456', 'SEG24.TBitmapControl.Enable',
+        'DATWIN.TMainCompassToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
     0x152A: ('CloseVMT4', 278, (
-        'DATWIN.Proc4_0480', 'SEG24.TBitmapControl.Enable',
+        'DATWIN.TMainCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x154E: ('MiniVMT4', 278, (
-        'DATWIN.Proc4_049E', 'SEG24.TBitmapControl.Enable',
+        'DATWIN.TMainMinimizeButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),

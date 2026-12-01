@@ -359,7 +359,7 @@ begin
   end;
   1225:;
   1500:begin
-   DATWIN.Proc4_2501(DATWIN.TState4(MAP.P6532^));
+   DATWIN.InitializeMainWindowControls(DATWIN.TState4(MAP.P6532^));
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin

@@ -22583,3 +22583,53 @@ errors and 158 warnings. Receipts are .scratch/region-range-focused.log,
 .scratch/region-range-callers-focused.log, .scratch/region-range-full-check.log,
 .scratch/region-range-lint.json and .scratch/region-range-build.log. The prior
 image remains in .scratch/region-range-baseline/HOLIDAY.EXE.
+
+
+## Native main-window control construction
+
+InitializeMainWindowControls names DATWIN 4:2501. The native routine constructs
+an embedded compass toggle at window offset 40C, a close button at 2F1 and
+a minimize button at 1DB, then enables each against its existing image control.
+The reconstructed routine previously assigned the constructors to two local
+procedure variables and supplied explicit VMT arguments. Direct construction
+through the existing owning types removes those adapters and reduces the body
+from 844 to the native 826 bytes. Its temporary stack frame returns from 108
+to 100 hex bytes. The 308 instructions preserve the bitmap loads, geometry,
+virtual enable calls, form show and repaint sequence.
+
+TMainCompassToggle.Activate names 4:0456 and uses the inherited Selected byte
+at receiver offset 10F to expand or collapse the compass. TMainCloseButton.Activate
+names 4:0480 and retains the P6612 visibility gate before TForm.Show.
+TMainMinimizeButton.Activate names 4:049E and retains Application.Minimize.
+Their complete bodies are respectively 42/16, 30/11 and 18/8 bytes/instructions.
+These are embedded control receivers, not main-form receivers. No new control,
+startup root, copied instruction body or inline assembly is introduced.
+
+Compiler-owned types now supply the existing tables at DS150A, DS152A and
+DS154E. Their extents remain 32, 36 and 36 bytes, with instance sizes 280, 278
+and 278. The zero-size anchors allocate no duplicate storage. All 20 virtual
+providers and three native headers are checked independently. Managed data rows
+now describe compiler literals and retain the canonical table aliases; no data
+or function byte verdict is promoted. The isolated map-calibration probe retains
+these three types so its data layout still agrees outside bound VMT operands.
+
+The shared complete-body regression adds four cases totaling 916 bytes and
+343 instructions: 36 far-call bindings, 11 data operands, seven string literals,
+four bitmap class references and 720 fixed instruction bytes. It also checks
+the sole direct initializer caller in the background timer and its complete
+six-byte main-window pointer input packet. The complete-body, VMT-storage and
+initialized-data regressions pass together in 26.998 seconds. Lint reports zero
+errors and 158 warnings. Build and focused receipts are in
+.scratch/main-control-build.log and .scratch/main-controls-focused.log.
+
+The rebuilt file remains 829952 bytes, with SHA-256
+50f8cb12603f1285c1654f6b0b5cd5ffc4d8c8d9e3686981d424362e4f41180b.
+Matching-window coverage increases by 160 bytes to 526603/672992; same-offset
+agreement is 18838 bytes after linked addresses move. Whole-file equality
+remains false. Live main-window control interaction is unchecked.
+
+Validation: make check ran 437 tests in 293.232 seconds, with 436 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+The full receipt is .scratch/main-controls-full-check.log; lint is recorded
+in .scratch/main-controls-lint.json. Full-file agreement and live interaction
+remain unverified by these source and native-body checks.
