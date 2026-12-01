@@ -22294,3 +22294,44 @@ and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Lint reports zero errors and 159 warnings. Receipts are
 .scratch/compass-cleanup-focused.log, .scratch/compass-cleanup-full-check.log,
 .scratch/compass-cleanup-lint.json and .scratch/compass-cleanup-build.log.
+
+
+## Native overview activation receiver and control providers
+
+ActivateOverviewWindow names UEBERMAP 23:4079. Its typed var TOver23 receiver
+retains the native four-byte address ABI. Compared with the pointer-value
+receiver, it removes redundant LES reloads and uses the native address packet
+for the control operations, reducing the complete body from 305 to 282 bytes.
+The arithmetic, signed division, short signed mode index, 176-byte panel-table
+stride, control-update order and final sound request remain unchanged.
+
+The empty Far201C proxy is replaced by TControl.BringToFront, whose native
+29:201C body and runtime dispatcher were already identified independently.
+The empty Far17E1 proxy is replaced by the height property setter at 29:17E1,
+also independently checked by the compass collapse regression. Height still
+comes from the selected panel's fourth word plus one. Both unused overview
+proxy definitions are removed. The existing DATEN 2:2C8B dispatcher passes
+MAP.G723A by reference; no window allocation or runtime root is added.
+
+The complete-body regression checks all 282 bytes and 107 instructions,
+including twelve resolved callees, two main-window pointer operands and
+230 fixed instruction bytes. It also checks the sole native activation
+caller's LES/push-ES/push-DI packet against the compiler-mapped global.
+The dormant synthetic-callers fixture uses the new name and remains absent
+from executable initialization. No stored Pascal byte-match verdict is assigned.
+
+The rebuilt file remains 829952 bytes, SHA-256
+8f7648f162f1d09f516977c1816c25dd6701e669e97b13d4837ceddb8268ff7f.
+Matching-window coverage is 525027/672992 bytes and same-offset agreement is
+19024 bytes. Those file metrics fall slightly as linked operands move; the
+complete activation body and provider bindings agree under the independent
+comparison. Whole-file equality remains false. Live overview activation
+and resizing are unchecked.
+
+Validation: six focused regressions pass in 26.645 seconds. make check ran
+437 tests in 292.772 seconds, with 436 passing and one skipped. Ruff,
+metadata, status, forms and documentation checks pass. Lint reports zero
+errors and 159 warnings. Receipts are .scratch/overview-activation-focused.log,
+.scratch/overview-activation-full-check.log, .scratch/overview-activation-lint.json
+and .scratch/overview-activation-build.log. The previous image remains in
+.scratch/overview-open-baseline/HOLIDAY.EXE.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore typed overview activation and native control providers, remove two empty proxies, and eliminate 23 excess bytes from the activation body.
+
 - Restore native compass cleanup through the existing form and bitmap owners, remove two empty proxies and the redundant resource record, and name the release routine.
 
 ## 0.12.0 (2026-12-02)

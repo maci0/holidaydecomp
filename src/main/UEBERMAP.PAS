@@ -279,7 +279,7 @@ procedure Proc23_3E73(var Obj: TOver23);
 procedure Proc23_3EEE(var Obj: TOver23);
 procedure Proc23_3F7F(var Obj: TOver23);
 procedure Proc23_3FAB(var Obj: TOver23);
-procedure Proc23_4079(A0: POver23);
+procedure ActivateOverviewWindow(var Window: TOver23);
 procedure Proc23_41AD(var Obj: TOver23);
 procedure Proc23_4538(var A0: TOver23);
 function Far535A(A0: Byte; A1: Pointer): TThing23;
@@ -300,13 +300,11 @@ procedure Far335B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far354B(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
 function Far1517(A0, A1, A2, A3, A4, A5: Word): Byte;
 procedure Far206A(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Far17E1(A0: Word; A1: Pointer);
 procedure Far17BF(A0: Word; A1: Pointer);
 procedure Far2ACE(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far2DD3(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far31C8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far3B41(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Far201C(A0: Pointer);
 
 
 type
@@ -1435,17 +1433,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00174079 }
-procedure Proc23_4079(A0: POver23);
+procedure ActivateOverviewWindow(var Window: TOver23);
 begin
-  A0^.F1B0 := MaxInt32(MinInt32((PRec6532(P6532)^.W408 + 10) * 2 - A0^.F19B div 2, $3EA - A0^.F19B), 0);
-  A0^.F1B2 := MaxInt32(MinInt32(PRec6532(P6532)^.W40A + $D - A0^.F19D div 2, $1F6 - A0^.F19D), 0);
-  Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0^);
-  Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
-  Proc23_303E($A, A0^);
-  Far201C(A0);
-  Proc23_1E25(A0^);
-  Proc23_3EEE(A0^);
-  Far17E1(A0^.F20E^[A0^.F213, 0].W3 + 1, A0);
+  Window.F1B0 := MaxInt32(MinInt32((PRec6532(P6532)^.W408 + 10) * 2 - Window.F19B div 2, $3EA - Window.F19B), 0);
+  Window.F1B2 := MaxInt32(MinInt32(PRec6532(P6532)^.W40A + $D - Window.F19D div 2, $1F6 - Window.F19D), 0);
+  Proc23_1E4A(0, $1F6 - Window.F19D, Window.F1B2, Window);
+  Proc23_257F(0, $3EA - Window.F19B, Window.F1B0, Window);
+  Proc23_303E($A, Window);
+  TControl(@Window).BringToFront;
+  Proc23_1E25(Window);
+  Proc23_3EEE(Window);
+  TControl(@Window).Height := Window.F20E^[Window.F213, 0].W3 + 1;
   Proc20_30B6($D);
 end;
 
@@ -1774,10 +1772,6 @@ procedure Far206A(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 begin
 end;
 
-procedure Far17E1(A0: Word; A1: Pointer);
-begin
-end;
-
 procedure Far17BF(A0: Word; A1: Pointer);
 begin
 end;
@@ -1795,10 +1789,6 @@ begin
 end;
 
 procedure Far3B41(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;
-
-procedure Far201C(A0: Pointer);
 begin
 end;
 

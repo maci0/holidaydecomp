@@ -13073,9 +13073,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 282
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_4079"
+name = "ActivateOverviewWindow"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_4079"
+symbol = "ActivateOverviewWindow"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 
