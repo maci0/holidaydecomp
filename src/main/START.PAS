@@ -9,9 +9,33 @@ unit START;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
 
 type
+  TStartYellowToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartOrangeToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartRedToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartPurpleToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartPinkToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartCyanToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartBlueToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartGreenToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
   TStartText11 = packed record
     Pad0000: array[0..$2F3] of Byte;
     S02F4: string;
@@ -453,14 +477,6 @@ procedure Proc11_0CBB(A0, A1: Word);
 procedure Proc11_0CDD(A0, A1: Word);
 procedure Proc11_0D23(A0, A1: Word);
 procedure Proc11_0D6A(A0, A1: Word);
-procedure Proc11_0DED(A0, A1: Word);
-procedure Proc11_0EC4(A0, A1: Word);
-procedure Proc11_0F9B(A0, A1: Word);
-procedure Proc11_1072(A0, A1: Word);
-procedure Proc11_1149(A0, A1: Word);
-procedure Proc11_1220(A0, A1: Word);
-procedure Proc11_12F7(A0, A1: Word);
-procedure Proc11_13CE(A0, A1: Word);
 procedure Proc11_14A5(A0, A1: Word);
 procedure Proc11_1584(A0, A1: Word);
 procedure Proc11_1663(A0, A1: Word);
@@ -487,7 +503,6 @@ procedure Proc11_4381(A0, A1, A2, A3, A4, A5, A6: Word);
 function Far535A(A0: Byte; A1: Pointer): TThing23;
 procedure Far15CD(A0, A1: Pointer);
 procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
 procedure Far72C(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9, A10: Word; A11: Pointer);
 procedure Far83B(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
 procedure Far9EB(A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer);
@@ -772,22 +787,22 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000b0db1 }
-procedure Proc11_0DB1(A0: Byte);
+procedure SelectStartColor(SelectedColor: Byte);
 var
-  I: Byte;
+  Index: Byte;
 begin
-  for I := 2 to 8 do
-    if POrder11(@DataVal.Pair0070[3])^[I] = A0 then begin
-      POrder11(@DataVal.Pair0070[3])^[I] := DataVal.Pair0070[4];
-      DataVal.Pair0070[4] := A0;
+  for Index := 2 to 8 do
+    if POrder11(@DataVal.Pair0070[3])^[Index] = SelectedColor then begin
+      POrder11(@DataVal.Pair0070[3])^[Index] := DataVal.Pair0070[4];
+      DataVal.Pair0070[4] := SelectedColor;
     end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000b0ded }
-procedure Proc11_0DED;
+procedure TStartYellowToggle.Activate;
 begin
-  Proc11_0DB1(1);
+  SelectStartColor(1);
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -798,9 +813,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b0ec4 }
-procedure Proc11_0EC4;
+procedure TStartOrangeToggle.Activate;
 begin
-  Proc11_0DB1(2);
+  SelectStartColor(2);
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -811,9 +826,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b0f9b }
-procedure Proc11_0F9B;
+procedure TStartRedToggle.Activate;
 begin
-  Proc11_0DB1(3);
+  SelectStartColor(3);
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -824,9 +839,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1072 }
-procedure Proc11_1072;
+procedure TStartPurpleToggle.Activate;
 begin
-  Proc11_0DB1(4);
+  SelectStartColor(4);
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -837,9 +852,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1149 }
-procedure Proc11_1149;
+procedure TStartPinkToggle.Activate;
 begin
-  Proc11_0DB1(5);
+  SelectStartColor(5);
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -850,9 +865,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1220 }
-procedure Proc11_1220;
+procedure TStartCyanToggle.Activate;
 begin
-  Proc11_0DB1(6);
+  SelectStartColor(6);
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -863,9 +878,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b12f7 }
-procedure Proc11_12F7;
+procedure TStartBlueToggle.Activate;
 begin
-  Proc11_0DB1(7);
+  SelectStartColor(7);
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -876,9 +891,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b13ce }
-procedure Proc11_13CE;
+procedure TStartGreenToggle.Activate;
 begin
-  Proc11_0DB1(8);
+  SelectStartColor(8);
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -1235,21 +1250,29 @@ begin
   Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $118, $76, $10, $1C4A, @Window.F20AB);
   Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $104, $76, $10, $1C2A, @Window.F21C5);
   Far1930($C, @DataVal.Data0A00[2], 9, $B, $4A, $AE, $9C, $10, $14AE, @Window.F3464);
-  Far559(@Window.F1A8, @Window.F1C8, 'x', 0, 9, $4A, $C2, $10, $10, $1C92, @Window.F22DF);
-  Far559(@Window.F1AC, @Window.F1CC, 'x', 0, 9, $5E, $C2, $10, $10, $1CB2, @Window.F23F7);
-  Far559(@Window.F1B0, @Window.F1D0, 'x', 0, 9, $72, $C2, $10, $10, $1CD2, @Window.F250F);
-  Far559(@Window.F1B4, @Window.F1D4, 'x', 0, 9, $86, $C2, $10, $10, $1CF2, @Window.F2627);
-  Far559(@Window.F1B8, @Window.F1D8, 'x', 0, 9, $9A, $C2, $10, $10, $1D12, @Window.F273F);
-  Far559(@Window.F1BC, @Window.F1DC, 'x', 0, 9, $AE, $C2, $10, $10, $1D32, @Window.F2857);
-  Far559(@Window.F1C0, @Window.F1E0, 'x', 0, 9, $C2, $C2, $10, $10, $1D52, @Window.F296F);
-  Far559(@Window.F1C4, @Window.F1E4, 'x', 0, 9, $D6, $C2, $10, $10, $1D72, @Window.F2A87);
+  DataVal.PNativeStartYellowToggle(@Window.F22DF)^.Initialize(
+    @Window.F1A8, @Window.F1C8, '', 0, 9, $4A, $C2, $10, $10);
+  DataVal.PNativeStartOrangeToggle(@Window.F23F7)^.Initialize(
+    @Window.F1AC, @Window.F1CC, '', 0, 9, $5E, $C2, $10, $10);
+  DataVal.PNativeStartRedToggle(@Window.F250F)^.Initialize(
+    @Window.F1B0, @Window.F1D0, '', 0, 9, $72, $C2, $10, $10);
+  DataVal.PNativeStartPurpleToggle(@Window.F2627)^.Initialize(
+    @Window.F1B4, @Window.F1D4, '', 0, 9, $86, $C2, $10, $10);
+  DataVal.PNativeStartPinkToggle(@Window.F273F)^.Initialize(
+    @Window.F1B8, @Window.F1D8, '', 0, 9, $9A, $C2, $10, $10);
+  DataVal.PNativeStartCyanToggle(@Window.F2857)^.Initialize(
+    @Window.F1BC, @Window.F1DC, '', 0, 9, $AE, $C2, $10, $10);
+  DataVal.PNativeStartBlueToggle(@Window.F296F)^.Initialize(
+    @Window.F1C0, @Window.F1E0, '', 0, 9, $C2, $C2, $10, $10);
+  DataVal.PNativeStartGreenToggle(@Window.F2A87)^.Initialize(
+    @Window.F1C4, @Window.F1E4, '', 0, 9, $D6, $C2, $10, $10);
   DataVal.PNativeTextLabel(@Window.F2B9F)^.Initialize('', 1, $A, $10, $104, $1D4, $25);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $DC, $82, $10, $1D92, @Window.F2CAE);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $F0, $82, $10, $1DB2, @Window.F2DC8);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $B3, $DC, $82, $10, $1DD2, @Window.F2EE2);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $B3, $F0, $82, $10, $1DF2, @Window.F2FFC);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $153, $DC, $82, $10, $1E12, @Window.F3116);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $153, $F0, $82, $10, $1E32, @Window.F3230);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $DC, $82, $10, Ofs(DataVal.ControlVMT1D92), @Window.F2CAE);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $F0, $82, $10, Ofs(DataVal.ControlVMT1DB2), @Window.F2DC8);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $B3, $DC, $82, $10, Ofs(DataVal.ControlVMT1DD2), @Window.F2EE2);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $B3, $F0, $82, $10, Ofs(DataVal.ControlVMT1DF2), @Window.F2FFC);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $153, $DC, $82, $10, Ofs(DataVal.ControlVMT1E12), @Window.F3116);
+  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $153, $F0, $82, $10, Ofs(DataVal.ControlVMT1E32), @Window.F3230);
   Far83b(@Window.F198, @Window.F19C, 'x', 9, 8, $8E, $90, $16, $1AB6, @Window.F334A);
   TControl(@Window).Height := $14E;
   TControl(@Window).Width := $1F4;
@@ -1421,10 +1444,6 @@ begin
 end;
 
 procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-begin
-end;
-
-procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
 begin
 end;
 

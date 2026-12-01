@@ -22695,3 +22695,59 @@ The full receipt is .scratch/start-window-full-check.log. The remaining 28
 constructor sites are five sliders, five buttons, nine extended toggles,
 eight toggles and one text input. These providers and live start-window
 interaction still require recovery or validation.
+
+
+## Native start-window color construction
+
+Eight native TBitmapToggle constructor sites in InitializeStartWindow now use
+compiler-owned types for yellow, orange, red, purple, pink, cyan, blue and green.
+Their existing normal and pressed asset names establish the colors and map to
+selection codes 1 through 8. All eight captions are empty in the native image;
+the old x placeholders are removed. Far559 is no longer declared or emitted.
+The eight callback identities now name `TStart<Color>Toggle.Activate`. No control
+instance, runtime root or inline assembly is added.
+
+SelectStartColor names the private near helper at START 11:0DB1. Its Byte
+SelectedColor argument replaces the old anonymous name; Index remains a Byte
+loop from 2 through 8. It swaps a matching color with the selected slot in the
+existing Pair0070 view. The complete 60-byte/21-instruction body, including
+both direct and indexed data operands and the near two-byte argument cleanup,
+agrees without masking any byte. Each callback preserves its native 215-byte,
+62-instruction body, the near call with its specific color code and all seven
+far ClearSelection calls. Together the nine cases cover 1780 bytes, 56 far-call
+bindings, eight near-call bindings, 112 data operands and 1316 fixed bytes.
+Each callback also rejects a shifted global receiver-pointer binding.
+
+The native tables at DS1C92 through DS1D72 now have descriptive
+`Start<Color>ToggleVMT` aliases and compiler-literal metadata owners. All eight
+32-byte tables retain their native headers and 48 independently bound providers. Their zero-size
+anchors add no duplicate storage. The first build exposed six neighboring
+scenario tables being removed by smart linking after the new type sections
+split their declaration block. The existing scenario constructor arguments now
+reference their canonical DataVal table aliases with Ofs, retaining the original
+owners through native uses. No padding or synthetic initialization is added.
+The complete game-data pool outside bound table slots agrees, and initialized
+data remains 19074 bytes. The 20 other start-window constructor sites still use empty proxies and remain
+unresolved; these six table references do not establish those constructor bodies.
+
+The shared complete-body, VMT-storage and data-extent regressions pass together
+in 28.245 seconds. Label and color constructor packets now cover 1336 bytes,
+33 bound calls, one data operand and 31 literal references, leaving 1140 fixed
+bytes checked without masking geometry, VMT offsets or receiver construction.
+Of these, eight color packets contribute 437 bytes and 389 fixed bytes.
+The constructor-packet, setup-tail and bitmap-prefix regressions pass together
+in 19.190 seconds. Their receipts are .scratch/start-colors-focused.log and
+.scratch/start-colors-constructor.log. Lint reports zero errors and 163 warnings.
+
+The rebuilt file remains 829952 bytes, with SHA-256
+6a0a19c5eb01ea84bd30098b9a255a991597dcccc1538a07a3c7e68520d14a45.
+Matching-window coverage rises by 112 bytes to 527332/672992; same-offset
+agreement is 18896 bytes. Whole-file equality remains false. Build and lint
+receipts are .scratch/start-colors-build.log and .scratch/start-colors-lint.json.
+The prior image is in .scratch/start-colors-baseline/HOLIDAY.EXE. Live color
+selection is unchecked, and no Pascal byte verdict is promoted.
+
+Validation: make check ran 439 tests in 289.227 seconds, with 438 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+The full receipt is .scratch/start-colors-full-check.log. Complete-file
+agreement and live color selection remain unverified.

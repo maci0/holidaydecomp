@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Construct all eight start-window color toggles through native owning types, name their callbacks and color-order helper, and remove the empty toggle constructor proxy.
+
 - Restore start-window geometry, signed centering, captions and default selections; construct all 24 labels through native types and remove four empty proxies.
 
 - Construct the main-window controls through native owning types, name their callbacks and initializer, and remove two adapters and 18 excess code bytes.
