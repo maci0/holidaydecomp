@@ -943,40 +943,40 @@ updated_by = "rename"
 updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221c0a"]
-name = "ControlVMT1C0AStorage"
+name = "StartMode0ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 32
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1C0A is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeStartMode0Toggle VMT. StartMode0ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:53:11+00:00"
 
 ["MAIN.0x00221c2a"]
-name = "ControlVMT1C2AStorage"
+name = "StartMode1ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 32
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1C2A is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeStartMode1Toggle VMT. StartMode1ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:53:11+00:00"
 
 ["MAIN.0x00221c4a"]
-name = "ControlVMT1C4AStorage"
+name = "StartMode2ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 32
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1C4A is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeStartMode2Toggle VMT. StartMode2ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:53:11+00:00"
 
 ["MAIN.0x00221c6a"]
 name = "ControlVMT1C6AStorage"
@@ -1087,64 +1087,64 @@ updated_by = "data"
 updated_at = "2026-12-01T22:40:38+00:00"
 
 ["MAIN.0x00221d92"]
-name = "ControlVMT1D92Storage"
+name = "StartScenario1ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 32
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1D92 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeStartScenario1Toggle VMT. StartScenario1ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:53:11+00:00"
 
 ["MAIN.0x00221db2"]
-name = "ControlVMT1DB2Storage"
+name = "StartScenario2ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 32
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1DB2 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeStartScenario2Toggle VMT. StartScenario2ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:53:11+00:00"
 
 ["MAIN.0x00221dd2"]
-name = "ControlVMT1DD2Storage"
+name = "StartScenario3ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 32
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1DD2 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeStartScenario3Toggle VMT. StartScenario3ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:53:11+00:00"
 
 ["MAIN.0x00221e12"]
-name = "ControlVMT1E12Storage"
+name = "StartScenario5ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 32
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1E12 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeStartScenario5Toggle VMT. StartScenario5ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:53:11+00:00"
 
 ["MAIN.0x00221e32"]
-name = "ControlVMT1E32Storage"
+name = "StartScenario6ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 32
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1E32 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeStartScenario6Toggle VMT. StartScenario6ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:53:11+00:00"
 
 ["MAIN.0x00221f06"]
 name = "OptionsCloseButtonVMT"
@@ -1591,16 +1591,16 @@ updated_by = "rename"
 updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221df2"]
-name = "ControlVMT1DF2Storage"
+name = "StartScenario4ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 32
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1DF2 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeStartScenario4Toggle VMT. StartScenario4ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T22:53:11+00:00"
 
 ["MAIN.0x00221ff6"]
 name = "OptionsTrack3EnabledToggleVMT"

@@ -180,6 +180,15 @@ def _linked_symbols():
                                ' StartCyan:TNativeStartCyanToggle;\n'
                                ' StartBlue:TNativeStartBlueToggle;\n'
                                ' StartGreen:TNativeStartGreenToggle;\n'
+                               ' StartMode0:TNativeStartMode0Toggle;\n'
+                               ' StartMode1:TNativeStartMode1Toggle;\n'
+                               ' StartMode2:TNativeStartMode2Toggle;\n'
+                               ' StartScenario1:TNativeStartScenario1Toggle;\n'
+                               ' StartScenario2:TNativeStartScenario2Toggle;\n'
+                               ' StartScenario3:TNativeStartScenario3Toggle;\n'
+                               ' StartScenario4:TNativeStartScenario4Toggle;\n'
+                               ' StartScenario5:TNativeStartScenario5Toggle;\n'
+                               ' StartScenario6:TNativeStartScenario6Toggle;\n'
                                ' SouthProbe:TNativeCompassSouthToggle;EastProbe:TNativeCompassEastToggle;\n'
                                ' NorthProbe:TNativeCompassNorthToggle;WestProbe:TNativeCompassWestToggle;\n'
                                ' CollapseProbe:TNativeCompassCollapseButton;\n'
@@ -260,6 +269,15 @@ def _linked_symbols():
                                " StartCyan.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " StartBlue.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " StartGreen.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " StartMode0.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartMode1.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartMode2.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartScenario1.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartScenario2.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartScenario3.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartScenario4.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartScenario5.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartScenario6.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
                                " SouthProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " EastProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " NorthProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
@@ -344,7 +362,7 @@ def _linked_symbols():
             ('AUKTION', ('TryConstructionAtCursor',)),
             ('OPTION', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
-            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor')),
+            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
             ('DATWIN', ('Proc4_347D', 'TMainCompassToggle.Activate',
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize', 'TCreditCloseButton.Activate')),
@@ -1520,13 +1538,15 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 84)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 93)
         self.assertEqual(len(CONTROL_VMTS), 109)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 699)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
         self.assertEqual(symbols['FinanceMenuButtonVMTAnchor'], (data_segment, 0x324A))
         self.assertEqual(symbols['FinanceValueToggleVMTAnchor'], (data_segment, 0x326E))
         for address, name in ((0x1C92, 'StartYellowToggleVMT'), (0x1CB2, 'StartOrangeToggleVMT'), (0x1CD2, 'StartRedToggleVMT'), (0x1CF2, 'StartPurpleToggleVMT'), (0x1D12, 'StartPinkToggleVMT'), (0x1D32, 'StartCyanToggleVMT'), (0x1D52, 'StartBlueToggleVMT'), (0x1D72, 'StartGreenToggleVMT')):
+            self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
+        for address, name in ((0x1C0A, 'StartMode0ToggleVMT'), (0x1C2A, 'StartMode1ToggleVMT'), (0x1C4A, 'StartMode2ToggleVMT'), (0x1D92, 'StartScenario1ToggleVMT'), (0x1DB2, 'StartScenario2ToggleVMT'), (0x1DD2, 'StartScenario3ToggleVMT'), (0x1DF2, 'StartScenario4ToggleVMT'), (0x1E12, 'StartScenario5ToggleVMT'), (0x1E32, 'StartScenario6ToggleVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for address, name in ((0x150A, 'CompassVMT4'), (0x152A, 'CloseVMT4'), (0x154E, 'MiniVMT4'),
                               (0x18FA, 'SouthVmt7'), (0x191A, 'EastVmt7'),
@@ -2053,7 +2073,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(struct.unpack_from('<H', actual, 7)[0], symbols['Data1400'][1] + 120)
         self.assertEqual(actual[9:16], reference[9:16])
 
-    def test_start_window_labels_and_colors_preserve_native_constructor_packets(self) -> None:
+    def test_start_window_labels_and_toggles_preserve_native_constructor_packets(self) -> None:
         import collections
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
@@ -2064,8 +2084,9 @@ class NativeRecoveryTest(unittest.TestCase):
         actual_calls = decompile.internal_call_address_targets(rebuilt)
         packets = []
         for image, segment, start, extent, target in (
-                (native, 11, 0x27E6, 4987, {(24, 0x02A2), (24, 0x0559)}),
-                (rebuilt, owner, entry, size, {symbols['SEG24.TTextLabel.Initialize'], symbols['SEG24.TBitmapToggle.Initialize']})):
+                (native, 11, 0x27E6, 4987, {(24, 0x02A2), (24, 0x0559), (24, 0x072C)}),
+                (rebuilt, owner, entry, size, {symbols['SEG24.TTextLabel.Initialize'], symbols['SEG24.TBitmapToggle.Initialize'],
+                                             symbols['SEG24.TExtendedBitmapToggle.Initialize']})):
             calls = native_calls if image is native else actual_calls
             instructions = list(decompile.engine().disasm(image.segments[segment].at(start, extent), start))
             found = []
@@ -2079,9 +2100,13 @@ class NativeRecoveryTest(unittest.TestCase):
                     boundary = previous[-2]
                 first = instructions[boundary].address + instructions[boundary].size
                 found.append((first, image.segments[segment].at(first, ins.address + ins.size - first)))
-            self.assertEqual(len(found), 32)
+            self.assertEqual(len(found), 41)
             packets.append(found)
         totals, captions = collections.Counter(), []
+        providers = {(24, 0x02A2): symbols['SEG24.TTextLabel.Initialize'],
+                     (24, 0x0559): symbols['SEG24.TBitmapToggle.Initialize'],
+                     (24, 0x072C): symbols['SEG24.TExtendedBitmapToggle.Initialize'],
+                     (32, 0x0764): symbols['IntToStr']}
         for (native_start, reference), (actual_start, actual) in zip(*packets):
             self.assertEqual(len(actual), len(reference))
             instructions = list(decompile.engine().disasm(reference, 0))
@@ -2089,10 +2114,8 @@ class NativeRecoveryTest(unittest.TestCase):
             for index, ins in enumerate(instructions):
                 if ins.mnemonic == 'lcall':
                     target = native_calls[11, native_start + ins.address]
-                    expected = (symbols['SEG24.TTextLabel.Initialize'] if target == (24, 0x02A2) else
-                                symbols['SEG24.TBitmapToggle.Initialize'] if target == (24, 0x0559) else symbols['IntToStr'])
-                    self.assertIn(target, ((24, 0x02A2), (24, 0x0559), (32, 0x0764)))
-                    self.assertEqual(actual_calls[owner, actual_start + ins.address], expected)
+                    self.assertIn(target, providers)
+                    self.assertEqual(actual_calls[owner, actual_start + ins.address], providers[target])
                     fields.update(range(ins.address + 1, ins.address + 5))
                     totals['calls'] += 1
                 if ins.mnemonic == 'mov' and ins.op_str.startswith('di, 0x'):
@@ -2118,10 +2141,11 @@ class NativeRecoveryTest(unittest.TestCase):
                              bytes(v for i, v in enumerate(reference) if i not in fields))
             totals['fixed'] += len(reference) - len(fields)
             totals['bytes'] += len(reference)
-        self.assertEqual(captions, ['', '', 'Moritz Baer', 'Niels Kokkelink', 'Rainer Michael'] + [''] * 26)
-        self.assertEqual(dict(totals), {'calls': 33, 'data': 1, 'fixed': 1140, 'bytes': 1336})
+        self.assertEqual(captions, ['', '', 'Moritz Baer', 'Niels Kokkelink', 'Rainer Michael'] + [''] * 35)
+        self.assertEqual(dict(totals), {'calls': 42, 'data': 1, 'fixed': 1600, 'bytes': 1850})
         self.assertNotIn('START.Far2A2', symbols)
         self.assertNotIn('START.Far559', symbols)
+        self.assertNotIn('START.Far72C', symbols)
 
     def test_start_window_setup_tail_preserves_native_geometry_and_defaults(self) -> None:
         import decompile
@@ -5996,6 +6020,8 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
         bindings[0x6EDA] = ('Pad6ED4', 6)
         bindings[0x6612] = ('P6612', 0)
+        bindings.update({0x66CA + offset: ('Pad66CA', offset)
+                         for offset in range(516, 1797, 256)})
         bindings.update({0x6056: ('W6056', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
         bindings.update({0x6344: ('G6344', 0), 0x6346: ('G6346', 0),
@@ -6019,7 +6045,16 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((11, 0x0DB1, 60, 21, 'START.SelectStartColor', []),
+        cases = ((11, 0x0CDD, 70, 22, 'START.TStartMode0Toggle.Activate', []),
+                 (11, 0x0D23, 71, 21, 'START.TStartMode1Toggle.Activate', []),
+                 (11, 0x0D6A, 71, 21, 'START.TStartMode2Toggle.Activate', []),
+                 (11, 0x14A5, 223, 70, 'START.TStartScenario1Toggle.Activate', []),
+                 (11, 0x1584, 223, 70, 'START.TStartScenario2Toggle.Activate', []),
+                 (11, 0x1663, 223, 70, 'START.TStartScenario3Toggle.Activate', []),
+                 (11, 0x1742, 223, 70, 'START.TStartScenario4Toggle.Activate', []),
+                 (11, 0x1821, 223, 70, 'START.TStartScenario5Toggle.Activate', []),
+                 (11, 0x1900, 223, 70, 'START.TStartScenario6Toggle.Activate', []),
+                 (11, 0x0DB1, 60, 21, 'START.SelectStartColor', []),
                  (11, 0x0DED, 215, 62, 'START.TStartYellowToggle.Activate', []),
                  (11, 0x0EC4, 215, 62, 'START.TStartOrangeToggle.Activate', []),
                  (11, 0x0F9B, 215, 62, 'START.TStartRedToggle.Activate', []),
@@ -6354,7 +6389,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1363, 'near': 59, 'data': 1118, 'literal': 129, 'class': 52, 'calendar': 1, 'fixed': 41707, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1405, 'near': 59, 'data': 1142, 'literal': 129, 'class': 52, 'calendar': 1, 'fixed': 43041, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

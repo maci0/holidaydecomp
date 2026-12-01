@@ -22751,3 +22751,61 @@ Validation: make check ran 439 tests in 289.227 seconds, with 438 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 The full receipt is .scratch/start-colors-full-check.log. Complete-file
 agreement and live color selection remain unverified.
+
+
+## Native start-mode and scenario construction
+
+The three mode and six scenario constructor sites in InitializeStartWindow now
+use the existing extended-toggle owning family. Descriptive callback names are
+TStartMode0Toggle.Activate through TStartMode2Toggle.Activate, and
+TStartScenario1Toggle.Activate through TStartScenario6Toggle.Activate. The mode
+values remain 0, 1 and 2; their user-facing meanings are not established by these
+names. The six scenario values remain 1 through 6 and correspond to the text
+loaded from szenario.txt. All nine native captions are empty. Far72C and its
+empty body are removed; no runtime root or inline assembly is introduced.
+
+The mode callbacks retain native 70/22, 71/21 and 71/21 byte/instruction extents.
+They set G008A and clear exactly the other two mode toggles. Each scenario
+callback retains its complete 223-byte/70-instruction body, setting G006E,
+clearing the other five scenarios, copying its existing description and then
+restoring and drawing the description label through its native virtual slots.
+No callback control flow or state value is invented. The nine complete-body
+cases cover 1550 bytes and 484 instructions, with 42 far-call bindings,
+24 data operands and 1334 fixed bytes. Shifted receiver-pointer bindings are
+rejected in every callback.
+
+The nine compiler-owned VMTs remain at DS1C0A, DS1C2A, DS1C4A and DS1D92 through
+DS1E32. Each 32-byte table preserves its native header, 282-byte instance extent
+and all six slot providers, totaling 54 independently resolved slots. Named
+`StartMode<N>ToggleVMT` and `StartScenario<N>ToggleVMT` aliases replace the address
+labels in managed data metadata. Zero-size anchors do not allocate duplicate
+storage. The remaining eleven constructor arguments now reference their existing
+canonical table aliases with Ofs, retaining the same owners across the new type
+sections. This is a binding of existing native arguments, not a synthetic
+initialization or padding scheme. The complete game-data pool outside resolved
+VMT slots agrees, and initialized data remains 19074 bytes.
+
+The nine constructor packets add 514 bytes, nine bound calls, nine caption
+references and 460 fixed bytes to the existing label/color checks. The combined
+41 label and toggle packets now check 1850 bytes, 42 calls including IntToStr,
+one data operand, 40 literal references and 1600 fixed bytes. Bitmap references,
+geometry, selected-font index, VMT offsets and receivers remain unmasked.
+The complete-body, VMT-storage and data-extent regressions pass together in
+27.052 seconds; constructor-packet, setup-tail and bitmap-prefix tests pass in
+18.880 seconds. Receipts are .scratch/start-choices-focused.log and
+.scratch/start-choices-constructor.log. Lint reports zero errors and 163 warnings.
+
+Eleven start-window constructor sites still use empty proxies: five sliders,
+five buttons and one text input. These checks do not establish the entire
+initializer or live mode/scenario interaction. No Pascal byte verdict is promoted.
+The rebuilt file remains 829952 bytes, with SHA-256
+e3042b96638a63cfc42437956ecaf0ebce07958e2d2c5e0c84182020f4d053e9.
+Matching-window coverage rises by 126 bytes to 527458/672992; same-offset
+agreement is 18894 bytes. Whole-file equality remains false. Build and lint
+receipts are .scratch/start-choices-build.log and .scratch/start-choices-lint.json.
+The prior image is in .scratch/start-choices-baseline/HOLIDAY.EXE.
+
+Validation: make check ran 439 tests in 274.478 seconds, with 438 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+The full receipt is .scratch/start-choices-full-check.log. Complete-file
+agreement and live mode/scenario interaction remain unverified.

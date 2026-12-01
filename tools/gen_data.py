@@ -36,6 +36,15 @@ GAME_DATA_START = 0x0040
 GAME_DATA_END = 0x3E6A
 
 COMPILER_CONTROL_TYPES = {
+    0x1C0A: ('START.TStartMode0Toggle', 'TNativeStartMode0Toggle'),
+    0x1C2A: ('START.TStartMode1Toggle', 'TNativeStartMode1Toggle'),
+    0x1C4A: ('START.TStartMode2Toggle', 'TNativeStartMode2Toggle'),
+    0x1D92: ('START.TStartScenario1Toggle', 'TNativeStartScenario1Toggle'),
+    0x1DB2: ('START.TStartScenario2Toggle', 'TNativeStartScenario2Toggle'),
+    0x1DD2: ('START.TStartScenario3Toggle', 'TNativeStartScenario3Toggle'),
+    0x1DF2: ('START.TStartScenario4Toggle', 'TNativeStartScenario4Toggle'),
+    0x1E12: ('START.TStartScenario5Toggle', 'TNativeStartScenario5Toggle'),
+    0x1E32: ('START.TStartScenario6Toggle', 'TNativeStartScenario6Toggle'),
     0x1C92: ('START.TStartYellowToggle', 'TNativeStartYellowToggle'),
     0x1CB2: ('START.TStartOrangeToggle', 'TNativeStartOrangeToggle'),
     0x1CD2: ('START.TStartRedToggle', 'TNativeStartRedToggle'),
@@ -236,8 +245,8 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1DF2: ('ControlVMT1DF2', 282, (
-        'START.Proc11_1742', 'SEG24.TBitmapControl.Enable',
+    0x1DF2: ('StartScenario4ToggleVMT', 282, (
+        'START.TStartScenario4Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
@@ -298,18 +307,18 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1C0A: ('ControlVMT1C0A', 282, (
-        'START.Proc11_0CDD', 'SEG24.TBitmapControl.Enable',
+    0x1C0A: ('StartMode0ToggleVMT', 282, (
+        'START.TStartMode0Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1C2A: ('ControlVMT1C2A', 282, (
-        'START.Proc11_0D23', 'SEG24.TBitmapControl.Enable',
+    0x1C2A: ('StartMode1ToggleVMT', 282, (
+        'START.TStartMode1Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1C4A: ('ControlVMT1C4A', 282, (
-        'START.Proc11_0D6A', 'SEG24.TBitmapControl.Enable',
+    0x1C4A: ('StartMode2ToggleVMT', 282, (
+        'START.TStartMode2Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
@@ -359,28 +368,28 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x1D92: ('ControlVMT1D92', 282, (
-        'START.Proc11_14A5', 'SEG24.TBitmapControl.Enable',
+    0x1D92: ('StartScenario1ToggleVMT', 282, (
+        'START.TStartScenario1Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1DB2: ('ControlVMT1DB2', 282, (
-        'START.Proc11_1584', 'SEG24.TBitmapControl.Enable',
+    0x1DB2: ('StartScenario2ToggleVMT', 282, (
+        'START.TStartScenario2Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1DD2: ('ControlVMT1DD2', 282, (
-        'START.Proc11_1663', 'SEG24.TBitmapControl.Enable',
+    0x1DD2: ('StartScenario3ToggleVMT', 282, (
+        'START.TStartScenario3Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1E12: ('ControlVMT1E12', 282, (
-        'START.Proc11_1821', 'SEG24.TBitmapControl.Enable',
+    0x1E12: ('StartScenario5ToggleVMT', 282, (
+        'START.TStartScenario5Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1E32: ('ControlVMT1E32', 282, (
-        'START.Proc11_1900', 'SEG24.TBitmapControl.Enable',
+    0x1E32: ('StartScenario6ToggleVMT', 282, (
+        'START.TStartScenario6Toggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),

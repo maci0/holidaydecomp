@@ -12,6 +12,33 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
 
 type
+  TStartMode0Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartMode1Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartMode2Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario1Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario2Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario3Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario4Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario5Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario6Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
   TStartYellowToggle = object(DATEN.TToggleCallbacks)
     procedure Activate;virtual;
   end;
@@ -474,15 +501,6 @@ procedure Proc11_02B0(A0, A1: Word);
 procedure ToggleStartScenarioMode(A0, A1: Word);
 procedure Proc11_0C7D(A0, A1: Word);
 procedure Proc11_0CBB(A0, A1: Word);
-procedure Proc11_0CDD(A0, A1: Word);
-procedure Proc11_0D23(A0, A1: Word);
-procedure Proc11_0D6A(A0, A1: Word);
-procedure Proc11_14A5(A0, A1: Word);
-procedure Proc11_1584(A0, A1: Word);
-procedure Proc11_1663(A0, A1: Word);
-procedure Proc11_1742(A0, A1: Word);
-procedure Proc11_1821(A0, A1: Word);
-procedure Proc11_1900(A0, A1: Word);
 procedure Proc11_19DF(A0, A1, A2, A3: Word);
 procedure Proc11_1A29(A0, A1, A2, A3: Word);
 procedure ShowStartWindow(var Window: TStartModeControlsView);
@@ -503,7 +521,6 @@ procedure Proc11_4381(A0, A1, A2, A3, A4, A5, A6: Word);
 function Far535A(A0: Byte; A1: Pointer): TThing23;
 procedure Far15CD(A0, A1: Pointer);
 procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-procedure Far72C(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9, A10: Word; A11: Pointer);
 procedure Far83B(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
 procedure Far9EB(A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer);
 procedure Far2a2B(A0, A1, A2, A3, A4, A5, A6: Word; A7: Pointer);
@@ -762,7 +779,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b0cdd }
-procedure Proc11_0CDD;
+procedure TStartMode0Toggle.Activate;
 begin
   DataVal.G008A := 0;
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -770,7 +787,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b0d23 }
-procedure Proc11_0D23;
+procedure TStartMode1Toggle.Activate;
 begin
   DataVal.G008A := 1;
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F1F91)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -778,7 +795,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b0d6a }
-procedure Proc11_0D6A;
+procedure TStartMode2Toggle.Activate;
 begin
   DataVal.G008A := 2;
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
@@ -904,7 +921,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b14a5 }
-procedure Proc11_14A5;
+procedure TStartScenario1Toggle.Activate;
 begin
   DataVal.G006E := 1;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
@@ -920,7 +937,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1584 }
-procedure Proc11_1584;
+procedure TStartScenario2Toggle.Activate;
 begin
   DataVal.G006E := 2;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
@@ -936,7 +953,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1663 }
-procedure Proc11_1663;
+procedure TStartScenario3Toggle.Activate;
 begin
   DataVal.G006E := 3;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
@@ -952,7 +969,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1742 }
-procedure Proc11_1742;
+procedure TStartScenario4Toggle.Activate;
 begin
   DataVal.G006E := 4;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
@@ -968,7 +985,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1821 }
-procedure Proc11_1821;
+procedure TStartScenario5Toggle.Activate;
 begin
   DataVal.G006E := 5;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
@@ -984,7 +1001,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1900 }
-procedure Proc11_1900;
+procedure TStartScenario6Toggle.Activate;
 begin
   DataVal.G006E := 6;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
@@ -1210,19 +1227,20 @@ begin
   Window.F1E0.LoadFromFile(PString11(@MAP.G4F98)^ + 'stblaupr.bmp');
   Window.F1E4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgruepr.bmp');
   Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $C2, $60,
-    $10, $1C6A, @Window.S3577);
+    $10, Ofs(DataVal.ControlVMT1C6A), @Window.S3577);
   Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $118, $60,
-    $10, $1B52, @Window.S2A2);
+    $10, Ofs(DataVal.ControlVMT1B52), @Window.S2A2);
   Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $104, $60,
-    $10, $1B02, @Window.S226);
+    $10, Ofs(DataVal.ControlVMT1B02), @Window.S226);
   Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $F0, $60,
-    $10, $1ADA, @Window.S1E8);
+    $10, Ofs(DataVal.ControlVMT1ADA), @Window.S1E8);
   Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $DC, $60,
-    $10, $1B2A, @Window.S264);
-  Far83b(@Window.F198, @Window.F19C, 'x', 9, $152, $132, $90, $16, $1B7A, @Window.F2E0);
-  Far83b(@Window.F198, @Window.F19C, 'x', 9, $12, $132, $90, $16, $1B9E, @Window.F3F6);
-  Far83b(@Window.F198, @Window.F19C, 'x', 9, $B2, $132, $90, $16, $1BC2, @Window.F50C);
-  Far83b(@MAP.ShutdownObjects, @MAP.ShutdownObjects[1], 'x', 9, 0, 0, $10, $10, $1BE6, @Window.F622);
+    $10, Ofs(DataVal.ControlVMT1B2A), @Window.S264);
+  Far83b(@Window.F198, @Window.F19C, 'x', 9, $152, $132, $90, $16, Ofs(DataVal.ControlVMT1B7A), @Window.F2E0);
+  Far83b(@Window.F198, @Window.F19C, 'x', 9, $12, $132, $90, $16, Ofs(DataVal.ControlVMT1B9E), @Window.F3F6);
+  Far83b(@Window.F198, @Window.F19C, 'x', 9, $B2, $132, $90, $16, Ofs(DataVal.LoadDialogVMT11), @Window.F50C);
+  Far83b(@MAP.ShutdownObjects, @MAP.ShutdownObjects[1], 'x', 9, 0, 0, $10, $10, Ofs(DataVal.ControlVMT1BE6),
+    @Window.F622);
   DataVal.PNativeTextLabel(@Window.F738)^.Initialize('', 1, 1, 0, $3C, $1F4, $10);
   DataVal.PNativeTextLabel(@Window.F847)^.Initialize('', 0, $A, $12, $55, $8C, $10);
   DataVal.PNativeTextLabel(@Window.F956)^.Initialize('Moritz Baer', 0, 9, $AC, $1C, $8C, $18);
@@ -1246,10 +1264,13 @@ begin
   DataVal.PNativeTextLabel(@Window.F1937)^.Initialize('', 0, 9, $12, $DC, $76, $10);
   DataVal.PNativeTextLabel(@Window.F1A46)^.Initialize('', 2, 9, 4, $C2, $41, $10);
   DataVal.PNativeTextLabel(@Window.F1B55)^.Initialize('', 2, 9, 4, $AE, $41, $10);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $F0, $76, $10, $1C0A, @Window.F1F91);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $118, $76, $10, $1C4A, @Window.F20AB);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $104, $76, $10, $1C2A, @Window.F21C5);
-  Far1930($C, @DataVal.Data0A00[2], 9, $B, $4A, $AE, $9C, $10, $14AE, @Window.F3464);
+  DataVal.PNativeStartMode0Toggle(@Window.F1F91)^.Initialize(
+    @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $F0, $76, $10);
+  DataVal.PNativeStartMode2Toggle(@Window.F20AB)^.Initialize(
+    @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $118, $76, $10);
+  DataVal.PNativeStartMode1Toggle(@Window.F21C5)^.Initialize(
+    @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $104, $76, $10);
+  Far1930($C, @DataVal.Data0A00[2], 9, $B, $4A, $AE, $9C, $10, Ofs(DataVal.ControlVMT14AE), @Window.F3464);
   DataVal.PNativeStartYellowToggle(@Window.F22DF)^.Initialize(
     @Window.F1A8, @Window.F1C8, '', 0, 9, $4A, $C2, $10, $10);
   DataVal.PNativeStartOrangeToggle(@Window.F23F7)^.Initialize(
@@ -1267,13 +1288,19 @@ begin
   DataVal.PNativeStartGreenToggle(@Window.F2A87)^.Initialize(
     @Window.F1C4, @Window.F1E4, '', 0, 9, $D6, $C2, $10, $10);
   DataVal.PNativeTextLabel(@Window.F2B9F)^.Initialize('', 1, $A, $10, $104, $1D4, $25);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $DC, $82, $10, Ofs(DataVal.ControlVMT1D92), @Window.F2CAE);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $12, $F0, $82, $10, Ofs(DataVal.ControlVMT1DB2), @Window.F2DC8);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $B3, $DC, $82, $10, Ofs(DataVal.ControlVMT1DD2), @Window.F2EE2);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $B3, $F0, $82, $10, Ofs(DataVal.ControlVMT1DF2), @Window.F2FFC);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $153, $DC, $82, $10, Ofs(DataVal.ControlVMT1E12), @Window.F3116);
-  Far72c(@Window.F1A0, @Window.F1A4, 'x', 0, 9, $A, $153, $F0, $82, $10, Ofs(DataVal.ControlVMT1E32), @Window.F3230);
-  Far83b(@Window.F198, @Window.F19C, 'x', 9, 8, $8E, $90, $16, $1AB6, @Window.F334A);
+  DataVal.PNativeStartScenario1Toggle(@Window.F2CAE)^.Initialize(
+    @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $DC, $82, $10);
+  DataVal.PNativeStartScenario2Toggle(@Window.F2DC8)^.Initialize(
+    @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $F0, $82, $10);
+  DataVal.PNativeStartScenario3Toggle(@Window.F2EE2)^.Initialize(
+    @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $B3, $DC, $82, $10);
+  DataVal.PNativeStartScenario4Toggle(@Window.F2FFC)^.Initialize(
+    @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $B3, $F0, $82, $10);
+  DataVal.PNativeStartScenario5Toggle(@Window.F3116)^.Initialize(
+    @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $153, $DC, $82, $10);
+  DataVal.PNativeStartScenario6Toggle(@Window.F3230)^.Initialize(
+    @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $153, $F0, $82, $10);
+  Far83b(@Window.F198, @Window.F19C, 'x', 9, 8, $8E, $90, $16, Ofs(DataVal.ControlVMT1AB6), @Window.F334A);
   TControl(@Window).Height := $14E;
   TControl(@Window).Width := $1F4;
   TControl(Window.F17C).Height := $14E;
@@ -1444,10 +1471,6 @@ begin
 end;
 
 procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-begin
-end;
-
-procedure Far72C(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9, A10: Word; A11: Pointer);
 begin
 end;
 
