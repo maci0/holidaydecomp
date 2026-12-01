@@ -88,8 +88,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("if ssLeft in Shift then", body)
         self.assertIn("LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width)", body)
         self.assertIn("LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height)", body)
-        self.assertEqual(body.count("GFX.Proc6_0F19(0, LongInt("), 2)
-        self.assertEqual(body.count("Integer(GFX.Proc6_0F53("), 2)
+        self.assertEqual(body.count("GFX.MaxInt32(0, LongInt("), 2)
+        self.assertEqual(body.count("Integer(GFX.MinInt32("), 2)
 
     def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
@@ -139,14 +139,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TControl(Self).Left :=", body)
         self.assertIn("TControl(Self).Top :=", body)
         self.assertNotIn("MAP.P6532", body)
-        self.assertEqual(body.count("GFX.Proc6_0F19(0, LongInt("), 2)
+        self.assertEqual(body.count("GFX.MaxInt32(0, LongInt("), 2)
 
     def test_private_bounds_test_returns_boolean_with_signed_byte_index(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;")
         self.assertIn("TBoundsRows347D = array[0..7] of TBounds347D;", body)
         self.assertEqual(body.count("PBoundsRows347D(@Data1812[$A8])^[A2]."), 4)
-        self.assertIn("Proc4_347D := GFX.Proc6_1517(A0, A1,", body)
+        self.assertIn("Proc4_347D := GFX.PointWithinBounds(A0, A1,", body)
 
     def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
@@ -163,15 +163,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1E4F(A0: Pointer);")
-        self.assertIn("GFX.Proc6_23D3(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,", body)
+        self.assertIn("GFX.DrawBitmapText(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,", body)
         self.assertIn("PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);", body)
         self.assertNotIn("PView1E4F(A0)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1DF3(A0: Pointer);")
-        self.assertIn("GFX.Proc6_213F(0, PScreen1DF3(A0)^.Ref194.Width);", body)
-        self.assertIn("GFX.Proc6_21A8(0, PScreen1DF3(A0)^.Ref198.Width);", body)
+        self.assertIn("GFX.RestoreInfoImageStrip(0, PScreen1DF3(A0)^.Ref194.Width);", body)
+        self.assertIn("GFX.RestoreStatusImageStrip(0, PScreen1DF3(A0)^.Ref198.Width);", body)
         self.assertIn(".Heading.Picture.LoadFromFile(PRoot1DF3(@MAP.G4F98[0])^ + 'menulei3.bmp');", body)
         self.assertNotIn("Far15CD", body)
         self.assertNotIn("Far164C", body)
@@ -241,7 +241,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_corner_press_borrows_existing_inline_record(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("eckimageMouseDown",)}, {})
-        self.assertIn("Proc24_0797(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0", body)
+        self.assertIn("ToggleSelectionAtPoint(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0", body)
         self.assertIn("TControl(PEck3214(Self)^.Ptr19C).Refresh;", body)
 
     def test_close_button_release_reuses_press_receiver(self) -> None:

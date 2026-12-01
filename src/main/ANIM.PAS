@@ -236,7 +236,7 @@ type
 var
   I, J: Integer;
   Grew: Boolean;
-  Origin: GFX.TCoord6;
+  Origin: GFX.TMapPoint;
   Terrain: Word;
   Position: LongInt absolute A1;
   Maps: TAnimationMaps17 absolute DataVal.Data3200;
@@ -340,7 +340,7 @@ begin
             end;
             26:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               PSlotWArr17(Slots)^[I].B17 := Byte(A2);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);
@@ -356,7 +356,7 @@ begin
             end;
             27:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               PSlotWArr17(Slots)^[I].B17 := Byte(A2);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);
@@ -372,7 +372,7 @@ begin
             end;
             28:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               PSlotWArr17(Slots)^[I].B17 := Byte(A2);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
@@ -388,7 +388,7 @@ begin
             end;
             29:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               PSlotWArr17(Slots)^[I].B17 := Byte(A2);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
@@ -404,7 +404,7 @@ begin
             end;
             30:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               PSlotWArr17(Slots)^[I].B17 := Byte(A2);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
@@ -419,7 +419,7 @@ begin
             end;
             31:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               PSlotWArr17(Slots)^[I].B17 := Byte(A2);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
@@ -548,7 +548,7 @@ begin
             end;
             40:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -615,7 +615,7 @@ begin
             end;
             49:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -638,7 +638,7 @@ begin
             end;
             50:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
@@ -661,7 +661,7 @@ begin
             end;
             51:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 Maps.Terrain51[DataVal.Pred7c, DUMMY.Proc0_3DC9(A1, A0)].X + Integer(Origin.X),
@@ -684,7 +684,7 @@ begin
             end;
             52:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
@@ -843,7 +843,7 @@ begin
             end;
             59:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -867,7 +867,7 @@ begin
             end;
             60:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
@@ -890,7 +890,7 @@ begin
             end;
             61:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
@@ -913,7 +913,7 @@ begin
             end;
             62:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 2].X + Integer(Origin.X)),
@@ -936,7 +936,7 @@ begin
             end;
             63:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -959,7 +959,7 @@ begin
             end;
             64:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
@@ -983,7 +983,7 @@ begin
             65:
             begin
               ControlData.Flag42 := 1;
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 Coordinates65.Cells[DataVal.Pred7c, DUMMY.Proc0_3DC9(A1, A0)].X + Integer(Origin.X),
@@ -1050,7 +1050,7 @@ begin
             end;
             68:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -1073,7 +1073,7 @@ begin
             end;
             69:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -1096,7 +1096,7 @@ begin
             end;
             71:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -1120,7 +1120,7 @@ begin
             end;
             72:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -1144,7 +1144,7 @@ begin
             end;
             73:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -1168,7 +1168,7 @@ begin
             end;
             74:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -1192,7 +1192,7 @@ begin
             end;
             75:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -1216,7 +1216,7 @@ begin
             end;
             76:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X)),
@@ -1240,7 +1240,7 @@ begin
             end;
             77:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
@@ -1263,7 +1263,7 @@ begin
             end;
             78:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
@@ -1286,7 +1286,7 @@ begin
             end;
             79:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
@@ -1309,7 +1309,7 @@ begin
             end;
             80:
             begin
-              GFX.Proc6_154C(Position, Origin);
+              GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
                 (Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X)),
@@ -1721,7 +1721,7 @@ begin
     $3D, $3E, $3F, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
     begin
       MAP.B6081 := Proc17_4BFA(X, Y);
-      MAP.W6084 := Integer(GFX.Proc6_1FDB(X, Y)) * 9;
+      MAP.W6084 := Integer(GFX.GetMaxCellHeight(X, Y)) * 9;
     end;
   else
     begin
@@ -1885,7 +1885,7 @@ var
 begin
   X := A1;
   Y := A2;
-  GFX.Proc6_1418;
+  GFX.CacheBitmapCanvasHandles;
   MAP.W5FE2 := TImage(PRec6532(MAP.P6532)^.P184).Canvas.Handle;
   case DataVal.Pred7c of
     0: begin
@@ -1912,7 +1912,7 @@ begin
     59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
       begin
         MAP.B6081 := Proc17_4BFA(X, Y);
-        MAP.W6084 := GFX.Proc6_1FDB(X, Y) * 9;
+        MAP.W6084 := GFX.GetMaxCellHeight(X, Y) * 9;
       end;
   else
     MAP.B6080 := Proc17_4C27(X, Y);
@@ -2005,7 +2005,7 @@ begin
                 + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].W0C;
               if (DUMMY.Proc0_3E8D(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
               begin
-                Draw.Height := GFX.Proc6_1FDB(X, Y);
+                Draw.Height := GFX.GetMaxCellHeight(X, Y);
                 Draw.DrawHeight := TileData.Height;
                 Draw.SourceX := TileData.SourceX;
                 Draw.SourceY := TileData.SourceY;
@@ -2096,7 +2096,7 @@ begin
               if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[A0].Kind >= 17)
                   and (PRenderSlots(Slots)^[A0].Kind <= 22) and (Patterns^[Draw.Pattern].Occlusion = 2)) then
               begin
-                Draw.Height := GFX.Proc6_1FDB(X, Y);
+                Draw.Height := GFX.GetMaxCellHeight(X, Y);
                 Draw.Sheet := PRenderTileTypes(Sel10Board)^[Draw.Kind].Sheet;
                 Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
                 Draw.SourceX := Patterns^[Draw.Pattern].SourceX;
@@ -2188,8 +2188,8 @@ begin
         end;
     end;
   end
-  else GFX.Proc6_23D3(PRec6532(MAP.P6532)^.P184, 1, Draw.ClipX, Draw.ClipY,
-    100, 0, 0, GFX.Proc6_11A0(PRenderSlots(Slots)^[A0].Value) + ' ' + Suffix.Text^);
+  else GFX.DrawBitmapText(PRec6532(MAP.P6532)^.P184, 1, Draw.ClipX, Draw.ClipY,
+    100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[A0].Value) + ' ' + Suffix.Text^);
 end;
 
 { ADDRESS: MAIN 0x00114b93 }
@@ -2221,7 +2221,7 @@ end;
 { ADDRESS: MAIN 0x00114c27 }
 function Proc17_4C27(A0, A1: Word): Byte;
 begin
-  if GFX.Proc6_1F93(Integer(A0), Integer(A1)) then
+  if GFX.IsValidMapPoint(Integer(A0), Integer(A1)) then
   begin
     Proc17_4C27 := DARSTELL.Proc10_075E(Integer(A0), Integer(A1));
   end
@@ -2509,7 +2509,7 @@ procedure Proc17_6975(A0, A1: Integer);
 type PWord6975 = ^Word;
 var
   I: Word;
-  Spot: GFX.TCoord6;
+  Spot: GFX.TMapPoint;
   Y, X: Integer;
   J, K: Integer;
 begin
@@ -2519,7 +2519,7 @@ begin
       Proc17_2DF2(I);
   if (Proc0_3DC9(A1, A0) < $FF) and (Proc0_3DC9(A1, A0) <> $C) then
   begin
-    GFX.Proc6_154C(MAP.PLong22(@A1)^, Spot);
+    GFX.NormalizeMapPoint(MAP.PLong22(@A1)^, Spot);
     PWord6975(@Pad6FF2[0])^ := Proc0_3DC9(Spot.X, Spot.Y);
     for J := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W6 - 1 do
       for K := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W8 - 1 do
@@ -2768,12 +2768,12 @@ begin
     PSlotWArr17(Slots)^[A0].W3 :=
     PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
     Word(PSlotWArr17(Slots)^[A0].L1A)].Y - Integer(PSlotWArr17(Slots)^[A0].W26) - 5 +
-      Integer(GFX.Proc6_1FDB(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1)) - HalfHeight
+      Integer(GFX.GetMaxCellHeight(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1)) - HalfHeight
   else
     PSlotWArr17(Slots)^[A0].W3 :=
     PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DataVal.Pred7c, PSlotWArr17(Slots)^[A0].W4],
     Word(PSlotWArr17(Slots)^[A0].L1A)].Y - Integer(PSlotWArr17(Slots)^[A0].W26) - 5 +
-      Integer(GFX.Proc6_1FDB(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1)) - HalfHeight;
+      Integer(GFX.GetMaxCellHeight(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1)) - HalfHeight;
   PSlotWArr17(Slots)^[A0 + 100].W5 :=
     Maps.Direction8[DataVal.Pred7c, PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[A0].W4,
       Word(PSlotWArr17(Slots)^[A0].L1A)].Direction] + $198 + $10;
@@ -2790,7 +2790,7 @@ end;
 procedure Proc17_7A14;
 var
   I: Word;
-  Origin: GFX.TCoord6;
+  Origin: GFX.TMapPoint;
   Y, X: Integer;
   Maps: TAnimationMaps17 absolute DataVal.Data3200;
   Coordinates65: TCoordinate65Span17 absolute DataVal.Data3600;
@@ -2799,19 +2799,19 @@ begin
     case PSlotWArr17(Slots)^[I].B17 of
       26, 27, 40, 49, 59, 63, 68, 69, 71, 72, 73, 74, 75, 76:
         begin
-          GFX.Proc6_154C(PPositionSlots17(Slots)^[I].Position, Origin);
+          GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
           PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);
           PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);
         end;
       28, 29, 30, 31, 50, 52, 60, 61, 64, 77, 78, 79, 80:
         begin
-          GFX.Proc6_154C(PPositionSlots17(Slots)^[I].Position, Origin);
+          GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
           PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
           PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
         end;
       62:
         begin
-          GFX.Proc6_154C(PPositionSlots17(Slots)^[I].Position, Origin);
+          GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
           PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 2].X + Integer(Origin.X);
           PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 2].Y + Integer(Origin.Y);
         end;
@@ -2857,7 +2857,7 @@ begin
         end;
       51:
         begin
-          GFX.Proc6_154C(PPositionSlots17(Slots)^[I].Position, Origin);
+          GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
           X := Maps.Terrain51[DataVal.Pred7c,
             Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
           Y := Maps.Terrain51[DataVal.Pred7c,
@@ -2867,7 +2867,7 @@ begin
         end;
       65:
         begin
-          GFX.Proc6_154C(PPositionSlots17(Slots)^[I].Position, Origin);
+          GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
           X := Coordinates65.Cells[DataVal.Pred7c,
             Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
           Y := Coordinates65.Cells[DataVal.Pred7c,

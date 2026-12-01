@@ -813,21 +813,21 @@ updated_at = "2026-11-12T22:19:10+00:00"
 size = 245
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_5212"
+name = "AdvancePlacementCountdowns"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_5212"
-updated_by = "intake"
-updated_at = "2026-11-12T19:45:28+00:00"
+symbol = "AdvancePlacementCountdowns"
+updated_by = "rename"
+updated_at = "2026-12-01T08:11:51+00:00"
 
 ["MAIN.0x00015307"]
 size = 152
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_5307"
+name = "DispatchAccountingTick"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_5307"
-updated_by = "intake"
-updated_at = "2026-11-12T19:49:26+00:00"
+symbol = "DispatchAccountingTick"
+updated_by = "rename"
+updated_at = "2026-12-01T08:11:51+00:00"
 
 ["MAIN.0x0001539f"]
 size = 289
@@ -983,11 +983,11 @@ updated_at = "2026-11-12T17:39:37+00:00"
 size = 164
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_1129"
+name = "SetTileKind12"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_1129"
-updated_by = "intake"
-updated_at = "2026-11-12T15:56:13+00:00"
+symbol = "SetTileKind12"
+updated_by = "rename"
+updated_at = "2026-12-01T06:00:59+00:00"
 
 ["MAIN.0x000211cd"]
 size = 98
@@ -1022,11 +1022,11 @@ updated_at = "2026-11-12T17:42:20+00:00"
 ["MAIN.0x00021432"]
 size = 143
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:09:31+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TButtonCallbacks2.Proc2_1432"
-name = "Proc2_1432"
+symbol = "TButtonCallbacks.DrawCaption"
+name = "TButtonCallbacks.DrawCaption"
 kind = "FUNCTION"
 
 [["MAIN.0x00021432".binding_history]]
@@ -1050,11 +1050,11 @@ kind = "FUNCTION"
 ["MAIN.0x000214c1"]
 size = 54
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:09:31+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TButtonCallbacks2.Proc2_14C1"
-name = "Proc2_14C1"
+symbol = "TButtonCallbacks.MouseDownWithSound"
+name = "TButtonCallbacks.MouseDownWithSound"
 kind = "FUNCTION"
 
 [["MAIN.0x000214c1".binding_history]]
@@ -1078,11 +1078,11 @@ kind = "FUNCTION"
 ["MAIN.0x000214f7"]
 size = 54
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:09:31+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TButtonCallbacks2.Proc2_14F7"
-name = "Proc2_14F7"
+symbol = "TButtonCallbacks.MouseUpWithSound"
+name = "TButtonCallbacks.MouseUpWithSound"
 kind = "FUNCTION"
 
 [["MAIN.0x000214f7".binding_history]]
@@ -1106,11 +1106,11 @@ kind = "FUNCTION"
 ["MAIN.0x0002152d"]
 size = 69
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:55:46+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TLabelCallbacks2.Proc2_152D"
-name = "Proc2_152D"
+symbol = "TLabelCallbacks.DrawText"
+name = "TLabelCallbacks.DrawText"
 kind = "FUNCTION"
 
 [["MAIN.0x0002152d".binding_history]]
@@ -1134,11 +1134,11 @@ kind = "FUNCTION"
 ["MAIN.0x00021572"]
 size = 96
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:55:46+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TToggleCallbacks2.Proc2_1572"
-name = "Proc2_1572"
+symbol = "TToggleCallbacks.DrawCaption"
+name = "TToggleCallbacks.DrawCaption"
 kind = "FUNCTION"
 
 [["MAIN.0x00021572".binding_history]]
@@ -1162,11 +1162,11 @@ kind = "FUNCTION"
 ["MAIN.0x000215d2"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:55:46+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TToggleCallbacks2.Proc2_15D2"
-name = "Proc2_15D2"
+symbol = "TToggleCallbacks.StateChangedWithSound"
+name = "TToggleCallbacks.StateChangedWithSound"
 kind = "FUNCTION"
 
 [["MAIN.0x000215d2".binding_history]]
@@ -1190,11 +1190,11 @@ kind = "FUNCTION"
 ["MAIN.0x000215ea"]
 size = 179
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-12-01T00:20:01+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TExtendedToggleCallbacks2.Proc2_15EA"
-name = "Proc2_15EA"
+symbol = "TExtendedToggleCallbacks.DrawCaptionForState"
+name = "TExtendedToggleCallbacks.DrawCaptionForState"
 kind = "FUNCTION"
 
 [["MAIN.0x000215ea".binding_history]]
@@ -1218,11 +1218,11 @@ kind = "FUNCTION"
 ["MAIN.0x0002169d"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-12-01T00:20:01+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TExtendedToggleCallbacks2.Proc2_169D"
-name = "Proc2_169D"
+symbol = "TExtendedToggleCallbacks.StateChangedWithSound"
+name = "TExtendedToggleCallbacks.StateChangedWithSound"
 kind = "FUNCTION"
 
 [["MAIN.0x0002169d".binding_history]]
@@ -1246,11 +1246,11 @@ kind = "FUNCTION"
 ["MAIN.0x000216b5"]
 size = 96
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:55:46+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TToggleCallbacks2.Proc2_16B5"
-name = "Proc2_16B5"
+symbol = "TToggleCallbacks.DrawAlternateCaption"
+name = "TToggleCallbacks.DrawAlternateCaption"
 kind = "FUNCTION"
 
 [["MAIN.0x000216b5".binding_history]]
@@ -1274,11 +1274,11 @@ kind = "FUNCTION"
 ["MAIN.0x00021715"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:55:46+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TToggleCallbacks2.Proc2_1715"
-name = "Proc2_1715"
+symbol = "TToggleCallbacks.AlternateStateChangedWithSound"
+name = "TToggleCallbacks.AlternateStateChangedWithSound"
 kind = "FUNCTION"
 
 [["MAIN.0x00021715".binding_history]]
@@ -1302,11 +1302,11 @@ kind = "FUNCTION"
 ["MAIN.0x0002172f"]
 size = 193
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:55:46+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TTextCallbacks2.Proc2_172F"
-name = "Proc2_172F"
+symbol = "TTextInputCallbacks.DrawTextWithCaret"
+name = "TTextInputCallbacks.DrawTextWithCaret"
 kind = "FUNCTION"
 
 [["MAIN.0x0002172f".binding_history]]
@@ -1330,11 +1330,11 @@ kind = "FUNCTION"
 ["MAIN.0x000217f0"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:43:11+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TSliderCallbacks2.Proc2_17F0"
-name = "Proc2_17F0"
+symbol = "TSliderCallbacks.ArrowPressedWithSound"
+name = "TSliderCallbacks.ArrowPressedWithSound"
 kind = "FUNCTION"
 
 [["MAIN.0x000217f0".binding_history]]
@@ -1358,11 +1358,11 @@ kind = "FUNCTION"
 ["MAIN.0x00021808"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:43:11+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TSliderCallbacks2.Proc2_1808"
-name = "Proc2_1808"
+symbol = "TSliderCallbacks.ReleasedWithSound"
+name = "TSliderCallbacks.ReleasedWithSound"
 kind = "FUNCTION"
 
 [["MAIN.0x00021808".binding_history]]
@@ -1386,11 +1386,11 @@ kind = "FUNCTION"
 ["MAIN.0x00021820"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:43:11+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TSliderCallbacks2.Proc2_1820"
-name = "Proc2_1820"
+symbol = "TSliderCallbacks.PageSteppedWithSound"
+name = "TSliderCallbacks.PageSteppedWithSound"
 kind = "FUNCTION"
 
 [["MAIN.0x00021820".binding_history]]
@@ -1414,11 +1414,11 @@ kind = "FUNCTION"
 ["MAIN.0x00021838"]
 size = 225
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:55:46+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TListCallbacks2.Proc2_1838"
-name = "Proc2_1838"
+symbol = "TListCallbacks.DrawItems"
+name = "TListCallbacks.DrawItems"
 kind = "FUNCTION"
 
 [["MAIN.0x00021838".binding_history]]
@@ -1442,11 +1442,11 @@ kind = "FUNCTION"
 ["MAIN.0x00021919"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T23:55:46+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/DATEN.PAS"
-symbol = "TListCallbacks2.Proc2_1919"
-name = "Proc2_1919"
+symbol = "TListCallbacks.SelectionChangedWithSound"
+name = "TListCallbacks.SelectionChangedWithSound"
 kind = "FUNCTION"
 
 [["MAIN.0x00021919".binding_history]]
@@ -3781,11 +3781,11 @@ updated_at = "2026-11-12T13:49:13+00:00"
 size = 116
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc5_3CB1"
+name = "TryConstructionAtCursor"
 file = "src/main/AUKTION.PAS"
-symbol = "Proc5_3CB1"
-updated_by = "intake"
-updated_at = "2026-11-12T14:03:25+00:00"
+symbol = "TryConstructionAtCursor"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x00053d25"]
 size = 10
@@ -3940,11 +3940,11 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x0006000d"]
 size = 222
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T15:54:08+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/GFX.PAS"
-name = "Proc6_000D"
-symbol = "TCell6G.Proc6_000D"
+name = "TCalendarState.Initialize"
+symbol = "TCalendarState.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x0006000d".binding_history]]
@@ -3969,871 +3969,871 @@ kind = "FUNCTION"
 size = 77
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_00EB"
+name = "AdvanceCalendarDay"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_00EB"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "AdvanceCalendarDay"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060148"]
 size = 283
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0148"
+name = "FormatCalendarDate"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0148"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "FormatCalendarDate"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060263"]
 size = 140
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0263"
+name = "GetEarlierCalendarMonthName"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0263"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetEarlierCalendarMonthName"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x000602ef"]
 size = 61
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_02EF"
+name = "FormatEarlierCalendarYear"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_02EF"
-updated_by = "intake"
-updated_at = "2026-11-12T14:24:42+00:00"
+symbol = "FormatEarlierCalendarYear"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x0006032c"]
 size = 43
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_032C"
+name = "GetCalendarMonthName"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_032C"
-updated_by = "intake"
-updated_at = "2026-11-12T12:30:11+00:00"
+symbol = "GetCalendarMonthName"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060357"]
 size = 43
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0357"
+name = "FormatCalendarYear"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0357"
-updated_by = "intake"
-updated_at = "2026-11-12T13:11:42+00:00"
+symbol = "FormatCalendarYear"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060382"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0382"
+name = "GetCalendarDay"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0382"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetCalendarDay"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060397"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0397"
+name = "GetCalendarMonth"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0397"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetCalendarMonth"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x000603ac"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_03AC"
+name = "GetCalendarYear"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_03AC"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetCalendarYear"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x000603c1"]
 size = 82
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_03C1"
+name = "WriteCalendarDate"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_03C1"
-updated_by = "intake"
-updated_at = "2026-11-12T12:14:03+00:00"
+symbol = "WriteCalendarDate"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060413"]
 size = 82
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0413"
+name = "ReadCalendarDate"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0413"
-updated_by = "intake"
-updated_at = "2026-11-12T12:17:13+00:00"
+symbol = "ReadCalendarDate"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060465"]
 size = 92
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0465"
+name = "GetMappedCategoryName"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0465"
-updated_by = "intake"
-updated_at = "2026-11-12T20:14:22+00:00"
+symbol = "GetMappedCategoryName"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x000604e3"]
 size = 1519
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_04E3"
+name = "ValidateTilePlacement"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_04E3"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ValidateTilePlacement"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00060ad2"]
 size = 32
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0AD2"
+name = "InitializeByteBuffer"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0AD2"
-updated_by = "intake"
-updated_at = "2026-11-12T11:54:12+00:00"
+symbol = "InitializeByteBuffer"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060af2"]
 size = 75
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0AF2"
+name = "AppendByteBufferEntry"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0AF2"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "AppendByteBufferEntry"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060b3d"]
 size = 57
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0B3D"
+name = "GetByteBufferEntry"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0B3D"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetByteBufferEntry"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060b76"]
 size = 139
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0B76"
+name = "RemoveByteBufferEntry"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0B76"
-updated_by = "intake"
-updated_at = "2026-11-12T14:43:36+00:00"
+symbol = "RemoveByteBufferEntry"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060c01"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0C01"
+name = "GetByteBufferCount"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0C01"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetByteBufferCount"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060c18"]
 size = 17
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0C18"
+name = "ClearByteBuffer"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0C18"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ClearByteBuffer"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060c29"]
 size = 25
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0C29"
+name = "ReleaseByteBuffer"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0C29"
-updated_by = "intake"
-updated_at = "2026-11-12T11:55:33+00:00"
+symbol = "ReleaseByteBuffer"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060c42"]
 size = 32
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0C42"
+name = "WriteByteBuffer"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0C42"
-updated_by = "intake"
-updated_at = "2026-11-12T11:58:24+00:00"
+symbol = "WriteByteBuffer"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060c62"]
 size = 32
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0C62"
+name = "ReadByteBuffer"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0C62"
-updated_by = "intake"
-updated_at = "2026-11-12T12:00:24+00:00"
+symbol = "ReadByteBuffer"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060c82"]
 size = 45
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0C82"
+name = "InitializeCoordinateQueue"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0C82"
-updated_by = "intake"
-updated_at = "2026-11-12T12:02:54+00:00"
+symbol = "InitializeCoordinateQueue"
+updated_by = "rename"
+updated_at = "2026-12-01T06:18:42+00:00"
 
 ["MAIN.0x00060caf"]
 size = 113
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0CAF"
+name = "AppendCoordinateQueueEntry"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0CAF"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "AppendCoordinateQueueEntry"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x00060d20"]
 size = 81
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0D20"
+name = "GetCoordinateQueueEntry"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0D20"
-updated_by = "intake"
-updated_at = "2026-11-12T14:47:09+00:00"
+symbol = "GetCoordinateQueueEntry"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x00060d71"]
 size = 90
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0D71"
+name = "RemoveCoordinateQueueEntry"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0D71"
-updated_by = "intake"
-updated_at = "2026-11-12T14:47:25+00:00"
+symbol = "RemoveCoordinateQueueEntry"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x00060dcb"]
 size = 74
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0DCB"
+name = "GetCoordinateQueueCount"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0DCB"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetCoordinateQueueCount"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x00060e15"]
 size = 45
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0E15"
+name = "ClearCoordinateQueue"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0E15"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ClearCoordinateQueue"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x00060e42"]
 size = 45
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0E42"
+name = "ReleaseCoordinateQueue"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0E42"
-updated_by = "intake"
-updated_at = "2026-11-12T12:05:58+00:00"
+symbol = "ReleaseCoordinateQueue"
+updated_by = "rename"
+updated_at = "2026-12-01T06:18:42+00:00"
 
 ["MAIN.0x00060e6f"]
 size = 60
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0E6F"
+name = "WriteCoordinateQueue"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0E6F"
-updated_by = "intake"
-updated_at = "2026-11-12T12:08:15+00:00"
+symbol = "WriteCoordinateQueue"
+updated_by = "rename"
+updated_at = "2026-12-01T06:18:42+00:00"
 
 ["MAIN.0x00060eab"]
 size = 60
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0EAB"
+name = "ReadCoordinateQueue"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0EAB"
-updated_by = "intake"
-updated_at = "2026-11-12T12:10:41+00:00"
+symbol = "ReadCoordinateQueue"
+updated_by = "rename"
+updated_at = "2026-12-01T06:18:42+00:00"
 
 ["MAIN.0x00060ee7"]
 size = 50
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0EE7"
+name = "ClampNonNegative"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0EE7"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ClampNonNegative"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00060f19"]
 size = 58
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0F19"
+name = "MaxInt32"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0F19"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "MaxInt32"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060f53"]
 size = 58
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0F53"
+name = "MinInt32"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0F53"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "MinInt32"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060f8d"]
 size = 37
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0F8D"
+name = "SquareInt32"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0F8D"
-updated_by = "intake"
-updated_at = "2026-11-12T12:20:57+00:00"
+symbol = "SquareInt32"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060fb2"]
 size = 43
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0FB2"
+name = "AbsDifference32"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0FB2"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "AbsDifference32"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00060fdd"]
 size = 172
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0FDD"
+name = "FormatGroupedNumberString"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0FDD"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "FormatGroupedNumberString"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x0006108b"]
 size = 273
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_0108B"
+name = "FormatHundredthsString"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_0108B"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "FormatHundredthsString"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x000611a0"]
 size = 570
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_11A0"
+name = "FormatScaledInteger"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_11A0"
-updated_by = "intake"
-updated_at = "2026-11-12T21:09:39+00:00"
+symbol = "FormatScaledInteger"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x000613da"]
 size = 62
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_13DA"
+name = "FormatScaledHundredths"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_13DA"
-updated_by = "intake"
-updated_at = "2026-11-12T14:48:11+00:00"
+symbol = "FormatScaledHundredths"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00061418"]
 size = 255
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1418"
+name = "CacheBitmapCanvasHandles"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1418"
-updated_by = "intake"
-updated_at = "2026-11-12T17:22:19+00:00"
+symbol = "CacheBitmapCanvasHandles"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00061517"]
 size = 53
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1517"
+name = "PointWithinBounds"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1517"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "PointWithinBounds"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x0006154c"]
 size = 134
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_154C"
+name = "NormalizeMapPoint"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_154C"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "NormalizeMapPoint"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x000615d2"]
 size = 208
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_15D2"
+name = "IsRegionTileEligible"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_15D2"
-updated_by = "intake"
-updated_at = "2026-11-12T17:25:35+00:00"
+symbol = "IsRegionTileEligible"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x000616a2"]
 size = 100
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_16A2"
+name = "GetRegionTileRangeFlag"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_16A2"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetRegionTileRangeFlag"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00061706"]
 size = 263
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1706"
+name = "FindEligibleRegionTileDistance"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1706"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "FindEligibleRegionTileDistance"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x0006180d"]
 size = 80
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_180D"
+name = "GetCoarseMapValue"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_180D"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetCoarseMapValue"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x0006185d"]
 size = 652
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_185D"
+name = "ScaleCoarseMapDiamondAndRedraw"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_185D"
-updated_by = "intake"
-updated_at = "2026-11-12T17:48:22+00:00"
+symbol = "ScaleCoarseMapDiamondAndRedraw"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00061ae9"]
 size = 551
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1AE9"
+name = "ScaleCoarseMapDiamond"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1AE9"
-updated_by = "intake"
-updated_at = "2026-11-12T18:00:32+00:00"
+symbol = "ScaleCoarseMapDiamond"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00061d10"]
 size = 154
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1D10"
+name = "ApplyTileCoarseMapEffect"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1D10"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ApplyTileCoarseMapEffect"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00061daa"]
 size = 28
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1DAA"
+name = "ScaleCoarseMapAtPoint"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1DAA"
-updated_by = "intake"
-updated_at = "2026-11-12T11:44:42+00:00"
+symbol = "ScaleCoarseMapAtPoint"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00061dc6"]
 size = 156
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1DC6"
+name = "ApplyTileCoarseMapEffectAndRedraw"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1DC6"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ApplyTileCoarseMapEffectAndRedraw"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00061e62"]
 size = 305
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1E62"
+name = "GetRegionIdAtCell"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1E62"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetRegionIdAtCell"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00061f93"]
 size = 47
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1F93"
+name = "IsValidMapPoint"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1F93"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "IsValidMapPoint"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00061fc2"]
 size = 25
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1FC2"
+name = "IsValidPackedMapPoint"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1FC2"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "IsValidPackedMapPoint"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x00061fdb"]
 size = 178
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_1FDB"
+name = "GetMaxCellHeight"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_1FDB"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetMaxCellHeight"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x0006208d"]
 size = 178
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_208D"
+name = "GetMinCellHeight"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_208D"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "GetMinCellHeight"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 
 ["MAIN.0x0006213f"]
 size = 105
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_213F"
+name = "RestoreInfoImageStrip"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_213F"
-updated_by = "intake"
-updated_at = "2026-11-12T15:18:22+00:00"
+symbol = "RestoreInfoImageStrip"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x000621a8"]
 size = 105
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_21A8"
+name = "RestoreStatusImageStrip"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_21A8"
-updated_by = "intake"
-updated_at = "2026-11-12T15:18:40+00:00"
+symbol = "RestoreStatusImageStrip"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00062211"]
 size = 124
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2211"
+name = "DrawSignedInfoText"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2211"
-updated_by = "intake"
-updated_at = "2026-11-12T15:30:33+00:00"
+symbol = "DrawSignedInfoText"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x0006228d"]
 size = 81
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_228D"
+name = "DrawRightInfoText"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_228D"
-updated_by = "intake"
-updated_at = "2026-11-12T15:18:55+00:00"
+symbol = "DrawRightInfoText"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x000622de"]
 size = 79
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_22DE"
+name = "DrawStatusText"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_22DE"
-updated_by = "intake"
-updated_at = "2026-11-12T15:19:09+00:00"
+symbol = "DrawStatusText"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x0006232d"]
 size = 43
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_232D"
+name = "ShowStatusMessage"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_232D"
-updated_by = "intake"
-updated_at = "2026-11-12T15:30:50+00:00"
+symbol = "ShowStatusMessage"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x0006235a"]
 size = 121
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_235A"
+name = "ShowTileStatusMessage"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_235A"
-updated_by = "intake"
-updated_at = "2026-11-12T15:32:40+00:00"
+symbol = "ShowTileStatusMessage"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x000623d3"]
 size = 1413
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_23D3"
+name = "DrawBitmapText"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_23D3"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "DrawBitmapText"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00062972"]
 size = 423
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2972"
+name = "LoadFontMetrics"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2972"
-updated_by = "intake"
-updated_at = "2026-11-12T17:14:07+00:00"
+symbol = "LoadFontMetrics"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00062b19"]
 size = 101
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2B19"
+name = "InitializeFontResources"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2B19"
-updated_by = "intake"
-updated_at = "2026-11-12T16:32:16+00:00"
+symbol = "InitializeFontResources"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00062b7e"]
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2B7E"
+name = "ReleaseFontResources"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2B7E"
-updated_by = "intake"
-updated_at = "2026-11-12T14:59:58+00:00"
+symbol = "ReleaseFontResources"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00062bae"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2BAE"
+name = "WriteGameCalendar"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2BAE"
-updated_by = "intake"
-updated_at = "2026-11-12T14:47:41+00:00"
+symbol = "WriteGameCalendar"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00062bc5"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2BC5"
+name = "ReadGameCalendar"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2BC5"
-updated_by = "intake"
-updated_at = "2026-11-12T14:47:57+00:00"
+symbol = "ReadGameCalendar"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00062bdc"]
 size = 131
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2BDC"
+name = "InitializeIsometricCoordinateGrid"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2BDC"
-updated_by = "intake"
-updated_at = "2026-11-12T14:44:49+00:00"
+symbol = "InitializeIsometricCoordinateGrid"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00062c5f"]
 size = 140
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2C5F"
+name = "AllocateMapLayers"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2C5F"
-updated_by = "intake"
-updated_at = "2026-11-12T16:33:21+00:00"
+symbol = "AllocateMapLayers"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00062ceb"]
 size = 149
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2CEB"
+name = "ReleaseMapLayers"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2CEB"
-updated_by = "intake"
-updated_at = "2026-11-12T16:34:57+00:00"
+symbol = "ReleaseMapLayers"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00062d80"]
 size = 200
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2D80"
+name = "AllocateGameDataTables"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2D80"
-updated_by = "intake"
-updated_at = "2026-11-12T14:44:35+00:00"
+symbol = "AllocateGameDataTables"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00062e48"]
 size = 65
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2E48"
+name = "LoadGameDataTables"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2E48"
-updated_by = "intake"
-updated_at = "2026-11-12T14:44:21+00:00"
+symbol = "LoadGameDataTables"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00062e89"]
 size = 11
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2E89"
+name = "InitializeGameDataTables"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2E89"
-updated_by = "intake"
-updated_at = "2026-11-12T11:42:14+00:00"
+symbol = "InitializeGameDataTables"
+updated_by = "rename"
+updated_at = "2026-12-01T07:58:43+00:00"
 
 ["MAIN.0x00062e94"]
 size = 486
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_2E94"
+name = "ReleaseGameDataTables"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_2E94"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ReleaseGameDataTables"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x0006307a"]
 size = 1643
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_307A"
+name = "LoadGameBitmaps"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_307A"
-updated_by = "intake"
-updated_at = "2026-11-12T18:26:22+00:00"
+symbol = "LoadGameBitmaps"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x000636e5"]
 size = 446
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_36E5"
+name = "InitializeGameSubsystems"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_36E5"
-updated_by = "intake"
-updated_at = "2026-11-12T19:10:26+00:00"
+symbol = "InitializeGameSubsystems"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x000638a3"]
 size = 55
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_38A3"
+name = "InitializeGameResources"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_38A3"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "InitializeGameResources"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x000638da"]
 size = 52
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_38DA"
+name = "ReleaseGameResources"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_38DA"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ReleaseGameResources"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x0006390e"]
 size = 36
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_390E"
+name = "GenerateMapWithBusyCursor"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_390E"
-updated_by = "intake"
-updated_at = "2026-11-12T15:09:13+00:00"
+symbol = "GenerateMapWithBusyCursor"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00063932"]
 size = 66
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_3932"
+name = "LoadGameResources"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_3932"
-updated_by = "intake"
-updated_at = "2026-11-12T15:05:31+00:00"
+symbol = "LoadGameResources"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00063974"]
 size = 398
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_3974"
+name = "ReleaseGameSession"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_3974"
-updated_by = "intake"
-updated_at = "2026-11-12T19:05:36+00:00"
+symbol = "ReleaseGameSession"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00063c0f"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_3C0F"
+name = "CloseCreditsFromButton"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_3C0F"
-updated_by = "intake"
-updated_at = "2026-11-12T15:19:37+00:00"
+symbol = "CloseCreditsFromButton"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00063c42"]
 size = 557
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_3C42"
+name = "ShowCredits"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_3C42"
-updated_by = "intake"
-updated_at = "2026-11-12T20:11:54+00:00"
+symbol = "ShowCredits"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00063e6f"]
 size = 85
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc6_3E6F"
+name = "CloseCredits"
 file = "src/main/GFX.PAS"
-symbol = "Proc6_3E6F"
-updated_by = "intake"
-updated_at = "2026-11-12T15:19:23+00:00"
+symbol = "CloseCredits"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 
 ["MAIN.0x00063ec4"]
 size = 94
@@ -4959,11 +4959,11 @@ updated_at = "2026-11-12T17:25:53+00:00"
 size = 476
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_1899"
+name = "UpdateInfoBoxDescriptor"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_1899"
-updated_by = "intake"
-updated_at = "2026-11-12T17:00:40+00:00"
+symbol = "UpdateInfoBoxDescriptor"
+updated_by = "rename"
+updated_at = "2026-12-01T06:51:37+00:00"
 
 ["MAIN.0x00071a75"]
 size = 285
@@ -5017,11 +5017,11 @@ updated_at = "2026-11-12T14:24:48+00:00"
 size = 51
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_1EE0"
+name = "HideInfoBox"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_1EE0"
-updated_by = "intake"
-updated_at = "2026-11-12T14:25:30+00:00"
+symbol = "HideInfoBox"
+updated_by = "rename"
+updated_at = "2026-12-01T08:11:51+00:00"
 
 ["MAIN.0x00071f69"]
 size = 921
@@ -5057,11 +5057,11 @@ updated_at = "2026-11-12T14:50:50+00:00"
 size = 620
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_24D6"
+name = "DispatchInfoBoxAction"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_24D6"
-updated_by = "intake"
-updated_at = "2026-11-12T22:51:09+00:00"
+symbol = "DispatchInfoBoxAction"
+updated_by = "rename"
+updated_at = "2026-12-01T06:07:20+00:00"
 
 ["MAIN.0x00072742"]
 size = 114
@@ -5246,13 +5246,31 @@ updated_at = "2026-11-12T11:56:40+00:00"
 ["MAIN.0x000736a2"]
 size = 51
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
+file = "src/main/KOMPASS.PAS"
+symbol = "TLoaderListCallback.HandleLoaderPointerEvent"
+name = "TLoaderListCallback.HandleLoaderPointerEvent"
+kind = "FUNCTION"
+
+[["MAIN.0x000736a2".binding_history]]
+action = "rebind"
+reason = "Reviewed full native 51-byte callback and unique VMT provider; use an unconstructed list method view with a direct inherited Slot20 call instead of addressless adapters. No byte verdict."
+changed_at = "2026-12-01T02:15:02.729232+00:00"
+counterpart_va = 0
+
+["MAIN.0x000736a2".binding_history.previous]
+size = 51
 kind = "FUNCTION"
 name = "Proc7_36A2"
 file = "src/main/KOMPASS.PAS"
 symbol = "Proc7_36A2"
-updated_by = "intake"
-updated_at = "2026-11-12T12:03:40+00:00"
 
+["MAIN.0x000736a2".binding_history.replacement]
+file = "src/main/KOMPASS.PAS"
+symbol = "TLoaderListCallback7.Proc7_36A2"
+name = "Proc7_36A2"
+kind = "FUNCTION"
 ["MAIN.0x000736d5"]
 size = 161
 note = "Source body: candidate; not a byte-match verdict."
@@ -5347,11 +5365,11 @@ updated_at = "2026-11-12T12:24:41+00:00"
 size = 163
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_3A95"
+name = "QueueSelectedMapLoad"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_3A95"
-updated_by = "intake"
-updated_at = "2026-11-12T19:27:56+00:00"
+symbol = "QueueSelectedMapLoad"
+updated_by = "rename"
+updated_at = "2026-12-01T06:09:59+00:00"
 
 ["MAIN.0x00073b46"]
 size = 692
@@ -5416,11 +5434,11 @@ updated_at = "2026-11-12T13:10:50+00:00"
 ["MAIN.0x00080192"]
 size = 178
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-30T22:39:29+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:46:05+00:00"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "TFileListCallback8.Proc8_0192"
-name = "Proc8_0192"
+symbol = "TFileListCallback.HandleFileListPointerEvent"
+name = "TFileListCallback.HandleFileListPointerEvent"
 kind = "FUNCTION"
 
 [["MAIN.0x00080192".binding_history]]
@@ -8551,11 +8569,11 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 108
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc13_2591"
+name = "FindRegionById"
 file = "src/main/SCHLUSS.PAS"
-symbol = "Proc13_2591"
-updated_by = "intake"
-updated_at = "2026-11-12T12:07:40+00:00"
+symbol = "FindRegionById"
+updated_by = "rename"
+updated_at = "2026-12-01T06:00:59+00:00"
 
 ["MAIN.0x000d25fd"]
 size = 155
@@ -8731,9 +8749,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_01E8"
+name = "OpenFinanceMenu"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_01E8"
+symbol = "OpenFinanceMenu"
 updated_by = "intake"
 updated_at = "2026-11-12T15:25:36+00:00"
 
@@ -8741,9 +8759,9 @@ updated_at = "2026-11-12T15:25:36+00:00"
 size = 152
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_01FC"
+name = "RefreshFinanceValueCaption"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_01FC"
+symbol = "RefreshFinanceValueCaption"
 updated_by = "intake"
 updated_at = "2026-11-12T21:14:14+00:00"
 
@@ -9011,9 +9029,9 @@ updated_at = "2026-11-12T21:39:06+00:00"
 size = 84
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_1EEB"
+name = "RedrawFinanceWindow"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_1EEB"
+symbol = "RedrawFinanceWindow"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 
@@ -9021,9 +9039,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 58
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_1F3F"
+name = "DrawFinanceHeading"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_1F3F"
+symbol = "DrawFinanceHeading"
 updated_by = "intake"
 updated_at = "2026-11-12T15:19:53+00:00"
 
@@ -9031,9 +9049,9 @@ updated_at = "2026-11-12T15:19:53+00:00"
 size = 366
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_1F79"
+name = "DrawFinanceMenuSelection"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_1F79"
+symbol = "DrawFinanceMenuSelection"
 updated_by = "intake"
 updated_at = "2026-11-12T20:08:19+00:00"
 
@@ -9161,9 +9179,9 @@ updated_at = "2026-11-12T15:10:18+00:00"
 size = 438
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_2BFA"
+name = "LoadFinanceWindowData"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_2BFA"
+symbol = "LoadFinanceWindowData"
 updated_by = "intake"
 updated_at = "2026-11-12T18:23:42+00:00"
 
@@ -9171,9 +9189,9 @@ updated_at = "2026-11-12T18:23:42+00:00"
 size = 2662
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_2E6C"
+name = "InitializeFinanceWindow"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_2E6C"
+symbol = "InitializeFinanceWindow"
 updated_by = "intake"
 updated_at = "2026-11-12T22:35:10+00:00"
 
@@ -9461,11 +9479,11 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 262
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc15_169A"
+name = "FindClassifiedNodeAtPoint"
 file = "src/main/SEG15.PAS"
-symbol = "Proc15_169A"
-updated_by = "intake"
-updated_at = "2026-11-12T15:49:24+00:00"
+symbol = "FindClassifiedNodeAtPoint"
+updated_by = "rename"
+updated_at = "2026-12-01T06:51:37+00:00"
 
 ["MAIN.0x000f17a0"]
 size = 501
@@ -9481,11 +9499,11 @@ updated_at = "2026-11-12T20:34:10+00:00"
 size = 209
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc15_1995"
+name = "FindPlacementContainingPoint"
 file = "src/main/SEG15.PAS"
-symbol = "Proc15_1995"
-updated_by = "intake"
-updated_at = "2026-11-12T15:15:52+00:00"
+symbol = "FindPlacementContainingPoint"
+updated_by = "rename"
+updated_at = "2026-12-01T06:51:37+00:00"
 
 ["MAIN.0x000f1a66"]
 size = 248
@@ -9511,11 +9529,11 @@ updated_at = "2026-11-12T17:21:34+00:00"
 size = 200
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc15_1D21"
+name = "PlaceConstruction"
 file = "src/main/SEG15.PAS"
-symbol = "Proc15_1D21"
-updated_by = "intake"
-updated_at = "2026-11-12T19:25:03+00:00"
+symbol = "PlaceConstruction"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x000f1de9"]
 size = 596
@@ -9531,11 +9549,11 @@ updated_at = "2026-11-12T20:02:53+00:00"
 size = 315
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc15_203D"
+name = "CompleteTimedPlacement"
 file = "src/main/SEG15.PAS"
-symbol = "Proc15_203D"
-updated_by = "intake"
-updated_at = "2026-11-12T20:10:43+00:00"
+symbol = "CompleteTimedPlacement"
+updated_by = "rename"
+updated_at = "2026-12-01T08:11:51+00:00"
 
 ["MAIN.0x000f2178"]
 size = 542
@@ -9641,21 +9659,21 @@ updated_at = "2026-11-12T18:49:27+00:00"
 size = 41
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_0123"
+name = "RefreshMenu"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_0123"
-updated_by = "intake"
-updated_at = "2026-11-12T11:53:19+00:00"
+symbol = "RefreshMenu"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x0010014c"]
 size = 51
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_014C"
+name = "PurchaseSelectedMenuEntry"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_014C"
-updated_by = "blocker"
-updated_at = "2026-11-12T14:30:54+00:00"
+symbol = "PurchaseSelectedMenuEntry"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 blocker = "candidate52/native51: unused four-byte with slot replaces native three-byte frame prologue by ENTER4; typed pointer API for reviewed DATEN1931 removes the legacy three-Word call spelling"
 blocker_delta = 1
 
@@ -9663,11 +9681,11 @@ blocker_delta = 1
 size = 51
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_017F"
+name = "LocateSelectedMenuEntry"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_017F"
-updated_by = "blocker"
-updated_at = "2026-11-12T15:42:59+00:00"
+symbol = "LocateSelectedMenuEntry"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 blocker = "candidate55/native51: DATWIN0787 legacy four-Word API reloads P6532 for Seg/Ofs; duplicate LES adds4 code bytes, outgoing pointer words and native frame4 unchanged; gate branch displacement grows4"
 blocker_delta = 4
 
@@ -9675,121 +9693,121 @@ blocker_delta = 4
 size = 131
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_01B2"
+name = "DecreaseSelectedMenuValue"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_01B2"
-updated_by = "intake"
-updated_at = "2026-11-12T13:10:45+00:00"
+symbol = "DecreaseSelectedMenuValue"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x00100235"]
 size = 135
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_0235"
+name = "IncreaseSelectedMenuValue"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_0235"
-updated_by = "intake"
-updated_at = "2026-11-12T17:12:06+00:00"
+symbol = "IncreaseSelectedMenuValue"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x001002bc"]
 size = 29
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_02BC"
+name = "CloseMenu"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_02BC"
-updated_by = "intake"
-updated_at = "2026-11-12T14:38:55+00:00"
+symbol = "CloseMenu"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x001002d9"]
 size = 2320
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_02D9"
+name = "DrawMenuRows"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_02D9"
-updated_by = "intake"
-updated_at = "2026-11-12T22:43:42+00:00"
+symbol = "DrawMenuRows"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x00100be9"]
 size = 16
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_0BE9"
+name = "MenuScrollChanged"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_0BE9"
-updated_by = "intake"
-updated_at = "2026-11-12T11:48:37+00:00"
+symbol = "MenuScrollChanged"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x00100bfb"]
 size = 656
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_0BFB"
+name = "DrawMenuModeHeader"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_0BFB"
-updated_by = "intake"
-updated_at = "2026-11-12T19:08:22+00:00"
+symbol = "DrawMenuModeHeader"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x00100e8b"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_0E8B"
+name = "MenuControlNoOp"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_0E8B"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "MenuControlNoOp"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x00100e92"]
 size = 17
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_0E92"
+name = "HideMenu"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_0E92"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "HideMenu"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x00100ea8"]
 size = 655
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_0EA8"
+name = "ShowMenu"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_0EA8"
-updated_by = "intake"
-updated_at = "2026-11-12T20:20:32+00:00"
+symbol = "ShowMenu"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x00101141"]
 size = 602
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_1141"
+name = "LoadMenuText"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_1141"
-updated_by = "intake"
-updated_at = "2026-11-12T19:57:27+00:00"
+symbol = "LoadMenuText"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x0010145f"]
 size = 1733
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_145F"
+name = "InitializeMenu"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_145F"
-updated_by = "intake"
-updated_at = "2026-11-12T21:29:23+00:00"
+symbol = "InitializeMenu"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x00101b24"]
 size = 279
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc16_1B24"
+name = "ReleaseMenuResources"
 file = "src/main/MENU.PAS"
-symbol = "Proc16_1B24"
-updated_by = "intake"
-updated_at = "2026-11-12T14:35:02+00:00"
+symbol = "ReleaseMenuResources"
+updated_by = "rename"
+updated_at = "2026-12-01T04:57:57+00:00"
 
 ["MAIN.0x00101c3b"]
 size = 537
@@ -11277,11 +11295,11 @@ updated_at = "2026-11-12T20:52:34+00:00"
 size = 256
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc21_163B"
+name = "TryActorConstruction"
 file = "src/main/BAUEN.PAS"
-symbol = "Proc21_163B"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "TryActorConstruction"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x0015173b"]
 size = 975
@@ -11297,21 +11315,21 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 739
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc21_1B0A"
+name = "ExtendActorBuildRoute"
 file = "src/main/BAUEN.PAS"
-symbol = "Proc21_1B0A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ExtendActorBuildRoute"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x00151ded"]
 size = 343
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc21_1DED"
+name = "SelectQueuedBuildCandidate"
 file = "src/main/BAUEN.PAS"
-symbol = "Proc21_1DED"
-updated_by = "intake"
-updated_at = "2026-11-12T20:39:34+00:00"
+symbol = "SelectQueuedBuildCandidate"
+updated_by = "rename"
+updated_at = "2026-12-01T06:33:26+00:00"
 
 ["MAIN.0x00151f44"]
 size = 284
@@ -11417,21 +11435,21 @@ updated_at = "2026-11-12T14:46:33+00:00"
 size = 620
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc21_3080"
+name = "WriteBuildState"
 file = "src/main/BAUEN.PAS"
-symbol = "Proc21_3080"
-updated_by = "intake"
-updated_at = "2026-11-12T22:45:44+00:00"
+symbol = "WriteBuildState"
+updated_by = "rename"
+updated_at = "2026-12-01T06:18:42+00:00"
 
 ["MAIN.0x001532ec"]
 size = 620
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc21_32EC"
+name = "ReadBuildState"
 file = "src/main/BAUEN.PAS"
-symbol = "Proc21_32EC"
-updated_by = "intake"
-updated_at = "2026-11-12T22:48:17+00:00"
+symbol = "ReadBuildState"
+updated_by = "rename"
+updated_at = "2026-12-01T06:18:42+00:00"
 
 ["MAIN.0x00153558"]
 size = 630
@@ -11457,21 +11475,21 @@ updated_at = "2026-11-12T20:18:36+00:00"
 size = 481
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc21_388B"
+name = "InitializeBuildState"
 file = "src/main/BAUEN.PAS"
-symbol = "Proc21_388B"
-updated_by = "intake"
-updated_at = "2026-11-12T22:33:45+00:00"
+symbol = "InitializeBuildState"
+updated_by = "rename"
+updated_at = "2026-12-01T06:18:42+00:00"
 
 ["MAIN.0x00153a6c"]
 size = 358
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc21_3A6C"
+name = "ReleaseBuildState"
 file = "src/main/BAUEN.PAS"
-symbol = "Proc21_3A6C"
-updated_by = "intake"
-updated_at = "2026-11-12T21:59:25+00:00"
+symbol = "ReleaseBuildState"
+updated_by = "rename"
+updated_at = "2026-12-01T06:18:42+00:00"
 
 ["MAIN.0x00160002"]
 size = 302
@@ -13134,11 +13152,11 @@ updated_at = "2026-11-12T22:44:28+00:00"
 ["MAIN.0x00180002"]
 size = 60
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:10:13+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0002"
-symbol = "TControl24.Proc24_0002"
+name = "TBitmapControl.Initialize"
+symbol = "TBitmapControl.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x00180002".binding_history]]
@@ -13162,11 +13180,11 @@ kind = "FUNCTION"
 ["MAIN.0x0018003e"]
 size = 15
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:09:59+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_003E"
-symbol = "TControl24.Proc24_003E"
+name = "TBitmapControl.Destroy"
+symbol = "TBitmapControl.Destroy"
 kind = "FUNCTION"
 
 [["MAIN.0x0018003e".binding_history]]
@@ -13191,40 +13209,40 @@ kind = "FUNCTION"
 size = 15
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_004D"
+name = "MarkControlEnabled"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_004D"
-updated_by = "intake"
-updated_at = "2026-11-12T11:42:05+00:00"
+symbol = "MarkControlEnabled"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x0018005c"]
 size = 15
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_005C"
+name = "MarkControlDisabled"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_005C"
-updated_by = "intake"
-updated_at = "2026-11-12T11:45:30+00:00"
+symbol = "MarkControlDisabled"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x0018006b"]
 size = 72
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_006B"
+name = "ControlContainsPoint"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_006B"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ControlContainsPoint"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x001800b3"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:08:29+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_00B3"
-symbol = "TControl24.Slot08"
+name = "TBitmapControl.Activate"
+symbol = "TBitmapControl.Activate"
 kind = "FUNCTION"
 
 [["MAIN.0x001800b3".binding_history]]
@@ -13248,11 +13266,11 @@ kind = "FUNCTION"
 ["MAIN.0x001800ba"]
 size = 42
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:08:44+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_00BA"
-symbol = "TControl24.Slot0C"
+name = "TBitmapControl.Enable"
+symbol = "TBitmapControl.Enable"
 kind = "FUNCTION"
 
 [["MAIN.0x001800ba".binding_history]]
@@ -13276,11 +13294,11 @@ kind = "FUNCTION"
 ["MAIN.0x001800e4"]
 size = 50
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:08:59+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_00E4"
-symbol = "TControl24.Slot10"
+name = "TBitmapControl.Disable"
+symbol = "TBitmapControl.Disable"
 kind = "FUNCTION"
 
 [["MAIN.0x001800e4".binding_history]]
@@ -13304,11 +13322,11 @@ kind = "FUNCTION"
 ["MAIN.0x00180116"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:09:16+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0116"
-symbol = "TControl24.Slot14"
+name = "TBitmapControl.Draw"
+symbol = "TBitmapControl.Draw"
 kind = "FUNCTION"
 
 [["MAIN.0x00180116".binding_history]]
@@ -13332,11 +13350,11 @@ kind = "FUNCTION"
 ["MAIN.0x0018011d"]
 size = 100
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:09:31+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_011D"
-symbol = "TControl24.Slot18"
+name = "TBitmapControl.RestoreBackground"
+symbol = "TBitmapControl.RestoreBackground"
 kind = "FUNCTION"
 
 [["MAIN.0x0018011d".binding_history]]
@@ -13360,11 +13378,11 @@ kind = "FUNCTION"
 ["MAIN.0x00180181"]
 size = 91
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:10:59+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0181"
-symbol = "TPercent24.Proc24_0181"
+name = "TBitmapPercentIndicator.Initialize"
+symbol = "TBitmapPercentIndicator.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x00180181".binding_history]]
@@ -13388,11 +13406,11 @@ kind = "FUNCTION"
 ["MAIN.0x001801dc"]
 size = 198
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:10:30+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_01DC"
-symbol = "TPercent24.Slot14"
+name = "TBitmapPercentIndicator.Draw"
+symbol = "TBitmapPercentIndicator.Draw"
 kind = "FUNCTION"
 
 [["MAIN.0x001801dc".binding_history]]
@@ -13416,11 +13434,11 @@ kind = "FUNCTION"
 ["MAIN.0x001802a2"]
 size = 116
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:10:29+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_02A2"
-symbol = "TLabel24.Proc24_02A2"
+name = "TTextLabel.Initialize"
+symbol = "TTextLabel.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x001802a2".binding_history]]
@@ -13444,11 +13462,11 @@ kind = "FUNCTION"
 ["MAIN.0x00180316"]
 size = 135
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:15:55+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0316"
-symbol = "TList24.Proc24_0316"
+name = "TBitmapList.Initialize"
+symbol = "TBitmapList.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x00180316".binding_history]]
@@ -13472,11 +13490,11 @@ kind = "FUNCTION"
 ["MAIN.0x0018039d"]
 size = 47
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:15:40+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_039D"
-symbol = "TList24.Proc24_039D"
+name = "TBitmapList.Destroy"
+symbol = "TBitmapList.Destroy"
 kind = "FUNCTION"
 
 [["MAIN.0x0018039d".binding_history]]
@@ -13501,40 +13519,40 @@ kind = "FUNCTION"
 size = 27
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_03CC"
+name = "CanScrollListBackward"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_03CC"
-updated_by = "intake"
-updated_at = "2026-11-12T11:45:30+00:00"
+symbol = "CanScrollListBackward"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x001803e7"]
 size = 34
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_03E7"
+name = "CanScrollListForward"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_03E7"
-updated_by = "intake"
-updated_at = "2026-11-12T11:45:30+00:00"
+symbol = "CanScrollListForward"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x00180409"]
 size = 40
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_0409"
+name = "HasValidListSelection"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_0409"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "HasValidListSelection"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x00180431"]
 size = 188
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:15:11+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0431"
-symbol = "TList24.Slot20"
+name = "TBitmapList.HandlePointerEvent"
+symbol = "TBitmapList.HandlePointerEvent"
 kind = "FUNCTION"
 
 [["MAIN.0x00180431".binding_history]]
@@ -13558,11 +13576,11 @@ kind = "FUNCTION"
 ["MAIN.0x001804ed"]
 size = 101
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:14:40+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_04ED"
-symbol = "TList24.Slot14"
+name = "TBitmapList.Draw"
+symbol = "TBitmapList.Draw"
 kind = "FUNCTION"
 
 [["MAIN.0x001804ed".binding_history]]
@@ -13586,11 +13604,11 @@ kind = "FUNCTION"
 ["MAIN.0x00180552"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:14:55+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0552"
-symbol = "TList24.Slot1C"
+name = "TBitmapList.OnSelectionChange"
+symbol = "TBitmapList.OnSelectionChange"
 kind = "FUNCTION"
 
 [["MAIN.0x00180552".binding_history]]
@@ -13614,11 +13632,11 @@ kind = "FUNCTION"
 ["MAIN.0x00180559"]
 size = 125
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:11:42+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0559"
-symbol = "TToggle24.Proc24_0559"
+name = "TBitmapToggle.Initialize"
+symbol = "TBitmapToggle.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x00180559".binding_history]]
@@ -13642,11 +13660,11 @@ kind = "FUNCTION"
 ["MAIN.0x001805d6"]
 size = 144
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:11:01+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_05D6"
-symbol = "TToggle24.Slot14"
+name = "TBitmapToggle.Draw"
+symbol = "TBitmapToggle.Draw"
 kind = "FUNCTION"
 
 [["MAIN.0x001805d6".binding_history]]
@@ -13671,40 +13689,40 @@ kind = "FUNCTION"
 size = 97
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_0666"
+name = "SelectBitmapToggleAtPoint"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_0666"
-updated_by = "intake"
-updated_at = "2026-11-12T12:59:13+00:00"
+symbol = "SelectBitmapToggleAtPoint"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x001806c7"]
 size = 55
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_06C7"
+name = "SelectBitmapToggle"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_06C7"
-updated_by = "intake"
-updated_at = "2026-11-12T12:48:10+00:00"
+symbol = "SelectBitmapToggle"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x001806fe"]
 size = 39
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_06FE"
+name = "ResetBitmapToggle"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_06FE"
-updated_by = "intake"
-updated_at = "2026-11-12T12:36:38+00:00"
+symbol = "ResetBitmapToggle"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x00180725"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:11:15+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0725"
-symbol = "TToggle24.Slot1C"
+name = "TBitmapToggle.OnStateChange"
+symbol = "TBitmapToggle.OnStateChange"
 kind = "FUNCTION"
 
 [["MAIN.0x00180725".binding_history]]
@@ -13728,11 +13746,11 @@ kind = "FUNCTION"
 ["MAIN.0x0018072c"]
 size = 107
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:11:57+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_072C"
-symbol = "TExtendedToggle24.Proc24_072C"
+name = "TExtendedBitmapToggle.Initialize"
+symbol = "TExtendedBitmapToggle.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x0018072c".binding_history]]
@@ -13757,30 +13775,30 @@ kind = "FUNCTION"
 size = 99
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_0797"
+name = "ToggleSelectionAtPoint"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_0797"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ToggleSelectionAtPoint"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x001807fa"]
 size = 65
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_07FA"
+name = "ToggleBitmapSelection"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_07FA"
-updated_by = "intake"
-updated_at = "2026-11-12T12:53:38+00:00"
+symbol = "ToggleBitmapSelection"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x0018083b"]
 size = 144
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:13:25+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_083B"
-symbol = "TButton24.Proc24_083B"
+name = "TBitmapButton.Initialize"
+symbol = "TBitmapButton.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x0018083b".binding_history]]
@@ -13804,11 +13822,11 @@ kind = "FUNCTION"
 ["MAIN.0x001808cb"]
 size = 141
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:12:28+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_08CB"
-symbol = "TButton24.Slot14"
+name = "TBitmapButton.Draw"
+symbol = "TBitmapButton.Draw"
 kind = "FUNCTION"
 
 [["MAIN.0x001808cb".binding_history]]
@@ -13832,11 +13850,11 @@ kind = "FUNCTION"
 ["MAIN.0x00180958"]
 size = 64
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:12:43+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0958"
-symbol = "TButton24.Slot1C"
+name = "TBitmapButton.HandleMouseDown"
+symbol = "TBitmapButton.HandleMouseDown"
 kind = "FUNCTION"
 
 [["MAIN.0x00180958".binding_history]]
@@ -13860,11 +13878,11 @@ kind = "FUNCTION"
 ["MAIN.0x00180998"]
 size = 83
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:12:57+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0998"
-symbol = "TButton24.Slot20"
+name = "TBitmapButton.HandleMouseUp"
+symbol = "TBitmapButton.HandleMouseUp"
 kind = "FUNCTION"
 
 [["MAIN.0x00180998".binding_history]]
@@ -13888,11 +13906,11 @@ kind = "FUNCTION"
 ["MAIN.0x001809eb"]
 size = 257
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:14:38+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_09EB"
-symbol = "TSlider24.Proc24_09EB"
+name = "TBitmapSlider.Initialize"
+symbol = "TBitmapSlider.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x001809eb".binding_history]]
@@ -13916,11 +13934,11 @@ kind = "FUNCTION"
 ["MAIN.0x00180aec"]
 size = 821
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:13:27+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_0AEC"
-symbol = "TSlider24.Slot14"
+name = "TBitmapSlider.Draw"
+symbol = "TBitmapSlider.Draw"
 kind = "FUNCTION"
 
 [["MAIN.0x00180aec".binding_history]]
@@ -13945,60 +13963,60 @@ kind = "FUNCTION"
 size = 239
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_0E21"
+name = "BeginSliderInteraction"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_0E21"
-updated_by = "intake"
-updated_at = "2026-11-12T13:10:50+00:00"
+symbol = "BeginSliderInteraction"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x00180f10"]
 size = 211
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_0F10"
+name = "FinishSliderInteraction"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_0F10"
-updated_by = "intake"
-updated_at = "2026-11-12T13:08:51+00:00"
+symbol = "FinishSliderInteraction"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x00180fe3"]
 size = 973
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_0FE3"
+name = "HandleSliderMouseDown"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_0FE3"
-updated_by = "intake"
-updated_at = "2026-11-12T13:23:42+00:00"
+symbol = "HandleSliderMouseDown"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x001813b0"]
 size = 583
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_13B0"
+name = "HandleSliderMouseMove"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_13B0"
-updated_by = "intake"
-updated_at = "2026-11-12T13:26:22+00:00"
+symbol = "HandleSliderMouseMove"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x001815f7"]
 size = 804
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_15F7"
+name = "HandleSliderMouseUp"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_15F7"
-updated_by = "intake"
-updated_at = "2026-11-12T13:29:40+00:00"
+symbol = "HandleSliderMouseUp"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x0018191b"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:13:42+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_191B"
-symbol = "TSlider24.Slot1C"
+name = "TBitmapSlider.OnArrowPress"
+symbol = "TBitmapSlider.OnArrowPress"
 kind = "FUNCTION"
 
 [["MAIN.0x0018191b".binding_history]]
@@ -14022,11 +14040,11 @@ kind = "FUNCTION"
 ["MAIN.0x00181922"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:13:56+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_1922"
-symbol = "TSlider24.Slot20"
+name = "TBitmapSlider.OnRelease"
+symbol = "TBitmapSlider.OnRelease"
 kind = "FUNCTION"
 
 [["MAIN.0x00181922".binding_history]]
@@ -14050,11 +14068,11 @@ kind = "FUNCTION"
 ["MAIN.0x00181929"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:14:11+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_1929"
-symbol = "TSlider24.Slot24"
+name = "TBitmapSlider.OnPageStep"
+symbol = "TBitmapSlider.OnPageStep"
 kind = "FUNCTION"
 
 [["MAIN.0x00181929".binding_history]]
@@ -14078,11 +14096,11 @@ kind = "FUNCTION"
 ["MAIN.0x00181930"]
 size = 144
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "intake"
-updated_at = "2026-11-12T14:12:27+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:09:38+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_1930"
-symbol = "TText24.Proc24_1930"
+name = "TTextInput.Initialize"
+symbol = "TTextInput.Initialize"
 kind = "FUNCTION"
 
 [["MAIN.0x00181930".binding_history]]
@@ -14106,11 +14124,11 @@ kind = "FUNCTION"
 ["MAIN.0x001819c0"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rehome"
-updated_at = "2026-11-12T14:11:59+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 file = "src/main/SEG24.PAS"
-name = "Proc24_19C0"
-symbol = "TText24.Slot14"
+name = "TTextInput.Draw"
+symbol = "TTextInput.Draw"
 kind = "FUNCTION"
 
 [["MAIN.0x001819c0".binding_history]]
@@ -14135,31 +14153,31 @@ kind = "FUNCTION"
 size = 580
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_19D7"
+name = "HandleTextInputKeyDown"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_19D7"
-updated_by = "intake"
-updated_at = "2026-11-12T13:32:58+00:00"
+symbol = "HandleTextInputKeyDown"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x00181c1b"]
 size = 166
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_1C1B"
+name = "HandleTextInputPointer"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_1C1B"
-updated_by = "intake"
-updated_at = "2026-11-12T13:03:00+00:00"
+symbol = "HandleTextInputPointer"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 ["MAIN.0x00181cc1"]
 size = 69
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc24_1CC1"
+name = "InsertTextInputCharacter"
 file = "src/main/SEG24.PAS"
-symbol = "Proc24_1CC1"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "InsertTextInputCharacter"
+updated_by = "rename"
+updated_at = "2026-12-01T07:36:28+00:00"
 
 [source.definitions]
 

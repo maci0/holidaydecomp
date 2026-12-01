@@ -639,7 +639,7 @@ var
   ImageHeight:Integer absolute W6086;
 begin
   DataVal.G0056:=0;
-  Proc6_1418;
+  CacheBitmapCanvasHandles;
   W5FE2:=PImage10(P6532)^.Image.Canvas.Handle;
   if Shift<0 then R.LimitY:=(-Shift)*16 else R.LimitY:=Size.Height;
   if Shift>0 then StartRow:=26-Shift else StartRow:=0;
@@ -670,7 +670,7 @@ begin
         R.Kind:=MapTileMid^[R.WorldX,R.WorldY];
         R.Phase:=G5510^[R.WorldX,R.WorldY];
         if DataVal.G0086<>0 then
-          case Proc6_208D(R.WorldX,R.WorldY) of
+          case GetMinCellHeight(R.WorldX,R.WorldY) of
             0:begin
               if R.Tile>=55 then R.Tile:=2;
               R.LandHeight:=1;
@@ -713,12 +713,12 @@ begin
               begin
 if R.BaseMask then
           begin
-            BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,
+            BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
     Extra.A^[TileIndex].Height),W5FCE,Extra.A^[TileIndex].MaskX+Integer(R.Parity)*32,
     Extra.A^[TileIndex].MaskY,$008800C6);
             R.BaseMask:=False;
           end;
-          BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,
+          BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
     Extra.A^[TileIndex].Height),W5FCE,Extra.A^[TileIndex].SourceX+Integer(R.Parity)*32,
     Extra.A^[TileIndex].SourceY,$00EE0086);
           Painted:=1;
@@ -732,12 +732,12 @@ if R.BaseMask then
               begin
 if R.BaseMask then
           begin
-            BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,
+            BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
     Extra.B^[TileIndex].Height),W5FCE,Extra.B^[TileIndex].MaskX+Integer(R.Parity)*32,
     Extra.B^[TileIndex].MaskY,$008800C6);
             R.BaseMask:=False;
           end;
-          BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,
+          BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
     Extra.B^[TileIndex].Height),W5FCE,Extra.B^[TileIndex].SourceX+Integer(R.Parity)*32,
     Extra.B^[TileIndex].SourceY,$00EE0086);
           Painted:=1;
@@ -757,19 +757,19 @@ if R.BaseMask then
 if R.BaseMask then
           begin
             BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
-    Proc6_0F53(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),W5FCE,Roots.Base^[TileIndex].MaskX+
+    MinInt32(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),W5FCE,Roots.Base^[TileIndex].MaskX+
     Integer(R.Parity)*32,Roots.Base^[TileIndex].MaskY,$008800C6);
             R.BaseMask:=False;
           end;
           BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
-    Proc6_0F53(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),W5FCE,Roots.Base^[TileIndex].SourceX+
+    MinInt32(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),W5FCE,Roots.Base^[TileIndex].SourceX+
     Integer(R.Parity)*32,Roots.Base^[TileIndex].SourceY,$00EE0086);
           Painted:=1;
             end;
           end;
         if HasObject then
         begin
-          R.Height:=Proc6_1FDB(R.WorldX,R.WorldY);
+          R.Height:=GetMaxCellHeight(R.WorldX,R.WorldY);
           if (R.LandKind<>16) and (Objects^[ObjectIndex].Roof=1) then
           begin
             ImageTop:=R.Height*9+Background.Top;
@@ -778,9 +778,9 @@ if R.BaseMask then
             R.DestY:=R.ScreenY-ImageTop;
             if R.DestY<=R.LimitY then
             begin
-BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,ImageHeight),W5FC2,
+BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),W5FC2,
     Integer(R.Parity)*32+Background.MaskX,Background.MaskY,$008800C6);
-BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,ImageHeight),W5FC2,
+BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),W5FC2,
     Integer(R.Parity)*32+Background.SourceX,Background.SourceY,$00EE0086);
               R.BaseMask:=True;
               Painted:=1;
@@ -794,10 +794,10 @@ BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R
           R.DestY:=R.ScreenY-ImageTop;
           if R.DestY<=R.LimitY then
           begin
-BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,
     Objects^[TileIndex].Height),Dcs[ObjectSheet],Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,
     Objects^[TileIndex].MaskY,$008800C6);
-BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,
     Objects^[TileIndex].Height),Dcs[ObjectSheet],Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,
     Objects^[TileIndex].SourceY,$00660046);
             Painted:=1;
@@ -814,10 +814,10 @@ BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.Limi
               R.DestY:=R.ScreenY-ImageTop;
               if R.DestY<=R.LimitY then
               begin
-BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,ImageHeight),
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
     W5FCE,POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].MaskX+(32-R.HalfWidth)*R.Parity,
     POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].MaskY,$008800C6);
-BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,ImageHeight),
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
     W5FCE,POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
     Palette].SourceX+(32-R.HalfWidth)*R.Parity,POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
     Palette].SourceY,$00EE0086);
@@ -826,7 +826,7 @@ BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.Limi
             end
             else if DataVal.Pair0058[1]<>0 then
             begin
-              Level:=Proc6_0F53(10,Integer(G5518^[R.WorldX,R.WorldY]) div 10);
+              Level:=MinInt32(10,Integer(G5518^[R.WorldX,R.WorldY]) div 10);
               ImageTop:=R.Height*9+PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].Top;
               R.HalfWidth:=PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].HalfWidth;
               R.Span:=(1-R.Parity*2)*(32-R.HalfWidth-
@@ -835,10 +835,10 @@ BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.Limi
               R.DestY:=R.ScreenY-ImageTop;
               if R.DestY<=R.LimitY then
               begin
-BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,ImageHeight),
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
     W5FCE,PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].MaskX+(32-R.HalfWidth)*R.Parity,
     PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].MaskY,$008800C6);
-BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.LimitY-R.DestY,ImageHeight),
+BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
     W5FCE,PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].SourceX+(32-R.HalfWidth)*R.Parity,
     PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].SourceY,$00EE0086);
                 Painted:=1;
@@ -852,7 +852,7 @@ BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Proc6_0F53(R.Limi
         if DataVal.G0086<>0 then R.DestY:=R.DestY-9;
         if R.DestY<=R.LimitY then
         begin
-BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R.DestY,32),W5FCE,
+BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,32),W5FCE,
     Integer(R.Parity)*32+Roots.Fixed^.X,Roots.Fixed^.Y,$00EE0086);
           Painted:=1;
         end;
@@ -871,7 +871,7 @@ BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],Proc6_0F53(R.LimitY-R
         R.Phase:=G5510^[R.WorldX,R.WorldY];
         if R.Kind<>255 then
         begin
-          R.Height:=Proc6_1FDB(R.WorldX,R.WorldY);
+          R.Height:=GetMaxCellHeight(R.WorldX,R.WorldY);
           TileIndex:=PKinds10(Sel10Board)^[R.Kind].First+
             Integer(Proc10_0997(PRec10(@R.Kind),R.Phase)) mod PKinds10(Sel10Board)^[R.Kind].Period;
           ImageTop:=R.Height*9+Objects^[TileIndex].Top;
@@ -915,8 +915,8 @@ begin
          Last := First+A2+A3-1;
          Lower := A0-ViewX+A1-ViewY+1;
          Upper := Lower+A2+A3-1-1;
-         Z1 := Proc6_1FDB(A0,A1);
-         Z2 := Proc6_1FDB(A0+A2-1,A1+A3-1);
+         Z1 := GetMaxCellHeight(A0,A1);
+         Z2 := GetMaxCellHeight(A0+A2-1,A1+A3-1);
        end;
     2: begin
          Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
@@ -925,8 +925,8 @@ begin
          Temp := A0-ViewX+A1-ViewY+1;
          Upper := 26-Temp;
          Lower := 26-(Temp+A2+A3-1-1);
-         Z1 := Proc6_1FDB(A0+A2-1,A1+A3-1);
-         Z2 := Proc6_1FDB(A0,A1);
+         Z1 := GetMaxCellHeight(A0+A2-1,A1+A3-1);
+         Z2 := GetMaxCellHeight(A0,A1);
        end;
     1: begin
          First := A0-ViewX+(A1-ViewY)-1;
@@ -934,8 +934,8 @@ begin
          Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
          Upper := 19-Temp;
          Lower := Upper-A2-A3+1;
-         Z1 := Proc6_1FDB(A0+A2-1,A1);
-         Z2 := Proc6_1FDB(A0,A1+A3-1);
+         Z1 := GetMaxCellHeight(A0+A2-1,A1);
+         Z2 := GetMaxCellHeight(A0,A1+A3-1);
        end;
     3: begin
          Temp := A0-ViewX+(A1-ViewY)-1;
@@ -944,8 +944,8 @@ begin
          Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
          Lower := Temp;
          Upper := Temp+A2+A3-1;
-         Z1 := Proc6_1FDB(A0+A2-1,A1);
-         Z2 := Proc6_1FDB(A0,A1+A3-1);
+         Z1 := GetMaxCellHeight(A0+A2-1,A1);
+         Z2 := GetMaxCellHeight(A0,A1+A3-1);
        end;
   end;
   if Proc10_21B7(First,Last,Lower,Upper,Z1,Z2) then
@@ -966,8 +966,8 @@ begin
       Last:=First+1;
       Lower:=A0-ViewX+A1-ViewY+1;
       Upper:=Lower;
-      Z1:=Proc6_1FDB(A0,A1);
-      Z2:=Proc6_1FDB(A0,A1);
+      Z1:=GetMaxCellHeight(A0,A1);
+      Z2:=GetMaxCellHeight(A0,A1);
     end;
     2:begin
       Temp:=A0-ViewX-(A1-ViewY)+ViewBias-1;
@@ -976,8 +976,8 @@ begin
       Temp:=A0-ViewX+A1-ViewY+1;
       Upper:=26-Temp;
       Lower:=26-Temp;
-      Z1:=Proc6_1FDB(A0,A1);
-      Z2:=Proc6_1FDB(A0,A1);
+      Z1:=GetMaxCellHeight(A0,A1);
+      Z2:=GetMaxCellHeight(A0,A1);
     end;
     1:begin
       First:=A0-ViewX+(A1-ViewY)-1;
@@ -985,8 +985,8 @@ begin
       Temp:=A0-ViewX-(A1-ViewY)+ViewBias-1;
       Upper:=19-Temp;
       Lower:=Upper-1;
-      Z1:=Proc6_1FDB(A0,A1);
-      Z2:=Proc6_1FDB(A0,A1);
+      Z1:=GetMaxCellHeight(A0,A1);
+      Z2:=GetMaxCellHeight(A0,A1);
     end;
     3:begin
       Temp:=A0-ViewX+(A1-ViewY)-1;
@@ -995,8 +995,8 @@ begin
       Temp:=A0-ViewX-(A1-ViewY)+ViewBias-1;
       Lower:=Temp;
       Upper:=Temp+1;
-      Z1:=Proc6_1FDB(A0,A1);
-      Z2:=Proc6_1FDB(A0,A1);
+      Z1:=GetMaxCellHeight(A0,A1);
+      Z2:=GetMaxCellHeight(A0,A1);
     end;
   end;
   if Proc10_21B7(First,Last,Lower,Upper,Z1,Z2) then
@@ -1007,7 +1007,7 @@ end;
 { ADDRESS: MAIN 0x000a264d }
 procedure Proc10_264D(A0, A1, A2, A3: Integer);
 begin
-  Proc10_21F9(Word(Proc6_0F53(A0, A2)), Word(Proc6_0F53(A1, A3)),
+  Proc10_21F9(Word(MinInt32(A0, A2)), Word(MinInt32(A1, A3)),
     Abs(A0 - A2) + 1, Abs(A1 - A3) + 1);
 end;
 
@@ -1029,7 +1029,7 @@ end;
 procedure Proc10_26C8(A0, A1: Integer);
 begin
   if (A1 >= 0) and (A0 <= 19) then
-    Proc10_0E68(Word(Proc6_0F19(A0, 0)), Word(Proc6_0F53(A1, 19)), 0);
+    Proc10_0E68(Word(MaxInt32(A0, 0)), Word(MinInt32(A1, 19)), 0);
 end;
 
 { ADDRESS: MAIN 0x000a2700 }

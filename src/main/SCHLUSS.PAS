@@ -120,7 +120,7 @@ procedure Proc13_2479;
 procedure Proc13_24BD;
 procedure Proc13_2501(var Head: PNode13);
 procedure Proc13_2549(var Head: PNode13);
-function Proc13_2591(A0: Word): PChain364_13;
+function FindRegionById(RegionId: Word): PChain364_13;
 function Proc13_2698: Word;
 function Proc13_27A5(Target, Source: Word): Word;
 procedure Proc13_2A2B(A0: Word);
@@ -255,7 +255,7 @@ begin for I:=1 to N do ReadLn(PText(P)^);end;
 begin
  { shortcut: use canonical return types when the external declarations are unified. }
  BalanceSlot.Code:=@ABRECHNE.Proc1_0C6E;
- FormatSlot.Code:=@GFX.Proc6_11A0;
+ FormatSlot.Code:=@GFX.FormatScaledInteger;
  Assign(F,PPath144(@MAP.AuktionTxt)^+'Schluss.txt');Reset(F);
  ReadLn(F,Line);R.OtherDispatchItems[1].Text:=Line;
  ReadLn(F,Line);R.OtherDispatchItems[2].Text:=Line;
@@ -335,8 +335,8 @@ type
  TSmallSlot=packed record case Byte of 0:(Call:TInitSmall);1:(Code:Pointer);end;
 var LargeSlot:TLargeSlot;SmallSlot:TSmallSlot;
 begin
- LargeSlot.Code:=@SEG24.TButton24.Proc24_083B;
- SmallSlot.Code:=@SEG24.TLabel24.Proc24_02A2;
+ LargeSlot.Code:=@SEG24.TBitmapButton.Initialize;
+ SmallSlot.Code:=@SEG24.TTextLabel.Initialize;
  R.MusicActive:=0;
  R.Bitmaps[0]:=TBitmap.Create;R.Bitmaps[1]:=TBitmap.Create;
  R.Bitmaps[2]:=TBitmap.Create;R.Bitmaps[3]:=TBitmap.Create;
@@ -548,7 +548,7 @@ begin
     R.Filmplayer.Close;
     R.Panel1.Hide;
     Proc13_1593(PMovieState13(Current.Form)^);
-    GFX.Proc6_3974;
+    GFX.ReleaseGameSession;
     Halt(0);
    end;
   end;
@@ -618,7 +618,7 @@ type
     F10: Word;
     F12: LongInt;
     F16: Byte;
-    F17: array[1..5] of GFX.TCoord6;
+    F17: array[1..5] of GFX.TMapPoint;
     F2B: Byte;
   end;
   TFlags = packed record
@@ -644,14 +644,14 @@ begin
     F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];
     F10 := 0;
     FC := 0;
-    F2 := Flags.Values[GFX.Proc6_1706(F3, F5,
+    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
       GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,
       GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];
     Next := Head;
   end;
   Head := Node;
   Inc(MAP.W6F1A);
-  Parent := Proc13_2591(GFX.Proc6_1E62(Head^.F3, Head^.F5));
+  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));
   Proc13_1D05(Parent^.First, Head);
 end;
 
@@ -685,7 +685,7 @@ begin
     F0 := A2;
     F3 := A0;
     F5 := A1;
-    F2 := Flags.Values[GFX.Proc6_1706(F3, F5,
+    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
       GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,
       GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];
     F7 := $7F;
@@ -700,7 +700,7 @@ begin
   end;
   Head := Node;
   Inc(MAP.W6F1C);
-  Parent := Proc13_2591(GFX.Proc6_1E62(Head^.F3, Head^.F5));
+  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));
   Proc13_1D55(Parent^.Second, Head);
 end;
 
@@ -824,7 +824,7 @@ begin
   Found := False;
   if (A0 = Head^.X) and (A1 = Head^.Y) then
   begin
-    Parent := Proc13_2591(GFX.Proc6_1E62(Head^.X, Head^.Y));
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     Proc13_2243(Parent^.First, Head);
     Head := Head^.Next;
     FreeMem(Current, $2C);
@@ -846,7 +846,7 @@ begin
     end;
     if Found then
     begin
-      Parent := Proc13_2591(GFX.Proc6_1E62(Current^.X, Current^.Y));
+      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
       Proc13_2243(Parent^.First, Current);
       Prev^.Next := Current^.Next;
       FreeMem(Current, $2C);
@@ -877,7 +877,7 @@ begin
   Found := False;
   if (A0 = Head^.X) and (A1 = Head^.Y) then
   begin
-    Parent := Proc13_2591(GFX.Proc6_1E62(Head^.X, Head^.Y));
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     Proc13_233C(Parent^.Second, Head);
     Head := Head^.Next;
     FreeMem(Current, $1B);
@@ -899,7 +899,7 @@ begin
     end;
     if Found then
     begin
-      Parent := Proc13_2591(GFX.Proc6_1E62(Current^.X, Current^.Y));
+      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
       Proc13_233C(Parent^.Second, Current);
       Prev^.Next := Current^.Next;
       FreeMem(Current, $1B);
@@ -1102,7 +1102,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2591 }
-function Proc13_2591(A0: Word): PChain364_13;
+function FindRegionById(RegionId: Word): PChain364_13;
 var
   Head: PChain364_13 absolute MAP.W6F0C;
   Current: PChain364_13;
@@ -1112,12 +1112,12 @@ begin
   Current := Head;
   while (not Found) and (Current <> nil) do
   begin
-    if LongInt(Current^.F0) = LongInt(A0) then
+    if LongInt(Current^.F0) = LongInt(RegionId) then
       Found := True
     else
       Current := Current^.Next;
   end;
-  Proc13_2591 := Current;
+  FindRegionById := Current;
 end;
 
 {$F-}
@@ -1131,10 +1131,10 @@ begin
   for X := 0 to 250 do
     for Y := 0 to 250 do
     begin
-      Code := GFX.Proc6_1E62(Y, X);
+      Code := GFX.GetRegionIdAtCell(Y, X);
       if (Code > 0) and (MAP.Map0^[Y, X] > 0) then
       begin
-        Node := Proc13_2591(Code);
+        Node := FindRegionById(Code);
         Inc(Node^.F352);
         if MAP.MapTileMid^[Y, X] = $0C then
           Inc(Node^.F354);
@@ -1194,7 +1194,7 @@ begin
  else
  begin
   SumSlot.Code:=@DATEN.Proc2_2225;
-  A:=Proc13_2591(Source);B:=Proc13_2591(Target);
+  A:=FindRegionById(Source);B:=FindRegionById(Target);
   with B^ do
   begin
    F2:=F2+A^.F2;
@@ -1239,7 +1239,7 @@ begin
     end
     else
     begin
-      Prev := Proc13_2591(A0 + 1);
+      Prev := FindRegionById(A0 + 1);
       Node := Prev^.Next;
       Next := Node^.Next;
       Held := Head^.Next;
@@ -1334,14 +1334,14 @@ begin
   First := Head1;
   while First <> nil do
   begin
-    Parent := Proc13_2591(GFX.Proc6_1E62(First^.Row, First^.Col));
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(First^.Row, First^.Col));
     Proc13_1D05(Parent^.First, First);
     First := First^.Next;
   end;
   Second := Head2;
   while Second <> nil do
   begin
-    Parent := Proc13_2591(GFX.Proc6_1E62(Second^.Row, Second^.Col));
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(Second^.Row, Second^.Col));
     Proc13_1D55(Parent^.Second, Second);
     Second := Second^.Next;
   end;

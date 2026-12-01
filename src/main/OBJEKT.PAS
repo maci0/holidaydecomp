@@ -636,6 +636,14 @@ end;
 { ADDRESS: MAIN 0x0013109f }
 procedure Proc19_109F(A0: Word);
 type
+  TCoordinateSlot19 = packed record
+    Coordinate: LongInt;
+    Tail: array[0..35] of Byte;
+  end;
+  TCoordinateSlots19 = array[0..1600] of TCoordinateSlot19;
+  PCoordinateSlots19 = ^TCoordinateSlots19;
+  { Native reserves BP-6 without reading or writing it. }
+  TDispatchFrame19 = packed record Reserved: Word; Y, X: Integer; end;
   TPair19 = packed record X, Y: Integer; end;
   TDispatchSlot19 = packed record
     W0, W1, W2, W3, W4, W5: Integer;
@@ -682,7 +690,7 @@ type
     Values: array[0..3, 53..58] of Integer;
   end;
 var
-  X, Y: Integer;
+  Frame: TDispatchFrame19;
   Routing: Integer absolute MAP.W6FCA;
   Lookup: TLookup19 absolute DataVal.Data3A00;
   Directions: TDirections19 absolute DataVal.Data3600;
@@ -721,19 +729,18 @@ begin
         PSlots19(Slots)^[A0].W5 := Lookup.Values[PSlots19(Slots)^[A0].W18 mod 28 + 22] + 24;
         if PSlots19(Slots)^[A0].W18 mod 28 = 0 then
         begin
-          Y := PSlots19(Slots)^[A0].W0 + Rotations.Steps[DataVal.Pred7c, 0];
-          X := PSlots19(Slots)^[A0].W1 + Rotations.Steps[DataVal.Pred7c, 1];
-          if (Y > 0) and (Y < 250) and (X > 0) and (X < 250) then
+          Frame.Y := PSlots19(Slots)^[A0].W0 + Rotations.Steps[DataVal.Pred7c, 0];
+          Frame.X := PSlots19(Slots)^[A0].W1 + Rotations.Steps[DataVal.Pred7c, 1];
+          if (Frame.Y > 0) and (Frame.Y < 250) and (Frame.X > 0) and (Frame.X < 250) then
           begin
-            if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = 16) and
-               (Proc0_3D54(0, X, Y) = 255) then
+            if (Proc0_3E0D(Frame.Y, Frame.X) = 2) and (Proc0_3E8D(Frame.Y, Frame.X) = 16) and
+               (Proc0_3D54(0, Frame.X, Frame.Y) = 255) then
             begin
-              with PSlotArrF17(Slots)^[A0] do
-              if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
+              if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
                 SOUND.Proc20_30B6(1);
               MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
-              PSlots19(Slots)^[A0].W1 := X;
-              PSlots19(Slots)^[A0].W0 := Y;
+              PSlots19(Slots)^[A0].W1 := Frame.X;
+              PSlots19(Slots)^[A0].W0 := Frame.Y;
               MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 2;
             end
             else
@@ -807,8 +814,7 @@ begin
     end;
     29:
     begin
-      with PSlotArrF17(Slots)^[A0] do
-        if (Proc17_000C(MAP.PLong22(@W0)^) <> 0) and (PSlots19(Slots)^[A0].W18 = 0) then
+        if (Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0) and (PSlots19(Slots)^[A0].W18 = 0) then
         SOUND.Proc20_30B6(7);
       Inc(PSlots19(Slots)^[A0].W18);
 
@@ -970,8 +976,7 @@ begin
                 PSlots19(Slots)^[A0].Target := PSlots19(Slots)^[A0].Finish;
                 PSlots19(Slots)^[A0].W18 := 100;
                 PSlots19(Slots)^[A0].W4 := Proc19_0002(A0);
-                with PSlotArrF17(Slots)^[A0] do
-              if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
+              if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
                   SOUND.Proc20_30B6(35);
               end;
               if (PSlots19(Slots)^[A0].W0 = PSlots19(Slots)^[A0].W22)
@@ -1031,8 +1036,7 @@ begin
         end;
       end;
       0: begin
-        with PSlotArrF17(Slots)^[A0] do
-              if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then SOUND.Proc20_30B6(29);
+              if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then SOUND.Proc20_30B6(29);
         if PSlots19(Slots)^[A0].W26 < 220 then
           PSlots19(Slots)^[A0].W26 := PSlots19(Slots)^[A0].W26 + 3
         else
@@ -1379,8 +1383,7 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-        with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
+          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1394,8 +1397,7 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-        with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
+          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1409,8 +1411,7 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-        with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
+          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1424,8 +1425,7 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-        with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
+          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1439,8 +1439,7 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-        with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
+          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1454,8 +1453,7 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-        with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
+          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)

@@ -12,35 +12,35 @@ uses MPlayer, Controls, Forms, SysUtils, SEG24;
 
 type
   { Unconstructed callbacks; existing manual VMTs supply these methods. }
-  TLabelCallbacks2 = object(SEG24.TLabel24)
-    procedure Proc2_152D(A0:Pointer);
+  TLabelCallbacks = object(SEG24.TTextLabel)
+    procedure DrawText(A0:Pointer);
   end;
-  TToggleCallbacks2 = object(SEG24.TToggle24)
-    procedure Proc2_1572(A0:Pointer);
-    procedure Proc2_15D2;
-    procedure Proc2_16B5(A0:Pointer);
-    procedure Proc2_1715;
+  TToggleCallbacks = object(SEG24.TBitmapToggle)
+    procedure DrawCaption(A0:Pointer);
+    procedure StateChangedWithSound;
+    procedure DrawAlternateCaption(A0:Pointer);
+    procedure AlternateStateChangedWithSound;
   end;
-  TTextCallbacks2 = object(SEG24.TText24)
-    procedure Proc2_172F(A0:Pointer);
+  TTextInputCallbacks = object(SEG24.TTextInput)
+    procedure DrawTextWithCaret(A0:Pointer);
   end;
-  TListCallbacks2 = object(SEG24.TList24)
-    procedure Proc2_1838(A0:Pointer);
-    procedure Proc2_1919;
+  TListCallbacks = object(SEG24.TBitmapList)
+    procedure DrawItems(A0:Pointer);
+    procedure SelectionChangedWithSound;
   end;
-  TExtendedToggleCallbacks2 = object(SEG24.TExtendedToggle24)
-    procedure Proc2_15EA(A0:Pointer);
-    procedure Proc2_169D;
+  TExtendedToggleCallbacks = object(SEG24.TExtendedBitmapToggle)
+    procedure DrawCaptionForState(A0:Pointer);
+    procedure StateChangedWithSound;
   end;
-  TSliderCallbacks2 = object(SEG24.TSlider24)
-    procedure Proc2_17F0;
-    procedure Proc2_1808;
-    procedure Proc2_1820;
+  TSliderCallbacks = object(SEG24.TBitmapSlider)
+    procedure ArrowPressedWithSound;
+    procedure ReleasedWithSound;
+    procedure PageSteppedWithSound;
   end;
-  TButtonCallbacks2 = object(SEG24.TButton24)
-    procedure Proc2_1432(A0: Pointer);
-    function Proc2_14C1(A0,A1:Word;C:Pointer):Boolean;
-    function Proc2_14F7(A0,A1:Word;C:Pointer):Boolean;
+  TButtonCallbacks = object(SEG24.TBitmapButton)
+    procedure DrawCaption(A0: Pointer);
+    function MouseDownWithSound(A0,A1:Word;C:Pointer):Boolean;
+    function MouseUpWithSound(A0,A1:Word;C:Pointer):Boolean;
   end;
   TRow3 = packed record
     Pair: LongInt;
@@ -64,7 +64,7 @@ procedure Proc2_0B02(var A0:file);
 procedure Proc2_0D4C(var A0:file);
 procedure Proc2_0F96;
 function Proc2_0FAA(A0: Word): LongInt;
-procedure Proc2_1129(A0, A1: Word);
+procedure SetTileKind12(X, Y: Word);
 procedure Proc2_11CD(A0, A1: Word; A2: Byte);
 procedure Proc2_122F(Position: LongInt);
 procedure Proc2_129E;
@@ -304,7 +304,7 @@ begin
  PPointers2(@MAP.Pad645A[$12])^[12] := PPointer2(@MAP.Pad65C0[0])^;
  PPointers2(@MAP.Pad645A[$12])^[13] := PPointer2(@MAP.P6532)^;
  PPointers2(@MAP.Pad645A[$12])^[14] := PPointer2(@MAP.Pad1751[4])^;
- PPointers2(@MAP.Pad645A[$12])^[15] := PPointer2(@MAP.G6FB4)^;
+ PPointers2(@MAP.Pad645A[$12])^[15] := PPointer2(@MAP.MenuWindowOffset)^;
  PPointers2(@MAP.Pad645A[$12])^[16] := PPointer2(@MAP.G723A)^;
 end;
 
@@ -375,9 +375,9 @@ begin
    if not(I in DataVal.D148E) then F.Height:=W;
    if(I<>11)and(I<>10)then
    begin
-    F.Top:=GFX.Proc6_0F53(LongInt(F.Top),LongInt(Integer(MAP.W54FE))-
-      GFX.Proc6_0F19(LongInt(F.Height),16));
-    F.Left:=GFX.Proc6_0F53(LongInt(F.Left),LongInt(Integer(MAP.W54FC)-F.Width));
+    F.Top:=GFX.MinInt32(LongInt(F.Top),LongInt(Integer(MAP.W54FE))-
+      GFX.MaxInt32(LongInt(F.Height),16));
+    F.Left:=GFX.MinInt32(LongInt(F.Left),LongInt(Integer(MAP.W54FC)-F.Width));
    end;
    {$I-} BlockRead(A0,B,1); {$I+}
    if(I<>11)and(I<>10)then
@@ -386,8 +386,8 @@ begin
     begin
      if F.Visible then
      begin
-      MENU.Proc16_0E92(PPointer2(@MAP.G6FB4)^);
-      MENU.Proc16_1B24(@Byte(PPointer2(@MAP.G6FB4)^^));
+      MENU.HideMenu(PPointer2(@MAP.MenuWindowOffset)^);
+      MENU.ReleaseMenuResources(@Byte(PPointer2(@MAP.MenuWindowOffset)^^));
      end;
     end
     else if I=9 then
@@ -487,45 +487,37 @@ type
  PState2=^TState2;
 var R:LongInt;
 begin
- R:=GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,
-   (GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,LongInt(PState2(MAP.G6F24)^.Value)))+
-    GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,
+ R:=GFX.MinInt32(100,GFX.MaxInt32(0,
+   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PState2(MAP.G6F24)^.Value)))+
+    GFX.MinInt32(100,GFX.MaxInt32(0,
       GELD.Proc14_1345(1,PMoney2(MAP.G6F04)^) div 1800))+
-    GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,ABRECHNE.Proc1_0C6E(1) div 90000)))div 3));
+    GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.Proc1_0C6E(1) div 90000)))div 3));
  if DataVal.D133C<>0 then
-  R:=GFX.Proc6_0F19(R div 2,GFX.Proc6_0F19(0,R-10));
+  R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
  case DataVal.D008C of
-  0:R:=GFX.Proc6_0F19(R div 2,GFX.Proc6_0F19(0,R-20));
-  1:R:=GFX.Proc6_0F19(R div 2,GFX.Proc6_0F19(0,R-10));
+  0:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-20));
+  1:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
  end;
  Proc2_0FAA:=R;
 end;
 
 { ADDRESS: MAIN 0x00021129 }
-procedure Proc2_1129;
+procedure SetTileKind12;
 type
- PPointer2=^Pointer;
- TGrid2=array[0..0,0..250]of Byte;
- PGrid2=^TGrid2;
- TLookup2=function(A0:Word):Pointer;
- TLookupView2=packed record case Boolean of
- False:(Address:Pointer);True:(Invoke:TLookup2);end;
- TCounter2=packed record Pad:array[0..$353]of Byte;Count:Word;end;
- PCounter2=^TCounter2;
- TScale2=packed record Pad:array[0..$CB]of Byte;Scale:Word;end;
- PScale2=^TScale2;
-{ shortcut: use the reviewed pointer return until SCHLUSS.Proc13_2591 is typed. }
-var P:Pointer;NativeCall:TLookupView2;
+ TRegionCounterView=packed record Pad:array[0..$353]of Byte;Count:Word;end;
+ PRegionCounterView=^TRegionCounterView;
+ TTileScaleView=packed record Pad:array[0..$CB]of Byte;Scale:Word;end;
+ PTileScaleView=^TTileScaleView;
+var Region:Pointer;
 begin
- NativeCall.Address:=@SCHLUSS.Proc13_2591;
- P:=NativeCall.Invoke(GFX.Proc6_1E62(A1,A0));
- Inc(PCounter2(P)^.Count);
- MAP.MapTileMid^[A1,A0]:=$C;
- GFX.Proc6_1D10(A1,A0,$C,0);
- MAP.G5510^[A1,A0]:=
-  MAP.G5510^[A1,A0]*PScale2(MAP.Sel10Board)^.Scale+8;
- DARSTELL.Proc10_21F9(A1,A0,1,1);
- UEBERMAP.Proc23_1624(A1,A0,1,1,@MAP.G723A^);
+ Region:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y,X));
+ Inc(PRegionCounterView(Region)^.Count);
+ MAP.MapTileMid^[Y,X]:=$C;
+ GFX.ApplyTileCoarseMapEffect(Y,X,$C,0);
+ MAP.G5510^[Y,X]:=
+  MAP.G5510^[Y,X]*PTileScaleView(MAP.Sel10Board)^.Scale+8;
+ DARSTELL.Proc10_21F9(Y,X,1,1);
+ UEBERMAP.Proc23_1624(Y,X,1,1,@MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x000211cd }
@@ -577,7 +569,7 @@ begin
     begin
      MAP.G5510^[Row,Col]:=Integer(MAP.G5510^[Row,Col]) div PScale2(MAP.Sel10Board)^.Scale;
      MAP.MapTileMid^[Row,Col]:=$FF;
-     GFX.Proc6_1DC6(Row,Col,$C,1);
+     GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,$C,1);
     end;
    end;
    DARSTELL.Proc10_21F9(Row,Col,1,1);
@@ -587,208 +579,208 @@ begin
     if Random(100)<30 then
     begin
      P.X:=Row;P.Y:=Col;
-     Proc2_1129(P.Y,P.X);
+     SetTileKind12(P.Y,P.X);
     end;
  end;
 end;
 
 { ADDRESS: MAIN 0x00021432 }
-procedure TButtonCallbacks2.Proc2_1432;
+procedure TButtonCallbacks.DrawCaption;
 type
- TItem=packed record
-  X,Y,W,H:Integer;
+ TCaptionControlView=packed record
+  Top,Left,Width,Height:Integer;
   Pad:array[0..2]of Byte;
-  B0B:Byte;
-  P0C,P10:Pointer;
+  Pressed:Byte;
+  NormalBitmap,PressedBitmap:Pointer;
   Text:string;
-  W114:Word;
+  FontIndex:Word;
  end;
-var R:TItem absolute Self;
+var R:TCaptionControlView absolute Self;
 begin
- inherited Slot14(A0);
- if R.B0B<>0 then
-  GFX.Proc6_23D3(A0,R.W114,R.Y+1,
-       (R.H-$E) div 2+R.X+1,
-       R.W,0,1,R.Text)
+ inherited Draw(A0);
+ if R.Pressed<>0 then
+  GFX.DrawBitmapText(A0,R.FontIndex,R.Left+1,
+       (R.Height-$E) div 2+R.Top+1,
+       R.Width,0,1,R.Text)
  else
-  GFX.Proc6_23D3(A0,R.W114,R.Y,
-       (R.H-$E) div 2+R.X,
-       R.W,0,1,R.Text);
+  GFX.DrawBitmapText(A0,R.FontIndex,R.Left,
+       (R.Height-$E) div 2+R.Top,
+       R.Width,0,1,R.Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
-function TButtonCallbacks2.Proc2_14C1;
+function TButtonCallbacks.MouseDownWithSound;
 begin
- if inherited Slot1C(A0,A1,C)then
+ if inherited HandleMouseDown(A0,A1,C)then
  begin
   SOUND.Proc20_30B6(8);
-  Proc2_14C1:=True;
+  MouseDownWithSound:=True;
  end
- else Proc2_14C1:=False;
+ else MouseDownWithSound:=False;
 end;
 
 { ADDRESS: MAIN 0x000214f7 }
-function TButtonCallbacks2.Proc2_14F7;
+function TButtonCallbacks.MouseUpWithSound;
 begin
- if inherited Slot20(A0,A1,C)then
+ if inherited HandleMouseUp(A0,A1,C)then
  begin
   SOUND.Proc20_30B6(10);
-  Proc2_14F7:=True;
+  MouseUpWithSound:=True;
  end
- else Proc2_14F7:=False;
+ else MouseUpWithSound:=False;
 end;
 
 { ADDRESS: MAIN 0x0002152d }
-procedure TLabelCallbacks2.Proc2_152D;
+procedure TLabelCallbacks.DrawText;
 type
- TItem=packed record
-  X,Y,W,H:Integer;
+ TCaptionControlView=packed record
+  Top,Left,Width,Height:Integer;
   Pad:array[0..2]of Byte;
   Text:string;
-  W10B,W10D:Word;
+  TextAlignment,FontIndex:Word;
  end;
-var R:TItem absolute Self;
+var R:TCaptionControlView absolute Self;
 begin
- inherited Slot14(A0);
- GFX.Proc6_23D3(A0,R.W10D,R.Y,R.X+2,
-      R.W,0,R.W10B,R.Text);
+ inherited Draw(A0);
+ GFX.DrawBitmapText(A0,R.FontIndex,R.Left,R.Top+2,
+      R.Width,0,R.TextAlignment,R.Text);
 end;
 
 { ADDRESS: MAIN 0x00021572 }
-procedure TToggleCallbacks2.Proc2_1572;
+procedure TToggleCallbacks.DrawCaption;
 type
- TItem=packed record
-  X,Y,W,H:Integer;
+ TCaptionControlView=packed record
+  Top,Left,Width,Height:Integer;
   Pad:array[0..2]of Byte;
   Text:string;
-  W10B,W10D:Word;
-  B10F:Byte;
-  P110,P114:Pointer;
-  W118:Word;
+  TextAlignment,FontIndex:Word;
+  Selected:Byte;
+  NormalBitmap,SelectedBitmap:Pointer;
+  SelectedFontIndex:Word;
  end;
-var R:TItem absolute Self;
+var R:TCaptionControlView absolute Self;
 begin
- inherited Slot14(A0);
- GFX.Proc6_23D3(A0,R.W10D,R.Y+R.H+$10,
-      (R.H-$C) div 2+R.X,
-      R.W-R.H-3,0,R.W10B,R.Text);
+ inherited Draw(A0);
+ GFX.DrawBitmapText(A0,R.FontIndex,R.Left+R.Height+$10,
+      (R.Height-$C) div 2+R.Top,
+      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
 { ADDRESS: MAIN 0x000215d2 }
-procedure TToggleCallbacks2.Proc2_15D2;
+procedure TToggleCallbacks.StateChangedWithSound;
 begin
-  inherited Slot1C;
+  inherited OnStateChange;
   SOUND.Proc20_30B6(9);
 end;
 
 { ADDRESS: MAIN 0x000215ea }
-procedure TExtendedToggleCallbacks2.Proc2_15EA;
+procedure TExtendedToggleCallbacks.DrawCaptionForState;
 type
- TItem=packed record
-  X,Y,W,H:Integer;
+ TCaptionControlView=packed record
+  Top,Left,Width,Height:Integer;
   Pad:array[0..2]of Byte;
   Text:string;
-  W10B,W10D:Word;
-  B10F:Byte;
-  P110,P114:Pointer;
-  W118:Word;
+  TextAlignment,FontIndex:Word;
+  Selected:Byte;
+  NormalBitmap,SelectedBitmap:Pointer;
+  SelectedFontIndex:Word;
  end;
-var R:TItem absolute Self;
+var R:TCaptionControlView absolute Self;
 begin
- inherited Slot14(A0);
- if R.B10F<>0 then
- GFX.Proc6_23D3(A0,R.W118,R.Y+R.H+$10,
-      (R.H-$C) div 2+R.X,
-      R.W-R.H-3,0,R.W10B,R.Text)
+ inherited Draw(A0);
+ if R.Selected<>0 then
+ GFX.DrawBitmapText(A0,R.SelectedFontIndex,R.Left+R.Height+$10,
+      (R.Height-$C) div 2+R.Top,
+      R.Width-R.Height-3,0,R.TextAlignment,R.Text)
  else
- GFX.Proc6_23D3(A0,R.W10D,R.Y+R.H+$10,
-      (R.H-$C) div 2+R.X,
-      R.W-R.H-3,0,R.W10B,R.Text);
+ GFX.DrawBitmapText(A0,R.FontIndex,R.Left+R.Height+$10,
+      (R.Height-$C) div 2+R.Top,
+      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
 { ADDRESS: MAIN 0x0002169d }
-procedure TExtendedToggleCallbacks2.Proc2_169D;
+procedure TExtendedToggleCallbacks.StateChangedWithSound;
 begin
-  inherited Slot1C;
+  inherited OnStateChange;
   SOUND.Proc20_30B6(9);
 end;
 
 { ADDRESS: MAIN 0x000216b5 }
-procedure TToggleCallbacks2.Proc2_16B5;
+procedure TToggleCallbacks.DrawAlternateCaption;
 type
- TItem=packed record
-  X,Y,W,H:Integer;
+ TCaptionControlView=packed record
+  Top,Left,Width,Height:Integer;
   Pad:array[0..2]of Byte;
   Text:string;
-  W10B,W10D:Word;
-  B10F:Byte;
-  P110,P114:Pointer;
-  W118:Word;
+  TextAlignment,FontIndex:Word;
+  Selected:Byte;
+  NormalBitmap,SelectedBitmap:Pointer;
+  SelectedFontIndex:Word;
  end;
-var R:TItem absolute Self;
+var R:TCaptionControlView absolute Self;
 begin
- inherited Slot14(A0);
- GFX.Proc6_23D3(A0,R.W10D,R.Y+R.H+$10,
-      (R.H-$C) div 2+R.X,
-      R.W-R.H-3,0,R.W10B,R.Text);
+ inherited Draw(A0);
+ GFX.DrawBitmapText(A0,R.FontIndex,R.Left+R.Height+$10,
+      (R.Height-$C) div 2+R.Top,
+      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
 { ADDRESS: MAIN 0x00021715 }
-procedure TToggleCallbacks2.Proc2_1715;
+procedure TToggleCallbacks.AlternateStateChangedWithSound;
 begin
-  inherited Slot1C;
+  inherited OnStateChange;
   SOUND.Proc20_30B6(9);
 end;
 
 { ADDRESS: MAIN 0x0002172f }
-procedure TTextCallbacks2.Proc2_172F;
+procedure TTextInputCallbacks.DrawTextWithCaret;
 type
- TItem=packed record
-  X,Y,W,H:Integer;
+ TCaptionControlView=packed record
+  Top,Left,Width,Height:Integer;
   Pad:array[0..2]of Byte;
-  W0B,W0D:Word;
-  B0F,B10:Byte;
+  InactiveFontIndex,ActiveFontIndex:Word;
+  Focused,UnknownStateByte:Byte;
   Text:string;
-  B111:Byte;
+  Cursor:Byte;
  end;
-var R:TItem absolute Self;S:string;
+var R:TCaptionControlView absolute Self;S:string;
 begin
- inherited Slot14(A0);
- if R.B0F<>0 then
+ inherited Draw(A0);
+ if R.Focused<>0 then
  begin
   S:=R.Text;
-  Insert('|',S,R.B111+1);
-  GFX.Proc6_23D3(A0,R.W0D,R.Y,
-    (R.H-$C)div 2+R.X,R.W,0,1,S);
+  Insert('|',S,R.Cursor+1);
+  GFX.DrawBitmapText(A0,R.ActiveFontIndex,R.Left,
+    (R.Height-$C)div 2+R.Top,R.Width,0,1,S);
  end
  else
-  GFX.Proc6_23D3(A0,R.W0B,R.Y,
-    (R.H-$C)div 2+R.X,R.W,0,1,R.Text);
+  GFX.DrawBitmapText(A0,R.InactiveFontIndex,R.Left,
+    (R.Height-$C)div 2+R.Top,R.Width,0,1,R.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
-procedure TSliderCallbacks2.Proc2_17F0;
+procedure TSliderCallbacks.ArrowPressedWithSound;
 begin
-  inherited Slot1C;
+  inherited OnArrowPress;
   SOUND.Proc20_30B6(8);
 end;
 
 { ADDRESS: MAIN 0x00021808 }
-procedure TSliderCallbacks2.Proc2_1808;
+procedure TSliderCallbacks.ReleasedWithSound;
 begin
-  inherited Slot20;
+  inherited OnRelease;
   SOUND.Proc20_30B6(10);
 end;
 
 { ADDRESS: MAIN 0x00021820 }
-procedure TSliderCallbacks2.Proc2_1820;
+procedure TSliderCallbacks.PageSteppedWithSound;
 begin
-  inherited Slot24;
+  inherited OnPageStep;
   SOUND.Proc20_30B6(9);
 end;
 
 { ADDRESS: MAIN 0x00021838 }
-procedure TListCallbacks2.Proc2_1838;
+procedure TListCallbacks.DrawItems;
 type
   { One element is enough: the array only exists to make D1 scale by 256, which
     is the size of a string in a record. It starts at 1 so that indexing it
@@ -796,42 +788,42 @@ type
     add of $FF00, rather than a dec before the shift. }
   TStrVec = array[1..1] of string;
   PStrVec = ^TStrVec;
-  TRec1838 = packed record
-    F00, F02, F04: Word;
+  TListItemsView = packed record
+    Top, Left, Width: Word;
     Pad06: array[0..8] of Byte;
-    F0F, F11, F13: Word;
-    F15: Integer;
-    F17: Pointer;
-    F1B: Integer;
-    F1D, F1F: Integer;
+    NormalFontIndex, SelectedFontIndex, RowHeight: Word;
+    VisibleCapacity: Integer;
+    Items: Pointer;
+    SelectedIndex: Integer;
+    ItemCount, FirstVisibleIndex: Integer;
   end;
 var
-  R:TRec1838 absolute Self;
+  R:TListItemsView absolute Self;
   Idx: Integer;
   G: Word;
 begin
-  inherited Slot14(A0);
+  inherited Draw(A0);
   G := 0;
-  for Idx := R.F1F to
-            Integer(Proc6_0F53(LongInt(R.F1F + R.F15 - 1),
-                               LongInt(R.F1D))) do
+  for Idx := R.FirstVisibleIndex to
+            Integer(MinInt32(LongInt(R.FirstVisibleIndex + R.VisibleCapacity - 1),
+                               LongInt(R.ItemCount))) do
   begin
-    if Idx = R.F1B then
-      Proc6_23D3(A0, R.F11, R.F02,
-                 G * R.F13 + R.F00,
-                 R.F04, 0, 1, PStrVec(R.F17)^[Idx])
+    if Idx = R.SelectedIndex then
+      DrawBitmapText(A0, R.SelectedFontIndex, R.Left,
+                 G * R.RowHeight + R.Top,
+                 R.Width, 0, 1, PStrVec(R.Items)^[Idx])
     else
-      Proc6_23D3(A0, R.F0F, R.F02,
-                 G * R.F13 + R.F00,
-                 R.F04, 0, 1, PStrVec(R.F17)^[Idx]);
+      DrawBitmapText(A0, R.NormalFontIndex, R.Left,
+                 G * R.RowHeight + R.Top,
+                 R.Width, 0, 1, PStrVec(R.Items)^[Idx]);
     Inc(G);
   end;
 end;
 
 { ADDRESS: MAIN 0x00021919 }
-procedure TListCallbacks2.Proc2_1919;
+procedure TListCallbacks.SelectionChangedWithSound;
 begin
-  inherited Slot1C;
+  inherited OnSelectionChange;
   SOUND.Proc20_30B6(9);
 end;
 
@@ -865,7 +857,7 @@ begin
    end;
    B07:=$7F;
   end
-  else if A1=1 then GFX.Proc6_232D($E);
+  else if A1=1 then GFX.ShowStatusMessage($E);
 end;
 
 { ADDRESS: MAIN 0x000219f1 }
@@ -881,8 +873,8 @@ begin
  begin
   with PItem(A0)^ do
   begin
-  Speed:=GFX.Proc6_0F53(LongInt(Speed),GFX.Proc6_0F19(LongInt(Speed-10),
-    GFX.Proc6_0EE7(LongInt((Speed-PTemplates(MAP.G7372)^[Kind].Base div 4)div 2))+
+  Speed:=GFX.MinInt32(LongInt(Speed),GFX.MaxInt32(LongInt(Speed-10),
+    GFX.ClampNonNegative(LongInt((Speed-PTemplates(MAP.G7372)^[Kind].Base div 4)div 2))+
     LongInt(PTemplates(MAP.G7372)^[Kind].Base div 4)));
   SEG15.Proc15_01E7(-5000,A1);
   if A1=1 then
@@ -892,7 +884,7 @@ begin
   end;
   end;
  end
- else if A1=1 then GFX.Proc6_232D($E);
+ else if A1=1 then GFX.ShowStatusMessage($E);
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }
@@ -909,13 +901,13 @@ begin
  else if N<10240 then R:=N+640
  else if N<40960 then R:=N+2560
  else if N<163840 then R:=N+10240
- else R:=GFX.Proc6_0F53(1000000,N+40960);
+ else R:=GFX.MinInt32(1000000,N+40960);
  case PItems2(MAP.G7372)^[Kind].Kind of
-  9,10,11:R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value);
+  9,10,11:R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value);
  else
   if Kind in DataVal.D1418 then
-   R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value)
-  else R:=GFX.Proc6_0F53(R,PValues2(MAP.G736E)^[Kind].Value*3);
+   R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value)
+  else R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value*3);
  end;
  Proc2_1AE2:=R;
 end;
@@ -934,7 +926,7 @@ begin
   else if A0 > 640 then
     Proc2_1C86 := A0 - 160
   else
-    Proc2_1C86 := Proc6_0F19(0, A0 - 40);
+    Proc2_1C86 := MaxInt32(0, A0 - 40);
 end;
 
 {$F-}
@@ -949,7 +941,7 @@ end;
 { ADDRESS: MAIN 0x00021efa }
 function Proc2_1EFA(A0, A1, A2: Word): Boolean;
 begin
-  Proc2_1EFA := (Proc6_16A2(A0, A1, A2) <> 0) and Proc2_1EA5(A1, A2);
+  Proc2_1EFA := (GetRegionTileRangeFlag(A0, A1, A2) <> 0) and Proc2_1EA5(A1, A2);
 end;
 {$F+}
 
@@ -967,7 +959,7 @@ var
   T, U, V, I: SmallInt;
   Done: Byte;
 begin
-  T := Proc6_1E62(A1, A2);
+  T := GetRegionIdAtCell(A1, A2);
   Done := 0;
   I := 1;
   while (Done = 0) and (I <= A0) do
@@ -1038,7 +1030,7 @@ var
   T, U, V, I: SmallInt;
   Done: Byte;
 begin
-  T := Proc6_1E62(A1, A2);
+  T := GetRegionIdAtCell(A1, A2);
   Done := 0;
   I := 1;
   while (Done = 0) and (I <= A0) do
@@ -1152,11 +1144,11 @@ type
  TItems2=array[0..255]of TItem2;
  PItems2=^TItems2;
 begin
- case DataVal.D1340[PItems2(MAP.G7372)^[Byte(A0)].Kind] of
+ case DataVal.ClassCategories[PItems2(MAP.G7372)^[Byte(A0)].Kind] of
   1..2:
    if (PItems2(MAP.G7372)^[Byte(A0)].Kind >= 2) and
       (PItems2(MAP.G7372)^[Byte(A0)].Kind <= 10) then
-     Proc2_2493:=GFX.NameMap6[PItems2(MAP.G7372)^[Byte(A0)].Kind]
+     Proc2_2493:=GFX.ClassSlotIndices[PItems2(MAP.G7372)^[Byte(A0)].Kind]
    else if PItems2(MAP.G7372)^[Byte(A0)].Kind = 11 then
      case Byte(A0) of
       28:Proc2_2493:=9;
@@ -1208,10 +1200,10 @@ begin
  HAUS.Proc9_2BAE(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
  for I:=0 to 16 do
   if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;
- GFX.Proc6_3974;
+ GFX.ReleaseGameSession;
  TControl(MAP.P6456).Refresh;
  HAUS.Proc9_2A05;
- GFX.Proc6_38A3;
+ GFX.InitializeGameResources;
  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Play;
@@ -1235,7 +1227,7 @@ type
  PMainState2=^TMainState2;
  TMoneyState2=GELD.TFar14L;
  PMoneyState2=^TMoneyState2;
- TDrawObj2=packed record Native:SEG24.TNative24View;Tail:array[0..259]of Byte;end;
+ TDrawObj2=packed record Native:SEG24.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TMain2=packed record
   Pad:array[0..$183]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
@@ -1259,17 +1251,17 @@ begin
  if TControl(MAP.G6620).Height>0 then
   KOMPASS.Proc7_3256(KOMPASS.TModeView7(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
-  SEG24.Proc24_07FA(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
+  SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_04B0(@PMain2(MAP.P6532)^);
  SEG15.Proc15_01E7(0,1);
- GFX.Proc6_228D(GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^));
+ GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  Proc2_2ADE(3);
  Proc2_2AF5;
  PMain2(MAP.P6532)^.Image.Refresh;
- PMain2(MAP.P6532)^.DrawObj.Native.Slot14(PMain2(MAP.P6532)^.DC);
+ PMain2(MAP.P6532)^.DrawObj.Native.Draw(PMain2(MAP.P6532)^.DC);
  TControl(MAP.P6532).BringToFront;
 end;
 
@@ -1281,7 +1273,7 @@ type
  PMainState2=^TMainState2;
  TMoneyState2=GELD.TFar14L;
  PMoneyState2=^TMoneyState2;
- TDrawObj2=packed record Native:SEG24.TNative24View;Tail:array[0..259]of Byte;end;
+ TDrawObj2=packed record Native:SEG24.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TMain2=packed record
   Pad:array[0..$183]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
@@ -1309,18 +1301,18 @@ begin
  if TControl(MAP.G6620).Height>0 then
   KOMPASS.Proc7_3256(KOMPASS.TModeView7(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
-  SEG24.Proc24_07FA(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
+  SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_04B0(@PMain2(MAP.P6532)^);
  SEG15.Proc15_01E7(0,1);
- GFX.Proc6_228D(GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^));
+ GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  Proc2_2ADE(3);
  Proc2_2AF5;
  PMain2(MAP.P6532)^.Image.Refresh;
  TControl(MAP.P6532).Enabled:=True;
- PMain2(MAP.P6532)^.DrawObj.Native.Slot14(PMain2(MAP.P6532)^.DC);
+ PMain2(MAP.P6532)^.DrawObj.Native.Draw(PMain2(MAP.P6532)^.DC);
  TControl(MAP.P6532).BringToFront;
  Proc2_29CC;
 end;

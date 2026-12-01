@@ -85,11 +85,11 @@ class BaufenHitTest(unittest.TestCase):
                         for name in ("BaumenuebildMouseMove", "FormDestroy", "BaumenuebildMouseDown", "BaumenuebildMouseUp")]
         form += "\n".join(declarations) + "\n  end;\n"
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
-        start = graphics.index("function Proc6_1517(", graphics.index("\nimplementation\n"))
+        start = graphics.index("function PointWithinBounds(", graphics.index("\nimplementation\n"))
         predicate = graphics[start:graphics.index("\nend;", start) + 5]
-        draw_decl = next(line for line in graphics.splitlines() if line.startswith("procedure Proc6_23D3("))
+        draw_decl = re.search(r"(?m)^procedure DrawBitmapText\([^)]*\);", graphics)[0]
         math = []
-        for name in ("Proc6_0F19", "Proc6_0F53"):
+        for name in ("MaxInt32", "MinInt32"):
             start = graphics.index("function " + name + "(", graphics.index("\nimplementation\n"))
             math.append(graphics[start:graphics.index("\nend;", start) + 5])
         work = ROOT / ".scratch/baufen-hit-test"

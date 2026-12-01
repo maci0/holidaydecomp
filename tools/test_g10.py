@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import unittest
 from unittest.mock import patch
+from rebrew.metadata.functions import load_metadata
 
 import gen_rebrew_functions
 
@@ -29,6 +30,7 @@ var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
 class LaneBodiesTest(unittest.TestCase):
     def test_generated_interfaces_follow_native_return_conventions(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
+        metadata = load_metadata(ROOT)
         cases = {1: (0x2, 0xA2, 0x134, 0x1D2, 0x297, 0x42B, 0x512, 0x5D9, 0x62C, 0x660, 0x709, 0x829, 0x907, 0x97F, 0xA56, 0xB0B, 0xC6E, 0xD10, 0xDE9, 0xEA1, 0xF37, 0x15DD, 0x16BE, 0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA, 0x1B4B, 0x1BF7, 0x4F64, 0x5212, 0x5307, 0x539F, 0x54C0, 0x55EE, 0x57DC, 0x582F),
                  10: (0x2, 0x74, 0x144, 0x75E, 0xE68, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26AE, 0x26C8, 0x2700, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0x2D9, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0xEA8, 0x1141, 0x145F, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3216, 0x3C3C, 0x3C6D)}
@@ -44,7 +46,7 @@ class LaneBodiesTest(unittest.TestCase):
                         function.end = 0x21B7  # The false prologue starts inside a far-call operand.
                     body = decompile.procedure_body(native.segments[segment], function)
                     self.assertIn(body[-1].mnemonic, ('ret', 'retf'))
-                    symbol = f'Proc{segment}_{offset:04X}'
+                    symbol = metadata['MAIN', segment * 0x10000 + offset]['symbol']
                     exposed = bool(re.search(r'\b(?:procedure|function)\s+' + symbol + r'\b', interface))
                     self.assertEqual(exposed, body[-1].mnemonic == 'retf')
 
@@ -66,7 +68,7 @@ class LaneBodiesTest(unittest.TestCase):
 
     def compile_widget_probe(self, source, tag, call, dcc_args):
         implementations = [body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16]
-                           if 'TWidgetCalls16.' in decl]
+                           if 'TMenuControlCalls.' in decl]
         self.assertEqual(len(implementations),7)
         text = source.read_text()
         self.assertTrue(text.endswith('end.\n'))
@@ -75,6 +77,7 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_initialization_preserves_bitmap_arguments_and_vmt_bindings(self):
         import hashlib
+        import gen_data
         from rebrew.formats.ne_relocations import read_segment_fixups
 
         native = decompile.Image(ROOT/'original/holiday.exe')
@@ -86,6 +89,9 @@ class LaneBodiesTest(unittest.TestCase):
         rows = [(0x32A0,62,scroll)]+[(base,278,((16,action),)+tail) for base,action in
                 ((0x32C8,0x14C),(0x32EC,0x17F),(0x3310,0x1B2),(0x3334,0x235),(0x3358,0x2BC))]
         targets = sorted({pair for _,_,values in rows for pair in values}|{(24,0x9EB),(24,0x83B),(16,0x1141),(16,0xE8B)})
+        metadata = load_metadata(ROOT)
+        target_names = {(owner, entry): metadata['MAIN', owner * 0x10000 + entry]['symbol']
+                        if owner == 16 else f'Proc{owner}_{entry:04X}' for owner, entry in targets}
         native_pops = {}
         for segment,offset in targets:
             function = next(f for f in decompile.discover(native.segments[segment]) if f.offset==offset)
@@ -93,15 +99,15 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertEqual(result.mnemonic,'retf')
             native_pops[(segment,offset)] = result.operands[0].imm if result.operands else 0
         # SEG24 exposes these entries as object methods; the probe stubs them under their native offsets.
-        methods24 = {0xBA:'TControl24.Slot0C',0xE4:'TControl24.Slot10',0x11D:'TControl24.Slot18',
-                     0xAEC:'TSlider24.Slot14',0x9EB:'TSlider24.Proc24_09EB',0x83B:'TButton24.Proc24_083B'}
-        methods2 = {offset: f'TButtonCallbacks2.Proc2_{offset:04X}' for offset in (0x1432,0x14C1,0x14F7)}
-        methods2.update({offset: f'TSliderCallbacks2.Proc2_{offset:04X}' for offset in (0x17F0,0x1808,0x1820)})
-        methods2.update({0x152D: 'TLabelCallbacks2.Proc2_152D',
-                         0x1572: 'TToggleCallbacks2.Proc2_1572', 0x15D2: 'TToggleCallbacks2.Proc2_15D2',
-                         0x16B5: 'TToggleCallbacks2.Proc2_16B5', 0x1715: 'TToggleCallbacks2.Proc2_1715',
-                         0x172F: 'TTextCallbacks2.Proc2_172F', 0x1838: 'TListCallbacks2.Proc2_1838',
-                         0x1919: 'TListCallbacks2.Proc2_1919'})
+        methods24 = {0xBA:'TBitmapControl.Enable',0xE4:'TBitmapControl.Disable',0x11D:'TBitmapControl.RestoreBackground',
+                     0xAEC:'TBitmapSlider.Draw',0x9EB:'TBitmapSlider.Initialize',0x83B:'TBitmapButton.Initialize'}
+        methods2 = {offset: metadata['MAIN', 0x20000 + offset]['symbol'] for offset in (0x1432,0x14C1,0x14F7)}
+        methods2.update({offset: metadata['MAIN', 0x20000 + offset]['symbol'] for offset in (0x17F0,0x1808,0x1820)})
+        methods2.update({0x152D: 'TLabelCallbacks.DrawText',
+                         0x1572: 'TToggleCallbacks.DrawCaption', 0x15D2: 'TToggleCallbacks.StateChangedWithSound',
+                         0x16B5: 'TToggleCallbacks.DrawAlternateCaption', 0x1715: 'TToggleCallbacks.AlternateStateChangedWithSound',
+                         0x172F: 'TTextInputCallbacks.DrawTextWithCaret', 0x1838: 'TListCallbacks.DrawItems',
+                         0x1919: 'TListCallbacks.SelectionChangedWithSound'})
         def stub_declaration(segment, offset):
             # Object-method stubs include Self in their independently read native cleanup.
             if segment == 24 or (segment == 2 and offset in methods2):
@@ -109,24 +115,36 @@ class LaneBodiesTest(unittest.TestCase):
                 params = '('+','.join(f'A{i}' for i in range(words))+':Word)' if words else ''
                 return f'procedure Proc{segment}_{offset:04X}{params};'
             return next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[segment]
-                        if f'Proc{segment}_{offset:04X}' in decl)
+                        if re.search(r'\b' + re.escape(target_names[segment, offset]) + r'\b', decl))
         declarations = [stub_declaration(segment,offset) for segment,offset in targets]
         stubs = [decl+f'\nbegin Marker:=${offset:04X};end;' for (_,offset),decl in zip(targets,declarations)]
-        declaration = 'procedure Proc16_145F(var A0:TOuter16);'
+        declaration = 'procedure InitializeMenu(var State:TMenuWindowState);'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
         for offset,method in methods24.items():
             body = body.replace(f'SEG24.{method}',f'Proc24_{offset:04X}')
         for offset,method in methods2.items():
             body = body.replace(f'DATEN.{method}',f'Proc2_{offset:04X}')
+        # Keep the real shared binding types; freeze the probe's table providers
+        # independently from CONTROL_VMTS using the native contracts above.
+        data_source, _ = gen_data.unit_source(native)
+        shared_types = '\ntype\n' + data_source.split('\ntype\n', 1)[1].split('\nconst\n', 1)[0]
+        shared_constants = ['MenuInitScroll16:TMenuScrollBinding=(Code:@Proc24_09EB);',
+                            'BitmapButtonConstructor:TBitmapButtonConstructorBinding=(Code:@Proc24_083B);']
+        for base, size, values in rows:
+            shared_constants.append(
+                f'{gen_data.CONTROL_VMTS[base][0]}:TControlVMT{len(values)}=(Size:{size};'
+                f'NegativeSize:{(-size)&0xFFFF};Parent:0;Slots:('
+                + '\n' + ',\n'.join('@' + target_names[owner, entry] for owner, entry in values) + '));')
         source = ROOT/'.scratch/g10-menu-initialization-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,ExtCtrls;\n'+
                           gen_tree._MEASURED_TYPES[16]+'\nprocedure Run;\n'+declaration+'\n'+'\n'.join(declarations)+
                           '\nimplementation\nvar G4F98:array[0..3]of Char;Gap4F9C:array[0..$51B]of Byte;\n'
                           'ShutdownObjects:array[0..8]of TObject;Gap54DC:array[0..31]of Byte;W54FC,W54FE:Word;\n'
-                          'Gap5500:array[0..$1AB7]of Byte;G6FB8:Word;Pad1826:array[0..3]of Byte;\n'
-                          'G6FBE,G6FC0,G6FC2,Anchor,Marker:Word;\n'+'\n'.join(stubs)+'\n'+
-                          body.replace('DATEN.','').replace('SEG24.','')+
-                          '\nprocedure Run;var State:TOuter16;begin Proc16_145F(State);Anchor:=Ofs(G6FB8);end;\nend.\n')
+                          'Gap5500:array[0..$1AB7]of Byte;MenuMode:Word;MenuTextTablePointer:array[0..3]of Byte;\n'
+                          'MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,Anchor,Marker:Word;\n'+'\n'.join(stubs)+'\n'+
+                          shared_types+'\nconst\n'+'\n'.join(shared_constants)+'\n'+
+                          body.replace('DATEN.','').replace('SEG24.','').replace('DataVal.','')+
+                          '\nprocedure Run;var State:TMenuWindowState;begin InitializeMenu(State);Anchor:=Ofs(MenuMode);end;\nend.\n')
         probes = self.compile_widget_probe(source,'g10-menu-initialization-test','Run;','-$S-')
         self.assertTrue(probes)
         literal = native.segments[16].data[0x139B:0x145F]
@@ -265,19 +283,19 @@ class LaneBodiesTest(unittest.TestCase):
         from rebrew.formats.ne_relocations import read_segment_fixups
 
         native = decompile.Image(ROOT/'original/holiday.exe')
-        declaration = 'procedure Proc16_0EA8(var A0:TOuter16);'
+        declaration = 'procedure ShowMenu(var State:TMenuWindowState);'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
-        painter = next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[6] if decl.startswith('procedure Proc6_23D3('))
+        painter = next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[6] if decl.startswith('procedure DrawBitmapText('))
         source = ROOT/'.scratch/g10-menu-presentation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,ExtCtrls;\n'+
                           gen_tree._MEASURED_TYPES[16]+'\nprocedure Run;\n'+declaration+'\n'+painter+'\n'
-                          'procedure Proc16_145F(var A0:TOuter16);\nprocedure Proc16_02D9(A0:Word);\nimplementation\n'
-                          'var W54FC,W54FE:Word;Gap5500:array[0..$1AB3]of Byte;G6FB4:Pointer;G6FB8:Word;\n'
-                          'Pad1826:array[0..3]of Byte;Gap6FBE:array[0..$38F]of Byte;Pad734E:array[0..19]of Byte;Anchor:Word;\n'+
-                          painter+'begin end;\nprocedure Proc16_145F(var A0:TOuter16);begin end;\n'
-                          'procedure Proc16_02D9(A0:Word);begin end;\n{$F-}\n'
-                          'procedure Proc16_0BFB(A0:Integer);begin end;\n{$F+}\n'+body+
-                          '\nprocedure Run;var State:TOuter16;begin Proc16_0EA8(State);Anchor:=Ofs(W54FC);end;\nend.\n')
+                          'procedure InitializeMenu(var State:TMenuWindowState);\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
+                          'var W54FC,W54FE:Word;Gap5500:array[0..$1AB3]of Byte;MenuWindowOffset:Pointer;MenuMode:Word;\n'
+                          'MenuTextTablePointer:array[0..3]of Byte;Gap6FBE:array[0..$38F]of Byte;Pad734E:array[0..19]of Byte;Anchor:Word;\n'+
+                          painter+'begin end;\nprocedure InitializeMenu(var State:TMenuWindowState);begin end;\n'
+                          'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'
+                          'procedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'+body+
+                          '\nprocedure Run;var State:TMenuWindowState;begin ShowMenu(State);Anchor:=Ofs(W54FC);end;\nend.\n')
         probes = self.compile_widget_probe(source,'g10-menu-presentation-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -377,12 +395,12 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_text_loader_preserves_lines_filename_slots_and_addresses(self):
         native = decompile.Image(ROOT/'original/holiday.exe')
-        declaration = 'procedure Proc16_1141(A0:Pointer);'
+        declaration = 'procedure LoadMenuText(UnusedReceiver:Pointer);'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
         source = ROOT/'.scratch/g10-menu-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
-                          'var AuktionTxt:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;Pad1826:array[0..3]of Byte;Anchor:Word;\n'+body+
-                          '\nprocedure Run;begin Proc16_1141(nil);Anchor:=Ofs(AuktionTxt);end;\nend.\n')
+                          'var AuktionTxt:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;MenuTextTablePointer:array[0..3]of Byte;Anchor:Word;\n'+body+
+                          '\nprocedure Run;begin LoadMenuText(nil);Anchor:=Ofs(AuktionTxt);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-menu-text-test','Run;','-$S-')
         self.assertTrue(probes)
         literal = native.segments[16].data[0x1137:0x1141]
@@ -412,25 +430,24 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_calendar_dispatch_preserves_tick_gates_and_actual_near_providers(self):
         native = decompile.Image(ROOT/'original/holiday.exe')
-        declaration = 'procedure Proc1_5307;'
+        declaration = 'procedure DispatchAccountingTick;'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[1] if decl==declaration)
-        expiry = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[1] if 'Proc1_5212' in decl)
-        getters = [row for row in gen_tree._RECOVERED_FREE_BODIES[6] if row[0].startswith(('function Proc6_0382(', 'function Proc6_0397('))]
+        getters = [row for row in gen_tree._RECOVERED_FREE_BODIES[6] if row[0].startswith(('function GetCalendarDay(', 'function GetCalendarMonth('))]
         self.assertEqual(len(getters),2)
         source = ROOT/'.scratch/g10-calendar-dispatch-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\n'
-                          'type TCur6=packed record Pad:array[0..3]of Byte;B4,B5:Byte;end;PCur6=^TCur6;\n'+
+                          'type TCalendarFieldsView=packed record Pad:array[0..3]of Byte;Day,Month:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\n'+
                           '\n'.join(row[0] for row in getters)+'\n'
-                          'procedure Proc7_1EE0(A0:Pointer);\nprocedure Proc15_203D(P:Pointer);\nimplementation\n'
+                          'procedure HideInfoBox(A0:Pointer);\nprocedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
                           'var MapShift22:array[0..107]of Byte;Gap4AEE:array[0..$A03]of Byte;Sel10Board:Pointer;\n'
-                          'Gap54F6:array[0..$10DF]of Byte;G65D6:Pointer;Gap65DA:array[0..$21]of Byte;P65FC:Pointer;\n'
+                          'Gap54F6:array[0..$10DF]of Byte;GameCalendar:Pointer;Gap65DA:array[0..$21]of Byte;P65FC:Pointer;\n'
                           'Gap6600:array[0..$907]of Byte;W6F08,W6F0A,Anchor:Word;\n'+
                           '\n'.join(row[1] for row in getters)+'\n'
-                          'procedure Proc7_1EE0(A0:Pointer);begin end;\nprocedure Proc15_203D(P:Pointer);begin end;\n'
+                          'procedure HideInfoBox(A0:Pointer);begin end;\nprocedure CompleteTimedPlacement(P:Pointer);begin end;\n'
                           '{$F-}\nprocedure Proc1_1BF7(A0:Word);begin end;\n'
                           'procedure Proc1_4F64;begin end;\nprocedure Proc1_0512;begin end;\n'+
-                          expiry.replace('KOMPASS.','').replace('SEG15.','')+'\n{$F+}\n'+body+
-                          '\nprocedure Run;begin Proc1_5307;Anchor:=Ofs(MapShift22);end;\nend.\n')
+                          '{$F+}\n'+body.replace('KOMPASS.','').replace('SEG15.','')+
+                          '\nprocedure Run;begin DispatchAccountingTick;Anchor:=Ofs(MapShift22);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-calendar-dispatch-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -444,21 +461,22 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertEqual([f.size for f in prefix],[7,5,5])
             targets = {0x1BF7:prefix[0].offset,0x4F64:prefix[1].offset,0x512:prefix[2].offset,0x5212:offset}
             for function in functions:
-                if function.size!=153:
+                if function.offset != offset + 245:
                     continue
+                self.assertEqual(function.size, 152)
                 entry = function.offset
                 raw = native.segments[1].data[0x5307:0x539F]
                 instructions = list(decompile.engine().disasm(raw,0))
                 blocks,positions = {},{}
                 position = 0
                 for ins in instructions:
-                    block = bytes.fromhex('6a00') if ins.address==22 else ins.bytes
+                    block = ins.bytes
                     if ins.address==22:
                         self.assertEqual(ins.bytes,b'\x55')
                     positions[ins.address] = position
                     blocks[ins.address] = bytearray(block)
                     position += len(block)
-                self.assertEqual(position,153)
+                self.assertEqual(position,152)
                 seen = set()
                 for ins in instructions:
                     if ins.mnemonic=='call':
@@ -477,8 +495,8 @@ class LaneBodiesTest(unittest.TestCase):
                 adapted.segments = list(native.segments)
                 adapted.segments[1] = copy(native.segments[1])
                 adapted.segments[1].data = native.segments[1].data[:0x5307]+expected+native.segments[1].data[0x539F:]
-                self.assertIn((segment,entry),self.body_matches(adapted,built,1,0x5307,153))
-                self.assert_anchor_fields(adapted,[path],0x5307,153,(0x4A84,0x4A86,0x4A88,0x65D6),0x4A82)
+                self.assertIn((segment,entry),self.body_matches(adapted,built,1,0x5307,152))
+                self.assert_anchor_fields(adapted,[path],0x5307,152,(0x4A84,0x4A86,0x4A88,0x65D6),0x4A82)
                 checked += 1
         self.assertGreaterEqual(checked,2)
 
@@ -503,7 +521,7 @@ class LaneBodiesTest(unittest.TestCase):
         for prefix in ('DataVal.','MAP.','DATEN.','GFX.','HIGHSCOR.','SCHLUSS.'):
             fixture = fixture.replace(prefix,'')
         source = ROOT/'.scratch/g10-score-submission-test.pas'
-        source.write_text("unit BMATCHU;\n{$F+}\ninterface\nuses SysUtils;\nprocedure Run;\nimplementation\ntype TMovieState13=record B:Byte;end;PMovieState13=^TMovieState13;\nvar Pair0068:array[0..5]of Byte;\nPair006E:array[0..1]of Byte;Pair0070:array[0..11]of Byte;\nGap007C:array[0..$983]of Byte;\nData0A00:array[0..511]of Byte;\nGap0C00:array[0..$62DF]of Byte;\nG6EE0:Pointer;Gap6EE4:array[0..3]of Byte;G6EE8:Byte;\nPad1751:array[0..25]of Byte;\nAnchor,Marker,FormatAnchor:Word;\nfunction Proc2_0FAA(A:Byte):LongInt;begin Marker:=$FAA;Proc2_0FAA:=0;end;\nfunction Proc6_11A0(N:LongInt):string;begin Marker:=$11A0;Proc6_11A0:='';end;\nprocedure Proc8_1BDF(A,B,C:string;N:LongInt;P:Pointer);begin Marker:=$1BDF;end;\nprocedure Proc13_1016(var P:TMovieState13);begin Marker:=$1016;end;\nfunction Proc1_0C6E(A:Byte):LongInt;begin Marker:=$C6E;Proc1_0C6E:=0;end;\n{$F-}\nfunction Proc1_0297:Boolean;begin Marker:=$297;Proc1_0297:=False;end;\nfunction Proc1_042B:Boolean;begin Marker:=$42B;Proc1_042B:=False;end;\n"+fixture+'\n{$F+}\nprocedure Run;begin Proc1_0512;Anchor:=Ofs(G6EE0);FormatAnchor:=Ofs(SysUtils.ShortDateFormat);end;\nend.\n')
+        source.write_text("unit BMATCHU;\n{$F+}\ninterface\nuses SysUtils;\nprocedure Run;\nimplementation\ntype TMovieState13=record B:Byte;end;PMovieState13=^TMovieState13;\nvar Pair0068:array[0..5]of Byte;\nPair006E:array[0..1]of Byte;Pair0070:array[0..11]of Byte;\nGap007C:array[0..$983]of Byte;\nData0A00:array[0..511]of Byte;\nGap0C00:array[0..$62DF]of Byte;\nG6EE0:Pointer;Gap6EE4:array[0..3]of Byte;G6EE8:Byte;\nPad1751:array[0..25]of Byte;\nAnchor,Marker,FormatAnchor:Word;\nfunction Proc2_0FAA(A:Byte):LongInt;begin Marker:=$FAA;Proc2_0FAA:=0;end;\nfunction FormatScaledInteger(N:LongInt):string;begin Marker:=$11A0;FormatScaledInteger:='';end;\nprocedure Proc8_1BDF(A,B,C:string;N:LongInt;P:Pointer);begin Marker:=$1BDF;end;\nprocedure Proc13_1016(var P:TMovieState13);begin Marker:=$1016;end;\nfunction Proc1_0C6E(A:Byte):LongInt;begin Marker:=$C6E;Proc1_0C6E:=0;end;\n{$F-}\nfunction Proc1_0297:Boolean;begin Marker:=$297;Proc1_0297:=False;end;\nfunction Proc1_042B:Boolean;begin Marker:=$42B;Proc1_042B:=False;end;\n"+fixture+'\n{$F+}\nprocedure Run;begin Proc1_0512;Anchor:=Ofs(G6EE0);FormatAnchor:=Ofs(SysUtils.ShortDateFormat);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-score-submission-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
         native_records = read_segment_fixups(native.data,native.native.segment_records[1],native.segments[1].data)
@@ -684,11 +702,11 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual((len(original),sum(i.size for i in original)),(4368,13165))
         native_records = read_segment_fixups(native.data,native.native.segment_records[1],native.segments[1].data)
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure Proc1_1BF7(A0: Word);')
-        fixture = body
+        fixture = body.replace('ClassCategories[', 'ClassCategoryView.Categories[')
         for prefix in ('DataVal.','DATEN.','SEG15.','GELD.','UEBERMAP.','DARSTELL.','MENU.','BAUEN.'):
             fixture = fixture.replace(prefix,'')
         source = ROOT/'.scratch/g10-accounting-phases-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\ntype\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nTFar14L=packed record Value:LongInt;end;PFar14L=^TFar14L;\nvar\nGap0000:array[0..75]of Byte;\nPair004C:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nPair006E:array[0..1]of Byte;\nPair0070:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nMapShift22:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nSel10Board:Pointer;\nGap54F6:array[0..29]of Byte;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nGap5534:array[0..4033]of Byte;\nPad64F6:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nPad6536:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nG6F04:PFar14L;\nGap6F08:array[0..3]of Byte;\nW6F0C:array[0..3]of Byte;\nW6F10:array[0..3]of Byte;\nW6F14:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nPad1786:array[0..5]of Byte;\nG6F24:Pointer;\nGap6F28:array[0..785]of Byte;\nG723A:Pointer;\nGap723E:array[0..303]of Byte;\nG736E:Pointer;\nG7372:Pointer;\nAnchor,Marker:Word;G004C:ShortInt absolute Pair004C;\nfunction Proc1_05D9(A0: Byte): LongInt;\nbegin Marker:=$05D9;Proc1_05D9:=0;end;\nfunction Proc1_062C: LongInt;\nbegin Marker:=$062C;Proc1_062C:=0;end;\nfunction Proc15_05A0(A0: Byte): LongInt;\nbegin Marker:=$05A0;Proc15_05A0:=0;end;\nprocedure Proc15_01E7(A0: LongInt; A1: Byte);\nbegin Marker:=$01E7;end;\nprocedure Proc14_1419(I: ShortInt; N: LongInt; G: PFar14L);\nbegin Marker:=$1419;end;\nprocedure Proc14_2617(var P: TFar14L);\nbegin Marker:=$2617;end;\nfunction Proc6_180D(Row, Col: Integer): Byte;\nbegin Marker:=$180D;Proc6_180D:=0;end;\nfunction Proc6_0F53(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;Proc6_0F53:=0;end;\nprocedure Proc16_0123;\nbegin Marker:=$0123;end;\nprocedure Proc23_1534(A0, A1, A2, A3: Word; A4: Pointer);\nbegin Marker:=$1534;end;\nprocedure Proc10_264D(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure Proc15_0172(A0: LongInt; A1: Byte);\nbegin Marker:=$0172;end;\nfunction Proc15_014C(A0: Byte): LongInt;\nbegin Marker:=$014C;Proc15_014C:=0;end;\nprocedure Proc15_0780(A0: Pointer);\nbegin Marker:=$0780;end;\nfunction Proc2_2493(A0: Byte): Byte;\nbegin Marker:=$2493;Proc2_2493:=0;end;\nfunction Proc6_0F19(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;Proc6_0F19:=0;end;\nfunction Proc1_0B0B(A0: Byte): LongInt;\nbegin Marker:=$0B0B;Proc1_0B0B:=0;end;\nprocedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction Proc1_0C6E(A0: Byte): LongInt;\nbegin Marker:=$0C6E;Proc1_0C6E:=0;end;\nfunction Proc2_1D62(N: LongInt): LongInt;\nbegin Marker:=$1D62;Proc2_1D62:=0;end;\nfunction Proc2_1E05(N: LongInt): LongInt;\nbegin Marker:=$1E05;Proc2_1E05:=0;end;\nfunction Proc2_1AE2(A0: LongInt; A1: Byte): LongInt;\nbegin Marker:=$1AE2;Proc2_1AE2:=0;end;\nfunction Proc2_1C86(A0: LongInt): LongInt;\nbegin Marker:=$1C86;Proc2_1C86:=0;end;\nprocedure Proc14_210A(A0: Pointer);\nbegin Marker:=$210A;end;\nprocedure Proc21_302E;\nbegin Marker:=$302E;end;\n{$F-}\nfunction Proc1_097F(A0: LongInt): Byte;\nbegin Marker:=$097F;Proc1_097F:=0;end;\nprocedure Proc1_0F37(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;Proc1_0D10:=0;end;\nfunction Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;Proc1_0DE9:=0;end;\nfunction Proc1_0863(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;Proc1_0863:=0;end;\nfunction Proc1_0776(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;Proc1_0776:=0;end;\nfunction Proc1_0907(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;Proc1_0907:=0;end;\nprocedure Proc1_09C8(P: PBoard1);\nbegin Marker:=$09C8;end;\nfunction Proc1_06B6(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;Proc1_06B6:=0;end;\nfunction Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;Proc1_0EA1:=0;end;\nfunction Proc1_0002(A0: Byte): Boolean;\nbegin Marker:=$0002;Proc1_0002:=False;end;\nprocedure Proc1_15DD(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure Proc1_16BE(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin Proc1_1BF7(2);Anchor:=Ofs(G5514);end;\nend.\n')
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\ntype\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nTFar14L=packed record Value:LongInt;end;PFar14L=^TFar14L;\nvar\nGap0000:array[0..75]of Byte;\nPair004C:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nPair006E:array[0..1]of Byte;\nPair0070:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nMapShift22:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nSel10Board:Pointer;\nGap54F6:array[0..29]of Byte;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nGap5534:array[0..4033]of Byte;\nPad64F6:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nPad6536:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nG6F04:PFar14L;\nGap6F08:array[0..3]of Byte;\nW6F0C:array[0..3]of Byte;\nW6F10:array[0..3]of Byte;\nW6F14:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nPad1786:array[0..5]of Byte;\nG6F24:Pointer;\nGap6F28:array[0..785]of Byte;\nG723A:Pointer;\nGap723E:array[0..303]of Byte;\nG736E:Pointer;\nG7372:Pointer;\nAnchor,Marker:Word;G004C:ShortInt absolute Pair004C;\nfunction Proc1_05D9(A0: Byte): LongInt;\nbegin Marker:=$05D9;Proc1_05D9:=0;end;\nfunction Proc1_062C: LongInt;\nbegin Marker:=$062C;Proc1_062C:=0;end;\nfunction Proc15_05A0(A0: Byte): LongInt;\nbegin Marker:=$05A0;Proc15_05A0:=0;end;\nprocedure Proc15_01E7(A0: LongInt; A1: Byte);\nbegin Marker:=$01E7;end;\nprocedure Proc14_1419(I: ShortInt; N: LongInt; G: PFar14L);\nbegin Marker:=$1419;end;\nprocedure Proc14_2617(var P: TFar14L);\nbegin Marker:=$2617;end;\nfunction GetCoarseMapValue(Row, Col: Integer): Byte;\nbegin Marker:=$180D;GetCoarseMapValue:=0;end;\nfunction MinInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;MinInt32:=0;end;\nprocedure RefreshMenu;\nbegin Marker:=$0123;end;\nprocedure Proc23_1534(A0, A1, A2, A3: Word; A4: Pointer);\nbegin Marker:=$1534;end;\nprocedure Proc10_264D(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure Proc15_0172(A0: LongInt; A1: Byte);\nbegin Marker:=$0172;end;\nfunction Proc15_014C(A0: Byte): LongInt;\nbegin Marker:=$014C;Proc15_014C:=0;end;\nprocedure Proc15_0780(A0: Pointer);\nbegin Marker:=$0780;end;\nfunction Proc2_2493(A0: Byte): Byte;\nbegin Marker:=$2493;Proc2_2493:=0;end;\nfunction MaxInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;MaxInt32:=0;end;\nfunction Proc1_0B0B(A0: Byte): LongInt;\nbegin Marker:=$0B0B;Proc1_0B0B:=0;end;\nprocedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction Proc1_0C6E(A0: Byte): LongInt;\nbegin Marker:=$0C6E;Proc1_0C6E:=0;end;\nfunction Proc2_1D62(N: LongInt): LongInt;\nbegin Marker:=$1D62;Proc2_1D62:=0;end;\nfunction Proc2_1E05(N: LongInt): LongInt;\nbegin Marker:=$1E05;Proc2_1E05:=0;end;\nfunction Proc2_1AE2(A0: LongInt; A1: Byte): LongInt;\nbegin Marker:=$1AE2;Proc2_1AE2:=0;end;\nfunction Proc2_1C86(A0: LongInt): LongInt;\nbegin Marker:=$1C86;Proc2_1C86:=0;end;\nprocedure Proc14_210A(A0: Pointer);\nbegin Marker:=$210A;end;\nprocedure Proc21_302E;\nbegin Marker:=$302E;end;\n{$F-}\nfunction Proc1_097F(A0: LongInt): Byte;\nbegin Marker:=$097F;Proc1_097F:=0;end;\nprocedure Proc1_0F37(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;Proc1_0D10:=0;end;\nfunction Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;Proc1_0DE9:=0;end;\nfunction Proc1_0863(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;Proc1_0863:=0;end;\nfunction Proc1_0776(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;Proc1_0776:=0;end;\nfunction Proc1_0907(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;Proc1_0907:=0;end;\nprocedure Proc1_09C8(P: PBoard1);\nbegin Marker:=$09C8;end;\nfunction Proc1_06B6(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;Proc1_06B6:=0;end;\nfunction Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;Proc1_0EA1:=0;end;\nfunction Proc1_0002(A0: Byte): Boolean;\nbegin Marker:=$0002;Proc1_0002:=False;end;\nprocedure Proc1_15DD(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure Proc1_16BE(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin Proc1_1BF7(2);Anchor:=Ofs(G5514);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-accounting-phases-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
         bridge_targets = {(15,0x5A0),(15,0x14C),(15,0x172),(15,0x1E7),(2,0x2493),(2,0x1AE2)}
@@ -802,7 +820,7 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual((split.source,split.flags&3,split.target2),(3,1,34))
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure Proc10_0E68(First,Last,Shift:Integer);')
         source = ROOT/'.scratch/g10-layered-renderer-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\ntype\n  PPChar10 = ^PChar;\n  TRec10 = packed record\n    K: Byte;\n    P1: array[1..5] of Byte;\n    F6: Byte;\n    F7: Byte;\n    F8: Byte;\n    F9: Byte;\n    FA: Byte;\n    FB: Byte;\n    W0C: Integer;\n    Rest: array[0..7] of Byte;\n  end;\n  PRec10 = ^TRec10;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar\nGap0000:array[0..85]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..19]of Byte;\nPair0070:array[0..11]of Byte;\nPredPair:array[0..1]of Byte;\nGap007E:array[0..7]of Byte;\nPair0086:array[0..1]of Byte;\nGap0088:array[0..27]of Byte;\nPair00A4:array[0..93]of Byte;\nGap0102:array[0..4349]of Byte;\nPadData1200_0000:array[0..137]of Byte;\nGap128A:array[0..31]of Byte;\nPair12AA:array[0..31]of Byte;\nGap12CA:array[0..1845]of Byte;\nData1A00_0000:array[0..141]of Byte;\nGap1A8E:array[0..14925]of Byte;\nPad54DC:array[0..9]of Byte;\nTbl54E6:Pointer;\nPad54EA:array[0..7]of Byte;\nSel10Board:Pointer;\nPad54F6:array[0..3]of Byte;\nGap54FA:array[0..5]of Byte;\nMap0:PGrid22;\nMapTileA:PGrid22;\nMapTileMid:PGrid22;\nMapTileC:PGrid22;\nG5510:PGrid22;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nW5534:Word;\nGap5536:array[0..2697]of Byte;\nW5FC0:Word;\nW5FC2:Word;\nGap5FC4:array[0..9]of Byte;\nW5FCE:Word;\nGap5FD0:array[0..17]of Byte;\nW5FE2:Word;\nGap5FE4:array[0..145]of Byte;\nW6076:Word;\nGap6078:array[0..11]of Byte;\nW6084:Word;\nW6086:Word;\nW6088:Word;\nW608A:Word;\nGap608C:array[0..1189]of Byte;\nP6532:Pointer;\nGap6536:array[0..327]of Byte;\nG667E:array[0..75]of Byte;\nAnchor,Marker:Word;\nG0056:ShortInt absolute Pair0056;\nG0058:ShortInt absolute Pair0058;\nG0086:ShortInt absolute Pair0086;\nPred7c:ShortInt absolute PredPair;\nI5530:Integer absolute W5530;I5532:Integer absolute W5532;\nprocedure Proc6_1418;begin Marker:=$1418;end;\nfunction Proc10_075E(A,B:Integer):Byte;begin Marker:=$75E;Proc10_075E:=0;end;\nfunction Proc6_208D(A,B:Integer):Byte;begin Marker:=$208D;Proc6_208D:=0;end;\nfunction Proc6_1FDB(A,B:Integer):Byte;begin Marker:=$1FDB;Proc6_1FDB:=0;end;\nfunction Proc6_0F53(A,B:LongInt):LongInt;begin Marker:=$F53;Proc6_0F53:=0;end;\nfunction Proc10_0997(P:PRec10;X:Byte):Byte;begin Marker:=$997;Proc10_0997:=0;end;\n{$F-}\n'+body.replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\ntype\n  PPChar10 = ^PChar;\n  TRec10 = packed record\n    K: Byte;\n    P1: array[1..5] of Byte;\n    F6: Byte;\n    F7: Byte;\n    F8: Byte;\n    F9: Byte;\n    FA: Byte;\n    FB: Byte;\n    W0C: Integer;\n    Rest: array[0..7] of Byte;\n  end;\n  PRec10 = ^TRec10;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar\nGap0000:array[0..85]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..19]of Byte;\nPair0070:array[0..11]of Byte;\nPredPair:array[0..1]of Byte;\nGap007E:array[0..7]of Byte;\nPair0086:array[0..1]of Byte;\nGap0088:array[0..27]of Byte;\nPair00A4:array[0..93]of Byte;\nGap0102:array[0..4349]of Byte;\nPadData1200_0000:array[0..137]of Byte;\nGap128A:array[0..31]of Byte;\nPair12AA:array[0..31]of Byte;\nGap12CA:array[0..1845]of Byte;\nData1A00_0000:array[0..141]of Byte;\nGap1A8E:array[0..14925]of Byte;\nPad54DC:array[0..9]of Byte;\nTbl54E6:Pointer;\nPad54EA:array[0..7]of Byte;\nSel10Board:Pointer;\nPad54F6:array[0..3]of Byte;\nGap54FA:array[0..5]of Byte;\nMap0:PGrid22;\nMapTileA:PGrid22;\nMapTileMid:PGrid22;\nMapTileC:PGrid22;\nG5510:PGrid22;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nW5534:Word;\nGap5536:array[0..2697]of Byte;\nW5FC0:Word;\nW5FC2:Word;\nGap5FC4:array[0..9]of Byte;\nW5FCE:Word;\nGap5FD0:array[0..17]of Byte;\nW5FE2:Word;\nGap5FE4:array[0..145]of Byte;\nW6076:Word;\nGap6078:array[0..11]of Byte;\nW6084:Word;\nW6086:Word;\nW6088:Word;\nW608A:Word;\nGap608C:array[0..1189]of Byte;\nP6532:Pointer;\nGap6536:array[0..327]of Byte;\nG667E:array[0..75]of Byte;\nAnchor,Marker:Word;\nG0056:ShortInt absolute Pair0056;\nG0058:ShortInt absolute Pair0058;\nG0086:ShortInt absolute Pair0086;\nPred7c:ShortInt absolute PredPair;\nI5530:Integer absolute W5530;I5532:Integer absolute W5532;\nprocedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;\nfunction Proc10_075E(A,B:Integer):Byte;begin Marker:=$75E;Proc10_075E:=0;end;\nfunction GetMinCellHeight(A,B:Integer):Byte;begin Marker:=$208D;GetMinCellHeight:=0;end;\nfunction GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\nfunction Proc10_0997(P:PRec10;X:Byte):Byte;begin Marker:=$997;Proc10_0997:=0;end;\n{$F-}\n'+body.replace('DataVal.','')+
                           '\n{$F+}\nprocedure Run;begin Proc10_0E68(0,19,0);Anchor:=Ofs(G667E);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -917,12 +935,12 @@ class LaneBodiesTest(unittest.TestCase):
         raw = native.segments[16].data[0x2D9:0xBE9]
         instructions = list(decompile.engine().disasm(raw,0))
         native_records = read_segment_fixups(native.data,native.native.segment_records[16],native.segments[16].data)
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[16] if d=='procedure Proc16_02D9(A0:Word);')
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[16] if d=='procedure DrawMenuRows(SelectedMode:Word);')
         pool = native.data_segment().data[0x3200:0x3400]
         initializer = ',\n'.join(','.join(str(v) for v in pool[i:i+16]) for i in range(0, len(pool), 16))
         source = ROOT/'.scratch/g10-menu-rows-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+gen_tree._MEASURED_TYPES[16]+'\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar G5514:PGrid22;Gap5518:array[0..$19F7]of Byte;W6F10,W6F12,W6F14,W6F16:Word;\n Gap6F18:array[0..$9B]of Byte;G6FB4,G6FB6,G6FB8:Word;\n Gap6FBA:array[0..3]of Byte;G6FBE,G6FC0,G6FC2,G6FC4:Word;\n Gap6FC6:array[0..$39F]of Byte;G7366:Pointer;Gap736A:array[0..3]of Byte;\n G736E,G7372:Pointer;Anchor,Marker:Word;\nfunction Proc6_13DA(N:LongInt):String;begin Marker:=$13DA;Proc6_13DA:=\'\';end;\nfunction Proc6_0F19(A,B:LongInt):LongInt;begin Marker:=$F19;Proc6_0F19:=0;end;\nfunction Proc6_11A0(N:LongInt):String;begin Marker:=$11A0;Proc6_11A0:=\'\';end;\nprocedure Proc6_23D3(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
-                          '\nprocedure Run;begin Proc16_02D9(0);Anchor:=Ofs(G5514);end;\nend.\n')
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+gen_tree._MEASURED_TYPES[16]+'\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar G5514:PGrid22;Gap5518:array[0..$19F7]of Byte;W6F10,W6F12,W6F14,W6F16:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;G7366:Pointer;Gap736A:array[0..3]of Byte;\n G736E,G7372:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
+                          '\nprocedure Run;begin DrawMenuRows(0);Anchor:=Ofs(G5514);end;\nend.\n')
         probes = self.compile_widget_probe(source,'g10-menu-rows-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1160,7 +1178,7 @@ class LaneBodiesTest(unittest.TestCase):
         instructions = list(decompile.engine().disasm(raw,0))
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure Proc1_0F37(A0:Pointer);')
         source = ROOT/'.scratch/g10-weighted-state-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;\nvar PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$393B]of Byte;G4C86,G4C88:Word;\n Gap4C8A:array[0..$26E7]of Byte;G7372:Pointer;Anchor,Marker:Word;\n{$F+}\nprocedure Proc15_0780(A:Pointer);begin Marker:=$780;end;\nfunction Proc6_0F19(A,B:LongInt):LongInt;begin Marker:=$F19;Proc6_0F19:=0;end;\nfunction Proc6_0F53(A,B:LongInt):LongInt;begin Marker:=$F53;Proc6_0F53:=0;end;\n{$F-}\nfunction Proc1_0DE9(A,B:LongInt;C:ShortInt):LongInt;begin Marker:=$DE9;Proc1_0DE9:=0;end;\nfunction Proc1_0D10(A:LongInt;B:ShortInt):LongInt;begin Marker:=$D10;Proc1_0D10:=0;end;\n'+body.replace('DataVal.','').replace('SEG15.','')+
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;\nvar PadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\n Gap134A:array[0..$393B]of Byte;G4C86,G4C88:Word;\n Gap4C8A:array[0..$26E7]of Byte;G7372:Pointer;Anchor,Marker:Word;\n{$F+}\nprocedure Proc15_0780(A:Pointer);begin Marker:=$780;end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\n{$F-}\nfunction Proc1_0DE9(A,B:LongInt;C:ShortInt):LongInt;begin Marker:=$DE9;Proc1_0DE9:=0;end;\nfunction Proc1_0D10(A:LongInt;B:ShortInt):LongInt;begin Marker:=$D10;Proc1_0D10:=0;end;\n'+body.replace('DataVal.','').replace('SEG15.','').replace('ClassCategories[','ClassCategoryView.Categories[')+
                           '\n{$F+}\nprocedure Run;begin Proc1_0F37(nil);Anchor:=Ofs(G4C86);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-weighted-state-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1235,7 +1253,7 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertEqual(native.segments[segment].data[callee+size-3:callee+size],b'\xca'+pop.to_bytes(2,'little'))
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure Proc1_4F64;')
         source = ROOT/'.scratch/g10-accounting-expiry-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype TRec300=packed record B:Byte;end;\n TFar14L=packed record B:Byte;end; PFar14L=^TFar14L;\n TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n TCur6=record B:Byte;end;PCur6=^TCur6;\nvar Pair0060:array[0..5]of Byte;\n Gap0066:array[0..$25]of Byte;Data0000_008C:Word;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$393F]of Byte;G4C8A,G4C8C,G4C8E,G4C90:Word;\n Gap4C92:array[0..$881]of Byte;G5514:PGrid22;\n Gap5518:array[0..$FA9]of Byte;Pad64C2:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;G65D6:PCur6;\n Gap65DA:array[0..$929]of Byte;G6F04:Pointer;\n Gap6F08:array[0..7]of Byte;W6F10,W6F12,W6F14,W6F16,Anchor,Marker:Word;\n{$F+}\nprocedure Proc14_269D(P:PFar14L);begin Marker:=9885;end;\nprocedure Proc14_2B11(A:Byte;var P:TRec300);begin Marker:=11025;end;\nprocedure Proc14_1419(I:ShortInt;N:LongInt;P:PFar14L);begin Marker:=5145;end;\nprocedure Proc15_01E7(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction Proc6_03AC(P:Pointer):Word;begin Marker:=$3AC;Proc6_03AC:=0;end;\nfunction Proc1_0660(A,B:Byte):LongInt;begin Marker:=$660;Proc1_0660:=0;end;\n{$F-}\n'+body.replace('GELD.','').replace('SEG15.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype TRec300=packed record B:Byte;end;\n TFar14L=packed record B:Byte;end; PFar14L=^TFar14L;\n TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n TCalendarFieldsView=record B:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\nvar Pair0060:array[0..5]of Byte;\n Gap0066:array[0..$25]of Byte;Data0000_008C:Word;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$393F]of Byte;G4C8A,G4C8C,G4C8E,G4C90:Word;\n Gap4C92:array[0..$881]of Byte;G5514:PGrid22;\n Gap5518:array[0..$FA9]of Byte;Pad64C2:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;GameCalendar:PCalendarFieldsView;\n Gap65DA:array[0..$929]of Byte;G6F04:Pointer;\n Gap6F08:array[0..7]of Byte;W6F10,W6F12,W6F14,W6F16,Anchor,Marker:Word;\n{$F+}\nprocedure Proc14_269D(P:PFar14L);begin Marker:=9885;end;\nprocedure Proc14_2B11(A:Byte;var P:TRec300);begin Marker:=11025;end;\nprocedure Proc14_1419(I:ShortInt;N:LongInt;P:PFar14L);begin Marker:=5145;end;\nprocedure Proc15_01E7(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction GetCalendarYear(P:Pointer):Word;begin Marker:=$3AC;GetCalendarYear:=0;end;\nfunction Proc1_0660(A,B:Byte):LongInt;begin Marker:=$660;Proc1_0660:=0;end;\n{$F-}\n'+body.replace('GELD.','').replace('SEG15.','').replace('DataVal.','')+
                           '\n{$F+}\nprocedure Run;begin Proc1_4F64;Anchor:=Ofs(Pair0060);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-accounting-expiry-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1299,17 +1317,20 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertEqual((records[site].source,records[site].flags&3,records[site].target1),(2,0,segment))
         self.assertEqual(native.segments[7].data[0x1EE0+48:0x1EE0+51],bytes.fromhex('ca0400'))
         self.assertEqual(native.segments[15].data[0x203D+312:0x203D+315],bytes.fromhex('ca0400'))
-        declaration = 'procedure Proc1_5212(A0:Word);'
-        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[1] if decl==declaration)
+        parent = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[1]
+                      if decl == 'procedure DispatchAccountingTick;')
+        declaration = 'procedure AdvancePlacementCountdowns;'
+        body = declaration + parent.split(declaration, 1)[1].split('\n{$F+}\nbegin', 1)[0]
         source = ROOT/'.scratch/g10-expiry-loop-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
-                          'procedure Proc7_1EE0(A0:Pointer);\nprocedure Proc15_203D(P:Pointer);\nimplementation\n'
+                          'procedure HideInfoBox(A0:Pointer);\nprocedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
                           'var Sel10Board:Pointer;Gap54F6:array[0..$1105]of Byte;P65FC:Pointer;\n'
                           'Gap6600:array[0..$907]of Byte;W6F08,W6F0A,Anchor:Word;\n'
-                          'procedure Proc7_1EE0(A0:Pointer);begin end;\n'
-                          'procedure Proc15_203D(P:Pointer);begin end;\n{$F-}\n'+
-                          body.replace('KOMPASS.','').replace('SEG15.','')+'\n{$F+}\n'
-                          'procedure Run;begin Proc1_5212(0);Anchor:=Ofs(W6F08);end;\nend.\n')
+                          'procedure HideInfoBox(A0:Pointer);begin end;\n'
+                          'procedure CompleteTimedPlacement(P:Pointer);begin end;\n'
+                          'procedure TestCountdowns;\n{$F-}\n'+
+                          body.replace('KOMPASS.','').replace('SEG15.','')+'\n{$F+}\nbegin AdvancePlacementCountdowns;Anchor:=Ofs(W6F08);end;\n'
+                          'procedure Run;begin TestCountdowns;end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-expiry-loop-test','Run;','-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native,probes,0x5212,245,(0x54F2,0x65FC,0x6F08,0x6F0A),0x6F08)
@@ -1337,10 +1358,10 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertFalse(any('Proc16_202B' in decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[16]))
         source = ROOT/'.scratch/g10-published-keyboard-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics;\n'+
-                          gen_tree._MEASURED_TYPES[16]+'type Tumenuform=class(TForm)public\nprocedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\nprocedure Run;\nprocedure Proc16_0E92(A0:Pointer);\nprocedure Proc16_02D9(A0:Word);\nfunction Proc6_0F53(A,B:LongInt):LongInt;\nimplementation\nvar G6FB4:Pointer;G6FB8:Word;Gap6FBA:array[0..3]of Byte;G6FBE:Word;Gap6FC0:array[0..3]of Byte;G6FC4,Anchor:Word;\nprocedure Proc16_0E92(A0:Pointer);begin end;\nprocedure Proc16_02D9(A0:Word);begin end;\nfunction Proc6_0F53(A,B:LongInt):LongInt;begin if A<B then Proc6_0F53:=A else Proc6_0F53:=B;end;\n{$F-}\nprocedure Proc16_0BFB(A0:Integer);begin end;\n{$F+}\n'+
+                          gen_tree._MEASURED_TYPES[16]+'type Tumenuform=class(TForm)public\nprocedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\nprocedure Run;\nprocedure HideMenu(A0:Pointer);\nprocedure DrawMenuRows(SelectedMode:Word);\nfunction MinInt32(A,B:LongInt):LongInt;\nimplementation\nvar MenuWindowOffset:Pointer;MenuMode:Word;Gap6FBA:array[0..3]of Byte;MenuSelectedIndex:Word;\nGap6FC0:array[0..3]of Byte;MenuLastEntryIndex,Anchor:Word;\nprocedure HideMenu(A0:Pointer);begin end;\nprocedure DrawMenuRows(SelectedMode:Word);begin end;\nfunction MinInt32(A,B:LongInt):LongInt;begin if A<B then MinInt32:=A else MinInt32:=B;end;\n{$F-}\nprocedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'+
                           'procedure Tumenuform.FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);\n'+
                           gen_tree._RECOVERED_METHOD_LOCALS[key]+'begin\n'+
-                          gen_tree._RECOVERED_METHOD_BODIES[key]+'\nend;\n'+'procedure Run;var F:Tumenuform;K:Word;begin F:=nil;F.FormKeyDown(nil,K,[]);Anchor:=Ofs(G6FB4);end;\nend.\n')
+                          gen_tree._RECOVERED_METHOD_BODIES[key]+'\nend;\n'+'procedure Run;var F:Tumenuform;K:Word;begin F:=nil;F.FormKeyDown(nil,K,[]);Anchor:=Ofs(MenuWindowOffset);end;\nend.\n')
         probes = self.compile_widget_probe(source,'g10-published-keyboard-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1437,11 +1458,11 @@ class LaneBodiesTest(unittest.TestCase):
         from rebrew.formats.ne_relocations import read_segment_fixups
 
         native = decompile.Image(ROOT/'original/holiday.exe')
-        declaration = 'procedure Proc16_0E92(A0: Pointer);'
+        declaration = 'procedure HideMenu(Window: Pointer);'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
         source = ROOT/'.scratch/g10-menu-hide-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Forms;\nprocedure Run;\n'+declaration+
-                          '\nimplementation\n'+body+'\nprocedure Run;begin Proc16_0E92(nil);end;\nend.\n')
+                          '\nimplementation\n'+body+'\nprocedure Run;begin HideMenu(nil);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-menu-hide-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1470,17 +1491,17 @@ class LaneBodiesTest(unittest.TestCase):
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,WinTypes,WinProcs;\n' +
                           gen_tree._MEASURED_TYPES[16] + '\ntype Tumenuform=class(TForm) public\n'
                           'procedure BildMouseDown(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);end;\n'
-                          'procedure Run;\nprocedure Proc24_0FE3(A0,A1,A2,A3,A4,A5:Word);\n'
-                          'procedure Proc16_02D9(A0:Word);\nimplementation\n'
-                          'var G6FB8:Word;Gap6FBA:array[0..3]of Byte;G6FBE,Anchor:Word;\n'
-                          'procedure Proc24_0FE3(A0,A1,A2,A3,A4,A5:Word);begin end;\n'
-                          'procedure Proc16_02D9(A0:Word);begin end;\n{$F-}\n'
-                          'procedure Proc16_0BFB(A0:Integer);begin end;\n{$F+}\n'
+                          'procedure Run;\nprocedure HandleSliderMouseDown(A0,A1,A2,A3,A4,A5:Word);\n'
+                          'procedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
+                          'var MenuMode:Word;Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,Anchor:Word;\n'
+                          'procedure HandleSliderMouseDown(A0,A1,A2,A3,A4,A5:Word);begin end;\n'
+                          'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'
+                          'procedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'
                           'procedure Tumenuform.BildMouseDown(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);\n' +
                           gen_tree._RECOVERED_METHOD_LOCALS[key] + 'begin\n' +
                           gen_tree._RECOVERED_METHOD_BODIES[key] + '\nend;\n'
                           'procedure Run;var F:Tumenuform;begin F:=nil;\n'
-                          'F.BildMouseDown(nil,mbLeft,[],0,0);Anchor:=Ofs(G6FB8);end;\nend.\n')
+                          'F.BildMouseDown(nil,mbLeft,[],0,0);Anchor:=Ofs(MenuMode);end;\nend.\n')
         probes = self.compile_widget_probe(source,'g10-published-mouse-down-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1597,20 +1618,20 @@ class LaneBodiesTest(unittest.TestCase):
         from rebrew.formats.ne_relocations import read_segment_fixups
 
         native = decompile.Image(ROOT/'original/holiday.exe')
-        declaration = 'procedure Proc16_0BFB(A0: Integer);'
+        declaration = 'procedure DrawMenuModeHeader(SelectedMode: Integer);'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
         painter = next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[6]
-                       if decl.startswith('procedure Proc6_23D3('))
+                       if decl.startswith('procedure DrawBitmapText('))
         source = ROOT/'.scratch/g10-menu-repaint-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Graphics,ExtCtrls,WinTypes,WinProcs;\n'
-                          'procedure Run;\nfunction Proc6_0465(A0:Byte):String;\n'+painter+
-                          '\nprocedure Proc16_02D9(A0:Word);\nimplementation\n'
+                          'procedure Run;\nfunction GetMappedCategoryName(A0:Byte):String;\n'+painter+
+                          '\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
                           'var Pad5FE4:array[0..$FCF]of Byte;\n'
-                          'G6FB4:Word;Pad6FB6:array[0..3]of Byte;Pad1826:array[0..3]of Byte;\n'
+                          'MenuWindowOffset:Word;Pad6FB6:array[0..3]of Byte;MenuTextTablePointer:array[0..3]of Byte;\n'
                           'Gap6FBE:array[0..$38F]of Byte;Pad734E:array[0..19]of Byte;Anchor,Marker:Word;\n'
-                          'function Proc6_0465(A0:Byte):String;begin Marker:=$465;Proc6_0465:=\'\';end;\n'+painter+'begin end;\n'
-                          'procedure Proc16_02D9(A0:Word);begin end;\n{$F-}\n'+body.replace('GFX.','')+
-                          '\n{$F+}\nprocedure Run;begin Proc16_0BFB(0);Anchor:=Ofs(G6FB4);end;\nend.\n')
+                          'function GetMappedCategoryName(A0:Byte):String;begin Marker:=$465;GetMappedCategoryName:=\'\';end;\n'+painter+'begin end;\n'
+                          'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'+body.replace('GFX.','')+
+                          '\n{$F+}\nprocedure Run;begin DrawMenuModeHeader(0);Anchor:=Ofs(MenuWindowOffset);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-menu-repaint-test','Run;','-$S-')
         self.assertTrue(probes)
         checked = 0
@@ -1656,15 +1677,15 @@ class LaneBodiesTest(unittest.TestCase):
         key = ('Tumenuform','BildMouseUp')
         self.assertFalse(any('Proc16_1F18' in declaration for declaration,_,_
                              in gen_tree._RECOVERED_FREE_BODIES[16]))
-        self.assertIn('Disp: Word;',gen_tree._MEASURED_TYPES[16])
-        self.assertIn('Rest: array[0..266] of Byte;',gen_tree._MEASURED_TYPES[16])
+        self.assertIn('VmtOffset: Word;',gen_tree._MEASURED_TYPES[16])
+        self.assertIn('UnknownData0B: array[0..266] of Byte;',gen_tree._MEASURED_TYPES[16])
         self.assertEqual(9+2+267,278)
         source = ROOT/'.scratch/g10-published-mouse-up-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,WinTypes;\n' +
                           gen_tree._MEASURED_TYPES[16] + '\ntype Tumenuform=class(TForm) public\n'
                           'procedure BildMouseUp(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);end;\n'
-                          'procedure Run;\nprocedure Proc24_15F7(A0,A1,A2,A3,A4,A5:Word);\n'
-                          'implementation\nprocedure Proc24_15F7(A0,A1,A2,A3,A4,A5:Word);begin end;\n'
+                          'procedure Run;\nprocedure HandleSliderMouseUp(A0,A1,A2,A3,A4,A5:Word);\n'
+                          'implementation\nprocedure HandleSliderMouseUp(A0,A1,A2,A3,A4,A5:Word);begin end;\n'
                           'procedure Tumenuform.BildMouseUp(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);\n' +
                           gen_tree._RECOVERED_METHOD_LOCALS[key] + 'begin\n' +
                           gen_tree._RECOVERED_METHOD_BODIES[key] + '\nend;\n'
@@ -1766,18 +1787,18 @@ class LaneBodiesTest(unittest.TestCase):
         locals_decl = gen_tree._RECOVERED_METHOD_LOCALS[key]
         statements = gen_tree._RECOVERED_METHOD_BODIES[key]
         math = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
-                if row[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
+                if row[0].startswith(('function MaxInt32(', 'function MinInt32('))]
         source = ROOT / '.scratch/g10-published-mouse-move-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,WinTypes,WinProcs;\n'
-                          'type TOuter16=packed record Pad:array[0..$17B]of Byte;F17C:Pointer;\n'
-                          'Pad180:array[0..$5A9]of Byte;B72A:Byte;\n'
-                          'Pad72B:array[0..14]of Byte;Obj73A:Byte;end;POuter16=^TOuter16;\n'
+                          'type TMenuWindowState=packed record Pad:array[0..$17B]of Byte;Image:Pointer;\n'
+                          'Pad180:array[0..$5A9]of Byte;Dragging:Byte;\n'
+                          'Pad72B:array[0..14]of Byte;ScrollBar:Byte;end;PMenuWindowState=^TMenuWindowState;\n'
                           'Tumenuform=class(TForm) public\n'
                           'procedure BildMouseMove(Sender:TObject;Shift:TShiftState;X,Y:Integer);end;\n'
-                          'procedure Run;\nprocedure Proc24_13B0(A0,A1,A2,A3,A4,A5:Word);\n' +
+                          'procedure Run;\nprocedure HandleSliderMouseMove(A0,A1,A2,A3,A4,A5:Word);\n' +
                           '\n'.join(row[0] for row in math) + '\nimplementation\n'
                           'var W54FC,W54FE,Anchor:Word;\n'
-                          'procedure Proc24_13B0(A0,A1,A2,A3,A4,A5:Word);begin end;\n' +
+                          'procedure HandleSliderMouseMove(A0,A1,A2,A3,A4,A5:Word);begin end;\n' +
                           '\n'.join(row[1] for row in math) +
                           '\nprocedure Tumenuform.BildMouseMove(Sender:TObject;Shift:TShiftState;X,Y:Integer);\n' +
                           locals_decl + 'begin\n' + statements + '\nend;\n'
@@ -1879,8 +1900,8 @@ class LaneBodiesTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
                     if decl == declaration)
         math = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
-                if row[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
-        height = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6] if 'Proc6_1FDB' in row[0])
+                if row[0].startswith(('function MaxInt32(', 'function MinInt32('))]
+        height = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6] if 'GetMaxCellHeight' in row[0])
         gate = next(row for row in gen_tree._RECOVERED_FREE_BODIES[10] if 'Proc10_21B7' in row[0])
         source = ROOT / '.scratch/g10-tile-visibility-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
@@ -1950,8 +1971,8 @@ class LaneBodiesTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
                     if decl == declaration)
         math = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
-                if row[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
-        height = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6] if 'Proc6_1FDB' in row[0])
+                if row[0].startswith(('function MaxInt32(', 'function MinInt32('))]
+        height = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6] if 'GetMaxCellHeight' in row[0])
         gate = next(row for row in gen_tree._RECOVERED_FREE_BODIES[10] if 'Proc10_21B7' in row[0])
         span = next(row for row in gen_tree._RECOVERED_FREE_BODIES[10] if 'Proc10_26C8' in row[0])
         source = ROOT / '.scratch/g10-rectangle-redraw-test.pas'
@@ -2027,7 +2048,7 @@ class LaneBodiesTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
                     if decl == declaration)
         helpers = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
-                   if row[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
+                   if row[0].startswith(('function MaxInt32(', 'function MinInt32('))]
         self.assertEqual(len(helpers),2)
         source = ROOT / '.scratch/g10-redraw-span-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
@@ -2082,7 +2103,7 @@ class LaneBodiesTest(unittest.TestCase):
                    and int(re.search(r'Proc1_([0-9A-F]{4})',decl)[1],16) in offsets]
         self.assertEqual(len(helpers), 3)
         source = ROOT / '.scratch/g10-completion-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCur6=packed record Pad:array[0..5]of Byte;W6:Word;end;PCur6=^TCur6;\n TRec1345=packed record Pad1:array[0..$24A]of Byte;Ptr24B:PChar;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction Proc1_0C6E(A0:Byte):LongInt;\nfunction Proc6_03AC(P:PCur6):Word;\nfunction Proc14_1345(A0:Byte;var A1:TRec1345):LongInt;\nimplementation\n type TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar Pair006E:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;\n G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;\n Gap4C9A:array[0..$879]of Byte;G5514:PGrid22;\n Gap5518:array[0..$10BD]of Byte;G65D6:Pointer;\n Gap65DA:array[0..$929]of Byte;G6F04:PAny1;\n W6F08,W6F0A,W6F0C,W6F0E,W6F10,W6F12,W6F14,W6F16:Word;\n Gap6F18:array[0..11]of Byte;G6F24:Pointer;Anchor:Word;\nfunction Proc1_0C6E(A0:Byte):LongInt;begin Proc1_0C6E:=0;end;\nfunction Proc6_03AC(P:PCur6):Word;begin Proc6_03AC:=P^.W6;end;\nfunction Proc14_1345(A0:Byte;var A1:TRec1345):LongInt;begin Proc14_1345:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\n TRec1345=packed record Pad1:array[0..$24A]of Byte;Ptr24B:PChar;end;\n TAny1=packed record X:Byte;end;PAny1=^TAny1;\nfunction Proc1_0C6E(A0:Byte):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nfunction Proc14_1345(A0:Byte;var A1:TRec1345):LongInt;\nimplementation\n type TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar Pair006E:array[0..1]of Byte;Gap0070:array[0..$4C0D]of Byte;\n G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;\n G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;\n Gap4C9A:array[0..$879]of Byte;G5514:PGrid22;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;G6F04:PAny1;\n W6F08,W6F0A,W6F0C,W6F0E,W6F10,W6F12,W6F14,W6F16:Word;\n Gap6F18:array[0..11]of Byte;G6F24:Pointer;Anchor:Word;\nfunction Proc1_0C6E(A0:Byte):LongInt;begin Proc1_0C6E:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\nfunction Proc14_1345(A0:Byte;var A1:TRec1345):LongInt;begin Proc14_1345:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
                           body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=Proc1_0297;Anchor:=Ofs(G6F24);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-completion-test', 'Run;', '-$S-')
@@ -2163,7 +2184,7 @@ class LaneBodiesTest(unittest.TestCase):
         getter = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[14]
                       if decl.startswith('function Proc14_13F1('))
         source = ROOT / '.scratch/g10-cancellation-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TFar14L=packed record Head:array[0..$23]of Byte;\n W24:SmallInt;Tail:array[0..34]of Byte;Items:array[0..255]of LongInt;end;\n PFar14L=^TFar14L;\n TCur6=packed record Pad:array[0..5]of Byte;W6:Word;end;PCur6=^TCur6;\nfunction Proc1_0C6E(A0:Byte):LongInt;\nfunction Proc14_13F1(X:ShortInt;P:PFar14L):LongInt;\nfunction Proc6_03AC(P:PCur6):Word;\nimplementation\nvar Pair006E:array[0..1]of Byte;Gap0070:array[0..$6451]of Byte;\n Pad64C2:array[0..23]of Byte;Gap64DA:array[0..$FB]of Byte;G65D6:Pointer;\n Gap65DA:array[0..$929]of Byte;G6F04:PFar14L;\n Gap6F08:array[0..$1B]of Byte;G6F24:Pointer;Anchor:Word;\nfunction Proc1_0C6E(A0:Byte):LongInt;begin Proc1_0C6E:=0;end;\nfunction Proc6_03AC(P:PCur6):Word;begin Proc6_03AC:=P^.W6;end;\n' + getter + '\n{$F-}\n' + helper + '\n' +
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype TFar14L=packed record Head:array[0..$23]of Byte;\n W24:SmallInt;Tail:array[0..34]of Byte;Items:array[0..255]of LongInt;end;\n PFar14L=^TFar14L;\n TCalendarFieldsView=packed record Pad:array[0..5]of Byte;W6:Word;end;PCalendarFieldsView=^TCalendarFieldsView;\nfunction Proc1_0C6E(A0:Byte):LongInt;\nfunction Proc14_13F1(X:ShortInt;P:PFar14L):LongInt;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;\nimplementation\nvar Pair006E:array[0..1]of Byte;Gap0070:array[0..$6451]of Byte;\n Pad64C2:array[0..23]of Byte;Gap64DA:array[0..$FB]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;G6F04:PFar14L;\n Gap6F08:array[0..$1B]of Byte;G6F24:Pointer;Anchor:Word;\nfunction Proc1_0C6E(A0:Byte):LongInt;begin Proc1_0C6E:=0;end;\nfunction GetCalendarYear(P:PCalendarFieldsView):Word;begin GetCalendarYear:=P^.W6;end;\n' + getter + '\n{$F-}\n' + helper + '\n' +
                           body.replace('DataVal.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=Proc1_042B;Anchor:=Ofs(G6F24);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-cancellation-test', 'Run;', '-$S-')
@@ -2320,19 +2341,19 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_adjustment_preserves_native_slots_and_return_contract(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure Proc16_0235(A0, A1: Word);'
+        declaration = 'procedure IncreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-menu-adjustment-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure Proc16_02D9(A0:Word);\nfunction Proc2_1AE2(N:LongInt;K:Byte):LongInt;\n'
+                          '\nprocedure DrawMenuRows(SelectedMode:Word);\nfunction Proc2_1AE2(N:LongInt;K:Byte):LongInt;\n'
                           'function Proc2_1D62(N:LongInt):LongInt;\nimplementation\n'
-                          'var G6FB8:Word;Gap6FBA:array[0..3]of Byte;'
-                          'G6FBE,G6FC0,Gap6FC2,G6FC4,Anchor:Word;\n'
-                          'procedure Proc16_02D9(A0:Word);begin end;\n'
+                          'var MenuMode:Word;Gap6FBA:array[0..3]of Byte;'
+                          'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor:Word;\n'
+                          'procedure DrawMenuRows(SelectedMode:Word);begin end;\n'
                           'function Proc2_1AE2(N:LongInt;K:Byte):LongInt;begin Proc2_1AE2:=N;end;\n'
                           'function Proc2_1D62(N:LongInt):LongInt;begin Proc2_1D62:=N;end;\n' + body.replace('DATEN.','') +
-                          '\nprocedure Run;begin Proc16_0235(0,0);Anchor:=Ofs(G6FB8);end;\nend.\n')
+                          '\nprocedure Run;begin IncreaseSelectedMenuValue(0,0);Anchor:=Ofs(MenuMode);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-adjustment-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x235, 135,
@@ -2341,13 +2362,13 @@ class LaneBodiesTest(unittest.TestCase):
     def test_menu_gate_preserves_complete_body(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == 'procedure Proc16_0123;')
+                    if decl == 'procedure RefreshMenu;')
         source = ROOT / '.scratch/g10-menu-gate-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nuses Controls;\nprocedure Run;\n'
-                          'implementation\nvar G6FB4: Pointer; G6FB8: Word;\n'
-                          'procedure Proc16_02D9(A0: Word); far;\nbegin end;\n' +
-                          body.replace('procedure Proc16_0123;', 'procedure Run;') +
+                          'implementation\nvar MenuWindowOffset: Pointer; MenuMode: Word;\n'
+                          'procedure DrawMenuRows(A0: Word); far;\nbegin end;\n' +
+                          body.replace('procedure RefreshMenu;', 'procedure Run;') +
                           '\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-gate-test', 'Run;', '-$S-')
         self.assertTrue(probes)
@@ -2514,22 +2535,22 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_entry_adjustment_preserves_modes_and_fields(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure Proc16_01B2(A0, A1: Word);'
+        declaration = 'procedure DecreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[2]
                    if r[0].startswith(('function Proc2_1E05(', 'function Proc2_1C86('))]
         helpers += [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
-                    if r[0].startswith('function Proc6_0F19(')]
+                    if r[0].startswith('function MaxInt32(')]
         source = ROOT / '.scratch/g10-menu-entry-adjustment-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure Proc16_02D9(A0: Word);\n' + '\n'.join(r[0] for r in helpers) +
-                          '\nimplementation\nvar G6FB8: Word; Gap6FBA: array[0..3] of Byte;\n'
-                          'G6FBE,G6FC0,Gap6FC2,G6FC4,Anchor: Word;\n'
-                          'procedure Proc16_02D9(A0: Word); begin end;\n' +
+                          '\nprocedure DrawMenuRows(A0: Word);\n' + '\n'.join(r[0] for r in helpers) +
+                          '\nimplementation\nvar MenuMode: Word; Gap6FBA: array[0..3] of Byte;\n'
+                          'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor: Word;\n'
+                          'procedure DrawMenuRows(A0: Word); begin end;\n' +
                           '\n'.join(r[1] for r in helpers) + '\n' + body +
-                          '\nprocedure Run;\nbegin Proc16_01B2(0, 0); Anchor := Ofs(G6FB8); end;\nend.\n')
+                          '\nprocedure Run;\nbegin DecreaseSelectedMenuValue(0, 0); Anchor := Ofs(MenuMode); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-entry-adjustment-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
@@ -2660,7 +2681,7 @@ class LaneBodiesTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
         helper = next(r for r in gen_tree._RECOVERED_FREE_BODIES[6]
-                      if r[0].startswith('function Proc6_0EE7('))
+                      if r[0].startswith('function ClampNonNegative('))
         source = ROOT / '.scratch/g10-capped-total-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nfunction Proc15_057A(A0:Byte):LongInt;\n'
@@ -2724,8 +2745,8 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure Proc2_11CD(A0,A1:Word;A2:Byte);\n'
                           'procedure Proc2_122F(Position:LongInt);\n'
                           'procedure Proc10_21F9(A0,A1,A2,A3:Word);\n'
-                          'function Proc6_1F93(A,B:Integer):Boolean;\n'
-                          'function Proc6_1E62(A,B:Integer):Word;\nimplementation\n'
+                          'function IsValidMapPoint(A,B:Integer):Boolean;\n'
+                          'function GetRegionIdAtCell(A,B:Integer):Word;\nimplementation\n'
                           'type TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n'
                           'var G4C8A,G4C8C:Word;Gap4C8E:array[0..$863]of Byte;\n'
                           'Sel10Board:Pointer;Gap54F6:array[0..9]of Byte;\n'
@@ -2735,8 +2756,8 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure Proc2_11CD(A0,A1:Word;A2:Byte);begin end;\n'
                           'procedure Proc2_122F(Position:LongInt);begin end;\n'
                           'procedure Proc10_21F9(A0,A1,A2,A3:Word);begin end;\n'
-                          'function Proc6_1F93(A,B:Integer):Boolean;begin Proc6_1F93:=True;end;\n'
-                          'function Proc6_1E62(A,B:Integer):Word;begin Proc6_1E62:=0;end;\n{$F-}\n' +
+                          'function IsValidMapPoint(A,B:Integer):Boolean;begin IsValidMapPoint:=True;end;\n'
+                          'function GetRegionIdAtCell(A,B:Integer):Word;begin GetRegionIdAtCell:=0;end;\n{$F-}\n' +
                           '\n'.join(helpers) + ('\n{$F+}\n' if offset == 0x1B4B else '\n') + body +
                           f'\n{{$F+}}\nprocedure Run;begin {call};Anchor:=Ofs(Map0);end;\nend.\n')
         probes = byte_match.compile_probe(source, tag, 'Run;', '-$S-')
@@ -2813,7 +2834,7 @@ class LaneBodiesTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
         helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
-                   if r[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
+                   if r[0].startswith(('function MaxInt32(', 'function MinInt32('))]
         source = ROOT / f'.scratch/{tag}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           '\n'.join(r[0] for r in helpers) +
@@ -2831,7 +2852,7 @@ class LaneBodiesTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
                     if decl == declaration)
         helper = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6]
-                      if row[0].startswith('function Proc6_0F53('))
+                      if row[0].startswith('function MinInt32('))
         source = ROOT / '.scratch/g10-rectangle-wrapper-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure Proc10_21F9(A0,A1,A2,A3: Word);\n' + helper[0] +
@@ -2879,31 +2900,31 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_close_forwards_same_receiver_in_native_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure Proc16_02BC(A0, A1: Word);'
+        declaration = 'procedure CloseMenu(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-menu-close-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure Proc16_0E92(A0: Pointer);\n'
-                          'procedure Proc16_1B24(A0: Pointer);\nimplementation\n'
-                          'var G6FB4,G6FB6,Anchor: Word;\n'
-                          'procedure Proc16_0E92(A0: Pointer); begin end;\n'
-                          'procedure Proc16_1B24(A0: Pointer); begin end;\n' + body +
-                          '\nprocedure Run; begin Proc16_02BC(0,0); Anchor:=Ofs(G6FB4); end;\nend.\n')
+                          '\nprocedure HideMenu(Window: Pointer);\n'
+                          'procedure ReleaseMenuResources(Window: Pointer);\nimplementation\n'
+                          'var MenuWindowOffset,G6FB6,Anchor: Word;\n'
+                          'procedure HideMenu(Window: Pointer); begin end;\n'
+                          'procedure ReleaseMenuResources(Window: Pointer); begin end;\n' + body +
+                          '\nprocedure Run; begin CloseMenu(0,0); Anchor:=Ofs(MenuWindowOffset); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-close-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x2BC, 29, (0x6FB4,), 0x6FB4, 16)
 
     def test_menu_release_preserves_sizes_fields_and_free_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure Proc16_1B24(A0: Pointer);'
+        declaration = 'procedure ReleaseMenuResources(Window: Pointer);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-menu-release-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nimplementation\nvar Pad1826: array[0..3]of Byte; G6FBE: Word;\n'
-                          'G6FC0: Word; Anchor: Word;\n' + body +
-                          '\nprocedure Run; begin Proc16_1B24(nil); Anchor:=Ofs(Pad1826); end;\nend.\n')
+                          '\nimplementation\nvar MenuTextTablePointer: array[0..3]of Byte; MenuSelectedIndex: Word;\n'
+                          'MenuEntriesOffset: Word; Anchor: Word;\n' + body +
+                          '\nprocedure Run; begin ReleaseMenuResources(nil); Anchor:=Ofs(MenuTextTablePointer); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-release-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B24, 279,
@@ -2913,13 +2934,13 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_native_noop_keeps_literal_body_and_far_cleanup(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure Proc16_0E8B(A0:Pointer);'
+        declaration = 'procedure MenuControlNoOp(UnusedReceiver:Pointer);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-noop-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\n' + body +
-                          '\nprocedure Run; begin Proc16_0E8B(nil); end;\nend.\n')
+                          '\nprocedure Run; begin MenuControlNoOp(nil); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-noop-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         raw = native.segments[16].data[0xE8B:0xE92]
@@ -2949,14 +2970,14 @@ class LaneBodiesTest(unittest.TestCase):
                     if decl == declaration)
         source = ROOT / '.scratch/g10-selection-snapshot-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure Proc3_39B3;\nfunction Proc6_1FC2(Position:LongInt):Boolean;\n'
+                          '\nprocedure Proc3_39B3;\nfunction IsValidPackedMapPoint(Position:LongInt):Boolean;\n'
                           'function Proc0_3E0D(A0,A1:Integer):Integer;\n'
                           'function Proc0_3E8D(A0,A1:Integer):Integer;\nimplementation\n'
                           'type PLong22=^LongInt;\nvar W605A,W605C:Word;Gap605E:array[0..$2E5]of Byte;\n'
                           'G6344,G6346:Word;P6348:Pointer;G634C:Byte;Gap634E:array[0..$67A]of Word;\n'
                           'Pad7044:array[0..11]of Byte;Anchor:Word;\n'
                           'procedure Proc3_39B3;begin end;\n'
-                          'function Proc6_1FC2(Position:LongInt):Boolean;begin Proc6_1FC2:=True;end;\n'
+                          'function IsValidPackedMapPoint(Position:LongInt):Boolean;begin IsValidPackedMapPoint:=True;end;\n'
                           'function Proc0_3E0D(A0,A1:Integer):Integer;begin Proc0_3E0D:=0;end;\n'
                           'function Proc0_3E8D(A0,A1:Integer):Integer;begin Proc0_3E8D:=0;end;\n' +
                           body.replace('MAP.PLong22', 'PLong22') + '\nprocedure Run;begin Proc16_3195;Anchor:=Ofs(W605A);end;\nend.\n')
@@ -2973,10 +2994,10 @@ class LaneBodiesTest(unittest.TestCase):
                     if decl == declaration)
         source = ROOT / '.scratch/g10-active-selection-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\ntype TLinePoint15=packed record X,Y:SmallInt;end;\n'
-                          'function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TLinePoint15;Actor:Byte):Boolean;\nimplementation\n'
+                          '\ntype TConstructionPoint=packed record X,Y:SmallInt;end;\n'
+                          'function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;\nimplementation\n'
                           'var G6344,G6346:Word;P6348:Pointer;G634C:Byte;Anchor:Word;\n'
-                          'function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TLinePoint15;Actor:Byte):Boolean;begin end;\n' +
+                          'function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;begin end;\n' +
                           body.replace('SEG15.', '') +
                           '\nprocedure Run;begin Proc16_31ED;Anchor:=Ofs(G6344);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-active-selection-test', 'Run;', '-$S-')
@@ -2989,16 +3010,16 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_navigation_preserves_coordinates_and_known_receiver_reload(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure Proc16_017F(A0, A1: Word);'
+        declaration = 'procedure LocateSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-menu-navigation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure Proc4_0787(A0,A1:Integer;A2:Pointer);\nimplementation\n'
                           'var P6532:Pointer;Gap6536:array[0..$A87]of Byte;\n'
-                          'G6FBE,G6FC0,Gap6FC2,G6FC4,Anchor:Word;\n'
+                          'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor:Word;\n'
                           'procedure Proc4_0787(A0,A1:Integer;A2:Pointer);begin end;\n' + body.replace('DATWIN.TState4', 'Byte') +
-                          '\nprocedure Run;begin Proc16_017F(0,0);Anchor:=Ofs(P6532);end;\nend.\n')
+                          '\nprocedure Run;begin LocateSelectedMenuEntry(0,0);Anchor:=Ofs(P6532);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-navigation-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         raw = native.segments[16].data[0x17F:0x1B2]
@@ -3011,18 +3032,18 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_selection_preserves_gate_and_pointer_payload(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure Proc16_014C(A0, A1: Word);'
+        declaration = 'procedure PurchaseSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-menu-selection-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure Proc16_02D9(A0: Word);\n'
+                          '\nprocedure DrawMenuRows(A0: Word);\n'
                           'procedure Proc2_1931(A0: Pointer; A1: Byte);\nimplementation\n'
-                          'var G6FB8: Word; Gap6FBA: array[0..3] of Byte;\n'
-                          'G6FBE,G6FC0,Gap6FC2,G6FC4,Anchor: Word;\n'
-                          'procedure Proc16_02D9(A0: Word); begin end;\n'
+                          'var MenuMode: Word; Gap6FBA: array[0..3] of Byte;\n'
+                          'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor: Word;\n'
+                          'procedure DrawMenuRows(A0: Word); begin end;\n'
                           'procedure Proc2_1931(A0: Pointer; A1: Byte); begin end;\n' + body +
-                          '\nprocedure Run;\nbegin Proc16_014C(0,0); Anchor:=Ofs(G6FB8); end;\nend.\n')
+                          '\nprocedure Run;\nbegin PurchaseSelectedMenuEntry(0,0); Anchor:=Ofs(MenuMode); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-selection-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assertEqual(native.segments[16].data[0x14C:0x14F], bytes.fromhex('5589e5'))
@@ -3059,12 +3080,12 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT / '.scratch/g10-board-predicate-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
-                          'function Proc6_1F93(A,B: Integer): Boolean;\n'
-                          'function Proc6_1E62(A,B: Integer): Word;\nimplementation\n'
+                          'function IsValidMapPoint(A,B: Integer): Boolean;\n'
+                          'function GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\n'
                           'type TGrid22=array[0..0,0..250] of Byte; PGrid22=^TGrid22;\n'
                           'var Map0,MapTileA,MapTileMid,MapTileC,G5510,G5514: PGrid22; Anchor: Word;\n'
-                          'function Proc6_1F93(A,B: Integer): Boolean; begin Proc6_1F93:=True; end;\n'
-                          'function Proc6_1E62(A,B: Integer): Word; begin Proc6_1E62:=0; end;\n'
+                          'function IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\n'
+                          'function GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n'
                           '{$F-}\n' + body + '\n{$F+}\nprocedure Run;\nvar B: Boolean;\n'
                           'begin B:=Proc1_179F(1,2,3); Anchor:=Ofs(Map0); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-board-predicate-test', 'Run;', '-$S-')
@@ -3081,13 +3102,13 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT / '.scratch/g10-perimeter-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
-                          'function Proc6_1F93(A,B: Integer): Boolean;\n'
-                          'function Proc6_1E62(A,B: Integer): Word;\nimplementation\n'
+                          'function IsValidMapPoint(A,B: Integer): Boolean;\n'
+                          'function GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\n'
                           'type TGrid22=array[0..0,0..250] of Byte; PGrid22=^TGrid22;\n'
                           'var Sel10Board: Pointer; Gap54F6: array[0..9] of Byte;\n'
                           'Map0,MapTileA,MapTileMid,MapTileC,G5510,G5514: PGrid22; Anchor: Word;\n'
-                          'function Proc6_1F93(A,B: Integer): Boolean; begin Proc6_1F93:=True; end;\n'
-                          'function Proc6_1E62(A,B: Integer): Word; begin Proc6_1E62:=0; end;\n'
+                          'function IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\n'
+                          'function GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n'
                           '{$F-}\n' + helper + '\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar B: Boolean; P: LongInt;\n'
                           'begin B:=Proc1_1848(1,2,P); Anchor:=Ofs(Map0); end;\nend.\n')
@@ -3099,7 +3120,7 @@ class LaneBodiesTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
         helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
-                   if r[0].startswith(('function Proc6_0F19(', 'function Proc6_0F53('))]
+                   if r[0].startswith(('function MaxInt32(', 'function MinInt32('))]
         source = ROOT / f'.scratch/{tag}.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +

@@ -371,7 +371,7 @@ end;
 { ADDRESS: MAIN 0x001702e9 }
 function Proc23_02E9(A0, A1: Word; A2: ShortInt; var A3: TOver23): Byte;
 begin
-  Proc23_02E9 := Byte(GFX.Proc6_1517(A0, A1,
+  Proc23_02E9 := Byte(GFX.PointWithinBounds(A0, A1,
     A3.F20E^[A3.F213, A2].W0,
     A3.F20E^[A3.F213, A2].W1,
     A3.F20E^[A3.F213, A2].W2,
@@ -424,7 +424,7 @@ begin
     Proc23_04B1 := (Bytes73[G5514^[A0, A1]] - 1) * 2
   else
     if MapTileA^[A0, A1] = 1 then
-      Proc23_04B1 := Proc6_0F53((Integer(Map0^[A0, A1]) - 3) * 2, $24)
+      Proc23_04B1 := MinInt32((Integer(Map0^[A0, A1]) - 3) * 2, $24)
     else
       Proc23_04B1 := Map0^[A0, A1] * 2 + $1A;
 end;
@@ -478,7 +478,7 @@ begin
     Proc23_07DF := $1A
   else if (MapTileA^[A0, A1] = 1) or
           ((MapTileA^[A0, A1] >= $19) and (MapTileA^[A0, A1] <= $27)) then
-    Proc23_07DF := Proc6_0F53((Integer(Map0^[A0, A1]) - 3) * 2, $24)
+    Proc23_07DF := MinInt32((Integer(Map0^[A0, A1]) - 3) * 2, $24)
   else
     Proc23_07DF := Map0^[A0, A1] * 2 + $1A;
 end;
@@ -532,7 +532,7 @@ begin
   if not (MapTileMid^[A0, A1] in Set1358) then
   Proc23_0A0A := (PArr7372N(G7372)^[MapTileMid^[A0, A1]].W0A shl 1) + 2
   else if MapTileA^[A0, A1] = 1 then
-    Proc23_0A0A := Proc6_0F53((Map0^[A0, A1] - 3) * 2, $24)
+    Proc23_0A0A := MinInt32((Map0^[A0, A1] - 3) * 2, $24)
   else
     Proc23_0A0A := Map0^[A0, A1] * 2 + $1A;
 end;
@@ -584,7 +584,7 @@ end;
 { ADDRESS: MAIN 0x00170d28 }
 function Proc23_0D28;
 begin
-  Proc23_0D28 := $24 - (Integer(GFX.Proc6_180D(Integer(A0), Integer(A1))) * $24) div $FF;
+  Proc23_0D28 := $24 - (Integer(GFX.GetCoarseMapValue(Integer(A0), Integer(A1))) * $24) div $FF;
 end;
 
 { ADDRESS: MAIN 0x00170d53 }
@@ -676,7 +676,7 @@ begin
     while Col <= Integer(A2) + 1 do
     begin
       Proc23_038D(Col, Row, MapY, MapX, DX, DY, Obj);
-      if GFX.Proc6_1FC2(MAP.PLong22(@MapY)^) then
+      if GFX.IsValidPackedMapPoint(MAP.PLong22(@MapY)^) then
         if MAP.MapTileA^[MapY, MapX] <> 2 then
           WinProcs.BitBlt(Dest, Col - DX, Row - DY - 2,
             2, 2, Src, C0(MapY, MapX), C1(MapY, MapX), $00CC0020);
@@ -921,9 +921,9 @@ begin
     DY := Obj.F1C0 - Integer(Obj.F1B2)
   else if Integer(Obj.F1B2) + DY < Obj.F1C2 then
     DY := Obj.F1C2 - Integer(Obj.F1B2);
-  WinProcs.BitBlt(Dest, Word(Proc6_0EE7(-DX)), Word(Proc6_0EE7(-DY)),
+  WinProcs.BitBlt(Dest, Word(ClampNonNegative(-DX)), Word(ClampNonNegative(-DY)),
     Obj.F19B - Abs(DX), Obj.F19D - Abs(DY), Dest,
-    Word(Proc6_0EE7(DX)), Word(Proc6_0EE7(DY)), $00CC0020);
+    Word(ClampNonNegative(DX)), Word(ClampNonNegative(DY)), $00CC0020);
   Obj.F1B0 := Integer(Obj.F1B0) + DX;
   Obj.F1B2 := Integer(Obj.F1B2) + DY;
   if DX > 0 then
@@ -931,11 +931,11 @@ begin
   if DX < 0 then
     Proc23_171B(0, 0, -DX, Obj.F19D, Obj);
   if DY > 0 then
-    Proc23_171B(Word(Proc6_0EE7(-DX)), Obj.F19D - DY,
-      Word(LongInt(Obj.F19B) - Proc6_0EE7(DX)), Obj.F19D, Obj);
+    Proc23_171B(Word(ClampNonNegative(-DX)), Obj.F19D - DY,
+      Word(LongInt(Obj.F19B) - ClampNonNegative(DX)), Obj.F19D, Obj);
   if DY < 0 then
-    Proc23_171B(Word(Proc6_0EE7(-DX)), 0,
-      Word(LongInt(Obj.F19B) - Proc6_0EE7(DX)), -DY, Obj);
+    Proc23_171B(Word(ClampNonNegative(-DX)), 0,
+      Word(LongInt(Obj.F19B) - ClampNonNegative(DX)), -DY, Obj);
   TImage(Obj.F18C).Refresh;
 end;
 
@@ -1350,8 +1350,8 @@ begin
   Proc23_3363(TImage(Obj.F188), 10, Obj);
   Obj.F19D := Integer(Obj.F20E^[Obj.F213, 9].W3) - Integer(Obj.F20E^[Obj.F213, 9].W1) + 1;
   Obj.F19B := Integer(Obj.F20E^[Obj.F213, 9].W2) - Integer(Obj.F20E^[Obj.F213, 9].W0) + 1;
-  Obj.F1B2 := GFX.Proc6_0F53(Integer(Obj.F1B2), 502 - Obj.F19D);
-  Obj.F1B0 := GFX.Proc6_0F53(Integer(Obj.F1B0), 1002 - Obj.F19B);
+  Obj.F1B2 := GFX.MinInt32(Integer(Obj.F1B2), 502 - Obj.F19D);
+  Obj.F1B0 := GFX.MinInt32(Integer(Obj.F1B0), 1002 - Obj.F19B);
   Proc23_1E4A(0, 502 - Obj.F19D, Obj.F1B2, Obj);
   Proc23_257F(0, 1002 - Obj.F19B, Obj.F1B0, Obj);
   if Obj.F213 = 0 then
@@ -1371,7 +1371,7 @@ begin
   else
     Proc23_346A(Obj.F180, 4, Obj.F1EA, Obj);
   Proc23_3EEE(Obj);
-  GFX.Proc6_23D3(Pointer(Obj.F17C), 9, 0, 2,
+  GFX.DrawBitmapText(Pointer(Obj.F17C), 9, 0, 2,
     Integer(Obj.F20E^[Obj.F213, 1].W2), 1, 1, PText23(Obj.F1AC)^);
 end;
 
@@ -1396,7 +1396,7 @@ type
   end;
   PCaptionPrefix23 = ^TCaptionPrefix23;
 begin
-  GFX.Proc6_23D3(Obj.F188, 9,
+  GFX.DrawBitmapText(Obj.F188, 9,
     Obj.F20E^[Obj.F213, 21].W0,
     Integer(Obj.F20E^[Obj.F213, 21].W1) + 8,
     Integer(Obj.F20E^[Obj.F213, 21].W2) - Integer(Obj.F20E^[Obj.F213, 21].W0),
@@ -1437,8 +1437,8 @@ end;
 { ADDRESS: MAIN 0x00174079 }
 procedure Proc23_4079(A0: POver23);
 begin
-  A0^.F1B0 := Proc6_0F19(Proc6_0F53((PRec6532(P6532)^.W408 + 10) * 2 - A0^.F19B div 2, $3EA - A0^.F19B), 0);
-  A0^.F1B2 := Proc6_0F19(Proc6_0F53(PRec6532(P6532)^.W40A + $D - A0^.F19D div 2, $1F6 - A0^.F19D), 0);
+  A0^.F1B0 := MaxInt32(MinInt32((PRec6532(P6532)^.W408 + 10) * 2 - A0^.F19B div 2, $3EA - A0^.F19B), 0);
+  A0^.F1B2 := MaxInt32(MinInt32(PRec6532(P6532)^.W40A + $D - A0^.F19D div 2, $1F6 - A0^.F19D), 0);
   Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0^);
   Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
   Proc23_303E($A, A0^);
@@ -1559,8 +1559,8 @@ begin
   TForm(@A0).Width := A0.F20E^[A0.F213, 0].W2 + 1;
   TForm(@A0).Top := 0;
   TForm(@A0).Left := 0;
-  A0.F1B0 := Proc6_0F19(Proc6_0F53((PRec6532(P6532)^.W408 + 10) * 2 - A0.F19B div 2, $3EA - A0.F19B), 0);
-  A0.F1B2 := Proc6_0F19(Proc6_0F53(PRec6532(P6532)^.W40A + $D - A0.F19D div 2, $1F6 - A0.F19D), 0);
+  A0.F1B0 := MaxInt32(MinInt32((PRec6532(P6532)^.W408 + 10) * 2 - A0.F19B div 2, $3EA - A0.F19B), 0);
+  A0.F1B2 := MaxInt32(MinInt32(PRec6532(P6532)^.W40A + $D - A0.F19D div 2, $1F6 - A0.F19D), 0);
   Proc23_1E4A(0, $1F6 - A0.F19D, A0.F1B2, A0);
   Proc23_257F(0, $3EA - A0.F19B, A0.F1B0, A0);
   TForm(@A0).Show;
@@ -2012,7 +2012,7 @@ var
 begin
   if Button = mbLeft then begin
     if State.F19A = 4 then
-      if GFX.Proc6_1517(X, Y, 0, 0, $10, $10) then begin
+      if GFX.PointWithinBounds(X, Y, 0, 0, $10, $10) then begin
         if State.F19F = 1 then State.F19F := 0 else State.F19F := 1;
         Proc23_1A49(POver23(Self)^);
         MapBild.Refresh;
@@ -2235,10 +2235,10 @@ begin
   if ssLeft in Shift then
     if State.F19A = 1 then begin
       WinProcs.GetCursorPos(PDrag23(Self)^.Cursor);
-      Left := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),
-        GFX.Proc6_0F19(0, LongInt(PDrag23(Self)^.Cursor.X - PDrag23(Self)^.Origin.X))));
-      Top := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),
-        GFX.Proc6_0F19(0, LongInt(PDrag23(Self)^.Cursor.Y - PDrag23(Self)^.Origin.Y))));
+      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FC) - Width),
+        GFX.MaxInt32(0, LongInt(PDrag23(Self)^.Cursor.X - PDrag23(Self)^.Origin.X))));
+      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FE) - Height),
+        GFX.MaxInt32(0, LongInt(PDrag23(Self)^.Cursor.Y - PDrag23(Self)^.Origin.Y))));
     end;
 end;
 

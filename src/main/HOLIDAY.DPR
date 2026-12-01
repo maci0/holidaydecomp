@@ -40,7 +40,7 @@ begin
     Application.CreateForm(TSabowin, PPointer0(@MAP.Pad65C0)^);
     Application.CreateForm(THauptschirm, MAP.P6532);
     Application.CreateForm(TSchlussform, PPointer0(@MAP.Pad1751[4])^);
-    Application.CreateForm(Tumenuform, PPointer0(@MAP.G6FB4)^);
+    Application.CreateForm(Tumenuform, PPointer0(@MAP.MenuWindowOffset)^);
     Application.CreateForm(TUebersichtsmap2, MAP.G723A);
     Application.Run;
   end;

@@ -12,77 +12,92 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
-  TDisp16 = packed record
+  TMenuControlDispatch = packed record
     Pad0: array[0..7] of Byte;
-    Action: procedure(Data:Pointer);
-    Paint: procedure(Control,Data:Pointer);
+    Activate: procedure(Data:Pointer);
+    Enable: procedure(Control,Data:Pointer);
     Pad10: array[0..3]of Byte;
-    Update: procedure(Control,Data:Pointer);
+    Draw: procedure(Control,Data:Pointer);
     Pad18: array[0..3]of Byte;
-    Press: function(A0, A1: Word; A2, A3: Pointer): Boolean;
-    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;
+    MouseDown: function(A0, A1: Word; A2, A3: Pointer): Boolean;
+    MouseUp: function(A0, A1: Word; A2, A3: Pointer): Boolean;
   end;
-  PDisp16 = ^TDisp16;
-  TItem16 = packed record
-    Pad: array[0..8] of Byte;
-    Disp: Word;
-    Rest: array[0..266] of Byte;
+  PMenuControlDispatch = ^TMenuControlDispatch;
+  TMenuButtonState = packed record
+    Left, Top, Height, Width: Integer;
+    Enabled: Byte;
+    VmtOffset: Word;
+    UnknownData0B: array[0..266] of Byte;
   end;
-  PItem16 = ^TItem16;
-  TThing16 = packed record
+  PMenuButtonState = ^TMenuButtonState;
+  TMenuImageView = packed record
     Pad: array[0..1] of Byte;
   end;
-  PThing16 = ^TThing16;
-  TScrollState16=packed record
+  PMenuImageView = ^TMenuImageView;
+  TMenuScrollState=packed record
     Pad0:array[0..$23]of Byte;
-    Value24:LongInt;
-    Value28:LongInt;
-    Value2C:LongInt;
+    Minimum:LongInt;
+    Maximum:LongInt;
+    Value:LongInt;
     Pad30:array[0..13]of Byte;
   end;
-  TOuter16 = packed record
+  TMenuWindowState = packed record
     Pad0:array[0..$21]of Byte;
     Width,Height:Integer;
     Pad26:array[0..$155]of Byte;
-    F17C: PThing16;
-    Bitmaps:array[0..14]of Graphics.TBitmap;
-    Items: array[0..4] of TItem16;
-    B72A: Byte;
+    Image: PMenuImageView;
+    ScrollUpBitmap: Graphics.TBitmap;
+    ScrollUpPressedBitmap: Graphics.TBitmap;
+    ScrollDownBitmap: Graphics.TBitmap;
+    ScrollDownPressedBitmap: Graphics.TBitmap;
+    DecreaseBitmap: Graphics.TBitmap;
+    DecreasePressedBitmap: Graphics.TBitmap;
+    IncreaseBitmap: Graphics.TBitmap;
+    IncreasePressedBitmap: Graphics.TBitmap;
+    ScrollLeftBitmap: Graphics.TBitmap;
+    ScrollRightBitmap: Graphics.TBitmap;
+    MenuButtonBitmap: Graphics.TBitmap;
+    MenuButtonPressedBitmap: Graphics.TBitmap;
+    CloseBitmap: Graphics.TBitmap;
+    ClosePressedBitmap: Graphics.TBitmap;
+    MenuOffBitmap: Graphics.TBitmap;
+    PurchaseButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;
+    Dragging: Byte;
     Pad72B: array[0..7] of Byte;
-    W733: Word;
-    B735: Byte;
-    Bitmap736:Graphics.TBitmap;
-    Obj73A:TScrollState16;
+    ExpandedHeight: Word;
+    Collapsed: Byte;
+    BackgroundBitmap:Graphics.TBitmap;
+    ScrollBar:TMenuScrollState;
   end;
-  POuter16 = ^TOuter16;
+  PMenuWindowState = ^TMenuWindowState;
   { Call view only: no instance or VMT of this type is constructed. }
-  TWidgetCalls16=object
+  TMenuControlCalls=object
     F0,F1,F2,F3,F4,F5,F6,F7,F8:Byte;
-    procedure Slot1;virtual;
-    procedure Slot2(Control:Pointer);virtual;
-    procedure Slot3(Control,Bitmap:Pointer);virtual;
-    procedure Slot4(Control:Pointer);virtual;
-    procedure Slot5(Control,Bitmap:Pointer);virtual;
-    function Slot6(X,Y:Integer;Control:Pointer):Boolean;virtual;
-    function Slot7(X,Y:Integer;Control:Pointer):Boolean;virtual;
+    procedure Activate;virtual;
+    procedure Enable(Control:Pointer);virtual;
+    procedure Disable(Control,Bitmap:Pointer);virtual;
+    procedure Draw(Control:Pointer);virtual;
+    procedure RestoreBackground(Control,Bitmap:Pointer);virtual;
+    function MouseDown(X,Y:Integer;Control:Pointer):Boolean;virtual;
+    function MouseUp(X,Y:Integer;Control:Pointer):Boolean;virtual;
   end;
-  PWidgetCalls16=^TWidgetCalls16;
+  PMenuControlCalls=^TMenuControlCalls;
 
-procedure Proc16_0123;
-procedure Proc16_014C(A0, A1: Word);
-procedure Proc16_017F(A0, A1: Word);
-procedure Proc16_01B2(A0, A1: Word);
-procedure Proc16_0235(A0, A1: Word);
-procedure Proc16_02BC(A0, A1: Word);
-procedure Proc16_02D9(A0:Word);
-procedure Proc16_0BE9(A0, A1: Word);
-procedure Proc16_0E8B(A0:Pointer);
+procedure RefreshMenu;
+procedure PurchaseSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure LocateSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure DecreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure IncreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure CloseMenu(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure DrawMenuRows(SelectedMode:Word);
+procedure MenuScrollChanged(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure MenuControlNoOp(UnusedReceiver:Pointer);
 procedure Far56CE(A0: Pointer);
-procedure Proc16_0E92(A0: Pointer);
-procedure Proc16_0EA8(var A0:TOuter16);
-procedure Proc16_1141(A0:Pointer);
-procedure Proc16_145F(var A0:TOuter16);
-procedure Proc16_1B24(A0: Pointer);
+procedure HideMenu(Window: Pointer);
+procedure ShowMenu(var State:TMenuWindowState);
+procedure LoadMenuText(UnusedReceiver:Pointer);
+procedure InitializeMenu(var State:TMenuWindowState);
+procedure ReleaseMenuResources(Window: Pointer);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Far22C6(var A0);
 procedure Far17E1(A0: Word; A1: Pointer);
@@ -117,58 +132,58 @@ implementation
 uses BACKGROU, DUMMY, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs,
   DataVal;
 
-procedure TWidgetCalls16.Slot1;
+procedure TMenuControlCalls.Activate;
 begin
 end;
 
-procedure TWidgetCalls16.Slot2(Control:Pointer);
+procedure TMenuControlCalls.Enable(Control:Pointer);
 begin
 end;
 
-procedure TWidgetCalls16.Slot3(Control,Bitmap:Pointer);
+procedure TMenuControlCalls.Disable(Control,Bitmap:Pointer);
 begin
 end;
 
-procedure TWidgetCalls16.Slot4(Control:Pointer);
+procedure TMenuControlCalls.Draw(Control:Pointer);
 begin
 end;
 
-procedure TWidgetCalls16.Slot5(Control,Bitmap:Pointer);
+procedure TMenuControlCalls.RestoreBackground(Control,Bitmap:Pointer);
 begin
 end;
 
-function TWidgetCalls16.Slot6(X,Y:Integer;Control:Pointer):Boolean;
+function TMenuControlCalls.MouseDown(X,Y:Integer;Control:Pointer):Boolean;
 begin
-  Slot6:=False;
+  MouseDown:=False;
 end;
 
-function TWidgetCalls16.Slot7(X,Y:Integer;Control:Pointer):Boolean;
+function TMenuControlCalls.MouseUp(X,Y:Integer;Control:Pointer):Boolean;
 begin
-  Slot7:=False;
+  MouseUp:=False;
 end;
 
 { ADDRESS: MAIN 0x00100123 }
-procedure Proc16_0123;
+procedure RefreshMenu;
 type
   TMenuState16 = packed record
     Pad: array[0..$28] of Byte;
     F29: Byte;
     Pad2A: array[$2A..$17B] of Byte;
-    F17C: TControl;
+    Image: TControl;
   end;
   PMenuState16 = ^TMenuState16;
 var
-  State: PMenuState16 absolute G6FB4;
+  State: PMenuState16 absolute MenuWindowOffset;
 begin
   if State^.F29 <> 0 then
   begin
-    Proc16_02D9(G6FB8);
-    State^.F17C.Refresh;
+    DrawMenuRows(MenuMode);
+    State^.Image.Refresh;
   end;
 end;
 
 { ADDRESS: MAIN 0x0010014c }
-procedure Proc16_014C(A0, A1: Word);
+procedure PurchaseSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);
 type
   TEntry16 = packed record
     LowWord, HighWord: Word;
@@ -176,20 +191,20 @@ type
   TEntries16 = array[0..0] of TEntry16;
   PEntries16 = ^TEntries16;
 var
-  Index: Integer absolute G6FBE;
-  Limit: Integer absolute G6FC4;
-  Entries: PEntries16 absolute G6FC0;
+  Index: Integer absolute MenuSelectedIndex;
+  Limit: Integer absolute MenuLastEntryIndex;
+  Entries: PEntries16 absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
   begin
     Proc2_1931(Pointer(Entries^[Index]), 1);
-    Proc16_02D9(G6FB8);
+    DrawMenuRows(MenuMode);
   end;
 end;
 
 
 { ADDRESS: MAIN 0x0010017f }
-procedure Proc16_017F(A0, A1: Word);
+procedure LocateSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);
 { shortcut: legacy Word pair reloads the receiver; revisit DATWIN pointer typing. }
 type
   PEntry16 = ^TEntry16;
@@ -200,9 +215,9 @@ type
   TEntries16 = array[0..0]of PEntry16;
   PEntries16 = ^TEntries16;
 var
-  Index: Integer absolute G6FBE;
-  Limit: Integer absolute G6FC4;
-  Entries: PEntries16 absolute G6FC0;
+  Index: Integer absolute MenuSelectedIndex;
+  Limit: Integer absolute MenuLastEntryIndex;
+  Entries: PEntries16 absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
     with Entries^[Index]^ do
@@ -210,7 +225,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001001b2 }
-procedure Proc16_01B2;
+procedure DecreaseSelectedMenuValue;
 type
   TEntry16 = packed record
     Pad: array[0..$11] of Byte;
@@ -220,13 +235,13 @@ type
   TEntries16 = array[0..0] of PEntry16;
   PEntries16 = ^TEntries16;
 var
-  Index: Integer absolute G6FBE;
-  Limit: Integer absolute G6FC4;
-  Entries: PEntries16 absolute G6FC0;
+  Index: Integer absolute MenuSelectedIndex;
+  Limit: Integer absolute MenuLastEntryIndex;
+  Entries: PEntries16 absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
   begin
-    case G6FB8 of
+    case MenuMode of
       0, 1:
         with Entries^[Index]^ do
           Value12 := Proc2_1E05(Value12);
@@ -234,12 +249,12 @@ begin
       with Entries^[Index]^ do
         Value16 := Proc2_1C86(Value16);
     end;
-    Proc16_02D9(G6FB8);
+    DrawMenuRows(MenuMode);
   end;
 end;
 
 { ADDRESS: MAIN 0x00100235 }
-procedure Proc16_0235(A0, A1: Word);
+procedure IncreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);
 type
   TEntry16 = packed record
     K0: Byte;
@@ -250,13 +265,13 @@ type
   TEntries16 = array[0..0]of PEntry16;
   PEntries16 = ^TEntries16;
 var
-  Index: Integer absolute G6FBE;
-  Limit: Integer absolute G6FC4;
-  Entries: PEntries16 absolute G6FC0;
+  Index: Integer absolute MenuSelectedIndex;
+  Limit: Integer absolute MenuLastEntryIndex;
+  Entries: PEntries16 absolute MenuEntriesOffset;
 begin
   if Index <= Limit then
   begin
-    case G6FB8 of
+    case MenuMode of
       0,1:
         begin
           with Entries^[Index]^ do F12 := Proc2_1D62(F12);
@@ -264,23 +279,23 @@ begin
     else
       with Entries^[Index]^ do F16 := DATEN.Proc2_1AE2(F16, K0);
     end;
-    Proc16_02D9(G6FB8);
+    DrawMenuRows(MenuMode);
   end;
 end;
 
 { ADDRESS: MAIN 0x001002bc }
-procedure Proc16_02BC(A0, A1: Word);
+procedure CloseMenu(UnusedReceiverWord0, UnusedReceiverWord1: Word);
 type
   PByte16 = ^Byte;
 var
-  Menu: Pointer absolute G6FB4;
+  Menu: Pointer absolute MenuWindowOffset;
 begin
-  Proc16_0E92(@PByte16(Menu)^);
-  Proc16_1B24(@PByte16(Menu)^);
+  HideMenu(@PByte16(Menu)^);
+  ReleaseMenuResources(@PByte16(Menu)^);
 end;
 
 { ADDRESS: MAIN 0x001002d9 }
-procedure Proc16_02D9(A0:Word);
+procedure DrawMenuRows(SelectedMode:Word);
 type
   PNode16=^TNode16;
   TNode16=packed record
@@ -333,19 +348,19 @@ var
   Unused:Integer;
   A,B:PNode16;
   Count,Index:Integer;
-  Menu:POuter16 absolute G6FB4;
-  Mode:Word absolute G6FB8;
-  Selected:Integer absolute G6FBE;
-  Entries:PEntries16 absolute G6FC0;
-  Last:Integer absolute G6FC4;
+  Menu:PMenuWindowState absolute MenuWindowOffset;
+  Mode:Word absolute MenuMode;
+  Selected:Integer absolute MenuSelectedIndex;
+  Entries:PEntries16 absolute MenuEntriesOffset;
+  Last:Integer absolute MenuLastEntryIndex;
   RootA:PNode16 absolute W6F10;
   RootB:PNode16 absolute W6F14;
 begin
   Unused:=0;
-  BitBlt(TImage(Menu^.F17C).Canvas.Handle,0,47,290,201,
-    Menu^.Bitmap736.Canvas.Handle,0,47,$00CC0020);
-  BitBlt(TImage(Menu^.F17C).Canvas.Handle,200,265,67,16,
-    Menu^.Bitmap736.Canvas.Handle,200,67,$00CC0020);
+  BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,
+    Menu^.BackgroundBitmap.Canvas.Handle,0,47,$00CC0020);
+  BitBlt(TImage(Menu^.Image).Canvas.Handle,200,265,67,16,
+    Menu^.BackgroundBitmap.Canvas.Handle,200,67,$00CC0020);
   case Mode of
     0,1:begin
       A:=RootA;
@@ -378,73 +393,73 @@ begin
     end;
   end;
   Last:=Count-1;
-  Menu^.Obj73A.Value28:=Proc6_0F19(0,LongInt(Last-11));
-  PWidgetCalls16(@Menu^.Obj73A)^.Slot4(Menu^.F17C);
+  Menu^.ScrollBar.Maximum:=MaxInt32(0,LongInt(Last-11));
+  PMenuControlCalls(@Menu^.ScrollBar)^.Draw(Menu^.Image);
   for Count:=0 to 11 do
   begin
-    Index:=Count+Menu^.Obj73A.Value2C;
+    Index:=Count+Menu^.ScrollBar.Value;
     if Index<=Last then
       case Mode of
         0,1:with PNode16(Entries^[Index])^ do
         begin
-          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
+          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             PNames16(G7366)^[Kind]);
-          BitBlt(TImage(Menu^.F17C).Canvas.Handle,108,Count*16+47,32,16,
-            Menu^.Bitmaps[14].Canvas.Handle,
+          BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
+            Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Value10)*100 div PKinds16(G7372)^[Kind].Weight)-1) div 10))*32,0,$00CC0020);
-          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
+          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(Value10)*100 div PKinds16(G7372)^[Kind].Weight));
-          BitBlt(TImage(Menu^.F17C).Canvas.Handle,180,Count*16+47,32,16,
-            Menu^.Bitmaps[14].Canvas.Handle,
+          BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
+            Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
-          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
+          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
-          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
-            GFX.Proc6_11A0(LongInt(Value10)*Cost12-PFactors16(G736E)^[Kind].Value));
+          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
+            GFX.FormatScaledInteger(LongInt(Value10)*Cost12-PFactors16(G736E)^[Kind].Value));
         end;
       else
         with PNodeB16(Entries^[Index])^ do
         begin
-          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
+          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             PNames16(G7366)^[Kind]);
-          BitBlt(TImage(Menu^.F17C).Canvas.Handle,108,Count*16+47,32,16,
-            Menu^.Bitmaps[14].Canvas.Handle,
+          BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
+            Menu^.MenuOffBitmap.Canvas.Handle,
             (9-((Integer(Percent15)-1) div 10))*32,0,$00CC0020);
-          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
+          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(Percent15)));
-          BitBlt(TImage(Menu^.F17C).Canvas.Handle,180,Count*16+47,32,16,
-            Menu^.Bitmaps[14].Canvas.Handle,
+          BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
+            Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
-          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
+          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
-          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
-            GFX.Proc6_11A0(LongInt(Percent15)*Cost16 div 100-PFactors16(G736E)^[Kind].Value));
+          DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
+            GFX.FormatScaledInteger(LongInt(Percent15)*Cost16 div 100-PFactors16(G736E)^[Kind].Value));
         end;
       end;
   end;
   if Selected<=Last then
     case Mode of
       0,1:with PNode16(Entries^[Selected])^ do
-        Proc6_23D3(Menu^.F17C,9,200,265,67,0,1,GFX.Proc6_11A0(Cost12 div 4));
+        DrawBitmapText(Menu^.Image,9,200,265,67,0,1,GFX.FormatScaledInteger(Cost12 div 4));
     else
       with PNodeB16(Entries^[Selected])^ do
-        Proc6_23D3(Menu^.F17C,9,200,265,67,0,1,
-          GFX.Proc6_13DA(((Cost16*100) div 30) div PKinds16(G7372)^[Kind].Weight));
+        DrawBitmapText(Menu^.Image,9,200,265,67,0,1,
+          GFX.FormatScaledHundredths(((Cost16*100) div 30) div PKinds16(G7372)^[Kind].Weight));
     end;
 end;
 
 
 { ADDRESS: MAIN 0x00100be9 }
-procedure Proc16_0BE9;
+procedure MenuScrollChanged;
 begin
-  Proc16_02D9(G6FB8);
+  DrawMenuRows(MenuMode);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00100bfb }
-procedure Proc16_0BFB(A0: Integer);
+procedure DrawMenuModeHeader(SelectedMode: Integer);
 type
-  TMenu16 = packed record
+  TMenuHeaderView = packed record
     Pad0: array[0..$17B]of Byte;
     Image: TImage;
     Pad180: array[0..$5B5]of Byte;
@@ -452,13 +467,13 @@ type
     Pad73A: array[0..$2B]of Byte;
     ScrollValue: LongInt;
   end;
-  PMenu16 = ^TMenu16;
+  PMenuHeaderView = ^TMenuHeaderView;
   TBitmaps16 = packed record
     Pad: array[0..$21]of Byte;
     Bitmap6006,Bitmap600A:Graphics.TBitmap;
   end;
-  TTexts16 = array[0..10]of String[255];
-  PTexts16 = ^TTexts16;
+  TMenuTextLines = array[0..10]of String[255];
+  PMenuTextLines = ^TMenuTextLines;
   TPlayer16 = packed record
     Pad: array[0..3]of Byte;
     Name: PString;
@@ -466,9 +481,9 @@ type
 var
   I: Integer;
   SourceDC: Word;
-  Menu: PMenu16 absolute G6FB4;
+  Menu: PMenuHeaderView absolute MenuWindowOffset;
   Bitmaps: TBitmaps16 absolute Pad5FE4;
-  Texts: PTexts16 absolute Pad1826;
+  Texts: PMenuTextLines absolute MenuTextTablePointer;
   Player: TPlayer16 absolute Pad734E;
 begin
   SourceDC := Bitmaps.Bitmap600A.Canvas.Handle;
@@ -482,34 +497,34 @@ begin
   SourceDC := Bitmaps.Bitmap6006.Canvas.Handle;
   BitBlt(Menu^.Image.Canvas.Handle,184,249,99,16,
     Menu^.Bitmap.Canvas.Handle,184,249,$00CC0020);
-  case A0 of
+  case SelectedMode of
     0,1: begin
-           Proc6_23D3(Menu^.Image,9,180,249,103,0,1,
+           DrawBitmapText(Menu^.Image,9,180,249,103,0,1,
              Texts^[6]+'_'+Texts^[7]);
          end;
   else
-    Proc6_23D3(Menu^.Image,9,180,249,103,0,1,
-      GFX.Proc6_0465(Byte(A0))+'_'+Player.Name^);
+    DrawBitmapText(Menu^.Image,9,180,249,103,0,1,
+      GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+Player.Name^);
   end;
-  if A0 < 7 then
+  if SelectedMode < 7 then
   begin
-    BitBlt(Menu^.Image.Canvas.Handle,A0*25+8,286,25,25,
-      SourceDC,A0*25+264,0,$00CC0020);
+    BitBlt(Menu^.Image.Canvas.Handle,SelectedMode*25+8,286,25,25,
+      SourceDC,SelectedMode*25+264,0,$00CC0020);
     Menu^.ScrollValue := 0;
-    Proc16_02D9(A0);
+    DrawMenuRows(SelectedMode);
   end
   else
   begin
-    BitBlt(Menu^.Image.Canvas.Handle,(A0-1)*25+8,286,25,25,
-      SourceDC,A0*25+264,0,$00CC0020);
+    BitBlt(Menu^.Image.Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
+      SourceDC,SelectedMode*25+264,0,$00CC0020);
     Menu^.ScrollValue := 0;
-    Proc16_02D9(A0);
+    DrawMenuRows(SelectedMode);
   end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00100e8b }
-procedure Proc16_0E8B(A0:Pointer);
+procedure MenuControlNoOp(UnusedReceiver:Pointer);
 begin
 end;
 
@@ -518,58 +533,58 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00100e92 }
-procedure Proc16_0E92(A0: Pointer);
+procedure HideMenu(Window: Pointer);
 begin
-  TForm(A0).Hide;
+  TForm(Window).Hide;
 end;
 
 { ADDRESS: MAIN 0x00100ea8 }
-procedure Proc16_0EA8(var A0:TOuter16);
+procedure ShowMenu(var State:TMenuWindowState);
 type
-  TTexts16=array[0..10]of String[255];
-  PTexts16=^TTexts16;
+  TMenuTextLines=array[0..10]of String[255];
+  PMenuTextLines=^TMenuTextLines;
   TPlayer16=packed record
     Pad:array[0..3]of Byte;
     Name:^String;
   end;
 var
-  Texts:PTexts16 absolute Pad1826;
+  Texts:PMenuTextLines absolute MenuTextTablePointer;
   Player:TPlayer16 absolute Pad734E;
-  Mode:Word absolute G6FB8;
-  Menu:Pointer absolute G6FB4;
+  Mode:Word absolute MenuMode;
+  Menu:Pointer absolute MenuWindowOffset;
 begin
-  Proc16_145F(A0);
-  TForm(@A0).Top:=(Integer(W54FE)-A0.Height) div 2;
-  TForm(@A0).Left:=(Integer(W54FC)-A0.Width) div 2;
-  TImage(A0.F17C).Canvas.Draw(0,0,A0.Bitmap736);
-  PWidgetCalls16(@A0.Obj73A)^.Slot2(A0.F17C);
-  PWidgetCalls16(@A0.Items[0])^.Slot2(A0.F17C);
-  PWidgetCalls16(@A0.Items[1])^.Slot2(A0.F17C);
-  PWidgetCalls16(@A0.Items[2])^.Slot2(A0.F17C);
-  PWidgetCalls16(@A0.Items[3])^.Slot2(A0.F17C);
-  PWidgetCalls16(@A0.Items[4])^.Slot2(A0.F17C);
-  Proc16_0BFB(Mode);
-  Proc6_23D3(A0.F17C,1,16,1,320,0,1,Texts^[0]);
-  Proc6_23D3(A0.F17C,9,8,32,100,0,0,Texts^[1]);
-  Proc6_23D3(A0.F17C,9,80,32,70,0,0,Texts^[2]+'_%');
-  Proc6_23D3(A0.F17C,9,170,32,60,0,0,Texts^[3]+'_%');
-  Proc6_23D3(A0.F17C,9,205,32,100,0,2,Texts^[4]+'_'+Player.Name^);
-  Proc6_23D3(A0.F17C,9,180,249,103,0,1,Texts^[6]+'_'+Texts^[7]);
-  Proc16_02D9(Mode);
-  TControl(A0.F17C).Refresh;
+  InitializeMenu(State);
+  TForm(@State).Top:=(Integer(W54FE)-State.Height) div 2;
+  TForm(@State).Left:=(Integer(W54FC)-State.Width) div 2;
+  TImage(State.Image).Canvas.Draw(0,0,State.BackgroundBitmap);
+  PMenuControlCalls(@State.ScrollBar)^.Enable(State.Image);
+  PMenuControlCalls(@State.PurchaseButton)^.Enable(State.Image);
+  PMenuControlCalls(@State.LocateButton)^.Enable(State.Image);
+  PMenuControlCalls(@State.DecreaseButton)^.Enable(State.Image);
+  PMenuControlCalls(@State.IncreaseButton)^.Enable(State.Image);
+  PMenuControlCalls(@State.CloseButton)^.Enable(State.Image);
+  DrawMenuModeHeader(Mode);
+  DrawBitmapText(State.Image,1,16,1,320,0,1,Texts^[0]);
+  DrawBitmapText(State.Image,9,8,32,100,0,0,Texts^[1]);
+  DrawBitmapText(State.Image,9,80,32,70,0,0,Texts^[2]+'_%');
+  DrawBitmapText(State.Image,9,170,32,60,0,0,Texts^[3]+'_%');
+  DrawBitmapText(State.Image,9,205,32,100,0,2,Texts^[4]+'_'+Player.Name^);
+  DrawBitmapText(State.Image,9,180,249,103,0,1,Texts^[6]+'_'+Texts^[7]);
+  DrawMenuRows(Mode);
+  TControl(State.Image).Refresh;
   TForm(Menu).Show;
 end;
 
 { ADDRESS: MAIN 0x00101141 }
-procedure Proc16_1141(A0:Pointer);
+procedure LoadMenuText(UnusedReceiver:Pointer);
 type
-  TTexts16=array[0..10]of String[255];
-  PTexts16=^TTexts16;
+  TMenuTextLines=array[0..10]of String[255];
+  PMenuTextLines=^TMenuTextLines;
 var
   F:Text;
   S:String[255];
   FilePath:String[22] absolute AuktionTxt;
-  Texts:PTexts16 absolute Pad1826;
+  Texts:PMenuTextLines absolute MenuTextTablePointer;
 {$I-}
 begin
   Assign(F,FilePath+'umenu.txt');
@@ -601,183 +616,111 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x0010145f }
-procedure Proc16_145F(var A0:TOuter16);
+procedure InitializeMenu(var State:TMenuWindowState);
 type
-  TTexts16=array[0..10]of String[255];
-  PTexts16=^TTexts16;
-  TMethodRow16=packed record
-    Size,NegativeSize,Reserved4,Reserved6:Word;
-    Methods:array[0..6]of Pointer;
-  end;
-  TScrollRow16=packed record
-    Size,NegativeSize,Reserved4,Reserved6:Word;
-    Methods:array[0..7]of Pointer;
-  end;
-  TScrollInit16=procedure(B0,B1,B2,B3,B4,B5:Pointer;
-    Left,Top,Height,Width:Integer;Vmt:Word;Self:Pointer);
-  TButtonInit16=procedure(B0,B1:Pointer;Title:String;Font:Word;
-    Left,Top,Height,Width:Integer;Vmt:Word;Self:Pointer);
-  TScrollBridge16=packed record
-    case Boolean of
-      False:(Address:Pointer);
-      True:(Invoke:TScrollInit16);
-  end;
-  TButtonBridge16=packed record
-    case Boolean of
-      False:(Address:Pointer);
-      True:(Invoke:TButtonInit16);
-  end;
-const
-  ScrollInit:TScrollBridge16=(Address:@SEG24.TSlider24.Proc24_09EB);
-  ButtonInit:TButtonBridge16=(Address:@SEG24.TButton24.Proc24_083B);
-  ScrollMethods:TScrollRow16=(Size:SizeOf(TScrollState16);NegativeSize:$10000-SizeOf(TScrollState16);
-    Reserved4:0;Reserved6:0;
-    Methods:(@Proc16_0BE9,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      @SEG24.TSlider24.Slot14,@SEG24.TControl24.Slot18,
-    @DATEN.TSliderCallbacks2.Proc2_17F0,
-      
-    @DATEN.TSliderCallbacks2.Proc2_1808,
-    @DATEN.TSliderCallbacks2.Proc2_1820));
-  ButtonMethods0:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
-    Reserved4:0;Reserved6:0;
-    Methods:(@Proc16_014C,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      
-    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
-    @DATEN.TButtonCallbacks2.Proc2_14C1,
-      
-    @DATEN.TButtonCallbacks2.Proc2_14F7));
-  ButtonMethods1:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
-    Reserved4:0;Reserved6:0;
-    Methods:(@Proc16_017F,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      
-    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
-    @DATEN.TButtonCallbacks2.Proc2_14C1,
-      
-    @DATEN.TButtonCallbacks2.Proc2_14F7));
-  ButtonMethods2:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
-    Reserved4:0;Reserved6:0;
-    Methods:(@Proc16_01B2,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      
-    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
-    @DATEN.TButtonCallbacks2.Proc2_14C1,
-      
-    @DATEN.TButtonCallbacks2.Proc2_14F7));
-  ButtonMethods3:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
-    Reserved4:0;Reserved6:0;
-    Methods:(@Proc16_0235,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      
-    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
-    @DATEN.TButtonCallbacks2.Proc2_14C1,
-      
-    @DATEN.TButtonCallbacks2.Proc2_14F7));
-  ButtonMethods4:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
-    Reserved4:0;Reserved6:0;
-    Methods:(@Proc16_02BC,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      
-    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
-    @DATEN.TButtonCallbacks2.Proc2_14C1,
-      
-    @DATEN.TButtonCallbacks2.Proc2_14F7));
+  TMenuTextLines=array[0..10]of String[255];
+  PMenuTextLines=^TMenuTextLines;
 var
-  Texts:PTexts16 absolute Pad1826;
-  Entries:Pointer absolute G6FC0;
-  Mode:Integer absolute G6FB8;
-  Selection:Integer absolute G6FBE;
+  Texts:PMenuTextLines absolute MenuTextTablePointer;
+  Entries:Pointer absolute MenuEntriesOffset;
+  Mode:Integer absolute MenuMode;
+  Selection:Integer absolute MenuSelectedIndex;
 begin
   Mode:=0;
   Selection:=0;
   GetMem(Texts,$B00);
   GetMem(Entries,$7D4);
-  Proc16_1141(@A0);
-  A0.Bitmaps[0]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[1]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[2]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[3]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[4]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[5]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[6]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[7]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[8]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[9]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[10]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[11]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[12]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[13]:=Graphics.TBitmap.Create;
-  A0.Bitmaps[14]:=Graphics.TBitmap.Create;
-  A0.Bitmap736:=Graphics.TBitmap.Create;
-  A0.Bitmap736.LoadFromFile(PString(@G4F98)^+'menu.bmp');
-  A0.Bitmaps[0].LoadFromFile(PString(@G4F98)^+'menuscu.bmp');
-  A0.Bitmaps[1].LoadFromFile(PString(@G4F98)^+'menuscup.bmp');
-  A0.Bitmaps[2].LoadFromFile(PString(@G4F98)^+'menuscd.bmp');
-  A0.Bitmaps[3].LoadFromFile(PString(@G4F98)^+'menuscdp.bmp');
-  A0.Bitmaps[4].LoadFromFile(PString(@G4F98)^+'ibblnk.bmp');
-  A0.Bitmaps[5].LoadFromFile(PString(@G4F98)^+'ibblnkpr.bmp');
-  A0.Bitmaps[6].LoadFromFile(PString(@G4F98)^+'ibbrts.bmp');
-  A0.Bitmaps[7].LoadFromFile(PString(@G4F98)^+'ibbrtspr.bmp');
-  A0.Bitmaps[8].LoadFromFile(PString(@G4F98)^+'menuscli.bmp');
-  A0.Bitmaps[9].LoadFromFile(PString(@G4F98)^+'menuscrl.bmp');
-  A0.Bitmaps[10].LoadFromFile(PString(@G4F98)^+'menubu.bmp');
-  A0.Bitmaps[11].LoadFromFile(PString(@G4F98)^+'menubupr.bmp');
-  A0.Bitmaps[12].LoadFromFile(PString(@G4F98)^+'menuexit.bmp');
-  A0.Bitmaps[13].LoadFromFile(PString(@G4F98)^+'menuexpr.bmp');
-  A0.Bitmaps[14].LoadFromFile(PString(@G4F98)^+'menuaus.bmp');
-  ScrollInit.Invoke(@A0.Bitmaps[0],@A0.Bitmaps[2],@A0.Bitmaps[1],@A0.Bitmaps[3],
-    @A0.Bitmaps[8],@A0.Bitmaps[9],299,49,16,197,Ofs(ScrollMethods),@A0.Obj73A);
-  A0.Obj73A.Value24:=0;
-  A0.Obj73A.Value2C:=0;
-  ButtonInit.Invoke(@A0.Bitmaps[10],@A0.Bitmaps[11],Texts^[9],9,8,261,80,20,
-    Ofs(ButtonMethods0),@A0.Items[0]);
-  ButtonInit.Invoke(@A0.Bitmaps[10],@A0.Bitmaps[11],Texts^[10],9,96,261,80,20,
-    Ofs(ButtonMethods1),@A0.Items[1]);
-  ButtonInit.Invoke(@A0.Bitmaps[4],@A0.Bitmaps[5],'',9,182,265,16,16,
-    Ofs(ButtonMethods2),@A0.Items[2]);
-  ButtonInit.Invoke(@A0.Bitmaps[6],@A0.Bitmaps[7],'',9,267,265,16,16,
-    Ofs(ButtonMethods3),@A0.Items[3]);
-  ButtonInit.Invoke(@ShutdownObjects[0],@ShutdownObjects[1],'',9,0,0,16,16,
-    Ofs(ButtonMethods4),@A0.Items[4]);
-  Proc16_0E8B(@A0);
-  TForm(@A0).Height:=320;
-  TForm(@A0).Width:=320;
-  TControl(A0.F17C).Height:=320;
-  TControl(A0.F17C).Width:=320;
-  TControl(A0.F17C).Top:=0;
-  TControl(A0.F17C).Left:=0;
-  TForm(@A0).Top:=(Integer(W54FE)-A0.Height) div 2;
-  TForm(@A0).Left:=(Integer(W54FC)-A0.Width) div 2;
+  LoadMenuText(@State);
+  State.ScrollUpBitmap:=Graphics.TBitmap.Create;
+  State.ScrollUpPressedBitmap:=Graphics.TBitmap.Create;
+  State.ScrollDownBitmap:=Graphics.TBitmap.Create;
+  State.ScrollDownPressedBitmap:=Graphics.TBitmap.Create;
+  State.DecreaseBitmap:=Graphics.TBitmap.Create;
+  State.DecreasePressedBitmap:=Graphics.TBitmap.Create;
+  State.IncreaseBitmap:=Graphics.TBitmap.Create;
+  State.IncreasePressedBitmap:=Graphics.TBitmap.Create;
+  State.ScrollLeftBitmap:=Graphics.TBitmap.Create;
+  State.ScrollRightBitmap:=Graphics.TBitmap.Create;
+  State.MenuButtonBitmap:=Graphics.TBitmap.Create;
+  State.MenuButtonPressedBitmap:=Graphics.TBitmap.Create;
+  State.CloseBitmap:=Graphics.TBitmap.Create;
+  State.ClosePressedBitmap:=Graphics.TBitmap.Create;
+  State.MenuOffBitmap:=Graphics.TBitmap.Create;
+  State.BackgroundBitmap:=Graphics.TBitmap.Create;
+  State.BackgroundBitmap.LoadFromFile(PString(@G4F98)^+'menu.bmp');
+  State.ScrollUpBitmap.LoadFromFile(PString(@G4F98)^+'menuscu.bmp');
+  State.ScrollUpPressedBitmap.LoadFromFile(PString(@G4F98)^+'menuscup.bmp');
+  State.ScrollDownBitmap.LoadFromFile(PString(@G4F98)^+'menuscd.bmp');
+  State.ScrollDownPressedBitmap.LoadFromFile(PString(@G4F98)^+'menuscdp.bmp');
+  State.DecreaseBitmap.LoadFromFile(PString(@G4F98)^+'ibblnk.bmp');
+  State.DecreasePressedBitmap.LoadFromFile(PString(@G4F98)^+'ibblnkpr.bmp');
+  State.IncreaseBitmap.LoadFromFile(PString(@G4F98)^+'ibbrts.bmp');
+  State.IncreasePressedBitmap.LoadFromFile(PString(@G4F98)^+'ibbrtspr.bmp');
+  State.ScrollLeftBitmap.LoadFromFile(PString(@G4F98)^+'menuscli.bmp');
+  State.ScrollRightBitmap.LoadFromFile(PString(@G4F98)^+'menuscrl.bmp');
+  State.MenuButtonBitmap.LoadFromFile(PString(@G4F98)^+'menubu.bmp');
+  State.MenuButtonPressedBitmap.LoadFromFile(PString(@G4F98)^+'menubupr.bmp');
+  State.CloseBitmap.LoadFromFile(PString(@G4F98)^+'menuexit.bmp');
+  State.ClosePressedBitmap.LoadFromFile(PString(@G4F98)^+'menuexpr.bmp');
+  State.MenuOffBitmap.LoadFromFile(PString(@G4F98)^+'menuaus.bmp');
+  DataVal.MenuInitScroll16.Invoke(@State.ScrollUpBitmap,@State.ScrollDownBitmap,
+    @State.ScrollUpPressedBitmap,@State.ScrollDownPressedBitmap,
+    @State.ScrollLeftBitmap,@State.ScrollRightBitmap,299,49,16,197,Ofs(DataVal.MenuScrollVMT),@State.ScrollBar);
+  State.ScrollBar.Minimum:=0;
+  State.ScrollBar.Value:=0;
+  DataVal.BitmapButtonConstructor.Invoke(@State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[9],9,8,261,80,20,
+    Ofs(DataVal.MenuPurchaseButtonVMT),@State.PurchaseButton);
+  DataVal.BitmapButtonConstructor.Invoke(@State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[10],9,96,261,80,20,
+    Ofs(DataVal.MenuLocateButtonVMT),@State.LocateButton);
+  DataVal.BitmapButtonConstructor.Invoke(@State.DecreaseBitmap,@State.DecreasePressedBitmap,'',9,182,265,16,16,
+    Ofs(DataVal.MenuDecreaseButtonVMT),@State.DecreaseButton);
+  DataVal.BitmapButtonConstructor.Invoke(@State.IncreaseBitmap,@State.IncreasePressedBitmap,'',9,267,265,16,16,
+    Ofs(DataVal.MenuIncreaseButtonVMT),@State.IncreaseButton);
+  DataVal.BitmapButtonConstructor.Invoke(@ShutdownObjects[0],@ShutdownObjects[1],'',9,0,0,16,16,
+    Ofs(DataVal.MenuCloseButtonVMT),@State.CloseButton);
+  MenuControlNoOp(@State);
+  TForm(@State).Height:=320;
+  TForm(@State).Width:=320;
+  TControl(State.Image).Height:=320;
+  TControl(State.Image).Width:=320;
+  TControl(State.Image).Top:=0;
+  TControl(State.Image).Left:=0;
+  TForm(@State).Top:=(Integer(W54FE)-State.Height) div 2;
+  TForm(@State).Left:=(Integer(W54FC)-State.Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x00101b24 }
-procedure Proc16_1B24(A0: Pointer);
+procedure ReleaseMenuResources(Window: Pointer);
 type
-  TMenu16 = packed record
+  TMenuResourceView = packed record
     Pad0: array[0..$17F] of Byte;
-    Components: array[0..14] of TObject;
+    ButtonBitmaps: array[0..14] of TObject;
     Pad1BC: array[$1BC..$735] of Byte;
-    F736: TObject;
+    BackgroundBitmap: TObject;
   end;
-  PMenu16 = ^TMenu16;
+  PMenuResourceView = ^TMenuResourceView;
 var
-  Blocks: Pointer absolute Pad1826;
-  Entries: Pointer absolute G6FC0;
+  TextLines: Pointer absolute MenuTextTablePointer;
+  Entries: Pointer absolute MenuEntriesOffset;
 begin
-  FreeMem(Blocks, $B00);
+  FreeMem(TextLines, $B00);
   FreeMem(Entries, $7D4);
-  PMenu16(A0)^.Components[0].Free;
-  PMenu16(A0)^.Components[1].Free;
-  PMenu16(A0)^.Components[2].Free;
-  PMenu16(A0)^.Components[3].Free;
-  PMenu16(A0)^.Components[4].Free;
-  PMenu16(A0)^.Components[5].Free;
-  PMenu16(A0)^.Components[6].Free;
-  PMenu16(A0)^.Components[7].Free;
-  PMenu16(A0)^.Components[8].Free;
-  PMenu16(A0)^.Components[9].Free;
-  PMenu16(A0)^.Components[10].Free;
-  PMenu16(A0)^.Components[11].Free;
-  PMenu16(A0)^.Components[12].Free;
-  PMenu16(A0)^.Components[13].Free;
-  PMenu16(A0)^.Components[14].Free;
-  PMenu16(A0)^.F736.Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[0].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[1].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[2].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[3].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[4].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[5].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[6].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[7].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[8].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[9].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[10].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[11].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[12].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[13].Free;
+  PMenuResourceView(Window)^.ButtonBitmaps[14].Free;
+  PMenuResourceView(Window)^.BackgroundBitmap.Free;
 end;
 
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
@@ -1117,7 +1060,7 @@ var
   Flags: TFlags16 absolute Pad7044;
 begin
   Proc3_39B3;
-  if Proc6_1FC2(MAP.PLong22(@W605A)^) then
+  if IsValidPackedMapPoint(MAP.PLong22(@W605A)^) then
   begin
     G6344 := W605A;
     G6346 := W605C;
@@ -1134,7 +1077,7 @@ procedure Proc16_31ED;
 type
   TPair16 = packed record LowWord, HighWord: Word; end;
 var
-  Point: SEG15.TLinePoint15;
+  Point: SEG15.TConstructionPoint;
 begin
   if G634C <> 0 then
     Proc15_2396(G6346, G6344, TPair16(P6348).HighWord,
@@ -1415,50 +1358,50 @@ type
   end;
 var
   Press:TPressBridge16;
-  Mode:Integer absolute G6FB8;
-  Index:Integer absolute G6FBE;
+  Mode:Integer absolute MenuMode;
+  Index:Integer absolute MenuSelectedIndex;
 begin
-  Press.Address := @Proc24_0FE3;
-  POuter16(Self)^.B72A := 0;
+  Press.Address := @HandleSliderMouseDown;
+  PMenuWindowState(Self)^.Dragging := 0;
   if ssLeft in Shift then
   begin
     if (X >= 8) and (X <= 283) and (Y >= 287) and (Y <= 312) then
     begin
       Mode := (X-8) div 25;
       if Mode >= 7 then Inc(Mode);
-      Proc16_0BFB(Mode);
-      TControl(POuter16(Self)^.F17C).Refresh;
+      DrawMenuModeHeader(Mode);
+      TControl(PMenuWindowState(Self)^.Image).Refresh;
     end;
     if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
     begin
       Index := ((Y-48) div 16)+PScroll16(Self)^.Value;
-      Proc16_02D9(Mode);
-      TControl(POuter16(Self)^.F17C).Refresh;
+      DrawMenuRows(Mode);
+      TControl(PMenuWindowState(Self)^.Image).Refresh;
     end;
-    if Press.Read(X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Obj73A) or
-      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[0].Disp))^.Press(
-        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[0]) or
-      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[1].Disp))^.Press(
-        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[1]) or
-      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[2].Disp))^.Press(
-        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[2]) or
-      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[3].Disp))^.Press(
-        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[3]) or
-      PDisp16(Ptr(DSeg,POuter16(Self)^.Items[4].Disp))^.Press(
-        X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[4]) then
-      TControl(POuter16(Self)^.F17C).Refresh
+    if Press.Read(X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.ScrollBar) or
+      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.PurchaseButton.VmtOffset))^.MouseDown(
+        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.PurchaseButton) or
+      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.LocateButton.VmtOffset))^.MouseDown(
+        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.LocateButton) or
+      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.DecreaseButton.VmtOffset))^.MouseDown(
+        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.DecreaseButton) or
+      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.IncreaseButton.VmtOffset))^.MouseDown(
+        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.IncreaseButton) or
+      PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.CloseButton.VmtOffset))^.MouseDown(
+        X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.CloseButton) then
+      TControl(PMenuWindowState(Self)^.Image).Refresh
     else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
     begin
-      POuter16(Self)^.B72A := 1;
+      PMenuWindowState(Self)^.Dragging := 1;
       GetCursorPos(PDrag16(Self)^.Offset);
       PDrag16(Self)^.Offset.X := PDrag16(Self)^.Offset.X-Left;
       PDrag16(Self)^.Offset.Y := PDrag16(Self)^.Offset.Y-Top;
-      if POuter16(Self)^.B735 = 0 then
+      if PMenuWindowState(Self)^.Collapsed = 0 then
       begin
-        POuter16(Self)^.W733 := Height;
+        PMenuWindowState(Self)^.ExpandedHeight := Height;
         Height := 16;
       end;
-      POuter16(Self)^.B735 := Byte(ssDouble in Shift);
+      PMenuWindowState(Self)^.Collapsed := Byte(ssDouble in Shift);
     end;
   end;
 end;
@@ -1480,17 +1423,17 @@ type
 var
   Move: TMoveBridge16;
 begin
-  Move.Address := @Proc24_13B0;
-  if (Shift = [ssLeft]) and Move.Read(X,Y,POuter16(Self)^.F17C,
-    @POuter16(Self)^.Obj73A) then
-    TControl(POuter16(Self)^.F17C).Refresh;
-  if (POuter16(Self)^.B72A <> 0) and (ssLeft in Shift) then
+  Move.Address := @HandleSliderMouseMove;
+  if (Shift = [ssLeft]) and Move.Read(X,Y,PMenuWindowState(Self)^.Image,
+    @PMenuWindowState(Self)^.ScrollBar) then
+    TControl(PMenuWindowState(Self)^.Image).Refresh;
+  if (PMenuWindowState(Self)^.Dragging <> 0) and (ssLeft in Shift) then
   begin
     GetCursorPos(PDrag16(Self)^.Position);
-    Left := Proc6_0F53(Integer(W54FC)-Width,
-      Proc6_0F19(0,PDrag16(Self)^.Position.X-PDrag16(Self)^.Offset.X));
-    Top := Proc6_0F53(Integer(W54FE)-Height,
-      Proc6_0F19(0,PDrag16(Self)^.Position.Y-PDrag16(Self)^.Offset.Y));
+    Left := MinInt32(Integer(W54FC)-Width,
+      MaxInt32(0,PDrag16(Self)^.Position.X-PDrag16(Self)^.Offset.X));
+    Top := MinInt32(Integer(W54FE)-Height,
+      MaxInt32(0,PDrag16(Self)^.Position.Y-PDrag16(Self)^.Offset.Y));
   end;
 end;
 
@@ -1506,21 +1449,21 @@ type
 var
   Release: TReleaseBridge16;
 begin
-  Release.Address := @Proc24_15F7;
-  if Release.Read(X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Obj73A) or
-    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[0].Disp))^.Handler(
-      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[0]) or
-    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[1].Disp))^.Handler(
-      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[1]) or
-    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[2].Disp))^.Handler(
-      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[2]) or
-    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[3].Disp))^.Handler(
-      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[3]) or
-    PDisp16(Ptr(DSeg,POuter16(Self)^.Items[4].Disp))^.Handler(
-      X,Y,POuter16(Self)^.F17C,@POuter16(Self)^.Items[4]) then
-    TControl(POuter16(Self)^.F17C).Refresh
-  else if (POuter16(Self)^.B72A <> 0) and (POuter16(Self)^.B735 = 0) then
-    Height := POuter16(Self)^.W733;
+  Release.Address := @HandleSliderMouseUp;
+  if Release.Read(X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.ScrollBar) or
+    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.PurchaseButton.VmtOffset))^.MouseUp(
+      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.PurchaseButton) or
+    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.LocateButton.VmtOffset))^.MouseUp(
+      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.LocateButton) or
+    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.DecreaseButton.VmtOffset))^.MouseUp(
+      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.DecreaseButton) or
+    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.IncreaseButton.VmtOffset))^.MouseUp(
+      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.IncreaseButton) or
+    PMenuControlDispatch(Ptr(DSeg,PMenuWindowState(Self)^.CloseButton.VmtOffset))^.MouseUp(
+      X,Y,PMenuWindowState(Self)^.Image,@PMenuWindowState(Self)^.CloseButton) then
+    TControl(PMenuWindowState(Self)^.Image).Refresh
+  else if (PMenuWindowState(Self)^.Dragging <> 0) and (PMenuWindowState(Self)^.Collapsed = 0) then
+    Height := PMenuWindowState(Self)^.ExpandedHeight;
 end;
 
 { ADDRESS: MAIN 0x0010202b }
@@ -1537,73 +1480,77 @@ type
   end;
   PDispatchOffset16 = ^TDispatchOffset16;
 var
-  Menu:Pointer absolute G6FB4;
-  Mode:Integer absolute G6FB8;
-  Index:Integer absolute G6FBE;
-  Limit:Integer absolute G6FC4;
+  Menu:Pointer absolute MenuWindowOffset;
+  Mode:Integer absolute MenuMode;
+  Index:Integer absolute MenuSelectedIndex;
+  Limit:Integer absolute MenuLastEntryIndex;
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B,$20: Proc16_0E92(@POuter16(Self)^);
+      $1B,$20: HideMenu(@PMenuWindowState(Self)^);
       $52: begin
-        PDisp16(Ptr(DSeg,POuter16(Self)^.Items[0].Disp))^.Action(@POuter16(Self)^.Items[0]);
-        TControl(POuter16(Self)^.F17C).Refresh;
+        PMenuControlDispatch(Ptr(DSeg,
+          PMenuWindowState(Self)^.PurchaseButton.VmtOffset))^.Activate(@PMenuWindowState(Self)^.PurchaseButton);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $25: begin
         if Mode=0 then Mode:=11 else Dec(Mode);
         if Mode=7 then Mode:=6;
-        Proc16_0BFB(Mode);
-        TControl(POuter16(Self)^.F17C).Refresh;
+        DrawMenuModeHeader(Mode);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $27: begin
         if Mode=11 then Mode:=0 else Inc(Mode);
         if Mode=7 then Mode:=8;
-        Proc16_0BFB(Mode);
-        TControl(POuter16(Self)^.F17C).Refresh;
+        DrawMenuModeHeader(Mode);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $26: begin
         if Index>0 then Dec(Index);
-        Proc16_0BFB(Mode);
+        DrawMenuModeHeader(Mode);
         if LongInt(Index)>PScroll16(Menu)^.Value then
         begin
-          PScroll16(Menu)^.Value:=Proc6_0F53(LongInt(Index),LongInt(Limit-11));
-          PDisp16(Ptr(DSeg,PDispatchOffset16(@POuter16(Menu)^.Obj73A)^.Value))^.Update(
-            POuter16(Menu)^.F17C,@POuter16(Menu)^.Obj73A);
+          PScroll16(Menu)^.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
+          PMenuControlDispatch(Ptr(DSeg,PDispatchOffset16(@PMenuWindowState(Menu)^.ScrollBar)^.Value))^.Draw(
+            PMenuWindowState(Menu)^.Image,@PMenuWindowState(Menu)^.ScrollBar);
         end;
-        Proc16_02D9(Index);
-        TControl(POuter16(Self)^.F17C).Refresh;
+        DrawMenuRows(Index);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $28: begin
         if Index<Limit then Inc(Index);
-        Proc16_0BFB(Mode);
+        DrawMenuModeHeader(Mode);
         if Index>=11 then
         begin
-          PScroll16(Menu)^.Value:=Proc6_0F53(LongInt(Index-11),LongInt(Limit));
-          PDisp16(Ptr(DSeg,PDispatchOffset16(@POuter16(Menu)^.Obj73A)^.Value))^.Update(
-            POuter16(Menu)^.F17C,@POuter16(Menu)^.Obj73A);
+          PScroll16(Menu)^.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
+          PMenuControlDispatch(Ptr(DSeg,PDispatchOffset16(@PMenuWindowState(Menu)^.ScrollBar)^.Value))^.Draw(
+            PMenuWindowState(Menu)^.Image,@PMenuWindowState(Menu)^.ScrollBar);
         end;
-        Proc16_02D9(Index);
-        TControl(POuter16(Self)^.F17C).Refresh;
+        DrawMenuRows(Index);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $BB,$6B: begin
-        PDisp16(Ptr(DSeg,POuter16(Self)^.Items[3].Disp))^.Action(@POuter16(Self)^.Items[3]);
-        Proc16_0BFB(Mode);
-        TControl(POuter16(Self)^.F17C).Refresh;
+        PMenuControlDispatch(Ptr(DSeg,
+          PMenuWindowState(Self)^.IncreaseButton.VmtOffset))^.Activate(@PMenuWindowState(Self)^.IncreaseButton);
+        DrawMenuModeHeader(Mode);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $BD,$6D: begin
-        PDisp16(Ptr(DSeg,POuter16(Self)^.Items[2].Disp))^.Action(@POuter16(Self)^.Items[2]);
-        Proc16_0BFB(Mode);
-        TControl(POuter16(Self)^.F17C).Refresh;
+        PMenuControlDispatch(Ptr(DSeg,
+          PMenuWindowState(Self)^.DecreaseButton.VmtOffset))^.Activate(@PMenuWindowState(Self)^.DecreaseButton);
+        DrawMenuModeHeader(Mode);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $0D: begin
-        PDisp16(Ptr(DSeg,POuter16(Self)^.Items[1].Disp))^.Action(@POuter16(Self)^.Items[1]);
-        TControl(POuter16(Self)^.F17C).Refresh;
+        PMenuControlDispatch(Ptr(DSeg,
+          PMenuWindowState(Self)^.LocateButton.VmtOffset))^.Activate(@PMenuWindowState(Self)^.LocateButton);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
     end
   else if (Shift=[ssAlt]) and (Key=$73) then
   begin
     Key:=$FF;
-    Proc16_0E92(@POuter16(Self)^);
+    HideMenu(@PMenuWindowState(Self)^);
   end;
 end;
 { Synthetic CallersInit16 reachability fragment omitted:

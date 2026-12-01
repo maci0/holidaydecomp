@@ -133,7 +133,7 @@ var I:Integer;
 begin
  case Word(Timer1.Tag)of
   100:begin
-   GFX.Proc6_38A3;
+   GFX.InitializeGameResources;
    MAP.ShutdownObjects[0]:=TBitmap.Create;
    MAP.ShutdownObjects[1]:=TBitmap.Create;
    MAP.ShutdownObjects[2]:=TBitmap.Create;
@@ -206,8 +206,8 @@ begin
    FilmPanel.Hide;
    Enabled:=False;
    backgroundimage.Enabled:=False;
-   GFX.Proc6_2B7E;
-   GFX.Proc6_2B19;
+   GFX.ReleaseFontResources;
+   GFX.InitializeFontResources;
    Timer1.Interval:=10;
    Timer1.Tag:=422;
   end;
@@ -266,7 +266,7 @@ begin
   700:begin
    Timer1.Enabled:=False;
    Enabled:=False;
-   GFX.Proc6_390E;
+   GFX.GenerateMapWithBusyCursor;
    HAUS.Proc9_2D72(PPath2(@MAP.TileAnchorA[$1E2])^);
    START.Proc11_1A30(@Byte(PPointer2(@MAP.Pad66CA)^^));
   end;
@@ -309,8 +309,8 @@ begin
    Enabled:=False;
    backgroundimage.Enabled:=False;
    SOUND.Proc20_254F;
-   GFX.Proc6_2B7E;
-   GFX.Proc6_2B19;
+   GFX.ReleaseFontResources;
+   GFX.InitializeFontResources;
    Timer1.Interval:=10;
    Timer1.Tag:=1200;
   end;
@@ -344,7 +344,7 @@ begin
    Timer1.Enabled:=False;
    Timer1.Tag:=1220;
    Timer1.Interval:=10;
-   GFX.Proc6_390E;
+   GFX.GenerateMapWithBusyCursor;
    Timer1.Enabled:=True;
   end;
   1220:begin
@@ -352,7 +352,7 @@ begin
    Timer1.Tag:=1225;
    Timer1.Interval:=200;
    HIGHSCOR.Proc8_3748(2,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
-   GFX.Proc6_3932;
+   GFX.LoadGameResources;
    Timer1.Tag:=1500;
    Timer1.Interval:=2;
    Timer1.Enabled:=True;
@@ -367,7 +367,7 @@ begin
     HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
     DATEN.Proc2_26EA;
     HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
-    HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.D1322);
+    HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.SelectedMapFileName);
     DATEN.Proc2_2820;
    end;
    if UnrecoveredState[1]<>0 then

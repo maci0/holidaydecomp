@@ -30,15 +30,15 @@ type
   end;
   PDispatch = ^TDispatch;
 
-  PRecord24 = ^TRecord24;
-  TRecord24 = packed record
+  PControlProbeLayout = ^TControlProbeLayout;
+  TControlProbeLayout = packed record
     Pad0: array[0..7] of Byte;
     Flag: Byte;
     Dispatch: TDispatch;   { an INLINE object: its first word at +0x09 is the VMT offset }
-    Left: SmallInt;
     Top: SmallInt;
-    Height: SmallInt;
+    Left: SmallInt;
     Width: SmallInt;
+    Height: SmallInt;
     Word0F: Word;
     Field15: SmallInt;
     Field17: Word;
@@ -54,8 +54,8 @@ type
     Pad40: array[0..$CE] of Byte;   { through +0x10E }
     Byte10F: Byte;                  { 0x10f }
   end;
-  TRectState = object
-    Left, Top, Height, Width: SmallInt;
+  TControlBoundsObjectProbe = object
+    Top, Left, Width, Height: SmallInt;
     Enabled: Byte;
     constructor Init(E: Byte; W, H, T, L: SmallInt);
   end;
@@ -63,25 +63,25 @@ type
 type
   { The record the flag setters write and RectContains reads: four SmallInt
     fields and a Byte, the nine-byte layout the constructor allocates. }
-  PRectState = ^TRectState;
+  PControlBoundsObjectProbe = ^TControlBoundsObjectProbe;
   PByteArray = ^TByteArray;
   TByteArray = array[0..32767] of Byte;
-  TRect24 = packed record
-    Left: Integer;
+  TBooleanControlBoundsView = packed record
     Top: Integer;
-    Height: Integer;
+    Left: Integer;
     Width: Integer;
-    Valid: Boolean;
+    Height: Integer;
+    Enabled: Boolean;
   end;
-  PRect24 = ^TRect24;
-  TRectState24 = packed record
-    Left, Top, Height, Width: SmallInt;
-    Valid: Byte;
+  PBooleanControlBoundsView = ^TBooleanControlBoundsView;
+  TControlBoundsView = packed record
+    Top, Left, Width, Height: SmallInt;
+    Enabled: Byte;
   end;
-  TRec409 = packed record
+  TListSelectionView = packed record
     Pad: array[0..$1A] of Byte;
-    F1B: Integer;
-    F1D: Integer;
+    SelectedIndex: Integer;
+    ItemCount: Integer;
   end;
   TCell21 = packed record
     F0, F1, F2, F3, F4, F5, F6: Byte;
@@ -96,180 +96,196 @@ type
   TMapArr21 = array[0..0] of TMap21;
   PMap21 = ^TMapArr21;
   { Whole receiver view: VMT at +9; never instantiate this support type. }
-  TNative24View = object
-    Left, Top, Height, Width: Integer;
+  TBitmapControlCallView = object
+    Top, Left, Width, Height: Integer;
     Enabled: Byte;
-    procedure Slot08; virtual;
-    procedure Slot0C(C: Pointer); virtual;
-    procedure Slot10(C: Pointer; var Back: TBitmap); virtual;
-    procedure Slot14(C: Pointer); virtual;
-    procedure Slot18(C: Pointer; var Back: TBitmap); virtual;
+    procedure Activate; virtual;
+    procedure Enable(C: Pointer); virtual;
+    procedure Disable(C: Pointer; var Back: TBitmap); virtual;
+    procedure Draw(C: Pointer); virtual;
+    procedure RestoreBackground(C: Pointer; var Back: TBitmap); virtual;
   end;
-  PRectState24View = ^TRectState24;
-  TToggle24View = object(TNative24View)
+  PControlBoundsView = ^TControlBoundsView;
+  TBitmapToggleCallView = object(TBitmapControlCallView)
     Pad0B: array[0..$103] of Byte;
-    State: Byte;
-    procedure Slot1C; virtual;
+    Selected: Byte;
+    procedure OnStateChange; virtual;
   end;
-  PToggle24View = ^TToggle24View;
-  TButton24View = object(TNative24View)
+  PBitmapToggleCallView = ^TBitmapToggleCallView;
+  TBitmapButtonCallView = object(TBitmapControlCallView)
     Pressed: Byte;
   end;
-  TEdit24View = object(TNative24View)
+  TTextInputStateView = object(TBitmapControlCallView)
     Pad0B: array[0..3] of Byte;
-    Active: Byte;
+    Focused: Byte;
   end;
-  TSlider24View = object(TNative24View)
-    Orientation: Byte;
+  TBitmapSliderCallView = object(TBitmapControlCallView)
+    Horizontal: Byte;
     Images: array[0..5] of Pointer;
     Minimum, Maximum, Value, Step, Page: LongInt;
-    State: Byte;
-    PosY, PosX: Integer;
+    InteractionState: Byte;
+    PointerX, PointerY: Integer;
     Changed: Byte;
-    procedure Slot1C; virtual;
-    procedure Slot20; virtual;
-    procedure Slot24; virtual;
+    procedure OnArrowPress; virtual;
+    procedure OnRelease; virtual;
+    procedure OnPageStep; virtual;
   end;
-  TList24View = object(TNative24View)
-    BitmapRef: Pointer;
-    Word0F, Word11, CellWidth, Capacity: Integer;
-    Storage: Pointer;
-    Selected, Count, First: Integer;
-    procedure Slot1C; virtual;
+  TBitmapListCallView = object(TBitmapControlCallView)
+    BackgroundBitmap: Pointer;
+    NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity: Integer;
+    Items: Pointer;
+    SelectedIndex, ItemCount, FirstVisibleIndex: Integer;
+    procedure OnSelectionChange; virtual;
   end;
-  TText24View = object(TNative24View)
-    Word0B, Word0D: Word;
-    Active, Byte10: Byte;
+  TTextInputCallView = object(TBitmapControlCallView)
+    InactiveFontIndex, ActiveFontIndex: Word;
+    Focused, UnknownStateByte: Byte;
     Text: string;
-    Cursor, Capacity: Byte;
+    Cursor, MaxLength: Byte;
   end;
-  PBitmap24Ref = ^TBitmap;
+  PBitmapReference = ^TBitmap;
   { Owning types: direct construction follows reviewed VMT providers per family. }
-  POwnedBitmap24 = ^TBitmap;
-  TControl24 = object
-   Left,Top,Height,Width:Integer;
+  POwnedBitmapReference = ^TBitmap;
+  TBitmapControl = object
+   Top,Left,Width,Height:Integer;
    Enabled:Byte;
-    procedure Slot08; virtual;
-    procedure Slot0C(C:Pointer); virtual;
-    procedure Slot10(C:Pointer;var Back:TBitmap); virtual;
-    procedure Slot14(C:Pointer); virtual;
-    procedure Slot18(C:Pointer;var Back:TBitmap); virtual;
-    destructor Proc24_003E;
-    constructor Proc24_0002(T,L,H,W:Integer;E:Byte);
+    procedure Activate; virtual;
+    procedure Enable(C:Pointer); virtual;
+    procedure Disable(C:Pointer;var Back:TBitmap); virtual;
+    procedure Draw(C:Pointer); virtual;
+    procedure RestoreBackground(C:Pointer;var Back:TBitmap); virtual;
+    destructor Destroy;
+    constructor Initialize(InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer;
+      InitiallyEnabled:Byte);
   end;
-  TLabel24 = object(TControl24)
+  TTextLabel = object(TBitmapControl)
    Text:string;
    Mode,Color:Word;
-    constructor Proc24_02A2(S:string;M,C:Word;T,L,H,W:Integer);
+    constructor Initialize(Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer;
+      InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
   end;
-  TPercent24 = object(TControl24)
-   BitmapRef,OverlayRef:POwnedBitmap24;
+  TBitmapPercentIndicator = object(TBitmapControl)
+   BitmapRef,OverlayRef:POwnedBitmapReference;
    Percent:LongInt;
-    procedure Slot14(C:Pointer); virtual;
-    constructor Proc24_0181(B,O:POwnedBitmap24;T,L,H,W:Integer);
+    procedure Draw(C:Pointer); virtual;
+    constructor Initialize(BaseBitmapRef:POwnedBitmapReference; OverlayBitmapRef:POwnedBitmapReference;
+      InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
   end;
-  TToggle24 = object(TLabel24)
-   State:Byte;
-   Normal,Selected:POwnedBitmap24;
-    procedure Slot14(C:Pointer); virtual;
-    procedure Slot1C; virtual;
-    constructor Proc24_0559(N,P:POwnedBitmap24;S:string;M,C:Word;T,L,H,W:Integer);
+  TBitmapToggle = object(TTextLabel)
+   Selected:Byte;
+   NormalBitmap,SelectedBitmap:POwnedBitmapReference;
+    procedure Draw(C:Pointer); virtual;
+    procedure OnStateChange; virtual;
+    constructor Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;
+      Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer;
+      InitialWidth:Integer; InitialHeight:Integer);
   end;
-  TExtendedToggle24 = object(TToggle24)
-   Word118:Word;
-    constructor Proc24_072C(N,P:POwnedBitmap24;S:string;M,C,A:Word;T,L,H,W:Integer);
+  TExtendedBitmapToggle = object(TBitmapToggle)
+   SelectedFontIndex:Word;
+    constructor Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;
+      Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialSelectedFontIndex:Word;
+      InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
   end;
-  TText24 = object(TControl24)
-   Word0B,Word0D:Word;
-   Active,Byte10:Byte;
+  TTextInput = object(TBitmapControl)
+   InactiveFontIndex,ActiveFontIndex:Word;
+   Focused,UnknownStateByte:Byte;
    Text:string;
-   Cursor,Capacity:Byte;
-    procedure Slot14(C:Pointer); virtual;
-    constructor Proc24_1930(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer);
+   Cursor,MaxLength:Byte;
+    procedure Draw(C:Pointer); virtual;
+    constructor Initialize(MaximumLength:Byte; InitialText:string; InitialInactiveFontIndex:Word;
+      InitialActiveFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
+      InitialHeight:Integer);
   end;
-  TButton24 = object(TControl24)
+  TBitmapButton = object(TBitmapControl)
    Pressed:Byte;
-   Normal,Selected:POwnedBitmap24;
+   NormalBitmap,PressedBitmap:POwnedBitmapReference;
    Text:string;
-   Word114:Word;
-    procedure Slot14(C:Pointer); virtual;
-    function Slot1C(Y,X:Word;C:Pointer):Boolean; virtual;
-    function Slot20(Y,X:Word;C:Pointer):Boolean; virtual;
-    constructor Proc24_083B(N,P:POwnedBitmap24;S:string;A:Word;T,L,H,W:Integer);
+   FontIndex:Word;
+    procedure Draw(C:Pointer); virtual;
+    function HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean; virtual;
+    function HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean; virtual;
+    constructor Initialize(NormalBitmapRef:POwnedBitmapReference; PressedBitmapRef:POwnedBitmapReference;
+      Caption:string; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
+      InitialHeight:Integer);
   end;
-  TSlider24 = object(TControl24)
-   Orientation:Byte;
-   Images:array[0..5]of POwnedBitmap24;
+  TBitmapSlider = object(TBitmapControl)
+   Horizontal:Byte;
+   Images:array[0..5]of POwnedBitmapReference;
    Minimum,Maximum,Value,Step,Page:LongInt;
-   State:Byte;
-   PosY,PosX:Integer;
-   ChangedFlag:Byte;
-    procedure Slot14(C:Pointer); virtual;
-    procedure Slot1C; virtual;
-    procedure Slot20; virtual;
-    procedure Slot24; virtual;
-    constructor Proc24_09EB(I0,I1,I2,I3,I4,I5:POwnedBitmap24;T,L,H,W:Integer);
+   InteractionState:Byte;
+   PointerX,PointerY:Integer;
+   Changed:Byte;
+    procedure Draw(C:Pointer); virtual;
+    procedure OnArrowPress; virtual;
+    procedure OnRelease; virtual;
+    procedure OnPageStep; virtual;
+    constructor Initialize(DecreaseBitmapRef:POwnedBitmapReference; IncreaseBitmapRef:POwnedBitmapReference;
+      DecreasePressedBitmapRef:POwnedBitmapReference; IncreasePressedBitmapRef:POwnedBitmapReference;
+      ThumbBitmapRef:POwnedBitmapReference; TrackBitmapRef:POwnedBitmapReference; InitialLeft:Integer;
+      InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
   end;
-  TList24 = object(TControl24)
-   BitmapRef:POwnedBitmap24;
-   Word0F,Word11,CellWidth,Capacity:Integer;
-   Storage:Pointer;
-   Selected,Count,First:Integer;
-    procedure Slot14(C:Pointer); virtual;
-    procedure Slot1C; virtual;
-    function Slot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean; virtual;
-    destructor Proc24_039D;
-    constructor Proc24_0316(B:POwnedBitmap24;A,B1,C,T,L,H,W:Integer);
+  TBitmapList = object(TBitmapControl)
+   BackgroundBitmap:POwnedBitmapReference;
+   NormalFontIndex,SelectedFontIndex,RowHeight,VisibleCapacity:Integer;
+   Items:Pointer;
+   SelectedIndex,ItemCount,FirstVisibleIndex:Integer;
+    procedure Draw(C:Pointer); virtual;
+    procedure OnSelectionChange; virtual;
+    function HandlePointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean; virtual;
+    destructor Destroy;
+    constructor Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;
+      InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;
+      InitialWidth:Integer; InitialHeight:Integer);
   end;
-  TControl24StaticBridge = object(TControl24)
-    procedure CallBaseSlot08;
-    procedure CallBaseSlot0C(C:Pointer);
-    procedure CallBaseSlot10(C:Pointer;var Back:TBitmap);
-    procedure CallBaseSlot14(C:Pointer);
-    procedure CallBaseSlot18(C:Pointer;var Back:TBitmap);
+  TBitmapControlBaseMethods = object(TBitmapControl)
+    procedure CallBaseActivate;
+    procedure CallBaseEnable(C:Pointer);
+    procedure CallBaseDisable(C:Pointer;var Back:TBitmap);
+    procedure CallBaseDraw(C:Pointer);
+    procedure CallBaseRestoreBackground(C:Pointer;var Back:TBitmap);
   end;
-  PTControl24StaticBridge = ^TControl24StaticBridge;
-  TPercent24StaticBridge = object(TPercent24)
-    procedure CallBaseSlot14(C:Pointer);
+  PBitmapControlBaseMethods = ^TBitmapControlBaseMethods;
+  TPercentIndicatorBaseMethods = object(TBitmapPercentIndicator)
+    procedure CallBaseDraw(C:Pointer);
   end;
-  PTPercent24StaticBridge = ^TPercent24StaticBridge;
-  TToggle24StaticBridge = object(TToggle24)
-    procedure CallBaseSlot14(C:Pointer);
-    procedure CallBaseSlot1C;
+  PPercentIndicatorBaseMethods = ^TPercentIndicatorBaseMethods;
+  TBitmapToggleBaseMethods = object(TBitmapToggle)
+    procedure CallBaseDraw(C:Pointer);
+    procedure CallBaseOnStateChange;
   end;
-  PTToggle24StaticBridge = ^TToggle24StaticBridge;
-  TText24StaticBridge = object(TText24)
-    procedure CallBaseSlot14(C:Pointer);
+  PBitmapToggleBaseMethods = ^TBitmapToggleBaseMethods;
+  TTextInputBaseMethods = object(TTextInput)
+    procedure CallBaseDraw(C:Pointer);
   end;
-  PTText24StaticBridge = ^TText24StaticBridge;
-  TButton24StaticBridge = object(TButton24)
-    procedure CallBaseSlot14(C:Pointer);
-    function CallBaseSlot1C(Y,X:Word;C:Pointer):Boolean;
-    function CallBaseSlot20(Y,X:Word;C:Pointer):Boolean;
+  PTextInputBaseMethods = ^TTextInputBaseMethods;
+  TBitmapButtonBaseMethods = object(TBitmapButton)
+    procedure CallBaseDraw(C:Pointer);
+    function CallBaseHandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
+    function CallBaseHandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
   end;
-  PTButton24StaticBridge = ^TButton24StaticBridge;
-  TSlider24StaticBridge = object(TSlider24)
-    procedure CallBaseSlot1C;
-    procedure CallBaseSlot20;
-    procedure CallBaseSlot24;
+  PBitmapButtonBaseMethods = ^TBitmapButtonBaseMethods;
+  TBitmapSliderBaseMethods = object(TBitmapSlider)
+    procedure CallBaseOnArrowPress;
+    procedure CallBaseOnRelease;
+    procedure CallBaseOnPageStep;
   end;
-  PTSlider24StaticBridge = ^TSlider24StaticBridge;
-  TList24StaticBridge = object(TList24)
-    procedure CallBaseSlot14(C:Pointer);
-    procedure CallBaseSlot1C;
-    function CallBaseSlot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+  PBitmapSliderBaseMethods = ^TBitmapSliderBaseMethods;
+  TBitmapListBaseMethods = object(TBitmapList)
+    procedure CallBaseDraw(C:Pointer);
+    procedure CallBaseOnSelectionChange;
+    function CallBaseHandlePointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
   end;
-  PTList24StaticBridge = ^TList24StaticBridge;
+  PBitmapListBaseMethods = ^TBitmapListBaseMethods;
   T74CA = class
     function M6F58: Byte;
   end;
-function HasRoom(R: PRecord24): Boolean;
-function HitTest(R: PRecord24; Y, X: Word): Boolean;
-function Past1(R: PRecord24): Boolean;
-function Proc24_006B(Y, X: SmallInt; var R: TRectState24): Boolean;
-function Proc24_0409(var R: TRec409): Boolean;
-function RectContains(Y, X: SmallInt; var R: TRectState): Boolean;
-function SpanAtLeast(R: PRecord24): Boolean;
+function HasRoom(R: PControlProbeLayout): Boolean;
+function HitTest(R: PControlProbeLayout; PointerX, PointerY: Word): Boolean;
+function Past1(R: PControlProbeLayout): Boolean;
+function ControlContainsPoint(PointerX, PointerY: SmallInt; var R: TControlBoundsView): Boolean;
+function HasValidListSelection(var R: TListSelectionView): Boolean;
+function RectContains(PointerX, PointerY: SmallInt; var R: TControlBoundsObjectProbe): Boolean;
+function SpanAtLeast(R: PControlProbeLayout): Boolean;
 procedure Empty0;
 procedure Empty2(a: LongInt);
 procedure Empty4(a: LongInt; b: LongInt);
@@ -282,44 +298,44 @@ procedure EmptySevenF;
 procedure EmptySevenG;
 procedure Flag0(P: PByteArray);
 procedure Flag1(P: PByteArray);
-procedure ForwardToTarget(Second, First: Word; var P: TRecord24);
-procedure ForwardedTarget(Second, First: Word; var P: TRecord24);
-procedure GuardedCall(Second, First: Word; var P: TRecord24);
-procedure GuardedCallEx(Second, First: Word; var P: TRecord24);
+procedure ForwardToTarget(Second, First: Word; var P: TControlProbeLayout);
+procedure ForwardedTarget(Second, First: Word; var P: TControlProbeLayout);
+procedure GuardedCall(Second, First: Word; var P: TControlProbeLayout);
+procedure GuardedCallEx(Second, First: Word; var P: TControlProbeLayout);
 procedure MakeNine(A, B, C: Word);
-procedure Proc24_004D(var R: TRectState24);
-procedure Proc24_005C(var R: TRectState24);
-procedure Proc24_0116(C: Pointer; var R);
-function Proc24_03CC(A0: Pointer): Boolean;
-function Proc24_03E7(A0: Pointer): Boolean;
-function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;
-procedure Proc24_04ED(A0: Pointer; var A1);
-procedure Proc24_0552(A0, A1: Word);
-procedure Proc24_05D6(A0: Pointer; var A1);
-function Proc24_0666(A0, A1: Word; A2: Pointer; var A3): Boolean;
-procedure Proc24_06C7(C: Pointer; var A1);
-procedure Proc24_06FE(A0: LongInt; A1: Pointer);
-procedure Proc24_0725(A0, A1: Word);
-function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;
-procedure Proc24_07FA(C: Pointer; var A1);
-procedure Proc24_08CB(A0: Pointer; var A1);
-function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
-function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;
-procedure Proc24_0E21(A0: Byte; var A1);
-procedure Proc24_0F10(A0: Byte; var A1);
-function Proc24_0FE3(Y, X: Integer; C: Pointer; var A1): Boolean;
-function Proc24_13B0(Y, X: Integer; C: Pointer; var A1): Boolean;
-function Proc24_15F7(Y, X: Integer; C: Pointer; var A1): Boolean;
-procedure Proc24_191B(A0, A1: Word);
-procedure Proc24_1922(A0, A1: Word);
-procedure Proc24_1929(A0, A1: Word);
-procedure Proc24_19C0(C: Pointer; var R);
-function Proc24_19D7(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
-function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
-procedure Proc24_1CC1(A0: ShortInt; var A1);
-procedure ResetAndCall(Second, First: Word; var P: TRecord24);
-procedure SetFlagOne(var P: TRecord24);
-procedure SetFlagZero(var P: TRecord24);
+procedure MarkControlEnabled(var R: TControlBoundsView);
+procedure MarkControlDisabled(var R: TControlBoundsView);
+procedure DrawControlBase(C: Pointer; var R);
+function CanScrollListBackward(A0: Pointer): Boolean;
+function CanScrollListForward(A0: Pointer): Boolean;
+function HandleListPointerEventBase(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TControlBoundsView): Boolean;
+procedure DrawBitmapListBase(A0: Pointer; var A1);
+procedure NotifyListSelectionBase(A0, A1: Word);
+procedure DrawBitmapToggleBase(A0: Pointer; var A1);
+function SelectBitmapToggleAtPoint(A0, A1: Word; A2: Pointer; var A3): Boolean;
+procedure SelectBitmapToggle(C: Pointer; var A1);
+procedure ResetBitmapToggle(A0: LongInt; A1: Pointer);
+procedure NotifyToggleStateBase(A0, A1: Word);
+function ToggleSelectionAtPoint(A0, A1: Word; A2: Pointer; var A3): Byte;
+procedure ToggleBitmapSelection(C: Pointer; var A1);
+procedure DrawBitmapButtonBase(A0: Pointer; var A1);
+function HandleButtonMouseDownBase(PointerX, PointerY: Word; C: Pointer; var A1): Boolean;
+function HandleButtonMouseUpBase(PointerX, PointerY: Word; C: Pointer; var A1): Boolean;
+procedure BeginSliderInteraction(A0: Byte; var A1);
+procedure FinishSliderInteraction(A0: Byte; var A1);
+function HandleSliderMouseDown(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
+function HandleSliderMouseMove(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
+function HandleSliderMouseUp(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
+procedure NotifySliderArrowPressBase(A0, A1: Word);
+procedure NotifySliderReleaseBase(A0, A1: Word);
+procedure NotifySliderPageStepBase(A0, A1: Word);
+procedure DrawTextInputBase(C: Pointer; var R);
+function HandleTextInputKeyDown(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
+function HandleTextInputPointer(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
+procedure InsertTextInputCharacter(A0: ShortInt; var A1);
+procedure ResetAndCall(Second, First: Word; var P: TControlProbeLayout);
+procedure SetFlagOne(var P: TControlProbeLayout);
+procedure SetFlagZero(var P: TControlProbeLayout);
 
 
 implementation
@@ -327,439 +343,463 @@ implementation
 uses WinProcs;
 
 { ADDRESS: MAIN 0x00180316 }
-constructor TList24.Proc24_0316(B:POwnedBitmap24;A,B1,C,T,L,H,W:Integer);
+constructor TBitmapList.Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;
+  InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;
+  InitialWidth:Integer; InitialHeight:Integer);
 begin
- inherited Proc24_0002(T,L,H,W,0);
- GetMem(Storage,$6400);
- Word0F:=A;Word11:=B1;CellWidth:=C;BitmapRef:=B;
- Selected:=0;Count:=0;Capacity:=Width div CellWidth;First:=1;
+ inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+ GetMem(Items,$6400);
+ NormalFontIndex:=InitialNormalFontIndex;
+ SelectedFontIndex:=InitialSelectedFontIndex;
+ RowHeight:=InitialRowHeight;
+ BackgroundBitmap:=BackgroundBitmapRef;
+ SelectedIndex:=0;ItemCount:=0;VisibleCapacity:=Height div RowHeight;FirstVisibleIndex:=1;
 end;
 
 { ADDRESS: MAIN 0x0018039d }
-destructor TList24.Proc24_039D;
+destructor TBitmapList.Destroy;
 begin
- inherited Proc24_003E;
- FreeMem(Storage,$6400);
+ inherited Destroy;
+ FreeMem(Items,$6400);
 end;
 
-function TList24StaticBridge.CallBaseSlot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+function TBitmapListBaseMethods.CallBaseHandlePointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
 begin
-  CallBaseSlot20 := inherited Slot20(A0,A1,A2,A3,A4);
+  CallBaseHandlePointerEvent := inherited HandlePointerEvent(A0,A1,A2,A3,A4);
 end;
 
 { ADDRESS: MAIN 0x00180431 }
-function TList24.Slot20(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
-var R: TList24 absolute Self;
+function TBitmapList.HandlePointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+var R: TBitmapList absolute Self;
     N: Integer;
-    Rect: TRectState24 absolute Self;
+    Rect: TControlBoundsView absolute Self;
     C: Pointer absolute A4;
 begin
-  Slot20 := False;
-  if Proc24_006B(A0, A1, Rect) then
+  HandlePointerEvent := False;
+  if ControlContainsPoint(A0, A1, Rect) then
     if A2 = $48 then
     begin
-      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
-      if N = R.Selected then begin R.Slot1C; R.Slot08 end;
+      N := (Integer(A1) - R.Top) div R.RowHeight + R.FirstVisibleIndex;
+      if N = R.SelectedIndex then begin R.OnSelectionChange; R.Activate end;
     end
     else if A2 = $08 then
     begin
-      N := (Integer(A1) - R.Left) div R.CellWidth + R.First;
-      if N > R.Count then N := 0;
-      if N <> R.Selected then
+      N := (Integer(A1) - R.Top) div R.RowHeight + R.FirstVisibleIndex;
+      if N > R.ItemCount then N := 0;
+      if N <> R.SelectedIndex then
       begin
-        Slot20 := True;
-        R.Selected := N;
-        R.Slot14(C);
-        R.Slot1C;
+        HandlePointerEvent := True;
+        R.SelectedIndex := N;
+        R.Draw(C);
+        R.OnSelectionChange;
       end;
     end;
 end;
 
-procedure TList24StaticBridge.CallBaseSlot1C;
+procedure TBitmapListBaseMethods.CallBaseOnSelectionChange;
 begin
-  inherited Slot1C;
+  inherited OnSelectionChange;
 end;
 
 { ADDRESS: MAIN 0x00180552 }
-procedure TList24.Slot1C;
+procedure TBitmapList.OnSelectionChange;
 begin end;
 
-procedure TList24StaticBridge.CallBaseSlot14(C:Pointer);
+procedure TBitmapListBaseMethods.CallBaseDraw(C:Pointer);
 begin
-  inherited Slot14(C);
+  inherited Draw(C);
 end;
 
 { ADDRESS: MAIN 0x001804ed }
-procedure TList24.Slot14(C:Pointer);
+procedure TBitmapList.Draw(C:Pointer);
 var Dest,Src:Word;
 begin
- Dest:=TImage(C).Canvas.Handle;Src:=BitmapRef^.Canvas.Handle;
- WinProcs.BitBlt(Dest,Top,Left,Height,Width,Src,0,0,$00CC0020);
+ Dest:=TImage(C).Canvas.Handle;Src:=BackgroundBitmap^.Canvas.Handle;
+ WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,$00CC0020);
 end;
 
 { ADDRESS: MAIN 0x001809eb }
-constructor TSlider24.Proc24_09EB(I0,I1,I2,I3,I4,I5:POwnedBitmap24;T,L,H,W:Integer);
+constructor TBitmapSlider.Initialize(DecreaseBitmapRef:POwnedBitmapReference; IncreaseBitmapRef:POwnedBitmapReference;
+  DecreasePressedBitmapRef:POwnedBitmapReference; IncreasePressedBitmapRef:POwnedBitmapReference;
+  ThumbBitmapRef:POwnedBitmapReference; TrackBitmapRef:POwnedBitmapReference; InitialLeft:Integer; InitialTop:Integer;
+  InitialWidth:Integer; InitialHeight:Integer);
 begin
- inherited Proc24_0002(T,L,H,W,0);
- Orientation:=Byte(H>=W);
- Images[0]:=I0;Images[1]:=I1;Images[2]:=I2;
- Images[3]:=I3;Images[4]:=I4;Images[5]:=I5;
- Left:=L;Top:=T;Height:=H;Width:=W;
+ inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+ Horizontal:=Byte(InitialWidth>=InitialHeight);
+ Images[0]:=DecreaseBitmapRef;Images[1]:=IncreaseBitmapRef;Images[2]:=DecreasePressedBitmapRef;
+ Images[3]:=IncreasePressedBitmapRef;Images[4]:=ThumbBitmapRef;Images[5]:=TrackBitmapRef;
+ Top:=InitialTop;Left:=InitialLeft;Width:=InitialWidth;Height:=InitialHeight;
  Minimum:=0;Maximum:=100;Value:=1;Step:=1;Page:=10;
- State:=5;PosY:=0;PosX:=0;
+ InteractionState:=5;PointerX:=0;PointerY:=0;
 end;
 
-procedure TSlider24StaticBridge.CallBaseSlot24;
+procedure TBitmapSliderBaseMethods.CallBaseOnPageStep;
 begin
-  inherited Slot24;
+  inherited OnPageStep;
 end;
 
 { ADDRESS: MAIN 0x00181929 }
-procedure TSlider24.Slot24;
+procedure TBitmapSlider.OnPageStep;
 begin end;
 
-procedure TSlider24StaticBridge.CallBaseSlot20;
+procedure TBitmapSliderBaseMethods.CallBaseOnRelease;
 begin
-  inherited Slot20;
+  inherited OnRelease;
 end;
 
 { ADDRESS: MAIN 0x00181922 }
-procedure TSlider24.Slot20;
+procedure TBitmapSlider.OnRelease;
 begin end;
 
-procedure TSlider24StaticBridge.CallBaseSlot1C;
+procedure TBitmapSliderBaseMethods.CallBaseOnArrowPress;
 begin
-  inherited Slot1C;
+  inherited OnArrowPress;
 end;
 
 { ADDRESS: MAIN 0x0018191b }
-procedure TSlider24.Slot1C;
+procedure TBitmapSlider.OnArrowPress;
 begin end;
 
 { ADDRESS: MAIN 0x00180aec }
-procedure TSlider24.Slot14(C:Pointer);
+procedure TBitmapSlider.Draw(C:Pointer);
 var Dest, Src: Word;
-    R: TSlider24 absolute Self;
+    R: TBitmapSlider absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
-  Src := POwnedBitmap24(R.Images[5])^.Canvas.Handle;
-  if R.Orientation <> 0 then
-    WinProcs.BitBlt(Dest,R.Top+R.Width,R.Left,R.Height-2*R.Width,R.Width,Src,0,0,$00CC0020)
+  Src := POwnedBitmapReference(R.Images[5])^.Canvas.Handle;
+  if R.Horizontal <> 0 then
+    WinProcs.BitBlt(Dest,R.Left+R.Height,R.Top,R.Width-2*R.Height,R.Height,Src,0,0,$00CC0020)
   else
-    WinProcs.BitBlt(Dest,R.Top,R.Left+R.Height,R.Height,R.Width-2*R.Height,Src,0,0,$00CC0020);
-  if R.State = 0 then Src := POwnedBitmap24(R.Images[2])^.Canvas.Handle
-  else Src := POwnedBitmap24(R.Images[0])^.Canvas.Handle;
-  if R.Orientation <> 0 then
-    WinProcs.BitBlt(Dest,R.Top,R.Left,R.Width,R.Width,Src,0,0,$00CC0020)
+    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Width,R.Width,R.Height-2*R.Width,Src,0,0,$00CC0020);
+  if R.InteractionState = 0 then Src := POwnedBitmapReference(R.Images[2])^.Canvas.Handle
+  else Src := POwnedBitmapReference(R.Images[0])^.Canvas.Handle;
+  if R.Horizontal <> 0 then
+    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Height,R.Height,Src,0,0,$00CC0020)
   else
-    WinProcs.BitBlt(Dest,R.Top,R.Left,R.Height,R.Height,Src,0,0,$00CC0020);
-  if R.State = 4 then Src := POwnedBitmap24(R.Images[3])^.Canvas.Handle
-  else Src := POwnedBitmap24(R.Images[1])^.Canvas.Handle;
-  if R.Orientation <> 0 then
-    WinProcs.BitBlt(Dest,R.Top+R.Height-R.Width,R.Left,R.Width,R.Width,Src,0,0,$00CC0020)
+    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Width,R.Width,Src,0,0,$00CC0020);
+  if R.InteractionState = 4 then Src := POwnedBitmapReference(R.Images[3])^.Canvas.Handle
+  else Src := POwnedBitmapReference(R.Images[1])^.Canvas.Handle;
+  if R.Horizontal <> 0 then
+    WinProcs.BitBlt(Dest,R.Left+R.Width-R.Height,R.Top,R.Height,R.Height,Src,0,0,$00CC0020)
   else
-    WinProcs.BitBlt(Dest,R.Top,R.Left+R.Width-R.Height,R.Height,R.Height,Src,0,0,$00CC0020);
+    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Height-R.Width,R.Width,R.Width,Src,0,0,$00CC0020);
   if R.Maximum - R.Minimum <> 0 then
   begin
-    Src := POwnedBitmap24(R.Images[4])^.Canvas.Handle;
-    if R.Orientation <> 0 then
-      WinProcs.BitBlt(Dest, LongInt(R.Top+R.Width)+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div
-        (R.Maximum-R.Minimum), R.Left, R.Width, R.Width, Src, 0, 0, $00CC0020)
+    Src := POwnedBitmapReference(R.Images[4])^.Canvas.Handle;
+    if R.Horizontal <> 0 then
+      WinProcs.BitBlt(Dest, LongInt(R.Left+R.Height)+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div
+        (R.Maximum-R.Minimum), R.Top, R.Height, R.Height, Src, 0, 0, $00CC0020)
     else
-      WinProcs.BitBlt(Dest, R.Top, LongInt(R.Left+R.Height)+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div
-        (R.Maximum-R.Minimum), R.Height, R.Height, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, R.Left, LongInt(R.Top+R.Width)+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div
+        (R.Maximum-R.Minimum), R.Width, R.Width, Src, 0, 0, $00CC0020);
   end;
 end;
 
 { ADDRESS: MAIN 0x0018083b }
-constructor TButton24.Proc24_083B(N,P:POwnedBitmap24;S:string;A:Word;T,L,H,W:Integer);
+constructor TBitmapButton.Initialize(NormalBitmapRef:POwnedBitmapReference; PressedBitmapRef:POwnedBitmapReference;
+  Caption:string; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
+  InitialHeight:Integer);
 begin
- inherited Proc24_0002(T,L,H,W,0);
- Normal:=N;Selected:=P;Pressed:=0;Text:=S;Word114:=A;
+ inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+ NormalBitmap:=NormalBitmapRef;PressedBitmap:=PressedBitmapRef;Pressed:=0;Text:=Caption;FontIndex:=InitialFontIndex;
 end;
 
-function TButton24StaticBridge.CallBaseSlot20(Y,X:Word;C:Pointer):Boolean;
+function TBitmapButtonBaseMethods.CallBaseHandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
 begin
-  CallBaseSlot20 := inherited Slot20(Y,X,C);
+  CallBaseHandleMouseUp := inherited HandleMouseUp(PointerX,PointerY,C);
 end;
 
 { ADDRESS: MAIN 0x00180998 }
-function TButton24.Slot20(Y,X:Word;C:Pointer):Boolean;
-var R: TButton24 absolute Self;
-    Rect: TRectState24 absolute Self;
+function TBitmapButton.HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
+var R: TBitmapButton absolute Self;
+    Rect: TControlBoundsView absolute Self;
 begin
   if R.Pressed <> 0 then
   begin
     R.Pressed := 0;
-    R.Slot14(C);
-    if Proc24_006B(Y, X, Rect) then R.Slot08;
-    Slot20 := True;
+    R.Draw(C);
+    if ControlContainsPoint(PointerX, PointerY, Rect) then R.Activate;
+    HandleMouseUp := True;
   end
-  else Slot20 := False;
+  else HandleMouseUp := False;
 end;
 
-function TButton24StaticBridge.CallBaseSlot1C(Y,X:Word;C:Pointer):Boolean;
+function TBitmapButtonBaseMethods.CallBaseHandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
 begin
-  CallBaseSlot1C := inherited Slot1C(Y,X,C);
+  CallBaseHandleMouseDown := inherited HandleMouseDown(PointerX,PointerY,C);
 end;
 
 { ADDRESS: MAIN 0x00180958 }
-function TButton24.Slot1C(Y,X:Word;C:Pointer):Boolean;
-var R: TButton24 absolute Self;
-    Rect: TRectState24 absolute Self;
+function TBitmapButton.HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
+var R: TBitmapButton absolute Self;
+    Rect: TControlBoundsView absolute Self;
 begin
-  if Proc24_006B(Y, X, Rect) then
+  if ControlContainsPoint(PointerX, PointerY, Rect) then
   begin
     R.Pressed := 1;
-    R.Slot14(C);
-    Slot1C := True;
+    R.Draw(C);
+    HandleMouseDown := True;
   end
-  else Slot1C := False;
+  else HandleMouseDown := False;
 end;
 
-procedure TButton24StaticBridge.CallBaseSlot14(C:Pointer);
+procedure TBitmapButtonBaseMethods.CallBaseDraw(C:Pointer);
 begin
-  inherited Slot14(C);
+  inherited Draw(C);
 end;
 
 { ADDRESS: MAIN 0x001808cb }
-procedure TButton24.Slot14(C:Pointer);
+procedure TBitmapButton.Draw(C:Pointer);
 type
-  POwnedBitmap24 = ^TBitmap;
-  TBlitState = packed record
-    Left, Top, Height, Width: SmallInt;
-    Flag: Byte;
-    Table: Word;
-    FlagB: Byte;
-    Normal, Pressed: POwnedBitmap24;
+  POwnedBitmapReference = ^TBitmap;
+  TButtonPaintView = packed record
+    Top, Left, Width, Height: SmallInt;
+    Enabled: Byte;
+    VmtOffset: Word;
+    Pressed: Byte;
+    NormalBitmap, PressedBitmap: POwnedBitmapReference;
   end;
 var Dest, Src: Word;
-  R: TBlitState absolute Self;
+  R: TButtonPaintView absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
-  if R.FlagB <> 0 then
-    Src := R.Pressed^.Canvas.Handle
+  if R.Pressed <> 0 then
+    Src := R.PressedBitmap^.Canvas.Handle
   else
-    Src := R.Normal^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Height, R.Width,
+    Src := R.NormalBitmap^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Left, R.Top, R.Width, R.Height,
     Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00181930 }
-constructor TText24.Proc24_1930(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer);
+constructor TTextInput.Initialize(MaximumLength:Byte; InitialText:string; InitialInactiveFontIndex:Word;
+  InitialActiveFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
- inherited Proc24_0002(T,L,H,W,0);
- Word0D:=B;Active:=0;Word0B:=A;Byte10:=0;Text:=S;
- Capacity:=Cap;Cursor:=Length(Text);
+ inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+ ActiveFontIndex:=InitialActiveFontIndex;
+ Focused:=0;
+ InactiveFontIndex:=InitialInactiveFontIndex;
+ UnknownStateByte:=0;
+ Text:=InitialText;
+ MaxLength:=MaximumLength;Cursor:=Length(Text);
 end;
 
-procedure TText24StaticBridge.CallBaseSlot14(C:Pointer);
+procedure TTextInputBaseMethods.CallBaseDraw(C:Pointer);
 begin
-  inherited Slot14(C);
+  inherited Draw(C);
 end;
 
 { ADDRESS: MAIN 0x001819c0 }
-procedure TText24.Slot14(C:Pointer);
-begin inherited Slot14(C) end;
+procedure TTextInput.Draw(C:Pointer);
+begin inherited Draw(C) end;
 
 { ADDRESS: MAIN 0x0018072c }
-constructor TExtendedToggle24.Proc24_072C(N,P:POwnedBitmap24;S:string;M,C,A:Word;T,L,H,W:Integer);
+constructor TExtendedBitmapToggle.Initialize(NormalBitmapRef:POwnedBitmapReference;
+  SelectedBitmapRef:POwnedBitmapReference; Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word;
+  InitialSelectedFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
- inherited Proc24_0559(N,P,S,M,C,T,L,H,W);
- Word118:=A;
+ inherited Initialize(NormalBitmapRef,SelectedBitmapRef,Caption,InitialTextAlignment,InitialFontIndex,InitialLeft,
+   InitialTop,InitialWidth,InitialHeight);
+ SelectedFontIndex:=InitialSelectedFontIndex;
 end;
 
 { ADDRESS: MAIN 0x00180559 }
-constructor TToggle24.Proc24_0559(N,P:POwnedBitmap24;S:string;M,C:Word;T,L,H,W:Integer);
+constructor TBitmapToggle.Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;
+  Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer;
+  InitialWidth:Integer; InitialHeight:Integer);
 begin
- inherited Proc24_02A2(S,M,C,T,L,H,W);
- Normal:=N;Selected:=P;State:=0;
+ inherited Initialize(Caption,InitialTextAlignment,InitialFontIndex,InitialLeft,InitialTop,InitialWidth,InitialHeight);
+ NormalBitmap:=NormalBitmapRef;SelectedBitmap:=SelectedBitmapRef;Selected:=0;
 end;
 
-procedure TToggle24StaticBridge.CallBaseSlot1C;
+procedure TBitmapToggleBaseMethods.CallBaseOnStateChange;
 begin
-  inherited Slot1C;
+  inherited OnStateChange;
 end;
 
 { ADDRESS: MAIN 0x00180725 }
-procedure TToggle24.Slot1C;
+procedure TBitmapToggle.OnStateChange;
 begin end;
 
-procedure TToggle24StaticBridge.CallBaseSlot14(C:Pointer);
+procedure TBitmapToggleBaseMethods.CallBaseDraw(C:Pointer);
 begin
-  inherited Slot14(C);
+  inherited Draw(C);
 end;
 
 { ADDRESS: MAIN 0x001805d6 }
-procedure TToggle24.Slot14(C:Pointer);
+procedure TBitmapToggle.Draw(C:Pointer);
 type
-  POwnedBitmap24 = ^TBitmap;
-  TBlitState = packed record
-    Left, Top, Height, Width: SmallInt;
-    Flag: Byte;
-    Table: Word;
+  POwnedBitmapReference = ^TBitmap;
+  TTogglePaintView = packed record
+    Top, Left, Width, Height: SmallInt;
+    Enabled: Byte;
+    VmtOffset: Word;
     Pad: array[0..$103] of Byte;
-    Flag10F: Byte;
-    Normal, Pressed: POwnedBitmap24;
+    Selected: Byte;
+    NormalBitmap, SelectedBitmap: POwnedBitmapReference;
   end;
 var Dest, Src: Word;
-  R: TBlitState absolute Self;
+  R: TTogglePaintView absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
-  if R.Flag10F <> 0 then
-    Src := R.Pressed^.Canvas.Handle
+  if R.Selected <> 0 then
+    Src := R.SelectedBitmap^.Canvas.Handle
   else
-    Src := R.Normal^.Canvas.Handle;
-  WinProcs.BitBlt(Dest, R.Top, R.Left, R.Width, R.Width,
+    Src := R.NormalBitmap^.Canvas.Handle;
+  WinProcs.BitBlt(Dest, R.Left, R.Top, R.Height, R.Height,
     Src, 0, 0, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00180181 }
-constructor TPercent24.Proc24_0181(B,O:POwnedBitmap24;T,L,H,W:Integer);
+constructor TBitmapPercentIndicator.Initialize(BaseBitmapRef:POwnedBitmapReference;
+  OverlayBitmapRef:POwnedBitmapReference; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
+  InitialHeight:Integer);
 begin
- inherited Proc24_0002(T,L,H,W,0);
- BitmapRef:=B;OverlayRef:=O;Percent:=0;
+ inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+ BitmapRef:=BaseBitmapRef;OverlayRef:=OverlayBitmapRef;Percent:=0;
 end;
 
-procedure TPercent24StaticBridge.CallBaseSlot14(C:Pointer);
+procedure TPercentIndicatorBaseMethods.CallBaseDraw(C:Pointer);
 begin
-  inherited Slot14(C);
+  inherited Draw(C);
 end;
 
 { ADDRESS: MAIN 0x001801dc }
-procedure TPercent24.Slot14(C:Pointer);
+procedure TBitmapPercentIndicator.Draw(C:Pointer);
 var Dest,Src:Word;
 begin
  Dest:=TImage(C).Canvas.Handle;Src:=BitmapRef^.Canvas.Handle;
- WinProcs.BitBlt(Dest,Top,Left,Height,Width,Src,0,0,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,$00CC0020);
  Src:=OverlayRef^.Canvas.Handle;
- WinProcs.BitBlt(Dest,Top,Left,LongInt(Height)*Percent div 100,Width,Src,0,0,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,LongInt(Width)*Percent div 100,Height,Src,0,0,$00CC0020);
 end;
 
 { ADDRESS: MAIN 0x001802a2 }
-constructor TLabel24.Proc24_02A2(S:string;M,C:Word;T,L,H,W:Integer);
+constructor TTextLabel.Initialize(Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer;
+  InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
- inherited Proc24_0002(T,L,H,W,0);
- Text:=S;Mode:=M;Color:=C;
+ inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
+ Text:=Caption;Mode:=InitialTextAlignment;Color:=InitialFontIndex;
 end;
 
 { ADDRESS: MAIN 0x00180002 }
-constructor TControl24.Proc24_0002(T,L,H,W:Integer;E:Byte);
-begin Left:=L;Top:=T;Height:=H;Width:=W;Enabled:=E end;
+constructor TBitmapControl.Initialize(InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
+  InitialHeight:Integer; InitiallyEnabled:Byte);
+begin Top:=InitialTop;Left:=InitialLeft;Width:=InitialWidth;Height:=InitialHeight;Enabled:=InitiallyEnabled end;
 
 { ADDRESS: MAIN 0x0018003e }
-destructor TControl24.Proc24_003E;
+destructor TBitmapControl.Destroy;
 begin end;
 
-procedure TControl24StaticBridge.CallBaseSlot18(C:Pointer;var Back:TBitmap);
+procedure TBitmapControlBaseMethods.CallBaseRestoreBackground(C:Pointer;var Back:TBitmap);
 begin
-  inherited Slot18(C,Back);
+  inherited RestoreBackground(C,Back);
 end;
 
 { ADDRESS: MAIN 0x0018011d }
-procedure TControl24.Slot18(C:Pointer;var Back:TBitmap);
+procedure TBitmapControl.RestoreBackground(C:Pointer;var Back:TBitmap);
 var Dest,Src:Word;
 begin
  Dest:=TImage(C).Canvas.Handle;Src:=Back.Canvas.Handle;
- WinProcs.BitBlt(Dest,Top,Left,Height,Width,Src,Top,Left,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,Left,Top,$00CC0020);
 end;
 
-procedure TControl24StaticBridge.CallBaseSlot14(C:Pointer);
+procedure TBitmapControlBaseMethods.CallBaseDraw(C:Pointer);
 begin
-  inherited Slot14(C);
+  inherited Draw(C);
 end;
 
 { ADDRESS: MAIN 0x00180116 }
-procedure TControl24.Slot14(C:Pointer);
+procedure TBitmapControl.Draw(C:Pointer);
 begin end;
 
-procedure TControl24StaticBridge.CallBaseSlot10(C:Pointer;var Back:TBitmap);
+procedure TBitmapControlBaseMethods.CallBaseDisable(C:Pointer;var Back:TBitmap);
 begin
-  inherited Slot10(C,Back);
+  inherited Disable(C,Back);
 end;
 
 { ADDRESS: MAIN 0x001800e4 }
-procedure TControl24.Slot10(C:Pointer;var Back:TBitmap);
-var R:TRectState24 absolute Self;
-begin if Enabled<>0 then Slot18(C,Back);Proc24_005C(R) end;
+procedure TBitmapControl.Disable(C:Pointer;var Back:TBitmap);
+var R:TControlBoundsView absolute Self;
+begin if Enabled<>0 then RestoreBackground(C,Back);MarkControlDisabled(R) end;
 
-procedure TControl24StaticBridge.CallBaseSlot0C(C:Pointer);
+procedure TBitmapControlBaseMethods.CallBaseEnable(C:Pointer);
 begin
-  inherited Slot0C(C);
+  inherited Enable(C);
 end;
 
 { ADDRESS: MAIN 0x001800ba }
-procedure TControl24.Slot0C(C:Pointer);
-var R:TRectState24 absolute Self;
-begin if Enabled=0 then Slot14(C);Proc24_004D(R) end;
+procedure TBitmapControl.Enable(C:Pointer);
+var R:TControlBoundsView absolute Self;
+begin if Enabled=0 then Draw(C);MarkControlEnabled(R) end;
 
-procedure TControl24StaticBridge.CallBaseSlot08;
+procedure TBitmapControlBaseMethods.CallBaseActivate;
 begin
-  inherited Slot08;
+  inherited Activate;
 end;
 
 { ADDRESS: MAIN 0x001800b3 }
-procedure TControl24.Slot08;
+procedure TBitmapControl.Activate;
 begin end;
 
-procedure TToggle24View.Slot1C;
-var Receiver: TToggle24StaticBridge absolute Self;
+procedure TBitmapToggleCallView.OnStateChange;
+var Receiver: TBitmapToggleBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot1C;
+  Receiver.CallBaseOnStateChange;
 end;
 
-procedure TSlider24View.Slot1C;
-var Receiver: TSlider24StaticBridge absolute Self;
+procedure TBitmapSliderCallView.OnArrowPress;
+var Receiver: TBitmapSliderBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot1C;
+  Receiver.CallBaseOnArrowPress;
 end;
 
-procedure TSlider24View.Slot20;
-var Receiver: TSlider24StaticBridge absolute Self;
+procedure TBitmapSliderCallView.OnRelease;
+var Receiver: TBitmapSliderBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot20;
+  Receiver.CallBaseOnRelease;
 end;
 
-procedure TSlider24View.Slot24;
-var Receiver: TSlider24StaticBridge absolute Self;
+procedure TBitmapSliderCallView.OnPageStep;
+var Receiver: TBitmapSliderBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot24;
+  Receiver.CallBaseOnPageStep;
 end;
 
-procedure TList24View.Slot1C;
-var Receiver: TList24StaticBridge absolute Self;
+procedure TBitmapListCallView.OnSelectionChange;
+var Receiver: TBitmapListBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot1C;
+  Receiver.CallBaseOnSelectionChange;
 end;
 
-procedure TNative24View.Slot08;
-var Receiver: TControl24StaticBridge absolute Self;
+procedure TBitmapControlCallView.Activate;
+var Receiver: TBitmapControlBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot08;
+  Receiver.CallBaseActivate;
 end;
 
-procedure TNative24View.Slot0C(C: Pointer);
-var Receiver: TControl24StaticBridge absolute Self;
+procedure TBitmapControlCallView.Enable(C: Pointer);
+var Receiver: TBitmapControlBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot0C(C);
+  Receiver.CallBaseEnable(C);
 end;
 
-procedure TNative24View.Slot10(C: Pointer; var Back: TBitmap);
-var Receiver: TControl24StaticBridge absolute Self;
+procedure TBitmapControlCallView.Disable(C: Pointer; var Back: TBitmap);
+var Receiver: TBitmapControlBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot10(C,Back);
+  Receiver.CallBaseDisable(C,Back);
 end;
 
-procedure TNative24View.Slot14(C: Pointer);
-var Receiver: TPercent24StaticBridge absolute Self;
+procedure TBitmapControlCallView.Draw(C: Pointer);
+var Receiver: TPercentIndicatorBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot14(C);
+  Receiver.CallBaseDraw(C);
 end;
 
-procedure TNative24View.Slot18(C: Pointer; var Back: TBitmap);
-var Receiver: TControl24StaticBridge absolute Self;
+procedure TBitmapControlCallView.RestoreBackground(C: Pointer; var Back: TBitmap);
+var Receiver: TBitmapControlBaseMethods absolute Self;
 begin
-  Receiver.CallBaseSlot18(C,Back);
+  Receiver.CallBaseRestoreBackground(C,Back);
 end;
 
 function T74CA.M6F58: Byte;
@@ -767,51 +807,51 @@ begin
   Result := 0;
 end;
 
-constructor TRectState.Init(E: Byte; W, H, T, L: SmallInt);
+constructor TControlBoundsObjectProbe.Init(E: Byte; W, H, T, L: SmallInt);
 begin
-  Left := L;
-  Top := T;
-  Height := H;
-  Width := W;
+  Top := L;
+  Left := T;
+  Width := H;
+  Height := W;
   Enabled := E;
 end;
 
-function HasRoom(R: PRecord24): Boolean;
+function HasRoom(R: PControlProbeLayout): Boolean;
 begin
   HasRoom := (R^.Field1B > 0) and (R^.Field1B <= R^.Field1D);
 end;
 
-function HitTest(R: PRecord24; Y, X: Word): Boolean;
+function HitTest(R: PControlProbeLayout; PointerX, PointerY: Word): Boolean;
 begin
-  HitTest := (R^.Flag <> 0) and (Y >= R^.Top) and (X >= R^.Left)
-    and (R^.Top + R^.Height >= Y) and (R^.Left + R^.Width >= X);
+  HitTest := (R^.Flag <> 0) and (PointerX >= R^.Left) and (PointerY >= R^.Top)
+    and (R^.Left + R^.Width >= PointerX) and (R^.Top + R^.Height >= PointerY);
 end;
 
-function Past1(R: PRecord24): Boolean;
+function Past1(R: PControlProbeLayout): Boolean;
 begin
   Past1 := R^.Field1F > 1;
 end;
 
 { ADDRESS: MAIN 0x0018006b }
-function Proc24_006B(Y, X: SmallInt; var R: TRectState24): Boolean;
+function ControlContainsPoint(PointerX, PointerY: SmallInt; var R: TControlBoundsView): Boolean;
 begin
-  Proc24_006B := (R.Valid <> 0) and (Y >= R.Top) and (X >= R.Left) and
-                  (R.Top + R.Height >= Y) and (R.Left + R.Width >= X);
+  ControlContainsPoint := (R.Enabled <> 0) and (PointerX >= R.Left) and (PointerY >= R.Top) and
+                  (R.Left + R.Width >= PointerX) and (R.Top + R.Height >= PointerY);
 end;
 
 { ADDRESS: MAIN 0x00180409 }
-function Proc24_0409(var R: TRec409): Boolean;
+function HasValidListSelection(var R: TListSelectionView): Boolean;
 begin
-  Proc24_0409 := (R.F1B > 0) and (R.F1B <= R.F1D);
+  HasValidListSelection := (R.SelectedIndex > 0) and (R.SelectedIndex <= R.ItemCount);
 end;
 
-function RectContains(Y, X: SmallInt; var R: TRectState): Boolean;
+function RectContains(PointerX, PointerY: SmallInt; var R: TControlBoundsObjectProbe): Boolean;
 begin
-  RectContains := (R.Enabled <> 0) and (Y >= R.Top) and (X >= R.Left) and
-                  (R.Top + R.Height >= Y) and (R.Left + R.Width >= X);
+  RectContains := (R.Enabled <> 0) and (PointerX >= R.Left) and (PointerY >= R.Top) and
+                  (R.Left + R.Width >= PointerX) and (R.Top + R.Height >= PointerY);
 end;
 
-function SpanAtLeast(R: PRecord24): Boolean;
+function SpanAtLeast(R: PControlProbeLayout): Boolean;
 begin
   SpanAtLeast := (R^.Field1D - R^.Field15) >= R^.Field1F;
 end;
@@ -860,16 +900,16 @@ begin
   P^[8] := 1;
 end;
 
-procedure ForwardToTarget(Second, First: Word; var P: TRecord24);
+procedure ForwardToTarget(Second, First: Word; var P: TControlProbeLayout);
 begin
   ForwardedTarget(Second, First, P);
 end;
 
-procedure ForwardedTarget(Second, First: Word; var P: TRecord24);
+procedure ForwardedTarget(Second, First: Word; var P: TControlProbeLayout);
 begin
 end;
 
-procedure GuardedCall(Second, First: Word; var P: TRecord24);
+procedure GuardedCall(Second, First: Word; var P: TControlProbeLayout);
 var M: TDispatchMethod;
 begin
   if P.Flag = 0 then
@@ -879,429 +919,429 @@ begin
   end;
 end;
 
-procedure GuardedCallEx(Second, First: Word; var P: TRecord24);
+procedure GuardedCallEx(Second, First: Word; var P: TControlProbeLayout);
 begin
   if P.Flag = 0 then
     P.Dispatch.Slot6(Second, First, @P);
 end;
 
 procedure MakeNine(A, B, C: Word);
-var P: PRecord24;
+var P: PControlProbeLayout;
 begin
   New(P);
 end;
 
 { ADDRESS: MAIN 0x0018004d }
-procedure Proc24_004D(var R: TRectState24);
+procedure MarkControlEnabled(var R: TControlBoundsView);
 begin
-  R.Valid := 1;
+  R.Enabled := 1;
 end;
 
 { ADDRESS: MAIN 0x0018005c }
-procedure Proc24_005C(var R: TRectState24);
+procedure MarkControlDisabled(var R: TControlBoundsView);
 begin
-  R.Valid := 0;
+  R.Enabled := 0;
 end;
 
-procedure Proc24_0116(C: Pointer; var R);
-var Receiver: TControl24StaticBridge absolute R;
+procedure DrawControlBase(C: Pointer; var R);
+var Receiver: TBitmapControlBaseMethods absolute R;
 begin
-  Receiver.CallBaseSlot14(C);
+  Receiver.CallBaseDraw(C);
 end;
 
 { ADDRESS: MAIN 0x001803cc }
-function Proc24_03CC(A0: Pointer): Boolean;
+function CanScrollListBackward(A0: Pointer): Boolean;
 begin
-  Proc24_03CC := PRecord24(A0)^.Field1F > 1;
+  CanScrollListBackward := PControlProbeLayout(A0)^.Field1F > 1;
 end;
 
 { ADDRESS: MAIN 0x001803e7 }
-function Proc24_03E7(A0: Pointer): Boolean;
+function CanScrollListForward(A0: Pointer): Boolean;
 begin
-  with PRecord24(A0)^ do
-    Proc24_03E7 := (Field1D - Field15) >= Field1F;
+  with PControlProbeLayout(A0)^ do
+    CanScrollListForward := (Field1D - Field15) >= Field1F;
 end;
 
-function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24): Boolean;
-var Receiver: TList24StaticBridge absolute A5;
+function HandleListPointerEventBase(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TControlBoundsView): Boolean;
+var Receiver: TBitmapListBaseMethods absolute A5;
 begin
-  Proc24_0431 := Receiver.CallBaseSlot20(A0,A1,A2,A3,A4);
+  HandleListPointerEventBase := Receiver.CallBaseHandlePointerEvent(A0,A1,A2,A3,A4);
 end;
 
-procedure Proc24_04ED(A0: Pointer; var A1);
-var Receiver: TList24StaticBridge absolute A1;
+procedure DrawBitmapListBase(A0: Pointer; var A1);
+var Receiver: TBitmapListBaseMethods absolute A1;
 begin
-  Receiver.CallBaseSlot14(A0);
+  Receiver.CallBaseDraw(A0);
 end;
 
-procedure Proc24_0552(A0, A1: Word);
+procedure NotifyListSelectionBase(A0, A1: Word);
 begin
-  PTList24StaticBridge(Ptr(A0,A1))^.CallBaseSlot1C;
+  PBitmapListBaseMethods(Ptr(A0,A1))^.CallBaseOnSelectionChange;
 end;
 
-procedure Proc24_05D6(A0: Pointer; var A1);
-var Receiver: TToggle24StaticBridge absolute A1;
+procedure DrawBitmapToggleBase(A0: Pointer; var A1);
+var Receiver: TBitmapToggleBaseMethods absolute A1;
 begin
-  Receiver.CallBaseSlot14(A0);
+  Receiver.CallBaseDraw(A0);
 end;
 
 { ADDRESS: MAIN 0x00180666 }
-function Proc24_0666(A0, A1: Word; A2: Pointer; var A3): Boolean;
-var R: TToggle24View absolute A3;
-    Rect: TRectState24 absolute A3;
+function SelectBitmapToggleAtPoint(A0, A1: Word; A2: Pointer; var A3): Boolean;
+var R: TBitmapToggleCallView absolute A3;
+    Rect: TControlBoundsView absolute A3;
 begin
-  if Proc24_006B(A0, A1, Rect) and (R.State = 0) then
+  if ControlContainsPoint(A0, A1, Rect) and (R.Selected = 0) then
   begin
-    R.State := 1;
-    R.Slot1C;
-    R.Slot08;
-    R.Slot14(A2);
-    Proc24_0666 := True;
+    R.Selected := 1;
+    R.OnStateChange;
+    R.Activate;
+    R.Draw(A2);
+    SelectBitmapToggleAtPoint := True;
   end
-  else Proc24_0666 := False;
+  else SelectBitmapToggleAtPoint := False;
 end;
 
 { ADDRESS: MAIN 0x001806c7 }
-procedure Proc24_06C7(C: Pointer; var A1);
-var R: TToggle24View absolute A1;
+procedure SelectBitmapToggle(C: Pointer; var A1);
+var R: TBitmapToggleCallView absolute A1;
 begin
-  R.State := 1;
-  R.Slot1C;
-  R.Slot08;
-  R.Slot14(C);
+  R.Selected := 1;
+  R.OnStateChange;
+  R.Activate;
+  R.Draw(C);
 end;
 
 { ADDRESS: MAIN 0x001806fe }
-procedure Proc24_06FE(A0: LongInt; A1: Pointer);
+procedure ResetBitmapToggle(A0: LongInt; A1: Pointer);
 begin
-  with PToggle24View(A1)^ do
-    if State <> 0 then
+  with PBitmapToggleCallView(A1)^ do
+    if Selected <> 0 then
     begin
-      State := 0;
-      Slot14(Pointer(A0));
+      Selected := 0;
+      Draw(Pointer(A0));
     end;
 end;
 
-procedure Proc24_0725(A0, A1: Word);
+procedure NotifyToggleStateBase(A0, A1: Word);
 begin
-  PTToggle24StaticBridge(Ptr(A0,A1))^.CallBaseSlot1C;
+  PBitmapToggleBaseMethods(Ptr(A0,A1))^.CallBaseOnStateChange;
 end;
 
 { ADDRESS: MAIN 0x00180797 }
-function Proc24_0797(A0, A1: Word; A2: Pointer; var A3): Byte;
-var R: TToggle24View absolute A3;
-    Rect: TRectState24 absolute A3;
+function ToggleSelectionAtPoint(A0, A1: Word; A2: Pointer; var A3): Byte;
+var R: TBitmapToggleCallView absolute A3;
+    Rect: TControlBoundsView absolute A3;
 begin
-  if Proc24_006B(A0, A1, Rect) then
+  if ControlContainsPoint(A0, A1, Rect) then
   begin
-    R.State := Byte(R.State = 0);
-    R.Slot1C;
-    R.Slot08;
-    R.Slot14(A2);
-    Proc24_0797 := 1;
+    R.Selected := Byte(R.Selected = 0);
+    R.OnStateChange;
+    R.Activate;
+    R.Draw(A2);
+    ToggleSelectionAtPoint := 1;
   end
-  else Proc24_0797 := 0;
+  else ToggleSelectionAtPoint := 0;
 end;
 
 { ADDRESS: MAIN 0x001807fa }
-procedure Proc24_07FA(C: Pointer; var A1);
-var R: TToggle24View absolute A1;
+procedure ToggleBitmapSelection(C: Pointer; var A1);
+var R: TBitmapToggleCallView absolute A1;
 begin
-  R.State := Byte(R.State = 0);
-  R.Slot1C;
-  R.Slot08;
-  R.Slot14(C);
+  R.Selected := Byte(R.Selected = 0);
+  R.OnStateChange;
+  R.Activate;
+  R.Draw(C);
 end;
 
-procedure Proc24_08CB(A0: Pointer; var A1);
-var Receiver: TButton24StaticBridge absolute A1;
+procedure DrawBitmapButtonBase(A0: Pointer; var A1);
+var Receiver: TBitmapButtonBaseMethods absolute A1;
 begin
-  Receiver.CallBaseSlot14(A0);
+  Receiver.CallBaseDraw(A0);
 end;
 
-function Proc24_0958(Y, X: Word; C: Pointer; var A1): Boolean;
-var Receiver: TButton24StaticBridge absolute A1;
+function HandleButtonMouseDownBase(PointerX, PointerY: Word; C: Pointer; var A1): Boolean;
+var Receiver: TBitmapButtonBaseMethods absolute A1;
 begin
-  Proc24_0958 := Receiver.CallBaseSlot1C(Y,X,C);
+  HandleButtonMouseDownBase := Receiver.CallBaseHandleMouseDown(PointerX,PointerY,C);
 end;
 
-function Proc24_0998(Y, X: Word; C: Pointer; var A1): Boolean;
-var Receiver: TButton24StaticBridge absolute A1;
+function HandleButtonMouseUpBase(PointerX, PointerY: Word; C: Pointer; var A1): Boolean;
+var Receiver: TBitmapButtonBaseMethods absolute A1;
 begin
-  Proc24_0998 := Receiver.CallBaseSlot20(Y,X,C);
+  HandleButtonMouseUpBase := Receiver.CallBaseHandleMouseUp(PointerX,PointerY,C);
 end;
 
 { ADDRESS: MAIN 0x00180e21 }
-procedure Proc24_0E21(A0: Byte; var A1);
-var R: TSlider24View absolute A1;
+procedure BeginSliderInteraction(A0: Byte; var A1);
+var R: TBitmapSliderCallView absolute A1;
 begin
-  R.State := A0;
-  case R.State of
-    0,4: begin R.Changed := 1; R.Slot1C end;
+  R.InteractionState := A0;
+  case R.InteractionState of
+    0,4: begin R.Changed := 1; R.OnArrowPress end;
     1: begin
       R.Value := R.Value - R.Page;
       if R.Value < R.Minimum then R.Value := R.Minimum;
-      R.State := 5;
+      R.InteractionState := 5;
       R.Changed := 1;
-      R.Slot24;
+      R.OnPageStep;
     end;
     3: begin
       R.Value := R.Value + R.Page;
       if R.Value > R.Maximum then R.Value := R.Maximum;
-      R.State := 5;
+      R.InteractionState := 5;
       R.Changed := 1;
-      R.Slot24;
+      R.OnPageStep;
     end;
   end;
 end;
 
 { ADDRESS: MAIN 0x00180f10 }
-procedure Proc24_0F10(A0: Byte; var A1);
-var R: TSlider24View absolute A1;
+procedure FinishSliderInteraction(A0: Byte; var A1);
+var R: TBitmapSliderCallView absolute A1;
 begin
-  if R.State = A0 then
-    case R.State of
+  if R.InteractionState = A0 then
+    case R.InteractionState of
       0: begin
         R.Value := R.Value - R.Step;
         if R.Value < R.Minimum then R.Value := R.Minimum;
         R.Changed := 1;
-        R.Slot20;
+        R.OnRelease;
       end;
       4: begin
         R.Value := R.Value + R.Step;
         if R.Value > R.Maximum then R.Value := R.Maximum;
         R.Changed := 1;
-        R.Slot20;
+        R.OnRelease;
       end;
     end;
-  R.State := 5;
+  R.InteractionState := 5;
 end;
 
 { ADDRESS: MAIN 0x00180fe3 }
-function Proc24_0FE3(Y, X: Integer; C: Pointer; var A1): Boolean;
-var R: TSlider24View absolute A1;
-    Rect: TRectState24 absolute A1;
+function HandleSliderMouseDown(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
+var R: TBitmapSliderCallView absolute A1;
+    Rect: TControlBoundsView absolute A1;
 begin
   R.Changed := 0;
-  if Proc24_006B(Y,X,Rect) and (R.Maximum-R.Minimum <> 0) then
+  if ControlContainsPoint(PointerX,PointerY,Rect) and (R.Maximum-R.Minimum <> 0) then
   begin
-    R.PosY := Y-R.Top;
-    R.PosX := X-R.Left;
-    if R.Orientation <> 0 then
+    R.PointerX := PointerX-R.Left;
+    R.PointerY := PointerY-R.Top;
+    if R.Horizontal <> 0 then
     begin
-      if R.PosY <= R.Width then Proc24_0E21(0,A1)
-      else if R.PosY <= R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        Proc24_0E21(1, A1)
-      else if R.PosY <= 2*R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        Proc24_0E21(2, A1)
-      else if R.PosY <= R.Height-R.Width then Proc24_0E21(3,A1)
-      else Proc24_0E21(4,A1);
-      R.PosY := R.PosY-(R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum));
+      if R.PointerX <= R.Height then BeginSliderInteraction(0,A1)
+      else if R.PointerX <= R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        BeginSliderInteraction(1, A1)
+      else if R.PointerX <= 2*R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        BeginSliderInteraction(2, A1)
+      else if R.PointerX <= R.Width-R.Height then BeginSliderInteraction(3,A1)
+      else BeginSliderInteraction(4,A1);
+      R.PointerX := R.PointerX-(R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum));
     end
     else
     begin
-      if R.PosX <= R.Height then Proc24_0E21(0,A1)
-      else if R.PosX <= R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        Proc24_0E21(1, A1)
-      else if R.PosX <= 2*R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        Proc24_0E21(2, A1)
-      else if R.PosX <= R.Width-R.Height then Proc24_0E21(3,A1)
-      else Proc24_0E21(4,A1);
-      R.PosX := R.PosX-(R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum));
+      if R.PointerY <= R.Width then BeginSliderInteraction(0,A1)
+      else if R.PointerY <= R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        BeginSliderInteraction(1, A1)
+      else if R.PointerY <= 2*R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        BeginSliderInteraction(2, A1)
+      else if R.PointerY <= R.Height-R.Width then BeginSliderInteraction(3,A1)
+      else BeginSliderInteraction(4,A1);
+      R.PointerY := R.PointerY-(R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum));
     end;
   end;
   if R.Changed <> 0 then
   begin
-    R.Slot14(C);
-    R.Slot08;
+    R.Draw(C);
+    R.Activate;
   end;
-  Proc24_0FE3 := Boolean(R.Changed);
+  HandleSliderMouseDown := Boolean(R.Changed);
 end;
 
 { ADDRESS: MAIN 0x001813b0 }
-function Proc24_13B0(Y, X: Integer; C: Pointer; var A1): Boolean;
-var R: TSlider24View absolute A1;
-    Rect: TRectState24 absolute A1;
+function HandleSliderMouseMove(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
+var R: TBitmapSliderCallView absolute A1;
+    Rect: TControlBoundsView absolute A1;
     I, J: Integer;
     Old: LongInt;
 begin
   R.Changed := 0;
-  if (R.State = 2) and Proc24_006B(Y,X,Rect) and (R.Maximum-R.Minimum <> 0) then
+  if (R.InteractionState = 2) and ControlContainsPoint(PointerX,PointerY,Rect) and (R.Maximum-R.Minimum <> 0) then
   begin
     Old := R.Value;
-    if R.Orientation <> 0 then
+    if R.Horizontal <> 0 then
     begin
-      Y := Y-R.Top;
-      I := Y-R.PosY-R.Width;
+      PointerX := PointerX-R.Left;
+      I := PointerX-R.PointerX-R.Height;
       if I < 0 then I := 0
-      else if I > R.Height-3*R.Width then I := R.Height-3*R.Width;
-      R.Value := (LongInt(I)*(R.Maximum-R.Minimum)+(R.Height-3*R.Width) div 2) div (R.Height-3*R.Width)+R.Minimum;
+      else if I > R.Width-3*R.Height then I := R.Width-3*R.Height;
+      R.Value := (LongInt(I)*(R.Maximum-R.Minimum)+(R.Width-3*R.Height) div 2) div (R.Width-3*R.Height)+R.Minimum;
     end
     else
     begin
-      X := X-R.Left;
-      J := X-R.PosX-R.Height;
+      PointerY := PointerY-R.Top;
+      J := PointerY-R.PointerY-R.Width;
       if J < 0 then J := 0
-      else if J > R.Width-3*R.Height then J := R.Width-3*R.Height;
-      R.Value := (LongInt(J)*(R.Maximum-R.Minimum)+(R.Width-3*R.Height) div 2) div (R.Width-3*R.Height)+R.Minimum;
+      else if J > R.Height-3*R.Width then J := R.Height-3*R.Width;
+      R.Value := (LongInt(J)*(R.Maximum-R.Minimum)+(R.Height-3*R.Width) div 2) div (R.Height-3*R.Width)+R.Minimum;
     end;
     R.Changed := Byte(Old <> R.Value);
   end;
   if R.Changed <> 0 then
   begin
-    R.Slot14(C);
-    R.Slot08;
+    R.Draw(C);
+    R.Activate;
   end;
-  Proc24_13B0 := Boolean(R.Changed);
+  HandleSliderMouseMove := Boolean(R.Changed);
 end;
 
 { ADDRESS: MAIN 0x001815f7 }
-function Proc24_15F7(Y, X: Integer; C: Pointer; var A1): Boolean;
-var R: TSlider24View absolute A1;
-    Rect: TRectState24 absolute A1;
+function HandleSliderMouseUp(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
+var R: TBitmapSliderCallView absolute A1;
+    Rect: TControlBoundsView absolute A1;
 begin
   R.Changed := 0;
-  if Proc24_006B(Y,X,Rect) and (R.Maximum-R.Minimum <> 0) then
+  if ControlContainsPoint(PointerX,PointerY,Rect) and (R.Maximum-R.Minimum <> 0) then
   begin
-    R.PosY := Y-R.Top;
-    R.PosX := X-R.Left;
-    if R.Orientation <> 0 then
+    R.PointerX := PointerX-R.Left;
+    R.PointerY := PointerY-R.Top;
+    if R.Horizontal <> 0 then
     begin
-      if R.PosY <= R.Width then Proc24_0F10(0,A1)
-      else if R.PosY <= R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        Proc24_0F10(1, A1)
-      else if R.PosY <= 2*R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        Proc24_0F10(2, A1)
-      else if R.PosY <= R.Height-R.Width then Proc24_0F10(3,A1)
-      else Proc24_0F10(4,A1);
+      if R.PointerX <= R.Height then FinishSliderInteraction(0,A1)
+      else if R.PointerX <= R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        FinishSliderInteraction(1, A1)
+      else if R.PointerX <= 2*R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        FinishSliderInteraction(2, A1)
+      else if R.PointerX <= R.Width-R.Height then FinishSliderInteraction(3,A1)
+      else FinishSliderInteraction(4,A1);
     end
     else
     begin
-      if R.PosX <= R.Height then Proc24_0F10(0,A1)
-      else if R.PosX <= R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        Proc24_0F10(1, A1)
-      else if R.PosX <= 2*R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        Proc24_0F10(2, A1)
-      else if R.PosX <= R.Width-R.Height then Proc24_0F10(3,A1)
-      else Proc24_0F10(4,A1);
+      if R.PointerY <= R.Width then FinishSliderInteraction(0,A1)
+      else if R.PointerY <= R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        FinishSliderInteraction(1, A1)
+      else if R.PointerY <= 2*R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
+        FinishSliderInteraction(2, A1)
+      else if R.PointerY <= R.Height-R.Width then FinishSliderInteraction(3,A1)
+      else FinishSliderInteraction(4,A1);
     end;
   end
-  else if (R.Enabled <> 0) and (R.State <> 5) then
+  else if (R.Enabled <> 0) and (R.InteractionState <> 5) then
   begin
-    R.State := 5;
-    R.Slot20;
+    R.InteractionState := 5;
+    R.OnRelease;
     R.Changed := 1;
   end;
   if R.Changed <> 0 then
   begin
-    R.Slot14(C);
-    R.Slot08;
+    R.Draw(C);
+    R.Activate;
   end;
-  Proc24_15F7 := Boolean(R.Changed);
+  HandleSliderMouseUp := Boolean(R.Changed);
 end;
 
-procedure Proc24_191B(A0, A1: Word);
+procedure NotifySliderArrowPressBase(A0, A1: Word);
 begin
-  PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot1C;
+  PBitmapSliderBaseMethods(Ptr(A0,A1))^.CallBaseOnArrowPress;
 end;
 
-procedure Proc24_1922(A0, A1: Word);
+procedure NotifySliderReleaseBase(A0, A1: Word);
 begin
-  PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot20;
+  PBitmapSliderBaseMethods(Ptr(A0,A1))^.CallBaseOnRelease;
 end;
 
-procedure Proc24_1929(A0, A1: Word);
+procedure NotifySliderPageStepBase(A0, A1: Word);
 begin
-  PTSlider24StaticBridge(Ptr(A0,A1))^.CallBaseSlot24;
+  PBitmapSliderBaseMethods(Ptr(A0,A1))^.CallBaseOnPageStep;
 end;
 
-procedure Proc24_19C0(C: Pointer; var R);
-var Receiver: TText24StaticBridge absolute R;
+procedure DrawTextInputBase(C: Pointer; var R);
+var Receiver: TTextInputBaseMethods absolute R;
 begin
-  Receiver.CallBaseSlot14(C);
+  Receiver.CallBaseDraw(C);
 end;
 
 { ADDRESS: MAIN 0x001819d7 }
-function Proc24_19D7(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
+function HandleTextInputKeyDown(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
 type TShift24 = set of 0..15;
-var R: TText24View absolute A5;
+var R: TTextInputCallView absolute A5;
     Back: TBitmap absolute A4;
     Handled: Boolean;
     Shift: TShift24 absolute A1;
 begin
-  if R.Active <> 0 then
+  if R.Focused <> 0 then
   begin
     Handled := True;
     case A0 of
       $41..$5A:
-        if 0 in Shift then Proc24_1CC1(ShortInt(A0),A5)
-        else Proc24_1CC1(ShortInt(A0-$41+$61),A5);
+        if 0 in Shift then InsertTextInputCharacter(ShortInt(A0),A5)
+        else InsertTextInputCharacter(ShortInt(A0-$41+$61),A5);
       $DE:
-        if 0 in Shift then Proc24_1CC1(-60,A5) else Proc24_1CC1(-28,A5);
+        if 0 in Shift then InsertTextInputCharacter(-60,A5) else InsertTextInputCharacter(-28,A5);
       $C0:
-        if 0 in Shift then Proc24_1CC1(-42,A5) else Proc24_1CC1(-10,A5);
+        if 0 in Shift then InsertTextInputCharacter(-42,A5) else InsertTextInputCharacter(-10,A5);
       $BA:
-        if 0 in Shift then Proc24_1CC1(-36,A5) else Proc24_1CC1(-4,A5);
+        if 0 in Shift then InsertTextInputCharacter(-36,A5) else InsertTextInputCharacter(-4,A5);
       $DB:
-        if 0 in Shift then Proc24_1CC1(63,A5) else Proc24_1CC1(-33,A5);
-      $30..$39,$20: Proc24_1CC1(ShortInt(A0),A5);
-      $60..$69: Proc24_1CC1(ShortInt(A0+$30-$60),A5);
+        if 0 in Shift then InsertTextInputCharacter(63,A5) else InsertTextInputCharacter(-33,A5);
+      $30..$39,$20: InsertTextInputCharacter(ShortInt(A0),A5);
+      $60..$69: InsertTextInputCharacter(ShortInt(A0+$30-$60),A5);
       8: if R.Cursor > 0 then begin Delete(R.Text,R.Cursor,1); Dec(R.Cursor) end;
       $24: R.Cursor := 0;
       $23: R.Cursor := Length(R.Text);
       $2E: if R.Cursor < Length(R.Text) then Delete(R.Text,R.Cursor+1,1);
       $25: if R.Cursor > 0 then Dec(R.Cursor);
       $27: if R.Cursor < Length(R.Text) then Inc(R.Cursor);
-      $0D: begin R.Slot08; R.Active := 0 end;
+      $0D: begin R.Activate; R.Focused := 0 end;
       else Handled := False;
     end;
-    if Handled then begin R.Slot18(C,Back); R.Slot14(C) end;
-    Proc24_19D7 := Handled;
+    if Handled then begin R.RestoreBackground(C,Back); R.Draw(C) end;
+    HandleTextInputKeyDown := Handled;
   end
-  else Proc24_19D7 := False;
+  else HandleTextInputKeyDown := False;
 end;
 
 { ADDRESS: MAIN 0x00181c1b }
-function Proc24_1C1B(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
-var R: TEdit24View absolute A4;
-    Rect: TRectState24 absolute A4;
+function HandleTextInputPointer(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
+var R: TTextInputStateView absolute A4;
+    Rect: TControlBoundsView absolute A4;
     Back: TBitmap absolute A3;
 begin
-  if Proc24_006B(A0, A1, Rect) and (R.Active = 0) then
+  if ControlContainsPoint(A0, A1, Rect) and (R.Focused = 0) then
   begin
-    R.Active := 1;
-    R.Slot18(A2, Back);
-    R.Slot14(A2);
-    Proc24_1C1B := True;
+    R.Focused := 1;
+    R.RestoreBackground(A2, Back);
+    R.Draw(A2);
+    HandleTextInputPointer := True;
   end
-  else if (R.Active <> 0) and (R.Enabled <> 0) then
+  else if (R.Focused <> 0) and (R.Enabled <> 0) then
   begin
-    R.Active := 0;
-    R.Slot18(A2, Back);
-    R.Slot14(A2);
-    Proc24_1C1B := True;
+    R.Focused := 0;
+    R.RestoreBackground(A2, Back);
+    R.Draw(A2);
+    HandleTextInputPointer := True;
   end
-  else Proc24_1C1B := False;
+  else HandleTextInputPointer := False;
 end;
 
 { ADDRESS: MAIN 0x00181cc1 }
-procedure Proc24_1CC1(A0: ShortInt; var A1);
+procedure InsertTextInputCharacter(A0: ShortInt; var A1);
 type
- TText24=packed record
+ TTextInputBufferView=packed record
   Pad:array[0..$10] of Byte;
-  S:string;
-  Cursor,Capacity:Byte;
+  Text:string;
+  Cursor,MaxLength:Byte;
  end;
-var R:TText24 absolute A1;
+var R:TTextInputBufferView absolute A1;
 begin
- if Length(R.S)<R.Capacity then
+ if Length(R.Text)<R.MaxLength then
  begin
   Inc(R.Cursor);
-  Insert(Char(A0),R.S,R.Cursor);
+  Insert(Char(A0),R.Text,R.Cursor);
  end;
 end;
 
-procedure ResetAndCall(Second, First: Word; var P: TRecord24);
+procedure ResetAndCall(Second, First: Word; var P: TControlProbeLayout);
 begin
   if P.Byte10F <> 0 then
   begin
@@ -1310,12 +1350,12 @@ begin
   end;
 end;
 
-procedure SetFlagOne(var P: TRecord24);
+procedure SetFlagOne(var P: TControlProbeLayout);
 begin
   P.Flag := 1;
 end;
 
-procedure SetFlagZero(var P: TRecord24);
+procedure SetFlagZero(var P: TControlProbeLayout);
 begin
   P.Flag := 0;
 end;

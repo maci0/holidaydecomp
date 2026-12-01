@@ -12050,6 +12050,7 @@ Whole build/NE comparison and fourteen focused tests pass; images differ.
 No raw match or full execution is claimed; initial data and foreign bodies
 remain incomplete.
 
+
 ### SCHLUSS bitmap and embedded-object setup
 
 `13:$09A5` constructs four stock TBitmaps, loads the three native bitmap
@@ -12122,6 +12123,7 @@ Module-only import listing was insufficient and was cross-checked against
 ordinal relocations. No game execution or raw placement/initial-data proof
 is claimed; the shared iterated DGROUP generation and foreign declarations/
 bodies remain integration limits. No stub-recovery blocker remains here.
+
 ## 2026-11-13: logical backing unblocks button press at 10:0002
 
 The authorized G04 fixes7060484/1e435ed are integrated. Their only conflict
@@ -14998,6 +15000,9 @@ bytes. Receipts: `.scratch/00ef-logical-build.log`,
 No raw linked or runtime claim.
 
 ## Object dispatcher recovered through logical DataVal views, 2026-11-13
+
+The frame blocker below is superseded by the Pascal dispatcher frame finding
+on 2026-12-01.
 
 Supersedes the expanded-owner blocker for native `19:0x109f`. The
 candidate reads the motion, lookup, direction, route, timing and sprite
@@ -19981,3 +19986,658 @@ seconds, with one existing published-method integration skip, followed by all
 metadata, status, form and documentation freshness checks. Scratch receipts and
 local build caches are removed during release cleanup; the tracked regression
 tests retain the acceptance checks.
+
+## Pascal-only continuation (2026-12-01)
+
+New reconstruction work uses Object Pascal without assembler blocks or inline
+opcode helpers. The constructor experiments that emitted machine instructions
+are withdrawn from the canonical generator and their temporary data owners are
+removed through the locked writer. Their intermediate byte-match and data-layout results do not describe the
+current build. Existing released assembly is unchanged.
+
+The loader list callback7:36A2 remains a Pascal method on an unconstructed view
+and calls `inherited Slot20` directly. Its complete51-byte/19-instruction body
+checks47 raw bytes and its one independently bound call. Two addressless40-byte
+adapters no longer link. The reviewed source binding history remains intact;
+no byte verdict is assigned.
+
+The calendar allocation caller6:36E5 retains ordinary `New` construction. Pascal
+address expressions preserve the native receiver descriptors for7:1F69 and
+14:2E6C. All446 bytes/159 instructions check after independently binding its
+calls, globals and complete generated calendar header. Header contents agree
+with native1744; its compiler-generated placement remains different.
+
+Eight finance width/height assignments now use the native setter sequence.
+The date dialog calls the recovered8:3EAD hide routine instead of an addressless
+probe. A separate regression checks both call sequences. The high-score
+initializer keeps a record-reference receiver with Pascal procedure-variable
+constructor calls; it has no complete byte-match claim.
+
+The UI comparison now covers35 complete bodies,6461 bytes and2362 instructions:
+5001 raw bytes and1460 independently bound operand bytes. Seven affected tests
+pass in45.365 seconds, including the menu, music, object-dispatch and worker-table
+checks. Receipts: `.scratch/pascal-only/focused-final.log` and
+`.scratch/pascal-only/assembly-audit.json`. No assembler blocks or opcode helpers
+are added relative to the released generator sources. Whole-file equality remains false;
+GUI/input/audio behavior remains untested.
+
+## Pascal dispatcher frame (2026-12-01)
+
+The complete OBJEKT19:109F probe now agrees outside independently bound
+operands, including the native six-byte frame. Ten far `with` expressions
+are replaced by direct LongInt coordinate fields in a40-byte slot view.
+This preserves each existing coordinate bit pattern and avoids duplicate
+pointer reloads. A local record keeps X at BP-2, Y at BP-4 and the unused
+word at BP-6 explicit. The reserved word has no recovered semantics.
+No assembler block, opcode helper or binary patch is added.
+
+`tools/test_objekt_dispatch.py` no longer accepts a frame-byte exception.
+It checks all10557 bytes,99 callees, both CS dispatch tables and590 DS
+operand bindings. The canonical-source probe passes in3.596 seconds.
+Receipts: `.scratch/objekt-frame/canonical-test.log` and
+`.scratch/objekt-frame/build.log`; the earlier declaration experiments
+remain isolated under `.scratch/objekt-frame`.
+
+The canonical build succeeds. Its dispatcher is at compiled segment22:10D3.
+A complete body check agrees in8991 non-operand bytes, including frame6;
+1566 operand bytes still require binding checks in the linked image.
+Receipt: `.scratch/objekt-frame/linked-check.json`. This supersedes the old
+unlinked observation without claiming raw linked equality.
+Window16 overlap is419644 /672992; whole-file equality
+is false. SHA-256 is
+`517ed50e56e6dc46570c1e5048b7b7e2c2f9dea95f085f6d327c377319e2bdc4`.
+
+The full `make check` passes434 tests in657.616 seconds with one existing
+published-method integration skip, then passes metadata, status, form-source
+and documentation freshness checks. Ruff passes; Rebrew lint reports zero
+errors and173 warnings, including Pascal assignment false positives.
+Receipt: `.scratch/objekt-frame/check.log`. The assembly audit confirms the
+released assembler/opcode-helper counts are unchanged. GUI/input/audio
+behavior remains untested.
+
+## Relocated control-table continuation (2026-12-01)
+
+Another61 old-object tables now replace copied selector fields in the existing
+DATAVAL pool. Complete logical DGROUP headers and every callback target were
+reviewed against current managed source bindings before generation. These
+389 additional selector fields bring the modeled total to95 tables and611
+slots. The eight-slot slider record is now emitted alongside the existing
+five-, six- and seven-slot records. OPTION is an interface dependency because
+three tables contain its direct Pascal callbacks. No new assembler block,
+opcode helper, initialization-time pointer patch or duplicate table is added.
+
+The original34 table aliases retain their owners. Each additional table has
+one generated typed-constant owner and a zero-storage alias;61 new data rows
+were written through the locked batch API. Their names, extents and providers
+are source/layout claims, not byte verdicts or original source-unit ownership.
+Receipt: `.scratch/shared-tables-registration.json`.
+
+Five focused tests pass in27.135 seconds. They verify every complete header
+and all611 callback providers in the canonical linked image, pool placement,
+startup, the35 complete UI bodies and pool generation. A missing test-map
+calibration for private `SEG24.TSlider24.Slot14` is supplied from its own
+compiler source-line entry. The initial failing test receipt remains at
+`.scratch/shared-tables-focused.log`; the corrected run is
+`.scratch/shared-tables-focused-final.log`.
+
+The canonical executable equals the isolated prototype byte for byte. Its
+initialized game pool remains at0040; all241 ordinal import identities agree,
+with no named imports. The additional reachable callbacks retain more code
+and42 additional initialized bytes:19506 total,432 excess versus native19074.
+Map0 is56B0 rather than native5500. The executable is834048 bytes; window16
+union is420756 /672992 and same-offset agreement is19092. SHA-256:
+`73fe1f212fddcd2b4f9eacdcef0c6ceb6cb423f41c942612dcf2529aae6ead93`.
+Receipts: `.scratch/shared-tables-canonical-build.log`,
+`.scratch/shared-tables-imports.json`, `.scratch/shared-tables-build.json`
+and `.scratch/shared-tables-compare.json`. Whole-file equality remains false.
+
+Thirteen native tables containing88 slots remain unmodeled. Four cross the
+current reconstruction chunk boundaries; the other nine require resolving
+GELD, MENU or GFX interface dependencies. Their exact list is retained in
+`.scratch/shared-tables-left.json`. The rejected credit-table prototype
+moves the calendar's compiler-generated header before the pool and shifts
+the pool from0040 to0048; it stays isolated at
+`.scratch/credit-pool-pascal`. It is not the canonical build.
+
+An isolated rebuild of the previous34-table input reproduces its exact
+`517ed50e...` image hash. Comparing initialized data after the game pool finds
+one42-byte insertion and no other differences there. The new map retains
+GFX `Proc6_3C0F` and credit initializer `Proc6_3C42`, both absent from the
+baseline map. Its local credit VMT, empty-caption constant and constructor
+binding account for those42 bytes; this is retained duplicate storage, not
+new game-pool padding. The credit-table dependency problem therefore remains
+a concrete data-layout task. Receipts: `.scratch/shared-baseline-build.json`
+and `.scratch/shared-baseline.log`.
+
+The full `make check` runs434 tests in928.997 seconds with one existing skip
+and one failing legacy keyboard-span assertion. The latter compares12 bytes
+from the biased operands14C5/14D1, including relocated VMT tail bytes. The
+actual mode-indexed tables are14CE..14D9 and14DA..14E5 for indices9..20.
+BAUFEN now declares those exact bounds and their actual backing starts;
+DCC folds the index bias back into the same operands. The canonical executable
+remains byte-identical to the pre-clarification image above.
+
+The corrected regression independently checks both complete12-byte native
+lookup vectors and their compiled backing, while retaining the complete
+handler/helper instruction and operand checks. Six affected tests pass in
+40.412 seconds, including all95 tables, pool placement, startup and UI bodies.
+Receipt: `.scratch/shared-tables-corrected-tests.log`; the full failing run
+remains `.scratch/shared-tables-full-check.log`. The full suite has not been
+rerun after the range correction. Final metadata, status, forms and docs checks
+are repeated; GUI/input/audio behavior remains untested.
+
+## Complete crossing tables and shared menu controls (2026-12-01)
+
+The existing chunk grouping now covers1A00..25FF as one presentation block.
+Four reviewed tables at1BE6,1DF2,1FF6 and21E6 no longer cross emission seams;
+their25 additional slots bring the first stage to99 tables and636 slots.
+The rotation lookup TblB is bounded to its24 bytes at1A9E..1AB5 rather than
+including the following controls. Every byte remains in the same native pool
+position. A synthetic regression checks complete chunk byte coverage and
+that every modeled table fits in one chunk. Six affected checks pass in30.979
+seconds. Receipts: `.scratch/crossing-tables-canonical-build.log`,
+`.scratch/crossing-tables-focused.log` and
+`.scratch/crossing-tables-registration.json`. The locked writer updates84
+owner rows because the merged block changes generated piece names; source
+provider identities and native addresses are unchanged.
+
+MENU's six explicit local VMT copies move into their native32A0..337B pool
+positions, with43 slots. The menu uses the existing shared button constructor
+binding and one shared Pascal slider binding. The former local table types,
+constants and duplicate button binding are removed. MENU becomes a DATAVAL
+interface dependency without moving any constant before the pool. No assembler
+block, opcode helper or runtime pointer patch is added.
+
+The total is105 modeled tables and679 slots. The complete menu body still has
+1727 bytes, with its six indirect constructor calls independently bound to the
+native slider/button providers. The linked regression also checks every shared
+VMT argument. The isolated regression retains its complete native-body comparison
+and frozen table/callee contracts; only the binding types come from the generator.
+Its new fixture declarations are wrapped for Delphi1's126-character line limit.
+Seven affected tests pass in51.433 seconds; the additional canonical binding
+check passes in30.452 seconds. Receipts: `.scratch/menu-pool-focused-final.log`
+and `.scratch/menu-pool-linked-bindings.log`.
+
+Data3200 is now a zero-storage composite view. Its raw prefix owner is
+Data3200_L0000,160 bytes before the first menu VMT. The four finance views stay
+inside that prefix and name it as their backing. The locked writer updates11
+rows: six tables, the prefix and four aliases. The music fixture checks the
+complete seven13-byte filename slots, including the prefix crossing. The object
+dispatcher fixture freezes the unused menu-table bytes so its isolated call and
+operand comparison does not depend on unrelated menu code. The linked pool
+regression checks the real relocated slots and every other raw pool byte.
+Worker validation covers its complete64-byte sprite table and128-byte motion
+table, plus the whole non-relocated backing; its1024-byte source view also
+contains unused VMT fields and is not a raw comparison unit. Receipt:
+`.scratch/menu-pool-registration.json`.
+
+The canonical image equals the isolated prototype byte for byte. Initialized
+data decreases224 bytes to19282,208 excess versus native19074; the pool remains
+0040 and Map0 is55D0. All241 ordinal import identities agree, with no named
+imports. The executable is834048 bytes. SHA-256:
+`ae206b01867103172dc58c854f2727a60f3d130dd0661df1ec93947fcee8cd82`.
+Receipts: `.scratch/menu-pool-canonical-build.log` and
+`.scratch/menu-pool-image-check.json`. Whole-file equality remains false.
+Three tables remain unmodeled: finance324A/326E and credit3D5C, totaling20 slots.
+
+## Evidence-based menu names (2026-12-01)
+
+Menu reconstruction now uses descriptive procedure, control, resource, parameter,
+type and data names. Fifteen native procedure bindings retain their addresses:
+0123 RefreshMenu;014C PurchaseSelectedMenuEntry;017F LocateSelectedMenuEntry;
+01B2 DecreaseSelectedMenuValue;0235 IncreaseSelectedMenuValue;02BC CloseMenu;
+02D9 DrawMenuRows;0BE9 MenuScrollChanged;0BFB DrawMenuModeHeader;
+0E8B MenuControlNoOp;0E92 HideMenu;0EA8 ShowMenu;1141 LoadMenuText;
+145F InitializeMenu;1B24 ReleaseMenuResources. Purchase pays the reviewed cost;
+locate forwards the selected coordinates; decrease/increase preserve the original
+mode-dependent value transforms. No more specific business meaning is claimed.
+
+TMenuWindowState exposes PurchaseButton, LocateButton, DecreaseButton,
+IncreaseButton and CloseButton rather than numeric array positions. Bitmap fields
+are named from their loaded files and use sites. Dragging, ExpandedHeight and
+Collapsed describe the existing title-bar interaction. The six menu VMT aliases
+carry matching roles. All105 VMT storage definitions now derive their names from
+their public table names instead of chunk-piece addresses. The existing byte views
+remain zero-storage aliases over their first real owner, including blocks that
+start with a VMT.
+
+MenuMode, MenuSelectedIndex, MenuLastEntryIndex and MenuTextTablePointer describe
+existing MAP storage. MenuWindowOffset/Selector and MenuEntriesOffset/Selector
+name the existing far-pointer halves without pretending those component spans
+are separate pointer allocations. The locked data writer updates105 table labels
+and records eight state/component labels. Native and compiled addresses remain
+separate. No byte verdict is assigned. The locked function identity writer applies
+the15 source bindings; regeneration preserves the reviewed names. The installed
+rename preview reported just one Pascal declaration for16:0BE9, so that incomplete
+source edit plan was not applied.
+
+Recovered published form/control names and RTTI strings remain unchanged.
+Naming applies throughout future recovery, including parameters and private views;
+unknown roles must stay explicit. The rule is recorded in preserved project rules.
+Addresses remain in metadata and source anchors for traceability.
+
+The executable SHA-256 remains exactly
+`ae206b01867103172dc58c854f2727a60f3d130dd0661df1ec93947fcee8cd82`.
+Thus the complete naming/layout clarification changes no executable bytes. The
+27-test naming run has one stale fixture-name failure; its row labels now follow
+current names while its native headers, providers and argument contracts stay
+frozen. The corrected test and five additional binding/interface checks pass in
+60.559 seconds. The other26 tests pass in the original run. Receipts:
+`.scratch/menu-names-tests.log`, `.scratch/menu-names-final-tests.log`,
+`.scratch/menu-names-build.log`, `.scratch/menu-names-map.json` and
+`.scratch/menu-names-data.json`. Ruff passes and lint reports zero errors with
+172 warnings. The earlier full suite was interrupted before completion; it is
+not a passing result. Whole-file identity and live GUI/input/audio validation
+remain incomplete.
+
+## Menu control protocol and Pascal constructor lowering (2026-12-01)
+
+The menu scroll view uses Minimum, Maximum and Value at offsets $24, $28 and $2C,
+matching the actual slider type. Its control call view names the seven native
+operations Activate, Enable, Disable, Draw, RestoreBackground, MouseDown and
+MouseUp in their original virtual order. Enable/Disable follow the base flag
+writes and drawing/restoration calls; the two mouse operations follow the
+published BildMouseDown/BildMouseUp callers. The procedural dispatch view uses
+the same names. These are call views, not newly constructed objects; published
+event names and RTTI are unchanged.
+
+An isolated Pascal-only prototype derives six menu control objects from the
+existing button/slider callback classes. It overrides their action methods and
+uses inherited constructors directly through typed receiver views. DCC emits
+six direct constructor calls rather than procedural-pointer calls. The native
+menu initializer and candidate both occupy 1733 bytes: 1299 raw bytes agree and
+434 operand bytes are independently bound, covering 66 direct calls, 16 bitmap
+class references and 43 virtual providers. Twelve complete callback bodies,
+totaling 736 bytes, also pass raw-byte and operand-binding checks.
+
+This prototype is not adopted. Its six generated VMTs add 220 bytes alongside the
+existing manual tables, increasing initialized data from 19282 to 19502 bytes.
+The generated tables must replace their native storage before this approach
+can improve whole-file equality. Matching instruction shapes or table contents
+does not establish correct placement. No inline assembly or opcode helper is
+introduced. Receipts: `.scratch/menu-derived-objects-build.json` and
+`.scratch/menu-derived-objects-complete-check.json`.
+
+Direct rvalue procedural casts are rejected by DCC with Error122. Casting a
+stored pointer compiles but retains an indirect far call. Ordinary old-object
+construction passes a near VMT word and far receiver pointer, six hidden bytes;
+the rejected cast experiment's guessed extra allocation word is not a valid
+constructor contract. Receipt: `.scratch/constructor-casts/results.json`.
+
+The canonical control/scroll renames preserve the executable SHA-256
+`ae206b01867103172dc58c854f2727a60f3d130dd0661df1ec93947fcee8cd82`.
+Three focused initializer/pool checks pass in29.201 seconds. The full run
+executes435 tests in424.113 seconds:431 pass, three fixture failures and one
+skip. The fixtures retain old mouse-view field names, assert old button-field
+names, and exceed DCC's line-length limit after expanding keyboard global names.
+Their names and line wrapping are corrected without changing widths, offsets
+or native byte assertions. All three affected checks pass in13.225 seconds.
+Metadata, status, forms, documentation freshness and Ruff checks pass separately;
+lint reports zero errors and172 warnings. Receipts:
+`.scratch/menu-control-names-full-check.log`,
+`.scratch/menu-control-names-fixture-check.log` and
+`.scratch/menu-control-names-tests.log`. The complete suite is not repeated after
+these fixture-only repairs.
+
+`rebrew source organize review` rejects the Pascal ownership review because it
+accepts C/C++ sources only. Receipt:
+`.scratch/pascal-data-ownership-review.json`. No source/data split is applied;
+whole-file equality and live GUI/input/audio behavior remain unverified.
+
+## Typed region returns and native infobox data views (2026-12-01)
+
+The recovered region lookup is now FindRegionById, with RegionId naming its
+Word selector. Its signed-node-ID comparison, nil result and complete 108-byte
+body remain unchanged. All source callers and managed bindings use the name.
+SetTileKind12 names the existing DATEN 2:1129 operation without inventing a
+business meaning for tile kind 12; X/Y name its existing coordinate arguments.
+Its obsolete local procedural-pointer adapter is removed. The typed direct
+call restores the native 164-byte, 53-instruction body from the prior 174-byte
+candidate. All five direct providers and four distinct global roots are bound
+independently; every remaining byte agrees.
+
+Four assembly captures in BAUEN now assign the lookup's typed pointer return
+directly. Complete native 815/355/365-byte decision bodies and their 96-byte
+nested cost predicate agree outside independently checked data/call operands.
+All 56 direct calls and eleven near calls to the actual mapped nested predicate
+are checked. The comparison helper now distinguishes DS operands from ES/SS/BP
+fields: an ES field at+$72 must not be mistaken for the unrelated DS global 72.
+
+DispatchInfoBoxAction names the existing 7:24D6 dispatcher and State names its
+receiver. Both its LongInt/Byte adjustment and menu var-receiver call now use
+ordinary Pascal, removing two more assembly blocks. Its complete 620 bytes,
+202 instructions, all nine case destinations and 20 direct providers are
+checked. The class-flag view is rebound to D1340+1, the actual indexed DS 1341
+operand. The old 1200+$73 view retained a bias from the former pool displacement
+and addressed 1273 after that displacement was removed.
+
+QueueSelectedMapLoad names 7:3A95. It writes SelectedMapFileName at native 1322,
+then preserves the original timer/visibility sequence. Native code passes 12
+to the string assignment helper, proving a 13-byte short-string extent; the old
+string[8] alias was undersized. The named zero-storage alias shares the existing
+pool owner and fits before the next scalar at 1330. The stale padded view wrote
+to 1254 instead of 1322. The complete 163-byte routine, seven direct providers,
+filename address and five-byte `.map` literal are checked. Together the two
+infobox routines account for 27 direct calls. Six existing assembly blocks are
+removed; no new assembly or opcode helper is added. Pascal organization and
+published form/control RTTI names are preserved.
+
+Initialized data remains 19282 bytes, 208 excess versus native 19074. The complete
+game pool remains at 0040; all 105 relocated tables and all other pool bytes pass
+their backing check. All 241 ordinal import identities agree, with no named,
+added or missing imports. Window 16 coverage rises from 422510 to 422537 of 672992
+reference bytes; this is content overlap, not a byte-match verdict. The rebuilt
+file remains 834048 bytes, SHA-256
+`faab63b2f073a2665f057cdcc95c8a5270301ad2cbdded94b17eff91531e5242`.
+Whole-file equality remains false. Receipts: `.scratch/typed-region-image.json`,
+`.scratch/typed-callers-image.json`, `.scratch/typed-region-complete-tests-final.log`
+and `.scratch/infobox-complete-proof-tests.log`. No per-function byte verdict is
+assigned by these Pascal whole-program checks.
+
+The broader native-recovery suite passes all 144 tests in 84.504 seconds,
+including every complete caller comparison above. Receipt:
+`.scratch/typed-callers-native-recovery.log`. Generator/data freshness,
+metadata/status/forms freshness, documentation links and Ruff pass; lint
+reports zero errors and 172 warnings. All four logical-data tests also pass;
+receipt: `.scratch/typed-callers-logical-data-tests.log`.
+The full repository suite is not repeated
+for this continuation. Live GUI/input/audio remain unchecked.
+
+## Typed coordinate queues and build-state lifecycle (2026-12-01)
+
+Four obsolete assembly bridges in BAUEN now call the existing typed queue
+APIs directly. The player table remains seven twelve-byte records, indexed
+two through eight, over the same pointer cells at70E2/70E6. Save/load preserve
+E2 then E6 order; initialization/release preserve E6 then E2 order. Allocation
+sizes, file payloads, loop bounds, I/O checking and cleanup order are unchanged.
+No guard, allocation or storage owner is added.
+
+The API names are InitializeCoordinateQueue, ReleaseCoordinateQueue,
+WriteCoordinateQueue and ReadCoordinateQueue. Their caller names are
+InitializeBuildState, ReleaseBuildState, WriteBuildState and ReadBuildState.
+TCoordinateQueue and TCoordinateQueuePointers retain their existing pointer
+types and twelve-byte layouts; Values, XCoordinates and YCoordinates describe
+the three streams from the existing accessor and append bodies. Renames reach
+all source callers and managed procedure bindings. Native addresses remain
+in metadata and source comments. Published form/control names are untouched.
+
+The complete12-routine regression covers2410 bytes:620/620-byte file routines,
+481-byte initialization,358-byte release,45/45/60/60-byte queue operations and
+32/25/32/32-byte buffer helpers. All112 direct calls, two private near calls,
+fourteen buffer-address arguments and every DS operand are independently bound
+to a fresh map of the tested image. Every remaining byte agrees with native
+code. This includes the native register-add encoding that the old assembly
+bridges expressed with an equivalent two-byte instruction.
+
+The whole executable changes exactly sixteen bytes: eight `01 C7` pairs become
+the native `03 F8` pairs. Every other file byte is unchanged, including data,
+imports, resources and headers. Receipt: `.scratch/coordinate-queue-image-delta.json`.
+The file remains834048 bytes, with19282 initialized data bytes and the same208
+excess. SHA-256:
+`22a59c855090559010be88bf7207142ea6a6713d4c762156f83181843ea9dd75`.
+The complete native proof passes in19.228 seconds; receipt:
+`.scratch/coordinate-queues-native-proof.log`. These Pascal whole-program checks
+do not assign per-function verdicts. Whole-file equality remains false.
+
+The broader native-recovery/logical-data run executes149 checks in50.550 seconds:
+148 pass and the shutdown regression encounters one old generated procedure
+name. That test now binds game callees through managed native identities rather
+than constructing `Proc21_3A6C`; its complete rerun passes in19.106 seconds.
+Receipts: `.scratch/coordinate-queues-regressions.log` and
+`.scratch/coordinate-queues-shutdown-regression.log`. Source/data generation,
+metadata/status/forms freshness, documentation links and Ruff checks pass;
+lint reports zero errors and172 warnings. The full repository suite and live
+GUI/input/audio are not rerun for this continuation.
+
+## Packed construction positions and byte-valued coordinate queues (2026-12-01)
+
+BAUEN now contains no inline assembly. Six remaining bridges are replaced by
+ordinary Pascal over the existing coordinate, queue and actor-state storage.
+The routines are named TryActorConstruction, ExtendActorBuildRoute and
+SelectQueuedBuildCandidate. Direction names the route's existing byte local;
+the loop bounds, queue choice, random selection, ignored append results and
+state-update order remain native. No helper, storage allocation or guard is
+introduced.
+
+AppendCoordinateQueueEntry's final argument is a Byte: native 6:0CAF loads AL
+from its stack slot before appending the value. Coordinate arguments retain
+their Word types and ordering. GetCoordinateQueueEntry,
+RemoveCoordinateQueueEntry, GetCoordinateQueueCount and ClearCoordinateQueue
+use the recovered typed queue APIs directly. Parameters name their existing
+queue, index, point and value roles. Managed procedure identities and every
+source caller follow the names; addresses remain in bindings/source comments.
+
+PlaceConstruction takes the coordinate's existing four bytes as one LongInt.
+The callee views its high/low signed words at the same stack offsets as the
+former X/Y parameters and forwards the intact value to the existing animation
+routine. TryConstructionAtCursor and TryActorConstruction pass their coordinate
+records directly as LongInt values. This preserves all 14 argument bytes and
+retf 14. A rejected scalar prototype retained two separate coordinate arguments
+and emitted 270 bytes versus native 256 because of duplicate receiver/index
+loads. The packed form restores the complete 256-byte caller without a wrapper.
+Receipts: `.scratch/pascal-construction-build.json` and
+`.scratch/pascal-packed-construction-build.json`.
+
+The complete ten-routine canonical check covers 2057 bytes: 256/739/343-byte
+construction/route/selection bodies, 113-byte append, 200-byte placement,
+116-byte cursor action and 81/90/74/45-byte queue accessors. All 57 direct calls,
+three private near providers and every DS operand bind independently against
+a fresh map of the tested image. All remaining bytes agree, including every
+instruction boundary and stack access. Both placement callers and the callee
+are checked under the packed contract. Receipt:
+`.scratch/construction-callers-native-proof.log` (19.921 seconds).
+
+The executable changes exactly thirty bytes: thirteen `01 C7` pairs become
+native `03 F8`, and two `88 C2` pairs become native `8A D0`. Every other file
+byte is unchanged, including initialized data, imports, resources and headers.
+Receipt: `.scratch/construction-callers-image-delta.json`. The file remains
+834048 bytes with 19282 initialized data bytes, 208 excess versus native.
+Window 16 overlap rises from 422537 to 422592 of 672992 reference bytes; overlap
+is not a byte-match verdict. SHA-256:
+`511f5e640d90d89da37c1b98af6e0e9650329f23dc5a04f2cfd41a230de846d8`.
+Whole-file equality remains false, and no stored per-function verdict is
+assigned by these Pascal checks.
+
+All 150 native-recovery/logical-data checks pass in 53.745 seconds. Receipt:
+`.scratch/construction-callers-regressions.log`. Ruff passes; lint reports
+zero errors and 171 warnings. Live GUI/input/audio remain unchecked.
+
+The complete repository run executes425 tests in336.324 seconds:423 pass,
+one skipped and one stale signature assertion. That assertion still names
+Proc15_1D21 with two coordinate words. It now expects PlaceConstruction's
+packed declaration, while retaining the exact native stack-slot widths and
+retf14 check. All six SEG15 view checks pass in0.011 seconds after that
+fixture-only correction. Receipts: `.scratch/construction-callers-full-check.log`
+and `.scratch/construction-packed-signature-tests.log`. The full suite is not
+repeated after this string-only fixture change. Its remaining metadata,
+status, forms and documentation freshness commands pass separately; Ruff
+and source/data generation checks pass as well.
+
+## Semantic names for shared controls and data (2026-12-01)
+
+The shared control families now use bitmap control, label, toggle, button,
+slider, list and text-input types. Their virtual methods name activation,
+enabling, disabling, drawing, background restoration and family-specific
+pointer or state-change behavior. Callback types and methods name caption
+rendering, caret rendering, list rendering and sound notifications. Native
+addresses remain in managed identities and source anchors. Independent native
+methods with identical bodies remain independent methods.
+
+Control geometry names now follow their actual use: the first four words are
+Top, Left, Width and Height. The former names reversed both axes and dimensions.
+Field order, widths, signedness, offsets and pointer argument order are
+unchanged. List fields identify row height, visible capacity, item storage and
+selection; slider fields identify orientation, interaction state and pointer
+coordinates; text-input fields identify focus, font selection and length.
+Unknown state bytes remain explicitly unknown. Finance item bounds use their
+own Left, Top, Right and Bottom view instead of an unrelated calendar view.
+
+Calendar, byte-buffer, coordinate and numeric helper names reach their callers,
+generator definitions, managed procedure bindings and tests. Complete-body call
+checks resolve native identities through metadata instead of reconstructing an
+address-based procedure name. The info-box lookups use FindClassifiedNodeAtPoint,
+FindPlacementContainingPoint and UpdateInfoBoxDescriptor. Their classification
+reads share the existing ClassCategories view, whose category zero is DS:1341.
+The two lookup proofs pass across all 471 bytes; their native no-match behavior
+is preserved.
+
+The control naming build is byte-for-byte equal to its pre-rename baseline:
+834048 bytes, SHA-256
+`511f5e640d90d89da37c1b98af6e0e9650329f23dc5a04f2cfd41a230de846d8`.
+Receipt: `.scratch/control-names-image-check.json`. This establishes that this
+naming batch changes no compiled behavior; it does not establish equality with
+the original executable. No inline assembly is added.
+
+Graphics names now identify scaled number formatting, bitmap text rendering,
+font metric loading, font resource allocation and release, map layer allocation
+and release, calendar persistence, game resource loading and cleanup, and
+credit-window setup and close paths. The font bitmap, canvas handle, glyph
+columns and glyph advances, game calendar and coarse map pointer have matching
+source names throughout their callers. Loader and file-list callback types
+also use their roles rather than unit-number suffixes. These names preserve
+existing unchecked inputs, partial results and cleanup order.
+
+Control constructor inputs now identify initial position, dimensions, font
+selection, text, bitmap references and list row height. Each parameter keeps its
+original position, passing convention and type. Long declarations break at
+parameter boundaries to fit Delphi 1's source line limit.
+
+All native procedure bindings in GFX now have semantic names, including
+ValidateTilePlacement, the coarse-map scaling procedures and the game-data
+allocation/loading procedures. ClassSlotIndices and TClassSlotIndices identify
+the existing signed 12-byte class-to-slot mapping at DS:134C; both display-name
+lookup and DATEN share that view. Its managed name, type and note are updated
+through the data writer without changing its extent or storage relationship.
+
+The bitmap text renderer names its inputs, line boundaries, horizontal offsets,
+control-flow labels and existing stack locals. Locals reused for more than one
+role explicitly retain both roles in their names. Button and toggle paint views
+identify their enabled state, VMT word, selection state and bitmap references.
+No new guard, storage, wrapper or inline assembly is introduced.
+
+The isolated harnesses read complete multiline declarations. Calendar fixtures
+use Day and Month, and classification fixtures view the same native byte span
+through a packed alias. Callback probe stubs retain explicit native identities;
+the address-suffix binding test uses an address-named synthetic procedure.
+The six build-menu, overview and binding regressions pass in 3.535 seconds.
+Receipt: `.scratch/graphics-name-fixture-regressions.log`.
+
+The final naming build remains byte-for-byte equal to the baseline above.
+Receipt: `.scratch/semantic-names-image-check.json`. There are still 943 native
+procedure bindings with address-based names outside GFX; the naming work is
+incomplete. Lint reports zero errors and 162 warnings. Whole-file equality with
+the original remains false. Live GUI/input/audio remain unchecked.
+
+The final `make check` run passes: 426 tests in 331.863 seconds, with 425 passes
+and one skip. Ruff and all metadata, status, forms and documentation freshness
+checks pass. Receipt: `.scratch/semantic-names-final-check.log`. Native image
+and source-binding checks use the renamed definitions and current metadata.
+
+## Native accounting frame link and typed credit initialization (2026-12-01)
+
+DispatchAccountingTick now owns its nested AdvancePlacementCountdowns procedure.
+Native 1:5307 pushes BP before the near call to 1:5212; the callee consumes the
+hidden two-byte frame link. The former free procedure represented that word as
+an unused explicit argument and passed zero, adding one byte to the dispatcher.
+The nested Pascal declaration emits the native instruction without assembly.
+The complete 152-byte dispatcher and 245-byte helper retain their countdown,
+traversal, viewport, calendar and phase behavior. Their types and fields now
+identify the accounting clock, timed placement view and info-box viewport.
+The related HideInfoBox and CompleteTimedPlacement names reach their callers
+and managed identities. The nested source binding survives metadata generation.
+
+A canonical-build check covers all 397 bytes, four independently located near
+providers, seven resolved far calls and every absolute data operand. It checks
+the actual PUSH BP, near return cleanup and contiguous helper placement, without
+substituting a different instruction. Two isolated regressions also pass.
+Receipts: `.scratch/accounting-nesting-native-proof.log` and
+`.scratch/accounting-nesting-isolated-tests.log`. The full accounting run passes
+427 tests in 303.711 seconds with one skip and all freshness checks afterward:
+`.scratch/accounting-nesting-full-check.log`.
+
+ShowCredits takes its existing four-byte receiver as a typed reference view.
+The caller preserves the same class creation, global pointer slot and far
+argument packet. Its named credit-window fields identify the image, three
+bitmaps and two close buttons. Reusing BitmapButtonConstructor removes the
+private duplicate constructor pointer. Passing an empty Pascal string emits
+the native zero-length caption in code immediately before the initializer,
+instead of allocating its prefix byte in initialized data. The VMT and caption
+metadata names and notes are updated through the locked data writer; the credit
+VMT retains its existing sole reconstructed owner.
+
+The initializer shrinks from 577 to 555 bytes and from 221 to the native 214
+instructions. Two redundant receiver reloads disappear. The native initializer
+is 557 bytes: the remaining differences are two four-byte indirect constructor
+calls in place of five-byte direct calls, and DI rather than AX for the two VMT
+loads and pushes. These gaps remain explicit. The retained check covers all 214
+instructions, three complete bitmap load sequences, both constructor targets
+and their 28-byte cleanup, all scalar arguments, the code-segment empty caption,
+all seven VMT providers and the complete 49-byte launcher with its credit-class
+identity. Both linked checks pass in 19.538 seconds. Receipt:
+`.scratch/credit-var-view-native-proof.log`.
+
+The canonical image exactly equals the isolated typed-reference prototype.
+Initialized data falls from 19282 to 19276 bytes, leaving 202 excess bytes
+against native 19074. The game pool remains at DS:0040. All 241 ordinal import
+identities agree, with no named imports. The file remains 834048 bytes; exact
+16-byte window overlap is 424029 of 672992 reference bytes and same-offset
+agreement is 18843 bytes. These measurements are not byte-match verdicts.
+SHA-256: `ba51799d81c1ee5429985e734780698ef3cbe359872268185de4e5926598be55`.
+Receipts: `.scratch/credit-var-view-image-check.json`,
+`.scratch/credit-var-view-imports.json` and
+`.scratch/credit-var-view-canonical-build.log`. Complete-file equality remains
+false, and no stored function or data verdict is promoted.
+
+The final full `make check` passes 428 tests in 318.048 seconds: 427 pass and
+one is skipped. Ruff and metadata/status/forms/documentation freshness checks
+pass. The layout regression now expects Map0 at 55CA, reflecting the six-byte
+reduction from the former 208-byte data excess to 202. Its focused rerun passes
+in 20.431 seconds. Receipts: `.scratch/credit-var-view-full-check-final.log` and
+`.scratch/credit-var-view-pool-regression.log`. Lint reports zero errors and
+162 warnings. Live GUI/input/audio remain unchecked.
+
+## Finance reference initialization and semantic names (2026-12-01)
+
+InitializeFinanceWindow now receives the existing four-byte window reference
+through a typed absolute view. It retains the native allocation sizes, account
+indices, history loops, bitmap order, control geometry and final show sequence.
+The GFX startup caller passes the same window storage. Seven finance procedures
+now identify menu opening, value-caption refresh, window redraw, heading and menu
+selection drawing, data loading and initialization. Shared history, account,
+company, tax and menu types use finance names. The initializer and caption/data
+loaders also name their views, control fields, constructor arguments and locals.
+Unknown fields remain explicit. Managed procedure identities are updated through
+the locked writer, and the generator owns all Pascal changes.
+
+Typed toggle and label constructor bindings preserve the original argument
+packets. The bitmap button reuses DataVal.BitmapButtonConstructor. All three
+labels reference the existing LabelVMT2 at native DS:1492, removing a duplicate
+28-byte table. The code-segment empty string and shared button binding remove
+six more initialized data bytes. The two private finance VMTs retain their
+reconstructed owners until native pool ownership is recovered. No inline
+assembly is added.
+
+The initializer shrinks from 2707 bytes/942 instructions to 2657 bytes/927
+instructions. Native 14:2E6C is 2662 bytes/927 instructions. Five four-byte
+indirect constructor calls replace five-byte direct calls; their VMT preparation
+uses DI instead of AX. These residual instruction differences remain explicit.
+A retained full-body check validates all 927 instructions, all 74 other direct
+call identities, 15 bitmap-class selector fixups, 16 code literals, four absolute
+data operands, all five constructor bindings and every provider/header in the
+three selected VMTs. Scalar arguments, frame accesses, branches, loops and
+virtual calls are checked without exclusions. It passes alongside the shared
+105-table/679-slot native pool check in 20.456 seconds. Receipt:
+`.scratch/finance-reference-protocol.log`.
+
+The fully named canonical image exactly equals the isolated prototype, proving
+that the names do not change its compiled bytes. Initialized data is 19242
+bytes against native 19074: excess falls from 202 to 168 bytes. The game pool
+remains at DS:0040; Map0 is at 55A8. All 241 ordinal import identities agree,
+with no named imports. The file remains 834048 bytes. Complete-file equality
+is false. Exact 16-byte window overlap is 423433 of 672992 reference bytes,
+down from 424029 after relocated operands change; same-offset agreement rises
+from 18843 to 18886 bytes. Neither measurement establishes a byte-match verdict.
+SHA-256: `45729522723cefb6689b367130f28cca49bd7b3635ca6ae2038f3bd43792a578`.
+Receipts: `.scratch/finance-reference-image-check.json`,
+`.scratch/finance-shared-label-result.json` and
+`.scratch/finance-named-canonical-build.log`. No stored verdict is promoted.

@@ -11,7 +11,7 @@ interface
 uses Classes;
 
 type
-  TLinePoint15 = packed record X,Y:SmallInt;end;
+  TConstructionPoint = packed record X,Y:SmallInt;end;
 procedure Proc15_0002(Day: SmallInt);
 function Proc15_014C(A0: Byte): LongInt;
 procedure Proc15_0172(A0: LongInt; A1: Byte);
@@ -26,12 +26,12 @@ function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_0780(A0: Pointer);
 procedure Proc15_09F6(R,C:Byte);
 procedure Proc15_0D00(Y, X: Byte);
-function Proc15_169A(A0, A1: SmallInt): Pointer;
+function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure Proc15_17A0(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var Count:SmallInt;var State,Extra:Byte);
-function Proc15_1995(A0, A1: SmallInt): Pointer;
-procedure Proc15_1D21(X, Y: Integer; Kind, Actor, Code: Byte; Amount: LongInt);
-procedure Proc15_203D(P: Pointer);
-function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TLinePoint15;Actor:Byte):Boolean;
+function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
+procedure PlaceConstruction(Position: LongInt; Kind, Actor, Code: Byte; Amount: LongInt);
+procedure CompleteTimedPlacement(P: Pointer);
+function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 procedure Proc15_280B(PackedPoint:Pointer;Actor:Byte);
 procedure Proc15_3271;
 procedure Proc15_33C6;
@@ -168,8 +168,8 @@ begin
   if Actor=1 then
   begin
    { shortcut: use direct string calls when GFX declarations are unified. }
-   Format.Code:=@GFX.Proc6_11A0;
-   Render.Code:=@GFX.Proc6_2211;
+   Format.Code:=@GFX.FormatScaledInteger;
+   Render.Code:=@GFX.DrawSignedInfoText;
    Render.Call(Format.Call(Balance[1])+' '+Currency.Text^);
   end;
   if (Actor>1) and (Amount<0) then
@@ -466,22 +466,22 @@ begin
  if Up+Right+Down+Left=0 then MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_2698
  else
  begin
-  if Up>0 then Up:=Byte(GFX.Proc6_1E62(R-1,C));
-  if Right>0 then Right:=Byte(GFX.Proc6_1E62(R,C+1));
-  if Left>0 then Left:=Byte(GFX.Proc6_1E62(R,C-1));
-  if Down>0 then Down:=Byte(GFX.Proc6_1E62(R+1,C));
-  ID:=Word(GFX.Proc6_0F19(GFX.Proc6_0F19(GFX.Proc6_0F19(Up,Down),Right),Left));
+  if Up>0 then Up:=Byte(GFX.GetRegionIdAtCell(R-1,C));
+  if Right>0 then Right:=Byte(GFX.GetRegionIdAtCell(R,C+1));
+  if Left>0 then Left:=Byte(GFX.GetRegionIdAtCell(R,C-1));
+  if Down>0 then Down:=Byte(GFX.GetRegionIdAtCell(R+1,C));
+  ID:=Word(GFX.MaxInt32(GFX.MaxInt32(GFX.MaxInt32(Up,Down),Right),Left));
   if ((Up=0) or (Up=ID)) and ((Down=0) or (Down=ID)) and
      ((Right=0) or (Right=ID)) and ((Left=0) or (Left=ID)) then
   begin
-   Parent:=SCHLUSS.Proc13_2591(ID);Inc(Parent^.F352);MAP.HalfMap^[R div 2,C]:=ID;
+   Parent:=SCHLUSS.FindRegionById(ID);Inc(Parent^.F352);MAP.HalfMap^[R div 2,C]:=ID;
   end
   else
   begin
    MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(Up,Down);
-   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(GFX.Proc6_1E62(R,C),GFX.Proc6_1E62(R,C-1));
-   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(GFX.Proc6_1E62(R,C),GFX.Proc6_1E62(R,C+1));
-   Inc(SCHLUSS.Proc13_2591(GFX.Proc6_1E62(R,C))^.F352);
+   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C-1));
+   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C+1));
+   Inc(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C))^.F352);
   end;
  end;
 end;
@@ -494,10 +494,10 @@ begin
  if X>=1 then Left:=MAP.Map0^[Y,X-1] else Left:=0;
  if Y<=249 then Down:=MAP.Map0^[Y+1,X] else Down:=0;
  if X<=249 then Right:=MAP.Map0^[Y,X+1] else Right:=0;
- ID:=GFX.Proc6_1E62(Y,X);
+ ID:=GFX.GetRegionIdAtCell(Y,X);
  if ID<>0 then
  begin
-  Parent:=SCHLUSS.Proc13_2591(ID);
+  Parent:=SCHLUSS.FindRegionById(ID);
   if (Up+Right+Down+Left=0) and (Parent^.F352<=1) then
   begin
    SCHLUSS.Proc13_2A2B(ID);
@@ -533,26 +533,21 @@ type
  TMeta=packed record Pad:array[0..5]of Byte;S6:SmallInt;Pad8:Word;ClassA:SmallInt;Rest:array[0..7]of Byte;end;
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
  TStorage=packed record Opaque:Word;State:PState;end;
- TDispatch=packed record
-  Opaque:array[0..$76]of Byte;
-  Values:array[0..11]of Byte;
- end;
 
 var
  Storage:TStorage absolute MAP.Pad1786;
- Dispatch:TDispatch absolute DataVal.PadData1200_00CA;
  Parent:PParent;Owner:Byte;ID:Word;
 begin
  Owner:=MAP.G5514^[R,C];
- ID:=GFX.Proc6_1E62(R,C);
+ ID:=GFX.GetRegionIdAtCell(R,C);
  if ID<>0 then
  begin
-  Parent:=PParent(SCHLUSS.Proc13_2591(GFX.Proc6_1E62(R,C)));
+  Parent:=PParent(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C)));
   case PMetas(MAP.G7372)^[Kind].ClassA of
    6:Parent^.F354:=Parent^.F354+LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
    else Parent^.F356:=Parent^.F356+LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
   end;
-  case Dispatch.Values[PMetas(MAP.G7372)^[Kind].ClassA] of
+  case DataVal.ClassCategories[PMetas(MAP.G7372)^[Kind].ClassA] of
    0:begin
     SCHLUSS.Proc13_1A08(R,C,Kind);
     with Parent^ do Stats.Groups[-1].Value:=Stats.Groups[-1].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
@@ -583,7 +578,7 @@ begin
     with Storage.State^ do if Parent^.F2=1 then Inc(Count);
    end;
   end;
-  GFX.Proc6_1D10(R,C,Kind,0);
+  GFX.ApplyTileCoarseMapEffect(R,C,Kind,0);
  end;
 end;
 {$F+}
@@ -606,26 +601,21 @@ type
  TMeta=packed record Pad:array[0..5]of Byte;S6:SmallInt;Pad8:Word;ClassA:SmallInt;Rest:array[0..7]of Byte;end;
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
  TStorage=packed record Opaque:Word;State:PState;end;
- TDispatch=packed record
-  Opaque:array[0..$76]of Byte;
-  Values:array[0..11]of Byte;
- end;
 
 var
  Storage:TStorage absolute MAP.Pad1786;
- Dispatch:TDispatch absolute DataVal.PadData1200_00CA;
  Parent:PParent;Owner:Byte;ID:Word;
 begin
  Owner:=MAP.G5514^[R,C];
- ID:=GFX.Proc6_1E62(R,C);
+ ID:=GFX.GetRegionIdAtCell(R,C);
  if ID<>0 then
  begin
-  Parent:=PParent(SCHLUSS.Proc13_2591(GFX.Proc6_1E62(R,C)));
+  Parent:=PParent(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C)));
   case PMetas(MAP.G7372)^[Kind].ClassA of
    6:Parent^.F354:=Parent^.F354-LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
    else Parent^.F356:=Parent^.F356-LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
   end;
-  case Dispatch.Values[PMetas(MAP.G7372)^[Kind].ClassA] of
+  case DataVal.ClassCategories[PMetas(MAP.G7372)^[Kind].ClassA] of
    0:begin
     SCHLUSS.Proc13_1E6D(R,C);
     with Parent^ do Stats.Groups[-1].Value:=Stats.Groups[-1].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
@@ -656,7 +646,7 @@ begin
     with Storage.State^ do if Parent^.F2=0 then Dec(Count);
    end;
   end;
-  GFX.Proc6_1D10(R,C,Kind,1);
+  GFX.ApplyTileCoarseMapEffect(R,C,Kind,1);
  end;
 end;
 {$F+}
@@ -702,45 +692,41 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f169a }
-function Proc15_169A(A0, A1: SmallInt): Pointer;
+function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
 type
-  PItem = ^TItem;
-  TItem = packed record
-    F0, F1, F2: Byte;
+  PClassNodeView = ^TClassNodeView;
+  TClassNodeView = packed record
+    Unknown00, Unknown01, Unknown02: Byte;
     X, Y: Word;
-    F7: Byte;
-    Next: PItem;
+    Unknown07: Byte;
+    Next: PClassNodeView;
   end;
-  TTile = packed record
+  TKindRuleView = packed record
     Opaque: array[0..9] of Byte;
     ClassID: Word;
     Rest: array[0..7] of Byte;
   end;
-  TTiles = array[0..0] of TTile;
-  PTiles = ^TTiles;
-  TDispatch = packed record
-    Opaque: array[0..$76] of Byte;
-    Values: array[0..11] of Byte;
-  end;
+  TKindRules = array[0..0] of TKindRuleView;
+  PKindRules = ^TKindRules;
 var
-  Head1: PItem absolute MAP.W6F10;
-  Head2: PItem absolute MAP.W6F14;
-  Dispatch: TDispatch absolute DataVal.PadData1200_00CA;
-  Current: PItem;
+  ClassZeroHead: PClassNodeView absolute MAP.W6F10;
+  ClassOneOrTwoHead: PClassNodeView absolute MAP.W6F14;
+  Current: PClassNodeView;
   Found: Boolean;
-  Point: GFX.TCoord6;
+  Point: GFX.TMapPoint;
 begin
+  { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
-  GFX.Proc6_154C(MAP.PLong22(@A1)^, Point);
-  case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
+  GFX.NormalizeMapPoint(MAP.PLong22(@XCoord)^, Point);
+  case DataVal.ClassCategories[PKindRules(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
     0:
       begin
-        Current := Head1;
+        Current := ClassZeroHead;
         while (Current <> nil) and not Found do
         begin
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
-            Proc15_169A := Current;
+            FindClassifiedNodeAtPoint := Current;
             Found := True;
           end
           else
@@ -749,12 +735,12 @@ begin
       end;
     1, 2:
       begin
-        Current := Head2;
+        Current := ClassOneOrTwoHead;
         while (Current <> nil) and not Found do
         begin
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
-            Proc15_169A := Current;
+            FindClassifiedNodeAtPoint := Current;
             Found := True;
           end
           else
@@ -792,20 +778,18 @@ type
  Last:Byte;
  end;
  
- TPoint=GFX.TCoord6;
+ TPoint=GFX.TMapPoint;
  TTile=packed record Pad:array[0..9]of Byte;ClassID:Word;Rest:array[0..7]of Byte;end;
  TTiles=array[0..0]of TTile;PTiles=^TTiles;
  TGrid=array[0..250,0..250]of Byte;PGrid=^TGrid;
- TDispatch=packed record Pad:array[0..$76]of Byte;Values:array[0..11]of Byte;end;
 var A:PA;B:PB;Found:Boolean;Point:TPoint;
  First:PA absolute MAP.W6F10;
  Second:PB absolute MAP.W6F14;
- Dispatch:TDispatch absolute DataVal.PadData1200_00CA;
 begin
  Found:=False;
- GFX.Proc6_154C(MAP.PLong22(@Y)^,Point);
+ GFX.NormalizeMapPoint(MAP.PLong22(@Y)^,Point);
  Count:=0;
- case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X,Point.Y]].ClassID] of
+ case DataVal.ClassCategories[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X,Point.Y]].ClassID] of
   0:begin
    A:=First;
    while (A<>nil) and not Found do
@@ -844,36 +828,36 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f1995 }
-function Proc15_1995(A0, A1: SmallInt): Pointer;
+function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 type
-  PPlacement = ^TPlacement;
-  TPlacement = packed record
-    F0: Byte;
-    F1, F3: SmallInt;
-    F5: Word;
-    Kind, F8: Byte;
-    Next: PPlacement;
+  PPlacementView = ^TPlacementView;
+  TPlacementView = packed record
+    Unknown00: Byte;
+    X, Y: SmallInt;
+    Unknown05: Word;
+    Kind, Unknown08: Byte;
+    Next: PPlacementView;
   end;
 var
-  Head: PPlacement absolute MAP.W6F08;
-  Current: PPlacement;
+  Head: PPlacementView absolute MAP.W6F08;
+  Current: PPlacementView;
   I, J: Word;
   Found: Boolean;
 begin
-  Proc15_1995 := nil;
-  if MAP.MapTileMid^[A1, A0] = $1F then
+  FindPlacementContainingPoint := nil;
+  if MAP.MapTileMid^[XCoord, YCoord] = $1F then
   begin
     Found := False;
     Current := Head;
     while (Current <> nil) and not Found do
     begin
       with Current^ do
-        if (F1 <= A1) and (F3 <= A0) and
-           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + F1 > A1) and
-           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + F3 > A0) then
+        if (X <= XCoord) and (Y <= YCoord) and
+           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + X > XCoord) and
+           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + Y > YCoord) then
         begin
           Found := True;
-          Proc15_1995 := Current;
+          FindPlacementContainingPoint := Current;
         end;
       Current := Current^.Next;
     end;
@@ -898,21 +882,16 @@ type
   end;
   TTiles = array[0..0] of TTile;
   PTiles = ^TTiles;
-  TDispatch = packed record
-    Opaque: array[0..$76] of Byte;
-    Values: array[0..11] of Byte;
-  end;
 var
   Head1: PItem absolute MAP.W6F10;
   Head2: PItem absolute MAP.W6F14;
-  Dispatch: TDispatch absolute DataVal.PadData1200_00CA;
   First, Second: PItem;
   Found: Boolean;
-  Point: GFX.TCoord6;
+  Point: GFX.TMapPoint;
 begin
   Found := False;
-  GFX.Proc6_154C(MAP.PLong22(@A1)^, Point);
-  case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
+  GFX.NormalizeMapPoint(MAP.PLong22(@A1)^, Point);
+  case DataVal.ClassCategories[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
     0:
       begin
         First := Head1;
@@ -957,17 +936,17 @@ var
   Parent: SCHLUSS.PChain364_13;
   R, C: Byte;
 begin
-  Parent := SCHLUSS.Proc13_2591(GFX.Proc6_1E62(Y, X));
+  Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));
   for R := Byte(Y) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1) do
     for C := Byte(X) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1) do
     begin
       if MAP.MapTileMid^[R, C] = $0C then
       begin
         Dec(Parent^.F354);
-        GFX.Proc6_1D10(R, C, $0C, 1);
+        GFX.ApplyTileCoarseMapEffect(R, C, $0C, 1);
       end;
       MAP.MapTileMid^[R, C] := $1F;
-      GFX.Proc6_1D10(R, C, $1F, 0);
+      GFX.ApplyTileCoarseMapEffect(R, C, $1F, 0);
       MAP.G5510^[R, C] := Random(PCounts(MAP.Sel10Board)^[31].Count);
       MAP.G5514^[R, C] := Actor;
     end;
@@ -983,10 +962,10 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f1d21 }
-procedure Proc15_1D21;
+procedure PlaceConstruction;
 type
   PByte = ^Byte;
-  TWords = packed record Lo, Hi: Word; end;
+  TPositionWords = packed record LowWord,HighWord:Integer;end;
   TInfo = packed record
     Opaque: array[0..11] of Byte;
     FC: Word;
@@ -994,21 +973,20 @@ type
   end;
   TInfos = array[0..0] of TInfo;
   PInfos = ^TInfos;
-{ X was pushed above Y, so their word pair is the native coordinate LongInt. }
-var XY:LongInt absolute Y;
+var CoordinateWords:TPositionWords absolute Position;
 begin
- if Kind=$0C then DATEN.Proc2_1129(X,Y) else Proc15_1B5E(Kind,X,Y,Actor,Code);
+ if Kind=$0C then DATEN.SetTileKind12(CoordinateWords.HighWord,CoordinateWords.LowWord)
+ else Proc15_1B5E(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,Code);
  Proc15_01E7(-Amount,Actor);
  if Actor=1 then
  begin
   GELD.Proc14_1419($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
     @GELD.PFar14L(MAP.G6F04)^);
   GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
-  ANIM.Proc17_0153(XY,Amount);
+  ANIM.Proc17_0153(Position,Amount);
  end;
  if (PInfos(MAP.G7372)^[Kind].FC=1) and (Actor=1) then
  begin
-  { shortcut: BAUFEN widening disappears when its Kind formal is unified as Byte. }
   BAUFEN.Proc3_26B9(Kind,PByte(MAP.P6516)^);
   MAP.B5FBE:=$16;
   DATEN.Proc2_2C8B;
@@ -1039,20 +1017,20 @@ begin
   for J:=Byte(Y) to Byte(PShapes(MAP.Sel10Board)^[Kind].W8+Y-1) do
    for I:=Byte(X) to Byte(PShapes(MAP.Sel10Board)^[Kind].W6+X-1) do
    begin
-    GFX.Proc6_1D10(I,J,$1F,1);
+    GFX.ApplyTileCoarseMapEffect(I,J,$1F,1);
     MAP.MapTileMid^[I,J]:=Kind;
     MAP.G5510^[I,J]:=Byte(Word(Variant+I-X)+Word(PShapes(MAP.Sel10Board)^[Kind].W6)*Word(J-Y));
    end;
   Proc15_0EDA(Byte(X),Byte(Y),Kind);
   DARSTELL.Proc10_21F9(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8);
   UEBERMAP.Proc23_1654(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8,@PByte(MAP.G723A)^);
-  MENU.Proc16_0123;
+  MENU.RefreshMenu;
  end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f203d }
-procedure Proc15_203D;
+procedure CompleteTimedPlacement;
 type
  TNode=packed record B0:Byte;
   case Byte of
@@ -1082,7 +1060,7 @@ begin
   if Kind in[$6F..$7C] then
    SOUND.Proc20_02AD(Location,Kind)
   else if Kind in KindFlags.Values then
-   PState(MAP.G6F24)^.C[Owner]:=Byte(GFX.Proc6_0F53(100,LongInt(PState(MAP.G6F24)^.C[Owner]+30)));
+   PState(MAP.G6F24)^.C[Owner]:=Byte(GFX.MinInt32(100,LongInt(PState(MAP.G6F24)^.C[Owner]+30)));
  end;
  SCHLUSS.Proc13_2153(P);
 end;
@@ -1100,22 +1078,22 @@ var
  C,R:SmallInt;P:SCHLUSS.PChain364_13;
  Flags:TFlags absolute MAP.Pad64F6;
 begin
- P:=SCHLUSS.Proc13_2591(GFX.Proc6_1E62(R1,C1));
+ P:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R1,C1));
  if (MAP.Pad7044[$A]<>2) and (MAP.Pad7044[$A]<>3) then
-  P^.F356:=P^.F356+GFX.Proc6_0F19(Abs(R1-R2),Abs(C1-C2))+1;
- for R:=SmallInt(GFX.Proc6_0F53(GFX.Proc6_0F19(0,GFX.Proc6_0F53(R1,R2)-5+1-4),250)) to
-         SmallInt(GFX.Proc6_0F19(GFX.Proc6_0F53(250,GFX.Proc6_0F19(R1,R2)+5-1),0)) do
-  for C:=SmallInt(GFX.Proc6_0F53(GFX.Proc6_0F19(0,GFX.Proc6_0F53(C1,C2)-5+1-4),250)) to
-          SmallInt(GFX.Proc6_0F19(GFX.Proc6_0F53(250,GFX.Proc6_0F19(C1,C2)+5-1),0)) do
+  P^.F356:=P^.F356+GFX.MaxInt32(Abs(R1-R2),Abs(C1-C2))+1;
+ for R:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(R1,R2)-5+1-4),250)) to
+         SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(R1,R2)+5-1),0)) do
+  for C:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(C1,C2)-5+1-4),250)) to
+          SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(C1,C2)+5-1),0)) do
    if (MAP.MapTileMid^[R,C]<$7F) and (MAP.G5510^[R,C]=0) then
-    Proc15_1A66(C,R,Flags.Values[GFX.Proc6_1706(R,C,
+    Proc15_1A66(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
      PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W6+R-1,
      PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W8+C-1)]);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f2396 }
-function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TLinePoint15;Actor:Byte):Boolean;
+function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 type
  PByte=^Byte;
  TWords=packed record Lo,Hi:Word;end;
@@ -1131,29 +1109,29 @@ var R,C:Byte;Cost,Count:LongInt;Slot:TSlot;
 begin
  Proc15_2396:=False;
  Slot.Code:=@MENU.Proc16_3216;
- if GFX.Proc6_1FC2(MAP.PLong22(@R1)^) and GFX.Proc6_1FC2(MAP.PLong22(@R2)^) then
+ if GFX.IsValidPackedMapPoint(MAP.PLong22(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLong22(@R2)^) then
  begin
   if (Actor=1) and
-   (Quota.Rate*GFX.Proc6_0F19(GFX.Proc6_0F19(C1,
-     C2)-GFX.Proc6_0F53(C1,
+   (Quota.Rate*GFX.MaxInt32(GFX.MaxInt32(C1,
+     C2)-GFX.MinInt32(C1,
      C2)+1,
-     GFX.Proc6_0F19(R1,
-     R2)-GFX.Proc6_0F53(R1,
+     GFX.MaxInt32(R1,
+     R2)-GFX.MinInt32(R1,
      R2)+1)>Proc15_0191(1)) then
-  begin GFX.Proc6_232D($E);MAP.G634C:=0;end
+  begin GFX.ShowStatusMessage($E);MAP.G634C:=0;end
   else
    if Slot.Call(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
    begin
     Proc15_2396:=True;
     Proc15_2178(R1,C1,R,C);
     UEBERMAP.Proc23_15F4(R1,C1,R,C,@PByte(MAP.G723A)^);
-    DARSTELL.Proc10_264D(SmallInt(GFX.Proc6_0F53(R1,
+    DARSTELL.Proc10_264D(SmallInt(GFX.MinInt32(R1,
      R)-1),
-     SmallInt(GFX.Proc6_0F53(C1,
+     SmallInt(GFX.MinInt32(C1,
      C)-1),
-     SmallInt(GFX.Proc6_0F19(R1,
+     SmallInt(GFX.MaxInt32(R1,
      R)+1),
-     SmallInt(GFX.Proc6_0F19(C1,
+     SmallInt(GFX.MaxInt32(C1,
      C)+1));
     Cost:=Quota.Rate*Count;
     Proc15_01E7(-Cost,Actor);
@@ -1166,12 +1144,12 @@ begin
    end
    else if Actor=1 then
     if (MAP.MapTileMid^[R1,C1]<>$FF) and (MAP.MapTileMid^[R1,C1]<>$B) and (MAP.MapTileMid^[R1,C1]<>$34) then
-     GFX.Proc6_235A(C1,R1)
+     GFX.ShowTileStatusMessage(C1,R1)
     else if (MAP.MapTileA^[R1,
      C1]>=$37) and (MAP.MapTileA^[R1,
      C1]<=$5E) and not(MAP.MapTileA^[R1,
      C1] in SetKinds.Values) then
-     GFX.Proc6_232D($1F);
+     GFX.ShowStatusMessage($1F);
   Point.X:=R;Point.Y:=C;
  end
  else MAP.G634C:=0;
@@ -1188,7 +1166,7 @@ type
     F7: Byte;
     Next: PItem;
     Opaque: array[0..10] of Byte;
-    Slots: array[1..5] of GFX.TCoord6;
+    Slots: array[1..5] of GFX.TMapPoint;
     Count: Byte;
   end;
   TTile = packed record
@@ -1241,8 +1219,8 @@ end;
 { ADDRESS: MAIN 0x000f280b }
 procedure Proc15_280B(PackedPoint:Pointer;Actor:Byte);
 type
- TPoint=TLinePoint15;
- TNativeCoord=GFX.TCoord6;PNativeCoord=^TNativeCoord;
+ TPoint=TConstructionPoint;
+ TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
  TWords=packed record Lo,Hi:Word;end;
  TMeta=packed record Count:SmallInt;Rest:array[0..17]of Byte;end;
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
@@ -1271,25 +1249,25 @@ begin
 end;
 {$F+}
 begin
- if not GFX.Proc6_1FC2(MAP.PLong22(@Pos.X)^) then
- begin if Actor=1 then GFX.Proc6_232D($18);end
+ if not GFX.IsValidPackedMapPoint(MAP.PLong22(@Pos.X)^) then
+ begin if Actor=1 then GFX.ShowStatusMessage($18);end
  else
  begin
   Kind:=MAP.MapTileMid^[Pos.X,Pos.Y];
   if not(Kind in SetA.Values) then
   begin
    if (Actor<>0) and (MAP.G5514^[Pos.X,Pos.Y]<>Actor) then
-   begin if Actor=1 then GFX.Proc6_232D($17);end
+   begin if Actor=1 then GFX.ShowStatusMessage($17);end
    else
     if Kind<>$1F then
     begin
      if Kind in SetB.Values then
-     begin if Actor=1 then GFX.Proc6_232D($1D);end
+     begin if Actor=1 then GFX.ShowStatusMessage($1D);end
      else
      begin
       Cost:=GFX.PRecE16(MAP.G736E)^[Kind].A div 20;
       if (Proc15_0191(Actor)<Cost) and (Actor=1) then
-      begin GFX.Proc6_232D($E);end
+      begin GFX.ShowStatusMessage($E);end
       else
       begin
        Proc15_01E7(-Cost,Actor);
@@ -1298,7 +1276,7 @@ begin
        GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
        end;
        
-       GFX.Proc6_154C(MAP.PLong22(@Pos.X)^,PNativeCoord(@At)^);
+       GFX.NormalizeMapPoint(MAP.PLong22(@Pos.X)^,PNativeCoord(@At)^);
        if Actor=1 then ANIM.Proc17_0153(LongInt(At),Cost);
        Proc15_267E(At.Y,At.X);Proc15_273A(At.Y,At.X);ANIM.Proc17_6975(At.Y,At.X);
        Proc15_1684(Byte(At.X),Byte(At.Y),Kind);
@@ -1320,7 +1298,7 @@ begin
     end
     else
     begin
-     Node:=PNode(Proc15_1995(Pos.Y,Pos.X));
+     Node:=PNode(FindPlacementContainingPoint(Pos.Y,Pos.X));
      with Node^ do
      begin
       for R0:=X to GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1 do
@@ -1351,10 +1329,10 @@ begin
    if (MAP.MapTileA^[Pos.X,Pos.Y]>=$A) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$3A) then
    begin
     if (Actor<>0) and (MAP.G5514^[Pos.X,Pos.Y]<>Actor) then
-    begin if Actor=1 then GFX.Proc6_232D($17);end
+    begin if Actor=1 then GFX.ShowStatusMessage($17);end
     else
      if (Proc15_0191(Actor)<Rate) and (Actor=1) then
-     begin GFX.Proc6_232D($E);end
+     begin GFX.ShowStatusMessage($E);end
      else
      begin
       Proc15_01E7(-Rate,Actor);ANIM.Proc17_6975(Pos.Y,Pos.X);
@@ -1384,7 +1362,7 @@ begin
    else if (MAP.MapTileA^[Pos.X,Pos.Y]>=$5F) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$64) then
    begin
     if (Actor<>0) and (MAP.G5514^[Pos.X,Pos.Y]<>Actor) then
-    begin if Actor=1 then GFX.Proc6_232D($17);end
+    begin if Actor=1 then GFX.ShowStatusMessage($17);end
     else
     begin
      Accum:=0;Here:=Pos;First:=Pos;
@@ -1416,13 +1394,13 @@ begin
       end;
      end;
      Proc15_276F(Pos.Y,Pos.X);MENU.Proc16_302A(First.X,First.Y);MENU.Proc16_302A(R0,C0);
-     DARSTELL.Proc10_264D(SmallInt(GFX.Proc6_0F53(First.X,R0)-1),SmallInt(GFX.Proc6_0F53(First.Y,C0)-1),
-      SmallInt(GFX.Proc6_0F19(First.X,R0)+1),SmallInt(GFX.Proc6_0F19(First.Y,C0)+1));
-     UEBERMAP.Proc23_1594(SmallInt(GFX.Proc6_0F53(First.X,R0)-1),SmallInt(GFX.Proc6_0F53(First.Y,C0)-1),
-      SmallInt(GFX.Proc6_0F19(First.X,R0)+1),SmallInt(GFX.Proc6_0F19(First.Y,C0)+1),@PByte(MAP.G723A)^);
+     DARSTELL.Proc10_264D(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
+      SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1));
+     UEBERMAP.Proc23_1594(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
+      SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1),@PByte(MAP.G723A)^);
     end;
    end
-   else if Actor=1 then GFX.Proc6_232D($18);
+   else if Actor=1 then GFX.ShowStatusMessage($18);
  end;
 end;
 

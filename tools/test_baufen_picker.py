@@ -39,12 +39,12 @@ class BaufenPickerTest(unittest.TestCase):
                                           + "\nvar Pred7c:ShortInt absolute PredPair;\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         math = []
-        for name in ("Proc6_0F19", "Proc6_0F53"):
+        for name in ("MaxInt32", "MinInt32"):
             start = gfx.index("function " + name + "(", gfx.index("\nimplementation\n"))
             math.append(gfx[start:gfx.index("\nend;", start) + 5])
-        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\nprocedure Proc6_1418;\n"
+        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\nprocedure CacheBitmapCanvasHandles;\n"
                                       + "\n".join(b.splitlines()[0] for b in math)
-                                      + "\nimplementation\nprocedure Proc6_1418;begin end;\n" + "\n".join(math) + "\nend.\n")
+                                      + "\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + "\n".join(math) + "\nend.\n")
         renderer = (ROOT / "src/main/DARSTELL.PAS").read_text()
         declaration = next(line for line in renderer.splitlines() if line.startswith(("procedure Proc10_075E(", "function Proc10_075E(")))
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + declaration

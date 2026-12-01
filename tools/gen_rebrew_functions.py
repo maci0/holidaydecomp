@@ -133,6 +133,10 @@ def rows() -> list[dict]:
                and re.search(rf"\b(?:function|procedure)\s+{child}\b", body)
                for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES.get(22, [])):
             bindings[va] = ("src/main/MAP.PAS", child, "candidate")
+    if any(declaration == "procedure DispatchAccountingTick;"
+           and "procedure AdvancePlacementCountdowns;" in body
+           for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES.get(1, [])):
+        bindings[0x15212] = ("src/main/ABRECHNE.PAS", "AdvancePlacementCountdowns", "candidate")
     result = []
     for native in inventory:
         va = int(native["va"])

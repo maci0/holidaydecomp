@@ -49,7 +49,7 @@ label Footprint0014;
 type
   TActor0014 = MAP.TSlotF17;
   TActors0014 = array[0..1600] of TActor0014; PActors0014 = ^TActors0014;
-  TPoint0014 = GFX.TCoord6;
+  TPoint0014 = GFX.TMapPoint;
   TPreview0014 = packed record Count, X, Y: Integer; Tail: Word; end;
   TMoney0014 = packed record Pad: LongInt; Amount: LongInt; end;
   TKindSet0014 = set of Byte;
@@ -309,7 +309,7 @@ begin
       if (DUMMY.Proc0_3DC9(MAP.W605A, MAP.W605C) < $FF) and
          (DUMMY.Proc0_3DC9(MAP.W605A, MAP.W605C) <> $C) then
       begin
-        GFX.Proc6_154C(MAP.PLong22(@MAP.W605A)^, Origin);
+        GFX.NormalizeMapPoint(MAP.PLong22(@MAP.W605A)^, Origin);
         PreviewKind := DUMMY.Proc0_3DC9(Origin.X, Origin.Y);
       end;
     Preview.Count := 0;
@@ -317,7 +317,7 @@ begin
     if (MAP.W6056 <> 8) and (MAP.W6056 <> $10) and (MAP.W6056 <> $15) then
     begin
       PreviewKind := SelectedKind;
-      if GFX.Proc6_04E3(Origin.X, Origin.Y, Byte(PreviewKind), 1, Value) = 0 then
+      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), 1, Value) = 0 then
         Invalid := False
       else
         Invalid := True;
@@ -325,7 +325,7 @@ begin
     else if MAP.W6056 = $10 then
     begin
       PreviewKind := 0;
-      if GFX.Proc6_1FC2(MAP.PLong22(@Origin.X)^) then
+      if GFX.IsValidPackedMapPoint(MAP.PLong22(@Origin.X)^) then
       begin
         if (MENU.Proc16_2A82(Origin.X, Origin.Y) or MENU.Proc16_29D8(Origin.X, Origin.Y)) and
            not (SEG15.Proc15_0191(1) < Money.Amount) then
@@ -343,7 +343,7 @@ begin
     else if MAP.W6056 = $15 then
     begin
       Invalid := True;
-      if GFX.Proc6_1FC2(MAP.PLong22(@Origin.X)^) then
+      if GFX.IsValidPackedMapPoint(MAP.PLong22(@Origin.X)^) then
         if MAP.G5514^[Origin.X, Origin.Y] <> 1 then
         begin
           if Boolean(1) then
@@ -1228,14 +1228,14 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00122c1f }
 function Proc18_2C1F(N: Word): Boolean;
-var Kind: Integer; Base: GFX.TCoord6;
+var Kind: Integer; Base: GFX.TMapPoint;
 begin
   with MAP.PSlotArrF17(MAP.Slots)^[N] do
   begin
     Kind := DUMMY.Proc0_3DC9(W22, W24);
     if (Kind >= 40) and (Kind <= 51) then
     begin
-      GFX.Proc6_154C(MAP.PLong22(@W22)^, Base);
+      GFX.NormalizeMapPoint(MAP.PLong22(@W22)^, Base);
       if ((EventSites18[Kind - 40].X + Base.X = W22) and
           (EventSites18[Kind - 40].Y + Base.Y = W24)) or
          (EventSites18[Kind - 40].AltX + Base.X = W22) or

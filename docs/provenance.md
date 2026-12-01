@@ -1593,6 +1593,9 @@ retained eight baseline failure identities and one skip across151 tests.
 
 ## 2026-11-13: object state dispatcher
 
+The frame gap below is resolved by Pascal record views on 2026-12-01;
+see the continuation in [[findings#Pascal dispatcher frame (2026-12-01)]].
+
 Recovered OBJEKT 19:109f (10557 bytes with the loader zero) through the
 logical DataVal views G03 uses, without new initialized storage. The
 probe agrees outside operands except the frame byte (enter 8 against 6,

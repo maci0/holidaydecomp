@@ -24,7 +24,7 @@ type
   end;
   PInnerB = ^TInnerB;
   { What TState4.Ptr190 points at: only the word at +0x1c is read, by
-    4:0x2e09 before its Proc6_0F19 and Proc6_0F53 calls; extent unknown. }
+    4:0x2e09 before its MaxInt32 and MinInt32 calls; extent unknown. }
   TInner190 = packed record
     Pad: array[0..27] of Byte;      { 0x00 .. 0x1b }
     W1C: Word;                      { 0x1c .. 0x1d }
@@ -349,7 +349,7 @@ end;
 { ADDRESS: MAIN 0x0004050b }
 procedure Proc4_050B;
 begin
-  KOMPASS.Proc7_1EE0(MAP.P65FC);
+  KOMPASS.HideInfoBox(MAP.P65FC);
 end;
 
 procedure Proc4_051D;
@@ -480,32 +480,32 @@ begin
     0: begin
       A2.W408 := A2.W408 + A0;
       A2.W40A := A2.W40A + A1;
-      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1C4), A2.W1C2));
-      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1BE), A2.W1BC));
+      A2.W408 := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W408, A2.W1C4), A2.W1C2));
+      A2.W40A := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W40A, A2.W1BE), A2.W1BC));
       Proc4_0697(A2);
       DARSTELL.Proc10_0144(A0, A1);
     end;
     1: begin
       A2.W408 := A2.W408 - A1;
       A2.W40A := A2.W40A + A0;
-      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1BE), A2.W1BC));
-      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1C4), A2.W1C2));
+      A2.W408 := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W408, A2.W1BE), A2.W1BC));
+      A2.W40A := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W40A, A2.W1C4), A2.W1C2));
       Proc4_0697(A2);
       DARSTELL.Proc10_0144(-A1, A0);
     end;
     2: begin
       A2.W408 := A2.W408 - A0;
       A2.W40A := A2.W40A - A1;
-      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1C4), A2.W1C2));
-      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1BE), A2.W1BC));
+      A2.W408 := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W408, A2.W1C4), A2.W1C2));
+      A2.W40A := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W40A, A2.W1BE), A2.W1BC));
       Proc4_0697(A2);
       DARSTELL.Proc10_0144(-A0, -A1);
     end;
     3: begin
       A2.W408 := A2.W408 + A1;
       A2.W40A := A2.W40A - A0;
-      A2.W408 := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W408, A2.W1BE), A2.W1BC));
-      A2.W40A := Integer(GFX.Proc6_0F53(GFX.Proc6_0F19(A2.W40A, A2.W1C4), A2.W1C2));
+      A2.W408 := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W408, A2.W1BE), A2.W1BC));
+      A2.W40A := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W40A, A2.W1C4), A2.W1C2));
       Proc4_0697(A2);
       DARSTELL.Proc10_0144(A1, -A0);
     end;
@@ -862,8 +862,8 @@ type
   TRoot1DF3 = string;
   PRoot1DF3 = ^TRoot1DF3;
 begin
-  GFX.Proc6_213F(0, PScreen1DF3(A0)^.Ref194.Width);
-  GFX.Proc6_21A8(0, PScreen1DF3(A0)^.Ref198.Width);
+  GFX.RestoreInfoImageStrip(0, PScreen1DF3(A0)^.Ref194.Width);
+  GFX.RestoreStatusImageStrip(0, PScreen1DF3(A0)^.Ref198.Width);
   PScreen1DF3(A0)^.Heading.Picture.LoadFromFile(PRoot1DF3(@MAP.G4F98[0])^ + 'menulei3.bmp');
 end;
 
@@ -880,7 +880,7 @@ type
   PWidth1E4F = ^Integer;
   PPointer1E4F = ^Pointer;
 begin
-  GFX.Proc6_23D3(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,
+  GFX.DrawBitmapText(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,
     PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);
 end;
 
@@ -970,7 +970,7 @@ begin
   Graphics.TBitmap(PObjects2501(@A0)^.Obj1A8).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'kompkn.bmp');
   Graphics.TBitmap(PObjects2501(@A0)^.Obj1AC).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'kompknpr.bmp');
   { shortcut: typed views until SEG24 exposes the proven constructor argument groups. }
-  @ButtonInit := @SEG24.TToggle24.Proc24_0559;
+  @ButtonInit := @SEG24.TBitmapToggle.Initialize;
   ButtonInit(PObjects2501(@A0)^.Obj1A8, PObjects2501(@A0)^.Obj1AC, '', 0,
     9, 0, 0, 16, 16, Ofs(DataVal.CompassVMT4), A0.Pad40C[0]);
   PInline2501(@A0.Pad40C[0])^.Virt1(A0.Ptr19C);
@@ -992,7 +992,7 @@ begin
   PObjects2501(@A0)^.Obj1B4 := Graphics.TBitmap.Create;
   Graphics.TBitmap(PObjects2501(@A0)^.Obj1B0).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'minimize.bmp');
   Graphics.TBitmap(PObjects2501(@A0)^.Obj1B4).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'minimizp.bmp');
-  @IconInit := @SEG24.TButton24.Proc24_083B;
+  @IconInit := @SEG24.TBitmapButton.Initialize;
   IconInit(MAP.ShutdownObjects[0], MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16,
     Ofs(DataVal.CloseVMT4), A0.Pad2F1[0]);
   PInline2501(@A0.Pad2F1[0])^.Virt1(A0.Ptr1A0);
@@ -1086,7 +1086,7 @@ end;
 
 procedure Proc4_3214;
 begin
-  if Proc24_0797(A4, A5, A6.Ptr19C, A6.Pad40C) <> 0 then
+  if ToggleSelectionAtPoint(A4, A5, A6.Ptr19C, A6.Pad40C) <> 0 then
     Far22C6(A6.Ptr19C^);
 end;
 
@@ -1116,7 +1116,7 @@ type
   TBoundsRows347D = array[0..7] of TBounds347D;
   PBoundsRows347D = ^TBoundsRows347D;
 begin
-  Proc4_347D := GFX.Proc6_1517(A0, A1,
+  Proc4_347D := GFX.PointWithinBounds(A0, A1,
     PBoundsRows347D(@Data1812[$A8])^[A2].AMin,
     PBoundsRows347D(@Data1812[$A8])^[A2].BMin,
     PBoundsRows347D(@Data1812[$A8])^[A2].AMax,
@@ -1166,7 +1166,7 @@ type
   TBoundsRows3588 = array[0..7] of TBounds3588;
   PBoundsRows3588 = ^TBoundsRows3588;
 begin
-  GFX.Proc6_23D3(PView3588(A2)^.Image, 9,
+  GFX.DrawBitmapText(PView3588(A2)^.Image, 9,
     PBoundsRows3588(@Data1812[$A8])^[A0].AMin + 3,
     PBoundsRows3588(@Data1812[$A8])^[A0].BMin + 2,
     PBoundsRows3588(@Data1812[$A8])^[A0].AMax - PBoundsRows3588(@Data1812[$A8])^[A0].AMin,
@@ -1187,7 +1187,7 @@ type
   TBoundsRows3603 = array[0..7] of TBounds3603;
   PBoundsRows3603 = ^TBoundsRows3603;
 begin
-  GFX.Proc6_23D3(PView3603(A2)^.Image, 9,
+  GFX.DrawBitmapText(PView3603(A2)^.Image, 9,
     PBoundsRows3603(@Data1812[$A8])^[A0].AMin + 2,
     PBoundsRows3603(@Data1812[$A8])^[A0].BMin + 1,
     PBoundsRows3603(@Data1812[$A8])^[A0].AMax - PBoundsRows3603(@Data1812[$A8])^[A0].AMin,
@@ -1277,12 +1277,12 @@ type
 begin
   Proc4_3603(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
   Proc4_3603(4, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @A0^);
-  GFX.Proc6_23D3(PView3AAD(A0)^.Image, 1,
+  GFX.DrawBitmapText(PView3AAD(A0)^.Image, 1,
     PBoundsRows3AAD(@Data1812[$A8])^[2].AMin,
     PBoundsRows3AAD(@Data1812[$A8])^[2].BMin + 1,
     PBoundsRows3AAD(@Data1812[$A8])^[2].AMax - PBoundsRows3AAD(@Data1812[$A8])^[2].AMin,
     1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[1]);
-  GFX.Proc6_23D3(PView3AAD(A0)^.Image, 7,
+  GFX.DrawBitmapText(PView3AAD(A0)^.Image, 7,
     PBoundsRows3AAD(@Data1812[$A8])^[3].AMin,
     PBoundsRows3AAD(@Data1812[$A8])^[3].BMin,
     PBoundsRows3AAD(@Data1812[$A8])^[3].AMax - PBoundsRows3AAD(@Data1812[$A8])^[3].AMin,
@@ -1466,12 +1466,12 @@ begin
   if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(PPoint38D4(@MAP.P6042)^);
-    TControl(Self).Left := Integer(GFX.Proc6_0F53(
+    TControl(Self).Left := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.W54FC) - TControl(Self).Width),
-      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.X - PPoint38D4(@MAP.P6046)^.X))));
-    TControl(Self).Top := Integer(GFX.Proc6_0F53(
+      GFX.MaxInt32(0, LongInt(PPoint38D4(@MAP.P6042)^.X - PPoint38D4(@MAP.P6046)^.X))));
+    TControl(Self).Top := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.W54FE) - TControl(Self).Height),
-      GFX.Proc6_0F19(0, LongInt(PPoint38D4(@MAP.P6042)^.Y - PPoint38D4(@MAP.P6046)^.Y))));
+      GFX.MaxInt32(0, LongInt(PPoint38D4(@MAP.P6042)^.Y - PPoint38D4(@MAP.P6046)^.Y))));
   end;
 end;
 
@@ -1921,12 +1921,12 @@ begin
   if ssLeft in Shift then
   begin
     WinProcs.GetCursorPos(PPoint1BD9(@MAP.P6042)^);
-    TControl(MAP.P6532).Left := Integer(GFX.Proc6_0F53(
+    TControl(MAP.P6532).Left := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width),
-      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.X - PPoint1BD9(@MAP.P6046)^.X))));
-    TControl(MAP.P6532).Top := Integer(GFX.Proc6_0F53(
+      GFX.MaxInt32(0, LongInt(PPoint1BD9(@MAP.P6042)^.X - PPoint1BD9(@MAP.P6046)^.X))));
+    TControl(MAP.P6532).Top := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height),
-      GFX.Proc6_0F19(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));
+      GFX.MaxInt32(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));
   end;
 end;
 
@@ -1996,7 +1996,7 @@ begin
   if StatusTicks > 0 then
   begin
     Dec(StatusTicks);
-    if StatusTicks = 0 then GFX.Proc6_22DE(' ');
+    if StatusTicks = 0 then GFX.DrawStatusText(' ');
   end;
   if DataVal.Pair0060[0] <> 0 then
   begin
@@ -2077,14 +2077,14 @@ begin
     if LongInt(PTimerState(Self)^.W1D8) >= Period * 6 then
     begin
       PTimerState(Self)^.W1D8 := 0;
-      GFX.Proc6_00EB(GFX.PCur6(MAP.G65D6)^);
-      GFX.Proc6_228D(GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^));
+      GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);
+      GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
       BAUFEN.Proc3_367E;
     end;
     if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then
     begin
       PTimerState(Self)^.W1D6 := 0;
-      ABRECHNE.Proc1_5307;
+      ABRECHNE.DispatchAccountingTick;
     end;
   end;
   Inc(FrameTick);
@@ -2283,8 +2283,8 @@ begin
         SEG15.Proc15_01E7(1000000000, 1);
         DataVal.Pair006E[1] := 1;
       end;
-      $4E: AnimationsTimer.Interval := Word(GFX.Proc6_0F19(10, LongInt(Word(AnimationsTimer.Interval - 10))));
-      $4D: AnimationsTimer.Interval := Word(GFX.Proc6_0F53(200, LongInt(Word(AnimationsTimer.Interval + 10))));
+      $4E: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));
+      $4D: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));
     end;
 end;
 
@@ -2293,7 +2293,7 @@ procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; 
 type
   PEck3214 = ^TState4;
 begin
-  if Proc24_0797(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0 then
+  if ToggleSelectionAtPoint(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0 then
     TControl(PEck3214(Self)^.Ptr19C).Refresh;
 end;
 

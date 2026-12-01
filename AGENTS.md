@@ -390,6 +390,10 @@ for `rebrew source organize review` and `rebrew source organize check`.
 
 # Project rules
 
+- Use evidence-based names throughout procedures, controls, fields, parameters,
+  types, constants and data. Preserve recovered published names required by native
+  RTTI. Keep unknown roles explicit; retain addresses in managed bindings and
+  address comments instead of using them as substitutes for understood names.
 - Keep the Python, uv and Rebrew pins. This is a separate tool project from the
   Python game clones in openholiday.
 - Run `make check` before publishing. Native integration checks require local

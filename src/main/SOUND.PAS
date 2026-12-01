@@ -214,7 +214,7 @@ begin
         if MAP.PSlotArrF17(Slots)^[K].B17 in [65] then
           ANIM.Proc17_2DF2(K);
   end;
-  Node := PNode20(SEG15.Proc15_169A(Y, X));
+  Node := PNode20(SEG15.FindClassifiedNodeAtPoint(Y, X));
   for I := Byte(X) to Byte(PShapes20(Sel10Board)^[Kind].Width + X - 1) do
     for J := Byte(Y) to Byte(PShapes20(Sel10Board)^[Kind].Height + Y - 1) do
       MapTileMid^[I, J] := Kind;
@@ -223,8 +223,8 @@ begin
   begin
     with Node^ do
     begin
-      Region := PRegion20(SCHLUSS.Proc13_2591(GFX.Proc6_1E62(X, Y)));
-      Amount := GFX.Proc6_0F53(PRules20(G7372)^[Kind].Capacity, Region^.Available);
+      Region := PRegion20(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y)));
+      Amount := GFX.MinInt32(PRules20(G7372)^[Kind].Capacity, Region^.Available);
       Percent := Amount * 100 div PRules20(G7372)^[Kind].Capacity;
     end;
   end
@@ -316,7 +316,7 @@ var
 begin
   if MapTileMid^[Coord.Lo, Coord.Hi] = 31 then
   begin
-    with PNode20(SEG15.Proc15_1995(Coord.Hi, Coord.Lo))^ do
+    with PNode20(SEG15.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
       for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1) do
         for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1) do
@@ -419,7 +419,7 @@ begin
   LastCoord := OutCoord;
   G7054 := DataVal.Pair0070[2];
   L7050 := ABRECHNE.Proc1_0B0B(1) div 100;
-  GFX.Proc6_185D(OutCoord.X, OutCoord.Y, 50, 30, 0);
+  GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
 end;
 
 { ADDRESS: MAIN 0x00140915 }
@@ -427,7 +427,7 @@ procedure Proc20_0915;
 var
   I: Integer;
 begin
-  GFX.Proc6_185D(G7056, G7058, 50, 30, 1);
+  GFX.ScaleCoarseMapDiamondAndRedraw(G7056, G7058, 50, 30, 1);
   if G7054 <> 0 then
   begin
     SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
@@ -485,13 +485,13 @@ begin
     for J := 0 to 250 do
       if not (MapTileMid^[I, J] in DataVal.Set1358) then
       begin
-        if GFX.Proc6_208D(I, J) <= 1 then
+        if GFX.GetMinCellHeight(I, J) <= 1 then
         begin
           if G5514^[I, J] = 1 then
             L7050 := L7050 + GFX.PRecE16(G736E)^[MapTileMid^[I, J]].A div 2;
           SEG15.Proc15_280B(Coord, 0);
         end;
-        if (GFX.Proc6_208D(I, J) <= 1) and
+        if (GFX.GetMinCellHeight(I, J) <= 1) and
           ((MapTile1^[I, J] <> $FF) or (MapTile2^[I, J] <> $FF)) then
           for K := 47 to Integer(HighMark17) do
             if (Slots^[K].W0 = Word(I)) and (Slots^[K].W1 = Word(J)) then
@@ -564,13 +564,13 @@ procedure Proc20_0E17(Location: LongInt);
 var
   I: Integer;
   Found: Boolean;
-  Coord: TCoord6;
+  Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
   Input: TFar4_20 absolute Location;
   Buffer5: PSlots5 absolute MAP.G705A;
 begin
   if not (MapTileMid^[Input.Lo, Input.Hi] in Set1358) then
-    Proc6_154C(Location, Coord)
+    NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
   I := 1;
@@ -590,13 +590,13 @@ function Proc20_0EC8(Location: LongInt; Actor: Byte): Boolean;
 var
   I: Integer;
   Found: Boolean;
-  Coord: TCoord6;
+  Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
   Input: TFar4_20 absolute Location;
   Buffer5: PSlots5 absolute MAP.G705A;
 begin
   if not (MapTileMid^[Input.Lo, Input.Hi] in Set1358) then
-    Proc6_154C(Location, Coord)
+    NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
   I := 1;
@@ -736,14 +736,14 @@ begin
         case Kind of
           0:
             case Delay of
-              120: GFX.Proc6_185D(X, Y, 60, 1, 0);
-              0: GFX.Proc6_185D(X, Y, 60, 1, 1);
+              120: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 0);
+              0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 1);
             end;
           3:
             case Delay of
               119: HAUS.Proc9_0A54(4, Actor, 0, 0, 0, XY, False);
-              118: GFX.Proc6_185D(X, Y, 60, 10, 0);
-              0: GFX.Proc6_185D(X, Y, 60, 10, 1);
+              118: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 0);
+              0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 1);
             end;
           1:
             case Delay of
@@ -751,13 +751,13 @@ begin
             end;
           2:
             case Delay of
-              90: GFX.Proc6_185D(X, Y, 60, 1, 0);
-              0: GFX.Proc6_185D(X, Y, 60, 1, 1);
+              90: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 0);
+              0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 1);
             end;
           4:
             case Delay of
-              90: GFX.Proc6_185D(X, Y, 60, 1, 0);
-              0: GFX.Proc6_185D(X, Y, 60, 1, 1);
+              90: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 0);
+              0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 1);
             end;
           5:
             case Delay of
@@ -769,7 +769,7 @@ begin
               10:
                 if MapTileMid^[X, Y] = 31 then
                 begin
-                  Node := PEventNode20(SEG15.Proc15_1995(Y, X));
+                  Node := PEventNode20(SEG15.FindPlacementContainingPoint(Y, X));
                   with Node^ do
                     W5 := W5 + PEventRules20(G7372)^[Kind].W0;
                 end
@@ -778,7 +778,7 @@ begin
           7:
             case Delay of
               10: PActorRates20(G6F24)^.Rates[Owner] :=
-                GFX.Proc6_0F19(0, PActorRates20(G6F24)^.Rates[Owner] - 50);
+                GFX.MaxInt32(0, PActorRates20(G6F24)^.Rates[Owner] - 50);
             end;
         end;
         if Delay <= 0 then Used := 0 else Dec(Delay);
@@ -792,11 +792,11 @@ begin
             case MapTileMid^[X, Y] of
               111, 112: case Delay of
                 55: Proc20_0026(Y, X, 112);
-                54: GFX.Proc6_185D(X, Y, 160, 1, 0);
+                54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                 53: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
-                  GFX.Proc6_0F53(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
+                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
                 52: HAUS.Proc9_0A54(88, G5514^[X, Y], 0, 0, 0, XY, True);
-                2: GFX.Proc6_185D(X, Y, 160, 1, 1);
+                2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: Proc20_0026(Y, X, 111);
               end;
             end;
@@ -804,7 +804,7 @@ begin
             if MapTileMid^[X, Y] in [113..120] then
               case Delay of
                 56: Proc20_0026(Y, X, MapTileMid^[X, Y] + 4);
-                55: GFX.Proc6_185D(X, Y, 160, 1, 0);
+                55: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                 54: Proc20_10C6(Y, X);
                 53: Proc20_10C6(Y, X);
                 52: Proc20_10C6(Y, X);
@@ -812,13 +812,13 @@ begin
                 50: Proc20_10C6(Y, X);
                 49: Proc20_10C6(Y, X);
                 43: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
-                  GFX.Proc6_0F53(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
+                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
                 42: HAUS.Proc9_0A54(87, G5514^[X, Y], 0, 0, 0, XY, True);
                 36: Proc20_10C6(Y, X);
                 30: Proc20_10C6(Y, X);
                 20: Proc20_10C6(Y, X);
                 10: Proc20_10C6(Y, X);
-                3: GFX.Proc6_185D(X, Y, 160, 1, 1);
+                3: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 2: ANIM.Proc17_2D2A(Y, X);
                 1: Proc20_0026(Y, X, MapTileMid^[X, Y] - 4);
               end;
@@ -826,11 +826,11 @@ begin
             if MapTileMid^[X, Y] in [121..124] then
               case Delay of
                 25: Proc20_0026(Y, X, MapTileMid^[X, Y] + 2);
-                24: GFX.Proc6_185D(X, Y, 160, 1, 0);
+                24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                 23: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
-                  GFX.Proc6_0F53(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 30);
+                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 30);
                 20: HAUS.Proc9_0A54(89, G5514^[X, Y], 0, 0, 0, XY, True);
-                2: GFX.Proc6_185D(X, Y, 160, 1, 1);
+                2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: Proc20_0026(Y, X, MapTileMid^[X, Y] - 2);
               end;
         end;
@@ -873,7 +873,7 @@ var
   XY: LongInt absolute X;
 begin
   PActorValues20(G6F24)^.Rates[Actor] :=
-    GFX.Proc6_0F19(0, PActorValues20(G6F24)^.Rates[Actor] - 50);
+    GFX.MaxInt32(0, PActorValues20(G6F24)^.Rates[Actor] - 50);
   case Kind of
     0: HAUS.Proc9_0A54($1B, Actor, G5514^[X, Y], 0, 0, XY, False);
     3: HAUS.Proc9_0A54($20, Actor, G5514^[X, Y], 0, 0, XY, False);
@@ -966,15 +966,15 @@ type
   PRequestRules20 = ^TRequestRules20;
 var
   I: Integer;
-  Coord: GFX.TCoord6;
+  Coord: GFX.TMapPoint;
 begin
-  if not GFX.Proc6_1FC2(MAP.PLong22(@X)^) then
-    GFX.Proc6_232D(22)
+  if not GFX.IsValidPackedMapPoint(MAP.PLong22(@X)^) then
+    GFX.ShowStatusMessage(22)
   else if G5514^[X, Y] = Actor then
-    GFX.Proc6_232D(25)
+    GFX.ShowStatusMessage(25)
   else if (Actor = 1) and
     (PRequestCosts20(G65BC)^[Kind].Amount > SEG15.Proc15_0191(Actor)) then
-    GFX.Proc6_232D(14)
+    GFX.ShowStatusMessage(14)
   else
     case Kind of
       0:
@@ -986,62 +986,62 @@ begin
             if MapTileMid^[X, Y] = PRequestCosts20(G65BC)^[Kind].Allowed[I] then
             begin
               I := 5;
-              GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
+              GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
               Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 120);
             end;
             Inc(I);
           end;
-          if I = 5 then GFX.Proc6_232D(26);
+          if I = 5 then GFX.ShowStatusMessage(26);
         end
-        else GFX.Proc6_232D(26);
+        else GFX.ShowStatusMessage(26);
       3:
         if (MapTileC^[X, Y] = 16) and (MapTileA^[X, Y] = 2) then
           Proc20_1D5E(Actor, Kind, Y, X, 120)
-        else GFX.Proc6_232D(26);
+        else GFX.ShowStatusMessage(26);
       1:
         if not (MapTileMid^[X, Y] in DataVal.Set1358) then
         begin
-          GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
+          GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
           Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 10);
         end
-        else GFX.Proc6_232D(26);
+        else GFX.ShowStatusMessage(26);
       2:
         if not (MapTileMid^[X, Y] in DataVal.Set1358) then
         begin
-          GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
+          GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
           Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
         end
-        else GFX.Proc6_232D(26);
+        else GFX.ShowStatusMessage(26);
       4:
         if not (MapTileMid^[X, Y] in DataVal.Set1358) then
         begin
-          GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
+          GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
           Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
         end
-        else GFX.Proc6_232D(26);
+        else GFX.ShowStatusMessage(26);
       5:
         if not (MapTileMid^[X, Y] in DataVal.Set1358) then
         begin
           if PRequestRules20(G7372)^[MapTileMid^[X, Y]].WA = 9 then
           begin
-            GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
+            GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
             Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
           end
-          else GFX.Proc6_232D(26);
+          else GFX.ShowStatusMessage(26);
         end
-        else GFX.Proc6_232D(26);
+        else GFX.ShowStatusMessage(26);
       6:
         if MapTileMid^[X, Y] = 31 then
           Proc20_1D5E(Actor, Kind, Y, X, 10)
-        else GFX.Proc6_232D(26);
+        else GFX.ShowStatusMessage(26);
       7:
         if not (MapTileMid^[X, Y] in DataVal.Set1358) then
           Proc20_1D5E(Actor, Kind, Y, X, 10)
-        else GFX.Proc6_232D(26);
+        else GFX.ShowStatusMessage(26);
       8:
         if (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) then
           Proc20_1D5E(Actor, Kind, Y, X, 10)
-        else GFX.Proc6_232D(26);
+        else GFX.ShowStatusMessage(26);
     end;
 end;
 

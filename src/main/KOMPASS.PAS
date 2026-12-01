@@ -10,9 +10,13 @@ unit KOMPASS;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, SEG24;
 
 type
+  { Unconstructed callback view; the native shared VMT supplies this method. }
+  TLoaderListCallback = object(SEG24.TBitmapList)
+    function HandleLoaderPointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
+  end;
   TCompassDrag7 = packed record
     Active: Byte;
     OriginX, OriginY, CurrentX, CurrentY: Integer;
@@ -249,15 +253,15 @@ procedure Proc7_0C00(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);
 procedure Proc7_0E13(var A0: TObj7);
 procedure Proc7_17F3(A0: Pointer);
-procedure Proc7_1899(var A0: TObj7);
+procedure UpdateInfoBoxDescriptor(var State: TObj7);
 procedure Proc7_1A75(var A0: TObj7);
 procedure Proc7_1B92(var A0: TObj7);
 procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TObj7);
 procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
-procedure Proc7_1EE0(A0: Pointer);
+procedure HideInfoBox(A0: Pointer);
 procedure Proc7_1F69(A0: TForm);
 procedure Proc7_2302(A0: TForm);
-procedure Proc7_24D6(Action: ShortInt; var A1: TObj7);
+procedure DispatchInfoBoxAction(Action: ShortInt; var State: TObj7);
 procedure Proc7_2742(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_27B4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_284B(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -276,13 +280,12 @@ procedure Proc7_346F(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc7_34FC(A0, A1, A2, A3, A4, A5: Word; var A6: TObs3329);
 procedure Proc7_3557(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc7_3682(A0: Pointer);
-function Proc7_36A2(A0, A1: Word; A2: Byte; A3, A4: Word; A5: Pointer): Boolean;
 procedure Proc7_36D5(A0: PSub7);
 procedure Proc7_3776(A0: PSub7);
 procedure Proc7_3817(A0, A1: Word);
 procedure Proc7_3836(A0, A1: Word);
 procedure Proc7_3A13(var A0: TObs7);
-procedure Proc7_3A95(var A0: TObs7);
+procedure QueueSelectedMapLoad(var State: TObs7);
 procedure Proc7_3DFA(var A0: TObs7);
 procedure Proc7_3E24(A0, A1, A2: Word; A3: Byte; A4, A5: Word; A6: PObs7);
 procedure Proc7_3EF5(A0, A1, A2, A3, A4, A5: Word; P: POuter7);
@@ -333,8 +336,7 @@ type
 
 implementation
 
-uses DATEN, DATWIN, GFX, HAUS, SCHLUSS, SEG15, MENU, SOUND, MAP, SEG24, DataVal, WinProcs,
-  WinTypes;
+uses DATEN, DATWIN, GFX, HAUS, SCHLUSS, SEG15, MENU, SOUND, MAP, DataVal, WinProcs, WinTypes;
 
 procedure Far22C6(var A0);
 begin
@@ -406,16 +408,16 @@ begin
         end;
     2: ;
     3: Text := POwnerNames7(@DataVal.Buf0902)^ [G5514^[PInfoPoint7(@A1.L1E2)^.Lo, PInfoPoint7(@A1.L1E2)^.Hi]];
-    4: Text := GFX.Proc6_11A0(A1.Money);
-    5: Text := GFX.Proc6_11A0(PCosts7(G736E)^[A1.Kind].Price);
+    4: Text := GFX.FormatScaledInteger(A1.Money);
+    5: Text := GFX.FormatScaledInteger(PCosts7(G736E)^[A1.Kind].Price);
     6: Text := IntToStr(A1.Capacity) + '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);
     7: Text := IntToStr(LongInt(A1.Capacity) * PRules7(G7372)^[A1.Kind].Capacity div 100) +
          '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);
-    8: Text := GFX.Proc6_11A0(A1.Building^.L12 div 4);
+    8: Text := GFX.FormatScaledInteger(A1.Building^.L12 div 4);
     9:
       with A1.Building^ do
       begin
-        Text := GFX.Proc6_13DA((L16 * 100 div 30) div PRules7(G7372)^[Kind].Capacity);
+        Text := GFX.FormatScaledHundredths((L16 * 100 div 30) div PRules7(G7372)^[Kind].Capacity);
         A1.TextPairs^[9, 0] := PText26Names7(PPointer7(@MAP.Pad65E8[16])^)^[ShortInt(DATEN.Proc2_2493(Kind))];
       end;
     10: Text := IntToStr(A1.Rate * 100 div 127);
@@ -427,16 +429,16 @@ begin
     16: Text := IntToStr(A1.Region^.W352);
   end;
   if A1.TextRows^[A0].Right0 <> 0 then
-    GFX.Proc6_23D3(Pointer(A1.Image), 9, A1.TextRows^[A0].Left0, A1.StoredHeight,
+    GFX.DrawBitmapText(Pointer(A1.Image), 9, A1.TextRows^[A0].Left0, A1.StoredHeight,
       A1.TextRows^[A0].Right0 - A1.TextRows^[A0].Left0, 0, A1.TextColors^[A0, 0], A1.TextPairs^[A0, 0]);
   if A1.TextRows^[A0].Right1 <> 0 then
-    GFX.Proc6_23D3(Pointer(A1.Image), 9, A1.TextRows^[A0].Left1, A1.StoredHeight,
+    GFX.DrawBitmapText(Pointer(A1.Image), 9, A1.TextRows^[A0].Left1, A1.StoredHeight,
       A1.TextRows^[A0].Right1 - A1.TextRows^[A0].Left1, 0, A1.TextColors^[A0, 2], Text);
   if A1.TextRows^[A0].Right2 <> 0 then
-    GFX.Proc6_23D3(Pointer(A1.Image), 9, A1.TextRows^[A0].Left2, A1.StoredHeight,
+    GFX.DrawBitmapText(Pointer(A1.Image), 9, A1.TextRows^[A0].Left2, A1.StoredHeight,
       A1.TextRows^[A0].Right2 - A1.TextRows^[A0].Left2, 0, A1.TextColors^[A0, 1], A1.TextPairs^[A0, 1]);
   A1.StoredHeight := A1.StoredHeight + A1.TextRows^[A0].Step;
-  A1.StoredWidth := GFX.Proc6_0F19(A1.StoredWidth, A1.TextRows^[A0].MaxHeight);
+  A1.StoredWidth := GFX.MaxInt32(A1.StoredWidth, A1.TextRows^[A0].MaxHeight);
 end;
 
 { ADDRESS: MAIN 0x0007098d }
@@ -449,7 +451,7 @@ begin
     DestDC := A1.Image.Canvas.Handle;
     SourceDC := A1.Bitmaps[B25].Canvas.Handle;
     WinProcs.BitBlt(DestDC, W0, W29, W2, W4, SourceDC, 0, 0, SRCCOPY);
-    Proc6_23D3(Pointer(A1.Image), 9, W0, W29 + 2, W2, 0, 1, Text);
+    DrawBitmapText(Pointer(A1.Image), 9, W0, W29 + 2, W2, 0, 1, Text);
   end;
 end;
 
@@ -463,7 +465,7 @@ begin
     DestDC := A1.Image.Canvas.Handle;
     SourceDC := A1.Bitmaps[B26].Canvas.Handle;
     WinProcs.BitBlt(DestDC, W0, W29, W2, W4, SourceDC, 0, 0, SRCCOPY);
-    Proc6_23D3(Pointer(A1.Image), 9, W0 + 1, W29 + 3, W2, 0, 1, Text);
+    DrawBitmapText(Pointer(A1.Image), 9, W0 + 1, W29 + 3, W2, 0, 1, Text);
   end;
 end;
 
@@ -499,14 +501,14 @@ begin
       with View.Data^ do
       begin
         A0 := ShortInt(DATEN.Proc2_2493(Kind));
-        Proc6_23D3(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0,
+        DrawBitmapText(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0,
           PNames7(PPointer7(@MAP.Pad65E8[16])^)^[A0]);
       end;
   end
   else
   begin
     with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do
-      Proc6_23D3(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0, Text);
+      DrawBitmapText(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0, Text);
   end;
 end;
 
@@ -539,12 +541,12 @@ begin
   Row := @PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0];
   case A0 of
     1:
-      Proc6_23D3(Pointer(A1.Image), 9, Row^.W3D, A1.StoredHeight, Row^.W3F, 0, 1,
-        Proc6_11A0(View.Data^.L12 div 4) + ' ' + PTextBlocks7(PPointer7(@MAP.Pad734E[0])^)^[5]);
+      DrawBitmapText(Pointer(A1.Image), 9, Row^.W3D, A1.StoredHeight, Row^.W3F, 0, 1,
+        FormatScaledInteger(View.Data^.L12 div 4) + ' ' + PTextBlocks7(PPointer7(@MAP.Pad734E[0])^)^[5]);
     2:
       with View.Data^ do
-        Proc6_23D3(Pointer(A1.Image), 9, Row^.W3D, A1.StoredHeight, Row^.W3F, 0, 1,
-          Proc6_13DA((L16 * 100 div 30) div PRulesFooter7(G7372)^[Kind].W6) + ' '
+        DrawBitmapText(Pointer(A1.Image), 9, Row^.W3D, A1.StoredHeight, Row^.W3F, 0, 1,
+          FormatScaledHundredths((L16 * 100 div 30) div PRulesFooter7(G7372)^[Kind].W6) + ' '
           + PTextBlocks7(PPointer7(@MAP.Pad734E[0])^)^[5]);
   end;
 end;
@@ -568,7 +570,7 @@ begin
     if B3C <> 0 then
       Proc7_0C00(A0, A1);
     A1.StoredHeight := A1.StoredHeight + W2;
-    A1.StoredWidth := Proc6_0F19(A1.StoredWidth, W0);
+    A1.StoredWidth := MaxInt32(A1.StoredWidth, W0);
   end;
 end;
 
@@ -834,46 +836,46 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071899 }
-procedure Proc7_1899(var A0: TObj7);
+procedure UpdateInfoBoxDescriptor(var State: TObj7);
 type
-  TDescriptor7 = packed record
+  TInfoBoxDescriptor = packed record
     Pad0: array[0..$17F] of Byte;
-    B180: Byte;
+    PreferRegionSelection: Byte;
     Pad181: array[0..31] of Byte;
     Kind, Owner, Tile: Byte;
     Mode: ShortInt;
-    B1A5, B1A6: Byte;
-    L1A7, L1AB: LongInt;
-    W1AF: Integer;
-    B1B1: Byte;
-    Ref1B2, Ref1B6, Ref1BA: Pointer;
+    DetailState, DetailKind: Byte;
+    Total, Value: LongInt;
+    Count: Integer;
+    DetailExtra: Byte;
+    Placement, ClassNode, Region: Pointer;
     Pad1BE: array[0..35] of Byte;
     X, Y: Integer;
   end;
-  TRule7 = packed record
+  TInfoBoxKindRule = packed record
     Pad0: array[0..9] of Byte;
-    W0A: Word;
+    ClassId: Word;
     PadC: array[0..7] of Byte;
   end;
-  TRules7 = array[0..0] of TRule7;
-  PRules7 = ^TRules7;
+  TInfoBoxKindRules = array[0..0] of TInfoBoxKindRule;
+  PInfoBoxKindRules = ^TInfoBoxKindRules;
   TModeBytes7 = array[0..0] of ShortInt;
   PModeBytes7 = ^TModeBytes7;
 var
-  View: TDescriptor7 absolute A0;
+  View: TInfoBoxDescriptor absolute State;
 begin
-  if Proc6_1FC2(MAP.PLong22(@View.X)^) then
+  if IsValidPackedMapPoint(MAP.PLong22(@View.X)^) then
   begin
-    if (View.B180 <> 0) and (Proc6_1E62(View.X, View.Y) <> 0) then
+    if (View.PreferRegionSelection <> 0) and (GetRegionIdAtCell(View.X, View.Y) <> 0) then
     begin
-      View.Ref1BA := Proc13_2591(Proc6_1E62(View.X, View.Y));
+      View.Region := FindRegionById(GetRegionIdAtCell(View.X, View.Y));
       View.Mode := 14;
     end
     else
     begin
       View.Kind := MapTileMid^[View.X, View.Y];
       View.Tile := MapTileA^[View.X, View.Y];
-      View.Owner := Proc6_1FDB(View.X, View.Y);
+      View.Owner := GetMaxCellHeight(View.X, View.Y);
       if View.Kind in Set1378 then
       begin
         if ((View.Tile >= 10) and (View.Tile <= 58)) or
@@ -885,26 +887,16 @@ begin
       else
       begin
         { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }
-        View.Mode := PModeBytes7(@DataVal.Data1600[$17D])^[PRules7(G7372)^[View.Kind].W0A];
+        View.Mode := PModeBytes7(@DataVal.Data1600[$17D])^[PInfoBoxKindRules(G7372)^[View.Kind].ClassId];
         if View.Kind <> $1F then
         begin
-          Proc15_17A0(View.Y, View.X, View.B1A6, View.L1A7, View.L1AB, SmallInt(View.W1AF),
-            View.B1A5, View.B1B1);
-          Proc15_169A(View.Y, View.X);
-          asm
-            les di, A0
-            mov word ptr es:[di+$1B6], ax
-            mov word ptr es:[di+$1B8], dx
-          end;
+          Proc15_17A0(View.Y, View.X, View.DetailKind,
+            View.Total, View.Value, SmallInt(View.Count), View.DetailState, View.DetailExtra);
+          View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);
         end
         else
         begin
-          Proc15_1995(View.Y, View.X);
-          asm
-            les di, A0
-            mov word ptr es:[di+$1B2], ax
-            mov word ptr es:[di+$1B4], dx
-          end;
+          View.Placement := FindPlacementContainingPoint(View.Y, View.X);
         end;
       end;
     end;
@@ -944,7 +936,7 @@ begin
       Proc7_014B(I, A0);
   if MAP.Pad645A[$5E] <> 0 then
   begin
-    if Proc6_1FC2(MAP.PLong22(@View.X)^) then
+    if IsValidPackedMapPoint(MAP.PLong22(@View.X)^) then
     begin
       if (G5514^[View.X, View.Y] <= 1) and (MapTileA^[View.X, View.Y] <> 2) then
       begin
@@ -968,7 +960,7 @@ begin
   SourceDC := A0.Bitmaps[8].Canvas.Handle;
   DestDC := A0.Image.Canvas.Handle;
   WinProcs.BitBlt(DestDC, 0, 0, A0.WidthRef^, A0.HeightRef^, SourceDC, 0, 0, SRCCOPY);
-  Proc7_1899(A0);
+  UpdateInfoBoxDescriptor(A0);
   A0.StoredWidth := 0;
   A0.StoredHeight := 3;
   Proc7_1A75(A0);
@@ -1030,7 +1022,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071ee0 }
-procedure Proc7_1EE0(A0: Pointer);
+procedure HideInfoBox(A0: Pointer);
 type
   PObject7 = ^TObj7;
 begin
@@ -1154,7 +1146,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000724d6 }
-procedure Proc7_24D6(Action: ShortInt; var A1: TObj7);
+procedure DispatchInfoBoxAction(Action: ShortInt; var State: TObj7);
 type
   PNode7 = ^TNode7;
   TNode7 = packed record
@@ -1169,7 +1161,7 @@ type
       0: (Ptr: PNode7);
       1: (Lo, Hi: Word);
   end;
-  TActionView7 = packed record
+  TInfoBoxActionView = packed record
     Pad0: array[0..$1A0] of Byte;
     Kind: Byte;
     Pad1A2: array[0..$F] of Byte;
@@ -1182,10 +1174,6 @@ type
   end;
   TRules7 = array[0..255] of TRule7;
   PRules7 = ^TRules7;
-  TClassTable7 = packed record
-    Pad0: array[0..$72] of Byte;
-    Classes: array[0..22] of Byte;
-  end;
   TGate7 = packed record
     Pad0: array[0..$1DF] of Byte;
     Pending: LongInt;
@@ -1194,45 +1182,32 @@ type
   PPGate7 = ^PGate7;
 var
   Unused: array[0..7] of Byte;
-  View: TActionView7 absolute A1;
-  Classes: TClassTable7 absolute DataVal.PadData1200_0000;
+  View: TInfoBoxActionView absolute State;
 begin
   case Action of
     0:
       begin
         DATEN.Proc2_1931(View.Node.Ptr, 1);
-        Proc7_1B92(A1);
+        Proc7_1B92(State);
       end;
     1:
       begin
-        if Classes.Classes[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
+        if DataVal.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
           with View.Node.Ptr^ do ValueA := DATEN.Proc2_1E05(ValueA)
         else
           with View.Node.Ptr^ do ValueB := DATEN.Proc2_1C86(ValueB);
-        Proc7_1B92(A1);
+        Proc7_1B92(State);
       end;
     2:
       begin
-        if Classes.Classes[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
+        if DataVal.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
           with View.Node.Ptr^ do ValueA := DATEN.Proc2_1D62(ValueA)
         else
           with View.Node.Ptr^ do
           begin
-            { Preserve the LongInt result and the compiler's native with temporary. }
-            asm
-              mov word ptr [bp-$C], di
-              mov word ptr [bp-$A], es
-              push word ptr es:[di+$18]
-              push word ptr es:[di+$16]
-              mov al, es:[di]
-              push ax
-              call DATEN.Proc2_1AE2
-              les di, dword ptr [bp-$C]
-              mov es:[di+$16], ax
-              mov es:[di+$18], dx
-            end;
+            ValueB := DATEN.Proc2_1AE2(ValueB, Kind);
           end;
-        Proc7_1B92(A1);
+        Proc7_1B92(State);
       end;
     4:
       begin
@@ -1243,26 +1218,21 @@ begin
               DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].C * 2, 0, Y, X)
             else
               DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].A div 4, 0, Y, X);
-            Proc7_1B92(A1);
+            Proc7_1B92(State);
           end;
       end;
     3:
       begin
         DATEN.Proc2_19F1(View.Other.Ptr, 1);
-        Proc7_1B92(A1);
+        Proc7_1B92(State);
       end;
-    5: Proc7_1EE0(@A1);
-    6: Proc7_1EE0(@A1);
-    7: A1.SetFlag;
+    5: HideInfoBox(@State);
+    6: HideInfoBox(@State);
+    7: State.SetFlag;
     8:
       begin
-        Proc7_1EE0(@A1);
-        asm
-          les di, dword ptr MAP.G6FB4
-          push es
-          push di
-          call MENU.Proc16_0EA8
-        end;
+        HideInfoBox(@State);
+        MENU.ShowMenu(MENU.PMenuWindowState(GFX.PPtr6(@MAP.MenuWindowOffset)^)^);
       end;
   end;
 end;
@@ -1286,9 +1256,9 @@ var
 begin
   Proc2_254D(0);
   P := G6620;
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[1]);
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[2]);
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[3]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[1]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[2]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[3]);
 end;
 
 { ADDRESS: MAIN 0x00072a41 }
@@ -1298,9 +1268,9 @@ var
 begin
   Proc2_254D(3);
   P := G6620;
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[0]);
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[2]);
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[3]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[0]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[2]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[3]);
 end;
 
 { ADDRESS: MAIN 0x00072a9f }
@@ -1310,9 +1280,9 @@ var
 begin
   Proc2_254D(2);
   P := G6620;
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[0]);
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[1]);
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[3]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[0]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[1]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[3]);
 end;
 
 { ADDRESS: MAIN 0x00072afd }
@@ -1322,16 +1292,16 @@ var
 begin
   Proc2_254D(1);
   P := G6620;
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[0]);
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[1]);
-  Proc24_06FE(PLad7(P)^.L17C, @PLad7(P)^.Items[2]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[0]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[1]);
+  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[2]);
 end;
 
 { ADDRESS: MAIN 0x00072b5b }
 procedure Proc7_2B5B(A0: Pointer);
 begin
   Proc7_3243(G6620^);
-  Proc24_06FE(LongInt(PSeg7(P6532)^.F19C), @PSeg7(P6532)^.Sub40C);
+  ResetBitmapToggle(LongInt(PSeg7(P6532)^.F19C), @PSeg7(P6532)^.Sub40C);
   Far22C6(PSeg7(P6532)^.F19C^);
 end;
 
@@ -1391,7 +1361,7 @@ begin
     add di, $604
     push es
     push di
-    call SEG24.TButton24.Proc24_083B
+    call SEG24.TBitmapButton.Initialize
   end;
   asm
     les di, Self
@@ -1416,7 +1386,7 @@ begin
     add di, $1A4
     push es
     push di
-    call SEG24.TToggle24.Proc24_0559
+    call SEG24.TBitmapToggle.Initialize
   end;
   asm
     les di, Self
@@ -1441,7 +1411,7 @@ begin
     add di, $2BC
     push es
     push di
-    call SEG24.TToggle24.Proc24_0559
+    call SEG24.TBitmapToggle.Initialize
   end;
   asm
     les di, Self
@@ -1466,7 +1436,7 @@ begin
     add di, $3D4
     push es
     push di
-    call SEG24.TToggle24.Proc24_0559
+    call SEG24.TBitmapToggle.Initialize
   end;
   asm
     les di, Self
@@ -1491,7 +1461,7 @@ begin
     add di, $4EC
     push es
     push di
-    call SEG24.TToggle24.Proc24_0559
+    call SEG24.TBitmapToggle.Initialize
   end;
   Bild.Canvas.Draw(0, 0, Bitmaps[0]);
   asm
@@ -1683,10 +1653,10 @@ end;
 procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);
 begin
   A6.B71A := 0;
-  if Proc24_0666(A4, A5, A6.F17C, A6.Items[0])
-     or Proc24_0666(A4, A5, A6.F17C, A6.Items[1])
-     or Proc24_0666(A4, A5, A6.F17C, A6.Items[2])
-     or Proc24_0666(A4, A5, A6.F17C, A6.Items[3])
+  if SelectBitmapToggleAtPoint(A4, A5, A6.F17C, A6.Items[0])
+     or SelectBitmapToggleAtPoint(A4, A5, A6.F17C, A6.Items[1])
+     or SelectBitmapToggleAtPoint(A4, A5, A6.F17C, A6.Items[2])
+     or SelectBitmapToggleAtPoint(A4, A5, A6.F17C, A6.Items[3])
      or A6.Sub604.Disp^.H1C(A4, A5, A6.F17C, @A6.Sub604) then
     Far22C6(A6.F17C^)
   else if (SmallInt(A4) >= $10) and (SmallInt(A4) <= A6.W22) and (SmallInt(A5) >= 0)
@@ -1731,21 +1701,19 @@ end;
 { ADDRESS: MAIN 0x00073682 }
 procedure Proc7_3682(A0: Pointer);
 type
-  PCheck7 = ^TRec409;
+  PCheck7 = ^TListSelectionView;
 begin
-  if Proc24_0409(PCheck7(A0)^) then
-    Proc7_3A95(PObs7(G6ED0)^);
+  if HasValidListSelection(PCheck7(A0)^) then
+    QueueSelectedMapLoad(PObs7(G6ED0)^);
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
-function Proc7_36A2(A0, A1: Word; A2: Byte; A3, A4: Word; A5: Pointer): Boolean;
-type
-  PRectState7 = ^TRectState24;
+function TLoaderListCallback.HandleLoaderPointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
 begin
-  if Proc24_0431(A0, A1, A2, A3, A4, PRectState7(A5)^) then
-    Proc7_36A2 := True
+  if inherited HandlePointerEvent(A0,A1,A2,A3,A4) then
+    HandleLoaderPointerEvent := True
   else
-    Proc7_36A2 := False;
+    HandleLoaderPointerEvent := False;
 end;
 
 { ADDRESS: MAIN 0x000736d5 }
@@ -1754,14 +1722,14 @@ var
   Q: PSub7;
 begin
   Q := @PObs7(G6ED0)^.Sub180;
-  if Proc24_03CC(Q) then
+  if CanScrollListBackward(Q) then
   begin
     Q^.W1F := Q^.W1F - 1;
     Q^.Disp^.H14(PObs7(G6ED0)^.F17C, Q);
   end;
-  if not Proc24_03CC(Q) then
+  if not CanScrollListBackward(Q) then
     A0^.Disp^.H10(PObs7(G6ED0)^.F17C, @PObs7(G6ED0)^.Sub5F9, A0);
-  if Proc24_03E7(Q) then
+  if CanScrollListForward(Q) then
     PObs7(G6ED0)^.Items[1].Disp^.H0C(PObs7(G6ED0)^.F17C, @PObs7(G6ED0)^.Items[1]);
 end;
 
@@ -1771,14 +1739,14 @@ var
   Q: PSub7;
 begin
   Q := @PObs7(G6ED0)^.Sub180;
-  if Proc24_03E7(Q) then
+  if CanScrollListForward(Q) then
   begin
     Q^.W1F := Q^.W1F + 1;
     Q^.Disp^.H14(PObs7(G6ED0)^.F17C, Q);
   end;
-  if not Proc24_03E7(Q) then
+  if not CanScrollListForward(Q) then
     A0^.Disp^.H10(PObs7(G6ED0)^.F17C, @PObs7(G6ED0)^.Sub5F9, A0);
-  if Proc24_03CC(Q) then
+  if CanScrollListBackward(Q) then
     PObs7(G6ED0)^.Items[0].Disp^.H0C(PObs7(G6ED0)^.F17C, @PObs7(G6ED0)^.Items[0]);
 end;
 
@@ -1794,10 +1762,10 @@ end;
 { ADDRESS: MAIN 0x00073836 }
 procedure Proc7_3836;
 type
-  PCheck7 = ^TRec409;
+  PCheck7 = ^TListSelectionView;
 begin
-  if Proc24_0409(PCheck7(@PObs7(G6ED0)^.Sub180)^) then
-    Proc7_3A95(PObs7(G6ED0)^);
+  if HasValidListSelection(PCheck7(@PObs7(G6ED0)^.Sub180)^) then
+    QueueSelectedMapLoad(PObs7(G6ED0)^);
 end;
 
 {$F-}
@@ -1904,29 +1872,22 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073a95 }
-procedure Proc7_3A95(var A0: TObs7);
+procedure QueueSelectedMapLoad(var State: TObs7);
 type
-  TMapName7 = packed record
-    Pad0: array[0..$53] of Byte;
-    Name: string[12];
-  end;
   TLoadTimer7 = packed record
     Pad0: array[0..$183] of Byte;
     Timer: TTimer;
   end;
   PLoadTimer7 = ^TLoadTimer7;
-var
-  { shortcut: rebind this view when the DataVal span ending at Set1358 is regenerated. }
-  MapName: TMapName7 absolute DataVal.PadData1200_0000;
 begin
-  MapName.Name := A0.Sub180.Names^[A0.Sub180.W1B] + '.map';
+  DataVal.SelectedMapFileName := State.Sub180.Names^[State.Sub180.W1B] + '.map';
   TForm(PPointer7(@MAP.Pad66CA[0])^).Hide;
   PLoadTimer7(P6456)^.Timer.Tag := 1000;
   MAP.PTRec6456(P6456)^.B190 := 1;
   MAP.PTRec6456(P6456)^.B191 := 0;
   PLoadTimer7(P6456)^.Timer.Interval := 1;
   PLoadTimer7(P6456)^.Timer.Enabled := True;
-  Proc7_3DFA(A0);
+  Proc7_3DFA(State);
 end;
 
 { ADDRESS: MAIN 0x00073b46 }
@@ -1966,7 +1927,7 @@ begin
     add di, $4E3
     push es
     push di
-    call SEG24.TButton24.Proc24_083B
+    call SEG24.TBitmapButton.Initialize
   end;
   asm
     mov di, offset MAP.ShutdownObjects+8
@@ -1990,7 +1951,7 @@ begin
     add di, $3CD
     push es
     push di
-    call SEG24.TButton24.Proc24_083B
+    call SEG24.TBitmapButton.Initialize
   end;
   asm
     mov di, offset MAP.ShutdownObjects+16
@@ -2009,7 +1970,7 @@ begin
     add di, $180
     push es
     push di
-    call SEG24.TList24.Proc24_0316
+    call SEG24.TBitmapList.Initialize
   end;
   asm
     mov di, offset MAP.ShutdownObjects+20
@@ -2031,7 +1992,7 @@ begin
     add di, $2B7
     push es
     push di
-    call SEG24.TButton24.Proc24_083B
+    call SEG24.TBitmapButton.Initialize
   end;
   asm
     mov di, offset MAP.ShutdownObjects+28
@@ -2053,7 +2014,7 @@ begin
     add di, $1A1
     push es
     push di
-    call SEG24.TButton24.Proc24_083B
+    call SEG24.TBitmapButton.Initialize
   end;
   Store.Loaded := False;
   Proc7_3A13(PObs7(Self)^);
@@ -2076,7 +2037,7 @@ begin
     mov di, es:[di+9]
     call dword ptr [di+$C]
   end;
-  if SEG24.Proc24_03CC(@Selector) then
+  if SEG24.CanScrollListBackward(@Selector) then
   asm
     les di, Self
     push word ptr es:[di+$17E]
@@ -2087,7 +2048,7 @@ begin
     mov di, es:[di+9]
     call dword ptr [di+$C]
   end;
-  if SEG24.Proc24_03E7(@Selector) then
+  if SEG24.CanScrollListForward(@Selector) then
   asm
     les di, Self
     push word ptr es:[di+$17E]
@@ -2171,24 +2132,24 @@ type
   PDragPoint7 = ^TPoint;
 begin
   Drag.Active := 0;
-  SEG24.Proc24_0666(X, Y, Pointer(Bild), ModeButtons[0]);
+  SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[0]);
   asm
     or al, al
     jz @Next
     jmp RefreshImage
 @Next:
   end;
-  SEG24.Proc24_0666(X, Y, Pointer(Bild), ModeButtons[1]);
+  SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]);
   asm
     or al, al
     jnz RefreshImage
   end;
-  SEG24.Proc24_0666(X, Y, Pointer(Bild), ModeButtons[2]);
+  SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]);
   asm
     or al, al
     jnz RefreshImage
   end;
-  SEG24.Proc24_0666(X, Y, Pointer(Bild), ModeButtons[3]);
+  SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]);
   asm
     or al, al
     jnz RefreshImage
@@ -2282,10 +2243,10 @@ begin
   if (View^.Active <> 0) and (ssLeft in Shift) then
   begin
     GetCursorPos(View^.Current);
-    Left := Proc6_0F53(Integer(MAP.W54FC) - Width,
-      Proc6_0F19(0, View^.Current.X - View^.Origin.X));
-    Top := Proc6_0F53(Integer(MAP.W54FE) - Height,
-      Proc6_0F19(0, View^.Current.Y - View^.Origin.Y));
+    Left := MinInt32(Integer(MAP.W54FC) - Width,
+      MaxInt32(0, View^.Current.X - View^.Origin.X));
+    Top := MinInt32(Integer(MAP.W54FE) - Height,
+      MaxInt32(0, View^.Current.Y - View^.Origin.Y));
   end;
 
 end;
@@ -2473,7 +2434,7 @@ begin
       Infoimage.Refresh;
       Proc20_30B6(10);
       if Proc7_2478(X, Y, I) then
-        Proc7_24D6(I, PObject7(Self)^);
+        DispatchInfoBoxAction(I, PObject7(Self)^);
       PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 0;
     end;
 
@@ -2499,7 +2460,7 @@ begin
   else if (RawShift = 0) or (RawShift = 1) then
   begin
     case Key of
-      $0D, $1B: Proc7_1EE0(@PObject7(Self)^);
+      $0D, $1B: HideInfoBox(@PObject7(Self)^);
     end;
   end
   else if RawShift = 2 then
@@ -2507,7 +2468,7 @@ begin
     if Key = $73 then
     begin
       Key := $FF;
-      Proc7_1EE0(@PObject7(Self)^);
+      HideInfoBox(@PObject7(Self)^);
     end;
   end;
 

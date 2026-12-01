@@ -23,7 +23,7 @@ begin
  BlockWrite(A0,MAP.G5510^,$F619);
  BlockWrite(A0,MAP.G5514^,$F619);
  BlockWrite(A0,MAP.G5518^,$F619);
- BlockWrite(A0,MAP.G5524^,$3E04);
+ BlockWrite(A0,MAP.CoarseMapValues^,$3E04);
  BlockWrite(A0,MAP.HalfMap^,$F714);
  BlockWrite(A0,MAP.W552C,2);
  {$I+}
@@ -80,7 +80,7 @@ begin
   BlockWrite(A0, G5518^, $F619);
   BlockWrite(A0, MapTile1^, $F619);
   BlockWrite(A0, MapTile2^, $F619);
-  BlockWrite(A0, G5524^, $3E04);
+  BlockWrite(A0, CoarseMapValues^, $3E04);
   BlockWrite(A0, HalfMap^, $F714);
   BlockWrite(A0, W552C, 2);
   BlockWrite(A0, Pad552E, 1);
@@ -197,7 +197,7 @@ begin
  BlockRead(A0,MAP.G5518^,63001);
  BlockRead(A0,MAP.MapTile1^,63001);
  BlockRead(A0,MAP.MapTile2^,63001);
- BlockRead(A0,MAP.G5524^,15876);
+ BlockRead(A0,MAP.CoarseMapValues^,15876);
  BlockRead(A0,MAP.HalfMap^,63252);
  BlockRead(A0,MAP.W552C,2);
  BlockRead(A0,MAP.Pad552E,1);

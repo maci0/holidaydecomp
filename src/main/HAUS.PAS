@@ -346,8 +346,8 @@ begin
         begin
           Inc(I);
           case Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] of
-            '1': begin S := S + GFX.Proc6_11A0(Queue^[Index].V0); Inc(I); end;
-            '2': begin S := S + GFX.Proc6_11A0(Queue^[Index].V1); Inc(I); end;
+            '1': begin S := S + GFX.FormatScaledInteger(Queue^[Index].V0); Inc(I); end;
+            '2': begin S := S + GFX.FormatScaledInteger(Queue^[Index].V1); Inc(I); end;
           end;
           S := S + ' ';
         end;
@@ -451,8 +451,8 @@ begin
     MarkerHandle := Marker.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, $00CC0020);
   end;
-  GFX.Proc6_23D3(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].Text);
-  GFX.Proc6_23D3(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, Proc9_03C5(Index));
+  GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].Text);
+  GFX.DrawBitmapText(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, Proc9_03C5(Index));
   TV.tvimage.Refresh;
 end;
 {$F+}
@@ -518,7 +518,7 @@ begin
   Queue^[MAP.W6638].V1 := A4;
   Queue^[MAP.W6638].Code := Integer(A0 * 3) + LongInt(Random(3));
   Queue^[MAP.W6638].Kind := A0;
-  Queue^[MAP.W6638].Text := GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^);
+  Queue^[MAP.W6638].Text := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
   Queue^[MAP.W6638].CoordB := Coord;
   Queue^[MAP.W6638].CoordA := A5;
   case Categories.Kind[A0] of
@@ -647,7 +647,7 @@ type
   TLabelText9 = string[30];
   PLabelText9 = ^TLabelText9;
 var
-  Base, Pos: TCoord6;
+  Base, Pos: TMapPoint;
   Kind, I, J: Integer;
   TV: TFernseher absolute MAP.G6628;
   Queue: PQueue9 absolute MAP.G663A;
@@ -671,7 +671,7 @@ begin
     TV.Left := Integer(MAP.W664A);
     if Queue^[Index].Kind = $15 then
     begin
-      GFX.Proc6_154C(MAP.PLong22(@Queue^[Index].AX)^, Base);
+      GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].AX)^, Base);
       Kind := DUMMY.Proc0_3DC9(Integer(Base.X), Integer(Base.Y));
       for I := 0 to GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1 do
         for J := 0 to PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1 do
@@ -696,10 +696,10 @@ begin
     Handles.Source := Back.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
-    GFX.Proc6_23D3(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
+    GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
       0, 1, PLabelText9(MAP.G6634)^);
     MarkerHandle := Marker.Canvas.Handle;
-    KOMPASS.Proc7_1EE0(@PChar(MAP.P65FC)^);
+    KOMPASS.HideInfoBox(@PChar(MAP.P65FC)^);
     TV.Enabled := True;
     TV.Show;
     SOUND.Proc20_30B6($D);
@@ -723,7 +723,7 @@ type
 var
   Bounds: TBoundsView9 absolute DataVal.Data1A00_0000;
 begin
-  Proc9_1599 := Proc6_1517(X, Y,
+  Proc9_1599 := PointWithinBounds(X, Y,
     Bounds.Rows[Region].AMin, Bounds.Rows[Region].BMin,
     Bounds.Rows[Region].AMax, Bounds.Rows[Region].BMax);
 end;
@@ -924,7 +924,7 @@ begin
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
-  GFX.Proc6_23D3(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
+  GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
     0, 1, PLabelText9(MAP.G6634)^);
   TV.tvleiimage.Refresh;
   if MAP.B6662 = 0 then
@@ -1270,12 +1270,12 @@ begin
   BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));
   AUKTION.Proc5_3E41(Seg(F), Ofs(F));
   DATEN.Proc2_2FEA(F);
-  BAUEN.Proc21_32EC(F);
+  BAUEN.ReadBuildState(F);
   DARSTELL.Proc10_313A(F);
   HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));
   DATEN.Proc2_3E8A(F);
   GELD.Proc14_3BF8(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
-  GFX.Proc6_2BC5(F);
+  GFX.ReadGameCalendar(F);
   BAUFEN.Proc3_3E46(F);
   BAUFEN.Proc3_38FD(Seg(F), Ofs(F));
   HAUS.Proc9_25EA(F);
@@ -1313,7 +1313,7 @@ begin
   BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));
   AUKTION.Proc5_3E3A(Seg(F), Ofs(F));
   DATEN.Proc2_2FCE(F);
-  BAUEN.Proc21_3080(F);
+  BAUEN.WriteBuildState(F);
   DARSTELL.Proc10_2EAA(F);
   HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));
   Close(F);
@@ -1321,7 +1321,7 @@ begin
   Seek(F, FileSize(F));
   DATEN.Proc2_3EE7(F);
   GELD.Proc14_3B27(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
-  GFX.Proc6_2BAE(F);
+  GFX.WriteGameCalendar(F);
   BAUFEN.Proc3_3DD6(F);
   BAUFEN.Proc3_38F6(Seg(F), Ofs(F));
   HAUS.Proc9_2524(F);
@@ -1953,10 +1953,10 @@ begin
     if ssLeft in Shift then
     begin
       WinProcs.GetCursorPos(PDrag9(Self)^.Cursor);
-      Left := Integer(Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),
-        Proc6_0F19(0, LongInt(PDrag9(Self)^.Cursor.X - PDrag9(Self)^.Anchor.X))));
-      Top := Integer(Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),
-        Proc6_0F19(0, LongInt(PDrag9(Self)^.Cursor.Y - PDrag9(Self)^.Anchor.Y))));
+      Left := Integer(MinInt32(LongInt(Integer(MAP.W54FC) - Width),
+        MaxInt32(0, LongInt(PDrag9(Self)^.Cursor.X - PDrag9(Self)^.Anchor.X))));
+      Top := Integer(MinInt32(LongInt(Integer(MAP.W54FE) - Height),
+        MaxInt32(0, LongInt(PDrag9(Self)^.Cursor.Y - PDrag9(Self)^.Anchor.Y))));
     end;
 end;
 

@@ -124,7 +124,7 @@ end;
 function Proc0_3E51(A0, A1: Integer): Word;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3E51 := GFX.Proc6_1FDB(A0, A1)
+    Proc0_3E51 := GFX.GetMaxCellHeight(A0, A1)
   else Proc0_3E51 := 0;
 end;
 { ADDRESS: MAIN 0x00003e8d }

@@ -33,8 +33,8 @@ file = "src/main/GELD.PAS"
 kind = "DATA"
 note = "Six-byte ModeTables14.ModeByItem14 view at DataVal.Data3200+0x3e; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-11-30T10:27:01+00:00"
-backing = "Data3200"
+updated_at = "2026-12-01T04:36:34+00:00"
+backing = "Data3200_L0000"
 
 ["MAIN.0x00223232"]
 storage_kind = "alias"
@@ -46,8 +46,8 @@ file = "src/main/GELD.PAS"
 kind = "DATA"
 note = "Six-byte ModeTables14.PreviousMode14 view at DataVal.Data3200+0x32; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-11-30T10:27:01+00:00"
-backing = "Data3200"
+updated_at = "2026-12-01T04:36:34+00:00"
+backing = "Data3200_L0000"
 
 ["MAIN.0x00223238"]
 storage_kind = "alias"
@@ -59,8 +59,8 @@ file = "src/main/GELD.PAS"
 kind = "DATA"
 note = "Six-byte ModeTables14.NextMode14 view at DataVal.Data3200+0x38; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-11-30T10:27:01+00:00"
-backing = "Data3200"
+updated_at = "2026-12-01T04:36:34+00:00"
+backing = "Data3200_L0000"
 
 ["MAIN.0x00223244"]
 storage_kind = "alias"
@@ -72,44 +72,44 @@ file = "src/main/GELD.PAS"
 kind = "DATA"
 note = "Six-byte ModeTables14.SelectedItem14 view at DataVal.Data3200+0x44; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-11-30T10:27:01+00:00"
-backing = "Data3200"
+updated_at = "2026-12-01T04:36:34+00:00"
+backing = "Data3200_L0000"
 
 ["MAIN.0x00223d5c"]
 storage_kind = "literal"
-type = "TCreditVMT6"
-name = "CreditVMT6"
+type = "TCreditButtonVMT"
+name = "CreditButtonVMT"
 size = 36
 section = ".data"
 file = "src/main/GFX.PAS"
 kind = "VTABLE"
-note = "Function-local native credit button VMT in Proc6_3C42; header size278, negative size-278, reserved0. Logical iterated DGROUP relocation chains prove slots6:3C0F,24:00BA,24:00E4,2:1432,24:011D,2:14C1,2:14F7. Explicit canonical owner until the shared object type is recovered; do not duplicate during DATAVAL regeneration. No placement or byte verdict."
+note = "Function-local credit button VMT in ShowCredits; native header size 278, negative size -278, reserved zero. Logical DGROUP relocation chains establish all seven named providers. Existing sole reconstructed literal owner remains GFX; do not duplicate in DATAVAL. Placement and a stored byte verdict remain unverified."
 updated_by = "data"
-updated_at = "2026-11-12T20:11:53+00:00"
+updated_at = "2026-12-01T08:28:58+00:00"
 
 ["MAIN.0x00063c41"]
 storage_kind = "literal"
 type = "Byte"
-name = "EmptyCaptionLength6"
+name = "CreditEmptyCaption"
 size = 1
 section = ".text"
 file = "src/main/GFX.PAS"
 kind = "STRING"
-note = "Native zero-length Pascal string prefix before Proc6_3C42. Function-local Byte0 is an equivalent empty caption; current candidate places it in DS rather than native CS, a documented placement gap. No byte verdict."
+note = "Native zero-length Pascal caption at CS:3C41. ShowCredits passes the compiler-emitted empty string literal to CornerCloseButton. Its zero length byte now belongs to the code segment immediately before the initializer, without a separate data-segment allocation. Absolute code placement and a stored byte verdict remain unverified."
 updated_by = "data"
-updated_at = "2026-11-12T20:11:53+00:00"
+updated_at = "2026-12-01T08:28:58+00:00"
 
 ["MAIN.0x0022134c"]
 storage_kind = "literal"
-type = "TNameMap6"
-name = "NameMap6"
+type = "TClassSlotIndices"
+name = "ClassSlotIndices"
 size = 12
 section = ".data"
 file = "src/main/GFX.PAS"
 kind = "DATA"
-note = "Public canonical signed map, expanded native bytes020000010304050a02060600, used by GFX6:0465 and DATEN2:2493. Complete all-section read scan and DATEN body confirm read-only mapping; no duplicate literal owner. Existing encoded DATAVAL.Pair134A is a stale layout view, not this logical object; rebind DATEN to GFX.NameMap6 when its owner integrates the loader fix. No placement or byte verdict."
+note = "Signed native class-to-slot index view at DS:134C, extent 12 bytes with native contents 020000010304050a02060600. The GFX declaration aliases DATAVAL.Cell134C and is shared by the class display-name lookup and DATEN2:2493. Native reads establish the mapping and its read-only use; no duplicate storage is introduced. Linked placement and a byte verdict remain unverified."
 updated_by = "data"
-updated_at = "2026-11-12T20:14:20+00:00"
+updated_at = "2026-12-01T07:59:17+00:00"
 
 ["MAIN.0x002236a0"]
 storage_kind = "literal"
@@ -200,15 +200,15 @@ updated_at = "2026-11-12T21:29:04+00:00"
 
 ["MAIN.0x00223200"]
 storage_kind = "literal"
-type = "array[0..511] of Byte"
-name = "Data3200"
-size = 512
+type = "array[0..159] of Byte"
+name = "Data3200_L0000"
+size = 160
 section = ".data"
 file = "src/main/DATAVAL.PAS"
 kind = "DATA"
-note = "Generated 512-byte constant in DATAVAL.PAS; native offsets are checked against the complete initialized pool. Original semantic allocation boundaries inside this fragment remain unresolved."
+note = "Single raw prefix owner for native3200..329F. Data3200 is a zero-storage composite view; menu VMTs beginning at32A0 have separate relocated owners. The four financial mode aliases fit inside this prefix. No byte verdict."
 updated_by = "data"
-updated_at = "2026-11-30T10:27:01+00:00"
+updated_at = "2026-12-01T04:36:34+00:00"
 
 ["MAIN.0x0022328e"]
 storage_kind = "alias"
@@ -440,269 +440,269 @@ updated_at = "2026-11-12T23:39:28+00:00"
 ["MAIN.0x0022150a"]
 storage_kind = "object"
 type = "TControlVMT6"
-name = "Data1400_L010A"
+name = "CompassVMT4Storage"
 size = 32
 section = ".data"
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
 note = "Single generated Pascal typed-constant owner; CompassVMT4 is its zero-storage alias. Native 8-byte header and all 6 method providers checked separately from raw relocation encoding. Original source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-11-30T21:35:06+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022152a"]
 storage_kind = "object"
 type = "TControlVMT7"
-name = "Data1400_L012A"
+name = "CloseVMT4Storage"
 size = 36
 section = ".data"
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
 note = "Single generated Pascal typed-constant owner; CloseVMT4 is its zero-storage alias. Native 8-byte header and all 7 method providers checked separately from raw relocation encoding. Original source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-11-30T21:35:06+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022154e"]
 storage_kind = "object"
 type = "TControlVMT7"
-name = "Data1400_L014E"
+name = "MiniVMT4Storage"
 size = 36
 section = ".data"
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
 note = "Single generated Pascal typed-constant owner; MiniVMT4 is its zero-storage alias. Native 8-byte header and all 7 method providers checked separately from raw relocation encoding. Original source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-11-30T21:35:06+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022178a"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "PadData1600_0000_L018A"
+name = "ScoreVScroll8Storage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreVScroll8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002217ae"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "PadData1600_0000_L01AE"
+name = "ScoreVUp8Storage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreVUp8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002217d2"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "PadData1600_0000_L01D2"
+name = "ScoreVDown8Storage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreVDown8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002217f6"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "PadData1600_0000_L01F6"
+name = "ScoreVText8Storage"
 size = 28
 type = "TControlVMT5"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreVText8 is its zero-storage alias. Native complete header and all 5 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002223d6"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L01D6"
+name = "ScoreVClose8Storage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreVClose8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002223fa"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L01FA"
+name = "ScoreVBack8Storage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreVBack8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022241e"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L021E"
+name = "ScoreVClear8Storage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreVClear8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00222442"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L0242"
+name = "ScoreV08Storage"
 size = 32
 type = "TControlVMT6"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreV08 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00222462"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L0262"
+name = "ScoreV18Storage"
 size = 32
 type = "TControlVMT6"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreV18 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00222482"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L0282"
+name = "ScoreV28Storage"
 size = 32
 type = "TControlVMT6"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreV28 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002224a2"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L02A2"
+name = "ScoreV38Storage"
 size = 32
 type = "TControlVMT6"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreV38 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002224c2"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L02C2"
+name = "ScoreV48Storage"
 size = 32
 type = "TControlVMT6"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreV48 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002224e2"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L02E2"
+name = "ScoreV58Storage"
 size = 32
 type = "TControlVMT6"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreV58 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00222502"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L0302"
+name = "ScoreV68Storage"
 size = 32
 type = "TControlVMT6"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; ScoreV68 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00222522"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L0322"
+name = "EndVMT13_2522Storage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; EndVMT13_2522 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00222546"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L0346"
+name = "EndHighscoreVMT13Storage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; EndHighscoreVMT13 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022256a"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L036A"
+name = "EndVMT13_256AStorage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; EndVMT13_256A is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022258e"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L038E"
+name = "EndVMT13_258EStorage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; EndVMT13_258E is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002225b2"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "Data2200_L03B2"
+name = "EndVMT13_25B2Storage"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "object"
 note = "Single generated Pascal typed-constant owner; EndVMT13_25B2 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
-updated_by = "data"
-updated_at = "2026-12-01T00:18:52+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002218fa"]
-name = "Tbl199E_L002A"
+name = "SouthVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
@@ -710,11 +710,11 @@ section = ".data"
 size = 32
 storage_kind = "object"
 note = "Single generated typed-constant owner; SouthVmt7 is a zero-storage alias. Native complete header and all 6 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022191a"]
-name = "Tbl199E_L004A"
+name = "EastVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
@@ -722,11 +722,11 @@ section = ".data"
 size = 32
 storage_kind = "object"
 note = "Single generated typed-constant owner; EastVmt7 is a zero-storage alias. Native complete header and all 6 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022193a"]
-name = "Tbl199E_L006A"
+name = "NorthVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
@@ -734,11 +734,11 @@ section = ".data"
 size = 32
 storage_kind = "object"
 note = "Single generated typed-constant owner; NorthVmt7 is a zero-storage alias. Native complete header and all 6 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022195a"]
-name = "Tbl199E_L008A"
+name = "WestVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/DATAVAL.PAS"
@@ -746,11 +746,11 @@ section = ".data"
 size = 32
 storage_kind = "object"
 note = "Single generated typed-constant owner; WestVmt7 is a zero-storage alias. Native complete header and all 6 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022197a"]
-name = "MouseTable7"
+name = "MouseVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
@@ -758,11 +758,11 @@ section = ".data"
 size = 36
 storage_kind = "object"
 note = "Single generated typed-constant owner; MouseVmt7 is a zero-storage alias. Native complete header and all 7 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221e52"]
-name = "Data1E00_L0052"
+name = "SelectorVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
@@ -770,11 +770,11 @@ section = ".data"
 size = 36
 storage_kind = "object"
 note = "Single generated typed-constant owner; SelectorVmt7 is a zero-storage alias. Native complete header and all 7 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221e76"]
-name = "Data1E00_L0076"
+name = "UpVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
@@ -782,11 +782,11 @@ section = ".data"
 size = 36
 storage_kind = "object"
 note = "Single generated typed-constant owner; UpVmt7 is a zero-storage alias. Native complete header and all 7 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221e9a"]
-name = "Data1E00_L009A"
+name = "DownVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
@@ -794,11 +794,11 @@ section = ".data"
 size = 36
 storage_kind = "object"
 note = "Single generated typed-constant owner; DownVmt7 is a zero-storage alias. Native complete header and all 7 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221ebe"]
-name = "Data1E00_L00BE"
+name = "CancelVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
@@ -806,11 +806,11 @@ section = ".data"
 size = 36
 storage_kind = "object"
 note = "Single generated typed-constant owner; CancelVmt7 is a zero-storage alias. Native complete header and all 7 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221ee2"]
-name = "Data1E00_L00E2"
+name = "LoadVmt7Storage"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
@@ -818,11 +818,11 @@ section = ".data"
 size = 36
 storage_kind = "object"
 note = "Single generated typed-constant owner; LoadVmt7 is a zero-storage alias. Native complete header and all 7 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221492"]
-name = "Data1400_L0092"
+name = "LabelVMT2Storage"
 kind = "VTABLE"
 type = "TControlVMT5"
 file = "src/main/DATAVAL.PAS"
@@ -830,11 +830,11 @@ section = ".data"
 size = 28
 storage_kind = "object"
 note = "Single generated typed-constant owner; LabelVMT2 is a zero-storage alias. Native complete header and all 5 providers checked independently; no byte verdict or original source-unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221bc2"]
-name = "TblB_L0124"
+name = "LoadDialogVMT11Storage"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
@@ -842,5 +842,974 @@ section = ".data"
 size = 36
 storage_kind = "object"
 note = "Single generated typed-constant owner; LoadDialogVMT11 is a zero-storage alias. Native complete header and all 7 providers checked independently; no byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002214ae"]
+name = "ControlVMT14AEStorage"
+kind = "VTABLE"
+type = "TControlVMT5"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 28
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT14AE is a zero-storage alias. Complete native header and all 5 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221ab6"]
+name = "ControlVMT1AB6Storage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1AB6 is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221ada"]
+name = "ControlVMT1ADAStorage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1ADA is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221b02"]
+name = "ControlVMT1B02Storage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1B02 is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221b2a"]
+name = "ControlVMT1B2AStorage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1B2A is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221b52"]
+name = "ControlVMT1B52Storage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1B52 is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221b7a"]
+name = "ControlVMT1B7AStorage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1B7A is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221b9e"]
+name = "ControlVMT1B9EStorage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1B9E is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221c0a"]
+name = "ControlVMT1C0AStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1C0A is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221c2a"]
+name = "ControlVMT1C2AStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1C2A is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221c4a"]
+name = "ControlVMT1C4AStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1C4A is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221c6a"]
+name = "ControlVMT1C6AStorage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1C6A is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221c92"]
+name = "ControlVMT1C92Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1C92 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221cb2"]
+name = "ControlVMT1CB2Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1CB2 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221cd2"]
+name = "ControlVMT1CD2Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1CD2 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221cf2"]
+name = "ControlVMT1CF2Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1CF2 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221d12"]
+name = "ControlVMT1D12Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1D12 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221d32"]
+name = "ControlVMT1D32Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1D32 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221d52"]
+name = "ControlVMT1D52Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1D52 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221d72"]
+name = "ControlVMT1D72Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1D72 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221d92"]
+name = "ControlVMT1D92Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1D92 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221db2"]
+name = "ControlVMT1DB2Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1DB2 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221dd2"]
+name = "ControlVMT1DD2Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1DD2 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221e12"]
+name = "ControlVMT1E12Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1E12 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221e32"]
+name = "ControlVMT1E32Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1E32 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221f06"]
+name = "ControlVMT1F06Storage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1F06 is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221f2a"]
+name = "ControlVMT1F2AStorage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1F2A is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221f4e"]
+name = "ControlVMT1F4EStorage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1F4E is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221f72"]
+name = "ControlVMT1F72Storage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1F72 is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221f96"]
+name = "ControlVMT1F96Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1F96 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221fb6"]
+name = "ControlVMT1FB6Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1FB6 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221fd6"]
+name = "ControlVMT1FD6Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1FD6 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222016"]
+name = "ControlVMT2016Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2016 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222036"]
+name = "ControlVMT2036Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2036 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222056"]
+name = "ControlVMT2056Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2056 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222076"]
+name = "ControlVMT2076Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2076 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222096"]
+name = "ControlVMT2096Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2096 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002220b6"]
+name = "ControlVMT20B6Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT20B6 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002220d6"]
+name = "ControlVMT20D6Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT20D6 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002220f6"]
+name = "ControlVMT20F6Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT20F6 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222116"]
+name = "ControlVMT2116Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2116 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222136"]
+name = "ControlVMT2136Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2136 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222156"]
+name = "ControlVMT2156Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2156 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222176"]
+name = "ControlVMT2176Storage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2176 is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x0022219e"]
+name = "ControlVMT219EStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT219E is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002221be"]
+name = "ControlVMT21BEStorage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT21BE is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222206"]
+name = "ControlVMT2206Storage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2206 is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x0022222e"]
+name = "ControlVMT222EStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT222E is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x0022224e"]
+name = "ControlVMT224EStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT224E is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x0022226e"]
+name = "ControlVMT226EStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT226E is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x0022228e"]
+name = "ControlVMT228EStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT228E is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002222ae"]
+name = "ControlVMT22AEStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT22AE is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002222ce"]
+name = "ControlVMT22CEStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT22CE is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002222ee"]
+name = "ControlVMT22EEStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT22EE is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x0022230e"]
+name = "ControlVMT230EStorage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT230E is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x0022232e"]
+name = "ControlVMT232EStorage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT232E is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222356"]
+name = "ControlVMT2356Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2356 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222376"]
+name = "ControlVMT2376Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2376 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00222396"]
+name = "ControlVMT2396Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT2396 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002223b6"]
+name = "ControlVMT23B6Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT23B6 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00223e4e"]
+name = "ControlVMT3E4EStorage"
+kind = "VTABLE"
+type = "TControlVMT5"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 28
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT3E4E is a zero-storage alias. Complete native header and all 5 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221be6"]
+name = "ControlVMT1BE6Storage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1BE6 is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221df2"]
+name = "ControlVMT1DF2Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1DF2 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221ff6"]
+name = "ControlVMT1FF6Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT1FF6 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002221e6"]
+name = "ControlVMT21E6Storage"
+kind = "VTABLE"
+type = "TControlVMT6"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 32
+storage_kind = "object"
+note = "Single generated typed-constant owner; ControlVMT21E6 is a zero-storage alias. Complete native header and all 6 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002232a0"]
+name = "MenuScrollVMTStorage"
+kind = "VTABLE"
+type = "TControlVMT8"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 40
+storage_kind = "object"
+note = "Single generated typed-constant owner; MenuScrollVMT is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002232c8"]
+name = "MenuPurchaseButtonVMTStorage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; MenuPurchaseButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x002232ec"]
+name = "MenuLocateButtonVMTStorage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; MenuLocateButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00223310"]
+name = "MenuDecreaseButtonVMTStorage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; MenuDecreaseButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00223334"]
+name = "MenuIncreaseButtonVMTStorage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; MenuIncreaseButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00223358"]
+name = "MenuCloseButtonVMTStorage"
+kind = "VTABLE"
+type = "TControlVMT7"
+file = "src/main/DATAVAL.PAS"
+section = ".data"
+size = 36
+storage_kind = "object"
+note = "Single generated typed-constant owner; MenuCloseButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00226fb8"]
+name = "MenuMode"
+kind = "GLOBAL"
+type = "Word"
+size = 2
+section = ".bss"
+file = "src/main/MAP.PAS"
+storage_kind = "object"
+note = "Named from menu initialization, selection bounds and row rendering. Existing MAP storage retained without a layout change. Native and linked placement remain separate; no byte verdict."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00226fba"]
+name = "MenuTextTablePointer"
+kind = "GLOBAL"
+type = "array[0..3] of Byte"
+size = 4
+section = ".bss"
+file = "src/main/MAP.PAS"
+storage_kind = "object"
+note = "Named from menu initialization, selection bounds and row rendering. Existing MAP storage retained without a layout change. Native and linked placement remain separate; no byte verdict."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00226fbe"]
+name = "MenuSelectedIndex"
+kind = "GLOBAL"
+type = "Word"
+size = 2
+section = ".bss"
+file = "src/main/MAP.PAS"
+storage_kind = "object"
+note = "Named from menu initialization, selection bounds and row rendering. Existing MAP storage retained without a layout change. Native and linked placement remain separate; no byte verdict."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00226fc4"]
+name = "MenuLastEntryIndex"
+kind = "GLOBAL"
+type = "Word"
+size = 2
+section = ".bss"
+file = "src/main/MAP.PAS"
+storage_kind = "object"
+note = "Named from menu initialization, selection bounds and row rendering. Existing MAP storage retained without a layout change. Native and linked placement remain separate; no byte verdict."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00226fb4"]
+name = "MenuWindowOffset"
+kind = "DATA"
+type = "Word"
+size = 2
+section = ".bss"
+file = "src/main/MAP.PAS"
+storage_kind = "span"
+note = "Two-byte component of existing native menu far-pointer storage, paired with MenuWindowSelector. This span does not assert a separate pointer allocation or byte verdict."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00226fb6"]
+name = "MenuWindowSelector"
+kind = "DATA"
+type = "array[0..1] of Byte"
+size = 2
+section = ".bss"
+file = "src/main/MAP.PAS"
+storage_kind = "span"
+note = "Two-byte component of existing native menu far-pointer storage, paired with MenuWindowOffset. This span does not assert a separate pointer allocation or byte verdict."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00226fc0"]
+name = "MenuEntriesOffset"
+kind = "DATA"
+type = "Word"
+size = 2
+section = ".bss"
+file = "src/main/MAP.PAS"
+storage_kind = "span"
+note = "Two-byte component of existing native menu far-pointer storage, paired with MenuEntriesSelector. This span does not assert a separate pointer allocation or byte verdict."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00226fc2"]
+name = "MenuEntriesSelector"
+kind = "DATA"
+type = "Word"
+size = 2
+section = ".bss"
+file = "src/main/MAP.PAS"
+storage_kind = "span"
+note = "Two-byte component of existing native menu far-pointer storage, paired with MenuEntriesOffset. This span does not assert a separate pointer allocation or byte verdict."
+updated_by = "rename"
+updated_at = "2026-12-01T05:00:14+00:00"
+
+["MAIN.0x00221322"]
+storage_kind = "alias"
+backing = "PadData1200_00CA_L0058"
+type = "string[12]"
+name = "SelectedMapFileName"
+size = 13
+file = "src/main/DATAVAL.PAS"
+note = "Zero-storage filename view over the generated pool. Native 7:3A95 passes maximum length 12 to the string assignment helper at DS 1322; complete 13-byte extent fits before the next scalar at 1330. Native and compiled addresses are separate; no byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T01:55:14+00:00"
+updated_at = "2026-12-01T06:10:28+00:00"
+
+["MAIN.0x00221340"]
+storage_kind = "span"
+type = "array[-1..11] of Byte"
+name = "ClassCategories"
+size = 13
+file = "src/main/DATAVAL.PAS"
+note = "Existing nonallocating biased category view. Index zero is logical DS 1341. The declared thirteen-byte view crosses generated pool pieces; it is not a standalone allocation or an original allocation-extent claim. No byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T06:53:15+00:00"

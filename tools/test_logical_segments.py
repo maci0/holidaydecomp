@@ -17,6 +17,16 @@ ORIGINAL = Path(__file__).resolve().parent.parent / "original/holiday.exe"
 
 
 class LogicalSegmentsTest(unittest.TestCase):
+    def test_pool_chunks_preserve_bytes_and_complete_control_tables(self):
+        logical = (bytes(range(256)) * 75)[:gen_data.GAME_DATA_END]
+        image = SimpleNamespace(data_segment=lambda: SimpleNamespace(data=logical))
+        chunks = gen_data.chunks(image)
+        self.assertEqual(b"".join(blob for _, blob in chunks), logical)
+        for address, (_, _, slots) in gen_data.CONTROL_VMTS.items():
+            with self.subTest(table=hex(address)):
+                self.assertTrue(any(start <= address and address + 8 + 4 * len(slots) <= start + len(blob)
+                                    for start, blob in chunks))
+
     @mock.patch.object(gen_data, "CONTROL_VMTS", {})
     def test_typed_views_preserve_the_single_constant_pool(self):
         logical = (bytes(range(256)) * 75)[:19074]

@@ -210,7 +210,7 @@ uses DATEN, BAUFEN, DATWIN, GFX, KOMPASS, HAUS, GELD, SEG15, ANIM, SOUND, BAUEN,
 { ADDRESS: MAIN 0x000501d4 }
 function Proc5_01D4(X,Y:Integer;I:ShortInt):Boolean;
 begin
- Proc5_01D4:=GFX.Proc6_1517(X,Y,
+ Proc5_01D4:=GFX.PointWithinBounds(X,Y,
  PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Left,
  PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Top,
  PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Right,
@@ -293,23 +293,24 @@ if TAuktionsform(A.Form).Timer1.Enabled then Exit;
 A.H658C := A.B657C.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, $154, $41, A.H658C, 0, 0, $00CC0020);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
 if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);
 end else begin
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1,
+  GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
   R.Currency^);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[3]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 20, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[3]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 20, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
   R.Currency^);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 32, 128, 0, 1, A.Texts^[4] + ' ' + Names[Bidder]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 32, 128, 0, 1, A.Texts^[4] + ' ' + Names[Bidder]);
 case A.Phase of
-1: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[5]);
-2: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[6]);
-3: GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[7]);
+1: GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[5]);
+2: GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[6]);
+3: GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 44, 128, 0, 1, A.Texts^[7]);
 end;
 end;
 TAuktionsform(A.Form).knopfimage.Refresh;
@@ -430,9 +431,9 @@ Record6536: PRecord6536 absolute MAP.Pad6536;
 N: Integer;
 Offer,Bidder: LongInt;
 begin
-if GFX.Proc6_0F19(A.Amounts[2], GFX.Proc6_0F19(A.Amounts[3], GFX.Proc6_0F19(A.Amounts[4],
-  GFX.Proc6_0F19(A.Amounts[5],
-  GFX.Proc6_0F19(A.Amounts[6], GFX.Proc6_0F19(A.Amounts[7], A.Amounts[8])))))) > A.Amounts[0] then begin
+if GFX.MaxInt32(A.Amounts[2], GFX.MaxInt32(A.Amounts[3], GFX.MaxInt32(A.Amounts[4],
+  GFX.MaxInt32(A.Amounts[5],
+  GFX.MaxInt32(A.Amounts[6], GFX.MaxInt32(A.Amounts[7], A.Amounts[8])))))) > A.Amounts[0] then begin
  for N := 0 to 100 do begin
   Offer := A.Amounts[0] + (A.Amounts[0] div 20) * LongInt(Random(20));
   Bidder := Random(7) + 2;
@@ -490,7 +491,7 @@ A.H6584 := A.B6570.Canvas.Handle;
 A.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;
 WinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H6584, 0, 0, $00CC0020);
 A.B6570.Free;
-GFX.Proc6_23D3(TAuktionsform(A.Form).leiste, 10, 0, 1, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,
+GFX.DrawBitmapText(TAuktionsform(A.Form).leiste, 10, 0, 1, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,
   A.Texts^[10]);
 A.B6570 := Graphics.TBitmap.Create;
 A.B6570.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktfens.BMP');
@@ -506,22 +507,23 @@ A.H6584 := A.B6570.Canvas.Handle;
 A.H6586 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;
 WinProcs.BitBlt(A.H6586, 54, 42, 125, 125, A.H6584, 0, 0, $00CC0020);
 A.B6570.Free;
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
   R.Currency^);
 if DATAVAL.Pair0060[3] <> 0 then begin
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);
 A.Active := False;
 end else begin
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1,
+  GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
   R.Currency^);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
 A.Active := True;
 end;
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
-KOMPASS.Proc7_1EE0(@MAP.P65FC^);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
+KOMPASS.HideInfoBox(@MAP.P65FC^);
 HAUS.Proc9_077A;
 TAuktionsform(A.Form).AuktionsImage.Enabled := True;
 TAuktionsform(A.Form).knopfimage.Enabled := True;
@@ -715,7 +717,7 @@ end;
 { ADDRESS: MAIN 0x00052ad7 }
 function Proc5_2AD7(X,Y:Integer;I:ShortInt):Boolean;
 begin
- Proc5_2AD7:=GFX.Proc6_1517(X,Y,
+ Proc5_2AD7:=GFX.PointWithinBounds(X,Y,
  PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Left,
  PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Top,
  PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Right,
@@ -850,8 +852,8 @@ SEG15.Proc15_01E7(Delta,Actor);
  GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
  SOUND.Proc20_30B6(31);
-end else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)
-else GFX.Proc6_232D(Flag);
+end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
+else GFX.ShowStatusMessage(Flag);
 end;
 {$F+}
 
@@ -878,8 +880,8 @@ SEG15.Proc15_01E7(Delta,Actor);
  GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
  SOUND.Proc20_30B6(31);
-end else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)
-else GFX.Proc6_232D(Flag);
+end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
+else GFX.ShowStatusMessage(Flag);
 end;
 {$F+}
 
@@ -895,19 +897,19 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053cb1 }
-procedure Proc5_3CB1(Actor:Byte);
+procedure TryConstructionAtCursor(Actor:Byte);
 var P:TPoint;
 Flag:Word;
 Cost:LongInt;
 Mode6058:Byte absolute MAP.Pad6058;
 begin
 BAUFEN.Proc3_3D8D(P);
-Flag := GFX.Proc6_04E3(P.X,P.Y,Mode6058,Actor,Cost);
+Flag := GFX.ValidateTilePlacement(P.X,P.Y,Mode6058,Actor,Cost);
 if Flag = 0 then begin
  SOUND.Proc20_30B6(31);
- SEG15.Proc15_1D21(P.Y,P.X,Mode6058,Actor,11,Cost);
-end else if Flag = 1 then GFX.Proc6_235A(MAP.W64BC,MAP.W64BA)
-else GFX.Proc6_232D(Flag);
+ SEG15.PlaceConstruction(LongInt(P),Mode6058,Actor,11,Cost);
+end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
+else GFX.ShowStatusMessage(Flag);
 end;
 {$F+}
 
@@ -915,7 +917,7 @@ end;
 { ADDRESS: MAIN 0x00053d25 }
 procedure Proc5_3D25;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -923,7 +925,7 @@ end;
 { ADDRESS: MAIN 0x00053d2f }
 procedure Proc5_3D2F;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -931,7 +933,7 @@ end;
 { ADDRESS: MAIN 0x00053d39 }
 procedure Proc5_3D39;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -939,7 +941,7 @@ end;
 { ADDRESS: MAIN 0x00053d43 }
 procedure Proc5_3D43;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -947,7 +949,7 @@ end;
 { ADDRESS: MAIN 0x00053d4d }
 procedure Proc5_3D4D;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -955,7 +957,7 @@ end;
 { ADDRESS: MAIN 0x00053d57 }
 procedure Proc5_3D57;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -963,7 +965,7 @@ end;
 { ADDRESS: MAIN 0x00053d61 }
 procedure Proc5_3D61;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -971,7 +973,7 @@ end;
 { ADDRESS: MAIN 0x00053d6b }
 procedure Proc5_3D6B;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -979,7 +981,7 @@ end;
 { ADDRESS: MAIN 0x00053d75 }
 procedure Proc5_3D75;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -987,7 +989,7 @@ end;
 { ADDRESS: MAIN 0x00053d7f }
 procedure Proc5_3D7F;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -995,7 +997,7 @@ end;
 { ADDRESS: MAIN 0x00053d89 }
 procedure Proc5_3D89;
 begin
-  Proc5_3CB1(1);
+  TryConstructionAtCursor(1);
 end;
 {$F+}
 
@@ -1091,7 +1093,7 @@ begin
               Tables.R1654[2].Left,
               Tables.R1654[2].Top,
               $154, $41, A.H658C, 0, 0, SRCCOPY);
-            GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,
+            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,
               Names[A.Bidder]
               + ' ' + A.Texts^[9]);
             TAuktionsform(A.Form).Timer1.Enabled := True;
@@ -1143,12 +1145,12 @@ DragOrigin: TPoint absolute MAP.P6046;
 begin
 if (A.B6599 = 5) and (ssLeft in Shift) then begin
  GetCursorPos(CursorPoint);
- TAuktionsform(A.Form).Left := Integer(GFX.Proc6_0F53(
+ TAuktionsform(A.Form).Left := Integer(GFX.MinInt32(
    LongInt(Integer(MAP.W54FC) - TAuktionsform(A.Form).Width),
-   GFX.Proc6_0F19(0, LongInt(CursorPoint.X - DragOrigin.X))));
- TAuktionsform(A.Form).Top := Integer(GFX.Proc6_0F53(
+   GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
+ TAuktionsform(A.Form).Top := Integer(GFX.MinInt32(
    LongInt(Integer(MAP.W54FE) - TAuktionsform(A.Form).Height),
-   GFX.Proc6_0F19(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
+   GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
 end;
 end;
 
@@ -1165,7 +1167,7 @@ A.H658A := A.B6578.Canvas.Handle;
 A.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;
 WinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H658A, 0, 0, $00CC0020);
 A.B6578.Free;
-GFX.Proc6_23D3(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,
+GFX.DrawBitmapText(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,
   A.Texts^[10]);
 TAuktionsform(A.Form).leiste.Refresh;
 A.B6599 := 0;
@@ -1187,8 +1189,8 @@ A.H658E := A.B6580.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
 A.B6580.Free;
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, A.Texts^[0]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[11]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[11]);
 TAuktionsform(A.Form).knopfimage.Refresh;
 end;
 end else if Proc5_01D4(X,Y,3) then begin
@@ -1200,11 +1202,12 @@ A.H658E := A.B6580.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
 A.B6580.Free;
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1,
+  GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
   R.Currency^);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[2]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[2]);
 TAuktionsform(A.Form).knopfimage.Refresh;
-end else GFX.Proc6_232D(14);
+end else GFX.ShowStatusMessage(14);
 end;
 if Proc5_01D4(X,Y,4) then begin
  A.B6599 := 4;
@@ -1214,8 +1217,8 @@ A.H658E := A.B6580.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.R1654[4].Left, Tables.R1654[4].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
 A.B6580.Free;
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 35, 100, 0, 1, A.Texts^[0]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 201, 46, 100, 0, 1, A.Texts^[1]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 35, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 46, 100, 0, 1, A.Texts^[1]);
 TAuktionsform(A.Form).knopfimage.Refresh;
 Proc5_0C82;
 end;
@@ -1233,14 +1236,15 @@ if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
 A.H658C := A.B657C.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, 340, 65, A.H658C, 0, 0, $00CC0020);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
   R.Currency^);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1,
+  GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
   R.Currency^);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
 TAuktionsform(A.Form).knopfimage.Refresh;
  end;
 end else if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then Proc5_15EF(1);
@@ -1262,14 +1266,15 @@ if (Shift = []) or (Shift = [ssShift]) then begin
 A.H658C := A.B657C.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, 340, 65, A.H658C, 0, 0, $00CC0020);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.Proc6_11A0(A.Amounts[0]) + ' ' +
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
   R.Currency^);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, GFX.Proc6_11A0(A.Amounts[0] div 20) + ' ' +
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1,
+  GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
   R.Currency^);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
-GFX.Proc6_23D3(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
 TAuktionsform(A.Form).knopfimage.Refresh;
  end else Proc5_15EF(1);
  end;
@@ -1351,12 +1356,12 @@ DragOrigin: TPoint absolute MAP.P6046;
 begin
 if (C.Pressed = 1) and (ssLeft in Shift) then begin
  GetCursorPos(CursorPoint);
- Self.Left := Integer(GFX.Proc6_0F53(
+ Self.Left := Integer(GFX.MinInt32(
    LongInt(Integer(MAP.W54FC) - Self.Width),
-   GFX.Proc6_0F19(0, LongInt(CursorPoint.X - DragOrigin.X))));
- Self.Top := Integer(GFX.Proc6_0F53(
+   GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
+ Self.Top := Integer(GFX.MinInt32(
    LongInt(Integer(MAP.W54FE) - Self.Height),
-   GFX.Proc6_0F19(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
+   GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
 end;
 end;
 
@@ -1390,7 +1395,7 @@ end;
 procedure TSabowin.Schreibaufpressedbutton(I: ShortInt; S: string);
 var Tables:TTableViews5 absolute DATAVAL.Data1600;
 begin
-GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[I].Left + 3, Tables.R16B8[I].Top + 2, Tables.R16B8[I].Right -
+GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[I].Left + 3, Tables.R16B8[I].Top + 2, Tables.R16B8[I].Right -
   Tables.R16B8[I].Left, 1, 1, S);
 end;
 
@@ -1398,7 +1403,7 @@ end;
 procedure TSabowin.Schreibaufunpressedbutton(I: ShortInt; S: string);
 var Tables:TTableViews5 absolute DATAVAL.Data1600;
 begin
-GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[I].Left + 2, Tables.R16B8[I].Top + 1, Tables.R16B8[I].Right -
+GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[I].Left + 2, Tables.R16B8[I].Top + 1, Tables.R16B8[I].Right -
   Tables.R16B8[I].Left, 1, 1, S);
 end;
 
@@ -1460,40 +1465,40 @@ Src,Dest:Word;
 begin
 Schreibaufunpressedbutton(4,R.P735A^);
 Schreibaufunpressedbutton(6,R.P735E^);
-GFX.Proc6_23D3(Saboimage, 1, Tables.R16B8[1].Left, Tables.R16B8[1].Top, Tables.R16B8[1].Right -
+GFX.DrawBitmapText(Saboimage, 1, Tables.R16B8[1].Left, Tables.R16B8[1].Top, Tables.R16B8[1].Right -
   Tables.R16B8[1].Left, 0, 1, R.P7356^);
 Row := 0;
 for I := 0 to 8 do begin
  if I = A.B65BA then
- GFX.Proc6_23D3(Saboimage, 11, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -
+ GFX.DrawBitmapText(Saboimage, 11, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -
   Tables.R16B8[12].Left, 0,
   0, Items^[I].Name)
  else
- GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -
+ GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -
   Tables.R16B8[12].Left, 0,
   0, Items^[I].Name);
  Inc(Row);
 end;
 ErneuerFenster(13);
-GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[13].Left, Tables.R16B8[13].Top, Tables.R16B8[13].Right -
+GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[13].Left, Tables.R16B8[13].Top, Tables.R16B8[13].Right -
   Tables.R16B8[13].Left, 0, 1,
   Items^[A.B65BA].Name);
 ErneuerFenster(14);
-GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Top, Tables.R16B8[14].Right -
+GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Top, Tables.R16B8[14].Right -
   Tables.R16B8[14].Left, 0, 1,
   Items^[A.B65BA].Description);
-GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 56, Tables.R16B8[14].Right -
+GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 56, Tables.R16B8[14].Right -
   Tables.R16B8[14].Left, 0, 1,
   C.Labels^[0]);
-GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 42, Tables.R16B8[14].Right -
+GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 42, Tables.R16B8[14].Right -
   Tables.R16B8[14].Left, 0, 1,
   Items^[A.B65BA].Description2);
-GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 28, Tables.R16B8[14].Right -
+GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 28, Tables.R16B8[14].Right -
   Tables.R16B8[14].Left, 0, 1,
   C.Labels^[1]);
-GFX.Proc6_23D3(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 14, Tables.R16B8[14].Right -
+GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 14, Tables.R16B8[14].Right -
   Tables.R16B8[14].Left, 0, 1,
-  GFX.Proc6_11A0(Items^[A.B65BA].Cost) + ' ' + R.Currency^);
+  GFX.FormatScaledInteger(Items^[A.B65BA].Cost) + ' ' + R.Currency^);
 C.B65C8 := Graphics.TBitmap.Create;
 C.B65C8.LoadFromFile(PString5(@MAP.G4F98)^ + Items^[A.B65BA].ImageName);
 Src := C.B65C8.Canvas.Handle;

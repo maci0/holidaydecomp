@@ -36,11 +36,11 @@ class BaufenDetailsTest(unittest.TestCase):
                     for name in ("Pad6058", "G736A", "G736E", "G7372", "G7362")]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
-        self.assertIn("\nfunction Proc6_11A0(Value: LongInt): string;\n", gfx)
-        formatter = "function Proc6_11A0(Value:LongInt):string;"
+        self.assertIn("\nfunction FormatScaledInteger(Value: LongInt): string;\n", gfx)
+        formatter = "function FormatScaledInteger(Value:LongInt):string;"
         (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
-                                      + formatter + "begin Proc6_11A0:='';end;\n"
-                                      "procedure KeepFormat;begin Proc6_11A0($12345678);end;\nend.\n")
+                                      + formatter + "begin FormatScaledInteger:='';end;\n"
+                                      "procedure KeepFormat;begin FormatScaledInteger($12345678);end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,GFX;begin\n"
                            "Inspect(MAP.Pad6058,MAP.Pad6058[1],MAP.G736A,MAP.G736E,MAP.G7372,MAP.G7362);\n"

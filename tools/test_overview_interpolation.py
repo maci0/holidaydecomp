@@ -1,5 +1,6 @@
 """Keep complete scroll and drag bodies equal outside their explicit bindings."""
 
+import re
 import shutil
 import tomllib
 import unittest
@@ -70,9 +71,9 @@ class OverviewInterpolationTest(unittest.TestCase):
             + "\n".join(header + "begin end;" for header in helper_decls) + "\n"
             + "\n".join(bodies) + "\nend.\n")
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
-        draw_decl = next(line for line in graphics.splitlines() if line.startswith("procedure Proc6_23D3("))
+        draw_decl = re.search(r"(?m)^procedure DrawBitmapText\([^)]*\);", graphics)[0]
         math = []
-        for name in ("Proc6_0F19", "Proc6_0F53", "Proc6_0EE7", "Proc6_1517"):
+        for name in ("MaxInt32", "MinInt32", "ClampNonNegative", "PointWithinBounds"):
             start = graphics.index("function " + name + "(", graphics.index("\nimplementation\n"))
             math.append(graphics[start:graphics.index("\nend;", start) + 5])
         (work / "GFX.PAS").write_text("unit GFX;\n{$F+}\ninterface\n"

@@ -58,11 +58,11 @@ procedure Proc21_0373(Amount: LongInt);
 procedure Proc21_0523(Building: Byte);
 procedure Proc21_2CC1(A0, A1: Byte);
 procedure Proc21_302E;
-procedure Proc21_3080(var F: File);
-procedure Proc21_32EC(var F: File);
+procedure WriteBuildState(var F: File);
+procedure ReadBuildState(var F: File);
 procedure Proc21_3558;
-procedure Proc21_388B;
-procedure Proc21_3A6C;
+procedure InitializeBuildState;
+procedure ReleaseBuildState;
 
 
 implementation
@@ -75,7 +75,7 @@ type
   PPointer21 = ^Pointer;
   TCoords21 = array[2..2] of TFit21;
   PCoords21 = ^TCoords21;
-  TStreams21 = array[2..2] of GFX.TThree6;
+  TStreams21 = array[2..2] of GFX.TCoordinateQueue;
   PStreams21 = ^TStreams21;
 var
   Player: Byte;
@@ -104,7 +104,7 @@ begin
       Player := G5514^[X, Y];
       if (Player >= 2) and (Player <= DataVal.Data1400[$79]) and
         (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) and (Random(3) = 1) then
-        Proc6_0CAF(@PStreams21(PPointer21(@MAP.Pad70E2[4])^)^[Player], Y, X, Random(4));
+        AppendCoordinateQueueEntry(@PStreams21(PPointer21(@MAP.Pad70E2[4])^)^[Player], Y, X, Random(4));
     end;
 end;
 
@@ -138,7 +138,7 @@ begin
     Proc21_0167 := 0
   else
     Proc21_0167 := Budget +
-      Random(1000) * (Proc6_0F53(Available, Budget * 3) - Budget) div 999;
+      Random(1000) * (MinInt32(Available, Budget * 3) - Budget) div 999;
 end;
 
 begin
@@ -148,7 +148,7 @@ begin
       Value := 0
     else if PWord21(@MAP.Pad653E[$30])^ = $15 then
     begin
-      if Proc6_1FC2(MAP.PLong22(@Form^.W204)^) then
+      if IsValidPackedMapPoint(MAP.PLong22(@Form^.W204)^) then
       begin
         if G5514^[Form^.W204, Form^.W206] = Player then
           Value := 0
@@ -172,7 +172,7 @@ begin
   begin
     Value := Proc15_0191(1);
     if (PWord21(@MAP.Pad653E[$30])^ = $15) and
-      Proc6_1FC2(MAP.PLong22(@Form^.W204)^) and
+      IsValidPackedMapPoint(MAP.PLong22(@Form^.W204)^) and
       (G5514^[Form^.W204, Form^.W206] = Player) then
       Value := 0;
   end
@@ -294,7 +294,7 @@ var
   Code: Byte;
   TileSets: TTileSets21 absolute DataVal.PadData1200_00CA;
 begin
-  if not Proc6_1FC2(MAP.PLong22(@X)^) then
+  if not IsValidPackedMapPoint(MAP.PLong22(@X)^) then
     Code := 6
   else if not (MapTileMid^[X, Y] in DataVal.Set1358) then
     Code := 3
@@ -421,7 +421,7 @@ var
   end;
 begin
   Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
-  Region := GFX.Proc6_1E62(Coord.Lo, Coord.Hi);
+  Region := GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi);
   if Region = 0 then
     Proc21_0987 := False
   else if PByte21(G70D2)^[Actor] <> 0 then
@@ -432,11 +432,7 @@ begin
   else
   begin
     Proc21_0987 := True;
-    SCHLUSS.Proc13_2591(Region);
-    asm
-      mov word ptr Info, ax
-      mov word ptr Info+2, dx
-    end;
+    Info := PDecisionRegion21(SCHLUSS.FindRegionById(Region));
     with Info^ do
     begin
       if Proc21_0927(LDE, L22, 0) then Exit;
@@ -472,7 +468,7 @@ begin
     J := ColOrigin - 3;
     while (ColSpan + ColOrigin - 1 + 3 >= J) and not Ok do
     begin
-      if Proc6_1F93(I, J) and (MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58) and (G5514^[I, J] = Value) then
+      if IsValidMapPoint(I, J) and (MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58) and (G5514^[I, J] = Value) then
         Ok := True;
       Inc(J);
     end;
@@ -490,7 +486,7 @@ begin
       I := RowOrigin - 3;
       while (RowSpan + RowOrigin - 1 + 3 >= I) and not Ok do
       begin
-        if Proc6_1F93(I, J) and (MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58) and (G5514^[I, J] = Value) then
+        if IsValidMapPoint(I, J) and (MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58) and (G5514^[I, J] = Value) then
           Ok := True;
         Inc(I);
       end;
@@ -514,12 +510,12 @@ begin
   Attempts := 0;
   X := Coord.Lo;
   Y := Coord.Hi;
-  Region := Proc6_1E62(X, Y);
+  Region := GetRegionIdAtCell(X, Y);
   while not Found and (Attempts < 100) do
   begin
-    X := Proc6_0F53(250, Proc6_0F19(0, Random(5) + (X - 1 - 1)));
-    Y := Proc6_0F53(250, Proc6_0F19(0, Random(5) + (Y - 1 - 1)));
-    if LongInt(SmallInt(Proc6_1E62(X, Y))) = LongInt(Region) then
+    X := MinInt32(250, MaxInt32(0, Random(5) + (X - 1 - 1)));
+    Y := MinInt32(250, MaxInt32(0, Random(5) + (Y - 1 - 1)));
+    if LongInt(SmallInt(GetRegionIdAtCell(X, Y))) = LongInt(Region) then
     begin
       if PByte21(G70D2)^[Actor] <> 0 then
       begin
@@ -585,7 +581,7 @@ begin
   Proc21_0F67 := True;
   for I := X to PShapes21(Sel10Board)^[Kind].Width + X - 1 do
     for J := Y to PShapes21(Sel10Board)^[Kind].Height + Y - 1 do
-      if not Proc6_1F93(I, J) then
+      if not IsValidMapPoint(I, J) then
         Proc21_0F67 := False
       else if not (MapTileMid^[I, J] in Set1358) then
         Proc21_0F67 := False
@@ -593,9 +589,9 @@ begin
         Proc21_0F67 := False
       else if (Kind >= $58) and (Kind <= $6B) then
       begin
-        if Proc6_1FDB(I, J) <> 1 then
+        if GetMaxCellHeight(I, J) <> 1 then
           Proc21_0F67 := False
-        else if Proc6_1FDB(I, J) < 1 then
+        else if GetMaxCellHeight(I, J) < 1 then
           Proc21_0F67 := False;
       end;
 end;
@@ -625,7 +621,7 @@ begin
     J := Y - 1 - 1;
     while (PShapes21(Sel10Board)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
     begin
-      if Proc6_1F93(I, J) and not (MapTileMid^[I, J] in Set1358) and
+      if IsValidMapPoint(I, J) and not (MapTileMid^[I, J] in Set1358) and
         (G5514^[I, J] = Actor) and
         ((PRules21(G7372)^[MapTileMid^[I, J]].Tag = 0) or
          (PRules21(G7372)^[MapTileMid^[I, J]].Tag = 1)) then
@@ -643,7 +639,7 @@ begin
   Proc21_11F7 := True;
   case PByte21(G70CE)^[Actor] of
     10:
-      if Proc6_180D(X, Y) < 180 then
+      if GetCoarseMapValue(X, Y) < 180 then
         Proc21_11F7 := False;
   end;
   case PRules21(G7372)^[Kind].Tag of
@@ -658,7 +654,7 @@ end;
 
 begin
   Proc21_1269 := False;
-  if LongInt(SmallInt(Proc6_1E62(X, Y))) = LongInt(TileId) then
+  if LongInt(SmallInt(GetRegionIdAtCell(X, Y))) = LongInt(TileId) then
   begin
     if Proc21_0F67 then
     begin
@@ -681,7 +677,7 @@ begin
   Found := False;
   X0 := Coord.Lo;
   Y0 := Coord.Hi;
-  TileId := Proc6_1E62(X0, Y0);
+  TileId := GetRegionIdAtCell(X0, Y0);
   if TileId <> 0 then
     while not Found and (Attempts <= 50) do
     begin
@@ -750,7 +746,7 @@ type
   end;
   TShapes21 = array[0..255] of TShape21;
   PShapes21 = ^TShapes21;
-  TQueues21 = array[2..2] of GFX.TThree6Ptr;
+  TQueues21 = array[2..2] of GFX.TCoordinateQueuePointers;
   PQueues21 = ^TQueues21;
   PPQueues21 = ^PQueues21;
   TTileSets21 = packed record
@@ -761,25 +757,25 @@ var
   MaxY, MaxX, J, I: Integer;
   TileSets: TTileSets21 absolute DataVal.PadData1200_00CA;
 begin
-  GFX.Proc6_0E15(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
+  GFX.ClearCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
   MaxX := PShapes21(Sel10Board)^[Kind].Width + Coord.Lo - 1;
   MaxY := PShapes21(Sel10Board)^[Kind].Height + Coord.Hi - 1;
   for I := Coord.Lo - 2 to MaxX + 2 do
     for J := Coord.Hi - 2 to MaxY + 2 do
       if (MapTileMid^[I, J] in DataVal.Set1358) and
-        (MapTileC^[I, J] in TileSets.Occupied) and (GFX.Proc6_208D(I, J) > 0) then
+        (MapTileC^[I, J] in TileSets.Occupied) and (GFX.GetMinCellHeight(I, J) > 0) then
       begin
-        GFX.Proc6_0CAF(GFX.PThree6(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 0);
-        GFX.Proc6_0CAF(GFX.PThree6(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 1);
-        GFX.Proc6_0CAF(GFX.PThree6(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 2);
-        GFX.Proc6_0CAF(GFX.PThree6(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 3);
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 0);
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 1);
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 2);
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 3);
       end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0015163b }
-function Proc21_163B(Actor: Byte): Word;
+function TryActorConstruction(Actor: Byte): Word;
 type
   TCoords21 = array[2..2] of TFit21;
   PCoords21 = ^TCoords21;
@@ -788,44 +784,19 @@ var
   Cost: LongInt;
   Code: Word;
 begin
-  Code := GFX.Proc6_04E3(PPCoords21(@MAP.Pad7080[$22])^^[Actor].Lo,
+  Code := GFX.ValidateTilePlacement(PPCoords21(@MAP.Pad7080[$22])^^[Actor].Lo,
     PPCoords21(@MAP.Pad7080[$22])^^[Actor].Hi, PByte21(G70DA)^[Actor], Actor, Cost);
   if Code = 14 then
     Code := 0;
   if Code = 0 then
   begin
-    { Preserve the native byte arguments of the shared seven-Word declaration. }
-    asm
-      mov al, Actor
-      xor ah, ah
-      shl ax, 2
-      les di, dword ptr MAP.Pad7080[$22]
-      add di, ax
-      push word ptr es:[di-6]
-      push word ptr es:[di-8]
-      mov al, Actor
-      xor ah, ah
-      les di, G70DA
-      add di, ax
-      mov al, byte ptr es:[di-2]
-      push ax
-      mov al, Actor
-      push ax
-      mov al, Actor
-      xor ah, ah
-      les di, G70CE
-      add di, ax
-      mov al, byte ptr es:[di-2]
-      push ax
-      push word ptr Cost+2
-      push word ptr Cost
-      call SEG15.Proc15_1D21
-    end;
+    SEG15.PlaceConstruction(LongInt(PPCoords21(@MAP.Pad7080[$22])^^[Actor]),
+      PByte21(G70DA)^[Actor],Actor,PByte21(G70CE)^[Actor],Cost);
     if (PByte21(G70D6)^[Actor] <> 0) and (PByte21(G70CE)^[Actor] = 0) then
       Proc21_14B2(PByte21(G70DA)^[Actor],
         PPCoords21(@MAP.Pad7080[$22])^^[Actor], Actor);
   end;
-  Proc21_163B := Code;
+  TryActorConstruction := Code;
 end;
 {$F+}
 
@@ -875,8 +846,8 @@ begin
     for I := Coord.Lo - 1 to PShapes21(Sel10Board)^[Kind].Width + Coord.Lo - 1 do
       for J := Coord.Hi - 1 to PShapes21(Sel10Board)^[Kind].Height + Coord.Hi - 1 do
       begin
-        Low := GFX.Proc6_0F53(Low, Map0^[I, J]);
-        High := GFX.Proc6_0F19(High, Map0^[I, J]);
+        Low := GFX.MinInt32(Low, Map0^[I, J]);
+        High := GFX.MaxInt32(High, Map0^[I, J]);
       end;
     Level := (High + Low) div 2;
     if (Level > 0) and (Level < 10) and
@@ -919,10 +890,10 @@ begin
           Code := 1;
         end
         else if Map0^[I + Coord.Lo - 1, J + Coord.Hi - 1] <>
-          GFX.Proc6_0F53(10, Fixed.B0[Actor]) then
+          GFX.MinInt32(10, Fixed.B0[Actor]) then
         begin
           Code := MAP.Proc22_2C83(I + Coord.Lo - 1, J + Coord.Hi - 1,
-            GFX.Proc6_0F53(10, Fixed.B0[Actor]), Actor, Cost);
+            GFX.MinInt32(10, Fixed.B0[Actor]), Actor, Cost);
           Done := True;
         end;
         Inc(RowCount);
@@ -943,41 +914,29 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151b0a }
-function Proc21_1B0A(Actor: Byte): Boolean;
+function ExtendActorBuildRoute(Actor: Byte): Boolean;
 type
   TCoords21 = array[2..8] of TFit21;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
-  TQueues21 = array[2..8] of GFX.TThree6;
+  TQueues21 = array[2..8] of GFX.TCoordinateQueue;
   PQueues21 = ^TQueues21;
   PPQueues21 = ^PQueues21;
   PPointer21 = ^Pointer;
 var
   Ok: Boolean;
   OldCoord, Trial, OutputCoord: TFit21;
-  Dir: Byte;
+  Direction: Byte;
 begin
   OldCoord := PPCoords21(@MAP.Pad7080[$2A])^^[Actor];
-  Dir := PByte21(PPointer21(@MAP.Pad7080[$2E])^)^[Actor];
+  Direction := PByte21(PPointer21(@MAP.Pad7080[$2E])^)^[Actor];
   Trial := OldCoord;
-  if not Proc21_0582(@Trial, 5, Dir) then
+  if not Proc21_0582(@Trial, 5, Direction) then
     Ok := False
   else
   begin
-    { Preserve value pairs, output reference and Byte actor across the shared scalar declaration. }
-    asm
-      push OldCoord.Hi
-      push OldCoord.Lo
-      push Trial.Hi
-      push Trial.Lo
-      lea di, OutputCoord
-      push ss
-      push di
-      mov al, Actor
-      push ax
-      call SEG15.Proc15_2396
-      mov Ok, al
-    end;
+    Ok := SEG15.Proc15_2396(OldCoord.Hi,OldCoord.Lo,Trial.Hi,Trial.Lo,
+      SEG15.TConstructionPoint(OutputCoord),Actor);
     if Ok then
     begin
       Trial.Lo := OutputCoord.Lo;
@@ -985,69 +944,51 @@ begin
       PPCoords21(@MAP.Pad7080[$22])^^[Actor] := Trial;
       if PByte21(G70D6)^[Actor] <> 0 then
       begin
-        GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], OldCoord.Hi, OldCoord.Lo, (Integer(Dir) + 2) mod 4);
-        asm
-          mov al, Actor
-          xor ah, ah
-          imul ax, ax, $C
-          les di, dword ptr MAP.Pad70E2[4]
-          add di, ax
-          add di, $FFE8
-          push es
-          push di
-          push Trial.Hi
-          push Trial.Lo
-          mov al, Dir
-          push ax
-          call GFX.Proc6_0CAF
-        end;
-        if GFX.Proc6_1FDB(Trial.Lo, Trial.Hi) = GFX.Proc6_208D(Trial.Lo, Trial.Hi) then
+        GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
+          OldCoord.Hi, OldCoord.Lo, (Integer(Direction) + 2) mod 4);
+        GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],Trial.Hi,Trial.Lo,Direction);
+        if GFX.GetMaxCellHeight(Trial.Lo, Trial.Hi) = GFX.GetMinCellHeight(Trial.Lo, Trial.Hi) then
         begin
-          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], Trial.Hi, Trial.Lo, (Integer(Dir) + 1) mod 4);
-          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], Trial.Hi, Trial.Lo, (Integer(Dir) + 3) mod 4);
+          GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
+            Trial.Hi, Trial.Lo, (Integer(Direction) + 1) mod 4);
+          GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
+            Trial.Hi, Trial.Lo, (Integer(Direction) + 3) mod 4);
         end;
-        if GFX.Proc6_1FDB(OldCoord.Lo, OldCoord.Hi) = GFX.Proc6_208D(OldCoord.Lo, OldCoord.Hi) then
+        if GFX.GetMaxCellHeight(OldCoord.Lo, OldCoord.Hi) = GFX.GetMinCellHeight(OldCoord.Lo, OldCoord.Hi) then
         begin
-          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], OldCoord.Hi, OldCoord.Lo, (Integer(Dir) + 1) mod 4);
-          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], OldCoord.Hi, OldCoord.Lo, (Integer(Dir) + 3) mod 4);
+          GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
+            OldCoord.Hi, OldCoord.Lo, (Integer(Direction) + 1) mod 4);
+          GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
+            OldCoord.Hi, OldCoord.Lo, (Integer(Direction) + 3) mod 4);
         end;
       end
       else
       begin
-        asm
-          mov al, Actor
-          xor ah, ah
-          imul ax, ax, $C
-          les di, dword ptr MAP.Pad70E2[4]
-          add di, ax
-          add di, $FFE8
-          push es
-          push di
-          push Trial.Hi
-          push Trial.Lo
-          mov al, Dir
-          push ax
-          call GFX.Proc6_0CAF
-        end;
-        if ((GFX.Proc6_0FB2(Trial.Lo, OldCoord.Lo) >= 2) or
-          (GFX.Proc6_0FB2(Trial.Hi, OldCoord.Hi) >= 2)) and
-          (GFX.Proc6_1FDB(Trial.Lo, Trial.Hi) = GFX.Proc6_208D(Trial.Lo, Trial.Hi)) then
+        GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],Trial.Hi,Trial.Lo,Direction);
+        if ((GFX.AbsDifference32(Trial.Lo, OldCoord.Lo) >= 2) or
+          (GFX.AbsDifference32(Trial.Hi, OldCoord.Hi) >= 2)) and
+          (GFX.GetMaxCellHeight(Trial.Lo, Trial.Hi) = GFX.GetMinCellHeight(Trial.Lo, Trial.Hi)) then
         begin
-          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], Trial.Hi, Trial.Lo, (Integer(Dir) + 1) mod 4);
-          GFX.Proc6_0CAF(@PPQueues21(@MAP.Pad70E2[4])^^[Actor], Trial.Hi, Trial.Lo, (Integer(Dir) + 3) mod 4);
+          GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
+            Trial.Hi, Trial.Lo, (Integer(Direction) + 1) mod 4);
+          GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.Pad70E2[4])^^[Actor],
+            Trial.Hi, Trial.Lo, (Integer(Direction) + 3) mod 4);
         end;
       end;
     end;
   end;
-  Proc21_1B0A := Ok;
+  ExtendActorBuildRoute := Ok;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00151ded }
-function Proc21_1DED(Actor: Byte): Boolean;
+function SelectQueuedBuildCandidate(Actor: Byte): Boolean;
 type
-  TQueues21 = array[2..2] of GFX.TThree6Ptr;
+  TCoords21 = array[2..2] of GFX.TMapPoint;
+  PCoords21 = ^TCoords21;
+  PPCoords21 = ^PCoords21;
+  TQueues21 = array[2..2] of GFX.TCoordinateQueue;
   PQueues21 = ^TQueues21;
   PPQueues21 = ^PQueues21;
 var
@@ -1055,103 +996,33 @@ var
 begin
   if PByte21(G70D6)^[Actor] <> 0 then
   begin
-    Count := GFX.Proc6_0DCB(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
+    Count := GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]));
     if Count > 0 then
     begin
       Choice := Random(Count) + 1;
-      { The shared scalar declarations omit the read helper's AL result. }
-      asm
-        mov al, Actor
-        xor ah, ah
-        imul ax, ax, $C
-        les di, dword ptr MAP.Pad70E2[0]
-        add di, ax
-        add di, $FFE8
-        push es
-        push di
-        mov al, Choice
-        push ax
-        mov al, Actor
-        xor ah, ah
-        shl ax, 2
-        les di, dword ptr MAP.Pad7080[$2A]
-        add di, ax
-        add di, $FFF8
-        push es
-        push di
-        call GFX.Proc6_0D20
-        mov dl, al
-        mov al, Actor
-        xor ah, ah
-        les di, dword ptr MAP.Pad7080[$2E]
-        add di, ax
-        mov byte ptr es:[di-2], dl
-        mov al, Actor
-        xor ah, ah
-        imul ax, ax, $C
-        les di, dword ptr MAP.Pad70E2[0]
-        add di, ax
-        add di, $FFE8
-        push es
-        push di
-        mov al, Choice
-        push ax
-        call GFX.Proc6_0D71
-      end;
-      Proc21_1DED := True;
+      PByte21(GFX.PPtr6(@MAP.Pad7080[$2E])^)^[Actor] :=
+        GFX.GetCoordinateQueueEntry(PPQueues21(@MAP.Pad70E2[0])^^[Actor],Choice,
+          PPCoords21(@MAP.Pad7080[$2A])^^[Actor]);
+      GFX.RemoveCoordinateQueueEntry(PPQueues21(@MAP.Pad70E2[0])^^[Actor],Choice);
+      SelectQueuedBuildCandidate := True;
     end
     else
-      Proc21_1DED := False;
+      SelectQueuedBuildCandidate := False;
   end
   else
   begin
-    Count := GFX.Proc6_0DCB(@PPQueues21(@MAP.Pad70E2[4])^^[Actor]);
+    Count := GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPQueues21(@MAP.Pad70E2[4])^^[Actor]));
     if Count > 0 then
     begin
       Choice := Random(Count) + 1;
-      { The shared scalar declarations omit the read helper's AL result. }
-      asm
-        mov al, Actor
-        xor ah, ah
-        imul ax, ax, $C
-        les di, dword ptr MAP.Pad70E2[4]
-        add di, ax
-        add di, $FFE8
-        push es
-        push di
-        mov al, Choice
-        push ax
-        mov al, Actor
-        xor ah, ah
-        shl ax, 2
-        les di, dword ptr MAP.Pad7080[$2A]
-        add di, ax
-        add di, $FFF8
-        push es
-        push di
-        call GFX.Proc6_0D20
-        mov dl, al
-        mov al, Actor
-        xor ah, ah
-        les di, dword ptr MAP.Pad7080[$2E]
-        add di, ax
-        mov byte ptr es:[di-2], dl
-        mov al, Actor
-        xor ah, ah
-        imul ax, ax, $C
-        les di, dword ptr MAP.Pad70E2[4]
-        add di, ax
-        add di, $FFE8
-        push es
-        push di
-        mov al, Choice
-        push ax
-        call GFX.Proc6_0D71
-      end;
-      Proc21_1DED := True;
+      PByte21(GFX.PPtr6(@MAP.Pad7080[$2E])^)^[Actor] :=
+        GFX.GetCoordinateQueueEntry(PPQueues21(@MAP.Pad70E2[4])^^[Actor],Choice,
+          PPCoords21(@MAP.Pad7080[$2A])^^[Actor]);
+      GFX.RemoveCoordinateQueueEntry(PPQueues21(@MAP.Pad70E2[4])^^[Actor],Choice);
+      SelectQueuedBuildCandidate := True;
     end
     else
-      Proc21_1DED := False;
+      SelectQueuedBuildCandidate := False;
   end;
 end;
 {$F+}
@@ -1175,7 +1046,7 @@ begin
   Attempts := 1;
   while (Attempts <= 10) and not Found and not Empty do
   begin
-    if Proc21_1DED(Actor) then
+    if SelectQueuedBuildCandidate(Actor) then
     begin
       Coord := PPCoords21(@MAP.Pad7080[$2A])^^[Actor];
       Direction := PPByte21(@MAP.Pad7080[$2E])^^[Actor];
@@ -1238,28 +1109,19 @@ var
 begin
   Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
   Attempts := 0;
-  Region := GFX.Proc6_1E62(Coord.Lo, Coord.Hi);
-  SCHLUSS.Proc13_2591(Region);
-  { Capture the native AX:DX pointer until the shared getter declaration returns it. }
-  asm
-    mov word ptr Info, ax
-    mov word ptr Info+2, dx
-  end;
+  Region := GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi);
+  Info := PLookup21(SCHLUSS.FindRegionById(Region));
   while ((Region = 0) or (Info^.W352 < 200)) and (Attempts < 100) do
   begin
     Inc(Attempts);
     case Random(4) of
-      0: Coord.Lo := GFX.Proc6_0F53(250, Coord.Lo + Random(20));
-      1: Coord.Lo := GFX.Proc6_0F19(0, Coord.Lo - Random(20));
-      2: Coord.Hi := GFX.Proc6_0F53(250, Coord.Hi + Random(20));
-      3: Coord.Hi := GFX.Proc6_0F19(0, Coord.Hi - Random(20));
+      0: Coord.Lo := GFX.MinInt32(250, Coord.Lo + Random(20));
+      1: Coord.Lo := GFX.MaxInt32(0, Coord.Lo - Random(20));
+      2: Coord.Hi := GFX.MinInt32(250, Coord.Hi + Random(20));
+      3: Coord.Hi := GFX.MaxInt32(0, Coord.Hi - Random(20));
     end;
-    Region := GFX.Proc6_1E62(Coord.Lo, Coord.Hi);
-    SCHLUSS.Proc13_2591(Region);
-    asm
-      mov word ptr Info, ax
-      mov word ptr Info+2, dx
-    end;
+    Region := GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi);
+    Info := PLookup21(SCHLUSS.FindRegionById(Region));
   end;
   if Attempts >= 100 then
     Proc21_207B := False
@@ -1294,23 +1156,19 @@ var
   Info: PLookup21;
 begin
   Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
-  Region := GFX.Proc6_1E62(Coord.Lo, Coord.Hi);
-  SCHLUSS.Proc13_2591(Region);
-  asm
-    mov word ptr Info, ax
-    mov word ptr Info+2, dx
-  end;
+  Region := GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi);
+  Info := PLookup21(SCHLUSS.FindRegionById(Region));
   Attempts := 0;
-  while ((GFX.Proc6_1E62(Coord.Lo, Coord.Hi) = 0) or
-    (Region = SmallInt(GFX.Proc6_1E62(Coord.Lo, Coord.Hi))) or
+  while ((GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi) = 0) or
+    (Region = SmallInt(GFX.GetRegionIdAtCell(Coord.Lo, Coord.Hi))) or
     (Info^.W352 < 200)) and (Attempts < 50) do
   begin
     Inc(Attempts);
     case Random(4) of
-      0: Coord.Lo := GFX.Proc6_0F53(250, Coord.Lo + Random(15));
-      1: Coord.Lo := GFX.Proc6_0F19(0, Coord.Lo - Random(15));
-      2: Coord.Hi := GFX.Proc6_0F53(250, Coord.Hi + Random(15));
-      3: Coord.Hi := GFX.Proc6_0F19(0, Coord.Hi - Random(15));
+      0: Coord.Lo := GFX.MinInt32(250, Coord.Lo + Random(15));
+      1: Coord.Lo := GFX.MaxInt32(0, Coord.Lo - Random(15));
+      2: Coord.Hi := GFX.MinInt32(250, Coord.Hi + Random(15));
+      3: Coord.Hi := GFX.MaxInt32(0, Coord.Hi - Random(15));
     end;
   end;
   if Attempts >= 50 then
@@ -1406,7 +1264,7 @@ begin
         G70F2 := M2;
         Inc(PCell12(G70DE)^[A0].B2);
         if PCell12(G70DE)^[A0].B2 >
-          Proc6_0F53(8, PSel21(Sel10Board)^[PByte21(G70DA)^[A0] * 16].W10) * 4 then
+          MinInt32(8, PSel21(Sel10Board)^[PByte21(G70DA)^[A0] * 16].W10) * 4 then
         begin
           PByte21(G70C6)^[A0] := $a;
           if PByte21(G70CA)^[A0] <> 1 then
@@ -1430,7 +1288,7 @@ begin
       begin
         G70F2 := M4;
         Inc(PCell12(G70DE)^[A0].B4);
-        N := Proc21_163B(A0);
+        N := TryActorConstruction(A0);
         if N = 0 then
         begin
           if PByte21(G70D2)^[A0] <> 0 then
@@ -1471,7 +1329,7 @@ begin
         G70F2 := M7;
         if G634C = 0 then
         begin
-          if Proc21_1B0A(A0) then
+          if ExtendActorBuildRoute(A0) then
           begin
             if PByte21(G70CA)^[A0] <> 1 then
             begin
@@ -1631,7 +1489,7 @@ const
   Msg4 = 'WLTNAbwarten';
   Msg3 = 'WLTNGebaudeverkauf';
 var
-  Spot: TCoord6;
+  Spot: TMapPoint;
   Hold: LongInt;
   V: TVar21;
   Tile: Byte;
@@ -1669,7 +1527,7 @@ begin
           begin
             if Random(100) < 20 then
             begin
-              Proc6_154C(MAP.PLong22(@V.W.Lo)^, Spot);
+              NormalizeMapPoint(MAP.PLong22(@V.W.Lo)^, Spot);
               Tile := MapTileMid^[Spot.X, Spot.Y];
               if Tile <> $FF then
               begin
@@ -1723,9 +1581,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00153080 }
-procedure Proc21_3080(var F: File);
+procedure WriteBuildState(var F: File);
 {$I-}
 type
+  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
+  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
+  PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointer21 = ^Pointer;
   TSaveFixed21 = packed record
     Pad0: array[0..1] of Byte;
@@ -1759,33 +1620,8 @@ begin
   BlockWrite(F, G70DE^, 84);
   for Actor := 2 to DataVal.Data1400[$79] do
   begin
-    { Preserve file/record far arguments while the shared declaration uses Words. }
-    asm
-      les di, dword ptr F
-      push es
-      push di
-      mov al, Actor
-      xor ah, ah
-      imul ax, ax, $C
-      les di, dword ptr MAP.Pad70E2[0]
-      add di, ax
-      add di, $FFE8
-      push es
-      push di
-      call GFX.Proc6_0E6F
-      les di, dword ptr F
-      push es
-      push di
-      mov al, Actor
-      xor ah, ah
-      imul ax, ax, $C
-      les di, dword ptr MAP.Pad70E2[4]
-      add di, ax
-      add di, $FFE8
-      push es
-      push di
-      call GFX.Proc6_0E6F
-    end;
+    GFX.WriteCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[0])^^[Actor]);
+    GFX.WriteCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
   end;
   BlockWrite(F, PPointer21(@MAP.Pad70E2[8])^^, 533);
   BlockWrite(F, G70EE^, 91);
@@ -1794,9 +1630,12 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x001532ec }
-procedure Proc21_32EC(var F: File);
+procedure ReadBuildState(var F: File);
 {$I-}
 type
+  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
+  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
+  PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointer21 = ^Pointer;
   TSaveFixed21 = packed record
     Pad0: array[0..1] of Byte;
@@ -1830,33 +1669,8 @@ begin
   BlockRead(F, G70DE^, 84);
   for Actor := 2 to DataVal.Data1400[$79] do
   begin
-    { Preserve file/record far arguments while the shared declaration uses Words. }
-    asm
-      les di, dword ptr F
-      push es
-      push di
-      mov al, Actor
-      xor ah, ah
-      imul ax, ax, $C
-      les di, dword ptr MAP.Pad70E2[0]
-      add di, ax
-      add di, $FFE8
-      push es
-      push di
-      call GFX.Proc6_0EAB
-      les di, dword ptr F
-      push es
-      push di
-      mov al, Actor
-      xor ah, ah
-      imul ax, ax, $C
-      les di, dword ptr MAP.Pad70E2[4]
-      add di, ax
-      add di, $FFE8
-      push es
-      push di
-      call GFX.Proc6_0EAB
-    end;
+    GFX.ReadCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[0])^^[Actor]);
+    GFX.ReadCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
   end;
   BlockRead(F, PPointer21(@MAP.Pad70E2[8])^^, 533);
   BlockRead(F, G70EE^, 91);
@@ -1884,7 +1698,7 @@ type
   TActorValues21 = array[2..8, 0..12] of LongInt;
   PActorValues21 = ^TActorValues21;
   PPActorValues21 = ^PActorValues21;
-  TQueues21 = array[2..8] of GFX.TThree6Ptr;
+  TQueues21 = array[2..8] of GFX.TCoordinateQueuePointers;
   PQueues21 = ^TQueues21;
   PPQueues21 = ^PQueues21;
   TActorCells21 = array[2..8, 0..11] of Byte;
@@ -1917,8 +1731,8 @@ begin
       PPActorValues21(@MAP.Pad64F6[$1C])^^[Actor, J] := 0;
     PActorBytes21(G70D2)^[Actor] := 0;
     PActorBytes21(G70D6)^[Actor] := 0;
-    GFX.Proc6_0E15(@PPQueues21(@MAP.Pad70E2[4])^^[Actor]);
-    GFX.Proc6_0E15(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
+    GFX.ClearCoordinateQueue(@PPQueues21(@MAP.Pad70E2[4])^^[Actor]);
+    GFX.ClearCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
     PPActorCoords21(@MAP.Pad7080[$2A])^^[Actor] := PPActorCoords21(@MAP.Pad7080[$22])^^[Actor];
     PPActorBytes21(@MAP.Pad7080[$2E])^^[Actor] := 0;
     for I := 4 to 11 do
@@ -1958,8 +1772,11 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x0015388b }
-procedure Proc21_388B;
+procedure InitializeBuildState;
 type
+  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
+  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
+  PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointer21 = ^Pointer;
   TChoices21 = array[0..12, 0..40] of Byte;
   PChoices21 = ^TChoices21;
@@ -1993,27 +1810,8 @@ begin
   GetMem(G70EE, 91);
   for Actor := 2 to 8 do
   begin
-    { Preserve a far record argument while the shared declaration uses two Words. }
-    asm
-      mov al, Actor
-      xor ah, ah
-      imul ax, ax, $C
-      les di, dword ptr MAP.Pad70E2[4]
-      add di, ax
-      add di, $FFE8
-      push es
-      push di
-      call GFX.Proc6_0C82
-      mov al, Actor
-      xor ah, ah
-      imul ax, ax, $C
-      les di, dword ptr MAP.Pad70E2[0]
-      add di, ax
-      add di, $FFE8
-      push es
-      push di
-      call GFX.Proc6_0C82
-    end;
+    GFX.InitializeCoordinateQueue(PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
+    GFX.InitializeCoordinateQueue(PPPlayerCoordinateQueues(@MAP.Pad70E2[0])^^[Actor]);
   end;
   Proc21_37DA;
   for Mode := 0 to 10 do
@@ -2031,35 +1829,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00153a6c }
-procedure Proc21_3A6C;
+procedure ReleaseBuildState;
 type
+  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
+  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
+  PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointer21 = ^Pointer;
 var
   Actor: Byte;
 begin
   for Actor := 2 to 8 do
   begin
-    { Preserve a far record argument while the shared declaration uses two Words. }
-    asm
-      mov al, Actor
-      xor ah, ah
-      imul ax, ax, $C
-      les di, dword ptr MAP.Pad70E2[4]
-      add di, ax
-      add di, $FFE8
-      push es
-      push di
-      call GFX.Proc6_0E42
-      mov al, Actor
-      xor ah, ah
-      imul ax, ax, $C
-      les di, dword ptr MAP.Pad70E2[0]
-      add di, ax
-      add di, $FFE8
-      push es
-      push di
-      call GFX.Proc6_0E42
-    end;
+    GFX.ReleaseCoordinateQueue(PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
+    GFX.ReleaseCoordinateQueue(PPPlayerCoordinateQueues(@MAP.Pad70E2[0])^^[Actor]);
   end;
   FreeMem(PPointer21(@MAP.Pad7080[$32])^, 14);
   FreeMem(PPointer21(@MAP.Pad7080[$36])^, 14);

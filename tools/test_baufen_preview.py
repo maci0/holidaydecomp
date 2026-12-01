@@ -35,10 +35,10 @@ class BaufenPreviewTest(unittest.TestCase):
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
-        start = gfx.index("function Proc6_0EE7(", gfx.index("\nimplementation\n"))
+        start = gfx.index("function ClampNonNegative(", gfx.index("\nimplementation\n"))
         clamp = gfx[start:gfx.index("\nend;", start) + 5]
         (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\n" + clamp.splitlines()[0]
-                                      + "\nprocedure Proc6_1418;\nimplementation\nprocedure Proc6_1418;begin end;\n" + clamp + "\nend.\n")
+                                      + "\nprocedure CacheBitmapCanvasHandles;\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + clamp + "\nend.\n")
         draw = (ROOT / "src/main/DARSTELL.PAS").read_text()
         record_start = draw.index("  TRec10 = packed record")
         record_end = draw.index("\n", draw.index("  PRec10 =", record_start))

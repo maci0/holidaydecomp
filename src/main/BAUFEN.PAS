@@ -12,8 +12,8 @@ interface
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
-  { shortcut: byte-index view; table bounds remain to be recovered from callers. }
-  TKeyTable3 = array[0..255] of Byte;
+  { Native building modes use indices 9 through 20. }
+  TKeyTable3 = array[9..20] of Byte;
   PKeyTable3 = ^TKeyTable3;
   THitCell3 = packed record
     W0, W2, W4, W6: Integer;
@@ -128,7 +128,7 @@ uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, BACK
 { ADDRESS: MAIN 0x0003015f }
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
 begin
-  Proc3_015F := GFX.Proc6_1517(A0, A1,
+  Proc3_015F := GFX.PointWithinBounds(A0, A1,
     Obj.F1FA^[Obj.F1EC, A2].W0, Obj.F1FA^[Obj.F1EC, A2].W2,
     Obj.F1FA^[Obj.F1EC, A2].W4, Obj.F1FA^[Obj.F1EC, A2].W6);
 end;
@@ -237,12 +237,12 @@ var
   Frames: PFrames24_3 absolute MAP.Pad54F6;
   Sources: TSourceDCs3 absolute MAP.W5FC0;
 begin
-  LeftClip := GFX.Proc6_0EE7(-X);
-  TopClip := GFX.Proc6_0EE7(-Y);
+  LeftClip := GFX.ClampNonNegative(-X);
+  TopClip := GFX.ClampNonNegative(-Y);
   W := Frames^[Tile].Width;
   H := Frames^[Tile].Height;
-  RightClip := GFX.Proc6_0EE7(X + W - ClipWidth);
-  BottomClip := GFX.Proc6_0EE7(Y + H - ClipHeight);
+  RightClip := GFX.ClampNonNegative(X + W - ClipWidth);
+  BottomClip := GFX.ClampNonNegative(Y + H - ClipHeight);
   X := Obj.F1FA^[Obj.F1EC, 9].W0 + X + LeftClip;
   Y := Obj.F1FA^[Obj.F1EC, 9].W2 + Y + TopClip;
   W := W - LeftClip - RightClip;
@@ -268,7 +268,7 @@ begin
 end;
 {$F+}
 begin
-  GFX.Proc6_1418;
+  GFX.CacheBitmapCanvasHandles;
   Dest := Obj.F17C.Canvas.Handle;
   Kind := Selection;
   DARSTELL.Proc10_0997(DARSTELL.PRec10(@Kind), 0);
@@ -376,7 +376,7 @@ end;
 procedure Proc3_1502(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);
 begin
   Proc3_11CE(Mode, Obj);
-  GFX.Proc6_23D3(Pointer(Obj.F17C), Font,
+  GFX.DrawBitmapText(Pointer(Obj.F17C), Font,
     Obj.F1FA^[Obj.F1EC, Mode].W0,
     Obj.F1FA^[Obj.F1EC, Mode].W2 - 1,
     Obj.F1FA^[Obj.F1EC, Mode].W4 - Obj.F1FA^[Obj.F1EC, Mode].W0,
@@ -386,7 +386,7 @@ end;
 { ADDRESS: MAIN 0x000315e1 }
 procedure Proc3_15E1(A0: ShortInt; A1: string; var Obj: TBuildHit3);
 begin
-  GFX.Proc6_23D3(Pointer(TBaumenue(@Obj).Baumenuebild), 9,
+  GFX.DrawBitmapText(Pointer(TBaumenue(@Obj).Baumenuebild), 9,
     Obj.F1FA^[Obj.F1EC, A0].W0,
     Obj.F1FA^[Obj.F1EC, A0].W2 + 1,
     Obj.F1FA^[Obj.F1EC, A0].W4 - Obj.F1FA^[Obj.F1EC, A0].W0, 0, 1, A1);
@@ -428,11 +428,11 @@ begin
       end;
   end;
   Proc3_1502(11, 1, 10, PNames127_3(MAP.G736A)^[Selection], Obj);
-  Proc3_1502(14, 2, 9, GFX.Proc6_11A0(PValues16_3(MAP.G736E)^[Selection].Value0), Obj);
+  Proc3_1502(14, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.G736E)^[Selection].Value0), Obj);
   Proc3_1502(17, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value2), Obj);
   Proc3_1502(18, 0, 9, PCategories3(MAP.G7362)^[PStats3(MAP.G7372)^[Selection].Category], Obj);
-  Proc3_1502(20, 2, 9, GFX.Proc6_11A0(PValues16_3(MAP.G736E)^[Selection].Value4), Obj);
-  Proc3_1502(26, 2, 9, GFX.Proc6_11A0(PValues16_3(MAP.G736E)^[Selection].Value8), Obj);
+  Proc3_1502(20, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.G736E)^[Selection].Value4), Obj);
+  Proc3_1502(26, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.G736E)^[Selection].Value8), Obj);
   Proc3_1502(23, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value6), Obj);
   Proc3_10A9(Obj);
   Proc3_0E4D(Obj);
@@ -448,10 +448,10 @@ begin
   Proc3_1468(Obj.F1FA^[Obj.F1EC, 8].W0, Y + 1,
     Obj.F1FA^[Obj.F1EC, 8].W4, Y + 15, Obj);
   if Selected <> 0 then
-    GFX.Proc6_23D3(Pointer(Obj.F17C), 10,
+    GFX.DrawBitmapText(Pointer(Obj.F17C), 10,
       Obj.F1FA^[Obj.F1EC, 8].W0 + 2, Y, 200, 0, 0, Text)
   else
-    GFX.Proc6_23D3(Pointer(Obj.F17C), 9,
+    GFX.DrawBitmapText(Pointer(Obj.F17C), 9,
       Obj.F1FA^[Obj.F1EC, 8].W0 + 2, Y, 200, 0, 0, Text);
 end;
 
@@ -823,7 +823,7 @@ begin
   Obj.F17C.Refresh;
   TBaumenue(@Obj).BringToFront;
   Obj.F1FE := 1;
-  TBaumenue(@Obj).Left := GFX.Proc6_0F53(TBaumenue(@Obj).Left,
+  TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left,
     Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1);
   TBaumenue(@Obj).Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
   SOUND.Proc20_30B6(13);
@@ -1165,13 +1165,13 @@ var
   Heights: THeightOffsets3 absolute DataVal.Pair00A4;
 begin
   X := X - TControl(MAP.P6532).Left - PMapForm3(MAP.P6532)^.Image.Left;
-  X := GFX.Proc6_0F19(0, X);
-  X := GFX.Proc6_0F53(PMapForm3(MAP.P6532)^.Image.Width, X);
+  X := GFX.MaxInt32(0, X);
+  X := GFX.MinInt32(PMapForm3(MAP.P6532)^.Image.Width, X);
   Y := Y - TControl(MAP.P6532).Top - PMapForm3(MAP.P6532)^.Image.Top;
-  Y := GFX.Proc6_0F19(0, Y);
-  Y := GFX.Proc6_0F53(PMapForm3(MAP.P6532)^.Image.Height, Y);
+  Y := GFX.MaxInt32(0, Y);
+  Y := GFX.MinInt32(PMapForm3(MAP.P6532)^.Image.Height, Y);
   Column := X div 32;
-  GFX.Proc6_1418;
+  GFX.CacheBitmapCanvasHandles;
   MouseY := Y;
   Parity := (Column mod 2 + Integer(MAP.W5534)) mod 2;
   Found := False;
@@ -1356,10 +1356,10 @@ begin
   if PBuildHit3(Self)^.F1EB = 2 then
     if ssLeft in Shift then begin
       WinProcs.GetCursorPos(CursorPos);
-      Left := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FC) - Width),
-        GFX.Proc6_0F19(0, LongInt(CursorPos.X - DragOffset.X))));
-      Top := Integer(GFX.Proc6_0F53(LongInt(Integer(MAP.W54FE) - Height),
-        GFX.Proc6_0F19(0, LongInt(CursorPos.Y - DragOffset.Y))));
+      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FC) - Width),
+        GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
+      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FE) - Height),
+        GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
     end;
 end;
 
@@ -1425,7 +1425,7 @@ begin
       if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
       begin
         PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
-          GFX.Proc6_0F19(0, PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] - 1);
+          GFX.MaxInt32(0, PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] - 1);
         Proc3_1A43(PBuildHit3(Self)^);
       end;
       Baumenuebild.Refresh;
@@ -1437,7 +1437,7 @@ begin
       if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
       begin
         PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
-          GFX.Proc6_0F53(GFX.Proc6_0F19(0,
+          GFX.MinInt32(GFX.MaxInt32(0,
             Integer(PBuildHit3(Self)^.F180^[PBuildHit3(Self)^.F1AC]) - Limits.Rows[UnrecoveredState[$6C]]),
             PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] + 1);
         Proc3_1A43(PBuildHit3(Self)^);
@@ -1457,11 +1457,11 @@ begin
     $70..$7B, $31..$39, $13:
       DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @MAP.P6532^);
     $27: begin
-      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$D1])^[UnrecoveredState[$2C]];
+      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$DA])^[UnrecoveredState[$2C]];
       DATEN.Proc2_2C8B;
     end;
     $25: begin
-      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$C5])^[UnrecoveredState[$2C]];
+      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$CE])^[UnrecoveredState[$2C]];
       DATEN.Proc2_2C8B;
     end;
     $1B: begin

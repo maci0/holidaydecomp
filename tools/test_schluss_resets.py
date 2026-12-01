@@ -91,7 +91,7 @@ class SchlussResetTest(unittest.TestCase):
         import decompile
         native = decompile.Image(ROOT / "original/holiday.exe")
         source = (ROOT / "src/main/SCHLUSS.PAS").read_text()
-        self.assertIn("F17: array[1..5] of GFX.TCoord6;", source)
+        self.assertIn("F17: array[1..5] of GFX.TMapPoint;", source)
         first = next(decompile.engine().disasm(native.segments[15].at(0x2704, 4), 0x2704))
         second = next(decompile.engine().disasm(native.segments[15].at(0x2708, 4), 0x2708))
         self.assertEqual((first.mnemonic, second.mnemonic), ("push", "push"))

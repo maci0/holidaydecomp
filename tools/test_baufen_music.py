@@ -26,7 +26,9 @@ class BaufenMusicTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
         pieces = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0]
-                  for name in ("Pair005A", "Data3000", "Data3200")]
+                  for name in ("Pair005A", "Data3000", "Data3200_L0000")]
+        # Only the raw prefix holds the tail of the seven music filenames.
+        pieces[-1] = pieces[-1].replace("Data3200_L0000:", "Data3200:")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces) + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("Pad1751", "Pad4E8C", "P6456")
@@ -98,4 +100,5 @@ class BaufenMusicTest(unittest.TestCase):
                 for native_target, actual_target in zip(expected_calls, built_targets, strict=True):
                     bindings.setdefault(native_target, actual_target)
                     self.assertEqual(bindings[native_target], actual_target)
-        self.assertEqual(image.segments[-1].data[addresses[0]:addresses[0] + 1024], original.segments[34].data[0x3000:0x3400])
+        self.assertEqual(image.segments[-1].data[addresses[0]:addresses[0] + 470 + 7 * 13],
+                         original.segments[34].data[0x3000:0x3000 + 470 + 7 * 13])

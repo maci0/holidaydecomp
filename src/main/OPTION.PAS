@@ -519,7 +519,7 @@ var
   Credits: array[0..17] of TCreditform absolute MAP.G71F2;
 begin
   Credits[16] := TCreditform.Create(Application);
-  GFX.Proc6_3C42(@Byte(MAP.G71F2[16]^));
+  GFX.ShowCredits(Byte(MAP.G71F2[16]^));
 end;
 
 { ADDRESS: MAIN 0x000c01dc }
@@ -629,13 +629,13 @@ begin
   begin
     with Options.Value^ do
     begin
-      if N <> 1 then SEG24.Proc24_06FE(Canvas, @Radios[0]);
-      if N <> 2 then SEG24.Proc24_06FE(Canvas, @Radios[1]);
-      if N <> 3 then SEG24.Proc24_06FE(Canvas, @Radios[2]);
-      if N <> 4 then SEG24.Proc24_06FE(Canvas, @Radios[3]);
-      if N <> 5 then SEG24.Proc24_06FE(Canvas, @Radios[4]);
-      if N <> 6 then SEG24.Proc24_06FE(Canvas, @Radios[5]);
-      if N <> 7 then SEG24.Proc24_06FE(Canvas, @Radios[6]);
+      if N <> 1 then SEG24.ResetBitmapToggle(Canvas, @Radios[0]);
+      if N <> 2 then SEG24.ResetBitmapToggle(Canvas, @Radios[1]);
+      if N <> 3 then SEG24.ResetBitmapToggle(Canvas, @Radios[2]);
+      if N <> 4 then SEG24.ResetBitmapToggle(Canvas, @Radios[3]);
+      if N <> 5 then SEG24.ResetBitmapToggle(Canvas, @Radios[4]);
+      if N <> 6 then SEG24.ResetBitmapToggle(Canvas, @Radios[5]);
+      if N <> 7 then SEG24.ResetBitmapToggle(Canvas, @Radios[6]);
     end;
     if DataVal.Pair005A[1] <> 0 then
     begin
@@ -835,8 +835,8 @@ begin
   DataVal.Pair0058[1] := 0;
   with Cell.Value^ do
   begin
-    SEG24.Proc24_06FE(Canvas, @Buttons[1]);
-    SEG24.Proc24_06FE(Canvas, @Buttons[2]);
+    SEG24.ResetBitmapToggle(Canvas, @Buttons[1]);
+    SEG24.ResetBitmapToggle(Canvas, @Buttons[2]);
   end;
   DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
@@ -868,8 +868,8 @@ begin
   DataVal.Pair0058[1] := 1;
   with Cell.Value^ do
   begin
-    SEG24.Proc24_06FE(Canvas, @Buttons[0]);
-    SEG24.Proc24_06FE(Canvas, @Buttons[2]);
+    SEG24.ResetBitmapToggle(Canvas, @Buttons[0]);
+    SEG24.ResetBitmapToggle(Canvas, @Buttons[2]);
   end;
   DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
@@ -901,8 +901,8 @@ begin
   DataVal.Pair0058[1] := 0;
   with Cell.Value^ do
   begin
-    SEG24.Proc24_06FE(Canvas, @Buttons[0]);
-    SEG24.Proc24_06FE(Canvas, @Buttons[1]);
+    SEG24.ResetBitmapToggle(Canvas, @Buttons[0]);
+    SEG24.ResetBitmapToggle(Canvas, @Buttons[1]);
   end;
   DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
@@ -1512,13 +1512,13 @@ begin
       $35: Far7FA(PThing(Bild), ItemB98);
       $36: Far7FA(PThing(Bild), ItemCB0);
       $37: Far7FA(PThing(Bild), ItemDC8);
-      $61: SEG24.Proc24_06C7(PThing(Bild), ItemEE0);
-      $62: SEG24.Proc24_06C7(PThing(Bild), ItemFF8);
-      $63: SEG24.Proc24_06C7(PThing(Bild), Item1110);
-      $64: SEG24.Proc24_06C7(PThing(Bild), Item1228);
-      $65: SEG24.Proc24_06C7(PThing(Bild), Item1340);
-      $66: SEG24.Proc24_06C7(PThing(Bild), Item1458);
-      $67: SEG24.Proc24_06C7(PThing(Bild), Item1570);
+      $61: SEG24.SelectBitmapToggle(PThing(Bild), ItemEE0);
+      $62: SEG24.SelectBitmapToggle(PThing(Bild), ItemFF8);
+      $63: SEG24.SelectBitmapToggle(PThing(Bild), Item1110);
+      $64: SEG24.SelectBitmapToggle(PThing(Bild), Item1228);
+      $65: SEG24.SelectBitmapToggle(PThing(Bild), Item1340);
+      $66: SEG24.SelectBitmapToggle(PThing(Bild), Item1458);
+      $67: SEG24.SelectBitmapToggle(PThing(Bild), Item1570);
       $25: begin
         L16B4 := FarF19B(L16B4 - 1, L16AC);
         Host1688.Slot1;
@@ -1535,9 +1535,9 @@ begin
       $71: Far7FA(PThing(Bild), Item1A8A);
       $72: Far7FA(PThing(Bild), Item1BA2);
       $73: Far7FA(PThing(Bild), Item1CBA);
-      $74: SEG24.Proc24_06C7(PThing(Bild), Item2C00);
-      $75: SEG24.Proc24_06C7(PThing(Bild), Item2D18);
-      $76: SEG24.Proc24_06C7(PThing(Bild), Item2E30);
+      $74: SEG24.SelectBitmapToggle(PThing(Bild), Item2C00);
+      $75: SEG24.SelectBitmapToggle(PThing(Bild), Item2D18);
+      $76: SEG24.SelectBitmapToggle(PThing(Bild), Item2E30);
       $78: Far7FA(PThing(Bild), Item1DD2);
       $79: Far7FA(PThing(Bild), Item1EEA);
       $7A: Far7FA(PThing(Bild), Item2002);

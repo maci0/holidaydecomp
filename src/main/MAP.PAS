@@ -49,8 +49,8 @@ type
   end;
   TSlotArr22B = array[0..0] of TSlot22B;
   PSlotArr22B = ^TSlotArr22B;
-  TNarrow22 = array[0..0, 0..125] of Byte;
-  PNarrow22 = ^TNarrow22;
+  TCoarseMapValues = array[0..0, 0..125] of Byte;
+  PCoarseMapValues = ^TCoarseMapValues;
   TSlot22WA = packed record
     W0, W1: Word;
     Pad: array[0..19] of Byte;
@@ -331,7 +331,7 @@ var
   G5518: PGrid22;
   MapTile1: PGrid22;
   MapTile2: PGrid22;
-  G5524: PNarrow22;
+  CoarseMapValues: PCoarseMapValues;
   HalfMap: PWords22;
   W552C: Word;
   Pad552E: array[0..1] of Byte;
@@ -433,11 +433,11 @@ var
   Pad653E: array[0..125] of Byte;
   G65BC: Pointer;
   Pad65C0: array[0..21] of Byte;
-  G65D6: Pointer;
-  G65DA: Pointer;
-  G65DE: Pointer;
-  G65E2: Pointer;
-  W65E6: Word;
+  GameCalendar: Pointer;
+  FontGlyphColumns: Pointer;
+  FontGlyphAdvances: Pointer;
+  FontBitmap: Pointer;
+  FontCanvasHandle: Word;
   Pad65E8: array[0..19] of Byte;
   P65FC: Pointer;
   Pad6600: array[0..17] of Byte;
@@ -527,14 +527,14 @@ var
   G6F24: Pointer;
   G6F28: array[0..7] of Byte;
   Pad6F30: array[0..131] of Byte;
-  G6FB4: Word;
-  Pad1822: array[0..1] of Byte;
-  G6FB8: Word;
-  Pad1826: array[0..3] of Byte;
-  G6FBE: Word;
-  G6FC0: Word;
+  MenuWindowOffset: Word;
+  MenuWindowSelector: array[0..1] of Byte;
+  MenuMode: Word;
+  MenuTextTablePointer: array[0..3] of Byte;
+  MenuSelectedIndex: Word;
+  MenuEntriesOffset: Word;
   Pad182E: array[0..1] of Byte;
-  G6FC4: Word;
+  MenuLastEntryIndex: Word;
   G6FC6: Pointer;
   W6FCA: Word;
   W6FCC: Word;
@@ -821,10 +821,10 @@ var
     if Flag = 0 then
     begin
       Inc(PMask20(G71F2[11])^.Cells[A0, A1]);
-      V9 := GFX.Proc6_0F53(V9, X + A0);
-      VB := GFX.Proc6_0F53(VB, Y + A1);
-      VA := GFX.Proc6_0F19(VA, X + A0);
-      VC := GFX.Proc6_0F19(VC, Y + A1);
+      V9 := GFX.MinInt32(V9, X + A0);
+      VB := GFX.MinInt32(VB, Y + A1);
+      VA := GFX.MaxInt32(VA, X + A0);
+      VC := GFX.MaxInt32(VC, Y + A1);
       if PMask20(G71F2[11])^.Cells[A0, A1] = 1 then
       begin
         L := L + L64DA;
@@ -854,7 +854,7 @@ begin
   PosY := Y;
   Flag := 0;
   L := 0;
-  if Proc6_1F93(X, Y) then
+  if IsValidMapPoint(X, Y) then
   begin
     if Map0^[X, Y] >= $14 then Flag := 4
     else if Map0^[X, Y] > Pred(Pred(250 - X)) then Flag := 5
@@ -889,8 +889,8 @@ begin
           Flag := 14;
       if Flag = 0 then
       begin
-        for o1 := Integer(Proc6_0F19(0, X - 20)) to Integer(Proc6_0F53($FA, X + 20)) do
-          for o2 := Integer(Proc6_0F19(0, Y - 20)) to Integer(Proc6_0F53($FA, Y + 20)) do
+        for o1 := Integer(MaxInt32(0, X - 20)) to Integer(MinInt32($FA, X + 20)) do
+          for o2 := Integer(MaxInt32(0, Y - 20)) to Integer(MinInt32($FA, Y + 20)) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - X, o2 - Y];
@@ -995,10 +995,10 @@ var
     if Flag = 0 then
     begin
       Inc(PMask20(G71F2[11])^.Cells[P1, P2]);
-      M1 := GFX.Proc6_0F53(M1, A0 + P1);
-      M3 := GFX.Proc6_0F53(M3, A1 + P2);
-      M2 := GFX.Proc6_0F19(M2, A0 + P1);
-      M4 := GFX.Proc6_0F19(M4, A1 + P2);
+      M1 := GFX.MinInt32(M1, A0 + P1);
+      M3 := GFX.MinInt32(M3, A1 + P2);
+      M2 := GFX.MaxInt32(M2, A0 + P1);
+      M4 := GFX.MaxInt32(M4, A1 + P2);
       if PMask20(G71F2[11])^.Cells[P1, P2] = 1 then
         Proc22_0ACE(P1 + A0, P2 + A1);
       if PMask20(G71F2[11])^.Cells[P1, P2] -
@@ -1019,7 +1019,7 @@ begin
   GetMem(Q, $A2);
   Q^ := 0;
   Flag := 0;
-  if GFX.Proc6_1F93(A0, A1) then
+  if GFX.IsValidMapPoint(A0, A1) then
   begin
     if Map0^[A0, A1] >= $14 then Flag := 4
     else if Map0^[A0, A1] > Pred(Pred(250 - A0)) then Flag := 5
@@ -1051,8 +1051,8 @@ begin
       Proc22_0BA3(0, 0);
       if Flag = 0 then
       begin
-        for o1 := Integer(GFX.Proc6_0F19(0, A0 - 20)) to Integer(GFX.Proc6_0F53($FA, A0 + 20)) do
-          for o2 := Integer(GFX.Proc6_0F19(0, A1 - 20)) to Integer(GFX.Proc6_0F53($FA, A1 + 20)) do
+        for o1 := Integer(GFX.MaxInt32(0, A0 - 20)) to Integer(GFX.MinInt32($FA, A0 + 20)) do
+          for o2 := Integer(GFX.MaxInt32(0, A1 - 20)) to Integer(GFX.MinInt32($FA, A1 + 20)) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - A0, o2 - A1];
@@ -1279,10 +1279,10 @@ var
     if Flag = 0 then
     begin
       Dec(PMask20(G71F2[11])^.Cells[dx, dy]);
-      L9 := GFX.Proc6_0F53(L9, X + dx);
-      LB := GFX.Proc6_0F53(LB, Y + dy);
-      LA := GFX.Proc6_0F19(LA, X + dx);
-      LC := GFX.Proc6_0F19(LC, Y + dy);
+      L9 := GFX.MinInt32(L9, X + dx);
+      LB := GFX.MinInt32(LB, Y + dy);
+      LA := GFX.MaxInt32(LA, X + dx);
+      LC := GFX.MaxInt32(LC, Y + dy);
       if PMask20(G71F2[11])^.Cells[dx, dy] = 0 then
         L := L + L64E2
       else
@@ -1317,7 +1317,7 @@ begin
       GetMem(G71F2[12], $691);
       for o1 := -20 to 20 do
         for o2 := -20 to 20 do
-          if GFX.Proc6_1F93(X + o1, Y + o2) then
+          if GFX.IsValidMapPoint(X + o1, Y + o2) then
           begin
             PMask20(G71F2[11])^.Cells[o1, o2] := Map0^[X + o1, Y + o2];
             PMask20(G71F2[12])^.Cells[o1, o2] :=
@@ -1338,10 +1338,10 @@ begin
           Flag := 14;
       if Flag = 0 then
       begin
-        for o1 := Integer(GFX.Proc6_0F19(0, X - 20)) to
-                  Integer(GFX.Proc6_0F53($FA, X + 20)) do
-          for o2 := Integer(GFX.Proc6_0F19(0, Y - 20)) to
-                    Integer(GFX.Proc6_0F53($FA, Y + 20)) do
+        for o1 := Integer(GFX.MaxInt32(0, X - 20)) to
+                  Integer(GFX.MinInt32($FA, X + 20)) do
+          for o2 := Integer(GFX.MaxInt32(0, Y - 20)) to
+                    Integer(GFX.MinInt32($FA, Y + 20)) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - X, o2 - Y];
@@ -1477,10 +1477,10 @@ var
     if Flag = 0 then
     begin
       Dec(PMask20(G71F2[11])^.Cells[P1, P2]);
-      N1 := GFX.Proc6_0F53(N1, A0 + P1);
-      N3 := GFX.Proc6_0F53(N3, A1 + P2);
-      N2 := GFX.Proc6_0F19(N2, A0 + P1);
-      N4 := GFX.Proc6_0F19(N4, A1 + P2);
+      N1 := GFX.MinInt32(N1, A0 + P1);
+      N3 := GFX.MinInt32(N3, A1 + P2);
+      N2 := GFX.MaxInt32(N2, A0 + P1);
+      N4 := GFX.MaxInt32(N4, A1 + P2);
       if PMask20(G71F2[11])^.Cells[P1 + 1, P2] -
          PMask20(G71F2[11])^.Cells[P1, P2] = 2 then
         Proc22_1C54(P1 + 1, P2);
@@ -1507,7 +1507,7 @@ begin
       GetMem(G71F2[12], $691);
       for o1 := -20 to 20 do
         for o2 := -20 to 20 do
-          if GFX.Proc6_1F93(A0 + o1, A1 + o2) then
+          if GFX.IsValidMapPoint(A0 + o1, A1 + o2) then
           begin
             PMask20(G71F2[11])^.Cells[o1, o2] := Map0^[A0 + o1, A1 + o2];
             PMask20(G71F2[12])^.Cells[o1, o2] :=
@@ -1525,8 +1525,8 @@ begin
       Proc22_1C54(0, 0);
       if Flag = 0 then
       begin
-        for o1 := Integer(GFX.Proc6_0F19(0, A0 - 20)) to Integer(GFX.Proc6_0F53($FA, A0 + 20)) do
-          for o2 := Integer(GFX.Proc6_0F19(0, A1 - 20)) to Integer(GFX.Proc6_0F53($FA, A1 + 20)) do
+        for o1 := Integer(GFX.MaxInt32(0, A0 - 20)) to Integer(GFX.MinInt32($FA, A0 + 20)) do
+          for o2 := Integer(GFX.MaxInt32(0, A1 - 20)) to Integer(GFX.MinInt32($FA, A1 + 20)) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - A0, o2 - A1];
@@ -2013,21 +2013,21 @@ begin
   W552C := 0;
   for Row := 0 to 125 do
     for Col := 0 to 125 do
-      G5524^[Col, Row] := $7f;
+      CoarseMapValues^[Col, Row] := $7f;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00163199 }
 procedure Proc22_3199(X, Y: Byte);
 begin
-  if GFX.Proc6_1F93(X, Y) then
+  if GFX.IsValidMapPoint(X, Y) then
   begin
     if MapTileMid^[X, Y] = $FF then
     begin
-      case Proc6_208D(X, Y) of
+      case GetMinCellHeight(X, Y) of
         0: MapTileA^[X, Y] := 2;
         1:
-          if Proc6_1FDB(X, Y) >= 3 then
+          if GetMaxCellHeight(X, Y) >= 3 then
           begin
             MapTileA^[X, Y] := 4;
             G5510^[X, Y] := 1;
@@ -2035,7 +2035,7 @@ begin
           else
             MapTileA^[X, Y] := 0;
         2:
-          if Proc6_1FDB(X, Y) >= 3 then
+          if GetMaxCellHeight(X, Y) >= 3 then
           begin
             MapTileA^[X, Y] := 4;
             G5510^[X, Y] := 0;
@@ -2096,7 +2096,7 @@ var
 begin
   for v1 := 1 to $f9 do
     for v2 := 1 to $f9 do
-      if Proc6_1FDB(v2, v1) = 0 then
+      if GetMaxCellHeight(v2, v1) = 0 then
       begin
         MapTileC^[v2, v1] := $10;
         MapTileA^[v2, v1] := 2;
@@ -2181,7 +2181,7 @@ var
     end;
   end;
 begin
-  A2 := GFX.Proc6_0F53(A2, 50);
+  A2 := GFX.MinInt32(A2, 50);
   if (A0 > A2) and (A1 > A2) and (250 - A2 > A0) and (250 - A2 > A1) then
   begin
     for v := -A2 to A2 do
@@ -2338,11 +2338,11 @@ var
   v2: Integer;
   T: Integer;
 begin
-  Ext := Proc6_0F8D(A2);
-  A4 := Proc6_0F53($27, A4);
+  Ext := SquareInt32(A2);
+  A4 := MinInt32($27, A4);
   for v1 := A0 - A2 to A0 + A2 do
     for v2 := A1 - A2 to A1 + A2 do
-      if (Proc6_0F8D(v1 - A0) + Proc6_0F8D(v2 - A1) <= Ext) and (Random(A3) = 0) then
+      if (SquareInt32(v1 - A0) + SquareInt32(v2 - A1) <= Ext) and (Random(A3) = 0) then
       begin
         T := Random(A4 - 4) + 4;
         case T of
@@ -2711,7 +2711,7 @@ begin
     Inc(Counter);
     P.X := Random($F9) + 1;
     P.Y := Random($F9) + 1;
-  until (Counter >= 1500) or (Proc6_208D(P.X, P.Y) >= 4);
+  until (Counter >= 1500) or (GetMinCellHeight(P.X, P.Y) >= 4);
   if Counter > 1500 then Proc22_4506 := False
   else Proc22_4506 := True;
 end;
@@ -2751,7 +2751,7 @@ var
   T: Byte;
   R: Word;
 begin
-  T := GFX.Proc6_0F53(Proc6_208D(A0.X, A0.Y), Proc6_208D(A1.X, A1.Y));
+  T := GFX.MinInt32(GetMinCellHeight(A0.X, A0.Y), GetMinCellHeight(A1.X, A1.Y));
   if T >= 3 then
   begin
     R := Proc22_2E03(A0.Y, A0.X, T);
@@ -2886,7 +2886,7 @@ begin
       R2 := Proc22_4885(X, Y + K);
     if M3 = 1 then
       R3 := Proc22_4885(X + K, Y);
-    Best := GFX.Proc6_0F53(R0, GFX.Proc6_0F53(R1, GFX.Proc6_0F53(R2, R3)));
+    Best := GFX.MinInt32(R0, GFX.MinInt32(R1, GFX.MinInt32(R2, R3)));
     if R0 > Best then
     begin
       M0 := 0;
@@ -2948,10 +2948,10 @@ begin
     0, 1: Cell := Map0^[C.X - 1, C.Y - 1];
     2, 3: Cell := Map0^[C.X, C.Y];
   end;
-  if Proc6_1FDB(C.X, C.Y) > Cell then
+  if GetMaxCellHeight(C.X, C.Y) > Cell then
     Alt := Cell
   else
-    Alt := GFX.Proc6_0F19(0, Cell - 1);
+    Alt := GFX.MaxInt32(0, Cell - 1);
   R := 0;
   if Alt = Cell then
   begin
@@ -3045,7 +3045,7 @@ begin
     begin
       repeat
         R := Proc22_4A7D(C, B);
-      until (Proc6_1FDB(C.X, C.Y) = 0) or (R <> 0);
+      until (GetMaxCellHeight(C.X, C.Y) = 0) or (R <> 0);
       if R <> 0 then
         Proc22_4CB1(C, B);
     end;
@@ -3169,15 +3169,15 @@ var
   procedure Proc22_517B(A0, A1: Byte);
   begin
     if MapTileA^[A0, A1] >= $37 then
-      GFX.Proc6_1DAA(A0, A1, $70);
+      GFX.ScaleCoarseMapAtPoint(A0, A1, $70);
     if MapTileA^[A0, A1] = 2 then
       if MapTileC^[A0, A1] <> $10 then
-        GFX.Proc6_1DAA(A0, A1, $6C);
+        GFX.ScaleCoarseMapAtPoint(A0, A1, $6C);
     if MapTileA^[A0, A1] = 0 then
       if Map0^[A0, A1] <= 1 then
-        GFX.Proc6_1DAA(A0, A1, $65);
+        GFX.ScaleCoarseMapAtPoint(A0, A1, $65);
     if MapTileMid^[A0, A1] <> $FF then
-      GFX.Proc6_1D10(A0, A1, MapTileMid^[A0, A1], 0);
+      GFX.ApplyTileCoarseMapEffect(A0, A1, MapTileMid^[A0, A1], 0);
   end;
 begin
   for i1 := 0 to 250 do
@@ -3288,9 +3288,9 @@ begin
     end;
     Proc22_2B9B(X1, Y1, Cell, A, Acc);
     Proc22_2B9B(X2, Y2, Cell, A, Acc);
-    if Proc6_208D(X, Y) = Proc6_1FDB(X, Y) then
+    if GetMinCellHeight(X, Y) = GetMaxCellHeight(X, Y) then
       Res := 1
-    else if Proc6_208D(X, Y) < Cell then
+    else if GetMinCellHeight(X, Y) < Cell then
     begin
       Proc22_2B9B(X1, Y1, Cell - 1, A, Acc);
       Proc22_2B9B(X2, Y2, Cell - 1, A, Acc);

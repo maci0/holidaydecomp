@@ -78,14 +78,14 @@ class CandidateWindowTest(unittest.TestCase):
 
     def test_owner_names_entry_interior_and_none(self) -> None:
         """owner_of maps a file offset to segment, offset, entry-or-interior, size, name."""
-        function = SimpleNamespace(offset=10, size=20, name="Proc2_1838")
+        function = SimpleNamespace(offset=10, size=20, name="DrawItems")
         segment = SimpleNamespace(index=0, data=b"\x00" * 64)
         record = SimpleNamespace(file_offset=0)
         image = SimpleNamespace(native=SimpleNamespace(segment_records=[record]),
                                 segments=[segment])
         with patch.object(decompile, "discover", return_value=[function]):
             self.assertEqual(byte_match.owner_of(image, 10),
-                             "SEG0:0xa entry, 20 bytes (Proc2_1838)")
+                             "SEG0:0xa entry, 20 bytes (DrawItems)")
             self.assertIn("interior", byte_match.owner_of(image, 11))
             self.assertIsNone(byte_match.owner_of(image, 64))
         # a probe-shaped image with no NE records has no owners to report

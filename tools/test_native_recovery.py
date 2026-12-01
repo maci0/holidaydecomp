@@ -7,6 +7,13 @@ ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = ROOT / 'original/holiday.exe'
 REBUILT = ROOT / 'bin/main/HOLIDAY.EXE'
 
+@functools.cache
+def _native_symbols():
+    from rebrew.metadata.functions import load_metadata
+    return {(va >> 16, va & 0xFFFF): row['symbol']
+            for (module, va), row in load_metadata(ROOT).items()
+            if module == 'MAIN' and row.get('symbol')}
+
 def _image():
     import decompile
     return decompile.Image(ORIGINAL)
@@ -68,6 +75,8 @@ def _linked_symbols():
                   r'^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H\s+(\S+)\s+CODE\s*$',
                   mapping, re.M)]
     symbols = {}
+    for owner, start, _, unit in scopes:
+        symbols.setdefault(f'{unit}.$CODE', set()).add((owner, start))
     for segment, offset, name in re.findall(r'^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+(\S+)\s*$', mapping, re.M):
         address = (int(segment, 16) - 1, int(offset, 16))
         symbols.setdefault(name, set()).add(address)
@@ -105,21 +114,29 @@ def _linked_symbols():
         assert 'Pred7c' in symbols, 'compiler calibration did not expose DataVal views'
     # Pair-chain helpers and the slot clearer are private near definitions.
     for unit, names in (
-            ('ABRECHNE', ('Proc1_1848', 'Proc1_19EA', 'Proc1_1A52', 'Proc1_1A81', 'Proc1_1AEA')),
-            ('SEG15', ('Proc15_267E',)),
+            ('ABRECHNE', ('Proc1_1848', 'Proc1_19EA', 'Proc1_1A52', 'Proc1_1A81', 'Proc1_1AEA',
+                         'DispatchAccountingTick', 'AdvancePlacementCountdowns',
+                         'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
+            ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
+            ('AUKTION', ('TryConstructionAtCursor',)),
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
-            ('KOMPASS', ('TKompassform.Proc7_2C04', 'TLadenForm.Proc7_3B46')),
-            ('DATEN', ('TButtonCallbacks2.Proc2_1432', 'TButtonCallbacks2.Proc2_14C1',
-                       'TButtonCallbacks2.Proc2_14F7', 'TSliderCallbacks2.Proc2_17F0',
-                       'TSliderCallbacks2.Proc2_1808', 'TSliderCallbacks2.Proc2_1820',
-                       'TLabelCallbacks2.Proc2_152D', 'TToggleCallbacks2.Proc2_1572',
-                       'TToggleCallbacks2.Proc2_15D2', 'TToggleCallbacks2.Proc2_16B5',
-                       'TToggleCallbacks2.Proc2_1715', 'TTextCallbacks2.Proc2_172F',
-                       'TListCallbacks2.Proc2_1838', 'TListCallbacks2.Proc2_1919',
-                       'TExtendedToggleCallbacks2.Proc2_15EA', 'TExtendedToggleCallbacks2.Proc2_169D')),
-            ('HIGHSCOR', ('Proc8_0D0F', 'TFileListCallback8.Proc8_0192')),
-            ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_2A60'))):
+            ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
+            ('KOMPASS', ('TKompassform.Proc7_2C04', 'TLadenForm.Proc7_3B46',
+                         'TLoaderListCallback.HandleLoaderPointerEvent', 'TObj7.SetFlag')),
+            ('DATEN', ('TButtonCallbacks.DrawCaption', 'TButtonCallbacks.MouseDownWithSound',
+                       'TButtonCallbacks.MouseUpWithSound', 'TSliderCallbacks.ArrowPressedWithSound',
+                       'TSliderCallbacks.ReleasedWithSound', 'TSliderCallbacks.PageSteppedWithSound',
+                       'TLabelCallbacks.DrawText', 'TToggleCallbacks.DrawCaption',
+                       'TToggleCallbacks.StateChangedWithSound', 'TToggleCallbacks.DrawAlternateCaption',
+                       'TToggleCallbacks.AlternateStateChangedWithSound', 'TTextInputCallbacks.DrawTextWithCaret',
+                       'TListCallbacks.DrawItems', 'TListCallbacks.SelectionChangedWithSound',
+                       'TExtendedToggleCallbacks.DrawCaptionForState', 'TExtendedToggleCallbacks.StateChangedWithSound')),
+            ('HIGHSCOR', ('Proc8_0D0F', 'TFileListCallback.HandleFileListPointerEvent')),
+            ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_03A6', 'Proc21_0582',
+                       'Proc21_0927', 'Proc21_0987', 'Proc21_14B2', 'TryActorConstruction',
+                       'ExtendActorBuildRoute', 'SelectQueuedBuildCandidate',
+                       'Proc21_207B', 'Proc21_21DE', 'Proc21_2A60', 'Proc21_37DA'))):
         source = (ROOT / 'src/main' / (unit + '.PAS')).read_text()
         implementation = source.index('\nimplementation')
         section = re.split(r'Line numbers for ' + re.escape(unit) + r'\(', mapping,
@@ -127,11 +144,17 @@ def _linked_symbols():
         points = [(int(line), int(segment, 16) - 1, int(offset, 16))
                   for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
         for name in names:
-            declaration = re.search(rf'^(?:procedure|function) {re.escape(name)}\b', source[implementation:], re.M)
+            declaration = re.search(rf'^[ \t]*(?:procedure|function|constructor) {re.escape(name)}\b', source[implementation:], re.M)
             assert declaration is not None
             prefix = '\nbegin\n  if (Player >=' if name == 'Proc21_0221' else '\nbegin\n'
+            if name == 'DispatchAccountingTick':
+                prefix = '\nbegin\n  if GetCalendarDay('
+            if name == 'Proc21_0927':
+                prefix = '\n  begin\n'
             begin = source.index(prefix, implementation + declaration.start()) + 1
             line = source[:begin].count('\n') + 1
+            if name == 'TCalendarState.Initialize':
+                line = source[:implementation + declaration.start()].count('\n') + 1
             _, segment, offset = min(point for point in points if point[0] >= line)
             symbols[f'{unit}.{name}'] = {(segment, offset)}
     # These private MAP providers have no public symbols; use their own fresh
@@ -184,18 +207,20 @@ def _linked_symbols():
     section = mapping.split('Line numbers for SEG24(')[1].split('Line numbers for')[0]
     points = [(int(line), int(segment, 16) - 1, int(offset, 16))
               for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
-    methods = [('constructor', 'TControl24.Proc24_0002'), ('constructor', 'TPercent24.Proc24_0181'),
-               ('constructor', 'TButton24.Proc24_083B'), ('constructor', 'TToggle24.Proc24_0559'),
-               ('constructor', 'TList24.Proc24_0316'),
-               ('function', 'TList24.Slot20'), ('procedure', 'TButton24.Slot14'),
-               ('function', 'TButton24.Slot1C'), ('function', 'TButton24.Slot20'),
-               ('procedure', 'TSlider24.Slot1C'), ('procedure', 'TSlider24.Slot20'),
-               ('procedure', 'TSlider24.Slot24'), ('procedure', 'TControl24.Slot14'),
-               ('procedure', 'TToggle24.Slot14'), ('procedure', 'TToggle24.Slot1C'),
-               ('procedure', 'TText24.Slot14'), ('procedure', 'TList24.Slot14'),
-               ('procedure', 'TList24.Slot1C')]
-    methods += [('procedure', name) for name in ('TControl24.Slot08', 'TControl24.Slot0C',
-                                               'TControl24.Slot10', 'TPercent24.Slot14', 'TControl24.Slot18')]
+    methods = [('constructor', 'TBitmapControl.Initialize'), ('constructor', 'TBitmapPercentIndicator.Initialize'),
+               ('constructor', 'TBitmapButton.Initialize'), ('constructor', 'TBitmapToggle.Initialize'),
+               ('constructor', 'TBitmapSlider.Initialize'), ('constructor', 'TTextLabel.Initialize'),
+               ('constructor', 'TBitmapList.Initialize'),
+               ('function', 'TBitmapList.HandlePointerEvent'), ('procedure', 'TBitmapButton.Draw'),
+               ('function', 'TBitmapButton.HandleMouseDown'), ('function', 'TBitmapButton.HandleMouseUp'),
+               ('procedure', 'TBitmapSlider.Draw'),
+               ('procedure', 'TBitmapSlider.OnArrowPress'), ('procedure', 'TBitmapSlider.OnRelease'),
+               ('procedure', 'TBitmapSlider.OnPageStep'), ('procedure', 'TBitmapControl.Draw'),
+               ('procedure', 'TBitmapToggle.Draw'), ('procedure', 'TBitmapToggle.OnStateChange'),
+               ('procedure', 'TTextInput.Draw'), ('procedure', 'TBitmapList.Draw'),
+               ('procedure', 'TBitmapList.OnSelectionChange')]
+    methods += [('procedure', name) for name in ('TBitmapControl.Activate', 'TBitmapControl.Enable',
+                                               'TBitmapControl.Disable', 'TBitmapPercentIndicator.Draw', 'TBitmapControl.RestoreBackground')]
     for kind, name in methods:
         declaration = source.index(f'{kind} {name}', implementation)
         line = source[:declaration].count('\n') + 1
@@ -208,11 +233,22 @@ def _linked_symbols():
 
 # Native DS cells and their canonical storage owners; record interiors are views.
 _LINKED_DATA = {
+    0x6F08: ('W6F08', 0), 0x6F0A: ('W6F0A', 0),
+    0x6514: ('Pad64F6', 0x1E),
+    **{0x70A2 + offset: ('Pad7080', 0x22 + offset) for offset in range(0, 32, 2)},
+    **{base + offset: (name, offset) for base, name in (
+        (0x70C6, 'G70C6'), (0x70CA, 'G70CA'), (0x70CE, 'G70CE'), (0x70D2, 'G70D2'),
+        (0x70D6, 'G70D6'), (0x70DA, 'G70DA'), (0x70DE, 'G70DE'),
+        (0x70EE, 'G70EE')) for offset in (0, 2)},
+    **{0x70E2 + offset: ('Pad70E2', offset) for offset in range(0, 12, 2)},
+    0x66CA: ('Pad66CA', 0),
+    0x1341: ('ClassCategories', 1), 0x1322: ('SelectedMapFileName', 0),
+    0x70A2: ('Pad7080', 0x22), 0x70CE: ('G70CE', 0), 0x70D2: ('G70D2', 0),
     0x5528: ('HalfMap', 0), 0x552C: ('W552C', 0),
     0x008E: ('G008E', 0), 0x0090: ('G0090', 0),
     **{0x71F2 + 4 * index: ('G71F2', 4 * index) for index in range(11)},
     **{0x3CF4 + offset: ('G3CF4', offset) for offset in (0, 2, 4, 6, 96, 98, 100, 102)},
-    0x5518: ('G5518', 0), 0x5524: ('G5524', 0),
+    0x5518: ('G5518', 0), 0x5524: ('CoarseMapValues', 0),
     0x1202: ('G1202', 0), 0x1226: ('G1226', 0),
     0x1228: ('G1226', 2), 0x122A: ('G1226', 4),
     0x5500: ('Map0', 0), 0x64BA: ('W64BA', 0), 0x64BC: ('W64BC', 0),
@@ -225,8 +261,10 @@ _LINKED_DATA = {
     0x7222: ('G71F2', 48), 0x7224: ('G71F2', 50),
     0x7226: ('G71F2', 52), 0x722A: ('G71F2', 56),
     0x7228: ('G71F2', 54), 0x722C: ('G71F2', 58), 0x722E: ('G71F2', 60),
+    0x7232: ('G71F2', 64), 0x7234: ('G71F2', 66),
     0x008A: ('G008A', 0), 0x0092: ('G0092', 0), 0x0094: ('D0094', 0),
     0x74CA: ('Application', 0),
+    0x74CC: ('Application', 2),
     0x4DE2: ('G4DE2', 0), 0x4E74: ('AuktionTxt', 0), 0x4F98: ('G4F98', 0),
     0x54FC: ('W54FC', 0), 0x54FE: ('W54FE', 0),
     0x6632: ('G6630', 2), 0x6634: ('G6634', 0), 0x6636: ('G6634', 2),
@@ -239,7 +277,7 @@ _LINKED_DATA = {
     0x666C: ('G666C', 0), 0x666E: ('G666C', 2),
     0x007C: ('Pred7c', 0),
     0x64BE: ('Pad64BE', 0), 0x6330: ('P6330', 0), 0x6332: ('P6330', 2),
-    0x6456: ('P6456', 0), 0x6516: ('P6516', 0), 0x65D6: ('G65D6', 0),
+    0x6456: ('P6456', 0), 0x6516: ('P6516', 0), 0x65D6: ('GameCalendar', 0),
     0x6620: ('G6620', 0), 0x653A: ('G653A', 0), 0x653C: ('G653A', 2),
     0x6628: ('G6628', 0), 0x662D: ('B662D', 0), 0x662E: ('B662E', 0),
     0x6630: ('G6630', 0), 0x6638: ('W6638', 0), 0x6664: ('W6664', 0),
@@ -273,20 +311,22 @@ _LINKED_DATA = {
     0x6609: ('Pad6600', 9),
     0x6F0C: ('W6F0C', 0), 0x6F0E: ('W6F0E', 0),
     0x4A82: ('MapShift22', 0),
+    0x4A84: ('MapShift22', 2), 0x4A86: ('MapShift22', 4), 0x4A88: ('MapShift22', 6),
+    0x6EDC: ('Pad6ED4', 8),
     0x4C8A: ('G4C8A', 0),
     0x656E: ('Pad653E', 0x30), 0x70D6: ('G70D6', 0),
     0x64CA: ('Pad64C2', 8), 0x64CC: ('Pad64C2', 10),
     0x64CE: ('Pad64C2', 12), 0x64D0: ('Pad64C2', 14),
     0x6F27: ('G6F28', -1),
     0x4C8E: ('G4C8E', 0),
-    0x6FB4: ('G6FB4', 0), 0x6FB8: ('G6FB8', 0),
-    0x6FBE: ('G6FBE', 0), 0x6FC0: ('G6FC0', 0), 0x6FC4: ('G6FC4', 0),
+    0x6FB4: ('MenuWindowOffset', 0), 0x6FB8: ('MenuMode', 0),
+    0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesOffset', 0), 0x6FC4: ('MenuLastEntryIndex', 0),
     0x6006: ('Pad5FE4', 0x22), 0x600A: ('Pad5FE4', 0x26),
     0x6F10: ('W6F10', 0), 0x6F12: ('W6F12', 0),
     0x6F14: ('W6F14', 0), 0x6F16: ('W6F16', 0),
     0x7366: ('G7366', 0), 0x736E: ('G736E', 0),
     0x337C: ('Data3200', 0x17C),
-    0x6FBA: ('Pad1826', 0), 0x7352: ('Pad734E', 4),
+    0x6FBA: ('MenuTextTablePointer', 0), 0x7352: ('Pad734E', 4),
     0x54F2: ('Sel10Board', 0),
     0x5504: ('MapTileA', 0), 0x5508: ('MapTileMid', 0), 0x5510: ('G5510', 0),
     0x6536: ('Pad6536', 0), 0x6548: ('Pad653E', 0xA),
@@ -311,7 +351,7 @@ _LINKED_DATA = {
     0x6FEE: ('G6FEE', 0), 0x6FF0: ('G6FF0', 0),
     0x7000: ('SortSlots17', 0), 0x7002: ('SortSlots17', 2),
     0x6600: ('Pad6600', 0), 0x65FC: ('P65FC', 0), 0x6EE0: ('G6EE0', 0),
-    0x65D8: ('G65D6', 2), 0x6EE4: ('Pad174C', 0), 0x6EE6: ('Pad174C', 2),
+    0x65D8: ('GameCalendar', 2), 0x6EE4: ('Pad174C', 0), 0x6EE6: ('Pad174C', 2),
     0x6EEA: ('Pad1751', 0), 0x6EEC: ('Pad1751', 2), 0x6EEE: ('Pad1751', 4),
     0x602A: ('G602A', 0), 0x602E: ('G602E', 0),
     0x6036: ('Pad6032', 4), 0x603E: ('Pad6032', 12),
@@ -417,6 +457,7 @@ def _table_targets(image, base, count):
 
 def _data_operand_bytes(instructions):
     return {byte for ins in instructions if ins.disp in _LINKED_DATA
+            and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:'))
             for byte in range(ins.address + ins.disp_offset,
                               ins.address + ins.disp_offset + ins.disp_size)}
 
@@ -424,7 +465,8 @@ def _data_operand_bytes(instructions):
 def _assert_data_operands(instructions, actual):
     symbols, data_segment = _linked_symbols()
     for ins in instructions:
-        if ins.disp not in _LINKED_DATA:
+        if ins.disp not in _LINKED_DATA or any(
+                reg in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:')):
             continue
         assert ins.disp_size == 2
         symbol, addend = _LINKED_DATA[ins.disp]
@@ -443,6 +485,244 @@ def _rebuilt_data():
 
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
+
+    def test_accounting_tick_uses_native_nested_countdown_link(self) -> None:
+        import decompile
+        import gen_rebrew_functions
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        near_providers = {0x5212: 'AdvancePlacementCountdowns', 0x4F64: 'Proc1_4F64',
+                          0x0512: 'Proc1_0512', 0x1BF7: 'Proc1_1BF7'}
+        far_providers = {(6, 0x0382): 'GetCalendarDay', (6, 0x0397): 'GetCalendarMonth',
+                         (7, 0x1EE0): 'HideInfoBox', (15, 0x203D): 'CompleteTimedPlacement'}
+        checked_near, checked_far = 0, 0
+        generated = {row['va']: row for row in gen_rebrew_functions.rows()}
+        for start, size, name in ((0x5212, 245, 'AdvancePlacementCountdowns'),
+                                  (0x5307, 152, 'DispatchAccountingTick')):
+            with self.subTest(procedure=name):
+                self.assertEqual(generated[0x10000 + start]['identity']['symbol'], name)
+                owner, entry = symbols['ABRECHNE.' + name]
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[1].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                data_addresses = {ins.disp for ins in instructions if ins.disp_size
+                                  and '[' in ins.op_str and all(register not in ins.op_str
+                                      for register in ('bp', 'es:', 'cs:', 'ss:'))}
+                self.assertEqual(data_addresses, {0x54F2, 0x65FC, 0x6F08, 0x6F0A} if start == 0x5212
+                                 else {0x4A84, 0x4A86, 0x4A88, 0x65D6})
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                for ins in instructions:
+                    if ins.mnemonic == 'call':
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        provider = symbols['ABRECHNE.' + near_providers[target]]
+                        self.assertEqual(provider[0], owner)
+                        position = ins.address + ins.imm_offset
+                        displacement = int.from_bytes(actual[position:position + ins.imm_size],
+                                                      'little', signed=True)
+                        self.assertEqual((entry + ins.address + ins.size + displacement) & 0xFFFF,
+                                         provider[1])
+                        fields.update(range(position, position + ins.imm_size))
+                        checked_near += 1
+                    elif ins.mnemonic == 'lcall':
+                        identity = native_calls[1, start + ins.address]
+                        self.assertEqual(calls[owner, entry + ins.address],
+                                         symbols[far_providers[identity]])
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                        checked_far += 1
+                self.assertEqual(bytes(value for at, value in enumerate(actual) if at not in fields),
+                                 bytes(value for at, value in enumerate(reference) if at not in fields))
+                if start == 0x5307:
+                    self.assertEqual(actual[0x16:0x17], b'\x55')
+                    self.assertEqual(symbols['ABRECHNE.AdvancePlacementCountdowns'],
+                                     (owner, entry - 245))
+                else:
+                    self.assertEqual(actual[-3:], b'\xc2\x02\x00')
+        self.assertEqual((checked_near, checked_far), (4, 7))
+
+    def test_finance_reference_view_preserves_native_initialization_protocol(self) -> None:
+        import decompile
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        from test_g10 import LaneBodiesTest
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        owner, entry = symbols['GELD.InitializeFinanceWindow']
+        function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        self.assertEqual(function.size, 2657)
+        reference = list(decompile.engine().disasm(native.segments[14].at(0x2E6C, 2662), 0))
+        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, 2657), 0))
+        self.assertEqual((len(reference), len(actual)), (927, 927))
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        native_selectors = _internal_selector_sites(native, 14)
+        selectors = _internal_selector_sites(rebuilt, owner)
+        units = {27: 'EXTCTRLS', 28: 'GRAPHICS', 29: 'CONTROLS', 30: 'FORMS', 33: 'SYSTEM'}
+        data = rebuilt.segments[data_owner].data
+        fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[data_owner], data)
+        pointer_check = LaneBodiesTest()
+        vmt_indices = {628: 0x324A, 708: 0x326E, 725: 0x1492, 742: 0x1492, 758: 0x1492}
+        constructors = {634: 'TBitmapButton', 714: 'TBitmapToggle',
+                        731: 'TTextLabel', 748: 'TTextLabel', 764: 'TTextLabel'}
+        tables, bindings = {}, {}
+        direct_calls, bitmap_classes, literals, data_operands = 0, 0, 0, 0
+        for index, (left, right) in enumerate(zip(reference, actual, strict=True)):
+            if index in vmt_indices:
+                address = vmt_indices[index]
+                self.assertEqual((left.mnemonic, left.op_str), ('mov', f'ax, {address:#x}'))
+                self.assertEqual((right.mnemonic, right.reg_name(right.operands[0].reg)), ('mov', 'di'))
+                value = right.operands[1].imm
+                if address == 0x1492:
+                    self.assertEqual(value, symbols['LabelVMT2'][1])
+                self.assertEqual(tables.setdefault(address, value), value)
+                continue
+            if index - 1 in vmt_indices:
+                self.assertEqual((left.mnemonic, left.op_str), ('push', 'ax'))
+                self.assertEqual((right.mnemonic, right.op_str), ('push', 'di'))
+                continue
+            if index in constructors:
+                name = 'SEG24.' + constructors[index] + '.Initialize'
+                identity = native_calls[14, 0x2E6C + left.address]
+                self.assertEqual(identity, (24, {'TBitmapButton': 0x083B,
+                                 'TBitmapToggle': 0x0559, 'TTextLabel': 0x02A2}[constructors[index]]))
+                self.assertEqual((right.mnemonic, right.size, len(right.operands)), ('lcall', 4, 1))
+                self.assertFalse(right.operands[0].mem.base or right.operands[0].mem.index)
+                self.assertEqual(pointer_check.ne_pointer_target(data, fixups, right.disp), symbols[name])
+                self.assertEqual(bindings.setdefault(name, right.disp), right.disp)
+                continue
+            expected, got = bytearray(left.bytes), bytearray(right.bytes)
+            if left.mnemonic == 'lcall' and len(left.operands) == 2:
+                unit, offset = native_calls[14, 0x2E6C + left.address]
+                provider = (symbols[units[unit] + '.$CODE'][0], offset) if unit in units else symbols[
+                    {14: 'GELD', 15: 'SEG15'}[unit] + '.' +
+                    _native_symbols()[unit, offset]]
+                self.assertEqual(calls[owner, entry + right.address], provider)
+                expected[1:5] = got[1:5]
+                direct_calls += 1
+            elif left.mnemonic == 'mov' and left.op_str.startswith('dx, 0x'):
+                self.assertEqual(native_selectors[0x2E6C + left.address + left.imm_offset], 28)
+                self.assertEqual(selectors[entry + right.address + right.imm_offset],
+                                 symbols['GRAPHICS.$CODE'][0])
+                expected[left.imm_offset:left.imm_offset + 2] = got[right.imm_offset:right.imm_offset + 2]
+                bitmap_classes += 1
+            elif left.mnemonic == 'mov' and left.op_str.startswith('di, 0x'):
+                value, target = left.operands[1].imm, right.operands[1].imm
+                if value == 0x4F98:
+                    self.assertEqual(target, symbols['G4F98'][1])
+                else:
+                    literal = native.segments[14].at(value, native.segments[14].data[value] + 1)
+                    self.assertLess(target, entry)
+                    self.assertEqual(rebuilt.segments[owner].at(target, len(literal)), literal)
+                    if value == 0x2E6B:
+                        self.assertEqual(target, entry - 1)
+                    literals += 1
+                expected[left.imm_offset:left.imm_offset + 2] = got[right.imm_offset:right.imm_offset + 2]
+            elif left.disp in _LINKED_DATA and all(register not in left.op_str
+                                                   for register in ('bp', 'es:', 'cs:', 'ss:')):
+                symbol, addend = _LINKED_DATA[left.disp]
+                self.assertEqual(symbols[symbol][0], data_owner)
+                self.assertEqual(right.disp, symbols[symbol][1] + addend)
+                expected[left.disp_offset:left.disp_offset + 2] = got[right.disp_offset:right.disp_offset + 2]
+                data_operands += 1
+            self.assertEqual(expected, got, (index, left.op_str, right.op_str))
+        self.assertEqual((bitmap_classes, literals, len(bindings), len(tables)), (15, 16, 3, 3))
+        self.assertEqual(direct_calls, 74)
+        self.assertEqual(data_operands, 4)
+        standard = ('SEG24.TBitmapControl.Enable', 'SEG24.TBitmapControl.Disable')
+        restore = 'SEG24.TBitmapControl.RestoreBackground'
+        providers = {
+            0x324A: ('OpenFinanceMenu', *standard, 'DATEN.TButtonCallbacks.DrawCaption', restore,
+                     'DATEN.TButtonCallbacks.MouseDownWithSound', 'DATEN.TButtonCallbacks.MouseUpWithSound'),
+            0x326E: ('RefreshFinanceValueCaption', *standard,
+                     'DATEN.TToggleCallbacks.DrawAlternateCaption', restore,
+                     'DATEN.TToggleCallbacks.AlternateStateChangedWithSound'),
+            0x1492: ('SEG24.TBitmapControl.Activate', *standard, 'DATEN.TLabelCallbacks.DrawText', restore),
+        }
+        for address, names in providers.items():
+            self.assertEqual(rebuilt.segments[data_owner].at(tables[address], 8),
+                             native.data_segment().at(address, 8))
+            self.assertEqual(_table_targets(rebuilt, tables[address], len(names)),
+                             [symbols[name] for name in names])
+
+    def test_credit_window_reference_and_shared_constructor_preserve_native_protocol(self) -> None:
+        import decompile
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        from test_g10 import LaneBodiesTest
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        owner, entry = symbols['ShowCredits']
+        function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        self.assertEqual(function.size, 555)
+        reference = list(decompile.engine().disasm(native.segments[6].at(0x3C42, 557), 0))
+        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, 555), 0))
+        self.assertEqual((len(reference), len(actual)), (214, 214))
+        self._assert_bitmap_sequence(native, rebuilt, (6, 0x3C42), (owner, entry), 0xDC, 3, symbols)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        units = {27: 'EXTCTRLS', 28: 'GRAPHICS', 29: 'CONTROLS', 30: 'FORMS'}
+        data = rebuilt.segments[data_owner].data
+        fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[data_owner], data)
+        pointer_check = LaneBodiesTest()
+        vmt_addresses, bindings = [], []
+        direct_calls = 0
+        for index, (left, right) in enumerate(zip(reference, actual, strict=True)):
+            if index < 82:
+                continue
+            if index in (99, 120):
+                self.assertEqual((left.mnemonic, left.op_str), ('mov', 'ax, 0x3d5c'))
+                self.assertEqual((right.mnemonic, right.reg_name(right.operands[0].reg)), ('mov', 'di'))
+                vmt_addresses.append(right.operands[1].imm)
+                continue
+            if index in (100, 121):
+                self.assertEqual((left.mnemonic, left.op_str), ('push', 'ax'))
+                self.assertEqual((right.mnemonic, right.op_str), ('push', 'di'))
+                continue
+            if index in (105, 126):
+                self.assertEqual(native_calls[6, 0x3C42 + left.address], (24, 0x083B))
+                self.assertEqual((right.mnemonic, right.size, len(right.operands)), ('lcall', 4, 1))
+                self.assertFalse(right.operands[0].mem.base or right.operands[0].mem.index)
+                target = pointer_check.ne_pointer_target(data, fixups, right.disp)
+                self.assertEqual(target, symbols['SEG24.TBitmapButton.Initialize'])
+                self.assertEqual(rebuilt.segments[target[0]].at(target[1] + 141, 3), b'\xca\x1c\x00')
+                bindings.append(right.disp)
+                continue
+            expected, got = bytearray(left.bytes), bytearray(right.bytes)
+            if left.mnemonic == 'lcall' and len(left.operands) == 2:
+                unit, offset = native_calls[6, 0x3C42 + left.address]
+                self.assertEqual(calls[owner, entry + right.address],
+                                 (symbols[units[unit] + '.$CODE'][0], offset))
+                expected[1:5] = got[1:5]
+                direct_calls += 1
+            elif left.mnemonic == 'mov' and left.op_str.startswith('di, 0x'):
+                value = left.operands[1].imm
+                self.assertIn(value, (0x54B8, 0x54BC, 0x3C41))
+                if value == 0x3C41:
+                    self.assertEqual(right.operands[1].imm, entry - 1)
+                    self.assertEqual(rebuilt.segments[owner].at(entry - 1, 1), b'\0')
+                else:
+                    self.assertEqual(right.operands[1].imm, symbols['ShutdownObjects'][1] + value - 0x54B8)
+                expected[left.imm_offset:left.imm_offset + 2] = got[right.imm_offset:right.imm_offset + 2]
+            elif left.disp in _LINKED_DATA and all(register not in left.op_str
+                                                   for register in ('bp', 'es:', 'cs:', 'ss:')):
+                symbol, addend = _LINKED_DATA[left.disp]
+                self.assertEqual(symbols[symbol][0], data_owner)
+                self.assertEqual(right.disp, symbols[symbol][1] + addend)
+                expected[left.disp_offset:left.disp_offset + 2] = got[right.disp_offset:right.disp_offset + 2]
+            self.assertEqual(expected, got, (index, left.op_str, right.op_str))
+        self.assertEqual(direct_calls, 12)
+        self.assertEqual(vmt_addresses, [vmt_addresses[0]] * 2)
+        self.assertEqual(bindings, [bindings[0]] * 2)
+        self.assertEqual(rebuilt.segments[data_owner].at(vmt_addresses[0], 8),
+                         native.data_segment().at(0x3D5C, 8))
+        providers = ('CloseCreditsFromButton', 'SEG24.TBitmapControl.Enable',
+                     'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
+                     'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
+                     'DATEN.TButtonCallbacks.MouseUpWithSound')
+        self.assertEqual(_table_targets(rebuilt, vmt_addresses[0], 7), [symbols[name] for name in providers])
 
     def test_independent_probe_raw_bodies_in_canonical_build(self) -> None:
         import decompile
@@ -534,7 +814,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native_targets = decompile.internal_call_address_targets(native)
         for start in (0x0CCE, 0x0DDC):
             with self.subTest(start=hex(start)):
-                owner, entry = symbols[f'Proc20_{start:04X}']
+                owner, entry = symbols[_native_symbols()[20, start]]
                 reference = native.segments[20].at(start, 59)
                 actual = rebuilt.segments[owner].at(entry, len(reference))
                 instructions = list(decompile.engine().disasm(reference, 0))
@@ -642,8 +922,8 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
-        self.assertEqual(len(CONTROL_VMTS), 34)
-        self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 222)
+        self.assertEqual(len(CONTROL_VMTS), 105)
+        self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 679)
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
             with self.subTest(table=name):
@@ -654,7 +934,33 @@ class NativeRecoveryTest(unittest.TestCase):
                     row = metadata['MAIN', owner * 0x10000 + entry]
                     providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
                 self.assertEqual(_table_targets(rebuilt, base, count), providers)
-        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 390))
+        # The menu initializer must use the shared tables and the same native constructors.
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        owner, entry = symbols['MENU.InitializeMenu']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        self.assertEqual(size, 1727)
+        instructions = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
+        tables = (0x32A0, 0x32C8, 0x32EC, 0x3310, 0x3334, 0x3358)
+        self.assertEqual([i.operands[-1].imm for i in instructions if i.mnemonic == 'mov'
+                          and i.op_str.startswith('di, ') and i.operands[-1].imm in tables], list(tables))
+        constructors = [i for i in instructions if bytes(i.bytes[:2]) == b'\xff\x1e']
+        self.assertEqual(len(constructors), 6)
+        data = rebuilt.data_segment().data
+        fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[data_segment], data)
+        for ins, name in zip(constructors, ('TBitmapSlider.Initialize',) + ('TBitmapButton.Initialize',) * 5,
+                             strict=True):
+            if ins.disp in fixups:
+                record = fixups[ins.disp]
+                self.assertEqual(record.source, 3)
+                target = record.target2
+            else:
+                record = fixups[ins.disp + 2]
+                self.assertEqual(record.source, 2)
+                target = int.from_bytes(data[ins.disp:ins.disp + 2], 'little')
+            self.assertEqual((record.flags, record.additive), (0, False))
+            self.assertEqual((record.target1 - 1, target), symbols['SEG24.' + name])
+        # Sharing the credit constructor and moving its empty caption to code saves six data bytes.
+        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 168))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.Proc13_01B3', 'HIGHSCOR.Proc8_2579'),
@@ -675,10 +981,10 @@ class NativeRecoveryTest(unittest.TestCase):
         data = load_data_metadata(ROOT)
         parent = data['MAIN', 0x223200]
         self.assertEqual((parent['storage_kind'], parent['size'], parent['file']),
-                         ('literal', 512, 'src/main/DATAVAL.PAS'))
+                         ('literal', 160, 'src/main/DATAVAL.PAS'))
         for address in (0x3232, 0x3238, 0x323E, 0x3244):
             row = data['MAIN', 0x220000 + address]
-            self.assertEqual((row['storage_kind'], row['backing'], row['size']), ('alias', 'Data3200', 6))
+            self.assertEqual((row['storage_kind'], row['backing'], row['size']), ('alias', 'Data3200_L0000', 6))
             self.assertEqual(rebuilt.data_segment().at(address, 6), native.data_segment().at(address, 6))
         metadata = load_metadata(ROOT)
         discoveries = {}
@@ -780,7 +1086,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['GELD.Proc14_01FC']
+        owner, entry = symbols['GELD.RefreshFinanceValueCaption']
         reference = native.segments[14].at(0x01FC, 152)
         actual = rebuilt.segments[owner].at(entry, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -790,7 +1096,7 @@ class NativeRecoveryTest(unittest.TestCase):
         targets = decompile.internal_call_address_targets(rebuilt)
         calls = [ins for ins in instructions if ins.bytes[0] == 0x9A]
         self.assertEqual(len(calls), 5)
-        for call, provider in zip(calls[:2], ('ABRECHNE.Proc1_062C', 'GFX.Proc6_11A0')):
+        for call, provider in zip(calls[:2], ('ABRECHNE.Proc1_062C', 'GFX.FormatScaledInteger')):
             self.assertEqual(targets[owner, entry + call.address], symbols[provider])
         for call in calls:
             fields.update(range(call.address + 1, call.address + 5))
@@ -846,7 +1152,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         metadata = load_metadata(ROOT)
-        queries = {(6, 0x11A0): 'Proc6_11A0', (6, 0x13DA): 'Proc6_13DA',
+        queries = {(6, 0x11A0): 'FormatScaledInteger', (6, 0x13DA): 'FormatScaledHundredths',
                    (2, 0x2493): 'Proc2_2493'}
         linked = {symbols[name]: identity for identity, name in queries.items()}
         original_targets = decompile.internal_call_address_targets(native)
@@ -964,7 +1270,7 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         native_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
-        roots = ((6, 0x0148, 283, 'Proc6_0148'), (2, 0x26FA, 294, 'Proc2_26FA'),
+        roots = ((6, 0x0148, 283, 'FormatCalendarDate'), (2, 0x26FA, 294, 'Proc2_26FA'),
                  (2, 0x2820, 336, 'Proc2_2820'), (9, 0x0A54, 2197, 'Proc9_0A54'),
                  (4, 0x1E9B, 1541, 'THauptschirm.AnimationsTimerTimer'))
         for segment, start, size, name in roots:
@@ -1144,7 +1450,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(sites), 1)
         self.assertEqual(len(original_sites), 1)
         caller, site = sites[0]
-        root_owner, root_entry = symbols['Proc6_3932']
+        root_owner, root_entry = symbols['LoadGameResources']
         self.assertEqual(caller, root_owner)
         private = next(f for f in decompile.discover(rebuilt.segments[caller])
                        if f.offset <= site < f.offset + f.size)
@@ -1249,7 +1555,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual((metadata['MAIN', 0x160000 + child_start]['file'],
                               metadata['MAIN', 0x160000 + child_start]['symbol'],
                               metadata['MAIN', 0x160000 + child_start]['size']),
-                             ('src/main/MAP.PAS', f'Proc22_{child_start:04X}', child_size))
+                             ('src/main/MAP.PAS', _native_symbols()[22, child_start], child_size))
             native_calls = decompile.internal_call_address_targets(native)
             calls = decompile.internal_call_address_targets(rebuilt)
             for start, entry, size, expected_near in ((parent_start, parent, parent_size, 1),
@@ -1433,7 +1739,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     elif ins.mnemonic == 'lcall':
                         far_count += 1
                         self.assertEqual(native_calls[22, start + ins.address], (6, 0x0F53))
-                        self.assertEqual(calls[owner, entry + ins.address], symbols['Proc6_0F53'])
+                        self.assertEqual(calls[owner, entry + ins.address], symbols['MinInt32'])
                         fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual(near_count, expected_near)
                 self.assertEqual(far_count, 3 if start == 0x48D7 else 0)
@@ -1506,7 +1812,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         self.assertIn((segment, offset), ((6, 0x1FDB), (6, 0x0F19), (22, 0x3199),
                                                                (6, 0x208D), (6, 0x0F53), (33, 0x1D8C)))
                         target = ((symbols['SYSTEM.FSafeDivide'][0], offset) if segment == 33
-                                  else symbols[f'Proc{segment}_{offset:04X}'])
+                                  else symbols[_native_symbols()[segment, offset]])
                         self.assertEqual(calls[owner, entry + ins.address], target)
                         fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual((near_count, far_count), (expected_near, expected_far))
@@ -1555,7 +1861,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         segment, offset = native_calls[22, start + ins.address]
                         self.assertEqual(segment, 22)
                         self.assertIn(offset, (0x069F, 0x1907))
-                        self.assertEqual(calls[owner, entry + ins.address], symbols[f'Proc22_{offset:04X}'])
+                        self.assertEqual(calls[owner, entry + ins.address], symbols[_native_symbols()[22, offset]])
                         fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual((count, far_count), (expected_calls, expected_far))
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
@@ -1590,7 +1896,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 entry = locations[start]
                 row = metadata['MAIN', 0x160000 + start]
                 self.assertEqual((row['file'], row['symbol'], row['size']),
-                                 ('src/main/MAP.PAS', f'Proc22_{start:04X}', size))
+                                 ('src/main/MAP.PAS', _native_symbols()[22, start], size))
                 self.assertEqual(functions[entry].size, size)
                 reference = native.segments[22].at(start, size)
                 actual = rebuilt.segments[owner].at(entry, size)
@@ -1621,7 +1927,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         else:
                             self.assertIn((segment, offset), ((6, 0x1F93), (6, 0x0F19),
                                                               (6, 0x0F53), (22, 0x33BC)))
-                            target = symbols[f'Proc{segment}_{offset:04X}']
+                            target = symbols[_native_symbols()[segment, offset]]
                         self.assertEqual(calls[owner, entry + ins.address], target)
                         fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual((near_count, far_count), (expected_near, expected_far))
@@ -1660,7 +1966,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 entry = locations[start]
                 row = metadata['MAIN', 0x160000 + start]
                 self.assertEqual((row['file'], row['symbol'], row['size']),
-                                 ('src/main/MAP.PAS', f'Proc22_{start:04X}', size))
+                                 ('src/main/MAP.PAS', _native_symbols()[22, start], size))
                 self.assertEqual(functions[entry].size, size)
                 reference = native.segments[22].at(start, size)
                 actual = rebuilt.segments[owner].at(entry, size)
@@ -1693,7 +1999,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                                               (6, 0x0F53), (22, 0x33BC),
                                                               (15, 0x0191), (15, 0x09F6),
                                                               (10, 0x264D), (23, 0x1504), (17, 0x0324)))
-                            target = symbols[f'Proc{segment}_{offset:04X}']
+                            target = symbols[_native_symbols()[segment, offset]]
                         self.assertEqual(calls[owner, entry + ins.address], target)
                         fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual((near_count, far_count), (expected_near, expected_far))
@@ -1712,7 +2018,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for start, size, expected_far in ((0x3030, 361, 0), (0x3199, 547, 4),
                                           (0x33BC, 400, 1), (0x354C, 466, 2)):
             with self.subTest(start=hex(start)):
-                name = f'Proc22_{start:04X}'
+                name = _native_symbols()[22, start]
                 owner, entry = symbols[name if start in (0x3199, 0x33BC) else f'MAP.{name}']
                 functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
                 self.assertEqual(functions[entry].size, size)
@@ -1732,7 +2038,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         segment, offset = native_calls[22, start + ins.address]
                         self.assertIn((segment, offset), ((6, 0x1F93), (6, 0x208D),
                                                           (6, 0x1FDB), (22, 0x3199)))
-                        self.assertEqual(calls[owner, entry + ins.address], symbols[f'Proc{segment}_{offset:04X}'])
+                        self.assertEqual(calls[owner, entry + ins.address], symbols[_native_symbols()[segment, offset]])
                         fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual(far_count, expected_far)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
@@ -1798,7 +2104,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         segment, offset = native_calls[22, start + ins.address]
                         providers.append((segment, offset))
                         target = ((system_owner, offset) if segment == 33
-                                  else symbols[f'Proc{segment}_{offset:04X}'])
+                                  else symbols[_native_symbols()[segment, offset]])
                         self.assertEqual(calls[owner, entry + ins.address], target)
                         if offset == 0x055F:
                             self.assertEqual(target, symbols['SYSTEM.FSafeDivideR'])
@@ -1854,7 +2160,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         segment, offset = native_calls[22, start + ins.address]
                         providers.append((segment, offset))
                         target = ((system_owner, offset) if segment == 33
-                                  else symbols[f'Proc{segment}_{offset:04X}'])
+                                  else symbols[_native_symbols()[segment, offset]])
                         self.assertEqual(calls[owner, entry + ins.address], target)
                         fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual(near_count, expected_near)
@@ -1936,7 +2242,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         else:
                             self.assertIn((segment, offset), ((8, 0x3748), (8, 0x376E),
                                                               (6, 0x1DAA), (6, 0x1D10)))
-                            target = symbols[f'Proc{segment}_{offset:04X}']
+                            target = symbols[_native_symbols()[segment, offset]]
                             if segment == 8:
                                 argument = instructions[index - 4]
                                 self.assertEqual(argument.mnemonic, 'push')
@@ -1977,7 +2283,7 @@ class NativeRecoveryTest(unittest.TestCase):
                            (6, 0x23D3), (29, 0x22C6)], 1))
         for start, size, expected_providers, expected_virtual in profiles:
             with self.subTest(start=hex(start)):
-                owner, entry = symbols[f'Proc8_{start:04X}']
+                owner, entry = symbols[_native_symbols()[8, start]]
                 function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
                 self.assertEqual(function.size, size)
                 reference = native.segments[8].at(start, size)
@@ -2005,7 +2311,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     else:
                         segment, offset = identity
                         self.assertIn(identity, ((8, 0x37D8), (6, 0x23D3)))
-                        target = symbols[f'Proc{segment}_{offset:04X}']
+                        target = symbols[_native_symbols()[segment, offset]]
                     self.assertEqual(calls[owner, entry + ins.address], target)
                     fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual(providers, expected_providers)
@@ -2029,7 +2335,7 @@ class NativeRecoveryTest(unittest.TestCase):
             (0x390F, 27, [(30, 0x56CE), (8, 0x372C)], 0))
         for start, size, expected_providers, expected_virtual in profiles:
             with self.subTest(start=hex(start)):
-                owner, entry = symbols[f'Proc8_{start:04X}']
+                owner, entry = symbols[_native_symbols()[8, start]]
                 self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry).size, size)
                 reference = native.segments[8].at(start, size)
@@ -2076,7 +2382,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         target = (symbols[marker][0], offset)
                     else:
                         self.assertEqual(segment, 8)
-                        target = symbols[f'Proc8_{offset:04X}']
+                        target = symbols[_native_symbols()[8, offset]]
                     self.assertEqual(calls[owner, entry + ins.address], target)
                     fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual(providers, expected_providers)
@@ -2109,8 +2415,8 @@ class NativeRecoveryTest(unittest.TestCase):
 
         self.assertEqual(_table_targets(native, 0x3E4E, 5),
                          [(24, offset) for offset in (0x00B3, 0x00BA, 0x00E4, 0x01DC, 0x011D)])
-        names = ('TControl24.Slot08', 'TControl24.Slot0C', 'TControl24.Slot10',
-                 'TPercent24.Slot14', 'TControl24.Slot18')
+        names = ('TBitmapControl.Activate', 'TBitmapControl.Enable', 'TBitmapControl.Disable',
+                 'TBitmapPercentIndicator.Draw', 'TBitmapControl.RestoreBackground')
         self.assertEqual(_table_targets(rebuilt, vmt, 5), [symbols[f'SEG24.{name}'] for name in names])
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -2126,7 +2432,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     target = symbols['Proc8_34AF']
                 elif segment == 24:
                     self.assertEqual(offset, 0x0181)
-                    target = symbols['SEG24.TPercent24.Proc24_0181']
+                    target = symbols['SEG24.TBitmapPercentIndicator.Initialize']
                 else:
                     marker = {33: 'SYSTEM.FSafeDivide', 28: 'GRAPHICS.InitGraphics',
                               29: 'CONTROLS.FindControl'}[segment]
@@ -2150,7 +2456,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(virtual, 3)
         self.assertEqual(bytes(v for index, v in enumerate(actual) if index not in fields),
                          bytes(v for index, v in enumerate(reference) if index not in fields))
-        percent_owner, percent = symbols['SEG24.TPercent24.Proc24_0181']
+        percent_owner, percent = symbols['SEG24.TBitmapPercentIndicator.Initialize']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[percent_owner])
                               if f.offset == percent).size, 91)
         reference = native.segments[24].at(0x0181, 91)
@@ -2162,7 +2468,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 identity = native_calls[24, 0x0181 + ins.address]
                 providers.append(identity)
                 target = ((symbols['SYSTEM.FSafeDivide'][0], 0x0468) if identity == (33, 0x0468)
-                          else symbols['SEG24.TControl24.Proc24_0002'])
+                          else symbols['SEG24.TBitmapControl.Initialize'])
                 self.assertEqual(calls[percent_owner, percent + ins.address], target)
                 fields.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(providers, [(33, 0x0468), (24, 0x0002)])
@@ -2394,7 +2700,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     0x7342: ('TileAnchorB', 0xFC), 0x6EE0: ('G6EE0', 0), 0x65FC: ('P65FC', 0),
                     0x6620: ('G6620', 0), 0x6ED0: ('G6ED0', 0), 0x6628: ('G6628', 0),
                     0x65C0: ('Pad65C0', 0), 0x6532: ('P6532', 0), 0x6EEE: ('Pad1751', 4),
-                    0x6FB4: ('G6FB4', 0), 0x723A: ('G723A', 0)}
+                    0x6FB4: ('MenuWindowOffset', 0), 0x723A: ('G723A', 0)}
         selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -2489,13 +2795,13 @@ class NativeRecoveryTest(unittest.TestCase):
                         continue
                     identity = native_calls[8, offset + ins.address]
                     seen.append(identity)
-                    target = symbols['Proc24_0666'] if identity[0] == 24 else (controls, 0x22C6)
+                    target = symbols['SelectBitmapToggleAtPoint'] if identity[0] == 24 else (controls, 0x22C6)
                     self.assertEqual(calls[segment.index, entry + ins.address], target)
                     fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual(seen, expected)
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        owner, entry = symbols['Proc24_0666']
+        owner, entry = symbols['SelectBitmapToggleAtPoint']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry).size, 97)
         reference, actual = native.segments[24].at(0x0666, 97), rebuilt.segments[owner].at(entry, 97)
@@ -2505,11 +2811,11 @@ class NativeRecoveryTest(unittest.TestCase):
         direct = [ins for ins in instructions if ins.mnemonic == 'lcall' and len(ins.operands) == 2]
         self.assertEqual(len(direct), 1)
         self.assertEqual(native_calls[24, 0x0666 + direct[0].address], (24, 0x006B))
-        self.assertEqual(calls[owner, entry + direct[0].address], symbols['Proc24_006B'])
+        self.assertEqual(calls[owner, entry + direct[0].address], symbols['ControlContainsPoint'])
         fields = set(range(direct[0].address + 1, direct[0].address + 5))
         self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                          bytes(v for at, v in enumerate(reference) if at not in fields))
-        owner, entry = symbols['Proc24_006B']
+        owner, entry = symbols['ControlContainsPoint']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry).size, 72)
         self.assertEqual(rebuilt.segments[owner].at(entry, 72), native.segments[24].at(0x006B, 72))
@@ -2544,7 +2850,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                             (6, 0x0F19), (6, 0x0F53), (29, 0x179D)), strict=True):
             self.assertEqual(native_calls[8, 0x09CA + ins.address], identity)
             target = ((symbols['CONTROLS.FindControl'][0], identity[1]) if identity[0] == 29
-                      else symbols[f'Proc6_{identity[1]:04X}'])
+                      else symbols[_native_symbols()[6, identity[1]]])
             self.assertEqual(calls[segment.index, entry + ins.address], target)
         for image, owner, base in ((native, 8, 0x09CA), (rebuilt, segment.index, entry)):
             sites = _far_ordinal_import_sites(image)
@@ -2553,19 +2859,333 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                          bytes(v for at, v in enumerate(reference) if at not in fields))
 
+    def test_construction_callers_preserve_packed_positions_and_byte_queue_values(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        system = symbols['SYSTEM.FSafeDivide'][0]
+        roots = ((21, 0x163B, 256, 'BAUEN.TryActorConstruction'),
+                 (21, 0x1B0A, 739, 'BAUEN.ExtendActorBuildRoute'),
+                 (21, 0x1DED, 343, 'BAUEN.SelectQueuedBuildCandidate'),
+                 (6, 0x0CAF, 113, 'AppendCoordinateQueueEntry'),
+                 (15, 0x1D21, 200, 'PlaceConstruction'),
+                 (5, 0x3CB1, 116, 'AUKTION.TryConstructionAtCursor'),
+                 (6, 0x0D20, 81, 'GetCoordinateQueueEntry'),
+                 (6, 0x0D71, 90, 'RemoveCoordinateQueueEntry'),
+                 (6, 0x0DCB, 74, 'GetCoordinateQueueCount'),
+                 (6, 0x0E15, 45, 'ClearCoordinateQueue'))
+        near_providers = {(21, 0x14B2): 'BAUEN.Proc21_14B2',
+                          (21, 0x0582): 'BAUEN.Proc21_0582',
+                          (15, 0x1B5E): 'SEG15.Proc15_1B5E'}
+        direct_count = near_count = 0
+        for segment, start, size, name in roots:
+            with self.subTest(procedure=name):
+                owner, entry = symbols[name]
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[segment].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                emitted = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual([ins.size for ins in emitted], [ins.size for ins in instructions])
+                globals_ = {ins.disp for ins in instructions if ins.disp_size and '[' in ins.op_str
+                            and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:'))}
+                self.assertTrue(globals_ <= _LINKED_DATA.keys(), globals_ - _LINKED_DATA.keys())
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins, compiled in zip(instructions, emitted, strict=True):
+                    if ins.mnemonic == 'lcall':
+                        identity = native_calls[segment, start + ins.address]
+                        if identity[0] == 33:
+                            self.assertEqual(identity[1], 0x1D8C)
+                            target = (system, identity[1])
+                        else:
+                            target = symbols[metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']]
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                        direct_count += 1
+                    elif ins.mnemonic == 'call':
+                        identity = (segment, (start + ins.operands[0].imm) & 0xFFFF)
+                        self.assertEqual((owner, (entry + compiled.operands[0].imm) & 0xFFFF),
+                                         symbols[near_providers[identity]])
+                        fields.update(range(ins.address + ins.imm_offset,
+                                            ins.address + ins.imm_offset + ins.imm_size))
+                        near_count += 1
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertEqual((direct_count, near_count), (57, 3))
+        self.assertNotRegex((ROOT / 'src/main/BAUEN.PAS').read_text(), r'(?m)^\s*asm\s*$')
+
+    def test_coordinate_queue_lifecycle_and_build_state_use_typed_calls(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        system = symbols['SYSTEM.FSafeDivide'][0]
+        buffers = {0x7062: ('G7060', 2), 0x7072: ('G7060', 18),
+                   0x7082: ('G7060', 34), 0x7092: ('G7060', 50),
+                   0x709A: ('G7060', 58), 0x70C2: ('Pad7080', 0x42),
+                   0x70F2: ('G70F2', 0)}
+        roots = ((21, 0x3080, 620, 'WriteBuildState'),
+                 (21, 0x32EC, 620, 'ReadBuildState'),
+                 (21, 0x388B, 481, 'InitializeBuildState'),
+                 (21, 0x3A6C, 358, 'ReleaseBuildState'),
+                 (6, 0x0C82, 45, 'InitializeCoordinateQueue'),
+                 (6, 0x0E42, 45, 'ReleaseCoordinateQueue'),
+                 (6, 0x0E6F, 60, 'WriteCoordinateQueue'),
+                 (6, 0x0EAB, 60, 'ReadCoordinateQueue'),
+                 (6, 0x0AD2, 32, 'InitializeByteBuffer'),
+                 (6, 0x0C29, 25, 'ReleaseByteBuffer'),
+                 (6, 0x0C42, 32, 'WriteByteBuffer'),
+                 (6, 0x0C62, 32, 'ReadByteBuffer'))
+        direct_count = near_count = buffer_count = 0
+        for segment, start, size, name in roots:
+            with self.subTest(procedure=name):
+                owner, entry = symbols[name]
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[segment].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                emitted = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual([ins.size for ins in emitted], [ins.size for ins in instructions])
+                globals_ = {ins.disp for ins in instructions if ins.disp_size and '[' in ins.op_str
+                            and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:'))}
+                self.assertTrue(globals_ <= _LINKED_DATA.keys(), globals_ - _LINKED_DATA.keys())
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins, compiled in zip(instructions, emitted, strict=True):
+                    if ins.mnemonic == 'lcall':
+                        identity = native_calls[segment, start + ins.address]
+                        target = ((system, identity[1]) if identity[0] == 33 else
+                                  symbols[metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']])
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                        direct_count += 1
+                    elif ins.mnemonic == 'call':
+                        identity = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertEqual((segment, start), (21, 0x388B))
+                        self.assertIn(identity, (0x03A6, 0x37DA))
+                        self.assertEqual((owner, (entry + compiled.operands[0].imm) & 0xFFFF),
+                                         symbols[f'BAUEN.Proc21_{identity:04X}'])
+                        fields.update(range(ins.address + ins.imm_offset,
+                                            ins.address + ins.imm_offset + ins.imm_size))
+                        near_count += 1
+                    elif ins.mnemonic == 'mov' and ins.op_str.startswith('di, 0x'):
+                        symbol, addend = buffers[ins.operands[-1].imm]
+                        self.assertEqual(symbols[symbol][0], data_owner)
+                        self.assertEqual(compiled.operands[-1].imm, symbols[symbol][1] + addend)
+                        fields.update(range(ins.address + ins.imm_offset,
+                                            ins.address + ins.imm_offset + ins.imm_size))
+                        buffer_count += 1
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertEqual((direct_count, near_count, buffer_count), (112, 2, 14))
+
+    def test_infobox_actions_and_selected_map_use_native_data_views(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        libraries = {27: 'EXTCTRLS.Frame3D', 30: 'FORMS.GetParentForm', 33: 'SYSTEM.FSafeDivide'}
+        total_calls = 0
+        for start, size, name in ((0x24D6, 620, 'DispatchInfoBoxAction'),
+                                  (0x3A95, 163, 'QueueSelectedMapLoad')):
+            with self.subTest(procedure=name):
+                owner, entry = symbols[name]
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[7].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                emitted = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual([ins.size for ins in emitted], [ins.size for ins in instructions])
+                globals_ = {ins.disp for ins in instructions if ins.disp_size and '[' in ins.op_str
+                            and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:'))}
+                self.assertTrue(globals_ <= _LINKED_DATA.keys(), globals_ - _LINKED_DATA.keys())
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins, compiled in zip(instructions, emitted, strict=True):
+                    if ins.mnemonic == 'lcall':
+                        identity = native_calls[7, start + ins.address]
+                        if identity[0] in libraries:
+                            target = (symbols[libraries[identity[0]]][0], identity[1])
+                        elif identity == (7, 0x1E83):
+                            target = symbols['KOMPASS.TObj7.SetFlag']
+                        else:
+                            target = symbols[metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']]
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                        total_calls += 1
+                    elif ins.mnemonic == 'jmp' and 'cs:' in ins.op_str:
+                        self.assertEqual((start, ins.disp), (0x24D6, start - 18))
+                        self.assertEqual(compiled.disp, entry - 18)
+                        fields.update(range(ins.address + ins.disp_offset,
+                                            ins.address + ins.disp_offset + ins.disp_size))
+                        table = native.segments[7].at(start - 18, 18)
+                        actual_table = rebuilt.segments[owner].at(entry - 18, 18)
+                        boundaries = {item.address for item in instructions}
+                        for index in range(9):
+                            destination = struct.unpack_from('<H', table, index * 2)[0]
+                            self.assertIn(destination - start, boundaries)
+                            self.assertEqual(struct.unpack_from('<H', actual_table, index * 2)[0] - entry,
+                                             destination - start)
+                    elif start == 0x3A95 and ins.mnemonic == 'mov' and ins.op_str.startswith('di, '):
+                        value = ins.operands[-1].imm
+                        if value == start - 5:
+                            self.assertEqual(compiled.operands[-1].imm, entry - 5)
+                            self.assertEqual(rebuilt.segments[owner].at(entry - 5, 5), b'\x04.map')
+                        else:
+                            self.assertEqual(value, 0x1322)
+                            self.assertEqual(symbols['SelectedMapFileName'][0], data_owner)
+                            self.assertEqual(compiled.operands[-1].imm, symbols['SelectedMapFileName'][1])
+                        fields.update(range(ins.address + ins.imm_offset,
+                                            ins.address + ins.imm_offset + ins.imm_size))
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertEqual(total_calls, 27)
+
+    def test_kind12_tile_update_uses_direct_typed_region_lookup(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['SetTileKind12']
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == entry).size, 164)
+        reference = native.segments[2].at(0x1129, 164)
+        actual = rebuilt.segments[owner].at(entry, 164)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(len(instructions), 53)
+        self.assertEqual([ins.size for ins in decompile.engine().disasm(actual, 0)],
+                         [ins.size for ins in instructions])
+        globals_ = {ins.disp for ins in instructions if ins.disp_size and '[' in ins.op_str
+                    and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:'))}
+        self.assertEqual(globals_, {0x5508, 0x5510, 0x54F2, 0x723A})
+        fields = _data_operand_bytes(instructions)
+        _assert_data_operands(instructions, actual)
+        providers = {(6, 0x1E62): 'GetRegionIdAtCell', (13, 0x2591): 'FindRegionById',
+                     (6, 0x1D10): 'ApplyTileCoarseMapEffect', (10, 0x21F9): 'Proc10_21F9',
+                     (23, 0x1624): 'Proc23_1624'}
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        direct = [ins for ins in instructions if ins.mnemonic == 'lcall']
+        self.assertEqual(len(direct), 5)
+        for ins in direct:
+            identity = native_calls[2, 0x1129 + ins.address]
+            self.assertEqual(calls[owner, entry + ins.address], symbols[providers[identity]])
+            fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                         bytes(v for at, v in enumerate(reference) if at not in fields))
+
+    def test_region_decisions_capture_typed_lookup_results_without_assembly(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        providers = {(6, 0x1E62): 'GetRegionIdAtCell', (13, 0x2591): 'FindRegionById',
+                     (6, 0x0F19): 'MaxInt32', (6, 0x0F53): 'MinInt32'}
+        system = symbols['SYSTEM.FSafeDivide'][0]
+        total_calls = 0
+        for offset, size in ((0x0927, 96), (0x0987, 815), (0x207B, 355), (0x21DE, 365)):
+            with self.subTest(offset=hex(offset)):
+                owner, entry = symbols[f'BAUEN.Proc21_{offset:04X}']
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[21].at(offset, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                emitted = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual([ins.size for ins in emitted], [ins.size for ins in instructions])
+                globals_ = {ins.disp for ins in instructions if ins.disp_size and '[' in ins.op_str
+                            and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:'))}
+                self.assertTrue(globals_ <= _LINKED_DATA.keys(), globals_ - _LINKED_DATA.keys())
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins, compiled in zip(instructions, emitted, strict=True):
+                    if ins.mnemonic == 'call':
+                        self.assertEqual((21, (offset + ins.operands[0].imm) & 0xFFFF), (21, 0x0927))
+                        self.assertEqual((owner, (entry + compiled.operands[0].imm) & 0xFFFF),
+                                         symbols['BAUEN.Proc21_0927'])
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    identity = native_calls[21, offset + ins.address]
+                    if identity[0] == 33:
+                        self.assertIn(identity[1], (0x1D8C, 0x14A4, 0x14E1))
+                        target = (system, identity[1])
+                    else:
+                        target = symbols[providers[identity]]
+                    self.assertEqual(calls[owner, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                    total_calls += 1
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertEqual(total_calls, 56)
+
+    def test_infobox_pointer_lookups_share_the_native_class_categories(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        self.assertEqual(symbols['W6F0A'], (data_owner, symbols['W6F08'][1] + 2))
+        self.assertEqual(symbols['ClassCategories'], (data_owner, 0x1340))
+        self.assertEqual(rebuilt.segments[data_owner].at(0x1340, 13),
+                         native.data_segment().at(0x1340, 13))
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        direct_count = 0
+        for start, size, count, name in ((0x169A, 262, 89, 'FindClassifiedNodeAtPoint'),
+                                        (0x1995, 209, 68, 'FindPlacementContainingPoint')):
+            with self.subTest(procedure=name):
+                owner, entry = symbols[name]
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[15].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                emitted = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(len(instructions), count)
+                self.assertEqual([ins.size for ins in emitted], [ins.size for ins in instructions])
+                globals_ = {ins.disp for ins in instructions if ins.disp_size and '[' in ins.op_str
+                            and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:'))}
+                self.assertTrue(globals_ <= _LINKED_DATA.keys(), globals_ - _LINKED_DATA.keys())
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    self.assertEqual(native_calls[15, start + ins.address], (6, 0x154C))
+                    self.assertEqual(calls[owner, entry + ins.address], symbols['NormalizeMapPoint'])
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                    direct_count += 1
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertEqual(direct_count, 1)
+
     def test_compass_descriptor_preserves_typed_pointer_lookup_result(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
         self.assertEqual(symbols['W6F0E'], (data_owner, symbols['W6F0C'][1] + 2))
-        providers = {(6, offset): f'Proc6_{offset:04X}' for offset in (0x1FC2, 0x1E62, 0x1FDB)}
-        providers.update({(15, offset): f'Proc15_{offset:04X}' for offset in (0x17A0, 0x169A, 0x1995)})
-        providers[13, 0x2591] = 'Proc13_2591'
+        providers = {(6, offset): _native_symbols()[6, offset] for offset in (0x1FC2, 0x1E62, 0x1FDB)}
+        providers.update({(15, 0x17A0): 'Proc15_17A0',
+                          (15, 0x169A): 'FindClassifiedNodeAtPoint',
+                          (15, 0x1995): 'FindPlacementContainingPoint'})
+        providers[13, 0x2591] = 'FindRegionById'
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         checked = 0
-        for segment, offset, size, name in ((7, 0x1899, 476, 'Proc7_1899'),
-                                            (13, 0x2591, 108, 'Proc13_2591')):
+        for segment, offset, size, name in ((7, 0x1899, 476, 'UpdateInfoBoxDescriptor'),
+                                            (13, 0x2591, 108, 'FindRegionById')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
                 self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
@@ -2592,12 +3212,12 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        providers = {(6, 0x1F93): 'Proc6_1F93', (6, 0x1FC2): 'Proc6_1FC2',
+        providers = {(6, 0x1F93): 'IsValidMapPoint', (6, 0x1FC2): 'IsValidPackedMapPoint',
                      (15, 0x0191): 'Proc15_0191'}
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         checked = 0
-        for segment, offset, size, name in ((6, 0x1FC2, 25, 'Proc6_1FC2'),
+        for segment, offset, size, name in ((6, 0x1FC2, 25, 'IsValidPackedMapPoint'),
                                             (21, 0x0221, 338, 'BAUEN.Proc21_0221')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
@@ -2680,9 +3300,9 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        providers = {(15, offset): f'Proc15_{offset:04X}'
+        providers = {(15, offset): _native_symbols()[15, offset]
                      for offset in (0x0191, 0x057A, 0x05C6, 0x061B)}
-        providers[6, 0x0F53] = 'Proc6_0F53'
+        providers[6, 0x0F53] = 'MinInt32'
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         checked = 0
@@ -2726,7 +3346,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(actual[-4:], bytes.fromhex('c9ca0400'))
         self.assertEqual(symbols['Pred7c'], (data_owner, 0x007C))
         self.assertEqual(symbols['PadData1200_00CA_L0074'], (data_owner, 0x133E))
-        providers = {(4, offset): f'Proc4_{offset:04X}'
+        providers = {(4, offset): _native_symbols()[4, offset]
                      for offset in (0x06F1, 0x0697, 0x0C8B, 0x1413, 0x0BF4, 0x137C)}
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -2803,7 +3423,7 @@ class NativeRecoveryTest(unittest.TestCase):
             seen.append(identity)
             self.assertIn(identity, ((14, 0x1452), (14, 0x2617)))
             self.assertEqual(calls[owner, entry + ins.address],
-                             symbols[f'Proc14_{identity[1]:04X}'])
+                             symbols[_native_symbols()[14, identity[1]]])
             fields.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(seen, [(14, 0x1452), (14, 0x2617)])
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
@@ -2816,9 +3436,9 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        providers = {(18, offset): f'Proc18_{offset:04X}'
+        providers = {(18, offset): _native_symbols()[18, offset]
                      for offset in (0x2373, 0x124F, 0x155B, 0x1836, 0x1919)}
-        providers.update({(17, offset): f'Proc17_{offset:04X}'
+        providers.update({(17, offset): _native_symbols()[17, offset]
                           for offset in (0x385D, 0x38C4)})
         roots = ((0x70AB, 1331, 'ANIM.Proc17_70AB', 463),
                  (0x7FB1, 181, 'Proc17_7FB1', 53),
@@ -2919,7 +3539,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                              native.segments[29].at(identity[1], length))
                     else:
                         self.assertIn(identity, ((4, 0x0A55), (4, 0x11DD)))
-                        target = symbols[f'Proc4_{identity[1]:04X}']
+                        target = symbols[_native_symbols()[4, identity[1]]]
                     self.assertEqual(calls[owner, entry + ins.address], target)
                     fields.update(range(ins.address + 1, ins.address + 5))
                 elif ins.mnemonic == 'call':
@@ -2941,8 +3561,10 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_shutdown_and_score_buffer_lifecycle_preserve_native_operands(self) -> None:
         import decompile
         from capstone.x86 import X86_OP_IMM
+        from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
+        metadata = load_metadata(ROOT)
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         system_owner = symbols['SYSTEM.FSafeDivide'][0]
@@ -2952,7 +3574,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x3183, 57, 20, 4), (8, 0x284C, 856, 315, 54))
         free_calls = 0
         for segment, offset, size, count, call_count in roots:
-            owner, entry = symbols[f'Proc{segment}_{offset:04X}']
+            owner, entry = symbols[metadata['MAIN', segment * 0x10000 + offset]['symbol']]
             reference = native.segments[segment].at(offset, size)
             actual = rebuilt.segments[owner].at(entry, size)
             instructions = list(decompile.engine().disasm(reference, 0))
@@ -2972,7 +3594,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         target = (symbols['FORMS.GetParentForm'][0], 0x56CE)
                     else:
                         self.assertLessEqual(identity[0], 24)
-                        target = symbols[f'Proc{identity[0]}_{identity[1]:04X}']
+                        target = symbols[metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']]
                     self.assertEqual(calls[owner, entry + ins.address], target)
                     fields.update(range(ins.address + 1, ins.address + 5))
                 elif (ins.mnemonic == 'mov' and ins.op_str.startswith('di, ')
@@ -3021,7 +3643,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for offset, count in cases:
             native_function = next(f for f in decompile.discover(native.segments[8]) if f.offset == offset)
             native_ins = list(decompile.engine().disasm(native.segments[8].at(offset, native_function.size), 0))
-            owner, entry = symbols[f'Proc8_{offset:04X}']
+            owner, entry = symbols[_native_symbols()[8, offset]]
             function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
             actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, function.size), 0))
             self.assertEqual(sum(ins.disp == 0x6EEA for ins in native_ins), count)
@@ -3137,7 +3759,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         native_tables, built_tables = decompile.jump_tables(native), decompile.jump_tables(rebuilt)
-        roots = ((6, 0x154C, 134, 49, 'Proc6_154C'),
+        roots = ((6, 0x154C, 134, 49, 'NormalizeMapPoint'),
                  (19, 0x00EF, 209, 81, 'Proc19_00EF'),
                  (17, 0x0025, 302, 91, 'ANIM.Proc17_0025'),
                  (17, 0x0324, 10464, 3545, 'Proc17_0324'),
@@ -3167,7 +3789,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         self.assertEqual(len(ins.operands), 2)
                         identity = native_calls[segment, offset + ins.address]
                         target = ((symbols['SYSTEM.FSafeDivide'][0], identity[1]) if identity[0] == 33
-                                  else symbols[f'Proc{identity[0]}_{identity[1]:04X}'])
+                                  else symbols[_native_symbols()[identity[0], identity[1]]])
                         self.assertEqual(calls[owner, entry + ins.address], target)
                         fields.update(range(ins.address + 1, ins.address + 5))
                     elif ins.mnemonic == 'call':
@@ -3216,9 +3838,9 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(symbols[symbol][0], data_owner)
         absolute_words = {symbols['W605A'][1]: 0x605A, symbols['W605C'][1]: 0x605C,
                           symbols['SortPad17'][1]: 0x6FF6, symbols['SortPad17'][1] + 2: 0x6FF8}
-        for identity, name, count, push_count in (((6, 0x154C), 'Proc6_154C', 51, 4),
+        for identity, name, count, push_count in (((6, 0x154C), 'NormalizeMapPoint', 51, 4),
                                                  ((19, 0x00EF), 'Proc19_00EF', 8, 2),
-                                                 ((6, 0x1FC2), 'Proc6_1FC2', 14, 2)):
+                                                 ((6, 0x1FC2), 'IsValidPackedMapPoint', 14, 2)):
             packets = []
             for image, targets, target in ((native, native_calls, identity),
                                            (rebuilt, calls, symbols[name])):
@@ -3286,7 +3908,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(instructions[index - 1].op_str, '0xf9')
             else:
                 self.assertEqual(identity, (6, 0x208D))
-                self.assertEqual(target, symbols['Proc6_208D'])
+                self.assertEqual(target, symbols['GetMinCellHeight'])
             fields.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(providers, [(33, 0x1D8C), (33, 0x1D8C), (6, 0x208D)])
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
@@ -3588,7 +4210,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['Proc16_02D9']
+        owner, entry = symbols['DrawMenuRows']
         reference = native.segments[16].at(0x02D9, 2320)
         actual = rebuilt.segments[owner].at(entry, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -3745,7 +4367,7 @@ class NativeRecoveryTest(unittest.TestCase):
         _assert_data_operands(instructions, actual)
         fields = _data_operand_bytes(instructions)
         calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
-        providers = ('Proc6_185D', 'Proc15_01E7', 'Proc14_1419',
+        providers = ('ScaleCoarseMapDiamondAndRedraw', 'Proc15_01E7', 'Proc14_1419',
                      'Proc14_2617', 'Proc17_2DF2')
         self.assertEqual(len(calls), len(providers))
         targets = decompile.internal_call_address_targets(rebuilt)
@@ -3765,7 +4387,7 @@ class NativeRecoveryTest(unittest.TestCase):
         targets = decompile.internal_call_address_targets(rebuilt)
         for segment, start, size, symbol in (
                 (20, 0x02AD, 153, 'Proc20_02AD'),
-                (15, 0x203D, 315, 'Proc15_203D'),
+                (15, 0x203D, 315, 'CompleteTimedPlacement'),
                 (17, 0x6BAC, 174, 'Proc17_6BAC')):
             with self.subTest(symbol=symbol):
                 owner, entry = symbols[symbol]
@@ -3793,7 +4415,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 else:
                     direct = [ins for ins in instructions if ins.mnemonic == 'lcall']
                     providers = ('Proc17_6BAC', 'Proc20_02AD', None,
-                                 'Proc6_0F53', 'Proc13_2153')
+                                 'MinInt32', 'Proc13_2153')
                     self.assertEqual(len(direct), len(providers))
                     for call, provider in zip(direct, providers):
                         target = targets[owner, entry + call.address]
@@ -4123,7 +4745,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(i.op_str == 'di, ptr [bp + 0xa]' for i in body), 4)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
         interface, implementation = source.split('\nimplementation\n', 1)
-        signature = 'function Proc6_11A0(Value: LongInt): string;'
+        signature = 'function FormatScaledInteger(Value: LongInt): string;'
         self.assertIn(signature, interface)
         self.assertEqual(implementation.count(signature), 1)
         self.assertNotIn(signature + '\nbegin\nend;', implementation)
@@ -4148,9 +4770,13 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         _, header = ne_loader.read_ne_header(rebuilt.data)
         data = rebuilt.segments[header.autodata_segment - 1].data
-        for base, size in ((0x3200, 1024), (0x3600, 512), (0xA4, 94)):
+        # The frame view's unused prefix contains menu VMTs. Check the entire
+        # shared pool outside relocated slots, plus all 64 sprite and 128 motion bytes.
+        self.assertEqual(_game_pool_base(data), 0x40)
+        for base, size in ((0x33F0, 192), (0x3600, 512), (0xA4, 94)):
             backing = native.segments[34].at(base, size)
             self.assertEqual(data.count(backing), 1, hex(base))
+            self.assertEqual(data[base:base + size], backing)
         body = list(decompile.engine().disasm(native.segments[18].at(0x2CE5, 9498), 0))
         self.assertEqual((body[0].mnemonic, body[0].op_str), ('enter', '0xa, 0'))
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
@@ -4194,8 +4820,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
         self.assertEqual(sum(i.op_str == 'di, ptr [bp + 8]' for i in body), 2)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
-        self.assertIn('function Proc6_0465(N: Byte): String;', source.split('\nimplementation\n', 1)[0])
-        self.assertNotIn('procedure Proc6_0465', source)
+        self.assertIn('function GetMappedCategoryName(Category: Byte): String;', source.split('\nimplementation\n', 1)[0])
+        self.assertNotIn('procedure GetMappedCategoryName', source)
 
     def test_bitmap_handle_cache_preserves_native_far_return(self) -> None:
         import decompile
@@ -4205,7 +4831,7 @@ class NativeRecoveryTest(unittest.TestCase):
         tail = decompile.procedure_body(native.segments[6], function)[-1]
         self.assertEqual((tail.mnemonic, tail.op_str), ('retf', ''))
         interface = (ROOT / 'src/main/GFX.PAS').read_text().split('implementation', 1)[0]
-        self.assertIn('procedure Proc6_1418;', interface)
+        self.assertIn('procedure CacheBitmapCanvasHandles;', interface)
 
     def test_calendar_constructor_matches_native_protocol(self) -> None:
         import decompile
@@ -4217,15 +4843,15 @@ class NativeRecoveryTest(unittest.TestCase):
         instructions = decompile.procedure_body(native.segments[6], function)
         self.assertEqual((instructions[1].mnemonic, instructions[1].op_str), ('mov', 'di, 8'))
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '6'))
-        symbol = 'TCell6G.Proc6_000D'
+        symbol = 'TCalendarState.Initialize'
         self.assertEqual(load_metadata(ROOT)[('MAIN', 0x6000D)]['symbol'], symbol)
         generated = next(row for row in gen_rebrew_functions.rows() if row['va'] == 0x6000D)
-        self.assertEqual(generated['identity']['name'], 'Proc6_000D')
+        self.assertEqual(generated['identity']['name'], symbol)
         self.assertEqual(generated['identity']['symbol'], symbol)
         source = (ROOT / 'src/main/GFX.PAS').read_text()
         interface, implementation = source.split('\nimplementation\n', 1)
-        self.assertNotIn('procedure Proc6_000D', interface)
-        self.assertRegex(interface, r'TCell6G = object\s+Grid: PStrings15_6;')
+        self.assertNotRegex(interface, r'(?m)^\s*procedure Initialize\s*(?:\(|;)')
+        self.assertRegex(interface, r'TCalendarState = object\s+MonthNames: PMonthNameTable;')
         self.assertEqual(implementation.count('constructor ' + symbol + ';'), 1)
 
     def test_credit_mouse_dispatch_preserves_native_slots(self) -> None:
@@ -4269,7 +4895,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertTrue(any(i.mnemonic == 'les' and i.op_str == f'di, ptr [bp + {result_slot}]'
                                     for i in body))
                 symbol = metadata[('MAIN', 0x60000 + offset)]['symbol']
-                definitions = re.findall(r'(?m)^(procedure|function) (Proc6_0*' + f'{offset:X}' + r')\b', source)
+                definitions = re.findall(r'(?m)^(procedure|function) (' + re.escape(symbol) + r')\b', source)
                 self.assertEqual(definitions, [('function', symbol)])
                 header = re.search(r'(?mi)^function ' + re.escape(symbol)
                                    + r'\(([^)]*)\):\s*String;', source)
@@ -4322,7 +4948,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_track_selection_keeps_deselection_media_order_and_name_extent(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_02B7('))
-        choices = re.findall(r'if N <> ([1-7]) then SEG24.Proc24_06FE\(Canvas, @Radios\[([0-6])\]\);', body)
+        choices = re.findall(r'if N <> ([1-7]) then SEG24.ResetBitmapToggle\(Canvas, @Radios\[([0-6])\]\);', body)
         self.assertEqual(choices, [(str(i), str(i - 1)) for i in range(1, 8)])
         self.assertIn('TTrackName12 = string[12];', body)
         self.assertIn('TTrackNames12 = array[0..6] of TTrackName12;', body)
@@ -4391,7 +5017,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Integer(A0 * 3) + LongInt(Random(3))', body)
         self.assertTrue(all(len(line) <= 126 for line in body.splitlines()))
         self.assertNotIn('TGetter9', body)
-        self.assertIn('GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^)', body)
+        self.assertIn('GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^)', body)
         self.assertEqual(body.count('if Flag then'), 4)
         self.assertEqual(body.count(".Sound <> 'kein'"), 5)
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
@@ -4446,7 +5072,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_12E9('))
         self.assertIn('if MAP.B667C = 0 then', body)
-        self.assertIn('GFX.Proc6_154C(MAP.PLong22(@Queue^[Index].AX)^, Base);', body)
+        self.assertIn('GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].AX)^, Base);', body)
         self.assertIn('GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1', body)
         self.assertIn('PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1', body)
         self.assertIn('ANIM.Proc17_0324(Pos.Y, Pos.X, $46);', body)
@@ -4497,7 +5123,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('array[0..89] of TMediaName9;', body)
         self.assertIn('Image, Video, Sound: string[12];', body)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
-        self.assertEqual(body.count('GFX.Proc6_23D3('), 2)
+        self.assertEqual(body.count('GFX.DrawBitmapText('), 2)
         self.assertIn('Queue^[Index].Text);', body)
         self.assertIn('Proc9_03C5(Index));', body)
         self.assertIn('$36, $48, $7D, $7D', body)
@@ -4521,7 +5147,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets, {0x5ae: (6, 0x11a0), 0x5fa: (6, 0x11a0)})
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('function Proc9_03C5('))
         self.assertNotIn('TValueText9', body)
-        self.assertEqual(body.count('GFX.Proc6_11A0('), 2)
+        self.assertEqual(body.count('GFX.FormatScaledInteger('), 2)
         self.assertNotIn('IntToStr(', body)
         self.assertEqual(body.count('Inc(I);'), 8)
         self.assertEqual(body.count("S := S + ' ';"), 3)
@@ -4571,6 +5197,8 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x737A: ('P737A', 0)})
         bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
         bindings[0x6EDA] = ('Pad6ED4', 6)
+        bindings.update({0x6056: ('W6056', 0), 0x65D6: ('GameCalendar', 0),
+                         0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
         form_owner = symbols['DATWIN.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
         cases = ((2, 0x25DC, 270, 96, 'DATEN.Proc2_25DC', ['Last.map', 'holiday.mid']),
@@ -4578,24 +5206,25 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x0F27, 137, 46, 'HIGHSCOR.Proc8_0F27', ['.map']),
                  (4, 0x395F, 334, 118, 'EndeImageMouseUp', ['Last.map']),
                  (4, 0x3D30, 135, 47, 'FormKeyDown', ['Last.map']),
-                 (8, 0x0192, 178, 60, 'HIGHSCOR.TFileListCallback8.Proc8_0192', []),
+                 (8, 0x0192, 178, 60, 'HIGHSCOR.TFileListCallback.HandleFileListPointerEvent', []),
+                 (7, 0x36A2, 51, 19, 'KOMPASS.TLoaderListCallback.HandleLoaderPointerEvent', []),
                  (8, 0x3DC7, 230, 90, 'HIGHSCOR.Proc8_3DC7', []),
-                 (2, 0x1432, 143, 54, 'DATEN.TButtonCallbacks2.Proc2_1432', []),
-                 (2, 0x14C1, 54, 19, 'DATEN.TButtonCallbacks2.Proc2_14C1', []),
-                 (2, 0x14F7, 54, 19, 'DATEN.TButtonCallbacks2.Proc2_14F7', []),
-                 (2, 0x17F0, 24, 10, 'DATEN.TSliderCallbacks2.Proc2_17F0', []),
-                 (2, 0x1808, 24, 10, 'DATEN.TSliderCallbacks2.Proc2_1808', []),
-                 (2, 0x1820, 24, 10, 'DATEN.TSliderCallbacks2.Proc2_1820', []),
-                 (2, 0x152D, 69, 26, 'DATEN.TLabelCallbacks2.Proc2_152D', []),
-                 (2, 0x1572, 96, 35, 'DATEN.TToggleCallbacks2.Proc2_1572', []),
-                 (2, 0x15D2, 24, 10, 'DATEN.TToggleCallbacks2.Proc2_15D2', []),
-                 (2, 0x16B5, 96, 35, 'DATEN.TToggleCallbacks2.Proc2_16B5', []),
-                 (2, 0x1715, 24, 10, 'DATEN.TToggleCallbacks2.Proc2_1715', []),
-                 (2, 0x172F, 193, 72, 'DATEN.TTextCallbacks2.Proc2_172F', ['|']),
-                 (2, 0x1838, 225, 81, 'DATEN.TListCallbacks2.Proc2_1838', []),
-                 (2, 0x1919, 24, 10, 'DATEN.TListCallbacks2.Proc2_1919', []),
-                 (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA', []),
-                 (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks2.Proc2_169D', []),
+                 (2, 0x1432, 143, 54, 'DATEN.TButtonCallbacks.DrawCaption', []),
+                 (2, 0x14C1, 54, 19, 'DATEN.TButtonCallbacks.MouseDownWithSound', []),
+                 (2, 0x14F7, 54, 19, 'DATEN.TButtonCallbacks.MouseUpWithSound', []),
+                 (2, 0x17F0, 24, 10, 'DATEN.TSliderCallbacks.ArrowPressedWithSound', []),
+                 (2, 0x1808, 24, 10, 'DATEN.TSliderCallbacks.ReleasedWithSound', []),
+                 (2, 0x1820, 24, 10, 'DATEN.TSliderCallbacks.PageSteppedWithSound', []),
+                 (2, 0x152D, 69, 26, 'DATEN.TLabelCallbacks.DrawText', []),
+                 (2, 0x1572, 96, 35, 'DATEN.TToggleCallbacks.DrawCaption', []),
+                 (2, 0x15D2, 24, 10, 'DATEN.TToggleCallbacks.StateChangedWithSound', []),
+                 (2, 0x16B5, 96, 35, 'DATEN.TToggleCallbacks.DrawAlternateCaption', []),
+                 (2, 0x1715, 24, 10, 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound', []),
+                 (2, 0x172F, 193, 72, 'DATEN.TTextInputCallbacks.DrawTextWithCaret', ['|']),
+                 (2, 0x1838, 225, 81, 'DATEN.TListCallbacks.DrawItems', []),
+                 (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.SelectionChangedWithSound', []),
+                 (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState', []),
+                 (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound', []),
                  (8, 0x2579, 710, 239, 'HIGHSCOR.Proc8_2579', []),
                  (13, 0x01B3, 44, 18, 'SCHLUSS.Proc13_01B3', []),
                  (13, 0x1593, 128, 43, 'SCHLUSS.Proc13_1593', []),
@@ -4604,6 +5233,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0x0201, 23, 9, 'SCHLUSS.Proc13_0201', []),
                  (13, 0x0218, 34, 13, 'SCHLUSS.Proc13_0218', []),
                  (13, 0x17AD, 197, 66, 'SCHLUSS.Proc13_17AD', []),
+                 (6, 0x36E5, 446, 159, 'GFX.InitializeGameSubsystems', []),
                  (7, 0x2C04, 1203, 464, 'KOMPASS.TKompassform.Proc7_2C04',
                   ['komp.bmp', 'kompsu.bmp', 'kompsupr.bmp', 'kompos.bmp', 'kompospr.bmp',
                    'kompno.bmp', 'kompnopr.bmp', 'kompwe.bmp', 'kompwepr.bmp'] + [''] * 5),
@@ -4660,6 +5290,13 @@ class NativeRecoveryTest(unittest.TestCase):
                         self.assertEqual(selectors[1][entry + selector_at], expected_owner)
                         fields.update((offset_at, offset_at + 1, selector_at, selector_at + 1))
                         totals['class'] += 1
+                    if (name == 'GFX.InitializeGameSubsystems' and ins.mnemonic == 'mov'
+                            and ins.op_str == 'ax, 0x1744'):
+                        position = ins.address + ins.imm_offset
+                        vmt = int.from_bytes(actual[position:position + 2], 'little')
+                        self.assertEqual(rebuilt.data_segment().at(vmt, 8), native.data_segment().at(0x1744, 8))
+                        fields.update((position, position + 1))
+                        totals['calendar'] += 1
                     address, position = None, None
                     if ins.disp_size == 2 and ins.disp >= 0x3E6A:
                         address, position = ins.disp, ins.address + ins.disp_offset
@@ -4694,10 +5331,11 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 233, 'near': 4, 'data': 94, 'literal': 26, 'class': 11, 'fixed': 4740})
-        for obsolete in ('Proc24_08CB', 'Proc24_0958', 'Proc24_0998',
-                         'Proc24_191B', 'Proc24_1922', 'Proc24_1929', 'Proc24_0116',
-                         'Proc24_05D6', 'Proc24_0725', 'Proc24_19C0', 'Proc24_04ED', 'Proc24_0552'):
+        self.assertEqual(totals, {'far': 276, 'near': 4, 'data': 125, 'literal': 26, 'class': 11, 'calendar': 1, 'fixed': 5001})
+        for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
+                         'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
+                         'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
+                         'HandleListPointerEventBase'):
             self.assertNotIn(obsolete, symbols)
         highscor_owner = symbols['HIGHSCOR.Proc8_3DC7'][0]
         date_methods = dict(decompile.published_methods(rebuilt.segments[highscor_owner], 'TDateimenue'))
@@ -4721,7 +5359,7 @@ class NativeRecoveryTest(unittest.TestCase):
             row = metadata['MAIN', segment * 0x10000 + offset]
             providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
         self.assertEqual(_table_targets(rebuilt, vmt, 7), providers)
-        self.assertEqual(providers[-1], symbols['HIGHSCOR.TFileListCallback8.Proc8_0192'])
+        self.assertEqual(providers[-1], symbols['HIGHSCOR.TFileListCallback.HandleFileListPointerEvent'])
 
         for image, calls, targets, global_slot in (
                 (native, native_calls, {(8, 0x0E03): 'save', (8, 0x0F27): 'load'}, 0x6600),
@@ -4739,6 +5377,32 @@ class NativeRecoveryTest(unittest.TestCase):
                     receivers[targets[target], 'global'] += 1
             self.assertEqual(receivers, {('save', 'self'): 3, ('save', 'global'): 1,
                                          ('load', 'self'): 3, ('load', 'global'): 1})
+
+    def test_pascal_initializers_use_native_hide_and_dimension_setters(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        calls = [decompile.internal_call_address_targets(image) for image in (native, rebuilt)]
+        owner, entry = symbols['GELD.InitializeFinanceWindow']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        setters = {0x17BF, 0x17E1}
+        native_setters = [target[1] for (segment, site), target in sorted(calls[0].items())
+                          if segment == 14 and 0x2E6C <= site < 0x38D2
+                          and target[0] == 29 and target[1] in setters]
+        controls_owner = symbols['CONTROLS.FindControl'][0]
+        actual_setters = [target[1] for (segment, site), target in sorted(calls[1].items())
+                          if segment == owner and entry <= site < entry + size
+                          and target[0] == controls_owner and target[1] in setters]
+        self.assertEqual(len(native_setters), 8)
+        self.assertEqual(actual_setters, native_setters)
+        owner = symbols['HIGHSCOR.Proc8_3EAD'][0]
+        methods = dict(decompile.published_methods(rebuilt.segments[owner], 'TDateimenue'))
+        entry = methods['FormShow']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        actual = [target for (segment, site), target in sorted(calls[1].items())
+                  if segment == owner and entry <= site < entry + size]
+        self.assertEqual(calls[0][8, 0x12CD], (8, 0x3EAD))
+        self.assertEqual(actual[:2], [symbols['DATWIN.Proc4_24A0'], symbols['HIGHSCOR.Proc8_3EAD']])
 
     def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
         import gen_tree
@@ -4826,7 +5490,32 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Credits[16] := TCreditform.Create(Application);', body)
         self.assertIn('absolute MAP.G71F2;', body)
         self.assertEqual(0x71f2 + 16 * 4, 0x7232)
-        self.assertIn('GFX.Proc6_3C42(@Byte(MAP.G71F2[16]^));', body)
+        self.assertIn('GFX.ShowCredits(Byte(MAP.G71F2[16]^));', body)
+        rebuilt = decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc12_01AB']
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == entry).size, 49)
+        reference = image.segments[12].at(0x1AB, 49)
+        actual = rebuilt.segments[owner].at(entry, 49)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        fields = _data_operand_bytes(instructions)
+        _assert_data_operands(instructions, actual)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        self.assertEqual(calls[owner, entry + 0x16], (symbols['FORMS.$CODE'][0], 0x24BA))
+        self.assertEqual(calls[owner, entry + 0x28], symbols['ShowCredits'])
+        for at in (0x16, 0x28):
+            fields.update(range(at + 1, at + 5))
+        for candidate, code_owner, offset in ((image, 12, 0x1AB), (rebuilt, owner, entry)):
+            data = candidate.segments[code_owner].data
+            selector = _internal_selector_sites(candidate, code_owner)[offset + 0x12]
+            self.assertEqual(selector, 6 if candidate is image else symbols['ShowCredits'][0])
+            vmt = struct.unpack_from('<H', data, offset + 0xF)[0]
+            class_name = struct.unpack_from('<H', candidate.segments[selector].data, vmt - 24)[0]
+            self.assertEqual(candidate.segments[selector].at(class_name, 12), b'\x0bTCreditform')
+        fields.update((0xF, 0x10, 0x12, 0x13))
+        self.assertEqual(bytes(value for at, value in enumerate(actual) if at not in fields),
+                         bytes(value for at, value in enumerate(reference) if at not in fields))
 
     def test_house_close_keeps_visibility_gate_and_unconditional_sound_tail(self) -> None:
         import gen_tree
@@ -4849,7 +5538,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     'TForm(MAP.P6532).SetFocus;', 'TForm(@A0).Close;']
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
         for offset in (0x151, 0x163):
-            body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if f'Proc12_{offset:04X}' in d)
+            body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if _native_symbols()[12, offset] in d)
             self.assertIn('absolute MAP.Pad6ED4;', body)
             self.assertIn('Proc12_0E80(Options.Value^);', body)
             self.assertNotIn('Pad66CA', body)
@@ -4903,7 +5592,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual((instructions[4].mnemonic, instructions[4].op_str), ('add', 'di, 0x10f'))
             self.assertEqual((instructions[7].mnemonic, instructions[7].op_str), ('call', '0x2b7'))
             self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '4'))
-            name = f'Proc12_{offset:04X}'
+            name = _native_symbols()[12, offset]
             decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[12]
                                 if name in row[0])
             # Later selectors are recovered in separate commits.
@@ -4970,8 +5659,8 @@ class NativeRecoveryTest(unittest.TestCase):
         body = gen_tree._RECOVERED_METHOD_BODIES[('TFernseher', 'tvleiimageMouseMove')]
         self.assertIn('ssLeft in Shift', body)
         self.assertIn('WinProcs.GetCursorPos(PDrag9(Self)^.Cursor);', body)
-        self.assertEqual(body.count('Proc6_0F19(0, LongInt('), 2)
-        self.assertEqual(body.count('Integer(Proc6_0F53(LongInt(Integer(MAP.W54F'), 2)
+        self.assertEqual(body.count('MaxInt32(0, LongInt('), 2)
+        self.assertEqual(body.count('Integer(MinInt32(LongInt(Integer(MAP.W54F'), 2)
         self.assertNotIn('FarF19', body)
         self.assertNotIn('FarF53', body)
         locals_ = gen_tree._RECOVERED_METHOD_LOCALS[('TFernseher', 'tvleiimageMouseMove')]
@@ -5239,7 +5928,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bodies = {decl.split('(')[0].split()[-1]: body
                   for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]}
         for offset in (0x224, 0x239, 0x24e, 0x263, 0x278, 0x28d, 0x2a2):
-            body = bodies[f'Proc12_{offset:04X}']
+            body = bodies[_native_symbols()[12, offset]]
             if 'Proc12_01FA(' not in body:
                 continue
             instructions = decompile.procedure_body(image.segments[12], functions[offset])
@@ -5321,7 +6010,12 @@ class NativeRecoveryTest(unittest.TestCase):
                     operand = ins.address + ins.disp_offset
                     address = int.from_bytes(actual[operand:operand + 2], 'little')
                     self.assertEqual(address, _linked_symbols()[0]['Data1400'][1] + ins.disp - 0x1400)
-                    self.assertEqual(original_data.at(ins.disp, 12), rebuilt_data.at(address, 12))
+                    # Mode indices 9..20 select these complete tables; the biased
+                    # operand base alone overlaps the preceding relocated VMT.
+                    lookup = {5317: bytes((20, 9, 10, 11, 12, 13, 14, 15, 15, 17, 18, 19)),
+                              5329: bytes((10, 11, 12, 13, 14, 15, 17, 17, 18, 19, 20, 9))}[ins.disp]
+                    self.assertEqual(original_data.at(ins.disp + 9, 12), lookup)
+                    self.assertEqual(rebuilt_data.at(address + 9, 12), lookup)
 
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
     def test_key_and_hide_handlers_preserve_argument_bytes(self) -> None:

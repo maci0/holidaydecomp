@@ -56,10 +56,15 @@ class ObjektDispatchTest(unittest.TestCase):
                                       + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;PLong22=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
-        data_names = ("Data0000_004E", "PredPair", "Data3200", "Data3600", "Data3A00", "Data3C00")
+        data_names = ("Data0000_004E", "PredPair", "Data3600", "Data3A00", "Data3C00")
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
+        # This body does not dispatch through menu VMTs. Freeze their opaque
+        # bytes here; the linked pool regression checks all relocated providers.
+        pool = decompile.Image(ORIGINAL).data_segment().at(0x3200, 512)
+        constants.append("Data3200:array[0..511]of Byte=(\n" + ",\n".join(
+            ",".join(str(b) for b in pool[start:start + 16]) for start in range(0, 512, 16)) + ");")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
                                           + "\nvar Pred7c:ShortInt absolute PredPair;\n" + "\n".join(aliases)
                                           + "\nimplementation\nend.\n")
@@ -97,10 +102,9 @@ class ObjektDispatchTest(unittest.TestCase):
         excluded = {j for i in calls for j in range(i.address + 1, i.address + 5)}
         excluded |= {j for i in near_calls for j in range(i.address + 1, i.address + 3)}
         excluded |= {j for i in references + switches for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
-        # DCC 1.0 reserves a 4-byte temp for every far `with` subject, so two Integer
-        # locals plus `with` give `enter 8`; native has `enter 6`. No tested spelling closes it.
+        # Include the six-byte native frame; only independently bound operands differ.
         self.assertEqual([(j, a, b) for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded and a != b],
-                         [(1, 8, 6)])
+                         [])
         native_ins = list(decompile.engine().disasm(native, 0x109F))
         probe_ins = list(decompile.engine().disasm(actual, entry))
         self.assertEqual([i.size for i in probe_ins], [i.size for i in native_ins])

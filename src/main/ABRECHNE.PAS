@@ -28,7 +28,7 @@ function Proc1_0660(A0, A1: Byte): LongInt;
 function Proc1_0B0B(A0: Byte): LongInt;
 function Proc1_0C6E(A0: Byte): LongInt;
 procedure Proc1_1B4B;
-procedure Proc1_5307;
+procedure DispatchAccountingTick;
 procedure Proc1_539F(var A0: File);
 procedure Proc1_54C0(var A0: File);
 procedure Proc1_55EE;
@@ -181,7 +181,7 @@ var
   State: PState1 absolute G6F24;
 begin
   case ShortInt(DataVal.Pair006E[0]) of
-    0: B := Proc6_03AC(@PCur6(G65D6)^) = 2056;
+    0: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
     1: B := Proc1_0C6E(1) >= 50000000;
     2: B := Proc14_1345(1, PRecord1(@G6F04^)^) >= 120000;
     3: B := (State^.Flags[0] = 0)
@@ -196,7 +196,7 @@ begin
     5: B := Proc1_00A2(1) >= 4000;
     6: B := (Proc14_1345(1, PRecord1(@G6F04^)^) >= 12000)
          and (Proc1_01D2 > 70);
-    7: B := (Integer(Proc6_03AC(@PCur6(G65D6)^)) >= 2001)
+    7: B := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)
          or (Proc1_0C6E(1) >= 1000000);
   end;
   Proc1_0297 := B;
@@ -221,12 +221,12 @@ begin
          B := Proc1_0002(1);
          if B then State^.Done := 1;
        end;
-    1: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
-    2: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
-    3: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
-    4: B := Proc6_03AC(@PCur6(G65D6)^) = 2027;
-    5: B := Proc6_03AC(@PCur6(G65D6)^) = 2007;
-    6: B := Proc6_03AC(@PCur6(G65D6)^) = 2017;
+    1: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
+    2: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
+    3: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
+    4: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2027;
+    5: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2007;
+    6: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
     7: begin
          B := Proc1_0002(1);
          if B then State^.Done := 1;
@@ -251,7 +251,7 @@ begin
       if (DataVal.Pair006E[1]=0) and (DataVal.Pair0070[0]=0) then
       begin
         PLong1(@DataVal.Pair0068[0])^:=DATEN.Proc2_0FAA(1);
-        HIGHSCOR.Proc8_1BDF(PTitle1(@DataVal.Data0A00[2])^,DateToStr(Date),GFX.Proc6_11A0(Proc1_0C6E(1)),
+        HIGHSCOR.Proc8_1BDF(PTitle1(@DataVal.Data0A00[2])^,DateToStr(Date),GFX.FormatScaledInteger(Proc1_0C6E(1)),
           PLong1(@DataVal.Pair0068[0])^,@MAP.G6EE0^);
         DataVal.Pair0068[4]:=1;
       end
@@ -321,7 +321,7 @@ end;
 function Proc1_06B6(A0, A1: LongInt): Byte;
 begin
   if A1 > 0 then
-    Proc1_06B6 := Proc6_0F53(100, Proc6_0F19(0, (A0 * 50) div A1))
+    Proc1_06B6 := MinInt32(100, MaxInt32(0, (A0 * 50) div A1))
   else
     Proc1_06B6 := 0;
 end;
@@ -355,9 +355,9 @@ begin
   else
     U := 100;
   if U >= 50 then
-    Proc1_0776 := Proc6_0F53(100, Proc6_0F19(0, U))
+    Proc1_0776 := MinInt32(100, MaxInt32(0, U))
   else
-    Proc1_0776 := Proc6_0F53(100, Proc6_0F19(0, (U - 25) * 2));
+    Proc1_0776 := MinInt32(100, MaxInt32(0, (U - 25) * 2));
 end;
 {$F+}
 
@@ -391,9 +391,9 @@ begin
     T := Proc1_0829(B);
     U := (T * 50) div N;
     if U >= 50 then
-      Proc1_0863 := Proc6_0F53(100, Proc6_0F19(0, U))
+      Proc1_0863 := MinInt32(100, MaxInt32(0, U))
     else
-      Proc1_0863 := Proc6_0F53(100, Proc6_0F19(0, (U - 25) * 2));
+      Proc1_0863 := MinInt32(100, MaxInt32(0, (U - 25) * 2));
   end;
 end;
 {$F+}
@@ -409,7 +409,7 @@ type
 var
   State: TInterpolation1 absolute MapShift22;
 begin
-  Proc1_0907 := Proc6_0F53(9, Proc6_0F19(0,
+  Proc1_0907 := MinInt32(9, MaxInt32(0,
     ((A0 - State.Lower[A1]) * 10) div State.Upper[A1] - State.Lower[A1]));
 end;
 {$F+}
@@ -427,7 +427,7 @@ type
 var
   State: TAccounting1 absolute MapShift22;
 begin
-  Proc1_097F := Proc6_0F53(9, Proc6_0F19(0, ((A0 - State.Base) * 10) div State.Rate));
+  Proc1_097F := MinInt32(9, MaxInt32(0, ((A0 - State.Base) * 10) div State.Rate));
 end;
 {$F+}
 
@@ -529,7 +529,7 @@ function Proc1_0C6E(A0: Byte): LongInt;
 var
   Base, Delta: LongInt;
 begin
-  Base := Proc6_0EE7(Proc1_0B0B(A0));
+  Base := ClampNonNegative(Proc1_0B0B(A0));
   Delta := Proc15_0191(A0) - SEG15.Proc15_057A(A0);
   if Delta > 0 then
   begin
@@ -556,9 +556,9 @@ var
   Bounds: TBounds1 absolute Pad0D94;
 begin
   if (Bounds.PercentLower^[A1] = 0) and (Bounds.PercentUpper^[A1] = 100) then
-    Proc1_0D10 := Proc6_0F19(0, Proc6_0F53(100, A0))
+    Proc1_0D10 := MaxInt32(0, MinInt32(100, A0))
   else
-    Proc1_0D10 := Proc6_0F19(0, Proc6_0F53(100,
+    Proc1_0D10 := MaxInt32(0, MinInt32(100,
       ((A0 - Bounds.PercentLower^[A1]) * 100)
       div (Bounds.PercentUpper^[A1] - Bounds.PercentLower^[A1])));
 end;
@@ -577,7 +577,7 @@ type
 var
   Bounds: TBounds1 absolute Pad0D94;
 begin
-  Proc1_0DE9 := Proc6_0F19(0, Proc6_0F53(100,
+  Proc1_0DE9 := MaxInt32(0, MinInt32(100,
     (((Bounds.Upper^[A2] - Bounds.Lower^[A2]) * A0)
       + ((Bounds.Lower^[A2] * A0 * A1) div 50)) div Bounds.Upper^[A2]));
 end;
@@ -596,7 +596,7 @@ type
 var
   Bounds: TBounds1 absolute Pad0D94;
 begin
-  Proc1_0EA1 := Proc6_0F19(0, Proc6_0F53(100,
+  Proc1_0EA1 := MaxInt32(0, MinInt32(100,
     A0 + (((A1 - A0) * Bounds.Lower^[A2] + (Bounds.Upper^[A2] div 2))
       div Bounds.Upper^[A2])));
 end;
@@ -645,10 +645,6 @@ type
   end;
   TKinds1=array[0..0]of TKind1;
   PKinds1=^TKinds1;
-  TCategories1=packed record
-    Pad0:array[0..$76]of Byte;
-    Values:array[0..0]of Byte;
-  end;
 var
   Temp:LongInt;
   LocalRows:array[0..2]of TRow1;
@@ -656,7 +652,6 @@ var
   Numerator,Denominator:TRow1;
   I:Integer;
   Cursor:PLink1 absolute G4C86;
-  Categories:TCategories1 absolute DataVal.PadData1200_00CA;
 begin
   if A0<>nil then
     with PState1(A0)^ do
@@ -665,7 +660,7 @@ begin
       begin
         Temp:=LongInt(First354)-LongInt(Second356);
         Temp:=50+(Temp*50) div Count352;
-        Percent3:=Proc6_0F19(Proc6_0F53(Temp,100),0);
+        Percent3:=MaxInt32(MinInt32(Temp,100),0);
       end
       else Percent3:=50;
       Numerator.Pair:=0;
@@ -679,7 +674,7 @@ begin
       while Cursor<>nil do
       begin
         with Cursor^.Data^ do
-          case Categories.Values[PKinds1(G7372)^[Kind].Category] of
+          case DataVal.ClassCategories[PKinds1(G7372)^[Kind].Category] of
             1:begin
                 Numerator.Cells[Group]:=Numerator.Cells[Group]+LongInt(Group)*PKinds1(G7372)^[Kind].Weight;
                 Denominator.Cells[Group]:=Denominator.Cells[Group]+PKinds1(G7372)^[Kind].Weight;
@@ -807,7 +802,7 @@ var
   Flag: Boolean;
 begin
   Flag := False;
-  if Proc6_1F93(A1, A2) and (Proc6_1E62(A1, A2) = A0)
+  if IsValidMapPoint(A1, A2) and (GetRegionIdAtCell(A1, A2) = A0)
     and (MapTileA^[A1, A2] = 0) and (MapTileC^[A1, A2] = $10)
     and (MapTileMid^[A1, A2] = $FF) and (G5514^[A1, A2] = 0)
     and (Map0^[A1, A2] = 1) then
@@ -841,7 +836,7 @@ begin
   StartY := A0;
   EndX := PDescs1(Sel10Board)^[MapTileMid^[StartX, StartY]].F6 + StartX - 1;
   EndY := PDescs1(Sel10Board)^[MapTileMid^[StartX, StartY]].F8 + StartY - 1;
-  Key := Proc6_1E62(StartX, StartY);
+  Key := GetRegionIdAtCell(StartX, StartY);
   Found := False;
   Radius := 1;
   while (not Found) and (Radius <= 6) do
@@ -1103,7 +1098,6 @@ type
     Pad0:array[0..$17]of Byte;Blocked1,Blocked2:set of Byte;
     Pad1458:array[0..$20]of Byte;Owners:Byte;
   end;
-  TCategories1=packed record Pad0:array[0..$76]of Byte;Values:array[0..0]of Byte;end;
   TFinancial1=packed record Pad0:array[0..3]of Byte;Fixed:LongInt;
     Pad64FE:array[0..15]of Byte;Wear:array[0..3]of Byte;end;
   TPlayerStats1=packed record
@@ -1130,7 +1124,6 @@ type
 var
   G:TGlobals1 absolute MapShift22;
   Init:TInit1 absolute DataVal.Data1400;
-  Categories:TCategories1 absolute DataVal.PadData1200_00CA;
   Financial:TFinancial1 absolute Pad64F6;
   RootState:PState1 absolute W6F0C;
   RootA:PNodeA1 absolute W6F10;RootB:PNodeB1 absolute W6F14;
@@ -1215,7 +1208,7 @@ begin
         with G.CurrentA^ do
           N01:=Proc1_0DE9(Proc1_0DE9(Proc1_0DE9(PKinds1(G7372)^[N00].V8,
             Proc1_0D10(LongInt(N07),0),0),Proc1_0D10(LongInt(N02),1),1),
-            Proc1_0D10(LongInt(Proc6_180D(NX,NY)),2),2);
+            Proc1_0D10(LongInt(GetCoarseMapValue(NX,NY)),2),2);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1246,7 +1239,7 @@ begin
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),6),6),
        Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),7),7);
               G.AccB:=Proc1_0DE9(Proc1_0DE9(LongInt(Byte(DataVal.G004C)),G.AccA,9),LongInt(N16),8);
-              N0C:=Proc6_0F53(PKinds1(G7372)^[N00].V6,
+              N0C:=MinInt32(PKinds1(G7372)^[N00].V6,
                 (PKinds1(G7372)^[N00].V6*G.AccB+50) div 100);
             end;
             G.RefA:=G.RefA^.Next;
@@ -1275,7 +1268,7 @@ begin
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
-        with G.CurrentState^ do S1E:=Proc6_0F53(Boards[0].Full.Tail[6],S1A);
+        with G.CurrentState^ do S1E:=MinInt32(Boards[0].Full.Tail[6],S1A);
         G.CurrentState:=G.CurrentState^.Next;
       end;
     end;
@@ -1302,7 +1295,7 @@ begin
                     Inc(N10);
                     G.Remainder:=G.Remainder-G.CurrentState^.S1A;
                   end;
-                  N10:=Proc6_0F53(N10,PKinds1(G7372)^[N00].V6);
+                  N10:=MinInt32(N10,PKinds1(G7372)^[N00].V6);
                 end
                 else N10:=0;
               end
@@ -1344,7 +1337,7 @@ begin
       end;
     end;
     29:begin
-      MENU.Proc16_0123;
+      MENU.RefreshMenu;
     end;
     30:begin
       G.CurrentA:=RootA;
@@ -1469,7 +1462,7 @@ begin
         with G.CurrentB^ do
           N01:=Proc1_0DE9(Proc1_0DE9(Proc1_0DE9(PKinds1(G7372)^[N00].V8,
             Proc1_0D10(LongInt(N07),10),10),Proc1_0D10(LongInt(N02),11),11),
-            Proc1_0D10(LongInt(Proc6_180D(NX,NY)),12),12);
+            Proc1_0D10(LongInt(GetCoarseMapValue(NX,NY)),12),12);
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1496,10 +1489,10 @@ begin
           while G.RefB<>nil do
           begin
             with G.RefB^.Data^ do
-              if Categories.Values[PKinds1(G7372)^[N00].Category]=1 then
+              if DataVal.ClassCategories[PKinds1(G7372)^[N00].Category]=1 then
                 Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Cells[N14]:=
                   Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Cells[N14]+PKinds1(G7372)^[N00].V6
-              else if Categories.Values[PKinds1(G7372)^[N00].Category]=2 then
+              else if DataVal.ClassCategories[PKinds1(G7372)^[N00].Category]=2 then
                 Boards[0].Full.Tail[ShortInt(DATEN.Proc2_2493(N00))]:=
                   Boards[0].Full.Tail[ShortInt(DATEN.Proc2_2493(N00))]+PKinds1(G7372)^[N00].V6;
             G.RefB:=G.RefB^.Next;
@@ -1523,7 +1516,7 @@ begin
           begin
             with G.RefB^.Data^ do
             begin
-              if Categories.Values[PKinds1(G7372)^[N00].Category]=1 then G.AccA:=Proc1_0DE9(
+              if DataVal.ClassCategories[PKinds1(G7372)^[N00].Category]=1 then G.AccA:=Proc1_0DE9(
       Proc1_0DE9(
       Proc1_0DE9(
       Proc1_0DE9(
@@ -1543,7 +1536,7 @@ begin
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),20),20),
        Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
               G.AccB:=Proc1_0DE9(Proc1_0DE9(LongInt(Byte(DataVal.G004C)),LongInt(N1A),22),G.AccA,23);
-              N10:=Proc6_0F53(PKinds1(G7372)^[N00].V6,
+              N10:=MinInt32(PKinds1(G7372)^[N00].V6,
                 (PKinds1(G7372)^[N00].V6*G.AccB+50) div 100);
             end;
             G.RefB:=G.RefB^.Next;
@@ -1576,7 +1569,7 @@ begin
             with G.RefB^.Data^ do
             begin
               G.Choice:=ShortInt(DATEN.Proc2_2493(N00));
-              case Categories.Values[PKinds1(G7372)^[N00].Category] of
+              case DataVal.ClassCategories[PKinds1(G7372)^[N00].Category] of
                 1:begin
                   Boards[2].Full.Rows[G.Choice].Pair:=Boards[2].Full.Rows[G.Choice].Pair+N10;
                   Boards[2].Full.Rows[G.Choice].Cells[N14]:=Boards[2].Full.Rows[G.Choice].Cells[N14]+N10;
@@ -1601,7 +1594,7 @@ begin
             G.Remainder:=0;
             for G.I:=9 downto 0 do
             begin
-              Boards[3].Full.Rows[G.Choice].Cells[G.I]:=Proc6_0F53(
+              Boards[3].Full.Rows[G.Choice].Cells[G.I]:=MinInt32(
                 Boards[2].Full.Rows[G.Choice].Cells[G.I],Boards[2].Full.Mid[G.I]+G.Remainder);
               G.Remainder:=Boards[2].Full.Mid[G.I]+G.Remainder-Boards[3].Full.Rows[G.Choice].Cells[G.I];
             end;
@@ -1617,9 +1610,9 @@ begin
         with G.CurrentState^ do
           for G.Choice:=3 to 9 do
             case G.Choice of
-              7,9,8,6:Boards[3].Full.Tail[G.Choice]:=Proc6_0F53(Boards[0].Full.Tail[G.Choice],Boards[2].Full.Head);
+              7,9,8,6:Boards[3].Full.Tail[G.Choice]:=MinInt32(Boards[0].Full.Tail[G.Choice],Boards[2].Full.Head);
             else
-              Boards[3].Full.Tail[G.Choice]:=Proc6_0F53(Boards[2].Full.Tail[G.Choice],Boards[2].Full.Head);
+              Boards[3].Full.Tail[G.Choice]:=MinInt32(Boards[2].Full.Tail[G.Choice],Boards[2].Full.Head);
             end;
         G.CurrentState:=G.CurrentState^.Next;
       end;
@@ -1640,7 +1633,7 @@ begin
               if not (N00 in Init.Blocked2) and not (N00 in Init.Blocked1) then
               begin
                 G.Choice:=ShortInt(DATEN.Proc2_2493(N00));
-                case Categories.Values[PKinds1(G7372)^[N00].Category] of
+                case DataVal.ClassCategories[PKinds1(G7372)^[N00].Category] of
                   1:begin
                     if Boards[2].Full.Rows[G.Choice].Cells[N14]=Boards[3].Full.Rows[G.Choice].Cells[N14] then
                       N0C:=N10
@@ -1655,7 +1648,7 @@ begin
                         Inc(N0C);
                         G.CB0[G.Choice,N14]:=G.CB0[G.Choice,N14]-Boards[2].Full.Rows[G.Choice].Cells[N14];
                       end;
-                      N0C:=Proc6_0F53(N0C,PKinds1(G7372)^[N00].V6);
+                      N0C:=MinInt32(N0C,PKinds1(G7372)^[N00].V6);
                     end;
                   end;
                   2:begin
@@ -1670,7 +1663,7 @@ begin
                         Inc(N0C);
                         G.Tail[G.Choice]:=G.Tail[G.Choice]-Boards[2].Full.Tail[G.Choice];
                       end;
-                      N0C:=Proc6_0F53(N0C,PKinds1(G7372)^[N00].V6);
+                      N0C:=MinInt32(N0C,PKinds1(G7372)^[N00].V6);
                     end;
                   end;
                 end;
@@ -1690,7 +1683,7 @@ begin
       end;
     end;
     71:begin
-      MENU.Proc16_0123;
+      MENU.RefreshMenu;
     end;
     72:begin
       G.CurrentB:=RootB;
@@ -1768,7 +1761,7 @@ begin
       begin
         with G.CurrentB^ do
           if (N07>0) and
-            (Financial.Wear[ShortInt(Categories.Values[PKinds1(G7372)^[N00].Category])]>Word(Random(100)))
+            (Financial.Wear[ShortInt(DataVal.ClassCategories[PKinds1(G7372)^[N00].Category])]>Word(Random(100)))
         then Dec(N07);
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -1811,7 +1804,7 @@ begin
       with PPlayerStats1(G6F24)^ do
         for G.I:=1 to Init.Owners do
         begin
-          if CountA[G.I]>0 then Smoothed[G.I]:=Proc6_0F19(0,Proc6_0F53(100,(CountB[G.I]*5) div CountA[G.I]))
+          if CountA[G.I]>0 then Smoothed[G.I]:=MaxInt32(0,MinInt32(100,(CountB[G.I]*5) div CountA[G.I]))
           else Smoothed[G.I]:=50;
           Rates[G.I]:=Proc1_0EA1(Proc1_0EA1(LongInt(Rates[G.I]),Proc1_0D10(Averages[G.I],36),36),
         LongInt(Smoothed[G.I]),37);
@@ -1925,7 +1918,7 @@ begin
   begin
     with CursorA^ do
       if (Periods.Values[G5514^[X,Y]]>0) and
-        (Integer(Proc6_03AC(@PCur6(G65D6)^)) mod Periods.Values[G5514^[X,Y]]=0) then
+        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[G5514^[X,Y]]=0) then
       begin
         if G5514^[X,Y]=1 then
         begin
@@ -1941,7 +1934,7 @@ begin
   begin
     with CursorB^ do
       if (Periods.Values[G5514^[X,Y]]>0) and
-        (Integer(Proc6_03AC(@PCur6(G65D6)^)) mod Periods.Values[G5514^[X,Y]]=0) then
+        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[G5514^[X,Y]]=0) then
       begin
         if G5514^[X,Y]=1 then
         begin
@@ -1961,85 +1954,86 @@ end;
 
 {$F+}
 
+{ ADDRESS: MAIN 0x00015307 }
+procedure DispatchAccountingTick;
+type
+  TAccountingTickState=packed record
+    Pad:array[0..$01]of Byte;
+    Tick:LongInt;
+    DayMark:Word;
+  end;
+var
+  AccountingClock:TAccountingTickState absolute MapShift22;
 {$F-}
 { ADDRESS: MAIN 0x00015212 }
-procedure Proc1_5212(A0:Word);
+procedure AdvancePlacementCountdowns;
 type
-  PNode1=^TNode1;
-  TNode1=packed record
+  PTimedPlacementView=^TTimedPlacementView;
+  TTimedPlacementView=packed record
     Pad0:Byte;
-    X,Y,Count:Integer;
-    Kind,Owner:Byte;
-    Next:PNode1;
+    X,Y,TicksRemaining:Integer;
+    Kind,Code:Byte;
+    Next:PTimedPlacementView;
   end;
-  TNodePointer1=packed record
+  TTimedPlacementPointerView=packed record
     case Boolean of
-      False:(Value:PNode1);
+      False:(Value:PTimedPlacementView);
       True:(LowWord,HighWord:Word);
   end;
-  TViewport1=packed record
+  TInfoBoxViewportView=packed record
     Pad0:array[0..$1E1]of Byte;
     X,Y:Integer;
     Active:Byte;
   end;
-  PViewport1=^TViewport1;
-  TDesc1=packed record
+  PInfoBoxViewportView=^TInfoBoxViewportView;
+  TPlacementFootprintView=packed record
     Pad0:array[0..5]of Byte;
     Width,Height:Integer;
     PadA:array[0..5]of Byte;
   end;
-  TDescs1=array[0..0]of TDesc1;
-  PDescs1=^TDescs1;
+  TPlacementFootprintViews=array[0..0]of TPlacementFootprintView;
+  PPlacementFootprintViews=^TPlacementFootprintViews;
 var
-  Current,Following:TNodePointer1;
-  Root:PNode1 absolute W6F08;
+  Current,Following:TTimedPlacementPointerView;
+  PendingPlacements:PTimedPlacementView absolute W6F08;
 begin
-  Current.Value:=Root;
+  Current.Value:=PendingPlacements;
   while Current.Value<>nil do
   begin
     Following.Value:=Current.Value^.Next;
-    Current.Value^.Count:=Current.Value^.Count-1;
-    if Current.Value^.Count<=0 then
+    Current.Value^.TicksRemaining:=Current.Value^.TicksRemaining-1;
+    if Current.Value^.TicksRemaining<=0 then
     begin
-      if (PViewport1(P65FC)^.Active<>0) and
-        (Current.Value^.X<=PViewport1(P65FC)^.X) and
-        (Current.Value^.Y<=PViewport1(P65FC)^.Y) and
-        (PDescs1(Sel10Board)^[Current.Value^.Kind].Width+Current.Value^.X>PViewport1(P65FC)^.X) and
-        (PDescs1(Sel10Board)^[Current.Value^.Kind].Height+Current.Value^.Y>PViewport1(P65FC)^.Y) then
-        KOMPASS.Proc7_1EE0(@PViewport1(P65FC)^);
-      SEG15.Proc15_203D(Current.Value);
+      if (PInfoBoxViewportView(P65FC)^.Active<>0) and
+        (Current.Value^.X<=PInfoBoxViewportView(P65FC)^.X) and
+        (Current.Value^.Y<=PInfoBoxViewportView(P65FC)^.Y) and
+        (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Width+Current.Value^.X
+  >PInfoBoxViewportView(P65FC)^.X) and
+        (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Height+Current.Value^.Y
+  >PInfoBoxViewportView(P65FC)^.Y) then
+        KOMPASS.HideInfoBox(@PInfoBoxViewportView(P65FC)^);
+      SEG15.CompleteTimedPlacement(Current.Value);
     end;
     Current.Value:=Following.Value;
   end;
 end;
 {$F+}
-
-{ ADDRESS: MAIN 0x00015307 }
-procedure Proc1_5307;
-type
-  TStream1=packed record
-    Pad:array[0..$01]of Byte;
-    Tick:LongInt;
-    Mark:Word;
-  end;
-var
-  Stream:TStream1 absolute MapShift22;
 begin
-  if Proc6_0382(@PCur6(G65D6)^)<>Stream.Mark then
+  if GetCalendarDay(@PCalendarFieldsView(GameCalendar)^)<>AccountingClock.DayMark then
   begin
-    Proc1_5212(0);
-    Stream.Mark:=Proc6_0382(@PCur6(G65D6)^);
+    AdvancePlacementCountdowns;
+    AccountingClock.DayMark:=GetCalendarDay(@PCalendarFieldsView(GameCalendar)^);
   end
   else
   begin
-    Inc(Stream.Tick);
-    if (Stream.Tick>12) and (Proc6_0382(@PCur6(G65D6)^)=1) then
+    Inc(AccountingClock.Tick);
+    if (AccountingClock.Tick>12) and (GetCalendarDay(@PCalendarFieldsView(GameCalendar)^)=1) then
     begin
-      Stream.Tick:=0;
-      if Proc6_0397(@PCur6(G65D6)^)=1 then Proc1_4F64;
+      AccountingClock.Tick:=0;
+      if GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^)=1 then Proc1_4F64;
     end;
-    if (Proc6_0397(@PCur6(G65D6)^)=1) and (Stream.Tick=5) then Proc1_0512;
-    Proc1_1BF7(Word(Stream.Tick));
+    if (GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^)=1) and (AccountingClock.Tick=5) then Proc1_0512;
+    Proc1_1BF7(Word(AccountingClock.Tick));
   end;
 end;
 
