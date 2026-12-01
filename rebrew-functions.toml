@@ -8939,9 +8939,9 @@ updated_at = "2026-11-12T17:45:27+00:00"
 size = 172
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_1345"
+name = "SumRecentFinanceHistory"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_1345"
+symbol = "SumRecentFinanceHistory"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 

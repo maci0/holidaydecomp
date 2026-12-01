@@ -175,7 +175,7 @@ type
     Flags: array[0..7]of Byte;
   end;
   PState1 = ^TState1;
-  PRecord1 = ^TRec1345;
+  PRecord1 = ^TFinanceWindowStateView;
 var
   B: Boolean;
   State: PState1 absolute G6F24;
@@ -183,7 +183,7 @@ begin
   case ShortInt(DataVal.Pair006E[0]) of
     0: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
     1: B := Proc1_0C6E(1) >= 50000000;
-    2: B := Proc14_1345(1, PRecord1(@G6F04^)^) >= 120000;
+    2: B := SumRecentFinanceHistory(1, PRecord1(@G6F04^)^) >= 120000;
     3: B := (State^.Flags[0] = 0)
          and (State^.Flags[1] <> 0)
          and (State^.Flags[2] <> 0)
@@ -194,7 +194,7 @@ begin
          and (State^.Flags[7] <> 0);
     4: B := Proc1_0134(1) >= 4000;
     5: B := Proc1_00A2(1) >= 4000;
-    6: B := (Proc14_1345(1, PRecord1(@G6F04^)^) >= 12000)
+    6: B := (SumRecentFinanceHistory(1, PRecord1(@G6F04^)^) >= 12000)
          and (Proc1_01D2 > 70);
     7: B := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)
          or (Proc1_0C6E(1) >= 1000000);

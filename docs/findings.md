@@ -22024,3 +22024,54 @@ in 28.686 seconds. Production sources are unchanged from the full-suite run.
 Receipts: `.scratch/finance-totals-full-check.log`,
 `.scratch/finance-totals-callers.log`, `.scratch/finance-totals-focused.log`,
 `.scratch/finance-totals-lint.json` and `.scratch/finance-totals-build.log`.
+
+## Native recent finance history sum
+
+SumRecentFinanceHistory names GELD14:1345. Its native fixup at 14:1372
+selects GFX.MinInt32 at 6:0F53, replacing the empty Far19B6 alias that
+always returned zero. The two original word constants 0 and 12 form the
+second LongInt argument; they are not independent scalar arguments. The
+provider already has a separate complete 58-byte native comparison.
+
+The routine selects history four, bounds the sample count to min(Count,12)
+and sums Rows[(Count + First - SampleIndex) mod 120, SeriesIndex]. The
+native one-based series dimension, Byte counter, signed modulo and LongInt
+accumulation remain unchanged. Count zero skips the loop. A Pascal with
+over the typed history record generates the native saved pointer at
+BP-0E and retains the 16-byte frame. Keeping a separate Base variable and
+then introducing a with would allocate a second pointer; the routine now
+uses only the compiler-owned temporary. This removes thirteen excess bytes
+and the repeated pointer reloads without assembly.
+
+The complete comparison covers all 172 bytes and 63 instructions, the
+resolved minimum provider, circular-index arithmetic and six-byte argument
+cleanup. It adds 168 fixed bytes and one checked far call. No stored byte
+verdict is assigned from this operand-aware comparison.
+
+The duplicate table/partial-window types are removed. The routine, graph
+renderer, history writer and callers in ABRECHNE, DATEN and SCHLUSS share
+TFinanceWindowStateView and its typed HistoryGraphs field at offset 024B.
+The history record remains 0F0A bytes, with four records in the 3C28-byte
+table. No allocation, execution root or new data owner is introduced.
+
+The rebuilt file remains 832000 bytes, SHA-256
+1903da96e21ed4067d26809b5c50f7c83c5777791a72763e46c9ffdc191aa1f0.
+Matching-window coverage is 523837/672992 bytes, with 18982 same-offset
+bytes. The reference hash is unchanged. Complete-file equality remains
+false. Lint reports zero errors and 158 warnings. Live gameplay is unchecked.
+
+A fresh baseline build from the previous committed Pascal sources reproduces
+SHA-256 8c71a911295ae35d4c51c9c4f1e21dce6ffd8a0289cb29b34b0725e74197ab52.
+Its history routine is 185 bytes and 67 instructions, confirming the
+thirteen-byte/four-instruction reduction against the prior executable.
+The completion-predicate fixture now uses the descriptive provider name
+and an opaque record with the native window extent; it tests the caller's
+four-byte var packet independently of the separately compared callee.
+
+Validation: the final `make check` ran 436 tests in 281.868 seconds, with
+435 passing and one skipped. Ruff and metadata/status/forms/documentation
+checks pass. This run includes the canonical shared window view and the
+updated completion-predicate fixture. Receipts:
+`.scratch/finance-history-full-check.log`,
+`.scratch/finance-history-focused.log`, `.scratch/finance-history-lint.json`,
+`.scratch/finance-history-build.log` and `.scratch/finance-history-baseline.log`.

@@ -69,18 +69,6 @@ type
   PRec0DEA = ^TRec0DEA;
   TThing300 = packed record W: Word; end;
   PThing300 = ^TThing300;
-  T2D1345 = array[0..119, 1..8] of LongInt;
-  TTab1345 = packed record
-    Tab: T2D1345;
-    Gap: array[0..7] of Byte;
-    F08: Byte;
-    F09: Byte;
-  end;
-  PTab1345 = ^TTab1345;
-  TRec1345 = packed record
-    Pad1: array[0..$24A] of Byte;
-    Ptr24B: PChar;
-  end;
   TRec300 = packed record
     Pad0: array[0..$17F] of Byte;
     F180: PThing300;
@@ -186,8 +174,7 @@ procedure RestoreFinanceItemBackground(ItemIndex: ShortInt; Window: PRec0DEA);
 procedure DrawFinanceText(ItemIndex, Style: ShortInt; Text: String; var Window: TRec0DEA);
 procedure Proc14_1100(A0: Byte; var A1: TRec0DEA);
 procedure DrawFinancePressedItem(N: ShortInt; var P: TRec0DEA);
-function Proc14_1345(A0: Byte; var A1: TRec1345): LongInt;
-function Far19B6(A0: LongInt; A1, A2: Word): Byte;
+function SumRecentFinanceHistory(SeriesIndex: Byte; var Window: TFinanceWindowStateView): LongInt;
 function Proc14_13F1(X: ShortInt; P: PFar14L): LongInt;
 procedure Proc14_1419(I: ShortInt; N: LongInt; G: PFar14L);
 procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
@@ -535,24 +522,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1345 }
-function Proc14_1345(A0: Byte; var A1: TRec1345): LongInt;
+function SumRecentFinanceHistory(SeriesIndex: Byte; var Window: TFinanceWindowStateView): LongInt;
 var
-  I: Byte;
-  T: Byte;
-  Acc: LongInt;
-  Base: PTab1345;
+  SampleIndex: Byte;
+  ReservedStackByte: Byte;
+  Total: LongInt;
 begin
-  Base := PTab1345(A1.Ptr24B + $1E14);
-  Acc := 0;
-  for I := 1 to Far19B6(LongInt(Base^.F08), 0, $C) do
-    Acc := Acc + Base^.Tab
-      [(Byte(Base^.F08) + Byte(Base^.F09) - I) mod 120, A0];
-  Result := Acc;
-end;
-
-function Far19B6(A0: LongInt; A1, A2: Word): Byte;
-begin
-  Far19B6 := 0;
+  with Window.HistoryGraphs^[4] do
+  begin
+    Total := 0;
+    for SampleIndex := 1 to Byte(GFX.MinInt32(LongInt(Count), $C)) do
+      Total := Total + Rows[(Byte(Count) + Byte(First) - SampleIndex) mod 120, SeriesIndex];
+  end;
+  Result := Total;
 end;
 
 { ADDRESS: MAIN 0x000e13f1 }
@@ -636,7 +618,6 @@ end;
 { ADDRESS: MAIN 0x000e16b7 }
 procedure Proc14_16B7(var A0: TRec300);
 type
-  PRec1345 = ^TRec1345;
   TGraphColors14 = array[-3..8] of Byte;
   TCalendar14 = GFX.TCalendarTextView;
   PCalendar14 = ^TCalendar14;
@@ -651,7 +632,7 @@ var
 begin
   case A0.F188 of
     2..5:
-      with PFinanceHistoryTable(PRec1345(@A0)^.Ptr24B)^[ShortInt(A0.F188)] do
+      with PFinanceHistoryTable(PFinanceWindowStateView(@A0)^.HistoryGraphs)^[ShortInt(A0.F188)] do
       begin
         Span := MaxValue div 2 - MinValue div 2;
         if Span <> 0 then
@@ -836,7 +817,6 @@ end;
 { ADDRESS: MAIN 0x000e210a }
 procedure Proc14_210A(A0: Pointer);
 type
-  PRec1345 = ^TRec1345;
   TPlayerCounters14 = packed record Pad: array[0..$2F] of Byte; Counters: array[1..8] of Byte; end;
   PPlayerCounters14 = ^TPlayerCounters14;
 const
@@ -844,7 +824,7 @@ const
   HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
 var I: Byte;
 begin
-  with PFinanceHistoryTable(PRec1345(A0)^.Ptr24B)^[2] do
+  with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[2] do
   begin
     for I := 1 to DataVal.Data1400[$79] do
     begin
@@ -857,7 +837,7 @@ begin
     if Count < 120 then Inc(Count)
     else First := (First + 1) mod 120;
   end;
-  with PFinanceHistoryTable(PRec1345(A0)^.Ptr24B)^[3] do
+  with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[3] do
   begin
     for I := 1 to DataVal.Data1400[$79] do
     begin
@@ -870,7 +850,7 @@ begin
     if Count < 120 then Inc(Count)
     else First := (First + 1) mod 120;
   end;
-  with PFinanceHistoryTable(PRec1345(A0)^.Ptr24B)^[4] do
+  with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[4] do
   begin
     for I := 1 to DataVal.Data1400[$79] do
     begin
@@ -880,7 +860,7 @@ begin
     if Count < 120 then Inc(Count)
     else First := (First + 1) mod 120;
   end;
-  with PFinanceHistoryTable(PRec1345(A0)^.Ptr24B)^[5] do
+  with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[5] do
   begin
     for I := 1 to DataVal.Data1400[$79] do
     begin

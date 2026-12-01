@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the bounded finance history sum through the native minimum provider and shared history records, remove its empty proxy, and eliminate thirteen excess code bytes.
+
 - Restore finance item hit testing and account-total refresh through native providers, remove three empty proxies, and preserve the native typed receiver without redundant pointer reloads.
 
 - Restore finance graph drawing and account-summary queries through native providers, remove nine empty proxies, and name the graph point and line renderers.

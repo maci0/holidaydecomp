@@ -240,7 +240,7 @@ type
  TFormat=function(N:LongInt):string;
  TBalanceSlot=packed record case Byte of 0:(Call:TBalance);1:(Code:Pointer);end;
  TFormatSlot=packed record case Byte of 0:(Call:TFormat);1:(Code:Pointer);end;
- TFinance=GELD.TRec1345;PFinance=^TFinance;
+ TFinance=GELD.TFinanceWindowStateView;PFinance=^TFinance;
  PLongInt=^LongInt;
 var F:Text;Line:string;BalanceSlot:TBalanceSlot;FormatSlot:TFormatSlot;
 {$F-}
@@ -312,7 +312,7 @@ begin
  end;
  ReadLn(F,Line);R.OtherDispatchItems[5].Text:=Line+' '+FormatSlot.Call(BalanceSlot.Call(1));
  ReadLn(F,Line);R.OtherDispatchItems[5].Text:=R.OtherDispatchItems[5].Text+' '+Line;
- ReadLn(F,Line);R.OtherDispatchItems[6].Text:=Line+' '+IntToStr(GELD.Proc14_1345(1,PFinance(MAP.G6F04)^));
+ ReadLn(F,Line);R.OtherDispatchItems[6].Text:=Line+' '+IntToStr(GELD.SumRecentFinanceHistory(1,PFinance(MAP.G6F04)^));
  ReadLn(F,Line);R.OtherDispatchItems[6].Text:=R.OtherDispatchItems[6].Text+' '+Line;
  ReadLn(F,Line);R.OtherDispatchItems[7].Text:=Line+' '+IntToStr(PLongInt(@DataVal.Pair0068)^);
  ReadLn(F,Line);R.OtherDispatchItems[7].Text:=R.OtherDispatchItems[7].Text+' '+Line;

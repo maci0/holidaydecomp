@@ -483,7 +483,7 @@ end;
 { ADDRESS: MAIN 0x00020faa }
 function Proc2_0FAA(A0: Word): LongInt;
 type
- TMoney2=GELD.TRec1345;
+ TMoney2=GELD.TFinanceWindowStateView;
  PMoney2=^TMoney2;
  TState2=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
  PState2=^TState2;
@@ -492,7 +492,7 @@ begin
  R:=GFX.MinInt32(100,GFX.MaxInt32(0,
    (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PState2(MAP.G6F24)^.Value)))+
     GFX.MinInt32(100,GFX.MaxInt32(0,
-      GELD.Proc14_1345(1,PMoney2(MAP.G6F04)^) div 1800))+
+      GELD.SumRecentFinanceHistory(1,PMoney2(MAP.G6F04)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.Proc1_0C6E(1) div 90000)))div 3));
  if DataVal.D133C<>0 then
   R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));

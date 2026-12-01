@@ -5851,7 +5851,8 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((14, 0x2617, 25, 9, 'GELD.Proc14_2617', []),
+        cases = ((14, 0x1345, 172, 63, 'GELD.SumRecentFinanceHistory', []),
+                 (14, 0x2617, 25, 9, 'GELD.Proc14_2617', []),
                  (14, 0x2630, 35, 13, 'GELD.Proc14_2630', []),
                  (14, 0x2B3A, 122, 43, 'GELD.Proc14_2B3A', []),
                  (14, 0x0294, 108, 36, 'GELD.HitTestFinanceItem', []),
@@ -6132,7 +6133,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 933, 'near': 25, 'data': 451, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 24696, 'import': 8, 'case_table': 10, 'mapped_tail': 1})
+        self.assertEqual(dict(totals), {'far': 934, 'near': 25, 'data': 451, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 24864, 'import': 8, 'case_table': 10, 'mapped_tail': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
