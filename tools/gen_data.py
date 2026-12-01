@@ -36,6 +36,17 @@ GAME_DATA_START = 0x0040
 GAME_DATA_END = 0x3E6A
 
 COMPILER_CONTROL_TYPES = {
+    0x1ADA: ('START.TStartTerrainSetting1Slider', 'TNativeStartTerrainSetting1Slider'),
+    0x1B02: ('START.TStartTerrainSetting2Slider', 'TNativeStartTerrainSetting2Slider'),
+    0x1B2A: ('START.TStartOpponentCountSlider', 'TNativeStartOpponentCountSlider'),
+    0x1B52: ('START.TStartTerrainIterationsSlider', 'TNativeStartTerrainIterationsSlider'),
+    0x1C6A: ('START.TStartEconomyLevelSlider', 'TNativeStartEconomyLevelSlider'),
+    0x1B7A: ('START.TStartGameButton', 'TNativeStartGameButton'),
+    0x1AB6: ('START.TStartAuxiliaryButton', 'TNativeStartAuxiliaryButton'),
+    0x1B9E: ('START.TStartScenarioModeButton', 'TNativeStartScenarioModeButton'),
+    0x1BC2: ('START.TStartLoadButton', 'TNativeStartLoadButton'),
+    0x1BE6: ('START.TStartExitButton', 'TNativeStartExitButton'),
+    0x14AE: ('DATEN.TTextInputCallbacks', 'TNativeStartTextInput'),
     0x1C0A: ('START.TStartMode0Toggle', 'TNativeStartMode0Toggle'),
     0x1C2A: ('START.TStartMode1Toggle', 'TNativeStartMode1Toggle'),
     0x1C4A: ('START.TStartMode2Toggle', 'TNativeStartMode2Toggle'),
@@ -239,8 +250,8 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1BE6: ('ControlVMT1BE6', 278, (
-        'START.Proc11_0CBB', 'SEG24.TBitmapControl.Enable',
+    0x1BE6: ('StartExitButtonVMT', 278, (
+        'START.TStartExitButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
@@ -260,49 +271,49 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x14AE: ('ControlVMT14AE', 275, (
+    0x14AE: ('StartTextInputVMT', 275, (
         'SEG24.TBitmapControl.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground',
     )),
-    0x1AB6: ('ControlVMT1AB6', 278, (
-        'START.Proc11_02B0', 'SEG24.TBitmapControl.Enable',
+    0x1AB6: ('StartAuxiliaryButtonVMT', 278, (
+        'START.TStartAuxiliaryButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1ADA: ('ControlVMT1ADA', 62, (
-        'START.Proc11_014D', 'SEG24.TBitmapControl.Enable',
+    0x1ADA: ('StartTerrainSetting1SliderVMT', 62, (
+        'START.TStartTerrainSetting1Slider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x1B02: ('ControlVMT1B02', 62, (
-        'START.Proc11_015E', 'SEG24.TBitmapControl.Enable',
+    0x1B02: ('StartTerrainSetting2SliderVMT', 62, (
+        'START.TStartTerrainSetting2Slider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x1B2A: ('ControlVMT1B2A', 62, (
-        'START.Proc11_016F', 'SEG24.TBitmapControl.Enable',
+    0x1B2A: ('StartOpponentCountSliderVMT', 62, (
+        'START.TStartOpponentCountSlider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x1B52: ('ControlVMT1B52', 62, (
-        'START.Proc11_01F8', 'SEG24.TBitmapControl.Enable',
+    0x1B52: ('StartTerrainIterationsSliderVMT', 62, (
+        'START.TStartTerrainIterationsSlider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x1B7A: ('ControlVMT1B7A', 278, (
-        'START.Proc11_021A', 'SEG24.TBitmapControl.Enable',
+    0x1B7A: ('StartGameButtonVMT', 278, (
+        'START.TStartGameButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1B9E: ('ControlVMT1B9E', 278, (
-        'START.ToggleStartScenarioMode', 'SEG24.TBitmapControl.Enable',
+    0x1B9E: ('StartScenarioModeButtonVMT', 278, (
+        'START.TStartScenarioModeButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
@@ -322,8 +333,8 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1C6A: ('ControlVMT1C6A', 62, (
-        'START.Proc11_0209', 'SEG24.TBitmapControl.Enable',
+    0x1C6A: ('StartEconomyLevelSliderVMT', 62, (
+        'START.TStartEconomyLevelSlider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
@@ -648,8 +659,8 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x1BC2: ('LoadDialogVMT11', 278, (
-        'START.Proc11_0C7D', 'SEG24.TBitmapControl.Enable',
+    0x1BC2: ('StartLoadButtonVMT', 278, (
+        'START.TStartLoadButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),

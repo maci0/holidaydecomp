@@ -22809,3 +22809,72 @@ Validation: make check ran 439 tests in 274.478 seconds, with 438 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 The full receipt is .scratch/start-choices-full-check.log. Complete-file
 agreement and live mode/scenario interaction remain unverified.
+
+
+## Complete native start-window initialization
+
+All 52 widget constructor sites in InitializeStartWindow now use their native
+owning families: 24 labels, eight color toggles, nine extended toggles, five
+sliders, five buttons and one text input. Far9EB, Far83B and Far1930 are removed.
+The complete native 4987-byte/1995-instruction initializer agrees outside
+145 independently bound far calls, 34 data operands, 72 literal references and
+27 bitmap class references; all remaining 4087 bytes agree. This checks the
+entire frame, argument ordering, field offsets, virtual calls, centering,
+selection defaults and return, rather than treating matching size as a match.
+
+The five sliders have descriptive owning types and callbacks. TerrainSetting1
+and TerrainSetting2 remain numbered because their user-facing meanings are
+unresolved; both index terrain-generation parameter grids. TerrainIterations
+sets the count used by the bounded terrain-pass loop. EconomyLevel controls the
+existing finance-level setting, including opponent cost rebates. OpponentCount
+writes the existing opponent count and count-plus-one player limit, restores the
+numeric caption background, formats the count and redraws it. Word and Byte
+casts preserve the native access widths of the inherited LongInt Value field.
+The four simple setters retain their 17-byte/7-instruction bodies; the count
+callback retains its complete 137-byte/47-instruction body.
+
+GameButton, ScenarioModeButton, LoadButton and ExitButton name the existing
+start, view-toggle, loading-dialog and shutdown callbacks. The auxiliary button
+retains its native no-op: seven executable bytes and four instructions. The two
+following filename literals belong to the scenario-view switch, not an invented
+button action. The game, scenario-mode, load and exit callbacks retain their
+complete 150/50, 2478/811, 62/24 and 34/13 byte/instruction extents. The loading
+callback's class literal is bound to TLadenForm through its native class name
+and code owner. Its stored pointer's high word is separately bound to G6ED0+2.
+
+Eleven compiler-owned VMTs replace the remaining start-window literal tables.
+Their canonical aliases describe the five sliders, five buttons and text input.
+All native headers, instance sizes and 80 slot providers agree independently.
+The text input inherits the existing native default activation and drawing
+providers. Zero-size anchors add no duplicate storage. The complete game-data
+pool outside bound VMT slots agrees, and initialized data remains 19074 bytes.
+No runtime root, inline assembly or new control instance is introduced.
+
+All 52 constructor packets now cover the entire 2556-byte widget-setup region,
+with 53 bound calls including IntToStr, 45 inline caption references, one numeric
+data operand and 2252 fixed bytes. The existing 1948-byte bitmap allocation and
+loading prefix and 483-byte setup tail remain checked separately. Together they
+span all 4987 initializer bytes. The shared full-body regression additionally
+adds nine callback cases beyond the already checked scenario-mode body. These
+new callbacks and the initializer total 5445 bytes, 158 bound far calls,
+57 data operands, 72 literals, 28 class references and 4443 fixed bytes.
+Low game-data operands kept at their native offsets remain unmasked.
+
+The six focused complete-body, table-storage, data-extent, constructor-packet,
+setup-tail and bitmap-prefix checks pass in 27.267 seconds. Lint reports zero
+errors and 163 warnings. No Pascal byte verdict is promoted. Receipts are
+.scratch/start-final-focused.log, .scratch/start-final-build.log and
+.scratch/start-final-lint.json. The prior image is in
+.scratch/start-final-baseline/HOLIDAY.EXE.
+
+The rebuilt file remains 829952 bytes, with SHA-256
+eb76581853fe31e922e92e67f1be05fa2f2fd96745fa26aadab4eacab9b9e211.
+Matching-window coverage rises by 197 bytes to 527655/672992; same-offset
+agreement is 18898 bytes. Complete-file equality remains false. Native provider
+and complete-body agreement here do not establish raw linked placement or live
+start-window behavior.
+
+Validation: make check ran 439 tests in 290.223 seconds, with 438 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+The full receipt is .scratch/start-final-full-check.log. Complete-file
+agreement and live start-window interaction remain unverified.

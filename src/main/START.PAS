@@ -12,6 +12,36 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
 
 type
+  TStartTerrainSetting1Slider = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartTerrainSetting2Slider = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartOpponentCountSlider = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartTerrainIterationsSlider = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartEconomyLevelSlider = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartGameButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartAuxiliaryButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenarioModeButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartLoadButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartExitButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
   TStartMode0Toggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate;virtual;
   end;
@@ -491,16 +521,6 @@ type
   PWord11 = ^Word;
   TOrder11 = array[0..8] of Byte;
   POrder11 = ^TOrder11;
-procedure Proc11_014D(var A0: TS1E8);
-procedure Proc11_015E(var A0: TS226);
-procedure Proc11_016F(P: PSelectionInput11);
-procedure Proc11_01F8(var A0: TS2A2);
-procedure Proc11_0209(var A0: TS3577);
-procedure Proc11_021A(A0, A1: Word);
-procedure Proc11_02B0(A0, A1: Word);
-procedure ToggleStartScenarioMode(A0, A1: Word);
-procedure Proc11_0C7D(A0, A1: Word);
-procedure Proc11_0CBB(A0, A1: Word);
 procedure Proc11_19DF(A0, A1, A2, A3: Word);
 procedure Proc11_1A29(A0, A1, A2, A3: Word);
 procedure ShowStartWindow(var Window: TStartModeControlsView);
@@ -520,9 +540,6 @@ procedure Proc11_41FB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc11_4381(A0, A1, A2, A3, A4, A5, A6: Word);
 function Far535A(A0: Byte; A1: Pointer): TThing23;
 procedure Far15CD(A0, A1: Pointer);
-procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-procedure Far83B(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-procedure Far9EB(A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer);
 procedure Far2a2B(A0, A1, A2, A3, A4, A5, A6: Word; A7: Pointer);
 
 
@@ -609,21 +626,21 @@ implementation
 uses GFX, KOMPASS, SEG24, MAP, DataVal;
 
 { ADDRESS: MAIN 0x000b014d }
-procedure Proc11_014D;
+procedure TStartTerrainSetting1Slider.Activate;
 begin
-  DataVal.G008E := Word(A0.W2C);
+  DataVal.G008E := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b015e }
-procedure Proc11_015E;
+procedure TStartTerrainSetting2Slider.Activate;
 begin
-  DataVal.G0090 := Word(A0.W2C);
+  DataVal.G0090 := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b016f }
-procedure Proc11_016F(P: PSelectionInput11);
+procedure TStartOpponentCountSlider.Activate;
 begin
- DataVal.Data1400[120]:=P^.B2C;
+ DataVal.Data1400[120]:=Byte(Value);
  DataVal.Data1400[121]:=DataVal.Data1400[120]+1;
  PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.HEA1.Slot5(
   PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.F17C,
@@ -633,19 +650,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
-procedure Proc11_01F8;
+procedure TStartTerrainIterationsSlider.Activate;
 begin
-  DataVal.G0092 := Word(A0.W2C);
+  DataVal.G0092 := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b0209 }
-procedure Proc11_0209;
+procedure TStartEconomyLevelSlider.Activate;
 begin
-  PWord11(@DataVal.Data0000_008C)^ := Word(A0.W2C);
+  PWord11(@DataVal.Data0000_008C)^ := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b021a }
-procedure Proc11_021A;
+procedure TStartGameButton.Activate;
 begin
  PString11(@DataVal.Buf0102)^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
  PString11(@DataVal.Data0A00[2])^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
@@ -658,12 +675,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b02b0 }
-procedure Proc11_02B0;
+procedure TStartAuxiliaryButton.Activate;
 begin
 end;
 
 { ADDRESS: MAIN 0x000b02cf }
-procedure ToggleStartScenarioMode;
+procedure TStartScenarioModeButton.Activate;
 var
   ReservedStackLong: LongInt;
 begin
@@ -763,7 +780,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b0c7d }
-procedure Proc11_0C7D;
+procedure TStartLoadButton.Activate;
 begin
  TControl(PPtr02(@MAP.Pad66CA)^).Enabled:=False;
  MAP.G6ED0:=Pointer(TLadenForm.Create(Application));
@@ -771,7 +788,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b0cbb }
-procedure Proc11_0CBB;
+procedure TStartExitButton.Activate;
 begin
   TForm(PPtr02(@MAP.Pad66CA)^).Hide;
   GFX.ReleaseGameResources;
@@ -1226,21 +1243,24 @@ begin
   Window.F1DC.LoadFromFile(PString11(@MAP.G4F98)^ + 'stcyanpr.bmp');
   Window.F1E0.LoadFromFile(PString11(@MAP.G4F98)^ + 'stblaupr.bmp');
   Window.F1E4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgruepr.bmp');
-  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $C2, $60,
-    $10, Ofs(DataVal.ControlVMT1C6A), @Window.S3577);
-  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $118, $60,
-    $10, Ofs(DataVal.ControlVMT1B52), @Window.S2A2);
-  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $104, $60,
-    $10, Ofs(DataVal.ControlVMT1B02), @Window.S226);
-  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $F0, $60,
-    $10, Ofs(DataVal.ControlVMT1ADA), @Window.S1E8);
-  Far9eb(@Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $DC, $60,
-    $10, Ofs(DataVal.ControlVMT1B2A), @Window.S264);
-  Far83b(@Window.F198, @Window.F19C, 'x', 9, $152, $132, $90, $16, Ofs(DataVal.ControlVMT1B7A), @Window.F2E0);
-  Far83b(@Window.F198, @Window.F19C, 'x', 9, $12, $132, $90, $16, Ofs(DataVal.ControlVMT1B9E), @Window.F3F6);
-  Far83b(@Window.F198, @Window.F19C, 'x', 9, $B2, $132, $90, $16, Ofs(DataVal.LoadDialogVMT11), @Window.F50C);
-  Far83b(@MAP.ShutdownObjects, @MAP.ShutdownObjects[1], 'x', 9, 0, 0, $10, $10, Ofs(DataVal.ControlVMT1BE6),
-    @Window.F622);
+  DataVal.PNativeStartEconomyLevelSlider(@Window.S3577)^.Initialize(
+    @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $C2, $60, $10);
+  DataVal.PNativeStartTerrainIterationsSlider(@Window.S2A2)^.Initialize(
+    @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $118, $60, $10);
+  DataVal.PNativeStartTerrainSetting2Slider(@Window.S226)^.Initialize(
+    @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $104, $60, $10);
+  DataVal.PNativeStartTerrainSetting1Slider(@Window.S1E8)^.Initialize(
+    @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $F0, $60, $10);
+  DataVal.PNativeStartOpponentCountSlider(@Window.S264)^.Initialize(
+    @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $DC, $60, $10);
+  DataVal.PNativeStartGameButton(@Window.F2E0)^.Initialize(
+    @Window.F198, @Window.F19C, '', 9, $152, $132, $90, $16);
+  DataVal.PNativeStartScenarioModeButton(@Window.F3F6)^.Initialize(
+    @Window.F198, @Window.F19C, '', 9, $12, $132, $90, $16);
+  DataVal.PNativeStartLoadButton(@Window.F50C)^.Initialize(
+    @Window.F198, @Window.F19C, '', 9, $B2, $132, $90, $16);
+  DataVal.PNativeStartExitButton(@Window.F622)^.Initialize(
+    @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
   DataVal.PNativeTextLabel(@Window.F738)^.Initialize('', 1, 1, 0, $3C, $1F4, $10);
   DataVal.PNativeTextLabel(@Window.F847)^.Initialize('', 0, $A, $12, $55, $8C, $10);
   DataVal.PNativeTextLabel(@Window.F956)^.Initialize('Moritz Baer', 0, 9, $AC, $1C, $8C, $18);
@@ -1270,7 +1290,8 @@ begin
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $118, $76, $10);
   DataVal.PNativeStartMode1Toggle(@Window.F21C5)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $104, $76, $10);
-  Far1930($C, @DataVal.Data0A00[2], 9, $B, $4A, $AE, $9C, $10, Ofs(DataVal.ControlVMT14AE), @Window.F3464);
+  DataVal.PNativeStartTextInput(@Window.F3464)^.Initialize(
+    $C, PString11(@DataVal.Data0A00[2])^, 9, $B, $4A, $AE, $9C, $10);
   DataVal.PNativeStartYellowToggle(@Window.F22DF)^.Initialize(
     @Window.F1A8, @Window.F1C8, '', 0, 9, $4A, $C2, $10, $10);
   DataVal.PNativeStartOrangeToggle(@Window.F23F7)^.Initialize(
@@ -1300,7 +1321,8 @@ begin
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $153, $DC, $82, $10);
   DataVal.PNativeStartScenario6Toggle(@Window.F3230)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $153, $F0, $82, $10);
-  Far83b(@Window.F198, @Window.F19C, 'x', 9, 8, $8E, $90, $16, Ofs(DataVal.ControlVMT1AB6), @Window.F334A);
+  DataVal.PNativeStartAuxiliaryButton(@Window.F334A)^.Initialize(
+    @Window.F198, @Window.F19C, '', 9, 8, $8E, $90, $16);
   TControl(@Window).Height := $14E;
   TControl(@Window).Width := $1F4;
   TControl(Window.F17C).Height := $14E;
@@ -1467,18 +1489,6 @@ begin
 end;
 
 procedure Far15CD(A0, A1: Pointer);
-begin
-end;
-
-procedure Far1930(A0: Word; A1: Pointer; A2, A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-begin
-end;
-
-procedure Far83B(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
-begin
-end;
-
-procedure Far9EB(A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer);
 begin
 end;
 

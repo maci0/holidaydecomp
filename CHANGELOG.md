@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore all remaining start-window constructors and named callbacks, remove the final three constructor proxies, and verify the complete 4987-byte initializer with its operand bindings.
+
 - Restore typed construction of the three start-mode and six scenario toggles, name their callbacks and tables, and remove the empty extended-toggle proxy.
 
 - Construct all eight start-window color toggles through native owning types, name their callbacks and color-order helper, and remove the empty toggle constructor proxy.
