@@ -514,7 +514,7 @@ _MEASURED_TYPES: dict[int, str] = {
     9: "type\n  PFar9 = ^TFar9;\n  TFar9 = packed record\n    Len: Byte;\n    Data: array[0..255] of Byte;\n  end;\n  PChar9 = ^Char;\n  PWord9 = ^Word;\n\n  PPointer9 = ^Pointer;\n  TArr9 = array[0..1023] of PChar;\n  PArr9 = ^TArr9;\n  { 9:0x0A54 and 9:0x1FFD share this record: 0x11c = 284 bytes, ten header Words at 0x00..0x12 with 0x00\n    and 0x02 the $FFFF empty sentinel, a 255-byte field at 0x14, one pad byte at 0x113, then the eight\n    tail bytes 0x114..0x11b, so 20 + 255 + 1 + 8 = 284. Initialisation is per caller and not per type.\n    1FFD clears only 0x00..0x12 and FillChars 0x14 for 255 bytes, and never reads the array at all:\n    every es:[di + ...] in that body is a store, and its four es:[di] reads are the VMT loads through\n    0x6650, 0x666c, 0x6666 and 0x6658, not through 0x663a. 0A54 writes the tail at rel 0x1a0, 0x1a5,\n    0x1cd, 0x1d2, 0x2e8, 0x2ed, 0x304 and 0x309 and reads it at rel 0x18b, 0x190, 0x1b8, 0x1bd, 0x344,\n    0x355, 0x469, 0x47a, 0x58e, 0x59f, 0x6b3 and 0x6c4, so the split is safe: 0x113 is touched by\n    neither body, and every tail read in 0A54 sees either loader zero or a value 0A54 itself stored on\n    an earlier call, which is the state the original also has. The one ordering that does matter is the\n    head: 0A54 tests 0x00 and 0x02 against $FFFF at rel 0x1e and 0x25, so 1FFD's clear must already have\n    run. It does, because 1FFD's only caller is GFX 6:0x36E5 while 0A54's 46 sites sit in DATEN, AUKTION\n    and SOUND. }\n  TPair9 = array[0..1] of Word;\n  TRec9 = packed record\n    H00: TPair9;\n    F04, F06: Integer;\n    P08: Pointer;\n    P0C: Pointer;\n    F10, F12: Integer;\n    Buf: array[0..254] of Byte;\n    Pad113: Byte;\n    P114: Pointer;\n    P118: Pointer;\n  end;\n  PRec9 = ^TRec9;\n  TRecArr9 = array[0..25] of TRec9;\n  PRecArr9 = ^TRecArr9;",
     10: "type\n  PPChar10 = ^PChar;\n  TRec10 = packed record\n    K: Byte;\n    P1: array[1..5] of Byte;\n    F6: Byte;\n    F7: Byte;\n    F8: Byte;\n    F9: Byte;\n    FA: Byte;\n    FB: Byte;\n    W0C: Integer;\n    Rest: array[0..7] of Byte;\n  end;\n  PRec10 = ^TRec10;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;",
     13: "type\n  TBoard13 = packed record\n    Data: array[0..$CB] of Byte;\n  end;\n  PNode13 = ^TNode13;\n  TNode13 = packed record\n    Data: Pointer;\n    Next: Pointer;\n  end;\n  PChain8_13 = ^TChain8_13;\n  TChain8_13 = packed record\n    Opaque: array[0..7] of Byte;\n    Next: PChain8_13;\n  end;\n  PChain9_13 = ^TChain9_13;\n  TChain9_13 = packed record\n    Opaque: array[0..8] of Byte;\n    Next: PChain9_13;\n  end;\n  PChain364_13 = ^TChain364_13;\n  TChain364_13 = packed record\n    F0: Integer;\n    F2, F3, F4: Byte;\n    F5: array[0..9] of Byte;\n    FF: Byte;\n    F10: array[0..9] of Byte;\n    F1A, F1E: LongInt;\n    Board22: TBoard13;\n    BoardEE: TBoard13;\n    Board1BA: TBoard13;\n    Board286: TBoard13;\n    F352, F354, F356: Word;\n    First: PNode13;\n    Second: PNode13;\n    Next: PChain364_13;\n  end;\n  PSlot13 = ^Pointer;\n  TRec0E1A = packed record\n    Pad: array[0..$193] of Byte;\n    F194: TObject;\n    F198: TObject;\n    F19C: TObject;\n    F1A0: TObject;\n  end;\n  PRec0E1A = ^TRec0E1A;\n  TDispatchBlock13 = packed record\n    Dispatch: OPTION.TDispatch;\n    Flag: Byte;\n    BitmapA, BitmapB: Pointer;\n    Text: string;\n    Tail: Word;\n  end;\n  TDispatchSmallBlock13 = packed record\n    Dispatch: OPTION.TDispatch;\n    Text: string;\n    A, B: Word;\n  end;\n  TMovieState13 = packed record\n    Opaque: array[0..$17B] of Byte;\n    Bild: TImage;\n    Panel1: TPanel;\n    Filmplayer: TMediaPlayer;\n    Timer1: TTimer;\n    MusikPlayer: TMediaPlayer;\n    Image1: TImage;\n    Bitmaps: array[0..3] of TBitmap;\n    DispatchItems: array[1..5] of TDispatchBlock13;\n    OtherDispatchItems: array[1..8] of TDispatchSmallBlock13;\n    FlagF8A, Mode, Active, MusicActive: Byte;\n  end;\n  PMovieState13 = ^TMovieState13;",
-    14: 'type\n  TFinanceMenuButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TFinanceValueToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  PFar14 = ^TFar14;\n  TFour14 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TFar14 = packed record\n    Pad: array[0..$48] of Byte;\n    Items: array[0..255] of TFour14;\n  end;\n  TFar14L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar14L = ^TFar14L;\n  TFinanceImageView = record\n    Filler: array[0..379] of Byte;\n    HeadingImage: Pointer;\n    Image: Pointer;\n    MenuImage: Pointer;\n  end;\n  PFinanceImageView = ^TFinanceImageView;\n  TFinanceItemBounds = packed record\n    Left: Word;\n    Top: Word;\n    Right: Word;\n    Bottom: Word;\n  end;\n  PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;\n  TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;\n  TInner0DEA = packed record\n    Pad: array[0..$3FF] of Byte;\n    Str400: String;\n    Str500: String;\n  end;\n  PInner0DEA = ^TInner0DEA;\n  TInner3 = packed record\n    Str0: String;\n  end;\n  PInner3 = ^TInner3;\n  TRec0DEA = packed record\n    Pad: array[0..$188] of Byte;\n    F189: PInner0DEA;\n    F18D: PInner3;\n    PadB: array[0..$500] of Byte;\n    Items: PFinanceItemBoundsTable;\n  end;\n  PRec0DEA = ^TRec0DEA;\n  TThing38 = packed record W: Word; end;\n  PThing38 = ^TThing38;\n  TThing300 = packed record W: Word; end;\n  PThing300 = ^TThing300;\n  TThing3B27 = packed record W: Word; end;\n  PThing3B27 = ^TThing3B27;\n  TRec2AB8 = packed record\n    Pad: array[0..$1F8] of Byte;\n    A: LongInt;\n    B: LongInt;\n    C: LongInt;\n  end;\n  T2D1345 = array[0..119, 1..8] of LongInt;\n  TTab1345 = packed record\n    Tab: T2D1345;\n    Gap: array[0..7] of Byte;\n    F08: Byte;\n    F09: Byte;\n  end;\n  PTab1345 = ^TTab1345;\n  TRec1345 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PChar;\n  end;\n  TThing14B4 = packed record\n    W: Word;\n  end;\n  PThing14B4 = ^TThing14B4;\n  TRec14B4 = packed record\n    Pad1: array[0..$17F] of Byte;\n    F180: PThing14B4;\n    Pad2: array[0..$8A] of Byte;\n    F20F: PThing14B4;\n  end;\n    TAcc1452 = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..$6A] of LongInt;\n    Acc: LongInt;\n  end;\n  PAcc1452 = ^TAcc1452;\n  TRec3B27 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PThing3B27;\n    Pad2: array[0..$448] of Byte;\n  end;\n  TRec300 = packed record\n    Pad0: array[0..$17F] of Byte;\n    F180: PThing300;\n    Pad1: array[0..3] of Byte;\n    F188: Byte;\n    Pad2: array[0..$7B] of Byte;\n    F205: Byte;\n    Pad3: array[0..$490] of Byte;\n    F697: Byte;\n  end;\n  PRec300 = ^TRec300;\n  TRec38D2 = packed record\n    Pad0: array[0..$188] of Byte;\n    F189: Pointer;\n    F18D: Pointer;\n    Pad1: array[0..$7d] of Byte;\n    F20F: PThing38;\n    F213: PThing38;\n    F217: PThing38;\n    F21B: PThing38;\n    PadGap: array[0..$7] of Byte;\n    F227: PThing38;\n    F22B: PThing38;\n    F22F: PThing38;\n    F233: PThing38;\n    F237: PThing38;\n    Pad2: array[0..$f] of Byte;\n    F24B: Pointer;\n    Pad3: array[0..$442] of Byte;\n    F692: Pointer;\n  end;\n  TFinanceBackgroundBitmapView = object\n    Pad0: array[1..392] of Byte;\n    Mode: Byte;\n    Pad189: array[1..138] of Byte;\n    Mode0Bitmap, Mode1Bitmap, OtherModeBitmap, MenuBitmap, HeadingBitmap: Graphics.TBitmap;\n    function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;\n  end;\n  TFinanceCompanyNames = array[0..7] of String[20];\n  PFinanceCompanyNames = ^TFinanceCompanyNames;\n  TFinanceTaxNames = array[0..5] of String[20];\n  PFinanceTaxNames = ^TFinanceTaxNames;\n  TFinanceNameBanks = packed record\n    Pad: array[0..$55] of Byte;\n    Companies: PFinanceCompanyNames; Taxes: PFinanceTaxNames; Tail: Word;\n  end;\n  TFinanceTaxModeData = packed record\n    Pad: array[0..$69] of Byte; Current: Byte; Tail: array[0..20] of Byte;\n  end;\n  TFinanceAccountValues = array[$52..$6E] of LongInt;\n  TFinanceCurrentStats = packed record Pad: array[0..$190] of Byte; Values: TFinanceAccountValues; end;\n  PFinanceCurrentStats = ^TFinanceCurrentStats;\n\n  TFinanceHistory = packed record\n    Rows: array[0..119, 1..8] of LongInt;\n    MaxValue, MinValue: LongInt;\n    Count, First: Byte;\n  end;\n  TFinanceHistoryTable = array[2..5] of TFinanceHistory;\n  PFinanceHistoryTable = ^TFinanceHistoryTable;\n  TFinanceModeCycle = array[0..5] of Byte;\n  TFinanceModeByItem = array[9..14] of Byte;\n  TFinanceSelectedItems = array[0..5] of ShortInt;\n  TFinanceModeTables = packed record\n    Prefix: array[0..$31] of Byte;\n    PreviousMode, NextMode: TFinanceModeCycle;\n    ModeByItem: TFinanceModeByItem;\n    SelectedItem: TFinanceSelectedItems;\n  end;\nconst\n  FinanceModeTablesSizeCheck = 1 div Ord(SizeOf(TFinanceModeTables) = $4A);\n',
+    14: 'type\n  TFinanceMenuButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TFinanceValueToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  PFar14 = ^TFar14;\n  TFour14 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TFar14 = packed record\n    Pad: array[0..$48] of Byte;\n    Items: array[0..255] of TFour14;\n  end;\n  TFar14L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar14L = ^TFar14L;\n  TFinanceImageView = record\n    Filler: array[0..379] of Byte;\n    HeadingImage: Pointer;\n    Image: Pointer;\n    MenuImage: Pointer;\n  end;\n  PFinanceImageView = ^TFinanceImageView;\n  TFinanceItemBounds = packed record\n    Left: Word;\n    Top: Word;\n    Right: Word;\n    Bottom: Word;\n  end;\n  PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;\n  TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;\n  TInner0DEA = packed record\n    Pad: array[0..$3FF] of Byte;\n    Str400: String;\n    Str500: String;\n  end;\n  PInner0DEA = ^TInner0DEA;\n  TInner3 = packed record\n    Str0: String;\n  end;\n  PInner3 = ^TInner3;\n  TRec0DEA = packed record\n    Pad: array[0..$188] of Byte;\n    F189: PInner0DEA;\n    F18D: PInner3;\n    PadB: array[0..$500] of Byte;\n    Items: PFinanceItemBoundsTable;\n  end;\n  PRec0DEA = ^TRec0DEA;\n  TThing300 = packed record W: Word; end;\n  PThing300 = ^TThing300;\n  TRec2AB8 = packed record\n    Pad: array[0..$1F8] of Byte;\n    A: LongInt;\n    B: LongInt;\n    C: LongInt;\n  end;\n  T2D1345 = array[0..119, 1..8] of LongInt;\n  TTab1345 = packed record\n    Tab: T2D1345;\n    Gap: array[0..7] of Byte;\n    F08: Byte;\n    F09: Byte;\n  end;\n  PTab1345 = ^TTab1345;\n  TRec1345 = packed record\n    Pad1: array[0..$24A] of Byte;\n    Ptr24B: PChar;\n  end;\n  TThing14B4 = packed record\n    W: Word;\n  end;\n  PThing14B4 = ^TThing14B4;\n  TRec14B4 = packed record\n    Pad1: array[0..$17F] of Byte;\n    F180: PThing14B4;\n    Pad2: array[0..$8A] of Byte;\n    F20F: PThing14B4;\n  end;\n    TAcc1452 = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..$6A] of LongInt;\n    Acc: LongInt;\n  end;\n  PAcc1452 = ^TAcc1452;\n  TRec300 = packed record\n    Pad0: array[0..$17F] of Byte;\n    F180: PThing300;\n    Pad1: array[0..3] of Byte;\n    F188: Byte;\n    Pad2: array[0..$7B] of Byte;\n    F205: Byte;\n    Pad3: array[0..$490] of Byte;\n    F697: Byte;\n  end;\n  PRec300 = ^TRec300;\n  TFinanceBackgroundBitmapView = object\n    Pad0: array[1..392] of Byte;\n    Mode: Byte;\n    Pad189: array[1..138] of Byte;\n    Mode0Bitmap, Mode1Bitmap, OtherModeBitmap, MenuBitmap, HeadingBitmap: Graphics.TBitmap;\n    function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;\n  end;\n  TFinanceCompanyNames = array[0..7] of String[20];\n  PFinanceCompanyNames = ^TFinanceCompanyNames;\n  TFinanceTaxNames = array[0..5] of String[20];\n  PFinanceTaxNames = ^TFinanceTaxNames;\n  TFinanceNameBanks = packed record\n    Pad: array[0..$55] of Byte;\n    Companies: PFinanceCompanyNames; Taxes: PFinanceTaxNames; Tail: Word;\n  end;\n  TFinanceTaxModeData = packed record\n    Pad: array[0..$69] of Byte; Current: Byte; Tail: array[0..20] of Byte;\n  end;\n  TFinanceAccountValues = array[$52..$6E] of LongInt;\n  TFinanceCurrentStats = packed record Pad: array[0..$190] of Byte; Values: TFinanceAccountValues; end;\n  PFinanceCurrentStats = ^TFinanceCurrentStats;\n\n  TFinanceHistory = packed record\n    Rows: array[0..119, 1..8] of LongInt;\n    MaxValue, MinValue: LongInt;\n    Count, First: Byte;\n  end;\n  TFinanceHistoryTable = array[2..5] of TFinanceHistory;\n  PFinanceHistoryTable = ^TFinanceHistoryTable;\n  TFinanceModeCycle = array[0..5] of Byte;\n  TFinanceModeByItem = array[9..14] of Byte;\n  TFinanceSelectedItems = array[0..5] of ShortInt;\n  TFinanceModeTables = packed record\n    Prefix: array[0..$31] of Byte;\n    PreviousMode, NextMode: TFinanceModeCycle;\n    ModeByItem: TFinanceModeByItem;\n    SelectedItem: TFinanceSelectedItems;\n  end;\nconst\n  FinanceModeTablesSizeCheck = 1 div Ord(SizeOf(TFinanceModeTables) = $4A);\n\ntype\n  TFinanceWindowStateView = packed record\n    Pad: array[0..$17B] of Byte;\n    Heading, Image, Menu: TImage;\n    ViewMode: Byte; WindowLabels, ShortLabel: Pointer;\n    AccountValues: TFinanceAccountValues;\n    PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; Dragging: Byte;\n    Bitmaps: array[0..14] of Graphics.TBitmap;\n    HistoryGraphs: PFinanceHistoryTable;\n    MenuButton: TFinanceMenuButton;\n    PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;\n    ItemBounds: PFinanceItemBoundsTable; UnknownStateByte: Byte; ValueToggle: TFinanceValueToggle;\n  end;\n  PFinanceWindowStateView = ^TFinanceWindowStateView;\nconst\n  FinanceWindowStateSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);\n',
     15: "type\n  TConstructionPoint = packed record X,Y:SmallInt;end;",
     16: 'type\n  TMenuScrollBar = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuPurchaseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuLocateButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuDecreaseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuIncreaseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuCloseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuButtonState = packed record\n    Left, Top, Height, Width: Integer;\n    Enabled: Byte;\n    VmtOffset: Word;\n    UnknownData0B: array[0..266] of Byte;\n  end;\n  PMenuButtonState = ^TMenuButtonState;\n  TMenuImageView = packed record\n    Pad: array[0..1] of Byte;\n  end;\n  PMenuImageView = ^TMenuImageView;\n  TMenuScrollState=packed record\n    Pad0:array[0..$23]of Byte;\n    Minimum:LongInt;\n    Maximum:LongInt;\n    Value:LongInt;\n    Pad30:array[0..13]of Byte;\n  end;\n  TMenuWindowState = packed record\n    Pad0:array[0..$21]of Byte;\n    Width,Height:Integer;\n    Pad26:array[0..$155]of Byte;\n    Image: PMenuImageView;\n    ScrollUpBitmap: Graphics.TBitmap;\n    ScrollUpPressedBitmap: Graphics.TBitmap;\n    ScrollDownBitmap: Graphics.TBitmap;\n    ScrollDownPressedBitmap: Graphics.TBitmap;\n    DecreaseBitmap: Graphics.TBitmap;\n    DecreasePressedBitmap: Graphics.TBitmap;\n    IncreaseBitmap: Graphics.TBitmap;\n    IncreasePressedBitmap: Graphics.TBitmap;\n    ScrollLeftBitmap: Graphics.TBitmap;\n    ScrollRightBitmap: Graphics.TBitmap;\n    MenuButtonBitmap: Graphics.TBitmap;\n    MenuButtonPressedBitmap: Graphics.TBitmap;\n    CloseBitmap: Graphics.TBitmap;\n    ClosePressedBitmap: Graphics.TBitmap;\n    MenuOffBitmap: Graphics.TBitmap;\n    PurchaseButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;\n    Dragging: Byte;\n    DragOffset,DragPosition:WinTypes.TPoint;\n    ExpandedHeight: Word;\n    Collapsed: Byte;\n    BackgroundBitmap:Graphics.TBitmap;\n    ScrollBar:TMenuScrollState;\n  end;\n  PMenuWindowState = ^TMenuWindowState;\n  { Call view only: no instance or VMT of this type is constructed. }\n  TMenuControlCalls=object\n    F0,F1,F2,F3,F4,F5,F6,F7,F8:Byte;\n    procedure Activate;virtual;\n    procedure Enable(Control:Pointer);virtual;\n    procedure Disable(Control,Bitmap:Pointer);virtual;\n    procedure Draw(Control:Pointer);virtual;\n    procedure RestoreBackground(Control,Bitmap:Pointer);virtual;\n    function MouseDown(X,Y:Integer;Control:Pointer):Boolean;virtual;\n    function MouseUp(X,Y:Integer;Control:Pointer):Boolean;virtual;\n  end;\n  PMenuControlCalls=^TMenuControlCalls;\n',
     17: 'type\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  THold17 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PHold17 = ^THold17;\n  TRec6532 = packed record\n    Pad: array[0..$183] of Byte;\n    P184: PHold17;\n  end;\n  PRec6532 = ^TRec6532;\n  TSlotW17 = packed record\n    W0, W1: SmallInt;\n    W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotWArr17 = array[0..0] of TSlotW17;\n  PSlotWArr17 = ^TSlotWArr17;  { Non-owning typed view of logical DataVal.Data3C00, bytes 0..66. }\n  TDirectionDelta17 = packed record X, Y: Integer; end;\n  TControlData17 = packed record\n    Prefix: array[0..$2D] of Byte;\n    Deltas: array[0..4] of TDirectionDelta17;\n    Flag42: Byte;\n  end;\n  { Typed span of the existing contiguous logical initialized copy, 3200..361F. }\n  TAnimationMaps17 = packed record\n    Prefix: array[0..$17F] of Byte;\n    Terrain51: array[0..3, $68..$6B] of TDirectionDelta17;\n    Sprite53: array[0..3, 53..58] of Integer;\n    Direction8: array[0..3, 0..7] of Integer;\n    Direction16: array[0..3, 0..15] of Integer;\n    Coordinate3: array[0..3, 0..2] of TDirectionDelta17;\n    Frame40: array[0..3, 0..39] of Integer;\n  end;\n  TSpriteDimensions17 = packed record\n    Height, Width: Integer;\n    Rest: array[0..17] of Byte;\n  end;\n  TSpriteDimensionsArray17 = array[0..682] of TSpriteDimensions17;\n  PSpriteDimensions17 = ^TSpriteDimensionsArray17;\n  TByteFrameGrid17 = packed array[0..39, 0..46, 0..3] of Byte;\n  PByteFrameGrid17 = ^TByteFrameGrid17;\n  TAnimationFrame17 = packed record X, Y, Direction: Integer; end;\n  TAnimationFrames17 = array[0..7, 0..15] of TAnimationFrame17;\n  PAnimationFrames17 = ^TAnimationFrames17;\n  TCoordinateFrameBanks17 = array[0..15, 0..30] of TAnimationFrame17;\n  PCoordinateFrameBanks17 = ^TCoordinateFrameBanks17;\n  TPositionSlot17 = packed record Position: LongInt; Tail: array[0..35] of Byte; end;\n  TPositionSlots17 = array[0..1600] of TPositionSlot17;\n  PPositionSlots17 = ^TPositionSlots17;\n  { DS read span for signed orientation and every byte-valued terrain result. }\n  TCoordinate65Span17 = packed record\n    Prefix: array[0..$57] of Byte;\n    Cells: array[-128..127, 0..1] of TDirectionDelta17;\n    Overflow: array[0..1015] of Byte;\n  end;\n  TAnimationSpriteWords17 = array[0..682, 0..10] of Integer;\n  PAnimationSpriteWords17 = ^TAnimationSpriteWords17;\n  TAnimationByteRows17 = array[0..100, 0..3] of Byte;\n  PAnimationByteRows17 = ^TAnimationByteRows17;\n  TAnimationCount17 = packed record LastFrame, W2: Integer; end;\n  TAnimationCountData17 = packed record\n    Prefix: array[0..$1F] of Byte;\n    Rows: array[0..15] of TAnimationCount17;\n  end;\n',
@@ -534,7 +534,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     6: "var\n  CoordinateQueueState: TCoordinateQueue;\n  CallerFlag6: TFlag6;\n  AppendBuf: PChar;\n  Coord6: TMapPoint;\n  Cur6: TCalendarFieldsView;\n  Obj6: TCalendarTextView;\n  Ptr108: Pointer;\n  Text108: String;\nbegin\n\n  AppendBuf := nil;\n  if AppendByteBufferEntry(AppendBuf, 'A') = $FF then AppendBuf := nil;\n  if MinInt32(0, 1) = 0 then AppendBuf := nil;\n  if MaxInt32(0, 1) = 0 then AppendBuf := nil;\n  if PointWithinBounds(0, 0, 0, 0, 0, 0) then AppendBuf := AppendBuf;\n  if ClampNonNegative(1) = 0 then AppendBuf := nil;\n  if IsValidMapPoint(0, 0) then AppendBuf := AppendBuf;\n  if AbsDifference32(0, 1) = 0 then AppendBuf := nil;\n  if AppendCoordinateQueueEntry(@CoordinateQueueState, 1, 2, 3) = $FF then AppendBuf := AppendBuf;\n  if GetRegionIdAtCell(0, 0) > 0 then AppendBuf := nil;\n  if GetCalendarDay(nil) = 0 then AppendBuf := nil;\n  if GetCalendarMonth(nil) = 0 then AppendBuf := nil;\n  if GetCalendarYear(nil) = 0 then AppendBuf := nil;\n  if GetByteBufferCount(nil) = 0 then AppendBuf := nil;\n  ClearByteBuffer(nil);\n  if GetRegionTileRangeFlag(0, 0, 0) <> 0 then AppendBuf := AppendBuf;\n  if GetCoarseMapValue(0, 0) = 0 then AppendBuf := nil;\n  if GetByteBufferEntry(PPByte6(@AppendBuf)^, 1) = 0 then AppendBuf := nil;\n  if GetCoordinateQueueCount(nil) = 0 then AppendBuf := nil;\n  ClearCoordinateQueue(nil);\n  NormalizeMapPoint(0, 0, Coord6);\n  AdvanceCalendarDay(Cur6);\n  if FindEligibleRegionTileDistance(0, 0, 0, 0) = 0 then AppendBuf := nil;\n  GetEarlierCalendarMonthName(nil, 0, Obj6);\n\n\n  Text108 := FormatHundredthsString('x');\n  Text108 := FormatGroupedNumberString('y');\n  FormatCalendarDate(Ptr108, Obj6);\n  SetCloseActionToFree(nil, nil, nil);\n  InitializeGameResources;\n  ReleaseGameResources;\n  if GetMaxCellHeight(1, 1) = 0 then AppendBuf := nil;\n  if GetMinCellHeight(1, 1) = 0 then AppendBuf := nil;\n  ApplyTileCoarseMapEffectAndRedraw(0, 0, 0, 0);\n  ApplyTileCoarseMapEffect(0, 0, 0, 0);\n  if ValidateTilePlacement(1, 1, 1, 0, L64F2) = 0 then AppendBuf := nil;\n",
     9: "var\n  Buf9: TFar9;\n  LookupTable: PChar;\n  LookupAt: PChar;\n  Bucket9: PArr9;\nbegin\n  Buf9.Len := 0;\n  if FieldAddr9(@Buf9) = nil then Buf9.Len := 1;\n\n  LookupTable := nil;\n  LookupAt := nil;\n  if Proc9_39C2('A', LookupTable) <> 0 then Buf9.Len := 1;\n\n  Proc9_3A30(@Bucket9, LookupAt);\n  LookupAt := Proc9_3942(LookupAt, 1);\n",
     10: "var\n  SplitAt: PChar;\n  SplitCursor: PPChar10;\nbegin\n  if Hit10(1, 2, 3, 4, 5, 6) then Hit10(0, 0, 0, 0, 0, 0);\n  CallE68Const;\n  SplitAt := nil;\n  SplitCursor := @SplitAt;\n  if Proc10_341C(SplitCursor) = nil then SplitAt := nil;\n  if Proc10_21B7(1, 0, 0, 0, 0, 0) then SplitAt := SplitAt;\n  Proc10_0997(@Map0, 0);\n",
-    14: 'var\n  Cells14L: TFar14L;\n  Cells14: TFar14;\n  Rec14: TFar14;\n  Item14: TFour14;\n  RecPick14: TFinanceImageView;\n  PtrPick14: PFinanceImageView;\n  Res14: LongInt;\n  ResW14: Word;\n  ResW14b: Word;\n  Obj14: TFinanceBackgroundBitmapView;\n  ObjRes14: Pointer;\n  Str14: String;\n  Box14: TRec0DEA;\n  Box300: TRec300;\n  Ptr300: Pointer;\n  Box38: TRec38D2;\n  Box3Ba: TRec3B27;\n  Box3Bb: TRec3B27;\n  Box3Fa: TRec3B27;\n  Box3Fb: TRec3B27;\n  Box1345: TRec1345;\n  ResL1345: LongInt;\n  Box14B4: TRec14B4;\n  Box1452: TAcc1452;\n  Box2AB8: TRec2AB8;\nbegin\n  Item14 := ItemAt14(@Rec14, 0);\n  Proc14_2653(@Cells14);\n  Proc14_1419(0, 0, @Cells14L);\n  Proc14_0AD5(0, 0, 0, 0);\n  PtrPick14 := SelectFinanceItemImage(0, @RecPick14);\n  Res14 := Proc14_13F1(0, @Cells14L);\n  ResW14 := GetFinanceItemImageDC(0, Box14);\n  ResW14 := Proc14_0294(0, 0, 0, Box14);\n  ResW14b := GetFinanceItemBackgroundDC(0, Box14);\n  Obj14.kind := 0;\n  ObjRes14 := Obj14.Pick(0);\n  Proc14_269D(@Cells14);\n  Proc14_2630(Cells14L);\n  Proc14_151B(0, 2, 0, 1, 0, Cells14);\n  DrawFinanceText(0, 10, Str14, Box14);\n  Proc14_38D2(Box38);\n  Proc14_3B27(Box3Ba, Box3Bb);\n  Proc14_3BF8(Box3Fa, Box3Fb);\n  ResL1345 := Proc14_1345(0, Box1345);\n  Proc14_1100(0, Box14);\n  Proc14_14B4(0, 0, 0, Box14B4);\n  Proc14_1452(@Box1452);\n  RedrawFinanceWindow(Box300);\n  Proc14_2B11(0, Box300);\n  Proc14_2AB8(Box2AB8);\n',
+    14: 'var\n  FinanceStateStream: File;\n  Cells14L: TFar14L;\n  Cells14: TFar14;\n  Rec14: TFar14;\n  Item14: TFour14;\n  RecPick14: TFinanceImageView;\n  PtrPick14: PFinanceImageView;\n  Res14: LongInt;\n  ResW14: Word;\n  ResW14b: Word;\n  Obj14: TFinanceBackgroundBitmapView;\n  ObjRes14: Pointer;\n  Str14: String;\n  Box14: TRec0DEA;\n  Box300: TRec300;\n  Ptr300: Pointer;\n  Box38: TFinanceWindowStateView;\n  Box3Ba: TFinanceWindowStateView;\n  Box3Bb: TFinanceWindowStateView;\n  Box3Fa: TFinanceWindowStateView;\n  Box3Fb: TFinanceWindowStateView;\n  Box1345: TRec1345;\n  ResL1345: LongInt;\n  Box14B4: TRec14B4;\n  Box1452: TAcc1452;\n  Box2AB8: TRec2AB8;\nbegin\n  Item14 := ItemAt14(@Rec14, 0);\n  Proc14_2653(@Cells14);\n  Proc14_1419(0, 0, @Cells14L);\n  Proc14_0AD5(0, 0, 0, 0);\n  PtrPick14 := SelectFinanceItemImage(0, @RecPick14);\n  Res14 := Proc14_13F1(0, @Cells14L);\n  ResW14 := GetFinanceItemImageDC(0, Box14);\n  ResW14 := Proc14_0294(0, 0, 0, Box14);\n  ResW14b := GetFinanceItemBackgroundDC(0, Box14);\n  Obj14.Mode := 0;\n  ObjRes14 := Obj14.SelectBitmap(0);\n  Proc14_269D(@Cells14);\n  Proc14_2630(Cells14L);\n  Proc14_151B(0, 2, 0, 1, 0, Cells14);\n  DrawFinanceText(0, 10, Str14, Box14);\n  ReleaseFinanceWindowResources(Box38);\n  WriteFinanceWindowState(FinanceStateStream, Box3Bb);\n  ReadFinanceWindowState(FinanceStateStream, Box3Fb);\n  ResL1345 := Proc14_1345(0, Box1345);\n  Proc14_1100(0, Box14);\n  Proc14_14B4(0, 0, 0, Box14B4);\n  Proc14_1452(@Box1452);\n  RedrawFinanceWindow(Box300);\n  Proc14_2B11(0, Box300);\n  Proc14_2AB8(Box2AB8);\n',
     15: "begin\n  Proc15_1684(0, 0, 0);\n  Proc15_33C6;\n",
     16: "\nbegin\n  if Proc16_29D8(1, 2) then;\n  if Proc16_2A82(1, 2) then;\n  if Proc16_22BE(1, 2) <> 0 then;\n  if Proc16_261A(1, 2) <> 0 then;\n  if Proc16_232A(1, 2) <> 0 then;\n  Proc16_2E6A(1, 2);\n  Proc16_302A(1, 2);\n  Proc16_2B0C(1, 2);\n  Proc16_1F18(1, 2, 3, 4, 5, 6, nil);\n",
     19: "begin\n  if InMap19(1, 2) then Wrap19(3);\n  if Proc19_0497(9) = 1 then Wrap19(3);\n  if Proc19_04CA(1, 1, 2) then Wrap19(3);\n  if Proc19_01C0(1, 2, 3) then Wrap19(3);\n  if Proc19_0002(1) = 0 then Wrap19(3);\n  Proc19_0745(1);\n  Proc19_0A14(1);\n  Proc19_0CE3(1);\n  Proc19_0E6D(1);\n  Proc19_109F(1);\n",
@@ -6200,54 +6200,7 @@ end;""",
         ),
         (
             'procedure ReleaseGameSession;',
-            """procedure ReleaseGameSession;
-type
-  PFinance6 = ^TRec38D2;
-begin
-  DataVal.G0056 := 0;
-  DATWIN.Proc4_24A0;
-  TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
-  AUKTION.Proc5_38F8;
-  BAUFEN.Proc3_3203(BAUFEN.TBuildHit3(MAP.P6516^));
-  SEG15.Proc15_33C6;
-  ANIM.Proc17_88BB;
-  BAUEN.ReleaseBuildState;
-  HAUS.Proc9_249D;
-  AUKTION.Proc5_24F1;
-  UEBERMAP.Proc23_4B29(UEBERMAP.TOver23(MAP.G723A^));
-  KOMPASS.Proc7_2302(TForm(@PByte6(MAP.P65FC)^));
-  BAUFEN.Proc3_3814;
-  GELD.Proc14_38D2(PFinance6(MAP.G6F04)^);
-  ABRECHNE.Proc1_582F;
-  DATEN.Proc2_3E75;
-  SOUND.Proc20_0FEC;
-  DARSTELL.Proc10_2DF8;
-  HIGHSCOR.Proc8_3DB1(@HIGHSCOR.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
-  HIGHSCOR.Proc8_315C(@PByte6(MAP.G6EE0)^);
-  KOMPASS.Proc7_30B7(KOMPASS.PBlk7(@PByte6(MAP.G6620)^));
-  FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));
-  TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$E])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$12])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$16])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$1A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$3E])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$42])^).Free;
-  TObject(MAP.G602A).Free;
-  TObject(MAP.G602E).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$1E])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$2A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$26])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$22])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$36])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$3A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$32])^).Free;
-  TObject(PPtr6(@MAP.Pad6032[$C])^).Free;
-  TObject(PPtr6(@MAP.Pad6032[$4])^).Free;
-  ReleaseGameResources;
-end;""",
+            'procedure ReleaseGameSession;\nbegin\n  DataVal.G0056 := 0;\n  DATWIN.Proc4_24A0;\n  TForm(PPtr6(@MAP.Pad6600[0])^).Hide;\n  AUKTION.Proc5_38F8;\n  BAUFEN.Proc3_3203(BAUFEN.TBuildHit3(MAP.P6516^));\n  SEG15.Proc15_33C6;\n  ANIM.Proc17_88BB;\n  BAUEN.ReleaseBuildState;\n  HAUS.Proc9_249D;\n  AUKTION.Proc5_24F1;\n  UEBERMAP.Proc23_4B29(UEBERMAP.TOver23(MAP.G723A^));\n  KOMPASS.Proc7_2302(TForm(@PByte6(MAP.P65FC)^));\n  BAUFEN.Proc3_3814;\n  GELD.ReleaseFinanceWindowResources(GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  ABRECHNE.Proc1_582F;\n  DATEN.Proc2_3E75;\n  SOUND.Proc20_0FEC;\n  DARSTELL.Proc10_2DF8;\n  HIGHSCOR.Proc8_3DB1(@HIGHSCOR.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));\n  HIGHSCOR.Proc8_315C(@PByte6(MAP.G6EE0)^);\n  KOMPASS.Proc7_30B7(KOMPASS.PBlk7(@PByte6(MAP.G6620)^));\n  FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));\n  TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$E])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$12])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$16])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$1A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$3E])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$42])^).Free;\n  TObject(MAP.G602A).Free;\n  TObject(MAP.G602E).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$1E])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$2A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$26])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$22])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$36])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$3A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$32])^).Free;\n  TObject(PPtr6(@MAP.Pad6032[$C])^).Free;\n  TObject(PPtr6(@MAP.Pad6032[$4])^).Free;\n  ReleaseGameResources;\nend;',
             'candidate: complete 398-byte shutdown preserves 42 direct providers, twenty TObject.Free calls and all native receiver loads; address operands independently checked',
         ),
         (
@@ -8585,96 +8538,12 @@ end;""",
         ),
         (
             'procedure Proc9_2A19(FileName: string);',
-            """procedure Proc9_2A19(FileName: string);
-{$I-}
-type
-  PStateFile9 = ^TState4;
-  { shortcut: GELD types its file formal as a record; remove this view when its owner fixes the declaration. }
-  PMoneyFile9 = ^TRec3B27;
-var
-  F: file;
-  Header: array[0..255] of Byte;
-begin
-  Assign(F, FileName);
-  Reset(F, 1);
-  BlockRead(F, Header, 6);
-  STATEIO.Proc0_0C6A(F);
-  SCHLUSS.Proc13_32B5(@F);
-  DATEN.Proc2_0D4C(F);
-  ABRECHNE.Proc1_539F(F);
-  ANIM.Proc17_8A07(F);
-  AUKTION.Proc5_2506(F);
-  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));
-  AUKTION.Proc5_3E41(Seg(F), Ofs(F));
-  DATEN.Proc2_2FEA(F);
-  BAUEN.ReadBuildState(F);
-  DARSTELL.Proc10_313A(F);
-  HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));
-  DATEN.Proc2_3E8A(F);
-  GELD.Proc14_3BF8(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
-  GFX.ReadGameCalendar(F);
-  BAUFEN.Proc3_3E46(F);
-  BAUFEN.Proc3_38FD(Seg(F), Ofs(F));
-  HAUS.Proc9_25EA(F);
-  BACKGROU.Proc0_3B06(Seg(F), Ofs(F));
-  DATWIN.Proc4_2B1D(F, PStateFile9(MAP.P6532)^);
-  SOUND.Proc20_314C(Seg(F), Ofs(F));
-  SEG15.Proc15_34AD(@F);
-  MENU.Proc16_3C6D(F);
-  DATWIN.Proc4_3F4E(Seg(F), Ofs(F));
-  UEBERMAP.Proc23_50DE(F, UEBERMAP.TOver23(MAP.G723A^));
-  SOUND.Proc20_23C9(F);
-  Close(F);
-end;
-{$I+}""",
+            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.Proc13_32B5(@F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E41(Seg(F), Ofs(F));\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));\n  DATEN.Proc2_3E8A(F);\n  GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUFEN.Proc3_3E46(F);\n  BAUFEN.Proc3_38FD(Seg(F), Ofs(F));\n  HAUS.Proc9_25EA(F);\n  BACKGROU.Proc0_3B06(Seg(F), Ofs(F));\n  DATWIN.Proc4_2B1D(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_314C(Seg(F), Ofs(F));\n  SEG15.Proc15_34AD(@F);\n  MENU.Proc16_3C6D(F);\n  DATWIN.Proc4_3F4E(Seg(F), Ofs(F));\n  UEBERMAP.Proc23_50DE(F, UEBERMAP.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 158 instructions, 30 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure Proc9_2BAE(FileName: string);',
-            """procedure Proc9_2BAE(FileName: string);
-{$I-}
-type
-  PStateFile9 = ^TState4;
-  { shortcut: GELD types its file formal as a record; remove this view when its owner fixes the declaration. }
-  PMoneyFile9 = ^TRec3B27;
-var
-  F: file;
-begin
-  Assign(F, FileName);
-  Rewrite(F, 1);
-  BlockWrite(F, DataVal.Data0000_004E[0], 6);
-  STATEIO.Proc0_032E(F);
-  SCHLUSS.Proc13_32DF(@F);
-  DATEN.Proc2_0B02(F);
-  ABRECHNE.Proc1_54C0(F);
-  ANIM.Proc17_8950(F);
-  AUKTION.Proc5_25F4(F);
-  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));
-  AUKTION.Proc5_3E3A(Seg(F), Ofs(F));
-  DATEN.Proc2_2FCE(F);
-  BAUEN.WriteBuildState(F);
-  DARSTELL.Proc10_2EAA(F);
-  HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));
-  Close(F);
-  Reset(F, 1);
-  Seek(F, FileSize(F));
-  DATEN.Proc2_3EE7(F);
-  GELD.Proc14_3B27(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
-  GFX.WriteGameCalendar(F);
-  BAUFEN.Proc3_3DD6(F);
-  BAUFEN.Proc3_38F6(Seg(F), Ofs(F));
-  HAUS.Proc9_2524(F);
-  BACKGROU.Proc0_3AFF(Seg(F), Ofs(F));
-  DATWIN.Proc4_2909(F, PStateFile9(MAP.P6532)^);
-  SOUND.Proc20_3145(Seg(F), Ofs(F));
-  SEG15.Proc15_33E5(@F);
-  MENU.Proc16_3C3C(F);
-  DATWIN.Proc4_3F47(Seg(F), Ofs(F));
-  UEBERMAP.Proc23_4E34(F, POver23(MAP.G723A)^);
-  SOUND.Proc20_232F(F);
-  Close(F);
-end;
-{$I+}""",
+            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.Proc13_32DF(@F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E3A(Seg(F), Ofs(F));\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUFEN.Proc3_3DD6(F);\n  BAUFEN.Proc3_38F6(Seg(F), Ofs(F));\n  HAUS.Proc9_2524(F);\n  BACKGROU.Proc0_3AFF(Seg(F), Ofs(F));\n  DATWIN.Proc4_2909(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_3145(Seg(F), Ofs(F));\n  SEG15.Proc15_33E5(@F);\n  MENU.Proc16_3C3C(F);\n  DATWIN.Proc4_3F47(Seg(F), Ofs(F));\n  UEBERMAP.Proc23_4E34(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 177 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
@@ -12823,8 +12692,8 @@ end;""",
             'hand-written: full body, byte_match probe .scratch/seg1315-1100.pas reaches 120 of 120 bytes and 51 of 51 instructions on the check-off build, needle confirmed on push bp and retf 6 with the byte parameter at bp+0xa and the var record at bp+6, and every instruction agrees except the four lcall operands and six branch targets that layout decides. The three arms are typed derefs, which is the form decode-support found in the 0xdea caller corpus: F189 is a pointer to an inner record whose String fields sit at +$400 and +$500, so A1.F189^.Str400 gives the chain-les plus add di,$400 plus pair push with a String actual and no conversion, and F18D points at a record whose first field is a String so the deref needs no add and reproduces the single value load at +$18d. Q stays a value String in DrawFinanceText because its entry copy is the lodsb/stosb/rep movsb block at bp-0x100 that decodes from the reference entry, and retyping it to PChar costs 27 bytes and 14 instructions and loses that copy. Direct Pointer and PChar actuals against that formal are Error 26 in this DCC, recorded as a rejected route rather than used; the typed deref produces the same bytes with a legal actual. The case is a three-way cmp chain on the byte, and RestoreFinanceItemBackground is called first with both arguments and its Word result discarded',
         ),
         (
-            'procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);',
-            'procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);\ntype PImages14 = ^TRec38D2;\nvar Src, Dst: Word;\nbegin\n  Dst := GetFinanceItemImageDC(Byte(N), P);\n  case N of\n    5: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;\n    $17, $18: Src := Graphics.TBitmap(PImages14(@P)^.F22B).Canvas.Handle;\n    $14, $12: Src := Graphics.TBitmap(PImages14(@P)^.F22F).Canvas.Handle;\n    $15, $13: Src := Graphics.TBitmap(PImages14(@P)^.F237).Canvas.Handle;\n    $F: Src := Graphics.TBitmap(PImages14(@P)^.F233).Canvas.Handle;\n  end;\n  WinProcs.BitBlt(Dst, P.Items^[N].Left, P.Items^[N].Top,\n    P.Items^[N].Right - P.Items^[N].Left + 1,\n    P.Items^[N].Bottom - P.Items^[N].Top + 1, Src, 0, 0, SRCCOPY);\n  case N of\n    $17: DrawFinanceText($20, 8, P.F189^.Str400, P);\n    $18: DrawFinanceText($21, 8, P.F189^.Str500, P);\n    $F: DrawFinanceText($10, 8, P.F18D^.Str0, P);\n  end;\nend;',
+            'procedure DrawFinancePressedItem(N: ShortInt; var P: TRec0DEA);',
+            'procedure DrawFinancePressedItem(N: ShortInt; var P: TRec0DEA);\nvar Src, Dst: Word;\nbegin\n  Dst := GetFinanceItemImageDC(Byte(N), P);\n  case N of\n    5: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;\n    $17, $18: Src := PFinanceWindowStateView(@P)^.Bitmaps[7].Canvas.Handle;\n    $14, $12: Src := PFinanceWindowStateView(@P)^.Bitmaps[8].Canvas.Handle;\n    $15, $13: Src := PFinanceWindowStateView(@P)^.Bitmaps[10].Canvas.Handle;\n    $F: Src := PFinanceWindowStateView(@P)^.Bitmaps[9].Canvas.Handle;\n  end;\n  WinProcs.BitBlt(Dst, P.Items^[N].Left, P.Items^[N].Top,\n    P.Items^[N].Right - P.Items^[N].Left + 1,\n    P.Items^[N].Bottom - P.Items^[N].Top + 1, Src, 0, 0, SRCCOPY);\n  case N of\n    $17: DrawFinanceText($20, 8, P.F189^.Str400, P);\n    $18: DrawFinanceText($21, 8, P.F189^.Str500, P);\n    $F: DrawFinanceText($10, 8, P.F18D^.Str0, P);\n  end;\nend;',
             'hand-written: pressed finance item bitmap and text; native ShortInt index and one record pointer, measured in docs/findings.md',
         ),
         (
@@ -13210,272 +13079,54 @@ end;""",
             'hand-written: native call order and operand identities verified; measurements in docs/findings.md',
         ),
         ('procedure LoadFinanceWindowData(var Finance: TRec0DEA);', "procedure LoadFinanceWindowData(var Finance: TRec0DEA);\ntype\n  PFinancePathString = ^String;\n  TFinanceMenuTextLines = array[$1C..$34] of String;\n  PFinanceMenuTextLines = ^TFinanceMenuTextLines;\n  TFinanceBoundsWords = array[0..$75, 0..3] of Word;\n  PFinanceBoundsWords = ^TFinanceBoundsWords;\nvar\n  ItemIndex, CoordinateIndex: ShortInt;\n  InputFile: Text;\n  LineText: String;\nbegin\n  {$I-}\n  Assign(InputFile, PFinancePathString(@MAP.AuktionTxt)^ + 'Geldmenu.txt');\n  Reset(InputFile);\n  if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);\n  for ItemIndex := $1C to $34 do\n  begin\n    if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);\n    PFinanceMenuTextLines(Finance.F189)^[ItemIndex] := LineText;\n  end;\n  ReadLn(InputFile, LineText);\n  Finance.F18D^.Str0 := LineText;\n  Close(InputFile);\n  Assign(InputFile, PFinancePathString(@MAP.G4DE2)^ + 'Geldmenu.dat');\n  Reset(InputFile);\n  for ItemIndex := 0 to $75 do\n  begin\n    if not Eof(InputFile) then ReadLn(InputFile) else Halt(0);\n    for CoordinateIndex := 0 to 3 do\n    begin\n      ReadLn(InputFile, PFinanceBoundsWords(Finance.Items)^[ItemIndex, CoordinateIndex]);\n    end;\n  end;\n  Close(InputFile);\n  {$I+}\nend;", 'hand-written: native finance text and coordinate file loading, unchecked I/O and signed byte loop indices; full measurement in docs/findings.md'),
-        ('procedure InitializeFinanceWindow(var Window);', "procedure InitializeFinanceWindow(var Window);\ntype\n  TFinanceWindowStateView = packed record\n    Pad: array[0..$17B] of Byte;\n    Heading, Image, Menu: TImage;\n    ViewMode: Byte; WindowLabels, ShortLabel: Pointer;\n    AccountValues: array[82..110] of LongInt;\n    PressedButton: Byte; DragCoordinates: array[0..7] of Byte; Dragging: Byte;\n    Bitmaps: array[0..14] of Graphics.TBitmap;\n    HistoryGraphs: PFinanceHistoryTable;\n    MenuButton: array[0..$115] of Byte;\n    PrimaryCaption, SecondaryCaption, ValueCaption: array[0..$10E] of Byte;\n    ItemBounds: PFinanceItemBoundsTable; UnknownStateByte: Byte; ValueToggle: array[0..$117] of Byte;\n  end;\n  TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;\n  TFinanceWindowLabels = array[28..52] of String; PFinanceWindowLabels = ^TFinanceWindowLabels;\n  PFinanceAssetPathString = ^String;\nconst\n  FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);\nvar AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;\n  Finance:TFinanceWindowStateView absolute Window;\nbegin\n  Finance.ViewMode := 0;\n  GetMem(Finance.ItemBounds, $3B0);\n  GetMem(Finance.WindowLabels, $1900);\n  GetMem(Finance.ShortLabel, $100);\n  GetMem(Finance.HistoryGraphs, $3C28);\n  for GraphIndex := 2 to 5 do\n    case GraphIndex of\n      2, 3:\n      begin\n        Finance.HistoryGraphs^[GraphIndex].MinValue := -1;\n        Finance.HistoryGraphs^[GraphIndex].MaxValue := 1;\n        Finance.HistoryGraphs^[GraphIndex].Count := 1;\n        Finance.HistoryGraphs^[GraphIndex].First := 0;\n        for SeriesIndex := 1 to 8 do\n          for SampleIndex := 0 to 119 do\n            Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;\n      end;\n      4:\n      begin\n        Finance.HistoryGraphs^[GraphIndex].MinValue := 0;\n        Finance.HistoryGraphs^[GraphIndex].MaxValue := 2;\n        Finance.HistoryGraphs^[GraphIndex].Count := 1;\n        Finance.HistoryGraphs^[GraphIndex].First := 0;\n        for SeriesIndex := 1 to 8 do\n          for SampleIndex := 0 to 119 do\n            Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;\n      end;\n      5:\n      begin\n        Finance.HistoryGraphs^[GraphIndex].MinValue := 1;\n        Finance.HistoryGraphs^[GraphIndex].MaxValue := 100;\n        Finance.HistoryGraphs^[GraphIndex].Count := 1;\n        Finance.HistoryGraphs^[GraphIndex].First := 0;\n        for SeriesIndex := 1 to 8 do\n          for SampleIndex := 0 to 119 do\n            Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 50;\n      end;\n    end;\n  LoadFinanceWindowData(PRec0DEA(@Window)^);\n  for AccountIndex := 82 to 107 do Finance.AccountValues[AccountIndex] := 0;\n  Finance.AccountValues[108] := SEG15.Proc15_0191(1);\n  Finance.AccountValues[109] := -SEG15.Proc15_057A(1);\n  Finance.AccountValues[110] := SEG15.Proc15_0191(1) - SEG15.Proc15_057A(1);\n  Finance.Bitmaps[0] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[1] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[2] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[3] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[4] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[5] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[7] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[8] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[9] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[10] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[6] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[0].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'spieler.bmp');\n  Finance.Bitmaps[1].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldfin.bmp');\n  Finance.Bitmaps[2].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldbil.bmp');\n  Finance.Bitmaps[3].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldstat.bmp');\n  Finance.Bitmaps[4].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldmenu.BMP');\n  Finance.Bitmaps[5].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldueb.BMP');\n  Finance.Bitmaps[7].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb1pr.BMP');\n  Finance.Bitmaps[8].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb7pr.BMP');\n  Finance.Bitmaps[9].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb3pr.BMP');\n  Finance.Bitmaps[10].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb2pr.BMP');\n  Finance.Bitmaps[6].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldmepr.BMP');\n  Finance.Bitmaps[13] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[14] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[13].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5.BMP');\n  Finance.Bitmaps[14].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5pr.BMP');\n  DataVal.PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(\n    @Finance.Bitmaps[13], @Finance.Bitmaps[14],\n    PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[21],\n    9, 8, 5, $70, $20);\n  Finance.Bitmaps[11] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[12] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[11].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldch.BMP');\n  Finance.Bitmaps[12].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldchpr.BMP');\n  DataVal.PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(\n    @Finance.Bitmaps[11], @Finance.Bitmaps[12],\n    PFinanceWindowLabels(Finance.WindowLabels)^[31],\n    0, 9, $F2, $7C, $82, $12);\n  DataVal.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(\n    PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[22],\n    0, 9, 10, 124, 200, $12);\n  DataVal.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(\n    PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[23],\n    0, 9, 20, 145, 190, $12);\n  DataVal.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(\n    '',\n    2, 9, 266, 145, 104, $12);\n  TForm(@Window).Width := Finance.ItemBounds^[0].Right + 1;\n  TForm(@Window).Top := 0;\n  TForm(@Window).Left := Integer(MAP.W54FC) - Integer(Finance.ItemBounds^[0].Right);\n  Finance.Heading.Width := Finance.ItemBounds^[4].Right + 1;\n  Finance.Heading.Height := Finance.ItemBounds^[4].Bottom + 1;\n  Finance.Heading.Left := Finance.ItemBounds^[1].Left;\n  Finance.Heading.Top := Finance.ItemBounds^[1].Top;\n  Finance.Image.Width := Finance.ItemBounds^[17].Right + 1;\n  Finance.Image.Height := Finance.ItemBounds^[17].Bottom + 1;\n  Finance.Image.Left := Finance.ItemBounds^[2].Left;\n  Finance.Image.Top := Finance.ItemBounds^[2].Top;\n  Finance.Menu.Width := Finance.ItemBounds^[8].Right + 1;\n  Finance.Menu.Height := Finance.ItemBounds^[8].Bottom + 1;\n  Finance.Menu.Left := Finance.ItemBounds^[3].Left;\n  Finance.Menu.Top := Finance.ItemBounds^[3].Top;\n  DrawFinanceHeading(PRec300(@Window)^);\n  RedrawFinanceWindow(PRec300(@Window)^);\n  OPTION.PDispatch(@Finance.MenuButton)^.Slot2(Finance.Menu);\n  DrawFinanceMenuSelection(PRec0DEA(@Window)^);\n  TForm(@Window).Height := 0;\n  TForm(@Window).Show;\nend;", 'Native finance setup retains all 927 instructions and 2662 bytes. Five controls use inherited Pascal constructors through compiler-owned tables in the shared native pool; complete operands and providers are checked separately from raw file equality.'),
+        ('procedure InitializeFinanceWindow(var Window);', "procedure InitializeFinanceWindow(var Window);\ntype\n  TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;\n  TFinanceWindowLabels = array[28..52] of String; PFinanceWindowLabels = ^TFinanceWindowLabels;\n  PFinanceAssetPathString = ^String;\nconst\n  FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);\nvar AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;\n  Finance:TFinanceWindowStateView absolute Window;\nbegin\n  Finance.ViewMode := 0;\n  GetMem(Finance.ItemBounds, $3B0);\n  GetMem(Finance.WindowLabels, $1900);\n  GetMem(Finance.ShortLabel, $100);\n  GetMem(Finance.HistoryGraphs, $3C28);\n  for GraphIndex := 2 to 5 do\n    case GraphIndex of\n      2, 3:\n      begin\n        Finance.HistoryGraphs^[GraphIndex].MinValue := -1;\n        Finance.HistoryGraphs^[GraphIndex].MaxValue := 1;\n        Finance.HistoryGraphs^[GraphIndex].Count := 1;\n        Finance.HistoryGraphs^[GraphIndex].First := 0;\n        for SeriesIndex := 1 to 8 do\n          for SampleIndex := 0 to 119 do\n            Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;\n      end;\n      4:\n      begin\n        Finance.HistoryGraphs^[GraphIndex].MinValue := 0;\n        Finance.HistoryGraphs^[GraphIndex].MaxValue := 2;\n        Finance.HistoryGraphs^[GraphIndex].Count := 1;\n        Finance.HistoryGraphs^[GraphIndex].First := 0;\n        for SeriesIndex := 1 to 8 do\n          for SampleIndex := 0 to 119 do\n            Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;\n      end;\n      5:\n      begin\n        Finance.HistoryGraphs^[GraphIndex].MinValue := 1;\n        Finance.HistoryGraphs^[GraphIndex].MaxValue := 100;\n        Finance.HistoryGraphs^[GraphIndex].Count := 1;\n        Finance.HistoryGraphs^[GraphIndex].First := 0;\n        for SeriesIndex := 1 to 8 do\n          for SampleIndex := 0 to 119 do\n            Finance.HistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 50;\n      end;\n    end;\n  LoadFinanceWindowData(PRec0DEA(@Window)^);\n  for AccountIndex := 82 to 107 do Finance.AccountValues[AccountIndex] := 0;\n  Finance.AccountValues[108] := SEG15.Proc15_0191(1);\n  Finance.AccountValues[109] := -SEG15.Proc15_057A(1);\n  Finance.AccountValues[110] := SEG15.Proc15_0191(1) - SEG15.Proc15_057A(1);\n  Finance.Bitmaps[0] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[1] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[2] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[3] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[4] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[5] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[7] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[8] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[9] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[10] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[6] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[0].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'spieler.bmp');\n  Finance.Bitmaps[1].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldfin.bmp');\n  Finance.Bitmaps[2].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldbil.bmp');\n  Finance.Bitmaps[3].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldstat.bmp');\n  Finance.Bitmaps[4].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldmenu.BMP');\n  Finance.Bitmaps[5].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldueb.BMP');\n  Finance.Bitmaps[7].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb1pr.BMP');\n  Finance.Bitmaps[8].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb7pr.BMP');\n  Finance.Bitmaps[9].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb3pr.BMP');\n  Finance.Bitmaps[10].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb2pr.BMP');\n  Finance.Bitmaps[6].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldmepr.BMP');\n  Finance.Bitmaps[13] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[14] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[13].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5.BMP');\n  Finance.Bitmaps[14].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5pr.BMP');\n  DataVal.PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(\n    @Finance.Bitmaps[13], @Finance.Bitmaps[14],\n    PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[21],\n    9, 8, 5, $70, $20);\n  Finance.Bitmaps[11] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[12] := Graphics.TBitmap.Create;\n  Finance.Bitmaps[11].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldch.BMP');\n  Finance.Bitmaps[12].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldchpr.BMP');\n  DataVal.PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(\n    @Finance.Bitmaps[11], @Finance.Bitmaps[12],\n    PFinanceWindowLabels(Finance.WindowLabels)^[31],\n    0, 9, $F2, $7C, $82, $12);\n  DataVal.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(\n    PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[22],\n    0, 9, 10, 124, 200, $12);\n  DataVal.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(\n    PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[23],\n    0, 9, 20, 145, 190, $12);\n  DataVal.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(\n    '',\n    2, 9, 266, 145, 104, $12);\n  TForm(@Window).Width := Finance.ItemBounds^[0].Right + 1;\n  TForm(@Window).Top := 0;\n  TForm(@Window).Left := Integer(MAP.W54FC) - Integer(Finance.ItemBounds^[0].Right);\n  Finance.Heading.Width := Finance.ItemBounds^[4].Right + 1;\n  Finance.Heading.Height := Finance.ItemBounds^[4].Bottom + 1;\n  Finance.Heading.Left := Finance.ItemBounds^[1].Left;\n  Finance.Heading.Top := Finance.ItemBounds^[1].Top;\n  Finance.Image.Width := Finance.ItemBounds^[17].Right + 1;\n  Finance.Image.Height := Finance.ItemBounds^[17].Bottom + 1;\n  Finance.Image.Left := Finance.ItemBounds^[2].Left;\n  Finance.Image.Top := Finance.ItemBounds^[2].Top;\n  Finance.Menu.Width := Finance.ItemBounds^[8].Right + 1;\n  Finance.Menu.Height := Finance.ItemBounds^[8].Bottom + 1;\n  Finance.Menu.Left := Finance.ItemBounds^[3].Left;\n  Finance.Menu.Top := Finance.ItemBounds^[3].Top;\n  DrawFinanceHeading(PRec300(@Window)^);\n  RedrawFinanceWindow(PRec300(@Window)^);\n  OPTION.PDispatch(@Finance.MenuButton)^.Slot2(Finance.Menu);\n  DrawFinanceMenuSelection(PRec0DEA(@Window)^);\n  TForm(@Window).Height := 0;\n  TForm(@Window).Show;\nend;", 'Native finance setup retains all 927 instructions and 2662 bytes. Five controls use inherited Pascal constructors through compiler-owned tables in the shared native pool; complete operands and providers are checked separately from raw file equality.'),
         (
-            'procedure Proc14_38D2(var P: TRec38D2);',
-            """procedure Proc14_38D2(var P: TRec38D2);
-var
-  T: Word;
-begin
-  FarFFFF(P);
-  Far3908(P.F18D, $100);
-  Far391D(P.F189, $1900);
-  Far3932(P.F692, $3b0);
-  Far3941(P.F24B, $3c28);
-  Far3950(P.F20F^);
-  Far395F(P.F213^);
-  Far396E(P.F217^);
-  Far397D(P.F21B^);
-  Far398C(P.F227^);
-  Far399B(P.F22B^);
-  Far39AA(P.F22F^);
-  Far39B9(P.F233^);
-  Far3B41(P.F237^);
-end;""",
-            'hand-written: full body, 72 instructions, byte_match probe .scratch/seg1315-38d2.pas. One var parameter reaches the record at every site: FarFFFF forwards it, the four Far19C sites read a four-byte field ($18d with $100, $189 with $1900, $692 with $3b0, $24b with $3c28) and push it high word first, and the nine Far20C4 sites load a pointer field at $20f, $213, $217, $21b, $227, $22b, $22f, $233 and $237. The reference allocates two bytes it never reads, so an unused Word buys enter 2,0, and the record has an eight-byte hole at $21f that no call touches. The nine Far20C4 sites were retyped to Far3950(P.F20F^) against var formals of TThing38, the dereference spelling that forces the register pair: decode-support measured it at shape F1 1.00, all 72 instructions agreeing, and with it the landed body is 237 bytes and 72 instructions exactly as the reference, where the by-value spelling emitted 264 and 63. Their final selector, which this row and 14:0x3B27 both now follow, is the two evaluation forms only: by-value cell read gives the two word pushes, load-first or address evaluation gives les plus the pair, position never selects, so the four const-bearing Far19C calls stay by-value as the reference has them Fifteen far-call sites put most of the windows of this range behind the same unrelocated-operand wall 14:0x0300 hit',
-        ),
-        (
-            'procedure FarFFFF(var A0: TRec38D2);',
-            """procedure FarFFFF(var A0: TRec38D2);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0xffff, 0x56ce in segment word 0xffff (word1 is the segment placeholder and word2 the offset); two stack words, one var record',
-        ),
-        (
-            'procedure Far3908(A0: Pointer; A1: Word);',
-            """procedure Far3908(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3908, 0x19c in segment word 0x3908 (word1 is the segment placeholder and word2 the offset); three stack words, a far pointer and a Word',
-        ),
-        (
-            'procedure Far391D(A0: Pointer; A1: Word);',
-            """procedure Far391D(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x391d, 0x19c in segment word 0x391d (word1 is the segment placeholder and word2 the offset); three stack words, a far pointer and a Word',
-        ),
-        (
-            'procedure Far3932(A0: Pointer; A1: Word);',
-            """procedure Far3932(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3932, 0x19c in segment word 0x3932 (word1 is the segment placeholder and word2 the offset); three stack words, a far pointer and a Word',
-        ),
-        (
-            'procedure Far3941(A0: Pointer; A1: Word);',
-            """procedure Far3941(A0: Pointer; A1: Word);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3941, 0x19c in segment word 0x3941 (word1 is the segment placeholder and word2 the offset); three stack words, a far pointer and a Word',
-        ),
-        (
-            'procedure Far3950(var A0: TThing38);',
-            """procedure Far3950(var A0: TThing38);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3950, 0x20c4 in segment word 0x3950 (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
-        ),
-        (
-            'procedure Far395F(var A0: TThing38);',
-            """procedure Far395F(var A0: TThing38);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x395f, 0x20c4 in segment word 0x395f (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
-        ),
-        (
-            'procedure Far396E(var A0: TThing38);',
-            """procedure Far396E(var A0: TThing38);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x396e, 0x20c4 in segment word 0x396e (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
-        ),
-        (
-            'procedure Far397D(var A0: TThing38);',
-            """procedure Far397D(var A0: TThing38);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x397d, 0x20c4 in segment word 0x397d (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
-        ),
-        (
-            'procedure Far398C(var A0: TThing38);',
-            """procedure Far398C(var A0: TThing38);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x398c, 0x20c4 in segment word 0x398c (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
-        ),
-        (
-            'procedure Far399B(var A0: TThing38);',
-            """procedure Far399B(var A0: TThing38);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x399b, 0x20c4 in segment word 0x399b (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
-        ),
-        (
-            'procedure Far39AA(var A0: TThing38);',
-            """procedure Far39AA(var A0: TThing38);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x39aa, 0x20c4 in segment word 0x39aa (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
-        ),
-        (
-            'procedure Far39B9(var A0: TThing38);',
-            """procedure Far39B9(var A0: TThing38);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x39b9, 0x20c4 in segment word 0x39b9 (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
-        ),
-        (
-            'procedure Far3B41(var A0: TThing38);',
-            """procedure Far3B41(var A0: TThing38);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3b41, 0x20c4 in segment word 0x3b41 (word1 is the segment placeholder and word2 the offset); two stack words, one far pointer',
+            'procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);',
+            'procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);\nvar ReservedStackWord: Word; { Native two-byte stack slot. }\nbegin\n  TForm(@Window).Hide;\n  FreeMem(Window.ShortLabel, $100);\n  FreeMem(Window.WindowLabels, $1900);\n  FreeMem(Window.ItemBounds, $3B0);\n  FreeMem(Window.HistoryGraphs, $3C28);\n  Window.Bitmaps[0].Free;\n  Window.Bitmaps[1].Free;\n  Window.Bitmaps[2].Free;\n  Window.Bitmaps[3].Free;\n  Window.Bitmaps[6].Free;\n  Window.Bitmaps[7].Free;\n  Window.Bitmaps[8].Free;\n  Window.Bitmaps[9].Free;\n  Window.Bitmaps[10].Free;\nend;',
+            'Native finance resource/state sequence through existing VCL and Pascal runtime providers; preserve field order, widths and cleanup. No stored byte verdict.',
         ),
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         (
-            'procedure Proc14_3B27(var A0, A1: TRec3B27);',
-            """procedure Proc14_3B27(var A0, A1: TRec3B27);
-begin
-  Far3B5A(A0, @A1.Pad1[$188], 1, NIL);
-  Far3B73(A0, @A1.Pad1[$191], $74, NIL);
-  Far3B8C(A0, @A1.Pad1[$205], 1, NIL);
-  Far3BA5(A0, @A1.Pad1[$206], 4, NIL);
-  Far3BBE(A0, @A1.Pad1[$20A], 4, NIL);
-  Far3BD7(A0, @A1.Pad1[$20E], 1, NIL);
-  Far3BF2(A0, @A1.Pad2[$447], 1, NIL);
-  Far3C12(A0, A1.Ptr24B^, $3C28, NIL);
-end;""",
-            'hand-written: full body, 100 instructions, byte_match probe .scratch/seg1315-3b27.pas reaches 209 of 209 bytes and instruction parity apart from one class: each call ends push 0 / push 0 where the reference does xor ax, ax / push ax / push ax, four spellings tried, two Word literals, nil against a Pointer formal, False against two Booleans and 0 against a LongInt, all giving the immediate pair, the same register-materialization class key23 records for their flag argument. Slot order decided the arguments: the first declared parameter sits at bp+0xa and the reference pushes that pair first, so arg1 is A0, and the field addresses come off the second parameter at bp+6. The field sequence is $188, $191, $205, $206, $20a, $20e, $696 and, for the last call, the pointer field at $24b read through the chain les di,[bp+6] / les di,[di+0x24b] and passed as A1.Ptr24B^ against a var formal, which is the deref spelling that forces the register pair even with the immediate after it. Immediates 1, $74, 1, 4, 4, 1, 1, $3c28, then nil, which still lowers to push 0 / push 0 against the reference xor pair, eight per-site stubs. Size neutral against the census spelling (A0, A1, A2, A3: Word), retf 8 unchanged',
+            'procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);',
+            'procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);\nbegin\n  {$I-}\n  BlockWrite(Stream, Window.ViewMode, 1);\n  BlockWrite(Stream, Window.AccountValues, $74);\n  BlockWrite(Stream, Window.PressedButton, 1);\n  BlockWrite(Stream, Window.DragOffset, 4);\n  BlockWrite(Stream, Window.DragPosition, 4);\n  BlockWrite(Stream, Window.Dragging, 1);\n  BlockWrite(Stream, Window.UnknownStateByte, 1);\n  BlockWrite(Stream, Window.HistoryGraphs^, $3C28);\n  {$I+}\nend;',
+            'Native finance resource/state sequence through existing VCL and Pascal runtime providers; preserve field order, widths and cleanup. No stored byte verdict.',
         ),
+
+
+
+
+
+
+
+
         (
-            'procedure Far3B5A(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3B5A(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3b5a, 0xcbe in Proc14_3B27 (site word 0x3b5a, target offset 0xcbe; seven stack words: a var record, a far address, a Word and a far pointer)',
+            'procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);',
+            'procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);\nbegin\n  {$I-}\n  BlockRead(Stream, Window.ViewMode, 1);\n  BlockRead(Stream, Window.AccountValues, $74);\n  BlockRead(Stream, Window.PressedButton, 1);\n  BlockRead(Stream, Window.DragOffset, 4);\n  BlockRead(Stream, Window.DragPosition, 4);\n  BlockRead(Stream, Window.Dragging, 1);\n  BlockRead(Stream, Window.UnknownStateByte, 1);\n  BlockRead(Stream, Window.HistoryGraphs^, $3C28);\n  {$I+}\nend;',
+            'Native finance resource/state sequence through existing VCL and Pascal runtime providers; preserve field order, widths and cleanup. No stored byte verdict.',
         ),
-        (
-            'procedure Far3B73(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3B73(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3b73, 0xcbe in Proc14_3B27 (site word 0x3b73, target offset 0xcbe; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3B8C(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3B8C(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3b8c, 0xcbe in Proc14_3B27 (site word 0x3b8c, target offset 0xcbe; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3BA5(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3BA5(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3ba5, 0xcbe in Proc14_3B27 (site word 0x3ba5, target offset 0xcbe; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3BBE(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3BBE(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3bbe, 0xcbe in Proc14_3B27 (site word 0x3bbe, target offset 0xcbe; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3BD7(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3BD7(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3bd7, 0xcbe in Proc14_3B27 (site word 0x3bd7, target offset 0xcbe; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3BF2(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3BF2(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3bf2, 0xcbe in Proc14_3B27 (site word 0x3bf2, target offset 0xcbe; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3C12(var A0: TRec3B27; var A1: TThing3B27; A2: Word; A3: Pointer);',
-            """procedure Far3C12(var A0: TRec3B27; var A1: TThing3B27; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3c12, 0xcbe in Proc14_3B27 (site word 0x3c12, target offset 0xcbe; six stack words: a var record, a var deref, a Word and a far pointer)',
-        ),
-        (
-            'procedure Proc14_3BF8(var A0, A1: TRec3B27);',
-            """procedure Proc14_3BF8(var A0, A1: TRec3B27);
-begin
-  Far3C2B(A0, @A1.Pad1[$188], 1, NIL);
-  Far3C44(A0, @A1.Pad1[$191], $74, NIL);
-  Far3C5D(A0, @A1.Pad1[$205], 1, NIL);
-  Far3C76(A0, @A1.Pad1[$206], 4, NIL);
-  Far3C8F(A0, @A1.Pad1[$20A], 4, NIL);
-  Far3CA8(A0, @A1.Pad1[$20E], 1, NIL);
-  Far3CC3(A0, @A1.Pad2[$447], 1, NIL);
-  FarCB7(A0, A1.Ptr24B^, $3C28, NIL);
-end;""",
-            'hand-written: full body, twin of Proc14_3B27 with the same frame, fields $188, $191, $205, $206, $20a, $20e, $696 and the pointer field at $24b, the same immediates 1, $74, 1, 4, 4, 1, 1, $3c28 and the same trailing nil, against a different callee at offset 0xcb7. byte_match probe .scratch/seg1315-3bf8.pas reaches the body instruction for instruction except the eight trailing zero pairs, the register-materialization class 14:0x3B27 records. The inventory span for this row is one byte short: retf 8 at 0x3cc6 is the three bytes ca 08 00, so the body ends at 0x3cc9 and 209 bytes fit the instructions where function_structure says 208, which is why the probe size reads 209. The last stub is named FarCB7 for the target offset because its segment word is ffff, already taken by Proc14_38D2 FarFFFF in this unit, following the target-offset rule seg23 uses for placeholder segment words',
-        ),
-        (
-            'procedure Far3C2B(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3C2B(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3c2b, 0xcb7 in Proc14_3BF8 (site word 0x3c2b, target offset 0xcb7; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3C44(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3C44(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3c44, 0xcb7 in Proc14_3BF8 (site word 0x3c44, target offset 0xcb7; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3C5D(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3C5D(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3c5d, 0xcb7 in Proc14_3BF8 (site word 0x3c5d, target offset 0xcb7; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3C76(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3C76(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3c76, 0xcb7 in Proc14_3BF8 (site word 0x3c76, target offset 0xcb7; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3C8F(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3C8F(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3c8f, 0xcb7 in Proc14_3BF8 (site word 0x3c8f, target offset 0xcb7; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3CA8(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3CA8(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3ca8, 0xcb7 in Proc14_3BF8 (site word 0x3ca8, target offset 0xcb7; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure Far3CC3(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);',
-            """procedure Far3CC3(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0x3cc3, 0xcb7 in Proc14_3BF8 (site word 0x3cc3, target offset 0xcb7; seven stack words: a var record, a far address, a Word and a far pointer)',
-        ),
-        (
-            'procedure FarCB7(var A0: TRec3B27; var A1: TThing3B27; A2: Word; A3: Pointer);',
-            """procedure FarCB7(var A0: TRec3B27; var A1: TThing3B27; A2: Word; A3: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall 0xffff, 0xcb7 in Proc14_3BF8 (site word 0xffff, target offset 0xcb7; six stack words: a var record, a var deref, a Word and a far pointer)',
-        ),
+
+
+
+
+
+
+
+
     ],
     15: [
 
@@ -22828,11 +22479,11 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("THauptschirm", "KleinbildMouseUp"): "  if PView32C0(Self)^.Disp32C0.Release32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then\n    TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;",
     ("THauptschirm", "UeberschriftbildMouseUp"): "  if PState1C58(Self)^.B1DA = 0 then\n    TForm(MAP.P6532).ClientHeight := PHeight1C58(@Data1400[$17A])^;",
     ("TEndeform", "FormHide"): "  PObject3D05(@MAP.Pad6616[0])^.Free;\n  PObject3D05(@MAP.Pad6616[4])^.Free;\n  DATEN.Proc2_29CC;",
-    ("TGeldmenuform", "BildimageMouseDown"): '  if Button = mbLeft then\n    if SEG24.ToggleSelectionAtPoint(Word(X), Word(Y), PRec300(Self)^.F180, PRec300(Self)^.F697) <> 0 then\n      TImage(PRec300(Self)^.F180).Refresh\n    else\n      case PRec300(Self)^.F188 of\n        0:\n          if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $17;\n            Proc14_1178($17, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $18;\n            Proc14_1178($18, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $12;\n            Proc14_1178($12, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $13;\n            Proc14_1178($13, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $14;\n            Proc14_1178($14, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $15;\n            Proc14_1178($15, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end;\n      end;',
+    ("TGeldmenuform", "BildimageMouseDown"): '  if Button = mbLeft then\n    if SEG24.ToggleSelectionAtPoint(Word(X), Word(Y), PRec300(Self)^.F180, PRec300(Self)^.F697) <> 0 then\n      TImage(PRec300(Self)^.F180).Refresh\n    else\n      case PRec300(Self)^.F188 of\n        0:\n          if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $17;\n            DrawFinancePressedItem($17, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $18;\n            DrawFinancePressedItem($18, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $12;\n            DrawFinancePressedItem($12, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $13;\n            DrawFinancePressedItem($13, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $14;\n            DrawFinancePressedItem($14, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end\n          else if Proc14_0294(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then\n          begin\n            PRec300(Self)^.F205 := $15;\n            DrawFinancePressedItem($15, PRec0DEA(Self)^);\n            TImage(PRec300(Self)^.F180).Refresh;\n            SOUND.Proc20_30B6(8);\n          end;\n      end;',
     ("TGeldmenuform", "BildimageMouseUp"): "  if Button = mbLeft then\n  begin\n    case PRec300(Self)^.F188 of\n      0:\n        if PRec300(Self)^.F205 = $17 then\n        begin\n          Proc14_1100($17, PRec0DEA(Self)^);\n          if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then\n          begin\n            SEG15.Proc15_05C6(LongInt(Amount.Words), 1);\n            Proc14_2AB8(PRec2AB8(Self)^);\n            Proc14_270F(PRec300(Self)^);\n          end;\n          TImage(PRec300(Self)^.F180).Refresh;\n          SOUND.Proc20_30B6(10);\n        end\n        else if PRec300(Self)^.F205 = $18 then\n        begin\n          Proc14_1100($18, PRec0DEA(Self)^);\n          if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then\n          begin\n            SEG15.Proc15_061B(LongInt(Amount.Words), 1);\n            Proc14_2AB8(PRec2AB8(Self)^);\n            Proc14_270F(PRec300(Self)^);\n          end;\n          TImage(PRec300(Self)^.F180).Refresh;\n          SOUND.Proc20_30B6(10);\n        end\n        else if PRec300(Self)^.F205 = $12 then\n        begin\n          Proc14_1100($12, PRec0DEA(Self)^);\n          if Proc14_0294(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then\n          begin\n            TaxMode.Current := TaxCycles.Next[TaxMode.Current];\n            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);\n          end;\n          TImage(PRec300(Self)^.F180).Refresh;\n          SOUND.Proc20_30B6(10);\n        end\n        else if PRec300(Self)^.F205 = $13 then\n        begin\n          Proc14_1100($13, PRec0DEA(Self)^);\n          if Proc14_0294(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then\n          begin\n            TaxMode.Current := TaxCycles.Previous[TaxMode.Current];\n            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);\n          end;\n          TImage(PRec300(Self)^.F180).Refresh;\n          SOUND.Proc20_30B6(10);\n        end\n        else if PRec300(Self)^.F205 = $14 then\n        begin\n          Proc14_1100($14, PRec0DEA(Self)^);\n          if Proc14_0294(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then\n          begin\n            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByte6(MAP.G6F24)^) - 1));\n            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);\n            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +\n              PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);\n          end;\n          TImage(PRec300(Self)^.F180).Refresh;\n          SOUND.Proc20_30B6(10);\n        end\n        else if PRec300(Self)^.F205 = $15 then\n        begin\n          Proc14_1100($15, PRec0DEA(Self)^);\n          if Proc14_0294(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then\n          begin\n            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByte6(MAP.G6F24)^) + 1));\n            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);\n            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +\n              PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);\n          end;\n          TImage(PRec300(Self)^.F180).Refresh;\n          SOUND.Proc20_30B6(10);\n        end;\n    end;\n    PRec300(Self)^.F205 := 0;\n  end;",
     ("TGeldmenuform", "FormKeyDown"): '  if (Shift = []) or (Shift = [ssShift]) then\n    case Key of\n      $D, $1B: Proc14_2BB4(@PRec300(Self)^);\n      $20: TControl(MAP.P6532).BringToFront;\n      $25: Proc14_20E7(FinanceModeTables.PreviousMode[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);\n      $27: Proc14_20E7(FinanceModeTables.NextMode[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);\n      $31: if PRec300(Self)^.F188 <> 0 then\n        Proc14_20E7(0, PRec300(Self)^);\n      $32: if PRec300(Self)^.F188 <> 1 then\n        Proc14_20E7(1, PRec300(Self)^);\n      $33: if PRec300(Self)^.F188 <> 2 then\n        Proc14_20E7(2, PRec300(Self)^);\n      $34: if PRec300(Self)^.F188 <> 3 then\n        Proc14_20E7(3, PRec300(Self)^);\n      $35: if PRec300(Self)^.F188 <> 4 then\n        Proc14_20E7(4, PRec300(Self)^);\n      $36: if PRec300(Self)^.F188 <> 5 then\n        Proc14_20E7(5, PRec300(Self)^);\n    else\n      DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @GFX.PByte6(MAP.P6532)^);\n    end\n  else if Shift = [ssAlt] then\n    if Key = $73 then\n    begin\n      Key := $FF;\n      Proc14_2BB4(@PRec300(Self)^);\n    end;',
-    ("TGeldmenuform", "MenuImageMouseDown"): '  if Button = mbLeft then\n    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot6(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n    begin\n      PRec300(Self)^.F205 := $F;\n      Proc14_1178($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else\n      for I := 9 to $E do\n        if Proc14_0294(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then\n          if FinanceModeTables.ModeByItem[I] <> PRec300(Self)^.F188 then\n          begin\n            Proc14_20E7(FinanceModeTables.ModeByItem[I], PRec300(Self)^);\n            SOUND.Proc20_30B6(9);\n          end;',
-    ("TGeldmenuform", "UeberschriftImageMouseDown"): '  if (Button = mbLeft) and\n    (Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then\n  begin\n    PRec300(Self)^.F205 := 5;\n    Proc14_1178(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.Proc20_30B6(8);\n  end;\n  if Proc14_0294(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then\n  begin\n    PRec300(Self)^.F205 := 6;\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X0)^);\n    PDrag14(Self)^.X0 := PDrag14(Self)^.X0 - TControl(@GFX.PByte6(MAP.G6F04)^).Left;\n    PDrag14(Self)^.Y0 := PDrag14(Self)^.Y0 - TControl(@GFX.PByte6(MAP.G6F04)^).Top;\n    TControl(@GFX.PByte6(MAP.G6F04)^).Height := $10;\n    UnrecoveredState[$50E] := Ord(ssDouble in Shift);\n  end;',
+    ("TGeldmenuform", "MenuImageMouseDown"): '  if Button = mbLeft then\n    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot6(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n    begin\n      PRec300(Self)^.F205 := $F;\n      DrawFinancePressedItem($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.Proc20_30B6(8);\n    end\n    else\n      for I := 9 to $E do\n        if Proc14_0294(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then\n          if FinanceModeTables.ModeByItem[I] <> PRec300(Self)^.F188 then\n          begin\n            Proc14_20E7(FinanceModeTables.ModeByItem[I], PRec300(Self)^);\n            SOUND.Proc20_30B6(9);\n          end;',
+    ("TGeldmenuform", "UeberschriftImageMouseDown"): '  if (Button = mbLeft) and\n    (Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then\n  begin\n    PRec300(Self)^.F205 := 5;\n    DrawFinancePressedItem(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.Proc20_30B6(8);\n  end;\n  if Proc14_0294(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then\n  begin\n    PRec300(Self)^.F205 := 6;\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X0)^);\n    PDrag14(Self)^.X0 := PDrag14(Self)^.X0 - TControl(@GFX.PByte6(MAP.G6F04)^).Left;\n    PDrag14(Self)^.Y0 := PDrag14(Self)^.Y0 - TControl(@GFX.PByte6(MAP.G6F04)^).Top;\n    TControl(@GFX.PByte6(MAP.G6F04)^).Height := $10;\n    UnrecoveredState[$50E] := Ord(ssDouble in Shift);\n  end;',
     ("TGeldmenuform", "UeberschriftImageMouseMove"): '  if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then\n  begin\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);\n    Left := GFX.MinInt32(Integer(MAP.W54FC) - Width,\n      GFX.MaxInt32(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));\n    Top := GFX.MinInt32(Integer(MAP.W54FE) - Height,\n      GFX.MaxInt32(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));\n  end;',
     ("TGeldmenuform", "MenuImageMouseUp"): '  if Button = mbLeft then\n  begin\n    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot7(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if PRec300(Self)^.F205 = $F then\n    begin\n      Proc14_1100($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.Proc20_30B6($A);\n      if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n        Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n    end;\n    PRec300(Self)^.F205 := 0;\n  end;',
     ("TGeldmenuform", "UeberschriftImageMouseUp"): '  if (Button = mbLeft) and (PRec300(Self)^.F205 = 5) then\n  begin\n    Proc14_1100(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.Proc20_30B6($A);\n    if Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then\n      Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);\n  end;\n  if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then\n    TControl(@GFX.PByte6(MAP.G6F04)^).Height :=\n      PRec0DEA(Self)^.Items^[0].Bottom + 1;\n  PRec300(Self)^.F205 := 0;',
@@ -23387,7 +23038,7 @@ def unit_source(
         iface.append("Dialogs")
     if index == 13 and "OPTION" not in iface:
         iface.append("OPTION")
-    if index in (8, 16, 23) and "WinTypes" not in iface:
+    if index in (8, 14, 16, 23) and "WinTypes" not in iface:
         iface.insert(0, "WinTypes")
     if index in (6, 7, 8, 12, 14, 16):
         iface.append("DATEN")
@@ -23811,10 +23462,8 @@ def main() -> int:
             sibling.append("OPTION")
         if index == 14 and "OPTION" not in sibling:
             sibling.append("OPTION")
-        if index == 14:
-            for dependency in ("WinProcs", "WinTypes"):
-                if dependency not in sibling:
-                    sibling.append(dependency)
+        if index == 14 and "WinProcs" not in sibling:
+            sibling.append("WinProcs")
         if index == 6:
             for win_unit in ("WinProcs", "WinTypes"):
                 if win_unit not in sibling:

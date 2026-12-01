@@ -1812,6 +1812,25 @@ class NativeRecoveryTest(unittest.TestCase):
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
         self.assertEqual(source.count('Integer(DUMMY.Proc0_3E51('), 6)
 
+    def test_finance_cleanup_and_state_io_preserve_native_provider_order(self) -> None:
+        import decompile
+        rebuilt = decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        calls = decompile.internal_call_address_targets(rebuilt)
+        owner, entry = symbols['GELD.ReleaseFinanceWindowResources']
+        self.assertEqual(calls[owner,entry+9],(30,0x56CE))
+        for site in (30,51,72,93):
+            self.assertEqual(calls[owner,entry+site],(33,0x019C))
+        for site in (108,123,138,153,168,183,198,213,228):
+            self.assertEqual(calls[owner,entry+site],(33,0x20C4))
+        self.assertEqual(rebuilt.segments[owner].at(entry+234,3),bytes.fromhex('ca0400'))
+        for name,provider in (('WriteFinanceWindowState',0x0CBE),('ReadFinanceWindowState',0x0CB7)):
+            with self.subTest(method=name):
+                owner, entry = symbols['GELD.'+name]
+                for site in (23,48,73,98,123,148,173,200):
+                    self.assertEqual(calls[owner,entry+site],(33,provider))
+                self.assertEqual(rebuilt.segments[owner].at(entry+206,3),bytes.fromhex('ca0800'))
+
     def test_finance_text_and_background_use_native_shared_providers(self) -> None:
         import decompile
         rebuilt = decompile.Image(REBUILT)
@@ -5832,7 +5851,10 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((14, 0x0CEF, 231, 84, 'GELD.RestoreFinanceItemBackground', []),
+        cases = ((14, 0x38D2, 237, 72, 'GELD.ReleaseFinanceWindowResources', []),
+                 (14, 0x3B27, 209, 100, 'GELD.WriteFinanceWindowState', []),
+                 (14, 0x3BF8, 209, 100, 'GELD.ReadFinanceWindowState', []),
+                 (14, 0x0CEF, 231, 84, 'GELD.RestoreFinanceItemBackground', []),
                  (14, 0x0DEA, 790, 295, 'GELD.DrawFinanceText', []),
                  (14, 0x0B76, 111, 34, 'GELD.SelectFinanceItemImage', []),
                  (14, 0x0BE5, 166, 51, 'GELD.TFinanceBackgroundBitmapView.SelectBitmap', []),
@@ -5972,6 +5994,17 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)
                 reference = native.segments[segment].at(offset, size)
+                if len(reference) != size:
+                    self.assertEqual(name, 'GELD.ReadFinanceWindowState')
+                    source = native.segments[segment]
+                    self.assertEqual((len(reference), source.alloc - offset), (208, 209))
+                    self.assertEqual(native.native.segment_records[segment].min_allocation, offset + size)
+                    function = decompile.Function(segment, offset, end=len(source.data))
+                    mapped = b''.join(bytes(ins.bytes) for ins in decompile.procedure_body(source, function))
+                    self.assertEqual(mapped[:len(reference)], reference)
+                    self.assertEqual((len(mapped), mapped[-3:]), (209, bytes.fromhex('ca0800')))
+                    totals['mapped_tail'] += len(mapped) - len(reference)
+                    reference = mapped
                 actual = rebuilt.segments[owner].at(entry, size)
                 instructions = list(decompile.engine().disasm(reference, 0))
                 self.assertEqual((sum(ins.size for ins in instructions), len(instructions)), (size, count))
@@ -6091,7 +6124,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 873, 'near': 25, 'data': 449, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 23309, 'import': 7, 'case_table': 10})
+        self.assertEqual(dict(totals), {'far': 903, 'near': 25, 'data': 449, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 23844, 'import': 7, 'case_table': 10, 'mapped_tail': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

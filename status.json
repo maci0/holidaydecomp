@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "cfbc999f730eeb3fe362f37d807867aeefa494b8e5839a5e607750fad0ef222b",
+  "source_sha256": "10182121c747d5bdc0bddc92509f2d6fa2479f04c5567496ae6cb63adac1a159",
   "source_files": 29,
   "procedures": {
     "candidate": 1240,
@@ -154,13 +154,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 523694,
+    "covered_bytes": 523768,
     "reference_bytes": 672992,
-    "same_offset_bytes": 19065,
-    "rebuilt_bytes": 832512,
+    "same_offset_bytes": 18996,
+    "rebuilt_bytes": 832256,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "bbc3b197f79673f512fb3e97b5077e6f729c56063c17f8cc36f2550ede01e30b",
+    "rebuilt_sha256": "3c6b800e341640c21d09cafeece720fe77f28764f905b443226f0af813f4a807",
     "segments": [
       {
         "index": 0,
@@ -235,7 +235,7 @@
       {
         "index": 14,
         "bytes": 15560,
-        "covered_bytes": 11681
+        "covered_bytes": 11758
       },
       {
         "index": 15,
@@ -280,7 +280,7 @@
       {
         "index": 23,
         "bytes": 21383,
-        "covered_bytes": 16009
+        "covered_bytes": 16006
       },
       {
         "index": 24,

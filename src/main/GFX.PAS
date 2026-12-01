@@ -1796,8 +1796,6 @@ end;
 
 { ADDRESS: MAIN 0x00063974 }
 procedure ReleaseGameSession;
-type
-  PFinance6 = ^TRec38D2;
 begin
   DataVal.G0056 := 0;
   DATWIN.Proc4_24A0;
@@ -1812,7 +1810,7 @@ begin
   UEBERMAP.Proc23_4B29(UEBERMAP.TOver23(MAP.G723A^));
   KOMPASS.Proc7_2302(TForm(@PByte6(MAP.P65FC)^));
   BAUFEN.Proc3_3814;
-  GELD.Proc14_38D2(PFinance6(MAP.G6F04)^);
+  GELD.ReleaseFinanceWindowResources(GELD.PFinanceWindowStateView(MAP.G6F04)^);
   ABRECHNE.Proc1_582F;
   DATEN.Proc2_3E75;
   SOUND.Proc20_0FEC;

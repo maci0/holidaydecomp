@@ -1252,8 +1252,6 @@ procedure Proc9_2A19(FileName: string);
 {$I-}
 type
   PStateFile9 = ^TState4;
-  { shortcut: GELD types its file formal as a record; remove this view when its owner fixes the declaration. }
-  PMoneyFile9 = ^TRec3B27;
 var
   F: file;
   Header: array[0..255] of Byte;
@@ -1274,7 +1272,7 @@ begin
   DARSTELL.Proc10_313A(F);
   HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));
   DATEN.Proc2_3E8A(F);
-  GELD.Proc14_3BF8(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
+  GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);
   GFX.ReadGameCalendar(F);
   BAUFEN.Proc3_3E46(F);
   BAUFEN.Proc3_38FD(Seg(F), Ofs(F));
@@ -1296,8 +1294,6 @@ procedure Proc9_2BAE(FileName: string);
 {$I-}
 type
   PStateFile9 = ^TState4;
-  { shortcut: GELD types its file formal as a record; remove this view when its owner fixes the declaration. }
-  PMoneyFile9 = ^TRec3B27;
 var
   F: file;
 begin
@@ -1320,7 +1316,7 @@ begin
   Reset(F, 1);
   Seek(F, FileSize(F));
   DATEN.Proc2_3EE7(F);
-  GELD.Proc14_3B27(PMoneyFile9(@F)^, PMoneyFile9(MAP.G6F04)^);
+  GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);
   GFX.WriteGameCalendar(F);
   BAUFEN.Proc3_3DD6(F);
   BAUFEN.Proc3_38F6(Seg(F), Ofs(F));

@@ -9,7 +9,7 @@ unit GELD;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
+uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
 
 type
   TFinanceMenuButton = object(DATEN.TButtonCallbacks)
@@ -67,12 +67,8 @@ type
     Items: PFinanceItemBoundsTable;
   end;
   PRec0DEA = ^TRec0DEA;
-  TThing38 = packed record W: Word; end;
-  PThing38 = ^TThing38;
   TThing300 = packed record W: Word; end;
   PThing300 = ^TThing300;
-  TThing3B27 = packed record W: Word; end;
-  PThing3B27 = ^TThing3B27;
   TRec2AB8 = packed record
     Pad: array[0..$1F8] of Byte;
     A: LongInt;
@@ -109,11 +105,6 @@ type
     Acc: LongInt;
   end;
   PAcc1452 = ^TAcc1452;
-  TRec3B27 = packed record
-    Pad1: array[0..$24A] of Byte;
-    Ptr24B: PThing3B27;
-    Pad2: array[0..$448] of Byte;
-  end;
   TRec300 = packed record
     Pad0: array[0..$17F] of Byte;
     F180: PThing300;
@@ -125,26 +116,6 @@ type
     F697: Byte;
   end;
   PRec300 = ^TRec300;
-  TRec38D2 = packed record
-    Pad0: array[0..$188] of Byte;
-    F189: Pointer;
-    F18D: Pointer;
-    Pad1: array[0..$7d] of Byte;
-    F20F: PThing38;
-    F213: PThing38;
-    F217: PThing38;
-    F21B: PThing38;
-    PadGap: array[0..$7] of Byte;
-    F227: PThing38;
-    F22B: PThing38;
-    F22F: PThing38;
-    F233: PThing38;
-    F237: PThing38;
-    Pad2: array[0..$f] of Byte;
-    F24B: Pointer;
-    Pad3: array[0..$442] of Byte;
-    F692: Pointer;
-  end;
   TFinanceBackgroundBitmapView = object
     Pad0: array[1..392] of Byte;
     Mode: Byte;
@@ -186,6 +157,23 @@ type
 const
   FinanceModeTablesSizeCheck = 1 div Ord(SizeOf(TFinanceModeTables) = $4A);
 
+type
+  TFinanceWindowStateView = packed record
+    Pad: array[0..$17B] of Byte;
+    Heading, Image, Menu: TImage;
+    ViewMode: Byte; WindowLabels, ShortLabel: Pointer;
+    AccountValues: TFinanceAccountValues;
+    PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; Dragging: Byte;
+    Bitmaps: array[0..14] of Graphics.TBitmap;
+    HistoryGraphs: PFinanceHistoryTable;
+    MenuButton: TFinanceMenuButton;
+    PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;
+    ItemBounds: PFinanceItemBoundsTable; UnknownStateByte: Byte; ValueToggle: TFinanceValueToggle;
+  end;
+  PFinanceWindowStateView = ^TFinanceWindowStateView;
+const
+  FinanceWindowStateSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);
+
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 function Proc14_0294(A0: Word; A1: Word; A2: ShortInt; var A3: TRec0DEA): Byte;
 function Far6D7(A0, A1, A2, A3, A4, A5: Word): Byte;
@@ -222,7 +210,7 @@ function GetFinanceItemBackgroundDC(ItemIndex: Byte; var Window): Word;
 procedure RestoreFinanceItemBackground(ItemIndex: ShortInt; Window: PRec0DEA);
 procedure DrawFinanceText(ItemIndex, Style: ShortInt; Text: String; var Window: TRec0DEA);
 procedure Proc14_1100(A0: Byte; var A1: TRec0DEA);
-procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);
+procedure DrawFinancePressedItem(N: ShortInt; var P: TRec0DEA);
 function Proc14_1345(A0: Byte; var A1: TRec1345): LongInt;
 function Far19B6(A0: LongInt; A1, A2: Word): Byte;
 function Proc14_13F1(X: ShortInt; P: PFar14L): LongInt;
@@ -261,39 +249,9 @@ procedure Proc14_2B3A(var P: TRec300);
 procedure Proc14_2BB4(P: Pointer);
 procedure LoadFinanceWindowData(var Finance: TRec0DEA);
 procedure InitializeFinanceWindow(var Window);
-procedure Proc14_38D2(var P: TRec38D2);
-procedure FarFFFF(var A0: TRec38D2);
-procedure Far3908(A0: Pointer; A1: Word);
-procedure Far391D(A0: Pointer; A1: Word);
-procedure Far3932(A0: Pointer; A1: Word);
-procedure Far3941(A0: Pointer; A1: Word);
-procedure Far3950(var A0: TThing38);
-procedure Far395F(var A0: TThing38);
-procedure Far396E(var A0: TThing38);
-procedure Far397D(var A0: TThing38);
-procedure Far398C(var A0: TThing38);
-procedure Far399B(var A0: TThing38);
-procedure Far39AA(var A0: TThing38);
-procedure Far39B9(var A0: TThing38);
-procedure Far3B41(var A0: TThing38);
-procedure Proc14_3B27(var A0, A1: TRec3B27);
-procedure Far3B5A(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3B73(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3B8C(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3BA5(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3BBE(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3BD7(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3BF2(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3C12(var A0: TRec3B27; var A1: TThing3B27; A2: Word; A3: Pointer);
-procedure Proc14_3BF8(var A0, A1: TRec3B27);
-procedure Far3C2B(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3C44(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3C5D(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3C76(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3C8F(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3CA8(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure Far3CC3(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-procedure FarCB7(var A0: TRec3B27; var A1: TThing3B27; A2: Word; A3: Pointer);
+procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
+procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
+procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
 
 
 type
@@ -318,7 +276,7 @@ type
 
 implementation
 
-uses ABRECHNE, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, OPTION, WinProcs, WinTypes, MAP, DataVal;
+uses ABRECHNE, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, OPTION, WinProcs, MAP, DataVal;
 
 var
   FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
@@ -595,17 +553,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1178 }
-procedure Proc14_1178(N: ShortInt; var P: TRec0DEA);
-type PImages14 = ^TRec38D2;
+procedure DrawFinancePressedItem(N: ShortInt; var P: TRec0DEA);
 var Src, Dst: Word;
 begin
   Dst := GetFinanceItemImageDC(Byte(N), P);
   case N of
     5: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-    $17, $18: Src := Graphics.TBitmap(PImages14(@P)^.F22B).Canvas.Handle;
-    $14, $12: Src := Graphics.TBitmap(PImages14(@P)^.F22F).Canvas.Handle;
-    $15, $13: Src := Graphics.TBitmap(PImages14(@P)^.F237).Canvas.Handle;
-    $F: Src := Graphics.TBitmap(PImages14(@P)^.F233).Canvas.Handle;
+    $17, $18: Src := PFinanceWindowStateView(@P)^.Bitmaps[7].Canvas.Handle;
+    $14, $12: Src := PFinanceWindowStateView(@P)^.Bitmaps[8].Canvas.Handle;
+    $15, $13: Src := PFinanceWindowStateView(@P)^.Bitmaps[10].Canvas.Handle;
+    $F: Src := PFinanceWindowStateView(@P)^.Bitmaps[9].Canvas.Handle;
   end;
   WinProcs.BitBlt(Dst, P.Items^[N].Left, P.Items^[N].Top,
     P.Items^[N].Right - P.Items^[N].Left + 1,
@@ -1248,18 +1205,6 @@ end;
 { ADDRESS: MAIN 0x000e2e6c }
 procedure InitializeFinanceWindow(var Window);
 type
-  TFinanceWindowStateView = packed record
-    Pad: array[0..$17B] of Byte;
-    Heading, Image, Menu: TImage;
-    ViewMode: Byte; WindowLabels, ShortLabel: Pointer;
-    AccountValues: array[82..110] of LongInt;
-    PressedButton: Byte; DragCoordinates: array[0..7] of Byte; Dragging: Byte;
-    Bitmaps: array[0..14] of Graphics.TBitmap;
-    HistoryGraphs: PFinanceHistoryTable;
-    MenuButton: array[0..$115] of Byte;
-    PrimaryCaption, SecondaryCaption, ValueCaption: array[0..$10E] of Byte;
-    ItemBounds: PFinanceItemBoundsTable; UnknownStateByte: Byte; ValueToggle: array[0..$117] of Byte;
-  end;
   TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;
   TFinanceWindowLabels = array[28..52] of String; PFinanceWindowLabels = ^TFinanceWindowLabels;
   PFinanceAssetPathString = ^String;
@@ -1382,170 +1327,53 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e38d2 }
-procedure Proc14_38D2(var P: TRec38D2);
-var
-  T: Word;
+procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
+var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin
-  FarFFFF(P);
-  Far3908(P.F18D, $100);
-  Far391D(P.F189, $1900);
-  Far3932(P.F692, $3b0);
-  Far3941(P.F24B, $3c28);
-  Far3950(P.F20F^);
-  Far395F(P.F213^);
-  Far396E(P.F217^);
-  Far397D(P.F21B^);
-  Far398C(P.F227^);
-  Far399B(P.F22B^);
-  Far39AA(P.F22F^);
-  Far39B9(P.F233^);
-  Far3B41(P.F237^);
-end;
-
-procedure FarFFFF(var A0: TRec38D2);
-begin
-end;
-
-procedure Far3908(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure Far391D(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure Far3932(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure Far3941(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure Far3950(var A0: TThing38);
-begin
-end;
-
-procedure Far395F(var A0: TThing38);
-begin
-end;
-
-procedure Far396E(var A0: TThing38);
-begin
-end;
-
-procedure Far397D(var A0: TThing38);
-begin
-end;
-
-procedure Far398C(var A0: TThing38);
-begin
-end;
-
-procedure Far399B(var A0: TThing38);
-begin
-end;
-
-procedure Far39AA(var A0: TThing38);
-begin
-end;
-
-procedure Far39B9(var A0: TThing38);
-begin
-end;
-
-procedure Far3B41(var A0: TThing38);
-begin
+  TForm(@Window).Hide;
+  FreeMem(Window.ShortLabel, $100);
+  FreeMem(Window.WindowLabels, $1900);
+  FreeMem(Window.ItemBounds, $3B0);
+  FreeMem(Window.HistoryGraphs, $3C28);
+  Window.Bitmaps[0].Free;
+  Window.Bitmaps[1].Free;
+  Window.Bitmaps[2].Free;
+  Window.Bitmaps[3].Free;
+  Window.Bitmaps[6].Free;
+  Window.Bitmaps[7].Free;
+  Window.Bitmaps[8].Free;
+  Window.Bitmaps[9].Free;
+  Window.Bitmaps[10].Free;
 end;
 
 { ADDRESS: MAIN 0x000e3b27 }
-procedure Proc14_3B27(var A0, A1: TRec3B27);
+procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
 begin
-  Far3B5A(A0, @A1.Pad1[$188], 1, NIL);
-  Far3B73(A0, @A1.Pad1[$191], $74, NIL);
-  Far3B8C(A0, @A1.Pad1[$205], 1, NIL);
-  Far3BA5(A0, @A1.Pad1[$206], 4, NIL);
-  Far3BBE(A0, @A1.Pad1[$20A], 4, NIL);
-  Far3BD7(A0, @A1.Pad1[$20E], 1, NIL);
-  Far3BF2(A0, @A1.Pad2[$447], 1, NIL);
-  Far3C12(A0, A1.Ptr24B^, $3C28, NIL);
-end;
-
-procedure Far3B5A(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3B73(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3B8C(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3BA5(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3BBE(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3BD7(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3BF2(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3C12(var A0: TRec3B27; var A1: TThing3B27; A2: Word; A3: Pointer);
-begin
+  {$I-}
+  BlockWrite(Stream, Window.ViewMode, 1);
+  BlockWrite(Stream, Window.AccountValues, $74);
+  BlockWrite(Stream, Window.PressedButton, 1);
+  BlockWrite(Stream, Window.DragOffset, 4);
+  BlockWrite(Stream, Window.DragPosition, 4);
+  BlockWrite(Stream, Window.Dragging, 1);
+  BlockWrite(Stream, Window.UnknownStateByte, 1);
+  BlockWrite(Stream, Window.HistoryGraphs^, $3C28);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x000e3bf8 }
-procedure Proc14_3BF8(var A0, A1: TRec3B27);
+procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
 begin
-  Far3C2B(A0, @A1.Pad1[$188], 1, NIL);
-  Far3C44(A0, @A1.Pad1[$191], $74, NIL);
-  Far3C5D(A0, @A1.Pad1[$205], 1, NIL);
-  Far3C76(A0, @A1.Pad1[$206], 4, NIL);
-  Far3C8F(A0, @A1.Pad1[$20A], 4, NIL);
-  Far3CA8(A0, @A1.Pad1[$20E], 1, NIL);
-  Far3CC3(A0, @A1.Pad2[$447], 1, NIL);
-  FarCB7(A0, A1.Ptr24B^, $3C28, NIL);
-end;
-
-procedure Far3C2B(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3C44(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3C5D(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3C76(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3C8F(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3CA8(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure Far3CC3(var A0: TRec3B27; A1: Pointer; A2: Word; A3: Pointer);
-begin
-end;
-
-procedure FarCB7(var A0: TRec3B27; var A1: TThing3B27; A2: Word; A3: Pointer);
-begin
+  {$I-}
+  BlockRead(Stream, Window.ViewMode, 1);
+  BlockRead(Stream, Window.AccountValues, $74);
+  BlockRead(Stream, Window.PressedButton, 1);
+  BlockRead(Stream, Window.DragOffset, 4);
+  BlockRead(Stream, Window.DragPosition, 4);
+  BlockRead(Stream, Window.Dragging, 1);
+  BlockRead(Stream, Window.UnknownStateByte, 1);
+  BlockRead(Stream, Window.HistoryGraphs^, $3C28);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x000e0300 }
@@ -1560,42 +1388,42 @@ begin
           if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $17;
-            Proc14_1178($17, PRec0DEA(Self)^);
+            DrawFinancePressedItem($17, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
           else if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $18;
-            Proc14_1178($18, PRec0DEA(Self)^);
+            DrawFinancePressedItem($18, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
           else if Proc14_0294(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $12;
-            Proc14_1178($12, PRec0DEA(Self)^);
+            DrawFinancePressedItem($12, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
           else if Proc14_0294(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $13;
-            Proc14_1178($13, PRec0DEA(Self)^);
+            DrawFinancePressedItem($13, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
           else if Proc14_0294(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $14;
-            Proc14_1178($14, PRec0DEA(Self)^);
+            DrawFinancePressedItem($14, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
           else if Proc14_0294(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $15;
-            Proc14_1178($15, PRec0DEA(Self)^);
+            DrawFinancePressedItem($15, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end;
@@ -1717,7 +1545,7 @@ begin
     (Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then
   begin
     PRec300(Self)^.F205 := 5;
-    Proc14_1178(5, PRec0DEA(Self)^);
+    DrawFinancePressedItem(5, PRec0DEA(Self)^);
     UeberschriftImage.Refresh;
     SOUND.Proc20_30B6(8);
   end;
@@ -1780,7 +1608,7 @@ begin
     else if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
     begin
       PRec300(Self)^.F205 := $F;
-      Proc14_1178($F, PRec0DEA(Self)^);
+      DrawFinancePressedItem($F, PRec0DEA(Self)^);
       MenuImage.Refresh;
       SOUND.Proc20_30B6(8);
     end

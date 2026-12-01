@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native finance cleanup and state I/O, remove thirty empty proxies, and share the named window-state view across callers.
+
 - Bind finance text and background drawing to the native shared renderer and GDI blitter, remove seven empty proxies, and name the image-selection pipeline.
 
 - Restore typed finance caption refresh and replace the empty redraw proxy with the native VCL image refresh method.

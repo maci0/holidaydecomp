@@ -21872,3 +21872,60 @@ Receipts: `.scratch/finance-text-full-check.log`,
 `.scratch/finance-text-project-binding.log`, `.scratch/finance-text-lint.json`
 and `.scratch/finance-text-build.log`. The prior rebuilt image and status
 are retained in `.scratch/finance-text-baseline/`. Live gameplay is unchecked.
+
+## Native finance cleanup and state I/O
+
+ReleaseFinanceWindowResources replaces GELD14:38D2's fourteen empty aliases
+with the native provider sequence: VCL form Hide at 30:56CE, four FreeMem
+calls at 33:019C and nine TObject.Free calls at 33:20C4. The four sizes remain
+0100, 1900, 03B0 and 3C28. Bitmap indices remain 0, 1, 2, 3, 6, 7, 8, 9 and
+10, in that order. No extra frees or pointer clearing is introduced.
+The native ENTER reserves an unused two-byte stack word; the named reserved
+local preserves that allocation and the complete 237-byte, 72-instruction
+routine with four-byte receiver cleanup.
+
+WriteFinanceWindowState and ReadFinanceWindowState replace the sixteen
+empty state-transfer aliases with the existing Pascal BlockWrite/BlockRead
+providers at 33:0CBE and 33:0CB7. Each performs eight transfers: view mode,
+116-byte account values, pressed button, two four-byte drag points,
+dragging byte, the unchanged unknown state byte and 15400 history bytes.
+The prefix is 128 bytes and each complete transfer is 15528 bytes. I/O
+checking remains disabled for these native sequences; no new error policy
+or file-format version is introduced. Both instruction streams are 209
+bytes and 100 instructions with eight-byte argument cleanup.
+
+The reader has 208 physical code bytes at 14:3BF8. The original NE header
+stores segment length 15560 and minimum allocation 15561. Its final RETF 8
+uses that declared zero-filled byte. The comparison reuses the existing
+mapped-tail decoder and verifies the allocation, physical prefix and full
+return. It does not append to or modify the physical reference bytes, and
+records the one mapped-tail byte separately. Raw file equality remains a
+separate check.
+
+TFinanceWindowStateView is now the shared 1967-byte non-owning view used by
+initialization, cleanup and state I/O. It preserves the known controls,
+account array, bitmap pointers, history pointer, bounds and state fields.
+The named drag points use WinTypes.TPoint. The old partial resource/file
+records and word-sized fake bitmap types are removed. The pressed-item
+painter uses the canonical bitmap array and is named DrawFinancePressedItem.
+The save/load callers now pass their actual file variable and the typed
+window pointer; their fake file-record casts and shortcut comments are
+removed. Session cleanup uses the same public view. Passive compiler
+callers are updated without adding an execution root or storage.
+
+All thirty empty alias declarations/bodies are removed from the generator.
+Complete comparisons cover the three native routines, provider identities,
+field offsets, sizes, order and return packets. Initialized data remains
+19074 bytes and MAP.Map0 remains at native DS:5500. The rebuilt file shrinks
+by 256 bytes to 832256 bytes, SHA-256
+3c6b800e341640c21d09cafeece720fe77f28764f905b443226f0af813f4a807.
+Matching-window coverage is 523768/672992 bytes, with 18996 same-offset
+bytes. The reference hash is unchanged. Whole-file equality remains false;
+no stored byte verdict is assigned from the mapped or operand comparisons.
+
+Validation: `make check` ran 436 tests in 281.661 seconds, with 435
+passing and one skipped. Ruff and metadata/status/forms/documentation
+checks pass. Lint reports zero errors and 162 warnings. The expanded UI
+comparison adds 535 fixed bytes, thirty far calls and one mapped-tail byte.
+Live gameplay is unchecked. Temporary experiment receipts are removed
+during repository cleanup; the measured image hashes remain recorded above.
