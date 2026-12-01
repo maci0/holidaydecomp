@@ -545,6 +545,49 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(actual[-3:], b'\xc2\x02\x00')
         self.assertEqual((checked_near, checked_far), (4, 7))
 
+    def test_compass_pascal_redraw_preserves_native_bodies_and_providers(self) -> None:
+        import decompile
+        import gen_tree
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        calls = decompile.internal_call_address_targets(rebuilt)
+        native_calls = decompile.internal_call_address_targets(native)
+        for start, size, count, name, slots in (
+                (0x314F, 244, 75, 'ExpandCompass', [0x0C] + [0x14] * 4),
+                (0x3256, 211, 65, 'RefreshCompassModeSelection', [0x14] * 4)):
+            with self.subTest(procedure=name):
+                owner, entry = symbols['KOMPASS.' + name]
+                function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+                self.assertEqual(function.size, size)
+                reference = native.segments[7].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual((len(instructions), sum(ins.size for ins in instructions)), (count, size))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                virtual_slots, direct = [], 0
+                for ins in instructions:
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    if len(ins.operands) == 1:
+                        virtual_slots.append(ins.operands[0].mem.disp)
+                    else:
+                        unit, offset = native_calls[7, start + ins.address]
+                        self.assertEqual(unit, 29)
+                        self.assertEqual(calls[owner, entry + ins.address],
+                                         (symbols['CONTROLS.$CODE'][0], offset))
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                        direct += 1
+                self.assertEqual((virtual_slots, direct), (slots, 1))
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+                body = next(body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[7]
+                            if declaration.startswith('procedure ' + name + '('))
+                self.assertNotRegex(body, r'\basm\b|\binline\s*\(')
+        for method in ('BildMouseDown', 'BildMouseUp'):
+            self.assertNotRegex(gen_tree._RECOVERED_METHOD_BODIES['TKompassform', method],
+                                r'\basm\b|\binline\s*\(')
+
     def test_compass_collapse_binds_stock_height_setter_and_preserves_callers(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
@@ -4657,7 +4700,7 @@ class NativeRecoveryTest(unittest.TestCase):
             targets = decompile.internal_call_address_targets(rebuilt)
             if form == 'TKompassform' and method == 'BildMouseDown':
                 button_targets = {targets[section.index, start + call.address] for call in direct[:4]}
-                self.assertEqual(len(button_targets), 1)
+                self.assertEqual(button_targets, {_linked_symbols()[0]['SEG24.SelectBitmapToggleAtPoint']})
             for call, (offset, size) in zip(direct, providers):
                 if offset is None:
                     continue

@@ -5167,9 +5167,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 244
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_314F"
+name = "ExpandCompass"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_314F"
+symbol = "ExpandCompass"
 updated_by = "intake"
 updated_at = "2026-11-12T20:31:08+00:00"
 
@@ -5187,9 +5187,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 211
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_3256"
+name = "RefreshCompassModeSelection"
 file = "src/main/KOMPASS.PAS"
-symbol = "Proc7_3256"
+symbol = "RefreshCompassModeSelection"
 updated_by = "intake"
 updated_at = "2026-11-12T20:29:01+00:00"
 

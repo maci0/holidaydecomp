@@ -1249,7 +1249,7 @@ begin
  if PBuild2(MAP.P6516)^.Active<>0 then
   BAUFEN.Proc3_2A17(BAUFEN.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
-  KOMPASS.Proc7_3256(KOMPASS.TCompassStateView(MAP.G6620^));
+  KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
@@ -1299,7 +1299,7 @@ begin
  if PBuild2(MAP.P6516)^.Active<>0 then
   BAUFEN.Proc3_2A17(BAUFEN.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
-  KOMPASS.Proc7_3256(KOMPASS.TCompassStateView(MAP.G6620^));
+  KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);

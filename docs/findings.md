@@ -20776,3 +20776,49 @@ The full `make check` passes 431 tests in 328.821 seconds: 430 pass and one is
 skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
 Lint reports zero errors and 164 warnings. Receipts:
 `.scratch/compass-collapse-full-check.log` and `.scratch/compass-collapse-lint.json`.
+
+## Compass redraw and mouse dispatch in Pascal (2026-12-01)
+
+ExpandCompass and RefreshCompassModeSelection replace their assembly enable
+and drawing packets with the existing control call view. The names reach both
+callers, managed identities and tests. Their complete native protocols remain
+244 bytes/75 instructions and 211 bytes/65 instructions. The new check resolves
+the mode-byte binding and stock height/refresh providers independently, keeping
+the virtual slots, selection writes, branch bytes and far returns unmasked.
+
+The published compass mouse callbacks now use structured Boolean short circuit
+and the owning bitmap-button virtual methods. Toggle probes retain their order;
+mouse down uses slot 1C and mouse up uses slot 20. The existing form drag state
+and Windows PPoint type replace the duplicate drag view and local point alias.
+The discarded conditional-goto prototype added jumps; the structured form
+preserves the native branches exactly. Published form/event names are unchanged.
+The owning button pointer alias allocates no instance, VMT or initialized data.
+
+The complete 326-byte mouse-down and 91-byte mouse-up checks still pass. Their
+four toggle-probe targets are now checked against SelectBitmapToggleAtPoint,
+rather than merely checking that all four agree with one another. Together
+with the two redraw routines, these checks cover all 872 native code bytes.
+The focused run also retains the corrected CollapseCompass setter and both
+caller packets. Three checks pass in 19.553 seconds. Receipt:
+`.scratch/compass-dispatch-native-proof.log`.
+
+The canonical executable remains byte-for-byte identical to the compass-collapse
+fix image: 834048 bytes, SHA-256
+`b833d201a8b066e03b38ecb4847e960cc4aa9e141c24b5e68869ba3ab2af21ec`.
+Both isolated Pascal experiments also preserve their corresponding baseline
+images. Receipts: `.scratch/compass-redraw-pascal-result.json`,
+`.scratch/compass-input-state-result.json` and
+`.scratch/compass-dispatch-canonical-build.log`. No stored verdict is promoted.
+Assembly blocks in KOMPASS fall from 29 to 20: construction and the loader
+mouse callbacks remain. The two caption byte-inline helpers remain too.
+Whole-file equality to the original is false; live GUI/input/audio are unchecked.
+
+The full `make check` passes 432 tests in 305.848 seconds: 431 pass and one is
+skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
+Lint reports zero errors and 164 warnings. Receipts:
+`.scratch/compass-dispatch-full-check.log` and `.scratch/compass-dispatch-lint.json`.
+
+Compile-only constructor experiments reject direct procedural-cast invocation
+with DCC error 122 and a typed procedural constructor constant with error 26.
+No constructor change is adopted from these two spellings. Receipt:
+`.scratch/direct-constructor-results.json`.

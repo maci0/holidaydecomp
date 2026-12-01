@@ -307,7 +307,7 @@ uses ABRECHNE, DATEN, BAUFEN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, S
 procedure Proc4_0456;
 begin
   if A0.B10F <> 0 then
-    Proc7_314F(MAP.G6620^)
+    ExpandCompass(MAP.G6620^)
   else
     CollapseCompass(MAP.G6620^);
 end;
@@ -2173,7 +2173,7 @@ var Reserved: Word;
 procedure Proc4_2D31(A0: Byte);
 begin
   DATEN.Proc2_254D(Byte(A0));
-  KOMPASS.Proc7_3256(KOMPASS.TCompassStateView(MAP.G6620^));
+  KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
 end;
 {$F+}
 

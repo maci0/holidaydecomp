@@ -271,9 +271,9 @@ procedure Proc7_2A9F(A0, A1: Word);
 procedure Proc7_2AFD(A0, A1: Word);
 procedure Proc7_2B5B(A0: Pointer);
 procedure Proc7_30B7(P: PBlk7);
-procedure Proc7_314F(var A0);
+procedure ExpandCompass(var Window);
 procedure CollapseCompass(var Window);
-procedure Proc7_3256(var A0: TCompassStateView);
+procedure RefreshCompassModeSelection(var Compass: TCompassStateView);
 procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);
 procedure Far348A(A0: Pointer);
 procedure Proc7_346F(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -1482,19 +1482,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0007314f }
-procedure Proc7_314F(var A0);
-var View: TCompassStateView absolute A0;
+procedure ExpandCompass(var Window);
+var View: TCompassStateView absolute Window;
 begin
-  asm
-    les di, A0
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $604
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$C]
-  end;
+  SEG24.PBitmapControlCallView(@TKompassform(@Window).MouseControl)^.Enable(Pointer(View.Image));
   View.Buttons[0].Selected := 0;
   View.Buttons[1].Selected := 0;
   View.Buttons[2].Selected := 0;
@@ -1506,41 +1497,11 @@ begin
     1: View.Buttons[3].Selected := 1;
   end;
   { Near VMT +14 redraws each button with the owning image. }
-  asm
-    les di, A0
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $1A4
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$14]
-    les di, A0
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $2BC
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$14]
-    les di, A0
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $3D4
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$14]
-    les di, A0
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $4EC
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$14]
-  end;
-  TForm(@A0).Height := View.Image.Height;
+  SEG24.PBitmapControlCallView(@View.Buttons[0])^.Draw(Pointer(View.Image));
+  SEG24.PBitmapControlCallView(@View.Buttons[1])^.Draw(Pointer(View.Image));
+  SEG24.PBitmapControlCallView(@View.Buttons[2])^.Draw(Pointer(View.Image));
+  SEG24.PBitmapControlCallView(@View.Buttons[3])^.Draw(Pointer(View.Image));
+  TForm(@Window).Height := View.Image.Height;
 end;
 
 { ADDRESS: MAIN 0x00073243 }
@@ -1550,54 +1511,24 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073256 }
-procedure Proc7_3256(var A0: TCompassStateView);
+procedure RefreshCompassModeSelection(var Compass: TCompassStateView);
 begin
-  A0.Buttons[0].Selected := 0;
-  A0.Buttons[1].Selected := 0;
-  A0.Buttons[2].Selected := 0;
-  A0.Buttons[3].Selected := 0;
+  Compass.Buttons[0].Selected := 0;
+  Compass.Buttons[1].Selected := 0;
+  Compass.Buttons[2].Selected := 0;
+  Compass.Buttons[3].Selected := 0;
   case DataVal.Pred7c of
-    0: A0.Buttons[0].Selected := 1;
-    3: A0.Buttons[1].Selected := 1;
-    2: A0.Buttons[2].Selected := 1;
-    1: A0.Buttons[3].Selected := 1;
+    0: Compass.Buttons[0].Selected := 1;
+    3: Compass.Buttons[1].Selected := 1;
+    2: Compass.Buttons[2].Selected := 1;
+    1: Compass.Buttons[3].Selected := 1;
   end;
   { Near VMT +14 redraws each button with the owning image. }
-  asm
-    les di, A0
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $1A4
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$14]
-    les di, A0
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $2BC
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$14]
-    les di, A0
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $3D4
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$14]
-    les di, A0
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $4EC
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$14]
-  end;
-  A0.Image.Refresh;
+  SEG24.PBitmapControlCallView(@Compass.Buttons[0])^.Draw(Pointer(Compass.Image));
+  SEG24.PBitmapControlCallView(@Compass.Buttons[1])^.Draw(Pointer(Compass.Image));
+  SEG24.PBitmapControlCallView(@Compass.Buttons[2])^.Draw(Pointer(Compass.Image));
+  SEG24.PBitmapControlCallView(@Compass.Buttons[3])^.Draw(Pointer(Compass.Image));
+  Compass.Image.Refresh;
 end;
 
 procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);
@@ -2032,55 +1963,20 @@ end;
 
 { ADDRESS: MAIN 0x00073329 }
 procedure TKompassform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-label RefreshImage, Unhandled, Done;
-type
-  PDragPoint7 = ^TPoint;
 begin
   Drag.Active := 0;
-  SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[0]);
-  asm
-    or al, al
-    jz @Next
-    jmp RefreshImage
-@Next:
-  end;
-  SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]);
-  asm
-    or al, al
-    jnz RefreshImage
-  end;
-  SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]);
-  asm
-    or al, al
-    jnz RefreshImage
-  end;
-  SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]);
-  asm
-    or al, al
-    jnz RefreshImage
-  end;
-  asm
-    push X
-    push Y
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $604
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$1C]
-    or al, al
-    jz Unhandled
-  end;
-RefreshImage:
-  Bild.Refresh;
-  goto Done;
-Unhandled:
+  if
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[0]) or
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]) or
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]) or
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]) or
+    SEG24.PBitmapButton(@MouseControl)^.HandleMouseDown(X, Y, Pointer(Bild)) then
+    Bild.Refresh
+  else
   if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
     Drag.Active := 1;
-    GetCursorPos(PDragPoint7(@Drag.OriginX)^);
+    GetCursorPos(PPoint(@Drag.OriginX)^);
     Drag.OriginX := Drag.OriginX - Left;
     Drag.OriginY := Drag.OriginY - Top;
     if Drag.Latched = 0 then
@@ -2090,46 +1986,17 @@ Unhandled:
     end;
     Drag.Latched := Ord(ssDouble in Shift);
   end;
-Done:
 
 end;
 
 { ADDRESS: MAIN 0x000734fc }
 procedure TKompassform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-label Unhandled, Done;
-type
-  PDrag7 = ^TDrag7;
-  TDrag7 = packed record
-    Pad: array[0..$719] of Byte;
-    Active: Byte;
-    Origin, Current: TPoint;
-    SavedHeight: Integer;
-    Latched: Byte;
-  end;
-var
-  View: PDrag7 absolute Self;
 begin
-  { The embedded object's VMT is a near DS pointer at +9. }
-  asm
-    push X
-    push Y
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $604
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$20]
-    or al, al
-    jz Unhandled
-  end;
-  Bild.Refresh;
-  goto Done;
-Unhandled:
-  if (View^.Active <> 0) and (View^.Latched = 0) then
-    Height := View^.SavedHeight;
-Done:
+  if SEG24.PBitmapButton(@MouseControl)^.HandleMouseUp(X, Y, Pointer(Bild)) then
+    Bild.Refresh
+  else
+  if (Drag.Active <> 0) and (Drag.Latched = 0) then
+    Height := Drag.SavedHeight;
 
 end;
 

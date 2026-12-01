@@ -197,6 +197,7 @@ type
       InitialActiveFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
       InitialHeight:Integer);
   end;
+  PBitmapButton = ^TBitmapButton;
   TBitmapButton = object(TBitmapControl)
    Pressed:Byte;
    NormalBitmap,PressedBitmap:POwnedBitmapReference;
