@@ -34,11 +34,11 @@ def _credit_image():
 
 def _game_pool_base(data):
     """Locate the backing and check every byte outside the relocated VMT slots."""
+    from gen_data import CONTROL_VMTS
     native = _image().data_segment().data
-    anchor = native[0x40:0x150A]
+    anchor = native[0x40:min(CONTROL_VMTS, default=0x3E6A)]
     assert data.count(anchor) == 1, 'game data backing is absent or ambiguous'
     base = data.index(anchor)
-    from gen_data import CONTROL_VMTS
     cursor = 0x40
     spans = []
     for address, (_, _, slots) in sorted(CONTROL_VMTS.items()):
@@ -109,6 +109,7 @@ def _linked_symbols():
             ('SEG15', ('Proc15_267E',)),
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
+            ('KOMPASS', ('TKompassform.Proc7_2C04', 'TLadenForm.Proc7_3B46')),
             ('DATEN', ('TButtonCallbacks2.Proc2_1432', 'TButtonCallbacks2.Proc2_14C1',
                        'TButtonCallbacks2.Proc2_14F7', 'TSliderCallbacks2.Proc2_17F0',
                        'TSliderCallbacks2.Proc2_1808', 'TSliderCallbacks2.Proc2_1820',
@@ -184,6 +185,8 @@ def _linked_symbols():
     points = [(int(line), int(segment, 16) - 1, int(offset, 16))
               for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
     methods = [('constructor', 'TControl24.Proc24_0002'), ('constructor', 'TPercent24.Proc24_0181'),
+               ('constructor', 'TButton24.Proc24_083B'), ('constructor', 'TToggle24.Proc24_0559'),
+               ('constructor', 'TList24.Proc24_0316'),
                ('function', 'TList24.Slot20'), ('procedure', 'TButton24.Slot14'),
                ('function', 'TButton24.Slot1C'), ('function', 'TButton24.Slot20'),
                ('procedure', 'TSlider24.Slot1C'), ('procedure', 'TSlider24.Slot20'),
@@ -639,8 +642,8 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
-        self.assertEqual(len(CONTROL_VMTS), 22)
-        self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 144)
+        self.assertEqual(len(CONTROL_VMTS), 34)
+        self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 222)
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
             with self.subTest(table=name):
@@ -651,11 +654,12 @@ class NativeRecoveryTest(unittest.TestCase):
                     row = metadata['MAIN', owner * 0x10000 + entry]
                     providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
                 self.assertEqual(_table_targets(rebuilt, base, count), providers)
-        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 556))
+        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 390))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.Proc13_01B3', 'HIGHSCOR.Proc8_2579'),
-                               ('HIGHSCOR.Proc8_2579', 'HIGHSCOR.Proc8_2BF0')):
+                               ('HIGHSCOR.Proc8_2579', 'HIGHSCOR.Proc8_2BF0'),
+                               ('START.Proc11_0C7D', 'KOMPASS.TLadenForm.Proc7_3B46')):
             owner, entry = symbols[caller]
             size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
             self.assertIn(symbols[callee], [target for (segment, site), target in calls.items()
@@ -4376,6 +4380,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertTrue(body.endswith('  TForm(@A0).Show;\nend;'))
 
     def test_house_queue_insert_keeps_shift_fields_and_category_gates(self) -> None:
+        import decompile
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_0A54('))
         self.assertIn('(Queue^[I].Stamp = -1) or (I = 25)', body)
@@ -4392,15 +4397,25 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
         self.assertEqual(body.count('Ticks := WinProcs.GetTickCount;'), 5)
         self.assertEqual(628 + 3 * 145 + 1, 1064)
-        self.assertIn('Categories: TCategories9 absolute DataVal.Data1800_0184;', body)
+        self.assertIn('Categories: TCategories9 absolute DataVal.G199E;', body)
         self.assertIn('case Categories.Kind[A0] of', body)
-        self.assertNotIn('DataVal.G199E', body)
+        self.assertNotIn('Pad1984:', body)
         original = _image().data_segment().data
         table = original[0x199E:0x1A52]
         self.assertEqual(len(table), 90 * 2)
         self.assertNotEqual(table, original[0x18D0:0x1984])
         self.assertEqual(0x1984 + 26, 0x199E)
-        self.assertEqual(_rebuilt_data().count(original[0x1984:0x1A52]), 1)
+        self.assertEqual(_rebuilt_data().count(table), 1)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['HAUS.Proc9_0A54']
+        rebuilt = decompile.Image(REBUILT)
+        function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        actual = decompile.procedure_body(rebuilt.segments[owner], function)
+        function = next(f for f in decompile.discover(_image().segments[9]) if f.offset == 0x0A54)
+        native = decompile.procedure_body(_image().segments[9], function)
+        expected = [bytes(ins.bytes) for ins in native if ins.disp == 0x199E]
+        self.assertEqual(len(expected), 1)
+        self.assertEqual([bytes(ins.bytes) for ins in actual if ins.disp == 0x199E], expected)
 
 
     def test_house_media_timer_preserves_deadlines_and_video_sound_fields(self) -> None:
@@ -4554,6 +4569,8 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6EEE: ('Pad1751', 4), 0x6600: ('Pad6600', 0),
                          0x6EE2: ('G6EE0', 2),
                          0x737A: ('P737A', 0)})
+        bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
+        bindings[0x6EDA] = ('Pad6ED4', 6)
         form_owner = symbols['DATWIN.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
         cases = ((2, 0x25DC, 270, 96, 'DATEN.Proc2_25DC', ['Last.map', 'holiday.mid']),
@@ -4580,10 +4597,22 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA', []),
                  (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks2.Proc2_169D', []),
                  (8, 0x2579, 710, 239, 'HIGHSCOR.Proc8_2579', []),
-                 (13, 0x01B3, 44, 18, 'SCHLUSS.Proc13_01B3', []))
+                 (13, 0x01B3, 44, 18, 'SCHLUSS.Proc13_01B3', []),
+                 (13, 0x1593, 128, 43, 'SCHLUSS.Proc13_1593', []),
+                 (13, 0x0180, 51, 17, 'SCHLUSS.Proc13_0180', []),
+                 (13, 0x01DF, 34, 13, 'SCHLUSS.Proc13_01DF', []),
+                 (13, 0x0201, 23, 9, 'SCHLUSS.Proc13_0201', []),
+                 (13, 0x0218, 34, 13, 'SCHLUSS.Proc13_0218', []),
+                 (13, 0x17AD, 197, 66, 'SCHLUSS.Proc13_17AD', []),
+                 (7, 0x2C04, 1203, 464, 'KOMPASS.TKompassform.Proc7_2C04',
+                  ['komp.bmp', 'kompsu.bmp', 'kompsupr.bmp', 'kompos.bmp', 'kompospr.bmp',
+                   'kompno.bmp', 'kompnopr.bmp', 'kompwe.bmp', 'kompwepr.bmp'] + [''] * 5),
+                 (7, 0x3B46, 692, 269, 'KOMPASS.TLadenForm.Proc7_3B46', ['datwin2a.bmp'] + [''] * 3))
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
+                bitmap_constructor = name in {'KOMPASS.TKompassform.Proc7_2C04',
+                                              'KOMPASS.TLadenForm.Proc7_3B46'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)
@@ -4624,8 +4653,11 @@ class NativeRecoveryTest(unittest.TestCase):
                             data = image.segments[vmt_owner].data
                             self.assertTrue(24 <= vmt < len(data))
                             class_at = int.from_bytes(data[vmt - 24:vmt - 22], 'little')
-                            self.assertEqual(data[class_at:class_at + 11], b'\x0aTStartform')
-                        self.assertEqual(selectors[1][entry + selector_at], symbols['START.Proc11_27E6'][0])
+                            expected_name = b'\x07TBitmap' if bitmap_constructor else b'\x0aTStartform'
+                            self.assertEqual(data[class_at:class_at + len(expected_name)], expected_name)
+                        expected_owner = (selectors[0][offset + selector_at] if bitmap_constructor
+                                          else symbols['START.Proc11_27E6'][0])
+                        self.assertEqual(selectors[1][entry + selector_at], expected_owner)
                         fields.update((offset_at, offset_at + 1, selector_at, selector_at + 1))
                         totals['class'] += 1
                     address, position = None, None
@@ -4643,6 +4675,8 @@ class NativeRecoveryTest(unittest.TestCase):
                                 length = data[at]
                                 self.assertLess(at + length, len(data))
                                 texts.append(data[at + 1:at + 1 + length].decode('cp1252'))
+                                if bitmap_constructor and length == 0:
+                                    self.assertEqual(at, (offset if image is native else entry) - 1)
                             self.assertEqual(texts[0], texts[1])
                             literals.append(texts[0])
                             fields.update((position, position + 1))
@@ -4660,7 +4694,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 134, 'near': 4, 'data': 57, 'literal': 8, 'class': 1, 'fixed': 2924})
+        self.assertEqual(totals, {'far': 233, 'near': 4, 'data': 94, 'literal': 26, 'class': 11, 'fixed': 4740})
         for obsolete in ('Proc24_08CB', 'Proc24_0958', 'Proc24_0998',
                          'Proc24_191B', 'Proc24_1922', 'Proc24_1929', 'Proc24_0116',
                          'Proc24_05D6', 'Proc24_0725', 'Proc24_19C0', 'Proc24_04ED', 'Proc24_0552'):

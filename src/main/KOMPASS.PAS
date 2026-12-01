@@ -1351,34 +1351,7 @@ type
   TDirectory7 = string[247];
   PDirectory7 = ^TDirectory7;
 const
-  SouthVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
-    Action: @Proc7_29E3; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TToggleCallbacks2.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: 
-    @DATEN.TToggleCallbacks2.Proc2_15D2);
-  EastVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
-    Action: @Proc7_2A41; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TToggleCallbacks2.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: 
-    @DATEN.TToggleCallbacks2.Proc2_15D2);
-  NorthVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
-    Action: @Proc7_2A9F; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TToggleCallbacks2.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: 
-    @DATEN.TToggleCallbacks2.Proc2_15D2);
-  WestVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
-    Action: @Proc7_2AFD; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TToggleCallbacks2.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: 
-    @DATEN.TToggleCallbacks2.Proc2_15D2);
-  MouseVmt: TMouseVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
-    Action: @Proc7_2B5B; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18;
-    Press: 
-    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
-    @DATEN.TButtonCallbacks2.Proc2_14F7);
-  EmptyCaption: Byte = 0; { Empty short-string length byte. }
+  EmptyCaption = '';
 begin
   Bitmaps[0] := Graphics.TBitmap.Create;
   Bitmaps[1] := Graphics.TBitmap.Create;
@@ -1405,15 +1378,14 @@ begin
     mov di, offset MAP.ShutdownObjects+4
     push ds
     push di
-    mov di, offset EmptyCaption
-    push ds
-    push di
-    push 9
+  end;
+  DataVal.PushCaption9(EmptyCaption);
+  asm
     push 0
     push 0
     push 16
     push 16
-    mov ax, offset MouseVmt
+    mov ax, offset DataVal.MouseVmt7
     push ax
     les di, Self
     add di, $604
@@ -1430,16 +1402,15 @@ begin
     add di, $188
     push es
     push di
-    mov di, offset EmptyCaption
-    push ds
-    push di
-    push 0
+  end;
+  DataVal.PushCaption0(EmptyCaption);
+  asm
     push 9
     push 20
     push 53
     push 20
     push 20
-    mov ax, offset SouthVmt
+    mov ax, offset DataVal.SouthVmt7
     push ax
     les di, Self
     add di, $1A4
@@ -1456,16 +1427,15 @@ begin
     add di, $190
     push es
     push di
-    mov di, offset EmptyCaption
-    push ds
-    push di
-    push 0
+  end;
+  DataVal.PushCaption0(EmptyCaption);
+  asm
     push 9
     push 37
     push 36
     push 20
     push 20
-    mov ax, offset EastVmt
+    mov ax, offset DataVal.EastVmt7
     push ax
     les di, Self
     add di, $2BC
@@ -1482,16 +1452,15 @@ begin
     add di, $198
     push es
     push di
-    mov di, offset EmptyCaption
-    push ds
-    push di
-    push 0
+  end;
+  DataVal.PushCaption0(EmptyCaption);
+  asm
     push 9
     push 20
     push 19
     push 20
     push 20
-    mov ax, offset NorthVmt
+    mov ax, offset DataVal.NorthVmt7
     push ax
     les di, Self
     add di, $3D4
@@ -1508,16 +1477,15 @@ begin
     add di, $1A0
     push es
     push di
-    mov di, offset EmptyCaption
-    push ds
-    push di
-    push 0
+  end;
+  DataVal.PushCaption0(EmptyCaption);
+  asm
     push 9
     push 3
     push 36
     push 20
     push 20
-    mov ax, offset WestVmt
+    mov ax, offset DataVal.WestVmt7
     push ax
     les di, Self
     add di, $4EC
@@ -1972,36 +1940,7 @@ type
   TDirectory7 = string[247];
   PDirectory7 = ^TDirectory7;
 const
-  SelectorVmt: TVmt7 = (Size: $21; NegSize: $FFDF; Reserved: 0;
-    Action: @Proc7_3682; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TListCallbacks2.Proc2_1838; Destroy: @SEG24.TControl24.Slot18; Press: 
-    @DATEN.TListCallbacks2.Proc2_1919; Release: @Proc7_36A2);
-  UpVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
-    Action: @Proc7_36D5; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: 
-    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
-    @DATEN.TButtonCallbacks2.Proc2_14F7);
-  DownVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
-    Action: @Proc7_3776; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: 
-    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
-    @DATEN.TButtonCallbacks2.Proc2_14F7);
-  CancelVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
-    Action: @Proc7_3817; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: 
-    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
-    @DATEN.TButtonCallbacks2.Proc2_14F7);
-  LoadVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
-    Action: @Proc7_3836; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: 
-    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: 
-    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
-    @DATEN.TButtonCallbacks2.Proc2_14F7);
-  EmptyCaption: Byte = 0; { Empty short-string length byte. }
+  EmptyCaption = '';
 var
   Store: TTextStore7 absolute MAP.Pad6ED4;
 begin
@@ -2014,15 +1953,14 @@ begin
     mov di, offset MAP.ShutdownObjects+4
     push ds
     push di
-    mov di, offset EmptyCaption
-    push ds
-    push di
-    push 9
+  end;
+  DataVal.PushCaption9(EmptyCaption);
+  asm
     push 0
     push 0
     push 16
     push 16
-    mov ax, offset CancelVmt
+    mov ax, offset DataVal.CancelVmt7
     push ax
     les di, Self
     add di, $4E3
@@ -2046,7 +1984,7 @@ begin
     push 186
     push 78
     push 17
-    mov ax, offset LoadVmt
+    mov ax, offset DataVal.LoadVmt7
     push ax
     les di, Self
     add di, $3CD
@@ -2065,7 +2003,7 @@ begin
     push 46
     push 96
     push 108
-    mov ax, offset SelectorVmt
+    mov ax, offset DataVal.SelectorVmt7
     push ax
     les di, Self
     add di, $180
@@ -2080,15 +2018,14 @@ begin
     mov di, offset MAP.ShutdownObjects+24
     push ds
     push di
-    mov di, offset EmptyCaption
-    push ds
-    push di
-    push 9
+  end;
+  DataVal.PushCaption9(EmptyCaption);
+  asm
     push 57
     push 159
     push 28
     push 17
-    mov ax, offset DownVmt
+    mov ax, offset DataVal.DownVmt7
     push ax
     les di, Self
     add di, $2B7
@@ -2103,15 +2040,14 @@ begin
     mov di, offset MAP.ShutdownObjects+32
     push ds
     push di
-    mov di, offset EmptyCaption
-    push ds
-    push di
-    push 9
+  end;
+  DataVal.PushCaption9(EmptyCaption);
+  asm
     push 57
     push 25
     push 28
     push 17
-    mov ax, offset UpVmt
+    mov ax, offset DataVal.UpVmt7
     push ax
     les di, Self
     add di, $1A1

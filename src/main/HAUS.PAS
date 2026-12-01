@@ -474,7 +474,6 @@ type
   end;
   TCoord9 = packed record X, Y: Word; end;
   TCategories9 = packed record
-    Pad1984: array[0..$19] of Byte;
     Kind: array[0..89] of Word;
   end;
 var
@@ -487,7 +486,7 @@ var
   Coord: LongInt absolute MAP.W5530;
   Prefixes: TPrefixes9 absolute MAP.TileAnchorA;
   Ticks: LongInt absolute MAP.W6676;
-  Categories: TCategories9 absolute DataVal.Data1800_0184;
+  Categories: TCategories9 absolute DataVal.G199E;
 begin
   MAP.B667C := 0;
   for I := 0 to 25 do

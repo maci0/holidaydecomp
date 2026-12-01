@@ -98,6 +98,10 @@ UNIT_VIEWS = {
 
 # Native old-object tables share the pool; relocated slots replace copied fixup bytes.
 CONTROL_VMTS = {
+    0x1492: ('LabelVMT2', 271, (
+        'SEG24.TControl24.Slot08', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TLabelCallbacks2.Proc2_152D',
+        'SEG24.TControl24.Slot18')),
     0x150A: ('CompassVMT4', 280, (
         'DATWIN.Proc4_0456', 'SEG24.TControl24.Slot0C',
         'SEG24.TControl24.Slot10', 'DATEN.TToggleCallbacks2.Proc2_16B5',
@@ -131,6 +135,57 @@ CONTROL_VMTS = {
         'HIGHSCOR.Proc8_02C8', 'SEG24.TControl24.Slot0C',
         'SEG24.TControl24.Slot10', 'DATEN.TTextCallbacks2.Proc2_172F',
         'SEG24.TControl24.Slot18')),
+    0x18FA: ('SouthVmt7', 280, (
+        'KOMPASS.Proc7_29E3', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TToggleCallbacks2.Proc2_1572',
+        'SEG24.TControl24.Slot18', 'DATEN.TToggleCallbacks2.Proc2_15D2')),
+    0x191A: ('EastVmt7', 280, (
+        'KOMPASS.Proc7_2A41', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TToggleCallbacks2.Proc2_1572',
+        'SEG24.TControl24.Slot18', 'DATEN.TToggleCallbacks2.Proc2_15D2')),
+    0x193A: ('NorthVmt7', 280, (
+        'KOMPASS.Proc7_2A9F', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TToggleCallbacks2.Proc2_1572',
+        'SEG24.TControl24.Slot18', 'DATEN.TToggleCallbacks2.Proc2_15D2')),
+    0x195A: ('WestVmt7', 280, (
+        'KOMPASS.Proc7_2AFD', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TToggleCallbacks2.Proc2_1572',
+        'SEG24.TControl24.Slot18', 'DATEN.TToggleCallbacks2.Proc2_15D2')),
+    0x197A: ('MouseVmt7', 278, (
+        'KOMPASS.Proc7_2B5B', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x1BC2: ('LoadDialogVMT11', 278, (
+        'START.Proc11_0C7D', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x1E52: ('SelectorVmt7', 33, (
+        'KOMPASS.Proc7_3682', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TListCallbacks2.Proc2_1838',
+        'SEG24.TControl24.Slot18', 'DATEN.TListCallbacks2.Proc2_1919',
+        'KOMPASS.Proc7_36A2')),
+    0x1E76: ('UpVmt7', 278, (
+        'KOMPASS.Proc7_36D5', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x1E9A: ('DownVmt7', 278, (
+        'KOMPASS.Proc7_3776', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x1EBE: ('CancelVmt7', 278, (
+        'KOMPASS.Proc7_3817', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x1EE2: ('LoadVmt7', 278, (
+        'KOMPASS.Proc7_3836', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
     0x23D6: ('ScoreVClose8', 278, (
         'HIGHSCOR.Proc8_1BC2', 'SEG24.TControl24.Slot0C',
         'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
@@ -329,8 +384,9 @@ SPLITS = {
               (0x134A, 32, "Pair134A", None),
               (0x136A, 32, "Pair136A", None)],
     0x1600: [(0x1812, 190, "Data1812", None),
-             (0x18D0, 180, "Tbl199E", None),
-             (0x1984, 56, "Data1800_0184", None),
+             (0x18D0, 170, "Tbl199E", None),
+             (0x197A, 36, "MouseTable7", None),
+             (0x199E, 30, "Data199E", None),
              (0x19BC, 4, "Pair1A8A", "G1A8A", "array[0..1] of Word"),
              (0x19C0, 64, "Data1800_01C0", None)],
     0x1A00: [(0x1A00, 142, None, None),
@@ -461,7 +517,10 @@ def unit_source(image) -> tuple[str, int]:
         "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR;\n\n"
+        "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START;\n\n"
+        "{ Push a short-string descriptor and first word; the following asm constructor consumes both. }\n"
+        "procedure PushCaption9(S:string);inline($6A/$09);\n"
+        "procedure PushCaption0(S:string);inline($6A/$00);\n"
         "procedure LoadData;\n\n"
         'type\n TScoreButtonCtor=procedure(N,P:Pointer;S:string;A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreButtonBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreButtonCtor);end;\n TScoreToggleCtor=procedure(N,P:Pointer;S:string;M,C,A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreToggleBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreToggleCtor);end;\n TScoreListCtor=procedure(B:Pointer;A,B1,C,T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreListBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreListCtor);end;\n TScoreTextCtor=procedure(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreTextBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreTextCtor);end;\n'
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"

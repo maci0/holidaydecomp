@@ -19860,3 +19860,120 @@ Receipts: `.scratch/constructor-inline.json`, `.scratch/constructor-inline-call.
 No canonical source, metadata or image changes come from these probes. The
 existing constructor adapters remain until their complete argument/return
 behavior and replacement bytes are verified.
+
+## End-screen hide receiver (2026-12-01)
+
+Rebuilding the released source after cleanup reproduces SHA-256
+`1d4d3c41db76353fa2fd65edeba27077d7dc502081240ce2a80df15c704ab73b`.
+Hide routine13:1593 now takes the existing four-byte receiver as `var
+TMovieState13`. Typed timer, music-player and MusicActive accesses preserve
+the native fields and stop/eject/close sequence. All three callers pass the
+same native window address through the record view. This removes one receiver
+reload:131 bytes become the native128 bytes and43 instructions. The complete
+body comparison checks92 raw bytes, eight resolved calls and two global
+operands. Its callers13:0180,0201 and17AD also pass complete comparisons;
+the prototype preserves the complete initialized data payload. Receipts:
+`.scratch/end-hide.json` and `.scratch/end-hide-check.json`.
+
+The permanent UI regression now checks31 complete bodies,4069 bytes and1451
+instructions, including all seven corrected end-screen routines. It compares
+3245 raw bytes and824 independently bound operand bytes. The focused body and
+window-view tests pass in22.485 seconds. No per-function byte verdict is
+assigned through the unsupported Pascal object-compare path.
+
+The executable remains816640 bytes with35 segments; initialized data remains
+19630 bytes (556 excess), with the game pool at0040. All241 ordinal import
+identities agree and there are no named imports. Window16 union is419255
+/672992; same-offset agreement is18713. SHA-256:
+`0f7d942a087c2aed9b440b31b86cf0d7782cbf135e34a8d794cf1558f6ff9637`.
+Raw NE equality remains false; GUI/input/audio behavior remains untested.
+Metadata, measured status, forms and docs are current. The complete check
+passes433 tests in635.106 seconds with the existing published-method integration
+skip; metadata, status, forms and docs freshness checks pass too. Receipt:
+`.scratch/end-hide-full-check.log`.
+
+## Compass prototype retained as research notes after cleanup (2026-12-01)
+
+Before the requested release cleanup removed ignored scratch, a combined
+compass prototype passed two complete constructor comparisons:7:2C04 was1203
+bytes/464 instructions and7:3B46 was692 bytes/269 instructions. Together the
+checks covered1495 raw bytes,68 direct calls,26 globals,18 complete string
+literals and ten TBitmap class pointers. It was not adopted. Its deleted
+scratch receipts must be reproduced before applying it to the released tree.
+
+The reproducible changes were all ten local KOMPASS VMTs moved into their
+unique native shared-pool entries, the five-slot label VMT at1492 relocated,
+and the start-screen load-button VMT at1BC2 relocated. That table's first
+provider is START11:0C7D, whose existing source creates TLadenForm and calls
+7:3B46. This retains the native constructor chain without a dummy call.
+DataVal's interface dependencies additionally include KOMPASS and START.
+The prototype checks resolved222 slots across34 tables and compared all15026
+other game-pool bytes raw. Initialized data became19464 bytes (390 excess),
+166 fewer than the current canonical build, while the game pool stayed0040.
+Its819456-byte image retained previously missing code and was not raw-identical.
+
+The mouse VMT spans197A..199E, crossing the obsolete1984 split. The prototype
+uses an18D0..197A span, the complete36-byte mouse table, then199E..19BC, keeping
+the later named pieces. HAUS9:0A54's category view drops its26-byte prefix and
+binds directly to G199E; its native indexed199E operand remains unchanged.
+
+Empty captions are code-segment short strings immediately before each native
+constructor entry, not a DS zero byte. A DS caption alias was rejected. The
+working prototype preserves a local untyped `EmptyCaption = ''` and splits
+each existing assembler argument block around a Pascal inline helper. Helpers
+declared in DataVal emit the string descriptor plus the next native word:
+`procedure PushCaption9(S:string);inline($6A/$09);` and the corresponding
+`PushCaption0` using `$6A/$00`. The following assembler constructor call
+consumes the complete argument stack. Eight sites use this pattern: five in
+the compass constructor and three in the loader constructor. Complete body
+checks verify the emitted pushes, native returns, and all eight empty-string
+references at entry-minus-one. A zero-byte `inline()` declaration was rejected
+with Error42. This is a deliberately narrow constructor-argument primitive,
+not a normal procedure that restores its argument stack.
+
+## Compass shared pool and caption arguments adopted (2026-12-01)
+
+The discarded compass experiment is reproduced from the released source plus
+the verified end-screen hide change. Fresh map/fixup checks again establish
+both complete constructor bodies, the34 native table headers and222 providers,
+and all15026 other game-pool bytes. The native START11:0C7D →KOMPASS7:3B46
+chain and the indexed199E category operand are independently checked. This
+reproduction is now integrated through three anchored Pascal-generator edits
+and the shared-pool generator. Receipts: `.scratch/compass-build.json`,
+`.scratch/compass-tables.json` and `.scratch/compass-check.json`.
+
+All ten local compass/loader VMT copies move into existing native pool storage.
+The label table1492 and start-screen load-button table1BC2 also use relocated
+providers. Twelve new table owners are recorded through the locked data API;
+their aliases allocate nothing, and no byte verdict or original source-unit
+ownership is claimed. Receipt: `.scratch/compass-data-registration.json`.
+The canonical executable agrees with the reviewed prototype byte for byte.
+
+Two narrow inline helpers emit a short-string descriptor followed by the first
+constructor word0 or9. The existing assembler constructor consumes the complete
+argument stack. Eight sites now use their original code-segment caption literals;
+the tests require each empty literal at constructor-entry-minus-one. No helper
+call, return, cleanup or storage is emitted. Both constructors retain their
+native1203/692 bytes and464/269 instructions, including all68 calls, ten class
+pointers,26 globals and18 complete literals, with1495 other bytes agreeing raw.
+
+The obsolete1984 storage cut no longer divides the mouse VMT. The category view
+uses the existing199E array instead of including the VMT tail as padding. Its
+regression retains the complete180-byte array comparison and independently
+checks the compiled indexed operand against native9:0A54. The former206-byte raw
+span is no longer a valid byte-comparison unit because26 bytes are relocated
+VMT fields. The category test passes in20.581 seconds. The constructor/body and
+shared-table tests pass in21.497 seconds; the wider initial focused group passes
+six tests in25.063 seconds. Receipts: `.scratch/compass-category-test.log`,
+`.scratch/compass-focused-final.log` and `.scratch/compass-focused.log`.
+
+The UI regression now checks33 complete bodies,5964 bytes and2184 instructions:
+4740 raw bytes plus1224 independently bound operand bytes. The executable is
+819456 bytes with35 segments, larger because previously missing loader code is
+retained. Initialized data is19464 bytes (390 excess),166 fewer than before;
+the pool stays0040. All241 ordinal import identities agree, with no named imports.
+Window16 union is419469 /672992; same-offset agreement is19204. SHA-256:
+`3ac7d8fe81bc4d5f2fc39cff680218213546acaba2fa49944329888b1d243c58`.
+Raw NE equality remains false; GUI/input/audio behavior remains untested.
+Ruff and Rebrew lint pass (zero errors,161 existing warnings). Metadata, status,
+forms and docs are current. A full project check follows.

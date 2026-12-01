@@ -94,7 +94,7 @@ procedure Proc13_0E68(var R: TMovieState13);
 procedure Proc13_0F52(P: Pointer);
 procedure Proc13_1016(var R: TMovieState13);
 procedure Proc13_1340(var R: TMovieState13);
-procedure Proc13_1593(P: Pointer);
+procedure Proc13_1593(var P:TMovieState13);
 procedure Proc13_17AD(var R: TMovieState13);
 procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
 procedure Proc13_199B(A0, A1: Word; P: Pointer);
@@ -164,7 +164,7 @@ type
 var
   State: TState absolute MAP.Pad1751;
 begin
-  Proc13_1593(@PSlot13(State.Form)^);
+  Proc13_1593(PMovieState13(State.Form)^);
   TControl(MAP.P6532).BringToFront;
   DATWIN.Proc4_24B7;
   if State.Form.UnrecoveredState[$878] <> 0 then
@@ -210,7 +210,7 @@ type
 var
   State: TState absolute MAP.Pad1751;
 begin
-  Proc13_1593(@PSlot13(State.Form)^);
+  Proc13_1593(PMovieState13(State.Form)^);
   DATEN.Proc2_25DC;
 end;
 
@@ -498,7 +498,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1593 }
-procedure Proc13_1593(P: Pointer);
+procedure Proc13_1593(var P:TMovieState13);
 type
   TState = packed record
     Opaque: array[0..3] of Byte;
@@ -507,14 +507,14 @@ type
 var
   State: TState absolute MAP.Pad1751;
 begin
-  TSchlussform(P).Hide;
-  TSchlussform(P).Timer1.Enabled := False;
-  if TSchlussform(P).UnrecoveredState[$87B] <> 0 then
+  TForm(@P).Hide;
+  P.Timer1.Enabled := False;
+  if P.MusicActive <> 0 then
   begin
-    TSchlussform(P).MusikPlayer.Stop;
-    TSchlussform(P).MusikPlayer.Eject;
-    TSchlussform(P).MusikPlayer.Close;
-    TSchlussform(P).UnrecoveredState[$87B] := 0;
+    P.MusikPlayer.Stop;
+    P.MusikPlayer.Eject;
+    P.MusikPlayer.Close;
+    P.MusicActive := 0;
   end;
   DATEN.Proc2_29CC;
   State.Form.Bild.Hide;
@@ -547,7 +547,7 @@ begin
     R.Filmplayer.Eject;
     R.Filmplayer.Close;
     R.Panel1.Hide;
-    Proc13_1593(@PSlot13(Current.Form)^);
+    Proc13_1593(PMovieState13(Current.Form)^);
     GFX.Proc6_3974;
     Halt(0);
    end;
