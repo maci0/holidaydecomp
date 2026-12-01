@@ -106,6 +106,16 @@ def _linked_symbols():
                                '  SizeOf(NorthVmt7Anchor)+SizeOf(WestVmt7Anchor)+SizeOf(MouseVmt7Anchor))=0);\n'
                                ' LoaderAnchorCheck=1 div Ord((SizeOf(SelectorVmt7Anchor)+SizeOf(UpVmt7Anchor)+\n'
                                '  SizeOf(DownVmt7Anchor)+SizeOf(CancelVmt7Anchor)+SizeOf(LoadVmt7Anchor))=0);\n'
+                               ' ScoreAnchorCheck=1 div Ord((\n'
+                               '  SizeOf(ScoreBackButtonVMTAnchor)+\n'
+                               '  SizeOf(ScoreClearButtonVMTAnchor)+\n'
+                               '  SizeOf(ScoreCategory1VMTAnchor)+\n'
+                               '  SizeOf(ScoreCategory2VMTAnchor)+\n'
+                               '  SizeOf(ScoreCategory3VMTAnchor)+\n'
+                               '  SizeOf(ScoreCategory4VMTAnchor)+\n'
+                               '  SizeOf(ScoreCategory5VMTAnchor)+\n'
+                               '  SizeOf(ScoreCategory6VMTAnchor)+\n'
+                               '  SizeOf(ScoreCategory0VMTAnchor))=0);\n'
                                'var LabelProbe:TNativeTextLabel;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
                                ' ValueProbe:TNativeFinanceValueToggle;\n'
@@ -115,6 +125,15 @@ def _linked_symbols():
                                ' SelectorProbe:TNativeLoaderMapList;UpProbe:TNativeLoaderUpButton;\n'
                                ' DownProbe:TNativeLoaderDownButton;CancelProbe:TNativeLoaderCancelButton;\n'
                                ' LoadProbe:TNativeLoaderLoadButton;\n'
+                               ' Score1:TNativeHighScoreBackButton;\n'
+                               ' Score2:TNativeHighScoreClearButton;\n'
+                               ' Score3:TNativeHighScoreCategory1Toggle;\n'
+                               ' Score4:TNativeHighScoreCategory2Toggle;\n'
+                               ' Score5:TNativeHighScoreCategory3Toggle;\n'
+                               ' Score6:TNativeHighScoreCategory4Toggle;\n'
+                               ' Score7:TNativeHighScoreCategory5Toggle;\n'
+                               ' Score8:TNativeHighScoreCategory6Toggle;\n'
+                               ' Score9:TNativeHighScoreCategory0Toggle;\n'
                                "begin LoadData;LabelProbe.Initialize('',0,0,0,0,0,0);\n"
                                " MenuProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " ValueProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
@@ -127,7 +146,17 @@ def _linked_symbols():
                                " UpProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " DownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " CancelProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
-                               " LoadProbe.Initialize(nil,nil,'',0,0,0,0,0);end.\n")
+                               " LoadProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " Score1.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " Score2.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " Score3.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " Score4.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " Score5.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " Score6.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " Score7.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " Score8.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " Score9.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               "end.\n")
             probe = compile_ne(program, workdir=work / 'build', extra_args=['-$S-', '-GS', '-GD'],
                                map_file=True)
             probe_image = decompile.Image(probe.exe_path)
@@ -168,8 +197,18 @@ def _linked_symbols():
                        'TToggleCallbacks.OnStateChange', 'TAlternateToggleCallbacks.Draw',
                        'TAlternateToggleCallbacks.OnStateChange', 'TTextInputCallbacks.DrawTextWithCaret',
                        'TListCallbacks.Draw', 'TListCallbacks.OnSelectionChange',
-                       'TExtendedToggleCallbacks.DrawCaptionForState', 'TExtendedToggleCallbacks.StateChangedWithSound')),
-            ('HIGHSCOR', ('Proc8_0D0F', 'TFileListCallback.HandleFileListPointerEvent')),
+                       'TExtendedToggleCallbacks.Draw', 'TExtendedToggleCallbacks.OnStateChange')),
+            ('HIGHSCOR', ('Proc8_0D0F', 'TFileListCallback.HandleFileListPointerEvent',
+                         'THighScoreCloseButton.Activate',
+                         'THighScoreBackButton.Activate',
+                         'THighScoreClearButton.Activate',
+                         'THighScoreCategory1Toggle.Activate',
+                         'THighScoreCategory2Toggle.Activate',
+                         'THighScoreCategory3Toggle.Activate',
+                         'THighScoreCategory4Toggle.Activate',
+                         'THighScoreCategory5Toggle.Activate',
+                         'THighScoreCategory6Toggle.Activate',
+                         'THighScoreCategory0Toggle.Activate')),
             ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_03A6', 'Proc21_0582',
                        'Proc21_0927', 'Proc21_0987', 'Proc21_14B2', 'TryActorConstruction',
                        'ExtendActorBuildRoute', 'SelectQueuedBuildCandidate',
@@ -247,7 +286,7 @@ def _linked_symbols():
     methods = [('constructor', 'TBitmapControl.Initialize'), ('constructor', 'TBitmapPercentIndicator.Initialize'),
                ('constructor', 'TBitmapButton.Initialize'), ('constructor', 'TBitmapToggle.Initialize'),
                ('constructor', 'TBitmapSlider.Initialize'), ('constructor', 'TTextLabel.Initialize'),
-               ('constructor', 'TBitmapList.Initialize'),
+               ('constructor', 'TBitmapList.Initialize'), ('constructor', 'TExtendedBitmapToggle.Initialize'),
                ('function', 'TBitmapList.HandlePointerEvent'),
                ('function', 'TBitmapList.CanScrollBackward'), ('function', 'TBitmapList.CanScrollForward'), ('procedure', 'TBitmapButton.Draw'),
                ('function', 'TBitmapButton.HandleMouseDown'), ('function', 'TBitmapButton.HandleMouseUp'),
@@ -931,6 +970,107 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(_table_targets(rebuilt, tables[address], len(names)),
                              [symbols[name] for name in names])
 
+    def test_score_window_constructor_preserves_complete_native_protocol(self) -> None:
+        import decompile
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        from test_g10 import LaneBodiesTest
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        owner, entry = symbols['HIGHSCOR.InitializeHighScoreWindow']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        self.assertEqual(size, 1305)
+        body = rebuilt.segments[owner].at(entry, size)
+        reference = list(decompile.engine().disasm(native.segments[8].at(0x2BF0, 1306), 0))
+        actual = list(decompile.engine().disasm(body, 0))
+        self.assertEqual((len(reference), len(actual)), (510, 510))
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        native_selectors = _internal_selector_sites(native, 8)
+        selectors = _internal_selector_sites(rebuilt, owner)
+        data = rebuilt.segments[data_owner].data
+        fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[data_owner], data)
+        pointer_check = LaneBodiesTest()
+        addresses = {0x2BF0 + left.address: entry + right.address
+                     for left, right in zip(reference, actual, strict=True)}
+        bindings = dict(_LINKED_DATA)
+        bindings.update({0x54B8: ('ShutdownObjects', 0), 0x54BC: ('ShutdownObjects', 4)})
+        direct, indirect, classes, literals, data_operands, case_tables = 0, 0, 0, [], 0, 0
+        for index, (left, right) in enumerate(zip(reference, actual, strict=True)):
+            if index in (157, 158):
+                self.assertEqual((left.mnemonic, left.op_str),
+                                 ('mov', 'ax, 0x23d6') if index == 157 else ('push', 'ax'))
+                self.assertEqual((right.mnemonic, right.op_str),
+                                 ('mov', 'di, 0x23d6') if index == 157 else ('push', 'di'))
+                continue
+            if index == 163:
+                self.assertEqual(native_calls[8, 0x2BF0 + left.address], (24, 0x083B))
+                self.assertEqual((right.mnemonic, right.size, len(right.operands)), ('lcall', 4, 1))
+                self.assertFalse(right.operands[0].mem.base or right.operands[0].mem.index)
+                self.assertEqual(pointer_check.ne_pointer_target(data, fixups, right.disp),
+                                 symbols['SEG24.TBitmapButton.Initialize'])
+                indirect += 1
+                continue
+            expected, got = bytearray(left.bytes), bytearray(right.bytes)
+            if left.mnemonic == 'lcall' and len(left.operands) == 2:
+                target = native_calls[8, 0x2BF0 + left.address]
+                provider = target if target[0] >= 25 else symbols[
+                    {8: 'HIGHSCOR', 24: 'SEG24'}[target[0]] + '.' + _native_symbols()[target]]
+                self.assertEqual(calls[owner, entry + right.address], provider)
+                expected[1:5] = got[1:5]
+                direct += 1
+            elif left.mnemonic == 'mov' and 0x2BF0 + left.address + left.imm_offset in native_selectors:
+                self.assertEqual((left.reg_name(left.operands[0].reg), native_selectors[
+                    0x2BF0 + left.address + left.imm_offset]), ('dx', 28))
+                self.assertEqual(selectors[entry + right.address + right.imm_offset], symbols['GRAPHICS.$CODE'][0])
+                previous = reference[index - 1]
+                self.assertEqual((previous.mnemonic, previous.reg_name(previous.operands[0].reg)), ('mov', 'ax'))
+                for image, section, vmt in ((native, 28, previous.operands[1].imm),
+                                            (rebuilt, symbols['GRAPHICS.$CODE'][0], actual[index - 1].operands[1].imm)):
+                    segment = image.segments[section].data
+                    class_at = int.from_bytes(segment[vmt - 24:vmt - 22], 'little')
+                    self.assertEqual(segment[class_at:class_at + 8], b'\x07TBitmap')
+                expected[left.imm_offset:left.imm_offset + 2] = got[right.imm_offset:right.imm_offset + 2]
+                classes += 1
+            elif left.mnemonic == 'mov' and left.op_str.startswith('di, 0x'):
+                value, target = left.operands[1].imm, right.operands[1].imm
+                if index + 1 < len(reference) and reference[index + 1].op_str == 'cs':
+                    segment = native.segments[8].data
+                    literal = segment[value:value + segment[value] + 1]
+                    self.assertLess(target, entry)
+                    self.assertEqual(rebuilt.segments[owner].at(target, len(literal)), literal)
+                    literals.append(literal[1:].decode('cp1252'))
+                    expected[left.imm_offset:left.imm_offset + 2] = got[right.imm_offset:right.imm_offset + 2]
+                elif value in bindings:
+                    self.assertEqual(target, symbols[bindings[value][0]][1] + bindings[value][1])
+                    expected[left.imm_offset:left.imm_offset + 2] = got[right.imm_offset:right.imm_offset + 2]
+                    data_operands += 1
+            elif left.disp in bindings and all(register not in left.op_str for register in ('bp', 'es:', 'cs:', 'ss:')):
+                symbol, addend = bindings[left.disp]
+                self.assertEqual(symbols[symbol][0], data_owner)
+                self.assertEqual(right.disp, symbols[symbol][1] + addend)
+                expected[left.disp_offset:left.disp_offset + 2] = got[right.disp_offset:right.disp_offset + 2]
+                data_operands += 1
+            elif left.mnemonic == 'jmp' and left.op_str == 'word ptr cs:[bx + 0x2be2]':
+                self.assertEqual(right.disp, entry - 14)
+                for category in range(7):
+                    target = int.from_bytes(native.segments[8].at(0x2BE2 + 2 * category, 2), 'little')
+                    self.assertEqual(int.from_bytes(rebuilt.segments[owner].at(right.disp + 2 * category, 2), 'little'),
+                                     addresses[target])
+                expected[left.disp_offset:left.disp_offset + 2] = got[right.disp_offset:right.disp_offset + 2]
+                case_tables += 1
+            self.assertEqual(expected, got, (index, left.op_str, right.op_str))
+        self.assertEqual((direct, indirect, classes, data_operands, case_tables), (33, 1, 5, 18, 1))
+        self.assertEqual(literals, ['highscor.bmp', 'highbu.bmp', 'highbupr.bmp', 'strakn.bmp', 'straknpr.bmp', ''])
+        # Reject a wrong caption-table binding before the retained indirect call.
+        operand = reference[148]
+        self.assertEqual(operand.disp, 0x6EEA)
+        _assert_data_operands([operand], body)
+        wrong = bytearray(body)
+        position = operand.address + operand.disp_offset
+        wrong[position] ^= 2
+        with self.assertRaises(AssertionError):
+            _assert_data_operands([operand], wrong)
+
     def test_credit_window_reference_and_shared_constructor_preserve_native_protocol(self) -> None:
         import decompile
         from rebrew.formats.ne_relocations import read_segment_fixups
@@ -1205,6 +1345,8 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
+        from gen_data import COMPILER_CONTROL_TYPES
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 22)
         self.assertEqual(len(CONTROL_VMTS), 107)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 692)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
@@ -1214,6 +1356,8 @@ class NativeRecoveryTest(unittest.TestCase):
                               (0x193A, 'NorthVmt7'), (0x195A, 'WestVmt7'), (0x197A, 'MouseVmt7'),
                               (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
                               (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
+            self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
+        for address, name in ((9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
@@ -1250,12 +1394,12 @@ class NativeRecoveryTest(unittest.TestCase):
                 target = int.from_bytes(data[ins.disp:ins.disp + 2], 'little')
             self.assertEqual((record.flags, record.additive), (0, False))
             self.assertEqual((record.target1 - 1, target), symbols['SEG24.' + name])
-        # Compiler-owned finance tables remove another 72 initialized bytes.
-        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 92))
+        # Score construction removes its private four-byte toggle binding.
+        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 88))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.Proc13_01B3', 'HIGHSCOR.Proc8_2579'),
-                               ('HIGHSCOR.Proc8_2579', 'HIGHSCOR.Proc8_2BF0'),
+                               ('HIGHSCOR.Proc8_2579', 'HIGHSCOR.InitializeHighScoreWindow'),
                                ('START.Proc11_0C7D', 'KOMPASS.TLadenForm.InitializeMapLoader')):
             owner, entry = symbols[caller]
             size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
@@ -5546,16 +5690,19 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x172F, 193, 72, 'DATEN.TTextInputCallbacks.DrawTextWithCaret', ['|']),
                  (2, 0x1838, 225, 81, 'DATEN.TListCallbacks.Draw', []),
                  (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.OnSelectionChange', []),
-                 (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState', []),
-                 (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound', []),
+                 (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.Draw', []),
+                 (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.OnStateChange', []),
+                 (8, 0x1BA5, 29, 12, 'HIGHSCOR.THighScoreBackButton.Activate', []),
+                 (8, 0x1BC2, 29, 12, 'HIGHSCOR.THighScoreCloseButton.Activate', []),
+                 (8, 0x1CA7, 158, 55, 'HIGHSCOR.THighScoreClearButton.Activate', []),
                  (8, 0x1D49, 495, 180, 'HIGHSCOR.RedrawHighScoreRows', ['...']),
-                 (8, 0x1F38, 197, 57, 'HIGHSCOR.SelectHighScoreCategory1', []),
-                 (8, 0x1FFD, 197, 57, 'HIGHSCOR.SelectHighScoreCategory2', []),
-                 (8, 0x20C2, 197, 57, 'HIGHSCOR.SelectHighScoreCategory3', []),
-                 (8, 0x2187, 197, 57, 'HIGHSCOR.SelectHighScoreCategory4', []),
-                 (8, 0x224C, 197, 57, 'HIGHSCOR.SelectHighScoreCategory5', []),
-                 (8, 0x2311, 197, 57, 'HIGHSCOR.SelectHighScoreCategory6', []),
-                 (8, 0x23D6, 197, 57, 'HIGHSCOR.SelectHighScoreCategory0', []),
+                 (8, 0x1F38, 197, 57, 'HIGHSCOR.THighScoreCategory1Toggle.Activate', []),
+                 (8, 0x1FFD, 197, 57, 'HIGHSCOR.THighScoreCategory2Toggle.Activate', []),
+                 (8, 0x20C2, 197, 57, 'HIGHSCOR.THighScoreCategory3Toggle.Activate', []),
+                 (8, 0x2187, 197, 57, 'HIGHSCOR.THighScoreCategory4Toggle.Activate', []),
+                 (8, 0x224C, 197, 57, 'HIGHSCOR.THighScoreCategory5Toggle.Activate', []),
+                 (8, 0x2311, 197, 57, 'HIGHSCOR.THighScoreCategory6Toggle.Activate', []),
+                 (8, 0x23D6, 197, 57, 'HIGHSCOR.THighScoreCategory0Toggle.Activate', []),
                  (8, 0x2579, 710, 239, 'HIGHSCOR.Proc8_2579', []),
                  (13, 0x01B3, 44, 18, 'SCHLUSS.Proc13_01B3', []),
                  (13, 0x1593, 128, 43, 'SCHLUSS.Proc13_1593', []),
@@ -5667,7 +5814,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if name.startswith('HIGHSCOR.SelectHighScoreCategory'):
+                if name.startswith('HIGHSCOR.THighScoreCategory'):
                     operand = next(ins for ins in instructions if ins.disp == 0x6EE8)
                     position = operand.address + operand.disp_offset
                     wrong = bytearray(actual)
@@ -5676,7 +5823,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 337, 'near': 4, 'data': 231, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 6413, 'import': 1})
+        self.assertEqual(totals, {'far': 343, 'near': 4, 'data': 245, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 6577, 'import': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

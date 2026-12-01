@@ -31,8 +31,8 @@ type
     procedure OnSelectionChange;virtual;
   end;
   TExtendedToggleCallbacks = object(SEG24.TExtendedBitmapToggle)
-    procedure DrawCaptionForState(A0:Pointer);
-    procedure StateChangedWithSound;
+    procedure Draw(C:Pointer);virtual;
+    procedure OnStateChange;virtual;
   end;
   TSliderCallbacks = object(SEG24.TBitmapSlider)
     procedure ArrowPressedWithSound;
@@ -676,7 +676,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000215ea }
-procedure TExtendedToggleCallbacks.DrawCaptionForState;
+procedure TExtendedToggleCallbacks.Draw;
 type
  TCaptionControlView=packed record
   Top,Left,Width,Height:Integer;
@@ -689,19 +689,19 @@ type
  end;
 var R:TCaptionControlView absolute Self;
 begin
- inherited Draw(A0);
+ inherited Draw(C);
  if R.Selected<>0 then
- GFX.DrawBitmapText(A0,R.SelectedFontIndex,R.Left+R.Height+$10,
+ GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+$10,
       (R.Height-$C) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text)
  else
- GFX.DrawBitmapText(A0,R.FontIndex,R.Left+R.Height+$10,
+ GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+$10,
       (R.Height-$C) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
 { ADDRESS: MAIN 0x0002169d }
-procedure TExtendedToggleCallbacks.StateChangedWithSound;
+procedure TExtendedToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
   SOUND.Proc20_30B6(9);

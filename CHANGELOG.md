@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use named Pascal score-control types and nine compiler-owned tables, removing four excess initialized bytes.
+
 - Restore the native score-category redraw receiver packet and name the category actions and row renderer.
 
 ## 0.8.0 (2026-12-01)

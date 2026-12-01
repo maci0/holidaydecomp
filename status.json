@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "2e0e754a61ed810f06b4af6738053c9646dcc6c93a5f1a41c9b96387bda649e5",
+  "source_sha256": "dd825ae0ea6d799c7eae81cc1a7ecf6e870c1cab633db95e71e36357d63dddd8",
   "source_files": 29,
   "procedures": {
     "candidate": 1240,
@@ -154,13 +154,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 424546,
+    "covered_bytes": 424758,
     "reference_bytes": 672992,
-    "same_offset_bytes": 18748,
+    "same_offset_bytes": 18770,
     "rebuilt_bytes": 833792,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "ce03e6e15f1bc8a0b111ac4ac434447a101fd7ae6bc38b2dd52bbdc06ddea1e6",
+    "rebuilt_sha256": "54bfeded7275dfbb0667e82bb10de937005fa5f1bd2f656abc4ba1d6f5128a16",
     "segments": [
       {
         "index": 0,
@@ -180,7 +180,7 @@
       {
         "index": 3,
         "bytes": 16053,
-        "covered_bytes": 11139
+        "covered_bytes": 11173
       },
       {
         "index": 4,
@@ -190,7 +190,7 @@
       {
         "index": 5,
         "bytes": 15943,
-        "covered_bytes": 4257
+        "covered_bytes": 4345
       },
       {
         "index": 6,
@@ -205,7 +205,7 @@
       {
         "index": 8,
         "bytes": 16070,
-        "covered_bytes": 7162
+        "covered_bytes": 7300
       },
       {
         "index": 9,
@@ -215,7 +215,7 @@
       {
         "index": 10,
         "bytes": 16036,
-        "covered_bytes": 6977
+        "covered_bytes": 6909
       },
       {
         "index": 11,
@@ -300,7 +300,7 @@
       {
         "index": 27,
         "bytes": 14990,
-        "covered_bytes": 10375
+        "covered_bytes": 10376
       },
       {
         "index": 28,
@@ -310,22 +310,22 @@
       {
         "index": 29,
         "bytes": 28416,
-        "covered_bytes": 21310
+        "covered_bytes": 21311
       },
       {
         "index": 30,
         "bytes": 31436,
-        "covered_bytes": 21576
+        "covered_bytes": 21592
       },
       {
         "index": 31,
         "bytes": 20662,
-        "covered_bytes": 15150
+        "covered_bytes": 15151
       },
       {
         "index": 32,
         "bytes": 12019,
-        "covered_bytes": 9690
+        "covered_bytes": 9691
       },
       {
         "index": 33,

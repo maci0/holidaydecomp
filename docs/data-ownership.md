@@ -94,7 +94,7 @@ MouseVmt7 is the 36-byte collapse-button table at DS:197A. All five replace
 manual typed-constant owners without adding storage. Their anchor records have
 zero size; the managed rows classify the emitted tables as compiler literals.
 
-`COMPILER_CONTROL_TYPES` selects the eight current compiler-owned table types;
+This conversion brought `COMPILER_CONTROL_TYPES` to eight compiler-owned table types;
 all other reviewed control tables still use typed constants. The compass
 initializer constructs its five controls through inherited Pascal constructors.
 The calibration program explicitly retains these types, checks their zero-size
@@ -108,7 +108,7 @@ The selector at DS:1E52 and up/down/cancel/load buttons at DS:1E76, 1E9A, 1EBE
 and 1EE2 now use compiler-owned tables through zero-size anchor records. The
 selector has a 33-byte instance and 36-byte table; each button has a 278-byte
 instance and 36-byte table. These five tables replace manual owners in place.
-The address/type selection map now covers 13 compiler-owned tables; the full
+The loader conversion brought the selection map to 13 compiler-owned tables; the full
 shared-pool check still covers 107 headers and 692 virtual targets. Initialized
 data remains 19166 bytes and the pool begins at 0040.
 
@@ -128,3 +128,27 @@ The compass ModeButtons field uses four actual TBitmapToggle instances, each
 fields retain their offsets. The existing TCompassStateView remains a view of
 those same instances. Initialized data remains 19166 bytes; this change removes
 code and corrects receiver contracts rather than changing data placement.
+
+
+## Compiler-owned score-category tables
+
+The score window now uses named old-object types for all ten controls. Nine
+empty DataVal descendants own native compiler tables: the back/clear buttons
+at DS:23FA and 241E, and category toggles at DS:2442, 2462, 2482, 24A2, 24C2,
+24E2 and 2502. The category values are 1 through 6, then 0. Button instances
+remain 278 bytes and toggle instances 282 bytes. Their zero-size anchors and
+alias views do not allocate additional storage. Managed rows classify these
+complete tables as compiler literals; their native headers and every method
+provider are independently checked.
+
+The close-button table at DS:23D6 remains a typed constant. Its existing shared
+constructor reference keeps the preceding constant block linked. Converting it
+too caused DCC to discard the unreferenced block before the score tables; the
+complete pool check rejected that build. Restoring this reference preserves the
+pool without a startup loader or artificial runtime references. The remaining
+indirect call and DI versus AX VMT packet are explicit native differences.
+
+The selection map now covers 22 compiler-owned tables. The full pool remains at
+DS:0040 and still contains 107 checked headers and 692 checked virtual targets.
+Removing the score-only toggle constructor binding reduces initialized data to
+19162 bytes, 88 above native. Original source-unit ownership remains unresolved.

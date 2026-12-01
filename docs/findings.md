@@ -21175,3 +21175,41 @@ unchecked. Receipts: `.scratch/score-baseline-test.log`,
 Full `make check` passes 435 tests in 303.642 seconds: 434 pass and one integration
 check is skipped. Ruff and metadata/status/forms/documentation checks pass.
 Lint reports zero errors and 162 warnings; receipt: `.scratch/score-lint.json`.
+
+
+## Direct Pascal construction for score controls
+
+InitializeHighScoreWindow names native HIGHSCOR 8:2BF0. It constructs the back
+and clear buttons and seven category toggles directly through named Pascal
+object types. All ten callback receivers are now object methods; the extended
+toggle draw and state-change providers override the corresponding inherited
+virtual methods. The table storage and remaining close-button constraint are
+owned by [data ownership](data-ownership.md#compiler-owned-score-category-tables).
+
+Complete native protocol comparison covers all 510 initializer instructions:
+33 direct calls, the one retained indirect constructor and its verified provider,
+five TBitmap class references, six code literals, 18 data operands and all seven
+category branch-table targets. A wrong caption-table operand must be rejected.
+The six-byte reserved source frame remains, alongside compiler string temporaries.
+The native body is 1306 bytes; the rebuilt body is 1305 because the close-button
+constructor remains indirect. Its DI VMT packet differs from native AX. These
+known differences are checked explicitly and are not a raw-byte match claim.
+The two 29-byte button callbacks and 158-byte clear callback also pass complete
+native-body and binding checks, as do the existing seven category actions and
+495-byte row redraw.
+
+The image remains 833792 bytes, SHA-256
+`54bfeded7275dfbb0667e82bb10de937005fa5f1bd2f656abc4ba1d6f5128a16`.
+Initialized data falls from 19166 to 19162 bytes. Matching-window overlap is
+424758/672992, with 18770 bytes at the same offsets. Full-file equality remains
+false, and no stored Pascal verdict is promoted. Live GUI/input/audio remain
+unchecked. Receipts: `.scratch/score-controls-build.log`,
+`.scratch/score-initializer-screen.log`, `.scratch/score-controls-proof.log`,
+`.scratch/score-controls-proof-2.log` and `.scratch/score-controls-full-check.log`.
+
+Full `make check` passes 436 tests in 303.314 seconds: 435 pass and one check
+is skipped. Ruff and metadata/status/forms/documentation checks pass. Lint has
+zero errors and 164 warnings. Two additional W022 diagnostics identify the
+native `Top := 0` and `Left := 0` property assignments as file-scope initializers;
+the Pascal declarations and complete initializer comparison establish that these
+are instance assignments. Receipt: `.scratch/score-controls-lint.json`.

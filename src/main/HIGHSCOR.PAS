@@ -10,9 +10,39 @@ unit HIGHSCOR;
 {$F+}
 interface
 
-uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, SEG24;
+uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
 
 type
+  THighScoreCategory1Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  THighScoreCategory2Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  THighScoreCategory3Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  THighScoreCategory4Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  THighScoreCategory5Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  THighScoreCategory6Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  THighScoreCategory0Toggle = object(DATEN.TExtendedToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  THighScoreCloseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  THighScoreBackButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  THighScoreClearButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
   TBitmapForm8 = packed record
     Pad17C: array[0..$17B] of Byte;
     Image: TImage;
@@ -189,23 +219,13 @@ procedure Proc8_156B(A0, A1: Word);
 procedure Proc8_1572(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_1853(P: Pointer);
 procedure Proc8_1B5C(P: PBlk8);
-procedure Proc8_1BA5(A0, A1: Word);
-procedure Proc8_1BC2(A0, A1: Word);
 procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);
-procedure Proc8_1CA7(A0, A1: Word);
 procedure RedrawHighScoreRows(Window: Pointer);
-procedure SelectHighScoreCategory1(A0, A1: Word);
-procedure SelectHighScoreCategory2(A0, A1: Word);
-procedure SelectHighScoreCategory3(A0, A1: Word);
-procedure SelectHighScoreCategory4(A0, A1: Word);
-procedure SelectHighScoreCategory5(A0, A1: Word);
-procedure SelectHighScoreCategory6(A0, A1: Word);
-procedure SelectHighScoreCategory0(A0, A1: Word);
 procedure Proc8_24A8(P: Pointer);
 procedure Proc8_2517(P: Pointer);
 procedure Proc8_2579(var P:TBlk8);
 procedure Proc8_284C(P: Pointer);
-procedure Proc8_2BF0(var P:TBlk8);
+procedure InitializeHighScoreWindow(var Window:TBlk8);
 procedure Proc8_310A(P: PBlk8);
 procedure Proc8_315C(P: Pointer);
 procedure Proc8_3183(P: Pointer);
@@ -280,7 +300,7 @@ type
 
 implementation
 
-uses DATEN, DATWIN, GFX, HAUS, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses DATWIN, GFX, HAUS, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
 
 procedure Far22C6(var A0);
 begin
@@ -676,14 +696,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081ba5 }
-procedure Proc8_1BA5;
+procedure THighScoreBackButton.Activate;
 begin
   Proc8_1B5C(PBlk8(@PByte8(G6EE0)^));
   Proc8_310A(PBlk8(@PByte8(G6EE0)^));
 end;
 
 { ADDRESS: MAIN 0x00081bc2 }
-procedure Proc8_1BC2;
+procedure THighScoreCloseButton.Activate;
 begin
   Proc8_1B5C(PBlk8(@PByte8(G6EE0)^));
   Proc8_310A(PBlk8(@PByte8(G6EE0)^));
@@ -701,7 +721,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081ca7 }
-procedure Proc8_1CA7;
+procedure THighScoreClearButton.Activate;
 var I: Integer;
 begin
   for I := 0 to 9 do begin
@@ -735,7 +755,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081f38 }
-procedure SelectHighScoreCategory1(A0, A1: Word);
+procedure THighScoreCategory1Toggle.Activate;
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -748,7 +768,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081ffd }
-procedure SelectHighScoreCategory2(A0, A1: Word);
+procedure THighScoreCategory2Toggle.Activate;
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -761,7 +781,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000820c2 }
-procedure SelectHighScoreCategory3(A0, A1: Word);
+procedure THighScoreCategory3Toggle.Activate;
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -774,7 +794,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00082187 }
-procedure SelectHighScoreCategory4(A0, A1: Word);
+procedure THighScoreCategory4Toggle.Activate;
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -787,7 +807,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0008224c }
-procedure SelectHighScoreCategory5(A0, A1: Word);
+procedure THighScoreCategory5Toggle.Activate;
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -800,7 +820,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00082311 }
-procedure SelectHighScoreCategory6(A0, A1: Word);
+procedure THighScoreCategory6Toggle.Activate;
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -813,7 +833,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000823d6 }
-procedure SelectHighScoreCategory0(A0, A1: Word);
+procedure THighScoreCategory0Toggle.Activate;
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -854,7 +874,7 @@ end;
 { ADDRESS: MAIN 0x00082579 }
 procedure Proc8_2579(var P:TBlk8);
 begin
- Proc8_2BF0(P);
+ InitializeHighScoreWindow(P);
  TForm(@P).Top:=(Integer(MAP.W54FE)-TForm(@P).Height) div 2;
  TForm(@P).Left:=(Integer(MAP.W54FC)-TForm(@P).Width) div 2;
  TImage(POuter8(@P)^.F17C).Canvas.Draw(0,0,TBitmap(P.FC88));
@@ -930,82 +950,85 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00082bf0 }
-procedure Proc8_2BF0(var P:TBlk8);
-type
- TVmt7=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..6]of Pointer;end;
- TVmt6=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..5]of Pointer;end;
- TButtonCtor=procedure(N,P:Pointer;S:string;A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);
- TToggleCtor=procedure(N,P:Pointer;S:string;M,C,A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);
- TButtonBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TButtonCtor);end;
- TToggleBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TToggleCtor);end;
-var Unused:array[0..2]of Word;
+procedure InitializeHighScoreWindow(var Window:TBlk8);
+var ReservedFrameWords:array[0..2]of Word;
 begin
- Proc8_1853(@P);
- P.FC88:=TBitmap.Create;
- P.F180:=TBitmap.Create;
- P.F184:=TBitmap.Create;
- P.F188:=TBitmap.Create;
- P.F18C:=TBitmap.Create;
- TBitmap(P.FC88).LoadFromFile(PString8(@MAP.G4F98)^+'highscor.bmp');
- TBitmap(P.F180).LoadFromFile(PString8(@MAP.G4F98)^+'highbu.bmp');
- TBitmap(P.F184).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
- TBitmap(P.F188).LoadFromFile(PString8(@MAP.G4F98)^+'strakn.bmp');
- TBitmap(P.F18C).LoadFromFile(PString8(@MAP.G4F98)^+'straknpr.bmp');
- DataVal.BitmapButtonConstructor.Invoke(@P.F180,@P.F184,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[1],9,528,265,
-  100,20,Ofs(DataVal.ScoreVClose8),@PScoreBytes8(@P)^[$190]);
- DataVal.BitmapButtonConstructor.Invoke(@MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16,
-  Ofs(DataVal.ScoreVBack8),@PScoreBytes8(@P)^[$2A6]);
- DataVal.BitmapButtonConstructor.Invoke(@P.F180,@P.F184,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[2],9,421,265,
-  100,20,Ofs(DataVal.ScoreVClear8),@PScoreBytes8(@P)^[$3BC]);
- DataVal.ScoreInitToggle8.Invoke(@P.F188,@P.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[4],0,9,10,8,
-  237,160,16,Ofs(DataVal.ScoreV08),@PScoreBytes8(@P)^[$4D2]);
- DataVal.ScoreInitToggle8.Invoke(@P.F188,@P.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[5],0,9,10,8,
-  257,160,16,Ofs(DataVal.ScoreV18),@PScoreBytes8(@P)^[$5EC]);
- DataVal.ScoreInitToggle8.Invoke(@P.F188,@P.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[6],0,9,10,8,
-  277,160,16,Ofs(DataVal.ScoreV28),@PScoreBytes8(@P)^[$706]);
- DataVal.ScoreInitToggle8.Invoke(@P.F188,@P.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[7],0,9,10,
-  192,237,160,16,Ofs(DataVal.ScoreV38),@PScoreBytes8(@P)^[$820]);
- DataVal.ScoreInitToggle8.Invoke(@P.F188,@P.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[8],0,9,10,
-  192,257,160,16,Ofs(DataVal.ScoreV48),@PScoreBytes8(@P)^[$93A]);
- DataVal.ScoreInitToggle8.Invoke(@P.F188,@P.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[9],0,9,10,
-  192,277,160,16,Ofs(DataVal.ScoreV58),@PScoreBytes8(@P)^[$A54]);
- DataVal.ScoreInitToggle8.Invoke(@P.F188,@P.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[10],0,9,10,
-  392,237,160,16,Ofs(DataVal.ScoreV68),@PScoreBytes8(@P)^[$B6E]);
- TForm(@P).Height:=300;TForm(@P).Width:=640;
- TImage(POuter8(@P)^.F17C).Height:=300;
- TImage(POuter8(@P)^.F17C).Width:=640;
- TImage(POuter8(@P)^.F17C).Top:=0;
- TImage(POuter8(@P)^.F17C).Left:=0;
- TForm(@P).Top:=(Integer(MAP.W54FE)-TForm(@P).Height) div 2;
- TForm(@P).Left:=(Integer(MAP.W54FC)-TForm(@P).Width) div 2;
+ Proc8_1853(@Window);
+ Window.FC88:=TBitmap.Create;
+ Window.F180:=TBitmap.Create;
+ Window.F184:=TBitmap.Create;
+ Window.F188:=TBitmap.Create;
+ Window.F18C:=TBitmap.Create;
+ TBitmap(Window.FC88).LoadFromFile(PString8(@MAP.G4F98)^+'highscor.bmp');
+ TBitmap(Window.F180).LoadFromFile(PString8(@MAP.G4F98)^+'highbu.bmp');
+ TBitmap(Window.F184).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
+ TBitmap(Window.F188).LoadFromFile(PString8(@MAP.G4F98)^+'strakn.bmp');
+ TBitmap(Window.F18C).LoadFromFile(PString8(@MAP.G4F98)^+'straknpr.bmp');
+ { shortcut: retain this table until native callers keep the preceding constant block linked. }
+ DataVal.BitmapButtonConstructor.Invoke(@Window.F180,@Window.F184,
+  PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[1],9,528,265,100,20,
+  Ofs(DataVal.ScoreCloseButtonVMT),@PScoreBytes8(@Window)^[$190]);
+ DataVal.PNativeHighScoreBackButton(@PScoreBytes8(@Window)^[$2A6])^.Initialize(
+  @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
+ DataVal.PNativeHighScoreClearButton(@PScoreBytes8(@Window)^[$3BC])^.Initialize(
+  @Window.F180,@Window.F184,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[2],9,421,265,
+  100,20);
+ DataVal.PNativeHighScoreCategory1Toggle(@PScoreBytes8(@Window)^[$4D2])^.Initialize(
+  @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[4],0,9,10,8,
+  237,160,16);
+ DataVal.PNativeHighScoreCategory2Toggle(@PScoreBytes8(@Window)^[$5EC])^.Initialize(
+  @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[5],0,9,10,8,
+  257,160,16);
+ DataVal.PNativeHighScoreCategory3Toggle(@PScoreBytes8(@Window)^[$706])^.Initialize(
+  @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[6],0,9,10,8,
+  277,160,16);
+ DataVal.PNativeHighScoreCategory4Toggle(@PScoreBytes8(@Window)^[$820])^.Initialize(
+  @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[7],0,9,10,
+  192,237,160,16);
+ DataVal.PNativeHighScoreCategory5Toggle(@PScoreBytes8(@Window)^[$93A])^.Initialize(
+  @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[8],0,9,10,
+  192,257,160,16);
+ DataVal.PNativeHighScoreCategory6Toggle(@PScoreBytes8(@Window)^[$A54])^.Initialize(
+  @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[9],0,9,10,
+  192,277,160,16);
+ DataVal.PNativeHighScoreCategory0Toggle(@PScoreBytes8(@Window)^[$B6E])^.Initialize(
+  @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[10],0,9,10,
+  392,237,160,16);
+ TForm(@Window).Height:=300;TForm(@Window).Width:=640;
+ TImage(POuter8(@Window)^.F17C).Height:=300;
+ TImage(POuter8(@Window)^.F17C).Width:=640;
+ TImage(POuter8(@Window)^.F17C).Top:=0;
+ TImage(POuter8(@Window)^.F17C).Left:=0;
+ TForm(@Window).Top:=(Integer(MAP.W54FE)-TForm(@Window).Height) div 2;
+ TForm(@Window).Left:=(Integer(MAP.W54FC)-TForm(@Window).Width) div 2;
  case DataVal.G006E of
   0:begin
-   PScoreBytes8(@P)^[$C7D]:=1;
-   PScrollVmt8(@PScoreBytes8(@P)^[$B6E])^.Reserved08;
+   PScoreBytes8(@Window)^[$C7D]:=1;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$B6E])^.Reserved08;
   end;
   1:begin
-   PScoreBytes8(@P)^[$5E1]:=1;
-   PScrollVmt8(@PScoreBytes8(@P)^[$4D2])^.Reserved08;
+   PScoreBytes8(@Window)^[$5E1]:=1;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$4D2])^.Reserved08;
   end;
   2:begin
-   PScoreBytes8(@P)^[$6FB]:=1;
-   PScrollVmt8(@PScoreBytes8(@P)^[$5EC])^.Reserved08;
+   PScoreBytes8(@Window)^[$6FB]:=1;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$5EC])^.Reserved08;
   end;
   3:begin
-   PScoreBytes8(@P)^[$815]:=1;
-   PScrollVmt8(@PScoreBytes8(@P)^[$706])^.Reserved08;
+   PScoreBytes8(@Window)^[$815]:=1;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$706])^.Reserved08;
   end;
   4:begin
-   PScoreBytes8(@P)^[$92F]:=1;
-   PScrollVmt8(@PScoreBytes8(@P)^[$820])^.Reserved08;
+   PScoreBytes8(@Window)^[$92F]:=1;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$820])^.Reserved08;
   end;
   5:begin
-   PScoreBytes8(@P)^[$A49]:=1;
-   PScrollVmt8(@PScoreBytes8(@P)^[$93A])^.Reserved08;
+   PScoreBytes8(@Window)^[$A49]:=1;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$93A])^.Reserved08;
   end;
   6:begin
-   PScoreBytes8(@P)^[$B63]:=1;
-   PScrollVmt8(@PScoreBytes8(@P)^[$A54])^.Reserved08;
+   PScoreBytes8(@Window)^[$B63]:=1;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$A54])^.Reserved08;
   end;
  end;
 end;
