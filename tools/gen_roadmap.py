@@ -261,7 +261,7 @@ def render() -> str:
         "* The streams are at the **same gaps** in both images — 1024, 512, 2304, 1024, 512, … — and",
         "  the whole run is shifted by exactly **1 031 bytes** in ours, because the table our linker",
         "  writes before the first stream is **2 178 bytes** where the original's is **1 147**.",
-        "* Our `.RES` (`src/main/HOLIDAY.RES`, 14 675 bytes, `tools/dfm_pack.py`'s record format) does",
+        "* Our `.RES` (`src/main/HOLIDAY.RES`, 14 675 bytes, Rebrew's Win16 resource format) does",
         "  not appear in the image at all, and **neither prefix contains a single `.RES` record marker**",
         "  (`FF 02 00` — the image has none, while the `.RES` has 25: 23 form records and two icon",
         "  records). DCC reads the `.RES` and writes its **own** directory, so the table is not ours to",

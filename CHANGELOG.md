@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Use Rebrew for procedure-region scoring, Win16 resource output, and native far-call fixups. Refresh the pinned tool and project workflow.
+
 ## 0.5.0 (2026-12-01)
 
 - Restore compass and loader tables in shared native storage and preserve native caption arguments.

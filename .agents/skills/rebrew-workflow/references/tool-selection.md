@@ -13,6 +13,9 @@ and user-overridden skills.
 | Address-keyed notebooks | `rebrew source findings 0x<VA> --json` |
 | Native source-unit paths | `rebrew source units --json`; complete reference extents and direct operands, no automatic moves |
 | Native linker anchors | `rebrew build anchors --dry-run --json`; explicit data sources and native symbols |
+| Compare an NE procedure | `rebrew binary ne-compare REBUILT --range SEG:OFFSET:SIZE`; one-based segment, use an independently established extent |
+| Verify or pack Delphi 1 forms | `rebrew binary forms INPUT --pack-res OUT.RES`; project-specific icons and resource naming stay with the generator |
+| Verify a far call in an NE image | `rebrew binary xrefs VA --kind call`; use typed fixup evidence for inter-segment calls |
 | Whole-program Delphi 1 | `rebrew build delphi`, `rebrew binary ne-compare`, `rebrew binary forms`; fresh Docker build/map, exact bytes separately from content overlap |
 | Disassembly or binary structure | `rebrew binary asm show`, `rebrew binary pe`; use the loaders for VA/raw-byte reads |
 | Static-library attribution and ownership | `rebrew library match`, `rebrew library inspect`; distinguish a masked template hit from a uniquely supported provider in the raw map |
@@ -20,7 +23,11 @@ and user-overridden skills.
 | Rename, bind or reorganize source identities | `rebrew source rename`, `rebrew source merge`, `rebrew source split`, `rebrew library bind-source`; CLI writers preserve identity and provenance |
 | Data rows, canonical declarations and extents | `rebrew data list`, `rebrew data set`, `rebrew types bind`; read the data-analysis ownership reference before emitting storage |
 | Bare address operands or missing fixups | `rebrew source symbolize --dry-run`, `rebrew binary relocs --json` |
+| Review new external symbol uses and raw string casts | `rebrew source check-symbol-rewrites`, `rebrew source inline-strings --raw-addresses` |
+| Review related-target pairs and inventory extents | `rebrew source import-related --pair-evidence`, `rebrew binary preview-extents` |
 | Source ordering, linked placement and TU data | `rebrew build order-sources`, `rebrew build link-order`, `rebrew build check-text-placement`, `rebrew build check-data-placement`, `rebrew build check-tu-data` |
+| Compare build objects, inspect providers or load a DLL | `rebrew build compare-objects`, `rebrew build link-providers`, `rebrew build wine-load` |
+| Render status as an SVG | `rebrew coverage progress-svg` |
 | Matched source, bound operands, raw whole file | `rebrew test`, `rebrew verify`, `rebrew build round-trip --dry-run`, `rebrew verify --whole-binary --built PATH` |
 
 Use `--target NAME` where supported for a non-default target; binary-independent
@@ -44,6 +51,11 @@ backing extents and provenance remain project evidence. Do not infer ownership
 from an extern declaration, turn a prefix/template hit into a provider claim, or
 paste reference bytes into objects to make a verification gate green.
 
+Delphi public mechanics are `compiler.delphi16.compile_ne`, `formats.dfm`, and
+`formats.ne_analysis.NeImage`. Form encoding preserves property order and wire
+types; unsupported candidates are errors. NE fixup inventories reject truncated
+blocks. Content-window overlap is an exploratory metric, never source recovery.
+
 ## Keep Experiments Small and Retire Them
 
 A one-off binary-specific experiment is legitimate. Put it in ignored scratch,
@@ -59,6 +71,7 @@ implementation. Otherwise record the precise gap for follow-up. Local work does
 not authorize publishing or starting live sync/watch loops. Repair the packaged
 AGENTS template/skill when the cause was poor discovery, then refresh generated
 copies with `rebrew init --refresh-agents`; preserve project-specific rules.
+
 ## Masked library wrappers
 
 Whole relocation-masked bodies can resemble unrelated code. Check known direct
@@ -88,45 +101,14 @@ to rename all rows bound to one source definition while preserving independent
 twins. `--all-modules` deliberately has wider scope. Ambiguous users still need
 explicit binding.
 
-For independent definitions in the same target, review every reference in a file
-and preview `source rename MODULE.0xVA NEW --shared-definition --reference-owner
-FILE=OWNER_MODULE.0xVA --dry-run --json`. Repeat the owner option for each ambiguous
-file, then apply with its `--expected-digest`. Ownership is a reviewed claim, not
-native call proof. A file with mixed owners or ambiguous linker references needs
-a finer repair; reverify every affected target after the rename.
+See [file organization](file-organization.md) for reviewed renames.
 
-For a reviewed file whose references have unresolved ownership,
-`--preserve-reference FILE` leaves its text unchanged without asserting an
-owner. Preview with `--dry-run --json` and apply with `--expected-digest`; the
-file and decision are included in the digest. Check its linked provider after
-the rename: unchanged text can still bind to a different definition.
-
-`--pending-owner FILE=MODULE.0xVA` pairs a selected reference owner with a
-reviewed, retired and unbound native identity in another caller target. The
-preview pins inventories and marks the claim prospective; rebind and verify the
-identity before linking. It does not establish native call or provider proof.
-
-Delphi public mechanics are `compiler.delphi16.compile_ne`, `formats.dfm`, and
-`formats.ne_analysis.NeImage`. Form encoding preserves property order and wire
-types; unsupported candidates are errors. NE fixup inventories reject truncated
-blocks. Content-window overlap is an exploratory metric, never source recovery.
+## Concurrent work
 
 For concurrent work, agree on explicit ownership of source/header/layout edits.
 Metadata locks protect store writes, not simultaneous C edits or links in one
 build directory. Give measurements separate build directories or one linker
 writer, and stage only named, reviewed paths.
 
-`rebrew skeleton --decomp --decomp-body` validates the complete implementation
-without the extra-seed population limit. Rejected bodies name the specific C gate
-and stay as comments. Additional GA seeds retain their separate 8K-character
-budget; it never truncates the user's translation unit.
-
-Reviewed identity retirement/replacement: `rebrew source binding retire` /
-`rebrew source binding rebind`. Selected native inventory boundary repairs:
-`rebrew binary repair-extents`. See the file-organization reference for previews,
-guarded apply, historical evidence and fresh-verdict requirements.
-
-Before merging/splitting source, use `rebrew source organize review a.c b.c --json`
-for all-target providers, original TU context and native-order conflicts. Preserve
-raw baselines and compare rebuilt PE artifacts with `rebrew source organize check`
-afterward; object matches do not verify initialized data or linked placement.
+See [file organization](file-organization.md) for native identity retirement,
+inventory boundary repairs, and all-target organization reviews.

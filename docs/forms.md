@@ -21,7 +21,16 @@ Changes to the component roster or handler names also require review of the Pasc
 
 The one-time `tools/gen_forms.py --import-reference` command imports layout properties while omitting binary values. Replacing an existing model requires explicit `--force`; normal generation never imports over source edits.
 
-[Legacy dfm_extract.py](../tools/dfm_extract.py) writes raw reference views under ignored `build/forms-reference/`. [Legacy dfm_pack.py](../tools/dfm_pack.py) can reproduce raw reference resources for local research. Neither is the normal tracked-form build path.
+[dfm_extract.py](../tools/dfm_extract.py) writes reference research views under
+ignored `build/forms-reference/`. To package the raw form streams for local
+inspection, run:
+
+```sh
+uv run --frozen rebrew binary forms original/holiday.exe --pack-res build/reference-forms.RES --json
+```
+
+The export includes the verified form streams. Use `make build` to compile
+the tracked form layout model and restore the local application icon.
 
 ## What a form does not establish
 

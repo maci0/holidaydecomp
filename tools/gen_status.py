@@ -25,7 +25,7 @@ def source_hash() -> str:
     digest = hashlib.sha256()
     paths = source_paths() + [ROOT / p for p in (
         "tools/gen_tree.py", "tools/gen_data.py", "tools/gen_pools.py",
-        "tools/gen_tables.py", "tools/dfm_extract.py", "tools/dfm_pack.py",
+        "tools/gen_tables.py", "tools/dfm_extract.py",
         "tools/gen_forms.py", "src/main/forms/layouts.json",
         "templates/REACH.PAS", "build.sh", "rebrew-project.toml", "uv.lock",
         "src/main/library/WINPROCS.INC",

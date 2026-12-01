@@ -9,7 +9,7 @@ Use `--tier thorough`, `--tier full`, or multi-hour `match batch` GA/sweep batch
 only within an explicitly authorized time/scope. Do not request it again
 when the session already provides that authorization. Prefer `--dry-run` / `match history`
 first. `thorough`/`full` product counts are huge; the engine stride-samples to a
-~100k combo bound (see rebrew repo `docs/FLAG_SWEEP_TIERS.md`).
+~100k combo bound (see [flag sweep tiers](https://github.com/maci0/rebrew/blob/main/docs/FLAG_SWEEP_TIERS.md)).
 
 ## Single-function sweep
 
@@ -30,11 +30,15 @@ rebrew match flags src/main/<file>.c --tier full # requires authorized long-run 
 | `thorough` | 258,048 | After `normal` still near: Authorized long run |
 | `full` | 6,193,152 | Last resort: Authorized long run (engine auto-samples; no `--sample` flag) |
 
-Axes are per-profile (MSVC `/` flags, Watcom `-os/-ot/…`, Borland `-O1/-O2`,
+When the profile itself is the unknown, compare profiles before any flag sweep:
+`rebrew match toolchains src/main/<file>.c --toolchains msvc-6.0,msvc-7.0 --json`
+compares object bytes under each profile. `--flags` adds a flag search inside
+that comparison (`--tier` and `--jobs` require it; the default tier is `targeted`).
+Axes differ per profile (MSVC `/` flags, Watcom `-os/-ot/…`, Borland `-O1/-O2`,
 16-bit MSVC). Fetch pinned images with `rebrew toolchain pull <profile>`; execution uses the
 configured backend. Try `/O2`
 or `/O1` by hand before a blind sweep; heuristics:
-`references/codegen-hints.md`. Counts: rebrew repo `docs/FLAG_SWEEP_TIERS.md`.
+`codegen-hints.md` (same directory).
 
 ## Batch matching (`match batch`)
 
@@ -60,5 +64,5 @@ Check `rebrew match history` before long batches. `--skip-recent N` skips
 functions with a GA record in the last N hours. `rebrew match batch --resume`
 continues an interrupted GA from its per-function checkpoint. `--seed-solved`
 is on by default (`--no-seed-solved` to disable). Prefer `rebrew match climb`
-/ `rebrew match qualifiers` (single-function, SKILL.md §4) over another GA
+/ `rebrew match qualifiers` (single-function, SKILL.md §4 Structural Similarity Metric) over another GA
 pass when `rebrew diagnose near` reports order or qualifier residue.

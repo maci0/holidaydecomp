@@ -23,7 +23,31 @@ Object matches and a common order do not prove raw-link agreement. This check ea
 no source STATUS and does not establish reference equality: verify functions and
 data as well. The review is read-only and never automatically reorders definitions.
 
+## Add optional anchors to existing bindings
+
+`rebrew source anchors src/unit.c --dry-run --json` previews ADDRESS comments
+for every canonical function binding on the selected files, across modules.
+Apply the reviewed plan with `--expected-digest DIGEST` without `--dry-run`.
+It preserves source encoding, line endings and reviewed assembly provenance;
+ambiguous definitions, conflicting anchors and retired claims are refused.
+It does not add data anchors, create identities or earn byte verdicts.
+
+## Inspect conditional contexts
+
+`rebrew source organize guards a.c b.c --json` reports exact original source,
+byte ranges and nested preprocessor directives for function definitions,
+alongside conflicting parseable prototypes and the all-target review digest.
+Pass `--expected-digest DIGEST` to reject changed review inputs. It preserves
+input bytes and performs no source rewrite. Parse errors, declaration conflicts,
+and unresolved organization review inputs remain explicit; it does not
+establish guard evaluation, compatible headers or a safe merged TU.
+
 ## Split / merge / rename
+
+Without `--force`, applying a split or merge requires terminal stdin for
+confirmation. Applying with `--json` also requires `--force`, even with a
+terminal. A piped answer cannot confirm the operation. Use `--dry-run --json`
+to preview without `--force`.
 
 ```bash
 rebrew source split src/main/multi.c [--dry-run] [--va 0x...]
@@ -41,19 +65,45 @@ rebrew recommend --json                   # all lanes: TU layout + hygiene + nex
 
 - `rebrew source split --va <va>` moves one function out of a multi-function file.
   Definitions are resolved from canonical function rows and C syntax. File-scope storage stays
-  in the original file. A static dependency is refused. A non-terminal stdin
-  is refused, and `--json` requires `--force`. Pass `--force` to skip the
-  prompt. A piped answer does not approve. `--dry-run` writes nothing.
-- `rebrew source merge` combines C definitions from their function rows.
-  Definitions move to the output and every row that names an input moves
-  with them. `--shared` keeps one copy when the bodies match and refuses
-  bodies that differ. Reconstruction source stays scoped to its metadata identity. A non-terminal stdin is refused, and `--json` requires `--force`. Pass `--force` to skip the prompt. A piped answer does not approve.
-  `--dry-run` writes nothing.
+  in the original file. A static dependency is refused.
+- `rebrew source merge` moves C definitions to the output and retargets all
+  rows naming an input. `--shared` keeps one copy of matching bodies and
+  refuses bodies that differ. Reconstruction source stays scoped to its
+  metadata identity.
+
+  - **Target selection.** Merge checks actual source selection across targets
+    and refuses to expose a definition or file-scope object to an additional
+    target. Identical shared bodies retain the union of their original provider
+    contexts. Rowless helpers retain their original input scope. Review
+    static-instance ownership, header and ABI compatibility, and linked placement
+    separately.
+  - **Native order.** Merge refuses output whose definition order contradicts
+    any bound module's native VA order. Use `--guarded-interleave --delete
+    --dry-run --json` to preview interleaving complete UTF-8 translation units
+    containing only externally bound scalar functions with attached comments
+    and simple outer `#ifdef` or `#ifndef` guards. It supports named `int` and
+    `float` parameters and one identical no-argument scalar prototype across all
+    inputs. It refuses unresolved or symlinked includes, incompatible contexts,
+    other preambles, local declarations, storage, unknown identifiers, and
+    unsupported guards. Apply the reviewed preview with `--expected-digest`.
+    Review target participation and compare complete raw links.
+  - **Rollback.** Coordinated merge stages source files and restores metadata
+    and source after ordinary exceptions. It detects edits during staging and
+    publishes outputs without overwriting newly created files. After a crash,
+    check the staged files before retrying. Outside editors can still write to
+    staged paths. If an editor recreates one, merge retains both the editor's
+    file and the staged original for manual recovery.
+
 - `rebrew source import-related --shared` records the destination identity on
   the shared definition (`--promote` moves the file first). Optional address
   anchors follow their declarations; metadata carries every other field.
+- `rebrew source rehome 0xVA=src/main/file.c --dry-run` points that function
+  row at the file that now defines it, after a hand move, without moving its
+  text. `0xVA=PATH:NAME` binds the row to definition NAME. `--from OLD --to NEW`
+  retargets every function and data row naming OLD, and NEW must define each
+  moved function. `--json` needs no `--force`.
 - `rebrew source rename` rewrites whole identifiers only: never inside string
-  literals, inside comments only with `--comments`. Read the `--dry-run` list
+  literals, and inside comments only with `--comments`. Read the `--dry-run` list
   (`file:line:column role` plus row changes) before writing.
   Reviewed assembly provenance follows definitions and file moves. Only records
   current before the mechanical rename receive refreshed hashes; stale evidence
@@ -64,11 +114,10 @@ rebrew recommend --json                   # all lanes: TU layout + hygiene + nex
   Apply the reviewed binding without `--dry-run`; the destination
   identity/verdict stays unchanged. Verify library providers separately against
   the configured archive and raw link; binding requires no replacement C body.
-- A definition shared by several modules' rows renames only with
-  `--all-modules`; a per-target twin keeps its name unless `--all-modules`
-  is given. `rebrew source rename --all-modules` renames module rows. It is
-  not `--all`. Pick one twin by `MODULE.0xVA`. A name with no row in the active
-  target renames the source symbol and the other modules' rows bound to it.
+- Use `rebrew source rename MODULE.0xVA NEW --shared-definition --dry-run --json`
+  to preview the rename of a shared definition and its bound rows. Use
+  `--all-modules` when independent definitions with the old name should also
+  change. `MODULE.0xVA` identifies the starting row.
 - `--data` renames a global's rows, definition, `extern` declarations and
   uses (`rebrew data set --name` changes only the row). `--type` renames a tag
   or typedef and the `type` strings of data rows and function `locals`.
@@ -77,6 +126,31 @@ rebrew recommend --json                   # all lanes: TU layout + hygiene + nex
   member of that name.
 - After a rename run `rebrew test --all`; after `--data` or `--type` also run
   `rebrew verify --data`, since a changed name or type clears the row's verdict.
+
+## Review reference ownership
+
+For many renames, write one `rebrew source rename` argument list per line to a
+file and run `rebrew source rename-batch FILE --json`. One process reads the
+sources once, a refused line is reported and the rest still run, and each line
+sees the lines before it.
+
+For independent definitions in the same target, review every reference in a file
+and preview `source rename MODULE.0xVA NEW --shared-definition --reference-owner
+FILE=OWNER_MODULE.0xVA --dry-run --json`. Repeat the owner option for each ambiguous
+file, then apply with its `--expected-digest`. Ownership is a reviewed claim, not
+native call proof. A file with mixed owners or ambiguous linker references needs
+a finer repair; reverify every affected target after the rename.
+
+For a reviewed file whose references have unresolved ownership,
+`--preserve-reference FILE` leaves its text unchanged without asserting an
+owner. Preview with `--dry-run --json` and apply with `--expected-digest`; the
+file and decision are included in the digest. Check its linked provider after
+the rename: unchanged text can still bind to a different definition.
+
+`--pending-owner FILE=MODULE.0xVA` pairs a selected reference owner with a
+reviewed, retired and unbound native identity in another caller target. The
+preview pins inventories and marks the claim prospective; rebind and verify the
+identity before linking. It does not establish native call or provider proof.
 
 ## Dependency graph
 
@@ -91,6 +165,7 @@ rebrew source graph --cu-map --json            # infer compilation unit boundari
 analysis plus call-graph signals; high-confidence clusters are the merge
 candidates. `rebrew-intake` runs the same pass during onboarding.
 
+## Retire bindings and repair native extents
 
 For a proved-wrong native identity, preview `rebrew source binding retire VA
 --reason TEXT --dry-run --json`. An optional `--counterpart VA` records an existing

@@ -16,7 +16,8 @@ is taken from; `declared_bytes` is the raw sum of the declared type sizes):
 {"globals": {"g_name": {"name": "g_name", "type": "int *", "va": "0x10025000",
                         "section": ".bss", "declared_in": ["server/main.c"],
                         "defined_in": ["server/owner.c"], "referenced_in": ["server/main.c"],
-                        "library_owners": [],
+                        "library_owners": [], "storage_kind": "object", "size": 4,
+                        "backing": "", "link_symbol": "", "generated_owners": [],
                         "annotated": true}},
  "data_annotations": [{"va": "0x10025000", "name": "g_sprite_lut", "size": 256,
                        "section": ".rdata", "note": "lookup table", "filepath": "server/main.c"}],
@@ -37,23 +38,21 @@ no source definition found, not a claim that a specific library owns the symbol.
 `library_owners` records `{library, member, symbol, linked_va, map, map_hash,
 evidence}`; evidence is `link-map`, or `link-map+archive` with `archive_hash` for
 COMMON data. `summary.library_owned` counts globals with an established library
-owner. The default map is the configured `raw_link` image with `.map` suffix;
-`--link-map PATH` selects another. Missing automatic maps are optional; explicit
-unreadable maps error. A map and its hashes describe a build snapshot, not proof
-that the reference bytes match. Names must match the C/link spelling; VAs, header
-names, CRT prefixes, and unselected archive definitions establish no owner.
-
+owner. See [global ownership](global-ownership.md) for map selection and
+the evidence required to assign an archive member.
 
 Check `summary.conflicts > 0` to decide whether `--conflicts` needs attention.
-`globals` with `"annotated": false` are plain `extern` declarations with no VA.
-Record a data row (`rebrew data annotate`) so they resolve to a section. Do not
-add inline metadata state.
+`globals` with `"annotated": false` have no native address binding; they can
+be declarations or storage definitions. Inspect `defined_in` for source owners.
+Establish the VA and canonical data identity before expecting section assignment.
+Do not add inline metadata state.
 
 ## `data bss --json`
 
 `{"bss_va", "bss_size", "known_entries": [{"name", "va", "size_hint", "source_file"}],
- "gaps": [{"offset", "size", "between": [before, after]}], "coverage_pct",
- "summary": {"total_globals", "gaps", "total_gap_bytes"}}`.
+ "gaps": [{"offset", "size", "between": [before, after]}], "coverage_bytes", "coverage_pct",
+ "summary": {"total_globals", "gaps", "total_gap_bytes"}}`. `bss_va`, entry `va` and gap
+`offset` are `0x`-prefixed hex strings; `coverage_pct` is a string such as `"12.5%"`.
 
 A gap is uncovered inventory, not proof of missing storage. Check complete extents,
 alignment, interior views, and linked library storage before using `data fix-bss`.
@@ -62,9 +61,10 @@ alignment, interior views, and linked library storage before using `data fix-bss
 
 A list of tables:
 `[{"va", "section", "num_entries", "resolved", "coverage", "entries": [{"target_va",
-"name", "status"}]}]`. `status` is `EXACT`/`RELOC`/`NEAR_MATCHING`/`STUB` or `""`
-(unknown). Low `coverage` means the table's targets have no reversed source yet,
-which makes them good next-matching candidates.
+"name", "status"}]}]`. `coverage` is a floored percent string (`"99%"`). `status`
+is the target's stored function status (any STATUS value) or `""` for a name with
+no source binding. Coverage counts named entries, including inventory or Ghidra
+names. Check source bindings or function status for reversing progress.
 
 ## Failure modes
 
@@ -78,9 +78,9 @@ writes them into canonical verification evidence. Incomplete reference bytes rem
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `rebrew-project.toml not found` / config error | Running outside a project | `cd` into the project (config discovery walks up to `rebrew-project.toml`) |
-| `target binary not found` / `could not be parsed (needed for data dispatch)` | Binary missing or unparseable | Fix `target_binary` in `rebrew-project.toml`; only `data dispatch` hard-requires the binary (plain scans degrade gracefully) |
+| `Could not find rebrew-project.toml in any parent of the current directory` / `Config not found: <path>` | Running outside a project | `cd` into the project (config discovery walks up to `rebrew-project.toml`) |
+| `target binary not found` / `could not be parsed (needed for data dispatch)` | Binary missing or unparseable | Fix `binary` under `[targets.<name>]` in `rebrew-project.toml`; only `data dispatch` hard-requires the binary (plain scans degrade gracefully) |
 | `already exists. Use --force to overwrite.` | `data header` clobber guard | Pass `--force`, or `--output` to a new path |
 | `No annotated BSS globals — nothing to verify` | No data row or `extern` with a `.bss` VA | Record the row, then re-run `data bss` |
 | Gap size looks wrong | `size_hint` is estimated from the C type (int=4, char=1, …) | Verify the declared types of the globals on either side of the gap |
-| Small gaps not reported | Gaps < 4 bytes are alignment padding and intentionally ignored | Ignore; only ≥ 4-byte gaps are flagged |
+| Small gaps not reported | The scan omits gaps below its 4-byte reporting threshold | Inspect smaller spans separately when needed; their omission does not establish alignment padding |

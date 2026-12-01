@@ -7,21 +7,21 @@ import unittest
 from unittest.mock import patch
 
 from rebrew.formats import dfm
+from rebrew.formats.win16_res import encode_resource
 
 import gen_forms
 import gen_tree
-from dfm_pack import record
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class FormSourcesTest(unittest.TestCase):
     def test_resource_headers_distinguish_rcdata_and_numeric_icon_ids(self):
-        self.assertEqual(record("FORM", b"data"),
+        self.assertEqual(encode_resource("FORM", b"data"),
                          b"\xff\x0a\x00FORM\x00" + struct.pack("<HI", 0x1030, 4) + b"data")
-        self.assertEqual(record(1, b"icon", 3, 0x1010),
+        self.assertEqual(encode_resource(1, b"icon", 3, 0x1010),
                          b"\xff\x03\x00\xff\x01\x00" + struct.pack("<HI", 0x1010, 4) + b"icon")
-        self.assertTrue(record("MAINICON", b"group", 14, 0x1010).startswith(b"\xff\x0e\x00MAINICON\x00"))
+        self.assertTrue(encode_resource("MAINICON", b"group", 14, 0x1010).startswith(b"\xff\x0e\x00MAINICON\x00"))
 
     @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "native resources required")
     def test_local_resources_restore_assets_without_changing_tracked_layouts(self):

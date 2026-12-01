@@ -1,7 +1,8 @@
 # Prove (symbolic equivalence): details
 
-Use when STATUS is NEAR_MATCHING or SIZE_MISMATCH and structural diffs (register alloc, reorder,
-loop layout) block EXACT/RELOC. Classify first, then prove.
+Use when structural diffs block EXACT/RELOC. Single-function mode accepts
+NEAR_MATCHING/SIZE_MISMATCH or a STUB with nonempty BLOCKER or nonzero
+BLOCKER_DELTA. Classify first, then prove.
 
 ```bash
 rebrew diagnose near src/main/<file>.c --json    # classify: register/equivalent/reloc/structural
@@ -11,16 +12,15 @@ rebrew prove src/main/<file>.c --json
 rebrew prove src/main/<file>.c --dry-run --json
 rebrew prove src/main/<file>.c --timeout 120 --json
 rebrew prove src/main/<file>.c --loop-bound 50
-rebrew prove my_func --start-offset 0 --end-offset 48   # one function; excludes --all
-rebrew prove --all --json                                 # excludes --start-offset and --end-offset
+rebrew prove my_func --start-offset 0 --end-offset 48   # prove a slice
+rebrew prove --all --json                                 # batch proof
 rebrew prove my_func --check-edx --json
 rebrew prove my_func --watch-va 0x10123456 --json
 ```
 
-**Register-gap functions are prime PROVEN candidates.** `REGISTER (N% of delta)`
-means bytes differ only by register allocation: prove EAX equivalence and promote
-without fighting the bytes. `rebrew prove --all` first; "no terminal states" on a
-loop → retry with `--loop-bound 50 --timeout 120`. `rebrew prove --all` excludes
+A `REGISTER (N% of delta)` diagnosis suggests trying proof on the selected
+function. If a loop yields "no terminal states", retry with
+`--loop-bound 50 --timeout 120`. Batch mode (`rebrew prove --all`) excludes
 `--start-offset` and `--end-offset`. `--ceiling` and `--max-delta` require
 `--all` and exclude each other. `rebrew prove src/main/<file>.c --watch`
 rejects `--json`. Selection rules are in `rebrew-workflow`.
@@ -30,18 +30,22 @@ rejects `--json`. Selection rules are in `rebrew-workflow`.
 
 How it works: extract target bytes + compile source → angr symbolic exec both →
 parse C calling convention → hook external call relocs with `ReturnUnconstrained` →
-LoopSeer-bounded exec → Z3 compare EAX (optional EDX).
+LoopSeer-bounded exec → Z3 compare selected return registers and watched memory.
 
 **64-bit / EDX**: `long long` / `__int64` / `int64_t` / `uint64_t` use EDX:EAX.
 `--check-edx` forces EDX; return types derived from the C signature auto-enable it.
+Void functions skip return-register comparison and require at least one watched
+address through `--watch-va` or `prove_constraints.watched_vas`.
 
-Requirements: STATUS NEAR_MATCHING or SIZE_MISMATCH and the `[prove]` extra (angr). If `rebrew prove`
-fails to import angr, the extra must be installed in the environment running
+Requirements: an eligible function and the `[prove]` extra (angr). `--all` selects
+only stored NEAR_MATCHING/SIZE_MISMATCH candidates with known sizes. A current
+verify-cache NEAR_MATCHING/SIZE_MISMATCH also satisfies the single-function gate.
+If `rebrew prove` fails to import angr, the extra must be installed in the environment running
 Rebrew. Install it when dependency setup is authorized; otherwise report this
 requirement and continue work that does not need proving:
-`uv tool install --reinstall 'rebrew[prove] @ git+https://github.com/maci0/rebrew.git'`
+`uv tool install --reinstall 'rebrew[prove]'`
 From a checkout, install the extra into that same tool environment:
-`uv tool install --reinstall --editable '/path/to/rebrew[prove]'`.
+`uv tool install --reinstall --editable '<path-to-rebrew>[prove]'`.
 
 Limitations: float-heavy may not prove; raise `--timeout` / `--loop-bound` for
 loops. A proof is bounded by modeled calls, inputs, and loop limits; inspect

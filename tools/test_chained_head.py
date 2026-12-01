@@ -6,9 +6,9 @@ first call's segment word, and that call inherits the record's target.
 The 9A test belongs on the landing site, after walking the raw word.
 """
 import unittest
-from unittest.mock import patch
 
 import decompile
+from test_internal_call_map import run_with_fixups
 
 
 def _image(segment_data, records):
@@ -17,8 +17,7 @@ def _image(segment_data, records):
     # fixup targets are 1-based and must name a real segment.
     segments += [decompile.Segment(i, b"") for i in range(len(segment_data), 6)]
     image.segments = segments
-    with patch.object(decompile, "relocation_records", return_value=records):
-        return decompile.fixup_call_targets(image)
+    return run_with_fixups(image, records, decompile.fixup_call_targets)
 
 
 class ChainedHeadTest(unittest.TestCase):

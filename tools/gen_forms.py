@@ -10,10 +10,10 @@ from pathlib import Path
 import re
 
 from rebrew.formats import dfm
+from rebrew.formats.win16_res import encode_resource
 from rebrew.metadata.functions import load_metadata
 
 import gen_tree
-from dfm_pack import record, recover_icon
 
 ROOT = Path(__file__).resolve().parent.parent
 DIRECTORY = ROOT / "src/main/forms"
@@ -106,6 +106,44 @@ def snapshots(forms: list[dfm.Component]) -> dict[Path, str]:
             DIRECTORY / "README.md": render_index(forms)}
 
 
+def recover_icon(data: bytes, first_form: int) -> tuple[bytes, bytes] | None:
+    """The application icon the project linked, as (image, group-directory).
+
+    The trailer holds it just before the form streams: the icon image (a DIB
+    whose `biSize` is 40) then, after padding, the 22-byte `RT_GROUP_ICON`
+    directory whose entry names the image by id.  Both are recovered from the
+    image rather than from the shipped `.ico`, because the linker rewrites the
+    directory (the entry's last field is the resource id, not the file offset).
+    """
+    start = max(0, first_form - 2048)
+    window = data[start:first_form]
+    for pos in range(len(window) - 22, -1, -1):
+        cand = window[pos : pos + 22]
+        if cand[:6] != b"\x00\x00\x01\x00\x01\x00":
+            continue
+        width, height = cand[6], cand[7]
+        planes = int.from_bytes(cand[10:12], "little")
+        bpp = int.from_bytes(cand[12:14], "little")
+        size = int.from_bytes(cand[14:18], "little")
+        ident = int.from_bytes(cand[18:20], "little")
+        if not (width and height and planes in (0, 1) and bpp in (1, 4, 8, 24, 32)):
+            continue
+        if size <= 0 or ident == 0:
+            continue
+        # The image ends at most one 512-byte alignment unit before the directory.
+        absolute = start + pos
+        for pad in range(0, 512):
+            image_end = absolute - pad
+            image_start = image_end - size
+            if (
+                image_start < start
+                or data[image_start : image_start + 4] != b"\x28\x00\x00\x00"
+            ):
+                continue
+            return data[image_start:image_end], cand[:20]
+    return None
+
+
 def resource(forms: list[dfm.Component], reference: bytes | None = None) -> bytes:
     prefix = b""
     if reference is not None:
@@ -129,8 +167,8 @@ def resource(forms: list[dfm.Component], reference: bytes | None = None) -> byte
         if icon is None:
             raise ValueError("Reference application icon could not be recovered")
         image, group = icon
-        prefix = record(1, image, 3, 0x1010) + record("MAINICON", group, 14, 0x1010)
-    return prefix + b"".join(record(form.cls.upper(), b"TPF0" + dfm.encode(form)) for form in forms)
+        prefix = encode_resource(1, image, 3, 0x1010) + encode_resource("MAINICON", group, 14, 0x1010)
+    return prefix + b"".join(encode_resource(form.cls.upper(), b"TPF0" + dfm.encode(form)) for form in forms)
 
 
 def main() -> int:

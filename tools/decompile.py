@@ -35,8 +35,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import capstone
-from rebrew.formats.ne_analysis import NeImage
+from rebrew.formats.ne_analysis import NeImage, internal_far_calls
 from rebrew.formats.ne_loader import NeParseError
+from rebrew.formats.ne_relocations import FAR_CALL_OPCODE, walk_fixup_chain
 from capstone import CS_AC_READ, CS_AC_WRITE
 
 REPO = Path(__file__).resolve().parent.parent
@@ -324,110 +325,17 @@ def resolved_targets(image: Image | None = None, census: dict | None = None) -> 
 
 
 def chained_head_call_sites(data: bytes, offset: int) -> list[int]:
-    """Every far-call site on the typed segment-word chain from an internal record.
-
-    A chain can start on a segment word that is not a far call itself
-    (a far-pointer immediate in a MOV/PUSH or a data word): the linker
-    still recorded the chain head there, and the word stored at the
-    record's offset points at the next link the loader patches. Per the
-    NE chain semantics the loader follows those stored words until the
-    terminal 0xFFFF, patching every word in the chain with the head
-    target, so every hop reads a word typed as a segment word and the
-    9A test is applied to each landing site, never to the head. The
-    walk passes through later calls the same way (e.g. a data word
-    between two calls), not just the first landing. The documented
-    terminal is 0xFFFF; a 0x0000 word is a valid offset (link to offset
-    zero) and is followed, not assumed terminal. Bounds and cycles are
-    checked before every read; a repeated word ends the walk.
-    Import/OS-fixup records (rtype & 3 != 0, addend an ordinal or OS-fixup
-    the caller; atype-5 records in this image are OS fixups (rtype 7),
-    never internal call chains, so only atype-2/3 heads are walked here.
-    A walked word is a segment word only if its own field is a 9A's
-    field 3, so an atype-3 head must be checked the same way: its
-    stored word is the offset placeholder, never a chain link.
-    """
-    sites: list[int] = []
-    seen: set[int] = set()
-    current = offset
-    while current not in seen:
-        if current < 0 or current + 1 >= len(data):
-            break
-        seen.add(current)
-        following = data[current] | data[current + 1] << 8
-        if following == 0xFFFF:
-            break
-        site = following - 3
-        if 0 <= site < len(data) and data[site] == 0x9A:
-            sites.append(site)
-        current = following
-    return sites
-
-
-def chained_head_call_site(data: bytes, offset: int) -> int | None:
-    """The first far-call site on the chain, or None (see `chained_head_call_sites`)."""
-    sites = chained_head_call_sites(data, offset)
-    return sites[0] if sites else None
+    """Later far-call sites on a selector chain, for local relocation probes."""
+    return [site for word in walk_fixup_chain(data, offset) if word != offset
+            and 0 <= (site := word - 3) and data[site] == FAR_CALL_OPCODE]
 
 
 def internal_call_address_targets(
     image: Image,
 ) -> dict[tuple[int, int], tuple[int, int]]:
-    """(caller segment, call site) -> (callee segment, callee offset), from the NE fixups.
-
-    One shared map for every supported non-additive internal record, reusing
-    `chained_head_call_sites` for both atypes. At an atype-2 patch the CALL's
-    field 3 is the segment word and the stored offset word (field 1) is already
-    the callee offset; at an atype-3 patch the CALL's field 1 is the offset
-    word and the record's addend is the true callee offset — the stored
-    offset is `FFFF` in the unresolved form and must never be projected as
-    `seg:FFFF`. The source low word is the next field, not that target.
-    Direct records win over chained walks via `setdefault`, walks pass through
-    non-call heads to `FFFF`, allow zero offsets, and keep bounds/cycle checks.
-    Imports (`rtype & 3`) and additive records (`rtype & 4`) stay excluded.
-    """
-    data = {segment.index: segment.data for segment in image.segments}
-    records = [
-        (source, atype, offset, target, addend)
-        for source, atype, rtype, offset, target, addend in relocation_records(image)
-        if atype in (2, 3) and not rtype & 3 and not rtype & 4 and source in data
-        and 1 <= target <= len(image.segments)
-    ]
-
-    def resolved(source: int, atype: int, offset: int, target: int, addend: int):
-        buf = data[source]
-        # Patch fields: type2 -> CALL field-3, type3 -> CALL field-1.
-        field = offset - 3 if atype == 2 else offset - 1
-        if not (0 <= field < len(buf) and buf[field] == 0x9A):
-            return None
-        # True callee offset: for type2 the stored word at the patch is the
-        # segment word, so the offset lives at field+1; for type3 the addend
-        # is the offset. The source low word is the next field, not target.
-        if atype == 3:
-            callee_offset = addend
-        else:
-            callee_offset = buf[field + 1] | buf[field + 2] << 8 if field + 2 < len(buf) else None
-        if callee_offset is None:
-            return None
-        return (source, field), (target - 1, callee_offset)
-
-    out: dict[tuple[int, int], tuple[int, int]] = {}
-    for source, atype, offset, target, addend in records:
-        got = resolved(source, atype, offset, target, addend)
-        if got is not None:
-            out.setdefault(got[0], got[1])
-    for source, atype, offset, target, addend in records:
-        if atype == 3 and resolved(source, atype, offset, target, addend) is not None:
-            continue
-        for chained in chained_head_call_sites(data[source], offset):
-            buf = data[source]
-            site = chained
-            if site + 4 >= len(buf):
-                continue
-            # Chained landing: type3 inherits addend; type2 reads this
-            # landing's own stored offset word (field 1), not the head's.
-            callee_offset = addend if atype == 3 else buf[site + 1] | buf[site + 2] << 8
-            out.setdefault((source, site), (target - 1, callee_offset))
-    return out
+    """Fixup-backed far call addresses in Holiday's zero-based segment notation."""
+    return {(source - 1, site): (target - 1, offset)
+            for (source, site), (target, offset) in internal_far_calls(image.native).items()}
 
 
 def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
@@ -1620,32 +1528,15 @@ def inventory(function: Function, segment: Segment) -> dict[str, object]:
 
 
 def fixup_sites(ne: NeImage) -> list[list[int]]:
-    """Source offset of every fixup record, per segment, in record order.
-
-    rebrew 6.15.0's `NeFixup` dropped `source_offset` (56acc207); the
-    record still carries it, bytes 2-3 of each 8-byte record, which the
-    loader's `<BB2xHH` now skips as `2x`.  Emit chains, atype conversion
-    and coverage all need the pointer site, so this reads those bytes with
-    the loader's own block layout on an image `fixups()` has validated.
-    """
-    sites: list[list[int]] = []
-    for segment in ne.segment_records:
-        if not segment.on_disk:
-            sites.append([])
-            continue
-        start = segment.file_offset + segment.length
-        count = struct.unpack_from("<H", ne.data, start)[0]
-        sites.append([struct.unpack_from("<H", ne.data, start + 4 + i * 8)[0]
-                      for i in range(count)])
-    return sites
+    """Recorded source offsets grouped by zero-based segment index."""
+    return [[source for source, _ in ne.fixup_records(i)] for i in range(ne.seg_count)]
 
 
 def relocation_records(image: Image) -> list[tuple[int, int, int, int, int, int]]:
     """Native fixups from the shared validated NE inventory (zero-based source segment)."""
-    sites = fixup_sites(image.native)
-    return [(i, f.address_type, f.relocation_type, sites[i][n], f.target, f.addend)
+    return [(i, f.address_type, f.relocation_type, source, f.target, f.addend)
             for i in range(image.seg_count)
-            for n, f in enumerate(image.native.fixups(i))]
+            for source, f in image.native.fixup_records(i)]
 
 
 def relocation_form(image: Image | None = None) -> dict:

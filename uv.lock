@@ -151,7 +151,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "rebrew", url = "https://github.com/maci0/rebrew/releases/download/v6.94.0/rebrew-6.94.0-py3-none-any.whl" }]
+requires-dist = [{ name = "rebrew", url = "https://github.com/maci0/rebrew/releases/download/v6.99.0/rebrew-6.99.0-py3-none-any.whl" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "ruff", specifier = "==0.16.9" }]
@@ -619,8 +619,8 @@ wheels = [
 
 [[package]]
 name = "rebrew"
-version = "6.94.0"
-source = { url = "https://github.com/maci0/rebrew/releases/download/v6.94.0/rebrew-6.94.0-py3-none-any.whl" }
+version = "6.99.0"
+source = { url = "https://github.com/maci0/rebrew/releases/download/v6.99.0/rebrew-6.99.0-py3-none-any.whl" }
 dependencies = [
     { name = "cachetools" },
     { name = "capstone" },
@@ -649,13 +649,13 @@ dependencies = [
     { name = "typer" },
 ]
 wheels = [
-    { url = "https://github.com/maci0/rebrew/releases/download/v6.94.0/rebrew-6.94.0-py3-none-any.whl", hash = "sha256:120a2054b1fd04b02035458bb7f791c724796037b3d5a2101b41d3004bdec8f1" },
+    { url = "https://github.com/maci0/rebrew/releases/download/v6.99.0/rebrew-6.99.0-py3-none-any.whl", hash = "sha256:8b226d864382368c5f50ccefd9decc19998500d3456b41368d8b66f3a3f49154" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "angr", marker = "extra == 'prove'", specifier = ">=10.0.7,<11" },
-    { name = "cachetools", specifier = ">=7.3.4,<8" },
+    { name = "cachetools", specifier = ">=7.3.5,<8" },
     { name = "capstone", specifier = ">=5.0.9,<6" },
     { name = "click", specifier = ">=8.5.1,<9" },
     { name = "declib", marker = "extra == 'binsync'", specifier = ">=4.5.0,<5" },
@@ -666,7 +666,7 @@ requires-dist = [
     { name = "jinja2", specifier = ">=3.1.6,<4" },
     { name = "lief", specifier = ">=1.0.0,<2" },
     { name = "markupsafe", specifier = ">=3.0.4,<4" },
-    { name = "msgspec", specifier = ">=0.22.0,<1" },
+    { name = "msgspec", specifier = ">=0.23.0,<1" },
     { name = "numpy", specifier = ">=2.5.5,<3" },
     { name = "psycopg", marker = "extra == 'pgsql'", specifier = ">=3.3.9,<4" },
     { name = "python-flirt", url = "https://github.com/maci0/lancelot/releases/download/python-flirt-v0.10.2-relumea.1/python_flirt-0.10.2%2Brelumea.1.tar.gz" },

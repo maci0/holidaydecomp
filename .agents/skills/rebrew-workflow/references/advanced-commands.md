@@ -19,9 +19,10 @@ Manual inspection and linkage tools outside the main reverse loop. Run
 | `rebrew library inspect` | List a `.lib`'s members: sections (size, alignment, COMDAT), defined, COMMON and undefined symbols, short imports; `--refs`/`--defines SYMBOL` find who pulls or supplies a symbol when reproducing link order. |
 | `rebrew build symbol-stubs` | Generate a stub TU for unresolved linker symbols (LNK2001/LNK2019). |
 | `rebrew build link-stubs` | Generate a `link_stubs.c`-style BSS placeholder TU from the data metadata. |
-| `rebrew source inline-strings` | Inline string-literal globals (`s_<hint>_<0xADDR>`) from the reference binary; `--named` inlines a file's own `char s_x[] = "..."` pool. |
+| `rebrew source inline-strings` | Inline string-literal globals from the reference binary: `s_<hint>_<0xADDR>` placeholders and `g_<hex>` externs bound to `storage_kind = "literal"` data rows; `--named` inlines a file's own `char s_x[] = "..."` pool. |
 | `rebrew build sweep-link-flags` | Sweep LINK options to reproduce the reference PE header (find stamp-only fields). |
 | `rebrew build cmake-toolchain` | Write a CMake toolchain file that drives a docker toolchain via `rebrew build driver`. |
+| `rebrew build warm-sessions` | Run a build command (`rebrew build warm-sessions -- cmake --build build`) so its unshare `build driver` runs reuse warm Wine sessions instead of booting one each; objects stay byte-identical. |
 | `rebrew build cmake-flags` | Write per-file CFLAGS from `rebrew-functions.toml` as a CMake include. |
 | `rebrew build cmake-sources` | Write the target's metadata-selected source list as a CMake include. |
 | `rebrew source register` | Register optional ADDRESS anchors above C declarations in canonical stores (functions format 3; data format 2); `--dry-run` previews. Sources and headers are scanned. |
@@ -33,7 +34,6 @@ Manual inspection and linkage tools outside the main reverse loop. Run
 | `rebrew binsync pull` | Pull Git state and reconcile its fields. Preview with `--dry-run`. |
 | `rebrew binsync export` | Export local state; Git actions are opt-in. |
 | `rebrew binsync import` | Reconcile local state without pulling Git. |
-| `rebrew dev refactor` | Analyze Python files under `--repository` and suggest contributor refactoring opportunities. |
 | `rebrew recommend` | Deterministic advice lanes (TU layout, hygiene, next action); `--apply` fixes safe lanes. |
 | `rebrew binary analyze` | One-shot intelligence dossier for a target binary (layout, strings, imports, coverage, FLIRT). |
 | `rebrew decompile` | Decompile a function VA (`--decompiler`: auto, r2ghidra, r2dec, ghidra, kuna, m2c; default kuna). |
@@ -52,16 +52,11 @@ Manual inspection and linkage tools outside the main reverse loop. Run
 | `rebrew source import-splat` | Seed a project from a splat YAML config (names, layout, and dedicated metadata); dry run unless `--apply`. |
 | `rebrew binary resource compare/extract` | Byte-compare two PE `.rsrc` sections (`compare` exits 1 on drift) or dump the raw bytes. |
 
-
 ## Compile a library function from project sources
 
-`rebrew library bind-source VA SOURCE --symbol NATIVE_SYMBOL --dry-run`
-previews binding an identified library declaration to a project translation
-unit, which makes the provider built from source. Remove `--dry-run` to accept
-the identity through the locked writer, then verify the function normally. A
-unique member of a configured external archive is the statically linked
-provider. Origin and provider stay separate; a declaration with neither stays
-unresolved.
+See [library origin and provider](verify-and-progress.md#library-origin-and-the-build-provider)
+for the provider rules and binding command. Preview with `--dry-run`, apply the
+reviewed binding, then verify the function.
 
 ## Reproduce a vendored library tree
 
@@ -75,6 +70,23 @@ and SHA-256 document provenance; the command verifies the unpacked file pins.
 
 ## Artifact previews and machine output
 
+- For 32-bit x86 function addresses and import calls, preview
+  `rebrew source symbolize FILE --kind code --dry-run` or use
+  `--kind imports`. Use `rebrew source inline-strings --raw-addresses --files FILE --json`
+  for raw string pointers and apply with the returned `--expected-digest`.
+  Run `rebrew source check-symbol-rewrites --base HEAD --file FILE --json`
+  after source edits. It compiles the baseline and current file and reports
+  unvalidated evidence for review. Measure byte verdicts separately.
+- `rebrew source import-related --from TARGET --pair-evidence` gives caller and
+  link-order candidates without importing. A reviewed `--pair-anchors` CSV
+  uses `source_va,destination_va` columns. `rebrew binary preview-extents`
+  reviews stored byte verdicts against the selected inventory. Apply reviewed
+  extent edits separately through `rebrew binary repair-extents`.
+- `rebrew build compare-objects OLD NEW` compares link-relevant COFF
+  contents. `rebrew build link-providers MAP` resolves map providers and
+  counts scaffold objects supplied with `--scaffold-object`.
+  `rebrew build wine-load DLL Init Exit` resolves exports on a trusted DLL
+  without calling them. Wine runs DLL initialization.
 - `binary functions [BINARY]` uses the configured target when the path is omitted;
   an explicit binary takes precedence and works outside a project. PDB operations
   still take the binary beside the PDB.
