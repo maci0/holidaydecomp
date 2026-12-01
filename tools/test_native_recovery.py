@@ -149,6 +149,7 @@ def _linked_symbols():
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
             ('AUKTION', ('TryConstructionAtCursor',)),
+            ('OPTION', ('Proc12_02B7',)),
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
@@ -254,6 +255,7 @@ def _linked_symbols():
                ('procedure', 'TBitmapSlider.OnArrowPress'), ('procedure', 'TBitmapSlider.OnRelease'),
                ('procedure', 'TBitmapSlider.OnPageStep'), ('procedure', 'TBitmapControl.Draw'),
                ('procedure', 'TBitmapToggle.Draw'), ('procedure', 'TBitmapToggle.OnStateChange'),
+               ('procedure', 'TBitmapToggle.ClearSelection'),
                ('procedure', 'TTextInput.Draw'), ('procedure', 'TBitmapList.Draw'),
                ('procedure', 'TBitmapList.OnSelectionChange')]
     methods += [('procedure', name) for name in ('TBitmapControl.Activate', 'TBitmapControl.Enable',
@@ -663,6 +665,67 @@ class NativeRecoveryTest(unittest.TestCase):
             wrong[2] ^= 2
             with self.assertRaises(AssertionError):
                 _assert_data_operands(code, wrong)
+
+    def test_compass_direction_actions_and_toggle_clear_match_native_protocol(self) -> None:
+        from collections import Counter
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        clear = symbols['SEG24.TBitmapToggle.ClearSelection']
+        self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[clear[0]])
+                              if f.offset == clear[1]), 39)
+        self.assertEqual(rebuilt.segments[clear[0]].at(clear[1], 39), native.segments[24].at(0x06FE, 39))
+        providers = {(2, 0x254D): symbols['DATEN.SetMapOrientation'], (24, 0x06FE): clear}
+        for start, direction in ((0x29E3, 'South'), (0x2A41, 'East'), (0x2A9F, 'North'), (0x2AFD, 'West')):
+            with self.subTest(direction=direction):
+                owner, entry = symbols['KOMPASS.TCompass' + direction + 'Toggle.Activate']
+                self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry), 94)
+                reference = native.segments[7].at(start, 94)
+                actual = rebuilt.segments[owner].at(entry, 94)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual((len(instructions), sum(ins.size for ins in instructions)), (28, 94))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                identities = []
+                for ins in instructions:
+                    if ins.mnemonic == 'lcall':
+                        identity = native_calls[7, start + ins.address]
+                        identities.append(identity)
+                        self.assertEqual(calls[owner, entry + ins.address], providers[identity])
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(identities, [(2, 0x254D)] + [(24, 0x06FE)] * 3)
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+                operand = next(ins for ins in instructions if ins.disp == 0x6620)
+                wrong = bytearray(actual)
+                position = operand.address + operand.disp_offset
+                value = int.from_bytes(wrong[position:position + 2], 'little')
+                wrong[position:position + 2] = (value + 2).to_bytes(2, 'little')
+                with self.assertRaises(AssertionError):
+                    _assert_data_operands(instructions, wrong)
+        # Preserve every native caller's number of clear operations, not only the compass calls.
+        metadata = load_metadata(ROOT)
+        expected = Counter()
+        for (owner, site), target in native_calls.items():
+            if target != (24, 0x06FE):
+                continue
+            parents = [(va, row) for (module, va), row in metadata.items()
+                       if module == 'MAIN' and va >> 16 == owner and row.get('symbol')
+                       and (va & 0xFFFF) <= site < (va & 0xFFFF) + row.get('size', 0)]
+            self.assertEqual(len(parents), 1)
+            expected[parents[0][0]] += 1
+        self.assertEqual((len(expected), sum(expected.values())), (33, 160))
+        self.assertEqual(sum(target == clear for target in calls.values()), 160)
+        for va, count in expected.items():
+            row = metadata['MAIN', va]
+            owner, entry = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
+            size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+            self.assertEqual(sum(target == clear for (section, site), target in calls.items()
+                                 if section == owner and entry <= site < entry + size), count)
 
     def test_list_scroll_actions_preserve_complete_native_bodies_and_providers(self) -> None:
         import decompile
@@ -3615,7 +3678,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['Proc2_254D']
+        owner, entry = symbols['DATEN.SetMapOrientation']
         reference = native.segments[2].at(0x254D, 122)
         actual = rebuilt.segments[owner].at(entry, 122)
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -5201,7 +5264,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_track_selection_keeps_deselection_media_order_and_name_extent(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_02B7('))
-        choices = re.findall(r'if N <> ([1-7]) then SEG24.ResetBitmapToggle\(Canvas, @Radios\[([0-6])\]\);', body)
+        choices = re.findall(r'if N <> ([1-7]) then SEG24\.PBitmapToggle\(@Radios\[([0-6])\]\)\^\.ClearSelection\(Pointer\(Canvas\)\);', body)
         self.assertEqual(choices, [(str(i), str(i - 1)) for i in range(1, 8)])
         self.assertIn('TTrackName12 = string[12];', body)
         self.assertIn('TTrackNames12 = array[0..6] of TTrackName12;', body)

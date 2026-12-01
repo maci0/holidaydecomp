@@ -79,7 +79,7 @@ function Proc2_20E0(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
 function Proc2_2225(A0, A1: TBoard2): TBoard2;
 procedure Proc2_23D6(P: PBoard2);
 function Proc2_2493(A0: Byte): Byte;
-procedure Proc2_254D(A0: Word);
+procedure SetMapOrientation(Orientation: Word);
 procedure Proc2_25DC;
 procedure Proc2_26EA;
 procedure Proc2_26FA;
@@ -1164,7 +1164,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002254d }
-procedure Proc2_254D;
+procedure SetMapOrientation;
 type
  TMapState2=DATWIN.TState4;
  PMapState2=^TMapState2;
@@ -1175,7 +1175,7 @@ type
 begin
   ANIM.Proc17_6C8B;
   UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-  DataVal.D007C := ShortInt(A0);
+  DataVal.D007C := ShortInt(Orientation);
   DATWIN.Proc4_074D(PMapState2(MAP.P6532)^);
   DataVal.D133E := 1;
   DATWIN.Proc4_05A7(PMapState2(MAP.P6532)^);

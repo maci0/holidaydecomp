@@ -737,12 +737,12 @@ end;
 { ADDRESS: MAIN 0x00081f38 }
 procedure Proc8_1F38(A0, A1: Word);
 begin
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[1]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[2]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[3]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[4]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[5]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[6]);
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 1;
   Proc8_1D49(G6EE0);
 end;
@@ -750,12 +750,12 @@ end;
 { ADDRESS: MAIN 0x00081ffd }
 procedure Proc8_1FFD(A0, A1: Word);
 begin
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[0]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[2]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[3]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[4]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[5]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[6]);
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 2;
   Proc8_1D49(G6EE0);
 end;
@@ -763,12 +763,12 @@ end;
 { ADDRESS: MAIN 0x000820c2 }
 procedure Proc8_20C2(A0, A1: Word);
 begin
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[0]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[1]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[3]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[4]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[5]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[6]);
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 3;
   Proc8_1D49(G6EE0);
 end;
@@ -776,12 +776,12 @@ end;
 { ADDRESS: MAIN 0x00082187 }
 procedure Proc8_2187(A0, A1: Word);
 begin
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[0]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[1]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[2]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[4]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[5]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[6]);
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 4;
   Proc8_1D49(G6EE0);
 end;
@@ -789,12 +789,12 @@ end;
 { ADDRESS: MAIN 0x0008224c }
 procedure Proc8_224C(A0, A1: Word);
 begin
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[0]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[1]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[2]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[3]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[5]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[6]);
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 5;
   Proc8_1D49(G6EE0);
 end;
@@ -802,12 +802,12 @@ end;
 { ADDRESS: MAIN 0x00082311 }
 procedure Proc8_2311(A0, A1: Word);
 begin
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[0]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[1]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[2]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[3]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[4]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[6]);
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 6;
   Proc8_1D49(G6EE0);
 end;
@@ -815,12 +815,12 @@ end;
 { ADDRESS: MAIN 0x000823d6 }
 procedure Proc8_23D6(A0, A1: Word);
 begin
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[0]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[1]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[2]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[3]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[4]);
-  ResetBitmapToggle(PHLad8(G6EE0)^.L17C, @PHLad8(G6EE0)^.Items[5]);
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 0;
   Proc8_1D49(G6EE0);
 end;

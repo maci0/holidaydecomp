@@ -755,24 +755,24 @@ end;
 procedure Proc11_0CDD;
 begin
   DataVal.G008A := 0;
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F20AB);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F20AB)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b0d23 }
 procedure Proc11_0D23;
 begin
   DataVal.G008A := 1;
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F1F91);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F20AB);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F1F91)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F20AB)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b0d6a }
 procedure Proc11_0D6A;
 begin
   DataVal.G008A := 2;
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F1F91);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F1F91)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 {$F-}
@@ -793,104 +793,104 @@ end;
 procedure Proc11_0DED;
 begin
   Proc11_0DB1(1);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b0ec4 }
 procedure Proc11_0EC4;
 begin
   Proc11_0DB1(2);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b0f9b }
 procedure Proc11_0F9B;
 begin
   Proc11_0DB1(3);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b1072 }
 procedure Proc11_1072;
 begin
   Proc11_0DB1(4);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b1149 }
 procedure Proc11_1149;
 begin
   Proc11_0DB1(5);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b1220 }
 procedure Proc11_1220;
 begin
   Proc11_0DB1(6);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b12f7 }
 procedure Proc11_12F7;
 begin
   Proc11_0DB1(7);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b13ce }
 procedure Proc11_13CE;
 begin
   Proc11_0DB1(8);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857);
-  ResetBitmapToggle(LongInt(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C), @PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F);
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b14a5 }
@@ -898,11 +898,11 @@ procedure Proc11_14A5;
 begin
   DataVal.G006E := 1;
   with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
-    ResetBitmapToggle(LongInt(F17C), @H2DC8);
-    ResetBitmapToggle(LongInt(F17C), @H2EE2);
-    ResetBitmapToggle(LongInt(F17C), @H2FFC);
-    ResetBitmapToggle(LongInt(F17C), @H3116);
-    ResetBitmapToggle(LongInt(F17C), @H3230);
+    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
     PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[516])^;
     H2B9F.Slot5(F17C, @F3460);
     H2B9F.Slot4(F17C);
@@ -914,11 +914,11 @@ procedure Proc11_1584;
 begin
   DataVal.G006E := 2;
   with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
-    ResetBitmapToggle(LongInt(F17C), @H2CAE);
-    ResetBitmapToggle(LongInt(F17C), @H2EE2);
-    ResetBitmapToggle(LongInt(F17C), @H2FFC);
-    ResetBitmapToggle(LongInt(F17C), @H3116);
-    ResetBitmapToggle(LongInt(F17C), @H3230);
+    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
     PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[772])^;
     H2B9F.Slot5(F17C, @F3460);
     H2B9F.Slot4(F17C);
@@ -930,11 +930,11 @@ procedure Proc11_1663;
 begin
   DataVal.G006E := 3;
   with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
-    ResetBitmapToggle(LongInt(F17C), @H2CAE);
-    ResetBitmapToggle(LongInt(F17C), @H2DC8);
-    ResetBitmapToggle(LongInt(F17C), @H2FFC);
-    ResetBitmapToggle(LongInt(F17C), @H3116);
-    ResetBitmapToggle(LongInt(F17C), @H3230);
+    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
     PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1028])^;
     H2B9F.Slot5(F17C, @F3460);
     H2B9F.Slot4(F17C);
@@ -946,11 +946,11 @@ procedure Proc11_1742;
 begin
   DataVal.G006E := 4;
   with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
-    ResetBitmapToggle(LongInt(F17C), @H2CAE);
-    ResetBitmapToggle(LongInt(F17C), @H2DC8);
-    ResetBitmapToggle(LongInt(F17C), @H2EE2);
-    ResetBitmapToggle(LongInt(F17C), @H3116);
-    ResetBitmapToggle(LongInt(F17C), @H3230);
+    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
     PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1284])^;
     H2B9F.Slot5(F17C, @F3460);
     H2B9F.Slot4(F17C);
@@ -962,11 +962,11 @@ procedure Proc11_1821;
 begin
   DataVal.G006E := 5;
   with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
-    ResetBitmapToggle(LongInt(F17C), @H2CAE);
-    ResetBitmapToggle(LongInt(F17C), @H2DC8);
-    ResetBitmapToggle(LongInt(F17C), @H2EE2);
-    ResetBitmapToggle(LongInt(F17C), @H2FFC);
-    ResetBitmapToggle(LongInt(F17C), @H3230);
+    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
     PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1540])^;
     H2B9F.Slot5(F17C, @F3460);
     H2B9F.Slot4(F17C);
@@ -978,11 +978,11 @@ procedure Proc11_1900;
 begin
   DataVal.G006E := 6;
   with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
-    ResetBitmapToggle(LongInt(F17C), @H2CAE);
-    ResetBitmapToggle(LongInt(F17C), @H2DC8);
-    ResetBitmapToggle(LongInt(F17C), @H2EE2);
-    ResetBitmapToggle(LongInt(F17C), @H2FFC);
-    ResetBitmapToggle(LongInt(F17C), @H3116);
+    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
     PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1796])^;
     H2B9F.Slot5(F17C, @F3460);
     H2B9F.Slot4(F17C);

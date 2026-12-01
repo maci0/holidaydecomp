@@ -1611,9 +1611,9 @@ updated_at = "2026-11-12T17:26:37+00:00"
 size = 122
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_254D"
+name = "SetMapOrientation"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_254D"
+symbol = "SetMapOrientation"
 updated_by = "intake"
 updated_at = "2026-11-12T17:22:33+00:00"
 
@@ -13709,9 +13709,9 @@ updated_at = "2026-12-01T07:36:28+00:00"
 size = 39
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "ResetBitmapToggle"
+name = "TBitmapToggle.ClearSelection"
 file = "src/main/SEG24.PAS"
-symbol = "ResetBitmapToggle"
+symbol = "TBitmapToggle.ClearSelection"
 updated_by = "rename"
 updated_at = "2026-12-01T07:36:28+00:00"
 

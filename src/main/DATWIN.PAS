@@ -2172,7 +2172,7 @@ var Reserved: Word;
 { ADDRESS: MAIN 0x00042d31 }
 procedure Proc4_2D31(A0: Byte);
 begin
-  DATEN.Proc2_254D(Byte(A0));
+  DATEN.SetMapOrientation(Byte(A0));
   KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
 end;
 {$F+}

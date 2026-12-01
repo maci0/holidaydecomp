@@ -21086,3 +21086,57 @@ executable exactly, and three focused body/source checks pass in 20.344 seconds.
 Lint reports zero errors and 162 warnings. Receipts:
 `.scratch/loader-full-check.log`, `.scratch/loader-final-proof.log`,
 `.scratch/loader-final-image-check.json` and `.scratch/loader-lint.json`.
+
+## Native toggle clearing and compass direction bodies (2026-12-01)
+
+Native MAIN.0x001806FE takes an image context and toggle receiver, clears Selected
+when nonzero and redraws through slot14. It does not send OnStateChange. The
+reconstructed nonvirtual TBitmapToggle.ClearSelection(C:Pointer) uses that observed
+instance contract and reproduces all 39 native body bytes, including its frame
+and eight-byte cleanup. The former free LongInt/Pointer adapter compiled 40 bytes
+because its with scope introduced an ENTER 4 frame instead of PUSH BP/MOV BP,SP.
+All 160 source calls now pass the actual image pointer and typed receiver. No
+wrapper, assembly, byte-inline body or extra data is introduced.
+
+The four compass actions at MAIN.0x000729E3, MAIN.0x00072A41, MAIN.0x00072A9F and
+MAIN.0x00072AFD use a with scope over TKompassform(G6620). Its ModeButtons field
+has the actual 280-byte toggle object type. The compiler captures the window in
+DI/ES and passes each control directly, removing AX/DX pointer capture and three
+redundant receiver reloads. Every action now has the native 94 bytes and 28
+instructions instead of 109 bytes. All twelve clear-selection calls, four map
+orientation calls, data references, counterpart offsets, branch bytes and return
+packets are checked. A wrong global binding must fail.
+
+The shared orientation procedure at MAIN.0x0002254D is named SetMapOrientation,
+with its original Word parameter now named Orientation. The operation writes the
+orientation byte and performs the existing animation/map refresh sequence.
+Its linked bytes are unchanged by the rename, and the existing complete 122-byte
+native body/provider check remains required. Published form/event names remain
+unchanged. No original source identifier is claimed.
+
+A caller screen checked all 33 native routines that invoke toggle clearing.
+Screened instruction agreements increase from 15 to 19, with no loss of a prior
+agreement; this screen does not independently bind operands and is not a byte
+verdict. The retained check resolves the named compiler-map entry for every
+caller and verifies all 160 direct clear calls, including each caller's native
+count. The private OPTION track-selection routine is bound from its own source
+line/map entry. Its media-operation ordering and seven deselection choices remain
+checked. Five focused checks pass in 20.661 seconds. Receipts:
+`.scratch/probe-toggle-clear.py`, `.scratch/toggle-clear-result.json`,
+`.scratch/screen-toggle-callers.py`, `.scratch/toggle-caller-screen.json` and
+`.scratch/toggle-clear-native-proof-2.log`.
+
+The canonical image equals the isolated prototype: 833792 bytes, SHA-256
+`fac664e47246f676a0e6c05470478be96a055d270bee0aef6d71f4b14ede743a`.
+The four actions remove 60 code bytes and the shared routine removes one. Crossing
+a compiler segment-alignment boundary reduces the file by 256 bytes. Initialized
+data stays 19166 bytes, still 92 over native. Window overlap is 424546/672992 and
+same-offset agreement 18788/672992. Complete-file equality remains false, and
+these measurements do not promote any stored Pascal verdict. Live GUI/input/audio
+remain unchecked. Receipts: `.scratch/toggle-clear-canonical-build.log` and
+`.scratch/toggle-clear-metadata.log`.
+
+Full `make check` passes 435 tests in 336.084 seconds: 434 pass and one integration
+check is skipped. Ruff and metadata/status/forms/documentation freshness checks
+pass. Lint reports zero errors and 162 warnings. Receipts:
+`.scratch/toggle-clear-full-check.log` and `.scratch/toggle-clear-lint.json`.

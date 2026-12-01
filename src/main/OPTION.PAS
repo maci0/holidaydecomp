@@ -629,13 +629,13 @@ begin
   begin
     with Options.Value^ do
     begin
-      if N <> 1 then SEG24.ResetBitmapToggle(Canvas, @Radios[0]);
-      if N <> 2 then SEG24.ResetBitmapToggle(Canvas, @Radios[1]);
-      if N <> 3 then SEG24.ResetBitmapToggle(Canvas, @Radios[2]);
-      if N <> 4 then SEG24.ResetBitmapToggle(Canvas, @Radios[3]);
-      if N <> 5 then SEG24.ResetBitmapToggle(Canvas, @Radios[4]);
-      if N <> 6 then SEG24.ResetBitmapToggle(Canvas, @Radios[5]);
-      if N <> 7 then SEG24.ResetBitmapToggle(Canvas, @Radios[6]);
+      if N <> 1 then SEG24.PBitmapToggle(@Radios[0])^.ClearSelection(Pointer(Canvas));
+      if N <> 2 then SEG24.PBitmapToggle(@Radios[1])^.ClearSelection(Pointer(Canvas));
+      if N <> 3 then SEG24.PBitmapToggle(@Radios[2])^.ClearSelection(Pointer(Canvas));
+      if N <> 4 then SEG24.PBitmapToggle(@Radios[3])^.ClearSelection(Pointer(Canvas));
+      if N <> 5 then SEG24.PBitmapToggle(@Radios[4])^.ClearSelection(Pointer(Canvas));
+      if N <> 6 then SEG24.PBitmapToggle(@Radios[5])^.ClearSelection(Pointer(Canvas));
+      if N <> 7 then SEG24.PBitmapToggle(@Radios[6])^.ClearSelection(Pointer(Canvas));
     end;
     if DataVal.Pair005A[1] <> 0 then
     begin
@@ -835,8 +835,8 @@ begin
   DataVal.Pair0058[1] := 0;
   with Cell.Value^ do
   begin
-    SEG24.ResetBitmapToggle(Canvas, @Buttons[1]);
-    SEG24.ResetBitmapToggle(Canvas, @Buttons[2]);
+    SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
+    SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
   end;
   DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
@@ -868,8 +868,8 @@ begin
   DataVal.Pair0058[1] := 1;
   with Cell.Value^ do
   begin
-    SEG24.ResetBitmapToggle(Canvas, @Buttons[0]);
-    SEG24.ResetBitmapToggle(Canvas, @Buttons[2]);
+    SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
+    SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
   end;
   DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
@@ -901,8 +901,8 @@ begin
   DataVal.Pair0058[1] := 0;
   with Cell.Value^ do
   begin
-    SEG24.ResetBitmapToggle(Canvas, @Buttons[0]);
-    SEG24.ResetBitmapToggle(Canvas, @Buttons[1]);
+    SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
+    SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
   end;
   DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;

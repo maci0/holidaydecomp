@@ -174,6 +174,7 @@ type
     constructor Initialize(BaseBitmapRef:POwnedBitmapReference; OverlayBitmapRef:POwnedBitmapReference;
       InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
   end;
+  PBitmapToggle = ^TBitmapToggle;
   TBitmapToggle = object(TTextLabel)
    Selected:Byte;
    NormalBitmap,SelectedBitmap:POwnedBitmapReference;
@@ -182,6 +183,7 @@ type
     constructor Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;
       Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer;
       InitialWidth:Integer; InitialHeight:Integer);
+    procedure ClearSelection(C:Pointer);
   end;
   TExtendedBitmapToggle = object(TBitmapToggle)
    SelectedFontIndex:Word;
@@ -319,7 +321,6 @@ procedure NotifyListSelectionBase(A0, A1: Word);
 procedure DrawBitmapToggleBase(A0: Pointer; var A1);
 function SelectBitmapToggleAtPoint(A0, A1: Word; A2: Pointer; var A3): Boolean;
 procedure SelectBitmapToggle(C: Pointer; var A1);
-procedure ResetBitmapToggle(A0: LongInt; A1: Pointer);
 procedure NotifyToggleStateBase(A0, A1: Word);
 function ToggleSelectionAtPoint(A0, A1: Word; A2: Pointer; var A3): Byte;
 procedure ToggleBitmapSelection(C: Pointer; var A1);
@@ -1022,14 +1023,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001806fe }
-procedure ResetBitmapToggle(A0: LongInt; A1: Pointer);
+procedure TBitmapToggle.ClearSelection(C:Pointer);
 begin
-  with PBitmapToggleCallView(A1)^ do
-    if Selected <> 0 then
-    begin
-      Selected := 0;
-      Draw(Pointer(A0));
-    end;
+  if Selected <> 0 then
+  begin
+    Selected := 0;
+    Draw(C);
+  end;
 end;
 
 procedure NotifyToggleStateBase(A0, A1: Word);

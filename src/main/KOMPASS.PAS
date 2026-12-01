@@ -314,7 +314,7 @@ type
     Bild: TImage;
   private
     Bitmaps: array[0..8] of Graphics.TBitmap;
-    ModeButtons: array[0..3] of TCompassModeButtonState;
+    ModeButtons: array[0..3] of SEG24.TBitmapToggle;
     MouseControl: array[0..$115] of Byte;
     Drag: TCompassDragState;
   public
@@ -1254,57 +1254,57 @@ end;
 
 { ADDRESS: MAIN 0x000729e3 }
 procedure TCompassSouthToggle.Activate;
-var
-  P: Pointer;
 begin
-  Proc2_254D(0);
-  P := G6620;
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[1]);
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[2]);
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[3]);
+  SetMapOrientation(0);
+  with TKompassform(G6620) do
+  begin
+    ModeButtons[1].ClearSelection(Pointer(Bild));
+    ModeButtons[2].ClearSelection(Pointer(Bild));
+    ModeButtons[3].ClearSelection(Pointer(Bild));
+  end;
 end;
 
 { ADDRESS: MAIN 0x00072a41 }
 procedure TCompassEastToggle.Activate;
-var
-  P: Pointer;
 begin
-  Proc2_254D(3);
-  P := G6620;
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[0]);
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[2]);
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[3]);
+  SetMapOrientation(3);
+  with TKompassform(G6620) do
+  begin
+    ModeButtons[0].ClearSelection(Pointer(Bild));
+    ModeButtons[2].ClearSelection(Pointer(Bild));
+    ModeButtons[3].ClearSelection(Pointer(Bild));
+  end;
 end;
 
 { ADDRESS: MAIN 0x00072a9f }
 procedure TCompassNorthToggle.Activate;
-var
-  P: Pointer;
 begin
-  Proc2_254D(2);
-  P := G6620;
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[0]);
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[1]);
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[3]);
+  SetMapOrientation(2);
+  with TKompassform(G6620) do
+  begin
+    ModeButtons[0].ClearSelection(Pointer(Bild));
+    ModeButtons[1].ClearSelection(Pointer(Bild));
+    ModeButtons[3].ClearSelection(Pointer(Bild));
+  end;
 end;
 
 { ADDRESS: MAIN 0x00072afd }
 procedure TCompassWestToggle.Activate;
-var
-  P: Pointer;
 begin
-  Proc2_254D(1);
-  P := G6620;
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[0]);
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[1]);
-  ResetBitmapToggle(PLad7(P)^.L17C, @PLad7(P)^.Items[2]);
+  SetMapOrientation(1);
+  with TKompassform(G6620) do
+  begin
+    ModeButtons[0].ClearSelection(Pointer(Bild));
+    ModeButtons[1].ClearSelection(Pointer(Bild));
+    ModeButtons[2].ClearSelection(Pointer(Bild));
+  end;
 end;
 
 { ADDRESS: MAIN 0x00072b5b }
 procedure TCompassCollapseButton.Activate;
 begin
   CollapseCompass(G6620^);
-  ResetBitmapToggle(LongInt(PSeg7(P6532)^.F19C), @PSeg7(P6532)^.Sub40C);
+  SEG24.PBitmapToggle(@PSeg7(P6532)^.Sub40C)^.ClearSelection(Pointer(PSeg7(P6532)^.F19C));
   Far22C6(PSeg7(P6532)^.F19C^);
 end;
 

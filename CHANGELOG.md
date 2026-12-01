@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native compass direction bodies and toggle deselection through typed receiver scopes.
+
 - Replace the remaining loader assembly with Pascal and restore native list-scroll dispatch and receiver contracts.
 
 - Replace compass constructor assembly with inherited Pascal construction and compiler-owned native tables.
