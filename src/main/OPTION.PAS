@@ -12,6 +12,48 @@ interface
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN;
 
 type
+  TOptionsSoundEffectsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsNewsAudioEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsNewsCategory0EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsNewsCategory1EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsNewsCategory2EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsNewsCategory3EnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsAutoFinanceDisplayToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsAuctionStartPromptToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsContextHintsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsAnimationsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsDifficultyLinkedToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsOwnershipOverlayToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsDamageOverlayToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsNoOverlayToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
   TOptionsMusicEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
     procedure Activate;virtual;
   end;
@@ -257,20 +299,6 @@ function FarF53(A0: LongInt): Word;
 function FarF19B(A0, A1: LongInt): LongInt;
 function FarF53B(A0, A1: LongInt): LongInt;
 procedure Far22C6(var X: TThing);
-procedure Proc12_04F9(var A0: TRecP);
-procedure Proc12_0522(var A0: TRecP);
-procedure Proc12_054D(var A0: TRecP);
-procedure Proc12_055F(var A0: TRecP);
-procedure Proc12_0571(var A0: TRecP);
-procedure Proc12_0583(var A0: TRecP);
-procedure Proc12_0595(var A0: TRecP);
-procedure Proc12_05A7(var A0: TRecP);
-procedure Proc12_05B9(var A0: TRecP);
-procedure Proc12_05CB(var A0: TRecP);
-procedure Proc12_0637(var A0: TRecP);
-procedure Proc12_0656(A0, A1: Word);
-procedure Proc12_06BA(A0, A1: Word);
-procedure Proc12_071E(A0, A1: Word);
 procedure Proc12_0782(A0, A1, A2, A3: Word);
 procedure Proc12_0789(var A0: TRecP);
 procedure Proc12_0E79(A0, A1, A2, A3: Word);
@@ -288,7 +316,6 @@ procedure Far15CD(A0, A1: Pointer);
 procedure Far177B(A0: Word; A1: Pointer);
 procedure Far179D(A0: Word; A1: Pointer);
 procedure Far17BF(A0: Word; A1: Pointer);
-procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
 
 
 type
@@ -747,9 +774,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c04f9 }
-procedure Proc12_04F9(var A0: TRecP);
+procedure TOptionsSoundEffectsEnabledToggle.Activate;
 begin
-  Pair0060[1] := A0.B10F;
+  Pair0060[1] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c050b }
@@ -759,9 +786,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0522 }
-procedure Proc12_0522(var A0: TRecP);
+procedure TOptionsNewsAudioEnabledToggle.Activate;
 begin
-  Pair0066[0] := A0.B10F;
+  Pair0066[0] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c0534 }
@@ -771,49 +798,49 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c054d }
-procedure Proc12_054D(var A0: TRecP);
+procedure TOptionsNewsCategory0EnabledToggle.Activate;
 begin
-  Pair005C[0] := A0.B10F;
+  Pair005C[0] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c055f }
-procedure Proc12_055F(var A0: TRecP);
+procedure TOptionsNewsCategory1EnabledToggle.Activate;
 begin
-  Pair005C[1] := A0.B10F;
+  Pair005C[1] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c0571 }
-procedure Proc12_0571(var A0: TRecP);
+procedure TOptionsNewsCategory2EnabledToggle.Activate;
 begin
-  Pair005E[0] := A0.B10F;
+  Pair005E[0] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c0583 }
-procedure Proc12_0583(var A0: TRecP);
+procedure TOptionsNewsCategory3EnabledToggle.Activate;
 begin
-  Pair005E[1] := A0.B10F;
+  Pair005E[1] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c0595 }
-procedure Proc12_0595(var A0: TRecP);
+procedure TOptionsAutoFinanceDisplayToggle.Activate;
 begin
-  Pair0060[4] := A0.B10F;
+  Pair0060[4] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c05a7 }
-procedure Proc12_05A7(var A0: TRecP);
+procedure TOptionsAuctionStartPromptToggle.Activate;
 begin
-  Pair0060[3] := A0.B10F;
+  Pair0060[3] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c05b9 }
-procedure Proc12_05B9(var A0: TRecP);
+procedure TOptionsContextHintsEnabledToggle.Activate;
 begin
-  Pair0060[0] := A0.B10F;
+  Pair0060[0] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c05cb }
-procedure Proc12_05CB(var A0: TRecP);
+procedure TOptionsAnimationsEnabledToggle.Activate;
 type
   PMain12 = ^TMain12;
   TMain12 = packed record
@@ -821,7 +848,7 @@ type
     Image: TControl;
   end;
 begin
-  DataVal.Data0000_004E[7] := A0.B10F;
+  DataVal.Data0000_004E[7] := Selected;
   if DataVal.Data0000_004E[7] <> 0 then
     ANIM.Proc17_7F4A
   else
@@ -844,15 +871,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0637 }
-procedure Proc12_0637(var A0: TRecP);
+procedure TOptionsDifficultyLinkedToggle.Activate;
 begin
-  Pair0060[5] := A0.B10F;
-  if A0.B10F = 0 then
+  Pair0060[5] := Selected;
+  if Selected = 0 then
     PadData1200_00CA[$72] := 1;
 end;
 
 { ADDRESS: MAIN 0x000c0656 }
-procedure Proc12_0656(A0, A1: Word);
+procedure TOptionsOwnershipOverlayToggle.Activate;
 type
   PMain12 = ^TMain12;
   TMain12 = packed record
@@ -885,7 +912,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c06ba }
-procedure Proc12_06BA(A0, A1: Word);
+procedure TOptionsDamageOverlayToggle.Activate;
 type
   PMain12 = ^TMain12;
   TMain12 = packed record
@@ -918,7 +945,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c071e }
-procedure Proc12_071E(A0, A1: Word);
+procedure TOptionsNoOverlayToggle.Activate;
 type
   PMain12 = ^TMain12;
   TMain12 = packed record
@@ -1300,26 +1327,40 @@ begin
     @A0.F198, @A0.F19C, '', 0, 9, $92, $98, $10, $10);
   DataVal.PNativeOptionsMidiVolumeSlider(@A0.F1688)^.Initialize(
     @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $BE, $97, $10);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $C, $D7, $7A, $10, Ofs(DataVal.ControlVMT219E), @A0.F16C6);
+  DataVal.PNativeOptionsSoundEffectsEnabledToggle(@A0.F16C6)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $C, $D7, $7A, $10);
   DataVal.PNativeOptionsWaveVolumeSlider(@A0.F17DE)^.Initialize(
     @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $FB, $97, $10);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $C, $113, $7A, $10, Ofs(DataVal.ControlVMT21E6), @A0.F181C);
+  DataVal.PNativeOptionsNewsAudioEnabledToggle(@A0.F181C)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $C, $113, $7A, $10);
   DataVal.PNativeOptionsAlternateWaveVolumeSlider(@A0.F1934)^.Initialize(
     @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $137, $97, $10);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $2A, $7A, $10, Ofs(DataVal.ControlVMT222E), @A0.F1972);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $3C, $7A, $10, Ofs(DataVal.ControlVMT224E), @A0.F1A8A);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $4E, $7A, $10, Ofs(DataVal.ControlVMT226E), @A0.F1BA2);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $60, $7A, $10, Ofs(DataVal.ControlVMT228E), @A0.F1CBA);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $D9, $7A, $10, Ofs(DataVal.ControlVMT22AE), @A0.F1DD2);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $EB, $7A, $10, Ofs(DataVal.ControlVMT22CE), @A0.F1EEA);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $FD, $7A, $10, Ofs(DataVal.ControlVMT22EE), @A0.F2002);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $10F, $7A, $10, Ofs(DataVal.ControlVMT230E), @A0.F211A);
+  DataVal.PNativeOptionsNewsCategory0EnabledToggle(@A0.F1972)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $2A, $7A, $10);
+  DataVal.PNativeOptionsNewsCategory1EnabledToggle(@A0.F1A8A)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $3C, $7A, $10);
+  DataVal.PNativeOptionsNewsCategory2EnabledToggle(@A0.F1BA2)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $4E, $7A, $10);
+  DataVal.PNativeOptionsNewsCategory3EnabledToggle(@A0.F1CBA)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $60, $7A, $10);
+  DataVal.PNativeOptionsAutoFinanceDisplayToggle(@A0.F1DD2)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $D9, $7A, $10);
+  DataVal.PNativeOptionsAuctionStartPromptToggle(@A0.F1EEA)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $EB, $7A, $10);
+  DataVal.PNativeOptionsContextHintsEnabledToggle(@A0.F2002)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $FD, $7A, $10);
+  DataVal.PNativeOptionsAnimationsEnabledToggle(@A0.F211A)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $10F, $7A, $10);
   DataVal.PNativeOptionsGameSpeedSlider(@A0.F2232)^.Initialize(
     @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $161, $97, $10);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $127, $7A, $10, Ofs(DataVal.ControlVMT2356), @A0.F2270);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $8B, $7A, $10, Ofs(DataVal.ControlVMT2376), @A0.F2C00);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $9D, $7A, $10, Ofs(DataVal.ControlVMT2396), @A0.F2D18);
-  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $AF, $7A, $10, Ofs(DataVal.ControlVMT23B6), @A0.F2E30);
+  DataVal.PNativeOptionsDifficultyLinkedToggle(@A0.F2270)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $127, $7A, $10);
+  DataVal.PNativeOptionsOwnershipOverlayToggle(@A0.F2C00)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $8B, $7A, $10);
+  DataVal.PNativeOptionsDamageOverlayToggle(@A0.F2D18)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $9D, $7A, $10);
+  DataVal.PNativeOptionsNoOverlayToggle(@A0.F2E30)^.Initialize(
+    @A0.F190, @A0.F194, '', 0, 9, $B3, $AF, $7A, $10);
   DataVal.PNativeTextLabel(@A0.F2388)^.Initialize('', 1, 1, $10, 0, $146, $10);
   DataVal.PNativeTextLabel(@A0.F2497)^.Initialize('', 0, 9, $18, $AC, $96, $10);
   DataVal.PNativeTextLabel(@A0.F25A6)^.Initialize('', 0, 9, $18, $E9, $96, $10);
@@ -1396,10 +1437,6 @@ begin
 end;
 
 procedure Far17BF(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
 begin
 end;
 

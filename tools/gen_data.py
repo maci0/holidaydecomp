@@ -70,6 +70,20 @@ COMPILER_CONTROL_TYPES = {
     0x21BE: ('OPTION.TOptionsWaveVolumeSlider', 'TNativeOptionsWaveVolumeSlider'),
     0x2206: ('OPTION.TOptionsAlternateWaveVolumeSlider', 'TNativeOptionsAlternateWaveVolumeSlider'),
     0x232E: ('OPTION.TOptionsGameSpeedSlider', 'TNativeOptionsGameSpeedSlider'),
+    0x219E: ('OPTION.TOptionsSoundEffectsEnabledToggle', 'TNativeOptionsSoundEffectsEnabledToggle'),
+    0x21E6: ('OPTION.TOptionsNewsAudioEnabledToggle', 'TNativeOptionsNewsAudioEnabledToggle'),
+    0x222E: ('OPTION.TOptionsNewsCategory0EnabledToggle', 'TNativeOptionsNewsCategory0EnabledToggle'),
+    0x224E: ('OPTION.TOptionsNewsCategory1EnabledToggle', 'TNativeOptionsNewsCategory1EnabledToggle'),
+    0x226E: ('OPTION.TOptionsNewsCategory2EnabledToggle', 'TNativeOptionsNewsCategory2EnabledToggle'),
+    0x228E: ('OPTION.TOptionsNewsCategory3EnabledToggle', 'TNativeOptionsNewsCategory3EnabledToggle'),
+    0x22AE: ('OPTION.TOptionsAutoFinanceDisplayToggle', 'TNativeOptionsAutoFinanceDisplayToggle'),
+    0x22CE: ('OPTION.TOptionsAuctionStartPromptToggle', 'TNativeOptionsAuctionStartPromptToggle'),
+    0x22EE: ('OPTION.TOptionsContextHintsEnabledToggle', 'TNativeOptionsContextHintsEnabledToggle'),
+    0x230E: ('OPTION.TOptionsAnimationsEnabledToggle', 'TNativeOptionsAnimationsEnabledToggle'),
+    0x2356: ('OPTION.TOptionsDifficultyLinkedToggle', 'TNativeOptionsDifficultyLinkedToggle'),
+    0x2376: ('OPTION.TOptionsOwnershipOverlayToggle', 'TNativeOptionsOwnershipOverlayToggle'),
+    0x2396: ('OPTION.TOptionsDamageOverlayToggle', 'TNativeOptionsDamageOverlayToggle'),
+    0x23B6: ('OPTION.TOptionsNoOverlayToggle', 'TNativeOptionsNoOverlayToggle'),
     0x23D6: ('HIGHSCOR.THighScoreCloseButton', 'TNativeHighScoreCloseButton'),
     0x23FA: ('HIGHSCOR.THighScoreBackButton', 'TNativeHighScoreBackButton'),
     0x241E: ('HIGHSCOR.THighScoreClearButton', 'TNativeHighScoreClearButton'),
@@ -199,8 +213,8 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x21E6: ('ControlVMT21E6', 280, (
-        'OPTION.Proc12_0522', 'SEG24.TBitmapControl.Enable',
+    0x21E6: ('OptionsNewsAudioEnabledToggleVMT', 280, (
+        'OPTION.TOptionsNewsAudioEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
@@ -437,8 +451,8 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x219E: ('ControlVMT219E', 280, (
-        'OPTION.Proc12_04F9', 'SEG24.TBitmapControl.Enable',
+    0x219E: ('OptionsSoundEffectsEnabledToggleVMT', 280, (
+        'OPTION.TOptionsSoundEffectsEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
@@ -454,43 +468,43 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x222E: ('ControlVMT222E', 280, (
-        'OPTION.Proc12_054D', 'SEG24.TBitmapControl.Enable',
+    0x222E: ('OptionsNewsCategory0EnabledToggleVMT', 280, (
+        'OPTION.TOptionsNewsCategory0EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x224E: ('ControlVMT224E', 280, (
-        'OPTION.Proc12_055F', 'SEG24.TBitmapControl.Enable',
+    0x224E: ('OptionsNewsCategory1EnabledToggleVMT', 280, (
+        'OPTION.TOptionsNewsCategory1EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x226E: ('ControlVMT226E', 280, (
-        'OPTION.Proc12_0571', 'SEG24.TBitmapControl.Enable',
+    0x226E: ('OptionsNewsCategory2EnabledToggleVMT', 280, (
+        'OPTION.TOptionsNewsCategory2EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x228E: ('ControlVMT228E', 280, (
-        'OPTION.Proc12_0583', 'SEG24.TBitmapControl.Enable',
+    0x228E: ('OptionsNewsCategory3EnabledToggleVMT', 280, (
+        'OPTION.TOptionsNewsCategory3EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x22AE: ('ControlVMT22AE', 280, (
-        'OPTION.Proc12_0595', 'SEG24.TBitmapControl.Enable',
+    0x22AE: ('OptionsAutoFinanceDisplayToggleVMT', 280, (
+        'OPTION.TOptionsAutoFinanceDisplayToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x22CE: ('ControlVMT22CE', 280, (
-        'OPTION.Proc12_05A7', 'SEG24.TBitmapControl.Enable',
+    0x22CE: ('OptionsAuctionStartPromptToggleVMT', 280, (
+        'OPTION.TOptionsAuctionStartPromptToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x22EE: ('ControlVMT22EE', 280, (
-        'OPTION.Proc12_05B9', 'SEG24.TBitmapControl.Enable',
+    0x22EE: ('OptionsContextHintsEnabledToggleVMT', 280, (
+        'OPTION.TOptionsContextHintsEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x230E: ('ControlVMT230E', 280, (
-        'OPTION.Proc12_05CB', 'SEG24.TBitmapControl.Enable',
+    0x230E: ('OptionsAnimationsEnabledToggleVMT', 280, (
+        'OPTION.TOptionsAnimationsEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
@@ -500,23 +514,23 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x2356: ('ControlVMT2356', 280, (
-        'OPTION.Proc12_0637', 'SEG24.TBitmapControl.Enable',
+    0x2356: ('OptionsDifficultyLinkedToggleVMT', 280, (
+        'OPTION.TOptionsDifficultyLinkedToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x2376: ('ControlVMT2376', 280, (
-        'OPTION.Proc12_0656', 'SEG24.TBitmapControl.Enable',
+    0x2376: ('OptionsOwnershipOverlayToggleVMT', 280, (
+        'OPTION.TOptionsOwnershipOverlayToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x2396: ('ControlVMT2396', 280, (
-        'OPTION.Proc12_06BA', 'SEG24.TBitmapControl.Enable',
+    0x2396: ('OptionsDamageOverlayToggleVMT', 280, (
+        'OPTION.TOptionsDamageOverlayToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x23B6: ('ControlVMT23B6', 280, (
-        'OPTION.Proc12_071E', 'SEG24.TBitmapControl.Enable',
+    0x23B6: ('OptionsNoOverlayToggleVMT', 280, (
+        'OPTION.TOptionsNoOverlayToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),

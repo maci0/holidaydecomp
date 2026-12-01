@@ -141,6 +141,21 @@ def _linked_symbols():
                                '  SizeOf(OptionsTrack5SelectionToggleVMTAnchor)+\n'
                                '  SizeOf(OptionsTrack6SelectionToggleVMTAnchor)+\n'
                                '  SizeOf(OptionsTrack7SelectionToggleVMTAnchor))=0);\n'
+                               ' SettingsAnchorCheck=1 div Ord((\n'
+                               '  SizeOf(OptionsSoundEffectsEnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsNewsAudioEnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsNewsCategory0EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsNewsCategory1EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsNewsCategory2EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsNewsCategory3EnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsAutoFinanceDisplayToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsAuctionStartPromptToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsContextHintsEnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsAnimationsEnabledToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsDifficultyLinkedToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsOwnershipOverlayToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsDamageOverlayToggleVMTAnchor)+\n'
+                               '  SizeOf(OptionsNoOverlayToggleVMTAnchor))=0);\n'
                                'var LabelProbe:TNativeTextLabel;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
                                ' ValueProbe:TNativeFinanceValueToggle;\n'
@@ -150,6 +165,20 @@ def _linked_symbols():
                                ' SelectorProbe:TNativeLoaderMapList;UpProbe:TNativeLoaderUpButton;\n'
                                ' DownProbe:TNativeLoaderDownButton;CancelProbe:TNativeLoaderCancelButton;\n'
                                ' LoadProbe:TNativeLoaderLoadButton;\n'
+                               ' OptionsSoundEffectsEnabled:TNativeOptionsSoundEffectsEnabledToggle;\n'
+                               ' OptionsNewsAudioEnabled:TNativeOptionsNewsAudioEnabledToggle;\n'
+                               ' OptionsNewsCategory0Enabled:TNativeOptionsNewsCategory0EnabledToggle;\n'
+                               ' OptionsNewsCategory1Enabled:TNativeOptionsNewsCategory1EnabledToggle;\n'
+                               ' OptionsNewsCategory2Enabled:TNativeOptionsNewsCategory2EnabledToggle;\n'
+                               ' OptionsNewsCategory3Enabled:TNativeOptionsNewsCategory3EnabledToggle;\n'
+                               ' OptionsAutoFinanceDisplay:TNativeOptionsAutoFinanceDisplayToggle;\n'
+                               ' OptionsAuctionStartPrompt:TNativeOptionsAuctionStartPromptToggle;\n'
+                               ' OptionsContextHintsEnabled:TNativeOptionsContextHintsEnabledToggle;\n'
+                               ' OptionsAnimationsEnabled:TNativeOptionsAnimationsEnabledToggle;\n'
+                               ' OptionsDifficultyLinked:TNativeOptionsDifficultyLinkedToggle;\n'
+                               ' OptionsOwnershipOverlay:TNativeOptionsOwnershipOverlayToggle;\n'
+                               ' OptionsDamageOverlay:TNativeOptionsDamageOverlayToggle;\n'
+                               ' OptionsNoOverlay:TNativeOptionsNoOverlayToggle;\n'
                                ' OptionsMusicEnabled:TNativeOptionsMusicEnabledToggle;\n'
                                ' OptionsTrack1Enabled:TNativeOptionsTrack1EnabledToggle;\n'
                                ' OptionsTrack2Enabled:TNativeOptionsTrack2EnabledToggle;\n'
@@ -196,6 +225,20 @@ def _linked_symbols():
                                " DownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " CancelProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " LoadProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " OptionsSoundEffectsEnabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsNewsAudioEnabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsNewsCategory0Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsNewsCategory1Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsNewsCategory2Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsNewsCategory3Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsAutoFinanceDisplay.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsAuctionStartPrompt.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsContextHintsEnabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsAnimationsEnabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsDifficultyLinked.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsOwnershipOverlay.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsDamageOverlay.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " OptionsNoOverlay.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " OptionsMusicEnabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " OptionsTrack1Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " OptionsTrack2Enabled.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
@@ -251,7 +294,7 @@ def _linked_symbols():
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
             ('AUKTION', ('TryConstructionAtCursor',)),
-            ('OPTION', ('UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
+            ('OPTION', ('UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
@@ -1050,12 +1093,12 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        constructors = {0x02A2: 'Far2A2', 0x0559: 'Far559', 0x083B: 'Far83B', 0x09EB: 'Far9EB'}
+        constructors = {0x02A2: 'TTextLabel.Initialize', 0x0559: 'TBitmapToggle.Initialize', 0x083B: 'TBitmapButton.Initialize', 0x09EB: 'TBitmapSlider.Initialize'}
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         reference = list(decompile.engine().disasm(native.segments[12].at(0x14F1, 3627), 0))
         def caption(image, section, code, index, kind):
-            if kind == 'Far9EB':
+            if kind == 'TBitmapSlider.Initialize':
                 return None
             sites = [row.operands[1].imm for at, row in enumerate(code[max(0, index - 36):index],
                                                                   start=max(0, index - 36))
@@ -1089,19 +1132,18 @@ class NativeRecoveryTest(unittest.TestCase):
         owner, entry = symbols['OPTION.InitializeOptionsWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
-        helpers = {symbols['OPTION.' + name]: name for name in ('Far559',)}
-        direct = {symbols['SEG24.TTextLabel.Initialize']: 'Far2A2',
-                  symbols['SEG24.TBitmapButton.Initialize']: 'Far83B',
-                  symbols['SEG24.TBitmapSlider.Initialize']: 'Far9EB',
-                  symbols['SEG24.TBitmapToggle.Initialize']: 'Far559'}
-        helpers.update(direct)
+        direct = {symbols['SEG24.TTextLabel.Initialize']: 'TTextLabel.Initialize',
+                  symbols['SEG24.TBitmapButton.Initialize']: 'TBitmapButton.Initialize',
+                  symbols['SEG24.TBitmapSlider.Initialize']: 'TBitmapSlider.Initialize',
+                  symbols['SEG24.TBitmapToggle.Initialize']: 'TBitmapToggle.Initialize'}
+        helpers = direct
         observed, checked = [], 0
         for index, ins in enumerate(actual):
             target = calls.get((owner, entry + ins.address))
             if target not in helpers:
                 continue
             packet = actual[index - 6:index]
-            register = 'ax' if target in direct else 'di'
+            register = 'ax'
             self.assertEqual([(row.mnemonic, row.op_str) for row in packet[1:]],
                              [('push', register), ('les', 'di, ptr [bp + 6]'),
                               ('add', f'di, {packet[3].operands[1].imm:#x}'), ('push', 'es'), ('push', 'di')])
@@ -1126,21 +1168,12 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked += 1
 
         self.assertEqual(observed, expected)
-        self.assertEqual(checked, 687)
-        self.assertEqual(sum(kind != 'Far559' or 0x1F96 <= table < 0x2176
-                             for kind, table, _, _ in observed), 31)
+        self.assertEqual(checked, 1009)
+        self.assertEqual(len(observed), 45)
         self.assertEqual(sum(text == '' for _, _, _, text in observed), 34)
-        # Fourteen other settings toggles still use the remaining placeholder.
         source = (ROOT / 'src/main/OPTION.PAS').read_text()
-        body = source.split('procedure InitializeOptionsWindow', 2)[2].split('\nend;', 1)[0]
-        views = re.findall(r'Ofs\(DataVal\.(\w+)\),\s*@A0\.(F[\dA-F]+)\);', body)
-        self.assertEqual([(symbols[view][1], int(field[1:], 16)) for view, field in views],
-                         [(table, receiver) for kind, table, receiver, _ in expected
-                          if kind == 'Far559' and not 0x1F96 <= table < 0x2176])
-        self.assertNotIn('procedure Far9EB', source)
-        self.assertNotIn('procedure Far83B', source)
-        self.assertNotIn('procedure Far2A2', source)
-        self.assertTrue(all(symbols[view][0] == data_owner for view, _ in views))
+        for obsolete in ('Far559', 'Far9EB', 'Far83B', 'Far2A2'):
+            self.assertNotIn('procedure ' + obsolete, source)
 
     def test_score_window_constructor_preserves_complete_native_protocol(self) -> None:
         import decompile
@@ -1499,7 +1532,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 46)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 60)
         self.assertEqual(len(CONTROL_VMTS), 107)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 692)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
@@ -1510,7 +1543,7 @@ class NativeRecoveryTest(unittest.TestCase):
                               (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
                               (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((8086, 'OptionsMusicEnabledToggleVMT'), (8118, 'OptionsTrack1EnabledToggleVMT'), (8150, 'OptionsTrack2EnabledToggleVMT'), (8182, 'OptionsTrack3EnabledToggleVMT'), (8214, 'OptionsTrack4EnabledToggleVMT'), (8246, 'OptionsTrack5EnabledToggleVMT'), (8278, 'OptionsTrack6EnabledToggleVMT'), (8310, 'OptionsTrack7EnabledToggleVMT'), (8342, 'OptionsTrack1SelectionToggleVMT'), (8374, 'OptionsTrack2SelectionToggleVMT'), (8406, 'OptionsTrack3SelectionToggleVMT'), (8438, 'OptionsTrack4SelectionToggleVMT'), (8470, 'OptionsTrack5SelectionToggleVMT'), (8502, 'OptionsTrack6SelectionToggleVMT'), (8534, 'OptionsTrack7SelectionToggleVMT'), (8566, 'OptionsMidiVolumeSliderVMT'), (8638, 'OptionsWaveVolumeSliderVMT'), (8710, 'OptionsAlternateWaveVolumeSliderVMT'), (9006, 'OptionsGameSpeedSliderVMT'), (7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
+        for address, name in ((8606, 'OptionsSoundEffectsEnabledToggleVMT'), (8678, 'OptionsNewsAudioEnabledToggleVMT'), (8750, 'OptionsNewsCategory0EnabledToggleVMT'), (8782, 'OptionsNewsCategory1EnabledToggleVMT'), (8814, 'OptionsNewsCategory2EnabledToggleVMT'), (8846, 'OptionsNewsCategory3EnabledToggleVMT'), (8878, 'OptionsAutoFinanceDisplayToggleVMT'), (8910, 'OptionsAuctionStartPromptToggleVMT'), (8942, 'OptionsContextHintsEnabledToggleVMT'), (8974, 'OptionsAnimationsEnabledToggleVMT'), (9046, 'OptionsDifficultyLinkedToggleVMT'), (9078, 'OptionsOwnershipOverlayToggleVMT'), (9110, 'OptionsDamageOverlayToggleVMT'), (9142, 'OptionsNoOverlayToggleVMT'), (8086, 'OptionsMusicEnabledToggleVMT'), (8118, 'OptionsTrack1EnabledToggleVMT'), (8150, 'OptionsTrack2EnabledToggleVMT'), (8182, 'OptionsTrack3EnabledToggleVMT'), (8214, 'OptionsTrack4EnabledToggleVMT'), (8246, 'OptionsTrack5EnabledToggleVMT'), (8278, 'OptionsTrack6EnabledToggleVMT'), (8310, 'OptionsTrack7EnabledToggleVMT'), (8342, 'OptionsTrack1SelectionToggleVMT'), (8374, 'OptionsTrack2SelectionToggleVMT'), (8406, 'OptionsTrack3SelectionToggleVMT'), (8438, 'OptionsTrack4SelectionToggleVMT'), (8470, 'OptionsTrack5SelectionToggleVMT'), (8502, 'OptionsTrack6SelectionToggleVMT'), (8534, 'OptionsTrack7SelectionToggleVMT'), (8566, 'OptionsMidiVolumeSliderVMT'), (8638, 'OptionsWaveVolumeSliderVMT'), (8710, 'OptionsAlternateWaveVolumeSliderVMT'), (9006, 'OptionsGameSpeedSliderVMT'), (7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
@@ -5845,6 +5878,20 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.OnSelectionChange', []),
                  (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.Draw', []),
                  (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.OnStateChange', []),
+                 (12, 0x04F9, 18, 7, 'OPTION.TOptionsSoundEffectsEnabledToggle.Activate', []),
+                 (12, 0x0522, 18, 7, 'OPTION.TOptionsNewsAudioEnabledToggle.Activate', []),
+                 (12, 0x054D, 18, 7, 'OPTION.TOptionsNewsCategory0EnabledToggle.Activate', []),
+                 (12, 0x055F, 18, 7, 'OPTION.TOptionsNewsCategory1EnabledToggle.Activate', []),
+                 (12, 0x0571, 18, 7, 'OPTION.TOptionsNewsCategory2EnabledToggle.Activate', []),
+                 (12, 0x0583, 18, 7, 'OPTION.TOptionsNewsCategory3EnabledToggle.Activate', []),
+                 (12, 0x0595, 18, 7, 'OPTION.TOptionsAutoFinanceDisplayToggle.Activate', []),
+                 (12, 0x05A7, 18, 7, 'OPTION.TOptionsAuctionStartPromptToggle.Activate', []),
+                 (12, 0x05B9, 18, 7, 'OPTION.TOptionsContextHintsEnabledToggle.Activate', []),
+                 (12, 0x05CB, 78, 25, 'OPTION.TOptionsAnimationsEnabledToggle.Activate', []),
+                 (12, 0x0637, 31, 10, 'OPTION.TOptionsDifficultyLinkedToggle.Activate', []),
+                 (12, 0x0656, 100, 30, 'OPTION.TOptionsOwnershipOverlayToggle.Activate', []),
+                 (12, 0x06BA, 100, 30, 'OPTION.TOptionsDamageOverlayToggle.Activate', []),
+                 (12, 0x071E, 100, 30, 'OPTION.TOptionsNoOverlayToggle.Activate', []),
                  (12, 0x01FA, 42, 17, 'OPTION.UpdateMusicTrackEnabled', []),
                  (12, 0x02B7, 408, 130, 'OPTION.SelectMusicTrack', []),
                  (12, 0x01DC, 30, 10, 'OPTION.TOptionsMusicEnabledToggle.Activate', []),
@@ -6000,7 +6047,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 367, 'near': 18, 'data': 265, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 7378, 'import': 1})
+        self.assertEqual(totals, {'far': 384, 'near': 18, 'data': 276, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 7859, 'import': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6243,9 +6290,9 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '4'))
         instructions = decompile.procedure_body(image.segments[12], functions[0x5cb])
         self.assertEqual(sum(i.mnemonic == 'cmp' and i.op_str == 'byte ptr [0x55], 0' for i in instructions), 2)
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if 'Proc12_05CB' in d)
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if 'TOptionsAnimationsEnabledToggle.Activate' in d)
         if 'ANIM.Proc17_7F4A' in body:
-            self.assertIn('DataVal.Data0000_004E[7] := A0.B10F;', body)
+            self.assertIn('DataVal.Data0000_004E[7] := Selected;', body)
             self.assertIn('ANIM.Proc17_7EE3;', body)
             self.assertIn('ANIM.Proc17_7FB1', body)
             self.assertIn('Image.Refresh;', body)
@@ -6371,9 +6418,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('byte ptr [0x133c], 1', operands)
         self.assertIn('byte ptr es:[di + 0x10f], 0', operands)
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
-                    if decl.startswith('procedure Proc12_0637('))
-        self.assertIn('Pair0060[5] := A0.B10F;', body)
-        self.assertIn('if A0.B10F = 0 then', body)
+                    if decl.startswith('procedure TOptionsDifficultyLinkedToggle.Activate;'))
+        self.assertIn('Pair0060[5] := Selected;', body)
+        self.assertIn('if Selected = 0 then', body)
         self.assertIn('PadData1200_00CA[$72] := 1;', body)
         self.assertEqual(0x12ca + 0x72, 0x133c)
 
