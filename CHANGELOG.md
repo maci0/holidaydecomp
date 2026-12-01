@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore finance graph drawing and account-summary queries through native providers, remove nine empty proxies, and name the graph point and line renderers.
+
 ## 0.11.0 (2026-12-02)
 
 - Restore native finance cleanup and state I/O, remove thirty empty proxies, and share the named window-state view across callers.

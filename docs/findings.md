@@ -21929,3 +21929,47 @@ checks pass. Lint reports zero errors and 162 warnings. The expanded UI
 comparison adds 535 fixed bytes, thirty far calls and one mapped-tail byte.
 Live gameplay is unchecked. Temporary experiment receipts are removed
 during repository cleanup; the measured image hashes remain recorded above.
+
+## Native finance graph drawing and account summary
+
+DrawFinanceGraphPoint at GELD14:14B4 replaces five empty aliases with the
+native VCL and GDI providers. It obtains the image canvas through 27:0E60,
+the bitmap canvas through 28:56AC and both handles through 28:1F2E, then
+calls GDI ordinal 34 (BitBlt). It draws a two-by-two block from bitmap zero
+at source X = (ColorIndex - 1) * 2, source Y = 0, using SRCCOPY. The shared
+window view supplies the image at 0180 and bitmap pointer at 020F; the old
+partial record and fake bitmap records are removed. Its complete body is
+103 bytes and 40 instructions with ten-byte argument cleanup.
+
+DrawFinanceGraphLine names the existing renderer at 14:151B. Its native
+extent is 400 bytes and 173 instructions, ending at 16AB; the twelve bytes
+before the next procedure are outside this function. Complete comparison
+checks its four point calls, two Round calls and two floating-point helper
+calls, as well as the interpolation instructions and fourteen-byte cleanup.
+Its callers now use the descriptive name and canonical window view.
+
+RefreshFinanceAccountSummary at 14:2AB8 replaces four empty balance aliases
+with the existing SEG15 providers 15:0191 and 15:057A. It writes account
+slots 6C, 6D and 6E at window offsets 01F9, 01FD and 0201. Signed negation,
+subtraction and the original four-call order remain intact, including the
+right operand evaluation before the final subtraction. Its complete body
+is 89 bytes and 30 instructions with four-byte receiver cleanup. Mouse-up
+callers and the passive compiler caller share the existing window view;
+no storage or execution root is added.
+
+The three complete comparisons add 524 fixed bytes, sixteen checked far
+calls and one checked GDI import. These operand-aware checks do not assign
+stored byte verdicts. The reference image hash is unchanged. The rebuilt
+file shrinks by 256 bytes to 832000 bytes, SHA-256
+834194fafa94d79a3dba8e26c6921242aa33045488febf338e805ce87ccda72d.
+Matching-window coverage is 523773/672992 bytes, with 19067 same-offset
+bytes; complete-file equality remains false. Lint reports zero errors and
+156 warnings. Live gameplay is unchecked.
+
+Validation: `make check` ran 436 tests in 284.085 seconds, with 435
+passing and one skipped. Ruff and metadata/status/forms/documentation
+checks pass. Receipts: `.scratch/finance-graph-full-check.log`,
+`.scratch/finance-graph-focused.log`, `.scratch/finance-graph-lint.json`
+and `.scratch/finance-summary-build.log`. The focused comparison initially
+failed only its aggregate counter; all three complete bodies passed. The
+counter now includes the line renderer's two compiler arithmetic helpers.

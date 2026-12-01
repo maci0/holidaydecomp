@@ -69,12 +69,6 @@ type
   PRec0DEA = ^TRec0DEA;
   TThing300 = packed record W: Word; end;
   PThing300 = ^TThing300;
-  TRec2AB8 = packed record
-    Pad: array[0..$1F8] of Byte;
-    A: LongInt;
-    B: LongInt;
-    C: LongInt;
-  end;
   T2D1345 = array[0..119, 1..8] of LongInt;
   TTab1345 = packed record
     Tab: T2D1345;
@@ -86,16 +80,6 @@ type
   TRec1345 = packed record
     Pad1: array[0..$24A] of Byte;
     Ptr24B: PChar;
-  end;
-  TThing14B4 = packed record
-    W: Word;
-  end;
-  PThing14B4 = ^TThing14B4;
-  TRec14B4 = packed record
-    Pad1: array[0..$17F] of Byte;
-    F180: PThing14B4;
-    Pad2: array[0..$8A] of Byte;
-    F20F: PThing14B4;
   end;
     TAcc1452 = packed record
     Head: array[0..$23] of Byte;
@@ -218,13 +202,8 @@ procedure Proc14_1419(I: ShortInt; N: LongInt; G: PFar14L);
 procedure Proc14_1452(P: Pointer);
 procedure Far14AE(var A0: TAcc1452);
 procedure Far15BD(var A0: TAcc1452);
-procedure Proc14_14B4(A0: Byte; A1: Word; A2: Word; var A3: TRec14B4);
-function Far1FB3(var A0: TThing14B4): Pointer;
-function Far14E2(var A0: TThing14B4): Word;
-function Far14ED(var A0: TThing14B4): Pointer;
-function Far1F96(var A0: TThing14B4): Word;
-procedure Far20A8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);
+procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
+procedure DrawFinanceGraphLine(K: Byte; D, C, B, A: Integer; var P: TFar14);
 procedure Proc14_16B7(var A0: TRec300);
 procedure Proc14_1BA5(var A0: TRec300);
 procedure RefreshFinanceValueCaptions(var Window: TRec300);
@@ -239,11 +218,7 @@ procedure Proc14_2653(P: PFar14L);
 procedure Proc14_269D(P: PFar14L);
 procedure Proc14_270F(var A0: TRec300);
 procedure Proc14_28D3(var A0: TRec300);
-procedure Proc14_2AB8(var P: TRec2AB8);
-function Far2AD4(A0: Word): LongInt;
-function Far2AEF(A0: Word): LongInt;
-function Far2AF8(A0: Word): LongInt;
-function Far317B(A0: Word): LongInt;
+procedure RefreshFinanceAccountSummary(var Window: TFinanceWindowStateView);
 procedure Proc14_2B11(A0: Byte; var P: TRec300);
 procedure Proc14_2B3A(var P: TRec300);
 procedure Proc14_2BB4(P: Pointer);
@@ -628,44 +603,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e14b4 }
-procedure Proc14_14B4(A0: Byte; A1: Word; A2: Word; var A3: TRec14B4);
-var
-  W1: Word;
-  W2: Word;
+procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
+var DestDC, SourceDC: Word;
 begin
-  W1 := Far14E2(PThing14B4(Far1FB3(A3.F180^))^);
-  W2 := Far1F96(PThing14B4(Far14ED(A3.F20F^))^);
-  Far20A8(W1, A1, A2, 2, 2, W2, (A0 - 1) * 2, 0, $CC, $20);
-end;
-
-function Far1FB3(var A0: TThing14B4): Pointer;
-begin
-  Far1FB3 := nil;
-end;
-
-function Far14E2(var A0: TThing14B4): Word;
-begin
-  Far14E2 := 0;
-end;
-
-function Far14ED(var A0: TThing14B4): Pointer;
-begin
-  Far14ED := nil;
-end;
-
-function Far1F96(var A0: TThing14B4): Word;
-begin
-  Far1F96 := 0;
-end;
-
-procedure Far20A8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
+  DestDC := Window.Image.Canvas.Handle;
+  SourceDC := Window.Bitmaps[0].Canvas.Handle;
+  WinProcs.BitBlt(DestDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000e151b }
-procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);
-type
-  PRec14B4 = ^TRec14B4;
+procedure DrawFinanceGraphLine(K: Byte; D, C, B, A: Integer; var P: TFar14);
 var
   i: Integer;
   tmp: Integer;
@@ -687,11 +634,11 @@ begin
     U := B - D;
     Step := U / (A - C);
     T := D;
-    Proc14_14B4(K, D, C, PRec14B4(@P)^);
+    DrawFinanceGraphPoint(K, D, C, PFinanceWindowStateView(@P)^);
     for i := C + 1 to A do
     begin
       T := T + Step;
-      Proc14_14B4(K, Round(T), i, PRec14B4(@P)^);
+      DrawFinanceGraphPoint(K, Round(T), i, PFinanceWindowStateView(@P)^);
     end;
   end
   else
@@ -699,11 +646,11 @@ begin
     U := A - C;
     Step := U / (B - D);
     T := C;
-    Proc14_14B4(K, D, C, PRec14B4(@P)^);
+    DrawFinanceGraphPoint(K, D, C, PFinanceWindowStateView(@P)^);
     for i := D + 1 to B do
     begin
       T := T + Step;
-      Proc14_14B4(K, i, Round(T), PRec14B4(@P)^);
+      DrawFinanceGraphPoint(K, i, Round(T), PFinanceWindowStateView(@P)^);
     end;
   end;
 end;
@@ -738,7 +685,7 @@ begin
           Width := Integer(PRec0DEA(@A0)^.Items^[111].Right) - 1 - Integer(PRec0DEA(@A0)^.Items^[111].Left);
           for Series := DataVal.Data1400[$79] downto 1 do
             for Sample := 1 to Count - 1 do
-              Proc14_151B(Colors[Series],
+              DrawFinanceGraphLine(Colors[Series],
                 Integer(PRec0DEA(@A0)^.Items^[111].Left) + (Sample - 1) * Width div (Count - 1),
                 Round(Rows[(First + Sample - 1) mod 120, Series] * Scale + Origin),
                 Integer(PRec0DEA(@A0)^.Items^[111].Left) + Sample * Width div (Count - 1),
@@ -1104,31 +1051,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e2ab8 }
-procedure Proc14_2AB8(var P: TRec2AB8);
+procedure RefreshFinanceAccountSummary(var Window: TFinanceWindowStateView);
 begin
-  P.A := Far2AD4(1);
-  P.B := -Far2AEF(1);
-  P.C := Far317B(1) - Far2AF8(1);
-end;
-
-function Far2AD4(A0: Word): LongInt;
-begin
-  Far2AD4 := 0;
-end;
-
-function Far2AEF(A0: Word): LongInt;
-begin
-  Far2AEF := 0;
-end;
-
-function Far2AF8(A0: Word): LongInt;
-begin
-  Far2AF8 := 0;
-end;
-
-function Far317B(A0: Word): LongInt;
-begin
-  Far317B := 0;
+  Window.AccountValues[$6C] := SEG15.Proc15_0191(1);
+  Window.AccountValues[$6D] := -SEG15.Proc15_057A(1);
+  Window.AccountValues[$6E] := SEG15.Proc15_0191(1) - SEG15.Proc15_057A(1);
 end;
 
 { ADDRESS: MAIN 0x000e2b11 }
@@ -1433,7 +1360,6 @@ end;
 { ADDRESS: MAIN 0x000e04d3 }
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
-  PRec2AB8 = ^TRec2AB8;
   TGlobalLabels14 = array[0..5] of String; PGlobalLabels14 = ^TGlobalLabels14;
   TTaxCycles14 = packed record
     Pad: array[0..$93] of Byte; Previous, Next: array[0..5] of Byte;
@@ -1459,7 +1385,7 @@ begin
           if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
           begin
             SEG15.Proc15_05C6(LongInt(Amount.Words), 1);
-            Proc14_2AB8(PRec2AB8(Self)^);
+            RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             Proc14_270F(PRec300(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
@@ -1471,7 +1397,7 @@ begin
           if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
           begin
             SEG15.Proc15_061B(LongInt(Amount.Words), 1);
-            Proc14_2AB8(PRec2AB8(Self)^);
+            RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             Proc14_270F(PRec300(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
