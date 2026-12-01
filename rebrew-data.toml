@@ -200,15 +200,15 @@ updated_at = "2026-11-12T21:29:04+00:00"
 
 ["MAIN.0x00223200"]
 storage_kind = "literal"
-type = "array[0..159] of Byte"
+type = "array[0..73] of Byte"
 name = "Data3200_L0000"
-size = 160
+size = 74
 section = ".data"
 file = "src/main/DATAVAL.PAS"
 kind = "DATA"
-note = "Single raw prefix owner for native3200..329F. Data3200 is a zero-storage composite view; menu VMTs beginning at32A0 have separate relocated owners. The four financial mode aliases fit inside this prefix. No byte verdict."
+note = "Single literal prefix for native3200..3249. Data3200 is a composite view. Four finance mode aliases fit within this prefix; adjacent finance tables have separate compiler-owned storage. No byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T04:36:34+00:00"
+updated_at = "2026-12-01T11:19:05+00:00"
 
 ["MAIN.0x0022328e"]
 storage_kind = "alias"
@@ -1813,3 +1813,27 @@ file = "src/main/DATAVAL.PAS"
 note = "Existing nonallocating biased category view. Index zero is logical DS 1341. The declared thirteen-byte view crosses generated pool pieces; it is not a standalone allocation or an original allocation-extent claim. No byte verdict."
 updated_by = "data"
 updated_at = "2026-12-01T06:53:15+00:00"
+
+["MAIN.0x0022324a"]
+name = "FinanceMenuButtonVMT"
+kind = "VTABLE"
+file = "src/main/DATAVAL.PAS"
+type = "TControlVMT7"
+size = 36
+section = ".data"
+storage_kind = "literal"
+note = "Compiler-owned TNativeFinanceMenuButton VMT. FinanceMenuButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T11:19:05+00:00"
+
+["MAIN.0x0022326e"]
+name = "FinanceValueToggleVMT"
+kind = "VTABLE"
+file = "src/main/DATAVAL.PAS"
+type = "TControlVMT6"
+size = 32
+section = ".data"
+storage_kind = "literal"
+note = "Compiler-owned TNativeFinanceValueToggle VMT. FinanceValueToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T11:19:05+00:00"

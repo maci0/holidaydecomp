@@ -18,8 +18,10 @@ type
   TToggleCallbacks = object(SEG24.TBitmapToggle)
     procedure DrawCaption(A0:Pointer);
     procedure StateChangedWithSound;
-    procedure DrawAlternateCaption(A0:Pointer);
-    procedure AlternateStateChangedWithSound;
+  end;
+  TAlternateToggleCallbacks = object(SEG24.TBitmapToggle)
+    procedure Draw(C:Pointer);virtual;
+    procedure OnStateChange;virtual;
   end;
   TTextInputCallbacks = object(SEG24.TTextInput)
     procedure DrawTextWithCaret(A0:Pointer);
@@ -38,9 +40,9 @@ type
     procedure PageSteppedWithSound;
   end;
   TButtonCallbacks = object(SEG24.TBitmapButton)
-    procedure DrawCaption(A0: Pointer);
-    function MouseDownWithSound(A0,A1:Word;C:Pointer):Boolean;
-    function MouseUpWithSound(A0,A1:Word;C:Pointer):Boolean;
+    procedure Draw(C:Pointer);virtual;
+    function HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;virtual;
+    function HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;virtual;
   end;
   TRow3 = packed record
     Pair: LongInt;
@@ -585,7 +587,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021432 }
-procedure TButtonCallbacks.DrawCaption;
+procedure TButtonCallbacks.Draw;
 type
  TCaptionControlView=packed record
   Top,Left,Width,Height:Integer;
@@ -597,37 +599,37 @@ type
  end;
 var R:TCaptionControlView absolute Self;
 begin
- inherited Draw(A0);
+ inherited Draw(C);
  if R.Pressed<>0 then
-  GFX.DrawBitmapText(A0,R.FontIndex,R.Left+1,
+  GFX.DrawBitmapText(C,R.FontIndex,R.Left+1,
        (R.Height-$E) div 2+R.Top+1,
        R.Width,0,1,R.Text)
  else
-  GFX.DrawBitmapText(A0,R.FontIndex,R.Left,
+  GFX.DrawBitmapText(C,R.FontIndex,R.Left,
        (R.Height-$E) div 2+R.Top,
        R.Width,0,1,R.Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
-function TButtonCallbacks.MouseDownWithSound;
+function TButtonCallbacks.HandleMouseDown;
 begin
- if inherited HandleMouseDown(A0,A1,C)then
+ if inherited HandleMouseDown(PointerX,PointerY,C)then
  begin
   SOUND.Proc20_30B6(8);
-  MouseDownWithSound:=True;
+  HandleMouseDown:=True;
  end
- else MouseDownWithSound:=False;
+ else HandleMouseDown:=False;
 end;
 
 { ADDRESS: MAIN 0x000214f7 }
-function TButtonCallbacks.MouseUpWithSound;
+function TButtonCallbacks.HandleMouseUp;
 begin
- if inherited HandleMouseUp(A0,A1,C)then
+ if inherited HandleMouseUp(PointerX,PointerY,C)then
  begin
   SOUND.Proc20_30B6(10);
-  MouseUpWithSound:=True;
+  HandleMouseUp:=True;
  end
- else MouseUpWithSound:=False;
+ else HandleMouseUp:=False;
 end;
 
 { ADDRESS: MAIN 0x0002152d }
@@ -706,7 +708,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000216b5 }
-procedure TToggleCallbacks.DrawAlternateCaption;
+procedure TAlternateToggleCallbacks.Draw;
 type
  TCaptionControlView=packed record
   Top,Left,Width,Height:Integer;
@@ -719,14 +721,14 @@ type
  end;
 var R:TCaptionControlView absolute Self;
 begin
- inherited Draw(A0);
- GFX.DrawBitmapText(A0,R.FontIndex,R.Left+R.Height+$10,
+ inherited Draw(C);
+ GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+$10,
       (R.Height-$C) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
 { ADDRESS: MAIN 0x00021715 }
-procedure TToggleCallbacks.AlternateStateChangedWithSound;
+procedure TAlternateToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
   SOUND.Proc20_30B6(9);

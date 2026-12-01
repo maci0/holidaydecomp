@@ -106,39 +106,39 @@ CONTROL_VMTS = {
     )),
     0x32C8: ('MenuPurchaseButtonVMT', 278, (
         'MENU.PurchaseSelectedMenuEntry', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x32EC: ('MenuLocateButtonVMT', 278, (
         'MENU.LocateSelectedMenuEntry', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3310: ('MenuDecreaseButtonVMT', 278, (
         'MENU.DecreaseSelectedMenuValue', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3334: ('MenuIncreaseButtonVMT', 278, (
         'MENU.IncreaseSelectedMenuValue', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3358: ('MenuCloseButtonVMT', 278, (
         'MENU.CloseMenu', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1BE6: ('ControlVMT1BE6', 278, (
         'START.Proc11_0CBB', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1DF2: ('ControlVMT1DF2', 282, (
         'START.Proc11_1742', 'SEG24.TBitmapControl.Enable',
@@ -147,13 +147,13 @@ CONTROL_VMTS = {
     )),
     0x1FF6: ('ControlVMT1FF6', 280, (
         'OPTION.Proc12_024E', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x21E6: ('ControlVMT21E6', 280, (
         'OPTION.Proc12_0522', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x14AE: ('ControlVMT14AE', 275, (
         'SEG24.TBitmapControl.Activate', 'SEG24.TBitmapControl.Enable',
@@ -162,9 +162,9 @@ CONTROL_VMTS = {
     )),
     0x1AB6: ('ControlVMT1AB6', 278, (
         'START.Proc11_02B0', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1ADA: ('ControlVMT1ADA', 62, (
         'START.Proc11_014D', 'SEG24.TBitmapControl.Enable',
@@ -192,15 +192,15 @@ CONTROL_VMTS = {
     )),
     0x1B7A: ('ControlVMT1B7A', 278, (
         'START.Proc11_021A', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1B9E: ('ControlVMT1B9E', 278, (
         'START.Proc11_02CF', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1C0A: ('ControlVMT1C0A', 282, (
         'START.Proc11_0CDD', 'SEG24.TBitmapControl.Enable',
@@ -290,62 +290,62 @@ CONTROL_VMTS = {
     )),
     0x1F06: ('ControlVMT1F06', 278, (
         'OPTION.Proc12_0151', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1F2A: ('ControlVMT1F2A', 278, (
         'OPTION.Proc12_0163', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1F4E: ('ControlVMT1F4E', 278, (
         'OPTION.Proc12_0175', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1F72: ('ControlVMT1F72', 278, (
         'OPTION.Proc12_01AB', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1F96: ('ControlVMT1F96', 280, (
         'OPTION.Proc12_01DC', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x1FB6: ('ControlVMT1FB6', 280, (
         'OPTION.Proc12_0224', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x1FD6: ('ControlVMT1FD6', 280, (
         'OPTION.Proc12_0239', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2016: ('ControlVMT2016', 280, (
         'OPTION.Proc12_0263', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2036: ('ControlVMT2036', 280, (
         'OPTION.Proc12_0278', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2056: ('ControlVMT2056', 280, (
         'OPTION.Proc12_028D', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2076: ('ControlVMT2076', 280, (
         'OPTION.Proc12_02A2', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2096: ('ControlVMT2096', 280, (
         'OPTION.Proc12_044F', 'SEG24.TBitmapControl.Enable',
@@ -390,8 +390,8 @@ CONTROL_VMTS = {
     )),
     0x219E: ('ControlVMT219E', 280, (
         'OPTION.Proc12_04F9', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x21BE: ('ControlVMT21BE', 62, (
         'OPTION.Proc12_050B', 'SEG24.TBitmapControl.Enable',
@@ -407,43 +407,43 @@ CONTROL_VMTS = {
     )),
     0x222E: ('ControlVMT222E', 280, (
         'OPTION.Proc12_054D', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x224E: ('ControlVMT224E', 280, (
         'OPTION.Proc12_055F', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x226E: ('ControlVMT226E', 280, (
         'OPTION.Proc12_0571', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x228E: ('ControlVMT228E', 280, (
         'OPTION.Proc12_0583', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x22AE: ('ControlVMT22AE', 280, (
         'OPTION.Proc12_0595', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x22CE: ('ControlVMT22CE', 280, (
         'OPTION.Proc12_05A7', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x22EE: ('ControlVMT22EE', 280, (
         'OPTION.Proc12_05B9', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x230E: ('ControlVMT230E', 280, (
         'OPTION.Proc12_05CB', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x232E: ('ControlVMT232E', 62, (
         'OPTION.Proc12_0619', 'SEG24.TBitmapControl.Enable',
@@ -453,8 +453,8 @@ CONTROL_VMTS = {
     )),
     0x2356: ('ControlVMT2356', 280, (
         'OPTION.Proc12_0637', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2376: ('ControlVMT2376', 280, (
         'OPTION.Proc12_0656', 'SEG24.TBitmapControl.Enable',
@@ -476,24 +476,33 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapPercentIndicator.Draw',
         'SEG24.TBitmapControl.RestoreBackground',
     )),
+    0x324A: ('FinanceMenuButtonVMT', 278, (
+        'GELD.TFinanceMenuButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
+    0x326E: ('FinanceValueToggleVMT', 280, (
+        'GELD.TFinanceValueToggle.Activate', 'SEG24.TBitmapControl.Enable',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
     0x1492: ('LabelVMT2', 271, (
         'SEG24.TBitmapControl.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TLabelCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground')),
     0x150A: ('CompassVMT4', 280, (
         'DATWIN.Proc4_0456', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.DrawAlternateCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.AlternateStateChangedWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
     0x152A: ('CloseVMT4', 278, (
         'DATWIN.Proc4_0480', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x154E: ('MiniVMT4', 278, (
         'DATWIN.Proc4_049E', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x178A: ('ScoreVScroll8', 33, (
         'HIGHSCOR.Proc8_0180', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.DrawItems',
@@ -501,14 +510,14 @@ CONTROL_VMTS = {
         'HIGHSCOR.TFileListCallback.HandleFileListPointerEvent')),
     0x17AE: ('ScoreVUp8', 278, (
         'HIGHSCOR.Proc8_0244', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x17D2: ('ScoreVDown8', 278, (
         'HIGHSCOR.Proc8_0286', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x17F6: ('ScoreVText8', 275, (
         'HIGHSCOR.Proc8_02C8', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.DrawTextWithCaret',
@@ -531,14 +540,14 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.StateChangedWithSound')),
     0x197A: ('MouseVmt7', 278, (
         'KOMPASS.Proc7_2B5B', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1BC2: ('LoadDialogVMT11', 278, (
         'START.Proc11_0C7D', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1E52: ('SelectorVmt7', 33, (
         'KOMPASS.Proc7_3682', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.DrawItems',
@@ -546,39 +555,39 @@ CONTROL_VMTS = {
         'KOMPASS.TLoaderListCallback.HandleLoaderPointerEvent')),
     0x1E76: ('UpVmt7', 278, (
         'KOMPASS.Proc7_36D5', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1E9A: ('DownVmt7', 278, (
         'KOMPASS.Proc7_3776', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1EBE: ('CancelVmt7', 278, (
         'KOMPASS.Proc7_3817', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1EE2: ('LoadVmt7', 278, (
         'KOMPASS.Proc7_3836', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x23D6: ('ScoreVClose8', 278, (
         'HIGHSCOR.Proc8_1BC2', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x23FA: ('ScoreVBack8', 278, (
         'HIGHSCOR.Proc8_1BA5', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x241E: ('ScoreVClear8', 278, (
         'HIGHSCOR.Proc8_1CA7', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x2442: ('ScoreV08', 282, (
         'HIGHSCOR.Proc8_1F38', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState',
@@ -609,29 +618,29 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound')),
     0x2522: ('EndVMT13_2522', 278, (
         'SCHLUSS.Proc13_0180', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x2546: ('EndHighscoreVMT13', 278, (
         'SCHLUSS.Proc13_01B3', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x256A: ('EndVMT13_256A', 278, (
         'SCHLUSS.Proc13_01DF', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x258E: ('EndVMT13_258E', 278, (
         'SCHLUSS.Proc13_0201', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x25B2: ('EndVMT13_25B2', 278, (
         'SCHLUSS.Proc13_0218', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.DrawCaption',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.MouseDownWithSound',
-        'DATEN.TButtonCallbacks.MouseUpWithSound')),
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp')),
 }
 
 def chunks(image) -> list[tuple[int, bytes]]:
@@ -808,6 +817,12 @@ def unit_source(image) -> tuple[str, int]:
                     decls.append(f'{part}: packed record end = ();\ntype\n'
                                  '  PNativeTextLabel = ^TNativeTextLabel;\n'
                                  '  TNativeTextLabel = object(DATEN.TLabelCallbacks) end;\nconst')
+                elif address + first in (0x324A, 0x326E):
+                    part = view + 'Anchor'
+                    control = 'FinanceMenuButton' if address + first == 0x324A else 'FinanceValueToggle'
+                    decls.append(f'{part}: packed record end = ();\ntype\n'
+                                 f'  PNative{control} = ^TNative{control};\n'
+                                 f'  TNative{control} = object(GELD.T{control}) end;\nconst')
                 else:
                     decls.append(f'{part}: {vmt_type} = (Size:{instance_size}; '
                                  f'NegativeSize:{-instance_size & 0xFFFF}; Parent:0;\n'
@@ -905,7 +920,7 @@ def unit_source(image) -> tuple[str, int]:
         "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU;\n\n"
+        "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU, GELD;\n\n"
         "{ Push a short-string descriptor and first word; the following asm constructor consumes both. }\n"
         "procedure PushCaption9(S:string);inline($6A/$09);\n"
         "procedure PushCaption0(S:string);inline($6A/$00);\n"
@@ -924,7 +939,7 @@ def unit_source(image) -> tuple[str, int]:
         + ("var\n" + var_block + "\n" if aliases else "")
         + "implementation\n\n"
         "{ Keep this reconstruction pool at the original DS offsets. }\n"
-        "uses GELD;\n\n"
+        "uses GFX;\n\n"
         "{ Compiler calibration entry; not called by the program. }\n"
         "procedure LoadData;\nvar\n  b: Byte;\nbegin\n" + "\n".join(refs) + "\nend;\n\nend.\n"
     )

@@ -9,9 +9,15 @@ unit GELD;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DataVal;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
 
 type
+  TFinanceMenuButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TFinanceValueToggle = object(DATEN.TAlternateToggleCallbacks)
+    procedure Activate;virtual;
+  end;
   PFar14 = ^TFar14;
   TFour14 = packed record
     Lo: Word;
@@ -183,12 +189,8 @@ type
   end;
 const
   FinanceModeTablesSizeCheck = 1 div Ord(SizeOf(TFinanceModeTables) = $4A);
-var
-  FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
 
 function ItemAt14(P: PFar14; N: Byte): TFour14;
-procedure OpenFinanceMenu(A0, A1: Word);
-procedure RefreshFinanceValueCaption(Toggle: Pointer);
 function Proc14_0294(A0: Word; A1: Word; A2: ShortInt; var A3: TRec0DEA): Byte;
 function Far6D7(A0, A1, A2, A3, A4, A5: Word): Byte;
 function Far35A6(A0: Pointer; A1: Pointer; A2: Pointer): Boolean;
@@ -328,8 +330,10 @@ type
 
 implementation
 
-uses ABRECHNE, DATEN, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, SEG24, OPTION, WinProcs, WinTypes,
-  MAP;
+uses ABRECHNE, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, OPTION, WinProcs, WinTypes, MAP, DataVal;
+
+var
+  FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
 
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 begin
@@ -337,18 +341,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e01e8 }
-procedure OpenFinanceMenu;
+procedure TFinanceMenuButton.Activate;
 begin
   MENU.ShowMenu(MENU.TMenuWindowState(GFX.PPtr6(@MAP.MenuWindowOffset)^^));
 end;
 
 { ADDRESS: MAIN 0x000e01fc }
-procedure RefreshFinanceValueCaption(Toggle: Pointer);
+procedure TFinanceValueToggle.Activate;
 type
   TFinanceCaptionControlView = SEG24.TBitmapControlCallView;
   PFinanceCaptionControlView = ^TFinanceCaptionControlView;
-  TFinanceValueToggleStateView = packed record Pad: array[0..$10E] of Byte; SelectedState: Byte; end;
-  PFinanceValueToggleStateView = ^TFinanceValueToggleStateView;
   TFinanceValueCaption = packed record
     UnknownPrefix: array[0..8] of Byte; VmtOffset: Word; Text: String; UnknownTail: array[0..3] of Byte;
   end;
@@ -364,7 +366,7 @@ const
   FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceValueCaption) = $10F);
   FinanceCaptionWindowSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionWindowView) = $692);
 begin
-  DataVal.Pair0070[2] := PFinanceValueToggleStateView(Toggle)^.SelectedState;
+  DataVal.Pair0070[2] := Selected;
   PFinanceCaptionWindowView(MAP.G6F04)^.Caption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.Proc1_062C) + '_' +
     PFinanceValueLabels(GFX.PPtr6(@MAP.Pad734E)^)^[5];
@@ -1324,41 +1326,8 @@ type
   TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;
   TFinanceWindowLabels = array[28..52] of String; PFinanceWindowLabels = ^TFinanceWindowLabels;
   PFinanceAssetPathString = ^String;
-  TFinanceControlVMT = packed record
-    InstanceSize: Word; NegativeInstanceSize: Integer; Reserved: LongInt;
-    Activate, Enable, Disable, Draw, RestoreBackground: Pointer;
-  end;
-  TFinanceToggleVMT = packed record
-    Base: TFinanceControlVMT; StateChanged: Pointer;
-  end;
-  TFinanceButtonVMT = packed record
-    Base: TFinanceControlVMT; MouseDown, MouseUp: Pointer;
-  end;
 const
   FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);
-  ControlVMTSizeCheck = 1 div Ord(SizeOf(TFinanceControlVMT) = 28);
-  ToggleVMTSizeCheck = 1 div Ord(SizeOf(TFinanceToggleVMT) = 32);
-  ButtonVMTSizeCheck = 1 div Ord(SizeOf(TFinanceButtonVMT) = 36);
-  { shortcut: local finance VMTs until their native pool ownership is recovered. }
-  FinanceValueToggleVMT: TFinanceToggleVMT = (Base: (
-    InstanceSize: $118; NegativeInstanceSize: -$118; Reserved: 0;
-    Activate: @RefreshFinanceValueCaption; Enable: @SEG24.TBitmapControl.Enable;
-    Disable: @SEG24.TBitmapControl.Disable; Draw: @DATEN.TToggleCallbacks.DrawAlternateCaption;
-    RestoreBackground: @SEG24.TBitmapControl.RestoreBackground);
-    StateChanged: @DATEN.TToggleCallbacks.AlternateStateChangedWithSound);
-  FinanceMenuButtonVMT: TFinanceButtonVMT = (Base: (
-    InstanceSize: $116; NegativeInstanceSize: -$116; Reserved: 0;
-    Activate: @OpenFinanceMenu; Enable: @SEG24.TBitmapControl.Enable;
-    Disable: @SEG24.TBitmapControl.Disable; Draw: @DATEN.TButtonCallbacks.DrawCaption;
-    RestoreBackground: @SEG24.TBitmapControl.RestoreBackground);
-    MouseDown: @DATEN.TButtonCallbacks.MouseDownWithSound;
-    MouseUp: @DATEN.TButtonCallbacks.MouseUpWithSound);
-  ToggleConstructor: record case Byte of
-    0: (Code: Pointer);
-    1: (Invoke: procedure(NormalBitmapRef,SelectedBitmapRef:Pointer;
-      Caption:string;TextAlignment,FontIndex:Word;
-      InitialLeft,InitialTop,InitialWidth,InitialHeight:Integer;VmtOffset:Word;Receiver:Pointer))
-  end = (Code: @SEG24.TBitmapToggle.Initialize);
 var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
   Finance:TFinanceWindowStateView absolute Window;
 begin
@@ -1431,18 +1400,18 @@ begin
   Finance.Bitmaps[14] := Graphics.TBitmap.Create;
   Finance.Bitmaps[13].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5.BMP');
   Finance.Bitmaps[14].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5pr.BMP');
-  DataVal.BitmapButtonConstructor.Invoke(
+  DataVal.PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
     @Finance.Bitmaps[13], @Finance.Bitmaps[14],
     PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[21],
-    9, 8, 5, $70, $20, Ofs(FinanceMenuButtonVMT), @Finance.MenuButton);
+    9, 8, 5, $70, $20);
   Finance.Bitmaps[11] := Graphics.TBitmap.Create;
   Finance.Bitmaps[12] := Graphics.TBitmap.Create;
   Finance.Bitmaps[11].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldch.BMP');
   Finance.Bitmaps[12].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldchpr.BMP');
-  ToggleConstructor.Invoke(
+  DataVal.PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
     @Finance.Bitmaps[11], @Finance.Bitmaps[12],
     PFinanceWindowLabels(Finance.WindowLabels)^[31],
-    0, 9, $F2, $7C, $82, $12, Ofs(FinanceValueToggleVMT), @Finance.ValueToggle);
+    0, 9, $F2, $7C, $82, $12);
   DataVal.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
     PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[22],
     0, 9, 10, 124, 200, $12);

@@ -19604,7 +19604,7 @@ checks pass. Scratch receipts are `.scratch/slider-prototype-check.json`,
 `.scratch/slider-binding-review.json`, `.scratch/slider-binding-result.json`,
 and `.scratch/slider-callback-focused.log`.
 
-The complete `make check` passes432 tests in494.326 seconds, with the existing
+The complete `make check` passes 432 tests in494.326 seconds, with the existing
 published-method integration skip. Ruff, metadata, status, forms and docs checks
 also pass. The final executable retains the SHA-256 above. Full receipt:
 `.scratch/slider-callback-full-check.log`.
@@ -19649,7 +19649,7 @@ Raw NE equality remains false. GUI/input/audio behavior remains untested.
 The expanded UI regression checks21 complete bodies,2645 bytes and960
 instructions:2089 raw bytes plus556 independently bound operand bytes. The
 body, shared-pool VMT and menu-initialization tests pass together in25.071
-seconds. The complete `make check` passes432 tests in670.666 seconds, with the
+seconds. The complete `make check` passes 432 tests in670.666 seconds, with the
 existing published-method integration skip; metadata, status, form-source and
 documentation checks also pass. Receipts:
 `.scratch/widget-callback-focused.log` and `.scratch/widget-callback-full-check.log`.
@@ -19770,7 +19770,7 @@ The first complete run passes the functional regressions but fails the status
 freshness assertion: generator formatting changed its source fingerprint after
 the measurement refresh. The canonical executable is unchanged. Refreshing
 `make status-measure` fixes the isolated assertion (0.056 seconds). The complete
-rerun then passes432 tests in688.980 seconds with the existing published-method
+rerun then passes 432 tests in688.980 seconds with the existing published-method
 integration skip; metadata, status, form-source and docs checks also pass.
 Receipts: `.scratch/highscore-pool-full-check-stale-status.log`,
 `.scratch/highscore-pool-status-test.log` and `.scratch/highscore-pool-full-check.log`.
@@ -20267,7 +20267,7 @@ constructor contract. Receipt: `.scratch/constructor-casts/results.json`.
 The canonical control/scroll renames preserve the executable SHA-256
 `ae206b01867103172dc58c854f2727a60f3d130dd0661df1ec93947fcee8cd82`.
 Three focused initializer/pool checks pass in29.201 seconds. The full run
-executes435 tests in424.113 seconds:431 pass, three fixture failures and one
+executes435 tests in424.113 seconds: 431 pass, three fixture failures and one
 skip. The fixtures retain old mouse-view field names, assert old button-field
 names, and exceed DCC's line-length limit after expanding keyboard global names.
 Their names and line wrapping are corrected without changing widths, offsets
@@ -20904,3 +20904,65 @@ errors and 163 warnings. Live GUI/input/audio remain unchecked. Receipts:
 `.scratch/probe-marker.py`, `.scratch/marker-0/build/build-q79n73is/MARKER.MAP`,
 `.scratch/label-leaf-result.json`, `.scratch/label-leaf-focused-2.log`,
 `.scratch/label-leaf-full-check.log` and `.scratch/label-leaf-lint.json`.
+
+## Direct finance controls and compiler-owned tables (2026-12-01)
+
+The finance initializer now constructs its menu button and value toggle through
+inherited Pascal constructors, alongside the three existing direct labels.
+DataVal's empty descendants of `GELD.TFinanceMenuButton` and
+`GELD.TFinanceValueToggle` emit their VMTs at native DS:324A and DS:326E.
+The 36-byte and 32-byte tables replace the pool's previously unrelocated pointer
+bytes and the duplicate local tables. Zero-size anchor records expose their
+views; no extra allocation or runtime retention call is added to the game.
+The final private finance constructor binding is removed. The shared button
+binding remains in use by other windows.
+
+GELD's two native action procedures now implement the actual virtual Activate
+methods. DATEN's button Draw/HandleMouseDown/HandleMouseUp callbacks override
+their owning operations, and the alternate toggle callbacks belong to their
+own `TAlternateToggleCallbacks` type with Draw/OnStateChange overrides. All
+renamed bodies keep their native protocol. The menu action has 18 bytes and
+eight instructions; the following two bytes are the next routine's underscore
+literal. The inventory already records the correct 18-byte extent, so the
+repair-extents preview is empty and no inventory repair is applied. The value
+caption action keeps its complete 152-byte body, five direct calls, data operands,
+near VMT dispatch and code literal.
+
+The first compiler-table prototype put 44 existing GFX bytes ahead of the pool.
+Moving GELD to the start of DataVal's interface uses did not fix that order.
+An explicit DataVal implementation dependency on GFX restores the pool to 0040.
+GELD's mode-table alias is now implementation-private so its callback types can
+be exposed without an interface cycle. These are reconstruction dependencies,
+not recovered original unit ownership. See [data ownership](data-ownership.md#compiler-owned-finance-tables).
+
+The complete initializer now has 2662 bytes and 927 instructions, equal to the
+native code extent. All 79 direct calls, 15 bitmap-class selectors, 16 caption
+literals, four absolute data operands, all five constructor packets and all
+three control table providers are checked. The expanded shared-pool check
+covers 107 complete headers and 692 virtual targets, with no duplicate tables.
+Five focused initializer, mode-table, provider and UI-body checks pass in 24.039
+seconds. Receipts: `.scratch/probe-finance-tables.py`,
+`.scratch/finance-tables-result.json`, `.scratch/finance-tables-order-result.json`,
+`.scratch/finance-tables-gfx-order-result.json`, `.scratch/finance-tables-focused.log`
+and `.scratch/finance-menu-extent-preview.json`.
+
+Initialized data falls from 19238 to 19166 bytes, saving 72 bytes and leaving 92
+excess bytes. MAP's Map0 is at 555C, compared with native 5500. The canonical
+executable remains 834048 bytes, SHA-256
+`4b155e90a9bf4652134fc6dc511825366e4d8148f9fffb71ea5bdbe6059f17d5`.
+Window overlap is 424406/672992 and same-offset agreement 18807/672992.
+Whole-file equality remains false; these measurements do not earn a function
+verdict. Live GUI/input/audio remain unchecked. No assembly or byte-inline
+helper is introduced, and no stored byte verdict is promoted.
+
+The complete action and pool checks pass in 21.829 seconds. The finance query
+check now resolves private object methods through their own fresh source/map
+bindings before using published-form RTTI. Its previous assumption that every
+dotted symbol was a published event excluded the converted value-toggle action.
+The ten native query calls and argument packets pass in 19.284 seconds. Receipts:
+`.scratch/finance-tables-actions-2.log` and `.scratch/finance-tables-queries.log`.
+
+The final full `make check` passes 432 tests in 311.782 seconds: 431 pass and one
+integration check is skipped. Ruff and metadata/status/forms/documentation
+freshness checks pass. Lint reports zero errors and 163 warnings. Receipts:
+`.scratch/finance-tables-full-check-2.log` and `.scratch/finance-tables-lint.json`.

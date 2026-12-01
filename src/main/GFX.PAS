@@ -1878,12 +1878,12 @@ const
     Enable: @SEG24.TBitmapControl.Enable;
     Disable: @SEG24.TBitmapControl.Disable;
     Draw:
-    @DATEN.TButtonCallbacks.DrawCaption;
+    @DATEN.TButtonCallbacks.Draw;
     RestoreBackground: @SEG24.TBitmapControl.RestoreBackground;
     MouseDown:
-    @DATEN.TButtonCallbacks.MouseDownWithSound;
+    @DATEN.TButtonCallbacks.HandleMouseDown;
     MouseUp:
-    @DATEN.TButtonCallbacks.MouseUpWithSound);
+    @DATEN.TButtonCallbacks.HandleMouseUp);
 
 var Credit:TCreditWindowStateView absolute Window;
 begin

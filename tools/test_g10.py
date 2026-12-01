@@ -105,7 +105,7 @@ class LaneBodiesTest(unittest.TestCase):
         methods2.update({offset: metadata['MAIN', 0x20000 + offset]['symbol'] for offset in (0x17F0,0x1808,0x1820)})
         methods2.update({0x152D: 'TLabelCallbacks.Draw',
                          0x1572: 'TToggleCallbacks.DrawCaption', 0x15D2: 'TToggleCallbacks.StateChangedWithSound',
-                         0x16B5: 'TToggleCallbacks.DrawAlternateCaption', 0x1715: 'TToggleCallbacks.AlternateStateChangedWithSound',
+                         0x16B5: 'TAlternateToggleCallbacks.Draw', 0x1715: 'TAlternateToggleCallbacks.OnStateChange',
                          0x172F: 'TTextInputCallbacks.DrawTextWithCaret', 0x1838: 'TListCallbacks.DrawItems',
                          0x1919: 'TListCallbacks.SelectionChangedWithSound'})
         def stub_declaration(segment, offset):

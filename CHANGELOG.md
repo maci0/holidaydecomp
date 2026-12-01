@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use direct Pascal construction and compiler-owned native finance tables, removing 72 excess initialized bytes.
+
 - Replace three finance label bindings with direct Pascal constructors and a compiler-owned table at its native data position.
 
 ## 0.7.0 (2026-12-01)
