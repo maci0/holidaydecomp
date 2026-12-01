@@ -333,7 +333,7 @@ type
     P3468: array[0..270] of Byte;
     S3577: TS3577;
   end;
-  TBuf02 = record
+  TStartModeControlsView = record
     Pad0: array[0..379] of Byte;
     F17C: Pointer;
     Pad180: array[0..103] of Byte;
@@ -434,7 +434,7 @@ type
     Pad346F: array[0..263] of Byte;
     H3577: TDispatch;
   end;
-  PBuf02 = ^TBuf02;
+  PStartModeControlsView = ^TStartModeControlsView;
   PPtr02 = ^Pointer;
   PRecP = ^TRecP;
   PWord11 = ^Word;
@@ -447,7 +447,7 @@ procedure Proc11_01F8(var A0: TS2A2);
 procedure Proc11_0209(var A0: TS3577);
 procedure Proc11_021A(A0, A1: Word);
 procedure Proc11_02B0(A0, A1: Word);
-procedure Proc11_02CF(A0, A1: Word);
+procedure ToggleStartScenarioMode(A0, A1: Word);
 procedure Proc11_0C7D(A0, A1: Word);
 procedure Proc11_0CBB(A0, A1: Word);
 procedure Proc11_0CDD(A0, A1: Word);
@@ -469,7 +469,7 @@ procedure Proc11_1821(A0, A1: Word);
 procedure Proc11_1900(A0, A1: Word);
 procedure Proc11_19DF(A0, A1, A2, A3: Word);
 procedure Proc11_1A29(A0, A1, A2, A3: Word);
-procedure Proc11_1A30(P: Pointer);
+procedure ShowStartWindow(var Window: TStartModeControlsView);
 procedure Proc11_1ED0(P: PStartText11);
 procedure Proc11_27E6(var A0: TRecP);
 procedure Proc11_3B61(P: PRecP);
@@ -486,8 +486,6 @@ procedure Proc11_41FB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc11_4381(A0, A1, A2, A3, A4, A5, A6: Word);
 function Far535A(A0: Byte; A1: Pointer): TThing23;
 procedure Far15CD(A0, A1: Pointer);
-function Far0E60(A0, A1: Word; A2, A3: Pointer): Pointer;
-procedure Far1B39(A0: Pointer);
 procedure Far177B(A0: Word; A1: Pointer);
 procedure Far179D(A0: Word; A1: Pointer);
 procedure Far17BF(A0: Word; A1: Pointer);
@@ -599,11 +597,11 @@ procedure Proc11_016F(P: PSelectionInput11);
 begin
  DataVal.Data1400[120]:=P^.B2C;
  DataVal.Data1400[121]:=DataVal.Data1400[120]+1;
- PBuf02(PPtr02(@MAP.Pad66CA)^)^.HEA1.Slot5(
-  PBuf02(PPtr02(@MAP.Pad66CA)^)^.F17C,
-  @PBuf02(PPtr02(@MAP.Pad66CA)^)^.F3460);
- PString11(@PBuf02(PPtr02(@MAP.Pad66CA)^)^.PadEAC)^:=IntToStr(DataVal.Data1400[120]);
- PBuf02(PPtr02(@MAP.Pad66CA)^)^.HEA1.Slot4(PBuf02(PPtr02(@MAP.Pad66CA)^)^.F17C);
+ PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.HEA1.Slot5(
+  PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.F17C,
+  @PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.F3460);
+ PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.PadEAC)^:=IntToStr(DataVal.Data1400[120]);
+ PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.HEA1.Slot4(PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.F17C);
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
@@ -621,8 +619,8 @@ end;
 { ADDRESS: MAIN 0x000b021a }
 procedure Proc11_021A;
 begin
- PString11(@DataVal.Buf0102)^:=PString11(@PBuf02(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
- PString11(@DataVal.Data0A00[2])^:=PString11(@PBuf02(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
+ PString11(@DataVal.Buf0102)^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
+ PString11(@DataVal.Data0A00[2])^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
  TForm(PPtr02(@MAP.Pad66CA)^).Hide;
  P6456B(P6456A(MAP.P6456)^.Ptr184)^.L000C:=1000;
  P6456A(MAP.P6456)^.B190:=0;
@@ -637,102 +635,103 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b02cf }
-procedure Proc11_02CF;
+procedure ToggleStartScenarioMode;
 var
-  X: LongInt;
-  Buf: PBuf02;
+  ReservedStackLong: LongInt;
 begin
-    Buf := PPtr02(@MAP.Pad66CA)^;
+  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do
+  begin
     if MAP.Pad66CA[2052] = 0 then begin
     MAP.Pad66CA[2052] := 1;
     DataVal.G006E := 1;
-    Buf^.HD92.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.HEA1.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.HFB0.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H10BF.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H11CE.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H12DD.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H13EC.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H14FB.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H160A.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H1719.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H1828.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H1937.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H1F91.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H20AB.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H21C5.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H1E8.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H226.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H264.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H2A2.Slot3(Buf^.F17C, @Buf^.F3460);
-    Far15E7(@MAP.Pad66CA[260], @Buf^.F40A, $FF);
-    Far20C4(Buf^.F3460);
-    Buf^.F3460 := TBitmap.Create;
-    Buf^.F3460.LoadFromFile(PString11(@MAP.G4F98)^ + 'startsze.bmp');
-    Far1B39(Far0E60(0, 0, Buf^.F3460, Buf^.F17C));
-    Buf^.H2B9F.Slot2(Buf^.F17C);
-    Buf^.H2CAE.Slot2(Buf^.F17C);
-    Buf^.H2DC8.Slot2(Buf^.F17C);
-    Buf^.H2EE2.Slot2(Buf^.F17C);
-    Buf^.H2FFC.Slot2(Buf^.F17C);
-    Buf^.H3116.Slot2(Buf^.F17C);
-    Buf^.H3230.Slot2(Buf^.F17C);
+    HD92.Slot3(F17C, @F3460);
+    HEA1.Slot3(F17C, @F3460);
+    HFB0.Slot3(F17C, @F3460);
+    H10BF.Slot3(F17C, @F3460);
+    H11CE.Slot3(F17C, @F3460);
+    H12DD.Slot3(F17C, @F3460);
+    H13EC.Slot3(F17C, @F3460);
+    H14FB.Slot3(F17C, @F3460);
+    H160A.Slot3(F17C, @F3460);
+    H1719.Slot3(F17C, @F3460);
+    H1828.Slot3(F17C, @F3460);
+    H1937.Slot3(F17C, @F3460);
+    H1F91.Slot3(F17C, @F3460);
+    H20AB.Slot3(F17C, @F3460);
+    H21C5.Slot3(F17C, @F3460);
+    H1E8.Slot3(F17C, @F3460);
+    H226.Slot3(F17C, @F3460);
+    H264.Slot3(F17C, @F3460);
+    H2A2.Slot3(F17C, @F3460);
+    PString11(@F40A)^ := PString11(@MAP.Pad66CA[260])^;
+    F3460.Free;
+    F3460 := TBitmap.Create;
+    F3460.LoadFromFile(PString11(@MAP.G4F98)^ + 'startsze.bmp');
+    TImage(F17C).Canvas.Draw(0, 0, F3460);
+    H2B9F.Slot2(F17C);
+    H2CAE.Slot2(F17C);
+    H2DC8.Slot2(F17C);
+    H2EE2.Slot2(F17C);
+    H2FFC.Slot2(F17C);
+    H3116.Slot2(F17C);
+    H3230.Slot2(F17C);
   end else begin
     MAP.Pad66CA[2052] := 0;
     DataVal.G006E := 0;
-    Buf^.H2B9F.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H2CAE.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H2DC8.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H2EE2.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H2FFC.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H3116.Slot3(Buf^.F17C, @Buf^.F3460);
-    Buf^.H3230.Slot3(Buf^.F17C, @Buf^.F3460);
-    Far20C4(Buf^.F3460);
-    Buf^.F3460 := TBitmap.Create;
-    Buf^.F3460.LoadFromFile(PString11(@MAP.G4F98)^ + 'start1.bmp');
-    Far1B39(Far0E60(0, 0, Buf^.F3460, Buf^.F17C));
-    Buf^.HD92.Slot2(Buf^.F17C);
-    Buf^.HEA1.Slot2(Buf^.F17C);
-    Buf^.HFB0.Slot2(Buf^.F17C);
-    Buf^.H10BF.Slot2(Buf^.F17C);
-    Buf^.H11CE.Slot2(Buf^.F17C);
-    Buf^.H12DD.Slot2(Buf^.F17C);
-    Buf^.H13EC.Slot2(Buf^.F17C);
-    Buf^.H14FB.Slot2(Buf^.F17C);
-    Buf^.H160A.Slot2(Buf^.F17C);
-    Buf^.H1719.Slot2(Buf^.F17C);
-    Buf^.H1828.Slot2(Buf^.F17C);
-    Buf^.H1937.Slot2(Buf^.F17C);
-    Buf^.H1F91.Slot2(Buf^.F17C);
-    Buf^.H20AB.Slot2(Buf^.F17C);
-    Buf^.H21C5.Slot2(Buf^.F17C);
-    Buf^.H1E8.Slot2(Buf^.F17C);
-    Buf^.H226.Slot2(Buf^.F17C);
-    Buf^.H264.Slot2(Buf^.F17C);
-    Buf^.H2A2.Slot2(Buf^.F17C);
-    Far15E7(@MAP.Pad66CA[4], @Buf^.F40A, $FF);
+    H2B9F.Slot3(F17C, @F3460);
+    H2CAE.Slot3(F17C, @F3460);
+    H2DC8.Slot3(F17C, @F3460);
+    H2EE2.Slot3(F17C, @F3460);
+    H2FFC.Slot3(F17C, @F3460);
+    H3116.Slot3(F17C, @F3460);
+    H3230.Slot3(F17C, @F3460);
+    F3460.Free;
+    F3460 := TBitmap.Create;
+    F3460.LoadFromFile(PString11(@MAP.G4F98)^ + 'start1.bmp');
+    TImage(F17C).Canvas.Draw(0, 0, F3460);
+    HD92.Slot2(F17C);
+    HEA1.Slot2(F17C);
+    HFB0.Slot2(F17C);
+    H10BF.Slot2(F17C);
+    H11CE.Slot2(F17C);
+    H12DD.Slot2(F17C);
+    H13EC.Slot2(F17C);
+    H14FB.Slot2(F17C);
+    H160A.Slot2(F17C);
+    H1719.Slot2(F17C);
+    H1828.Slot2(F17C);
+    H1937.Slot2(F17C);
+    H1F91.Slot2(F17C);
+    H20AB.Slot2(F17C);
+    H21C5.Slot2(F17C);
+    H1E8.Slot2(F17C);
+    H226.Slot2(F17C);
+    H264.Slot2(F17C);
+    H2A2.Slot2(F17C);
+    PString11(@F40A)^ := PString11(@MAP.Pad66CA[4])^;
   end;
-    Buf^.H2E0.Slot4(Buf^.F17C);
-    Buf^.H3F6.Slot4(Buf^.F17C);
-    Buf^.H50C.Slot4(Buf^.F17C);
-    Buf^.H622.Slot4(Buf^.F17C);
-    Buf^.H738.Slot4(Buf^.F17C);
-    Buf^.H847.Slot4(Buf^.F17C);
-    Buf^.H1A46.Slot4(Buf^.F17C);
-    Buf^.H1B55.Slot4(Buf^.F17C);
-    Buf^.H3464.Slot4(Buf^.F17C);
-    Buf^.H3577.Slot4(Buf^.F17C);
-    Buf^.H1C64.Slot4(Buf^.F17C);
-    Buf^.H1D73.Slot4(Buf^.F17C);
-    Buf^.H1E82.Slot4(Buf^.F17C);
-    Buf^.H22DF.Slot4(Buf^.F17C);
-    Buf^.H23F7.Slot4(Buf^.F17C);
-    Buf^.H250F.Slot4(Buf^.F17C);
-    Buf^.H2627.Slot4(Buf^.F17C);
-    Buf^.H273F.Slot4(Buf^.F17C);
-    Buf^.H2857.Slot4(Buf^.F17C);
-    Buf^.H296F.Slot4(Buf^.F17C);
-    Buf^.H2A87.Slot4(Buf^.F17C);
+    H2E0.Slot4(F17C);
+    H3F6.Slot4(F17C);
+    H50C.Slot4(F17C);
+    H622.Slot4(F17C);
+    H738.Slot4(F17C);
+    H847.Slot4(F17C);
+    H1A46.Slot4(F17C);
+    H1B55.Slot4(F17C);
+    H3464.Slot4(F17C);
+    H3577.Slot4(F17C);
+    H1C64.Slot4(F17C);
+    H1D73.Slot4(F17C);
+    H1E82.Slot4(F17C);
+    H22DF.Slot4(F17C);
+    H23F7.Slot4(F17C);
+    H250F.Slot4(F17C);
+    H2627.Slot4(F17C);
+    H273F.Slot4(F17C);
+    H2857.Slot4(F17C);
+    H296F.Slot4(F17C);
+    H2A87.Slot4(F17C);
+  end;
 end;
 
 { ADDRESS: MAIN 0x000b0c7d }
@@ -897,7 +896,7 @@ end;
 procedure Proc11_14A5;
 begin
   DataVal.G006E := 1;
-  with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
@@ -913,7 +912,7 @@ end;
 procedure Proc11_1584;
 begin
   DataVal.G006E := 2;
-  with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
@@ -929,7 +928,7 @@ end;
 procedure Proc11_1663;
 begin
   DataVal.G006E := 3;
-  with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
@@ -945,7 +944,7 @@ end;
 procedure Proc11_1742;
 begin
   DataVal.G006E := 4;
-  with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
@@ -961,7 +960,7 @@ end;
 procedure Proc11_1821;
 begin
   DataVal.G006E := 5;
-  with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
@@ -977,7 +976,7 @@ end;
 procedure Proc11_1900;
 begin
   DataVal.G006E := 6;
-  with PBuf02(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
@@ -998,52 +997,52 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000b1a30 }
-procedure Proc11_1A30(P: Pointer);
+procedure ShowStartWindow(var Window: TStartModeControlsView);
 begin
- TForm(P).Top:=(Integer(MAP.W54FE)-TForm(P).Height) div 2;
- TForm(P).Left:=(Integer(MAP.W54FC)-TForm(P).Width) div 2;
- TImage(PRecP(P)^.F17C).Canvas.Draw(0,0,TBitmap(PRecP(P)^.F3460));
- PDispatch(@PStartBytes11(P)^[$1E8])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$226])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$264])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$2A2])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$2E0])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$3577])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$1C64])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$1D73])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$1E82])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$3F6])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$50C])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$622])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$738])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$847])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$1A46])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$1B55])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$D92])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$EA1])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$FB0])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$10BF])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$11CE])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$12DD])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$13EC])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$14FB])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$160A])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$1719])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$1828])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$1937])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$1F91])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$20AB])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$21C5])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$3464])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$22DF])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$23F7])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$250F])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$2627])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$273F])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$2857])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$296F])^.Slot2(PRecP(P)^.F17C);
- PDispatch(@PStartBytes11(P)^[$2A87])^.Slot2(PRecP(P)^.F17C);
- TImage(PRecP(P)^.F17C).Refresh;
+ TForm(@Window).Top:=(Integer(MAP.W54FE)-TForm(@Window).Height) div 2;
+ TForm(@Window).Left:=(Integer(MAP.W54FC)-TForm(@Window).Width) div 2;
+ TImage(Window.F17C).Canvas.Draw(0,0,TBitmap(Window.F3460));
+ Window.H1E8.Slot2(Window.F17C);
+ Window.H226.Slot2(Window.F17C);
+ Window.H264.Slot2(Window.F17C);
+ Window.H2A2.Slot2(Window.F17C);
+ Window.H2E0.Slot2(Window.F17C);
+ Window.H3577.Slot2(Window.F17C);
+ Window.H1C64.Slot2(Window.F17C);
+ Window.H1D73.Slot2(Window.F17C);
+ Window.H1E82.Slot2(Window.F17C);
+ Window.H3F6.Slot2(Window.F17C);
+ Window.H50C.Slot2(Window.F17C);
+ Window.H622.Slot2(Window.F17C);
+ Window.H738.Slot2(Window.F17C);
+ Window.H847.Slot2(Window.F17C);
+ Window.H1A46.Slot2(Window.F17C);
+ Window.H1B55.Slot2(Window.F17C);
+ Window.HD92.Slot2(Window.F17C);
+ Window.HEA1.Slot2(Window.F17C);
+ Window.HFB0.Slot2(Window.F17C);
+ Window.H10BF.Slot2(Window.F17C);
+ Window.H11CE.Slot2(Window.F17C);
+ Window.H12DD.Slot2(Window.F17C);
+ Window.H13EC.Slot2(Window.F17C);
+ Window.H14FB.Slot2(Window.F17C);
+ Window.H160A.Slot2(Window.F17C);
+ Window.H1719.Slot2(Window.F17C);
+ Window.H1828.Slot2(Window.F17C);
+ Window.H1937.Slot2(Window.F17C);
+ Window.H1F91.Slot2(Window.F17C);
+ Window.H20AB.Slot2(Window.F17C);
+ Window.H21C5.Slot2(Window.F17C);
+ Window.H3464.Slot2(Window.F17C);
+ Window.H22DF.Slot2(Window.F17C);
+ Window.H23F7.Slot2(Window.F17C);
+ Window.H250F.Slot2(Window.F17C);
+ Window.H2627.Slot2(Window.F17C);
+ Window.H273F.Slot2(Window.F17C);
+ Window.H2857.Slot2(Window.F17C);
+ Window.H296F.Slot2(Window.F17C);
+ Window.H2A87.Slot2(Window.F17C);
+ TImage(Window.F17C).Refresh;
  TForm(PPtr02(@MAP.Pad66CA)^).Show;
 end;
 
@@ -1408,14 +1407,6 @@ begin
 end;
 
 procedure Far15CD(A0, A1: Pointer);
-begin
-end;
-
-function Far0E60(A0, A1: Word; A2, A3: Pointer): Pointer;
-begin
-end;
-
-procedure Far1B39(A0: Pointer);
 begin
 end;
 

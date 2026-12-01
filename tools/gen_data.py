@@ -282,7 +282,7 @@ CONTROL_VMTS = {
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1B9E: ('ControlVMT1B9E', 278, (
-        'START.Proc11_02CF', 'SEG24.TBitmapControl.Enable',
+        'START.ToggleStartScenarioMode', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',

@@ -261,14 +261,14 @@ begin
    PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
    START.Proc11_27E6(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);
    SOUND.Proc20_254F;
-   START.Proc11_1A30(@Byte(PPointer2(@MAP.Pad66CA)^^));
+   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
   end;
   700:begin
    Timer1.Enabled:=False;
    Enabled:=False;
    GFX.GenerateMapWithBusyCursor;
    HAUS.Proc9_2D72(PPath2(@MAP.TileAnchorA[$1E2])^);
-   START.Proc11_1A30(@Byte(PPointer2(@MAP.Pad66CA)^^));
+   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
   end;
   1000:begin
    START.Proc11_3B61(@START.TRecP(PPointer2(@MAP.Pad66CA)^^));

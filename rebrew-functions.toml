@@ -7329,9 +7329,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 2478
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc11_02CF"
+name = "ToggleStartScenarioMode"
 file = "src/main/START.PAS"
-symbol = "Proc11_02CF"
+symbol = "ToggleStartScenarioMode"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 
@@ -7559,9 +7559,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 1161
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc11_1A30"
+name = "ShowStartWindow"
 file = "src/main/START.PAS"
-symbol = "Proc11_1A30"
+symbol = "ShowStartWindow"
 updated_by = "intake"
 updated_at = "2026-11-12T17:56:38+00:00"
 

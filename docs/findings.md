@@ -22174,3 +22174,54 @@ MAP backing/offset bindings. Receipts:
 `.scratch/construction-preview-build.log`, `.scratch/construction-preview-diff.log`
 and `.scratch/construction-bool-and.log`. The pre-change image is retained
 in `.scratch/construction-preview-baseline/HOLIDAY.EXE`.
+
+## Native start-mode toggle and window display
+
+ToggleStartScenarioMode names START11:02CF. The previous compiled body was
+2713 bytes and 880 instructions against native 2478 bytes and 811 instructions.
+Its explicit Buf pointer introduced 74 repeated LES reloads and loaded the
+initial pointer through AX/DX. A with over PStartModeControlsView creates the
+native saved DI/ES receiver at BP-8. The unused long declaration and compiler
+filename temporary retain the native 0108-byte frame and four-byte callback
+cleanup. The existing control table at logical DS:1B9E still references this
+callback under its descriptive name; no runtime root is added.
+
+Both branches now perform bounded Pascal string assignment from the existing
+settings buffer, call the existing bitmap's Free method, create/load the same
+bitmap and draw it through TImage.Canvas.Draw. These replace the imported
+string/free proxies and the two empty canvas proxies. The copy bound remains
+FF, and filenames remain startsze.bmp and start1.bmp. The 26 disable, 26 enable
+and 21 draw dispatches retain their native receiver and argument packets.
+The two empty local canvas helpers are removed.
+
+ShowStartWindow names 11:1A30. A typed var TStartModeControlsView receiver
+replaces the pointer-value view. It retains the same four-byte ABI while
+removing 43 redundant LES reloads, reducing 1290 bytes/410 instructions to the
+native 1161 bytes/367 instructions. The routine centers the supplied window,
+paints its bitmap, enables its controls, refreshes the image and shows the
+existing global start form. Background and DATEN callers use the typed pointer
+view. The shared record keeps all existing field offsets and adds no storage.
+
+The complete-body cases cover both routines, all virtual-call instructions,
+20 direct far callees, eleven global operands, two bitmap class references
+and both filename literals. They add 3525 fixed native bytes. The bitmap reload
+regression now reads the canonical executable and existing callback binding;
+its former synthetic retention call is removed. The two complete 72-byte
+construction/loading sequence checks remain. No stored byte verdict is assigned.
+
+The two routine bodies shrink by 364 bytes in total. The rebuilt file falls
+by 512 bytes to 830976 bytes, SHA-256
+8c5afa6f8be9bccfaa85edf57f36ed5284e013f0e5b92fe2cb5e8f4bb6994958.
+Matching-window coverage rises to 525029/672992 bytes, with 18969 same-offset
+bytes. The reference hash is unchanged; complete-file equality remains false.
+Lint reports zero errors and 159 warnings. The additional W022 is the generic
+source scanner treating a Pascal state assignment as a global initializer.
+Live scenario selection and window interaction are unchecked.
+
+Validation: `make check` ran 437 tests in 273.577 seconds, with 436 passing
+and one skipped. Ruff and metadata/status/forms/documentation checks pass.
+The two focused native regressions pass in 25.823 seconds. Receipts:
+`.scratch/start-window-full-check.log`, `.scratch/start-window-focused.log`,
+`.scratch/start-window-lint.json`, `.scratch/start-window-build.log` and
+`.scratch/start-refresh-diff.log`. The pre-change image remains in
+`.scratch/start-window-baseline/HOLIDAY.EXE`.

@@ -4575,37 +4575,13 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_start_bitmap_reload_paths_preserve_native_frame_and_sequences(self) -> None:
         import decompile
-        import shutil
-        import tempfile
-        from rebrew.compiler.delphi16 import compile_ne
-        native = _image()
-        # This callback has no recovered live caller; retain it only in the probe.
-        with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as temporary:
-            work = Path(temporary)
-            for source in (ROOT / 'src/main').iterdir():
-                if source.suffix.upper() in {'.PAS', '.RES', '.DPR'}:
-                    shutil.copyfile(source, work / source.name)
-            program = work / 'HOLIDAY.DPR'
-            text = program.read_text()
-            anchor = '  ModuleState.Module:='
-            self.assertEqual(text.count(anchor), 1)
-            program.write_text(text.replace(anchor,
-                               '  if ParamCount<0 then START.Proc11_02CF(0,0);\n' + anchor))
-            result = compile_ne(program, workdir=work / 'build',
-                                extra_args=['-$S-', '-GS', '-GD'], map_file=True)
-            rebuilt = decompile.Image(result.exe_path)
-            mapping = result.map_path.read_text()
-        symbols = {}
-        for name, alias in (('Proc11_02CF', 'Proc11_02CF'), ('G4F98', 'G4F98'),
-                            ('InitGraphics', 'GRAPHICS.InitGraphics')):
-            matches = re.findall(r'^\s*([\dA-F]{4}):([\dA-F]{4})\s+' + name + r'\s*$', mapping, re.M)
-            self.assertEqual(len(matches), 1)
-            symbols[alias] = (int(matches[0][0], 16) - 1, int(matches[0][1], 16))
-        owner, entry = symbols['Proc11_02CF']
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols = dict(_linked_symbols()[0])
+        owner, entry = symbols['START.ToggleStartScenarioMode']
         self.assertEqual(rebuilt.segments[owner].at(entry, 4), native.segments[11].at(0x2CF, 4))
         calls = decompile.internal_call_address_targets(rebuilt)
         roots = [site for (segment, site), target in calls.items()
-                 if segment == owner and entry <= site < entry + 2713
+                 if segment == owner and entry <= site < entry + 2478
                  and target == (symbols['GRAPHICS.InitGraphics'][0], 0x535A)]
         self.assertEqual(len(roots), 2)
         for original, actual in zip((0x2CF + 0x2E8, 0x2CF + 0x51F), sorted(roots)):
@@ -5846,6 +5822,8 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6FD0: ('Pad6FCE', 2), 0x6FD2: ('Pad6FCE', 4),
                          0x6FF2: ('Pad6FF2', 0), 0x6FF6: ('SortPad17', 0),
                          0x6FF8: ('SortPad17', 2), 0x704E: ('Pad7044', 10)})
+        bindings.update({0x66CE: ('Pad66CA', 4), 0x67CE: ('Pad66CA', 260),
+                         0x6ECE: ('Pad66CA', 2052)})
         form_owner = symbols['DATWIN.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
         option_owner = symbols['OPTION.TOptionenform.InitializeOptionsWindow'][0]
@@ -5858,7 +5836,9 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((18, 0x0014, 4667, 1453, 'EREIGN.UpdateConstructionPreview', []),
+        cases = ((11, 0x02CF, 2478, 811, 'START.ToggleStartScenarioMode', ['startsze.bmp', 'start1.bmp']),
+                 (11, 0x1A30, 1161, 367, 'START.ShowStartWindow', []),
+                 (18, 0x0014, 4667, 1453, 'EREIGN.UpdateConstructionPreview', []),
                  (14, 0x13F1, 40, 14, 'GELD.GetFinanceAccountValue', []),
                  (14, 0x1419, 57, 22, 'GELD.AddFinanceAccountValue', []),
                  (14, 0x2653, 74, 26, 'GELD.ClearFinanceAccountValues', []),
@@ -6007,7 +5987,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'MENU.InitializeMenu', 'HIGHSCOR.TDateimenue.FormShow', 'GFX.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'START.ToggleStartScenarioMode', 'MENU.InitializeMenu', 'HIGHSCOR.TDateimenue.FormShow', 'GFX.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
@@ -6148,7 +6128,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 993, 'near': 25, 'data': 833, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 28700, 'import': 8, 'case_table': 19, 'mapped_tail': 1})
+        self.assertEqual(dict(totals), {'far': 1013, 'near': 25, 'data': 844, 'literal': 114, 'class': 48, 'calendar': 1, 'fixed': 32225, 'import': 8, 'case_table': 19, 'mapped_tail': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native start-mode bitmap operations and start-window receiver handling, remove 364 excess code bytes, and name the scenario toggle and display routines.
+
 - Restore signed construction-preview coordinates and the native short-circuit cost gate, removing 460 excess code bytes; verify the complete preview routine and its case table.
 
 - Name the finance account operations and graph coordinates, consolidate their window view, and remove 28 unreferenced helper bodies while preserving the rebuilt executable exactly.
