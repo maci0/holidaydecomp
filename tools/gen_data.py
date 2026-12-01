@@ -36,6 +36,12 @@ GAME_DATA_START = 0x0040
 GAME_DATA_END = 0x3E6A
 
 COMPILER_CONTROL_TYPES = {
+    0x32A0: ('MENU.TMenuScrollBar', 'TNativeMenuScrollBar'),
+    0x32C8: ('MENU.TMenuPurchaseButton', 'TNativeMenuPurchaseButton'),
+    0x32EC: ('MENU.TMenuLocateButton', 'TNativeMenuLocateButton'),
+    0x3310: ('MENU.TMenuDecreaseButton', 'TNativeMenuDecreaseButton'),
+    0x3334: ('MENU.TMenuIncreaseButton', 'TNativeMenuIncreaseButton'),
+    0x3358: ('MENU.TMenuCloseButton', 'TNativeMenuCloseButton'),
     0x178A: ('HIGHSCOR.TFileList', 'TNativeFileList'),
     0x17AE: ('HIGHSCOR.TFileListUpButton', 'TNativeFileListUpButton'),
     0x17D2: ('HIGHSCOR.TFileListDownButton', 'TNativeFileListDownButton'),
@@ -107,6 +113,7 @@ COMPILER_CONTROL_TYPES = {
 
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
+    0x328E: ('FinanceModeNameIndices', 'array[0..5] of ShortInt', 6),
     0x174C: ('CalendarMonthLengths', 'array[0..3,1..12] of Byte', 48),
     0x0040: ("D0040", "array[0..11] of Char", 12),
     0x009E: ('D009E', 'Word', 2),
@@ -177,37 +184,37 @@ CONTROL_VMTS = {
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x32A0: ('MenuScrollVMT', 62, (
-        'MENU.MenuScrollChanged', 'SEG24.TBitmapControl.Enable',
+        'MENU.TMenuScrollBar.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x32C8: ('MenuPurchaseButtonVMT', 278, (
-        'MENU.PurchaseSelectedMenuEntry', 'SEG24.TBitmapControl.Enable',
+        'MENU.TMenuPurchaseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x32EC: ('MenuLocateButtonVMT', 278, (
-        'MENU.LocateSelectedMenuEntry', 'SEG24.TBitmapControl.Enable',
+        'MENU.TMenuLocateButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3310: ('MenuDecreaseButtonVMT', 278, (
-        'MENU.DecreaseSelectedMenuValue', 'SEG24.TBitmapControl.Enable',
+        'MENU.TMenuDecreaseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3334: ('MenuIncreaseButtonVMT', 278, (
-        'MENU.IncreaseSelectedMenuValue', 'SEG24.TBitmapControl.Enable',
+        'MENU.TMenuIncreaseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3358: ('MenuCloseButtonVMT', 278, (
-        'MENU.CloseMenu', 'SEG24.TBitmapControl.Enable',
+        'MENU.TMenuCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
@@ -982,9 +989,6 @@ def unit_source(image) -> tuple[str, int]:
     cells = {owner for _, _, owner in owners}
     for address, (view, size) in UNIT_VIEWS.items():
         assert f"Cell{address:04X}" in cells and address + size <= GAME_DATA_END, (view, address)
-    # shortcut: native constructor ABI still needs adapters; keep these after the pool.
-    decls.append('MenuInitScroll16:TMenuScrollBinding=(Code:@SEG24.TBitmapSlider.Initialize);')
-    decls.extend(['BitmapButtonConstructor:TBitmapButtonConstructorBinding=(Code:@SEG24.TBitmapButton.Initialize);'])
     var_block = ("\n".join(aliases) + "\n") if aliases else ""
     text = (
         "unit DataVal;\n"
@@ -996,7 +1000,7 @@ def unit_source(image) -> tuple[str, int]:
         "  with word alignment (round 660 probes). }\n\n"
         "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU, GELD, GFX;\n\n"
         "procedure LoadData;\n\n"
-        'type\n TMenuScrollCtor=procedure(B0,B1,B2,B3,B4,B5:Pointer;L,T,H,W:Integer;Vmt:Word;R:Pointer);\n TMenuScrollBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TMenuScrollCtor);end;\n TBitmapButtonConstructor=procedure(NormalBitmapRef,PressedBitmapRef:Pointer;\n  Caption:string;InitialFontIndex:Word;\n  InitialLeft,InitialTop,InitialWidth,InitialHeight:Integer;VmtOffset:Word;Receiver:Pointer);\n TBitmapButtonConstructorBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TBitmapButtonConstructor);end;\n'
+        "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"
         "  TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;\n"
         "  TControlVMT5 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
@@ -1007,7 +1011,7 @@ def unit_source(image) -> tuple[str, int]:
         "    Slots: array[0..7] of Pointer;\n  end;\n"
         "  TControlVMT7 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
         "    Slots: array[0..6] of Pointer;\n  end;\n\n"
-        "const\n  " + "\n  ".join(decls) + "\n\n"
+        "const\n  " + "\n  ".join(decls).removesuffix("\nconst") + "\n\n"
         + ("var\n" + var_block + "\n" if aliases else "")
         + "implementation\n\n"
         "{ Compiler calibration entry; not called by the program. }\n"

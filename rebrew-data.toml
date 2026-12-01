@@ -213,16 +213,16 @@ updated_at = "2026-12-01T11:19:05+00:00"
 
 ["MAIN.0x0022328e"]
 storage_kind = "alias"
-backing = "Data3200"
+backing = "Data3200_L008E"
 type = "array[0..5] of ShortInt"
-name = "ModeLabelIndices14"
+name = "FinanceModeNameIndices"
 size = 6
 section = ".data"
-file = "src/main/GELD.PAS"
+file = "src/main/DATAVAL.PAS"
 kind = "DATA"
-note = "ModeNames.Indices is the zero-storage six-byte view at DataVal.Data3200+142. Complete logical native bytes29,30,31,32,33,34 index the35-row String30 bank for modes0..5. No copied private literal and no placement verdict."
+note = "Six signed mode-name indices at native DS:328E, values 29 through 34. The alias views the first six bytes of the existing 18-byte DataVal literal through DS:329F. The finance caption reader retains that literal directly. The alias allocates no new storage and earns no stored byte verdict."
 updated_by = "data"
-updated_at = "2026-11-12T22:08:59+00:00"
+updated_at = "2026-12-01T16:59:13+00:00"
 
 ["MAIN.0x00223294"]
 storage_kind = "alias"
@@ -1627,76 +1627,76 @@ updated_by = "data"
 updated_at = "2026-12-01T14:51:39+00:00"
 
 ["MAIN.0x002232a0"]
-name = "MenuScrollVMTStorage"
+name = "MenuScrollVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 40
-storage_kind = "object"
-note = "Single generated typed-constant owner; MenuScrollVMT is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned menu control table at native DS:32A0, with 8 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+updated_by = "data"
+updated_at = "2026-12-01T16:58:09+00:00"
 
 ["MAIN.0x002232c8"]
-name = "MenuPurchaseButtonVMTStorage"
+name = "MenuPurchaseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 36
-storage_kind = "object"
-note = "Single generated typed-constant owner; MenuPurchaseButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned menu control table at native DS:32C8, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+updated_by = "data"
+updated_at = "2026-12-01T16:58:09+00:00"
 
 ["MAIN.0x002232ec"]
-name = "MenuLocateButtonVMTStorage"
+name = "MenuLocateButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 36
-storage_kind = "object"
-note = "Single generated typed-constant owner; MenuLocateButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned menu control table at native DS:32EC, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+updated_by = "data"
+updated_at = "2026-12-01T16:58:09+00:00"
 
 ["MAIN.0x00223310"]
-name = "MenuDecreaseButtonVMTStorage"
+name = "MenuDecreaseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 36
-storage_kind = "object"
-note = "Single generated typed-constant owner; MenuDecreaseButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned menu control table at native DS:3310, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+updated_by = "data"
+updated_at = "2026-12-01T16:58:09+00:00"
 
 ["MAIN.0x00223334"]
-name = "MenuIncreaseButtonVMTStorage"
+name = "MenuIncreaseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 36
-storage_kind = "object"
-note = "Single generated typed-constant owner; MenuIncreaseButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned menu control table at native DS:3334, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+updated_by = "data"
+updated_at = "2026-12-01T16:58:09+00:00"
 
 ["MAIN.0x00223358"]
-name = "MenuCloseButtonVMTStorage"
+name = "MenuCloseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 36
-storage_kind = "object"
-note = "Single generated typed-constant owner; MenuCloseButtonVMT is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned menu control table at native DS:3358, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+updated_by = "data"
+updated_at = "2026-12-01T16:58:09+00:00"
 
 ["MAIN.0x00226fb8"]
 name = "MenuMode"

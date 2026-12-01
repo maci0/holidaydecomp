@@ -21637,3 +21637,49 @@ bytes, receiver cleanup, bound data operands and callees are checked.
 Receipts: `.scratch/file-controls-full-check.log`,
 `.scratch/file-controls-lint.json`, `.scratch/file-controls-build.log` and
 `.scratch/probe-calendar-index.py`. Live gameplay remains unchecked.
+
+## Direct menu construction and native initialized-data extent
+
+The menu constructs one slider and five buttons through named Pascal
+object types. Their Activate methods replace the six free callback entry
+points while preserving the native four-byte receiver cleanup. The DataVal
+leaf types supply compiler-owned tables at DS:32A0, 32C8, 32EC, 3310, 3334
+and 3358. The native initializer is 1733 bytes and has six direct constructor
+calls. The former indirect calls shortened the body to 1727 bytes and
+required two initialized pointers after the native pool.
+
+Removing those final eight adapter bytes exposed a separate 18-byte
+retention gap at DS:328E. The existing finance caption reader accessed its
+six signed indices through a broad Data3200 alias, allowing the linker to
+drop the later typed constant once the following menu table became
+compiler-owned. FinanceModeNameIndices now views the existing literal
+directly. The unused 512-byte local type and alias are removed. The managed
+data row records the existing backing without creating a storage owner.
+
+The generator also omits an empty trailing const section when the final
+native pool item is a compiler-owned table. No assembly, padding, address
+compensation or extra runtime retention call is introduced.
+
+Initialized data is 19074 bytes against native 19074. MAP.Map0 is at native
+DS:5500. The shared range retains all 109 native headers, 699 provider slots
+and non-pointer bytes at their native offsets, including 73 compiler-owned
+types. The whole-file size remains 833024 bytes and equality remains false.
+Rebuilt SHA-256:
+df9af934f160c29d4445cf70137e49b998d8ecb658da163e5eb4d112dcb2689e.
+Matching-window coverage is 523514/672992 bytes, with 19058 same-offset
+bytes. The reference hash is unchanged. Coverage is not a raw byte verdict.
+
+Validation: `make check` passes 435 tests in 293.123 seconds, with 434
+passing and one skipped. All metadata, status, form and documentation
+checks pass. Lint reports zero errors and 162 warnings. Nineteen isolated
+menu/return-convention probes pass. The canonical complete-body comparison
+covers the 1733-byte initializer and all six callbacks, with native
+instruction counts, four-byte receiver cleanup, fixed bytes, literals,
+class constructors, data operands and actual providers. Its aggregate adds
+78 far calls, 57 data operands, 19 literals and 16 bitmap class references.
+The former 1727-byte indirect-constructor probe is replaced by the stronger
+canonical comparison without the six call-length exceptions. Frozen native
+table contracts remain independently checked. Live gameplay is unchecked.
+Receipts: `.scratch/menu-controls-full-check.log`,
+`.scratch/menu-controls-probes.log`, `.scratch/menu-controls-lint.json` and
+`.scratch/menu-controls-build.log`.

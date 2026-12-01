@@ -1165,19 +1165,12 @@ type
   PGlobalLabels14 = ^TGlobalLabels14;
   TShortLabels14 = array[0..34] of String[30];
   PShortLabels14 = ^TShortLabels14;
-  TModeNames14 = packed record
-    Pad: array[0..$8D] of Byte;
-    Indices: array[0..5] of ShortInt;
-    Tail: array[0..$16B] of Byte;
-  end;
   TLabelTail14 = packed record Pad: array[0..7] of Byte; Bank: PShortLabels14; end;
 const
   MenuLabelsSize14 = 1 div Ord(SizeOf(TMenuLabels14) = $1900);
   ShortLabelsSize14 = 1 div Ord(SizeOf(TShortLabels14) = $43D);
-  ModeNamesSize14 = 1 div Ord(SizeOf(TModeNames14) = 512);
 var
   I: ShortInt;
-  ModeNames: TModeNames14 absolute DataVal.Data3200;
   { shortcut: native tail view until G03 DATWIN.P737A is integrated; no storage. }
   LabelTail: TLabelTail14 absolute MAP.G7372;
 begin
@@ -1205,7 +1198,7 @@ begin
         Proc14_0DEA(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
     end;
     2, 3, 4, 5:
-      Proc14_0DEA($70, 1, LabelTail.Bank^[ModeNames.Indices[ShortInt(A0.F188)]], PRec0DEA(@A0)^);
+      Proc14_0DEA($70, 1, LabelTail.Bank^[DataVal.FinanceModeNameIndices[ShortInt(A0.F188)]], PRec0DEA(@A0)^);
   end;
 end;
 

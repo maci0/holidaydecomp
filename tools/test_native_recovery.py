@@ -161,6 +161,9 @@ def _linked_symbols():
                                'var FileListProbe:TNativeFileList;FileUpProbe:TNativeFileListUpButton;\n'
                                ' FileDownProbe:TNativeFileListDownButton;FileTextProbe:TNativeFileNameInput;\n'
                                ' LabelProbe:TNativeTextLabel;\n'
+                               ' MenuScroll:TNativeMenuScrollBar;MenuPurchase:TNativeMenuPurchaseButton;\n'
+                               ' MenuLocate:TNativeMenuLocateButton;MenuDecrease:TNativeMenuDecreaseButton;\n'
+                               ' MenuIncrease:TNativeMenuIncreaseButton;MenuClose:TNativeMenuCloseButton;\n'
                                ' CalendarProbe:PNativeCalendarState;\n'
                                ' CreditProbe:TNativeCreditCloseButton;ProgressProbe:TNativeProgressPercentIndicator;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
@@ -223,6 +226,12 @@ def _linked_symbols():
                                " FileUpProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " FileDownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " FileTextProbe.Initialize(0,'',0,0,0,0,0,0);\n"
+                               " MenuScroll.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
+                               " MenuPurchase.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " MenuLocate.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " MenuDecrease.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " MenuIncrease.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " MenuClose.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " CalendarProbe:=New(PNativeCalendarState,Initialize);\n"
                                " CreditProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " ProgressProbe.Initialize(nil,nil,0,0,0,0);\n"
@@ -306,6 +315,9 @@ def _linked_symbols():
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
+            ('MENU', ('TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
+                      'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
+                      'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
             ('AUKTION', ('TryConstructionAtCursor',)),
             ('OPTION', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
@@ -534,13 +546,13 @@ _LINKED_DATA = {
     0x6F27: ('G6F28', -1),
     0x4C8E: ('G4C8E', 0),
     0x6FB4: ('MenuWindowOffset', 0), 0x6FB8: ('MenuMode', 0),
-    0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesOffset', 0), 0x6FC4: ('MenuLastEntryIndex', 0),
+    0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesOffset', 0), 0x6FC2: ('MenuEntriesOffset', 2), 0x6FC4: ('MenuLastEntryIndex', 0),
     0x6006: ('Pad5FE4', 0x22), 0x600A: ('Pad5FE4', 0x26),
     0x6F10: ('W6F10', 0), 0x6F12: ('W6F12', 0),
     0x6F14: ('W6F14', 0), 0x6F16: ('W6F16', 0),
     0x7366: ('G7366', 0), 0x736E: ('G736E', 0),
     0x337C: ('Data3200', 0x17C),
-    0x6FBA: ('MenuTextTablePointer', 0), 0x7352: ('Pad734E', 4),
+    0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('Pad734E', 4),
     0x54F2: ('Sel10Board', 0),
     0x5504: ('MapTileA', 0), 0x5508: ('MapTileMid', 0), 0x5510: ('G5510', 0),
     0x6536: ('Pad6536', 0), 0x6548: ('Pad653E', 0xA),
@@ -1473,7 +1485,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 67)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 73)
         self.assertEqual(len(CONTROL_VMTS), 109)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 699)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
@@ -1497,32 +1509,20 @@ class NativeRecoveryTest(unittest.TestCase):
                     providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
                 self.assertEqual(_table_targets(rebuilt, base, count), providers)
         # The menu initializer must use the shared tables and the same native constructors.
-        from rebrew.formats.ne_relocations import read_segment_fixups
         owner, entry = symbols['MENU.InitializeMenu']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
-        self.assertEqual(size, 1727)
+        self.assertEqual(size, 1733)
         instructions = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
         tables = (0x32A0, 0x32C8, 0x32EC, 0x3310, 0x3334, 0x3358)
         self.assertEqual([i.operands[-1].imm for i in instructions if i.mnemonic == 'mov'
-                          and i.op_str.startswith('di, ') and i.operands[-1].imm in tables], list(tables))
-        constructors = [i for i in instructions if bytes(i.bytes[:2]) == b'\xff\x1e']
-        self.assertEqual(len(constructors), 6)
-        data = rebuilt.data_segment().data
-        fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[data_segment], data)
-        for ins, name in zip(constructors, ('TBitmapSlider.Initialize',) + ('TBitmapButton.Initialize',) * 5,
-                             strict=True):
-            if ins.disp in fixups:
-                record = fixups[ins.disp]
-                self.assertEqual(record.source, 3)
-                target = record.target2
-            else:
-                record = fixups[ins.disp + 2]
-                self.assertEqual(record.source, 2)
-                target = int.from_bytes(data[ins.disp:ins.disp + 2], 'little')
-            self.assertEqual((record.flags, record.additive), (0, False))
-            self.assertEqual((record.target1 - 1, target), symbols['SEG24.' + name])
-        # Only the two menu constructor-pointer adapters remain.
-        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 8))
+                          and i.op_str.startswith('ax, ') and i.operands[-1].imm in tables], list(tables))
+        calls = decompile.internal_call_address_targets(rebuilt)
+        expected = [symbols['SEG24.TBitmapSlider.Initialize']] + [symbols['SEG24.TBitmapButton.Initialize']] * 5
+        constructors = [calls[owner, entry + ins.address] for ins in instructions
+                        if (owner, entry + ins.address) in calls
+                        and calls[owner, entry + ins.address] in expected]
+        self.assertEqual(constructors, expected)
+        self.assertEqual(symbols['Map0'], (data_segment, 0x5500))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.Proc13_01B3', 'HIGHSCOR.Proc8_2579'),
@@ -1533,23 +1533,16 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertIn(symbols[callee], [target for (segment, site), target in calls.items()
                                            if segment == owner and entry <= site < entry + size])
 
-    def test_remaining_initialized_gap_contains_only_constructor_adapters(self) -> None:
+    def test_initialized_data_has_native_extent_without_constructor_adapters(self) -> None:
         import decompile
-        from rebrew.formats.ne_relocations import read_segment_fixups
-        from test_g10 import LaneBodiesTest
-        from gen_data import GAME_DATA_END
         native, rebuilt = _image(), decompile.Image(REBUILT)
         data = rebuilt.data_segment()
-        self.assertEqual(len(data.data), len(native.data_segment().data) + 8)
+        self.assertEqual(len(data.data), len(native.data_segment().data))
         symbols, owner = _linked_symbols()
         self.assertEqual(owner, data.index)
-        fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[owner], data.data)
-        check = LaneBodiesTest()
-        for index, name in enumerate(('TBitmapSlider.Initialize', 'TBitmapButton.Initialize')):
-            self.assertEqual(check.ne_pointer_target(data.data, fixups, GAME_DATA_END + 4 * index),
-                             symbols['SEG24.' + name])
         for name, address in (('CalendarStateVMT', 0x1744), ('CreditCloseButtonVMT', 0x3D5C),
-                              ('ProgressPercentIndicatorVMT', 0x3E4E), ('ClassSlotIndices', 0x134C)):
+                              ('ProgressPercentIndicatorVMT', 0x3E4E), ('ClassSlotIndices', 0x134C),
+                              ('Map0', 0x5500)):
             self.assertEqual(symbols[name], (owner, address))
 
     def test_finance_mode_tables_share_native_pool_storage(self) -> None:
@@ -5801,7 +5794,18 @@ class NativeRecoveryTest(unittest.TestCase):
         file_owner = symbols['HIGHSCOR.TFileList.Activate'][0]
         symbols.update({'HIGHSCOR.TDateimenue.' + name: (file_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[file_owner], 'TDateimenue')})
-        cases = ((6, 0x00EB, 77, 26, 'GFX.AdvanceCalendarDay', []),
+        cases = ((16, 0x014C, 51, 17, 'MENU.TMenuPurchaseButton.Activate', []),
+                 (16, 0x017F, 51, 17, 'MENU.TMenuLocateButton.Activate', []),
+                 (16, 0x01B2, 131, 40, 'MENU.TMenuDecreaseButton.Activate', []),
+                 (16, 0x0235, 135, 42, 'MENU.TMenuIncreaseButton.Activate', []),
+                 (16, 0x02BC, 29, 12, 'MENU.TMenuCloseButton.Activate', []),
+                 (16, 0x0BE9, 16, 6, 'MENU.TMenuScrollBar.Activate', []),
+                 (16, 0x145F, 1733, 665, 'MENU.InitializeMenu',
+                  ['menu.bmp', 'menuscu.bmp', 'menuscup.bmp', 'menuscd.bmp', 'menuscdp.bmp',
+                   'ibblnk.bmp', 'ibblnkpr.bmp', 'ibbrts.bmp', 'ibbrtspr.bmp', 'menuscli.bmp',
+                   'menuscrl.bmp', 'menubu.bmp', 'menubupr.bmp', 'menuexit.bmp', 'menuexpr.bmp',
+                   'menuaus.bmp', '', '', '']),
+                 (6, 0x00EB, 77, 26, 'GFX.AdvanceCalendarDay', []),
                  (8, 0x0180, 18, 8, 'HIGHSCOR.TFileList.Activate', []),
                  (8, 0x02C8, 18, 8, 'HIGHSCOR.TFileNameInput.Activate', []),
                  (8, 0x12BE, 615, 241, 'HIGHSCOR.TDateimenue.FormShow', ['datwin1c.BMP', '', '', '']),
@@ -5910,7 +5914,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'HIGHSCOR.TDateimenue.FormShow', 'GFX.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'MENU.InitializeMenu', 'HIGHSCOR.TDateimenue.FormShow', 'GFX.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
@@ -6017,7 +6021,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 736, 'near': 18, 'data': 347, 'literal': 92, 'class': 30, 'calendar': 1, 'fixed': 18450, 'import': 4})
+        self.assertEqual(dict(totals), {'far': 814, 'near': 18, 'data': 404, 'literal': 111, 'class': 46, 'calendar': 1, 'fixed': 20068, 'import': 4})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

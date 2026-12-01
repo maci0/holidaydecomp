@@ -283,3 +283,23 @@ compiler-owned; no retention-only runtime call is added.
 Initialized data is now 19082 bytes against native 19074. Only the menu's
 slider and button constructor adapters remain, eight bytes after the pool.
 MAP.Map0 is at 5508 against native 5500. Whole-file equality remains false.
+
+## Native initialized-data extent
+
+The menu slider and five buttons now use named Pascal object callbacks and
+direct constructors. Six compiler-owned tables occupy DS:32A0, 32C8, 32EC,
+3310, 3334 and 3358. Their native instance extents are 62 bytes for the
+slider and 278 for each button. The shared pool has 109 headers and 699
+providers, including 73 compiler-owned types.
+
+The final slider and button constructor-pointer adapters are removed.
+Initialized data is now 19074 bytes, equal to the native extent, and
+MAP.Map0 is at native DS:5500. All non-pointer bytes of the shared pool
+retain their native offsets and contents. This does not establish complete
+file equality or raw equality of the relocated pointers.
+
+FinanceModeNameIndices is the canonical six-byte signed view at DS:328E,
+backed by the existing 18-byte Data3200_L008E literal. The finance caption
+reader uses this view directly. Its former broad alias over Data3200 could
+let the linker discard the later literal after converting the following
+menu table. No storage or retention-only runtime call is added.

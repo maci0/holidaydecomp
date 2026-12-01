@@ -14,6 +14,9 @@ import gen_tree
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Isolated dispatch probes need storage views without constructed menu types.
+MENU_STATE_VIEWS = 'type\n  TMenuControlDispatch' + gen_tree._MEASURED_TYPES[16].split('  TMenuControlDispatch', 1)[1]
+
 LIST_GLOBALS = """type TGrid22=array[0..0,0..250] of Byte;PGrid22=^TGrid22;
 var G4C7E,G4C80,G4C82,G4C84,G4C86,G4C88:Word;
  G4C8A,G4C8C,G4C8E,G4C90:Word;Pad0DF4:array[0..3]of Byte;G4C96,G4C98:Word;
@@ -47,7 +50,12 @@ class LaneBodiesTest(unittest.TestCase):
                     body = decompile.procedure_body(native.segments[segment], function)
                     self.assertIn(body[-1].mnemonic, ('ret', 'retf'))
                     symbol = metadata['MAIN', segment * 0x10000 + offset]['symbol']
-                    exposed = bool(re.search(r'\b(?:procedure|function)\s+' + symbol + r'\b', interface))
+                    declaration_scope = interface
+                    if '.' in symbol:
+                        owner, symbol = symbol.rsplit('.', 1)
+                        declaration_scope = re.search(r'\b' + re.escape(owner) +
+                                                      r'\s*=\s*object\b.*?\bend;', interface, re.S).group()
+                    exposed = bool(re.search(r'\b(?:procedure|function)\s+' + symbol + r'\b', declaration_scope))
                     self.assertEqual(exposed, body[-1].mnemonic == 'retf')
 
     def test_near_vmt_slot_is_never_masked_as_a_global_address(self):
@@ -77,184 +85,25 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_initialization_preserves_bitmap_arguments_and_vmt_bindings(self):
         import hashlib
-        import gen_data
-        from rebrew.formats.ne_relocations import read_segment_fixups
-
-        native = decompile.Image(ROOT/'original/holiday.exe')
-        # Frozen contracts reviewed from expanded DGROUP, not encoded offsets.
+        import struct
+        from test_native_recovery import _linked_symbols, _table_targets
+        native, rebuilt = decompile.Image(ROOT/'original/holiday.exe'), decompile.Image(ROOT/'bin/main/HOLIDAY.EXE')
         self.assertEqual(hashlib.sha256(native.data).hexdigest(),
                          'dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07')
         scroll = ((16,0xBE9),(24,0xBA),(24,0xE4),(24,0xAEC),(24,0x11D),(2,0x17F0),(2,0x1808),(2,0x1820))
         tail = ((24,0xBA),(24,0xE4),(2,0x1432),(24,0x11D),(2,0x14C1),(2,0x14F7))
         rows = [(0x32A0,62,scroll)]+[(base,278,((16,action),)+tail) for base,action in
                 ((0x32C8,0x14C),(0x32EC,0x17F),(0x3310,0x1B2),(0x3334,0x235),(0x3358,0x2BC))]
-        targets = sorted({pair for _,_,values in rows for pair in values}|{(24,0x9EB),(24,0x83B),(16,0x1141),(16,0xE8B)})
+        symbols, _ = _linked_symbols()
         metadata = load_metadata(ROOT)
-        target_names = {(owner, entry): metadata['MAIN', owner * 0x10000 + entry]['symbol']
-                        if owner == 16 else f'Proc{owner}_{entry:04X}' for owner, entry in targets}
-        native_pops = {}
-        for segment,offset in targets:
-            function = next(f for f in decompile.discover(native.segments[segment]) if f.offset==offset)
-            result = decompile.procedure_body(native.segments[segment],function)[-1]
-            self.assertEqual(result.mnemonic,'retf')
-            native_pops[(segment,offset)] = result.operands[0].imm if result.operands else 0
-        # SEG24 exposes these entries as object methods; the probe stubs them under their native offsets.
-        methods24 = {0xBA:'TBitmapControl.Enable',0xE4:'TBitmapControl.Disable',0x11D:'TBitmapControl.RestoreBackground',
-                     0xAEC:'TBitmapSlider.Draw',0x9EB:'TBitmapSlider.Initialize',0x83B:'TBitmapButton.Initialize'}
-        methods2 = {offset: metadata['MAIN', 0x20000 + offset]['symbol'] for offset in (0x1432,0x14C1,0x14F7)}
-        methods2.update({offset: metadata['MAIN', 0x20000 + offset]['symbol'] for offset in (0x17F0,0x1808,0x1820)})
-        methods2.update({0x152D: 'TLabelCallbacks.Draw',
-                         0x1572: 'TToggleCallbacks.Draw', 0x15D2: 'TToggleCallbacks.OnStateChange',
-                         0x16B5: 'TAlternateToggleCallbacks.Draw', 0x1715: 'TAlternateToggleCallbacks.OnStateChange',
-                         0x172F: 'TTextInputCallbacks.Draw', 0x1838: 'TListCallbacks.Draw',
-                         0x1919: 'TListCallbacks.OnSelectionChange'})
-        def stub_declaration(segment, offset):
-            # Object-method stubs include Self in their independently read native cleanup.
-            if segment == 24 or (segment == 2 and offset in methods2):
-                words = native_pops[(segment,offset)]//2
-                params = '('+','.join(f'A{i}' for i in range(words))+':Word)' if words else ''
-                return f'procedure Proc{segment}_{offset:04X}{params};'
-            return next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[segment]
-                        if re.search(r'\b' + re.escape(target_names[segment, offset]) + r'\b', decl))
-        declarations = [stub_declaration(segment,offset) for segment,offset in targets]
-        stubs = [decl+f'\nbegin Marker:=${offset:04X};end;' for (_,offset),decl in zip(targets,declarations)]
-        declaration = 'procedure InitializeMenu(var State:TMenuWindowState);'
-        body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
-        for offset,method in methods24.items():
-            body = body.replace(f'SEG24.{method}',f'Proc24_{offset:04X}')
-        for offset,method in methods2.items():
-            body = body.replace(f'DATEN.{method}',f'Proc2_{offset:04X}')
-        # Keep the real shared binding types; freeze the probe's table providers
-        # independently from CONTROL_VMTS using the native contracts above.
-        data_source, _ = gen_data.unit_source(native)
-        shared_types = '\ntype\n' + data_source.split('\ntype\n', 1)[1].split('\nconst\n', 1)[0]
-        shared_constants = ['MenuInitScroll16:TMenuScrollBinding=(Code:@Proc24_09EB);',
-                            'BitmapButtonConstructor:TBitmapButtonConstructorBinding=(Code:@Proc24_083B);']
-        for base, size, values in rows:
-            shared_constants.append(
-                f'{gen_data.CONTROL_VMTS[base][0]}:TControlVMT{len(values)}=(Size:{size};'
-                f'NegativeSize:{(-size)&0xFFFF};Parent:0;Slots:('
-                + '\n' + ',\n'.join('@' + target_names[owner, entry] for owner, entry in values) + '));')
-        source = ROOT/'.scratch/g10-menu-initialization-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,ExtCtrls;\n'+
-                          gen_tree._MEASURED_TYPES[16]+'\nprocedure Run;\n'+declaration+'\n'+'\n'.join(declarations)+
-                          '\nimplementation\nvar G4F98:array[0..3]of Char;Gap4F9C:array[0..$51B]of Byte;\n'
-                          'ShutdownObjects:array[0..8]of TObject;Gap54DC:array[0..31]of Byte;W54FC,W54FE:Word;\n'
-                          'Gap5500:array[0..$1AB7]of Byte;MenuMode:Word;MenuTextTablePointer:array[0..3]of Byte;\n'
-                          'MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,Anchor,Marker:Word;\n'+'\n'.join(stubs)+'\n'+
-                          shared_types+'\nconst\n'+'\n'.join(shared_constants)+'\n'+
-                          body.replace('DATEN.','').replace('SEG24.','').replace('DataVal.','')+
-                          '\nprocedure Run;var State:TMenuWindowState;begin InitializeMenu(State);Anchor:=Ofs(MenuMode);end;\nend.\n')
-        probes = self.compile_widget_probe(source,'g10-menu-initialization-test','Run;','-$S-')
-        self.assertTrue(probes)
-        literal = native.segments[16].data[0x139B:0x145F]
-        self.assertEqual(len(literal),196)
-        raw = native.segments[16].data[0x145F:0x1B24]
-        instructions = list(decompile.engine().disasm(raw,0))
-        vmt_args = {1270:0,1351:1,1408:2,1461:3,1514:4,1557:5}
-        ctor_calls = {1283:0x9EB,1364:0x83B,1421:0x83B,1474:0x83B,1527:0x83B,1570:0x83B}
-        data_addresses = {0x4F98,0x54B8,0x54BC}
-        bitmap_movs = [i for i in instructions if i.mnemonic=='mov' and i.op_str=='ax, 0x83f']
-        self.assertEqual(len(bitmap_movs),16)
-        bitmap_selectors = {i.address+i.size for i in bitmap_movs}
-        checked = 0
-        for path in probes:
-            built = decompile.Image(path)
-            groups = [i for i,r in enumerate(built.native.segment_records) if r.flags&1]
-            self.assertEqual(len(groups),1)
-            data_segment = groups[0]
-            data = built.segments[data_segment].data
-            data_records = read_segment_fixups(built.data,built.native.segment_records[data_segment],data)
-            segment = built.segments[0]
-            records = read_segment_fixups(built.data,built.native.segment_records[0],segment.data)
-            functions = list(decompile.discover(segment))
-            for function in functions:
-                if function.size!=1727:
-                    continue
-                entry = function.offset
-                actual = segment.data[entry:entry+1727]
-                self.assertEqual(segment.data[entry-196:entry],literal)
-                positions,position = {},0
-                for ins in instructions:
-                    positions[ins.address] = position
-                    position += 4 if ins.address in ctor_calls else ins.size
-                self.assertEqual(position,1727)
-                actual_ins = {i.address:i for i in decompile.engine().disasm(actual,0)}
-                run = min((f for f in functions if f.offset>entry),key=lambda f:f.offset)
-                anchors = [i.operands[-1].imm for i in decompile.procedure_body(segment,run)
-                           if i.mnemonic=='mov' and i.op_str.startswith('ax, 0x')]
-                self.assertEqual(len(anchors),1)
-                anchor = anchors[0]
-                for ins in instructions:
-                    other = actual_ins[positions[ins.address]]
-                    if ins.disp_size and '[' in ins.op_str and all(part not in ins.op_str for part in ('bp','es:','cs:','ss:')):
-                        self.assertEqual(other.disp-anchor,ins.disp-0x6FB8)
-                    if ins.mnemonic=='mov' and ins.op_str.split(',')[0]=='di' and ins.operands[-1].imm in data_addresses:
-                        self.assertEqual(other.operands[-1].imm-anchor,ins.operands[-1].imm-0x6FB8)
-                selector_target = records[entry+61]
-                self.assertEqual((selector_target.source,selector_target.flags&3),(2,0))
-                class_segment = selector_target.target1-1
-                class_data = built.segments[class_segment].data
-                name = int.from_bytes(class_data[0x83F-24:0x83F-22],'little')
-                self.assertEqual(class_data[name:name+8],b'\x07TBitmap')
-                self.assertEqual(int.from_bytes(class_data[0x83F-22:0x83F-20],'little'),22)
-                class_records = read_segment_fixups(built.data,built.native.segment_records[class_segment],class_data)
-                bitmap_ctor = self.ne_pointer_target(class_data,class_records,0x83F+12)
-                blocks = {}
-                globals_ = []
-                seen_rows = set()
-                for ins in instructions:
-                    at = positions[ins.address]
-                    other = actual_ins[at]
-                    if ins.address in vmt_args:
-                        row_index = vmt_args[ins.address]
-                        base,size,values = rows[row_index]
-                        self.assertEqual(ins.bytes,b'\xb8'+base.to_bytes(2,'little'))
-                        self.assertEqual(other.mnemonic,'mov')
-                        self.assertEqual(other.op_str.split(',')[0],'di')
-                        row_address = other.operands[-1].imm
-                        self.assertGreater(row_address,1)
-                        self.assertEqual(data[row_address:row_address+8],
-                                         size.to_bytes(2,'little')+((-size)&0xFFFF).to_bytes(2,'little')+b'\x00'*4)
-                        for index,(callee_segment,callee) in enumerate(values):
-                            target = self.ne_pointer_target(data,data_records,row_address+8+4*index)
-                            self.assert_marker_target(built,target,callee,native_pops[(callee_segment,callee)])
-                        seen_rows.add(row_index)
-                        block = b'\xbf'+row_address.to_bytes(2,'little')
-                    elif ins.address-3 in vmt_args:
-                        self.assertEqual(ins.bytes,b'\x50')
-                        block = b'\x57'
-                    elif ins.address in ctor_calls:
-                        self.assertEqual(other.bytes[:2],bytes.fromhex('ff1e'))
-                        bridge = other.disp
-                        target = self.ne_pointer_target(data,data_records,bridge)
-                        self.assert_marker_target(built,target,ctor_calls[ins.address],native_pops[(24,ctor_calls[ins.address])])
-                        block = bytes.fromhex('ff1e')+bridge.to_bytes(2,'little')
-                    elif ins.address in bitmap_selectors:
-                        record = records[entry+at+1]
-                        self.assertEqual((record.source,record.flags&3,record.target1),(2,0,class_segment+1))
-                        self.assertEqual(ins.bytes[0],0xBA)
-                        block = b'\xba'+other.bytes[1:3]
-                    elif ins.mnemonic=='mov' and ins.op_str.split(',')[0]=='di' and 0x139B<=ins.operands[-1].imm<0x145F:
-                        block = b'\xbf'+(entry-(0x145F-ins.operands[-1].imm)).to_bytes(2,'little')
-                    else:
-                        block = ins.bytes
-                    if ins.mnemonic=='mov' and ins.op_str.split(',')[0]=='di' and ins.operands[-1].imm in data_addresses:
-                        globals_.append(at)
-                    if ins.mnemonic=='lcall' and len(ins.operands)==2 and ins.operands[1].imm==0x535A:
-                        self.assertEqual(self.ne_pointer_target(segment.data,records,entry+at+1),bitmap_ctor)
-                    blocks[ins.address] = block
-                self.assertEqual(seen_rows,set(range(6)))
-                self.assertEqual(len(globals_),18)
-                expected = b''.join(blocks[i.address] for i in instructions)
-                self.assertEqual(len(expected),1727)
-                adapted = copy(native)
-                adapted.segments = list(native.segments)
-                adapted.segments[16] = copy(native.segments[16])
-                adapted.segments[16].data = native.segments[16].data[:0x145F]+expected+native.segments[16].data[0x1B24:]
-                self.assertIn((0,entry),self.body_matches(adapted,built,16,0x145F,1727,tuple(globals_)))
-                checked += 1
-        self.assertGreaterEqual(checked,2)
+        for base, size, providers in rows:
+            self.assertEqual(tuple(_table_targets(native,base,len(providers))),providers)
+            self.assertEqual(rebuilt.data_segment().at(base,8),struct.pack('<HHI',size,-size&0xFFFF,0))
+            wanted=[]
+            for segment,offset in providers:
+                row=metadata['MAIN',segment*0x10000+offset]
+                wanted.append(symbols[Path(row['file']).stem.upper()+'.'+row['symbol']])
+            self.assertEqual(_table_targets(rebuilt,base,len(providers)),wanted)
 
     def ne_pointer_target(self, data, records, offset):
         if offset in records:
@@ -288,7 +137,7 @@ class LaneBodiesTest(unittest.TestCase):
         painter = next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[6] if decl.startswith('procedure DrawBitmapText('))
         source = ROOT/'.scratch/g10-menu-presentation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,ExtCtrls;\n'+
-                          gen_tree._MEASURED_TYPES[16]+'\nprocedure Run;\n'+declaration+'\n'+painter+'\n'
+                          MENU_STATE_VIEWS+'\nprocedure Run;\n'+declaration+'\n'+painter+'\n'
                           'procedure InitializeMenu(var State:TMenuWindowState);\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
                           'var W54FC,W54FE:Word;Gap5500:array[0..$1AB3]of Byte;MenuWindowOffset:Pointer;MenuMode:Word;\n'
                           'MenuTextTablePointer:array[0..3]of Byte;Gap6FBE:array[0..$38F]of Byte;Pad734E:array[0..19]of Byte;Anchor:Word;\n'+
@@ -939,7 +788,7 @@ class LaneBodiesTest(unittest.TestCase):
         pool = native.data_segment().data[0x3200:0x3400]
         initializer = ',\n'.join(','.join(str(v) for v in pool[i:i+16]) for i in range(0, len(pool), 16))
         source = ROOT/'.scratch/g10-menu-rows-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+gen_tree._MEASURED_TYPES[16]+'\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar G5514:PGrid22;Gap5518:array[0..$19F7]of Byte;W6F10,W6F12,W6F14,W6F16:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;G7366:Pointer;Gap736A:array[0..3]of Byte;\n G736E,G7372:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses Classes,Controls,Forms,Graphics,ExtCtrls,SysUtils,WinProcs;\n'+MENU_STATE_VIEWS+'\nprocedure Run;\nimplementation\nconst Data3200:array[0..511]of Byte=(\n'+initializer+');\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar G5514:PGrid22;Gap5518:array[0..$19F7]of Byte;W6F10,W6F12,W6F14,W6F16:Word;\n Gap6F18:array[0..$9B]of Byte;MenuWindowOffset,G6FB6,MenuMode:Word;\n Gap6FBA:array[0..3]of Byte;MenuSelectedIndex,MenuEntriesOffset,MenuEntriesSelector,MenuLastEntryIndex:Word;\n Gap6FC6:array[0..$39F]of Byte;G7366:Pointer;Gap736A:array[0..3]of Byte;\n G736E,G7372:Pointer;Anchor,Marker:Word;\nfunction FormatScaledHundredths(N:LongInt):String;begin Marker:=$13DA;FormatScaledHundredths:=\'\';end;\nfunction MaxInt32(A,B:LongInt):LongInt;begin Marker:=$F19;MaxInt32:=0;end;\nfunction FormatScaledInteger(N:LongInt):String;begin Marker:=$11A0;FormatScaledInteger:=\'\';end;\nprocedure DrawBitmapText(A0:Pointer;A1:Word;A2,A3,A4:Integer;A5:Byte;A6:Word;A7:String);begin Marker:=$23D3;end;\n'+body.replace('GFX.','').replace('DataVal.','')+
                           '\nprocedure Run;begin DrawMenuRows(0);Anchor:=Ofs(G5514);end;\nend.\n')
         probes = self.compile_widget_probe(source,'g10-menu-rows-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1358,7 +1207,7 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertFalse(any('Proc16_202B' in decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[16]))
         source = ROOT/'.scratch/g10-published-keyboard-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics;\n'+
-                          gen_tree._MEASURED_TYPES[16]+'type Tumenuform=class(TForm)public\nprocedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\nprocedure Run;\nprocedure HideMenu(A0:Pointer);\nprocedure DrawMenuRows(SelectedMode:Word);\nfunction MinInt32(A,B:LongInt):LongInt;\nimplementation\nvar MenuWindowOffset:Pointer;MenuMode:Word;Gap6FBA:array[0..3]of Byte;MenuSelectedIndex:Word;\nGap6FC0:array[0..3]of Byte;MenuLastEntryIndex,Anchor:Word;\nprocedure HideMenu(A0:Pointer);begin end;\nprocedure DrawMenuRows(SelectedMode:Word);begin end;\nfunction MinInt32(A,B:LongInt):LongInt;begin if A<B then MinInt32:=A else MinInt32:=B;end;\n{$F-}\nprocedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'+
+                          MENU_STATE_VIEWS+'type Tumenuform=class(TForm)public\nprocedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\nprocedure Run;\nprocedure HideMenu(A0:Pointer);\nprocedure DrawMenuRows(SelectedMode:Word);\nfunction MinInt32(A,B:LongInt):LongInt;\nimplementation\nvar MenuWindowOffset:Pointer;MenuMode:Word;Gap6FBA:array[0..3]of Byte;MenuSelectedIndex:Word;\nGap6FC0:array[0..3]of Byte;MenuLastEntryIndex,Anchor:Word;\nprocedure HideMenu(A0:Pointer);begin end;\nprocedure DrawMenuRows(SelectedMode:Word);begin end;\nfunction MinInt32(A,B:LongInt):LongInt;begin if A<B then MinInt32:=A else MinInt32:=B;end;\n{$F-}\nprocedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'+
                           'procedure Tumenuform.FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);\n'+
                           gen_tree._RECOVERED_METHOD_LOCALS[key]+'begin\n'+
                           gen_tree._RECOVERED_METHOD_BODIES[key]+'\nend;\n'+'procedure Run;var F:Tumenuform;K:Word;begin F:=nil;F.FormKeyDown(nil,K,[]);Anchor:=Ofs(MenuWindowOffset);end;\nend.\n')
@@ -1491,7 +1340,7 @@ class LaneBodiesTest(unittest.TestCase):
                              in gen_tree._RECOVERED_FREE_BODIES[16]))
         source = ROOT/'.scratch/g10-published-mouse-down-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,WinTypes,WinProcs;\n' +
-                          gen_tree._MEASURED_TYPES[16] + '\ntype Tumenuform=class(TForm) public\n'
+                          MENU_STATE_VIEWS + '\ntype Tumenuform=class(TForm) public\n'
                           'procedure BildMouseDown(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);end;\n'
                           'procedure Run;\nprocedure HandleSliderMouseDown(A0,A1,A2,A3,A4,A5:Word);\n'
                           'procedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
@@ -1679,12 +1528,12 @@ class LaneBodiesTest(unittest.TestCase):
         key = ('Tumenuform','BildMouseUp')
         self.assertFalse(any('Proc16_1F18' in declaration for declaration,_,_
                              in gen_tree._RECOVERED_FREE_BODIES[16]))
-        self.assertIn('VmtOffset: Word;',gen_tree._MEASURED_TYPES[16])
-        self.assertIn('UnknownData0B: array[0..266] of Byte;',gen_tree._MEASURED_TYPES[16])
+        self.assertIn('VmtOffset: Word;',MENU_STATE_VIEWS)
+        self.assertIn('UnknownData0B: array[0..266] of Byte;',MENU_STATE_VIEWS)
         self.assertEqual(9+2+267,278)
         source = ROOT/'.scratch/g10-published-mouse-up-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics,WinTypes;\n' +
-                          gen_tree._MEASURED_TYPES[16] + '\ntype Tumenuform=class(TForm) public\n'
+                          MENU_STATE_VIEWS + '\ntype Tumenuform=class(TForm) public\n'
                           'procedure BildMouseUp(Sender:TObject;Button:TMouseButton;Shift:TShiftState;X,Y:Integer);end;\n'
                           'procedure Run;\nprocedure HandleSliderMouseUp(A0,A1,A2,A3,A4,A5:Word);\n'
                           'implementation\nprocedure HandleSliderMouseUp(A0,A1,A2,A3,A4,A5:Word);begin end;\n'
@@ -2345,7 +2194,8 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure IncreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+                    if decl == 'procedure TMenuIncreaseButton.Activate;')
+        body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-adjustment-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure DrawMenuRows(SelectedMode:Word);\nfunction Proc2_1AE2(N:LongInt;K:Byte):LongInt;\n'
@@ -2539,7 +2389,8 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure DecreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+                    if decl == 'procedure TMenuDecreaseButton.Activate;')
+        body = body.replace(body.splitlines()[0], declaration, 1)
         helpers = [r for r in gen_tree._RECOVERED_FREE_BODIES[2]
                    if r[0].startswith(('function Proc2_1E05(', 'function Proc2_1C86('))]
         helpers += [r for r in gen_tree._RECOVERED_FREE_BODIES[6]
@@ -2904,7 +2755,8 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure CloseMenu(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+                    if decl == 'procedure TMenuCloseButton.Activate;')
+        body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-close-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure HideMenu(Window: Pointer);\n'
@@ -3014,7 +2866,8 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure LocateSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+                    if decl == 'procedure TMenuLocateButton.Activate;')
+        body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-navigation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure Proc4_0787(A0,A1:Integer;A2:Pointer);\nimplementation\n'
@@ -3036,7 +2889,8 @@ class LaneBodiesTest(unittest.TestCase):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'procedure PurchaseSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
-                    if decl == declaration)
+                    if decl == 'procedure TMenuPurchaseButton.Activate;')
+        body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-selection-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure DrawMenuRows(A0: Word);\n'

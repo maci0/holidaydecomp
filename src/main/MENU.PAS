@@ -9,9 +9,27 @@ unit MENU;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
 
 type
+  TMenuScrollBar = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
+  TMenuPurchaseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TMenuLocateButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TMenuDecreaseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TMenuIncreaseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TMenuCloseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
   TMenuControlDispatch = packed record
     Pad0: array[0..7] of Byte;
     Activate: procedure(Data:Pointer);
@@ -84,13 +102,7 @@ type
   PMenuControlCalls=^TMenuControlCalls;
 
 procedure RefreshMenu;
-procedure PurchaseSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);
-procedure LocateSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);
-procedure DecreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);
-procedure IncreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);
-procedure CloseMenu(UnusedReceiverWord0, UnusedReceiverWord1: Word);
 procedure DrawMenuRows(SelectedMode:Word);
-procedure MenuScrollChanged(UnusedReceiverWord0, UnusedReceiverWord1: Word);
 procedure MenuControlNoOp(UnusedReceiver:Pointer);
 procedure Far56CE(A0: Pointer);
 procedure HideMenu(Window: Pointer);
@@ -129,8 +141,7 @@ type
 
 implementation
 
-uses BACKGROU, DUMMY, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs,
-  DataVal;
+uses BACKGROU, DUMMY, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs, DataVal;
 
 procedure TMenuControlCalls.Activate;
 begin
@@ -183,7 +194,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0010014c }
-procedure PurchaseSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure TMenuPurchaseButton.Activate;
 type
   TEntry16 = packed record
     LowWord, HighWord: Word;
@@ -204,7 +215,7 @@ end;
 
 
 { ADDRESS: MAIN 0x0010017f }
-procedure LocateSelectedMenuEntry(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure TMenuLocateButton.Activate;
 { shortcut: legacy Word pair reloads the receiver; revisit DATWIN pointer typing. }
 type
   PEntry16 = ^TEntry16;
@@ -225,7 +236,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001001b2 }
-procedure DecreaseSelectedMenuValue;
+procedure TMenuDecreaseButton.Activate;
 type
   TEntry16 = packed record
     Pad: array[0..$11] of Byte;
@@ -254,7 +265,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00100235 }
-procedure IncreaseSelectedMenuValue(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure TMenuIncreaseButton.Activate;
 type
   TEntry16 = packed record
     K0: Byte;
@@ -284,7 +295,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001002bc }
-procedure CloseMenu(UnusedReceiverWord0, UnusedReceiverWord1: Word);
+procedure TMenuCloseButton.Activate;
 type
   PByte16 = ^Byte;
 var
@@ -450,7 +461,7 @@ end;
 
 
 { ADDRESS: MAIN 0x00100be9 }
-procedure MenuScrollChanged;
+procedure TMenuScrollBar.Activate;
 begin
   DrawMenuRows(MenuMode);
 end;
@@ -663,21 +674,21 @@ begin
   State.CloseBitmap.LoadFromFile(PString(@G4F98)^+'menuexit.bmp');
   State.ClosePressedBitmap.LoadFromFile(PString(@G4F98)^+'menuexpr.bmp');
   State.MenuOffBitmap.LoadFromFile(PString(@G4F98)^+'menuaus.bmp');
-  DataVal.MenuInitScroll16.Invoke(@State.ScrollUpBitmap,@State.ScrollDownBitmap,
+  DataVal.PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@State.ScrollUpBitmap,@State.ScrollDownBitmap,
     @State.ScrollUpPressedBitmap,@State.ScrollDownPressedBitmap,
-    @State.ScrollLeftBitmap,@State.ScrollRightBitmap,299,49,16,197,Ofs(DataVal.MenuScrollVMT),@State.ScrollBar);
+    @State.ScrollLeftBitmap,@State.ScrollRightBitmap,299,49,16,197);
   State.ScrollBar.Minimum:=0;
   State.ScrollBar.Value:=0;
-  DataVal.BitmapButtonConstructor.Invoke(@State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[9],9,8,261,80,20,
-    Ofs(DataVal.MenuPurchaseButtonVMT),@State.PurchaseButton);
-  DataVal.BitmapButtonConstructor.Invoke(@State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[10],9,96,261,80,20,
-    Ofs(DataVal.MenuLocateButtonVMT),@State.LocateButton);
-  DataVal.BitmapButtonConstructor.Invoke(@State.DecreaseBitmap,@State.DecreasePressedBitmap,'',9,182,265,16,16,
-    Ofs(DataVal.MenuDecreaseButtonVMT),@State.DecreaseButton);
-  DataVal.BitmapButtonConstructor.Invoke(@State.IncreaseBitmap,@State.IncreasePressedBitmap,'',9,267,265,16,16,
-    Ofs(DataVal.MenuIncreaseButtonVMT),@State.IncreaseButton);
-  DataVal.BitmapButtonConstructor.Invoke(@ShutdownObjects[0],@ShutdownObjects[1],'',9,0,0,16,16,
-    Ofs(DataVal.MenuCloseButtonVMT),@State.CloseButton);
+  DataVal.PNativeMenuPurchaseButton(@State.PurchaseButton)^.Initialize(
+    @State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[9],9,8,261,80,20);
+  DataVal.PNativeMenuLocateButton(@State.LocateButton)^.Initialize(
+    @State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[10],9,96,261,80,20);
+  DataVal.PNativeMenuDecreaseButton(@State.DecreaseButton)^.Initialize(
+    @State.DecreaseBitmap,@State.DecreasePressedBitmap,'',9,182,265,16,16);
+  DataVal.PNativeMenuIncreaseButton(@State.IncreaseButton)^.Initialize(
+    @State.IncreaseBitmap,@State.IncreasePressedBitmap,'',9,267,265,16,16);
+  DataVal.PNativeMenuCloseButton(@State.CloseButton)^.Initialize(
+    @ShutdownObjects[0],@ShutdownObjects[1],'',9,0,0,16,16);
   MenuControlNoOp(@State);
   TForm(@State).Height:=320;
   TForm(@State).Width:=320;
