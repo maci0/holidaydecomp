@@ -1200,110 +1200,31 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertEqual(len(matches),1)
 
     def test_published_keyboard_preserves_keys_dispatch_globals_and_repaint(self):
-        from rebrew.formats.ne_relocations import read_segment_fixups
+        from test_native_recovery import _linked_symbols
+        built = decompile.Image(ROOT/'bin/main/HOLIDAY.EXE')
+        symbols, _ = _linked_symbols()
+        owner = symbols['MENU.InitializeMenu'][0]
+        methods = dict(decompile.published_methods(built.segments[owner], 'Tumenuform'))
+        entry = methods['FormKeyDown']
+        actual = built.segments[owner].at(entry, 647)
+        self.assertEqual(actual[-3:], bytes.fromhex('ca0e00'))
+        instructions = list(decompile.engine().disasm(actual, 0))
+        self.assertEqual((sum(i.size for i in instructions), len(instructions)), (647, 217))
+        virtual = [i for i in instructions if i.mnemonic == 'lcall' and i.operands[0].type != 2]
+        self.assertEqual([(i.address, i.disp) for i in virtual],
+                         [(65,8),(321,20),(445,20),(498,8),(548,8),(593,8)])
+        for ins in virtual:
+            self.assertEqual(actual[ins.address-4:ins.address], bytes.fromhex('268b7d09'))
+            self.assertEqual(bytes(ins.bytes), bytes((0xFF,0x5D,ins.disp)))
+        calls = decompile.internal_call_address_targets(built)
+        for position, target in ((39,'MENU.HideMenu'),(274,'GFX.MinInt32'),(398,'GFX.MinInt32'),(638,'MENU.HideMenu')):
+            self.assertEqual(calls[owner,entry+position],symbols[target])
+        near = [i for i in instructions if i.mnemonic == 'call']
+        self.assertEqual(len(near),6)
+        for ins in near:
+            target = (entry + ins.operands[0].imm) & 0xFFFF
+            self.assertEqual((owner,target),symbols['MENU.DrawMenuModeHeader'])
 
-        native = decompile.Image(ROOT/'original/holiday.exe')
-        key = ('Tumenuform','FormKeyDown')
-        self.assertFalse(any('Proc16_202B' in decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[16]))
-        source = ROOT/'.scratch/g10-published-keyboard-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses Classes,Controls,Forms,Graphics;\n'+
-                          MENU_STATE_VIEWS+'type Tumenuform=class(TForm)public\nprocedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\nprocedure Run;\nprocedure HideMenu(A0:Pointer);\nprocedure DrawMenuRows(SelectedMode:Word);\nfunction MinInt32(A,B:LongInt):LongInt;\nimplementation\nvar MenuWindowOffset:Pointer;MenuMode:Word;Gap6FBA:array[0..3]of Byte;MenuSelectedIndex:Word;\nGap6FC0:array[0..3]of Byte;MenuLastEntryIndex,Anchor:Word;\nprocedure HideMenu(A0:Pointer);begin end;\nprocedure DrawMenuRows(SelectedMode:Word);begin end;\nfunction MinInt32(A,B:LongInt):LongInt;begin if A<B then MinInt32:=A else MinInt32:=B;end;\n{$F-}\nprocedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'+
-                          'procedure Tumenuform.FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);\n'+
-                          gen_tree._RECOVERED_METHOD_LOCALS[key]+'begin\n'+
-                          gen_tree._RECOVERED_METHOD_BODIES[key]+'\nend;\n'+'procedure Run;var F:Tumenuform;K:Word;begin F:=nil;F.FormKeyDown(nil,K,[]);Anchor:=Ofs(MenuWindowOffset);end;\nend.\n')
-        probes = self.compile_widget_probe(source,'g10-published-keyboard-test','Run;','-$S-')
-        self.assertTrue(probes)
-        checked = 0
-        for path,whole in [(p,False) for p in probes]+[(ROOT/'bin/main/HOLIDAY.EXE',True)]:
-            built = decompile.Image(path)
-            published = {(s.index,o) for s in built.segments for name,o in
-                         decompile.published_methods(s,'Tumenuform') if name=='FormKeyDown'} if whole else set()
-            if whole:
-                self.assertEqual(len(published),1)
-            matches = 0
-            for segment in built.segments:
-                if not whole and segment.index!=0:
-                    continue
-                fixups = read_segment_fixups(built.data,built.native.segment_records[segment.index],segment.data)
-                # Published RTTI is authoritative; C8 in a relocated global operand
-                # can look like ENTER and split the disassembler's guessed extent.
-                entries = ([entry for owner, entry in published if owner == segment.index] if whole else
-                           [function.offset for function in decompile.discover(segment) if function.size == 730])
-                for entry in entries:
-                    actual = segment.data[entry:entry+730]
-                    self.assertEqual(actual[-3:], bytes.fromhex('ca0e00'))
-                    near = [i for i in decompile.engine().disasm(actual,entry) if i.mnemonic=='call']
-                    self.assertEqual(len(near),6)
-                    command = near[0].operands[0].imm&0xFFFF
-                    self.assertEqual({i.operands[0].imm&0xFFFF for i in near},{command})
-                    provider = next(f for f in decompile.discover(segment) if f.offset==command)
-                    self.assertEqual(provider.size,656 if whole else 7)
-                    expected = self.keyboard_expected(native.segments[16].data[0x202B:0x22B2],entry,command)
-                    adapted = copy(native)
-                    adapted.segments = list(native.segments)
-                    adapted.segments[16] = copy(native.segments[16])
-                    adapted.segments[16].data = native.segments[16].data[:0x202B]+expected+native.segments[16].data[0x22B2:]
-                    self.assertIn((segment.index,entry),self.body_matches(adapted,built,16,0x202B,730))
-                    refins = list(decompile.engine().disasm(expected,0))
-                    actualins = list(decompile.engine().disasm(actual,0))
-                    cells = [(left.disp,right.disp) for left,right in zip(refins,actualins) if left.disp_size and '[' in left.op_str
-                             and all(part not in left.op_str for part in ('bp','es:','cs:','ss:'))]
-                    self.assertEqual({left for left,_ in cells},{0x6FB4,0x6FB8,0x6FBE,0x6FC4})
-                    base = next(right for left,right in cells if left==0x6FB4)
-                    for left,right in cells:
-                        self.assertEqual((right-base)&0xFFFF,(left-0x6FB4)&0xFFFF)
-                    calls = [i for i in actualins if i.mnemonic=='lcall' and len(i.operands)==2]
-                    self.assertEqual(len(calls),14)
-                    if whole:
-                        for position in (0,13):
-                            target = fixups[entry+calls[position].address+1]
-                            self.assertIn((target.target1-1,target.target2),self.body_matches(native,built,16,0xE92,17))
-                        for position in (4,7):
-                            target = fixups[entry+calls[position].address+1]
-                            self.assertIn((target.target1-1,target.target2),self.body_matches(native,built,6,0xF53,58))
-                    else:
-                        self.assert_anchor_fields(adapted,[path],0x202B,730,(0x6FB4,0x6FB8,0x6FBE,0x6FC4),0x6FB4,16)
-                    matches += 1
-            self.assertEqual(matches,1)
-            checked += matches
-        self.assertGreaterEqual(checked,3)
-
-    def keyboard_expected(self, raw, entry, command):
-        self.assertEqual(len(raw),647)
-        instructions = list(decompile.engine().disasm(raw,0))
-        members = {61:0x1C5,494:0x507,544:0x3F1,589:0x2DB}
-        globals_ = {317,441}
-        indirect = {65,321,445,498,548,593}
-        blocks,positions = {},{}
-        position = 0
-        for ins in instructions:
-            if ins.address in members or ins.address in globals_:
-                self.assertEqual(ins.bytes,bytes.fromhex('268b7d09'))
-                load = bytes.fromhex('c43eb46f') if ins.address in globals_ else bytes.fromhex('c47e06')
-                field = 0x743 if ins.address in globals_ else members[ins.address]
-                block = bytes.fromhex('8cd88bd0')+load+bytes.fromhex('268b85')+field.to_bytes(2,'little')+bytes.fromhex('89c78ec2')
-            elif ins.address in indirect:
-                self.assertEqual(ins.bytes[:2],bytes.fromhex('ff5d'))
-                block = b'\x26'+ins.bytes
-            elif ins.address==354:
-                self.assertEqual(ins.mnemonic,'jne')
-                block = bytes.fromhex('7403e90000')
-            else:
-                block = ins.bytes
-            positions[ins.address] = position
-            blocks[ins.address] = bytearray(block)
-            position += len(block)
-        self.assertEqual(position,730)
-        for ins in instructions:
-            if ins.mnemonic.startswith('j'):
-                delta = positions[ins.operands[0].imm]-positions[ins.address]-len(blocks[ins.address])
-                start,width = (3,2) if ins.address==354 else (ins.imm_offset,ins.imm_size)
-                blocks[ins.address][start:start+width] = delta.to_bytes(width,'little',signed=True)
-            if ins.mnemonic=='call':
-                self.assertEqual((0x202B+ins.operands[0].imm)&0xFFFF,0xBFB)
-                delta = command-entry-positions[ins.address]-ins.size
-                blocks[ins.address][ins.imm_offset:ins.imm_offset+2] = delta.to_bytes(2,'little',signed=True)
-        return b''.join(blocks[ins.address] for ins in instructions)
 
     def test_menu_hide_binds_actual_form_provider(self):
         from rebrew.formats.ne_relocations import read_segment_fixups

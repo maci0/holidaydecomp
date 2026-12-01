@@ -315,7 +315,7 @@ def _linked_symbols():
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
-            ('MENU', ('TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
+            ('MENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
             ('AUKTION', ('TryConstructionAtCursor',)),
@@ -5794,7 +5794,11 @@ class NativeRecoveryTest(unittest.TestCase):
         file_owner = symbols['HIGHSCOR.TFileList.Activate'][0]
         symbols.update({'HIGHSCOR.TDateimenue.' + name: (file_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[file_owner], 'TDateimenue')})
-        cases = ((16, 0x014C, 51, 17, 'MENU.TMenuPurchaseButton.Activate', []),
+        menu_owner = symbols['MENU.InitializeMenu'][0]
+        symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
+                        for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
+        cases = ((16, 0x202B, 647, 217, 'MENU.Tumenuform.FormKeyDown', []),
+                 (16, 0x014C, 51, 17, 'MENU.TMenuPurchaseButton.Activate', []),
                  (16, 0x017F, 51, 17, 'MENU.TMenuLocateButton.Activate', []),
                  (16, 0x01B2, 131, 40, 'MENU.TMenuDecreaseButton.Activate', []),
                  (16, 0x0235, 135, 42, 'MENU.TMenuIncreaseButton.Activate', []),
@@ -6021,7 +6025,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 814, 'near': 18, 'data': 404, 'literal': 111, 'class': 46, 'calendar': 1, 'fixed': 20068, 'import': 4})
+        self.assertEqual(dict(totals), {'far': 828, 'near': 24, 'data': 440, 'literal': 111, 'class': 46, 'calendar': 1, 'fixed': 20575, 'import': 4})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

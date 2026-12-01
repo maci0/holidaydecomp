@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native menu keyboard dispatch through named controls, removing 83 excess code bytes and the adapted keyboard comparison.
+
 - Restore direct native menu construction and named callbacks, remove the final constructor adapters, and align initialized data with the native extent.
 
 - Construct file-dialog controls through native Pascal types and shared tables, remove eight excess initialized bytes, and bind calendar advancement to its native month-length table.

@@ -1479,17 +1479,6 @@ end;
 
 { ADDRESS: MAIN 0x0010202b }
 procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type
-  TScroll16 = packed record
-    Pad: array[0..$765]of Byte;
-    Value:LongInt;
-  end;
-  PScroll16 = ^TScroll16;
-  TDispatchOffset16 = packed record
-    Pad:array[0..8]of Byte;
-    Value:Word;
-  end;
-  PDispatchOffset16 = ^TDispatchOffset16;
 var
   Menu:Pointer absolute MenuWindowOffset;
   Mode:Integer absolute MenuMode;
@@ -1500,8 +1489,7 @@ begin
     case Key of
       $1B,$20: HideMenu(@PMenuWindowState(Self)^);
       $52: begin
-        PMenuControlDispatch(Ptr(DSeg,
-          PMenuWindowState(Self)^.PurchaseButton.VmtOffset))^.Activate(@PMenuWindowState(Self)^.PurchaseButton);
+        TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).Activate;
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $25: begin
@@ -1519,11 +1507,10 @@ begin
       $26: begin
         if Index>0 then Dec(Index);
         DrawMenuModeHeader(Mode);
-        if LongInt(Index)>PScroll16(Menu)^.Value then
+        if LongInt(Index)>PMenuWindowState(Menu)^.ScrollBar.Value then
         begin
-          PScroll16(Menu)^.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
-          PMenuControlDispatch(Ptr(DSeg,PDispatchOffset16(@PMenuWindowState(Menu)^.ScrollBar)^.Value))^.Draw(
-            PMenuWindowState(Menu)^.Image,@PMenuWindowState(Menu)^.ScrollBar);
+          PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
+          TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
         end;
         DrawMenuRows(Index);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
@@ -1533,28 +1520,24 @@ begin
         DrawMenuModeHeader(Mode);
         if Index>=11 then
         begin
-          PScroll16(Menu)^.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
-          PMenuControlDispatch(Ptr(DSeg,PDispatchOffset16(@PMenuWindowState(Menu)^.ScrollBar)^.Value))^.Draw(
-            PMenuWindowState(Menu)^.Image,@PMenuWindowState(Menu)^.ScrollBar);
+          PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
+          TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
         end;
         DrawMenuRows(Index);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $BB,$6B: begin
-        PMenuControlDispatch(Ptr(DSeg,
-          PMenuWindowState(Self)^.IncreaseButton.VmtOffset))^.Activate(@PMenuWindowState(Self)^.IncreaseButton);
+        TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).Activate;
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $BD,$6D: begin
-        PMenuControlDispatch(Ptr(DSeg,
-          PMenuWindowState(Self)^.DecreaseButton.VmtOffset))^.Activate(@PMenuWindowState(Self)^.DecreaseButton);
+        TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).Activate;
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $0D: begin
-        PMenuControlDispatch(Ptr(DSeg,
-          PMenuWindowState(Self)^.LocateButton.VmtOffset))^.Activate(@PMenuWindowState(Self)^.LocateButton);
+        TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).Activate;
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
     end

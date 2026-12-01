@@ -21683,3 +21683,40 @@ table contracts remain independently checked. Live gameplay is unchecked.
 Receipts: `.scratch/menu-controls-full-check.log`,
 `.scratch/menu-controls-probes.log`, `.scratch/menu-controls-lint.json` and
 `.scratch/menu-controls-build.log`.
+
+## Native menu keyboard dispatch
+
+Tumenuform.FormKeyDown now invokes the named purchase, increase, decrease
+and locate button types directly, and redraws through TMenuScrollBar.
+The slider value uses the existing named window-state field. The two local
+padding/VMT-offset records are removed. No new type, storage, runtime
+retention call or assembly is added.
+
+Delphi emits the native 647-byte handler with 217 instructions, replacing
+the former 730-byte body. Four activation calls use slot 08 and two slider
+draw calls use slot 14, each after the native ES:DI+09 VMT load. Fourteen
+far calls and six near calls retain their actual providers. The complete
+body comparison checks all branches, key values, modifiers, bound global
+operands and the fourteen-byte event return cleanup.
+
+The old keyboard_expected helper expanded the reference to imitate the
+730-byte dispatch workaround. It is removed. The canonical comparison now
+uses the original complete 647-byte routine, with independent frozen call
+sites and slot checks. No instruction mask or call-length exception is
+added. Published RTTI still supplies the authoritative event entry.
+
+Initialized data remains 19074 bytes with MAP.Map0 at native DS:5500.
+The rebuilt file remains 833024 bytes, SHA-256
+c50ec275a428ef026dbd3d2cfe47654841c86e04dd0846a975484408a228e647.
+Matching-window coverage is 523658/672992 bytes, with 19064 same-offset
+bytes. The reference hash is unchanged. Whole-file equality remains false;
+no stored function byte verdict is assigned from these comparisons.
+
+Validation: `make check` passes 435 tests in 294.929 seconds, with 434
+passing and one skipped. Ruff and metadata/status/forms/documentation checks
+pass. Lint reports zero errors and 162 warnings. The focused whole-program
+keyboard check passes; the expanded UI comparison adds 507 fixed bytes,
+14 far calls, six near calls and 36 bound data operands. Its aggregate
+counts now include that independently checked native body. Receipts:
+`.scratch/menu-keyboard-full-check.log`, `.scratch/menu-keyboard-lint.json`
+and `.scratch/menu-keyboard-build.log`. Live gameplay remains unchecked.
