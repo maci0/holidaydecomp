@@ -9,9 +9,21 @@ unit OPTION;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN;
 
 type
+  TOptionsCloseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsDoneButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsScoresButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsCreditsButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
   TThing = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -19,10 +31,9 @@ type
   TItem = packed record
     B: Byte;
   end;
-  { The dispatch object the mouse and key bodies call through. Nine field
-    bytes put the instance's near VMT pointer at +9; the VMT header is 8 bytes
-    and seven slots of 4. Nothing in our build writes that pointer: the
-    instances never run, so an unreferenced VMT costs no data (probe). }
+  { View for the existing control-call sites. Recovered constructors install
+    the native near VMT pointer at +9. This declaration supplies partial call
+    signatures; its local stubs are not native providers. }
   TDispatch = object
     F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;
     procedure Slot1; virtual;
@@ -189,10 +200,6 @@ function FarF53(A0: LongInt): Word;
 function FarF19B(A0, A1: LongInt): LongInt;
 function FarF53B(A0, A1: LongInt): LongInt;
 procedure Far22C6(var X: TThing);
-procedure Proc12_0151(A0, A1: Word);
-procedure Proc12_0163(A0, A1: Word);
-procedure Proc12_0175(A0, A1: Word);
-procedure Proc12_01AB(A0, A1: Word);
 procedure Proc12_01DC(var A0: TRecP);
 procedure Proc12_0224(var A0: TRecP);
 procedure Proc12_0239(var A0: TRecP);
@@ -243,9 +250,7 @@ procedure Far15CD(A0, A1: Pointer);
 procedure Far177B(A0: Word; A1: Pointer);
 procedure Far179D(A0: Word; A1: Pointer);
 procedure Far17BF(A0: Word; A1: Pointer);
-procedure Far2A2(A0: string; A1, A2, A3, A4, A5, A6, A7: Word; A8: Pointer);
 procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
-procedure Far83B(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
 procedure Far9EB(A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer);
 
 
@@ -371,7 +376,7 @@ type
 
 implementation
 
-uses DATEN, BAUFEN, DATWIN, GFX, HIGHSCOR, ANIM, SOUND, SEG24, DataVal, MAP;
+uses BAUFEN, DATWIN, GFX, HIGHSCOR, ANIM, SOUND, SEG24, DataVal, MAP;
 
 function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;
 begin
@@ -469,7 +474,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0151 }
-procedure Proc12_0151;
+procedure TOptionsCloseButton.Activate;
 type
   POptions12 = ^TRecP;
   TOptionsCell12 = packed record
@@ -483,7 +488,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0163 }
-procedure Proc12_0163;
+procedure TOptionsDoneButton.Activate;
 type
   POptions12 = ^TRecP;
   TOptionsCell12 = packed record
@@ -497,7 +502,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0175 }
-procedure Proc12_0175;
+procedure TOptionsScoresButton.Activate;
 type
   TOptionsControl12 = packed record
     Pad: array[0..7] of Byte;
@@ -514,7 +519,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c01ab }
-procedure Proc12_01AB(A0, A1: Word);
+procedure TOptionsCreditsButton.Activate;
 var
   Credits: array[0..17] of TCreditform absolute MAP.G71F2;
 begin
@@ -1218,11 +1223,15 @@ begin
   A0.F1BC.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optrepr.bmp');
   A0.F1C0.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optscrol.bmp');
   A0.F1C4.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optpanel.bmp');
-  Far83b(@MAP.ShutdownObjects, @MAP.ShutdownObjects[1], 'x', 9, 0, 0, $10, $10, Ofs(DataVal.ControlVMT1F06), @A0.F1C8);
-  Far83b(@A0.F1A8, @A0.F1AC, 'x', 9, $B3, $158, $96, $16, Ofs(DataVal.ControlVMT1F2A), @A0.F2DE);
-  Far83b(@A0.F1A0, @A0.F1A4, 'x', 9, $B3, $13E, $46, $16, Ofs(DataVal.ControlVMT1F4E), @A0.F3F4);
-  Far83b(@A0.F1A0, @A0.F1A4, 'x', 9, $103, $13E, $46, $16, Ofs(DataVal.ControlVMT1F72), @A0.F50A);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $C, $18, $7A, $10, Ofs(DataVal.ControlVMT1F96), @A0.F620);
+  DataVal.PNativeOptionsCloseButton(@A0.F1C8)^.Initialize(
+    @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
+  DataVal.PNativeOptionsDoneButton(@A0.F2DE)^.Initialize(
+    @A0.F1A8, @A0.F1AC, '', 9, $B3, $158, $96, $16);
+  DataVal.PNativeOptionsScoresButton(@A0.F3F4)^.Initialize(
+    @A0.F1A0, @A0.F1A4, '', 9, $B3, $13E, $46, $16);
+  DataVal.PNativeOptionsCreditsButton(@A0.F50A)^.Initialize(
+    @A0.F1A0, @A0.F1A4, '', 9, $103, $13E, $46, $16);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $C, $18, $7A, $10, Ofs(DataVal.ControlVMT1F96), @A0.F620);
   Far559(@A0.F190, @A0.F194, 'Anotrian', 0, 9, $C, $2C, $7A, $10, Ofs(DataVal.ControlVMT1FB6), @A0.F738);
   Far559(@A0.F190, @A0.F194, 'Dub''o''What?', 0, 9, $C, $3E, $7A, $10, Ofs(DataVal.ControlVMT1FD6), @A0.F850);
   Far559(@A0.F190, @A0.F194, 'Floatin''', 0, 9, $C, $50, $7A, $10, Ofs(DataVal.ControlVMT1FF6), @A0.F968);
@@ -1230,43 +1239,43 @@ begin
   Far559(@A0.F190, @A0.F194, 'Ukanchi', 0, 9, $C, $74, $7A, $10, Ofs(DataVal.ControlVMT2036), @A0.FB98);
   Far559(@A0.F190, @A0.F194, 'Cuban Memories', 0, 9, $C, $86, $7A, $10, Ofs(DataVal.ControlVMT2056), @A0.FCB0);
   Far559(@A0.F190, @A0.F194, 'Holiday Island', 0, 9, $C, $98, $7A, $10, Ofs(DataVal.ControlVMT2076), @A0.FDC8);
-  Far559(@A0.F198, @A0.F19C, 'x', 0, 9, $92, $2C, $10, $10, Ofs(DataVal.ControlVMT2096), @A0.FEE0);
-  Far559(@A0.F198, @A0.F19C, 'x', 0, 9, $92, $3E, $10, $10, Ofs(DataVal.ControlVMT20B6), @A0.FFF8);
-  Far559(@A0.F198, @A0.F19C, 'x', 0, 9, $92, $50, $10, $10, Ofs(DataVal.ControlVMT20D6), @A0.F1110);
-  Far559(@A0.F198, @A0.F19C, 'x', 0, 9, $92, $62, $10, $10, Ofs(DataVal.ControlVMT20F6), @A0.F1228);
-  Far559(@A0.F198, @A0.F19C, 'x', 0, 9, $92, $74, $10, $10, Ofs(DataVal.ControlVMT2116), @A0.F1340);
-  Far559(@A0.F198, @A0.F19C, 'x', 0, 9, $92, $86, $10, $10, Ofs(DataVal.ControlVMT2136), @A0.F1458);
-  Far559(@A0.F198, @A0.F19C, 'x', 0, 9, $92, $98, $10, $10, Ofs(DataVal.ControlVMT2156), @A0.F1570);
+  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $2C, $10, $10, Ofs(DataVal.ControlVMT2096), @A0.FEE0);
+  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $3E, $10, $10, Ofs(DataVal.ControlVMT20B6), @A0.FFF8);
+  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $50, $10, $10, Ofs(DataVal.ControlVMT20D6), @A0.F1110);
+  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $62, $10, $10, Ofs(DataVal.ControlVMT20F6), @A0.F1228);
+  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $74, $10, $10, Ofs(DataVal.ControlVMT2116), @A0.F1340);
+  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $86, $10, $10, Ofs(DataVal.ControlVMT2136), @A0.F1458);
+  Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $98, $10, $10, Ofs(DataVal.ControlVMT2156), @A0.F1570);
   Far9eb(@A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $BE, $97, $10,
     Ofs(DataVal.ControlVMT2176), @A0.F1688);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $C, $D7, $7A, $10, Ofs(DataVal.ControlVMT219E), @A0.F16C6);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $C, $D7, $7A, $10, Ofs(DataVal.ControlVMT219E), @A0.F16C6);
   Far9eb(@A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $FB, $97, $10,
     Ofs(DataVal.ControlVMT21BE), @A0.F17DE);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $C, $113, $7A, $10, Ofs(DataVal.ControlVMT21E6), @A0.F181C);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $C, $113, $7A, $10, Ofs(DataVal.ControlVMT21E6), @A0.F181C);
   Far9eb(@A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $137, $97, $10,
     Ofs(DataVal.ControlVMT2206), @A0.F1934);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $2A, $7A, $10, Ofs(DataVal.ControlVMT222E), @A0.F1972);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $3C, $7A, $10, Ofs(DataVal.ControlVMT224E), @A0.F1A8A);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $4E, $7A, $10, Ofs(DataVal.ControlVMT226E), @A0.F1BA2);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $60, $7A, $10, Ofs(DataVal.ControlVMT228E), @A0.F1CBA);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $D9, $7A, $10, Ofs(DataVal.ControlVMT22AE), @A0.F1DD2);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $EB, $7A, $10, Ofs(DataVal.ControlVMT22CE), @A0.F1EEA);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $FD, $7A, $10, Ofs(DataVal.ControlVMT22EE), @A0.F2002);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $10F, $7A, $10, Ofs(DataVal.ControlVMT230E), @A0.F211A);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $2A, $7A, $10, Ofs(DataVal.ControlVMT222E), @A0.F1972);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $3C, $7A, $10, Ofs(DataVal.ControlVMT224E), @A0.F1A8A);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $4E, $7A, $10, Ofs(DataVal.ControlVMT226E), @A0.F1BA2);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $60, $7A, $10, Ofs(DataVal.ControlVMT228E), @A0.F1CBA);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $D9, $7A, $10, Ofs(DataVal.ControlVMT22AE), @A0.F1DD2);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $EB, $7A, $10, Ofs(DataVal.ControlVMT22CE), @A0.F1EEA);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $FD, $7A, $10, Ofs(DataVal.ControlVMT22EE), @A0.F2002);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $10F, $7A, $10, Ofs(DataVal.ControlVMT230E), @A0.F211A);
   Far9eb(@A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $161, $97, $10,
     Ofs(DataVal.ControlVMT232E), @A0.F2232);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $127, $7A, $10, Ofs(DataVal.ControlVMT2356), @A0.F2270);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $8B, $7A, $10, Ofs(DataVal.ControlVMT2376), @A0.F2C00);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $9D, $7A, $10, Ofs(DataVal.ControlVMT2396), @A0.F2D18);
-  Far559(@A0.F190, @A0.F194, 'x', 0, 9, $B3, $AF, $7A, $10, Ofs(DataVal.ControlVMT23B6), @A0.F2E30);
-  Far2a2('x', 1, 1, $10, 0, $146, $10, Ofs(DataVal.LabelVMT2), @A0.F2388);
-  Far2a2('x', 0, 9, $18, $AC, $96, $10, Ofs(DataVal.LabelVMT2), @A0.F2497);
-  Far2a2('x', 0, 9, $18, $E9, $96, $10, Ofs(DataVal.LabelVMT2), @A0.F25A6);
-  Far2a2('x', 0, 9, $18, $125, $96, $10, Ofs(DataVal.LabelVMT2), @A0.F26B5);
-  Far2a2('x', 0, 9, $18, $14F, $96, $10, Ofs(DataVal.LabelVMT2), @A0.F27C4);
-  Far2a2('x', 0, 9, $B3, $17, $96, $10, Ofs(DataVal.LabelVMT2), @A0.F28D3);
-  Far2a2('x', 0, 9, $B3, $78, $96, $10, Ofs(DataVal.LabelVMT2), @A0.F29E2);
-  Far2a2('x', 0, 9, $B3, $C6, $96, $10, Ofs(DataVal.LabelVMT2), @A0.F2AF1);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $127, $7A, $10, Ofs(DataVal.ControlVMT2356), @A0.F2270);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $8B, $7A, $10, Ofs(DataVal.ControlVMT2376), @A0.F2C00);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $9D, $7A, $10, Ofs(DataVal.ControlVMT2396), @A0.F2D18);
+  Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $AF, $7A, $10, Ofs(DataVal.ControlVMT23B6), @A0.F2E30);
+  DataVal.PNativeTextLabel(@A0.F2388)^.Initialize('', 1, 1, $10, 0, $146, $10);
+  DataVal.PNativeTextLabel(@A0.F2497)^.Initialize('', 0, 9, $18, $AC, $96, $10);
+  DataVal.PNativeTextLabel(@A0.F25A6)^.Initialize('', 0, 9, $18, $E9, $96, $10);
+  DataVal.PNativeTextLabel(@A0.F26B5)^.Initialize('', 0, 9, $18, $125, $96, $10);
+  DataVal.PNativeTextLabel(@A0.F27C4)^.Initialize('', 0, 9, $18, $14F, $96, $10);
+  DataVal.PNativeTextLabel(@A0.F28D3)^.Initialize('', 0, 9, $B3, $17, $96, $10);
+  DataVal.PNativeTextLabel(@A0.F29E2)^.Initialize('', 0, 9, $B3, $78, $96, $10);
+  DataVal.PNativeTextLabel(@A0.F2AF1)^.Initialize('', 0, 9, $B3, $C6, $96, $10);
   Far17e1($179, A0);
   Far17bf($156, @A0);
   Far17e1($179, A0.F17C);
@@ -1338,15 +1347,7 @@ procedure Far17BF(A0: Word; A1: Pointer);
 begin
 end;
 
-procedure Far2A2(A0: string; A1, A2, A3, A4, A5, A6, A7: Word; A8: Pointer);
-begin
-end;
-
 procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
-begin
-end;
-
-procedure Far83B(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8: Word; A9: Pointer);
 begin
 end;
 

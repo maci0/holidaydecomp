@@ -147,10 +147,28 @@ arguments as numeric offsets, leaving the linker without references to those
 owners. These arguments now use Ofs on their canonical DataVal aliases. They
 retain the block through the options code's existing argument packets, allowing
 the close table to become compiler-owned and its constructor to be direct. No
-startup loader or artificial runtime references are needed. The options helper
-bodies remain placeholders; this change establishes their table arguments only.
+startup loader or artificial runtime references are needed. The options toggle and slider helper
+bodies remain placeholders; labels and buttons now use native Pascal constructors.
 
-The selection map covers 23 compiler-owned tables. The full pool remains at
+The score conversion brought the selection map to 23 compiler-owned tables. The full pool remains at
 DS:0040 and still contains 107 checked headers and 692 checked virtual targets.
 Initialized data remains 19162 bytes, 88 above native. Original source-unit
 ownership remains unresolved.
+
+
+## Compiler-owned options buttons
+
+OptionsCloseButtonVMT, OptionsDoneButtonVMT, OptionsScoresButtonVMT and
+OptionsCreditsButtonVMT occupy native DS:1F06, 1F2A, 1F4E and 1F72. Empty
+DataVal descendants of the corresponding named OPTION callback types emit each
+36-byte table for a 278-byte instance. Zero-size anchors preserve the native
+positions without duplicate storage. Their four managed rows now describe
+compiler literals; complete headers and all seven providers are independently
+checked. The selection map covers 27 compiler-owned tables.
+
+The eight options labels reuse the existing TNativeTextLabel table at DS:1492.
+No label table or constructor-pointer binding is added. All twelve controls now
+use inherited Pascal construction. The remaining 33 options controls still pass
+canonical table offsets through the unfinished toggle and slider helpers. The
+complete pool stays at DS:0040 with 107 headers and 692 providers; initialized
+data remains 19162 bytes. Original source-unit ownership remains unresolved.

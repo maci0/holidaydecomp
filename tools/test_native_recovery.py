@@ -117,6 +117,9 @@ def _linked_symbols():
                                '  SizeOf(ScoreCategory5VMTAnchor)+\n'
                                '  SizeOf(ScoreCategory6VMTAnchor)+\n'
                                '  SizeOf(ScoreCategory0VMTAnchor))=0);\n'
+                               ' OptionsAnchorCheck=1 div Ord((SizeOf(OptionsCloseButtonVMTAnchor)+\n'
+                               '  SizeOf(OptionsDoneButtonVMTAnchor)+SizeOf(OptionsScoresButtonVMTAnchor)+\n'
+                               '  SizeOf(OptionsCreditsButtonVMTAnchor))=0);\n'
                                'var LabelProbe:TNativeTextLabel;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
                                ' ValueProbe:TNativeFinanceValueToggle;\n'
@@ -126,6 +129,10 @@ def _linked_symbols():
                                ' SelectorProbe:TNativeLoaderMapList;UpProbe:TNativeLoaderUpButton;\n'
                                ' DownProbe:TNativeLoaderDownButton;CancelProbe:TNativeLoaderCancelButton;\n'
                                ' LoadProbe:TNativeLoaderLoadButton;\n'
+                               ' OptionsClose:TNativeOptionsCloseButton;\n'
+                               ' OptionsDone:TNativeOptionsDoneButton;\n'
+                               ' OptionsScores:TNativeOptionsScoresButton;\n'
+                               ' OptionsCredits:TNativeOptionsCreditsButton;\n'
                                ' Score0:TNativeHighScoreCloseButton;\n'
                                ' Score1:TNativeHighScoreBackButton;\n'
                                ' Score2:TNativeHighScoreClearButton;\n'
@@ -149,6 +156,10 @@ def _linked_symbols():
                                " DownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " CancelProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " LoadProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " OptionsClose.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " OptionsDone.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " OptionsScores.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " OptionsCredits.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " Score0.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " Score1.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " Score2.Initialize(nil,nil,'',0,0,0,0,0);\n"
@@ -181,7 +192,7 @@ def _linked_symbols():
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
             ('AUKTION', ('TryConstructionAtCursor',)),
-            ('OPTION', ('Proc12_02B7',)),
+            ('OPTION', ('Proc12_02B7', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
@@ -981,7 +992,21 @@ class NativeRecoveryTest(unittest.TestCase):
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         reference = list(decompile.engine().disasm(native.segments[12].at(0x14F1, 3627), 0))
-        expected = []
+        def caption(image, section, code, index, kind):
+            if kind == 'Far9EB':
+                return None
+            sites = [row.operands[1].imm for at, row in enumerate(code[max(0, index - 36):index],
+                                                                  start=max(0, index - 36))
+                     if row.mnemonic == 'mov' and row.op_str.startswith('di, 0x')
+                     and [(part.mnemonic, part.op_str) for part in code[at + 1:at + 3]]
+                     == [('push', 'cs'), ('push', 'di')]]
+            self.assertTrue(sites)
+            data = image.segments[section].data
+            address = sites[-1]
+            self.assertLess(address, len(data))
+            self.assertLess(address + data[address], len(data))
+            return data[address + 1:address + 1 + data[address]].decode('cp1252')
+        expected, packets = [], {}
         for index, ins in enumerate(reference):
             target = native_calls.get((12, 0x14F1 + ins.address))
             if target is None or target[0] != 24 or target[1] not in constructors:
@@ -991,31 +1016,63 @@ class NativeRecoveryTest(unittest.TestCase):
                              [('push', 'ax'), ('les', 'di, ptr [bp + 6]'),
                               ('add', f'di, {packet[3].operands[1].imm:#x}'), ('push', 'es'), ('push', 'di')])
             self.assertEqual((packet[0].mnemonic, packet[0].reg_name(packet[0].operands[0].reg)), ('mov', 'ax'))
-            expected.append((constructors[target[1]], packet[0].operands[1].imm, packet[3].operands[1].imm))
+            expected.append((constructors[target[1]], packet[0].operands[1].imm, packet[3].operands[1].imm,
+                             caption(native, 12, reference, index, constructors[target[1]])))
+            if target[1] in (0x02A2, 0x083B):
+                count = 15 if target[1] == 0x02A2 else (20 if packet[3].operands[1].imm == 0x1C8 else 22)
+                packets[expected[-1][1:3]] = reference[index - count:index]
         self.assertEqual(len(expected), 45)
-        self.assertEqual(len({table for _, table, _ in expected}), 38)
+        self.assertEqual(len({table for _, table, _, _ in expected}), 38)
         owner, entry = symbols['OPTION.InitializeOptionsWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
-        helpers = {symbols['OPTION.' + name]: name for name in constructors.values()}
-        observed = []
+        helpers = {symbols['OPTION.' + name]: name for name in ('Far559', 'Far9EB')}
+        direct = {symbols['SEG24.TTextLabel.Initialize']: 'Far2A2',
+                  symbols['SEG24.TBitmapButton.Initialize']: 'Far83B'}
+        helpers.update(direct)
+        observed, checked = [], 0
         for index, ins in enumerate(actual):
             target = calls.get((owner, entry + ins.address))
             if target not in helpers:
                 continue
             packet = actual[index - 6:index]
+            register = 'ax' if target in direct else 'di'
             self.assertEqual([(row.mnemonic, row.op_str) for row in packet[1:]],
-                             [('push', 'di'), ('les', 'di, ptr [bp + 6]'),
+                             [('push', register), ('les', 'di, ptr [bp + 6]'),
                               ('add', f'di, {packet[3].operands[1].imm:#x}'), ('push', 'es'), ('push', 'di')])
-            self.assertEqual((packet[0].mnemonic, packet[0].reg_name(packet[0].operands[0].reg)), ('mov', 'di'))
-            observed.append((helpers[target], packet[0].operands[1].imm, packet[3].operands[1].imm))
+            self.assertEqual((packet[0].mnemonic, packet[0].reg_name(packet[0].operands[0].reg)), ('mov', register))
+            observed.append((helpers[target], packet[0].operands[1].imm, packet[3].operands[1].imm,
+                             caption(rebuilt, owner, actual, index, helpers[target])))
+            if target in direct:
+                expected_packet = packets[observed[-1][1:3]]
+                actual_packet = actual[index - len(expected_packet):index]
+                for left, right in zip(expected_packet, actual_packet, strict=True):
+                    wanted, got = bytearray(left.bytes), bytearray(right.bytes)
+                    if left.mnemonic == 'mov' and left.op_str.startswith('di, 0x'):
+                        value, value_at = left.operands[1].imm, right.operands[1].imm
+                        if value in (0x54B8, 0x54BC):
+                            self.assertEqual(value_at, symbols['ShutdownObjects'][1] + value - 0x54B8)
+                        else:
+                            native_data, actual_data = native.segments[12].data, rebuilt.segments[owner].data
+                            literal = native_data[value:value + native_data[value] + 1]
+                            self.assertEqual(actual_data[value_at:value_at + len(literal)], literal)
+                        wanted[left.imm_offset:left.imm_offset + 2] = got[right.imm_offset:right.imm_offset + 2]
+                    self.assertEqual(wanted, got, (helpers[target], left.op_str, right.op_str))
+                    checked += 1
+
         self.assertEqual(observed, expected)
-        # The arguments are recovered here; these four helper bodies remain placeholders.
+        self.assertEqual(checked, 206)
+        self.assertEqual(sum(kind in ('Far2A2', 'Far83B') for kind, _, _, _ in observed), 12)
+        self.assertEqual(sum(text == '' for _, _, _, text in observed), 34)
+        # Toggle and slider helpers remain placeholders; labels and buttons call native constructors.
         source = (ROOT / 'src/main/OPTION.PAS').read_text()
         body = source.split('procedure InitializeOptionsWindow', 2)[2].split('\nend;', 1)[0]
         views = re.findall(r'Ofs\(DataVal\.(\w+)\),\s*@A0\.(F[\dA-F]+)\);', body)
         self.assertEqual([(symbols[view][1], int(field[1:], 16)) for view, field in views],
-                         [(table, receiver) for _, table, receiver in expected])
+                         [(table, receiver) for kind, table, receiver, _ in expected
+                          if kind in ('Far559', 'Far9EB')])
+        self.assertNotIn('procedure Far83B', source)
+        self.assertNotIn('procedure Far2A2', source)
         self.assertTrue(all(symbols[view][0] == data_owner for view, _ in views))
 
     def test_score_window_constructor_preserves_complete_native_protocol(self) -> None:
@@ -1375,7 +1432,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 23)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 27)
         self.assertEqual(len(CONTROL_VMTS), 107)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 692)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
@@ -1386,7 +1443,7 @@ class NativeRecoveryTest(unittest.TestCase):
                               (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
                               (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
+        for address, name in ((7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
@@ -5721,6 +5778,9 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.OnSelectionChange', []),
                  (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.Draw', []),
                  (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.OnStateChange', []),
+                 (12, 0x0151, 18, 8, 'OPTION.TOptionsCloseButton.Activate', []),
+                 (12, 0x0163, 18, 8, 'OPTION.TOptionsDoneButton.Activate', []),
+                 (12, 0x0175, 54, 20, 'OPTION.TOptionsScoresButton.Activate', []),
                  (8, 0x1BA5, 29, 12, 'HIGHSCOR.THighScoreBackButton.Activate', []),
                  (8, 0x1BC2, 29, 12, 'HIGHSCOR.THighScoreCloseButton.Activate', []),
                  (8, 0x1CA7, 158, 55, 'HIGHSCOR.THighScoreClearButton.Activate', []),
@@ -5852,7 +5912,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 343, 'near': 4, 'data': 245, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 6577, 'import': 1})
+        self.assertEqual(totals, {'far': 348, 'near': 4, 'data': 251, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 6635, 'import': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6006,7 +6066,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn(b'TCreditform', image.segments[6].data[0x3b22:0x3c42])
         record = next(r for r in decompile.relocation_records(image) if r[:4] == (12, 2, 0, 0x1bd))
         self.assertEqual(record[4] - 1, 6)
-        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure Proc12_01AB('))
+        body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure TOptionsCreditsButton.Activate;'))
         # DS:74CA is Forms.Application, the library's own variable.
         self.assertIn('Credits[16] := TCreditform.Create(Application);', body)
         self.assertIn('absolute MAP.G71F2;', body)
@@ -6014,7 +6074,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('GFX.ShowCredits(Byte(MAP.G71F2[16]^));', body)
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['Proc12_01AB']
+        owner, entry = symbols['OPTION.TOptionsCreditsButton.Activate']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry).size, 49)
         reference = image.segments[12].at(0x1AB, 49)
@@ -6243,7 +6303,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets[(12, 0x195)], (29, 0x1cb8))
         self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
-                    if decl.startswith('procedure Proc12_0175('))
+                    if decl.startswith('procedure TOptionsScoresButton.Activate;'))
         self.assertIn('Proc8_2579(HIGHSCOR.PBlk8(MAP.G6EE0)^);', body)
         self.assertIn('PChar(SourceControl)[$C8C] := #1;', body)
         self.assertIn('SourceControl.Enabled := True;', body)
@@ -6261,7 +6321,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('di, ptr [bp + 6]', [ins.op_str for ins in callee])
         self.assertEqual((callee[-1].mnemonic, callee[-1].op_str), ('retf', '4'))
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
-                    if decl.startswith('procedure Proc12_0163('))
+                    if decl.startswith('procedure TOptionsDoneButton.Activate;'))
         self.assertIn('Pad: array[0..7] of Byte;', body)
         self.assertIn('Value: POptions12;', body)
         self.assertIn('absolute MAP.Pad6ED4;', body)

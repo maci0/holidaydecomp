@@ -1146,52 +1146,52 @@ updated_by = "rename"
 updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221f06"]
-name = "ControlVMT1F06Storage"
+name = "OptionsCloseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 36
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1F06 is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeOptionsCloseButton VMT. OptionsCloseButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T13:42:09+00:00"
 
 ["MAIN.0x00221f2a"]
-name = "ControlVMT1F2AStorage"
+name = "OptionsDoneButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 36
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1F2A is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeOptionsDoneButton VMT. OptionsDoneButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T13:42:09+00:00"
 
 ["MAIN.0x00221f4e"]
-name = "ControlVMT1F4EStorage"
+name = "OptionsScoresButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 36
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1F4E is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeOptionsScoresButton VMT. OptionsScoresButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T13:42:09+00:00"
 
 ["MAIN.0x00221f72"]
-name = "ControlVMT1F72Storage"
+name = "OptionsCreditsButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 36
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT1F72 is a zero-storage alias. Complete native header and all 7 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeOptionsCreditsButton VMT. OptionsCreditsButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T13:42:09+00:00"
 
 ["MAIN.0x00221f96"]
 name = "ControlVMT1F96Storage"

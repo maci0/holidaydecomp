@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Construct eight options labels and four named buttons through native Pascal constructors, restoring 34 empty captions.
+
 - Bind native options table arguments to their owners and complete direct Pascal construction of all ten score controls.
 
 - Use named Pascal score-control types and compiler-owned tables, removing four excess initialized bytes.

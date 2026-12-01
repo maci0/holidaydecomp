@@ -21251,3 +21251,44 @@ Full `make check` passes 437 tests in 303.843 seconds: 436 pass and one check
 is skipped. Ruff and metadata/status/forms/documentation checks pass. Lint reports
 zero errors and 164 warnings, unchanged from the preceding checkpoint. Receipt:
 `.scratch/score-close-lint.json`.
+
+
+## Options label and button constructors
+
+Native constructor packets in OPTION 12:14F1 establish 41 captions: 34 empty
+strings and the seven existing track names. The reconstructed initializer used
+`'x'` for those empty captions. The expanded argument check rejects that baseline
+at its first control, then checks all 41 compiled captions against native short
+strings. The corrected source preserves the track names and uses empty strings
+for the other captions.
+
+The eight labels now call the existing Pascal text-label constructor through
+DataVal.PNativeTextLabel. Four buttons use named close/done/scores/credits object
+types and compiler-owned DataVal tables. The OPTION-local empty Far2A2 and Far83B
+proxies are removed. The 12 direct calls resolve to the independently mapped
+SEG24 constructors. Their complete 206 argument-preparation instructions match
+native bytes after checking the relocated shutdown-bitmap references and code
+literals. All 45 control table/receiver pairs still agree, including the 33
+controls that use the remaining unfinished toggle and slider helpers.
+
+The close, done and scores callbacks pass complete 18-, 18- and 54-byte native
+body checks. The credits callback retains its complete 49-byte comparison,
+including the TCreditform class reference and native callee bindings. No stored
+Pascal match verdict is promoted. The options initializer still contains other
+placeholder helpers and is not a complete native-body reconstruction.
+
+The image remains 833792 bytes, SHA-256
+`d18cf3b717118f8f03a0289ad74d11da8184174436fc59ab33d52977cbcea404`.
+Initialized data stays 19162 bytes. Matching-window overlap is 425011/672992,
+with 18760 bytes at the same offsets. Full-file equality remains false. Live
+GUI/input/audio remain unchecked. Receipts:
+`.scratch/options-empty-caption-baseline.log`, `.scratch/options-buttons-build.log`,
+`.scratch/options-buttons-proof.log`, `.scratch/options-constructor-packets-proof.log`
+and `.scratch/options-buttons-full-check.log`.
+
+Final `make check` passes 437 tests in 347.423 seconds: 436 pass and one check
+is skipped. Ruff and metadata/status/forms/documentation checks pass. Lint reports
+zero errors and 164 warnings. The first full run caught a status fingerprint
+made stale by generator whitespace cleanup; regenerating status resolves it.
+Final receipts: `.scratch/options-buttons-full-check-final.log` and
+`.scratch/options-buttons-lint.json`.

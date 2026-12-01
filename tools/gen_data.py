@@ -47,6 +47,10 @@ COMPILER_CONTROL_TYPES = {
     0x1E9A: ('KOMPASS.TLoaderDownButton', 'TNativeLoaderDownButton'),
     0x1EBE: ('KOMPASS.TLoaderCancelButton', 'TNativeLoaderCancelButton'),
     0x1EE2: ('KOMPASS.TLoaderLoadButton', 'TNativeLoaderLoadButton'),
+    0x1F06: ('OPTION.TOptionsCloseButton', 'TNativeOptionsCloseButton'),
+    0x1F2A: ('OPTION.TOptionsDoneButton', 'TNativeOptionsDoneButton'),
+    0x1F4E: ('OPTION.TOptionsScoresButton', 'TNativeOptionsScoresButton'),
+    0x1F72: ('OPTION.TOptionsCreditsButton', 'TNativeOptionsCreditsButton'),
     0x23D6: ('HIGHSCOR.THighScoreCloseButton', 'TNativeHighScoreCloseButton'),
     0x23FA: ('HIGHSCOR.THighScoreBackButton', 'TNativeHighScoreBackButton'),
     0x241E: ('HIGHSCOR.THighScoreClearButton', 'TNativeHighScoreClearButton'),
@@ -314,26 +318,26 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1F06: ('ControlVMT1F06', 278, (
-        'OPTION.Proc12_0151', 'SEG24.TBitmapControl.Enable',
+    0x1F06: ('OptionsCloseButtonVMT', 278, (
+        'OPTION.TOptionsCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1F2A: ('ControlVMT1F2A', 278, (
-        'OPTION.Proc12_0163', 'SEG24.TBitmapControl.Enable',
+    0x1F2A: ('OptionsDoneButtonVMT', 278, (
+        'OPTION.TOptionsDoneButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1F4E: ('ControlVMT1F4E', 278, (
-        'OPTION.Proc12_0175', 'SEG24.TBitmapControl.Enable',
+    0x1F4E: ('OptionsScoresButtonVMT', 278, (
+        'OPTION.TOptionsScoresButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1F72: ('ControlVMT1F72', 278, (
-        'OPTION.Proc12_01AB', 'SEG24.TBitmapControl.Enable',
+    0x1F72: ('OptionsCreditsButtonVMT', 278, (
+        'OPTION.TOptionsCreditsButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
