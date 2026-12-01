@@ -353,6 +353,7 @@ def _linked_symbols():
                          'THighScoreCategory5Toggle.Activate',
                          'THighScoreCategory6Toggle.Activate',
                          'THighScoreCategory0Toggle.Activate')),
+            ('EREIGN', ('Proc18_2C1F',)),
             ('SCHLUSS', ('SkipEndingTextLines',)),
             ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_03A6', 'Proc21_0582',
                        'Proc21_0927', 'Proc21_0987', 'Proc21_14B2', 'TryActorConstruction',
@@ -575,6 +576,7 @@ _LINKED_DATA = {
     0x723C: ('SwapP22A', -2),
     0x551E: ('MapTile1', 2), 0x5520: ('MapTile2', 0), 0x5522: ('MapTile2', 2),
     0x6FC6: ('G6FC6', 0), 0x6FC8: ('G6FC6', 2), 0x6FD8: ('Slots', 2),
+    0x6FE6: ('G6FE6', 0), 0x6FE8: ('Pad6FE8', 0),
     0x6FDA: ('Table', 0), 0x6FDC: ('Table', 2),
     0x6FDE: ('Pad717E', 0), 0x6FE0: ('Pad717E', 2),
     0x6FE2: ('G6FE2', 0), 0x6FE4: ('G6FE2', 2), 0x6FEC: ('G6FEA', 2),
@@ -4354,7 +4356,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for image, targets, target, expected in (
                 (native, native_calls, (17, 0x000C), {17: 16, 18: 8, 19: 10}),
                 (rebuilt, calls, symbols['Proc17_000C'],
-                 {symbols['Proc17_385D'][0]: 16, symbols['Proc18_2CE5'][0]: 8,
+                 {symbols['Proc17_385D'][0]: 16, symbols['AdvanceActorEventState'][0]: 8,
                   symbols['Proc19_00EF'][0]: 10})):
             sites = {site for site, provider in targets.items() if provider == target}
             self.assertEqual(Counter(owner for owner, _ in sites), expected)
@@ -4380,7 +4382,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        owner, entry = symbols['Proc17_0324']
+        owner, entry = symbols['SpawnActorAtPosition']
         function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, function.size), entry))
         self.assertEqual(actual[0].mnemonic, 'enter')
@@ -4415,8 +4417,11 @@ class NativeRecoveryTest(unittest.TestCase):
         roots = ((6, 0x154C, 134, 49, 'NormalizeMapPoint'),
                  (19, 0x00EF, 209, 81, 'Proc19_00EF'),
                  (17, 0x0025, 302, 91, 'ANIM.Proc17_0025'),
-                 (17, 0x0324, 10464, 3545, 'Proc17_0324'),
-                 (17, 0x7A14, 1231, 405, 'ANIM.Proc17_7A14'))
+                 (17, 0x0324, 10464, 3545, 'SpawnActorAtPosition'),
+                 (17, 0x7A14, 1231, 405, 'ANIM.Proc17_7A14'),
+                 (18, 0x2C1F, 198, 63, 'EREIGN.Proc18_2C1F'),
+                 (18, 0x2CE5, 9498, 3030, 'EREIGN.AdvanceActorEventState'),
+                 (18, 0x5293, 3851, 1165, 'EREIGN.AdvanceEventActors'))
         table_counts, initializer_calls = [], 0
         for segment, offset, size, count, name in roots:
             with self.subTest(name=name):
@@ -4448,11 +4453,12 @@ class NativeRecoveryTest(unittest.TestCase):
                     elif ins.mnemonic == 'call':
                         self.assertEqual(ins.size, 3)
                         identity = (offset + ins.operands[0].imm) & 0xFFFF
-                        self.assertIn((segment, identity), ((17, 0x0025), (17, 0x70AB)))
+                        self.assertIn((segment, identity), ((17, 0x0025), (17, 0x70AB), (18, 0x2C1F)))
                         initializer_calls += identity == 0x0025
                         displacement = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little', signed=True)
                         self.assertEqual((owner, (entry + ins.address + 3 + displacement) & 0xFFFF),
-                                         symbols[f'ANIM.Proc17_{identity:04X}'])
+                                         symbols[f'ANIM.Proc17_{identity:04X}' if segment == 17 else
+                                                 f'EREIGN.Proc18_{identity:04X}'])
                         fields.update(range(ins.address + 1, ins.address + 3))
                     elif ins.address in source_tables:
                         self.assertEqual(ins.mnemonic, 'jmp')
@@ -4471,9 +4477,18 @@ class NativeRecoveryTest(unittest.TestCase):
                         fields.update(range(ins.address + ins.disp_offset, ins.address + ins.disp_offset + 2))
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-        self.assertEqual(table_counts, [79, 45, 5, 74])
+                if name == 'EREIGN.AdvanceEventActors':
+                    operand = next(ins for ins in instructions if ins.disp == 0x723C)
+                    wrong = bytearray(actual)
+                    at = operand.address + operand.disp_offset
+                    wrong[at:at + 2] = (int.from_bytes(wrong[at:at + 2], 'little') + 2).to_bytes(2, 'little')
+                    with self.assertRaises(AssertionError):
+                        _assert_data_operands(instructions, wrong)
+        self.assertEqual(table_counts, [79, 45, 5, 74, 6, 24, 24, 20])
         self.assertEqual(initializer_calls, 39)
-        owner = symbols['Proc17_0324'][0]
+        self.assertEqual(sum(target == (17, 0x0324) for target in native_calls.values()), 82)
+        self.assertEqual(sum(target == symbols['SpawnActorAtPosition'] for target in calls.values()), 82)
+        owner = symbols['SpawnActorAtPosition'][0]
         self.assertEqual(symbols['ANIM.Proc17_0025'], (owner, 0x0025))
         self.assertEqual(symbols['Proc17_0153'], (owner, 0x0153))
         self.assertEqual(symbols['Data3C00'], (data_owner, 0x3C00))
@@ -5688,7 +5703,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].AX)^, Base);', body)
         self.assertIn('GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1', body)
         self.assertIn('PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1', body)
-        self.assertIn('ANIM.Proc17_0324(Pos.Y, Pos.X, $46);', body)
+        self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLong22(@Pos)^, $46);', body)
         self.assertLess(body.index('TV.Show;'), body.index('Ticks := WinProcs.GetTickCount;'))
         self.assertTrue(body.endswith('  else\n    DATEN.Proc2_2ADE(3);\nend;'))
 

@@ -912,7 +912,7 @@ begin
     Flag := 13;
   if Flag <> 0 then
   begin
-    Proc17_0324(PosY, PosX, $2a);
+    SpawnActorAtPosition(PLong22(@PosX)^, $2a);
     PLong22(@W64BA)^ := PLong22(@PosX)^;
   end;
   Proc22_069F := Flag;
@@ -1362,7 +1362,7 @@ begin
     Flag := 3;
   if Flag <> 0 then
   begin
-    Proc17_0324(PosY, PosX, $2a);
+    SpawnActorAtPosition(PLong22(@PosX)^, $2a);
     PLong22(@W64BA)^ := PLong22(@PosX)^;
   end;
   Proc22_1907 := Flag;

@@ -678,7 +678,7 @@ begin
         begin
           Pos.X := Integer(Base.X) + I;
           Pos.Y := Integer(Base.Y) + J;
-          ANIM.Proc17_0324(Pos.Y, Pos.X, $46);
+          ANIM.SpawnActorAtPosition(MAP.PLong22(@Pos)^, $46);
         end;
       TV.Left := 0;
     end;

@@ -2114,7 +2114,7 @@ begin
   if Byte(TControl(MAP.G6628).Visible) = 1 then HAUS.Proc9_1B3E;
   if DataVal.Data0000_004E[6] <> 0 then
   begin
-    EREIGN.Proc18_5293;
+    EREIGN.AdvanceEventActors;
     if DataVal.G0056 = 1 then
     begin
       EREIGN.Proc18_2373;

@@ -407,9 +407,9 @@ begin
           Coord := Next;
           if not ANIM.Proc17_4B93(Coord.Y, Coord.X) then
             case Random(3) of
-              0: ANIM.Proc17_0324(Coord.Y, Coord.X, 43);
-              1: ANIM.Proc17_0324(Coord.Y, Coord.X, 44);
-              2: ANIM.Proc17_0324(Coord.Y, Coord.X, 45);
+              0: ANIM.SpawnActorAtPosition(MAP.PLong22(@Coord)^, 43);
+              1: ANIM.SpawnActorAtPosition(MAP.PLong22(@Coord)^, 44);
+              2: ANIM.SpawnActorAtPosition(MAP.PLong22(@Coord)^, 45);
             end;
         end;
       end;
@@ -659,7 +659,7 @@ begin
   if not (Kind in Set1358) then
     for J := X to PShapes20(Sel10Board)^[Kind].Width + X - 1 do
       for I := Y to PShapes20(Sel10Board)^[Kind].Height + Y - 1 do
-        Proc17_0324(I, J, $DB);
+        SpawnActorAtPosition(MAP.PLong22(@J)^, $DB);
 end;
 {$F+}
 
@@ -847,7 +847,7 @@ var
 begin
   case Kind of
     0: HAUS.Proc9_0A54($21, Actor, G5514^[X, Y], 0, 0, XY, False);
-    3: Proc17_0324(Y, X, 3);
+    3: SpawnActorAtPosition(MAP.PLong22(@X)^, 3);
     1: Proc20_1000(Y, X);
     2: HAUS.Proc9_0A54($2F, Actor, G5514^[X, Y], 0, 0, XY, False);
     4: HAUS.Proc9_0A54($30, Actor, G5514^[X, Y], 0, 0, XY, False);

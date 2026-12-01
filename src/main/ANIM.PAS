@@ -89,7 +89,7 @@ type
 procedure Proc17_0002;
 function Proc17_000C(Position: LongInt): Byte;
 procedure Proc17_0153(Position, Value: LongInt);
-procedure Proc17_0324(A0, A1, A2: Word);
+procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);
 function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;
 function Proc17_2C3B(A0, A1: Word): Boolean;
 function Proc17_2D2A(A0, A1: Word): Boolean;
@@ -214,7 +214,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00110324 }
-procedure Proc17_0324(A0, A1, A2: Word);
+procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);
 type
   TSpawnTrack = packed record Prefix: array[0..$21] of Byte; Position: LongInt; Tail: Word; end;
   TSpawnTracks = array[0..1600] of TSpawnTrack;
@@ -238,7 +238,7 @@ var
   Grew: Boolean;
   Origin: GFX.TMapPoint;
   Terrain: Word;
-  Position: LongInt absolute A1;
+  Point: GFX.TMapPoint absolute Position;
   Maps: TAnimationMaps17 absolute DataVal.Data3200;
   Data3A: TSpawnData3A absolute DataVal.Data3A00;
   Vehicles: TSpawnVehicles absolute DataVal.Data3200;
@@ -247,21 +247,21 @@ var
   ControlData: TControlData17 absolute DataVal.Data3C00;
   SavedTrack: LongInt absolute MAP.W7040;
 begin
-  if (A2 <> 7) and (A2 <> 8) and (A2 <> 9) and (A2 <> 46) then
+  if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> 46) then
   begin
     Grew := False;
     for I := $2F to Integer(HighMark17) do
       if (PSlotWArr17(Slots)^[I].B17 = 0) and (I < $578) then
       begin
         if DataVal.Data0000_004E[7] <> 0 then
-          case A2 of
+          case Kind of
             17, 18, 19, 20, 21, 22:
             begin
-              if not Proc17_4AE2(A0, A1, A2, I) then
+              if not Proc17_4AE2(Point.Y, Point.X, Kind, I) then
               begin
-                PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+                PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
                 PPositionSlots17(Slots)^[I].Position := Position;
-                PSlotWArr17(Slots)^[I].W5 := ((A2 - 17) shl 3) + $9D;
+                PSlotWArr17(Slots)^[I].W5 := ((Kind - 17) shl 3) + $9D;
                 PSlotWArr17(Slots)^[I].W4 := 2;
                 PSlotWArr17(Slots)^[I].W18 := 2;
                 PSlotWArr17(Slots)^[I].L1A := 0;
@@ -269,7 +269,7 @@ begin
                   PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 0];
                 PSlotWArr17(Slots)^[I].W3 :=
                   PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 1];
-                case DUMMY.Proc0_3E0D(A1, A0) of
+                case DUMMY.Proc0_3E0D(Point.X, Point.Y) of
                   10, 12, 14, 16, 25, 27, 29, 31: PSlotWArr17(Slots)^[I].W18 := 2;
                   11, 13, 15, 26, 28, 30: PSlotWArr17(Slots)^[I].W18 := 0;
                   17, 32: PSlotWArr17(Slots)^[I].W18 := 4;
@@ -284,7 +284,7 @@ begin
                 PSlotWArr17(Slots)^[I].B14 := 1;
                 PSlotWArr17(Slots)^[I].B15 := 0;
                 PSlotWArr17(Slots)^[I].B16 := 1;
-                MapTile1^[Integer(A1), Integer(A0)] := Byte(PSlotWArr17(Slots)^[I].W18);
+                MapTile1^[Integer(Point.X), Integer(Point.Y)] := Byte(PSlotWArr17(Slots)^[I].W18);
                 Proc17_4C55(I);
                 PSpawnTracks(Slots)^[I].Position := SavedTrack;
                 MAP.W7040 := $FFFF;
@@ -294,7 +294,7 @@ begin
             begin
               PSlotWArr17(Slots)^[I].W2 := 0;
               PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
               PSlotWArr17(Slots)^[I].B14 := 1;
               PSlotWArr17(Slots)^[I].B15 := 0;
@@ -305,13 +305,13 @@ begin
                 Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
                   PSlotWArr17(Slots)^[I].W1) mod 28 + 22] + 24;
               if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.Proc20_30B6(1);
-              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
             end;
             3:
             begin
               PSlotWArr17(Slots)^[I].W2 := 0;
               PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
               PSlotWArr17(Slots)^[I].B14 := 1;
               PSlotWArr17(Slots)^[I].B15 := 0;
@@ -321,13 +321,13 @@ begin
               PSlotWArr17(Slots)^[I].W5 :=
                 Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
                   PSlotWArr17(Slots)^[I].W1) mod 12 + 10] + 24;
-              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
             end;
             4:
             begin
               PSlotWArr17(Slots)^[I].W2 := 0;
               PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
               PSlotWArr17(Slots)^[I].B14 := 1;
               PSlotWArr17(Slots)^[I].B15 := 0;
@@ -341,7 +341,7 @@ begin
             26:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);
               PSlotWArr17(Slots)^[I].W2 := 34;
@@ -357,7 +357,7 @@ begin
             27:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 0].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 0].Y + Integer(Origin.Y);
               PSlotWArr17(Slots)^[I].W2 := 6;
@@ -373,7 +373,7 @@ begin
             28:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
               PSlotWArr17(Slots)^[I].W2 := 50;
@@ -389,7 +389,7 @@ begin
             29:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
               PSlotWArr17(Slots)^[I].W2 := 55;
@@ -405,7 +405,7 @@ begin
             30:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
               PSlotWArr17(Slots)^[I].W2 := $FFDC;
@@ -420,7 +420,7 @@ begin
             31:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DataVal.Pred7c, 1].X + Integer(Origin.X);
               PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DataVal.Pred7c, 1].Y + Integer(Origin.Y);
               PSlotWArr17(Slots)^[I].W2 := 9;
@@ -436,7 +436,7 @@ begin
             begin
               PSlotWArr17(Slots)^[I].W2 := 0;
               PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
               PSlotWArr17(Slots)^[I].B14 := 1;
               PSlotWArr17(Slots)^[I].B15 := 0;
@@ -447,7 +447,7 @@ begin
               PSpawnTracks(Slots)^[I].Position := Position;
               PSlotWArr17(Slots)^[I].W1E := LongInt(PSlotWArr17(Slots)^[I].W0) + LongInt(Word(Random(5))) - 2;
               PSlotWArr17(Slots)^[I].W20 := LongInt(PSlotWArr17(Slots)^[I].W1) + LongInt(Word(Random(5))) - 2;
-              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
               PSpawnTracks(Slots)^[I].Position := SavedTrack;
               MAP.W7040 := $FFFF;
             end;
@@ -455,7 +455,7 @@ begin
             begin
               PSlotWArr17(Slots)^[I].W2 := 0;
               PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
               PSlotWArr17(Slots)^[I].B14 := 1;
               PSlotWArr17(Slots)^[I].B15 := 0;
@@ -467,39 +467,39 @@ begin
               PSpawnTracks(Slots)^[I].Position := Position;
               PSlotWArr17(Slots)^[I].W1E := LongInt(PSlotWArr17(Slots)^[I].W0) + LongInt(Word(Random(5))) - 2;
               PSlotWArr17(Slots)^[I].W20 := LongInt(PSlotWArr17(Slots)^[I].W1) + LongInt(Word(Random(5))) - 2;
-              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
               PSpawnTracks(Slots)^[I].Position := SavedTrack;
               MAP.W7040 := $FFFF;
             end;
             34, 35, 36:
             begin
               PPositionSlots17(Slots)^[I].Position := OBJEKT.Proc19_00EF(Position);
-              Terrain := DUMMY.Proc0_3DC9(A1, A0);
-              PSlotWArr17(Slots)^[I].W1E := Integer(A1) + Data3A.TerrainDelta[Terrain].X;
-              PSlotWArr17(Slots)^[I].W20 := Integer(A0) + Data3A.TerrainDelta[Terrain].Y;
+              Terrain := DUMMY.Proc0_3DC9(Point.X, Point.Y);
+              PSlotWArr17(Slots)^[I].W1E := Integer(Point.X) + Data3A.TerrainDelta[Terrain].X;
+              PSlotWArr17(Slots)^[I].W20 := Integer(Point.Y) + Data3A.TerrainDelta[Terrain].Y;
               PSpawnTracks(Slots)^[I].Position := PPositionSlots17(Slots)^[I].Position;
-              PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
               PSlotWArr17(Slots)^[I].B14 := 1;
               PSlotWArr17(Slots)^[I].B15 := 0;
               PSlotWArr17(Slots)^[I].B16 := 1;
               PSlotWArr17(Slots)^[I].W18 := 0;
               PSlotWArr17(Slots)^[I].L1A := 0;
               PSlotWArr17(Slots)^[I].W26 := 0;
-              case A2 of
+              case Kind of
                 34: PSlotWArr17(Slots)^[I].W5 := $133;
                 35: PSlotWArr17(Slots)^[I].W5 := $13B;
                 36: PSlotWArr17(Slots)^[I].W5 := $143;
               end;
               PSlotWArr17(Slots)^[I].W2 := 0;
               PSlotWArr17(Slots)^[I].W3 := 0;
-              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+              MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
             end;
             38:
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 6,
                 $FFFC,
                 0,
@@ -507,7 +507,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 20,
                 0,
@@ -528,8 +528,8 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 14,
                 3,
                 0,
@@ -537,7 +537,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 10,
                 0,
@@ -560,7 +560,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 32,
                 0,
@@ -573,8 +573,8 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 32,
                 3,
                 0,
@@ -582,7 +582,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 8,
                 0,
@@ -595,8 +595,8 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 25,
                 15,
                 0,
@@ -604,7 +604,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 6,
                 0,
@@ -627,7 +627,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 9,
                 0,
@@ -650,7 +650,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 7,
                 0,
@@ -664,8 +664,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
-                Maps.Terrain51[DataVal.Pred7c, DUMMY.Proc0_3DC9(A1, A0)].X + Integer(Origin.X),
-                Maps.Terrain51[DataVal.Pred7c, DUMMY.Proc0_3DC9(A1, A0)].Y + Integer(Origin.Y),
+                Maps.Terrain51[DataVal.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].X + Integer(Origin.X),
+                Maps.Terrain51[DataVal.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].Y + Integer(Origin.Y),
                 26,
                 $FFF9,
                 0,
@@ -673,7 +673,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 7,
                 0,
@@ -696,7 +696,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 17,
                 0,
@@ -709,16 +709,16 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 $FFFF,
                 12,
                 0,
-                Maps.Sprite53[DataVal.Pred7c, A2],
+                Maps.Sprite53[DataVal.Pred7c, Kind],
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 4,
                 MAP.W6FCC,
@@ -732,16 +732,16 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 27,
                 12,
                 0,
-                Maps.Sprite53[DataVal.Pred7c, A2],
+                Maps.Sprite53[DataVal.Pred7c, Kind],
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 4,
                 MAP.W6FCC,
@@ -755,16 +755,16 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 7,
                 11,
                 0,
-                Maps.Sprite53[DataVal.Pred7c, A2],
+                Maps.Sprite53[DataVal.Pred7c, Kind],
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 4,
                 MAP.W6FCC,
@@ -778,16 +778,16 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 25,
                 11,
                 0,
-                Maps.Sprite53[DataVal.Pred7c, A2],
+                Maps.Sprite53[DataVal.Pred7c, Kind],
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 4,
                 MAP.W6FCC,
@@ -801,16 +801,16 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 16,
                 7,
                 0,
-                Maps.Sprite53[DataVal.Pred7c, A2],
+                Maps.Sprite53[DataVal.Pred7c, Kind],
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 4,
                 MAP.W6FCC,
@@ -823,16 +823,16 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 16,
                 7,
                 0,
-                Maps.Sprite53[DataVal.Pred7c, A2],
+                Maps.Sprite53[DataVal.Pred7c, Kind],
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 4,
                 MAP.W6FCC,
@@ -855,7 +855,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 20,
                 0,
@@ -879,7 +879,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 20,
                 0,
@@ -902,7 +902,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 20,
                 0,
@@ -925,7 +925,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 18,
                 0,
@@ -948,7 +948,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 40,
                 0,
@@ -971,7 +971,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 20,
                 0,
@@ -986,8 +986,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               Proc17_0025(
                 I,
-                Coordinates65.Cells[DataVal.Pred7c, DUMMY.Proc0_3DC9(A1, A0)].X + Integer(Origin.X),
-                Coordinates65.Cells[DataVal.Pred7c, DUMMY.Proc0_3DC9(A1, A0)].Y + Integer(Origin.Y),
+                Coordinates65.Cells[DataVal.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].X + Integer(Origin.X),
+                Coordinates65.Cells[DataVal.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].Y + Integer(Origin.Y),
                 18,
                 12,
                 0,
@@ -995,7 +995,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 255,
                 0,
@@ -1008,8 +1008,8 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 19,
                 12,
                 0,
@@ -1017,7 +1017,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 255,
                 0,
@@ -1030,8 +1030,8 @@ begin
             begin
               Proc17_0025(
                 I,
-                A1,
-                A0,
+                Point.X,
+                Point.Y,
                 25,
                 14,
                 0,
@@ -1039,7 +1039,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 100,
                 0,
@@ -1062,7 +1062,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 100,
                 0,
@@ -1085,7 +1085,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 10,
                 0,
@@ -1108,7 +1108,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 10,
                 0,
@@ -1132,7 +1132,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 10,
                 0,
@@ -1156,7 +1156,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 10,
                 0,
@@ -1180,7 +1180,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 10,
                 0,
@@ -1204,7 +1204,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 10,
                 0,
@@ -1228,7 +1228,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 10,
                 0,
@@ -1252,7 +1252,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 60,
                 0,
@@ -1275,7 +1275,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 60,
                 0,
@@ -1298,7 +1298,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 60,
                 0,
@@ -1321,7 +1321,7 @@ begin
                 1,
                 0,
                 1,
-                Byte(A2),
+                Byte(Kind),
                 0,
                 60,
                 0,
@@ -1331,11 +1331,11 @@ begin
                 0);
             end;
           end;
-        case A2 of
+        case Kind of
           6: ;
           25:
           begin
-            PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+            PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
             PPositionSlots17(Slots)^[I].Position := Position;
             PSlotWArr17(Slots)^[I].B14 := 1;
             PSlotWArr17(Slots)^[I].B15 := 0;
@@ -1353,7 +1353,7 @@ begin
           end;
           37:
           begin
-            PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+            PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
             PPositionSlots17(Slots)^[I].Position := Position;
             PSlotWArr17(Slots)^[I].B14 := 1;
             PSlotWArr17(Slots)^[I].B15 := 0;
@@ -1371,16 +1371,18 @@ begin
           end;
           42:
           begin
-            Proc17_0025(I, A1, A0, 0, 0, 0, Proc17_4BFA(A1, A0) + $17C, 1, 1, 1, Byte(A2), 0, 10, 0, 0, 0, 0, 0);
+            Proc17_0025(I, Point.X, Point.Y, 0, 0, 0, Proc17_4BFA(Point.X, Point.Y) + $17C, 1, 1, 1, Byte(Kind), 0,
+              10, 0, 0, 0, 0, 0);
           end;
           70:
           begin
-            Proc17_0025(I, A1, A0, 0, 0, 0, Proc17_4BFA(A1, A0) + $17C, 1, 1, 1, Byte(A2), 0, 100, 0, 0, 0, 0, 0);
+            Proc17_0025(I, Point.X, Point.Y, 0, 0, 0, Proc17_4BFA(Point.X, Point.Y) + $17C, 1, 1, 1, Byte(Kind), 0,
+              100, 0, 0, 0, 0, 0);
           end;
           43, 44, 45:
           begin
-            Proc17_0025(I, A1, A0, 0, 0, 0, (A2 - 43) * 3 + $18F, 1, 0, 1, Byte(A2), 0, 30, 0, 0, 0, 0, 0);
-            MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(A2);
+            Proc17_0025(I, Point.X, Point.Y, 0, 0, 0, (Kind - 43) * 3 + $18F, 1, 0, 1, Byte(Kind), 0, 30, 0, 0, 0, 0, 0);
+            MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
           end;
         end;
         if I = Integer(HighMark17) then Grew := True;
@@ -1392,53 +1394,53 @@ begin
     for I := $578 to $5DC do
       if PSlotWArr17(Slots)^[I].B17 = 0 then
       begin
-        if A2 <> 46 then
+        if Kind <> 46 then
         begin
-          PSlotWArr17(Slots)^[I].W4 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].Kind;
+          PSlotWArr17(Slots)^[I].W4 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Kind;
           case PSlotWArr17(Slots)^[I].W4 of
             25: if Word(Random(2)) = 1 then
               begin
                 PSlotWArr17(Slots)^[I].W1E :=
-                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(A1), Integer(A0)))
-                   - 1) * 9) div 24 + Integer(A1) + Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) -
+                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(Point.X), Integer(Point.Y)))
+                   - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) -
                     40].X0;
-                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].Y0 + Integer(A0);
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].X0 + Integer(A1);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].Y0 + Integer(A0);
+                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y0 + Integer(Point.Y);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X0 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y0 + Integer(Point.Y);
               end
               else
               begin
                 PSlotWArr17(Slots)^[I].W1E :=
-                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(A1), Integer(A0)))
-                   - 1) * 9) div 24 + Integer(A1) + Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) -
+                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(Point.X), Integer(Point.Y)))
+                   - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) -
                     40].X1;
-                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].Y1 + Integer(A0);
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].X1 + Integer(A1);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].Y1 + Integer(A0);
+                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y1 + Integer(Point.Y);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X1 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y1 + Integer(Point.Y);
               end;
             31: if Word(Random(2)) = 1 then
               begin
-                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].X0 + Integer(A1);
+                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X0 + Integer(Point.X);
                 PSlotWArr17(Slots)^[I].W20 :=
-                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(A1), Integer(A0)))
-                   - 1) * 9) div 24 + Integer(A0) + Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) -
+                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(Point.X), Integer(Point.Y)))
+                   - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) -
                     40].Y0;
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].X0 + Integer(A1);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].Y0 + Integer(A0);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X0 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y0 + Integer(Point.Y);
               end
               else
               begin
-                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].X1 + Integer(A1);
+                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X1 + Integer(Point.X);
                 PSlotWArr17(Slots)^[I].W20 :=
-                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(A1), Integer(A0)))
-                   - 1) * 9) div 24 + Integer(A0) + Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) -
+                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(Point.X), Integer(Point.Y)))
+                   - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) -
                     40].Y1;
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].X1 + Integer(A1);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(A1, A0) - 40].Y1 + Integer(A0);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X1 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y1 + Integer(Point.Y);
               end;
           end;
           J := I + 100;
-          PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+          PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
           PPositionSlots17(Slots)^[I].Position := OBJEKT.Proc19_00EF(PSpawnTargets(Slots)^[I].Position);
           PSlotWArr17(Slots)^[I].W2 := 0;
           PSlotWArr17(Slots)^[I].W3 := $FFFB;
@@ -1449,7 +1451,7 @@ begin
           PSlotWArr17(Slots)^[I].L1A := 0;
           PSlotWArr17(Slots)^[I].W5 := (PSlotWArr17(Slots)^[I].B17 - 7) * 8 + $6B + Integer(PSlotWArr17(Slots)^[I].W18);
           PSlotWArr17(Slots)^[I].W26 := 220;
-          PSlotWArr17(Slots)^[J].B17 := Byte(A2 + 3);
+          PSlotWArr17(Slots)^[J].B17 := Byte(Kind + 3);
           PPositionSlots17(Slots)^[J].Position := PPositionSlots17(Slots)^[I].Position;
           PSlotWArr17(Slots)^[J].W4 := PSlotWArr17(Slots)^[I].W4;
           PSlotWArr17(Slots)^[J].W2 := 0;
@@ -1466,7 +1468,7 @@ begin
         begin
           J := I + 100;
           PSlotWArr17(Slots)^[I].W1E := 3;
-          PSlotWArr17(Slots)^[I].B17 := Byte(A2);
+          PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
           PPositionSlots17(Slots)^[I].Position := Position;
           PSlotWArr17(Slots)^[I].B14 := 1;
           PSlotWArr17(Slots)^[I].B15 := 1;
@@ -1476,7 +1478,7 @@ begin
           PSlotWArr17(Slots)^[I].L1A := Counts.Rows[PSlotWArr17(Slots)^[I].W4].W2;
           PSlotWArr17(Slots)^[I].W5 := $198;
           PSlotWArr17(Slots)^[I].W26 := 0;
-          PSlotWArr17(Slots)^[J].B17 := Byte(A2 + 1);
+          PSlotWArr17(Slots)^[J].B17 := Byte(Kind + 1);
           PPositionSlots17(Slots)^[J].Position := PPositionSlots17(Slots)^[I].Position;
           PSlotWArr17(Slots)^[J].W4 := PSlotWArr17(Slots)^[I].W4;
           PSlotWArr17(Slots)^[J].W2 := 0;
@@ -1488,7 +1490,7 @@ begin
           PSlotWArr17(Slots)^[J].B16 := 1;
           Proc17_75DE(I);
           I := $5DC;
-          MapTile1^[Integer(A1), Integer(A0)] := 1;
+          MapTile1^[Integer(Point.X), Integer(Point.Y)] := 1;
         end;
       end;
 end;
@@ -1499,7 +1501,7 @@ type
   PPair2C04 = ^LongInt;
 begin
   PPair2C04(@W7040)^ := A0;
-  Proc17_0324(A1, A2, A3);
+  SpawnActorAtPosition(MAP.PLong22(@A2)^, A3);
   if W7040 = $FFFF then
     Proc17_2C04 := True
   else
@@ -2526,7 +2528,7 @@ begin
       begin
         X := Integer(Spot.X) + J;
         Y := Integer(Spot.Y) + K;
-        Proc17_0324(Y, X, $25);
+        SpawnActorAtPosition(MAP.PLong22(@X)^, $25);
         MapTile1^[X, Y] := $FF;
         MapTile2^[X, Y] := $FF;
         for I := $24 to $640 do

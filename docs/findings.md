@@ -22417,3 +22417,58 @@ status, forms and documentation checks pass. Lint reports zero errors and
 .scratch/object-offsets-full-check.log, .scratch/object-offsets-lint.json and
 .scratch/object-offsets-build.log. The previous image remains in
 .scratch/object-state-baseline/HOLIDAY.EXE.
+
+
+## Packed actor-spawn position and event countdown base
+
+SpawnActorAtPosition names ANIM 17:0324. Its first native input is one packed
+four-byte map position, followed by the existing Word kind. The previous
+three-Word declaration split the position into Y and X. A minimal Delphi
+control shows that separate actor-array field arguments recompute the actor
+address, while the packed position emits one lookup and the native two word
+pushes. The six-byte argument packet and far-return cleanup are unchanged.
+
+All 82 native spawn calls have corresponding source calls using the packed
+input. Existing packed variables and point values are passed directly;
+contiguous local or record coordinate pairs use the existing non-owning
+MAP.PLong22 view. The callee views its parameter through GFX.TMapPoint,
+preserving Word coordinate semantics and the native stack locations. Its
+complete 10464-byte/3545-instruction body remains unchanged under the
+independent body and operand comparison. No adapter body is added.
+
+AdvanceActorEventState names EREIGN 18:2CE5, and AdvanceEventActors names
+18:5293. Four spawn calls in each routine now copy the packed actor position
+once. This removes 40 bytes from each body, restoring their native extents
+of 9498 bytes/3030 instructions and 3851 bytes/1165 instructions. The first
+argument is ActorIndex in the per-actor routine; the shared loop uses Index.
+
+The countdown view contained an extra leading Word. Native indexed accesses
+use the biased address 723C with indices 1 through 42, so the first counter
+is at 723E, the existing MAP.SwapP22A address. Removing the padding restores
+that first counter and the final counter at 7290. The TEventCountdowns
+non-owning view has a compile-time 84-byte extent check. No storage is added
+or moved. A deliberately shifted counter operand is rejected independently.
+
+The complete event-body comparisons bind all 160 far callees and four
+near-helper calls. The helper at 18:2C1F is separately checked across all
+198 bytes and 63 instructions from its fresh compiler line-map entry. All
+four event dispatch tables retain their 6, 24, 24 and 20 entries and relative
+handler positions. Height, sort/visibility, scene opening and the animation
+wrapper regressions remain checked against their native protocols. No
+Pascal byte verdict is assigned.
+
+The rebuilt file remains 829696 bytes, SHA-256
+861d3c52df70630a79036a556bdba936615973fde710c19b963a0d320f306feb.
+Matching-window coverage rises by 168 bytes to 525808/672992, with 19104
+same-offset bytes. Complete-file equality remains false. Live actor spawning
+and event timing are unchecked.
+
+Validation: five focused regressions pass in 24.574 seconds, including the
+82-call census and deliberate counter-binding rejection. make check ran
+437 tests in 277.011 seconds, with 436 passing and one skipped. Ruff,
+metadata, status, forms and documentation checks pass. Lint reports zero
+errors and 159 warnings. Receipts are .scratch/spawn-position-focused.log,
+.scratch/spawn-position-full-check.log, .scratch/spawn-position-lint.json
+and .scratch/spawn-position-build.log. The previous image remains in
+.scratch/spawn-position-baseline/HOLIDAY.EXE; the isolated compiler control
+is in .scratch/coordinate-packet-probe/.
