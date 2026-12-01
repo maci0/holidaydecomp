@@ -140,9 +140,9 @@ type
   PScroll8=^TScroll8;
   TDateText8=packed record Pad0:array[0..$190]of Byte;Text:string;end;
   PDateText8=^TDateText8;
-  { Unconstructed callback view; the native manual VMT supplies this method. }
-  TFileListCallback = object(SEG24.TBitmapList)
-    function HandleFileListPointerEvent(PointerX,PointerY:Word; ShiftState:Byte; C:Pointer):Boolean;
+  TFileList = object(DATEN.TListCallbacks)
+    procedure Activate;virtual;
+    function HandlePointerEvent(PointerX,PointerY:Word; ShiftState:Byte; C:Pointer):Boolean;virtual;
   end;
   TScoreEntry8 = packed record
     F00, F15: string[20];
@@ -189,16 +189,21 @@ type
     Items: array[0..6] of TRecLad8;
   end;
   PHLad8 = ^THLad8;
+  TFileListUpButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TFileListDownButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+  TFileNameInput = object(DATEN.TTextInputCallbacks)
+    procedure Activate;virtual;
+  end;
 
 procedure Far22C6(var A0);
 procedure Far56CE(A0: Pointer);
 procedure Far20C4(A0: Pointer);
 procedure Far17E1(A0: Word; A1: TObj8);
 procedure Far19C(A0: Pointer; A1: Word);
-procedure Proc8_0180(A0, A1: Word);
-procedure Proc8_0244(A0, A1: Word);
-procedure Proc8_0286(A0, A1: Word);
-procedure Proc8_02C8(A0, A1: Word);
 procedure Proc8_0327(I: ShortInt; P: POuter8);
 procedure Proc8_03E5(I: ShortInt; S: string; P: POuter8);
 procedure Proc8_0460(I: ShortInt; S: string; P: POuter8);
@@ -347,17 +352,17 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00080180 }
-procedure Proc8_0180;
+procedure TFileList.Activate;
 begin
   Proc8_0F27(PDate8(PPointer8(@MAP.Pad6600)^)^);
 end;
 
 { ADDRESS: MAIN 0x00080192 }
-function TFileListCallback.HandleFileListPointerEvent(PointerX,PointerY:Word; ShiftState:Byte; C:Pointer):Boolean;
+function TFileList.HandlePointerEvent(PointerX,PointerY:Word; ShiftState:Byte; C:Pointer):Boolean;
 var R:TScroll8 absolute Self;
 begin
  if inherited HandlePointerEvent(PointerX,PointerY,ShiftState,C) then begin
-  HandleFileListPointerEvent:=True;
+  HandlePointerEvent:=True;
   if (Integer(R.Pad1B)<=R.Count) and (Integer(R.Pad1B)>=1) then
    PDateText8(PPointer8(@MAP.Pad6600)^)^.Text:=
     R.Rows^[Integer(R.Pad1B)];
@@ -365,11 +370,11 @@ begin
    POuter8(PPointer8(@MAP.Pad6600)^)^.F17C,@MAP.Pad6600[4]);
   PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.Draw(
    POuter8(PPointer8(@MAP.Pad6600)^)^.F17C);
- end else HandleFileListPointerEvent:=False;
+ end else HandlePointerEvent:=False;
 end;
 
 { ADDRESS: MAIN 0x00080244 }
-procedure Proc8_0244;
+procedure TFileListUpButton.Activate;
 begin
  with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do begin
   if SEG24.PBitmapList(@Pad0[0])^.CanScrollBackward then begin
@@ -380,7 +385,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00080286 }
-procedure Proc8_0286;
+procedure TFileListDownButton.Activate;
 begin
  with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do begin
   if SEG24.PBitmapList(@Pad0[0])^.CanScrollForward then begin
@@ -391,7 +396,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000802c8 }
-procedure Proc8_02C8;
+procedure TFileNameInput.Activate;
 begin
   Proc8_0E03(PDateText8(PPointer8(@MAP.Pad6600)^)^);
 end;
@@ -1285,15 +1290,7 @@ end;
 { ADDRESS: MAIN 0x000812be }
 procedure TDateimenue.FormShow;
 type
- TVmt5=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..4]of Pointer;end;
- TVmt7=packed record Size:Word;Neg:Integer;Parent:Pointer;Slots:array[0..6]of Pointer;end;
  TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;
- TListCtor=procedure(B:Pointer;A,B1,C,T,L,H,W:Integer;Vmt:Word;R:Pointer);
- TButtonCtor=procedure(N,P:Pointer;S:string;A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);
- TTextCtor=procedure(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);
- TListBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TListCtor);end;
- TButtonBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TButtonCtor);end;
- TTextBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TTextCtor);end;
 var SourceDC,DestDC:Word;
 begin
   DATWIN.Proc4_24A0;
@@ -1312,13 +1309,13 @@ begin
   WinProcs.BitBlt(DestDC,0,0,TForm(PPointer8(@MAP.Pad6600)^).ClientWidth,
    TForm(PPointer8(@MAP.Pad6600)^).ClientHeight,SourceDC,0,0,$00CC0020);
   Proc8_11F2(@POuter8(Self)^);
-  DataVal.ScoreInitList8.Invoke(@MAP.ShutdownObjects[4],9,10,15,97,46,96,108,
-  Ofs(DataVal.ScoreVScroll8),@PDate8(Self)^.Scroll);
-  DataVal.BitmapButtonConstructor.Invoke(@MAP.ShutdownObjects[5],@MAP.ShutdownObjects[6],'',9,130,159,28,17,
-  Ofs(DataVal.ScoreVDown8),@PBytes(Self)^[$3CA]);
-  DataVal.BitmapButtonConstructor.Invoke(@MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17,
-  Ofs(DataVal.ScoreVUp8),@PBytes(Self)^[$2B4]);
-  DataVal.ScoreInitText8.Invoke(8,'',9,11,8,90,79,19,Ofs(DataVal.ScoreVText8),@PBytes(Self)^[$180]);
+  DataVal.PNativeFileList(@PDate8(Self)^.Scroll)^.Initialize(
+   @MAP.ShutdownObjects[4],9,10,15,97,46,96,108);
+  DataVal.PNativeFileListDownButton(@PBytes(Self)^[$3CA])^.Initialize(
+   @MAP.ShutdownObjects[5],@MAP.ShutdownObjects[6],'',9,130,159,28,17);
+  DataVal.PNativeFileListUpButton(@PBytes(Self)^[$2B4])^.Initialize(
+   @MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17);
+  DataVal.PNativeFileNameInput(@PBytes(Self)^[$180])^.Initialize(8,'',9,11,8,90,79,19);
   PScrollVmt8(@PBytes(Self)^[$180])^.Show(POuter8(Self)^.F17C);
   MAP.Pad6600[16]:=0;
   Proc8_1175(@PDate8(Self)^);

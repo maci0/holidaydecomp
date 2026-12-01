@@ -24,7 +24,7 @@ type
     procedure OnStateChange;virtual;
   end;
   TTextInputCallbacks = object(SEG24.TTextInput)
-    procedure DrawTextWithCaret(A0:Pointer);
+    procedure Draw(C:Pointer);virtual;
   end;
   TListCallbacks = object(SEG24.TBitmapList)
     procedure Draw(C:Pointer);virtual;
@@ -735,7 +735,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002172f }
-procedure TTextInputCallbacks.DrawTextWithCaret;
+procedure TTextInputCallbacks.Draw;
 type
  TCaptionControlView=packed record
   Top,Left,Width,Height:Integer;
@@ -747,16 +747,16 @@ type
  end;
 var R:TCaptionControlView absolute Self;S:string;
 begin
- inherited Draw(A0);
+ inherited Draw(C);
  if R.Focused<>0 then
  begin
   S:=R.Text;
   Insert('|',S,R.Cursor+1);
-  GFX.DrawBitmapText(A0,R.ActiveFontIndex,R.Left,
+  GFX.DrawBitmapText(C,R.ActiveFontIndex,R.Left,
     (R.Height-$C)div 2+R.Top,R.Width,0,1,S);
  end
  else
-  GFX.DrawBitmapText(A0,R.InactiveFontIndex,R.Left,
+  GFX.DrawBitmapText(C,R.InactiveFontIndex,R.Left,
     (R.Height-$C)div 2+R.Top,R.Width,0,1,R.Text);
 end;
 

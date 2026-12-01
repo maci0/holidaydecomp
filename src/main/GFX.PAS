@@ -473,7 +473,7 @@ end;
 procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
 begin
   Inc(Calendar.Day);
-  if Data1600[(Calendar.Year mod 4) * 12 + Calendar.Month] < Calendar.Day then begin
+  if DataVal.CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin
     Calendar.Day := 1;
     Inc(Calendar.Month);
     if Calendar.Month > $C then begin

@@ -21592,3 +21592,48 @@ Receipts: `.scratch/native-tables-focused.log`,
 `.scratch/native-tables-probe-repairs.log`,
 `.scratch/native-tables-full-check-final.log` and
 `.scratch/native-tables-lint.json`.
+
+## Native file dialog construction and calendar month table
+
+TDateimenue.FormShow now directly constructs its four controls through
+DataVal.PNativeFileList, PNativeFileListDownButton, PNativeFileListUpButton
+and PNativeFileNameInput. The compiler-owned leaf tables replace the
+existing shared headers at DS:178A, 17AE, 17D2 and 17F6. The list handler
+overrides HandlePointerEvent, and the text input overrides Draw through
+DATEN.TTextInputCallbacks. Each Activate method preserves the native
+four-byte receiver packet. The two initialized list/text constructor
+pointers and unused local binding types are removed.
+
+A full-pool check caught a 62-byte omission after converting the first file
+table: the linker could discard the preceding constant because callers
+used an alias over a different chunk. Native AdvanceCalendarDay at 6:00EB
+reads month lengths at DS:174C with a DS:174B indexed operand. Its former
+Data1600 expression selected DS:1600 instead. The canonical named view is
+array[0..3,1..12] of Byte over the existing constant, without new storage.
+The two-dimensional expression preserves the native 77-byte body; the
+one-dimensional form introduced an extra register move. Isolated probes
+record both outcomes, and the complete whole-program body check covers
+all 26 instructions.
+
+The shared pool retains 109 native headers and 699 provider slots, now
+including 67 compiler-owned types. Initialized data is 19082 bytes against
+native 19074. MAP.Map0 is DS:5508 against DS:5500. Only the menu's two
+constructor-pointer adapters remain. No padding or address compensation
+is introduced, and no stored function byte-match verdict is assigned.
+
+The rebuilt file is 833024 bytes, SHA-256
+027cf82dc7857c563c6830605c2dc5ed06d58b11be52355c32f4954f87dc89b8.
+Matching-window coverage is 435865/672992 bytes, with 19065 same-offset
+bytes. These measurements do not establish raw function or file equality.
+The reference hash is unchanged. Whole-file equality remains false.
+
+Validation: `make check` passes 435 tests in 312.449 seconds, with 434
+passing and one skipped. Metadata, status, forms and documentation checks
+pass. Lint reports zero errors and 162 warnings. Complete comparisons
+cover the 615-byte file initializer, both 18-byte activation callbacks,
+the existing 66-byte up/down actions, the 178-byte list pointer handler,
+the 193-byte text draw method and the 77-byte calendar routine. All fixed
+bytes, receiver cleanup, bound data operands and callees are checked.
+Receipts: `.scratch/file-controls-full-check.log`,
+`.scratch/file-controls-lint.json`, `.scratch/file-controls-build.log` and
+`.scratch/probe-calendar-index.py`. Live gameplay remains unchecked.

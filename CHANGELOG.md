@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Construct file-dialog controls through native Pascal types and shared tables, remove eight excess initialized bytes, and bind calendar advancement to its native month-length table.
+
 ## 0.10.0 (2026-12-02)
 
 - Place calendar, credit and progress tables at native data offsets, removing 72 excess initialized bytes.

@@ -158,7 +158,9 @@ def _linked_symbols():
                                '  SizeOf(OptionsOwnershipOverlayToggleVMTAnchor)+\n'
                                '  SizeOf(OptionsDamageOverlayToggleVMTAnchor)+\n'
                                '  SizeOf(OptionsNoOverlayToggleVMTAnchor))=0);\n'
-                               'var LabelProbe:TNativeTextLabel;\n'
+                               'var FileListProbe:TNativeFileList;FileUpProbe:TNativeFileListUpButton;\n'
+                               ' FileDownProbe:TNativeFileListDownButton;FileTextProbe:TNativeFileNameInput;\n'
+                               ' LabelProbe:TNativeTextLabel;\n'
                                ' CalendarProbe:PNativeCalendarState;\n'
                                ' CreditProbe:TNativeCreditCloseButton;ProgressProbe:TNativeProgressPercentIndicator;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
@@ -217,6 +219,10 @@ def _linked_symbols():
                                ' Score8:TNativeHighScoreCategory6Toggle;\n'
                                ' Score9:TNativeHighScoreCategory0Toggle;\n'
                                "begin LoadData;LabelProbe.Initialize('',0,0,0,0,0,0);\n"
+                               " FileListProbe.Initialize(nil,0,0,0,0,0,0,0);\n"
+                               " FileUpProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " FileDownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " FileTextProbe.Initialize(0,'',0,0,0,0,0,0);\n"
                                " CalendarProbe:=New(PNativeCalendarState,Initialize);\n"
                                " CreditProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " ProgressProbe.Initialize(nil,nil,0,0,0,0);\n"
@@ -318,10 +324,12 @@ def _linked_symbols():
                        'TSliderCallbacks.OnRelease', 'TSliderCallbacks.OnPageStep',
                        'TLabelCallbacks.Draw', 'TToggleCallbacks.Draw',
                        'TToggleCallbacks.OnStateChange', 'TAlternateToggleCallbacks.Draw',
-                       'TAlternateToggleCallbacks.OnStateChange', 'TTextInputCallbacks.DrawTextWithCaret',
+                       'TAlternateToggleCallbacks.OnStateChange', 'TTextInputCallbacks.Draw',
                        'TListCallbacks.Draw', 'TListCallbacks.OnSelectionChange',
                        'TExtendedToggleCallbacks.Draw', 'TExtendedToggleCallbacks.OnStateChange')),
-            ('HIGHSCOR', ('Proc8_0D0F', 'TFileListCallback.HandleFileListPointerEvent',
+            ('HIGHSCOR', ('Proc8_0D0F', 'TFileList.HandlePointerEvent',
+                         'TFileList.Activate', 'TFileListUpButton.Activate',
+                         'TFileListDownButton.Activate', 'TFileNameInput.Activate',
                          'THighScoreCloseButton.Activate',
                          'THighScoreBackButton.Activate',
                          'THighScoreClearButton.Activate',
@@ -905,8 +913,8 @@ class NativeRecoveryTest(unittest.TestCase):
         for segment, start, size, name in (
                 (7, 0x36D5, 161, 'KOMPASS.TLoaderUpButton.Activate'),
                 (7, 0x3776, 161, 'KOMPASS.TLoaderDownButton.Activate'),
-                (8, 0x0244, 66, 'HIGHSCOR.Proc8_0244'),
-                (8, 0x0286, 66, 'HIGHSCOR.Proc8_0286')):
+                (8, 0x0244, 66, 'HIGHSCOR.TFileListUpButton.Activate'),
+                (8, 0x0286, 66, 'HIGHSCOR.TFileListDownButton.Activate')):
             with self.subTest(name=name):
                 owner, entry = symbols[name]
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
@@ -1465,7 +1473,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 63)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 67)
         self.assertEqual(len(CONTROL_VMTS), 109)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 699)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
@@ -1513,8 +1521,8 @@ class NativeRecoveryTest(unittest.TestCase):
                 target = int.from_bytes(data[ins.disp:ins.disp + 2], 'little')
             self.assertEqual((record.flags, record.additive), (0, False))
             self.assertEqual((record.target1 - 1, target), symbols['SEG24.' + name])
-        # Only four constructor-pointer adapters remain after the native table conversions.
-        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 16))
+        # Only the two menu constructor-pointer adapters remain.
+        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 8))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.Proc13_01B3', 'HIGHSCOR.Proc8_2579'),
@@ -1532,13 +1540,12 @@ class NativeRecoveryTest(unittest.TestCase):
         from gen_data import GAME_DATA_END
         native, rebuilt = _image(), decompile.Image(REBUILT)
         data = rebuilt.data_segment()
-        self.assertEqual(len(data.data), len(native.data_segment().data) + 16)
+        self.assertEqual(len(data.data), len(native.data_segment().data) + 8)
         symbols, owner = _linked_symbols()
         self.assertEqual(owner, data.index)
         fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[owner], data.data)
         check = LaneBodiesTest()
-        for index, name in enumerate(('TBitmapSlider.Initialize', 'TBitmapButton.Initialize',
-                                      'TBitmapList.Initialize', 'TTextInput.Initialize')):
+        for index, name in enumerate(('TBitmapSlider.Initialize', 'TBitmapButton.Initialize')):
             self.assertEqual(check.ne_pointer_target(data.data, fixups, GAME_DATA_END + 4 * index),
                              symbols['SEG24.' + name])
         for name, address in (('CalendarStateVMT', 0x1744), ('CreditCloseButtonVMT', 0x3D5C),
@@ -5777,7 +5784,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x646C: ('Pad645A', 0x12), 0x74CC: ('Application', 2),
                          0x74CE: ('Screen', 0), 0x66CA: ('Pad66CA', 0),
                          0x66CC: ('Pad66CA', 2), 0x6610: ('Pad6600', 16),
-                         0x6604: ('Pad6600', 4), 0x661E: ('Pad6616', 8),
+                         0x6604: ('Pad6600', 4), 0x6606: ('Pad6600', 6), 0x661E: ('Pad6616', 8),
                          0x6EEE: ('Pad1751', 4), 0x6600: ('Pad6600', 0),
                          0x6EE2: ('G6EE0', 2), 0x6EE8: ('G6EE8', 0),
                          0x737A: ('P737A', 0)})
@@ -5791,7 +5798,14 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols = dict(symbols)
         symbols.update({'OPTION.TOptionenform.' + name: (option_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[option_owner], 'TOptionenform')})
-        cases = ((6, 0x3C0F, 18, 8, 'GFX.TCreditCloseButton.Activate', []),
+        file_owner = symbols['HIGHSCOR.TFileList.Activate'][0]
+        symbols.update({'HIGHSCOR.TDateimenue.' + name: (file_owner, entry)
+                        for name, entry in decompile.published_methods(rebuilt.segments[file_owner], 'TDateimenue')})
+        cases = ((6, 0x00EB, 77, 26, 'GFX.AdvanceCalendarDay', []),
+                 (8, 0x0180, 18, 8, 'HIGHSCOR.TFileList.Activate', []),
+                 (8, 0x02C8, 18, 8, 'HIGHSCOR.TFileNameInput.Activate', []),
+                 (8, 0x12BE, 615, 241, 'HIGHSCOR.TDateimenue.FormShow', ['datwin1c.BMP', '', '', '']),
+                 (6, 0x3C0F, 18, 8, 'GFX.TCreditCloseButton.Activate', []),
                  (6, 0x3C42, 557, 214, 'GFX.ShowCredits', ['credits.bmp', 'stkn.bmp', 'stknpr.bmp', '']),
                  (12, 0x0789, 1776, 525, 'OPTION.TOptionenform.ShowOptionsWindow', []),
                  (12, 0x0E80, 67, 25, 'OPTION.TOptionenform.CloseOptionsWindow', []),
@@ -5812,7 +5826,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x0F27, 137, 46, 'HIGHSCOR.Proc8_0F27', ['.map']),
                  (4, 0x395F, 334, 118, 'EndeImageMouseUp', ['Last.map']),
                  (4, 0x3D30, 135, 47, 'FormKeyDown', ['Last.map']),
-                 (8, 0x0192, 178, 60, 'HIGHSCOR.TFileListCallback.HandleFileListPointerEvent', []),
+                 (8, 0x0192, 178, 60, 'HIGHSCOR.TFileList.HandlePointerEvent', []),
                  (7, 0x36A2, 51, 19, 'KOMPASS.TLoaderMapList.HandlePointerEvent', []),
                  (8, 0x3DC7, 230, 90, 'HIGHSCOR.Proc8_3DC7', []),
                  (2, 0x1432, 143, 54, 'DATEN.TButtonCallbacks.Draw', []),
@@ -5826,7 +5840,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x15D2, 24, 10, 'DATEN.TToggleCallbacks.OnStateChange', []),
                  (2, 0x16B5, 96, 35, 'DATEN.TAlternateToggleCallbacks.Draw', []),
                  (2, 0x1715, 24, 10, 'DATEN.TAlternateToggleCallbacks.OnStateChange', []),
-                 (2, 0x172F, 193, 72, 'DATEN.TTextInputCallbacks.DrawTextWithCaret', ['|']),
+                 (2, 0x172F, 193, 72, 'DATEN.TTextInputCallbacks.Draw', ['|']),
                  (2, 0x1838, 225, 81, 'DATEN.TListCallbacks.Draw', []),
                  (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.OnSelectionChange', []),
                  (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.Draw', []),
@@ -5896,7 +5910,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'GFX.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'HIGHSCOR.TDateimenue.FormShow', 'GFX.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
@@ -6003,7 +6017,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 708, 'near': 18, 'data': 329, 'literal': 88, 'class': 29, 'calendar': 1, 'fixed': 17886, 'import': 3})
+        self.assertEqual(dict(totals), {'far': 736, 'near': 18, 'data': 347, 'literal': 92, 'class': 30, 'calendar': 1, 'fixed': 18450, 'import': 4})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6031,7 +6045,7 @@ class NativeRecoveryTest(unittest.TestCase):
             row = metadata['MAIN', segment * 0x10000 + offset]
             providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
         self.assertEqual(_table_targets(rebuilt, vmt, 7), providers)
-        self.assertEqual(providers[-1], symbols['HIGHSCOR.TFileListCallback.HandleFileListPointerEvent'])
+        self.assertEqual(providers[-1], symbols['HIGHSCOR.TFileList.HandlePointerEvent'])
 
         for image, calls, targets, global_slot in (
                 (native, native_calls, {(8, 0x0E03): 'save', (8, 0x0F27): 'load'}, 0x6600),

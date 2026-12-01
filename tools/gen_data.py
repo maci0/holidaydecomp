@@ -36,6 +36,10 @@ GAME_DATA_START = 0x0040
 GAME_DATA_END = 0x3E6A
 
 COMPILER_CONTROL_TYPES = {
+    0x178A: ('HIGHSCOR.TFileList', 'TNativeFileList'),
+    0x17AE: ('HIGHSCOR.TFileListUpButton', 'TNativeFileListUpButton'),
+    0x17D2: ('HIGHSCOR.TFileListDownButton', 'TNativeFileListDownButton'),
+    0x17F6: ('HIGHSCOR.TFileNameInput', 'TNativeFileNameInput'),
     0x3E4E: ('SEG24.TBitmapPercentIndicator', 'TNativeProgressPercentIndicator'),
     0x1744: ('GFX.TCalendarState', 'TNativeCalendarState'),
     0x3D5C: ('GFX.TCreditCloseButton', 'TNativeCreditCloseButton'),
@@ -103,6 +107,7 @@ COMPILER_CONTROL_TYPES = {
 
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
+    0x174C: ('CalendarMonthLengths', 'array[0..3,1..12] of Byte', 48),
     0x0040: ("D0040", "array[0..11] of Char", 12),
     0x009E: ('D009E', 'Word', 2),
     0x0074: ('D0074', 'array[0..7] of Byte', 8),
@@ -230,7 +235,7 @@ CONTROL_VMTS = {
     )),
     0x14AE: ('ControlVMT14AE', 275, (
         'SEG24.TBitmapControl.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.DrawTextWithCaret',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground',
     )),
     0x1AB6: ('ControlVMT1AB6', 278, (
@@ -576,24 +581,24 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x178A: ('ScoreVScroll8', 33, (
-        'HIGHSCOR.Proc8_0180', 'SEG24.TBitmapControl.Enable',
+    0x178A: ('FileListVMT', 33, (
+        'HIGHSCOR.TFileList.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
-        'HIGHSCOR.TFileListCallback.HandleFileListPointerEvent')),
-    0x17AE: ('ScoreVUp8', 278, (
-        'HIGHSCOR.Proc8_0244', 'SEG24.TBitmapControl.Enable',
+        'HIGHSCOR.TFileList.HandlePointerEvent')),
+    0x17AE: ('FileListUpButtonVMT', 278, (
+        'HIGHSCOR.TFileListUpButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x17D2: ('ScoreVDown8', 278, (
-        'HIGHSCOR.Proc8_0286', 'SEG24.TBitmapControl.Enable',
+    0x17D2: ('FileListDownButtonVMT', 278, (
+        'HIGHSCOR.TFileListDownButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
-    0x17F6: ('ScoreVText8', 275, (
-        'HIGHSCOR.Proc8_02C8', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.DrawTextWithCaret',
+    0x17F6: ('FileNameInputVMT', 275, (
+        'HIGHSCOR.TFileNameInput.Activate', 'SEG24.TBitmapControl.Enable',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground')),
     0x18FA: ('SouthVmt7', 280, (
         'KOMPASS.TCompassSouthToggle.Activate', 'SEG24.TBitmapControl.Enable',
@@ -979,7 +984,7 @@ def unit_source(image) -> tuple[str, int]:
         assert f"Cell{address:04X}" in cells and address + size <= GAME_DATA_END, (view, address)
     # shortcut: native constructor ABI still needs adapters; keep these after the pool.
     decls.append('MenuInitScroll16:TMenuScrollBinding=(Code:@SEG24.TBitmapSlider.Initialize);')
-    decls.extend(['BitmapButtonConstructor:TBitmapButtonConstructorBinding=(Code:@SEG24.TBitmapButton.Initialize);', 'ScoreInitList8:TScoreListBinding=(Code:@SEG24.TBitmapList.Initialize);', 'ScoreInitText8:TScoreTextBinding=(Code:@SEG24.TTextInput.Initialize);'])
+    decls.extend(['BitmapButtonConstructor:TBitmapButtonConstructorBinding=(Code:@SEG24.TBitmapButton.Initialize);'])
     var_block = ("\n".join(aliases) + "\n") if aliases else ""
     text = (
         "unit DataVal;\n"
@@ -991,7 +996,7 @@ def unit_source(image) -> tuple[str, int]:
         "  with word alignment (round 660 probes). }\n\n"
         "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU, GELD, GFX;\n\n"
         "procedure LoadData;\n\n"
-        'type\n TMenuScrollCtor=procedure(B0,B1,B2,B3,B4,B5:Pointer;L,T,H,W:Integer;Vmt:Word;R:Pointer);\n TMenuScrollBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TMenuScrollCtor);end;\n TBitmapButtonConstructor=procedure(NormalBitmapRef,PressedBitmapRef:Pointer;\n  Caption:string;InitialFontIndex:Word;\n  InitialLeft,InitialTop,InitialWidth,InitialHeight:Integer;VmtOffset:Word;Receiver:Pointer);\n TBitmapButtonConstructorBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TBitmapButtonConstructor);end;\n TScoreListCtor=procedure(B:Pointer;A,B1,C,T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreListBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreListCtor);end;\n TScoreTextCtor=procedure(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreTextBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreTextCtor);end;\n'
+        'type\n TMenuScrollCtor=procedure(B0,B1,B2,B3,B4,B5:Pointer;L,T,H,W:Integer;Vmt:Word;R:Pointer);\n TMenuScrollBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TMenuScrollCtor);end;\n TBitmapButtonConstructor=procedure(NormalBitmapRef,PressedBitmapRef:Pointer;\n  Caption:string;InitialFontIndex:Word;\n  InitialLeft,InitialTop,InitialWidth,InitialHeight:Integer;VmtOffset:Word;Receiver:Pointer);\n TBitmapButtonConstructorBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TBitmapButtonConstructor);end;\n'
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"
         "  TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;\n"
         "  TControlVMT5 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"

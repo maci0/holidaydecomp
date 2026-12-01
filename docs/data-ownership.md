@@ -264,3 +264,22 @@ are exactly four initialized pointers after the game pool: slider, button,
 list and text-input constructor adapters. Their complete targets are checked.
 MAP.Map0 is at 5510 against native 5500. No padding or address compensation
 is introduced. Raw whole-file equality remains false.
+
+## File dialog tables and calendar month lengths
+
+The file dialog constructs its list, up/down buttons and name input through
+four native Pascal types. Their compiler-owned tables occupy DS:178A,
+17AE, 17D2 and 17F6. Native instance extents are 33, 278, 278 and 275 bytes;
+slot counts are seven, seven, seven and five. The shared pool now includes
+67 compiler-owned types. These replace existing table allocations in place.
+
+DataVal.CalendarMonthLengths views the first 48 bytes of the existing
+62-byte typed constant at DS:174C. Four rows and one-based month indices
+preserve the native DS:174B operand and retain the complete constant.
+The former Data1600 reference selected the wrong table. Using the actual
+calendar reader retains this block when the neighboring table becomes
+compiler-owned; no retention-only runtime call is added.
+
+Initialized data is now 19082 bytes against native 19074. Only the menu's
+slider and button constructor adapters remain, eight bytes after the pool.
+MAP.Map0 is at 5508 against native 5500. Whole-file equality remains false.
