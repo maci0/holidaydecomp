@@ -524,14 +524,14 @@ updated_at = "2026-12-01T05:00:14+00:00"
 ["MAIN.0x002223d6"]
 file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-name = "ScoreCloseButtonVMTStorage"
+name = "ScoreCloseButtonVMT"
 size = 36
 type = "TControlVMT7"
 section = ".data"
-storage_kind = "object"
-note = "Single generated Pascal typed-constant owner; ScoreCloseButtonVMT is its zero-storage alias. The existing close-button constructor reference retains the preceding native constant block. Complete native header and seven providers independently checked. No byte verdict or original unit ownership claim."
+storage_kind = "literal"
+note = "Compiler-owned TNativeHighScoreCloseButton VMT. ScoreCloseButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. Options table arguments retain the preceding native block through canonical aliases. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:14:58+00:00"
+updated_at = "2026-12-01T13:29:25+00:00"
 
 ["MAIN.0x002223fa"]
 file = "src/main/DATAVAL.PAS"

@@ -21213,3 +21213,41 @@ zero errors and 164 warnings. Two additional W022 diagnostics identify the
 native `Top := 0` and `Left := 0` property assignments as file-scope initializers;
 the Pascal declarations and complete initializer comparison establish that these
 are instance assignments. Receipt: `.scratch/score-controls-lint.json`.
+
+
+## Options table bindings remove the score-constructor exception
+
+Native OPTION 12:14F1, named InitializeOptionsWindow, passes 45 control-table
+arguments: 37 distinct options tables and eight uses of the shared label table.
+Their corresponding receiver-field offsets are independently read from the native
+constructor packets. The reconstructed initializer formerly passed numeric table
+offsets to four placeholder helpers. Binding those arguments with Ofs on their
+canonical DataVal aliases retains the native constant block through real source
+references. All 45 compiled table/receiver pairs agree with native code. The
+helper bodies remain placeholders, and other options setup gaps remain explicit.
+
+This resolves the score close-table retention constraint. Its empty DataVal
+descendant now owns the native 36-byte table at DS:23D6. InitializeHighScoreWindow
+constructs all ten controls directly and has the complete native 1306-byte,
+510-instruction shape. The comparison now checks all 34 direct call targets,
+five bitmap class references, six code literals, 18 data operands, all seven
+category-branch targets and every remaining instruction byte. The prior indirect
+constructor and DI-versus-AX exceptions are removed from the test. The wrong
+caption-table binding control still rejects a changed operand. Data and source
+addresses remain displaced, so this is not raw linked byte equality or a stored
+Pascal match verdict.
+
+The complete pool remains at DS:0040 with 107 table headers and 692 virtual
+providers checked; 23 tables are compiler-owned. Initialized data remains 19162
+bytes. The image is 833792 bytes, SHA-256
+`231777757fcfdfbf465c2e5132adc54936d2db46222cfe4e56cdae785d86250d`.
+Matching-window overlap is 424773/672992, and same-offset agreement is
+18605/672992. Full-file equality remains false. Live GUI/input/audio remain
+unchecked. Receipts: `.scratch/options-table-bindings-build.log`,
+`.scratch/score-close-direct-build.log`, `.scratch/options-bindings-proof.log`
+and `.scratch/score-close-full-check.log`.
+
+Full `make check` passes 437 tests in 303.843 seconds: 436 pass and one check
+is skipped. Ruff and metadata/status/forms/documentation checks pass. Lint reports
+zero errors and 164 warnings, unchanged from the preceding checkpoint. Receipt:
+`.scratch/score-close-lint.json`.

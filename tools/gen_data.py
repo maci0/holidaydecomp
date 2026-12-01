@@ -47,6 +47,7 @@ COMPILER_CONTROL_TYPES = {
     0x1E9A: ('KOMPASS.TLoaderDownButton', 'TNativeLoaderDownButton'),
     0x1EBE: ('KOMPASS.TLoaderCancelButton', 'TNativeLoaderCancelButton'),
     0x1EE2: ('KOMPASS.TLoaderLoadButton', 'TNativeLoaderLoadButton'),
+    0x23D6: ('HIGHSCOR.THighScoreCloseButton', 'TNativeHighScoreCloseButton'),
     0x23FA: ('HIGHSCOR.THighScoreBackButton', 'TNativeHighScoreBackButton'),
     0x241E: ('HIGHSCOR.THighScoreClearButton', 'TNativeHighScoreClearButton'),
     0x2442: ('HIGHSCOR.THighScoreCategory1Toggle', 'TNativeHighScoreCategory1Toggle'),

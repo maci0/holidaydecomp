@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Use named Pascal score-control types and nine compiler-owned tables, removing four excess initialized bytes.
+- Bind native options table arguments to their owners and complete direct Pascal construction of all ten score controls.
+
+- Use named Pascal score-control types and compiler-owned tables, removing four excess initialized bytes.
 
 - Restore the native score-category redraw receiver packet and name the category actions and row renderer.
 

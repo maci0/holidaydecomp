@@ -8079,9 +8079,9 @@ updated_at = "2026-11-12T15:13:37+00:00"
 size = 3627
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc12_14F1"
+name = "InitializeOptionsWindow"
 file = "src/main/OPTION.PAS"
-symbol = "Proc12_14F1"
+symbol = "InitializeOptionsWindow"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 

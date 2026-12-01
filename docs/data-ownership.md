@@ -132,23 +132,25 @@ code and corrects receiver contracts rather than changing data placement.
 
 ## Compiler-owned score-category tables
 
-The score window now uses named old-object types for all ten controls. Nine
-empty DataVal descendants own native compiler tables: the back/clear buttons
-at DS:23FA and 241E, and category toggles at DS:2442, 2462, 2482, 24A2, 24C2,
-24E2 and 2502. The category values are 1 through 6, then 0. Button instances
+The score window uses named old-object types for all ten controls. Ten empty
+DataVal descendants own native compiler tables: the close/back/clear buttons
+at DS:23D6, 23FA and 241E, and category toggles at DS:2442, 2462, 2482, 24A2,
+24C2, 24E2 and 2502. The category values are 1 through 6, then 0. Button instances
 remain 278 bytes and toggle instances 282 bytes. Their zero-size anchors and
 alias views do not allocate additional storage. Managed rows classify these
-complete tables as compiler literals; their native headers and every method
-provider are independently checked.
+complete tables as compiler literals; native headers and every method provider
+are independently checked.
 
-The close-button table at DS:23D6 remains a typed constant. Its existing shared
-constructor reference keeps the preceding constant block linked. Converting it
-too caused DCC to discard the unreferenced block before the score tables; the
-complete pool check rejected that build. Restoring this reference preserves the
-pool without a startup loader or artificial runtime references. The remaining
-indirect call and DI versus AX VMT packet are explicit native differences.
+The close-button table initially needed a manual constant and constructor binding
+to keep the preceding block linked. InitializeOptionsWindow passed 45 native table
+arguments as numeric offsets, leaving the linker without references to those
+owners. These arguments now use Ofs on their canonical DataVal aliases. They
+retain the block through the options code's existing argument packets, allowing
+the close table to become compiler-owned and its constructor to be direct. No
+startup loader or artificial runtime references are needed. The options helper
+bodies remain placeholders; this change establishes their table arguments only.
 
-The selection map now covers 22 compiler-owned tables. The full pool remains at
+The selection map covers 23 compiler-owned tables. The full pool remains at
 DS:0040 and still contains 107 checked headers and 692 checked virtual targets.
-Removing the score-only toggle constructor binding reduces initialized data to
-19162 bytes, 88 above native. Original source-unit ownership remains unresolved.
+Initialized data remains 19162 bytes, 88 above native. Original source-unit
+ownership remains unresolved.

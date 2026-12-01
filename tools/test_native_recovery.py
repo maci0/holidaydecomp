@@ -107,6 +107,7 @@ def _linked_symbols():
                                ' LoaderAnchorCheck=1 div Ord((SizeOf(SelectorVmt7Anchor)+SizeOf(UpVmt7Anchor)+\n'
                                '  SizeOf(DownVmt7Anchor)+SizeOf(CancelVmt7Anchor)+SizeOf(LoadVmt7Anchor))=0);\n'
                                ' ScoreAnchorCheck=1 div Ord((\n'
+                               '  SizeOf(ScoreCloseButtonVMTAnchor)+\n'
                                '  SizeOf(ScoreBackButtonVMTAnchor)+\n'
                                '  SizeOf(ScoreClearButtonVMTAnchor)+\n'
                                '  SizeOf(ScoreCategory1VMTAnchor)+\n'
@@ -125,6 +126,7 @@ def _linked_symbols():
                                ' SelectorProbe:TNativeLoaderMapList;UpProbe:TNativeLoaderUpButton;\n'
                                ' DownProbe:TNativeLoaderDownButton;CancelProbe:TNativeLoaderCancelButton;\n'
                                ' LoadProbe:TNativeLoaderLoadButton;\n'
+                               ' Score0:TNativeHighScoreCloseButton;\n'
                                ' Score1:TNativeHighScoreBackButton;\n'
                                ' Score2:TNativeHighScoreClearButton;\n'
                                ' Score3:TNativeHighScoreCategory1Toggle;\n'
@@ -147,6 +149,7 @@ def _linked_symbols():
                                " DownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " CancelProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " LoadProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " Score0.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " Score1.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " Score2.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " Score3.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
@@ -970,15 +973,58 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(_table_targets(rebuilt, tables[address], len(names)),
                              [symbols[name] for name in names])
 
+    def test_options_constructor_arguments_bind_native_control_tables(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        constructors = {0x02A2: 'Far2A2', 0x0559: 'Far559', 0x083B: 'Far83B', 0x09EB: 'Far9EB'}
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        reference = list(decompile.engine().disasm(native.segments[12].at(0x14F1, 3627), 0))
+        expected = []
+        for index, ins in enumerate(reference):
+            target = native_calls.get((12, 0x14F1 + ins.address))
+            if target is None or target[0] != 24 or target[1] not in constructors:
+                continue
+            packet = reference[index - 6:index]
+            self.assertEqual([(row.mnemonic, row.op_str) for row in packet[1:]],
+                             [('push', 'ax'), ('les', 'di, ptr [bp + 6]'),
+                              ('add', f'di, {packet[3].operands[1].imm:#x}'), ('push', 'es'), ('push', 'di')])
+            self.assertEqual((packet[0].mnemonic, packet[0].reg_name(packet[0].operands[0].reg)), ('mov', 'ax'))
+            expected.append((constructors[target[1]], packet[0].operands[1].imm, packet[3].operands[1].imm))
+        self.assertEqual(len(expected), 45)
+        self.assertEqual(len({table for _, table, _ in expected}), 38)
+        owner, entry = symbols['OPTION.InitializeOptionsWindow']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
+        helpers = {symbols['OPTION.' + name]: name for name in constructors.values()}
+        observed = []
+        for index, ins in enumerate(actual):
+            target = calls.get((owner, entry + ins.address))
+            if target not in helpers:
+                continue
+            packet = actual[index - 6:index]
+            self.assertEqual([(row.mnemonic, row.op_str) for row in packet[1:]],
+                             [('push', 'di'), ('les', 'di, ptr [bp + 6]'),
+                              ('add', f'di, {packet[3].operands[1].imm:#x}'), ('push', 'es'), ('push', 'di')])
+            self.assertEqual((packet[0].mnemonic, packet[0].reg_name(packet[0].operands[0].reg)), ('mov', 'di'))
+            observed.append((helpers[target], packet[0].operands[1].imm, packet[3].operands[1].imm))
+        self.assertEqual(observed, expected)
+        # The arguments are recovered here; these four helper bodies remain placeholders.
+        source = (ROOT / 'src/main/OPTION.PAS').read_text()
+        body = source.split('procedure InitializeOptionsWindow', 2)[2].split('\nend;', 1)[0]
+        views = re.findall(r'Ofs\(DataVal\.(\w+)\),\s*@A0\.(F[\dA-F]+)\);', body)
+        self.assertEqual([(symbols[view][1], int(field[1:], 16)) for view, field in views],
+                         [(table, receiver) for _, table, receiver in expected])
+        self.assertTrue(all(symbols[view][0] == data_owner for view, _ in views))
+
     def test_score_window_constructor_preserves_complete_native_protocol(self) -> None:
         import decompile
-        from rebrew.formats.ne_relocations import read_segment_fixups
-        from test_g10 import LaneBodiesTest
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
         owner, entry = symbols['HIGHSCOR.InitializeHighScoreWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
-        self.assertEqual(size, 1305)
+        self.assertEqual(size, 1306)
         body = rebuilt.segments[owner].at(entry, size)
         reference = list(decompile.engine().disasm(native.segments[8].at(0x2BF0, 1306), 0))
         actual = list(decompile.engine().disasm(body, 0))
@@ -987,29 +1033,12 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = decompile.internal_call_address_targets(rebuilt)
         native_selectors = _internal_selector_sites(native, 8)
         selectors = _internal_selector_sites(rebuilt, owner)
-        data = rebuilt.segments[data_owner].data
-        fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[data_owner], data)
-        pointer_check = LaneBodiesTest()
         addresses = {0x2BF0 + left.address: entry + right.address
                      for left, right in zip(reference, actual, strict=True)}
         bindings = dict(_LINKED_DATA)
         bindings.update({0x54B8: ('ShutdownObjects', 0), 0x54BC: ('ShutdownObjects', 4)})
-        direct, indirect, classes, literals, data_operands, case_tables = 0, 0, 0, [], 0, 0
+        direct, classes, literals, data_operands, case_tables = 0, 0, [], 0, 0
         for index, (left, right) in enumerate(zip(reference, actual, strict=True)):
-            if index in (157, 158):
-                self.assertEqual((left.mnemonic, left.op_str),
-                                 ('mov', 'ax, 0x23d6') if index == 157 else ('push', 'ax'))
-                self.assertEqual((right.mnemonic, right.op_str),
-                                 ('mov', 'di, 0x23d6') if index == 157 else ('push', 'di'))
-                continue
-            if index == 163:
-                self.assertEqual(native_calls[8, 0x2BF0 + left.address], (24, 0x083B))
-                self.assertEqual((right.mnemonic, right.size, len(right.operands)), ('lcall', 4, 1))
-                self.assertFalse(right.operands[0].mem.base or right.operands[0].mem.index)
-                self.assertEqual(pointer_check.ne_pointer_target(data, fixups, right.disp),
-                                 symbols['SEG24.TBitmapButton.Initialize'])
-                indirect += 1
-                continue
             expected, got = bytearray(left.bytes), bytearray(right.bytes)
             if left.mnemonic == 'lcall' and len(left.operands) == 2:
                 target = native_calls[8, 0x2BF0 + left.address]
@@ -1059,9 +1088,9 @@ class NativeRecoveryTest(unittest.TestCase):
                 expected[left.disp_offset:left.disp_offset + 2] = got[right.disp_offset:right.disp_offset + 2]
                 case_tables += 1
             self.assertEqual(expected, got, (index, left.op_str, right.op_str))
-        self.assertEqual((direct, indirect, classes, data_operands, case_tables), (33, 1, 5, 18, 1))
+        self.assertEqual((direct, classes, data_operands, case_tables), (34, 5, 18, 1))
         self.assertEqual(literals, ['highscor.bmp', 'highbu.bmp', 'highbupr.bmp', 'strakn.bmp', 'straknpr.bmp', ''])
-        # Reject a wrong caption-table binding before the retained indirect call.
+        # Reject a wrong caption-table binding.
         operand = reference[148]
         self.assertEqual(operand.disp, 0x6EEA)
         _assert_data_operands([operand], body)
@@ -1346,7 +1375,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 22)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 23)
         self.assertEqual(len(CONTROL_VMTS), 107)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 692)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
@@ -1357,7 +1386,7 @@ class NativeRecoveryTest(unittest.TestCase):
                               (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
                               (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
+        for address, name in ((9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
@@ -1805,7 +1834,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         for segment, start, size, count, name in (
-                (12, 0x14F1, 0x43C, 15, 'Proc12_14F1'),
+                (12, 0x14F1, 0x43C, 15, 'InitializeOptionsWindow'),
                 (11, 0x27E6, 0x79C, 27, 'Proc11_27E6')):
             with self.subTest(name=name):
                 self._assert_bitmap_sequence(native, rebuilt, (segment, start), symbols[name],
@@ -5463,7 +5492,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertIn(f'State.B{0xFEF + i * 0x118:04X} := Tracks.Selected = {i};', body)
         self.assertIn('State.L225E := 100 - Speed;', body)
         self.assertIn('State.L180A := State.L1802;', body)
-        self.assertLess(body.index('Proc12_14F1(A0);'), body.index('State.B072F :='))
+        self.assertLess(body.index('InitializeOptionsWindow(A0);'), body.index('State.B072F :='))
         self.assertTrue(body.endswith('  TForm(@A0).Show;\nend;'))
 
     def test_house_queue_insert_keeps_shift_fields_and_category_gates(self) -> None:

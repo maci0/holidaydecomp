@@ -964,10 +964,8 @@ begin
  TBitmap(Window.F184).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
  TBitmap(Window.F188).LoadFromFile(PString8(@MAP.G4F98)^+'strakn.bmp');
  TBitmap(Window.F18C).LoadFromFile(PString8(@MAP.G4F98)^+'straknpr.bmp');
- { shortcut: retain this table until native callers keep the preceding constant block linked. }
- DataVal.BitmapButtonConstructor.Invoke(@Window.F180,@Window.F184,
-  PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[1],9,528,265,100,20,
-  Ofs(DataVal.ScoreCloseButtonVMT),@PScoreBytes8(@Window)^[$190]);
+ DataVal.PNativeHighScoreCloseButton(@PScoreBytes8(@Window)^[$190])^.Initialize(
+  @Window.F180,@Window.F184,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[1],9,528,265,100,20);
  DataVal.PNativeHighScoreBackButton(@PScoreBytes8(@Window)^[$2A6])^.Initialize(
   @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
  DataVal.PNativeHighScoreClearButton(@PScoreBytes8(@Window)^[$3BC])^.Initialize(
