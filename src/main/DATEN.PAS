@@ -1353,7 +1353,7 @@ procedure Proc2_2A0C;
 type
   TEnableState2 = packed record
     Pad: array[0..$1E5] of Byte;
-    B1E6: Byte;
+    InfoBoxActive: Byte;
   end;
   PEnableState2 = ^TEnableState2;
   TControlTable2 = array[0..16] of TControl;
@@ -1362,7 +1362,7 @@ type
 var
   I: ShortInt;
 begin
-  if (PEnableState2(MAP.P65FC)^.B1E6 = 0) and
+  if (PEnableState2(MAP.P65FC)^.InfoBoxActive = 0) and
      not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
     for I := 0 to $10 do
       if (I <> $B) and (I <> $A) then
@@ -1374,7 +1374,7 @@ procedure Proc2_2A5A;
 type
   TEnableState2 = packed record
     Pad: array[0..$1E5] of Byte;
-    B1E6: Byte;
+    InfoBoxActive: Byte;
   end;
   PEnableState2 = ^TEnableState2;
   TControlTable2 = array[0..16] of TControl;
@@ -1383,7 +1383,7 @@ type
 var
   I: ShortInt;
 begin
-  if (PEnableState2(MAP.P65FC)^.B1E6 = 0) and
+  if (PEnableState2(MAP.P65FC)^.InfoBoxActive = 0) and
      not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
   begin
     Application.Restore;

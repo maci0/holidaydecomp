@@ -123,7 +123,7 @@ def _linked_symbols():
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
             ('KOMPASS', ('TKompassform.Proc7_2C04', 'TLadenForm.Proc7_3B46',
-                         'TLoaderListCallback.HandleLoaderPointerEvent', 'TObj7.SetFlag')),
+                         'TLoaderListCallback.HandleLoaderPointerEvent', 'TInfoBoxState.SetFlag')),
             ('DATEN', ('TButtonCallbacks.DrawCaption', 'TButtonCallbacks.MouseDownWithSound',
                        'TButtonCallbacks.MouseUpWithSound', 'TSliderCallbacks.ArrowPressedWithSound',
                        'TSliderCallbacks.ReleasedWithSound', 'TSliderCallbacks.PageSteppedWithSound',
@@ -544,6 +544,67 @@ class NativeRecoveryTest(unittest.TestCase):
                 else:
                     self.assertEqual(actual[-3:], b'\xc2\x02\x00')
         self.assertEqual((checked_near, checked_far), (4, 7))
+
+    def test_info_box_reference_initialization_preserves_complete_native_protocol(self) -> None:
+        import decompile
+        import gen_tree
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        owner, entry = symbols['KOMPASS.InitializeInfoBox']
+        function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        self.assertEqual(function.size, 921)
+        reference = native.segments[7].at(0x1F69, 921)
+        actual = rebuilt.segments[owner].at(entry, 921)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual((len(instructions), sum(ins.size for ins in instructions)), (319, 921))
+        self._assert_bitmap_sequence(native, rebuilt, (7, 0x1F69), (owner, entry), 0x28C, 9, symbols)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        game = {0x0E13: 'LoadInfoBoxData', 0x17F3: 'InitializeInfoBoxEntryBitmaps'}
+        units = {29: 'CONTROLS', 30: 'FORMS', 33: 'SYSTEM'}
+        excluded, data_addresses, direct_calls = set(), set(), 0
+        self.assertEqual(symbols['Pad65E8'][0], data_owner)
+        for ins in instructions:
+            if ins.address < 0x28C:
+                continue
+            if ins.mnemonic == 'lcall':
+                unit, offset = native_calls[7, 0x1F69 + ins.address]
+                provider = symbols['KOMPASS.' + game[offset]] if unit == 7 else (
+                    symbols[units[unit] + '.$CODE'][0], offset)
+                self.assertEqual(calls[owner, entry + ins.address], provider)
+                excluded.update(range(ins.address + 1, ins.address + 5))
+                direct_calls += 1
+            elif ins.disp_size == 2 and '[' in ins.op_str and all(
+                    register not in ins.op_str for register in ('bp', 'es:', 'cs:', 'ss:')):
+                self.assertIn(ins.disp, range(0x65E8, 0x65FC, 2))
+                position = ins.address + ins.disp_offset
+                self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'),
+                                 symbols['Pad65E8'][1] + ins.disp - 0x65E8)
+                excluded.update((position, position + 1))
+                data_addresses.add(ins.disp)
+        self.assertEqual(direct_calls, 16)
+        self.assertEqual(data_addresses, set(range(0x65E8, 0x65FC, 2)))
+        self.assertEqual(bytes(v for at, v in enumerate(actual) if at >= 0x28C and at not in excluded),
+                         bytes(v for at, v in enumerate(reference) if at >= 0x28C and at not in excluded))
+        caller = [(unit, site) for (unit, site), target in calls.items() if target == (owner, entry)]
+        self.assertEqual(len(caller), 1)
+        unit, site = caller[0]
+        self.assertEqual(unit, symbols['GFX.InitializeGameSubsystems'][0])
+        expected = native.segments[6].at(0x37E7 - 6, 11)
+        packet = rebuilt.segments[unit].at(site - 6, 11)
+        code = list(decompile.engine().disasm(expected, 0))
+        _assert_data_operands(code, packet)
+        fields = _data_operand_bytes(code) | set(range(7, 11))
+        self.assertEqual(bytes(v for at, v in enumerate(packet) if at not in fields),
+                         bytes(v for at, v in enumerate(expected) if at not in fields))
+        wrong = bytearray(packet)
+        wrong[2] ^= 2
+        with self.assertRaises(AssertionError):
+            _assert_data_operands(code, wrong)
+        body = next(body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[7]
+                    if declaration == 'procedure InitializeInfoBox(var Window);')
+        self.assertNotRegex(body, r'\b(?:asm|inline)\b')
+        self.assertIn('Info: TInfoBoxState absolute Window;', body)
 
     def test_finance_reference_view_preserves_native_initialization_protocol(self) -> None:
         import decompile
@@ -3021,7 +3082,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         if identity[0] in libraries:
                             target = (symbols[libraries[identity[0]]][0], identity[1])
                         elif identity == (7, 0x1E83):
-                            target = symbols['KOMPASS.TObj7.SetFlag']
+                            target = symbols['KOMPASS.TInfoBoxState.SetFlag']
                         else:
                             target = symbols[metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']]
                         self.assertEqual(calls[owner, entry + ins.address], target)

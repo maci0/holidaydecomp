@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Replace info-box assembly with a typed Pascal reference while preserving the rebuilt image bytes.
+
 ## 0.6.0 (2026-12-01)
 
 - Restore Pascal frame links, shared native control tables and typed credit/finance initialization.

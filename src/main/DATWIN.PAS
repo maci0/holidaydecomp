@@ -343,7 +343,7 @@ begin
   BAUFEN.Proc3_3D8D(R);
   R[3] := Cursor.X - TControl(MAP.P6532).Left;
   R[2] := Cursor.Y - TControl(MAP.P6532).Top;
-  KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TObj7(MAP.P65FC^));
+  KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TInfoBoxState(MAP.P65FC^));
 end;
 
 { ADDRESS: MAIN 0x0004050b }

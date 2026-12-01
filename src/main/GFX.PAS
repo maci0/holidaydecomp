@@ -1724,7 +1724,7 @@ begin
   HIGHSCOR.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);
   UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^)^);
   HIGHSCOR.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);
-  KOMPASS.Proc7_1F69(TForm(@PByte6(MAP.P65FC)^));
+  KOMPASS.InitializeInfoBox(PByte6(MAP.P65FC)^);
   HIGHSCOR.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
   GELD.InitializeFinanceWindow(PByte6(PPtr6(@MAP.G6F04)^)^);
   HIGHSCOR.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);

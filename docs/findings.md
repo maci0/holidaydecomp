@@ -20649,3 +20649,53 @@ the Pascal ViewMode assignment as a C initializer rather than identifying a
 new data allocation. Live GUI/input/audio remain unchecked. The release cleanup
 removes ignored scratch receipts and build caches; these measurements remain
 recorded here and in the generated status tracker.
+
+## Info-box initialization without assembly (2026-12-01)
+
+InitializeInfoBox takes the existing four-byte receiver as an untyped reference
+and views it through the canonical TInfoBoxState. It replaces both assembly
+call sequences with LoadInfoBoxData, InitializeInfoBoxEntryBitmaps and ordinary
+Pascal form calls. The former pointer parameter requires an extra three-byte
+receiver reload before Show when expressed in Pascal. The reference view keeps
+the native ES:DI reuse, preserving the complete 921-byte/319-instruction routine
+without that reload. A compile-time assertion checks the 487-byte state extent.
+The duplicate initializer layout is removed; named row masks, text rows, width
+and height references, text pairs, colors and labels identify its seven buffers.
+
+The three procedures, state type, map-point and active-state fields have names
+based on their callers and accesses. LoadInfoBoxData names its file-layout views.
+The names reach GFX, DATWIN, DATEN, EREIGN, callers, tests and managed identities.
+Published native form and callback names stay intact. Procedure identity edits
+use the locked writer; all Pascal changes come from the generator.
+
+The retained native check covers every instruction: nine bitmap constructor,
+filename and virtual-load sequences, then all twelve allocation calls, both
+game helpers, the stock height/show calls and ten words in the five global
+pointer slots. It compares the remaining bytes without substitutions and
+resolves every excluded operand independently through the fresh compiler map.
+The complete eleven-byte startup argument packet is also checked; a deliberately
+wrong data binding is rejected. The focused check passes in 19.797 seconds.
+Receipt: `.scratch/info-reference-native-proof.log`.
+
+The fully named canonical image exactly equals the pre-change release image,
+not just a normalized instruction sequence. The ordinary Pascal source therefore
+preserves the existing output, including all import and data layout identities.
+The file is still 834048 bytes, initialized data is 19242 bytes, the native pool
+starts at DS:0040 and Map0 remains at 55A8. SHA-256 remains
+`45729522723cefb6689b367130f28cca49bd7b3635ca6ae2038f3bd43792a578`.
+Receipts: `.scratch/info-reference-image-check.json`,
+`.scratch/info-state-result.json` and `.scratch/info-pascal-results.json`.
+No stored function or data verdict is promoted. Whole-file equality to the
+original remains false, and live GUI/input/audio remain unchecked. Other
+compass/loader assembly and the caption byte-inline helpers still need Pascal
+replacements.
+
+The full `make check` passes 430 tests in 304.313 seconds: 429 pass and one is
+skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
+Receipt: `.scratch/info-reference-full-check.log`. Lint reports zero errors and
+164 warnings; its additional W022 warning treats the Pascal active-state
+assignment as a C initializer. The named Pascal source adds no initialized data.
+The final focused proof passes again in 19.129 seconds after formatting cleanup,
+with the fresh canonical compile still byte-for-byte equal to the baseline.
+Metadata, status, forms and documentation checks also pass. Receipt:
+`.scratch/info-reference-final-proof.log`.

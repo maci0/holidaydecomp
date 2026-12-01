@@ -100,14 +100,14 @@ type
     W352: Word;
   end;
   PInfoRegion7 = ^TInfoRegion7;
-  TObj7 = object
+  TInfoBoxState = object
     Pad1D: array[1..30] of Byte;
     W1E: Word;
     W20: Word;
     Pad22: array[1..346] of Byte;
     Image: TImage;
     B180: Byte;
-    Buffer181: Pointer;
+    RowVisibilityMasks: Pointer;
     TextRows: PInfoRows7;
     WidthRef, HeightRef: PInteger7;
     TextPairs: PInfoPairs7;
@@ -123,8 +123,8 @@ type
     Building: PInfoBuilding7;
     Region: PInfoRegion7;
     Bitmaps: array[0..8] of Graphics.TBitmap;
-    L1E2: LongInt;
-    B1E6: Byte;
+    PackedMapPoint: LongInt;
+    InfoBoxActive: Byte;
     procedure SetFlag;
   end;
   TBlk7 = packed record
@@ -244,24 +244,24 @@ procedure Far22C6(var A0);
 procedure Far56CE(A0: Pointer);
 procedure Far20C4(A0: Pointer);
 procedure Far17E1(A0: Word; var A1);
-procedure Proc7_014B(A0: ShortInt; var A1: TObj7);
-procedure Proc7_098D(A0: ShortInt; var A1: TObj7);
-procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);
-procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
-procedure Proc7_0B40(A0: ShortInt; var A1: TObj7);
-procedure Proc7_0C00(A0: ShortInt; var A1: TObj7);
-procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);
-procedure Proc7_0E13(var A0: TObj7);
-procedure Proc7_17F3(A0: Pointer);
-procedure UpdateInfoBoxDescriptor(var State: TObj7);
-procedure Proc7_1A75(var A0: TObj7);
-procedure Proc7_1B92(var A0: TObj7);
-procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TObj7);
-procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
+procedure Proc7_014B(A0: ShortInt; var A1: TInfoBoxState);
+procedure Proc7_098D(A0: ShortInt; var A1: TInfoBoxState);
+procedure Proc7_0A44(A0: ShortInt; var A1: TInfoBoxState);
+procedure Proc7_0AFE(A0: ShortInt; var A1: TInfoBoxState);
+procedure Proc7_0B40(A0: ShortInt; var A1: TInfoBoxState);
+procedure Proc7_0C00(A0: ShortInt; var A1: TInfoBoxState);
+procedure Proc7_0D3A(A0: ShortInt; var A1: TInfoBoxState);
+procedure LoadInfoBoxData(var Info: TInfoBoxState);
+procedure InitializeInfoBoxEntryBitmaps(Window: Pointer);
+procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
+procedure Proc7_1A75(var A0: TInfoBoxState);
+procedure Proc7_1B92(var A0: TInfoBoxState);
+procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
+procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
 procedure HideInfoBox(A0: Pointer);
-procedure Proc7_1F69(A0: TForm);
+procedure InitializeInfoBox(var Window);
 procedure Proc7_2302(A0: TForm);
-procedure DispatchInfoBoxAction(Action: ShortInt; var State: TObj7);
+procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 procedure Proc7_2742(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_27B4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_284B(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -355,7 +355,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0007014b }
-procedure Proc7_014B(A0: ShortInt; var A1: TObj7);
+procedure Proc7_014B(A0: ShortInt; var A1: TInfoBoxState);
 type
   TRule7 = packed record
     Pad0: array[0..5] of Byte;
@@ -407,7 +407,8 @@ begin
           59..94: Text := A1.Labels^[9];
         end;
     2: ;
-    3: Text := POwnerNames7(@DataVal.Buf0902)^ [G5514^[PInfoPoint7(@A1.L1E2)^.Lo, PInfoPoint7(@A1.L1E2)^.Hi]];
+    3: Text := POwnerNames7(@DataVal.Buf0902)^ [G5514^[PInfoPoint7(@A1.PackedMapPoint)^.Lo,
+      PInfoPoint7(@A1.PackedMapPoint)^.Hi]];
     4: Text := GFX.FormatScaledInteger(A1.Money);
     5: Text := GFX.FormatScaledInteger(PCosts7(G736E)^[A1.Kind].Price);
     6: Text := IntToStr(A1.Capacity) + '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);
@@ -442,7 +443,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0007098d }
-procedure Proc7_098D(A0: ShortInt; var A1: TObj7);
+procedure Proc7_098D(A0: ShortInt; var A1: TInfoBoxState);
 var
   DestDC, SourceDC: HDC;
 begin
@@ -456,7 +457,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070a44 }
-procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);
+procedure Proc7_0A44(A0: ShortInt; var A1: TInfoBoxState);
 var
   DestDC, SourceDC: HDC;
 begin
@@ -470,7 +471,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070afe }
-procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
+procedure Proc7_0AFE(A0: ShortInt; var A1: TInfoBoxState);
 begin
   with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[A0] do
   begin
@@ -482,7 +483,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070b40 }
-procedure Proc7_0B40(A0: ShortInt; var A1: TObj7);
+procedure Proc7_0B40(A0: ShortInt; var A1: TInfoBoxState);
 type
   TKind7 = packed record Kind: Byte; end;
   PKind7 = ^TKind7;
@@ -513,7 +514,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
-procedure Proc7_0C00(A0: ShortInt; var A1: TObj7);
+procedure Proc7_0C00(A0: ShortInt; var A1: TInfoBoxState);
 type
   TBuilding7 = packed record
     Kind: Byte;
@@ -552,7 +553,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070d3a }
-procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);
+procedure Proc7_0D3A(A0: ShortInt; var A1: TInfoBoxState);
 type
   { shortcut: mask/layout row counts are unresolved, size views when their initializer is recovered. }
   TEntryMasks7 = array[0..0, 0..8] of Byte;
@@ -576,20 +577,20 @@ end;
 
 {$I-}
 { ADDRESS: MAIN 0x00070e13 }
-procedure Proc7_0E13(var A0: TObj7);
+procedure LoadInfoBoxData(var Info: TInfoBoxState);
 type
-  TDirectory7 = string[145];
-  PDirectory7 = ^TDirectory7;
-  TInfoMask7 = array[0..14, 0..16] of Byte;
-  PInfoMask7 = ^TInfoMask7;
-  TInfoWords7 = array[0..16, 0..8] of Integer;
-  PInfoWords7 = ^TInfoWords7;
-  TLayoutFlags7 = array[0..7, 0..8] of Byte;
-  PLayoutFlags7 = ^TLayoutFlags7;
-  TGroupFlags7 = array[0..14, 0..7] of Byte;
-  PGroupFlags7 = ^TGroupFlags7;
-  TCategoryNames7 = array[0..10] of string[25];
-  PCategoryNames7 = ^TCategoryNames7;
+  TInfoBoxDataDirectory = string[145];
+  PInfoBoxDataDirectory = ^TInfoBoxDataDirectory;
+  TInfoBoxRowMasks = array[0..14, 0..16] of Byte;
+  PInfoBoxRowMasks = ^TInfoBoxRowMasks;
+  TInfoBoxGeometryWords = array[0..16, 0..8] of Integer;
+  PInfoBoxGeometryWords = ^TInfoBoxGeometryWords;
+  TInfoBoxLayoutFlags = array[0..7, 0..8] of Byte;
+  PInfoBoxLayoutFlags = ^TInfoBoxLayoutFlags;
+  TInfoBoxEntryFlags = array[0..14, 0..7] of Byte;
+  PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;
+  TInfoBoxCategoryNames = array[0..10] of string[25];
+  PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
 var
   I, Group, Column, Pair, Color, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;
   F: TextFile;
@@ -597,7 +598,7 @@ var
   Spare: Word;
   N: Integer;
 begin
-  AssignFile(F, PDirectory7(@MAP.G4DE2)^ + 'Infobox.dat');
+  AssignFile(F, PInfoBoxDataDirectory(@MAP.G4DE2)^ + 'Infobox.dat');
   Reset(F);
   Readln(F);
   for Group := 0 to 14 do
@@ -605,8 +606,8 @@ begin
     for I := 0 to 16 do
     begin
       Read(F, N);
-      if N = 0 then PInfoMask7(A0.Buffer181)^[Group, I] := 0
-      else PInfoMask7(A0.Buffer181)^[Group, I] := 1;
+      if N = 0 then PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, I] := 0
+      else PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, I] := 1;
     end;
     Readln(F);
   end;
@@ -625,7 +626,7 @@ begin
   else Halt;
     for Column := 0 to 8 do
     begin
-      PInfoWords7(A0.TextRows)^[I, Column] := StrToInt(Copy(Line, 1, 5));
+      PInfoBoxGeometryWords(Info.TextRows)^[I, Column] := StrToInt(Copy(Line, 1, 5));
       Delete(Line, 1, 5);
     end;
   end;
@@ -640,7 +641,7 @@ begin
     Readln(F, Line);
   end
   else Halt;
-  A0.WidthRef^ := StrToInt(Copy(Line, 1, 5));
+  Info.WidthRef^ := StrToInt(Copy(Line, 1, 5));
   if not Eof(F) then
   begin
     Readln(F, Line);
@@ -652,7 +653,7 @@ begin
     Readln(F, Line);
   end
   else Halt;
-  A0.HeightRef^ := StrToInt(Copy(Line, 1, 5));
+  Info.HeightRef^ := StrToInt(Copy(Line, 1, 5));
   if not Eof(F) then
   begin
     Readln(F, Line);
@@ -668,9 +669,9 @@ begin
   else Halt;
     for Color := 0 to 2 do
     begin
-      if Copy(Line, 1, 5) = 'cente' then A0.TextColors^[I, Color] := 1
-      else if Copy(Line, 1, 5) = ' left' then A0.TextColors^[I, Color] := 0
-      else A0.TextColors^[I, Color] := 2;
+      if Copy(Line, 1, 5) = 'cente' then Info.TextColors^[I, Color] := 1
+      else if Copy(Line, 1, 5) = ' left' then Info.TextColors^[I, Color] := 0
+      else Info.TextColors^[I, Color] := 2;
       Delete(Line, 1, 6);
     end;
   end;
@@ -710,8 +711,8 @@ begin
     for EntryIndex := 0 to 8 do
     begin
       Read(F, N);
-      if N = 0 then PLayoutFlags7(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 0
-      else PLayoutFlags7(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 1;
+      if N = 0 then PInfoBoxLayoutFlags(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 0
+      else PInfoBoxLayoutFlags(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 1;
     end;
     Readln(F);
   end;
@@ -722,13 +723,13 @@ begin
     for LayoutIndex := 0 to 7 do
     begin
       Read(F, N);
-      if N = 0 then PGroupFlags7(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 0
-      else PGroupFlags7(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 1;
+      if N = 0 then PInfoBoxEntryFlags(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 0
+      else PInfoBoxEntryFlags(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 1;
     end;
     Readln(F);
   end;
   CloseFile(F);
-  AssignFile(F, PDirectory7(@MAP.AuktionTxt)^ + 'Infobox.txt');
+  AssignFile(F, PInfoBoxDataDirectory(@MAP.AuktionTxt)^ + 'Infobox.txt');
   Reset(F);
   if not Eof(F) then
   begin
@@ -743,7 +744,7 @@ begin
     Readln(F, Line);
   end
   else Halt;
-      A0.TextPairs^[I, Pair] := Line;
+      Info.TextPairs^[I, Pair] := Line;
     end;
   if not Eof(F) then
   begin
@@ -757,7 +758,7 @@ begin
     Readln(F, Line);
   end
   else Halt;
-    A0.Labels^[LabelIndex] := Line;
+    Info.Labels^[LabelIndex] := Line;
   end;
   Readln(F);
   Readln(F);
@@ -780,13 +781,13 @@ begin
   Readln(F);
   Readln(F);
   for NameIndex := 0 to 9 do
-    Readln(F, PCategoryNames7(PPointer7(@MAP.Pad65E8[16])^)^[NameIndex]);
+    Readln(F, PInfoBoxCategoryNames(PPointer7(@MAP.Pad65E8[16])^)^[NameIndex]);
   CloseFile(F);
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x000717f3 }
-procedure Proc7_17F3(A0: Pointer);
+procedure InitializeInfoBoxEntryBitmaps(Window: Pointer);
 begin
   with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[0] do
   begin
@@ -836,7 +837,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071899 }
-procedure UpdateInfoBoxDescriptor(var State: TObj7);
+procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
 type
   TInfoBoxDescriptor = packed record
     Pad0: array[0..$17F] of Byte;
@@ -910,7 +911,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071a75 }
-procedure Proc7_1A75(var A0: TObj7);
+procedure Proc7_1A75(var A0: TInfoBoxState);
 type
   { shortcut: mask row counts are unresolved, size these views when their initializer is recovered. }
   TLabels7 = array[0..0, 0..16] of Byte;
@@ -953,7 +954,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071b92 }
-procedure Proc7_1B92(var A0: TObj7);
+procedure Proc7_1B92(var A0: TInfoBoxState);
 var
   DestDC, SourceDC: HDC;
 begin
@@ -973,10 +974,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071ccf }
-procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TObj7);
+procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
 begin
-  A3.B1E6 := 1;
-  A3.L1E2 := A2;
+  A3.InfoBoxActive := 1;
+  A3.PackedMapPoint := A2;
   TForm(@A3).Height := 0;
   A3.Image.Top := 0;
   A3.Image.Left := 0;
@@ -1006,14 +1007,14 @@ begin
   TForm(@A3).Height := A3.StoredHeight;
 end;
 
-procedure TObj7.SetFlag;
+procedure TInfoBoxState.SetFlag;
 begin
   B180 := 1;
-  Proc7_1CCF(W1E, W20, L1E2, Self);
+  Proc7_1CCF(W1E, W20, PackedMapPoint, Self);
 end;
 
 { ADDRESS: MAIN 0x00071eac }
-procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
+procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
 begin
   A3.B180 := 0;
   if MAP.Pad645A[$5E] <> 0 then
@@ -1024,77 +1025,62 @@ end;
 { ADDRESS: MAIN 0x00071ee0 }
 procedure HideInfoBox(A0: Pointer);
 type
-  PObject7 = ^TObj7;
+  PObject7 = ^TInfoBoxState;
 begin
   TForm(A0).Height := 0;
-  PObject7(A0)^.B1E6 := 0;
+  PObject7(A0)^.InfoBoxActive := 0;
   if MAP.Pad645A[$5E] <> 0 then
     Proc2_29CC;
   TForm(P6532).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00071f69 }
-procedure Proc7_1F69(A0: TForm);
+procedure InitializeInfoBox(var Window);
 type
-  PInitView7 = ^TInitView7;
-  TInitView7 = packed record
-    Pad0: array[0..$180] of Byte;
-    Buffers: array[0..6] of Pointer;
-    Pad19D: array[0..32] of Byte;
-    Bitmaps: array[0..8] of Graphics.TBitmap;
-    L1E2: LongInt;
-    B1E6: Byte;
-  end;
-  TDirectory7 = string[247];
-  PDirectory7 = ^TDirectory7;
+  TInfoBoxBitmapDirectory = string[247];
+  PInfoBoxBitmapDirectory = ^TInfoBoxBitmapDirectory;
+const
+  InfoBoxStateSizeCheck = 1 div Ord(SizeOf(TInfoBoxState) = $1E7);
 var
-  View: PInitView7 absolute A0;
+  Info: TInfoBoxState absolute Window;
 begin
-  View^.Bitmaps[8] := Graphics.TBitmap.Create;
-  View^.Bitmaps[0] := Graphics.TBitmap.Create;
-  View^.Bitmaps[1] := Graphics.TBitmap.Create;
-  View^.Bitmaps[2] := Graphics.TBitmap.Create;
-  View^.Bitmaps[3] := Graphics.TBitmap.Create;
-  View^.Bitmaps[4] := Graphics.TBitmap.Create;
-  View^.Bitmaps[5] := Graphics.TBitmap.Create;
-  View^.Bitmaps[6] := Graphics.TBitmap.Create;
-  View^.Bitmaps[7] := Graphics.TBitmap.Create;
-  View^.Bitmaps[8].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'Infobox.bmp');
-  View^.Bitmaps[0].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButton.bmp');
-  View^.Bitmaps[1].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButpre.bmp');
-  View^.Bitmaps[2].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBlnk.bmp');
-  View^.Bitmaps[3].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBlnkpr.bmp');
-  View^.Bitmaps[4].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBrts.bmp');
-  View^.Bitmaps[5].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBrtspr.bmp');
-  View^.Bitmaps[6].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButton.bmp');
-  View^.Bitmaps[7].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButpre.bmp');
+  Info.Bitmaps[8] := Graphics.TBitmap.Create;
+  Info.Bitmaps[0] := Graphics.TBitmap.Create;
+  Info.Bitmaps[1] := Graphics.TBitmap.Create;
+  Info.Bitmaps[2] := Graphics.TBitmap.Create;
+  Info.Bitmaps[3] := Graphics.TBitmap.Create;
+  Info.Bitmaps[4] := Graphics.TBitmap.Create;
+  Info.Bitmaps[5] := Graphics.TBitmap.Create;
+  Info.Bitmaps[6] := Graphics.TBitmap.Create;
+  Info.Bitmaps[7] := Graphics.TBitmap.Create;
+  Info.Bitmaps[8].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'Infobox.bmp');
+  Info.Bitmaps[0].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBButton.bmp');
+  Info.Bitmaps[1].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBButpre.bmp');
+  Info.Bitmaps[2].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBBlnk.bmp');
+  Info.Bitmaps[3].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBBlnkpr.bmp');
+  Info.Bitmaps[4].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBBrts.bmp');
+  Info.Bitmaps[5].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBBrtspr.bmp');
+  Info.Bitmaps[6].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBButton.bmp');
+  Info.Bitmaps[7].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBButpre.bmp');
   GetMem(PPointer7(@MAP.Pad65E8[0])^, 520);
   GetMem(PPointer7(@MAP.Pad65E8[4])^, 387);
   GetMem(PPointer7(@MAP.Pad65E8[8])^, 72);
   GetMem(PPointer7(@MAP.Pad65E8[12])^, 120);
-  GetMem(View^.Buffers[0], 255);
-  GetMem(View^.Buffers[1], 306);
-  GetMem(View^.Buffers[2], 2);
-  GetMem(View^.Buffers[3], 2);
-  GetMem(View^.Buffers[4], 8704);
-  GetMem(View^.Buffers[5], 102);
-  GetMem(View^.Buffers[6], 2560);
+  GetMem(Info.RowVisibilityMasks, 255);
+  GetMem(Info.TextRows, 306);
+  GetMem(Info.WidthRef, 2);
+  GetMem(Info.HeightRef, 2);
+  GetMem(Info.TextPairs, 8704);
+  GetMem(Info.TextColors, 102);
+  GetMem(Info.Labels, 2560);
   GetMem(PPointer7(@MAP.Pad65E8[16])^, 286);
-  asm
-    les di, A0
-    push es
-    push di
-    call Proc7_0E13
-  end;
-  Proc7_17F3(@PChar(A0)^);
-  A0.Height := 0;
-  View^.B1E6 := 0;
-  asm
-    push es
-    push di
-    call Forms.TForm.Show
-  end;
+  LoadInfoBoxData(Info);
+  InitializeInfoBoxEntryBitmaps(@Window);
+  TForm(@Window).Height := 0;
+  Info.InfoBoxActive := 0;
+  TForm(@Window).Show;
 end;
+
 
 { ADDRESS: MAIN 0x00072302 }
 procedure Proc7_2302(A0: TForm);
@@ -1146,7 +1132,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000724d6 }
-procedure DispatchInfoBoxAction(Action: ShortInt; var State: TObj7);
+procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 type
   PNode7 = ^TNode7;
   TNode7 = packed record
@@ -2404,7 +2390,7 @@ end;
 { ADDRESS: MAIN 0x00072742 }
 procedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
-  PObject7 = ^TObj7;
+  PObject7 = ^TInfoBoxState;
 var
   I: ShortInt;
 begin
@@ -2422,7 +2408,7 @@ end;
 { ADDRESS: MAIN 0x000727b4 }
 procedure TInfobox2.InfoimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
-  PObject7 = ^TObj7;
+  PObject7 = ^TInfoBoxState;
 var
   I: ShortInt;
 begin
@@ -2443,7 +2429,7 @@ end;
 { ADDRESS: MAIN 0x0007284b }
 procedure TInfobox2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
-  PObject7 = ^TObj7;
+  PObject7 = ^TInfoBoxState;
   TWords7 = packed record Lo, Hi: Word; end;
   TPopup7 = packed record Pad: array[0..40] of Byte; B29: Byte; end;
   PPopup7 = ^TPopup7;

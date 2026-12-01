@@ -518,7 +518,7 @@ _MEASURED_TYPES: dict[int, str] = {
     15: "type\n  TConstructionPoint = packed record X,Y:SmallInt;end;",
     16: 'type\n  TMenuControlDispatch = packed record\n    Pad0: array[0..7] of Byte;\n    Activate: procedure(Data:Pointer);\n    Enable: procedure(Control,Data:Pointer);\n    Pad10: array[0..3]of Byte;\n    Draw: procedure(Control,Data:Pointer);\n    Pad18: array[0..3]of Byte;\n    MouseDown: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    MouseUp: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PMenuControlDispatch = ^TMenuControlDispatch;\n  TMenuButtonState = packed record\n    Left, Top, Height, Width: Integer;\n    Enabled: Byte;\n    VmtOffset: Word;\n    UnknownData0B: array[0..266] of Byte;\n  end;\n  PMenuButtonState = ^TMenuButtonState;\n  TMenuImageView = packed record\n    Pad: array[0..1] of Byte;\n  end;\n  PMenuImageView = ^TMenuImageView;\n  TMenuScrollState=packed record\n    Pad0:array[0..$23]of Byte;\n    Minimum:LongInt;\n    Maximum:LongInt;\n    Value:LongInt;\n    Pad30:array[0..13]of Byte;\n  end;\n  TMenuWindowState = packed record\n    Pad0:array[0..$21]of Byte;\n    Width,Height:Integer;\n    Pad26:array[0..$155]of Byte;\n    Image: PMenuImageView;\n    ScrollUpBitmap: Graphics.TBitmap;\n    ScrollUpPressedBitmap: Graphics.TBitmap;\n    ScrollDownBitmap: Graphics.TBitmap;\n    ScrollDownPressedBitmap: Graphics.TBitmap;\n    DecreaseBitmap: Graphics.TBitmap;\n    DecreasePressedBitmap: Graphics.TBitmap;\n    IncreaseBitmap: Graphics.TBitmap;\n    IncreasePressedBitmap: Graphics.TBitmap;\n    ScrollLeftBitmap: Graphics.TBitmap;\n    ScrollRightBitmap: Graphics.TBitmap;\n    MenuButtonBitmap: Graphics.TBitmap;\n    MenuButtonPressedBitmap: Graphics.TBitmap;\n    CloseBitmap: Graphics.TBitmap;\n    ClosePressedBitmap: Graphics.TBitmap;\n    MenuOffBitmap: Graphics.TBitmap;\n    PurchaseButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;\n    Dragging: Byte;\n    Pad72B: array[0..7] of Byte;\n    ExpandedHeight: Word;\n    Collapsed: Byte;\n    BackgroundBitmap:Graphics.TBitmap;\n    ScrollBar:TMenuScrollState;\n  end;\n  PMenuWindowState = ^TMenuWindowState;\n  { Call view only: no instance or VMT of this type is constructed. }\n  TMenuControlCalls=object\n    F0,F1,F2,F3,F4,F5,F6,F7,F8:Byte;\n    procedure Activate;virtual;\n    procedure Enable(Control:Pointer);virtual;\n    procedure Disable(Control,Bitmap:Pointer);virtual;\n    procedure Draw(Control:Pointer);virtual;\n    procedure RestoreBackground(Control,Bitmap:Pointer);virtual;\n    function MouseDown(X,Y:Integer;Control:Pointer):Boolean;virtual;\n    function MouseUp(X,Y:Integer;Control:Pointer):Boolean;virtual;\n  end;\n  PMenuControlCalls=^TMenuControlCalls;\n',
     17: 'type\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  THold17 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PHold17 = ^THold17;\n  TRec6532 = packed record\n    Pad: array[0..$183] of Byte;\n    P184: PHold17;\n  end;\n  PRec6532 = ^TRec6532;\n  TSlotW17 = packed record\n    W0, W1: SmallInt;\n    W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotWArr17 = array[0..0] of TSlotW17;\n  PSlotWArr17 = ^TSlotWArr17;  { Non-owning typed view of logical DataVal.Data3C00, bytes 0..66. }\n  TDirectionDelta17 = packed record X, Y: Integer; end;\n  TControlData17 = packed record\n    Prefix: array[0..$2D] of Byte;\n    Deltas: array[0..4] of TDirectionDelta17;\n    Flag42: Byte;\n  end;\n  { Typed span of the existing contiguous logical initialized copy, 3200..361F. }\n  TAnimationMaps17 = packed record\n    Prefix: array[0..$17F] of Byte;\n    Terrain51: array[0..3, $68..$6B] of TDirectionDelta17;\n    Sprite53: array[0..3, 53..58] of Integer;\n    Direction8: array[0..3, 0..7] of Integer;\n    Direction16: array[0..3, 0..15] of Integer;\n    Coordinate3: array[0..3, 0..2] of TDirectionDelta17;\n    Frame40: array[0..3, 0..39] of Integer;\n  end;\n  TSpriteDimensions17 = packed record\n    Height, Width: Integer;\n    Rest: array[0..17] of Byte;\n  end;\n  TSpriteDimensionsArray17 = array[0..682] of TSpriteDimensions17;\n  PSpriteDimensions17 = ^TSpriteDimensionsArray17;\n  TByteFrameGrid17 = packed array[0..39, 0..46, 0..3] of Byte;\n  PByteFrameGrid17 = ^TByteFrameGrid17;\n  TAnimationFrame17 = packed record X, Y, Direction: Integer; end;\n  TAnimationFrames17 = array[0..7, 0..15] of TAnimationFrame17;\n  PAnimationFrames17 = ^TAnimationFrames17;\n  TCoordinateFrameBanks17 = array[0..15, 0..30] of TAnimationFrame17;\n  PCoordinateFrameBanks17 = ^TCoordinateFrameBanks17;\n  TPositionSlot17 = packed record Position: LongInt; Tail: array[0..35] of Byte; end;\n  TPositionSlots17 = array[0..1600] of TPositionSlot17;\n  PPositionSlots17 = ^TPositionSlots17;\n  { DS read span for signed orientation and every byte-valued terrain result. }\n  TCoordinate65Span17 = packed record\n    Prefix: array[0..$57] of Byte;\n    Cells: array[-128..127, 0..1] of TDirectionDelta17;\n    Overflow: array[0..1015] of Byte;\n  end;\n  TAnimationSpriteWords17 = array[0..682, 0..10] of Integer;\n  PAnimationSpriteWords17 = ^TAnimationSpriteWords17;\n  TAnimationByteRows17 = array[0..100, 0..3] of Byte;\n  PAnimationByteRows17 = ^TAnimationByteRows17;\n  TAnimationCount17 = packed record LastFrame, W2: Integer; end;\n  TAnimationCountData17 = packed record\n    Prefix: array[0..$1F] of Byte;\n    Rows: array[0..15] of TAnimationCount17;\n  end;\n',
-    7: 'type\n  { Unconstructed callback view; the native shared VMT supplies this method. }\n  TLoaderListCallback = object(SEG24.TBitmapList)\n    function HandleLoaderPointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;\n  end;\n  TCompassDrag7 = packed record\n    Active: Byte;\n    OriginX, OriginY, CurrentX, CurrentY: Integer;\n    SavedHeight: Integer;\n    Latched: Byte;\n  end;\n  TModeButton7 = packed record\n    Pad: array[0..$10E] of Byte;\n    Selected: Byte;\n    Tail: array[0..7] of Byte;\n  end;\n  PModeView7 = ^TModeView7;\n  TModeView7 = packed record\n    Pad: array[0..$17B] of Byte;\n    Image: TImage;\n    Pad180: array[0..$23] of Byte;\n    Buttons: array[0..3] of TModeButton7;\n  end;\n  PTextNode7 = ^TTextNode7;\n  TTextNode7 = packed record\n    Text: string[255];\n    Next: PTextNode7;\n  end;\n  TTextStore7 = packed record\n    Head: PTextNode7;\n    Count: Integer;\n    Loaded: Boolean;\n  end;\n  TTextNames7 = array[1..255] of string[255];\n  PTextNames7 = ^TTextNames7;\n  TEntry7 = packed record\n    W0, W2, W4: Integer;\n    Text: string[30];\n    B25, B26: ShortInt;\n    B27, B28: Byte;\n    W29: Integer;\n  end;\n  TEntries7 = array[0..127] of TEntry7;\n  PEntries7 = ^TEntries7;\n  TLayout7 = packed record\n    W0, W2: Integer;\n    B4: Byte;\n    Text: string[50];\n    W38, W3A: Integer;\n    B3C: Byte;\n    W3D, W3F: Integer;\n  end;\n  TLayouts7 = array[0..0] of TLayout7;\n  PLayouts7 = ^TLayouts7;\n  PPointer7 = ^Pointer;\n  PInteger7 = ^Integer;\n  TInfoRow7 = packed record\n    Step, Left0, Right0, Left1, Right1, Left2, Right2, Spare, MaxHeight: Integer;\n  end;\n  TInfoRows7 = array[0..16] of TInfoRow7;\n  PInfoRows7 = ^TInfoRows7;\n  TInfoColors7 = array[0..16, 0..2] of Word;\n  PInfoColors7 = ^TInfoColors7;\n  TInfoPairs7 = array[0..16, 0..1] of string[255];\n  PInfoPairs7 = ^TInfoPairs7;\n  TInfoLabels7 = array[0..9] of string[255];\n  PInfoLabels7 = ^TInfoLabels7;\n  TInfoBuilding7 = packed record\n    Kind, Age: Byte;\n    Pad2: array[0..15] of Byte;\n    L12, L16: LongInt;\n  end;\n  PInfoBuilding7 = ^TInfoBuilding7;\n  TInfoSpecial7 = packed record\n    Pad0: array[0..4] of Byte;\n    W5: Integer;\n    Kind: Byte;\n  end;\n  PInfoSpecial7 = ^TInfoSpecial7;\n  TInfoRegion7 = packed record\n    Pad0: array[0..3] of Byte;\n    B4: Byte;\n    Pad5: array[0..$E8] of Byte;\n    LEE: LongInt;\n    PadF2: array[0..$25F] of Byte;\n    W352: Word;\n  end;\n  PInfoRegion7 = ^TInfoRegion7;\n  TObj7 = object\n    Pad1D: array[1..30] of Byte;\n    W1E: Word;\n    W20: Word;\n    Pad22: array[1..346] of Byte;\n    Image: TImage;\n    B180: Byte;\n    Buffer181: Pointer;\n    TextRows: PInfoRows7;\n    WidthRef, HeightRef: PInteger7;\n    TextPairs: PInfoPairs7;\n    TextColors: PInfoColors7;\n    Labels: PInfoLabels7;\n    StoredHeight, StoredWidth: Integer;\n    Kind, Terrain, TerrainGroup, B1A4, B1A5, Rate: Byte;\n    Money: LongInt;\n    Pad1AB: array[0..3] of Byte;\n    Capacity: Integer;\n    B1B1: Byte;\n    Special: PInfoSpecial7;\n    Building: PInfoBuilding7;\n    Region: PInfoRegion7;\n    Bitmaps: array[0..8] of Graphics.TBitmap;\n    L1E2: LongInt;\n    B1E6: Byte;\n    procedure SetFlag;\n  end;\n  TBlk7 = packed record\n    Pad180: array[0..$17F] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: Pointer;\n    F190: Pointer;\n    F194: Pointer;\n    F198: Pointer;\n    F19C: Pointer;\n    F1A0: Pointer;\n  end;\n  PBlk7 = ^TBlk7;\n  PByte7 = ^Byte;\n  TDisp7 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp7 = ^TDisp7;\n  TItem7 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp7;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..32] of Byte;\n    Items: array[0..3] of TItem7;\n  end;\n  POuter7 = ^TOuter7;\n  TRecLad7 = packed record\n    Pad: array[0..279] of Byte;\n  end;\n  TLad7 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TRecLad7;\n  end;\n  PLad7 = ^TLad7;\n  TDispO7 = packed record\n    Pad0: array[0..11] of Byte;\n    H0C: procedure(A0, A1: Pointer);\n    H10: procedure(A0, A1, A2: Pointer);\n    H14: procedure(A0, A1: Pointer);\n    Pad18: array[0..3] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2: Byte; A3, A4: Pointer): Boolean;\n  end;\n  PDispO7 = ^TDispO7;\n  TSub7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Pad1: array[0..9] of Byte;\n    Names: PTextNames7;\n    W1B, W1D: Integer;\n    W1F: Word;\n  end;\n  PSub7 = ^TSub7;\n  TItemO7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Rest: array[0..264] of Byte;\n  end;\n  TBlob7 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob7 = ^TBlob7;\n  PObs7 = ^TObs7;\n  TObs7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PBlob7;\n    Sub180: TSub7;\n    Items: array[0..3] of TItemO7;\n    Sub5F9: TSub7;\n  end;\n  PSeg7 = ^TSeg7;\n  TSeg7 = packed record\n    Pad0: array[0..$19B] of Byte;\n    F19C: PBlob7;\n    Pad1A0: array[0..619] of Byte;\n    Sub40C: TSub7;\n  end;\n  TDisp1C7 = packed record\n    Pad0: array[0..27] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp1C7 = ^TDisp1C7;\n  TItemD7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp1C7;\n    Rest: array[0..264] of Byte;\n  end;\n  TObs3329 = packed record\n    Pad1C: array[0..$1D] of Byte;\n    W1E: Word;\n    W20: Word;\n    W22: SmallInt;\n    W24: Word;\n    Pad26: array[0..341] of Byte;\n    F17C: PBlob7;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TItem7;\n    Sub604: TItemD7;\n    B71A: Byte;\n    W71B: Word;\n    W71D: Word;\n    Pad71F: array[0..3] of Byte;\n    W723: Word;\n    B725: Byte;\n  end;',
+    7: 'type\n  { Unconstructed callback view; the native shared VMT supplies this method. }\n  TLoaderListCallback = object(SEG24.TBitmapList)\n    function HandleLoaderPointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;\n  end;\n  TCompassDrag7 = packed record\n    Active: Byte;\n    OriginX, OriginY, CurrentX, CurrentY: Integer;\n    SavedHeight: Integer;\n    Latched: Byte;\n  end;\n  TModeButton7 = packed record\n    Pad: array[0..$10E] of Byte;\n    Selected: Byte;\n    Tail: array[0..7] of Byte;\n  end;\n  PModeView7 = ^TModeView7;\n  TModeView7 = packed record\n    Pad: array[0..$17B] of Byte;\n    Image: TImage;\n    Pad180: array[0..$23] of Byte;\n    Buttons: array[0..3] of TModeButton7;\n  end;\n  PTextNode7 = ^TTextNode7;\n  TTextNode7 = packed record\n    Text: string[255];\n    Next: PTextNode7;\n  end;\n  TTextStore7 = packed record\n    Head: PTextNode7;\n    Count: Integer;\n    Loaded: Boolean;\n  end;\n  TTextNames7 = array[1..255] of string[255];\n  PTextNames7 = ^TTextNames7;\n  TEntry7 = packed record\n    W0, W2, W4: Integer;\n    Text: string[30];\n    B25, B26: ShortInt;\n    B27, B28: Byte;\n    W29: Integer;\n  end;\n  TEntries7 = array[0..127] of TEntry7;\n  PEntries7 = ^TEntries7;\n  TLayout7 = packed record\n    W0, W2: Integer;\n    B4: Byte;\n    Text: string[50];\n    W38, W3A: Integer;\n    B3C: Byte;\n    W3D, W3F: Integer;\n  end;\n  TLayouts7 = array[0..0] of TLayout7;\n  PLayouts7 = ^TLayouts7;\n  PPointer7 = ^Pointer;\n  PInteger7 = ^Integer;\n  TInfoRow7 = packed record\n    Step, Left0, Right0, Left1, Right1, Left2, Right2, Spare, MaxHeight: Integer;\n  end;\n  TInfoRows7 = array[0..16] of TInfoRow7;\n  PInfoRows7 = ^TInfoRows7;\n  TInfoColors7 = array[0..16, 0..2] of Word;\n  PInfoColors7 = ^TInfoColors7;\n  TInfoPairs7 = array[0..16, 0..1] of string[255];\n  PInfoPairs7 = ^TInfoPairs7;\n  TInfoLabels7 = array[0..9] of string[255];\n  PInfoLabels7 = ^TInfoLabels7;\n  TInfoBuilding7 = packed record\n    Kind, Age: Byte;\n    Pad2: array[0..15] of Byte;\n    L12, L16: LongInt;\n  end;\n  PInfoBuilding7 = ^TInfoBuilding7;\n  TInfoSpecial7 = packed record\n    Pad0: array[0..4] of Byte;\n    W5: Integer;\n    Kind: Byte;\n  end;\n  PInfoSpecial7 = ^TInfoSpecial7;\n  TInfoRegion7 = packed record\n    Pad0: array[0..3] of Byte;\n    B4: Byte;\n    Pad5: array[0..$E8] of Byte;\n    LEE: LongInt;\n    PadF2: array[0..$25F] of Byte;\n    W352: Word;\n  end;\n  PInfoRegion7 = ^TInfoRegion7;\n  TInfoBoxState = object\n    Pad1D: array[1..30] of Byte;\n    W1E: Word;\n    W20: Word;\n    Pad22: array[1..346] of Byte;\n    Image: TImage;\n    B180: Byte;\n    RowVisibilityMasks: Pointer;\n    TextRows: PInfoRows7;\n    WidthRef, HeightRef: PInteger7;\n    TextPairs: PInfoPairs7;\n    TextColors: PInfoColors7;\n    Labels: PInfoLabels7;\n    StoredHeight, StoredWidth: Integer;\n    Kind, Terrain, TerrainGroup, B1A4, B1A5, Rate: Byte;\n    Money: LongInt;\n    Pad1AB: array[0..3] of Byte;\n    Capacity: Integer;\n    B1B1: Byte;\n    Special: PInfoSpecial7;\n    Building: PInfoBuilding7;\n    Region: PInfoRegion7;\n    Bitmaps: array[0..8] of Graphics.TBitmap;\n    PackedMapPoint: LongInt;\n    InfoBoxActive: Byte;\n    procedure SetFlag;\n  end;\n  TBlk7 = packed record\n    Pad180: array[0..$17F] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: Pointer;\n    F190: Pointer;\n    F194: Pointer;\n    F198: Pointer;\n    F19C: Pointer;\n    F1A0: Pointer;\n  end;\n  PBlk7 = ^TBlk7;\n  PByte7 = ^Byte;\n  TDisp7 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp7 = ^TDisp7;\n  TItem7 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp7;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..32] of Byte;\n    Items: array[0..3] of TItem7;\n  end;\n  POuter7 = ^TOuter7;\n  TRecLad7 = packed record\n    Pad: array[0..279] of Byte;\n  end;\n  TLad7 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TRecLad7;\n  end;\n  PLad7 = ^TLad7;\n  TDispO7 = packed record\n    Pad0: array[0..11] of Byte;\n    H0C: procedure(A0, A1: Pointer);\n    H10: procedure(A0, A1, A2: Pointer);\n    H14: procedure(A0, A1: Pointer);\n    Pad18: array[0..3] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2: Byte; A3, A4: Pointer): Boolean;\n  end;\n  PDispO7 = ^TDispO7;\n  TSub7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Pad1: array[0..9] of Byte;\n    Names: PTextNames7;\n    W1B, W1D: Integer;\n    W1F: Word;\n  end;\n  PSub7 = ^TSub7;\n  TItemO7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Rest: array[0..264] of Byte;\n  end;\n  TBlob7 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob7 = ^TBlob7;\n  PObs7 = ^TObs7;\n  TObs7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PBlob7;\n    Sub180: TSub7;\n    Items: array[0..3] of TItemO7;\n    Sub5F9: TSub7;\n  end;\n  PSeg7 = ^TSeg7;\n  TSeg7 = packed record\n    Pad0: array[0..$19B] of Byte;\n    F19C: PBlob7;\n    Pad1A0: array[0..619] of Byte;\n    Sub40C: TSub7;\n  end;\n  TDisp1C7 = packed record\n    Pad0: array[0..27] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp1C7 = ^TDisp1C7;\n  TItemD7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp1C7;\n    Rest: array[0..264] of Byte;\n  end;\n  TObs3329 = packed record\n    Pad1C: array[0..$1D] of Byte;\n    W1E: Word;\n    W20: Word;\n    W22: SmallInt;\n    W24: Word;\n    Pad26: array[0..341] of Byte;\n    F17C: PBlob7;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TItem7;\n    Sub604: TItemD7;\n    B71A: Byte;\n    W71B: Word;\n    W71D: Word;\n    Pad71F: array[0..3] of Byte;\n    W723: Word;\n    B725: Byte;\n  end;',
     8: 'type\n  TBitmapForm8 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    Image: TImage;\n    Bitmap: TBitmap;\n    Flag: ShortInt;\n  end;\n  PBitmapForm8 = ^TBitmapForm8;\n  TBlk8 = packed record\n    Pad180: array[0..$17F] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: Pointer;\n    Pad190: array[0..$AF7] of Byte;\n    FC88: Pointer;\n    BC8C: Byte;\n  end;\n  PBlk8 = ^TBlk8;\n  TScoreBytes8 = array[0..$C8C] of Byte;\n  PScoreBytes8 = ^TScoreBytes8;\n  TBlob8 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob8 = ^TBlob8;\n  TDisp14 = packed record\n    Pad0: array[0..19] of Byte;\n    H14: procedure(A0, A1: Pointer);\n  end;\n  PDisp14 = ^TDisp14;\n  TSub292 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp14;\n    Rest: array[0..5] of Byte;\n  end;\n  TRec8 = packed record\n    Pad22: array[0..$21] of Byte;\n    W22: Word;\n    W24: Word;\n    Pad26: array[0..$155] of Byte;\n    F17C: PBlob8;\n    W180: Word;\n    F182: string;\n    Buf: Pointer;\n    P286: Pointer;\n    Bitmap28A, Bitmap28E: TBitmap;\n    Sub292: TSub292;\n    L2A5: LongInt;\n  end;\n  PRec8 = ^TRec8;\n  PByte8 = ^Byte;\n  PWord8 = ^Word;\n  PPointer8 = ^Pointer;\n  PNode8 = ^TNode8;\n  TNode8 = packed record\n    Text: string;\n    Next: PNode8;\n  end;\n  PHead8 = ^PNode8;\n  PString8 = ^string;\n  TTipRows8 = array[0..34] of string[30];\n  PTipRows8 = ^TTipRows8;\n  { shortcut: one-row native buffer view; bind its extent when the allocator is recovered. }\n  TStringRows8 = array[1..1] of string;\n  PStringRows8 = ^TStringRows8;\n  TScroll8 = packed record\n    Pad0: array[0..$16] of Byte;\n    Rows: PStringRows8;\n    Pad1B: Word;\n    Count, Position: Integer;\n  end;\n  TDate8 = packed record\n    Pad0: array[0..$292] of Byte;\n    Scroll: TScroll8;\n  end;\n  PDate8 = ^TDate8;\n  { Unconstructed native dispatch view; its reserved methods install no VMT. }\n  TScrollVmt8 = object\n    Pad: array[0..8] of Byte;\n    procedure Reserved08; virtual;\n    procedure Show(Image: Pointer); virtual;\n    procedure Reserved10; virtual;\n    procedure Draw(Image: Pointer); virtual;\n    procedure SetImage(Image, Bitmap: Pointer); virtual;\n  end;\n  PScrollVmt8 = ^TScrollVmt8;\n  TMenuBounds8 = packed record\n    F00, F02, F04, F06: Integer;\n  end;\n  { shortcut: twenty observed rows; bind the full native extent when its owner is resolved. }\n  TMenuBoundsRows8 = array[0..19] of TMenuBounds8;\n  PMenuBounds8 = ^TMenuBoundsRows8;\n  { shortcut: eleven observed text rows; bind the complete allocation at its loader. }\n  TMenuText8 = array[0..10] of string;\n  PMenuText8 = ^TMenuText8;\n  PScroll8=^TScroll8;\n  TDateText8=packed record Pad0:array[0..$190]of Byte;Text:string;end;\n  PDateText8=^TDateText8;\n  { Unconstructed callback view; the native manual VMT supplies this method. }\n  TFileListCallback = object(SEG24.TBitmapList)\n    function HandleFileListPointerEvent(X,Y:Word; Button:Byte; ImageSeg,ImageOff:Word):Boolean;\n  end;\n  TScoreEntry8 = packed record\n    F00, F15: string[20];\n    L2A: LongInt;\n    F2E: string[20];\n  end;\n  TScoreTable8 = array[0..9, 0..6] of TScoreEntry8;\n  PScoreTable8 = ^TScoreTable8;\n  TObj8 = object\n    Pad23: array[1..36] of Byte;\n    W24: Word;\n    procedure Probe;\n  end;\n  PObj8 = ^TObj8;\n  TDisp8 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp8 = ^TDisp8;\n  TItem8 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp8;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter8 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..15] of Byte;\n    Items: array[0..2] of TItem8;\n  end;\n  POuter8 = ^TOuter8;\n  TRow8 = string;\n  TGrid8 = array[0..3] of TRow8;\n  PGrid8 = ^TGrid8;\n  TFileRows8 = array[0..15] of string;\n  PFileRows8 = ^TFileRows8;\n  TRecLad8 = packed record\n    Pad: array[0..281] of Byte;\n  end;\n  THLad8 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad184: array[0..$351] of Byte;\n    Items: array[0..6] of TRecLad8;\n  end;\n  PHLad8 = ^THLad8;\n',
     20: 'type\n  TRec20Slot = packed record\n    Kind: Byte;\n    case Byte of\n      0: (Location: LongInt; W5: Word; Used: Byte);\n      1: (W1, W3: Word);\n  end;\n  TRec20Arr = array[1..3] of TRec20Slot;\n  PRec20Arr = ^TRec20Arr;\n  TSlot5 = packed record\n    B0, B1, Actor: Byte;\n    Location: LongInt;\n    W7: Word;\n    Used: Byte;\n  end;\n  TSlots5 = array[1..5] of TSlot5;\n  PSlots5 = ^TSlots5;\n  TFar4_20 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  TFlags20 = array[1..42] of Word;\n  PFlags20 = ^TFlags20;\n  TDelay20 = array[0..42] of Word;\n  PDelay20 = ^TDelay20;\n  TPlay20 = packed record\n    W0, W2, W4: Word;\n    L6: LongInt;\n    W10: Word;\n    Flags: LongInt;\n    W16: Word;\n  end;\n  PLong20 = ^LongInt;\n  TWaveState20 = packed record\n    Pad: array[0..71] of Byte;\n    Waves: array[0..42] of LongInt;\n    MixSession: Word;\n    Active: Boolean;\n    Pad733D: Byte;\n    StereoVolume: LongInt;\n  end;\n  PWaveState20 = ^TWaveState20;',
     21: "type\n  TFit21 = packed record\n    Lo: Integer;\n    Hi: Integer;\n  end;\n  PFitting21 = ^TFit21;\n  TByte21 = array[2..384] of Byte;\n  PByte21 = ^TByte21;\n  TGuard21 = array[-127..255] of Byte;\n  PGuard21 = ^TGuard21;\n  TRec736E = packed record\n    A: LongInt;\n    Gap4: array[0..3] of Byte;\n    C: LongInt;\n    GapC: array[0..3] of Byte;\n  end;\n  TRec736ETab = array[0..255] of TRec736E;\n  PRec736E = ^TRec736ETab;\n  TVar21 = packed record\n    case Word of\n      0: (W: TFit21);\n      1: (Ptr: Pointer);\n  end;\n  TCell12 = packed record\n    P0: array[0..1] of Byte;\n    B2: Byte;\n    P3: Byte;\n    B4: Byte;\n    P5: array[0..2] of Byte;\n    B8: Byte;\n    P9: Byte;\n    B10: Byte;\n    P11: Byte;\n  end;\n  TCell12Tab = array[2..257] of TCell12;\n  PCell12 = ^TCell12Tab;\n  TSel21 = packed record\n    P0: array[0..9] of Byte;\n    W10: Integer;\n    P12: array[0..3] of Byte;\n  end;\n  TSel21Tab = array[0..255] of TSel21;\n  PSel21 = ^TSel21Tab;",
@@ -542,7 +542,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     22: "var\n  SwapA22: LongInt;\n  SwapB22: LongInt;\n  Nudge22: TCell22;\n  CallerThree22: TThree22;\n  CallerFour22: TFar4;\nbegin\n  if Div4_22(1) = 2 then Loop22(1);\n  if Lookup22(1, 2) = 3 then Loop22(1);\n  if Init22(@CallerFour22) then Loop22(1);\n  Proc22_4560(@Nudge22, 0);\n  Proc22_371E(SwapP22A, SwapP22B);\n  Proc22_424F(0, 0, 0, 0);\n  Proc22_3030;\n  if Proc22_4786(0, 0) then;\n  Proc22_4DAE;\n  Proc22_29C0;\n  if Proc22_2B9B(1, 1, 1, 0, @SwapA22) = 0 then;\n  if Proc22_53FE(1, 1, 1, 0) = 0 then;\n  if Proc22_2C83(1, 1, 1, 0, @SwapA22) = 0 then;\n  if Proc22_2D70(1, 1, 1) = 0 then;\n  if Proc22_2E03(1, 1, 1) = 0 then;\n  if Proc22_470C(1, 1) = 0 then;\n  if Proc22_47FF(1, 1) = 0 then;\n  if Proc22_4618(PCell22(@SwapA22), PByte22(@SwapB22)) = 0 then;\n  Proc22_41B5(1);\n  if Proc22_4506(PCell22(@SwapA22)) then;\n  Proc22_4D79(1);\n  if Proc22_4BEA(0) = 0 then;\n  if Proc22_48D7(1, 1, 0) = 0 then;\n  Proc22_3199(0, 0);\n  Proc22_52A4;\n  Proc22_52D4;\n",
     23: 'var\n  N: Word;\n  F: file;\n  R: TOver23;\nbegin\n  N := Const3A(nil);\n  N := Const38(nil);\n  N := Const3C(nil);\n  Proc23_216E(0, 0, POuter(nil));\n  Proc23_28E5(0, 0, POuter2(nil));\n  Proc23_1504(0, 0, 0, 0, nil);\n  Proc23_1534(0, 0, 0, 0, nil);\n  Proc23_1564(0, 0, 0, 0, nil);\n  Proc23_1594(0, 0, 0, 0, nil);\n  Proc23_15C4(0, 0, 0, 0, nil);\n  Proc23_15F4(0, 0, 0, 0, nil);\n  Proc23_1624(0, 0, 0, 0, nil);\n  Proc23_1654(0, 0, 0, 0, nil);\n  Proc23_2E99(0, 0, 0, 0, 0, 0, nil);\n  Proc23_1D21(0, 0, 0, 0, 0, 0, nil);\n  Proc23_24A1(0, 0, 0, 0, 0, 0, nil);\n  if Proc23_25CB(nil) = 0 then Proc23_26A8(nil, 0);\n  Proc23_3FAB(R);\n  Proc23_346A(R.F180, 0, R.F1D2, R);\n  Proc23_4E34(F, R);\n  Proc23_4079(nil);\n  Proc23_4538(nil);\n  Proc23_17CF([], 0, 0, 0, 0, 0, R);\n  Proc23_0C10(0, 0);\n  Proc23_0DD2(0, 0);\n  Proc23_0A0A(0, 0);\n',
     1: "\nvar\n  RowsBoard: TBoard1;\n  ProbeClampB: Byte;\nbegin\n  Proc1_09C8(@RowsBoard);\n\n  ProbeClampB := Proc1_06B6(1, 1);\n  ProbeClampB := Proc1_0776(1, 1, 1);\n  ProbeClampB := Proc1_0863(1, 1);\n",
-    7: "var\n  State7: TObj7;\n  Obs3329: TObs3329;\n  Obs34FC: TObs3329;\nbegin\n  Proc7_30B7(nil);\n  State7.SetFlag;\n  Proc7_3243(State7);\n  Proc7_36D5(nil);\n  Proc7_3776(nil);\n  Proc7_2B5B(nil);\n  Proc7_3329(0, 0, 0, 0, 0, 0, Obs3329);\n  Proc7_34FC(0, 0, 0, 0, 0, 0, Obs34FC);\n  Proc7_3E24(0, 0, 0, 0, 0, 0, nil);\n  Proc7_3F9B(0, 0, nil, 0, 0);\n  Proc7_3EF5(0, 0, 0, 0, 0, 0, nil);\n  Proc7_29E3(0, 0);\n  Proc7_2A41(0, 0);\n  Proc7_2A9F(0, 0);\n  Proc7_2AFD(0, 0);\n",
+    7: "var\n  State7: TInfoBoxState;\n  Obs3329: TObs3329;\n  Obs34FC: TObs3329;\nbegin\n  Proc7_30B7(nil);\n  State7.SetFlag;\n  Proc7_3243(State7);\n  Proc7_36D5(nil);\n  Proc7_3776(nil);\n  Proc7_2B5B(nil);\n  Proc7_3329(0, 0, 0, 0, 0, 0, Obs3329);\n  Proc7_34FC(0, 0, 0, 0, 0, 0, Obs34FC);\n  Proc7_3E24(0, 0, 0, 0, 0, 0, nil);\n  Proc7_3F9B(0, 0, nil, 0, 0);\n  Proc7_3EF5(0, 0, 0, 0, 0, 0, nil);\n  Proc7_29E3(0, 0);\n  Proc7_2A41(0, 0);\n  Proc7_2A9F(0, 0);\n  Proc7_2AFD(0, 0);\n",
     8: "\nvar\n  CheckName: string;\n  State8: TObj8;\nbegin\n  CheckName := 'A';\n  if Proc8_0D0F(CheckName) then\n    CheckName := 'B';\n  Proc8_1564(0, 0);\n  Proc8_156B(0, 0);\n  Proc8_310A(nil);\n  Proc8_372C(nil);\n  Proc8_390F(nil);\n  Proc8_3BF4(0, 0, nil);\n  Proc8_3C05(0, 0, 0, 0, 0, nil);\n  Proc8_3C16(0, 0, nil, 0, 0);\n  State8.Probe;\n  Proc8_3748(0, nil);\n  Proc8_1F38(0, 0);\n  Proc8_1FFD(0, 0);\n  Proc8_20C2(0, 0);\n  Proc8_2187(0, 0);\n  Proc8_224C(0, 0);\n  Proc8_2311(0, 0);\n  Proc8_23D6(0, 0);\n",
     13: "\nvar\n  Slot13: PNode13;\n  Item13: Pointer;\n  Head13: PNode13;\n  Ptr13: PSlot13;\n  Box13E: TRec0E1A;\nbegin\n  Slot13 := nil;\n  Item13 := nil;\n  Proc13_1DA5(Slot13, Item13);\n  Proc13_1E09(Slot13, Item13);\n  Head13 := nil;\n  Ptr13 := @Head13;\n  Proc13_19E2(Ptr13);\n  Proc13_19F5(Ptr13);\n  Proc13_1D05(Slot13, Item13);\n  Proc13_1D55(Slot13, Item13);\n  Proc13_2501(Slot13);\n  Proc13_2549(Slot13);\n  Proc13_2243(Slot13, Item13);\n  Proc13_233C(Slot13, Item13);\n  Proc13_023A(Item13, 1, 0);\n  Proc13_32B5(Item13);\n  Proc13_32DF(Item13);\n  Proc13_199B(0, 0, Item13);\n  Proc13_198A(0, 0, 0, 0, 0, Item13);\n  Proc13_0E1A(Box13E);\n",
     17: "var\n  Tick17: Word;\nbegin\n  Tick17 := 0;\n  Proc17_571E(0);\n  Proc17_5E73(0);\n  Proc17_5841(0);\n  Proc17_0025(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);\n  Proc17_3727;\n  Proc17_385D;\n  Proc17_7EE3;\n  Proc17_7F4A;\n  if Proc17_4B93(0, 0) then;\n  Proc17_6BAC(0, 0, 0);\n  if Proc17_4C27(0, 0) = 0 then;\n  if Proc17_4AE2(0, 0, 0, 0) then;\n  Proc17_6769(0, 0, 0);\n  Proc17_7FB1;\n  if Proc17_2C3B(0, 0) then;\n  if Proc17_2D2A(0, 0) then;\n",
@@ -3152,7 +3152,7 @@ end;""",
 type
   TEnableState2 = packed record
     Pad: array[0..$1E5] of Byte;
-    B1E6: Byte;
+    InfoBoxActive: Byte;
   end;
   PEnableState2 = ^TEnableState2;
   TControlTable2 = array[0..16] of TControl;
@@ -3161,7 +3161,7 @@ type
 var
   I: ShortInt;
 begin
-  if (PEnableState2(MAP.P65FC)^.B1E6 = 0) and
+  if (PEnableState2(MAP.P65FC)^.InfoBoxActive = 0) and
      not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
     for I := 0 to $10 do
       if (I <> $B) and (I <> $A) then
@@ -3175,7 +3175,7 @@ end;""",
 type
   TEnableState2 = packed record
     Pad: array[0..$1E5] of Byte;
-    B1E6: Byte;
+    InfoBoxActive: Byte;
   end;
   PEnableState2 = ^TEnableState2;
   TControlTable2 = array[0..16] of TControl;
@@ -3184,7 +3184,7 @@ type
 var
   I: ShortInt;
 begin
-  if (PEnableState2(MAP.P65FC)^.B1E6 = 0) and
+  if (PEnableState2(MAP.P65FC)^.InfoBoxActive = 0) and
      not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
   begin
     Application.Restore;
@@ -4109,7 +4109,7 @@ begin
   BAUFEN.Proc3_3D8D(R);
   R[3] := Cursor.X - TControl(MAP.P6532).Left;
   R[2] := Cursor.Y - TControl(MAP.P6532).Top;
-  KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TObj7(MAP.P65FC^));
+  KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TInfoBoxState(MAP.P65FC^));
 end;""",
             'shape only: 27 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -6273,7 +6273,7 @@ end;""",
         ),
         (
             'procedure InitializeGameSubsystems;',
-            'procedure InitializeGameSubsystems;\ntype\n  TPair6 = packed record Lo, Hi: Word; end;\n  PPair6 = ^TPair6;\nbegin\n  Screen.Cursor := -13;\n  MAP.W6056 := 22;\n  DATEN.Proc2_2FA9;\n  MAP.GameCalendar := New(PCalendarState, Initialize);\n  HIGHSCOR.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);\n  ABRECHNE.Proc1_57DC;\n  HIGHSCOR.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);\n  ANIM.Proc17_868C;\n  HIGHSCOR.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);\n  BAUEN.InitializeBuildState;\n  HIGHSCOR.Proc8_376E(62, @PByte6(MAP.G71F2[15])^);\n  AUKTION.Proc5_361F;\n  HIGHSCOR.Proc8_376E(65, @PByte6(MAP.G71F2[15])^);\n  HIGHSCOR.Proc8_154D;\n  HIGHSCOR.Proc8_376E(67, @PByte6(MAP.G71F2[15])^);\n  SEG15.Proc15_3271;\n  HIGHSCOR.Proc8_376E(70, @PByte6(MAP.G71F2[15])^);\n  HAUS.Proc9_1FFD;\n  HIGHSCOR.Proc8_376E(72, @PByte6(MAP.G71F2[15])^);\n  AUKTION.Proc5_2449;\n  HIGHSCOR.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);\n  BAUFEN.Proc3_2FA2(BAUFEN.TBuildHit3(MAP.P6516^));\n  HIGHSCOR.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);\n  UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^)^);\n  HIGHSCOR.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);\n  KOMPASS.Proc7_1F69(TForm(@PByte6(MAP.P65FC)^));\n  HIGHSCOR.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);\n  GELD.InitializeFinanceWindow(PByte6(PPtr6(@MAP.G6F04)^)^);\n  HIGHSCOR.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);\n  DATEN.Proc2_3AB4;\n  HIGHSCOR.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);\n  DARSTELL.Proc10_2D4C;\n  HIGHSCOR.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);\n  SOUND.Proc20_0F6C;\n  HIGHSCOR.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);\n  BAUFEN.Proc3_37DE;\n  HIGHSCOR.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);\n  HIGHSCOR.Proc8_3D02(@HIGHSCOR.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));\n  HIGHSCOR.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);\n  HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.G6EE0)^^));\n  HIGHSCOR.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);\n  KOMPASS.TKompassform(MAP.G6620).Proc7_2C04;\n  Screen.Cursor := crDefault;\nend;',
+            'procedure InitializeGameSubsystems;\ntype\n  TPair6 = packed record Lo, Hi: Word; end;\n  PPair6 = ^TPair6;\nbegin\n  Screen.Cursor := -13;\n  MAP.W6056 := 22;\n  DATEN.Proc2_2FA9;\n  MAP.GameCalendar := New(PCalendarState, Initialize);\n  HIGHSCOR.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);\n  ABRECHNE.Proc1_57DC;\n  HIGHSCOR.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);\n  ANIM.Proc17_868C;\n  HIGHSCOR.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);\n  BAUEN.InitializeBuildState;\n  HIGHSCOR.Proc8_376E(62, @PByte6(MAP.G71F2[15])^);\n  AUKTION.Proc5_361F;\n  HIGHSCOR.Proc8_376E(65, @PByte6(MAP.G71F2[15])^);\n  HIGHSCOR.Proc8_154D;\n  HIGHSCOR.Proc8_376E(67, @PByte6(MAP.G71F2[15])^);\n  SEG15.Proc15_3271;\n  HIGHSCOR.Proc8_376E(70, @PByte6(MAP.G71F2[15])^);\n  HAUS.Proc9_1FFD;\n  HIGHSCOR.Proc8_376E(72, @PByte6(MAP.G71F2[15])^);\n  AUKTION.Proc5_2449;\n  HIGHSCOR.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);\n  BAUFEN.Proc3_2FA2(BAUFEN.TBuildHit3(MAP.P6516^));\n  HIGHSCOR.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);\n  UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^)^);\n  HIGHSCOR.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);\n  KOMPASS.InitializeInfoBox(PByte6(MAP.P65FC)^);\n  HIGHSCOR.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);\n  GELD.InitializeFinanceWindow(PByte6(PPtr6(@MAP.G6F04)^)^);\n  HIGHSCOR.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);\n  DATEN.Proc2_3AB4;\n  HIGHSCOR.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);\n  DARSTELL.Proc10_2D4C;\n  HIGHSCOR.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);\n  SOUND.Proc20_0F6C;\n  HIGHSCOR.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);\n  BAUFEN.Proc3_37DE;\n  HIGHSCOR.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);\n  HIGHSCOR.Proc8_3D02(@HIGHSCOR.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));\n  HIGHSCOR.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);\n  HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.G6EE0)^^));\n  HIGHSCOR.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);\n  KOMPASS.TKompassform(MAP.G6620).Proc7_2C04;\n  Screen.Cursor := crDefault;\nend;',
             'hand-written: native loading stage order, calendar construction and cursor transitions; legacy external Word-pair prototypes measured separately in docs/findings.md, near',
         ),
         (
@@ -6464,13 +6464,13 @@ end;""",
             'probe .scratch/seg78-cand-3243.pas, shape 1.00, nine of nine instructions)',
         ),
         (
-            'procedure Proc7_014B(A0: ShortInt; var A1: TObj7);',
-            "procedure Proc7_014B(A0: ShortInt; var A1: TObj7);\ntype\n  TRule7 = packed record\n    Pad0: array[0..5] of Byte;\n    Capacity: Integer;\n    Pad8: Word;\n    Group: Integer;\n    Tail: array[0..7] of Byte;\n  end;\n  TRules7 = array[0..255] of TRule7;\n  PRules7 = ^TRules7;\n  TNames7 = array[0..126] of string[255];\n  PNames7 = ^TNames7;\n  TOwnerNames7 = array[0..8] of string[255];\n  POwnerNames7 = ^TOwnerNames7;\n  TCost7 = packed record\n    Pad0: LongInt;\n    Price: LongInt;\n    Pad8: array[0..7] of Byte;\n  end;\n  TCosts7 = array[0..255] of TCost7;\n  PCosts7 = ^TCosts7;\n  TText26Names7 = array[0..10] of string[25];\n  PText26Names7 = ^TText26Names7;\n  TInfoPoint7 = packed record Lo, Hi: Integer; end;\n  PInfoPoint7 = ^TInfoPoint7;\nvar\n  Text: string;\nbegin\n  Text := '';\n  case A0 of\n    0:\n      case PRules7(G7372)^[A1.Kind].Group of\n        0, 1, 2: Text := PNames7(G736A)^[A1.Kind] + '   ' + IntToStr(A1.Building^.Age) + '_*';\n      else Text := PNames7(G736A)^[A1.Kind];\n      end;\n    1:\n      if A1.Kind = 31 then\n        Text := PNames7(G736A)^[A1.Special^.Kind]\n      else\n        case A1.TerrainGroup of\n          2: if A1.Terrain = 0 then Text := A1.Labels^[0] else Text := A1.Labels^[1];\n          1: Text := A1.Labels^[2];\n          0: Text := A1.Labels^[3];\n          4: Text := A1.Labels^[4];\n          10..24: Text := A1.Labels^[5];\n          25..39: Text := A1.Labels^[6];\n          40..54: Text := A1.Labels^[7];\n          55..58, 95..100: Text := A1.Labels^[8];\n          59..94: Text := A1.Labels^[9];\n        end;\n    2: ;\n    3: Text := POwnerNames7(@DataVal.Buf0902)^ [G5514^[PInfoPoint7(@A1.L1E2)^.Lo, PInfoPoint7(@A1.L1E2)^.Hi]];\n    4: Text := GFX.FormatScaledInteger(A1.Money);\n    5: Text := GFX.FormatScaledInteger(PCosts7(G736E)^[A1.Kind].Price);\n    6: Text := IntToStr(A1.Capacity) + '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);\n    7: Text := IntToStr(LongInt(A1.Capacity) * PRules7(G7372)^[A1.Kind].Capacity div 100) +\n         '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);\n    8: Text := GFX.FormatScaledInteger(A1.Building^.L12 div 4);\n    9:\n      with A1.Building^ do\n      begin\n        Text := GFX.FormatScaledHundredths((L16 * 100 div 30) div PRules7(G7372)^[Kind].Capacity);\n        A1.TextPairs^[9, 0] := PText26Names7(PPointer7(@MAP.Pad65E8[16])^)^[ShortInt(DATEN.Proc2_2493(Kind))];\n      end;\n    10: Text := IntToStr(A1.Rate * 100 div 127);\n    11: Text := PNames7(PPointer7(@MAP.Pad734E[0])^)^[19] + ' ' +\n          IntToStr(A1.Special^.W5) + ' ' + PNames7(PPointer7(@MAP.Pad734E[0])^)^[20];\n    12: Text := IntToStr(A1.Terrain * 3);\n    14: Text := IntToStr(A1.Region^.B4);\n    15: Text := IntToStr(A1.Region^.LEE);\n    16: Text := IntToStr(A1.Region^.W352);\n  end;\n  if A1.TextRows^[A0].Right0 <> 0 then\n    GFX.DrawBitmapText(Pointer(A1.Image), 9, A1.TextRows^[A0].Left0, A1.StoredHeight,\n      A1.TextRows^[A0].Right0 - A1.TextRows^[A0].Left0, 0, A1.TextColors^[A0, 0], A1.TextPairs^[A0, 0]);\n  if A1.TextRows^[A0].Right1 <> 0 then\n    GFX.DrawBitmapText(Pointer(A1.Image), 9, A1.TextRows^[A0].Left1, A1.StoredHeight,\n      A1.TextRows^[A0].Right1 - A1.TextRows^[A0].Left1, 0, A1.TextColors^[A0, 2], Text);\n  if A1.TextRows^[A0].Right2 <> 0 then\n    GFX.DrawBitmapText(Pointer(A1.Image), 9, A1.TextRows^[A0].Left2, A1.StoredHeight,\n      A1.TextRows^[A0].Right2 - A1.TextRows^[A0].Left2, 0, A1.TextColors^[A0, 1], A1.TextPairs^[A0, 1]);\n  A1.StoredHeight := A1.StoredHeight + A1.TextRows^[A0].Step;\n  A1.StoredWidth := GFX.MaxInt32(A1.StoredWidth, A1.TextRows^[A0].MaxHeight);\nend;",
+            'procedure Proc7_014B(A0: ShortInt; var A1: TInfoBoxState);',
+            "procedure Proc7_014B(A0: ShortInt; var A1: TInfoBoxState);\ntype\n  TRule7 = packed record\n    Pad0: array[0..5] of Byte;\n    Capacity: Integer;\n    Pad8: Word;\n    Group: Integer;\n    Tail: array[0..7] of Byte;\n  end;\n  TRules7 = array[0..255] of TRule7;\n  PRules7 = ^TRules7;\n  TNames7 = array[0..126] of string[255];\n  PNames7 = ^TNames7;\n  TOwnerNames7 = array[0..8] of string[255];\n  POwnerNames7 = ^TOwnerNames7;\n  TCost7 = packed record\n    Pad0: LongInt;\n    Price: LongInt;\n    Pad8: array[0..7] of Byte;\n  end;\n  TCosts7 = array[0..255] of TCost7;\n  PCosts7 = ^TCosts7;\n  TText26Names7 = array[0..10] of string[25];\n  PText26Names7 = ^TText26Names7;\n  TInfoPoint7 = packed record Lo, Hi: Integer; end;\n  PInfoPoint7 = ^TInfoPoint7;\nvar\n  Text: string;\nbegin\n  Text := '';\n  case A0 of\n    0:\n      case PRules7(G7372)^[A1.Kind].Group of\n        0, 1, 2: Text := PNames7(G736A)^[A1.Kind] + '   ' + IntToStr(A1.Building^.Age) + '_*';\n      else Text := PNames7(G736A)^[A1.Kind];\n      end;\n    1:\n      if A1.Kind = 31 then\n        Text := PNames7(G736A)^[A1.Special^.Kind]\n      else\n        case A1.TerrainGroup of\n          2: if A1.Terrain = 0 then Text := A1.Labels^[0] else Text := A1.Labels^[1];\n          1: Text := A1.Labels^[2];\n          0: Text := A1.Labels^[3];\n          4: Text := A1.Labels^[4];\n          10..24: Text := A1.Labels^[5];\n          25..39: Text := A1.Labels^[6];\n          40..54: Text := A1.Labels^[7];\n          55..58, 95..100: Text := A1.Labels^[8];\n          59..94: Text := A1.Labels^[9];\n        end;\n    2: ;\n    3: Text := POwnerNames7(@DataVal.Buf0902)^ [G5514^[PInfoPoint7(@A1.PackedMapPoint)^.Lo,\n      PInfoPoint7(@A1.PackedMapPoint)^.Hi]];\n    4: Text := GFX.FormatScaledInteger(A1.Money);\n    5: Text := GFX.FormatScaledInteger(PCosts7(G736E)^[A1.Kind].Price);\n    6: Text := IntToStr(A1.Capacity) + '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);\n    7: Text := IntToStr(LongInt(A1.Capacity) * PRules7(G7372)^[A1.Kind].Capacity div 100) +\n         '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);\n    8: Text := GFX.FormatScaledInteger(A1.Building^.L12 div 4);\n    9:\n      with A1.Building^ do\n      begin\n        Text := GFX.FormatScaledHundredths((L16 * 100 div 30) div PRules7(G7372)^[Kind].Capacity);\n        A1.TextPairs^[9, 0] := PText26Names7(PPointer7(@MAP.Pad65E8[16])^)^[ShortInt(DATEN.Proc2_2493(Kind))];\n      end;\n    10: Text := IntToStr(A1.Rate * 100 div 127);\n    11: Text := PNames7(PPointer7(@MAP.Pad734E[0])^)^[19] + ' ' +\n          IntToStr(A1.Special^.W5) + ' ' + PNames7(PPointer7(@MAP.Pad734E[0])^)^[20];\n    12: Text := IntToStr(A1.Terrain * 3);\n    14: Text := IntToStr(A1.Region^.B4);\n    15: Text := IntToStr(A1.Region^.LEE);\n    16: Text := IntToStr(A1.Region^.W352);\n  end;\n  if A1.TextRows^[A0].Right0 <> 0 then\n    GFX.DrawBitmapText(Pointer(A1.Image), 9, A1.TextRows^[A0].Left0, A1.StoredHeight,\n      A1.TextRows^[A0].Right0 - A1.TextRows^[A0].Left0, 0, A1.TextColors^[A0, 0], A1.TextPairs^[A0, 0]);\n  if A1.TextRows^[A0].Right1 <> 0 then\n    GFX.DrawBitmapText(Pointer(A1.Image), 9, A1.TextRows^[A0].Left1, A1.StoredHeight,\n      A1.TextRows^[A0].Right1 - A1.TextRows^[A0].Left1, 0, A1.TextColors^[A0, 2], Text);\n  if A1.TextRows^[A0].Right2 <> 0 then\n    GFX.DrawBitmapText(Pointer(A1.Image), 9, A1.TextRows^[A0].Left2, A1.StoredHeight,\n      A1.TextRows^[A0].Right2 - A1.TextRows^[A0].Left2, 0, A1.TextColors^[A0, 1], A1.TextPairs^[A0, 1]);\n  A1.StoredHeight := A1.StoredHeight + A1.TextRows^[A0].Step;\n  A1.StoredWidth := GFX.MaxInt32(A1.StoredWidth, A1.TextRows^[A0].MaxHeight);\nend;",
             'shape only: 757 instructions, 66 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc7_098D(A0: ShortInt; var A1: TObj7);',
-            """procedure Proc7_098D(A0: ShortInt; var A1: TObj7);
+            'procedure Proc7_098D(A0: ShortInt; var A1: TInfoBoxState);',
+            """procedure Proc7_098D(A0: ShortInt; var A1: TInfoBoxState);
 var
   DestDC, SourceDC: HDC;
 begin
@@ -6485,8 +6485,8 @@ end;""",
             'shape only: 66 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);',
-            """procedure Proc7_0A44(A0: ShortInt; var A1: TObj7);
+            'procedure Proc7_0A44(A0: ShortInt; var A1: TInfoBoxState);',
+            """procedure Proc7_0A44(A0: ShortInt; var A1: TInfoBoxState);
 var
   DestDC, SourceDC: HDC;
 begin
@@ -6501,8 +6501,8 @@ end;""",
             'shape only: 67 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);',
-            """procedure Proc7_0AFE(A0: ShortInt; var A1: TObj7);
+            'procedure Proc7_0AFE(A0: ShortInt; var A1: TInfoBoxState);',
+            """procedure Proc7_0AFE(A0: ShortInt; var A1: TInfoBoxState);
 begin
   with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[A0] do
   begin
@@ -6515,13 +6515,13 @@ end;""",
             'shape only: 22 instructions, 1 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc7_0B40(A0: ShortInt; var A1: TObj7);',
-            'procedure Proc7_0B40(A0: ShortInt; var A1: TObj7);\ntype\n  TKind7 = packed record Kind: Byte; end;\n  PKind7 = ^TKind7;\n  THeaderView7 = packed record\n    Pad: array[0..$1B5] of Byte;\n    Data: PKind7;\n  end;\n  TNames7 = array[0..0] of string[25];\n  PNames7 = ^TNames7;\nvar\n  View: THeaderView7 absolute A1;\nbegin\n  if A0 = 2 then\n  begin\n    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do\n      with View.Data^ do\n      begin\n        A0 := ShortInt(DATEN.Proc2_2493(Kind));\n        DrawBitmapText(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0,\n          PNames7(PPointer7(@MAP.Pad65E8[16])^)^[A0]);\n      end;\n  end\n  else\n  begin\n    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do\n      DrawBitmapText(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0, Text);\n  end;\nend;',
+            'procedure Proc7_0B40(A0: ShortInt; var A1: TInfoBoxState);',
+            'procedure Proc7_0B40(A0: ShortInt; var A1: TInfoBoxState);\ntype\n  TKind7 = packed record Kind: Byte; end;\n  PKind7 = ^TKind7;\n  THeaderView7 = packed record\n    Pad: array[0..$1B5] of Byte;\n    Data: PKind7;\n  end;\n  TNames7 = array[0..0] of string[25];\n  PNames7 = ^TNames7;\nvar\n  View: THeaderView7 absolute A1;\nbegin\n  if A0 = 2 then\n  begin\n    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do\n      with View.Data^ do\n      begin\n        A0 := ShortInt(DATEN.Proc2_2493(Kind));\n        DrawBitmapText(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0,\n          PNames7(PPointer7(@MAP.Pad65E8[16])^)^[A0]);\n      end;\n  end\n  else\n  begin\n    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do\n      DrawBitmapText(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0, Text);\n  end;\nend;',
             'shape only: 63 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc7_0C00(A0: ShortInt; var A1: TObj7);',
-            """procedure Proc7_0C00(A0: ShortInt; var A1: TObj7);
+            'procedure Proc7_0C00(A0: ShortInt; var A1: TInfoBoxState);',
+            """procedure Proc7_0C00(A0: ShortInt; var A1: TInfoBoxState);
 type
   TBuilding7 = packed record
     Kind: Byte;
@@ -6561,8 +6561,8 @@ end;""",
             'shape only: 106 instructions, 12 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
         (
-            'procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);',
-            """procedure Proc7_0D3A(A0: ShortInt; var A1: TObj7);
+            'procedure Proc7_0D3A(A0: ShortInt; var A1: TInfoBoxState);',
+            """procedure Proc7_0D3A(A0: ShortInt; var A1: TInfoBoxState);
 type
   { shortcut: mask/layout row counts are unresolved, size views when their initializer is recovered. }
   TEntryMasks7 = array[0..0, 0..8] of Byte;
@@ -6585,279 +6585,16 @@ begin
 end;""",
             'shape only: 67 instructions, 4 call(s), absolute address means it is not expressible, pops 3 word(s)',
         ),
+        ('procedure LoadInfoBoxData(var Info: TInfoBoxState);', "{$I-}\nprocedure LoadInfoBoxData(var Info: TInfoBoxState);\ntype\n  TInfoBoxDataDirectory = string[145];\n  PInfoBoxDataDirectory = ^TInfoBoxDataDirectory;\n  TInfoBoxRowMasks = array[0..14, 0..16] of Byte;\n  PInfoBoxRowMasks = ^TInfoBoxRowMasks;\n  TInfoBoxGeometryWords = array[0..16, 0..8] of Integer;\n  PInfoBoxGeometryWords = ^TInfoBoxGeometryWords;\n  TInfoBoxLayoutFlags = array[0..7, 0..8] of Byte;\n  PInfoBoxLayoutFlags = ^TInfoBoxLayoutFlags;\n  TInfoBoxEntryFlags = array[0..14, 0..7] of Byte;\n  PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;\n  TInfoBoxCategoryNames = array[0..10] of string[25];\n  PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;\nvar\n  I, Group, Column, Pair, Color, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;\n  F: TextFile;\n  Line: string;\n  Spare: Word;\n  N: Integer;\nbegin\n  AssignFile(F, PInfoBoxDataDirectory(@MAP.G4DE2)^ + 'Infobox.dat');\n  Reset(F);\n  Readln(F);\n  for Group := 0 to 14 do\n  begin\n    for I := 0 to 16 do\n    begin\n      Read(F, N);\n      if N = 0 then PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, I] := 0\n      else PInfoBoxRowMasks(Info.RowVisibilityMasks)^[Group, I] := 1;\n    end;\n    Readln(F);\n  end;\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n    Readln(F, Line);\n  end\n  else Halt;\n  for I := 0 to 16 do\n  begin\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n  end\n  else Halt;\n    for Column := 0 to 8 do\n    begin\n      PInfoBoxGeometryWords(Info.TextRows)^[I, Column] := StrToInt(Copy(Line, 1, 5));\n      Delete(Line, 1, 5);\n    end;\n  end;\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n    Readln(F, Line);\n  end\n  else Halt;\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n  end\n  else Halt;\n  Info.WidthRef^ := StrToInt(Copy(Line, 1, 5));\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n    Readln(F, Line);\n  end\n  else Halt;\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n  end\n  else Halt;\n  Info.HeightRef^ := StrToInt(Copy(Line, 1, 5));\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n    Readln(F, Line);\n  end\n  else Halt;\n  for I := 0 to 16 do\n  begin\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n  end\n  else Halt;\n    for Color := 0 to 2 do\n    begin\n      if Copy(Line, 1, 5) = 'cente' then Info.TextColors^[I, Color] := 1\n      else if Copy(Line, 1, 5) = ' left' then Info.TextColors^[I, Color] := 0\n      else Info.TextColors^[I, Color] := 2;\n      Delete(Line, 1, 6);\n    end;\n  end;\n  Readln(F);\n  Readln(F);\n  Readln(F);\n  for LayoutIndex := 0 to 7 do\n    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do\n    begin\n      Read(F, W0);\n      Read(F, W2);\n      Read(F, N);\n      if N = 0 then B4 := 0 else B4 := 1;\n      Read(F, W38);\n      Read(F, W3A);\n      Read(F, N);\n      if N = 0 then B3C := 0 else B3C := 1;\n      Read(F, W3D);\n      Read(F, W3F);\n      Readln(F);\n    end;\n  Readln(F);\n  Readln(F);\n  Readln(F);\n  for EntryIndex := 0 to 8 do\n    with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[EntryIndex] do\n    begin\n      Read(F, W0);\n      Read(F, W2);\n      Read(F, W4);\n      Readln(F);\n    end;\n  Readln(F);\n  Readln(F);\n  for LayoutIndex := 0 to 7 do\n  begin\n    for EntryIndex := 0 to 8 do\n    begin\n      Read(F, N);\n      if N = 0 then PInfoBoxLayoutFlags(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 0\n      else PInfoBoxLayoutFlags(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 1;\n    end;\n    Readln(F);\n  end;\n  Readln(F);\n  Readln(F);\n  for Group := 0 to 14 do\n  begin\n    for LayoutIndex := 0 to 7 do\n    begin\n      Read(F, N);\n      if N = 0 then PInfoBoxEntryFlags(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 0\n      else PInfoBoxEntryFlags(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 1;\n    end;\n    Readln(F);\n  end;\n  CloseFile(F);\n  AssignFile(F, PInfoBoxDataDirectory(@MAP.AuktionTxt)^ + 'Infobox.txt');\n  Reset(F);\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n  end\n  else Halt;\n  for I := 0 to 16 do\n    for Pair := 0 to 1 do\n    begin\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n  end\n  else Halt;\n      Info.TextPairs^[I, Pair] := Line;\n    end;\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n  end\n  else Halt;\n  for LabelIndex := 0 to 9 do\n  begin\n  if not Eof(F) then\n  begin\n    Readln(F, Line);\n  end\n  else Halt;\n    Info.Labels^[LabelIndex] := Line;\n  end;\n  Readln(F);\n  Readln(F);\n  Readln(F);\n  for LayoutIndex := 0 to 7 do\n    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do\n    begin\n      Read(F, Text);\n      Readln(F);\n    end;\n  Readln(F);\n  Readln(F);\n  Readln(F);\n  for EntryIndex := 0 to 8 do\n    with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[EntryIndex] do\n    begin\n      Read(F, Text);\n      Readln(F);\n    end;\n  Readln(F);\n  Readln(F);\n  for NameIndex := 0 to 9 do\n    Readln(F, PInfoBoxCategoryNames(PPointer7(@MAP.Pad65E8[16])^)^[NameIndex]);\n  CloseFile(F);\nend;\n{$I+}", 'shape only: 906 instructions, 140 call(s), indexed absolute means it is not expressible, pops 2 word(s)'),
+        ('procedure InitializeInfoBoxEntryBitmaps(Window: Pointer);', 'procedure InitializeInfoBoxEntryBitmaps(Window: Pointer);\nbegin\n  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[0] do\n  begin\n    B25 := 0;\n    B26 := 1;\n  end;\n  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[1] do\n  begin\n    B25 := 2;\n    B26 := 3;\n  end;\n  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[2] do\n  begin\n    B25 := 4;\n    B26 := 5;\n  end;\n  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[3] do\n  begin\n    B25 := 0;\n    B26 := 1;\n  end;\n  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[4] do\n  begin\n    B25 := 0;\n    B26 := 1;\n  end;\n  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[5] do\n  begin\n    B25 := 6;\n    B26 := 7;\n  end;\n  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[6] do\n  begin\n    B25 := 6;\n    B26 := 7;\n  end;\n  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[7] do\n  begin\n    B25 := 6;\n    B26 := 7;\n  end;\n  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[8] do\n  begin\n    B25 := 6;\n    B26 := 7;\n  end;\nend;', 'shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)'),
         (
-            'procedure Proc7_0E13(var A0: TObj7);',
-            """{$I-}
-procedure Proc7_0E13(var A0: TObj7);
-type
-  TDirectory7 = string[145];
-  PDirectory7 = ^TDirectory7;
-  TInfoMask7 = array[0..14, 0..16] of Byte;
-  PInfoMask7 = ^TInfoMask7;
-  TInfoWords7 = array[0..16, 0..8] of Integer;
-  PInfoWords7 = ^TInfoWords7;
-  TLayoutFlags7 = array[0..7, 0..8] of Byte;
-  PLayoutFlags7 = ^TLayoutFlags7;
-  TGroupFlags7 = array[0..14, 0..7] of Byte;
-  PGroupFlags7 = ^TGroupFlags7;
-  TCategoryNames7 = array[0..10] of string[25];
-  PCategoryNames7 = ^TCategoryNames7;
-var
-  I, Group, Column, Pair, Color, LabelIndex, LayoutIndex, EntryIndex, NameIndex: ShortInt;
-  F: TextFile;
-  Line: string;
-  Spare: Word;
-  N: Integer;
-begin
-  AssignFile(F, PDirectory7(@MAP.G4DE2)^ + 'Infobox.dat');
-  Reset(F);
-  Readln(F);
-  for Group := 0 to 14 do
-  begin
-    for I := 0 to 16 do
-    begin
-      Read(F, N);
-      if N = 0 then PInfoMask7(A0.Buffer181)^[Group, I] := 0
-      else PInfoMask7(A0.Buffer181)^[Group, I] := 1;
-    end;
-    Readln(F);
-  end;
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-    Readln(F, Line);
-  end
-  else Halt;
-  for I := 0 to 16 do
-  begin
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-  end
-  else Halt;
-    for Column := 0 to 8 do
-    begin
-      PInfoWords7(A0.TextRows)^[I, Column] := StrToInt(Copy(Line, 1, 5));
-      Delete(Line, 1, 5);
-    end;
-  end;
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-    Readln(F, Line);
-  end
-  else Halt;
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-  end
-  else Halt;
-  A0.WidthRef^ := StrToInt(Copy(Line, 1, 5));
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-    Readln(F, Line);
-  end
-  else Halt;
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-  end
-  else Halt;
-  A0.HeightRef^ := StrToInt(Copy(Line, 1, 5));
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-    Readln(F, Line);
-  end
-  else Halt;
-  for I := 0 to 16 do
-  begin
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-  end
-  else Halt;
-    for Color := 0 to 2 do
-    begin
-      if Copy(Line, 1, 5) = 'cente' then A0.TextColors^[I, Color] := 1
-      else if Copy(Line, 1, 5) = ' left' then A0.TextColors^[I, Color] := 0
-      else A0.TextColors^[I, Color] := 2;
-      Delete(Line, 1, 6);
-    end;
-  end;
-  Readln(F);
-  Readln(F);
-  Readln(F);
-  for LayoutIndex := 0 to 7 do
-    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do
-    begin
-      Read(F, W0);
-      Read(F, W2);
-      Read(F, N);
-      if N = 0 then B4 := 0 else B4 := 1;
-      Read(F, W38);
-      Read(F, W3A);
-      Read(F, N);
-      if N = 0 then B3C := 0 else B3C := 1;
-      Read(F, W3D);
-      Read(F, W3F);
-      Readln(F);
-    end;
-  Readln(F);
-  Readln(F);
-  Readln(F);
-  for EntryIndex := 0 to 8 do
-    with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[EntryIndex] do
-    begin
-      Read(F, W0);
-      Read(F, W2);
-      Read(F, W4);
-      Readln(F);
-    end;
-  Readln(F);
-  Readln(F);
-  for LayoutIndex := 0 to 7 do
-  begin
-    for EntryIndex := 0 to 8 do
-    begin
-      Read(F, N);
-      if N = 0 then PLayoutFlags7(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 0
-      else PLayoutFlags7(PPointer7(@MAP.Pad65E8[8])^)^[LayoutIndex, EntryIndex] := 1;
-    end;
-    Readln(F);
-  end;
-  Readln(F);
-  Readln(F);
-  for Group := 0 to 14 do
-  begin
-    for LayoutIndex := 0 to 7 do
-    begin
-      Read(F, N);
-      if N = 0 then PGroupFlags7(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 0
-      else PGroupFlags7(PPointer7(@MAP.Pad65E8[12])^)^[Group, LayoutIndex] := 1;
-    end;
-    Readln(F);
-  end;
-  CloseFile(F);
-  AssignFile(F, PDirectory7(@MAP.AuktionTxt)^ + 'Infobox.txt');
-  Reset(F);
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-  end
-  else Halt;
-  for I := 0 to 16 do
-    for Pair := 0 to 1 do
-    begin
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-  end
-  else Halt;
-      A0.TextPairs^[I, Pair] := Line;
-    end;
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-  end
-  else Halt;
-  for LabelIndex := 0 to 9 do
-  begin
-  if not Eof(F) then
-  begin
-    Readln(F, Line);
-  end
-  else Halt;
-    A0.Labels^[LabelIndex] := Line;
-  end;
-  Readln(F);
-  Readln(F);
-  Readln(F);
-  for LayoutIndex := 0 to 7 do
-    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do
-    begin
-      Read(F, Text);
-      Readln(F);
-    end;
-  Readln(F);
-  Readln(F);
-  Readln(F);
-  for EntryIndex := 0 to 8 do
-    with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[EntryIndex] do
-    begin
-      Read(F, Text);
-      Readln(F);
-    end;
-  Readln(F);
-  Readln(F);
-  for NameIndex := 0 to 9 do
-    Readln(F, PCategoryNames7(PPointer7(@MAP.Pad65E8[16])^)^[NameIndex]);
-  CloseFile(F);
-end;
-{$I+}""",
-            'shape only: 906 instructions, 140 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
-        ),
-        (
-            'procedure Proc7_17F3(A0: Pointer);',
-            """procedure Proc7_17F3(A0: Pointer);
-begin
-  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[0] do
-  begin
-    B25 := 0;
-    B26 := 1;
-  end;
-  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[1] do
-  begin
-    B25 := 2;
-    B26 := 3;
-  end;
-  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[2] do
-  begin
-    B25 := 4;
-    B26 := 5;
-  end;
-  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[3] do
-  begin
-    B25 := 0;
-    B26 := 1;
-  end;
-  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[4] do
-  begin
-    B25 := 0;
-    B26 := 1;
-  end;
-  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[5] do
-  begin
-    B25 := 6;
-    B26 := 7;
-  end;
-  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[6] do
-  begin
-    B25 := 6;
-    B26 := 7;
-  end;
-  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[7] do
-  begin
-    B25 := 6;
-    B26 := 7;
-  end;
-  with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[8] do
-  begin
-    B25 := 6;
-    B26 := 7;
-  end;
-end;""",
-            'shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
-        (
-            'procedure UpdateInfoBoxDescriptor(var State: TObj7);',
-            'procedure UpdateInfoBoxDescriptor(var State: TObj7);\ntype\n  TInfoBoxDescriptor = packed record\n    Pad0: array[0..$17F] of Byte;\n    PreferRegionSelection: Byte;\n    Pad181: array[0..31] of Byte;\n    Kind, Owner, Tile: Byte;\n    Mode: ShortInt;\n    DetailState, DetailKind: Byte;\n    Total, Value: LongInt;\n    Count: Integer;\n    DetailExtra: Byte;\n    Placement, ClassNode, Region: Pointer;\n    Pad1BE: array[0..35] of Byte;\n    X, Y: Integer;\n  end;\n  TInfoBoxKindRule = packed record\n    Pad0: array[0..9] of Byte;\n    ClassId: Word;\n    PadC: array[0..7] of Byte;\n  end;\n  TInfoBoxKindRules = array[0..0] of TInfoBoxKindRule;\n  PInfoBoxKindRules = ^TInfoBoxKindRules;\n  TModeBytes7 = array[0..0] of ShortInt;\n  PModeBytes7 = ^TModeBytes7;\nvar\n  View: TInfoBoxDescriptor absolute State;\nbegin\n  if IsValidPackedMapPoint(MAP.PLong22(@View.X)^) then\n  begin\n    if (View.PreferRegionSelection <> 0) and (GetRegionIdAtCell(View.X, View.Y) <> 0) then\n    begin\n      View.Region := FindRegionById(GetRegionIdAtCell(View.X, View.Y));\n      View.Mode := 14;\n    end\n    else\n    begin\n      View.Kind := MapTileMid^[View.X, View.Y];\n      View.Tile := MapTileA^[View.X, View.Y];\n      View.Owner := GetMaxCellHeight(View.X, View.Y);\n      if View.Kind in Set1378 then\n      begin\n        if ((View.Tile >= 10) and (View.Tile <= 58)) or\n          ((View.Tile >= 95) and (View.Tile <= 100)) then\n          View.Mode := 11\n        else\n          View.Mode := 12;\n      end\n      else\n      begin\n        { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }\n        View.Mode := PModeBytes7(@DataVal.Data1600[$17D])^[PInfoBoxKindRules(G7372)^[View.Kind].ClassId];\n        if View.Kind <> $1F then\n        begin\n          Proc15_17A0(View.Y, View.X, View.DetailKind,\n            View.Total, View.Value, SmallInt(View.Count), View.DetailState, View.DetailExtra);\n          View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);\n        end\n        else\n        begin\n          View.Placement := FindPlacementContainingPoint(View.Y, View.X);\n        end;\n      end;\n    end;\n  end\n  else\n  begin\n    View.Mode := 12;\n    View.Tile := 2;\n    View.Owner := 0;\n  end;\nend;',
+            'procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);',
+            'procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);\ntype\n  TInfoBoxDescriptor = packed record\n    Pad0: array[0..$17F] of Byte;\n    PreferRegionSelection: Byte;\n    Pad181: array[0..31] of Byte;\n    Kind, Owner, Tile: Byte;\n    Mode: ShortInt;\n    DetailState, DetailKind: Byte;\n    Total, Value: LongInt;\n    Count: Integer;\n    DetailExtra: Byte;\n    Placement, ClassNode, Region: Pointer;\n    Pad1BE: array[0..35] of Byte;\n    X, Y: Integer;\n  end;\n  TInfoBoxKindRule = packed record\n    Pad0: array[0..9] of Byte;\n    ClassId: Word;\n    PadC: array[0..7] of Byte;\n  end;\n  TInfoBoxKindRules = array[0..0] of TInfoBoxKindRule;\n  PInfoBoxKindRules = ^TInfoBoxKindRules;\n  TModeBytes7 = array[0..0] of ShortInt;\n  PModeBytes7 = ^TModeBytes7;\nvar\n  View: TInfoBoxDescriptor absolute State;\nbegin\n  if IsValidPackedMapPoint(MAP.PLong22(@View.X)^) then\n  begin\n    if (View.PreferRegionSelection <> 0) and (GetRegionIdAtCell(View.X, View.Y) <> 0) then\n    begin\n      View.Region := FindRegionById(GetRegionIdAtCell(View.X, View.Y));\n      View.Mode := 14;\n    end\n    else\n    begin\n      View.Kind := MapTileMid^[View.X, View.Y];\n      View.Tile := MapTileA^[View.X, View.Y];\n      View.Owner := GetMaxCellHeight(View.X, View.Y);\n      if View.Kind in Set1378 then\n      begin\n        if ((View.Tile >= 10) and (View.Tile <= 58)) or\n          ((View.Tile >= 95) and (View.Tile <= 100)) then\n          View.Mode := 11\n        else\n          View.Mode := 12;\n      end\n      else\n      begin\n        { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }\n        View.Mode := PModeBytes7(@DataVal.Data1600[$17D])^[PInfoBoxKindRules(G7372)^[View.Kind].ClassId];\n        if View.Kind <> $1F then\n        begin\n          Proc15_17A0(View.Y, View.X, View.DetailKind,\n            View.Total, View.Value, SmallInt(View.Count), View.DetailState, View.DetailExtra);\n          View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);\n        end\n        else\n        begin\n          View.Placement := FindPlacementContainingPoint(View.Y, View.X);\n        end;\n      end;\n    end;\n  end\n  else\n  begin\n    View.Mode := 12;\n    View.Tile := 2;\n    View.Owner := 0;\n  end;\nend;',
             'candidate: complete 476-byte descriptor update preserves all fields and branches; direct typed pointer lookup replaces assembly result capture and restores native code; all nine providers and three data operands checked',
         ),
         (
-            'procedure Proc7_1A75(var A0: TObj7);',
-            """procedure Proc7_1A75(var A0: TObj7);
+            'procedure Proc7_1A75(var A0: TInfoBoxState);',
+            """procedure Proc7_1A75(var A0: TInfoBoxState);
 type
   { shortcut: mask row counts are unresolved, size these views when their initializer is recovered. }
   TLabels7 = array[0..0, 0..16] of Byte;
@@ -6901,8 +6638,8 @@ end;""",
             'shape only: 98 instructions, 5 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc7_1B92(var A0: TObj7);',
-            """procedure Proc7_1B92(var A0: TObj7);
+            'procedure Proc7_1B92(var A0: TInfoBoxState);',
+            """procedure Proc7_1B92(var A0: TInfoBoxState);
 var
   DestDC, SourceDC: HDC;
 begin
@@ -6923,11 +6660,11 @@ end;""",
             'shape only: 112 instructions, 14 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TObj7);',
-            """procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TObj7);
+            'procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);',
+            """procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
 begin
-  A3.B1E6 := 1;
-  A3.L1E2 := A2;
+  A3.InfoBoxActive := 1;
+  A3.PackedMapPoint := A2;
   TForm(@A3).Height := 0;
   A3.Image.Top := 0;
   A3.Image.Left := 0;
@@ -6963,11 +6700,11 @@ end;""",
             'object reference where a Pointer is declared (Error 26, measured at KOMPASS.PAS:188)',
         ),
         (
-            'procedure TObj7.SetFlag;',
-            """procedure TObj7.SetFlag;
+            'procedure TInfoBoxState.SetFlag;',
+            """procedure TInfoBoxState.SetFlag;
 begin
   B180 := 1;
-  Proc7_1CCF(W1E, W20, L1E2, Self);
+  Proc7_1CCF(W1E, W20, PackedMapPoint, Self);
 end;""",
             'hand-written: 7:0x1e83, 41 bytes, 13 instructions, recovered as a METHOD (round 671: an '
             'ordinary far-pointer parameter reloads di before every field read, only a hidden Self is '
@@ -6976,8 +6713,8 @@ end;""",
             'LongInt at +0x1e2 high word first and Self. Original method name not established',
         ),
         (
-            'procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);',
-            """procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TObj7);
+            'procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);',
+            """procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
 begin
   A3.B180 := 0;
   if MAP.Pad645A[$5E] <> 0 then
@@ -6990,81 +6727,17 @@ end;""",
             'procedure HideInfoBox(A0: Pointer);',
             """procedure HideInfoBox(A0: Pointer);
 type
-  PObject7 = ^TObj7;
+  PObject7 = ^TInfoBoxState;
 begin
   TForm(A0).Height := 0;
-  PObject7(A0)^.B1E6 := 0;
+  PObject7(A0)^.InfoBoxActive := 0;
   if MAP.Pad645A[$5E] <> 0 then
     Proc2_29CC;
   TForm(P6532).BringToFront;
 end;""",
             'shape only: 18 instructions, 3 call(s), indexed absolute means it is not expressible, pops 2 word(s); retyped to the single Pointer parameter on body evidence: les di,[bp+6] far-pointer read, retf 4, forwards the pointer to Far17E1(0, ptr); no in-repo callers, stack bytes unchanged',
         ),
-        (
-            'procedure Proc7_1F69(A0: TForm);',
-            """procedure Proc7_1F69(A0: TForm);
-type
-  PInitView7 = ^TInitView7;
-  TInitView7 = packed record
-    Pad0: array[0..$180] of Byte;
-    Buffers: array[0..6] of Pointer;
-    Pad19D: array[0..32] of Byte;
-    Bitmaps: array[0..8] of Graphics.TBitmap;
-    L1E2: LongInt;
-    B1E6: Byte;
-  end;
-  TDirectory7 = string[247];
-  PDirectory7 = ^TDirectory7;
-var
-  View: PInitView7 absolute A0;
-begin
-  View^.Bitmaps[8] := Graphics.TBitmap.Create;
-  View^.Bitmaps[0] := Graphics.TBitmap.Create;
-  View^.Bitmaps[1] := Graphics.TBitmap.Create;
-  View^.Bitmaps[2] := Graphics.TBitmap.Create;
-  View^.Bitmaps[3] := Graphics.TBitmap.Create;
-  View^.Bitmaps[4] := Graphics.TBitmap.Create;
-  View^.Bitmaps[5] := Graphics.TBitmap.Create;
-  View^.Bitmaps[6] := Graphics.TBitmap.Create;
-  View^.Bitmaps[7] := Graphics.TBitmap.Create;
-  View^.Bitmaps[8].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'Infobox.bmp');
-  View^.Bitmaps[0].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButton.bmp');
-  View^.Bitmaps[1].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButpre.bmp');
-  View^.Bitmaps[2].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBlnk.bmp');
-  View^.Bitmaps[3].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBlnkpr.bmp');
-  View^.Bitmaps[4].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBrts.bmp');
-  View^.Bitmaps[5].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBBrtspr.bmp');
-  View^.Bitmaps[6].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButton.bmp');
-  View^.Bitmaps[7].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'IBButpre.bmp');
-  GetMem(PPointer7(@MAP.Pad65E8[0])^, 520);
-  GetMem(PPointer7(@MAP.Pad65E8[4])^, 387);
-  GetMem(PPointer7(@MAP.Pad65E8[8])^, 72);
-  GetMem(PPointer7(@MAP.Pad65E8[12])^, 120);
-  GetMem(View^.Buffers[0], 255);
-  GetMem(View^.Buffers[1], 306);
-  GetMem(View^.Buffers[2], 2);
-  GetMem(View^.Buffers[3], 2);
-  GetMem(View^.Buffers[4], 8704);
-  GetMem(View^.Buffers[5], 102);
-  GetMem(View^.Buffers[6], 2560);
-  GetMem(PPointer7(@MAP.Pad65E8[16])^, 286);
-  asm
-    les di, A0
-    push es
-    push di
-    call Proc7_0E13
-  end;
-  Proc7_17F3(@PChar(A0)^);
-  A0.Height := 0;
-  View^.B1E6 := 0;
-  asm
-    push es
-    push di
-    call Forms.TForm.Show
-  end;
-end;""",
-            'shape only: 319 instructions, 52 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
-        ),
+        ('procedure InitializeInfoBox(var Window);', "procedure InitializeInfoBox(var Window);\ntype\n  TInfoBoxBitmapDirectory = string[247];\n  PInfoBoxBitmapDirectory = ^TInfoBoxBitmapDirectory;\nconst\n  InfoBoxStateSizeCheck = 1 div Ord(SizeOf(TInfoBoxState) = $1E7);\nvar\n  Info: TInfoBoxState absolute Window;\nbegin\n  Info.Bitmaps[8] := Graphics.TBitmap.Create;\n  Info.Bitmaps[0] := Graphics.TBitmap.Create;\n  Info.Bitmaps[1] := Graphics.TBitmap.Create;\n  Info.Bitmaps[2] := Graphics.TBitmap.Create;\n  Info.Bitmaps[3] := Graphics.TBitmap.Create;\n  Info.Bitmaps[4] := Graphics.TBitmap.Create;\n  Info.Bitmaps[5] := Graphics.TBitmap.Create;\n  Info.Bitmaps[6] := Graphics.TBitmap.Create;\n  Info.Bitmaps[7] := Graphics.TBitmap.Create;\n  Info.Bitmaps[8].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'Infobox.bmp');\n  Info.Bitmaps[0].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBButton.bmp');\n  Info.Bitmaps[1].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBButpre.bmp');\n  Info.Bitmaps[2].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBBlnk.bmp');\n  Info.Bitmaps[3].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBBlnkpr.bmp');\n  Info.Bitmaps[4].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBBrts.bmp');\n  Info.Bitmaps[5].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBBrtspr.bmp');\n  Info.Bitmaps[6].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBButton.bmp');\n  Info.Bitmaps[7].LoadFromFile(PInfoBoxBitmapDirectory(@MAP.G4F98)^ + 'IBButpre.bmp');\n  GetMem(PPointer7(@MAP.Pad65E8[0])^, 520);\n  GetMem(PPointer7(@MAP.Pad65E8[4])^, 387);\n  GetMem(PPointer7(@MAP.Pad65E8[8])^, 72);\n  GetMem(PPointer7(@MAP.Pad65E8[12])^, 120);\n  GetMem(Info.RowVisibilityMasks, 255);\n  GetMem(Info.TextRows, 306);\n  GetMem(Info.WidthRef, 2);\n  GetMem(Info.HeightRef, 2);\n  GetMem(Info.TextPairs, 8704);\n  GetMem(Info.TextColors, 102);\n  GetMem(Info.Labels, 2560);\n  GetMem(PPointer7(@MAP.Pad65E8[16])^, 286);\n  LoadInfoBoxData(Info);\n  InitializeInfoBoxEntryBitmaps(@Window);\n  TForm(@Window).Height := 0;\n  Info.InfoBoxActive := 0;\n  TForm(@Window).Show;\nend;\n", 'Native info-box initialization through a reference view, with the existing state layout. Ordinary Pascal preserves all 921 routine bytes and the complete canonical image without the former assembly call sequences; no stored byte verdict.'),
         (
             'procedure Proc7_2302(A0: TForm);',
             """procedure Proc7_2302(A0: TForm);
@@ -7117,8 +6790,8 @@ end;""",
             'shape only: 26 instructions, 0 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
         (
-            'procedure DispatchInfoBoxAction(Action: ShortInt; var State: TObj7);',
-            'procedure DispatchInfoBoxAction(Action: ShortInt; var State: TObj7);\ntype\n  PNode7 = ^TNode7;\n  TNode7 = packed record\n    Kind: Byte;\n    Pad1: array[0..1] of Byte;\n    X, Y: Word;\n    Pad7: array[0..$A] of Byte;\n    ValueA, ValueB: LongInt;\n  end;\n  TFarNode7 = packed record\n    case Byte of\n      0: (Ptr: PNode7);\n      1: (Lo, Hi: Word);\n  end;\n  TInfoBoxActionView = packed record\n    Pad0: array[0..$1A0] of Byte;\n    Kind: Byte;\n    Pad1A2: array[0..$F] of Byte;\n    Other, Node: TFarNode7;\n  end;\n  TRule7 = packed record\n    Pad0: array[0..9] of Byte;\n    Category: Word;\n    PadC: array[0..7] of Byte;\n  end;\n  TRules7 = array[0..255] of TRule7;\n  PRules7 = ^TRules7;\n  TGate7 = packed record\n    Pad0: array[0..$1DF] of Byte;\n    Pending: LongInt;\n  end;\n  PGate7 = ^TGate7;\n  PPGate7 = ^PGate7;\nvar\n  Unused: array[0..7] of Byte;\n  View: TInfoBoxActionView absolute State;\nbegin\n  case Action of\n    0:\n      begin\n        DATEN.Proc2_1931(View.Node.Ptr, 1);\n        Proc7_1B92(State);\n      end;\n    1:\n      begin\n        if DataVal.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then\n          with View.Node.Ptr^ do ValueA := DATEN.Proc2_1E05(ValueA)\n        else\n          with View.Node.Ptr^ do ValueB := DATEN.Proc2_1C86(ValueB);\n        Proc7_1B92(State);\n      end;\n    2:\n      begin\n        if DataVal.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then\n          with View.Node.Ptr^ do ValueA := DATEN.Proc2_1D62(ValueA)\n        else\n          with View.Node.Ptr^ do\n          begin\n            ValueB := DATEN.Proc2_1AE2(ValueB, Kind);\n          end;\n        Proc7_1B92(State);\n      end;\n    4:\n      begin\n        with View.Node.Ptr^ do\n          if PPGate7(@MAP.Pad6536)^^.Pending = 0 then\n          begin\n            if GFX.PRecE16(G736E)^[View.Kind].A <= 10 then\n              DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].C * 2, 0, Y, X)\n            else\n              DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].A div 4, 0, Y, X);\n            Proc7_1B92(State);\n          end;\n      end;\n    3:\n      begin\n        DATEN.Proc2_19F1(View.Other.Ptr, 1);\n        Proc7_1B92(State);\n      end;\n    5: HideInfoBox(@State);\n    6: HideInfoBox(@State);\n    7: State.SetFlag;\n    8:\n      begin\n        HideInfoBox(@State);\n        MENU.ShowMenu(MENU.PMenuWindowState(GFX.PPtr6(@MAP.MenuWindowOffset)^)^);\n      end;\n  end;\nend;',
+            'procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);',
+            'procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);\ntype\n  PNode7 = ^TNode7;\n  TNode7 = packed record\n    Kind: Byte;\n    Pad1: array[0..1] of Byte;\n    X, Y: Word;\n    Pad7: array[0..$A] of Byte;\n    ValueA, ValueB: LongInt;\n  end;\n  TFarNode7 = packed record\n    case Byte of\n      0: (Ptr: PNode7);\n      1: (Lo, Hi: Word);\n  end;\n  TInfoBoxActionView = packed record\n    Pad0: array[0..$1A0] of Byte;\n    Kind: Byte;\n    Pad1A2: array[0..$F] of Byte;\n    Other, Node: TFarNode7;\n  end;\n  TRule7 = packed record\n    Pad0: array[0..9] of Byte;\n    Category: Word;\n    PadC: array[0..7] of Byte;\n  end;\n  TRules7 = array[0..255] of TRule7;\n  PRules7 = ^TRules7;\n  TGate7 = packed record\n    Pad0: array[0..$1DF] of Byte;\n    Pending: LongInt;\n  end;\n  PGate7 = ^TGate7;\n  PPGate7 = ^PGate7;\nvar\n  Unused: array[0..7] of Byte;\n  View: TInfoBoxActionView absolute State;\nbegin\n  case Action of\n    0:\n      begin\n        DATEN.Proc2_1931(View.Node.Ptr, 1);\n        Proc7_1B92(State);\n      end;\n    1:\n      begin\n        if DataVal.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then\n          with View.Node.Ptr^ do ValueA := DATEN.Proc2_1E05(ValueA)\n        else\n          with View.Node.Ptr^ do ValueB := DATEN.Proc2_1C86(ValueB);\n        Proc7_1B92(State);\n      end;\n    2:\n      begin\n        if DataVal.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then\n          with View.Node.Ptr^ do ValueA := DATEN.Proc2_1D62(ValueA)\n        else\n          with View.Node.Ptr^ do\n          begin\n            ValueB := DATEN.Proc2_1AE2(ValueB, Kind);\n          end;\n        Proc7_1B92(State);\n      end;\n    4:\n      begin\n        with View.Node.Ptr^ do\n          if PPGate7(@MAP.Pad6536)^^.Pending = 0 then\n          begin\n            if GFX.PRecE16(G736E)^[View.Kind].A <= 10 then\n              DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].C * 2, 0, Y, X)\n            else\n              DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].A div 4, 0, Y, X);\n            Proc7_1B92(State);\n          end;\n      end;\n    3:\n      begin\n        DATEN.Proc2_19F1(View.Other.Ptr, 1);\n        Proc7_1B92(State);\n      end;\n    5: HideInfoBox(@State);\n    6: HideInfoBox(@State);\n    7: State.SetFlag;\n    8:\n      begin\n        HideInfoBox(@State);\n        MENU.ShowMenu(MENU.PMenuWindowState(GFX.PPtr6(@MAP.MenuWindowOffset)^)^);\n      end;\n  end;\nend;',
             'shape only: 202 instructions, 20 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
         ),
         (
@@ -24089,9 +23762,9 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
     ('TLadenForm', 'BildMouseUp'): 'label Done;\n',
     ('TKompassform', 'BildMouseUp'): 'label Unhandled, Done;\ntype\n  PDrag7 = ^TDrag7;\n  TDrag7 = packed record\n    Pad: array[0..$719] of Byte;\n    Active: Byte;\n    Origin, Current: TPoint;\n    SavedHeight: Integer;\n    Latched: Byte;\n  end;\nvar\n  View: PDrag7 absolute Self;\n',
     ('TKompassform', 'BildMouseMove'): 'type\n  PDrag7 = ^TDrag7;\n  TDrag7 = packed record\n    Pad: array[0..$719] of Byte;\n    Active: Byte;\n    Origin, Current: TPoint;\n  end;\nvar\n  View: PDrag7 absolute Self;\n',
-    ('TInfobox2', 'InfoimageMouseUp'): 'type\n  PObject7 = ^TObj7;\nvar\n  I: ShortInt;\n',
-    ('TInfobox2', 'FormKeyDown'): 'type\n  PObject7 = ^TObj7;\n  TWords7 = packed record Lo, Hi: Word; end;\n  TPopup7 = packed record Pad: array[0..40] of Byte; B29: Byte; end;\n  PPopup7 = ^TPopup7;\nvar\n  RawShift: Byte absolute Shift;\n  SenderWords: TWords7 absolute Sender;\n',
-    ('TInfobox2', 'InfoimageMouseDown'): 'type\n  PObject7 = ^TObj7;\nvar\n  I: ShortInt;\n',
+    ('TInfobox2', 'InfoimageMouseUp'): 'type\n  PObject7 = ^TInfoBoxState;\nvar\n  I: ShortInt;\n',
+    ('TInfobox2', 'FormKeyDown'): 'type\n  PObject7 = ^TInfoBoxState;\n  TWords7 = packed record Lo, Hi: Word; end;\n  TPopup7 = packed record Pad: array[0..40] of Byte; B29: Byte; end;\n  PPopup7 = ^TPopup7;\nvar\n  RawShift: Byte absolute Shift;\n  SenderWords: TWords7 absolute Sender;\n',
+    ('TInfobox2', 'InfoimageMouseDown'): 'type\n  PObject7 = ^TInfoBoxState;\nvar\n  I: ShortInt;\n',
 }
 
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {

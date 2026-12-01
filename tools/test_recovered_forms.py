@@ -131,7 +131,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("R[3] := Cursor.X - TControl(MAP.P6532).Left;", body)
         self.assertIn("R[2] := Cursor.Y - TControl(MAP.P6532).Top;", body)
         self.assertIn("R01: LongInt absolute R;", body)
-        self.assertIn("KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TObj7(MAP.P65FC^));", body)
+        self.assertIn("KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TInfoBoxState(MAP.P65FC^));", body)
 
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("TEndeform", "EndeImageMouseMove")]
