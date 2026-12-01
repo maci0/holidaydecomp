@@ -32,7 +32,7 @@ Do not replace pointer semantics with two unrelated words solely because cleanup
 
 DCC writes a 64-byte DGROUP header, then the typed constants in reverse unit-initialization order (program first, System last), checked with a four-unit toy program. The original's game constants therefore fill [0x0040, 0x3E6A) and the stock units' [0x3E6A, 0x4A82): the rebuilt 3,096-byte library block equals that range outside pointer slots. DATAVAL emits only the game range (`GAME_DATA_START`, `GAME_DATA_END`); the header and library bytes come from DCC and the linked units. Without the implementation dependency below, the game units' initialized constants precede DataVal and displace its pool.
 
-DataVal's implementation dependency on GFX makes its pool precede the other initialized game objects. This is a reconstruction layout constraint; original unit ownership remains unresolved. DataVal has no executable initialization section. MENU’s row colors at DS:337C are a local four-byte view into Data3200, replacing a duplicate pair; two direct formatter calls also remove eight initialized pointer bytes. Direct calls in ABRECHNE’s score-submission and expiry routines remove another five initialized adapters (20 bytes). ABRECHNE’s phase routine now calls its six exported accounting/category providers directly, removing 24 initialized bytes; SEG15’s category update routines no longer assign stack function-pointer adapters. KOMPASS also uses direct money, ratio and byte-category exports, eliminating three more initialized pointers (12 bytes). EREIGN now calls seven exported native providers directly instead of storing eight initialized function-pointer adapters, removing 32 bytes; its height reader keeps the signed result interpretation and its sound reader passes the existing packed coordinate field. The game range occupies its native offsets. Main-window VMTs at DS:150A, 152A and 154E use typed constants with relocated procedure pointers; DATWIN constructors use zero-storage aliases instead of allocating local copies. These aliases remove 104 duplicate bytes. After the later reductions below, 92 excess initialized bytes still displace the stock block and MAP's BSS. The pool check compares every other byte directly and checks all three complete headers and all 20 slot providers independently of function-window overlap. Raw relocation encoding still differs.
+DataVal imports the recovered owner types through their interfaces; their implementation sections may refer back to the shared pool. GFX now follows that pattern instead of importing DataVal in its interface. This is a reconstruction layout constraint; original unit ownership remains unresolved. DataVal has no executable initialization section. MENU’s row colors at DS:337C are a local four-byte view into Data3200, replacing a duplicate pair; two direct formatter calls also remove eight initialized pointer bytes. Direct calls in ABRECHNE’s score-submission and expiry routines remove another five initialized adapters (20 bytes). ABRECHNE’s phase routine now calls its six exported accounting/category providers directly, removing 24 initialized bytes; SEG15’s category update routines no longer assign stack function-pointer adapters. KOMPASS also uses direct money, ratio and byte-category exports, eliminating three more initialized pointers (12 bytes). EREIGN now calls seven exported native providers directly instead of storing eight initialized function-pointer adapters, removing 32 bytes; its height reader keeps the signed result interpretation and its sound reader passes the existing packed coordinate field. The game range occupies its native offsets. Main-window VMTs at DS:150A, 152A and 154E use typed constants with relocated procedure pointers; DATWIN constructors use zero-storage aliases instead of allocating local copies. These aliases remove 104 duplicate bytes. The latest verified excess is 16 initialized bytes, described in the native calendar, credit and progress table section below. The pool check compares every other byte directly and checks all three complete headers and all 20 slot providers independently of function-window overlap. Raw relocation encoding still differs.
 
 A cell that DataVal already holds is therefore declared by its reader as a view, `absolute DataVal.Cell<offset>` ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`), never as a second typed constant: GFX `NameMap6` at 0x134C (also read by DATEN `2:2493` through `[di+0x134C]`), EREIGN `SpawnOffsets18` at 0x34B0 and `EventSites18` at 0x36A0. Each offset is the unique match of the table's bytes in the original's expanded DGROUP. OBJEKT `G3CF4` (0x3CF4, read by MAP), SOUND `W3DCE` (0x3DCE) and `Pad3E24` (0x3E24, the `Loaded` flags) are views too; they were BSS variables named after these initialized cells.
 
@@ -236,3 +236,31 @@ raw options record and duplicate selected-state record are removed; neither
 was a storage owner. Caption assignments use the native bounded short-string
 helper. The shared legacy dispatch view remains for other units and continues
 to describe calls through installed native tables.
+
+## Native calendar, credit and progress tables
+
+DataVal emits compiler-owned tables for the calendar at DS:1744 (8 bytes),
+the credit close buttons at DS:3D5C (36 bytes) and the progress indicator at
+DS:3E4E (28 bytes). Their native instance extents are 10, 278 and 23 bytes.
+The calendar header has no virtual slots; its constructor still needs the
+existing VMT word. Empty anchor records and absolute aliases add no storage.
+
+The native shared range already contained these bytes. The former GFX credit
+literal and compiler calendar table, plus the progress constructor's extra
+base table, are removed. Constructors now select the compiler-owned tables
+at native offsets. The shared map covers 109 headers and 699 providers,
+including 63 compiler-owned types. All non-pointer pool bytes and every
+provider are checked independently.
+
+DataVal.ClassSlotIndices is the canonical signed view over Cell134C. GFX
+exports its type and reads the same view as DATEN; neither reader allocates
+another copy. This removes the interface dependency that prevented DataVal
+from using GFX's recovered callback and calendar types. Managed data rows
+record the alias backing and compiler-literal owners. Original source-unit
+ownership remains unresolved.
+
+Initialized data is 19090 bytes against native 19074. The remaining 16 bytes
+are exactly four initialized pointers after the game pool: slider, button,
+list and text-input constructor adapters. Their complete targets are checked.
+MAP.Map0 is at 5510 against native 5500. No padding or address compensation
+is introduced. Raw whole-file equality remains false.

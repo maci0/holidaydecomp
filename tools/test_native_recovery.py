@@ -100,6 +100,8 @@ def _linked_symbols():
             # Retain the compiler-owned tables used by finance and compass construction.
             program.write_text('program DATAREG;uses DATAVAL;\nprocedure RetainControlTables;\n'
                                'const AnchorSizeCheck=1 div Ord(SizeOf(LabelVMT2Anchor)=0);\n'
+                               ' NativeTableCheck=1 div Ord((SizeOf(CalendarStateVMTAnchor)+\n'
+                               '  SizeOf(CreditCloseButtonVMTAnchor)+SizeOf(ProgressPercentIndicatorVMTAnchor))=0);\n'
                                ' MenuAnchorCheck=1 div Ord(SizeOf(FinanceMenuButtonVMTAnchor)=0);\n'
                                ' ValueAnchorCheck=1 div Ord(SizeOf(FinanceValueToggleVMTAnchor)=0);\n'
                                ' CompassAnchorCheck=1 div Ord((SizeOf(SouthVmt7Anchor)+SizeOf(EastVmt7Anchor)+\n'
@@ -157,6 +159,8 @@ def _linked_symbols():
                                '  SizeOf(OptionsDamageOverlayToggleVMTAnchor)+\n'
                                '  SizeOf(OptionsNoOverlayToggleVMTAnchor))=0);\n'
                                'var LabelProbe:TNativeTextLabel;\n'
+                               ' CalendarProbe:PNativeCalendarState;\n'
+                               ' CreditProbe:TNativeCreditCloseButton;ProgressProbe:TNativeProgressPercentIndicator;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
                                ' ValueProbe:TNativeFinanceValueToggle;\n'
                                ' SouthProbe:TNativeCompassSouthToggle;EastProbe:TNativeCompassEastToggle;\n'
@@ -213,6 +217,9 @@ def _linked_symbols():
                                ' Score8:TNativeHighScoreCategory6Toggle;\n'
                                ' Score9:TNativeHighScoreCategory0Toggle;\n'
                                "begin LoadData;LabelProbe.Initialize('',0,0,0,0,0,0);\n"
+                               " CalendarProbe:=New(PNativeCalendarState,Initialize);\n"
+                               " CreditProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " ProgressProbe.Initialize(nil,nil,0,0,0,0);\n"
                                " MenuProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " ValueProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " SouthProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
@@ -297,7 +304,7 @@ def _linked_symbols():
             ('OPTION', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
-            ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
+            ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize', 'TCreditCloseButton.Activate')),
             ('KOMPASS', ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader',
                          'TLoaderMapList.HandlePointerEvent', 'TInfoBoxState.SetFlag',
                          'TCompassSouthToggle.Activate', 'TCompassEastToggle.Activate',
@@ -402,6 +409,7 @@ def _linked_symbols():
     methods = [('constructor', 'TBitmapControl.Initialize'), ('constructor', 'TBitmapPercentIndicator.Initialize'),
                ('constructor', 'TBitmapButton.Initialize'), ('constructor', 'TBitmapToggle.Initialize'),
                ('constructor', 'TBitmapSlider.Initialize'), ('constructor', 'TTextLabel.Initialize'),
+               ('constructor', 'TTextInput.Initialize'),
                ('constructor', 'TBitmapList.Initialize'), ('constructor', 'TExtendedBitmapToggle.Initialize'),
                ('function', 'TBitmapList.HandlePointerEvent'),
                ('function', 'TBitmapList.CanScrollBackward'), ('function', 'TBitmapList.CanScrollForward'), ('procedure', 'TBitmapButton.Draw'),
@@ -1258,82 +1266,6 @@ class NativeRecoveryTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             _assert_data_operands([operand], wrong)
 
-    def test_credit_window_reference_and_shared_constructor_preserve_native_protocol(self) -> None:
-        import decompile
-        from rebrew.formats.ne_relocations import read_segment_fixups
-        from test_g10 import LaneBodiesTest
-        native, rebuilt = _image(), decompile.Image(REBUILT)
-        symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['ShowCredits']
-        function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
-        self.assertEqual(function.size, 555)
-        reference = list(decompile.engine().disasm(native.segments[6].at(0x3C42, 557), 0))
-        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, 555), 0))
-        self.assertEqual((len(reference), len(actual)), (214, 214))
-        self._assert_bitmap_sequence(native, rebuilt, (6, 0x3C42), (owner, entry), 0xDC, 3, symbols)
-        native_calls = decompile.internal_call_address_targets(native)
-        calls = decompile.internal_call_address_targets(rebuilt)
-        units = {27: 'EXTCTRLS', 28: 'GRAPHICS', 29: 'CONTROLS', 30: 'FORMS'}
-        data = rebuilt.segments[data_owner].data
-        fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[data_owner], data)
-        pointer_check = LaneBodiesTest()
-        vmt_addresses, bindings = [], []
-        direct_calls = 0
-        for index, (left, right) in enumerate(zip(reference, actual, strict=True)):
-            if index < 82:
-                continue
-            if index in (99, 120):
-                self.assertEqual((left.mnemonic, left.op_str), ('mov', 'ax, 0x3d5c'))
-                self.assertEqual((right.mnemonic, right.reg_name(right.operands[0].reg)), ('mov', 'di'))
-                vmt_addresses.append(right.operands[1].imm)
-                continue
-            if index in (100, 121):
-                self.assertEqual((left.mnemonic, left.op_str), ('push', 'ax'))
-                self.assertEqual((right.mnemonic, right.op_str), ('push', 'di'))
-                continue
-            if index in (105, 126):
-                self.assertEqual(native_calls[6, 0x3C42 + left.address], (24, 0x083B))
-                self.assertEqual((right.mnemonic, right.size, len(right.operands)), ('lcall', 4, 1))
-                self.assertFalse(right.operands[0].mem.base or right.operands[0].mem.index)
-                target = pointer_check.ne_pointer_target(data, fixups, right.disp)
-                self.assertEqual(target, symbols['SEG24.TBitmapButton.Initialize'])
-                self.assertEqual(rebuilt.segments[target[0]].at(target[1] + 141, 3), b'\xca\x1c\x00')
-                bindings.append(right.disp)
-                continue
-            expected, got = bytearray(left.bytes), bytearray(right.bytes)
-            if left.mnemonic == 'lcall' and len(left.operands) == 2:
-                unit, offset = native_calls[6, 0x3C42 + left.address]
-                self.assertEqual(calls[owner, entry + right.address],
-                                 (symbols[units[unit] + '.$CODE'][0], offset))
-                expected[1:5] = got[1:5]
-                direct_calls += 1
-            elif left.mnemonic == 'mov' and left.op_str.startswith('di, 0x'):
-                value = left.operands[1].imm
-                self.assertIn(value, (0x54B8, 0x54BC, 0x3C41))
-                if value == 0x3C41:
-                    self.assertEqual(right.operands[1].imm, entry - 1)
-                    self.assertEqual(rebuilt.segments[owner].at(entry - 1, 1), b'\0')
-                else:
-                    self.assertEqual(right.operands[1].imm, symbols['ShutdownObjects'][1] + value - 0x54B8)
-                expected[left.imm_offset:left.imm_offset + 2] = got[right.imm_offset:right.imm_offset + 2]
-            elif left.disp in _LINKED_DATA and all(register not in left.op_str
-                                                   for register in ('bp', 'es:', 'cs:', 'ss:')):
-                symbol, addend = _LINKED_DATA[left.disp]
-                self.assertEqual(symbols[symbol][0], data_owner)
-                self.assertEqual(right.disp, symbols[symbol][1] + addend)
-                expected[left.disp_offset:left.disp_offset + 2] = got[right.disp_offset:right.disp_offset + 2]
-            self.assertEqual(expected, got, (index, left.op_str, right.op_str))
-        self.assertEqual(direct_calls, 12)
-        self.assertEqual(vmt_addresses, [vmt_addresses[0]] * 2)
-        self.assertEqual(bindings, [bindings[0]] * 2)
-        self.assertEqual(rebuilt.segments[data_owner].at(vmt_addresses[0], 8),
-                         native.data_segment().at(0x3D5C, 8))
-        providers = ('CloseCreditsFromButton', 'SEG24.TBitmapControl.Enable',
-                     'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-                     'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
-                     'DATEN.TButtonCallbacks.HandleMouseUp')
-        self.assertEqual(_table_targets(rebuilt, vmt_addresses[0], 7), [symbols[name] for name in providers])
-
     def test_independent_probe_raw_bodies_in_canonical_build(self) -> None:
         import decompile
         from rebrew.metadata.functions import load_metadata
@@ -1533,9 +1465,9 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 60)
-        self.assertEqual(len(CONTROL_VMTS), 107)
-        self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 692)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 63)
+        self.assertEqual(len(CONTROL_VMTS), 109)
+        self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 699)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
         self.assertEqual(symbols['FinanceMenuButtonVMTAnchor'], (data_segment, 0x324A))
         self.assertEqual(symbols['FinanceValueToggleVMTAnchor'], (data_segment, 0x326E))
@@ -1581,8 +1513,8 @@ class NativeRecoveryTest(unittest.TestCase):
                 target = int.from_bytes(data[ins.disp:ins.disp + 2], 'little')
             self.assertEqual((record.flags, record.additive), (0, False))
             self.assertEqual((record.target1 - 1, target), symbols['SEG24.' + name])
-        # Score construction removes its private four-byte toggle binding.
-        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 88))
+        # Only four constructor-pointer adapters remain after the native table conversions.
+        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 16))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.Proc13_01B3', 'HIGHSCOR.Proc8_2579'),
@@ -1592,6 +1524,26 @@ class NativeRecoveryTest(unittest.TestCase):
             size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
             self.assertIn(symbols[callee], [target for (segment, site), target in calls.items()
                                            if segment == owner and entry <= site < entry + size])
+
+    def test_remaining_initialized_gap_contains_only_constructor_adapters(self) -> None:
+        import decompile
+        from rebrew.formats.ne_relocations import read_segment_fixups
+        from test_g10 import LaneBodiesTest
+        from gen_data import GAME_DATA_END
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        data = rebuilt.data_segment()
+        self.assertEqual(len(data.data), len(native.data_segment().data) + 16)
+        symbols, owner = _linked_symbols()
+        self.assertEqual(owner, data.index)
+        fixups = read_segment_fixups(rebuilt.data, rebuilt.native.segment_records[owner], data.data)
+        check = LaneBodiesTest()
+        for index, name in enumerate(('TBitmapSlider.Initialize', 'TBitmapButton.Initialize',
+                                      'TBitmapList.Initialize', 'TTextInput.Initialize')):
+            self.assertEqual(check.ne_pointer_target(data.data, fixups, GAME_DATA_END + 4 * index),
+                             symbols['SEG24.' + name])
+        for name, address in (('CalendarStateVMT', 0x1744), ('CreditCloseButtonVMT', 0x3D5C),
+                              ('ProgressPercentIndicatorVMT', 0x3E4E), ('ClassSlotIndices', 0x134C)):
+            self.assertEqual(symbols[name], (owner, address))
 
     def test_finance_mode_tables_share_native_pool_storage(self) -> None:
         import decompile
@@ -3053,6 +3005,7 @@ class NativeRecoveryTest(unittest.TestCase):
         vmt_ins = next(ins for ins in compiled_instructions if ins.address == 0x112)
         self.assertEqual(vmt_ins.mnemonic, 'mov')
         vmt = vmt_ins.operands[1].imm
+        self.assertEqual(vmt, 0x3E4E)
         self.assertEqual(rebuilt.data_segment().at(vmt, 8), native.data_segment().at(0x3E4E, 8))
         self.assertEqual(native.data_segment().at(0x3E4E, 8), b'\x17\x00\xe9\xff\x00\x00\x00\x00')
 
@@ -5838,7 +5791,9 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols = dict(symbols)
         symbols.update({'OPTION.TOptionenform.' + name: (option_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[option_owner], 'TOptionenform')})
-        cases = ((12, 0x0789, 1776, 525, 'OPTION.TOptionenform.ShowOptionsWindow', []),
+        cases = ((6, 0x3C0F, 18, 8, 'GFX.TCreditCloseButton.Activate', []),
+                 (6, 0x3C42, 557, 214, 'GFX.ShowCredits', ['credits.bmp', 'stkn.bmp', 'stknpr.bmp', '']),
+                 (12, 0x0789, 1776, 525, 'OPTION.TOptionenform.ShowOptionsWindow', []),
                  (12, 0x0E80, 67, 25, 'OPTION.TOptionenform.CloseOptionsWindow', []),
                  (12, 0x0ED0, 1315, 494, 'OPTION.TOptionenform.LoadOptionsText', ['Optionen.txt']),
                  (12, 0x231C, 232, 79, 'OPTION.TOptionenform.ReleaseOptionsBitmaps', []),
@@ -5941,7 +5896,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'OPTION.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'GFX.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
@@ -6001,6 +5956,7 @@ class NativeRecoveryTest(unittest.TestCase):
                             and ins.op_str == 'ax, 0x1744'):
                         position = ins.address + ins.imm_offset
                         vmt = int.from_bytes(actual[position:position + 2], 'little')
+                        self.assertEqual(vmt, 0x1744)
                         self.assertEqual(rebuilt.data_segment().at(vmt, 8), native.data_segment().at(0x1744, 8))
                         fields.update((position, position + 1))
                         totals['calendar'] += 1
@@ -6047,7 +6003,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 684, 'near': 18, 'data': 319, 'literal': 84, 'class': 26, 'calendar': 1, 'fixed': 17447, 'import': 3})
+        self.assertEqual(totals, {'far': 708, 'near': 18, 'data': 329, 'literal': 88, 'class': 29, 'calendar': 1, 'fixed': 17886, 'import': 3})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

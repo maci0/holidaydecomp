@@ -1150,7 +1150,7 @@ begin
   1..2:
    if (PItems2(MAP.G7372)^[Byte(A0)].Kind >= 2) and
       (PItems2(MAP.G7372)^[Byte(A0)].Kind <= 10) then
-     Proc2_2493:=GFX.ClassSlotIndices[PItems2(MAP.G7372)^[Byte(A0)].Kind]
+     Proc2_2493:=DataVal.ClassSlotIndices[PItems2(MAP.G7372)^[Byte(A0)].Kind]
    else if PItems2(MAP.G7372)^[Byte(A0)].Kind = 11 then
      case Byte(A0) of
       28:Proc2_2493:=9;

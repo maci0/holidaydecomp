@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Place calendar, credit and progress tables at native data offsets, removing 72 excess initialized bytes.
+
 - Use named options lifecycle methods, bind native height collapse, and restore bounded caption string assignment.
 
 - Restore options mouse and keyboard dispatch through named controls, native cursor handling and bounded window dragging.

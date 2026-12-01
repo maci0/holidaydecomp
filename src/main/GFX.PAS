@@ -9,9 +9,12 @@ unit GFX;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DataVal;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
 
 type
+  TCreditCloseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
   PByte6 = ^Byte;
   PPByte6 = ^PByte6;
   TFlag6 = packed record
@@ -169,8 +172,6 @@ type
   TGlyphByteTable = array[0..0] of Byte;
   PGlyphByteTable = ^TGlyphByteTable;
   TClassSlotIndices = array[0..11] of ShortInt;
-var
-  ClassSlotIndices: TClassSlotIndices absolute DataVal.Cell134C;
 function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
 function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;
 function ClampNonNegative(Value: LongInt): LongInt;
@@ -263,7 +264,6 @@ procedure ReleaseGameResources;
 procedure GenerateMapWithBusyCursor;
 procedure LoadGameResources;
 procedure ReleaseGameSession;
-procedure CloseCreditsFromButton(A0, A1: Word);
 procedure ShowCredits(var Window);
 procedure CloseCredits(P: Pointer);
 procedure SetTwo6(A: Pointer; var P: TFlag6);
@@ -286,8 +286,8 @@ type
 
 implementation
 
-uses STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, KOMPASS, HIGHSCOR, HAUS, DARSTELL,
-  GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, OPTION, WinProcs, WinTypes;
+uses STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUFEN, DATWIN, AUKTION, KOMPASS, HIGHSCOR, HAUS, DARSTELL, GELD,
+  SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTION, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00060af2 }
 function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
@@ -661,7 +661,7 @@ type
 begin
   if (Category >= 2) and (Category <> 7) and (Category <= 11) then
     if Category <= 10 then
-      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[ClassSlotIndices[Category]]
+      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[DataVal.ClassSlotIndices[Category]]
     else
       GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[7];
 end;
@@ -1702,7 +1702,7 @@ begin
   Screen.Cursor := -13;
   MAP.W6056 := 22;
   DATEN.Proc2_2FA9;
-  MAP.GameCalendar := New(PCalendarState, Initialize);
+  MAP.GameCalendar := New(DataVal.PNativeCalendarState, Initialize);
   HIGHSCOR.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);
   ABRECHNE.Proc1_57DC;
   HIGHSCOR.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);
@@ -1845,7 +1845,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00063c0f }
-procedure CloseCreditsFromButton;
+procedure TCreditCloseButton.Activate;
 begin
   CloseCredits(@PByte6(MAP.G71F2[16])^);
 end;
@@ -1857,33 +1857,13 @@ type
     Pad0: array[0..$17B] of Byte;
     Image: TImage;
     BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
-    CloseButton, CornerCloseButton: array[0..$115] of Byte;
+    CloseButton, CornerCloseButton: TCreditCloseButton;
   end;
   PCreditCaptionView = ^TCreditCaptionView;
   TCreditCaptionView = packed record Pad0: array[0..$CFF] of Byte; Caption: String; end;
   PAssetPathString = ^String;
-  TCreditButtonVMT = packed record
-    InstanceSize: Word;
-    NegativeInstanceSize: Integer;
-    Reserved: LongInt;
-    Activate, Enable, Disable, Draw, RestoreBackground, MouseDown, MouseUp: Pointer;
-  end;
 const
   CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = $3B8);
-  CreditButtonVMTSizeCheck = 1 div Ord(SizeOf(TCreditButtonVMT) = 36);
-  { shortcut: explicit native VMT until the shared object types are recovered. }
-  CreditButtonVMT: TCreditButtonVMT = (
-    InstanceSize: $116; NegativeInstanceSize: -$116; Reserved: 0;
-    Activate: @CloseCreditsFromButton;
-    Enable: @SEG24.TBitmapControl.Enable;
-    Disable: @SEG24.TBitmapControl.Disable;
-    Draw:
-    @DATEN.TButtonCallbacks.Draw;
-    RestoreBackground: @SEG24.TBitmapControl.RestoreBackground;
-    MouseDown:
-    @DATEN.TButtonCallbacks.HandleMouseDown;
-    MouseUp:
-    @DATEN.TButtonCallbacks.HandleMouseUp);
 
 var Credit:TCreditWindowStateView absolute Window;
 begin
@@ -1893,13 +1873,11 @@ begin
   Credit.BackgroundBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'credits.bmp');
   Credit.ButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stkn.bmp');
   Credit.PressedButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stknpr.bmp');
-  DataVal.BitmapButtonConstructor.Invoke(
+  DataVal.PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
     @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
-    PCreditCaptionView(PPtr6(@MAP.Pad734E)^)^.Caption,
-    9, $F8, $1C4, $90, $16, Ofs(CreditButtonVMT), @Credit.CloseButton);
-  DataVal.BitmapButtonConstructor.Invoke(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '',
-    9, 0, 0, $10, $10, Ofs(CreditButtonVMT), @Credit.CornerCloseButton);
+    PCreditCaptionView(PPtr6(@MAP.Pad734E)^)^.Caption, 9, $F8, $1C4, $90, $16);
+  DataVal.PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
+    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
   Credit.Image.Height := 480;
   Credit.Image.Width := 640;
   Credit.Image.Top := 0;
@@ -1909,7 +1887,7 @@ begin
   TForm(@Window).Width := 640;
   TForm(@Window).Top := (Integer(MAP.W54FE) - 480) div 2;
   TForm(@Window).Left := (Integer(MAP.W54FC) - 640) div 2;
-  OPTION.PDispatch(@Credit.CornerCloseButton)^.Slot2(Credit.Image);
+  Credit.CornerCloseButton.Enable(Pointer(Credit.Image));
   TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := False;
   TForm(@Window).Show;
 end;

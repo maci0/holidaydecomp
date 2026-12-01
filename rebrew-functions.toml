@@ -4809,9 +4809,9 @@ updated_at = "2026-12-01T07:46:05+00:00"
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "CloseCreditsFromButton"
+name = "TCreditCloseButton.Activate"
 file = "src/main/GFX.PAS"
-symbol = "CloseCreditsFromButton"
+symbol = "TCreditCloseButton.Activate"
 updated_by = "rename"
 updated_at = "2026-12-01T07:46:05+00:00"
 

@@ -36,6 +36,9 @@ GAME_DATA_START = 0x0040
 GAME_DATA_END = 0x3E6A
 
 COMPILER_CONTROL_TYPES = {
+    0x3E4E: ('SEG24.TBitmapPercentIndicator', 'TNativeProgressPercentIndicator'),
+    0x1744: ('GFX.TCalendarState', 'TNativeCalendarState'),
+    0x3D5C: ('GFX.TCreditCloseButton', 'TNativeCreditCloseButton'),
     0x1492: ('DATEN.TLabelCallbacks', 'TNativeTextLabel'),
     0x18FA: ('KOMPASS.TCompassSouthToggle', 'TNativeCompassSouthToggle'),
     0x191A: ('KOMPASS.TCompassEastToggle', 'TNativeCompassEastToggle'),
@@ -150,7 +153,7 @@ LOGICAL_VIEWS = {
 #: DataVal only starts a piece at the native offset; the bytes stay in this pool.
 #: Offsets are unique byte-search hits in the original's logical DGROUP.
 UNIT_VIEWS = {
-    0x134C: ("GFX.ClassSlotIndices", 12),
+    0x134C: ("DataVal.ClassSlotIndices", 12),
     0x34B0: ("EREIGN.SpawnOffsets18", 48),
     0x36A0: ("EREIGN.EventSites18", 216),
     0x3CF4: ("OBJEKT.G3CF4", 104),     # MAP reads [bx+0x3CF4] rows and row 12 at 0x3D54
@@ -161,6 +164,13 @@ UNIT_VIEWS = {
 
 # Native old-object tables share the pool; relocated slots replace copied fixup bytes.
 CONTROL_VMTS = {
+    0x1744: ('CalendarStateVMT', 10, ()),
+    0x3D5C: ('CreditCloseButtonVMT', 278, (
+        'GFX.TCreditCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATEN.TButtonCallbacks.HandleMouseUp',
+    )),
     0x32A0: ('MenuScrollVMT', 62, (
         'MENU.MenuScrollChanged', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
@@ -534,7 +544,7 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x3E4E: ('ControlVMT3E4E', 23, (
+    0x3E4E: ('ProgressPercentIndicatorVMT', 23, (
         'SEG24.TBitmapControl.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapPercentIndicator.Draw',
         'SEG24.TBitmapControl.RestoreBackground',
@@ -961,6 +971,7 @@ def unit_source(image) -> tuple[str, int]:
         aliases.append(f"  {name}: {view_type} absolute {owner};")
     owner1600 = next(owner for start, _, owner in owners if start == 0x1600)
     aliases.append(f"  Data1600: array[0..511] of Byte absolute {owner1600};")
+    aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute Cell134C;")
     aliases.append("  Set1418: TByteSet absolute D1418;")
     aliases.append("  G12BE: Word absolute D12BE;")
     cells = {owner for _, _, owner in owners}
@@ -978,10 +989,11 @@ def unit_source(image) -> tuple[str, int]:
         "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU, GELD;\n\n"
+        "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU, GELD, GFX;\n\n"
         "procedure LoadData;\n\n"
         'type\n TMenuScrollCtor=procedure(B0,B1,B2,B3,B4,B5:Pointer;L,T,H,W:Integer;Vmt:Word;R:Pointer);\n TMenuScrollBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TMenuScrollCtor);end;\n TBitmapButtonConstructor=procedure(NormalBitmapRef,PressedBitmapRef:Pointer;\n  Caption:string;InitialFontIndex:Word;\n  InitialLeft,InitialTop,InitialWidth,InitialHeight:Integer;VmtOffset:Word;Receiver:Pointer);\n TBitmapButtonConstructorBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TBitmapButtonConstructor);end;\n TScoreListCtor=procedure(B:Pointer;A,B1,C,T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreListBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreListCtor);end;\n TScoreTextCtor=procedure(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreTextBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreTextCtor);end;\n'
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"
+        "  TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;\n"
         "  TControlVMT5 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
         "    Slots: array[0..4] of Pointer;\n  end;\n"
         "  TControlVMT6 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
@@ -993,8 +1005,6 @@ def unit_source(image) -> tuple[str, int]:
         "const\n  " + "\n  ".join(decls) + "\n\n"
         + ("var\n" + var_block + "\n" if aliases else "")
         + "implementation\n\n"
-        "{ Keep this reconstruction pool at the original DS offsets. }\n"
-        "uses GFX;\n\n"
         "{ Compiler calibration entry; not called by the program. }\n"
         "procedure LoadData;\nvar\n  b: Byte;\nbegin\n" + "\n".join(refs) + "\nend;\n\nend.\n"
     )

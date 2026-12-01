@@ -1376,11 +1376,13 @@ class LaneBodiesTest(unittest.TestCase):
                 if not whole and segment.index!=0:
                     continue
                 fixups = read_segment_fixups(built.data,built.native.segment_records[segment.index],segment.data)
-                for function in decompile.discover(segment):
-                    entry = function.offset
-                    if function.size!=730 or (whole and (segment.index,entry) not in published):
-                        continue
+                # Published RTTI is authoritative; C8 in a relocated global operand
+                # can look like ENTER and split the disassembler's guessed extent.
+                entries = ([entry for owner, entry in published if owner == segment.index] if whole else
+                           [function.offset for function in decompile.discover(segment) if function.size == 730])
+                for entry in entries:
                     actual = segment.data[entry:entry+730]
+                    self.assertEqual(actual[-3:], bytes.fromhex('ca0e00'))
                     near = [i for i in decompile.engine().disasm(actual,entry) if i.mnemonic=='call']
                     self.assertEqual(len(near),6)
                     command = near[0].operands[0].imm&0xFFFF

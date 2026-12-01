@@ -33,13 +33,17 @@ class ObjektDirectionsTest(unittest.TestCase):
         start = maps.index("  TSlotF17 = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
-        # A chunk cut at a typed view is several pieces plus an `absolute` alias.
+        # Keep vector data through 3D5B; the following credit VMT is unrelated.
         declaration = aliases = ""
-        for chunk, following in (("Data3600", "Data3800"), ("Data3C00", "Data3E00")):
+        for chunk, following in (("Data3600", "Data3800"), ("Data3C00", "CreditCloseButtonVMTAnchor")):
             start = re.search(rf"^  {chunk}(?:_L0000)?: array.*= \($", data, re.M).start()
             declaration += data[start:data.index(f"\n  {following}", start)] + "\n"
             alias = re.search(rf"^  {chunk}: array.* absolute .*;$", data, re.M)
-            aliases += alias[0] + "\n" if alias else ""
+            if alias:
+                view = alias[0]
+                if chunk == "Data3C00":
+                    view = view.replace("array[0..511]", "array[0..347]")
+                aliases += view + "\n"
         work = ROOT / ".scratch/objekt-directions-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + declaration
@@ -157,7 +161,7 @@ class ObjektDirectionsTest(unittest.TestCase):
         random = image.segments[seg].data[offset:offset + 29]
         self.assertEqual(random[0], 0xE8)
         self.assertEqual(random[3:], original.segments[33].data[0x1D8F:0x1DA9])
-        self.assertEqual(image.segments[-1].data[addresses[2]:addresses[2] + 512], original.segments[34].data[0x3C00:0x3E00])
+        self.assertEqual(image.segments[-1].data[addresses[2]:addresses[2] + 348], original.segments[34].data[0x3C00:0x3D5C])
 
         native = original.segments[19].data[2:0xEF]
         instructions = list(decompile.engine().disasm(native, 0))

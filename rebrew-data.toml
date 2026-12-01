@@ -77,15 +77,15 @@ backing = "Data3200_L0000"
 
 ["MAIN.0x00223d5c"]
 storage_kind = "literal"
-type = "TCreditButtonVMT"
-name = "CreditButtonVMT"
+type = "TControlVMT7"
+name = "CreditCloseButtonVMT"
 size = 36
 section = ".data"
-file = "src/main/GFX.PAS"
+file = "src/main/DATAVAL.PAS"
 kind = "VTABLE"
-note = "Function-local credit button VMT in ShowCredits; native header size 278, negative size -278, reserved zero. Logical DGROUP relocation chains establish all seven named providers. Existing sole reconstructed literal owner remains GFX; do not duplicate in DATAVAL. Placement and a stored byte verdict remain unverified."
+note = "Compiler-owned 36-byte credit-button table at native DS:3D5C in the shared DataVal pool. The former GFX local copy is removed. The native 278-byte instance header and all seven providers are checked independently, with GFX.TCreditCloseButton.Activate retaining the four-byte receiver cleanup. The anchor and byte aliases allocate no extra table. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T08:28:58+00:00"
+updated_at = "2026-12-01T16:01:54+00:00"
 
 ["MAIN.0x00063c41"]
 storage_kind = "literal"
@@ -100,16 +100,17 @@ updated_by = "data"
 updated_at = "2026-12-01T08:28:58+00:00"
 
 ["MAIN.0x0022134c"]
-storage_kind = "literal"
-type = "TClassSlotIndices"
+storage_kind = "alias"
+type = "GFX.TClassSlotIndices"
 name = "ClassSlotIndices"
 size = 12
 section = ".data"
-file = "src/main/GFX.PAS"
+file = "src/main/DATAVAL.PAS"
 kind = "DATA"
-note = "Signed native class-to-slot index view at DS:134C, extent 12 bytes with native contents 020000010304050a02060600. The GFX declaration aliases DATAVAL.Cell134C and is shared by the class display-name lookup and DATEN2:2493. Native reads establish the mapping and its read-only use; no duplicate storage is introduced. Linked placement and a byte verdict remain unverified."
+note = "Twelve-byte signed class-to-slot index view at native DS:134C, backed by the existing DataVal.Cell134C literal. The canonical typed alias is now in DataVal; GFX and DATEN share it. Native contents remain 020000010304050a02060600. Moving the alias removes GFX interface dependence on DataVal without adding storage."
 updated_by = "data"
-updated_at = "2026-12-01T07:59:17+00:00"
+updated_at = "2026-12-01T16:01:54+00:00"
+backing = "Cell134C"
 
 ["MAIN.0x002236a0"]
 storage_kind = "literal"
@@ -1566,16 +1567,16 @@ updated_by = "data"
 updated_at = "2026-12-01T14:51:39+00:00"
 
 ["MAIN.0x00223e4e"]
-name = "ControlVMT3E4EStorage"
+name = "ProgressPercentIndicatorVMT"
 kind = "VTABLE"
 type = "TControlVMT5"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 28
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT3E4E is a zero-storage alias. Complete native header and all 5 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned 28-byte progress-indicator table at native DS:3E4E in the shared DataVal pool. The 23-byte instance header and all five SEG24 providers are checked independently. The old base-type table outside the native pool is no longer emitted; aliases allocate no additional storage. No stored byte verdict is earned."
+updated_by = "data"
+updated_at = "2026-12-01T16:06:05+00:00"
 
 ["MAIN.0x00221be6"]
 name = "ControlVMT1BE6Storage"
@@ -1837,3 +1838,15 @@ storage_kind = "literal"
 note = "Compiler-owned TNativeFinanceValueToggle VMT. FinanceValueToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
 updated_at = "2026-12-01T11:19:05+00:00"
+
+["MAIN.0x00221744"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "CalendarStateVMT"
+type = "TControlVMT0"
+size = 8
+section = ".data"
+storage_kind = "literal"
+note = "Compiler-owned eight-byte calendar old-object header at native DS:1744. Instance extent is 10 bytes; there are no virtual slots. The zero-size anchor and aliases view the existing shared pool, not an additional allocation. Native New supplies this table to GFX.TCalendarState.Initialize. No stored byte verdict is earned."
+updated_by = "data"
+updated_at = "2026-12-01T16:01:54+00:00"

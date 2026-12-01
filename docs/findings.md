@@ -21531,3 +21531,64 @@ pass before the final complete run. Receipts: `.scratch/options-lifecycle-baseli
 `.scratch/options-lifecycle-layout-refresh.log`,
 `.scratch/options-lifecycle-full-check-final.log` and
 `.scratch/options-lifecycle-lint.json`.
+
+## Native calendar, credit and progress table placement
+
+The canonical source emitted 88 excess initialized bytes. The GFX declarations
+contained a 36-byte credit table and the calendar constructor retained an
+eight-byte compiler table, while both native headers already existed in the
+shared range. The progress constructor retained another 28-byte base table
+beside its native counterpart. Reusing those native locations removes 72
+bytes; initialized data falls from 19162 to 19090 against native 19074.
+
+DataVal's zero-size anchors now expose compiler-owned tables at 1744, 3D5C
+and 3E4E, with native instance sizes 10, 278 and 23. New uses the calendar
+leaf type; the credit and progress constructors use their typed native leaves.
+Credit construction changes from two four-byte indirect calls to the native
+five-byte direct calls, restoring the complete 557-byte setup. The typed
+credit callback retains the original 18-byte body and four-byte cleanup. Its
+former public declaration already had two unused receiver words; the short
+implementation header did not mean that cleanup was absent.
+
+The calendar is a zero-slot old-object header, not a missing control callback
+array. The expanded map covers 109 headers and 699 providers, with 63 types
+owned by the compiler. GFX imports DataVal only through its implementation;
+DataVal can therefore import the recovered GFX types. ClassSlotIndices moves
+to a single typed alias over the same Cell134C backing, shared by GFX and
+DATEN. Data metadata is updated through the locked owner APIs.
+
+Focused checks verify the whole shared pool, every provider, the complete
+credit setup and callback, the progress constructor and all remaining adapter
+pointers. The progress and calendar VMT immediates are now required to equal
+native 3E4E and 1744 without displacement masking. The only remaining initialized
+excess is four constructor adapters at 3E6A..3E79, resolving to the slider,
+button, list and text-input initializers. MAP.Map0 moves from 5558 to 5510,
+16 bytes above native 5500. These checks do not earn raw byte verdicts.
+
+The rebuilt image is 833024 bytes, SHA-256
+`e1c655b1df628968ec1b24f003781b3d492b36f0fcc505ed4fa96a20d2147333`.
+Matching-window overlap rises from 425795 to 434026 of 672992 bytes; same-offset
+agreement rises from 18956 to 19087. The shared pool still begins at 0040.
+Whole-file equality remains false. Live UI and gameplay remain unchecked.
+
+The initial full run exposed two probe assumptions. The isolated object-vector
+probe had copied neighboring credit metadata; it now retains the complete
+vector prefix through 3D5B and compares those 348 bytes independently. The
+credit table and its providers are checked by the shared-pool tests.
+
+The menu keyboard's relocated global operand contains C8 6F 0B 00, which the
+heuristic scanner mistook for ENTER. This split the known 730-byte published
+method into false function extents. The canonical comparison now starts at
+the published RTTI entry and still checks the complete body, terminal RETF,
+all globals and every provider. Probe variants retain their existing checks.
+Both targeted repairs pass; no instruction mask is widened.
+
+Final validation: `make check` passes 435 tests in 308.454 seconds,
+with 434 passing and one skipped. Ruff and metadata/status/forms/documentation
+checks pass. Lint reports zero errors and 162 warnings. The earlier credit
+constructor exception check is replaced by the stronger complete-body case,
+and a new check identifies all 16 remaining initialized adapter bytes.
+Receipts: `.scratch/native-tables-focused.log`,
+`.scratch/native-tables-probe-repairs.log`,
+`.scratch/native-tables-full-check-final.log` and
+`.scratch/native-tables-lint.json`.
