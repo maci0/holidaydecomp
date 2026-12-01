@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.14.0 (2026-12-02)
+
 - Restore packed terrain-edge coordinates and shared failure paths, name the leveling routine and queued-build caller, and preserve native height-query call order.
 
 - Restore typed ending-screen buttons and labels, remove both constructor adapters, name the callbacks and initializer, and verify the complete native setup body.
