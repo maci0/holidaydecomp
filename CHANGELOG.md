@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.13.0 (2026-12-02)
+
+- Restore the native actor terrain predicate and random state-update calls, name both routines, and remove two zero-returning proxies.
+
 - Restore native clear-tile predicates and perimeter-search control flow, name the query helpers and search bounds, and remove the promoted region comparison.
 
 - Restore typed build-coordinate updates and direct item-payment calls, remove five obsolete procedure-variable slots, and eliminate 65 excess code bytes.
