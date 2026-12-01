@@ -250,9 +250,8 @@ procedure Far20A8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Proc14_151B(K: Byte; D, C, B, A: Integer; var P: TFar14);
 procedure Proc14_16B7(var A0: TRec300);
 procedure Proc14_1BA5(var A0: TRec300);
-procedure Proc14_1D1F(var A0: TRec300);
+procedure RefreshFinanceValueCaptions(var Window: TRec300);
 procedure RedrawFinanceWindow(var P: TRec300);
-procedure Far1F73(var A0: TThing300);
 procedure DrawFinanceHeading(var P: TRec300);
 procedure DrawFinanceMenuSelection(var P: TRec0DEA);
 procedure Proc14_20E7(A0: Byte; var P: TRec300);
@@ -887,53 +886,45 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1d1f }
-procedure Proc14_1D1F(var A0: TRec300);
+procedure RefreshFinanceValueCaptions(var Window: TRec300);
 type
-  TPaintHeader14 = packed record Bounds: array[0..7] of Byte; Flag: Byte; VMT: Word; end;
-  TPaintCaption14 = packed record Header: TPaintHeader14; Text: String; Tail: array[0..3] of Byte; end;
-  TPaintForm14 = packed record
+  TFinanceValueControlsView = packed record
     Pad0: array[0..$17F] of Byte; Image: TImage;
-    Pad184: array[0..$8E] of Byte; Bitmap213: Graphics.TBitmap;
-    Pad217: array[0..$14D] of Byte; Caption365: TPaintHeader14;
-    Pad370: array[0..$103] of Byte; Caption474: TPaintHeader14;
-    Pad47F: array[0..$103] of Byte; Caption583: TPaintCaption14;
-    Pad692: array[0..4] of Byte; Caption697: TPaintHeader14;
+    Pad184: array[0..3] of Byte; Mode: Byte;
+    Pad189: array[0..$89] of Byte; BackgroundBitmap: Graphics.TBitmap;
+    Pad217: array[0..$14D] of Byte;
+    PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;
+    Pad692: array[0..4] of Byte; ValueToggle: TFinanceValueToggle;
   end;
-  PPaintForm14 = ^TPaintForm14;
-  TPaintBitmap14 = procedure(Image, BitmapRef, Receiver: Pointer);
-  TPaintVMT14 = packed record Pad: array[0..$17] of Byte; Draw: TPaintBitmap14; end;
-  PPaintVMT14 = ^TPaintVMT14;
-  TPaintLabels14 = array[0..5] of String; PPaintLabels14 = ^TPaintLabels14;
+  TFinanceLabelPrefix = array[0..5] of String;
+  PFinanceLabelPrefix = ^TFinanceLabelPrefix;
 const
-  CaptionSize14 = 1 div Ord(SizeOf(TPaintCaption14) = $10F);
-  HeaderSize14 = 1 div Ord(SizeOf(TPaintHeader14) = $B);
-  FormViewSize14 = 1 div Ord(SizeOf(TPaintForm14) = $6A2);
+  CaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = $10F);
+  ToggleSizeCheck = 1 div Ord(SizeOf(TFinanceValueToggle) = $118);
+  WindowSizeCheck = 1 div Ord(SizeOf(TFinanceValueControlsView) = $7AF);
+var Finance: TFinanceValueControlsView absolute Window;
 begin
-  case A0.F188 of
+  case Finance.Mode of
     0:
     begin
-      if PPaintForm14(@A0)^.Caption697.Flag = 0 then
-        OPTION.PDispatch(@PPaintForm14(@A0)^.Caption697)^.Slot2(PPaintForm14(@A0)^.Image);
-      PPaintVMT14(Ptr(DSeg, PPaintForm14(@A0)^.Caption697.VMT))^.Draw(
-        PPaintForm14(@A0)^.Image, @PPaintForm14(@A0)^.Bitmap213, @PPaintForm14(@A0)^.Caption697);
-      OPTION.PDispatch(@PPaintForm14(@A0)^.Caption697)^.Slot4(PPaintForm14(@A0)^.Image);
-      if PPaintForm14(@A0)^.Caption365.Flag = 0 then
-        OPTION.PDispatch(@PPaintForm14(@A0)^.Caption365)^.Slot2(PPaintForm14(@A0)^.Image);
-      PPaintVMT14(Ptr(DSeg, PPaintForm14(@A0)^.Caption365.VMT))^.Draw(
-        PPaintForm14(@A0)^.Image, @PPaintForm14(@A0)^.Bitmap213, @PPaintForm14(@A0)^.Caption365);
-      OPTION.PDispatch(@PPaintForm14(@A0)^.Caption365)^.Slot4(PPaintForm14(@A0)^.Image);
-      if PPaintForm14(@A0)^.Caption474.Flag = 0 then
-        OPTION.PDispatch(@PPaintForm14(@A0)^.Caption474)^.Slot2(PPaintForm14(@A0)^.Image);
-      PPaintVMT14(Ptr(DSeg, PPaintForm14(@A0)^.Caption474.VMT))^.Draw(
-        PPaintForm14(@A0)^.Image, @PPaintForm14(@A0)^.Bitmap213, @PPaintForm14(@A0)^.Caption474);
-      OPTION.PDispatch(@PPaintForm14(@A0)^.Caption474)^.Slot4(PPaintForm14(@A0)^.Image);
-      PPaintForm14(@A0)^.Caption583.Text := GFX.FormatScaledInteger(ABRECHNE.Proc1_062C) + '_' +
-        PPaintLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5];
-      if PPaintForm14(@A0)^.Caption583.Header.Flag = 0 then
-        OPTION.PDispatch(@PPaintForm14(@A0)^.Caption583)^.Slot2(PPaintForm14(@A0)^.Image);
-      PPaintVMT14(Ptr(DSeg, PPaintForm14(@A0)^.Caption583.Header.VMT))^.Draw(
-        PPaintForm14(@A0)^.Image, @PPaintForm14(@A0)^.Bitmap213, @PPaintForm14(@A0)^.Caption583);
-      OPTION.PDispatch(@PPaintForm14(@A0)^.Caption583)^.Slot4(PPaintForm14(@A0)^.Image);
+      if Finance.ValueToggle.Enabled = 0 then
+        Finance.ValueToggle.Enable(Finance.Image);
+      Finance.ValueToggle.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
+      Finance.ValueToggle.Draw(Finance.Image);
+      if Finance.PrimaryCaption.Enabled = 0 then
+        Finance.PrimaryCaption.Enable(Finance.Image);
+      Finance.PrimaryCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
+      Finance.PrimaryCaption.Draw(Finance.Image);
+      if Finance.SecondaryCaption.Enabled = 0 then
+        Finance.SecondaryCaption.Enable(Finance.Image);
+      Finance.SecondaryCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
+      Finance.SecondaryCaption.Draw(Finance.Image);
+      Finance.ValueCaption.Text := GFX.FormatScaledInteger(ABRECHNE.Proc1_062C) + '_' +
+        PFinanceLabelPrefix(GFX.PPtr6(@MAP.Pad734E)^)^[5];
+      if Finance.ValueCaption.Enabled = 0 then
+        Finance.ValueCaption.Enable(Finance.Image);
+      Finance.ValueCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
+      Finance.ValueCaption.Draw(Finance.Image);
     end;
   end;
 end;
@@ -946,12 +937,8 @@ begin
   Proc14_28D3(P);
   Proc14_270F(P);
   Proc14_16B7(P);
-  Proc14_1D1F(P);
-  Far1F73(P.F180^);
-end;
-
-procedure Far1F73(var A0: TThing300);
-begin
+  RefreshFinanceValueCaptions(P);
+  TImage(P.F180).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000e1f3f }

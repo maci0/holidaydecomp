@@ -1811,6 +1811,26 @@ class NativeRecoveryTest(unittest.TestCase):
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
         self.assertEqual(source.count('Integer(DUMMY.Proc0_3E51('), 6)
 
+    def test_finance_captions_use_native_control_slots_and_repaint_provider(self) -> None:
+        import decompile
+        rebuilt = decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['GELD.RefreshFinanceValueCaptions']
+        actual = rebuilt.segments[owner].at(entry,460)
+        self.assertEqual(actual[-3:],bytes.fromhex('ca0400'))
+        instructions = list(decompile.engine().disasm(actual,0))
+        virtual = [i for i in instructions if i.mnemonic=='lcall' and i.operands[0].type!=2]
+        self.assertEqual([(i.address,i.disp) for i in virtual],
+                         [(47,12),(82,24),(108,20),(142,12),(177,24),(203,20),
+                          (237,12),(272,24),(298,20),(392,12),(427,24),(453,20)])
+        for ins in virtual:
+            self.assertEqual(actual[ins.address-4:ins.address],bytes.fromhex('268b7d09'))
+            self.assertEqual(bytes(ins.bytes),bytes((0xFF,0x5D,ins.disp)))
+        calls = decompile.internal_call_address_targets(rebuilt)
+        redraw_owner, redraw_entry = symbols['GELD.RedrawFinanceWindow']
+        self.assertEqual(calls[redraw_owner,redraw_entry+0x4B],(29,0x22C6))
+        self.assertNotIn('GELD.Far1F73',symbols)
+
     def test_finance_queries_use_direct_native_calls_and_arguments(self) -> None:
         import decompile
         from rebrew.metadata.functions import load_metadata
@@ -5797,7 +5817,9 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((16, 0x1C3B, 537, 173, 'MENU.Tumenuform.BildMouseDown', []),
+        cases = ((14, 0x1D1F, 460, 149, 'GELD.RefreshFinanceValueCaptions', ['_']),
+                 (14, 0x1EEB, 84, 34, 'GELD.RedrawFinanceWindow', []),
+                 (16, 0x1C3B, 537, 173, 'MENU.Tumenuform.BildMouseDown', []),
                  (16, 0x1E54, 196, 75, 'MENU.Tumenuform.BildMouseMove', []),
                  (16, 0x1F18, 275, 92, 'MENU.Tumenuform.BildMouseUp', []),
                  (16, 0x202B, 647, 217, 'MENU.Tumenuform.FormKeyDown', []),
@@ -6028,7 +6050,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 845, 'near': 25, 'data': 448, 'literal': 111, 'class': 46, 'calendar': 1, 'fixed': 21489, 'import': 6})
+        self.assertEqual(dict(totals), {'far': 857, 'near': 25, 'data': 449, 'literal': 112, 'class': 46, 'calendar': 1, 'fixed': 21981, 'import': 6})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

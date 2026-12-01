@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore typed finance caption refresh and replace the empty redraw proxy with the native VCL image refresh method.
+
 - Restore native menu mouse dispatch through named controls and drag points, removing three function-pointer bridges and 169 excess code bytes.
 
 - Restore native menu keyboard dispatch through named controls, removing 83 excess code bytes and the adapted keyboard comparison.

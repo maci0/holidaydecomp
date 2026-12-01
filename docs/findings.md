@@ -21768,3 +21768,53 @@ one near call, eight bound data operands and two cursor-import sites.
 Receipts: `.scratch/menu-mouse-full-check.log`,
 `.scratch/menu-mouse-build.log` and `.scratch/menu-mouse-lint.json`.
 Live gameplay remains unchecked.
+
+## Native finance caption refresh and image repaint
+
+GELD14:1D1F is now RefreshFinanceValueCaptions. Its local window view names
+PrimaryCaption, SecondaryCaption, ValueCaption, ValueToggle, Image, Mode
+and BackgroundBitmap. The three labels use DATEN.TLabelCallbacks and the
+toggle uses the existing TFinanceValueToggle. Compile-time checks retain
+the native 271-byte label, 280-byte toggle and 1967-byte window-view extents.
+The six-row string type is explicitly a reader's prefix, not a new bank
+allocation. No control, image or label storage is added.
+
+The old local method-pointer record named slot 18 Draw, although native
+slot 18 restores the background. The four controls now invoke Enable,
+RestoreBackground and Draw directly, with the existing bitmap lvalue
+passed through the var parameter. All four triplets retain slots 0C, 18
+and 14 after the native VMT load. The resulting routine is the native
+460 bytes and 149 instructions with four-byte receiver cleanup.
+
+The enclosing RedrawFinanceWindow chain had called the empty unbound
+Far1F73 proxy. Native relocation evidence identifies the final call as
+VCL control refresh at segment index 29, offset 22C6, also used by the
+other image refresh callers. The chain now invokes TImage(P.F180).Refresh.
+The empty proxy declaration/body is removed from the generator. The
+complete chain remains 84 bytes and 34 instructions, and its final
+callee and receiver packet are checked against the actual native call.
+No library code is copied or patched, and no new runtime root is added.
+
+The complete UI comparison covers both original routines without new
+instruction or call-length exceptions. A frozen contract check preserves
+the twelve virtual-call offsets, slot identities and real repaint target.
+The existing ten-query argument/provider check also passes. Managed
+function identity records the descriptive caption name without assigning
+a byte verdict.
+
+Initialized data remains 19074 bytes, with MAP.Map0 at native DS:5500.
+The rebuilt file remains 832768 bytes, SHA-256
+fad4b9bd2d98a9598b21350b22b4f94b738dee0765bc3094318a104433636d59.
+Matching-window coverage is 523677/672992 bytes, with 19127 same-offset
+bytes. The reference hash is unchanged. Whole-file equality remains false.
+
+Validation: `make check` passes 434 tests in 282.411 seconds, with 433
+passing and one skipped. Ruff and metadata/status/forms/documentation
+checks pass. Lint reports zero errors and 162 warnings. The focused
+caption-slot, complete-body and ten-query checks pass; the expanded UI
+aggregate adds 492 fixed bytes, twelve far calls, one bound data operand
+and the underscore literal. The frozen final call is segment index 29,
+offset 22C6, and no Far1F73 symbol remains in the linked image.
+Receipts: `.scratch/finance-captions-full-check.log`,
+`.scratch/finance-captions-lint.json` and
+`.scratch/finance-captions-build.log`. Live gameplay remains unchecked.
