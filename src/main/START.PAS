@@ -740,7 +740,7 @@ procedure Proc11_0C7D;
 begin
  TControl(PPtr02(@MAP.Pad66CA)^).Enabled:=False;
  MAP.G6ED0:=Pointer(TLadenForm.Create(Application));
- TLadenForm(MAP.G6ED0).Proc7_3B46;
+ TLadenForm(MAP.G6ED0).InitializeMapLoader;
 end;
 
 { ADDRESS: MAIN 0x000b0cbb }

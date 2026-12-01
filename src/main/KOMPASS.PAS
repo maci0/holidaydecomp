@@ -17,23 +17,23 @@ type
   TLoaderListCallback = object(SEG24.TBitmapList)
     function HandleLoaderPointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
   end;
-  TCompassDrag7 = packed record
+  TCompassDragState = packed record
     Active: Byte;
     OriginX, OriginY, CurrentX, CurrentY: Integer;
     SavedHeight: Integer;
     Latched: Byte;
   end;
-  TModeButton7 = packed record
+  TCompassModeButtonState = packed record
     Pad: array[0..$10E] of Byte;
     Selected: Byte;
     Tail: array[0..7] of Byte;
   end;
-  PModeView7 = ^TModeView7;
-  TModeView7 = packed record
+  PCompassStateView = ^TCompassStateView;
+  TCompassStateView = packed record
     Pad: array[0..$17B] of Byte;
     Image: TImage;
     Pad180: array[0..$23] of Byte;
-    Buttons: array[0..3] of TModeButton7;
+    Buttons: array[0..3] of TCompassModeButtonState;
   end;
   PTextNode7 = ^TTextNode7;
   TTextNode7 = packed record
@@ -273,7 +273,7 @@ procedure Proc7_2B5B(A0: Pointer);
 procedure Proc7_30B7(P: PBlk7);
 procedure Proc7_314F(var A0);
 procedure Proc7_3243(var A0);
-procedure Proc7_3256(var A0: TModeView7);
+procedure Proc7_3256(var A0: TCompassStateView);
 procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);
 procedure Far348A(A0: Pointer);
 procedure Proc7_346F(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -297,12 +297,12 @@ type
     Bild: TImage;
   private
     Bitmaps: array[0..8] of Graphics.TBitmap;
-    ModeButtons: array[0..3] of TModeButton7;
-    MouseWidget: array[0..$115] of Byte;
-    Drag: TCompassDrag7;
+    ModeButtons: array[0..3] of TCompassModeButtonState;
+    MouseControl: array[0..$115] of Byte;
+    Drag: TCompassDragState;
   public
     { GFX calls this receiver helper too. }
-    procedure Proc7_2C04;
+    procedure InitializeCompass;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -317,7 +317,7 @@ type
     BackgroundBitmap: Graphics.TBitmap;
   public
     { START calls this receiver helper too. }
-    procedure Proc7_3B46;
+    procedure InitializeMapLoader;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -1292,7 +1292,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00072c04 }
-procedure TKompassform.Proc7_2C04;
+procedure TKompassform.InitializeCompass;
 type
   TModeVmt7 = packed record
     Size, NegSize: Word;
@@ -1450,46 +1450,10 @@ begin
     call SEG24.TBitmapToggle.Initialize
   end;
   Bild.Canvas.Draw(0, 0, Bitmaps[0]);
-  asm
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $1A4
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$C]
-  end;
-  asm
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $2BC
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$C]
-  end;
-  asm
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $3D4
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$C]
-  end;
-  asm
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $4EC
-    push es
-    push di
-    mov di, word ptr es:[di+9]
-    call dword ptr [di+$C]
-  end;
+  SEG24.PBitmapControlCallView(@ModeButtons[0])^.Enable(Pointer(Bild));
+  SEG24.PBitmapControlCallView(@ModeButtons[1])^.Enable(Pointer(Bild));
+  SEG24.PBitmapControlCallView(@ModeButtons[2])^.Enable(Pointer(Bild));
+  SEG24.PBitmapControlCallView(@ModeButtons[3])^.Enable(Pointer(Bild));
   Height := 76;
   Width := 60;
   Bild.Height := Height;
@@ -1519,7 +1483,7 @@ end;
 
 { ADDRESS: MAIN 0x0007314f }
 procedure Proc7_314F(var A0);
-var View: TModeView7 absolute A0;
+var View: TCompassStateView absolute A0;
 begin
   asm
     les di, A0
@@ -1586,7 +1550,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073256 }
-procedure Proc7_3256(var A0: TModeView7);
+procedure Proc7_3256(var A0: TCompassStateView);
 begin
   A0.Buttons[0].Selected := 0;
   A0.Buttons[1].Selected := 0;
@@ -1877,7 +1841,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073b46 }
-procedure TLadenForm.Proc7_3B46;
+procedure TLadenForm.InitializeMapLoader;
 type
   TVmt7 = packed record
     Size, NegSize: Word;
@@ -2013,58 +1977,13 @@ begin
   Top := Integer(MAP.W54FE) - Height;
   Left := (Integer(MAP.W54FC) - Width) div 2;
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
-  asm
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $180
-    push es
-    push di
-    mov di, es:[di+9]
-    call dword ptr [di+$C]
-  end;
+  SEG24.PBitmapControlCallView(@Selector)^.Enable(Pointer(Bild));
   if SEG24.CanScrollListBackward(@Selector) then
-  asm
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $1A1
-    push es
-    push di
-    mov di, es:[di+9]
-    call dword ptr [di+$C]
-  end;
+    SEG24.PBitmapControlCallView(@UpButton)^.Enable(Pointer(Bild));
   if SEG24.CanScrollListForward(@Selector) then
-  asm
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $2B7
-    push es
-    push di
-    mov di, es:[di+9]
-    call dword ptr [di+$C]
-  end;
-  asm
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $3CD
-    push es
-    push di
-    mov di, es:[di+9]
-    call dword ptr [di+$C]
-  end;
-  asm
-    les di, Self
-    push word ptr es:[di+$17E]
-    push word ptr es:[di+$17C]
-    add di, $4E3
-    push es
-    push di
-    mov di, es:[di+9]
-    call dword ptr [di+$C]
-  end;
+    SEG24.PBitmapControlCallView(@DownButton)^.Enable(Pointer(Bild));
+  SEG24.PBitmapControlCallView(@LoadButton)^.Enable(Pointer(Bild));
+  SEG24.PBitmapControlCallView(@CancelButton)^.Enable(Pointer(Bild));
   Bild.Refresh;
   Show;
   BringToFront;

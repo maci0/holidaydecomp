@@ -219,7 +219,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_2D31(A0: Byte);")
         self.assertIn("DATEN.Proc2_254D(Byte(A0));", body)
-        self.assertIn("KOMPASS.Proc7_3256(KOMPASS.TModeView7(MAP.G6620^));", body)
+        self.assertIn("KOMPASS.Proc7_3256(KOMPASS.TCompassStateView(MAP.G6620^));", body)
 
     def test_main_move_uses_same_history_and_shift_presence_flag(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},

@@ -96,6 +96,7 @@ type
   TMapArr21 = array[0..0] of TMap21;
   PMap21 = ^TMapArr21;
   { Whole receiver view: VMT at +9; never instantiate this support type. }
+  PBitmapControlCallView = ^TBitmapControlCallView;
   TBitmapControlCallView = object
     Top, Left, Width, Height: Integer;
     Enabled: Byte;

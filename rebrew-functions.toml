@@ -5147,9 +5147,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 1203
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "TKompassform.Proc7_2C04"
+name = "TKompassform.InitializeCompass"
 file = "src/main/KOMPASS.PAS"
-symbol = "TKompassform.Proc7_2C04"
+symbol = "TKompassform.InitializeCompass"
 updated_by = "intake"
 updated_at = "2026-11-13T00:49:29+00:00"
 
@@ -5375,9 +5375,9 @@ updated_at = "2026-12-01T06:09:59+00:00"
 size = 692
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "TLadenForm.Proc7_3B46"
+name = "TLadenForm.InitializeMapLoader"
 file = "src/main/KOMPASS.PAS"
-symbol = "TLadenForm.Proc7_3B46"
+symbol = "TLadenForm.InitializeMapLoader"
 updated_by = "intake"
 updated_at = "2026-11-12T23:26:23+00:00"
 

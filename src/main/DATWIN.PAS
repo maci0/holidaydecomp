@@ -2173,7 +2173,7 @@ var Reserved: Word;
 procedure Proc4_2D31(A0: Byte);
 begin
   DATEN.Proc2_254D(Byte(A0));
-  KOMPASS.Proc7_3256(KOMPASS.TModeView7(MAP.G6620^));
+  KOMPASS.Proc7_3256(KOMPASS.TCompassStateView(MAP.G6620^));
 end;
 {$F+}
 

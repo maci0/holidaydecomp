@@ -122,7 +122,7 @@ def _linked_symbols():
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
-            ('KOMPASS', ('TKompassform.Proc7_2C04', 'TLadenForm.Proc7_3B46',
+            ('KOMPASS', ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader',
                          'TLoaderListCallback.HandleLoaderPointerEvent', 'TInfoBoxState.SetFlag')),
             ('DATEN', ('TButtonCallbacks.DrawCaption', 'TButtonCallbacks.MouseDownWithSound',
                        'TButtonCallbacks.MouseUpWithSound', 'TSliderCallbacks.ArrowPressedWithSound',
@@ -1026,7 +1026,7 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.Proc13_01B3', 'HIGHSCOR.Proc8_2579'),
                                ('HIGHSCOR.Proc8_2579', 'HIGHSCOR.Proc8_2BF0'),
-                               ('START.Proc11_0C7D', 'KOMPASS.TLadenForm.Proc7_3B46')):
+                               ('START.Proc11_0C7D', 'KOMPASS.TLadenForm.InitializeMapLoader')):
             owner, entry = symbols[caller]
             size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
             self.assertIn(symbols[callee], [target for (segment, site), target in calls.items()
@@ -5295,15 +5295,15 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0x0218, 34, 13, 'SCHLUSS.Proc13_0218', []),
                  (13, 0x17AD, 197, 66, 'SCHLUSS.Proc13_17AD', []),
                  (6, 0x36E5, 446, 159, 'GFX.InitializeGameSubsystems', []),
-                 (7, 0x2C04, 1203, 464, 'KOMPASS.TKompassform.Proc7_2C04',
+                 (7, 0x2C04, 1203, 464, 'KOMPASS.TKompassform.InitializeCompass',
                   ['komp.bmp', 'kompsu.bmp', 'kompsupr.bmp', 'kompos.bmp', 'kompospr.bmp',
                    'kompno.bmp', 'kompnopr.bmp', 'kompwe.bmp', 'kompwepr.bmp'] + [''] * 5),
-                 (7, 0x3B46, 692, 269, 'KOMPASS.TLadenForm.Proc7_3B46', ['datwin2a.bmp'] + [''] * 3))
+                 (7, 0x3B46, 692, 269, 'KOMPASS.TLadenForm.InitializeMapLoader', ['datwin2a.bmp'] + [''] * 3))
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'KOMPASS.TKompassform.Proc7_2C04',
-                                              'KOMPASS.TLadenForm.Proc7_3B46'}
+                bitmap_constructor = name in {'KOMPASS.TKompassform.InitializeCompass',
+                                              'KOMPASS.TLadenForm.InitializeMapLoader'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)

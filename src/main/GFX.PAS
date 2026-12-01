@@ -1740,7 +1740,7 @@ begin
   HIGHSCOR.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);
   HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.G6EE0)^^));
   HIGHSCOR.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);
-  KOMPASS.TKompassform(MAP.G6620).Proc7_2C04;
+  KOMPASS.TKompassform(MAP.G6620).InitializeCompass;
   Screen.Cursor := crDefault;
 end;
 {$F+}

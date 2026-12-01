@@ -20699,3 +20699,43 @@ The final focused proof passes again in 19.129 seconds after formatting cleanup,
 with the fresh canonical compile still byte-for-byte equal to the baseline.
 Metadata, status, forms and documentation checks also pass. Receipt:
 `.scratch/info-reference-final-proof.log`.
+
+## Compass and loader enable calls in Pascal (2026-12-01)
+
+InitializeCompass and InitializeMapLoader now enable their embedded controls
+through PBitmapControlCallView rather than nine assembly packets. The compass
+initializes four direction toggles. The loader enables its selector, load and
+cancel controls, plus the up/down buttons under the unchanged native scroll
+conditions. The existing call-view object preserves the near VMT word at offset
+9 and the Enable slot at 0C. The new pointer alias allocates no state or VMT.
+
+The initializer names reach GFX and START, the managed function identities,
+compiler-map calibration and retained tests. Compass drag, mode-button and
+window views now have semantic type names, and the private mouse control has a
+control name. Native published form and event names stay intact. All Pascal
+changes remain generator-owned, and managed names use the locked writer.
+
+The fully named canonical image exactly equals both the isolated Pascal
+prototype and the pre-change image. The complete initializer checks cover all
+1203 bytes/464 instructions of the compass routine and all 692 bytes/269
+instructions of the loader, including their resolved operands and providers.
+The focused run also checks every header/provider in the 105 shared native
+control VMTs (679 slots) and the complete program-startup/form targets. All
+three checks pass in 20.853 seconds. Receipt:
+`.scratch/control-enable-native-proof.log`.
+
+SHA-256 remains
+`45729522723cefb6689b367130f28cca49bd7b3635ca6ae2038f3bd43792a578`.
+The file is still 834048 bytes, initialized data is 19242 bytes against native
+19074, and the game pool remains at DS:0040. Receipts:
+`.scratch/control-enable-image-check.json`,
+`.scratch/virtual-pascal-result.json` and
+`.scratch/control-enable-canonical-build.log`. No stored verdict is promoted.
+Assembly blocks in KOMPASS fall from 38 to 29; constructor, drawing and input
+sequences and the two caption byte-inline helpers still need Pascal recovery.
+Whole-file equality to the original remains false. GUI/input/audio are unchecked.
+
+The full `make check` passes 430 tests in 301.810 seconds: 429 pass and one is
+skipped. Ruff and metadata/status/forms/documentation freshness checks pass.
+Lint reports zero errors and 164 warnings. Receipts:
+`.scratch/control-enable-full-check.log` and `.scratch/control-enable-lint.json`.
