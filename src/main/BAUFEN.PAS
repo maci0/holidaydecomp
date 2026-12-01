@@ -85,7 +85,7 @@ procedure Proc3_2FA2(var Obj: TBuildHit3);
 procedure Proc3_3203(var Obj: TBuildHit3);
 procedure Proc3_3350(var F: file; var Obj: TBuildHit3);
 procedure Proc3_34A0(var F: file; var Obj: TBuildHit3);
-procedure Proc3_35F0(Value: LongInt);
+procedure SetMidiOutputVolume(Value: LongInt);
 procedure Proc3_367E;
 procedure Proc3_37DE;
 procedure Proc3_3814;
@@ -915,7 +915,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000335f0 }
-procedure Proc3_35F0(Value: LongInt);
+procedure SetMidiOutputVolume(Value: LongInt);
 type
   TScaleView3 = packed record
     Pad00: array[0..21] of Byte;

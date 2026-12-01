@@ -35,9 +35,9 @@ type
     procedure OnStateChange;virtual;
   end;
   TSliderCallbacks = object(SEG24.TBitmapSlider)
-    procedure ArrowPressedWithSound;
-    procedure ReleasedWithSound;
-    procedure PageSteppedWithSound;
+    procedure OnArrowPress;virtual;
+    procedure OnRelease;virtual;
+    procedure OnPageStep;virtual;
   end;
   TButtonCallbacks = object(SEG24.TBitmapButton)
     procedure Draw(C:Pointer);virtual;
@@ -761,21 +761,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
-procedure TSliderCallbacks.ArrowPressedWithSound;
+procedure TSliderCallbacks.OnArrowPress;
 begin
   inherited OnArrowPress;
   SOUND.Proc20_30B6(8);
 end;
 
 { ADDRESS: MAIN 0x00021808 }
-procedure TSliderCallbacks.ReleasedWithSound;
+procedure TSliderCallbacks.OnRelease;
 begin
   inherited OnRelease;
   SOUND.Proc20_30B6(10);
 end;
 
 { ADDRESS: MAIN 0x00021820 }
-procedure TSliderCallbacks.PageSteppedWithSound;
+procedure TSliderCallbacks.OnPageStep;
 begin
   inherited OnPageStep;
   SOUND.Proc20_30B6(9);
@@ -1290,8 +1290,8 @@ type
  TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PBuild2=^TBuild2;
 begin
- BAUFEN.Proc3_35F0(LongInt(MAP.P6330));
- SOUND.Proc20_2453(MAP.P6334);
+ BAUFEN.SetMidiOutputVolume(LongInt(MAP.P6330));
+ SOUND.SetWaveOutputVolume(MAP.P6334);
  if DataVal.D005A[1]=0 then
  begin
   BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Rewind;

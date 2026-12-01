@@ -283,7 +283,7 @@ begin
   begin
     TV.MediaPlayer2.Close;
     Proc20_254F;
-    Proc20_2453(MAP.P6334);
+    SetWaveOutputVolume(MAP.P6334);
     MAP.B662D := 0;
   end;
 end;
@@ -389,7 +389,7 @@ begin
     begin
       TV.MediaPlayer2.Close;
       SOUND.Proc20_254F;
-      SOUND.Proc20_2453(MAP.P6334);
+      SOUND.SetWaveOutputVolume(MAP.P6334);
       MAP.B662D := 0;
     end;
     TV.Hide;
@@ -400,7 +400,7 @@ begin
   if DataVal.Pair0060[1] <> 0 then
   begin
     SOUND.Proc20_254F;
-    SOUND.Proc20_2453(MAP.P6334);
+    SOUND.SetWaveOutputVolume(MAP.P6334);
   end;
 end;
 
@@ -752,7 +752,7 @@ begin
   begin
     TV.MediaPlayer2.Close;
     SOUND.Proc20_254F;
-    SOUND.Proc20_2453(MAP.P6334);
+    SOUND.SetWaveOutputVolume(MAP.P6334);
     MAP.B662D := 0;
   end;
   MarkerHandle := Marker.Canvas.Handle;
@@ -876,7 +876,7 @@ begin
   begin
     TV.MediaPlayer2.Close;
     SOUND.Proc20_254F;
-    SOUND.Proc20_2453(MAP.P6334);
+    SOUND.SetWaveOutputVolume(MAP.P6334);
     MAP.B662D := 0;
   end;
   if Proc9_1599(X, Y, 5) and (MAP.B6663 = 1) then
@@ -1826,7 +1826,7 @@ begin
     begin
       TV.MediaPlayer2.Close;
       Proc20_254F;
-      Proc20_2453(MAP.P6334);
+      SetWaveOutputVolume(MAP.P6334);
       MAP.B662D := 0;
     end;
   end;
@@ -1965,7 +1965,7 @@ procedure TFernseher.FormHide;
 begin
   if MAP.B662C <> 0 then Proc9_034F;
   Proc20_254F;
-  Proc20_2453(MAP.P6334);
+  SetWaveOutputVolume(MAP.P6334);
 end;
 { Synthetic CallersInit9 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

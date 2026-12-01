@@ -120,6 +120,11 @@ def _linked_symbols():
                                ' OptionsAnchorCheck=1 div Ord((SizeOf(OptionsCloseButtonVMTAnchor)+\n'
                                '  SizeOf(OptionsDoneButtonVMTAnchor)+SizeOf(OptionsScoresButtonVMTAnchor)+\n'
                                '  SizeOf(OptionsCreditsButtonVMTAnchor))=0);\n'
+                               ' OptionsSliderAnchorCheck=1 div Ord((\n'
+                               '  SizeOf(OptionsMidiVolumeSliderVMTAnchor)+\n'
+                               '  SizeOf(OptionsWaveVolumeSliderVMTAnchor)+\n'
+                               '  SizeOf(OptionsAlternateWaveVolumeSliderVMTAnchor)+\n'
+                               '  SizeOf(OptionsGameSpeedSliderVMTAnchor))=0);\n'
                                'var LabelProbe:TNativeTextLabel;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
                                ' ValueProbe:TNativeFinanceValueToggle;\n'
@@ -129,6 +134,10 @@ def _linked_symbols():
                                ' SelectorProbe:TNativeLoaderMapList;UpProbe:TNativeLoaderUpButton;\n'
                                ' DownProbe:TNativeLoaderDownButton;CancelProbe:TNativeLoaderCancelButton;\n'
                                ' LoadProbe:TNativeLoaderLoadButton;\n'
+                               ' OptionsMidiVolume:TNativeOptionsMidiVolumeSlider;\n'
+                               ' OptionsWaveVolume:TNativeOptionsWaveVolumeSlider;\n'
+                               ' OptionsAlternateWaveVolume:TNativeOptionsAlternateWaveVolumeSlider;\n'
+                               ' OptionsGameSpeed:TNativeOptionsGameSpeedSlider;\n'
                                ' OptionsClose:TNativeOptionsCloseButton;\n'
                                ' OptionsDone:TNativeOptionsDoneButton;\n'
                                ' OptionsScores:TNativeOptionsScoresButton;\n'
@@ -156,6 +165,10 @@ def _linked_symbols():
                                " DownProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " CancelProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " LoadProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
+                               " OptionsMidiVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
+                               " OptionsWaveVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
+                               " OptionsAlternateWaveVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
+                               " OptionsGameSpeed.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " OptionsClose.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " OptionsDone.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " OptionsScores.Initialize(nil,nil,'',0,0,0,0,0);\n"
@@ -192,7 +205,7 @@ def _linked_symbols():
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
             ('AUKTION', ('TryConstructionAtCursor',)),
-            ('OPTION', ('Proc12_02B7', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
+            ('OPTION', ('Proc12_02B7', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
@@ -205,8 +218,8 @@ def _linked_symbols():
                          'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
             ('GELD', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate')),
             ('DATEN', ('TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
-                       'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.ArrowPressedWithSound',
-                       'TSliderCallbacks.ReleasedWithSound', 'TSliderCallbacks.PageSteppedWithSound',
+                       'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
+                       'TSliderCallbacks.OnRelease', 'TSliderCallbacks.OnPageStep',
                        'TLabelCallbacks.Draw', 'TToggleCallbacks.Draw',
                        'TToggleCallbacks.OnStateChange', 'TAlternateToggleCallbacks.Draw',
                        'TAlternateToggleCallbacks.OnStateChange', 'TTextInputCallbacks.DrawTextWithCaret',
@@ -325,6 +338,7 @@ def _linked_symbols():
 
 # Native DS cells and their canonical storage owners; record interiors are views.
 _LINKED_DATA = {
+    0x6338: ('L6338', 0), 0x633A: ('L6338', 2),
     0x6ED0: ('G6ED0', 0),
     0x6F08: ('W6F08', 0), 0x6F0A: ('W6F0A', 0),
     0x6514: ('Pad64F6', 0x1E),
@@ -1018,17 +1032,19 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual((packet[0].mnemonic, packet[0].reg_name(packet[0].operands[0].reg)), ('mov', 'ax'))
             expected.append((constructors[target[1]], packet[0].operands[1].imm, packet[3].operands[1].imm,
                              caption(native, 12, reference, index, constructors[target[1]])))
-            if target[1] in (0x02A2, 0x083B):
-                count = 15 if target[1] == 0x02A2 else (20 if packet[3].operands[1].imm == 0x1C8 else 22)
+            if target[1] in (0x02A2, 0x083B, 0x09EB):
+                count = 34 if target[1] == 0x09EB else (15 if target[1] == 0x02A2 else
+                         (20 if packet[3].operands[1].imm == 0x1C8 else 22))
                 packets[expected[-1][1:3]] = reference[index - count:index]
         self.assertEqual(len(expected), 45)
         self.assertEqual(len({table for _, table, _, _ in expected}), 38)
         owner, entry = symbols['OPTION.InitializeOptionsWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
-        helpers = {symbols['OPTION.' + name]: name for name in ('Far559', 'Far9EB')}
+        helpers = {symbols['OPTION.' + name]: name for name in ('Far559',)}
         direct = {symbols['SEG24.TTextLabel.Initialize']: 'Far2A2',
-                  symbols['SEG24.TBitmapButton.Initialize']: 'Far83B'}
+                  symbols['SEG24.TBitmapButton.Initialize']: 'Far83B',
+                  symbols['SEG24.TBitmapSlider.Initialize']: 'Far9EB'}
         helpers.update(direct)
         observed, checked = [], 0
         for index, ins in enumerate(actual):
@@ -1061,16 +1077,17 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked += 1
 
         self.assertEqual(observed, expected)
-        self.assertEqual(checked, 206)
-        self.assertEqual(sum(kind in ('Far2A2', 'Far83B') for kind, _, _, _ in observed), 12)
+        self.assertEqual(checked, 342)
+        self.assertEqual(sum(kind in ('Far2A2', 'Far83B', 'Far9EB') for kind, _, _, _ in observed), 16)
         self.assertEqual(sum(text == '' for _, _, _, text in observed), 34)
-        # Toggle and slider helpers remain placeholders; labels and buttons call native constructors.
+        # Only the toggle helper remains a placeholder; the other sixteen controls call native constructors.
         source = (ROOT / 'src/main/OPTION.PAS').read_text()
         body = source.split('procedure InitializeOptionsWindow', 2)[2].split('\nend;', 1)[0]
         views = re.findall(r'Ofs\(DataVal\.(\w+)\),\s*@A0\.(F[\dA-F]+)\);', body)
         self.assertEqual([(symbols[view][1], int(field[1:], 16)) for view, field in views],
                          [(table, receiver) for kind, table, receiver, _ in expected
-                          if kind in ('Far559', 'Far9EB')])
+                          if kind == 'Far559'])
+        self.assertNotIn('procedure Far9EB', source)
         self.assertNotIn('procedure Far83B', source)
         self.assertNotIn('procedure Far2A2', source)
         self.assertTrue(all(symbols[view][0] == data_owner for view, _ in views))
@@ -1432,7 +1449,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_segment = _linked_symbols()
         metadata = load_metadata(ROOT)
         from gen_data import COMPILER_CONTROL_TYPES
-        self.assertEqual(len(COMPILER_CONTROL_TYPES), 27)
+        self.assertEqual(len(COMPILER_CONTROL_TYPES), 31)
         self.assertEqual(len(CONTROL_VMTS), 107)
         self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 692)
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
@@ -1443,7 +1460,7 @@ class NativeRecoveryTest(unittest.TestCase):
                               (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
                               (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
+        for address, name in ((8566, 'OptionsMidiVolumeSliderVMT'), (8638, 'OptionsWaveVolumeSliderVMT'), (8710, 'OptionsAlternateWaveVolumeSliderVMT'), (9006, 'OptionsGameSpeedSliderVMT'), (7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
@@ -4881,7 +4898,7 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
         self.assertEqual(len(calls), 4)
         targets = decompile.internal_call_address_targets(rebuilt)
-        self.assertEqual(targets[owner, entry + calls[0].address], symbols['Proc20_2453'])
+        self.assertEqual(targets[owner, entry + calls[0].address], symbols['SetWaveOutputVolume'])
         records = {row[3]: row for row in decompile.relocation_records(rebuilt) if row[0] == owner}
         offset, header = ne_loader.read_ne_header(rebuilt.data)
         modules = ne_loader.parse_imports(rebuilt.data, offset, header)
@@ -5765,9 +5782,9 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x1432, 143, 54, 'DATEN.TButtonCallbacks.Draw', []),
                  (2, 0x14C1, 54, 19, 'DATEN.TButtonCallbacks.HandleMouseDown', []),
                  (2, 0x14F7, 54, 19, 'DATEN.TButtonCallbacks.HandleMouseUp', []),
-                 (2, 0x17F0, 24, 10, 'DATEN.TSliderCallbacks.ArrowPressedWithSound', []),
-                 (2, 0x1808, 24, 10, 'DATEN.TSliderCallbacks.ReleasedWithSound', []),
-                 (2, 0x1820, 24, 10, 'DATEN.TSliderCallbacks.PageSteppedWithSound', []),
+                 (2, 0x17F0, 24, 10, 'DATEN.TSliderCallbacks.OnArrowPress', []),
+                 (2, 0x1808, 24, 10, 'DATEN.TSliderCallbacks.OnRelease', []),
+                 (2, 0x1820, 24, 10, 'DATEN.TSliderCallbacks.OnPageStep', []),
                  (2, 0x152D, 69, 26, 'DATEN.TLabelCallbacks.Draw', []),
                  (2, 0x1572, 96, 35, 'DATEN.TToggleCallbacks.Draw', []),
                  (2, 0x15D2, 24, 10, 'DATEN.TToggleCallbacks.OnStateChange', []),
@@ -5778,6 +5795,10 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.OnSelectionChange', []),
                  (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.Draw', []),
                  (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.OnStateChange', []),
+                 (12, 0x04E2, 23, 8, 'OPTION.TOptionsMidiVolumeSlider.Activate', []),
+                 (12, 0x050B, 23, 8, 'OPTION.TOptionsWaveVolumeSlider.Activate', []),
+                 (12, 0x0534, 25, 9, 'OPTION.TOptionsAlternateWaveVolumeSlider.Activate', []),
+                 (12, 0x0619, 30, 11, 'OPTION.TOptionsGameSpeedSlider.Activate', []),
                  (12, 0x0151, 18, 8, 'OPTION.TOptionsCloseButton.Activate', []),
                  (12, 0x0163, 18, 8, 'OPTION.TOptionsDoneButton.Activate', []),
                  (12, 0x0175, 54, 20, 'OPTION.TOptionsScoresButton.Activate', []),
@@ -5912,7 +5933,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 348, 'near': 4, 'data': 251, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 6635, 'import': 1})
+        self.assertEqual(totals, {'far': 350, 'near': 4, 'data': 253, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 6724, 'import': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6109,7 +6130,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if MAP.B662C <> 0 then', body)
         self.assertIn('SOUND.Proc20_30B6($E);', body)
         self.assertIn('end;\n  DataVal.Pair0066[1] := 0;\n  if DataVal.Pair0060[1] <> 0 then', body)
-        self.assertEqual(body.count('SOUND.Proc20_2453(MAP.P6334);'), 2)
+        self.assertEqual(body.count('SOUND.SetWaveOutputVolume(MAP.P6334);'), 2)
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
         import gen_tree
@@ -6356,7 +6377,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          ['Panel1.Hide', 'MediaPlayer1.Eject', 'MediaPlayer1.Close', 'MediaPlayer2.Close'])
         self.assertIn('Words.Value := 2;', body)
         self.assertIn('if MAP.B662D = 1 then', body)
-        self.assertIn('Proc20_2453(MAP.P6334);', body)
+        self.assertIn('SetWaveOutputVolume(MAP.P6334);', body)
 
 
     def test_house_text_loaders_keep_native_copy_and_eof_contracts(self) -> None:

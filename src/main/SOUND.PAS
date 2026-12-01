@@ -89,7 +89,7 @@ procedure Proc20_117E;
 procedure Proc20_1F65(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 procedure Proc20_232F(var F: File);
 procedure Proc20_23C9(var F: File);
-procedure Proc20_2453(A0: LongInt);
+procedure SetWaveOutputVolume(A0: LongInt);
 procedure Proc20_24BC(A0, A1: Word);
 procedure Proc20_2518;
 procedure Proc20_254F;
@@ -1081,7 +1081,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00142453 }
-procedure Proc20_2453;
+procedure SetWaveOutputVolume;
 var R: Word;
 begin
   if DataVal.Pair0060[2] <> 0 then
@@ -1134,7 +1134,7 @@ var
 begin
   if DataVal.Pair0060[2] <> 0 then
   begin
-    Proc20_2453(PLong20(@MAP.Pad633C[4])^);
+    SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);
     if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
       WaveMix9(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
       for I := 1 to 42 do

@@ -12,6 +12,18 @@ interface
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN;
 
 type
+  TOptionsMidiVolumeSlider = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsWaveVolumeSlider = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsAlternateWaveVolumeSlider = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
+  TOptionsGameSpeedSlider = object(DATEN.TSliderCallbacks)
+    procedure Activate;virtual;
+  end;
   TOptionsCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
@@ -215,11 +227,8 @@ procedure Proc12_048E(var A0: TRecP);
 procedure Proc12_04A3(var A0: TRecP);
 procedure Proc12_04B8(var A0: TRecP);
 procedure Proc12_04CD(var A0: TRecP);
-procedure Proc12_04E2(var A0: TRecP);
 procedure Proc12_04F9(var A0: TRecP);
-procedure Proc12_050B(var A0: TRecP);
 procedure Proc12_0522(var A0: TRecP);
-procedure Proc12_0534(var A0: TRecP);
 procedure Proc12_054D(var A0: TRecP);
 procedure Proc12_055F(var A0: TRecP);
 procedure Proc12_0571(var A0: TRecP);
@@ -228,7 +237,6 @@ procedure Proc12_0595(var A0: TRecP);
 procedure Proc12_05A7(var A0: TRecP);
 procedure Proc12_05B9(var A0: TRecP);
 procedure Proc12_05CB(var A0: TRecP);
-procedure Proc12_0619(var A0: TRecP);
 procedure Proc12_0637(var A0: TRecP);
 procedure Proc12_0656(A0, A1: Word);
 procedure Proc12_06BA(A0, A1: Word);
@@ -251,7 +259,6 @@ procedure Far177B(A0: Word; A1: Pointer);
 procedure Far179D(A0: Word; A1: Pointer);
 procedure Far17BF(A0: Word; A1: Pointer);
 procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
-procedure Far9EB(A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer);
 
 
 type
@@ -704,9 +711,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c04e2 }
-procedure Proc12_04E2(var A0: TRecP);
+procedure TOptionsMidiVolumeSlider.Activate;
 begin
-  Proc3_35F0(A0.L2C);
+  SetMidiOutputVolume(Value);
 end;
 
 { ADDRESS: MAIN 0x000c04f9 }
@@ -716,9 +723,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c050b }
-procedure Proc12_050B(var A0: TRecP);
+procedure TOptionsWaveVolumeSlider.Activate;
 begin
-  Proc20_2453(A0.L2C);
+  SetWaveOutputVolume(Value);
 end;
 
 { ADDRESS: MAIN 0x000c0522 }
@@ -728,9 +735,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0534 }
-procedure Proc12_0534(var A0: TRecP);
+procedure TOptionsAlternateWaveVolumeSlider.Activate;
 begin
-  MAP.L6338 := A0.L2C;
+  MAP.L6338 := Value;
 end;
 
 { ADDRESS: MAIN 0x000c054d }
@@ -799,11 +806,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0619 }
-procedure Proc12_0619(var A0: TRecP);
+procedure TOptionsGameSpeedSlider.Activate;
 type
   PLong12 = ^LongInt;
 begin
-  PLong12(@Pair0096)^ := 100 - A0.L2C;
+  PLong12(@Pair0096)^ := 100 - Value;
 end;
 
 { ADDRESS: MAIN 0x000c0637 }
@@ -1246,14 +1253,14 @@ begin
   Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $74, $10, $10, Ofs(DataVal.ControlVMT2116), @A0.F1340);
   Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $86, $10, $10, Ofs(DataVal.ControlVMT2136), @A0.F1458);
   Far559(@A0.F198, @A0.F19C, '', 0, 9, $92, $98, $10, $10, Ofs(DataVal.ControlVMT2156), @A0.F1570);
-  Far9eb(@A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $BE, $97, $10,
-    Ofs(DataVal.ControlVMT2176), @A0.F1688);
+  DataVal.PNativeOptionsMidiVolumeSlider(@A0.F1688)^.Initialize(
+    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $BE, $97, $10);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $C, $D7, $7A, $10, Ofs(DataVal.ControlVMT219E), @A0.F16C6);
-  Far9eb(@A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $FB, $97, $10,
-    Ofs(DataVal.ControlVMT21BE), @A0.F17DE);
+  DataVal.PNativeOptionsWaveVolumeSlider(@A0.F17DE)^.Initialize(
+    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $FB, $97, $10);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $C, $113, $7A, $10, Ofs(DataVal.ControlVMT21E6), @A0.F181C);
-  Far9eb(@A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $137, $97, $10,
-    Ofs(DataVal.ControlVMT2206), @A0.F1934);
+  DataVal.PNativeOptionsAlternateWaveVolumeSlider(@A0.F1934)^.Initialize(
+    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $137, $97, $10);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $2A, $7A, $10, Ofs(DataVal.ControlVMT222E), @A0.F1972);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $3C, $7A, $10, Ofs(DataVal.ControlVMT224E), @A0.F1A8A);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $4E, $7A, $10, Ofs(DataVal.ControlVMT226E), @A0.F1BA2);
@@ -1262,8 +1269,8 @@ begin
   Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $EB, $7A, $10, Ofs(DataVal.ControlVMT22CE), @A0.F1EEA);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $FD, $7A, $10, Ofs(DataVal.ControlVMT22EE), @A0.F2002);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $10F, $7A, $10, Ofs(DataVal.ControlVMT230E), @A0.F211A);
-  Far9eb(@A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $161, $97, $10,
-    Ofs(DataVal.ControlVMT232E), @A0.F2232);
+  DataVal.PNativeOptionsGameSpeedSlider(@A0.F2232)^.Initialize(
+    @A0.F1B0, @A0.F1B8, @A0.F1B4, @A0.F1BC, @A0.F1C0, @A0.F1C4, $C, $161, $97, $10);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $127, $7A, $10, Ofs(DataVal.ControlVMT2356), @A0.F2270);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $8B, $7A, $10, Ofs(DataVal.ControlVMT2376), @A0.F2C00);
   Far559(@A0.F190, @A0.F194, '', 0, 9, $B3, $9D, $7A, $10, Ofs(DataVal.ControlVMT2396), @A0.F2D18);
@@ -1348,10 +1355,6 @@ begin
 end;
 
 procedure Far559(A0, A1: Pointer; A2: string; A3, A4, A5, A6, A7, A8, A9: Word; A10: Pointer);
-begin
-end;
-
-procedure Far9EB(A0, A1, A2, A3, A4, A5: Pointer; A6, A7, A8, A9, A10: Word; A11: Pointer);
 begin
 end;
 

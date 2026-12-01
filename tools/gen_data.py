@@ -51,6 +51,10 @@ COMPILER_CONTROL_TYPES = {
     0x1F2A: ('OPTION.TOptionsDoneButton', 'TNativeOptionsDoneButton'),
     0x1F4E: ('OPTION.TOptionsScoresButton', 'TNativeOptionsScoresButton'),
     0x1F72: ('OPTION.TOptionsCreditsButton', 'TNativeOptionsCreditsButton'),
+    0x2176: ('OPTION.TOptionsMidiVolumeSlider', 'TNativeOptionsMidiVolumeSlider'),
+    0x21BE: ('OPTION.TOptionsWaveVolumeSlider', 'TNativeOptionsWaveVolumeSlider'),
+    0x2206: ('OPTION.TOptionsAlternateWaveVolumeSlider', 'TNativeOptionsAlternateWaveVolumeSlider'),
+    0x232E: ('OPTION.TOptionsGameSpeedSlider', 'TNativeOptionsGameSpeedSlider'),
     0x23D6: ('HIGHSCOR.THighScoreCloseButton', 'TNativeHighScoreCloseButton'),
     0x23FA: ('HIGHSCOR.THighScoreBackButton', 'TNativeHighScoreBackButton'),
     0x241E: ('HIGHSCOR.THighScoreClearButton', 'TNativeHighScoreClearButton'),
@@ -131,8 +135,8 @@ CONTROL_VMTS = {
     0x32A0: ('MenuScrollVMT', 62, (
         'MENU.MenuScrollChanged', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x32C8: ('MenuPurchaseButtonVMT', 278, (
         'MENU.PurchaseSelectedMenuEntry', 'SEG24.TBitmapControl.Enable',
@@ -199,26 +203,26 @@ CONTROL_VMTS = {
     0x1ADA: ('ControlVMT1ADA', 62, (
         'START.Proc11_014D', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1B02: ('ControlVMT1B02', 62, (
         'START.Proc11_015E', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1B2A: ('ControlVMT1B2A', 62, (
         'START.Proc11_016F', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1B52: ('ControlVMT1B52', 62, (
         'START.Proc11_01F8', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1B7A: ('ControlVMT1B7A', 278, (
         'START.Proc11_021A', 'SEG24.TBitmapControl.Enable',
@@ -250,8 +254,8 @@ CONTROL_VMTS = {
     0x1C6A: ('ControlVMT1C6A', 62, (
         'START.Proc11_0209', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1C92: ('ControlVMT1C92', 280, (
         'START.Proc11_0DED', 'SEG24.TBitmapControl.Enable',
@@ -412,28 +416,28 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
-    0x2176: ('ControlVMT2176', 62, (
-        'OPTION.Proc12_04E2', 'SEG24.TBitmapControl.Enable',
+    0x2176: ('OptionsMidiVolumeSliderVMT', 62, (
+        'OPTION.TOptionsMidiVolumeSlider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x219E: ('ControlVMT219E', 280, (
         'OPTION.Proc12_04F9', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x21BE: ('ControlVMT21BE', 62, (
-        'OPTION.Proc12_050B', 'SEG24.TBitmapControl.Enable',
+    0x21BE: ('OptionsWaveVolumeSliderVMT', 62, (
+        'OPTION.TOptionsWaveVolumeSlider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x2206: ('ControlVMT2206', 62, (
-        'OPTION.Proc12_0534', 'SEG24.TBitmapControl.Enable',
+    0x2206: ('OptionsAlternateWaveVolumeSliderVMT', 62, (
+        'OPTION.TOptionsAlternateWaveVolumeSlider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x222E: ('ControlVMT222E', 280, (
         'OPTION.Proc12_054D', 'SEG24.TBitmapControl.Enable',
@@ -475,11 +479,11 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
-    0x232E: ('ControlVMT232E', 62, (
-        'OPTION.Proc12_0619', 'SEG24.TBitmapControl.Enable',
+    0x232E: ('OptionsGameSpeedSliderVMT', 62, (
+        'OPTION.TOptionsGameSpeedSlider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.ArrowPressedWithSound',
-        'DATEN.TSliderCallbacks.ReleasedWithSound', 'DATEN.TSliderCallbacks.PageSteppedWithSound',
+        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x2356: ('ControlVMT2356', 280, (
         'OPTION.Proc12_0637', 'SEG24.TBitmapControl.Enable',

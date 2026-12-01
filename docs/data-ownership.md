@@ -147,8 +147,8 @@ arguments as numeric offsets, leaving the linker without references to those
 owners. These arguments now use Ofs on their canonical DataVal aliases. They
 retain the block through the options code's existing argument packets, allowing
 the close table to become compiler-owned and its constructor to be direct. No
-startup loader or artificial runtime references are needed. The options toggle and slider helper
-bodies remain placeholders; labels and buttons now use native Pascal constructors.
+startup loader or artificial runtime references are needed. The options toggle helper
+remains unfinished; labels, buttons and sliders now use native Pascal constructors.
 
 The score conversion brought the selection map to 23 compiler-owned tables. The full pool remains at
 DS:0040 and still contains 107 checked headers and 692 checked virtual targets.
@@ -164,11 +164,30 @@ DataVal descendants of the corresponding named OPTION callback types emit each
 36-byte table for a 278-byte instance. Zero-size anchors preserve the native
 positions without duplicate storage. Their four managed rows now describe
 compiler literals; complete headers and all seven providers are independently
-checked. The selection map covers 27 compiler-owned tables.
+checked. The button conversion brought the selection map to 27 compiler-owned tables.
 
 The eight options labels reuse the existing TNativeTextLabel table at DS:1492.
 No label table or constructor-pointer binding is added. All twelve controls now
-use inherited Pascal construction. The remaining 33 options controls still pass
-canonical table offsets through the unfinished toggle and slider helpers. The
+use inherited Pascal construction. The remaining 29 options toggles still pass
+canonical table offsets through their unfinished helper; the four sliders now
+use the compiler-owned tables described below. The
 complete pool stays at DS:0040 with 107 headers and 692 providers; initialized
 data remains 19162 bytes. Original source-unit ownership remains unresolved.
+
+
+## Compiler-owned options sliders
+
+The MIDI-volume, wave-volume, alternate-wave-volume and game-speed controls use
+40-byte compiler tables at DS:2176, 21BE, 2206 and 232E. Each empty DataVal
+descendant inherits its named OPTION callback type and the shared DATEN slider
+callbacks. All four instances remain 62 bytes. Zero-size anchors preserve native
+table placement, and managed rows describe the complete compiler literals.
+The table headers and eight method providers are independently checked.
+
+The slider callbacks now use the inherited LongInt Value field at offset 2C
+instead of a generic form-record view. The shared arrow, release and page-step
+sound methods override the corresponding native virtual methods. All four
+constructors call the existing Pascal slider constructor directly; the OPTION
+Far9EB proxy is removed. The selection map covers 31 compiler-owned tables.
+The pool remains at DS:0040 with 107 headers and 692 providers. Initialized data
+remains 19162 bytes, 88 above native. Original source-unit ownership is unresolved.

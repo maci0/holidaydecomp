@@ -32,7 +32,7 @@ class BaufenHitTest(unittest.TestCase):
         selection = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_3203", source.index("\nimplementation\n"))
         release = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_35F0", source.index("\nimplementation\n"))
+        start = source.index("procedure SetMidiOutputVolume", source.index("\nimplementation\n"))
         volume = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure TBaumenue.BaumenuebildMouseMove", source.index("\nimplementation\n"))
         drag = source[start:source.index("\nend;", start) + 5]
@@ -176,7 +176,7 @@ class BaufenHitTest(unittest.TestCase):
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
                            "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nProc3_38C5;\nProc3_3814;\n"
                            "Proc3_3DD6(F);\nProc3_3E46(F);\nProc3_3350(F,ProbeObj);\nProc3_34A0(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\nProbeForm.BaumenuebildMouseDown(nil,mbLeft,[],0,0);\n"
-                           "ProbeForm.BaumenuebildMouseUp(nil,mbLeft,[],0,0);\nProc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nProc3_35F0(50);\nend.\n")
+                           "ProbeForm.BaumenuebildMouseUp(nil,mbLeft,[],0,0);\nProc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nSetMidiOutputVolume(50);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore four options sliders with typed value fields, virtual sound callbacks and named MIDI/wave setters.
+
 - Construct eight options labels and four named buttons through native Pascal constructors, restoring 34 empty captions.
 
 - Bind native options table arguments to their owners and complete direct Pascal construction of all ten score controls.

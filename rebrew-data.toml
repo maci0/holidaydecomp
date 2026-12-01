@@ -1362,16 +1362,16 @@ updated_by = "rename"
 updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00222176"]
-name = "ControlVMT2176Storage"
+name = "OptionsMidiVolumeSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 40
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT2176 is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeOptionsMidiVolumeSlider VMT. OptionsMidiVolumeSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T14:06:14+00:00"
 
 ["MAIN.0x0022219e"]
 name = "ControlVMT219EStorage"
@@ -1386,28 +1386,28 @@ updated_by = "rename"
 updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x002221be"]
-name = "ControlVMT21BEStorage"
+name = "OptionsWaveVolumeSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 40
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT21BE is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeOptionsWaveVolumeSlider VMT. OptionsWaveVolumeSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T14:06:14+00:00"
 
 ["MAIN.0x00222206"]
-name = "ControlVMT2206Storage"
+name = "OptionsAlternateWaveVolumeSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 40
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT2206 is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeOptionsAlternateWaveVolumeSlider VMT. OptionsAlternateWaveVolumeSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T14:06:14+00:00"
 
 ["MAIN.0x0022222e"]
 name = "ControlVMT222EStorage"
@@ -1506,16 +1506,16 @@ updated_by = "rename"
 updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x0022232e"]
-name = "ControlVMT232EStorage"
+name = "OptionsGameSpeedSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
 file = "src/main/DATAVAL.PAS"
 section = ".data"
 size = 40
-storage_kind = "object"
-note = "Single generated typed-constant owner; ControlVMT232E is a zero-storage alias. Complete native header and all 8 providers checked independently against logical DGROUP chains. No byte verdict or original source-unit ownership claim."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "literal"
+note = "Compiler-owned TNativeOptionsGameSpeedSlider VMT. OptionsGameSpeedSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "data"
+updated_at = "2026-12-01T14:06:14+00:00"
 
 ["MAIN.0x00222356"]
 name = "ControlVMT2356Storage"

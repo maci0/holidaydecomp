@@ -21292,3 +21292,42 @@ zero errors and 164 warnings. The first full run caught a status fingerprint
 made stale by generator whitespace cleanup; regenerating status resolves it.
 Final receipts: `.scratch/options-buttons-full-check-final.log` and
 `.scratch/options-buttons-lint.json`.
+
+
+## Options slider construction and typed callbacks
+
+The four slider receivers at options offsets 1688, 17DE, 1934 and 2232 now use
+direct Pascal construction. Their named callback types represent MIDI volume,
+wave volume, a separate stored wave-volume value and game tick speed. Native
+callbacks at 12:04E2, 050B, 0534 and 0619 read the LongInt value at receiver
+2C. The typed slider Value field preserves this layout and signedness, including
+the game-speed callback's inversion through 100 minus Value.
+
+SetMidiOutputVolume names native BAUFEN 3:35F0, which writes the MIDI volume
+and calls midiOutSetVolume for both device IDs. SetWaveOutputVolume names SOUND
+20:2453, which stores the wave volume and calls waveOutSetVolume when wave output
+is enabled. The separate
+stored value at MAP.L6338 is consumed by the alternate wave-volume routine;
+no more specific user-facing role is claimed. The shared DATEN slider callbacks
+now override OnArrowPress, OnRelease and OnPageStep, preserving their native
+sound calls and existing byte comparisons.
+
+The four slider callbacks pass complete 23-, 23-, 25- and 30-byte native-body
+checks with resolved callees and data operands. The options constructor check
+now covers 16 real constructor calls and all 342 argument-preparation
+instructions, together with all 45 table/receiver pairs and 41 captions.
+The OPTION-local Far9EB placeholder is removed. The remaining 29 toggle
+constructor calls and other options setup helpers are still unfinished; this
+is not a complete options initializer or raw linked-byte verdict.
+
+The image remains 833792 bytes, SHA-256
+`649255ac693a0890e49c05fea1f24a64ae8b55aaecfee78d03697b5ef204bbf9`.
+Initialized data stays 19162 bytes. Matching-window overlap is 425067/672992,
+with 18669 bytes at the same offsets. Full-file equality remains false. Live
+GUI/input/audio remain unchecked. Receipts: `.scratch/options-sliders-build.log`,
+`.scratch/options-sliders-proof.log` and `.scratch/options-sliders-full-check.log`.
+
+Full `make check` passes 437 tests in 323.150 seconds: 436 pass and one check
+is skipped. Ruff and metadata/status/forms/documentation checks pass. Lint reports
+zero errors and 164 warnings, unchanged from the preceding checkpoint. Receipt:
+`.scratch/options-sliders-lint.json`.
