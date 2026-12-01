@@ -220,3 +220,13 @@ or standard toggle parent. All 45 options controls now use direct constructors;
 checks cover 1009 argument-preparation instructions and every table/receiver
 pair. Native news category numbers and the unresolved difficulty-linked role
 remain explicit. No storage extent or pool boundary changes.
+
+## Options form fields and dispatch
+
+The options form declares its 45 control instances with the existing typed
+button, toggle, slider and label definitions. Their native extents replace
+partial byte fields and compensating padding. Fifteen bitmap references and
+a packed 12-byte drag state occupy the same native positions. Published form
+field offsets and the complete instance size are checked against the reference.
+Control constructors still install the compiler-owned native tables from the
+shared DataVal pool; typed form fields introduce no second storage owner.

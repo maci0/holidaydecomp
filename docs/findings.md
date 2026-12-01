@@ -21435,3 +21435,44 @@ checks pass. Rebrew lint reports zero errors and 165 warnings; the additional
 W022 warning treats a Pascal property assignment as a C global initializer.
 Receipts are `.scratch/options-properties-proof-final.log`,
 `.scratch/options-properties-check.log` and `.scratch/options-properties-lint.json`.
+
+## Typed options input and native drag state
+
+The options form now declares all 45 controls with their existing native
+Pascal types and evidence-based names, alongside 15 named bitmap references.
+A packed 12-byte drag state replaces the anonymous fields at 180..18B.
+The inline control extents cover the former partial fields and padding,
+including the final toggle; the old 279-byte tail is removed. Native
+instance size and published field offsets remain equal to the rebuilt form.
+Published event and component names are retained for the form resource.
+
+Mouse handlers at 12:2404, 29F0 and 2B17 now use the existing SEG24 toggle
+and slider providers and typed button virtual methods. Repaint calls target
+the stock VCL Refresh method. Cursor reads use GetCursorPos; Height, Left
+and Top use stock setters. Window dragging uses the native nested signed
+MaxInt32/MinInt32 calls. The keyboard handler at 12:2C72 uses the same named
+controls and real selection, activation, drawing and value-bound providers.
+Thirteen unused free proxies and three empty form setter methods are removed.
+No inline assembly or new storage is introduced.
+
+The complete 1516-, 295-, 347- and 1881-byte callbacks pass the existing
+binding-aware UI comparison, covering 1304 instructions, 90 direct native
+providers, two cursor import sites, two global data references and 28
+unmasked virtual calls. All remaining 3667 fixed bytes, including callback
+argument widths, branch distances, field offsets and near VMT slots, agree.
+The checks do not establish raw linked-byte equality or live input behavior.
+
+The rebuilt image is 833536 bytes, SHA-256
+`6c5543ffdedd2c12ce74d9122de8e7f2d7978efa78048e47ebc0b8068e549e5f`.
+Matching-window overlap is 425795/672992; same-offset agreement is 18956 bytes.
+Complete-file equality remains false. The cursor type import also exposes a
+WinTypes bitmap record, so the existing constructor uses Graphics.TBitmap
+explicitly, as the compass unit already does.
+
+Final validation: `make check` passes 438 tests in 297.060 seconds,
+with 437 passing and one skipped. Ruff and metadata/status/forms/documentation
+checks pass. Rebrew lint reports zero errors and 165 warnings. The focused
+layout check passes; the initial input-body runs reached only the aggregate
+counter assertion after all complete bodies passed. The final suite contains
+the updated independently counted totals. Receipts are
+`.scratch/options-input-full-check.log` and `.scratch/options-input-lint.json`.

@@ -9,9 +9,14 @@ unit OPTION;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, SEG24;
 
 type
+  TOptionsDragState = packed record
+    Active:Byte;
+    OriginX,OriginY,CurrentX,CurrentY,SavedHeight:Integer;
+    Latched:Byte;
+  end;
   TOptionsSoundEffectsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
     procedure Activate;virtual;
   end;
@@ -285,19 +290,6 @@ type
     P2D1C: array[0..275] of Byte;
     F2E30: Pointer;
   end;
-function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;
-function Far797(A0, A1: Word; A2: Pointer; var A3): Boolean;
-function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;
-function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
-procedure Far7FA(A0: Pointer; var A1);
-procedure Far2AA5(var X);
-procedure Far185(var X);
-function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;
-function FarF19(A0, A1, A2: LongInt): LongInt;
-function FarF53(A0: LongInt): Word;
-function FarF19B(A0, A1: LongInt): LongInt;
-function FarF53B(A0, A1: LongInt): LongInt;
-procedure Far22C6(var X: TThing);
 procedure Proc12_0782(A0, A1, A2, A3: Word);
 procedure Proc12_0789(var A0: TRecP);
 procedure Proc12_0E79(A0, A1, A2, A3: Word);
@@ -319,111 +311,67 @@ type
   published
     bild: TImage;
   private
-    { Observed private fields; original field names are unresolved. }
-    Flag180: Byte;
-    Field181: Integer;
-    Field183: Integer;
-    Field185: Integer;
-    Field187: Integer;
-    Field189: Integer;
-    Flag18B: Byte;
-    Pad18C: array[0..59] of Byte;
-    Host1C8: TDispatch;
-    Pad1D3: array[0..266] of Byte;
-    Host2DE: TDispatch;
-    Pad2E9: array[0..266] of Byte;
-    Host3F4: TDispatch;
-    Pad3FF: array[0..266] of Byte;
-    Host50A: TDispatch;
-    Pad515: array[0..266] of Byte;
-    Item620: TItem;
-    Pad621: array[0..278] of Byte;
-    Item738: TItem;
-    Pad739: array[0..278] of Byte;
-    Item850: TItem;
-    Pad851: array[0..278] of Byte;
-    Item968: TItem;
-    Pad969: array[0..278] of Byte;
-    ItemA80: TItem;
-    PadA81: array[0..278] of Byte;
-    ItemB98: TItem;
-    PadB99: array[0..278] of Byte;
-    ItemCB0: TItem;
-    PadCB1: array[0..278] of Byte;
-    ItemDC8: TItem;
-    PadDC9: array[0..278] of Byte;
-    ItemEE0: TItem;
-    PadEE1: array[0..278] of Byte;
-    ItemFF8: TItem;
-    PadFF9: array[0..278] of Byte;
-    Item1110: TItem;
-    Pad1111: array[0..278] of Byte;
-    Item1228: TItem;
-    Pad1229: array[0..278] of Byte;
-    Item1340: TItem;
-    Pad1341: array[0..278] of Byte;
-    Item1458: TItem;
-    Pad1459: array[0..278] of Byte;
-    Item1570: TItem;
-    Pad1571: array[0..278] of Byte;
-    Host1688: TDispatch;
-    Pad1693: array[0..24] of Byte;
-    L16AC: LongInt;
-    L16B0: LongInt;
-    L16B4: LongInt;
-    Pad16B8: array[0..13] of Byte;
-    Item16C6: TItem;
-    Pad16C7: array[0..278] of Byte;
-    Host17DE: TDispatch;
-    Pad17E9: array[0..24] of Byte;
-    L1802: LongInt;
-    L1806: LongInt;
-    L180A: LongInt;
-    Pad180E: array[0..13] of Byte;
-    Item181C: TItem;
-    Pad181D: array[0..278] of Byte;
-    Host1934: TDispatch;
-    Pad193F: array[0..24] of Byte;
-    L1958: LongInt;
-    L195C: LongInt;
-    L1960: LongInt;
-    Pad1964: array[0..13] of Byte;
-    Item1972: TItem;
-    Pad1973: array[0..278] of Byte;
-    Item1A8A: TItem;
-    Pad1A8B: array[0..278] of Byte;
-    Item1BA2: TItem;
-    Pad1BA3: array[0..278] of Byte;
-    Item1CBA: TItem;
-    Pad1CBB: array[0..278] of Byte;
-    Item1DD2: TItem;
-    Pad1DD3: array[0..278] of Byte;
-    Item1EEA: TItem;
-    Pad1EEB: array[0..278] of Byte;
-    Item2002: TItem;
-    Pad2003: array[0..278] of Byte;
-    Item211A: TItem;
-    Pad211B: array[0..278] of Byte;
-    Host2232: TDispatch;
-    Pad223D: array[0..24] of Byte;
-    L2256: LongInt;
-    L225A: LongInt;
-    L225E: LongInt;
-    Pad2262: array[0..13] of Byte;
-    Item2270: TItem;
-    Pad2271: array[0..2446] of Byte;
-    Item2C00: TItem;
-    Pad2C01: array[0..278] of Byte;
-    Item2D18: TItem;
-    Pad2D19: array[0..278] of Byte;
-    Item2E30: TItem;
-    procedure M17E1(A0: Word);
-    procedure M177B(A0: Word);
-    procedure M179D(A0: Word);
-  published
-  private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..278] of Byte;
+    Drag: TOptionsDragState;
+    BackgroundBitmap: TBitmap;
+    ToggleBitmap: TBitmap;
+    ToggleSelectedBitmap: TBitmap;
+    SelectionBitmap: TBitmap;
+    SelectedSelectionBitmap: TBitmap;
+    SmallButtonBitmap: TBitmap;
+    SmallButtonPressedBitmap: TBitmap;
+    ButtonBitmap: TBitmap;
+    ButtonPressedBitmap: TBitmap;
+    SliderDecreaseBitmap: TBitmap;
+    SliderDecreasePressedBitmap: TBitmap;
+    SliderIncreaseBitmap: TBitmap;
+    SliderIncreasePressedBitmap: TBitmap;
+    SliderThumbBitmap: TBitmap;
+    SliderTrackBitmap: TBitmap;
+    CloseButton: TOptionsCloseButton;
+    DoneButton: TOptionsDoneButton;
+    ScoresButton: TOptionsScoresButton;
+    CreditsButton: TOptionsCreditsButton;
+    MusicEnabledToggle: TOptionsMusicEnabledToggle;
+    Track1EnabledToggle: TOptionsTrack1EnabledToggle;
+    Track2EnabledToggle: TOptionsTrack2EnabledToggle;
+    Track3EnabledToggle: TOptionsTrack3EnabledToggle;
+    Track4EnabledToggle: TOptionsTrack4EnabledToggle;
+    Track5EnabledToggle: TOptionsTrack5EnabledToggle;
+    Track6EnabledToggle: TOptionsTrack6EnabledToggle;
+    Track7EnabledToggle: TOptionsTrack7EnabledToggle;
+    Track1SelectionToggle: TOptionsTrack1SelectionToggle;
+    Track2SelectionToggle: TOptionsTrack2SelectionToggle;
+    Track3SelectionToggle: TOptionsTrack3SelectionToggle;
+    Track4SelectionToggle: TOptionsTrack4SelectionToggle;
+    Track5SelectionToggle: TOptionsTrack5SelectionToggle;
+    Track6SelectionToggle: TOptionsTrack6SelectionToggle;
+    Track7SelectionToggle: TOptionsTrack7SelectionToggle;
+    MidiVolumeSlider: TOptionsMidiVolumeSlider;
+    SoundEffectsEnabledToggle: TOptionsSoundEffectsEnabledToggle;
+    WaveVolumeSlider: TOptionsWaveVolumeSlider;
+    NewsAudioEnabledToggle: TOptionsNewsAudioEnabledToggle;
+    AlternateWaveVolumeSlider: TOptionsAlternateWaveVolumeSlider;
+    NewsCategory0EnabledToggle: TOptionsNewsCategory0EnabledToggle;
+    NewsCategory1EnabledToggle: TOptionsNewsCategory1EnabledToggle;
+    NewsCategory2EnabledToggle: TOptionsNewsCategory2EnabledToggle;
+    NewsCategory3EnabledToggle: TOptionsNewsCategory3EnabledToggle;
+    AutoFinanceDisplayToggle: TOptionsAutoFinanceDisplayToggle;
+    AuctionStartPromptToggle: TOptionsAuctionStartPromptToggle;
+    ContextHintsEnabledToggle: TOptionsContextHintsEnabledToggle;
+    AnimationsEnabledToggle: TOptionsAnimationsEnabledToggle;
+    GameSpeedSlider: TOptionsGameSpeedSlider;
+    DifficultyLinkedToggle: TOptionsDifficultyLinkedToggle;
+    HeaderLabel: SEG24.TTextLabel;
+    MusicVolumeLabel: SEG24.TTextLabel;
+    WaveVolumeLabel: SEG24.TTextLabel;
+    NewsVolumeLabel: SEG24.TTextLabel;
+    GameSpeedLabel: SEG24.TTextLabel;
+    NewsCategoryLabel: SEG24.TTextLabel;
+    OverlayLabel: SEG24.TTextLabel;
+    AutomaticActionsLabel: SEG24.TTextLabel;
+    OwnershipOverlayToggle: TOptionsOwnershipOverlayToggle;
+    DamageOverlayToggle: TOptionsDamageOverlayToggle;
+    NoOverlayToggle: TOptionsNoOverlayToggle;
   published
     procedure FormShow(Sender: TObject);
     procedure FormHide(Sender: TObject);
@@ -436,68 +384,7 @@ type
 
 implementation
 
-uses BAUFEN, DATWIN, GFX, HIGHSCOR, ANIM, SOUND, SEG24, DataVal, MAP;
-
-function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far15F7 := False;
-end;
-
-function Far797(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far797 := False;
-end;
-
-function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far666 := False;
-end;
-
-function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  FarFE3 := False;
-end;
-
-procedure Far7FA(A0: Pointer; var A1);
-begin
-end;
-
-procedure Far2AA5(var X);
-begin
-end;
-
-procedure Far185(var X);
-begin
-end;
-
-function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far13B0 := False;
-end;
-
-function FarF19(A0, A1, A2: LongInt): LongInt;
-begin
-  FarF19 := 0;
-end;
-
-function FarF53(A0: LongInt): Word;
-begin
-  FarF53 := 0;
-end;
-
-function FarF19B(A0, A1: LongInt): LongInt;
-begin
-  FarF19B := 0;
-end;
-
-function FarF53B(A0, A1: LongInt): LongInt;
-begin
-  FarF53B := 0;
-end;
-
-procedure Far22C6(var X: TThing);
-begin
-end;
+uses BAUFEN, DATWIN, GFX, HIGHSCOR, ANIM, SOUND, DataVal, MAP, WinProcs, WinTypes;
 
 procedure TDispatch.Slot1;
 begin
@@ -1249,21 +1136,21 @@ end;
 procedure InitializeOptionsWindow(var A0: TRecP);
 type PPath12 = ^string;
 begin
-  A0.F18C := TBitmap.Create;
-  A0.F190 := TBitmap.Create;
-  A0.F194 := TBitmap.Create;
-  A0.F198 := TBitmap.Create;
-  A0.F19C := TBitmap.Create;
-  A0.F1A8 := TBitmap.Create;
-  A0.F1AC := TBitmap.Create;
-  A0.F1A0 := TBitmap.Create;
-  A0.F1A4 := TBitmap.Create;
-  A0.F1B0 := TBitmap.Create;
-  A0.F1B4 := TBitmap.Create;
-  A0.F1B8 := TBitmap.Create;
-  A0.F1BC := TBitmap.Create;
-  A0.F1C0 := TBitmap.Create;
-  A0.F1C4 := TBitmap.Create;
+  A0.F18C := Graphics.TBitmap.Create;
+  A0.F190 := Graphics.TBitmap.Create;
+  A0.F194 := Graphics.TBitmap.Create;
+  A0.F198 := Graphics.TBitmap.Create;
+  A0.F19C := Graphics.TBitmap.Create;
+  A0.F1A8 := Graphics.TBitmap.Create;
+  A0.F1AC := Graphics.TBitmap.Create;
+  A0.F1A0 := Graphics.TBitmap.Create;
+  A0.F1A4 := Graphics.TBitmap.Create;
+  A0.F1B0 := Graphics.TBitmap.Create;
+  A0.F1B4 := Graphics.TBitmap.Create;
+  A0.F1B8 := Graphics.TBitmap.Create;
+  A0.F1BC := Graphics.TBitmap.Create;
+  A0.F1C0 := Graphics.TBitmap.Create;
+  A0.F1C4 := Graphics.TBitmap.Create;
   A0.F18C.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optionen.bmp');
   A0.F190.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optch.bmp');
   A0.F194.LoadFromFile(PPath12(@MAP.G4F98)^ + 'optchpr.bmp');
@@ -1485,53 +1372,57 @@ end;
 { ADDRESS: MAIN 0x000c2404 }
 procedure TOptionenform.bildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  Flag180 := 0;
+  Drag.Active := 0;
   if
-    Host1C8.Slot6(X, Y, PThing(Bild)) or Host2DE.Slot6(X, Y, PThing(Bild)) or Host3F4.Slot6(X, Y, PThing(Bild)) or
-      Host50A.Slot6(X, Y, PThing(Bild)) or Far797(X, Y, PThing(Bild), Item620) or Far797(X, Y, PThing(Bild), Item738) or
-        Far797(X, Y, PThing(Bild), Item850) or
-      Far797(X, Y, PThing(Bild), Item968) or
-      Far797(X, Y, PThing(Bild), ItemA80) or
-        Far797(X, Y, PThing(Bild), ItemB98) or
-      Far797(X, Y, PThing(Bild), ItemCB0) or
-      Far797(X, Y, PThing(Bild), ItemDC8) or
-        Far666(X, Y, PThing(Bild), ItemEE0) or
-      Far666(X, Y, PThing(Bild), ItemFF8) or
-      Far666(X, Y, PThing(Bild), Item1110) or
-        Far666(X, Y, PThing(Bild), Item1228) or
-      Far666(X, Y, PThing(Bild), Item1340) or
-      Far666(X, Y, PThing(Bild), Item1458) or
-        Far666(X, Y, PThing(Bild), Item1570) or
-      FarFE3(X, Y, PThing(Bild), Host1688) or
-      Far797(X, Y, PThing(Bild), Item16C6) or
-        FarFE3(X, Y, PThing(Bild), Host17DE) or
-      Far797(X, Y, PThing(Bild), Item181C) or
-      FarFE3(X, Y, PThing(Bild), Host1934) or
-        Far797(X, Y, PThing(Bild), Item1972) or
-      Far797(X, Y, PThing(Bild), Item1A8A) or
-      Far797(X, Y, PThing(Bild), Item1BA2) or
-        Far797(X, Y, PThing(Bild), Item1CBA) or
-      Far797(X, Y, PThing(Bild), Item1DD2) or
-      Far797(X, Y, PThing(Bild), Item1EEA) or
-        Far797(X, Y, PThing(Bild), Item2002) or
-      Far797(X, Y, PThing(Bild), Item211A) or
-      FarFE3(X, Y, PThing(Bild), Host2232) or
-        Far797(X, Y, PThing(Bild), Item2270) or
-      Far666(X, Y, PThing(Bild), Item2C00) or
-      Far666(X, Y, PThing(Bild), Item2D18) or
-        Far666(X, Y, PThing(Bild), Item2E30)
+    CloseButton.HandleMouseDown(X, Y, Pointer(bild)) or
+    DoneButton.HandleMouseDown(X, Y, Pointer(bild)) or
+    ScoresButton.HandleMouseDown(X, Y, Pointer(bild)) or
+      CreditsButton.HandleMouseDown(X, Y, Pointer(bild)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), MusicEnabledToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track1EnabledToggle)) or
+        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track2EnabledToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track3EnabledToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track4EnabledToggle)) or
+        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track5EnabledToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track6EnabledToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track7EnabledToggle)) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track1SelectionToggle) or
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track2SelectionToggle) or
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track3SelectionToggle) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track4SelectionToggle) or
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track5SelectionToggle) or
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track6SelectionToggle) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track7SelectionToggle) or
+    SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), MidiVolumeSlider) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), SoundEffectsEnabledToggle)) or
+        SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), WaveVolumeSlider) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsAudioEnabledToggle)) or
+    SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), AlternateWaveVolumeSlider) or
+        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory0EnabledToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory1EnabledToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory2EnabledToggle)) or
+        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory3EnabledToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), AutoFinanceDisplayToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), AuctionStartPromptToggle)) or
+        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), ContextHintsEnabledToggle)) or
+    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), AnimationsEnabledToggle)) or
+    SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), GameSpeedSlider) or
+        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), DifficultyLinkedToggle)) or
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), OwnershipOverlayToggle) or
+    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), DamageOverlayToggle) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle)
   then
-    Far22C6(PThing(Bild)^)
+    bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then begin
-    Flag180 := 1;
-    Far2AA5(Field181);
-    Field181 := Field181 - Left;
-    Field183 := Field183 - Top;
-    if Flag18B = 0 then begin
-      Field189 := Height;
-      Self.M17E1($10);
+    Drag.Active := 1;
+    GetCursorPos(PPoint(@Drag.OriginX)^);
+    Drag.OriginX := Drag.OriginX - Left;
+    Drag.OriginY := Drag.OriginY - Top;
+    if Drag.Latched = 0 then begin
+      Drag.SavedHeight := Height;
+      Height := $10;
     end;
-    Flag18B := Ord(ssDouble in Shift);
+    Drag.Latched := Ord(ssDouble in Shift);
   end;
 end;
 
@@ -1539,15 +1430,19 @@ end;
 procedure TOptionenform.bildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if
-    Far13B0(X, Y, PThing(Bild), Host1688) or Far13B0(X, Y, PThing(Bild), Host17DE) or
-      Far13B0(X, Y, PThing(Bild), Host1934) or Far13B0(X, Y, PThing(Bild), Host2232)
+    SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), MidiVolumeSlider) or
+    SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), WaveVolumeSlider) or
+      SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), AlternateWaveVolumeSlider) or
+    SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider)
   then
-    Far22C6(PThing(Bild)^)
-  else if Flag180 <> 0 then
+    bild.Refresh
+  else if Drag.Active <> 0 then
     if ssLeft in Shift then begin
-      Far185(Field185);
-      Self.M177B(FarF53(FarF19(LongInt(Integer(W54FC) - Width), 0, LongInt(Field185 - Field181))));
-      Self.M179D(FarF53(FarF19(LongInt(Integer(W54FE) - Height), 0, LongInt(Field187 - Field183))));
+      GetCursorPos(PPoint(@Drag.CurrentX)^);
+      Left := GFX.MinInt32(Integer(MAP.W54FC) - Width,
+        GFX.MaxInt32(0, Drag.CurrentX - Drag.OriginX));
+      Top := GFX.MinInt32(Integer(MAP.W54FE) - Height,
+        GFX.MaxInt32(0, Drag.CurrentY - Drag.OriginY));
     end;
 end;
 
@@ -1555,15 +1450,18 @@ end;
 procedure TOptionenform.bildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if
-    Host1C8.Slot7(X, Y, PThing(Bild)) or Host2DE.Slot7(X, Y, PThing(Bild)) or Host3F4.Slot7(X, Y, PThing(Bild)) or
-      Host50A.Slot7(X, Y, PThing(Bild)) or
-      Far15F7(X, Y, PThing(Bild), Host1688) or
-      Far15F7(X, Y, PThing(Bild), Host17DE) or
-      Far15F7(X, Y, PThing(Bild), Host1934) or Far15F7(X, Y, PThing(Bild), Host2232)
+    CloseButton.HandleMouseUp(X, Y, Pointer(bild)) or
+    DoneButton.HandleMouseUp(X, Y, Pointer(bild)) or
+    ScoresButton.HandleMouseUp(X, Y, Pointer(bild)) or
+      CreditsButton.HandleMouseUp(X, Y, Pointer(bild)) or
+    SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), MidiVolumeSlider) or
+    SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), WaveVolumeSlider) or
+      SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), AlternateWaveVolumeSlider) or
+    SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider)
   then
-    Far22C6(PThing(Bild)^)
-  else if (Flag180 <> 0) and (Flag18B = 0) then
-    Self.M17E1(Field189);
+    bild.Refresh
+  else if (Drag.Active <> 0) and (Drag.Latched = 0) then
+    Height := Drag.SavedHeight;
 end;
 
 { ADDRESS: MAIN 0x000c2c72 }
@@ -1571,108 +1469,98 @@ procedure TOptionenform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShif
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B, $0D: Host1C8.Slot1;
-      $20: Host50A.Slot1;
-      $54: Host3F4.Slot1;
-      $4D: Far7FA(PThing(Bild), Item620);
-      $31: Far7FA(PThing(Bild), Item738);
-      $32: Far7FA(PThing(Bild), Item850);
-      $33: Far7FA(PThing(Bild), Item968);
-      $34: Far7FA(PThing(Bild), ItemA80);
-      $35: Far7FA(PThing(Bild), ItemB98);
-      $36: Far7FA(PThing(Bild), ItemCB0);
-      $37: Far7FA(PThing(Bild), ItemDC8);
-      $61: SEG24.SelectBitmapToggle(PThing(Bild), ItemEE0);
-      $62: SEG24.SelectBitmapToggle(PThing(Bild), ItemFF8);
-      $63: SEG24.SelectBitmapToggle(PThing(Bild), Item1110);
-      $64: SEG24.SelectBitmapToggle(PThing(Bild), Item1228);
-      $65: SEG24.SelectBitmapToggle(PThing(Bild), Item1340);
-      $66: SEG24.SelectBitmapToggle(PThing(Bild), Item1458);
-      $67: SEG24.SelectBitmapToggle(PThing(Bild), Item1570);
+      $1B, $0D: CloseButton.Activate;
+      $20: CreditsButton.Activate;
+      $54: ScoresButton.Activate;
+      $4D: SEG24.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
+      $31: SEG24.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
+      $32: SEG24.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
+      $33: SEG24.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
+      $34: SEG24.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
+      $35: SEG24.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
+      $36: SEG24.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
+      $37: SEG24.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
+      $61: SEG24.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
+      $62: SEG24.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
+      $63: SEG24.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
+      $64: SEG24.SelectBitmapToggle(Pointer(bild), Track4SelectionToggle);
+      $65: SEG24.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
+      $66: SEG24.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
+      $67: SEG24.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
       $25: begin
-        L16B4 := FarF19B(L16B4 - 1, L16AC);
-        Host1688.Slot1;
-        Host1688.Slot4(PThing(Bild));
+        MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
+        MidiVolumeSlider.Activate;
+        MidiVolumeSlider.Draw(Pointer(bild));
       end;
       $27: begin
-        L16B4 := FarF53B(L16B4 + 1, L16B0);
-        Host1688.Slot1;
-        Host1688.Slot4(PThing(Bild));
+        MidiVolumeSlider.Value := GFX.MinInt32(MidiVolumeSlider.Value + 1, MidiVolumeSlider.Maximum);
+        MidiVolumeSlider.Activate;
+        MidiVolumeSlider.Draw(Pointer(bild));
       end;
-      $47: Far7FA(PThing(Bild), Item16C6);
-      $53: Far7FA(PThing(Bild), Item181C);
-      $70: Far7FA(PThing(Bild), Item1972);
-      $71: Far7FA(PThing(Bild), Item1A8A);
-      $72: Far7FA(PThing(Bild), Item1BA2);
-      $73: Far7FA(PThing(Bild), Item1CBA);
-      $74: SEG24.SelectBitmapToggle(PThing(Bild), Item2C00);
-      $75: SEG24.SelectBitmapToggle(PThing(Bild), Item2D18);
-      $76: SEG24.SelectBitmapToggle(PThing(Bild), Item2E30);
-      $78: Far7FA(PThing(Bild), Item1DD2);
-      $79: Far7FA(PThing(Bild), Item1EEA);
-      $7A: Far7FA(PThing(Bild), Item2002);
-      $7B: Far7FA(PThing(Bild), Item211A);
+      $47: SEG24.ToggleBitmapSelection(Pointer(bild), SoundEffectsEnabledToggle);
+      $53: SEG24.ToggleBitmapSelection(Pointer(bild), NewsAudioEnabledToggle);
+      $70: SEG24.ToggleBitmapSelection(Pointer(bild), NewsCategory0EnabledToggle);
+      $71: SEG24.ToggleBitmapSelection(Pointer(bild), NewsCategory1EnabledToggle);
+      $72: SEG24.ToggleBitmapSelection(Pointer(bild), NewsCategory2EnabledToggle);
+      $73: SEG24.ToggleBitmapSelection(Pointer(bild), NewsCategory3EnabledToggle);
+      $74: SEG24.SelectBitmapToggle(Pointer(bild), OwnershipOverlayToggle);
+      $75: SEG24.SelectBitmapToggle(Pointer(bild), DamageOverlayToggle);
+      $76: SEG24.SelectBitmapToggle(Pointer(bild), NoOverlayToggle);
+      $78: SEG24.ToggleBitmapSelection(Pointer(bild), AutoFinanceDisplayToggle);
+      $79: SEG24.ToggleBitmapSelection(Pointer(bild), AuctionStartPromptToggle);
+      $7A: SEG24.ToggleBitmapSelection(Pointer(bild), ContextHintsEnabledToggle);
+      $7B: SEG24.ToggleBitmapSelection(Pointer(bild), AnimationsEnabledToggle);
       $BD, $6D: begin
-        L225E := FarF19B(L225E - 1, L2256);
-        Host2232.Slot1;
-        Host2232.Slot4(PThing(Bild));
+        GameSpeedSlider.Value := GFX.MaxInt32(GameSpeedSlider.Value - 1, GameSpeedSlider.Minimum);
+        GameSpeedSlider.Activate;
+        GameSpeedSlider.Draw(Pointer(bild));
       end;
       $BB, $6B: begin
-        L225E := FarF53B(L225E + 1, L225A);
-        Host2232.Slot1;
-        Host2232.Slot4(PThing(Bild));
+        GameSpeedSlider.Value := GFX.MinInt32(GameSpeedSlider.Value + 1, GameSpeedSlider.Maximum);
+        GameSpeedSlider.Activate;
+        GameSpeedSlider.Draw(Pointer(bild));
       end;
-      $4B: Far7FA(PThing(Bild), Item2270);
+      $4B: SEG24.ToggleBitmapSelection(Pointer(bild), DifficultyLinkedToggle);
     end
   else if Shift = [ssCtrl] then
     case Key of
       $25: begin
-        L180A := FarF19B(L180A - 1, L1802);
-        Host17DE.Slot1;
-        Host17DE.Slot4(PThing(Bild));
+        WaveVolumeSlider.Value := GFX.MaxInt32(WaveVolumeSlider.Value - 1, WaveVolumeSlider.Minimum);
+        WaveVolumeSlider.Activate;
+        WaveVolumeSlider.Draw(Pointer(bild));
       end;
       $27: begin
-        L180A := FarF53B(L180A + 1, L1806);
-        Host17DE.Slot1;
-        Host17DE.Slot4(PThing(Bild));
+        WaveVolumeSlider.Value := GFX.MinInt32(WaveVolumeSlider.Value + 1, WaveVolumeSlider.Maximum);
+        WaveVolumeSlider.Activate;
+        WaveVolumeSlider.Draw(Pointer(bild));
       end;
     end
   else if Shift = [ssAlt] then
     case Key of
       $25: begin
-        L1960 := FarF19B(L1960 - 1, L1958);
-        Host1934.Slot1;
-        Host1934.Slot4(PThing(Bild));
+        AlternateWaveVolumeSlider.Value := GFX.MaxInt32(AlternateWaveVolumeSlider.Value - 1,
+          AlternateWaveVolumeSlider.Minimum);
+        AlternateWaveVolumeSlider.Activate;
+        AlternateWaveVolumeSlider.Draw(Pointer(bild));
       end;
       $27: begin
-        L1960 := FarF53B(L1960 + 1, L195C);
-        Host1934.Slot1;
-        Host1934.Slot4(PThing(Bild));
+        AlternateWaveVolumeSlider.Value := GFX.MinInt32(AlternateWaveVolumeSlider.Value + 1,
+          AlternateWaveVolumeSlider.Maximum);
+        AlternateWaveVolumeSlider.Activate;
+        AlternateWaveVolumeSlider.Draw(Pointer(bild));
       end;
       $73: begin
         Key := $00FF;
-        Host1C8.Slot1;
+        CloseButton.Activate;
       end;
     end;
-  Far22C6(PThing(Bild)^);
+  bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c33cb }
 procedure TOptionenform.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
   Action := caFree;
-end;
-
-procedure TOptionenform.M17E1(A0: Word);
-begin
-end;
-
-procedure TOptionenform.M177B(A0: Word);
-begin
-end;
-
-procedure TOptionenform.M179D(A0: Word);
-begin
 end;
 { Synthetic CallersInit12 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

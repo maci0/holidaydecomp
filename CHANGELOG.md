@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore options mouse and keyboard dispatch through named controls, native cursor handling and bounded window dragging.
+
 - Restore native options window bounds and centering through VCL properties, removing four empty setter proxies.
 
 ## 0.9.0 (2026-12-01)

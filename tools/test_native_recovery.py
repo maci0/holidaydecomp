@@ -5855,7 +5855,15 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
         form_owner = symbols['DATWIN.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
-        cases = ((12, 0x14F1, 3627, 1515, 'OPTION.InitializeOptionsWindow',
+        option_owner = symbols['OPTION.InitializeOptionsWindow'][0]
+        symbols = dict(symbols)
+        symbols.update({'OPTION.TOptionenform.' + name: (option_owner, entry)
+                        for name, entry in decompile.published_methods(rebuilt.segments[option_owner], 'TOptionenform')})
+        cases = ((12, 0x2C72, 1881, 591, 'OPTION.TOptionenform.FormKeyDown', []),
+                 (12, 0x2404, 1516, 491, 'OPTION.TOptionenform.bildMouseDown', []),
+                 (12, 0x29F0, 295, 107, 'OPTION.TOptionenform.bildMouseMove', []),
+                 (12, 0x2B17, 347, 115, 'OPTION.TOptionenform.bildMouseUp', []),
+                 (12, 0x14F1, 3627, 1515, 'OPTION.InitializeOptionsWindow',
                   ['optionen.bmp', 'optch.bmp', 'optchpr.bmp', 'optra.bmp', 'optrapr.bmp',
                    'optkn.bmp', 'optknpr.bmp', 'opttop.bmp', 'opttoppr.bmp', 'optli.bmp',
                    'optlipr.bmp', 'optre.bmp', 'optrepr.bmp', 'optscrol.bmp', 'optpanel.bmp']
@@ -6056,7 +6064,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 483, 'near': 18, 'data': 294, 'literal': 83, 'class': 26, 'calendar': 1, 'fixed': 10882, 'import': 1})
+        self.assertEqual(totals, {'far': 573, 'near': 18, 'data': 296, 'literal': 83, 'class': 26, 'calendar': 1, 'fixed': 14549, 'import': 3})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
