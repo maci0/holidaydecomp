@@ -21140,3 +21140,38 @@ Full `make check` passes 435 tests in 336.084 seconds: 434 pass and one integrat
 check is skipped. Ruff and metadata/status/forms/documentation freshness checks
 pass. Lint reports zero errors and 162 warnings. Receipts:
 `.scratch/toggle-clear-full-check.log` and `.scratch/toggle-clear-lint.json`.
+
+
+## Score-category redraw receiver packet
+
+The seven native HIGHSCOR category actions at zero-based segment 8 offsets
+1F38, 1FFD, 20C2, 2187, 224C, 2311 and 23D6 are each 197 bytes and 57
+instructions. Their reconstructed Pascal emitted 199 bytes because the final
+redraw call pushed the global pointer words directly. Taking the address of the
+pointed-to byte emits the native ES:DI load and pushes without changing the
+far-pointer argument. Each action still clears the other six toggles, retains
+its unused four-byte receiver and selects categories 1 through 6, then 0.
+
+The actions are named SelectHighScoreCategory1 through SelectHighScoreCategory6
+and SelectHighScoreCategory0. RedrawHighScoreRows names native 8:1D49; its reserved
+DC word and integer row slot remain intact. Its complete 495-byte, 180-instruction
+body is checked against native code, including all twelve internal calls, the
+GDI ordinal import, category/table operands and the three-dot code literal.
+The seven action checks bind all 49 calls and 98 data operands from independent
+native addresses and a fresh linker map. A deliberately wrong category-global
+operand must fail. These are complete body and binding checks, not raw linked
+byte equality or stored Pascal match verdicts.
+
+The rebuilt image is 833792 bytes, SHA-256
+`ce03e6e15f1bc8a0b111ac4ac434447a101fd7ae6bc38b2dd52bbdc06ddea1e6`.
+Seven two-byte call-packet reductions remove 14 code bytes without crossing a
+file-alignment boundary. Initialized data remains 19166 bytes, still 92 above
+native. Matching-window overlap remains 424546/672992; same-offset agreement is
+18748/672992. Complete-file equality remains false. Live GUI/input/audio remain
+unchecked. Receipts: `.scratch/score-baseline-test.log`,
+`.scratch/score-build.log`, `.scratch/score-proof-test.log` and
+`.scratch/score-full-check.log`.
+
+Full `make check` passes 435 tests in 303.642 seconds: 434 pass and one integration
+check is skipped. Ruff and metadata/status/forms/documentation checks pass.
+Lint reports zero errors and 162 warnings; receipt: `.scratch/score-lint.json`.

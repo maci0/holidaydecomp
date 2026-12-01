@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the native score-category redraw receiver packet and name the category actions and row renderer.
+
 ## 0.8.0 (2026-12-01)
 
 - Restore native compass direction bodies and toggle deselection through typed receiver scopes.

@@ -391,6 +391,7 @@ _LINKED_DATA = {
     0x6FEE: ('G6FEE', 0), 0x6FF0: ('G6FF0', 0),
     0x7000: ('SortSlots17', 0), 0x7002: ('SortSlots17', 2),
     0x6600: ('Pad6600', 0), 0x65FC: ('P65FC', 0), 0x6EE0: ('G6EE0', 0),
+    0x6EE8: ('G6EE8', 0), 0x6EE2: ('G6EE0', 2),
     0x65D8: ('GameCalendar', 2), 0x6EE4: ('Pad174C', 0), 0x6EE6: ('Pad174C', 2),
     0x6EEA: ('Pad1751', 0), 0x6EEC: ('Pad1751', 2), 0x6EEE: ('Pad1751', 4),
     0x602A: ('G602A', 0), 0x602E: ('G602E', 0),
@@ -5507,6 +5508,7 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         native_calls = decompile.internal_call_address_targets(native)
         actual_calls = decompile.internal_call_address_targets(rebuilt)
+        native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(rebuilt)
         bindings = dict(_LINKED_DATA)
         bindings.update({0x50BC: ('TileAnchorA', 0x2C), 0x4F06: ('Pad4E8C', 0x7A),
                          0x646C: ('Pad645A', 0x12), 0x74CC: ('Application', 2),
@@ -5514,7 +5516,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x66CC: ('Pad66CA', 2), 0x6610: ('Pad6600', 16),
                          0x6604: ('Pad6600', 4), 0x661E: ('Pad6616', 8),
                          0x6EEE: ('Pad1751', 4), 0x6600: ('Pad6600', 0),
-                         0x6EE2: ('G6EE0', 2),
+                         0x6EE2: ('G6EE0', 2), 0x6EE8: ('G6EE8', 0),
                          0x737A: ('P737A', 0)})
         bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
         bindings[0x6EDA] = ('Pad6ED4', 6)
@@ -5546,6 +5548,14 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.OnSelectionChange', []),
                  (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState', []),
                  (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound', []),
+                 (8, 0x1D49, 495, 180, 'HIGHSCOR.RedrawHighScoreRows', ['...']),
+                 (8, 0x1F38, 197, 57, 'HIGHSCOR.SelectHighScoreCategory1', []),
+                 (8, 0x1FFD, 197, 57, 'HIGHSCOR.SelectHighScoreCategory2', []),
+                 (8, 0x20C2, 197, 57, 'HIGHSCOR.SelectHighScoreCategory3', []),
+                 (8, 0x2187, 197, 57, 'HIGHSCOR.SelectHighScoreCategory4', []),
+                 (8, 0x224C, 197, 57, 'HIGHSCOR.SelectHighScoreCategory5', []),
+                 (8, 0x2311, 197, 57, 'HIGHSCOR.SelectHighScoreCategory6', []),
+                 (8, 0x23D6, 197, 57, 'HIGHSCOR.SelectHighScoreCategory0', []),
                  (8, 0x2579, 710, 239, 'HIGHSCOR.Proc8_2579', []),
                  (13, 0x01B3, 44, 18, 'SCHLUSS.Proc13_01B3', []),
                  (13, 0x1593, 128, 43, 'SCHLUSS.Proc13_1593', []),
@@ -5575,6 +5585,12 @@ class NativeRecoveryTest(unittest.TestCase):
                 selectors = [_internal_selector_sites(native, segment), _internal_selector_sites(rebuilt, owner)]
                 for index, ins in enumerate(instructions):
                     if ins.mnemonic == 'lcall' and ins.operands[0].type == X86_OP_IMM:
+                        import_site = (segment, offset + ins.address + 1)
+                        if import_site in native_imports:
+                            self.assertEqual(actual_imports[owner, entry + ins.address + 1], native_imports[import_site])
+                            fields.update(range(ins.address + 1, ins.address + 5))
+                            totals['import'] += 1
+                            continue
                         target = native_calls[segment, offset + ins.address]
                         if target[0] >= 25:
                             expected = target
@@ -5651,8 +5667,16 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
+                if name.startswith('HIGHSCOR.SelectHighScoreCategory'):
+                    operand = next(ins for ins in instructions if ins.disp == 0x6EE8)
+                    position = operand.address + operand.disp_offset
+                    wrong = bytearray(actual)
+                    value = int.from_bytes(wrong[position:position + 2], 'little')
+                    wrong[position:position + 2] = (value + 2).to_bytes(2, 'little')
+                    with self.assertRaises(AssertionError):
+                        _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(totals, {'far': 276, 'near': 4, 'data': 125, 'literal': 26, 'class': 11, 'calendar': 1, 'fixed': 5001})
+        self.assertEqual(totals, {'far': 337, 'near': 4, 'data': 231, 'literal': 27, 'class': 11, 'calendar': 1, 'fixed': 6413, 'import': 1})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

@@ -605,31 +605,31 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x2442: ('ScoreV08', 282, (
-        'HIGHSCOR.Proc8_1F38', 'SEG24.TBitmapControl.Enable',
+        'HIGHSCOR.SelectHighScoreCategory1', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound')),
     0x2462: ('ScoreV18', 282, (
-        'HIGHSCOR.Proc8_1FFD', 'SEG24.TBitmapControl.Enable',
+        'HIGHSCOR.SelectHighScoreCategory2', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound')),
     0x2482: ('ScoreV28', 282, (
-        'HIGHSCOR.Proc8_20C2', 'SEG24.TBitmapControl.Enable',
+        'HIGHSCOR.SelectHighScoreCategory3', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound')),
     0x24A2: ('ScoreV38', 282, (
-        'HIGHSCOR.Proc8_2187', 'SEG24.TBitmapControl.Enable',
+        'HIGHSCOR.SelectHighScoreCategory4', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound')),
     0x24C2: ('ScoreV48', 282, (
-        'HIGHSCOR.Proc8_224C', 'SEG24.TBitmapControl.Enable',
+        'HIGHSCOR.SelectHighScoreCategory5', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound')),
     0x24E2: ('ScoreV58', 282, (
-        'HIGHSCOR.Proc8_2311', 'SEG24.TBitmapControl.Enable',
+        'HIGHSCOR.SelectHighScoreCategory6', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound')),
     0x2502: ('ScoreV68', 282, (
-        'HIGHSCOR.Proc8_23D6', 'SEG24.TBitmapControl.Enable',
+        'HIGHSCOR.SelectHighScoreCategory0', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.DrawCaptionForState',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.StateChangedWithSound')),
     0x2522: ('EndVMT13_2522', 278, (

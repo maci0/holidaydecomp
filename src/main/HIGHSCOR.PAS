@@ -193,14 +193,14 @@ procedure Proc8_1BA5(A0, A1: Word);
 procedure Proc8_1BC2(A0, A1: Word);
 procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);
 procedure Proc8_1CA7(A0, A1: Word);
-procedure Proc8_1D49(P: Pointer);
-procedure Proc8_1F38(A0, A1: Word);
-procedure Proc8_1FFD(A0, A1: Word);
-procedure Proc8_20C2(A0, A1: Word);
-procedure Proc8_2187(A0, A1: Word);
-procedure Proc8_224C(A0, A1: Word);
-procedure Proc8_2311(A0, A1: Word);
-procedure Proc8_23D6(A0, A1: Word);
+procedure RedrawHighScoreRows(Window: Pointer);
+procedure SelectHighScoreCategory1(A0, A1: Word);
+procedure SelectHighScoreCategory2(A0, A1: Word);
+procedure SelectHighScoreCategory3(A0, A1: Word);
+procedure SelectHighScoreCategory4(A0, A1: Word);
+procedure SelectHighScoreCategory5(A0, A1: Word);
+procedure SelectHighScoreCategory6(A0, A1: Word);
+procedure SelectHighScoreCategory0(A0, A1: Word);
 procedure Proc8_24A8(P: Pointer);
 procedure Proc8_2517(P: Pointer);
 procedure Proc8_2579(var P:TBlk8);
@@ -711,31 +711,31 @@ begin
     PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I, ShortInt(G6EE8)].F2E := '';
   end;
   Proc8_2517(@PByte8(G6EE0)^);
-  Proc8_1D49(@PByte8(G6EE0)^);
+  RedrawHighScoreRows(@PByte8(G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x00081d49 }
-procedure Proc8_1D49(P:Pointer);
-var UnusedDC:Word; I:Integer;
+procedure RedrawHighScoreRows(Window:Pointer);
+var ReservedDC:Word; RowIndex:Integer;
 begin
- WinProcs.BitBlt(TImage(POuter8(P)^.F17C).Canvas.Handle,0,$30,$280,$A0,
-  TBitmap(PBlk8(P)^.FC88).Canvas.Handle,0,$30,$00CC0020);
- for I:=0 to 9 do begin
-  if I<>9 then GFX.DrawBitmapText(POuter8(P)^.F17C,9,0,I*16+$30,$80,0,1,IntToStr(I+1))
-  else GFX.DrawBitmapText(POuter8(P)^.F17C,9,0,I*16+$30,$80,0,1,'...');
-  GFX.DrawBitmapText(POuter8(P)^.F17C,9,$80,I*16+$30,$80,0,1,
-   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].F00);
-  GFX.DrawBitmapText(POuter8(P)^.F17C,9,$100,I*16+$30,$80,0,1,
-   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].F15);
-  GFX.DrawBitmapText(POuter8(P)^.F17C,9,$180,I*16+$30,$80,0,1,
-   IntToStr(PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].L2A));
-  GFX.DrawBitmapText(POuter8(P)^.F17C,9,$200,I*16+$30,$80,0,1,
-   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,ShortInt(MAP.G6EE8)].F2E);
+ WinProcs.BitBlt(TImage(POuter8(Window)^.F17C).Canvas.Handle,0,$30,$280,$A0,
+  TBitmap(PBlk8(Window)^.FC88).Canvas.Handle,0,$30,$00CC0020);
+ for RowIndex:=0 to 9 do begin
+  if RowIndex<>9 then GFX.DrawBitmapText(POuter8(Window)^.F17C,9,0,RowIndex*16+$30,$80,0,1,IntToStr(RowIndex+1))
+  else GFX.DrawBitmapText(POuter8(Window)^.F17C,9,0,RowIndex*16+$30,$80,0,1,'...');
+  GFX.DrawBitmapText(POuter8(Window)^.F17C,9,$80,RowIndex*16+$30,$80,0,1,
+   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[RowIndex,ShortInt(MAP.G6EE8)].F00);
+  GFX.DrawBitmapText(POuter8(Window)^.F17C,9,$100,RowIndex*16+$30,$80,0,1,
+   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[RowIndex,ShortInt(MAP.G6EE8)].F15);
+  GFX.DrawBitmapText(POuter8(Window)^.F17C,9,$180,RowIndex*16+$30,$80,0,1,
+   IntToStr(PScoreTable8(PPointer8(@MAP.Pad174C)^)^[RowIndex,ShortInt(MAP.G6EE8)].L2A));
+  GFX.DrawBitmapText(POuter8(Window)^.F17C,9,$200,RowIndex*16+$30,$80,0,1,
+   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[RowIndex,ShortInt(MAP.G6EE8)].F2E);
  end;
 end;
 
 { ADDRESS: MAIN 0x00081f38 }
-procedure Proc8_1F38(A0, A1: Word);
+procedure SelectHighScoreCategory1(A0, A1: Word);
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -744,11 +744,11 @@ begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 1;
-  Proc8_1D49(G6EE0);
+  RedrawHighScoreRows(@PByte8(G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x00081ffd }
-procedure Proc8_1FFD(A0, A1: Word);
+procedure SelectHighScoreCategory2(A0, A1: Word);
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -757,11 +757,11 @@ begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 2;
-  Proc8_1D49(G6EE0);
+  RedrawHighScoreRows(@PByte8(G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x000820c2 }
-procedure Proc8_20C2(A0, A1: Word);
+procedure SelectHighScoreCategory3(A0, A1: Word);
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -770,11 +770,11 @@ begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 3;
-  Proc8_1D49(G6EE0);
+  RedrawHighScoreRows(@PByte8(G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x00082187 }
-procedure Proc8_2187(A0, A1: Word);
+procedure SelectHighScoreCategory4(A0, A1: Word);
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -783,11 +783,11 @@ begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 4;
-  Proc8_1D49(G6EE0);
+  RedrawHighScoreRows(@PByte8(G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x0008224c }
-procedure Proc8_224C(A0, A1: Word);
+procedure SelectHighScoreCategory5(A0, A1: Word);
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -796,11 +796,11 @@ begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 5;
-  Proc8_1D49(G6EE0);
+  RedrawHighScoreRows(@PByte8(G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x00082311 }
-procedure Proc8_2311(A0, A1: Word);
+procedure SelectHighScoreCategory6(A0, A1: Word);
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -809,11 +809,11 @@ begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 6;
-  Proc8_1D49(G6EE0);
+  RedrawHighScoreRows(@PByte8(G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x000823d6 }
-procedure Proc8_23D6(A0, A1: Word);
+procedure SelectHighScoreCategory0(A0, A1: Word);
 begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
@@ -822,7 +822,7 @@ begin
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
   G6EE8 := 0;
-  Proc8_1D49(G6EE0);
+  RedrawHighScoreRows(@PByte8(G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x000824a8 }
@@ -875,7 +875,7 @@ begin
  GFX.DrawBitmapText(POuter8(@P)^.F17C,11,256,32,128,0,1,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[13]);
  GFX.DrawBitmapText(POuter8(@P)^.F17C,11,384,32,128,0,1,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[14]);
  GFX.DrawBitmapText(POuter8(@P)^.F17C,11,512,32,128,0,1,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[15]);
- Proc8_1D49(@POuter8(@P)^);
+ RedrawHighScoreRows(@POuter8(@P)^);
  TImage(POuter8(@P)^.F17C).Refresh;
  TForm(MAP.G6EE0).Show;
  TForm(@P).Enabled:=True;
