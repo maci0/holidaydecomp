@@ -11335,9 +11335,9 @@ updated_at = "2026-12-01T06:33:26+00:00"
 size = 284
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc21_1F44"
+name = "TryPrepareQueuedBuildPosition"
 file = "src/main/BAUEN.PAS"
-symbol = "Proc21_1F44"
+symbol = "TryPrepareQueuedBuildPosition"
 updated_by = "intake"
 updated_at = "2026-11-12T20:43:05+00:00"
 
@@ -12085,9 +12085,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 597
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc22_53FE"
+name = "TryLevelTerrainEdge"
 file = "src/main/MAP.PAS"
-symbol = "Proc22_53FE"
+symbol = "TryLevelTerrainEdge"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 

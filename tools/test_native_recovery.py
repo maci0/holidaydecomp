@@ -433,7 +433,7 @@ def _linked_symbols():
             ('SCHLUSS', ('SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingReplayButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate')),
             ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_03A6', 'TryOffsetBuildCoordinate',
                        'Proc21_0927', 'Proc21_0987', 'Proc21_14B2', 'TryActorConstruction',
-                       'ExtendActorBuildRoute', 'SelectQueuedBuildCandidate',
+                       'ExtendActorBuildRoute', 'SelectQueuedBuildCandidate', 'TryPrepareQueuedBuildPosition', 'Proc21_064B',
                        'Proc21_207B', 'Proc21_21DE', 'Proc21_2A60', 'Proc21_37DA'))):
         source = (ROOT / 'src/main' / (unit + '.PAS')).read_text()
         implementation = source.index('\nimplementation')
@@ -6089,7 +6089,9 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((13, 0x09A5, 1141, 465, 'SCHLUSS.InitializeEndingWindow',
+        cases = ((22, 0x53FE, 597, 227, 'MAP.TryLevelTerrainEdge', []),
+                 (21, 0x1F44, 284, 98, 'BAUEN.TryPrepareQueuedBuildPosition', []),
+                 (13, 0x09A5, 1141, 465, 'SCHLUSS.InitializeEndingWindow',
                   ['schlrahm.bmp', 'schlkn.bmp', 'schlknpr.bmp'] + [''] * 13),
                  (11, 0x27E6, 4987, 1995, 'START.InitializeStartWindow',
                   ['start1.bmp', 'scrli.bmp', 'scrre.bmp', 'scrlipr.bmp', 'scrrepr.bmp', 'scrolli.bmp', 'scrpanel.bmp', 'stkn.bmp', 'stknpr.bmp', 'strakn.bmp', 'straknpr.bmp', 'stgelb.bmp', 'storan.bmp', 'strot.bmp', 'stlila.bmp', 'strosa.bmp', 'stcyan.bmp', 'stblau.bmp', 'stgrue.bmp', 'stgelbpr.bmp', 'storanpr.bmp', 'strotpr.bmp', 'stlilapr.bmp', 'strosapr.bmp', 'stcyanpr.bmp', 'stblaupr.bmp', 'stgruepr.bmp'] + [''] * 6 + ['Moritz Baer', 'Niels Kokkelink', 'Rainer Michael'] + [''] * 36),
@@ -6432,10 +6434,11 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding'))
+                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
-                    address = (0x6EEE if name.startswith('SCHLUSS.TEnding') else
+                    address = (0x5500 if name == 'MAP.TryLevelTerrainEdge' else
+                               0x6EEE if name.startswith('SCHLUSS.TEnding') else
                                0x66CA if name.startswith('START.TStart') else
                                0x3C2E if name == 'ANIM.MatchesActorStepTerrain' else
                                0x551C if name == 'DATEN.AreMapTileLayersClear' else
@@ -6450,7 +6453,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1607, 'near': 59, 'data': 1206, 'literal': 217, 'class': 84, 'calendar': 1, 'fixed': 48387, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1618, 'near': 62, 'data': 1217, 'literal': 217, 'class': 84, 'calendar': 1, 'fixed': 49196, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

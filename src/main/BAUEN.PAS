@@ -1028,7 +1028,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151f44 }
-function Proc21_1F44(Actor: Byte): Boolean;
+function TryPrepareQueuedBuildPosition(Actor: Byte): Boolean;
 type
   TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
@@ -1050,7 +1050,7 @@ begin
       Coord := PPCoords21(@MAP.Pad7080[$2A])^^[Actor];
       Direction := PPByte21(@MAP.Pad7080[$2E])^^[Actor];
       if PByte21(G70D6)^[Actor] <> 0 then
-        MAP.Proc22_53FE(Coord.Y, Coord.X, Direction, Actor);
+        MAP.TryLevelTerrainEdge(Coord.Y, Coord.X, Direction, Actor);
       if TryOffsetBuildCoordinate(Coord, 1, Direction) then
       begin
         Code := Proc21_064B(Coord.Y, Coord.X);
@@ -1058,7 +1058,7 @@ begin
           Found := True
         else if Code <> 5 then
           Inc(Attempts)
-        else if MAP.Proc22_53FE(Coord.Y, Coord.X, Direction, Actor) <> 0 then
+        else if MAP.TryLevelTerrainEdge(Coord.Y, Coord.X, Direction, Actor) <> 0 then
           Found := True
         else
           Inc(Attempts);
@@ -1069,7 +1069,7 @@ begin
     else
       Empty := True;
   end;
-  Proc21_1F44 := Found;
+  TryPrepareQueuedBuildPosition := Found;
 end;
 {$F+}
 
@@ -1079,7 +1079,7 @@ function Proc21_2060(Actor: Byte): Boolean;
 var
   Ok: Boolean;
 begin
-  Ok := Proc21_1F44(Actor);
+  Ok := TryPrepareQueuedBuildPosition(Actor);
   Proc21_2060 := Ok;
 end;
 {$F+}

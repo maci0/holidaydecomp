@@ -223,7 +223,7 @@ function Far5341(A0: Word): Pointer;
 function Far5379(A0: Word): Pointer;
 procedure Far5389(A0: Pointer; A1: Word);
 procedure Far5677(A0: Pointer; A1: Word);
-function Proc22_53FE(Y, X: Integer; Dir, A: Byte): Byte;
+function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 function Far5693(A0: Pointer): Word;
 procedure Far56A7;
 procedure Far56BB(A0: Pointer);
@@ -3244,84 +3244,72 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001653fe }
-function Proc22_53FE(Y, X: Integer; Dir, A: Byte): Byte;
+function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 var
-  Res: Byte;
-  Acc: LongInt;
-  Cell: Byte;
-  X2: Integer;
-  Y2: Integer;
-  X1: Integer;
-  Y1: Integer;
+  FirstPoint, SecondPoint: SEG15.TConstructionPoint;
+  BaseHeight: Byte;
+  Cost: LongInt;
+  Outcome: Byte;
+  InputPoint: SEG15.TConstructionPoint absolute X;
 begin
   if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
   begin
-    X1 := X;
-    Y1 := Y;
-    X2 := X;
-    Y2 := Y;
-    case Dir of
+    FirstPoint := InputPoint;
+    SecondPoint := InputPoint;
+    case Direction of
       1:
         begin
-          Cell := Map0^[X - 1, Y];
-          Dec(Y2);
+          BaseHeight := Map0^[X - 1, Y];
+          Dec(SecondPoint.Y);
         end;
       0:
         begin
-          Cell := Map0^[X, Y - 1];
-          Dec(X1);
+          BaseHeight := Map0^[X, Y - 1];
+          Dec(FirstPoint.X);
         end;
       2:
         begin
-          Cell := Map0^[X, Y];
-          Dec(X1);
-          Dec(Y1);
-          Dec(Y2);
+          BaseHeight := Map0^[X, Y];
+          Dec(FirstPoint.X);
+          Dec(FirstPoint.Y);
+          Dec(SecondPoint.Y);
         end;
       3:
         begin
-          Cell := Map0^[X, Y];
-          Dec(X1);
-          Dec(X2);
-          Dec(Y2);
+          BaseHeight := Map0^[X, Y];
+          Dec(FirstPoint.X);
+          Dec(SecondPoint.X);
+          Dec(SecondPoint.Y);
         end;
     end;
-    Proc22_2B9B(X1, Y1, Cell, A, Acc);
-    Proc22_2B9B(X2, Y2, Cell, A, Acc);
+    Proc22_2B9B(FirstPoint.X, FirstPoint.Y, BaseHeight, Actor, Cost);
+    Proc22_2B9B(SecondPoint.X, SecondPoint.Y, BaseHeight, Actor, Cost);
     if GetMinCellHeight(X, Y) = GetMaxCellHeight(X, Y) then
-      Res := 1
-    else if GetMinCellHeight(X, Y) < Cell then
+      Outcome := 1
+    else if GetMinCellHeight(X, Y) < BaseHeight then
     begin
-      Proc22_2B9B(X1, Y1, Cell - 1, A, Acc);
-      Proc22_2B9B(X2, Y2, Cell - 1, A, Acc);
-      if Map0^[X1, Y1] = Cell - 1 then
-      begin
-        if Map0^[X2, Y2] = Cell - 1 then
-          Res := 1
-        else
-          Res := 0;
-      end
+      Proc22_2B9B(FirstPoint.X, FirstPoint.Y, BaseHeight - 1, Actor, Cost);
+      Proc22_2B9B(SecondPoint.X, SecondPoint.Y, BaseHeight - 1, Actor, Cost);
+      if (Map0^[FirstPoint.X, FirstPoint.Y] = BaseHeight - 1) and
+         (Map0^[SecondPoint.X, SecondPoint.Y] = BaseHeight - 1) then
+        Outcome := 1
       else
-        Res := 0;
+        Outcome := 0;
     end
     else
     begin
-      Proc22_2B9B(X1, Y1, Cell + 1, A, Acc);
-      Proc22_2B9B(X2, Y2, Cell + 1, A, Acc);
-      if Map0^[X1, Y1] = Cell + 1 then
-      begin
-        if Map0^[X2, Y2] = Cell + 1 then
-          Res := 1
-        else
-          Res := 0;
-      end
+      Proc22_2B9B(FirstPoint.X, FirstPoint.Y, BaseHeight + 1, Actor, Cost);
+      Proc22_2B9B(SecondPoint.X, SecondPoint.Y, BaseHeight + 1, Actor, Cost);
+      if (Map0^[FirstPoint.X, FirstPoint.Y] = BaseHeight + 1) and
+         (Map0^[SecondPoint.X, SecondPoint.Y] = BaseHeight + 1) then
+        Outcome := 1
       else
-        Res := 0;
+        Outcome := 0;
     end;
   end
   else
-    Res := 0;
-  Proc22_53FE := Res;
+    Outcome := 0;
+  TryLevelTerrainEdge := Outcome;
 end;
 
 {$F-}
