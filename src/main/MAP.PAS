@@ -3284,7 +3284,7 @@ begin
     end;
     Proc22_2B9B(FirstPoint.X, FirstPoint.Y, BaseHeight, Actor, Cost);
     Proc22_2B9B(SecondPoint.X, SecondPoint.Y, BaseHeight, Actor, Cost);
-    if GetMinCellHeight(X, Y) = GetMaxCellHeight(X, Y) then
+    if GetMaxCellHeight(X, Y) = GetMinCellHeight(X, Y) then
       Outcome := 1
     else if GetMinCellHeight(X, Y) < BaseHeight then
     begin

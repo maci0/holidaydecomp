@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore packed terrain-edge coordinates and shared failure paths, name the leveling routine and queued-build caller, and preserve native height-query call order.
+
 - Restore typed ending-screen buttons and labels, remove both constructor adapters, name the callbacks and initializer, and verify the complete native setup body.
 
 - Restore all remaining start-window constructors and named callbacks, remove the final three constructor proxies, and verify the complete 4987-byte initializer with its operand bindings.

@@ -22933,3 +22933,44 @@ managed symbol map while preserving its slot+4 counts and slot+5 rejection;
 its focused check passes in 18.678 seconds. Receipts are
 .scratch/ending-controls-pointer.log and .scratch/ending-controls-full-check.log.
 Complete-file equality and live ending-window behavior remain unverified.
+
+
+## 2026-12-02: terrain-edge leveling and queued-build preparation
+
+MAP 22:53FE is now TryLevelTerrainEdge. Two signed packed construction points
+replace four independent coordinate locals. An absolute input view copies the
+native X/Y parameter pair into both points without adding storage. The native
+18-byte frame, local offsets and shared failure stores are retained. Combining
+each pair of corner-height comparisons removes twelve excess code bytes.
+Height adjustments remain 16-bit integer arithmetic, including values outside
+the Byte range; no wrapping cast or new direction guard is introduced.
+
+The first complete-body check caught reversed height-provider calls in the
+previous source. Native code calls GetMinCellHeight before GetMaxCellHeight.
+Delphi emits the equality right operand first, so the source now spells the
+comparison as maximum = minimum. A fresh compiler map establishes both provider
+identities independently; the test keeps checking the call order and all fixed
+instruction bytes rather than masking the mismatch.
+
+The sole direct caller, BAUEN 21:1F44, is now TryPrepareQueuedBuildPosition.
+Its two incoming terrain-leveling calls, ten-attempt/empty-queue gate, native
+tile-code checks and near return are retained. The new complete-body cases cover
+597 bytes/227 instructions and 284 bytes/98 instructions, with eleven far calls,
+three near calls, eleven data operands and 809 fixed bytes. The terrain-map
+binding at DS5500 is checked, and a shifted pointer is rejected. The focused
+regression passes in 26.578 seconds. No stored Pascal verdict is promoted.
+
+Initialized data remains 19074 bytes. Lint reports zero errors and 163 warnings.
+The rebuilt file remains 830208 bytes with SHA-256
+ae3e175113d6ed0bbf08700ef929561e479641fdf946060e4e3bd7e48c860827.
+Matching-window coverage is 528270/672992 and same-offset agreement is 19118
+bytes. Coverage gains 339 bytes relative to the prior ending-window build;
+this provider-order correction changes the image hash without changing that
+window metric. Complete-file equality is false. Live terrain interaction is
+unchecked. Receipts: .scratch/terrain-provider-focused.log,
+.scratch/terrain-provider-build.log and .scratch/terrain-provider-lint.json.
+
+Validation: make check ran 439 tests in 277.351 seconds, with 438 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Receipt: .scratch/terrain-provider-full-check.log. Complete-file equality and
+live terrain behavior remain unverified.
