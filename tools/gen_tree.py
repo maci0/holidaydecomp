@@ -530,7 +530,7 @@ _MEASURED_TYPES: dict[int, str] = {
 _MEASURED_CALLERS: dict[int, str] = {
     4: 'var\n  SaveFile4: file;\n  SaveB4: Byte;\n  SaveState4: TState4;\n  SaveObj4: TObj4;\n  R0B38, R12C0: LongInt;\nbegin\n  WriteMainWindowState(SaveFile4, SaveState4);\n  ReadMainWindowState(SaveFile4, SaveState4);\n  Proc4_0B0F(0, 0, 0, SaveState4);\n  Proc4_1297(0, 0, 0, SaveState4);\n  Proc4_28BF(SaveObj4, SaveB4, SaveB4);\n  Proc4_04B0(nil);\n  Proc4_051D(nil, nil);\n  Proc4_052E(nil, nil);\n  Proc4_0566(nil, nil);\n  Proc4_067C(nil);\n  Proc4_1946(0, 0, 0, 0);\n  Proc4_0549(0, 0, 0, 0);\n  Proc4_0558(0, 0, 0, 0);\n  Proc4_3F47(0, 0);\n  Proc4_3F4E(0, 0);\n  R0B38 := Proc4_0B38(SaveState4);\n  R12C0 := Proc4_12C0(SaveState4);\n  Proc4_0FA2(0, 0, [], 0, 0, SaveState4);\n  Proc4_172A(0, 0, [], 0, 0, SaveState4);\n  Proc4_3214(0, 0, 0, 0, 0, 0, SaveState4);\n  Proc4_0456(SaveState4);\n  Proc4_24A0;\n  Proc4_24B7;\n',
     5: "begin\n  Proc5_3D25;\n  Proc5_3D2F;\n  Proc5_3D39;\n  Proc5_3D43;\n  Proc5_3D4D;\n  Proc5_3D57;\n  Proc5_3D61;\n  Proc5_3D6B;\n  Proc5_3D75;\n  Proc5_3D7F;\n  Proc5_3D89;\n  Proc5_3E3A(0, 0);\n  Proc5_3E41(0, 0);\n",
-    2: '\nvar\n  ProbeBoard: TBoard2;\n  ProbeFee: LongInt;\n  ProbePrice: LongInt;\n  ProbeWalk: Word;\nbegin\n  Proc2_23D6(@ProbeBoard);\n\n  ProbeFee := Proc2_1E05(500);\n\n  ProbePrice := Proc2_1D62(100);\n\n  ProbePrice := Proc2_1C86(1);\n\n  ProbeWalk := Proc2_20E0(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if Proc2_1EFA(1, 2, 3) then;\n\n  ProbeWalk := Proc2_1F8F(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if ProbeWalk = $FFFF then DrawItems(nil, ProbeBoard);\n',
+    2: '\nvar\n  ProbeBoard: TBoard2;\n  ProbeFee: LongInt;\n  ProbePrice: LongInt;\n  ProbeWalk: Word;\nbegin\n  Proc2_23D6(@ProbeBoard);\n\n  ProbeFee := Proc2_1E05(500);\n\n  ProbePrice := Proc2_1D62(100);\n\n  ProbePrice := Proc2_1C86(1);\n\n  ProbeWalk := FindClearType2TileDistance(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if IsRegionTileClear(1, 2, 3) then;\n\n  ProbeWalk := FindClearRegionTileDistance(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if ProbeWalk = $FFFF then DrawItems(nil, ProbeBoard);\n',
     6: "var\n  CoordinateQueueState: TCoordinateQueue;\n  CallerFlag6: TFlag6;\n  AppendBuf: PChar;\n  Coord6: TMapPoint;\n  Cur6: TCalendarFieldsView;\n  Obj6: TCalendarTextView;\n  Ptr108: Pointer;\n  Text108: String;\nbegin\n\n  AppendBuf := nil;\n  if AppendByteBufferEntry(AppendBuf, 'A') = $FF then AppendBuf := nil;\n  if MinInt32(0, 1) = 0 then AppendBuf := nil;\n  if MaxInt32(0, 1) = 0 then AppendBuf := nil;\n  if PointWithinBounds(0, 0, 0, 0, 0, 0) then AppendBuf := AppendBuf;\n  if ClampNonNegative(1) = 0 then AppendBuf := nil;\n  if IsValidMapPoint(0, 0) then AppendBuf := AppendBuf;\n  if AbsDifference32(0, 1) = 0 then AppendBuf := nil;\n  if AppendCoordinateQueueEntry(@CoordinateQueueState, 1, 2, 3) = $FF then AppendBuf := AppendBuf;\n  if GetRegionIdAtCell(0, 0) > 0 then AppendBuf := nil;\n  if GetCalendarDay(nil) = 0 then AppendBuf := nil;\n  if GetCalendarMonth(nil) = 0 then AppendBuf := nil;\n  if GetCalendarYear(nil) = 0 then AppendBuf := nil;\n  if GetByteBufferCount(nil) = 0 then AppendBuf := nil;\n  ClearByteBuffer(nil);\n  if GetRegionTileRangeFlag(0, 0, 0) <> 0 then AppendBuf := AppendBuf;\n  if GetCoarseMapValue(0, 0) = 0 then AppendBuf := nil;\n  if GetByteBufferEntry(PPByte6(@AppendBuf)^, 1) = 0 then AppendBuf := nil;\n  if GetCoordinateQueueCount(nil) = 0 then AppendBuf := nil;\n  ClearCoordinateQueue(nil);\n  NormalizeMapPoint(0, 0, Coord6);\n  AdvanceCalendarDay(Cur6);\n  if FindEligibleRegionTileDistance(0, 0, 0, 0) = 0 then AppendBuf := nil;\n  GetEarlierCalendarMonthName(nil, 0, Obj6);\n\n\n  Text108 := FormatHundredthsString('x');\n  Text108 := FormatGroupedNumberString('y');\n  FormatCalendarDate(Ptr108, Obj6);\n  SetCloseActionToFree(nil, nil, nil);\n  InitializeGameResources;\n  ReleaseGameResources;\n  if GetMaxCellHeight(1, 1) = 0 then AppendBuf := nil;\n  if GetMinCellHeight(1, 1) = 0 then AppendBuf := nil;\n  ApplyTileCoarseMapEffectAndRedraw(0, 0, 0, 0);\n  ApplyTileCoarseMapEffect(0, 0, 0, 0);\n  if ValidateTilePlacement(1, 1, 1, 0, L64F2) = 0 then AppendBuf := nil;\n",
     9: "var\n  Buf9: TFar9;\n  LookupTable: PChar;\n  LookupAt: PChar;\n  Bucket9: PArr9;\nbegin\n  Buf9.Len := 0;\n  if FieldAddr9(@Buf9) = nil then Buf9.Len := 1;\n\n  LookupTable := nil;\n  LookupAt := nil;\n  if Proc9_39C2('A', LookupTable) <> 0 then Buf9.Len := 1;\n\n  Proc9_3A30(@Bucket9, LookupAt);\n  LookupAt := Proc9_3942(LookupAt, 1);\n",
     10: "var\n  SplitAt: PChar;\n  SplitCursor: PPChar10;\nbegin\n  if Hit10(1, 2, 3, 4, 5, 6) then Hit10(0, 0, 0, 0, 0, 0);\n  CallE68Const;\n  SplitAt := nil;\n  SplitCursor := @SplitAt;\n  if Proc10_341C(SplitCursor) = nil then SplitAt := nil;\n  if Proc10_21B7(1, 0, 0, 0, 0, 0) then SplitAt := SplitAt;\n  Proc10_0997(@Map0, 0);\n",
@@ -1671,12 +1671,12 @@ end;""",
         ),
         (
             'procedure Proc1_15DD(A0: Word);',
-            'procedure Proc1_15DD(A0: Word);\ntype\n  TState1 = packed record\n    Pad0: array[0..2]of Byte;\n    case Byte of\n      0: (X3, Y5: Integer; Pad7: array[$7..$14]of Byte; B15: Byte);\n      1: (Coord: LongInt);\n  end;\n  PState1 = ^TState1;\nvar\n  X, Y, Level: Integer;\n  Root: PState1 absolute G4C8E;\nbegin\n  with Root^ do\n  begin\n  Level := MapTile1^[X3, Y5];\n  if Level = $FF then\n    Level := 0;\n  if (Integer(B15) - 1) div 20 >= Level then\n  begin\n    if Proc2_1F8F(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then\n      if ANIM.Proc17_2C04(Coord, X, Y, A0) then\n        MapTile1^[X3, Y5] := Level + 1;\n  end\n  else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then\n    Proc17_2C3B(Y5, X3);\n  end;\nend;',
+            'procedure Proc1_15DD(A0: Word);\ntype\n  TState1 = packed record\n    Pad0: array[0..2]of Byte;\n    case Byte of\n      0: (X3, Y5: Integer; Pad7: array[$7..$14]of Byte; B15: Byte);\n      1: (Coord: LongInt);\n  end;\n  PState1 = ^TState1;\nvar\n  X, Y, Level: Integer;\n  Root: PState1 absolute G4C8E;\nbegin\n  with Root^ do\n  begin\n  Level := MapTile1^[X3, Y5];\n  if Level = $FF then\n    Level := 0;\n  if (Integer(B15) - 1) div 20 >= Level then\n  begin\n    if FindClearRegionTileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then\n      if ANIM.Proc17_2C04(Coord, X, Y, A0) then\n        MapTile1^[X3, Y5] := Level + 1;\n  end\n  else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then\n    Proc17_2C3B(Y5, X3);\n  end;\nend;',
             'native 1:15DD: captured record view keeps X/Y/level/receiver slots BP-2/-4/-6/-10; direct ANIM2C04 uses packed coordinate and Boolean result; complete225-byte isolated and retained bodies agree outside DS and far-call address operands, all branches and three game call providers checked, distinct DATEN1F8F search, near',
         ),
         (
             'procedure Proc1_16BE(A0: Word);',
-            'procedure Proc1_16BE(A0: Word);\ntype\n  TState1 = packed record\n    Pad0: array[0..2]of Byte;\n    case Byte of\n      0: (X3, Y5: Integer; Pad7: array[$7..$14]of Byte; B15: Byte);\n      1: (Coord: LongInt);\n  end;\n  PState1 = ^TState1;\nvar\n  X, Y, Level: Integer;\n  Root: PState1 absolute G4C8E;\nbegin\n  with Root^ do\n  begin\n  Level := MapTile1^[X3, Y5];\n  if Level = $FF then\n    Level := 0;\n  if (Integer(B15) - 1) div 20 >= Level then\n  begin\n    if Proc2_20E0(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then\n      if ANIM.Proc17_2C04(Coord, X, Y, A0) then\n        MapTile1^[X3, Y5] := Level + 1;\n  end\n  else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then\n    Proc17_2C3B(Y5, X3);\n  end;\nend;',
+            'procedure Proc1_16BE(A0: Word);\ntype\n  TState1 = packed record\n    Pad0: array[0..2]of Byte;\n    case Byte of\n      0: (X3, Y5: Integer; Pad7: array[$7..$14]of Byte; B15: Byte);\n      1: (Coord: LongInt);\n  end;\n  PState1 = ^TState1;\nvar\n  X, Y, Level: Integer;\n  Root: PState1 absolute G4C8E;\nbegin\n  with Root^ do\n  begin\n  Level := MapTile1^[X3, Y5];\n  if Level = $FF then\n    Level := 0;\n  if (Integer(B15) - 1) div 20 >= Level then\n  begin\n    if FindClearType2TileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then\n      if ANIM.Proc17_2C04(Coord, X, Y, A0) then\n        MapTile1^[X3, Y5] := Level + 1;\n  end\n  else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then\n    Proc17_2C3B(Y5, X3);\n  end;\nend;',
             'native 1:16BE: captured record view keeps X/Y/level/receiver slots BP-2/-4/-6/-10; direct ANIM2C04 uses packed coordinate and Boolean result; complete225-byte isolated and retained bodies agree outside DS and far-call address operands, all branches and three game call providers checked, distinct DATEN20E0 search, near',
         ),
         (
@@ -2730,178 +2730,11 @@ begin
 end;""",
             'hand-written: descending LongInt ladder 2:0x1C86: thresholds 163840, 40960, 10240, 2560, 640 subtract 40960, 10240, 2560, 640, 160 and the tail is Max(0, A0 - 40) (f19 pushed left-to-right as 0 then the difference, the 0 sitting under the subtraction); each test lowers to the signed-high/unsigned-low triple with the true arm first (jg to the arm, jl past it, then `jbe` on the low word), the round-577 form with the polarity flipped; the arm stores into the enter-4 LongInt result slot the tail loads before `retf 4`; far (retf 4)',
         ),
-        (
-            'function Proc2_1EA5(A0, A1: Word): Boolean;',
-            """function Proc2_1EA5(A0, A1: Word): Boolean;
-begin
-  Proc2_1EA5 := False;
-end;""",
-            'shape only: 29 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s), signature retyped from procedure to Boolean function: both call sites test the return with `or al,al` and the body ends `mov al, [bp-1]; ret 4`; the body stays a stub because it reads the maps at 0x551c and 0x5520, which DATEN cannot see, near',
-        ),
-        (
-            'function Proc2_1EFA(A0, A1, A2: Word): Boolean;',
-            """function Proc2_1EFA(A0, A1, A2: Word): Boolean;
-begin
-  Proc2_1EFA := (GetRegionTileRangeFlag(A0, A1, A2) <> 0) and Proc2_1EA5(A1, A2);
-end;""",
-            'hand-written: two-probe conjunction 2:0x1EFA, byte_match 19 of 19 instructions in shape - three Word arguments pushed [bp+8], [bp+6], [bp+4] into the far 6:0x16A2, then the near 2:0x1EA5 on A1 and A2; the short-circuit `and` is what the bytes show, with the false arm shared between the two tests (the outer `je` lands on the same `mov al, 0` the inner test falls into) and one store of the result at the convergence, near (ret 6)',
-        ),
-        (
-            'function Proc2_1F2D(A0, A1: Word): Boolean;',
-            """function Proc2_1F2D(A0, A1: Word): Boolean;
-begin
-  Proc2_1F2D := False;
-end;""",
-            'shape only: 34 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), signature retyped from procedure to Boolean function: its only caller 2:0x20E0 tests the return with `or al,al; je` and its own tail loads the result out of [bp-1]; the body stays a stub because it reads the maps at 0x5504 and 0x550c, which DATEN cannot see, near',
-        ),
-        (
-            'function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;',
-            """function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
-var
-  T, U, V, I: SmallInt;
-  Done: Byte;
-begin
-  T := GetRegionIdAtCell(A1, A2);
-  Done := 0;
-  I := 1;
-  while (Done = 0) and (I <= A0) do
-  begin
-    U := A1 - I;
-    while (Done = 0) and (A3 + I >= U) do
-    begin
-      if Done = 0 then
-      begin
-        V := A2 - I;
-        if Proc2_1EFA(T, U, V) then
-        begin
-          Done := 1;
-          Proc2_1F8F := I;
-        end;
-      end;
-      if Done = 0 then
-      begin
-        V := A4 + I;
-        if Proc2_1EFA(T, U, V) then
-        begin
-          Done := 1;
-          Proc2_1F8F := I;
-        end;
-      end;
-      if Done = 0 then
-        Inc(U);
-    end;
-    if Done = 0 then
-      V := A2 - I + 1;
-    while (Done = 0) and (A4 + I - 1 >= V) do
-    begin
-      if Done = 0 then
-      begin
-        U := A1 - I;
-        if Proc2_1EFA(T, U, V) then
-        begin
-          Done := 1;
-          Proc2_1F8F := I;
-        end;
-      end;
-      if Done = 0 then
-      begin
-        U := A3 + I;
-        if Proc2_1EFA(T, U, V) then
-        begin
-          Done := 1;
-          Proc2_1F8F := I;
-        end;
-      end;
-      if Done = 0 then
-        Inc(V);
-      end;
-    Inc(I);
-  end;
-  if Done = 0 then
-    Proc2_1F8F := $FFFF
-  else
-  begin
-    P1^ := U;
-    P2^ := V;
-  end;
-end;""",
-            'hand-written: perimeter walk twin 2:0x1F8F, byte_match 115 of 115 instructions in shape - the same nine-word frame, five SmallInt coordinates over two far word pointers, and the same outer, top-and-bottom and left-and-right loops as 2:0x20E0, but the per-cell test is the three-argument 2:0x1EFA(T, U, V) with T the result of 6:0x1E62 (live here, dead in 20E0), and the radius V initialiser sits outside the `Done` guard while 20E0 keeps it inside; the tail stores U and V through the two pointers and assigns $FFFF otherwise, far (retf $12)',
-        ),
-        (
-            'function Proc2_20E0(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;',
-            """function Proc2_20E0(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
-var
-  T, U, V, I: SmallInt;
-  Done: Byte;
-begin
-  T := GetRegionIdAtCell(A1, A2);
-  Done := 0;
-  I := 1;
-  while (Done = 0) and (I <= A0) do
-  begin
-    U := A1 - I;
-    while (Done = 0) and (A3 + I >= U) do
-    begin
-      if Done = 0 then
-      begin
-        V := A2 - I;
-        if Proc2_1F2D(U, V) then
-        begin
-          Done := 1;
-          Proc2_20E0 := I;
-        end;
-      end;
-      if Done = 0 then
-      begin
-        V := A4 + I;
-        if Proc2_1F2D(U, V) then
-        begin
-          Done := 1;
-          Proc2_20E0 := I;
-        end;
-      end;
-      if Done = 0 then
-        Inc(U);
-    end;
-    if Done = 0 then
-    begin
-      V := A2 - I + 1;
-      while (Done = 0) and (A4 + I - 1 >= V) do
-      begin
-        if Done = 0 then
-        begin
-          U := A1 - I;
-          if Proc2_1F2D(U, V) then
-          begin
-            Done := 1;
-            Proc2_20E0 := I;
-          end;
-        end;
-        if Done = 0 then
-        begin
-          U := A3 + I;
-          if Proc2_1F2D(U, V) then
-          begin
-            Done := 1;
-            Proc2_20E0 := I;
-          end;
-        end;
-        if Done = 0 then
-          Inc(V);
-      end;
-    end;
-    Inc(I);
-  end;
-  if Done = 0 then
-    Proc2_20E0 := $FFFF
-  else
-  begin
-    P1^ := U;
-    P2^ := V;
-  end;
-end;""",
-            'hand-written: perimeter walk 2:0x20E0, byte_match 111 of 111 instructions in shape - nine stack words are five SmallInt coordinates plus two far word pointers (the two `les di` parameter loads at [bp+$a] and [bp+6]); `T := GetRegionIdAtCell(A1, A2)` stores into the [bp-4] slot and is never read again, which the shape confirms; the radius I walks 1..A0 with the outer `(Done = 0) and (I <= A0)` short-circuit, the top and bottom edges run U from A1-I while `A3 + I >= U` and probe (U, A2-I) then (U, A4+I), the left and right edges run V from A2-I+1 while `A4 + I - 1 >= V` and probe (A1-I, V) then (A3+I, V), every probe guarded by `if Done = 0` so a hit stops the walk; the tail assigns $FFFF on the way out and otherwise stores U and V through the two pointers, with the `Done = 0` arm inline and the stores as the jump target; far (retf $12)',
-        ),
+        ('function AreMapTileLayersClear(Row, Column: Word): Boolean;', 'function AreMapTileLayersClear(Row, Column: Word): Boolean;\nbegin\n  if IsValidMapPoint(Row, Column) then\n    AreMapTileLayersClear := (MAP.MapTile1^[Row, Column] = $FF) and\n      (MAP.MapTile2^[Row, Column] = $FF)\n  else\n    AreMapTileLayersClear := False;\nend;', 'Native coordinate guard and two FF layer tests with short-circuit result; complete body and map bindings checked without a stored byte verdict, near'),
+        ('function IsRegionTileClear(RegionId, Row, Column: Word): Boolean;', 'function IsRegionTileClear(RegionId, Row, Column: Word): Boolean;\nbegin\n  IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, Row, Column) <> 0) and\n    AreMapTileLayersClear(Row, Column);\nend;', 'Native region-range and clear-layer conjunction; complete body and direct callees checked without a stored byte verdict, near'),
+        ('function IsClearType2Tile(Row, Column: Word): Boolean;', 'function IsClearType2Tile(Row, Column: Word): Boolean;\nbegin\n  if IsValidMapPoint(Row, Column) then\n    IsClearType2Tile := (MAP.MapTileA^[Row, Column] = 2) and\n      (MAP.MapTileC^[Row, Column] = $10) and AreMapTileLayersClear(Row, Column)\n  else\n    IsClearType2Tile := False;\nend;', 'Native guarded type-2 and layer-code-16 predicate with clear actor layers; complete body and map bindings checked without a stored byte verdict, near'),
+        ('function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;', 'function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;\nvar\n  RegionId, Row, Column, Radius: SmallInt;\n  Found: Byte;\nbegin\n  RegionId := GetRegionIdAtCell(Top, Left);\n  Found := 0;\n  Radius := 1;\n  while (Found = 0) and (Radius <= MaxRadius) do\n  begin\n    Row := Top - Radius;\n    while (Found = 0) and (Bottom + Radius >= Row) do\n    begin\n      if Found = 0 then\n      begin\n        Column := Left - Radius;\n        if IsRegionTileClear(RegionId, Row, Column) then\n        begin\n          Found := 1;\n          FindClearRegionTileDistance := Radius;\n        end;\n      end;\n      if Found = 0 then\n      begin\n        Column := Right + Radius;\n        if IsRegionTileClear(RegionId, Row, Column) then\n        begin\n          Found := 1;\n          FindClearRegionTileDistance := Radius;\n        end;\n      end;\n      if Found = 0 then\n        Inc(Row);\n    end;\n    if Found = 0 then\n      Column := Left - Radius + 1;\n    while (Found = 0) and (Right + Radius - 1 >= Column) do\n    begin\n      if Found = 0 then\n      begin\n        Row := Top - Radius;\n        if IsRegionTileClear(RegionId, Row, Column) then\n        begin\n          Found := 1;\n          FindClearRegionTileDistance := Radius;\n        end;\n      end;\n      if Found = 0 then\n      begin\n        Row := Bottom + Radius;\n        if IsRegionTileClear(RegionId, Row, Column) then\n        begin\n          Found := 1;\n          FindClearRegionTileDistance := Radius;\n        end;\n      end;\n      if Found = 0 then\n        Inc(Column);\n      end;\n    Inc(Radius);\n  end;\n  if Found = 0 then\n    FindClearRegionTileDistance := $FFFF\n  else\n  begin\n    FoundRow^ := Row;\n    FoundColumn^ := Column;\n  end;\nend;', 'Native outward rectangle-perimeter search preserves signed radius bounds, first-hit order, output coordinate pointers and FFFF failure result; complete body and predicate bindings checked without a stored byte verdict; far'),
+        ('function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;', 'function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;\nvar\n  RegionId, Row, Column, Radius: SmallInt;\n  Found: Byte;\nbegin\n  RegionId := GetRegionIdAtCell(Top, Left);\n  Found := 0;\n  Radius := 1;\n  while (Found = 0) and (Radius <= MaxRadius) do\n  begin\n    Row := Top - Radius;\n    while (Found = 0) and (Bottom + Radius >= Row) do\n    begin\n      if Found = 0 then\n      begin\n        Column := Left - Radius;\n        if IsClearType2Tile(Row, Column) then\n        begin\n          Found := 1;\n          FindClearType2TileDistance := Radius;\n        end;\n      end;\n      if Found = 0 then\n      begin\n        Column := Right + Radius;\n        if IsClearType2Tile(Row, Column) then\n        begin\n          Found := 1;\n          FindClearType2TileDistance := Radius;\n        end;\n      end;\n      if Found = 0 then\n        Inc(Row);\n    end;\n    if Found = 0 then\n      Column := Left - Radius + 1;\n    while (Found = 0) and (Right + Radius - 1 >= Column) do\n    begin\n      if Found = 0 then\n      begin\n        Row := Top - Radius;\n        if IsClearType2Tile(Row, Column) then\n        begin\n          Found := 1;\n          FindClearType2TileDistance := Radius;\n        end;\n      end;\n      if Found = 0 then\n      begin\n        Row := Bottom + Radius;\n        if IsClearType2Tile(Row, Column) then\n        begin\n          Found := 1;\n          FindClearType2TileDistance := Radius;\n        end;\n      end;\n      if Found = 0 then\n        Inc(Column);\n    end;\n    Inc(Radius);\n  end;\n  if Found = 0 then\n    FindClearType2TileDistance := $FFFF\n  else\n  begin\n    FoundRow^ := Row;\n    FoundColumn^ := Column;\n  end;\nend;', 'Native outward rectangle-perimeter search preserves signed radius bounds, first-hit order, output coordinate pointers and FFFF failure result; complete body and predicate bindings checked without a stored byte verdict; far'),
         (
             'function Proc2_2225(A0, A1: TBoard2): TBoard2;',
             """function Proc2_2225(A0, A1: TBoard2): TBoard2;
@@ -5536,8 +5369,8 @@ end;""",
             'hand-written: native bounds, height and tile-kind predicate; complete comparison in docs/findings.md, near',
         ),
         (
-            'function GetRegionTileRangeFlag(RegionId, Row, Column: Integer): Byte;',
-            'function GetRegionTileRangeFlag(RegionId, Row, Column: Integer): Byte;\nvar\n  MatchesRange: Byte;\nbegin\n  MatchesRange := 0;\n  if IsValidMapPoint(Row, Column) and (GetRegionIdAtCell(Row, Column) = RegionId) and\n     (MapTileA^[Row, Column] >= $0A) and (MapTileA^[Row, Column] <= $3A) then\n    MatchesRange := 1;\n  GetRegionTileRangeFlag := MatchesRange;\nend;',
+            'function GetRegionTileRangeFlag(RegionId: Word; Row, Column: Integer): Byte;',
+            'function GetRegionTileRangeFlag(RegionId: Word; Row, Column: Integer): Byte;\nvar\n  MatchesRange: Byte;\nbegin\n  MatchesRange := 0;\n  if IsValidMapPoint(Row, Column) and (GetRegionIdAtCell(Row, Column) = RegionId) and\n     (MapTileA^[Row, Column] >= $0A) and (MapTileA^[Row, Column] <= $3A) then\n    MatchesRange := 1;\n  GetRegionTileRangeFlag := MatchesRange;\nend;',
             'hand-written: the DATEN-side predicate (100 bytes, far retf 6, enter 2) -- A0 at bp+0xa is compared against the Word GetRegionIdAtCell returns, A1 at bp+8 and A2 at bp+6 are pushed first into both recovered callees and are the (row, col) of MapTileA at 0x5504 under the 0xfb stride; one short-circuit `and` chain whose four false arms je/jne/jb/ja to the same epilogue read at +0x57, then Res := 1 falls through; the Byte result lives in bp-1 and Res in bp-2, so the tail is mov al,[bp-2] / mov [bp-1],al / mov al,[bp-1]; only original caller is 2:0x1efa; hand-written this round',
         ),
         (
@@ -15413,23 +15246,7 @@ end;""",
         ),
         (
             'procedure Proc20_10C6(Y, X: Integer);',
-            """procedure Proc20_10C6(Y, X: Integer);
-var
-  TargetY, TargetX, I: Integer;
-  { The native call pushes Y:X as one stack LongInt. }
-  XY: LongInt absolute X;
-begin
-  for I := 1 to 5 do
-    if Proc2_20E0(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then
-      case Random(2) of
-        0:
-          if Proc17_2C04(XY, TargetY, TargetX, $20) then
-            Inc(MapTile1^[X, Y]);
-        1:
-          if Proc17_2C04(XY, TargetY, TargetX, $21) then
-            Inc(MapTile1^[X, Y]);
-      end;
-end;""",
+            'procedure Proc20_10C6(Y, X: Integer);\nvar\n  TargetY, TargetX, I: Integer;\n  { The native call pushes Y:X as one stack LongInt. }\n  XY: LongInt absolute X;\nbegin\n  for I := 1 to 5 do\n    if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then\n      case Random(2) of\n        0:\n          if Proc17_2C04(XY, TargetY, TargetX, $20) then\n            Inc(MapTile1^[X, Y]);\n        1:\n          if Proc17_2C04(XY, TargetY, TargetX, $21) then\n            Inc(MapTile1^[X, Y]);\n      end;\nend;',
             'shape only: 62 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
         (

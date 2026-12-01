@@ -753,7 +753,7 @@ begin
     Level := 0;
   if (Integer(B15) - 1) div 20 >= Level then
   begin
-    if Proc2_1F8F(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
+    if FindClearRegionTileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
       if ANIM.Proc17_2C04(Coord, X, Y, A0) then
         MapTile1^[X3, Y5] := Level + 1;
   end
@@ -785,7 +785,7 @@ begin
     Level := 0;
   if (Integer(B15) - 1) div 20 >= Level then
   begin
-    if Proc2_20E0(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
+    if FindClearType2TileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
       if ANIM.Proc17_2C04(Coord, X, Y, A0) then
         MapTile1^[X3, Y5] := Level + 1;
   end

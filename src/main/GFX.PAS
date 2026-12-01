@@ -236,7 +236,7 @@ function FormatScaledInteger(Value: LongInt): string;
 function FormatScaledHundredths(Value: LongInt): String;
 procedure CacheBitmapCanvasHandles;
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
-function GetRegionTileRangeFlag(RegionId, Row, Column: Integer): Byte;
+function GetRegionTileRangeFlag(RegionId: Word; Row, Column: Integer): Byte;
 function FindEligibleRegionTileDistance(FirstRow, FirstColumn, LastRow, LastColumn: Integer): Word;
 function GetCoarseMapValue(Row, Column: Integer): Byte;
 procedure ScaleCoarseMapDiamondAndRedraw(A0, A1: Integer; A2, A3: LongInt; A4: Byte);
@@ -1032,7 +1032,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000616a2 }
-function GetRegionTileRangeFlag(RegionId, Row, Column: Integer): Byte;
+function GetRegionTileRangeFlag(RegionId: Word; Row, Column: Integer): Byte;
 var
   MatchesRange: Byte;
 begin

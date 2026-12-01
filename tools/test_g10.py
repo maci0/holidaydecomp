@@ -2051,10 +2051,10 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertGreaterEqual(checked, 1)
 
     def test_first_copy_handler_preserves_local_slots_and_callback_contract(self):
-        self.copy_handler_probes(0x15DD, '1F8F', 'first')
+        self.copy_handler_probes(0x15DD, 'FindClearRegionTileDistance', 'first')
 
     def test_second_copy_handler_preserves_local_slots_and_distinct_search(self):
-        self.copy_handler_probes(0x16BE, '20E0', 'second')
+        self.copy_handler_probes(0x16BE, 'FindClearType2TileDistance', 'second')
 
     def copy_handler_probes(self, offset, search, tag):
         native = decompile.Image(ROOT / 'original/holiday.exe')
@@ -2063,13 +2063,13 @@ class LaneBodiesTest(unittest.TestCase):
                     if decl == declaration)
         source = ROOT / f'.scratch/g10-copy-{tag}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype PWord2=^Word;\n' +
-                          f'function Proc2_{search}(A0,A1,A2,A3,A4:SmallInt;P1,P2:PWord2):Word;\n' +
+                          f'function {search}(A0,A1,A2,A3,A4:SmallInt;P1,P2:PWord2):Word;\n' +
                           'function Proc17_2C04(A0:LongInt;A1,A2,A3:Word):Boolean;\n'
                           'function Proc17_2C3B(A0,A1:Word):Boolean;\nimplementation\n'
                           'type TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n'
                           'var G4C8E,G4C90:Word;Gap4C92:array[0..$889]of Byte;MapTile1:PGrid22;Anchor,Marker:Word;\n' +
-                          f'function Proc2_{search}(A0,A1,A2,A3,A4:SmallInt;P1,P2:PWord2):Word;'
-                          f'begin Proc2_{search}:=0;end;\n' +
+                          f'function {search}(A0,A1,A2,A3,A4:SmallInt;P1,P2:PWord2):Word;'
+                          f'begin {search}:=0;end;\n' +
                           'function Proc17_2C04(A0:LongInt;A1,A2,A3:Word):Boolean;begin Marker:=$2C04;Proc17_2C04:=False;end;\n'
                           'function Proc17_2C3B(A0,A1:Word):Boolean;begin Proc17_2C3B:=False;end;\n{$F-}\n' +
                           body.replace('ANIM.','') + f'\n{{$F+}}\nprocedure Run;begin Proc1_{offset:04X}(1);'

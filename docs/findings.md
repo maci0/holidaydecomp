@@ -22528,3 +22528,58 @@ zero errors and 159 warnings. Receipts are
 .scratch/coordinate-payments-focused.log, .scratch/coordinate-payments-full-check.log,
 .scratch/coordinate-payments-lint.json and .scratch/coordinate-payments-build.log.
 The previous image remains in .scratch/coordinate-payment-baseline/HOLIDAY.EXE.
+
+
+## Native clear-tile predicates and perimeter searches
+
+GetRegionTileRangeFlag at GFX 6:16A2 compared the Word region getter with
+an Integer parameter. Delphi promoted both operands to LongInt, adding
+13 bytes. RegionId is now Word, matching the native direct 16-bit equality
+comparison and preserving every incoming bit. Row and Column remain signed
+Integer inputs. The validity guard, region getter and two separate tile-code
+reads retain their native order; the complete body is 100 bytes/32 instructions.
+
+AreMapTileLayersClear names DATEN 2:1EA5. Its previous source returned False
+unconditionally. Native code validates the coordinates, then requires FF
+in both MapTile1 and MapTile2. The restored near function matches all
+85 bytes and 29 instructions, including the invalid-coordinate path and
+short-circuit behavior. IsRegionTileClear names the 51-byte/19-instruction
+wrapper at 2:1EFA, combining the region-range flag with the clear-layer test.
+
+IsClearType2Tile names 2:1F2D, another former False-only body. After coordinate
+validation it requires MapTileA code 2, MapTileC code 10 hex and clear map
+layers through the near helper. The meaning of those two codes is left
+explicit. Its complete 98-byte/34-instruction body and both providers agree.
+All three predicates retain their native near-return argument cleanup.
+
+FindClearRegionTileDistance and FindClearType2TileDistance name 2:1F8F and
+2:20E0. MaxRadius, Top, Left, Bottom, Right, FoundRow and FoundColumn name
+the existing rectangle bounds and output pointers. The signed radius inputs,
+outward perimeter order, first-hit return and FFFF failure sentinel remain
+unchanged. The type-2 search previously wrapped its second perimeter loop
+inside an extra if block. Native code guards only the initial column value;
+the corrected block boundary restores its conditional jump target. The
+complete 337-byte/115-instruction and 325-byte/111-instruction searches agree,
+including all eight near predicate calls and the unused native region query.
+
+Together the six cases cover 996 bytes, seven far calls, ten near calls and
+six map-pointer operands, adding 936 fixed instruction bytes to the shared
+regression. A deliberately shifted clear-layer operand is rejected. The two
+False-only placeholders are replaced by native logic; no new runtime root
+or map storage is introduced, and no Pascal byte verdict is stored.
+
+The rebuilt file is 829696 bytes, 256 more after restoring the missing bodies,
+with SHA-256 193f3a9b512f2ce40f1b3fbd1db7b201f9cfba6a9ba1c1fae67feb762caddfe9.
+Matching-window coverage rises by 85 bytes to 526293/672992; same-offset
+agreement is 18943 bytes after linked addresses move. Whole-file equality
+remains false. Live clear-tile searches are unchecked.
+
+Validation: the shared complete-body regression passes in 25.658 seconds.
+Both copy-handler probes retain their native frame, field and callback checks
+with the renamed search dependencies and pass in 4.914 seconds. make check
+ran 437 tests in 287.616 seconds, with 436 passing and one skipped. Ruff,
+metadata, status, forms and documentation checks pass. Lint reports zero
+errors and 158 warnings. Receipts are .scratch/region-range-focused.log,
+.scratch/region-range-callers-focused.log, .scratch/region-range-full-check.log,
+.scratch/region-range-lint.json and .scratch/region-range-build.log. The prior
+image remains in .scratch/region-range-baseline/HOLIDAY.EXE.

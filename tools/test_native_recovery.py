@@ -332,7 +332,8 @@ def _linked_symbols():
                          'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
             ('GELD', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
                       'TFinanceBackgroundBitmapView.SelectBitmap')),
-            ('DATEN', ('TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
+            ('DATEN', ('AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearType2Tile',
+                       'FindClearRegionTileDistance', 'FindClearType2TileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
                        'TSliderCallbacks.OnRelease', 'TSliderCallbacks.OnPageStep',
                        'TLabelCallbacks.Draw', 'TToggleCallbacks.Draw',
@@ -4924,7 +4925,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         targets = decompile.internal_call_address_targets(rebuilt)
-        for start, search in ((0x15DD, 'Proc2_1F8F'), (0x16BE, 'Proc2_20E0')):
+        for start, search in ((0x15DD, 'FindClearRegionTileDistance'), (0x16BE, 'FindClearType2TileDistance')):
             with self.subTest(start=hex(start)):
                 reference = native.segments[1].at(start, 225)
                 instructions = list(decompile.engine().disasm(reference, 0))
@@ -5856,7 +5857,13 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((21, 0x0582, 201, 75, 'BAUEN.TryOffsetBuildCoordinate', []),
+        cases = ((6, 0x16A2, 100, 32, 'GFX.GetRegionTileRangeFlag', []),
+                 (2, 0x1EA5, 85, 29, 'DATEN.AreMapTileLayersClear', []),
+                 (2, 0x1EFA, 51, 19, 'DATEN.IsRegionTileClear', []),
+                 (2, 0x1F2D, 98, 34, 'DATEN.IsClearType2Tile', []),
+                 (2, 0x1F8F, 337, 115, 'DATEN.FindClearRegionTileDistance', []),
+                 (2, 0x20E0, 325, 111, 'DATEN.FindClearType2TileDistance', []),
+                 (21, 0x0582, 201, 75, 'BAUEN.TryOffsetBuildCoordinate', []),
                  (2, 0x1931, 192, 74, 'DATEN.PurchaseItem', []),
                  (15, 0x01E7, 639, 223, 'SEG15.AdjustActorBalance', [' ']),
                  (19, 0x0745, 719, 210, 'OBJEKT.UpdateActorNegativeYOffsets', []),
@@ -6152,9 +6159,10 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance'))
+                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear'))
                         or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
-                    address = (0x6F2C if name == 'SEG15.AdjustActorBalance' else
+                    address = (0x551C if name == 'DATEN.AreMapTileLayersClear' else
+                               0x6F2C if name == 'SEG15.AdjustActorBalance' else
                                0x6FD6 if name.startswith('OBJEKT.') else
                                0x54FC if name == 'OPTION.TOptionenform.InitializeOptionsWindow' else 0x6EE8)
                     operand = next(ins for ins in instructions if ins.disp == address)
@@ -6165,7 +6173,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1251, 'near': 41, 'data': 956, 'literal': 122, 'class': 48, 'calendar': 1, 'fixed': 38162, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1258, 'near': 51, 'data': 962, 'literal': 122, 'class': 48, 'calendar': 1, 'fixed': 39098, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

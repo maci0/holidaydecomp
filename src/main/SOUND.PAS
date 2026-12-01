@@ -672,7 +672,7 @@ var
   XY: LongInt absolute X;
 begin
   for I := 1 to 5 do
-    if Proc2_20E0(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then
+    if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then
       case Random(2) of
         0:
           if Proc17_2C04(XY, TargetY, TargetX, $20) then

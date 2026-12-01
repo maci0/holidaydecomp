@@ -74,8 +74,8 @@ procedure PurchaseItem(Item: Pointer; Actor: Byte);
 procedure Proc2_19F1(A0: Pointer; A1: Byte);
 function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
 function Proc2_1C86(A0: LongInt): LongInt;
-function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
-function Proc2_20E0(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
+function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
+function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
 function Proc2_2225(A0, A1: TBoard2): TBoard2;
 procedure Proc2_23D6(P: PBoard2);
 function Proc2_2493(A0: Byte): Byte;
@@ -923,169 +923,176 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00021ea5 }
-function Proc2_1EA5(A0, A1: Word): Boolean;
+function AreMapTileLayersClear(Row, Column: Word): Boolean;
 begin
-  Proc2_1EA5 := False;
+  if IsValidMapPoint(Row, Column) then
+    AreMapTileLayersClear := (MAP.MapTile1^[Row, Column] = $FF) and
+      (MAP.MapTile2^[Row, Column] = $FF)
+  else
+    AreMapTileLayersClear := False;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00021efa }
-function Proc2_1EFA(A0, A1, A2: Word): Boolean;
+function IsRegionTileClear(RegionId, Row, Column: Word): Boolean;
 begin
-  Proc2_1EFA := (GetRegionTileRangeFlag(A0, A1, A2) <> 0) and Proc2_1EA5(A1, A2);
+  IsRegionTileClear := (GetRegionTileRangeFlag(RegionId, Row, Column) <> 0) and
+    AreMapTileLayersClear(Row, Column);
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00021f2d }
-function Proc2_1F2D(A0, A1: Word): Boolean;
+function IsClearType2Tile(Row, Column: Word): Boolean;
 begin
-  Proc2_1F2D := False;
+  if IsValidMapPoint(Row, Column) then
+    IsClearType2Tile := (MAP.MapTileA^[Row, Column] = 2) and
+      (MAP.MapTileC^[Row, Column] = $10) and AreMapTileLayersClear(Row, Column)
+  else
+    IsClearType2Tile := False;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00021f8f }
-function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
+function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
 var
-  T, U, V, I: SmallInt;
-  Done: Byte;
+  RegionId, Row, Column, Radius: SmallInt;
+  Found: Byte;
 begin
-  T := GetRegionIdAtCell(A1, A2);
-  Done := 0;
-  I := 1;
-  while (Done = 0) and (I <= A0) do
+  RegionId := GetRegionIdAtCell(Top, Left);
+  Found := 0;
+  Radius := 1;
+  while (Found = 0) and (Radius <= MaxRadius) do
   begin
-    U := A1 - I;
-    while (Done = 0) and (A3 + I >= U) do
+    Row := Top - Radius;
+    while (Found = 0) and (Bottom + Radius >= Row) do
     begin
-      if Done = 0 then
+      if Found = 0 then
       begin
-        V := A2 - I;
-        if Proc2_1EFA(T, U, V) then
+        Column := Left - Radius;
+        if IsRegionTileClear(RegionId, Row, Column) then
         begin
-          Done := 1;
-          Proc2_1F8F := I;
+          Found := 1;
+          FindClearRegionTileDistance := Radius;
         end;
       end;
-      if Done = 0 then
+      if Found = 0 then
       begin
-        V := A4 + I;
-        if Proc2_1EFA(T, U, V) then
+        Column := Right + Radius;
+        if IsRegionTileClear(RegionId, Row, Column) then
         begin
-          Done := 1;
-          Proc2_1F8F := I;
+          Found := 1;
+          FindClearRegionTileDistance := Radius;
         end;
       end;
-      if Done = 0 then
-        Inc(U);
+      if Found = 0 then
+        Inc(Row);
     end;
-    if Done = 0 then
-      V := A2 - I + 1;
-    while (Done = 0) and (A4 + I - 1 >= V) do
+    if Found = 0 then
+      Column := Left - Radius + 1;
+    while (Found = 0) and (Right + Radius - 1 >= Column) do
     begin
-      if Done = 0 then
+      if Found = 0 then
       begin
-        U := A1 - I;
-        if Proc2_1EFA(T, U, V) then
+        Row := Top - Radius;
+        if IsRegionTileClear(RegionId, Row, Column) then
         begin
-          Done := 1;
-          Proc2_1F8F := I;
+          Found := 1;
+          FindClearRegionTileDistance := Radius;
         end;
       end;
-      if Done = 0 then
+      if Found = 0 then
       begin
-        U := A3 + I;
-        if Proc2_1EFA(T, U, V) then
+        Row := Bottom + Radius;
+        if IsRegionTileClear(RegionId, Row, Column) then
         begin
-          Done := 1;
-          Proc2_1F8F := I;
+          Found := 1;
+          FindClearRegionTileDistance := Radius;
         end;
       end;
-      if Done = 0 then
-        Inc(V);
+      if Found = 0 then
+        Inc(Column);
       end;
-    Inc(I);
+    Inc(Radius);
   end;
-  if Done = 0 then
-    Proc2_1F8F := $FFFF
+  if Found = 0 then
+    FindClearRegionTileDistance := $FFFF
   else
   begin
-    P1^ := U;
-    P2^ := V;
+    FoundRow^ := Row;
+    FoundColumn^ := Column;
   end;
 end;
 
 { ADDRESS: MAIN 0x000220e0 }
-function Proc2_20E0(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
+function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
 var
-  T, U, V, I: SmallInt;
-  Done: Byte;
+  RegionId, Row, Column, Radius: SmallInt;
+  Found: Byte;
 begin
-  T := GetRegionIdAtCell(A1, A2);
-  Done := 0;
-  I := 1;
-  while (Done = 0) and (I <= A0) do
+  RegionId := GetRegionIdAtCell(Top, Left);
+  Found := 0;
+  Radius := 1;
+  while (Found = 0) and (Radius <= MaxRadius) do
   begin
-    U := A1 - I;
-    while (Done = 0) and (A3 + I >= U) do
+    Row := Top - Radius;
+    while (Found = 0) and (Bottom + Radius >= Row) do
     begin
-      if Done = 0 then
+      if Found = 0 then
       begin
-        V := A2 - I;
-        if Proc2_1F2D(U, V) then
+        Column := Left - Radius;
+        if IsClearType2Tile(Row, Column) then
         begin
-          Done := 1;
-          Proc2_20E0 := I;
+          Found := 1;
+          FindClearType2TileDistance := Radius;
         end;
       end;
-      if Done = 0 then
+      if Found = 0 then
       begin
-        V := A4 + I;
-        if Proc2_1F2D(U, V) then
+        Column := Right + Radius;
+        if IsClearType2Tile(Row, Column) then
         begin
-          Done := 1;
-          Proc2_20E0 := I;
+          Found := 1;
+          FindClearType2TileDistance := Radius;
         end;
       end;
-      if Done = 0 then
-        Inc(U);
+      if Found = 0 then
+        Inc(Row);
     end;
-    if Done = 0 then
+    if Found = 0 then
+      Column := Left - Radius + 1;
+    while (Found = 0) and (Right + Radius - 1 >= Column) do
     begin
-      V := A2 - I + 1;
-      while (Done = 0) and (A4 + I - 1 >= V) do
+      if Found = 0 then
       begin
-        if Done = 0 then
+        Row := Top - Radius;
+        if IsClearType2Tile(Row, Column) then
         begin
-          U := A1 - I;
-          if Proc2_1F2D(U, V) then
-          begin
-            Done := 1;
-            Proc2_20E0 := I;
-          end;
+          Found := 1;
+          FindClearType2TileDistance := Radius;
         end;
-        if Done = 0 then
-        begin
-          U := A3 + I;
-          if Proc2_1F2D(U, V) then
-          begin
-            Done := 1;
-            Proc2_20E0 := I;
-          end;
-        end;
-        if Done = 0 then
-          Inc(V);
       end;
+      if Found = 0 then
+      begin
+        Row := Bottom + Radius;
+        if IsClearType2Tile(Row, Column) then
+        begin
+          Found := 1;
+          FindClearType2TileDistance := Radius;
+        end;
+      end;
+      if Found = 0 then
+        Inc(Column);
     end;
-    Inc(I);
+    Inc(Radius);
   end;
-  if Done = 0 then
-    Proc2_20E0 := $FFFF
+  if Found = 0 then
+    FindClearType2TileDistance := $FFFF
   else
   begin
-    P1^ := U;
-    P2^ := V;
+    FoundRow^ := Row;
+    FoundColumn^ := Column;
   end;
 end;
 
