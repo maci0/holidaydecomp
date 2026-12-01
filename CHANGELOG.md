@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.11.0 (2026-12-02)
+
 - Restore native finance cleanup and state I/O, remove thirty empty proxies, and share the named window-state view across callers.
 
 - Bind finance text and background drawing to the native shared renderer and GDI blitter, remove seven empty proxies, and name the image-selection pipeline.
