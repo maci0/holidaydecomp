@@ -2008,7 +2008,7 @@ begin
     begin
       WinProcs.GetCursorPos(Cursor);
       for I := 9 to 14 do
-        if GELD.Proc14_0294(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
+        if GELD.HitTestFinanceItem(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
             Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
             I, GELD.PRec0DEA(@Prefix[0])^) <> 0 then
         begin

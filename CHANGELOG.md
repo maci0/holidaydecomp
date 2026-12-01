@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore finance item hit testing and account-total refresh through native providers, remove three empty proxies, and preserve the native typed receiver without redundant pointer reloads.
+
 - Restore finance graph drawing and account-summary queries through native providers, remove nine empty proxies, and name the graph point and line renderers.
 
 ## 0.11.0 (2026-12-02)

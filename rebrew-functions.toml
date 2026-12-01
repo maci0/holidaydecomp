@@ -8769,9 +8769,9 @@ updated_at = "2026-11-12T21:14:14+00:00"
 size = 108
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_0294"
+name = "HitTestFinanceItem"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_0294"
+symbol = "HitTestFinanceItem"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 
@@ -8969,9 +8969,9 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 98
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc14_1452"
+name = "RefreshFinanceAccountTotals"
 file = "src/main/GELD.PAS"
-symbol = "Proc14_1452"
+symbol = "RefreshFinanceAccountTotals"
 updated_by = "intake"
 updated_at = "2026-11-05T05:26:11+00:00"
 

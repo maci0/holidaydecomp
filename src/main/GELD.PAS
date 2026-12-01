@@ -81,14 +81,6 @@ type
     Pad1: array[0..$24A] of Byte;
     Ptr24B: PChar;
   end;
-    TAcc1452 = packed record
-    Head: array[0..$23] of Byte;
-    W24: SmallInt;
-    Tail: array[0..34] of Byte;
-    Items: array[0..$6A] of LongInt;
-    Acc: LongInt;
-  end;
-  PAcc1452 = ^TAcc1452;
   TRec300 = packed record
     Pad0: array[0..$17F] of Byte;
     F180: PThing300;
@@ -159,8 +151,7 @@ const
   FinanceWindowStateSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);
 
 function ItemAt14(P: PFar14; N: Byte): TFour14;
-function Proc14_0294(A0: Word; A1: Word; A2: ShortInt; var A3: TRec0DEA): Byte;
-function Far6D7(A0, A1, A2, A3, A4, A5: Word): Byte;
+function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt; var Window: TRec0DEA): Byte;
 function Far35A6(A0: Pointer; A1: Pointer; A2: Pointer): Boolean;
 procedure Far381(var A0: TThing300);
 procedure Far3C2(var A0: TThing300);
@@ -199,9 +190,7 @@ function Proc14_1345(A0: Byte; var A1: TRec1345): LongInt;
 function Far19B6(A0: LongInt; A1, A2: Word): Byte;
 function Proc14_13F1(X: ShortInt; P: PFar14L): LongInt;
 procedure Proc14_1419(I: ShortInt; N: LongInt; G: PFar14L);
-procedure Proc14_1452(P: Pointer);
-procedure Far14AE(var A0: TAcc1452);
-procedure Far15BD(var A0: TAcc1452);
+procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
 procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
 procedure DrawFinanceGraphLine(K: Byte; D, C, B, A: Integer; var P: TFar14);
 procedure Proc14_16B7(var A0: TRec300);
@@ -298,15 +287,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e0294 }
-function Proc14_0294(A0: Word; A1: Word; A2: ShortInt; var A3: TRec0DEA): Byte;
+function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt; var Window: TRec0DEA): Byte;
 begin
-  Result := Far6D7(A0, A1, A3.Items^[A2].Left, A3.Items^[A2].Top,
-                   A3.Items^[A2].Right, A3.Items^[A2].Bottom);
-end;
-
-function Far6D7(A0, A1, A2, A3, A4, A5: Word): Byte;
-begin
-  Far6D7 := 0;
+  Result := Byte(GFX.PointWithinBounds(X, Y,
+    Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
+    Window.Items^[ItemIndex].Right, Window.Items^[ItemIndex].Bottom));
 end;
 
 function Far35A6(A0: Pointer; A1: Pointer; A2: Pointer): Boolean;
@@ -583,23 +568,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1452 }
-procedure Proc14_1452(P: Pointer);
-var
-  I: ShortInt;
+procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
+var ItemIndex: ShortInt;
 begin
-  PAcc1452(P)^.Acc := 0;
-  for I := $5F to $6A do
-    PAcc1452(P)^.Acc := PAcc1452(P)^.Acc + PAcc1452(P)^.Items[I];
-  Far14AE(PAcc1452(P)^);
-  Far15BD(PAcc1452(P)^);
-end;
-
-procedure Far14AE(var A0: TAcc1452);
-begin
-end;
-
-procedure Far15BD(var A0: TAcc1452);
-begin
+  Window.AccountValues[$6B] := 0;
+  for ItemIndex := $5F to $6A do
+    Window.AccountValues[$6B] :=
+      Window.AccountValues[ItemIndex] +
+      Window.AccountValues[$6B];
+  RefreshFinanceAccountSummary(Window);
+  RedrawFinanceWindow(PRec300(@Window)^);
 end;
 
 { ADDRESS: MAIN 0x000e14b4 }
@@ -919,7 +897,7 @@ var
   T: Word;
 begin
   if P.W24 > 0 then
-    Proc14_1452(@P);
+    RefreshFinanceAccountTotals(PFinanceWindowStateView(@P)^);
 end;
 
 { ADDRESS: MAIN 0x000e2630 }
@@ -928,7 +906,7 @@ var
   T: Word;
 begin
   if P.W24 > 0 then
-    Proc14_1452(@P);
+    RefreshFinanceAccountTotals(PFinanceWindowStateView(@P)^);
   DrawFinanceMenuSelection(PRec0DEA(@P)^);
 end;
 
@@ -954,7 +932,7 @@ var
   I: ShortInt;
   J: ShortInt;
 begin
-  Proc14_1452(@P^);
+  RefreshFinanceAccountTotals(PFinanceWindowStateView(P)^);
   I := $52;
   J := $5F;
   while I <= $5E do
@@ -1073,7 +1051,7 @@ begin
   TControl(@P).Enabled := True;
   P.Pad3[8] := MAP.B5FBE;
   P.F205 := $11;
-  Proc14_1452(@P);
+  RefreshFinanceAccountTotals(PFinanceWindowStateView(@P)^);
   TControl(@P).BringToFront;
   TControl(@P).Height := PRec0DEA(@P)^.Items^[0].Bottom - 1;
   SOUND.Proc20_30B6($D);
@@ -1312,42 +1290,42 @@ begin
     else
       case PRec300(Self)^.F188 of
         0:
-          if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $17;
             DrawFinancePressedItem($17, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
-          else if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $18;
             DrawFinancePressedItem($18, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
-          else if Proc14_0294(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $12;
             DrawFinancePressedItem($12, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
-          else if Proc14_0294(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $13;
             DrawFinancePressedItem($13, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
-          else if Proc14_0294(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $14;
             DrawFinancePressedItem($14, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
             SOUND.Proc20_30B6(8);
           end
-          else if Proc14_0294(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $15;
             DrawFinancePressedItem($15, PRec0DEA(Self)^);
@@ -1382,7 +1360,7 @@ begin
         if PRec300(Self)^.F205 = $17 then
         begin
           Proc14_1100($17, PRec0DEA(Self)^);
-          if Proc14_0294(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
           begin
             SEG15.Proc15_05C6(LongInt(Amount.Words), 1);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
@@ -1394,7 +1372,7 @@ begin
         else if PRec300(Self)^.F205 = $18 then
         begin
           Proc14_1100($18, PRec0DEA(Self)^);
-          if Proc14_0294(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
           begin
             SEG15.Proc15_061B(LongInt(Amount.Words), 1);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
@@ -1406,7 +1384,7 @@ begin
         else if PRec300(Self)^.F205 = $12 then
         begin
           Proc14_1100($12, PRec0DEA(Self)^);
-          if Proc14_0294(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
           begin
             TaxMode.Current := TaxCycles.Next[TaxMode.Current];
             DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
@@ -1417,7 +1395,7 @@ begin
         else if PRec300(Self)^.F205 = $13 then
         begin
           Proc14_1100($13, PRec0DEA(Self)^);
-          if Proc14_0294(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
           begin
             TaxMode.Current := TaxCycles.Previous[TaxMode.Current];
             DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
@@ -1428,7 +1406,7 @@ begin
         else if PRec300(Self)^.F205 = $14 then
         begin
           Proc14_1100($14, PRec0DEA(Self)^);
-          if Proc14_0294(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
           begin
             GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByte6(MAP.G6F24)^) - 1));
             DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
@@ -1441,7 +1419,7 @@ begin
         else if PRec300(Self)^.F205 = $15 then
         begin
           Proc14_1100($15, PRec0DEA(Self)^);
-          if Proc14_0294(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
           begin
             GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByte6(MAP.G6F24)^) + 1));
             DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
@@ -1468,14 +1446,14 @@ type
   PPoint = ^TPoint;
 begin
   if (Button = mbLeft) and
-    (Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then
+    (HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then
   begin
     PRec300(Self)^.F205 := 5;
     DrawFinancePressedItem(5, PRec0DEA(Self)^);
     UeberschriftImage.Refresh;
     SOUND.Proc20_30B6(8);
   end;
-  if Proc14_0294(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then
+  if HitTestFinanceItem(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then
   begin
     PRec300(Self)^.F205 := 6;
     WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X0)^);
@@ -1515,7 +1493,7 @@ begin
     Proc14_1100(5, PRec0DEA(Self)^);
     UeberschriftImage.Refresh;
     SOUND.Proc20_30B6($A);
-    if Proc14_0294(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then
+    if HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then
       Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
   end;
   if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then
@@ -1531,7 +1509,7 @@ begin
   if Button = mbLeft then
     if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot6(X, Y, MenuImage) then
       MenuImage.Refresh
-    else if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
+    else if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
     begin
       PRec300(Self)^.F205 := $F;
       DrawFinancePressedItem($F, PRec0DEA(Self)^);
@@ -1540,7 +1518,7 @@ begin
     end
     else
       for I := 9 to $E do
-        if Proc14_0294(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then
+        if HitTestFinanceItem(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then
           if FinanceModeTables.ModeByItem[I] <> PRec300(Self)^.F188 then
           begin
             Proc14_20E7(FinanceModeTables.ModeByItem[I], PRec300(Self)^);
@@ -1560,7 +1538,7 @@ begin
       Proc14_1100($F, PRec0DEA(Self)^);
       MenuImage.Refresh;
       SOUND.Proc20_30B6($A);
-      if Proc14_0294(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
+      if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
         Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
     end;
     PRec300(Self)^.F205 := 0;

@@ -21973,3 +21973,54 @@ checks pass. Receipts: `.scratch/finance-graph-full-check.log`,
 and `.scratch/finance-summary-build.log`. The focused comparison initially
 failed only its aggregate counter; all three complete bodies passed. The
 counter now includes the line renderer's two compiler arithmetic helpers.
+
+## Native finance hit testing and account totals
+
+HitTestFinanceItem at GELD14:0294 replaces its empty predicate alias with
+GFX.PointWithinBounds at 6:1517. X/Y retain the native word packet; the
+callee interprets those bits as signed coordinates. ItemIndex remains a
+ShortInt, with sign extension before each eight-byte bounds-table lookup.
+All four bounds come from window offset 0692. The Boolean result is cast
+to the native Byte result without extra instructions. Complete comparison
+covers 108 bytes, 36 instructions, the one resolved call and ten-byte
+argument cleanup. The provider already has a separate complete 53-byte
+native comparison. Finance mouse handlers and DATWIN's hover caller use
+the descriptive name.
+
+RefreshFinanceAccountTotals at 14:1452 replaces two empty aliases with
+RefreshFinanceAccountSummary at 14:2AB8 and RedrawFinanceWindow at 14:1EEB.
+The native loop clears account 6B at window offset 01F5 and sums accounts
+5F through 6A, inclusive. A typed var receiver reuses the existing shared
+window view. The indexed operand is evaluated before the accumulator,
+matching the native load/add sequence. The old pointer-based receiver
+reloaded ES:DI before the store and first call; the typed receiver removes
+those six excess bytes. The complete 98-byte, 31-instruction body and its
+four-byte receiver cleanup now pass comparison. Callers preserve the same
+four-byte ABI. The redundant partial accumulator record is removed, with
+no new storage or execution root.
+
+The two complete comparisons add 194 fixed bytes and three checked far
+calls. No stored byte verdict is assigned. The rebuilt file remains
+832000 bytes, SHA-256
+8c71a911295ae35d4c51c9c4f1e21dce6ffd8a0289cb29b34b0725e74197ab52.
+Matching-window coverage is 523792/672992 bytes, with 19038 same-offset
+bytes. The reference hash is unchanged; complete-file equality remains
+false. Lint reports zero errors and 157 warnings. Its additional W022
+flags a Pascal statement as a file-scope initializer; the compiler output
+and complete-body comparison establish it as the native accumulator store.
+Live gameplay is unchecked.
+
+The affected refresh wrappers at 14:2617 and 14:2630 also pass complete
+25-byte/nine-instruction and 35-byte/thirteen-instruction comparisons.
+The window-opening caller at 14:2B3A passes its complete 122-byte,
+43-instruction comparison. Together these add 134 fixed bytes, eleven
+resolved far calls and two checked global operands. The existing complete
+112-byte period-copy test checks the remaining changed forwarding caller.
+
+Validation: `make check` ran 436 tests in 298.987 seconds, with 435 passing
+and one skipped. Ruff and metadata/status/forms/documentation checks pass.
+After adding the three caller cases, the expanded complete-body test passes
+in 28.686 seconds. Production sources are unchanged from the full-suite run.
+Receipts: `.scratch/finance-totals-full-check.log`,
+`.scratch/finance-totals-callers.log`, `.scratch/finance-totals-focused.log`,
+`.scratch/finance-totals-lint.json` and `.scratch/finance-totals-build.log`.
