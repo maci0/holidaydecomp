@@ -1629,6 +1629,10 @@ shapes and 114 bytes; assertions verify all non-address bytes, relative wave
 layout and imported ordinal identities. Native integration failures remain the
 seven reproduced on unchanged main. Whole-file equality remains false.
 
+Correction (2026-11-30): shutdown uses WAVEMIX#9/#10/#11. The earlier
+#8 attribution was wrong; the canonical call and retained-body regression
+now check the original NE fixup at 20:25A3.
+
 ## 2026-11-12 - recover compass record gates
 
 Recovered KOMPASS 7:3682 and 7:3836, resolving native fixup chains to the

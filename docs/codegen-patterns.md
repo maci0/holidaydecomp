@@ -14,11 +14,15 @@ A four-byte value Pointer can compile into two memory-word pushes, while a `var`
 
 Typed far-pointer arithmetic, record field access and local spills can change pointer reloads. Check the full caller and callee contracts before changing a formal merely to select one push sequence.
 
+An address of an existing typed record view can select the native `les` push sequence without changing a pointer formal. The [main timer check](findings.md#complete-main-timer-adoption-2026-12-01) verifies nine such arguments, including their storage owners and target providers.
+
 ## Locals and results
 
 An empty body can still require an unused local to reproduce its native frame. [GELD's mouse-move callback](findings.md#empty-callback-frame) is a concrete example. A Boolean expression assigned once can produce a different store/branch shape from explicit true/false arms.
 
 Signed and unsigned types select different comparison branches even if one test input produces the same result. Local declaration order, result slots and compiler temporaries can move frame offsets.
+
+Record assignment and `Move` can select different runtime providers even when the caller has the same instruction shape. The main timer uses an eight-byte record assignment for native forward copy; an overlap-safe `Move` selected a different routine.
 
 ## Physical and mapped tails
 
@@ -28,7 +32,7 @@ Never append zeros to a physical function merely to complete a desired `retf` op
 
 ## Reachability and data placement
 
-DCC's linker can discard unreferenced bodies. Synthetic retention fragments (`_MEASURED_CALLERS` in [gen_tree.py](../tools/gen_tree.py) and the stand-in bodies in [REACH](../src/main/REACH.PAS)) are generator data and unexecuted support code in the tracked program; [runtime scope](build.md#runtime-scope) owns the rule that keeps them out of executed code, so their dummy or nil arguments cannot run against recovered bodies. Their presence is not evidence for native startup behavior. Recovered procedure bodies stay in the units as candidates; [evidence rules](evidence.md) govern how to report their linkage. Genuine data and form initialization (`HOLIDAY.DPR` LoadPools/LoadTables/LoadData/CreateForm/Run) remains separate.
+DCC's linker can discard unreferenced bodies. Synthetic retention fragments (`_MEASURED_CALLERS` in [gen_tree.py](../tools/gen_tree.py) and the stand-in bodies in [REACH](../src/main/REACH.PAS)) remain isolated compiler support; [runtime scope](build.md#runtime-scope) keeps their dummy or nil arguments out of execution. The program does not link the retention units or call their loaders. Recovered procedure bodies stay in the units as candidates; [evidence rules](evidence.md) govern how to report their linkage. Native startup contains the module guard, title, form creation, background setup and Run.
 
 Aliases, array elements, unit order and generated data blocks can move DGROUP displacements. Equal instruction shape with a changed data address is not raw equality. Verify the backing object and operands rather than masking every displacement.
 

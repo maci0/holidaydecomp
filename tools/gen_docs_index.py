@@ -24,6 +24,7 @@ def render() -> str:
              "Segment membership and form RTTI are evidence; filenames and subsystem labels remain reconstruction choices.",
              "[Current status](../STATUS.md) owns progress counts. [Native addressing](native-format.md#native-addresses) owns the address convention.", "",
              "| Segment | Tracked unit | Form classes | Working role |", "| ---: | --- | --- | --- |"]
+    lines.append('| 0 | [STATEIO.PAS](../src/main/STATEIO.PAS) | logic-only | native 0243..1FCD, before form class metadata; reconstruction name |')
     first_unit: dict[int, str] = {}
     for segment, name, classes, evidence in gen_tree.generated_units():
         if segment in first_unit:
@@ -35,9 +36,9 @@ def render() -> str:
         lines.append(f"| {segment} | [{name}.PAS](../src/main/{name}.PAS) | {owners} | {role} |")
     lines += ["", "## Build support", "",
               "- [HOLIDAY.DPR](../src/main/HOLIDAY.DPR) creates the forms and starts the VCL application.",
-              "- [REACH.PAS](../src/main/REACH.PAS) is synthetic library reachability support; it is not a recovered game unit.",
+              "- [REACH.PAS](../src/main/REACH.PAS) is isolated synthetic library reachability support, unlinked from the program.",
               "- [Form sources](../src/main/forms/README.md) own component layouts and callback wiring.",
-              "- `DATAVAL.PAS`, `POOLS.PAS` and `TABLES.PAS` are local data outputs produced from your reference.",
+              "- `DATAVAL.PAS`, `POOLS.PAS` and `TABLES.PAS` are local outputs produced from your reference. Only DATAVAL is linked into the program.",
               "", "See [source ownership](source-layout.md) before moving definitions or assigning original unit names.", ""]
     return "\n".join(lines)
 

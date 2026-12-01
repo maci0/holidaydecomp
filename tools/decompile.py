@@ -35,7 +35,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import capstone
-from rebrew.formats.ne_analysis import NeImage, published_method_candidates
+from rebrew.formats.ne_analysis import NeImage
 from rebrew.formats.ne_loader import NeParseError
 from capstone import CS_AC_READ, CS_AC_WRITE
 
@@ -487,6 +487,66 @@ def call_targets(image: Image) -> dict[tuple[int, int], int]:
                 if len(candidates) == 1:
                     out[key] = candidates[0]
     return out
+
+
+# Rebrew 6.94 removed this target-specific Delphi RTTI probe.
+def published_method_candidates(
+    data: bytes,
+    class_name: str,
+    *,
+    source_segment: int = 0,
+    fixups: dict[tuple[int, int], tuple[int, int]] | None = None,
+) -> list[tuple[str, int]]:
+    """Decode a complete Delphi 1 same-segment published-method table candidate.
+
+    Segment indices in fixups are zero-based. The key is (source segment,
+    pointer site), and the value is (target segment, offset). Cross-segment
+    pointers cannot be represented by this offset-only API. Invalid/truncated
+    candidates are skipped; no partial table is returned. This string-marker
+    probe is structural evidence, not proof that the class owns a procedure.
+    """
+    name_bytes = class_name.encode("latin1")
+    if not 0 < len(name_bytes) <= 255:
+        raise ValueError("class name must fit a Delphi short string")
+    marker = bytes([len(name_bytes)]) + name_bytes
+    start = 0
+    while True:
+        at = data.find(marker, start)
+        if at < 0:
+            return []
+        start = at + 1
+        pos = at + len(marker)
+        if pos + 2 > len(data):
+            continue
+        count = struct.unpack_from("<H", data, pos)[0]
+        pos += 2
+        # Bound speculative class-marker probes before accepting a complete table.
+        if not 0 < count <= 64:
+            continue
+        methods = []
+        for _ in range(count):
+            if pos + 5 > len(data):
+                break
+            site = pos
+            pointer = struct.unpack_from("<I", data, pos)[0]
+            pos += 4
+            size = data[pos]
+            if not 0 < size <= 64 or pos + 1 + size > len(data):
+                break
+            name = data[pos + 1 : pos + 1 + size].decode("latin1")
+            if not name.replace("_", "").isalnum():
+                break
+            offset = pointer & 0xFFFF
+            if fixups and (source_segment, site) in fixups:
+                target_segment, offset = fixups[(source_segment, site)]
+                if target_segment != source_segment:
+                    break
+            if offset >= len(data):
+                break
+            methods.append((name, offset))
+            pos += 1 + size
+        else:
+            return methods
 
 
 def published_methods(segment: Segment, cls: str) -> list[tuple[str, int]]:

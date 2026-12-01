@@ -158,7 +158,7 @@ procedure Proc4_055F(A0: Pointer);
 procedure Proc4_0566(A0, A1: Pointer);
 procedure Proc4_0577(A0, A1, A2, A3: Word);
 procedure Proc4_0595(A0, A1, A2, A3: Word);
-procedure Proc4_05A7(A0: Pointer);
+procedure Proc4_05A7(var A0: TState4);
 procedure Proc4_067C(A0: Pointer);
 procedure Proc4_0697(var A0: TState4);
 procedure Proc4_06F1(var A0: TState4);
@@ -191,7 +191,6 @@ procedure Proc4_1B31(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_1B8E(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_1BD9(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc4_1C58(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_1C79(A0: Pointer; A1: Integer);
 procedure Proc4_1CE9(A0: Pointer);
 procedure Proc4_1DF3(A0: Pointer);
 procedure Proc4_1E4F(A0: Pointer);
@@ -398,38 +397,34 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000405a7 }
-procedure Proc4_05A7(A0: Pointer);
-type
-  PState05A7 = ^TState4;
+procedure Proc4_05A7(var A0: TState4);
 begin
   if DataVal.PadData1200_00CA[$74] <> 0 then
-    Proc4_06F1(PState05A7(A0)^)
+    Proc4_06F1(A0)
   else
-    Proc4_0697(PState05A7(A0)^);
-  Proc4_0C8B(@A0^);
-  Proc4_1413(@A0^);
-  { shortcut: Pointer ABI adds a four-byte with cache; replace when callers permit a var state formal. }
-  with PState05A7(A0)^ do
-    case DataVal.Pred7c of
+    Proc4_0697(A0);
+  Proc4_0C8B(@A0);
+  Proc4_1413(@A0);
+  case DataVal.Pred7c of
       0: begin
-        W1C0 := W40A;
-        W1C6 := W408;
+        A0.W1C0 := A0.W40A;
+        A0.W1C6 := A0.W408;
       end;
       1: begin
-        W1C0 := W1BC - W408;
-        W1C6 := W40A;
+        A0.W1C0 := A0.W1BC - A0.W408;
+        A0.W1C6 := A0.W40A;
       end;
       2: begin
-        W1C0 := W1BC - W40A;
-        W1C6 := W1C2 - W408;
+        A0.W1C0 := A0.W1BC - A0.W40A;
+        A0.W1C6 := A0.W1C2 - A0.W408;
       end;
       3: begin
-        W1C0 := W408;
-        W1C6 := W1C2 - W40A;
+        A0.W1C0 := A0.W408;
+        A0.W1C6 := A0.W1C2 - A0.W40A;
       end;
     end;
-  Proc4_0BF4(PState05A7(A0)^);
-  Proc4_137C(PState05A7(A0)^);
+  Proc4_0BF4(A0);
+  Proc4_137C(A0);
 end;
 
 { ADDRESS: MAIN 0x0004067c }
@@ -471,7 +466,7 @@ begin
   MAP.I5530 := A0 - 10;
   MAP.I5532 := A1;
   Proc4_074D(PState0787(A2)^);
-  Proc4_05A7(@A2^);
+  Proc4_05A7(PState0787(A2)^);
   DARSTELL.Proc10_2700;
   UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
   TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
@@ -798,6 +793,7 @@ procedure Proc4_1C58;
 begin
 end;
 
+{$F-}
 { ADDRESS: MAIN 0x00041c79 }
 procedure Proc4_1C79(A0: Pointer; A1: Integer);
 type
@@ -816,6 +812,7 @@ begin
   else
     TControl(A0).Hide;
 end;
+{$F+}
 
 { ADDRESS: MAIN 0x00041ce9 }
 procedure Proc4_1CE9(A0: Pointer);
@@ -946,30 +943,10 @@ type
   PInline2501 = ^TDerived32C0;
   TRoot2501 = string;
   PRoot2501 = ^TRoot2501;
-  TVMT6 = packed record
-    Size, NegativeSize: Word;
-    Parent: LongInt;
-    Slots: array[0..5] of Pointer;
-  end;
-  TVMT7 = packed record
-    Size, NegativeSize: Word;
-    Parent: LongInt;
-    Slots: array[0..6] of Pointer;
-  end;
   TButtonInit2501 = procedure(var Normal, Pressed: TObject; Caption: string;
     Flag: Byte; Font, X, Y, W, H, VMT: Word; var Obj);
   TIconInit2501 = procedure(var Normal, Pressed: TObject; Caption: string;
     Font, X, Y, W, H, VMT: Word; var Obj);
-const
-  CompassVMT: TVMT6 = (Size:280; NegativeSize:$FEE8; Parent:0;
-    Slots:(@Proc4_0456, @SEG24.TControl24.Slot0C, @SEG24.TControl24.Slot10,
-      @DATEN.Proc2_16B5, @SEG24.TControl24.Slot18, @DATEN.Proc2_1715));
-  CloseVMT: TVMT7 = (Size:278; NegativeSize:$FEEA; Parent:0;
-    Slots:(@Proc4_0480, @SEG24.TControl24.Slot0C, @SEG24.TControl24.Slot10,
-      @DATEN.Proc2_1432, @SEG24.TControl24.Slot18, @DATEN.Proc2_14C1, @DATEN.Proc2_14F7));
-  MiniVMT: TVMT7 = (Size:278; NegativeSize:$FEEA; Parent:0;
-    Slots:(@Proc4_049E, @SEG24.TControl24.Slot0C, @SEG24.TControl24.Slot10,
-      @DATEN.Proc2_1432, @SEG24.TControl24.Slot18, @DATEN.Proc2_14C1, @DATEN.Proc2_14F7));
 var ButtonInit: TButtonInit2501; IconInit: TIconInit2501;
 begin
   A0.B1CC := 0;
@@ -995,7 +972,7 @@ begin
   { shortcut: typed views until SEG24 exposes the proven constructor argument groups. }
   @ButtonInit := @SEG24.TToggle24.Proc24_0559;
   ButtonInit(PObjects2501(@A0)^.Obj1A8, PObjects2501(@A0)^.Obj1AC, '', 0,
-    9, 0, 0, 16, 16, Ofs(CompassVMT), A0.Pad40C[0]);
+    9, 0, 0, 16, 16, Ofs(DataVal.CompassVMT4), A0.Pad40C[0]);
   PInline2501(@A0.Pad40C[0])^.Virt1(A0.Ptr19C);
   with TControl(A0.Ptr1A0) do
   begin
@@ -1017,10 +994,10 @@ begin
   Graphics.TBitmap(PObjects2501(@A0)^.Obj1B4).LoadFromFile(PRoot2501(@MAP.G4F98[0])^ + 'minimizp.bmp');
   @IconInit := @SEG24.TButton24.Proc24_083B;
   IconInit(MAP.ShutdownObjects[0], MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16,
-    Ofs(CloseVMT), A0.Pad2F1[0]);
+    Ofs(DataVal.CloseVMT4), A0.Pad2F1[0]);
   PInline2501(@A0.Pad2F1[0])^.Virt1(A0.Ptr1A0);
   IconInit(PObjects2501(@A0)^.Obj1B0, PObjects2501(@A0)^.Obj1B4, '', 9, 0, 0, 16, 16,
-    Ofs(MiniVMT), A0.Pad1DB[0]);
+    Ofs(DataVal.MiniVMT4), A0.Pad1DB[0]);
   PInline2501(@A0.Pad1DB[0])^.Virt1(A0.Ptr1A4);
   TForm(@A0).Show;
   TControl(@A0).Repaint;
@@ -1140,10 +1117,10 @@ type
   PBoundsRows347D = ^TBoundsRows347D;
 begin
   Proc4_347D := GFX.Proc6_1517(A0, A1,
-    PBoundsRows347D(@Data1800_0000[$BA])^[A2].AMin,
-    PBoundsRows347D(@Data1800_0000[$BA])^[A2].BMin,
-    PBoundsRows347D(@Data1800_0000[$BA])^[A2].AMax,
-    PBoundsRows347D(@Data1800_0000[$BA])^[A2].BMax);
+    PBoundsRows347D(@Data1812[$A8])^[A2].AMin,
+    PBoundsRows347D(@Data1812[$A8])^[A2].BMin,
+    PBoundsRows347D(@Data1812[$A8])^[A2].AMax,
+    PBoundsRows347D(@Data1812[$A8])^[A2].BMax);
 end;
 {$F+}
 
@@ -1166,13 +1143,13 @@ begin
   Src := Graphics.TBitmap(PPointer34CA(@MAP.Pad6616[0])^).Canvas.Handle;
   Dest := PView34CA(A1)^.Image.Canvas.Handle;
   WinProcs.BitBlt(Dest,
-    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMin,
-    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMin,
-    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMin + 1,
-    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMax - PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMin + 1,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].AMin,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].BMin,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].AMax - PBoundsRows34CA(@Data1812[$A8])^[A0].AMin + 1,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].BMax - PBoundsRows34CA(@Data1812[$A8])^[A0].BMin + 1,
     Src,
-    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].AMin,
-    PBoundsRows34CA(@Data1800_0000[$BA])^[A0].BMin, $00CC0020);
+    PBoundsRows34CA(@Data1812[$A8])^[A0].AMin,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].BMin, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00043588 }
@@ -1190,9 +1167,9 @@ type
   PBoundsRows3588 = ^TBoundsRows3588;
 begin
   GFX.Proc6_23D3(PView3588(A2)^.Image, 9,
-    PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMin + 3,
-    PBoundsRows3588(@Data1800_0000[$BA])^[A0].BMin + 2,
-    PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows3588(@Data1800_0000[$BA])^[A0].AMin,
+    PBoundsRows3588(@Data1812[$A8])^[A0].AMin + 3,
+    PBoundsRows3588(@Data1812[$A8])^[A0].BMin + 2,
+    PBoundsRows3588(@Data1812[$A8])^[A0].AMax - PBoundsRows3588(@Data1812[$A8])^[A0].AMin,
     1, 1, A1);
 end;
 
@@ -1211,9 +1188,9 @@ type
   PBoundsRows3603 = ^TBoundsRows3603;
 begin
   GFX.Proc6_23D3(PView3603(A2)^.Image, 9,
-    PBoundsRows3603(@Data1800_0000[$BA])^[A0].AMin + 2,
-    PBoundsRows3603(@Data1800_0000[$BA])^[A0].BMin + 1,
-    PBoundsRows3603(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows3603(@Data1800_0000[$BA])^[A0].AMin,
+    PBoundsRows3603(@Data1812[$A8])^[A0].AMin + 2,
+    PBoundsRows3603(@Data1812[$A8])^[A0].BMin + 1,
+    PBoundsRows3603(@Data1812[$A8])^[A0].AMax - PBoundsRows3603(@Data1812[$A8])^[A0].AMin,
     1, 1, A1);
 end;
 
@@ -1258,10 +1235,10 @@ begin
   6, 4: Src := Graphics.TBitmap(PPointer36CE(@MAP.Pad6616[4])^).Canvas.Handle;
   end;
   WinProcs.BitBlt(Dest,
-    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMin,
-    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMin,
-    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMax - PBoundsRows36CE(@Data1800_0000[$BA])^[A0].AMin + 1,
-    PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMax - PBoundsRows36CE(@Data1800_0000[$BA])^[A0].BMin + 1,
+    PBoundsRows36CE(@Data1812[$A8])^[A0].AMin,
+    PBoundsRows36CE(@Data1812[$A8])^[A0].BMin,
+    PBoundsRows36CE(@Data1812[$A8])^[A0].AMax - PBoundsRows36CE(@Data1812[$A8])^[A0].AMin + 1,
+    PBoundsRows36CE(@Data1812[$A8])^[A0].BMax - PBoundsRows36CE(@Data1812[$A8])^[A0].BMin + 1,
     Src, 0, 0, $00CC0020);
   case A0 of
   6: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[3], @A1^);
@@ -1301,14 +1278,14 @@ begin
   Proc4_3603(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
   Proc4_3603(4, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @A0^);
   GFX.Proc6_23D3(PView3AAD(A0)^.Image, 1,
-    PBoundsRows3AAD(@Data1800_0000[$BA])^[2].AMin,
-    PBoundsRows3AAD(@Data1800_0000[$BA])^[2].BMin + 1,
-    PBoundsRows3AAD(@Data1800_0000[$BA])^[2].AMax - PBoundsRows3AAD(@Data1800_0000[$BA])^[2].AMin,
+    PBoundsRows3AAD(@Data1812[$A8])^[2].AMin,
+    PBoundsRows3AAD(@Data1812[$A8])^[2].BMin + 1,
+    PBoundsRows3AAD(@Data1812[$A8])^[2].AMax - PBoundsRows3AAD(@Data1812[$A8])^[2].AMin,
     1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[1]);
   GFX.Proc6_23D3(PView3AAD(A0)^.Image, 7,
-    PBoundsRows3AAD(@Data1800_0000[$BA])^[3].AMin,
-    PBoundsRows3AAD(@Data1800_0000[$BA])^[3].BMin,
-    PBoundsRows3AAD(@Data1800_0000[$BA])^[3].AMax - PBoundsRows3AAD(@Data1800_0000[$BA])^[3].AMin,
+    PBoundsRows3AAD(@Data1812[$A8])^[3].AMin,
+    PBoundsRows3AAD(@Data1812[$A8])^[3].BMin,
+    PBoundsRows3AAD(@Data1812[$A8])^[3].AMax - PBoundsRows3AAD(@Data1812[$A8])^[3].AMin,
     1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[2]);
 end;
 
@@ -1412,14 +1389,14 @@ begin
   Proc4_24A0;
   DATEN.Proc2_2970(3);
   Enabled := True;
-  Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1800_0000[$C0])^) div 2;
-  Left := (Integer(MAP.W54FC) - PSize3B5F(@Data1800_0000[$BE])^) div 2;
-  Width := PSize3B5F(@Data1800_0000[$BE])^ + 1;
-  Height := PSize3B5F(@Data1800_0000[$C0])^ + 1;
+  Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1812[$AE])^) div 2;
+  Left := (Integer(MAP.W54FC) - PSize3B5F(@Data1812[$AC])^) div 2;
+  Width := PSize3B5F(@Data1812[$AC])^ + 1;
+  Height := PSize3B5F(@Data1812[$AE])^ + 1;
   EndeImage.Top := 0;
   EndeImage.Left := 0;
-  EndeImage.Width := PSize3B5F(@Data1800_0000[$BE])^ + 1;
-  EndeImage.Height := PSize3B5F(@Data1800_0000[$C0])^ + 1;
+  EndeImage.Width := PSize3B5F(@Data1812[$AC])^ + 1;
+  EndeImage.Height := PSize3B5F(@Data1812[$AE])^ + 1;
   PBitmap3B5F(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;
   PBitmap3B5F(@MAP.Pad6616[0])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'Exitform.BMP');
   PBitmap3B5F(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;
@@ -1501,13 +1478,11 @@ end;
 { ADDRESS: MAIN 0x0004395f }
 procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
-  TFileAction395F = procedure(S: string);
   PPointer395F = ^Pointer;
   TRoot395F = string;
   PRoot395F = ^TRoot395F;
   PReceiver395F = ^Byte;
   PHeight395F = ^Integer;
-var FileAction: TFileAction395F;
 begin
   if Button = mbLeft then
   begin
@@ -1543,15 +1518,13 @@ begin
         Hide;
         PRec6612(Self)^.B180 := 1;
         Application.ProcessMessages;
-        { shortcut: typed call view until the owning file declaration exposes its proven string argument. }
-        @FileAction := @HAUS.Proc9_2BAE;
-        FileAction(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+        HAUS.Proc9_2BAE(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
         SCHLUSS.Proc13_0F52(@Byte(PPointer395F(@MAP.Pad1751[4])^^));
         PRec6612(Self)^.B180 := 0;
       end;
     end
     else if MAP.Pad6616[8] = 2 then
-      Height := PHeight395F(@Data1800_0000[$C0])^ + 1;
+      Height := PHeight395F(@Data1812[$AE])^ + 1;
     MAP.Pad6616[8] := 0;
   end;
 end;
@@ -1559,11 +1532,9 @@ end;
 { ADDRESS: MAIN 0x00043d30 }
 procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
-  TFileAction3D30 = procedure(S: string);
   PPointer3D30 = ^Pointer;
   TRoot3D30 = string;
   PRoot3D30 = ^TRoot3D30;
-var FileAction: TFileAction3D30;
 begin
   case Key of
   $20, $1B:
@@ -1577,9 +1548,7 @@ begin
       Hide;
       PRec6612(Self)^.B180 := 1;
       Application.ProcessMessages;
-      { shortcut: typed call view until the owning file declaration exposes its proven string argument. }
-      @FileAction := @HAUS.Proc9_2BAE;
-      FileAction(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+      HAUS.Proc9_2BAE(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
       SCHLUSS.Proc13_0F52(@Byte(PPointer3D30(@MAP.Pad1751[4])^^));
       PRec6612(Self)^.B180 := 0;
     end;
@@ -1889,7 +1858,7 @@ begin
       (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);
     UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
     TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
-    Proc4_05A7(@PState1984(Self)^);
+    Proc4_05A7(PState1984(Self)^);
   end
   else Hauptbild.Cursor := 0;
 end;
@@ -1976,10 +1945,6 @@ end;
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
 type
   PTimerState = ^TState4;
-  PTimerPointer = ^Pointer;
-  TTimerCell = GFX.TCell6;
-  PTimerCell = ^TTimerCell;
-  TTimerHint = procedure(X, Y: Integer; Index: ShortInt; Receiver: Pointer);
   TTimerHintRoot = packed record
     Prefix: array[0..$FB] of Byte;
     Window: TWinControl;
@@ -2015,18 +1980,11 @@ type
       1: (Prefix27: array[0..$26] of Byte; Money: array[0..255] of Byte);
       2: (Prefix3C: array[0..$3B] of Byte; Main: array[0..255] of Byte);
   end;
-  TTimerScratch = packed record
-    case Byte of
-      0: (DateText: string);
-      1: (Padding: array[0..251] of Byte; Hover: Pointer);
-  end;
 var
   Reserved: Word;
   I, K, J: ShortInt;
   Cursor: TPoint;
   Found: Boolean;
-  Scratch: TTimerScratch;
-  Hint: TTimerHint;
   HintRoot: TTimerHintRoot absolute MAP.TileAnchorB;
   MenuData: TTimerMenuData absolute DataVal.Pair12AA;
   Hints: TTimerHints absolute DataVal.Data1600;
@@ -2034,55 +1992,58 @@ var
   StatusTicks: Integer absolute DataVal.Pair009A;
   FrameTick: Integer absolute DataVal.Pair009E;
 begin
-  @Hint := @HIGHSCOR.Proc8_3DC7;
   DATEN.Proc2_2A0C;
   if StatusTicks > 0 then
   begin
     Dec(StatusTicks);
-    if StatusTicks = 0 then GFX.Proc6_22DE('');
+    if StatusTicks = 0 then GFX.Proc6_22DE(' ');
   end;
   if DataVal.Pair0060[0] <> 0 then
   begin
     Found := False;
-    Scratch.Hover := MAP.G6F04;
-    if (TWinControl(Scratch.Hover).Focused or HintRoot.Window.Focused)
-        and TControl(Scratch.Hover).Enabled and (PTimerMoney(MAP.G6F04)^.Busy = 0) then
+    with PTimerMoney(MAP.G6F04)^ do
+    begin
+    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)
+        and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.G6F04)^.Busy = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
       for I := 9 to 14 do
-        if GELD.Proc14_0294(Cursor.X - (PTimerMoney(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left),
-            Cursor.Y - (TControl(Scratch.Hover).Top + PTimerMoney(Scratch.Hover)^.Image.Top),
-            I, GELD.PRec0DEA(Scratch.Hover)^) <> 0 then
+        if GELD.Proc14_0294(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
+            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
+            I, GELD.PRec0DEA(@Prefix[0])^) <> 0 then
         begin
-          Hint(PTimerMoney(Scratch.Hover)^.Rects^[I].Left + PTimerMoney(Scratch.Hover)^.Image.Left
-              + TControl(Scratch.Hover).Left,
-            PTimerMoney(Scratch.Hover)^.Rects^[I].Bottom + TControl(Scratch.Hover).Top
-              + PTimerMoney(Scratch.Hover)^.Image.Top,
-            Hints.Money[I], @PTimerMoney(HintRoot.Window)^);
-          TWinControl(Scratch.Hover).SetFocus;
+          HIGHSCOR.Proc8_3DC7(Rects^[I].Left + Image.Left
+              + TControl(@Prefix[0]).Left,
+            Rects^[I].Bottom + TControl(@Prefix[0]).Top
+              + Image.Top,
+            Hints.Money[I], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);
+          TWinControl(@Prefix[0]).SetFocus;
           Found := True;
           Break;
         end;
     end;
-    Scratch.Hover := MAP.G723A;
-    if (TWinControl(Scratch.Hover).Focused or HintRoot.Window.Focused)
-        and TControl(Scratch.Hover).Enabled and (PTimerOverview(MAP.G723A)^.Busy = 0) then
+    end;
+    with PTimerOverview(MAP.G723A)^ do
+    begin
+    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)
+        and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.G723A)^.Busy = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
       for K := 16 to 20 do
-        if UEBERMAP.Proc23_02E9(Cursor.X - (PTimerOverview(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left),
-            Cursor.Y - (TControl(Scratch.Hover).Top + PTimerOverview(Scratch.Hover)^.Image.Top),
-            K, UEBERMAP.TOver23(Scratch.Hover^)) <> 0 then
+        if UEBERMAP.Proc23_02E9(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
+            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
+            K, UEBERMAP.POver23(@Prefix[0])^) <> 0 then
         begin
-          Hint(Integer(PTimerOverview(Scratch.Hover)^.Rects^[PTimerOverview(Scratch.Hover)^.Mode, K].W0)
-              + PTimerOverview(Scratch.Hover)^.Image.Left + TControl(Scratch.Hover).Left,
-            Integer(PTimerOverview(Scratch.Hover)^.Rects^[PTimerOverview(Scratch.Hover)^.Mode, K].W3)
-              + TControl(Scratch.Hover).Top + PTimerOverview(Scratch.Hover)^.Image.Top,
-            Hints.Overview[K], @PTimerOverview(HintRoot.Window)^);
-          TWinControl(Scratch.Hover).SetFocus;
+          HIGHSCOR.Proc8_3DC7(Integer(Rects^[Mode, K].W0)
+              + Image.Left + TControl(@Prefix[0]).Left,
+            Integer(Rects^[Mode, K].W3)
+              + TControl(@Prefix[0]).Top + Image.Top,
+            Hints.Overview[K], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);
+          TWinControl(@Prefix[0]).SetFocus;
           Found := True;
           Break;
         end;
+    end;
     end;
     if (Focused or HintRoot.Window.Focused) and Enabled and (UnrecoveredState[$22] = 0) then
     begin
@@ -2090,20 +2051,18 @@ begin
       if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)
           and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then
       begin
-        BAUFEN.Proc3_394E;
-        asm mov J, al end;
+        J := BAUFEN.Proc3_394E;
         if J <> 23 then
         begin
-          Hint(MenuData.Bounds[J].Left + Left, Top + 59,
-            Hints.Main[J], @PTimerState(HintRoot.Window)^);
+          HIGHSCOR.Proc8_3DC7(MenuData.Bounds[J].Left + Left, Top + 59,
+            Hints.Main[J], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);
           SetFocus;
           Found := True;
         end;
       end;
     end;
-    { shortcut: inline the proven25B hide helper until its external provider has the correct Self ABI. }
     if not Found then
-      if HintRoot.Window.Height <> 0 then HintRoot.Window.Height := 0;
+      HIGHSCOR.Proc8_3EAD(TControl(@PTimerState(HintRoot.Window)^));
   end;
   if DataVal.Pair0066[1] = 0 then
   begin
@@ -2112,17 +2071,14 @@ begin
     case PTimerState(Self)^.W1D8 of
       1: DATEN.Proc2_3084;
       2: SOUND.Proc20_117E;
-      3: DATEN.Proc2_129E;
-      4: ;
-      5: ABRECHNE.Proc1_1B4B;
+      3, 5: DATEN.Proc2_129E;
+      4: ABRECHNE.Proc1_1B4B;
     end;
     if LongInt(PTimerState(Self)^.W1D8) >= Period * 6 then
     begin
       PTimerState(Self)^.W1D8 := 0;
       GFX.Proc6_00EB(GFX.PCur6(MAP.G65D6)^);
-      { shortcut: explicit result buffer until the external date formatter exposes its native string ABI. }
-      GFX.Proc6_0148(PTimerPointer(@Scratch.DateText)^, PTimerCell(MAP.G65D6)^);
-      GFX.Proc6_228D(Scratch.DateText);
+      GFX.Proc6_228D(GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^));
       BAUFEN.Proc3_367E;
     end;
     if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then
@@ -2233,7 +2189,7 @@ begin
     Proc4_07DC(A0, A1, PState2D4C(Self)^);
     UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
     TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
-    Proc4_05A7(@PState2D4C(Self)^);
+    Proc4_05A7(PState2D4C(Self)^);
   end;
 end;
 {$F+}
@@ -2374,6 +2330,6 @@ begin
 end;
 { Synthetic CallersInit4 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

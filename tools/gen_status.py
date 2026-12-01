@@ -18,7 +18,7 @@ DOC = ROOT / "STATUS.md"
 
 def source_paths() -> list[Path]:
     names = [f"{unit}.PAS" for _, unit, _, _ in gen_tree.generated_units()]
-    return [ROOT / "src/main" / name for name in [*names, "HOLIDAY.DPR", "REACH.PAS"]]
+    return [ROOT / "src/main" / name for name in [*names, "STATEIO.PAS", "HOLIDAY.DPR", "REACH.PAS"]]
 
 
 def source_hash() -> str:

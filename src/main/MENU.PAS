@@ -114,7 +114,7 @@ type
 
 implementation
 
-uses THINTERG, TDUMMYFO, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs,
+uses BACKGROU, DUMMY, DATEN, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinTypes, WinProcs,
   DataVal;
 
 procedure TWidgetCalls16.Slot1;
@@ -249,31 +249,20 @@ type
   PEntry16 = ^TEntry16;
   TEntries16 = array[0..0]of PEntry16;
   PEntries16 = ^TEntries16;
-  TAdjust16 = function(N:LongInt;K:Byte):LongInt;
-  TBridge16 = packed record
-    case Boolean of
-      False: (Address:Pointer);
-      True: (Read:TAdjust16);
-  end;
 var
-  Saved: PEntry16;
-  Bridge: TBridge16;
   Index: Integer absolute G6FBE;
   Limit: Integer absolute G6FC4;
   Entries: PEntries16 absolute G6FC0;
 begin
-  Bridge.Address := @Proc2_1AE2;
   if Index <= Limit then
   begin
     case G6FB8 of
       0,1:
         begin
-          Saved := Entries^[Index];
-          Saved^.F12 := Proc2_1D62(Saved^.F12);
+          with Entries^[Index]^ do F12 := Proc2_1D62(F12);
         end;
     else
-      Saved := Entries^[Index];
-      Saved^.F16 := Bridge.Read(Saved^.F16, Saved^.K0);
+      with Entries^[Index]^ do F16 := DATEN.Proc2_1AE2(F16, K0);
     end;
     Proc16_02D9(G6FB8);
   end;
@@ -335,17 +324,12 @@ type
   PNames16=^TNames16;
   TEntries16=array[0..0]of Pointer;
   PEntries16=^TEntries16;
-  TMoney16=function(Value:LongInt):String;
-  TMoneyView16=record
-    case Boolean of
-      False:(Address:Pointer);
-      True:(Invoke:TMoney16);
+  TColorView16=packed record
+    Prefix:array[0..$17B]of Byte;
+    Values:array[Boolean]of Word;
   end;
-const
-  Colors:array[Boolean]of Word=(9,7);
-  Number:TMoneyView16=(Address:@GFX.Proc6_11A0);
-  Money:TMoneyView16=(Address:@GFX.Proc6_13DA);
 var
+  Colors:TColorView16 absolute DataVal.Data3200;
   Unused:Integer;
   A,B:PNode16;
   Count,Index:Integer;
@@ -403,49 +387,49 @@ begin
       case Mode of
         0,1:with PNode16(Entries^[Index])^ do
         begin
-          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],8,Count*16+48,100,0,0,
+          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             PNames16(G7366)^[Kind]);
           BitBlt(TImage(Menu^.F17C).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.Bitmaps[14].Canvas.Handle,
             (9-(((LongInt(Value10)*100 div PKinds16(G7372)^[Kind].Weight)-1) div 10))*32,0,$00CC0020);
-          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],108,Count*16+48,32,0,1,
+          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(Value10)*100 div PKinds16(G7372)^[Kind].Weight));
           BitBlt(TImage(Menu^.F17C).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.Bitmaps[14].Canvas.Handle,
             (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
-          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],180,Count*16+48,32,0,1,
+          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
-          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],190,Count*16+48,100,0,2,
-            Number.Invoke(LongInt(Value10)*Cost12-PFactors16(G736E)^[Kind].Value));
+          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
+            GFX.Proc6_11A0(LongInt(Value10)*Cost12-PFactors16(G736E)^[Kind].Value));
         end;
       else
         with PNodeB16(Entries^[Index])^ do
         begin
-          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],8,Count*16+48,100,0,0,
+          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
             PNames16(G7366)^[Kind]);
           BitBlt(TImage(Menu^.F17C).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.Bitmaps[14].Canvas.Handle,
             (9-((Integer(Percent15)-1) div 10))*32,0,$00CC0020);
-          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],108,Count*16+48,32,0,1,
+          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(Percent15)));
           BitBlt(TImage(Menu^.F17C).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.Bitmaps[14].Canvas.Handle,
             (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
-          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],180,Count*16+48,32,0,1,
+          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
-          Proc6_23D3(Menu^.F17C,Colors[Index=Selected],190,Count*16+48,100,0,2,
-            Number.Invoke(LongInt(Percent15)*Cost16 div 100-PFactors16(G736E)^[Kind].Value));
+          Proc6_23D3(Menu^.F17C,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
+            GFX.Proc6_11A0(LongInt(Percent15)*Cost16 div 100-PFactors16(G736E)^[Kind].Value));
         end;
       end;
   end;
   if Selected<=Last then
     case Mode of
       0,1:with PNode16(Entries^[Selected])^ do
-        Proc6_23D3(Menu^.F17C,9,200,265,67,0,1,Number.Invoke(Cost12 div 4));
+        Proc6_23D3(Menu^.F17C,9,200,265,67,0,1,GFX.Proc6_11A0(Cost12 div 4));
     else
       with PNodeB16(Entries^[Selected])^ do
         Proc6_23D3(Menu^.F17C,9,200,265,67,0,1,
-          Money.Invoke(((Cost16*100) div 30) div PKinds16(G7372)^[Kind].Weight));
+          GFX.Proc6_13DA(((Cost16*100) div 30) div PKinds16(G7372)^[Kind].Weight));
     end;
 end;
 
@@ -479,22 +463,14 @@ type
     Pad: array[0..3]of Byte;
     Name: PString;
   end;
-  TName16 = function(I:Byte):String;
-  TNameBridge16 = packed record
-    case Boolean of
-      False:(Address:Pointer);
-      True:(Read:TName16);
-  end;
 var
   I: Integer;
   SourceDC: Word;
-  Name: TNameBridge16;
   Menu: PMenu16 absolute G6FB4;
   Bitmaps: TBitmaps16 absolute Pad5FE4;
   Texts: PTexts16 absolute Pad1826;
   Player: TPlayer16 absolute Pad734E;
 begin
-  Name.Address := @Proc6_0465;
   SourceDC := Bitmaps.Bitmap600A.Canvas.Handle;
   for I := 0 to 10 do
     if I < 7 then
@@ -513,7 +489,7 @@ begin
          end;
   else
     Proc6_23D3(Menu^.Image,9,180,249,103,0,1,
-      Name.Read(Byte(A0))+'_'+Player.Name^);
+      GFX.Proc6_0465(Byte(A0))+'_'+Player.Name^);
   end;
   if A0 < 7 then
   begin
@@ -657,33 +633,51 @@ const
   ScrollMethods:TScrollRow16=(Size:SizeOf(TScrollState16);NegativeSize:$10000-SizeOf(TScrollState16);
     Reserved4:0;Reserved6:0;
     Methods:(@Proc16_0BE9,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      @SEG24.TSlider24.Slot14,@SEG24.TControl24.Slot18,@DATEN.Proc2_17F0,
-      @DATEN.Proc2_1808,@DATEN.Proc2_1820));
+      @SEG24.TSlider24.Slot14,@SEG24.TControl24.Slot18,
+    @DATEN.TSliderCallbacks2.Proc2_17F0,
+      
+    @DATEN.TSliderCallbacks2.Proc2_1808,
+    @DATEN.TSliderCallbacks2.Proc2_1820));
   ButtonMethods0:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
     Reserved4:0;Reserved6:0;
     Methods:(@Proc16_014C,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      @DATEN.Proc2_1432,@SEG24.TControl24.Slot18,@DATEN.Proc2_14C1,
-      @DATEN.Proc2_14F7));
+      
+    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
+    @DATEN.TButtonCallbacks2.Proc2_14C1,
+      
+    @DATEN.TButtonCallbacks2.Proc2_14F7));
   ButtonMethods1:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
     Reserved4:0;Reserved6:0;
     Methods:(@Proc16_017F,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      @DATEN.Proc2_1432,@SEG24.TControl24.Slot18,@DATEN.Proc2_14C1,
-      @DATEN.Proc2_14F7));
+      
+    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
+    @DATEN.TButtonCallbacks2.Proc2_14C1,
+      
+    @DATEN.TButtonCallbacks2.Proc2_14F7));
   ButtonMethods2:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
     Reserved4:0;Reserved6:0;
     Methods:(@Proc16_01B2,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      @DATEN.Proc2_1432,@SEG24.TControl24.Slot18,@DATEN.Proc2_14C1,
-      @DATEN.Proc2_14F7));
+      
+    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
+    @DATEN.TButtonCallbacks2.Proc2_14C1,
+      
+    @DATEN.TButtonCallbacks2.Proc2_14F7));
   ButtonMethods3:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
     Reserved4:0;Reserved6:0;
     Methods:(@Proc16_0235,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      @DATEN.Proc2_1432,@SEG24.TControl24.Slot18,@DATEN.Proc2_14C1,
-      @DATEN.Proc2_14F7));
+      
+    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
+    @DATEN.TButtonCallbacks2.Proc2_14C1,
+      
+    @DATEN.TButtonCallbacks2.Proc2_14F7));
   ButtonMethods4:TMethodRow16=(Size:SizeOf(TItem16);NegativeSize:$10000-SizeOf(TItem16);
     Reserved4:0;Reserved6:0;
     Methods:(@Proc16_02BC,@SEG24.TControl24.Slot0C,@SEG24.TControl24.Slot10,
-      @DATEN.Proc2_1432,@SEG24.TControl24.Slot18,@DATEN.Proc2_14C1,
-      @DATEN.Proc2_14F7));
+      
+    @DATEN.TButtonCallbacks2.Proc2_1432,@SEG24.TControl24.Slot18,
+    @DATEN.TButtonCallbacks2.Proc2_14C1,
+      
+    @DATEN.TButtonCallbacks2.Proc2_14F7));
 var
   Texts:PTexts16 absolute Pad1826;
   Entries:Pointer absolute G6FC0;
@@ -1123,7 +1117,7 @@ var
   Flags: TFlags16 absolute Pad7044;
 begin
   Proc3_39B3;
-  if Proc6_1FC2(W605C, W605A) then
+  if Proc6_1FC2(MAP.PLong22(@W605A)^) then
   begin
     G6344 := W605A;
     G6346 := W605C;
@@ -1614,6 +1608,6 @@ begin
 end;
 { Synthetic CallersInit16 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

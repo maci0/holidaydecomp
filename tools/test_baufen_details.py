@@ -1,4 +1,4 @@
-"""Check dynamic labels, including the explicit foreign formatter ABI adaptation."""
+"""Check dynamic labels, including direct foreign formatter calls."""
 
 import shutil
 import tomllib
@@ -15,7 +15,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaufenDetailsTest(unittest.TestCase):
-    def test_complete_labels_with_explicit_formatter_adaptation(self):
+    def test_complete_labels_with_direct_formatter(self):
         source = (ROOT / "src/main/BAUFEN.PAS").read_text()
         types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
         start = source.index("procedure Proc3_16C8;", source.index("\nimplementation\n"))
@@ -37,11 +37,10 @@ class BaufenDetailsTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         self.assertIn("\nfunction Proc6_11A0(Value: LongInt): string;\n", gfx)
-        # BAUFEN only takes @GFX.Proc6_11A0, so the probe needs its address, not its string ABI.
-        formatter = "procedure Proc6_11A0(A0, A1: Word);"
+        formatter = "function Proc6_11A0(Value:LongInt):string;"
         (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
-                                      + formatter + "begin end;\n"
-                                      "procedure KeepFormat;begin Proc6_11A0($1234,$5678);end;\nend.\n")
+                                      + formatter + "begin Proc6_11A0:='';end;\n"
+                                      "procedure KeepFormat;begin Proc6_11A0($12345678);end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,GFX;begin\n"
                            "Inspect(MAP.Pad6058,MAP.Pad6058[1],MAP.G736A,MAP.G736E,MAP.G7372,MAP.G7362);\n"
@@ -63,37 +62,13 @@ class BaufenDetailsTest(unittest.TestCase):
         for f in functions:
             code = segment.data[f.offset:f.offset + f.size]
             instructions = list(decompile.engine().disasm(code, 0))
-            if (code[:4] == bytes.fromhex("c8040100")
-                    and sum(i.mnemonic == "lcall" and i.op_str == "[bp - 4]" for i in instructions) == 3):
+            if code[:4] == bytes.fromhex("c8000100") and f.size == 591:
                 candidates.append((f, instructions))
         self.assertEqual(len(candidates), 1)
         function, actual_ins = candidates[0]
-        self.assertEqual(function.size, 597)
-        store = next(n for n, i in enumerate(actual_ins) if i.op_str == "word ptr [bp - 4], ax")
-        setup = actual_ins[store - 2:store + 2]
-        self.assertEqual([i.mnemonic for i in setup], ["mov"] * 4)
-        self.assertEqual([i.op_str.split(",")[0] for i in setup], ["ax", "dx", "word ptr [bp - 4]", "word ptr [bp - 2]"])
-        self.assertEqual(sum(i.size for i in setup), 12)
-        self.assertEqual(setup[0].address, 0x115)
-        normalized = bytearray()
-        mapping = {}
-        temporary_count = 0
-        indirect_count = 0
-        for i in actual_ins:
-            if i in setup:
-                continue
-            mapping[len(normalized)] = i.address
-            encoded = bytearray(i.bytes)
-            if i.address == 0:
-                encoded[1:3] = (0x100).to_bytes(2, "little")
-            elif i.mnemonic == "lea" and i.disp == -0x104:
-                encoded[i.disp_offset:i.disp_offset + i.disp_size] = (-0x100).to_bytes(2, "little", signed=True)
-                temporary_count += 1
-            elif i.mnemonic == "lcall" and i.op_str == "[bp - 4]":
-                encoded = bytearray.fromhex("9a00000000")
-                indirect_count += 1
-            normalized.extend(encoded)
-        self.assertEqual((len(normalized), temporary_count, indirect_count), (591, 5, 3))
+        self.assertEqual(function.size, 591)
+        normalized = bytearray(b"".join(i.bytes for i in actual_ins))
+        mapping = {i.address: i.address for i in actual_ins}
         native = original.segments[3].data[0x16C8:0x1917]
         instructions = list(decompile.engine().disasm(native, 0))
         calls = [i for i in instructions if i.mnemonic == "lcall"]
@@ -114,43 +89,22 @@ class BaufenDetailsTest(unittest.TestCase):
             offset = 0xF7 if mode == 7 else 0x26
             self.assertEqual(int.from_bytes(original.segments[3].data[0x16B0 + 2 * mode:0x16B2 + 2 * mode], "little") - 0x16C8, offset)
             self.assertEqual(int.from_bytes(segment.data[table + 2 * mode:table + 2 * mode + 2], "little") - function.offset, offset)
-        wrappers = [f for f in functions if segment.data[f.offset:f.offset + 9] == bytes.fromhex("5589e5683412687856")]
-        self.assertEqual(len(wrappers), 1)
-        wrapper_call = next(i for i in decompile.engine().disasm(segment.data[wrappers[0].offset:wrappers[0].offset + wrappers[0].size], 0)
-                            if i.mnemonic == "lcall")
-        formatter_target = targets[(0, wrappers[0].offset + wrapper_call.address)]
-        selector_site = function.offset + setup[1].address + 1
-        selectors = []
-        for seg, address_type, relocation_type, site, target, _ in decompile.relocation_records(image):
-            if seg != 0 or (address_type, relocation_type) != (2, 0):
-                continue
-            seen = set()
-            while site != 0xFFFF and site not in seen:
-                seen.add(site)
-                if site == selector_site:
-                    selectors.append(target - 1)
-                site = int.from_bytes(segment.data[site:site + 2], "little")
-        self.assertEqual(selectors, [formatter_target[0]])
-        self.assertEqual(setup[0].operands[1].imm, formatter_target[1])
+        formatter_targets = {target for (owner, site), target in targets.items()
+                             if owner == 0 and segment.data[site-6:site] == bytes.fromhex("683412687856")}
+        self.assertEqual(len(formatter_targets), 1)
+        formatter_target, = formatter_targets
         native_targets = decompile.internal_call_address_targets(original)
         bindings = {}
         for call in calls:
             native_target = native_targets[(3, 0x16C8 + call.address)]
+            actual_target = targets[(0, function.offset + mapping[call.address])]
             if native_target == (6, 0x11A0):
-                actual_target = formatter_target
-            else:
-                actual_target = targets[(0, function.offset + mapping[call.address])]
+                self.assertEqual(actual_target, formatter_target)
             bindings.setdefault(native_target, actual_target)
             self.assertEqual(bindings[native_target], actual_target)
         self.assertEqual(set(bindings), {(3, 0x1502), (6, 0x11A0), (32, 0x764),
                                          (3, 0x10A9), (3, 0xE4D), (3, 0x1374)})
-        adapted = {1, 2}
-        for i in instructions:
-            if i.mnemonic == "lea" and i.disp == -0x100:
-                adapted.update(range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size))
-            elif i.mnemonic == "lcall" and native_targets[(3, 0x16C8 + i.address)] == (6, 0x11A0):
-                adapted.add(i.address)
-        self.assertEqual(591 - len(excluded | adapted), 480)
+        self.assertEqual(591 - len(excluded), 495)
         self.assertEqual(len(bindings), 6)
         self.assertEqual(len(set(bindings.values())), 6)
         allocation = list(decompile.engine().disasm(original.segments[6].data[0x2D80:0x2E48], 0x2D80))

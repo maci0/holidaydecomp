@@ -1,4 +1,4 @@
-"""Check the complete near map picker with its explicit foreign return-ABI view."""
+"""Check the complete near map picker with its direct foreign Byte result."""
 
 import re
 import shutil
@@ -16,7 +16,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaufenPickerTest(unittest.TestCase):
-    def test_complete_picker_with_explicit_byte_return_view(self):
+    def test_complete_picker_with_direct_byte_result(self):
         source = (ROOT / "src/main/BAUFEN.PAS").read_text()
         start = source.index("procedure Proc3_39C2(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
@@ -28,7 +28,7 @@ class BaufenPickerTest(unittest.TestCase):
             + "\n{$F+}\nprocedure KeepPicker;var P:TPoint;begin Proc3_39C2(0,0,P);end;\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("P6532", "W5530", "W5532", "W5534", "G6696", "G6692", "G669E", "G669A",
-                 "MapTileMid", "G667E", "G668A", "G668E", "W5FCE", "Pad54DC")
+                 "MapTileC", "G667E", "G668A", "G668E", "W5FCE", "Pad54DC")
         variables = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n"
                                       "var\n" + "\n".join(variables) + "\nI5530:Integer absolute W5530;"
@@ -68,7 +68,7 @@ class BaufenPickerTest(unittest.TestCase):
         owners = [i.operands[1].imm for i in ins if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-17:]
         self.assertEqual(len(owners), 17)
         self.assertEqual(owners[-1] - owners[13], 2)
-        starts = [i for i in range(len(segment.data)) if segment.data[i:i + 4] == bytes.fromhex("c8200000")]
+        starts = [i for i in range(len(segment.data)) if segment.data[i:i + 4] == bytes.fromhex("c81c0000")]
         candidates = []
         for start in starts:
             instructions = list(decompile.engine().disasm(segment.data[start:start + 1100], 0))
@@ -77,33 +77,9 @@ class BaufenPickerTest(unittest.TestCase):
                 candidates.append((start, instructions[:end + 1]))
         self.assertEqual(len(candidates), 1)
         entry, actual_ins = candidates[0]
-        self.assertEqual(sum(i.size for i in actual_ins), 979)
-        store = next(n for n, i in enumerate(actual_ins) if i.mnemonic == "mov" and i.op_str.endswith(", ax")
-                     and "[bp - 0x20]" in i.op_str)
-        setup = actual_ins[store - 2:store + 2]
-        self.assertEqual([i.mnemonic for i in setup], ["mov"] * 4)
-        self.assertEqual(sum(i.size for i in setup), 12)
-        normalized = bytearray()
-        mapping, reverse, branches, indirect = {}, {}, [], []
-        for i in actual_ins:
-            if i in setup:
-                continue
-            address = len(normalized)
-            mapping[address], reverse[i.address] = i.address, address
-            encoded = bytearray(i.bytes)
-            if i.address == 0:
-                encoded[1:3] = (0x1C).to_bytes(2, "little")
-            elif i.mnemonic == "lcall" and i.op_str == "[bp - 0x20]":
-                indirect.append(i)
-                encoded = bytearray.fromhex("9affffffff")
-            elif i.mnemonic.startswith("j"):
-                branches.append((address, i))
-            normalized.extend(encoded)
-        self.assertEqual(len(indirect), 2)
-        for address, i in branches:
-            target = i.operands[0].imm
-            delta = reverse[target] - address - i.size
-            normalized[address + i.imm_offset:address + i.imm_offset + i.imm_size] = delta.to_bytes(i.imm_size, "little", signed=True)
+        self.assertEqual(sum(i.size for i in actual_ins), 971)
+        normalized = bytearray(b"".join(i.bytes for i in actual_ins))
+        mapping = {i.address: i.address for i in actual_ins}
         native = original.segments[3].data[0x39C2:0x3D8D]
         self.assertEqual(len(normalized), len(native))
         instructions = list(decompile.engine().disasm(native, 0))
@@ -126,25 +102,15 @@ class BaufenPickerTest(unittest.TestCase):
         wrapper_call = next(i for i in decompile.engine().disasm(segment.data[wrappers[0].offset:wrappers[0].offset + wrappers[0].size], 0)
                             if i.mnemonic == "lcall")
         height_target = targets[(0, wrappers[0].offset + wrapper_call.address)]
-        self.assertEqual(setup[0].operands[1].imm, height_target[1])
-        selector_site = entry + setup[1].address + 1
-        selectors = []
-        for seg, address_type, relocation_type, site, target, _ in decompile.relocation_records(image):
-            if seg != 0 or (address_type, relocation_type) != (2, 0):
-                continue
-            seen = set()
-            while site != 0xFFFF and site not in seen:
-                seen.add(site)
-                if site == selector_site:
-                    selectors.append(target - 1)
-                site = int.from_bytes(segment.data[site:site + 2], "little")
-        self.assertEqual(selectors, [height_target[0]])
         native_targets = decompile.internal_call_address_targets(original)
         expected_calls = [(6, 0xF19), (6, 0xF53), (6, 0xF19), (6, 0xF53),
                           (6, 0x1418), (10, 0x75E), (10, 0x75E), None]
         self.assertEqual([native_targets.get((3, 0x39C2 + i.address)) for i in calls], expected_calls)
         for i, identity in zip(calls, expected_calls, strict=True):
-            if identity is None or identity == (10, 0x75E):
+            if identity == (10, 0x75E):
+                self.assertEqual(targets[(0, entry + i.address)], height_target)
+                continue
+            if identity is None:
                 continue
             target = targets[(0, entry + mapping[i.address])]
             length = 50 if identity == (6, 0xF19) else 58 if identity == (6, 0xF53) else 7

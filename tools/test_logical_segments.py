@@ -17,6 +17,7 @@ ORIGINAL = Path(__file__).resolve().parent.parent / "original/holiday.exe"
 
 
 class LogicalSegmentsTest(unittest.TestCase):
+    @mock.patch.object(gen_data, "CONTROL_VMTS", {})
     def test_typed_views_preserve_the_single_constant_pool(self):
         logical = (bytes(range(256)) * 75)[:19074]
         image = SimpleNamespace(data_segment=lambda: SimpleNamespace(data=logical))

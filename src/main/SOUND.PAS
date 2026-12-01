@@ -13,8 +13,9 @@ uses SysUtils, MMSystem, DataVal;
 type
   TRec20Slot = packed record
     Kind: Byte;
-    W1, W3, W5: Word;
-    Used: Byte;
+    case Byte of
+      0: (Location: LongInt; W5: Word; Used: Byte);
+      1: (W1, W3: Word);
   end;
   TRec20Arr = array[1..3] of TRec20Slot;
   PRec20Arr = ^TRec20Arr;
@@ -49,7 +50,9 @@ type
   TPlay20 = packed record
     W0, W2, W4: Word;
     L6: LongInt;
-    W10, W12, W14, W16: Word;
+    W10: Word;
+    Flags: LongInt;
+    W16: Word;
   end;
   PLong20 = ^LongInt;
   TWaveState20 = packed record
@@ -66,19 +69,14 @@ function EqualPair20(A, B, C, D: Word): Boolean;
 procedure CallSound20;
 procedure Empty20A;
 procedure Empty20B;
-procedure Proc20_02AD(A0: Byte; A1, A2: Word);
+procedure Proc20_02AD(Position: LongInt; Code: Byte);
 procedure Proc20_0346(A0, A1: Byte);
-procedure Proc20_03CA(A0, A1, A2: Word);
+procedure Proc20_03CA(Position: LongInt; Actor: Byte);
 procedure Proc20_0691(Code, Actor: Byte);
 procedure Proc20_074D(var A0);
-procedure Far185D(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Far2DF2(A0: Word);
 procedure Proc20_0915;
 procedure Proc20_09EA(Actor: Byte);
 procedure Proc20_0B49;
-procedure Far1E7(A0, A1, A2: Word);
-procedure Far1419(A0: ShortInt; A1, A2: Word; var A3);
-procedure Far2617(var A0);
 procedure Proc20_0CCE;
 procedure Proc20_0D09;
 procedure Proc20_0D1C;
@@ -86,7 +84,6 @@ procedure Proc20_0DDC;
 procedure Proc20_0E17(Location: LongInt);
 function Proc20_0EC8(Location: LongInt; Actor: Byte): Boolean;
 procedure Proc20_0F6C;
-procedure Far19C(A0, A1, A2: Word);
 procedure Proc20_0FEC;
 procedure Proc20_117E;
 procedure Proc20_1F65(Actor: Byte; Kind: ShortInt; Y, X: Integer);
@@ -109,8 +106,8 @@ var
 
 implementation
 
-uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, SCHLUSS, GELD,
-  SEG15, ANIM, BAUEN, UEBERMAP, MAP, WinProcs;
+uses BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, SCHLUSS, GELD, SEG15,
+  ANIM, BAUEN, UEBERMAP, MAP, WinProcs;
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
@@ -123,6 +120,8 @@ function WaveMixClose(Session: Word): Word; far;
   external 'WAVEMIX' index 11;
 function WaveMix8(A, B, C, D: Word): Word; far;
   external 'WAVEMIX' index 8;
+function WaveMix9(A, B, C, D: Word): Word; far;
+  external 'WAVEMIX' index 9;
 function WaveMix14(Info: Pointer): Word; far;
   external 'WAVEMIX' index 14;
 function WaveMix15(Config: Pointer): Word; far;
@@ -215,11 +214,7 @@ begin
         if MAP.PSlotArrF17(Slots)^[K].B17 in [65] then
           ANIM.Proc17_2DF2(K);
   end;
-  SEG15.Proc15_169A(Y, X);
-  asm
-    mov word ptr Node, ax
-    mov word ptr Node+2, dx
-  end;
+  Node := PNode20(SEG15.Proc15_169A(Y, X));
   for I := Byte(X) to Byte(PShapes20(Sel10Board)^[Kind].Width + X - 1) do
     for J := Byte(Y) to Byte(PShapes20(Sel10Board)^[Kind].Height + Y - 1) do
       MapTileMid^[I, J] := Kind;
@@ -228,11 +223,7 @@ begin
   begin
     with Node^ do
     begin
-      SCHLUSS.Proc13_2591(GFX.Proc6_1E62(X, Y));
-      asm
-        mov word ptr Region, ax
-        mov word ptr Region+2, dx
-      end;
+      Region := PRegion20(SCHLUSS.Proc13_2591(GFX.Proc6_1E62(X, Y)));
       Amount := GFX.Proc6_0F53(PRules20(G7372)^[Kind].Capacity, Region^.Available);
       Percent := Amount * 100 div PRules20(G7372)^[Kind].Capacity;
     end;
@@ -253,8 +244,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x001402ad }
-procedure Proc20_02AD(A0: Byte; A1, A2: Word);
-label Loop, Body, Next, Done;
+procedure Proc20_02AD(Position: LongInt; Code: Byte);
 var
   I: Integer;
   Flag: Byte;
@@ -262,38 +252,34 @@ var
 begin
   I := 1;
   Flag := 0;
-Loop:
-  if I > 3 then goto Done;
-  if Flag <> 0 then goto Done;
-  with P705E^[I] do
+  while (I <= 3) and (Flag = 0) do
   begin
-    if Used <> 0 then goto Next;
-    Flag := 1;
-    W1 := A1;
-    W3 := A2;
-    Used := 1;
-    case A0 of
-      $6F:
+    with P705E^[I] do
+      if Used = 0 then
       begin
-        Kind := 0;
-        W5 := $3C;
+        Flag := 1;
+        Location := Position;
+        Used := 1;
+        case Code of
+          $6F:
+            begin
+              Kind := 0;
+              W5 := $3C;
+            end;
+          $71, $72, $73, $74:
+            begin
+              Kind := 1;
+              W5 := $3C;
+            end;
+          $79, $7A:
+            begin
+              Kind := 2;
+              W5 := $1E;
+            end;
+        end;
       end;
-      $71, $72, $73, $74:
-      begin
-        Kind := 1;
-        W5 := $3C;
-      end;
-      $79, $7A:
-      begin
-        Kind := 2;
-        W5 := $1E;
-      end;
-    end;
+    Inc(I);
   end;
-Next:
-  Inc(I);
-  goto Loop;
-Done:
 end;
 
 { ADDRESS: MAIN 0x00140346 }
@@ -305,19 +291,18 @@ begin
     for J := 0 to $FA do
       if MAP.G5514^[I, J] = A0 then
         MAP.G5514^[I, J] := A1;
-  DATWIN.Proc4_04B0(MAP.P6532);
-  UEBERMAP.Proc23_1624(1, 1, $F9, $F9, MAP.G723A);
+  DATWIN.Proc4_04B0(@PChar(MAP.P6532)^);
+  UEBERMAP.Proc23_1624(1, 1, $F9, $F9, @PChar(MAP.G723A)^);
 end;
 
 { ADDRESS: MAIN 0x001403ca }
-procedure Proc20_03CA(A0, A1, A2: Word);
+procedure Proc20_03CA(Position: LongInt; Actor: Byte);
 type
   TNode20 = packed record
     Pad0: array[0..6] of Byte;
     Kind: Byte;
   end;
   PNode20 = ^TNode20;
-  TNodeGetter20 = function(Y, X: Word): PNode20;
   TShape20 = packed record
     Pad0: array[0..5] of Byte;
     Width, Height: Word;
@@ -325,18 +310,13 @@ type
   end;
   TShapes20 = array[0..255] of TShape20;
   PShapes20 = ^TShapes20;
-const
-  GetterAddress: Pointer = @SEG15.Proc15_1995;
 var
   I, J: Byte;
-  Coord: TFar4_20 absolute A1;
-  Actor: Byte absolute A2;
-  GetNode: TNodeGetter20 absolute GetterAddress;
+  Coord: TFar4_20 absolute Position;
 begin
   if MapTileMid^[Coord.Lo, Coord.Hi] = 31 then
   begin
-    { The shared declaration hides the getter's AX:DX pointer result. }
-    with GetNode(Coord.Hi, Coord.Lo)^ do
+    with PNode20(SEG15.Proc15_1995(Coord.Hi, Coord.Lo))^ do
     begin
       for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1) do
         for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1) do
@@ -409,20 +389,20 @@ begin
   begin
     Coord.X := Random(250);
     Coord.Y := Random(250);
-    if (THINTERG.Proc0_3E0D(Coord.X, Coord.Y) = 2) and
-      (THINTERG.Proc0_3E8D(Coord.X, Coord.Y) = 16) and
-      ((THINTERG.Proc0_3E0D(Coord.X + 2, Coord.Y) = 0) or
-       (THINTERG.Proc0_3E0D(Coord.X - 2, Coord.Y) = 0) or
-       (THINTERG.Proc0_3E0D(Coord.X, Coord.Y + 2) = 0) or
-       (THINTERG.Proc0_3E0D(Coord.X, Coord.Y - 2) = 0)) then
+    if (DUMMY.Proc0_3E0D(Coord.X, Coord.Y) = 2) and
+      (DUMMY.Proc0_3E8D(Coord.X, Coord.Y) = 16) and
+      ((DUMMY.Proc0_3E0D(Coord.X + 2, Coord.Y) = 0) or
+       (DUMMY.Proc0_3E0D(Coord.X - 2, Coord.Y) = 0) or
+       (DUMMY.Proc0_3E0D(Coord.X, Coord.Y + 2) = 0) or
+       (DUMMY.Proc0_3E0D(Coord.X, Coord.Y - 2) = 0)) then
     begin
       I := 1000;
       for J := 0 to 50 do
       begin
         Next.X := Coord.X + Random(3) - 1;
         Next.Y := Coord.Y + Random(3) - 1;
-        if (THINTERG.Proc0_3E0D(Next.X, Next.Y) = 2) and
-          (THINTERG.Proc0_3E8D(Next.X, Next.Y) = 16) then
+        if (DUMMY.Proc0_3E0D(Next.X, Next.Y) = 2) and
+          (DUMMY.Proc0_3E8D(Next.X, Next.Y) = 16) then
         begin
           Coord := Next;
           if not ANIM.Proc17_4B93(Coord.Y, Coord.X) then
@@ -438,53 +418,30 @@ begin
   OutCoord := Coord;
   LastCoord := OutCoord;
   G7054 := DataVal.Pair0070[2];
-  ABRECHNE.Proc1_0B0B(1);
-  { Preserve AX:DX while the shared procedure declaration has no result. }
-  asm
-    mov word ptr L7050, ax
-    mov word ptr L7050+2, dx
-  end;
-  L7050 := L7050 div 100;
+  L7050 := ABRECHNE.Proc1_0B0B(1) div 100;
   GFX.Proc6_185D(OutCoord.X, OutCoord.Y, 50, 30, 0);
-end;
-
-procedure Far185D(A0, A1, A2, A3, A4, A5, A6: Word);
-begin
-end;
-
-procedure Far2DF2(A0: Word);
-begin
 end;
 
 { ADDRESS: MAIN 0x00140915 }
 procedure Proc20_0915;
-label Back, Body, Call2, Tail, Done;
 var
-  I, N: Word;
+  I: Integer;
 begin
-  Far185D(G7056, G7058, 0, $32, 0, $1E, 1);
+  GFX.Proc6_185D(G7056, G7058, 50, 30, 1);
   if G7054 <> 0 then
   begin
-    Far1E7(G7052, G7050, 1);
-    Far1419($6A, G7052, G7050, G6F04^);
-    Far2617(G6F04^);
+    SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
+    GELD.Proc14_1419($6A, PLong20(@MAP.G7050)^,
+      GELD.PFar14L(@PChar(MAP.G6F04)^));
+    GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
   end;
-  N := HighMark17;
-  if $2F > N then goto Done;
-  I := $2F;
-  goto Body;
-Back:
-  Inc(I);
-Body:
-  if Slots^[I].Pad[19] = $2B then goto Call2;
-  if Slots^[I].Pad[19] = $2C then goto Call2;
-  if Slots^[I].Pad[19] <> $2D then goto Tail;
-Call2:
-  Far2DF2(I);
-  MapTile1^[Slots^[I].W0, Slots^[I].W1] := $FF;
-Tail:
-  if I <> N then goto Back;
-Done:
+  for I := 47 to Integer(HighMark17) do
+    if (Slots^[I].Pad[19] = $2B) or (Slots^[I].Pad[19] = $2C) or
+      (Slots^[I].Pad[19] = $2D) then
+    begin
+      ANIM.Proc17_2DF2(I);
+      MapTile1^[Slots^[I].W0, Slots^[I].W1] := $FF;
+    end;
 end;
 
 { ADDRESS: MAIN 0x001409ea }
@@ -546,26 +503,15 @@ begin
       end;
 end;
 
-procedure Far1E7(A0, A1, A2: Word);
-begin
-end;
-
-procedure Far1419(A0: ShortInt; A1, A2: Word; var A3);
-begin
-end;
-
-procedure Far2617(var A0);
-begin
-end;
-
 { ADDRESS: MAIN 0x00140cce }
 procedure Proc20_0CCE;
 begin
   if G7054 <> 0 then
   begin
-    Far1E7(G7052, G7050, 1);
-    Far1419($6A, G7052, G7050, G6F04^);
-    Far2617(G6F04^);
+    SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
+    GELD.Proc14_1419($6A, PLong20(@MAP.G7050)^,
+      GELD.PFar14L(@PChar(MAP.G6F04)^));
+    GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
   end;
 end;
 
@@ -606,9 +552,10 @@ procedure Proc20_0DDC;
 begin
   if G7054 <> 0 then
   begin
-    Far1E7(G7052, G7050, 1);
-    Far1419($6A, G7052, G7050, G6F04^);
-    Far2617(G6F04^);
+    SEG15.Proc15_01E7(PLong20(@MAP.G7050)^, 1);
+    GELD.Proc14_1419($6A, PLong20(@MAP.G7050)^,
+      GELD.PFar14L(@PChar(MAP.G6F04)^));
+    GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
   end;
 end;
 
@@ -623,7 +570,7 @@ var
   Buffer5: PSlots5 absolute MAP.G705A;
 begin
   if not (MapTileMid^[Input.Lo, Input.Hi] in Set1358) then
-    Proc6_154C(Input.Hi, Input.Lo, Coord)
+    Proc6_154C(Location, Coord)
   else
     CoordValue := Location;
   I := 1;
@@ -649,7 +596,7 @@ var
   Buffer5: PSlots5 absolute MAP.G705A;
 begin
   if not (MapTileMid^[Input.Lo, Input.Hi] in Set1358) then
-    Proc6_154C(Input.Hi, Input.Lo, Coord)
+    Proc6_154C(Location, Coord)
   else
     CoordValue := Location;
   I := 1;
@@ -681,14 +628,12 @@ begin
     PRec20Arr(Buffer3)^[I].Used := 0;
 end;
 
-procedure Far19C(A0, A1, A2: Word);
-begin
-end;
-
 { ADDRESS: MAIN 0x00140fec }
 procedure Proc20_0FEC;
+var
+  Buffer5: Pointer absolute MAP.G705A;
 begin
-  Far19C(G705C, G705A, $32);
+  FreeMem(Buffer5, $32);
 end;
 
 {$F-}
@@ -824,11 +769,7 @@ begin
               10:
                 if MapTileMid^[X, Y] = 31 then
                 begin
-                  SEG15.Proc15_1995(Y, X);
-                  asm
-                    mov word ptr Node, ax
-                    mov word ptr Node+2, dx
-                  end;
+                  Node := PEventNode20(SEG15.Proc15_1995(Y, X));
                   with Node^ do
                     W5 := W5 + PEventRules20(G7372)^[Kind].W0;
                 end
@@ -966,40 +907,12 @@ var
   Buffer5: PSlots5 absolute MAP.G705A;
   Coord: LongInt absolute X;
 begin
-  { Preserve LongInt/Byte arguments while the shared declaration uses Words. }
-  asm
-    mov al, Kind
-    cbw
-    imul ax, ax, $232
-    les di, dword ptr MAP.G65BC
-    add di, ax
-    mov ax, es:[di+$222]
-    mov dx, es:[di+$224]
-    not dx
-    neg ax
-    sbb dx, -1
-    push dx
-    push ax
-    mov al, Actor
-    push ax
-    call SEG15.Proc15_01E7
-  end;
+  SEG15.Proc15_01E7(-PAmounts20(G65BC)^[Kind].Amount, Actor);
   if Actor = 1 then
   begin
     GELD.Proc14_1419(106, -PAmounts20(G65BC)^[Kind].Amount, @GELD.PFar14L(G6F04)^);
     GELD.Proc14_2617(GELD.PFar14L(G6F04)^);
-    asm
-      push Y
-      push X
-      mov al, Kind
-      cbw
-      imul ax, ax, $232
-      les di, dword ptr MAP.G65BC
-      add di, ax
-      push word ptr es:[di+$224]
-      push word ptr es:[di+$222]
-      call ANIM.Proc17_0153
-    end;
+    ANIM.Proc17_0153(XY, PAmounts20(G65BC)^[Kind].Amount);
   end;
   if Random(100) < 30 then
   begin
@@ -1055,7 +968,7 @@ var
   I: Integer;
   Coord: GFX.TCoord6;
 begin
-  if not GFX.Proc6_1FC2(Y, X) then
+  if not GFX.Proc6_1FC2(MAP.PLong22(@X)^) then
     GFX.Proc6_232D(22)
   else if G5514^[X, Y] = Actor then
     GFX.Proc6_232D(25)
@@ -1073,7 +986,7 @@ begin
             if MapTileMid^[X, Y] = PRequestCosts20(G65BC)^[Kind].Allowed[I] then
             begin
               I := 5;
-              GFX.Proc6_154C(Y, X, Coord);
+              GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
               Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 120);
             end;
             Inc(I);
@@ -1088,21 +1001,21 @@ begin
       1:
         if not (MapTileMid^[X, Y] in DataVal.Set1358) then
         begin
-          GFX.Proc6_154C(Y, X, Coord);
+          GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
           Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 10);
         end
         else GFX.Proc6_232D(26);
       2:
         if not (MapTileMid^[X, Y] in DataVal.Set1358) then
         begin
-          GFX.Proc6_154C(Y, X, Coord);
+          GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
           Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.Proc6_232D(26);
       4:
         if not (MapTileMid^[X, Y] in DataVal.Set1358) then
         begin
-          GFX.Proc6_154C(Y, X, Coord);
+          GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
           Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.Proc6_232D(26);
@@ -1111,7 +1024,7 @@ begin
         begin
           if PRequestRules20(G7372)^[MapTileMid^[X, Y]].WA = 9 then
           begin
-            GFX.Proc6_154C(Y, X, Coord);
+            GFX.Proc6_154C(MAP.PLong22(@X)^, Coord);
             Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
           end
           else GFX.Proc6_232D(26);
@@ -1223,7 +1136,7 @@ begin
   begin
     Proc20_2453(PLong20(@MAP.Pad633C[4])^);
     if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
-      WaveMix8(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+      WaveMix9(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
       for I := 1 to 42 do
         if PWaveState20(@MAP.TileAnchorB)^.Waves[I] <> 0 then
           WaveMixFree(PWaveState20(@MAP.TileAnchorB)^.MixSession,
@@ -1350,12 +1263,10 @@ end;
 
 { ADDRESS: MAIN 0x001430b6 }
 procedure Proc20_30B6;
-label Done;
 var
   P: TPlay20;
 begin
-  if DataVal.Pair0060[2] = 0 then goto Done;
-  if DataVal.Pair0060[1] <> 0 then
+  if (DataVal.Pair0060[2] <> 0) and (DataVal.Pair0060[1] <> 0) then
   begin
     if A0 = $2B then A0 := 3;
     if A0 = $2C then A0 := 2;
@@ -1364,8 +1275,7 @@ begin
       P.W0 := SizeOf(TPlay20);
       P.W2 := PWaveState20(@MAP.TileAnchorB)^.MixSession;
       P.W10 := 0;
-      P.W12 := 2;
-      P.W14 := 0;
+      P.Flags := 2;
       P.W16 := 0;
       P.W4 := 0;
       P.L6 := PWaveState20(@MAP.TileAnchorB)^.Waves[A0];
@@ -1373,7 +1283,6 @@ begin
       PFlags20(@MAP.SwapP22A)^[A0] := PDelay20(@W3DCE)^[A0];
     end;
   end;
-Done:
 end;
 
 { ADDRESS: MAIN 0x00143145 }
@@ -1401,6 +1310,6 @@ begin
 end;
 { Synthetic CallersInit20 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

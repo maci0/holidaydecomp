@@ -1,12 +1,12 @@
 """Check map dragging and its actual providers against the logical geometry owner."""
 
-import re
 import shutil
 import tomllib
 import unittest
 from pathlib import Path
 
 import decompile
+import gen_data
 from rebrew.compiler.delphi16 import compile_ne
 from rebrew.formats import ne_loader
 
@@ -59,12 +59,23 @@ class OverviewGeometryTest(unittest.TestCase):
         text = p.read_text().replace("\nPRec18C=^TRec18C;PRec6532", "\nPRec6532")
         first_end = text.index("\n  end;", text.index("  TRec18C =")) + 7
         p.write_text(text[:first_end] + "\nPRec18C=^TRec18C;" + text[first_end:])
-        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
-        pieces = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0] for name in ("PredPair", "Data3C00")]
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces)
-                                          + "\nvar Pred7c:ShortInt absolute PredPair;\nimplementation\nend.\n")
+        # This isolated probe reads only these byte views, not the VMTs.
+        native_data = decompile.Image(ORIGINAL).data_segment()
+        constants = gen_data._decl("Data3C00", native_data.at(0x3C00, 512))
+        predicate = int.from_bytes(native_data.at(0x7C, 1), 'little', signed=True)
+        constants += f"\nPred7c: ShortInt = {predicate};"
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
+                                          + "\nimplementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar P6532,G723A:Pointer;\nimplementation\nend.\n")
-        (work / "DATWIN.PAS").write_text("unit DATWIN;interface\nprocedure Proc4_05A7(A0:Pointer);"
+        datwin = (ROOT / "src/main/DATWIN.PAS").read_text()
+        state_types = []
+        for name in ("TInnerA", "TInnerB", "TInner190", "TState4"):
+            start = datwin.index("  " + name + " = packed record")
+            state_types.append(datwin[start:datwin.index("\n  end;", start) + 7])
+            if name != "TState4":
+                state_types.append("P" + name[1:] + "=^" + name + ";")
+        (work / "DATWIN.PAS").write_text("unit DATWIN;interface\ntype\n" + "\n".join(state_types)
+                                         + "\nprocedure Proc4_05A7(var A0:TState4);"
                                          "procedure Proc4_04B0(A0:Pointer);\nimplementation\n"
                                          "procedure Proc4_05A7;begin end;procedure Proc4_04B0;begin end;end.\n")
         program = work / "PROBE.DPR"

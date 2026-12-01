@@ -32,13 +32,13 @@ class BaufenMusicTest(unittest.TestCase):
         names = ("Pad1751", "Pad4E8C", "P6456")
         declarations = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
-        background = (ROOT / "src/main/THINTERG.PAS").read_text()
+        background = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = background.index("  THintergrund = class(TForm)")
         form = background[start:background.index("\n  private", start)] + "\nend;\n"
-        (work / "THINTERG.PAS").write_text("unit THINTERG;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
+        (work / "BACKGROU.PAS").write_text("unit BACKGROU;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                            + form + "implementation\nend.\n")
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure Proc3_3850;procedure Proc3_367E;\n"
-                                          "procedure Inspect(var A,B,C,D,E,F);\nimplementation\nuses DataVal,MAP,THINTERG;\n"
+                                          "procedure Inspect(var A,B,C,D,E,F);\nimplementation\nuses DataVal,MAP,BACKGROU;\n"
                                           "procedure Inspect(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"

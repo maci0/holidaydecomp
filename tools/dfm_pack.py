@@ -9,7 +9,8 @@ which is the order `rebrew.formats.dfm` recovers them in.
 
 A `.RES` is a flat sequence of records:
 
-    FF 02 00 | name (ASCII, NUL-terminated) | WORD 0x1030 | DWORD size | data
+    FF type WORD | name (ASCII NUL-terminated or FF ordinal WORD) |
+    flags WORD | size DWORD | data
 
 (`BUTTONS.RES` walks exactly this way: ten records, the last one ending on the
 final byte.)
@@ -38,17 +39,16 @@ sys.path.insert(0, str(REPO / "tools"))
 ORIGINAL = REPO / "original" / "holiday.exe"
 OUT = REPO / "src" / "main" / "HOLIDAY.RES"
 
-#: The record marker every `{$R}` resource in this toolchain carries (bitmaps
-#: and forms alike — the linker does not distinguish them).
+#: Discardable, movable, pure form resources; icon records use their native flags.
 MARKER = 0x1030
 
 
-def record(name: str, data: bytes) -> bytes:
+def record(name: str | int, data: bytes, resource_type: int = 10, flags: int = MARKER) -> bytes:
+    identifier = b"\xff" + struct.pack("<H", name) if isinstance(name, int) else name.encode("ascii") + b"\x00"
     return (
-        b"\xff\x02\x00"
-        + name.encode("ascii")
-        + b"\x00"
-        + struct.pack("<H", MARKER)
+        b"\xff" + struct.pack("<H", resource_type)
+        + identifier
+        + struct.pack("<H", flags)
         + struct.pack("<I", len(data))
         + data
     )
@@ -88,7 +88,7 @@ def recover_icon(data: bytes, first_form: int) -> tuple[bytes, bytes] | None:
                 or data[image_start : image_start + 4] != b"\x28\x00\x00\x00"
             ):
                 continue
-            return data[image_start:image_end], cand
+            return data[image_start:image_end], cand[:20]
     return None
 
 
@@ -104,8 +104,8 @@ def build(data: bytes) -> tuple[bytes, list[str]]:
         image, group = icon
         # The image's name is its numeric resource id, which the linker does not
         # copy into the name table — the original's first entry is MAINICON.
-        out += record("1", image)
-        out += record("MAINICON", group)
+        out += record(1, image, 3, 0x1010)
+        out += record("MAINICON", group, 14, 0x1010)
         names.append("MAINICON")
     for offset, root, end in forms:
         name = root.cls.upper()

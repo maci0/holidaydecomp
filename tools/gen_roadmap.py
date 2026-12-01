@@ -160,7 +160,7 @@ def _switch_loss() -> int | str:
 def render() -> str:
     original = ne_analysis.NeImage(ORIGINAL)
     rebuilt = ne_analysis.NeImage(REBUILT)
-    budget = ne_analysis.segment_budget(original, rebuilt, 16)
+    budget = ne_analysis.comparison_content(original, rebuilt, 16)[2]
     rows = list(csv.DictReader(io.StringIO((ROOT / "docs" / "worklist.csv").read_text())))
     scored, of = ne_analysis.byte_score(original, rebuilt, 16)
     documented = sum(1 for row in rows if row["documented"] == "yes")

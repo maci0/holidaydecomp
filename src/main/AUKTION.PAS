@@ -385,7 +385,7 @@ end;
 21: begin
  HAUS.Proc9_0A54(41,Record6536^.W200,A.Bidder,A.Amounts[0],0,
   Record6536^.L204,True);
- SOUND.Proc20_03CA(Record6536^.W206,Record6536^.W204,Byte(A.Bidder));
+ SOUND.Proc20_03CA(Record6536^.L204,Byte(A.Bidder));
  SEG15.Proc15_01E7(A.Amounts[0],Byte(Record6536^.W200));
 end;
 22: begin
@@ -1538,6 +1538,6 @@ end;
 end;
 { Synthetic CallersInit5 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

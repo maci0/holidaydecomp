@@ -12,7 +12,7 @@ uses DataVal;
 
 function InMap19(Y, X: Word): Boolean;
 function Wrap19(N: Word): Word;
-function Proc19_00EF(A0, A1: Word): LongInt;
+function Proc19_00EF(Position: LongInt): LongInt;
 function Proc19_01C0(A1, A2, A3: Word): Boolean;
 procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);
 procedure Proc19_0745(A0: Word);
@@ -26,7 +26,7 @@ var
 
 implementation
 
-uses THINTERG, TDUMMYFO, ANIM, SOUND, MAP;
+uses BACKGROU, DUMMY, ANIM, SOUND, MAP;
 
 function InMap19(Y, X: Word): Boolean;
 begin
@@ -65,8 +65,9 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x001300ef }
-function Proc19_00EF(A0, A1: Word): LongInt;
+function Proc19_00EF(Position: LongInt): LongInt;
 type
+  TInput19 = packed record Lo, Hi: Word; end;
   TCoordinateView19 = packed record
     Prefix: array[0..$E3] of Byte;
     Points: array[0..3, 0..1] of Word;
@@ -74,16 +75,17 @@ type
   TCoordArray19 = array[0..3] of LongInt;
   PCoordArray19 = ^TCoordArray19;
 var
+  XY: TInput19 absolute Position;
   I: Integer;
   D: array[0..3] of Integer;
   Min, Best: Integer;
   Coordinates: TCoordinateView19 absolute DataVal.Data3C00;
 begin
   Min := 5000;
-  D[0] := Abs(Integer(A1) - Integer(Coordinates.Points[0, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[0, 1]));
-  D[1] := Abs(Integer(A1) - Integer(Coordinates.Points[1, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[1, 1]));
-  D[2] := Abs(Integer(A1) - Integer(Coordinates.Points[2, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[2, 1]));
-  D[3] := Abs(Integer(A1) - Integer(Coordinates.Points[3, 0])) + Abs(Integer(A0) - Integer(Coordinates.Points[3, 1]));
+  D[0] := Abs(Integer(XY.Lo) - Integer(Coordinates.Points[0, 0])) + Abs(Integer(XY.Hi) - Integer(Coordinates.Points[0, 1]));
+  D[1] := Abs(Integer(XY.Lo) - Integer(Coordinates.Points[1, 0])) + Abs(Integer(XY.Hi) - Integer(Coordinates.Points[1, 1]));
+  D[2] := Abs(Integer(XY.Lo) - Integer(Coordinates.Points[2, 0])) + Abs(Integer(XY.Hi) - Integer(Coordinates.Points[2, 1]));
+  D[3] := Abs(Integer(XY.Lo) - Integer(Coordinates.Points[3, 0])) + Abs(Integer(XY.Hi) - Integer(Coordinates.Points[3, 1]));
   for I := 0 to 3 do
     if D[I] < Min then
     begin
@@ -727,7 +729,7 @@ begin
                (Proc0_3D54(0, X, Y) = 255) then
             begin
               with PSlotArrF17(Slots)^[A0] do
-              if Proc17_000C(W1, W0) <> 0 then
+              if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
                 SOUND.Proc20_30B6(1);
               MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
               PSlots19(Slots)^[A0].W1 := X;
@@ -806,7 +808,7 @@ begin
     29:
     begin
       with PSlotArrF17(Slots)^[A0] do
-        if (Proc17_000C(W1, W0) <> 0) and (PSlots19(Slots)^[A0].W18 = 0) then
+        if (Proc17_000C(MAP.PLong22(@W0)^) <> 0) and (PSlots19(Slots)^[A0].W18 = 0) then
         SOUND.Proc20_30B6(7);
       Inc(PSlots19(Slots)^[A0].W18);
 
@@ -969,7 +971,7 @@ begin
                 PSlots19(Slots)^[A0].W18 := 100;
                 PSlots19(Slots)^[A0].W4 := Proc19_0002(A0);
                 with PSlotArrF17(Slots)^[A0] do
-              if Proc17_000C(W1, W0) <> 0 then
+              if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
                   SOUND.Proc20_30B6(35);
               end;
               if (PSlots19(Slots)^[A0].W0 = PSlots19(Slots)^[A0].W22)
@@ -1030,7 +1032,7 @@ begin
       end;
       0: begin
         with PSlotArrF17(Slots)^[A0] do
-              if Proc17_000C(W1, W0) <> 0 then SOUND.Proc20_30B6(29);
+              if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then SOUND.Proc20_30B6(29);
         if PSlots19(Slots)^[A0].W26 < 220 then
           PSlots19(Slots)^[A0].W26 := PSlots19(Slots)^[A0].W26 + 3
         else
@@ -1378,7 +1380,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
         with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(W1, W0) <> 0 then
+          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1393,7 +1395,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
         with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(W1, W0) <> 0 then
+          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1408,7 +1410,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
         with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(W1, W0) <> 0 then
+          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1423,7 +1425,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
         with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(W1, W0) <> 0 then
+          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1438,7 +1440,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
         with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(W1, W0) <> 0 then
+          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1453,7 +1455,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
         with PSlotArrF17(Slots)^[A0] do
-          if Proc17_000C(W1, W0) <> 0 then
+          if Proc17_000C(MAP.PLong22(@W0)^) <> 0 then
         SOUND.Proc20_30B6(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
@@ -1558,6 +1560,6 @@ begin
 end;
 { Synthetic CallersInit19 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

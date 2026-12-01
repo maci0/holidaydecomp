@@ -1,21 +1,13 @@
 { ADDRESS: MAIN 0x00000043 }
 program HOLIDAY;
-{ Reconstructed from original/holiday.exe.  The program links 26 units, in
-  the order their code segments appear in the image (segments 0-24); the
-  VCL follows (segments 25-33) and the linked data segment is 34.
-  The title string is the one embedded in segment 0.  Delphi 1 rejects a
-  source line longer than 126 characters (Error 11), hence the wrapped uses.
-  `$R *.RES` links the form streams tools/dfm_pack.py packed into HOLIDAY.RES
-  and POOLS holds the recovered string constants of tools/gen_pools.py.
-  TABLES writes the program's jump tables back as constants (tools/gen_tables.py)
-  and DATAVAL the data segment's initialised bytes (tools/gen_data.py).
-  REACH is a stand-in unit: the original's own units reach far more VCL and RTL
-  code than a scaffold can, and naming that API is what closes the library gap
-  (docs/segment-map.md).  Its own code is not the original's; the library code
-  it pulls in is. }
-uses Forms, WinProcs, THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS,
-  HIGHSCOR, HAUS, DARSTELL, START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, EREIGN, OBJEKT, SOUND,
-  BAUEN, MAP, UEBERMAP, SEG24, POOLS, TABLES, DATAVAL, REACH;
+{ Reconstructed from original/holiday.exe. Native main at 0:0043 contains
+  the module guard, title, eighteen CreateForm calls, background setup and Run.
+  The form streams come from the tracked asset-free model and local resources.
+  DATAVAL supplies the initialized game-data backing; no retention loaders run.
+  Delphi 1 requires the uses list to fit its source line limit. }
+uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX,
+  KOMPASS, HIGHSCOR, HAUS, DARSTELL, START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, EREIGN,
+  OBJEKT, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DATAVAL;
 {$R *.RES}
 
 type
@@ -30,12 +22,9 @@ begin
   ModuleState.Module:=GetModuleHandle(PChar(@DataVal.D0040));
   if(ModuleState.Module=0)or(GetModuleUsage(ModuleState.Module)<=1)then
   begin
-    LoadPools;
-    LoadTables;
-    LoadData;
     Application.Title := 'Holiday Island';
     Application.CreateForm(THintergrund, MAP.P6456);
-    THINTERG.Proc0_17BC;
+    STATEIO.Proc0_17BC;
     Application.CreateForm(TAuktionsform, PPointer0(@MAP.Pad653E[6])^);
     Application.CreateForm(TBaumenue, MAP.P6516);
     Application.CreateForm(TDateimenue, PPointer0(@MAP.Pad6600)^);

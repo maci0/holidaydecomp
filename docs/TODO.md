@@ -12,7 +12,7 @@ Current numerical results belong in [status.json](../status.json), and per-funct
 
 ## Priorities
 
-1. Keep synthetic retention fragments out of executed startup ([runtime scope](build.md#runtime-scope)); validate genuine `HOLIDAY.DPR` initialization before treating a build as runnable.
+1. Preserve the checked native startup and keep retention support unlinked ([runtime scope](build.md#runtime-scope)); validate live initialization and UI before treating the build as playable.
 2. Recover empty and unbound routines in the [unit map](units.md); review existing non-empty candidates before claiming them complete.
 3. Resolve callee identities, stack contracts and near/far pointer distinctions for the [blocked codegen families](codegen-walls.md).
 4. Establish global storage ownership and alias extents, then migrate reviewed identities into the [data registry](../rebrew-data.toml).

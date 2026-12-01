@@ -42,7 +42,7 @@ class ObjektDispatchTest(unittest.TestCase):
             "uses MAP,DataVal,SOUND;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
             + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
             + "Proc19_03B3(0,0,0);Proc19_0745(0);Proc19_0A14(0);Proc19_0CE3(0);Proc19_0E6D(0);\n"
-            "Proc17_000C(0,0);Proc17_2DF2(0);Proc17_6CBA(0);Proc17_6EE7(0);Proc17_75DE(0);\n"
+            "Proc17_000C(0);Proc17_2DF2(0);Proc17_6CBA(0);Proc17_6EE7(0);Proc17_75DE(0);\n"
             "Proc0_3E0D(0,0);Proc0_3E8D(0,0);Proc0_3D54(0,0,0);\n"
             "Proc19_0002(0);Proc19_0217(0,0);Proc19_02C3(0,0);Proc19_0357(0,0);Proc19_04F9(0);Proc19_0497(0);\n"
             "SOUND.Proc20_30B6(0);R:=Random(5);end;\nend.\n")
@@ -53,7 +53,7 @@ class ObjektDispatchTest(unittest.TestCase):
         variables = ["Slots:Pointer;" if name == "Slots" else next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                      for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n" + slot_type
-                                      + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\nvar\n"
+                                      + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;PLong22=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
         data_names = ("Data0000_004E", "PredPair", "Data3200", "Data3600", "Data3A00", "Data3C00")

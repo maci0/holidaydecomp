@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-11-30)
 
-- Bump Rebrew from 6.20.0 to 6.38.0.
+- Update Rebrew to 6.94.0 and uv to 0.13.10; adapt analysis tools to the released APIs.
+- Merge initialized-data ownership, native linker-order findings and native call/reachability work.
+- Consolidate independent Pascal verification and runtime findings into the canonical reconstruction.
+- Check complete routine bodies and resolve data operands through a fresh linker map of the exact tested image.
 - Stop executing synthetic `CallersInit` fragments at unit initialization and the `ReachMore` call at program startup.
 - Recover additional procedure bodies as non-empty candidates; current counts are in [STATUS.md](STATUS.md).
 

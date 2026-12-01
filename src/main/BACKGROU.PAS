@@ -1,0 +1,633 @@
+unit Backgrou;
+{ Reconstructed scaffold, holiday.exe code segment 0 (16333 bytes).
+  Curated form unit; original file name and unit boundary are not recovered.
+  Evidence: form THintergrund, 5 components.
+  `uses` comes from this segment's relocation records, the class members
+  from RTTI and form streams. FormCreate, FormClose, and two event forwarders are recovered;
+  other method bodies remain stubs. AppOnActivate takes Sender: TObject. }
+{$F+}
+interface
+
+uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
+
+procedure Proc0_2241(A0, A1, A2, A3: Word);
+procedure Proc0_2254(A0, A1, A2, A3: Word);
+procedure Proc0_2466(A0, A1, A2, A3: Word);
+procedure Proc0_3938(A0, A1, A2, A3, A4, A5, A6: Word);
+procedure Proc0_39B7(A0, A1, A2, A3: Word);
+procedure Proc0_3A36(A0, A1, A2, A3: Word);
+procedure Proc0_3A4D(A0, A1, A2, A3: Word);
+procedure Proc0_3A77(A0, A1, A2, A3: Word);
+procedure Proc0_3A8E(A0, A1, A2, A3, A4, A5: Word);
+procedure Proc0_3AFF(A0, A1: Word);
+procedure Proc0_3B06(A0, A1: Word);
+procedure Proc0_3D0C(A0, A1, A2, A3, A4, A5, A6: Word);
+function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
+procedure Far1B39(A0: Pointer);
+procedure Far16BE(A0: Pointer; A1: string);
+procedure Far15E7S(A0: string; A1: Pointer; A2: Word);
+function Far08E1(A0: string): Byte;
+function Far08E1B: Byte;
+function Far07BF(A0: string; A1, A2, A3, A4: Word): Integer;
+procedure Far093;
+procedure Far0625(A0: Pointer; A1: string);
+procedure Far06AC(A0: Pointer);
+procedure Far0A31(A0, A1: Pointer; A2: Word);
+procedure Far08EF;
+procedure Far070B(A0: Pointer);
+
+
+type
+  THintergrund = class(TForm)
+    FilmMediaPlayer: TMediaPlayer;
+    backgroundimage: TImage;
+    Timer1: TTimer;
+    MusikMediaPlayer: TMediaPlayer;
+    FilmPanel: TPanel;
+  private
+    { shortcut: opaque private storage; name fields as accesses are recovered. }
+    UnrecoveredState: array[0..1] of Byte;
+  published
+    procedure AppOnActivate(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure Timer1Timer(Sender: TObject);
+    procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FilmPanelClick(Sender: TObject);
+    procedure backgroundimageClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure FormActivate(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+  end;
+
+const ShutdownObjectCount = 9;
+{ ShutdownObjects (nine shutdown references) now lives in MAP's DGROUP row so it
+  lands at its original 0x54B8; reconstruction choice per close-handler-codegen.md. }
+
+implementation
+
+uses STATEIO, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, START, SCHLUSS, GELD,
+  SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, DataVal;
+
+
+
+
+
+
+
+{$F-}
+{ ADDRESS: MAIN 0x000021a0 }
+procedure Proc0_21A0;
+begin
+  Proc3_26B9($6F, P6516^);
+  Proc3_26B9($71, P6516^);
+  Proc3_26B9($79, P6516^);
+  Proc3_26B9($7E, P6516^);
+  Proc3_26B9($25, P6516^);
+  Proc3_26B9($3C, P6516^);
+  Proc3_26B9($1E, P6516^);
+  Proc3_26B9($1D, P6516^);
+  Proc3_26B9($7D, P6516^);
+  Proc3_26B9($23, P6516^);
+  Proc3_26B9($6C, P6516^);
+  Proc3_26B9($6E, P6516^);
+end;
+{$F+}
+
+{ ADDRESS: MAIN 0x00002241 }
+procedure THintergrund.AppOnActivate;
+begin
+  if DataVal.D00A0 <> 0 then
+    DATEN.Proc2_2A5A;
+end;
+
+{ ADDRESS: MAIN 0x00002254 }
+procedure THintergrund.FormShow;
+begin
+  if DataVal.D1320 <> 0 then
+  begin
+    FilmPanel.Hide;
+    backgroundimage.Hide;
+    Timer1.Interval := 1;
+    Timer1.Tag := 100;
+    Timer1.Enabled := True;
+    DataVal.D1320 := 0;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00002466 }
+procedure THintergrund.Timer1Timer(Sender: TObject);
+type
+ PPointer2=^Pointer;PLong2=^LongInt;PString2=^string;
+ TPath2=string[144];PPath2=^TPath2;
+ TStartInit2=START.TRecP;PStartInit2=^TStartInit2;
+ TCopy8=packed record Bytes:array[0..7]of Byte;end;PCopy8=^TCopy8;
+ TOptionWords2=DataVal.TOptionWords;
+ TStartOptions2=packed record
+  Pad:array[0..$3474]of Byte;Name:string[255];
+  Gap:array[0..$2D]of Byte;Options:TOptionWords2;
+ end;
+ PStartOptions2=^TStartOptions2;
+ TPlayerFlags2=packed record Pad:array[0..$7E]of Byte;Disabled:array[0..8]of Byte;end;
+ PPlayerFlags2=^TPlayerFlags2;
+var I:Integer;
+begin
+ case Word(Timer1.Tag)of
+  100:begin
+   GFX.Proc6_38A3;
+   MAP.ShutdownObjects[0]:=TBitmap.Create;
+   MAP.ShutdownObjects[1]:=TBitmap.Create;
+   MAP.ShutdownObjects[2]:=TBitmap.Create;
+   MAP.ShutdownObjects[3]:=TBitmap.Create;
+   MAP.ShutdownObjects[4]:=TBitmap.Create;
+   MAP.ShutdownObjects[5]:=TBitmap.Create;
+   MAP.ShutdownObjects[6]:=TBitmap.Create;
+   MAP.ShutdownObjects[7]:=TBitmap.Create;
+   MAP.ShutdownObjects[8]:=TBitmap.Create;
+   TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(PPath2(@MAP.G4F98)^+'close.bmp');
+   TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(PPath2(@MAP.G4F98)^+'closepre.bmp');
+   TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1.bmp');
+   TBitmap(MAP.ShutdownObjects[3]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1pr.bmp');
+   TBitmap(MAP.ShutdownObjects[4]).LoadFromFile(PPath2(@MAP.G4F98)^+'datListe.bmp');
+   TBitmap(MAP.ShutdownObjects[5]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDow.bmp');
+   TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDowPr.bmp');
+   TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUp.bmp');
+   TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUpPr.bmp');
+   SOUND.Proc20_2518;
+   Timer1.Tag:=110;
+   Timer1.Interval:=1;
+  end;
+  110:begin
+   FilmPanel.Height:=320;
+   FilmPanel.Width:=432;
+   FilmPanel.Top:=(Height-FilmPanel.Height)div 2;
+   FilmPanel.Left:=(Width-FilmPanel.Width)div 2;
+   if(Height>=580)and(Width>=780)and(Height<=620)and(Width<=820)then
+   begin MAP.W54FC:=800;MAP.W54FE:=600;end
+   else if(Height>=460)and(Width>=620)and(Height<=500)and(Width<=660)then
+   begin MAP.W54FC:=640;MAP.W54FE:=480;end
+   else if(Width>=1004)and(Width<=1044)and(Height>=748)and(Height<=788)then
+   begin MAP.W54FC:=1024;MAP.W54FE:=768;end
+   else if(Width>=1132)and(Width<=1172)and(Height>=850)and(Height<=890)then
+   begin MAP.W54FC:=1152;MAP.W54FE:=870;end
+   else if(Width>=1260)and(Width<=1300)and(Height>=1004)and(Height<=1044)then
+   begin MAP.W54FC:=1280;MAP.W54FE:=1024;end
+   else begin MAP.W54FC:=Width;MAP.W54FE:=Height;end;
+   backgroundimage.Width:=MAP.W54FC;
+   backgroundimage.Height:=MAP.W54FE;
+   backgroundimage.Top:=0;
+   backgroundimage.Left:=0;
+   Timer1.Tag:=300;
+   Timer1.Interval:=1;
+  end;
+  300:begin
+   Timer1.Tag:=400;
+   Timer1.Interval:=1;
+  end;
+  400:begin
+   Timer1.Tag:=410;
+   Timer1.Interval:=200;
+   Enabled:=True;
+   backgroundimage.Enabled:=True;
+   FilmPanel.Enabled:=True;
+   FilmPanel.Show;
+   FilmPanel.BringToFront;
+   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'sunflow.avi';
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Open;
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
+   else Timer1.Tag:=420;
+  end;
+  410:begin
+   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then
+   begin Timer1.Tag:=420;Timer1.Interval:=1;end;
+  end;
+  420:begin
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Stop;
+   FilmMediaPlayer.Close;
+   FilmPanel.Hide;
+   Enabled:=False;
+   backgroundimage.Enabled:=False;
+   GFX.Proc6_2B7E;
+   GFX.Proc6_2B19;
+   Timer1.Interval:=10;
+   Timer1.Tag:=422;
+  end;
+  422:begin
+   MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
+   MusikMediaPlayer.Open;
+   Timer1.Interval:=1;
+   Timer1.Tag:=424;
+  end;
+  424:begin
+   if MusikMediaPlayer.Error=0 then MusikMediaPlayer.Play;
+   Timer1.Interval:=1000;
+   Timer1.Tag:=430;
+  end;
+  430:begin
+   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit80x60.BMP')
+   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit64x48.BMP')
+   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit10x76.BMP')
+   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit11x87.BMP')
+   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit12x10.BMP');
+   Timer1.Interval:=1;
+   Timer1.Tag:=440;
+  end;
+  440:begin
+   backgroundimage.Show;
+   Timer1.Interval:=3000;
+   Timer1.Tag:=450;
+  end;
+  450:begin
+   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')
+   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')
+   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')
+   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')
+   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');
+   Timer1.Interval:=1;
+   Timer1.Tag:=500;
+  end;
+  500:begin
+   Timer1.Enabled:=False;
+   Enabled:=False;
+   PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
+   START.Proc11_27E6(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);
+   SOUND.Proc20_254F;
+   START.Proc11_1A30(@Byte(PPointer2(@MAP.Pad66CA)^^));
+  end;
+  700:begin
+   Timer1.Enabled:=False;
+   Enabled:=False;
+   GFX.Proc6_390E;
+   HAUS.Proc9_2D72(PPath2(@MAP.TileAnchorA[$1E2])^);
+   START.Proc11_1A30(@Byte(PPointer2(@MAP.Pad66CA)^^));
+  end;
+  1000:begin
+   START.Proc11_3B61(@START.TRecP(PPointer2(@MAP.Pad66CA)^^));
+   if UnrecoveredState[1]<>0 then
+   begin
+    PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Name;
+    PCopy8(@MAP.Pad634E)^:=PCopy8(@DataVal.D0074)^;
+    DataVal.D1330:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Options;
+   end;
+   TObject(PPointer2(@MAP.Pad66CA)^).Free;
+   Timer1.Tag:=1111;
+   Timer1.Interval:=1;
+  end;
+  1111:begin
+   Timer1.Tag:=1113;
+   Timer1.Interval:=200;
+   Enabled:=True;
+   SOUND.Proc20_2518;
+   backgroundimage.Enabled:=True;
+   FilmPanel.Enabled:=True;
+   TForm(MAP.G6624).SetFocus;
+   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'titel.avi';
+   FilmMediaPlayer.Open;
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
+   else Timer1.Tag:=1120;
+   Application.ProcessMessages;
+   FilmPanel.Show;
+   FilmPanel.BringToFront;
+  end;
+  1113:begin
+   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then
+   begin Timer1.Tag:=1120;Timer1.Interval:=1;end;
+  end;
+  1120:begin
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Stop;
+   FilmMediaPlayer.Close;
+   FilmPanel.Hide;
+   Enabled:=False;
+   backgroundimage.Enabled:=False;
+   SOUND.Proc20_254F;
+   GFX.Proc6_2B7E;
+   GFX.Proc6_2B19;
+   Timer1.Interval:=10;
+   Timer1.Tag:=1200;
+  end;
+  1130:begin
+   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')
+   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')
+   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')
+   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')
+   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');
+   Timer1.Interval:=10;
+   Timer1.Tag:=1140;
+  end;
+  1140:begin
+   backgroundimage.Show;
+   Timer1.Interval:=10;
+   Timer1.Tag:=1200;
+  end;
+  1200:begin
+   MAP.G71F2[15]:=Pointer(HIGHSCOR.TWasNunForm.Create(Self));
+   HIGHSCOR.Proc8_38A1(HIGHSCOR.TRec8(MAP.G71F2[15]^));
+   Enabled:=False;
+   Timer1.Tag:=1210;
+   Timer1.Interval:=10;
+  end;
+  1210:begin
+   Timer1.Enabled:=False;
+   Timer1.Tag:=1220;
+   Timer1.Interval:=10;
+   GFX.Proc6_390E;
+   Timer1.Enabled:=True;
+  end;
+  1220:begin
+   Timer1.Enabled:=False;
+   Timer1.Tag:=1225;
+   Timer1.Interval:=200;
+   HIGHSCOR.Proc8_3748(2,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+   GFX.Proc6_3932;
+   Timer1.Tag:=1500;
+   Timer1.Interval:=2;
+   Timer1.Enabled:=True;
+  end;
+  1225:;
+  1500:begin
+   DATWIN.Proc4_2501(DATWIN.TState4(MAP.P6532^));
+   Timer1.Enabled:=False;
+   if UnrecoveredState[0]<>0 then
+   begin
+    HIGHSCOR.Proc8_3748(0,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+    HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+    DATEN.Proc2_26EA;
+    HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+    HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.D1322);
+    DATEN.Proc2_2820;
+   end;
+   if UnrecoveredState[1]<>0 then
+   begin
+    HIGHSCOR.Proc8_3748(0,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+    HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+    DATEN.Proc2_26EA;
+    case ShortInt(DataVal.D0054[$1A])of
+     1:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
+     2:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
+     3:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
+     4:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
+     5:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
+     6:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
+    end;
+    DataVal.D0902[1]:=PString2(@MAP.Pad634E[8])^;
+    PCopy8(@DataVal.D0074)^:=PCopy8(@MAP.Pad634E)^;
+    DataVal.D008C:=DataVal.D1330.W0;
+    case DataVal.D008C of
+     0:begin
+      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;
+      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      DataVal.D0054[$11]:=0;
+      DataVal.D133C:=1;
+     end;
+     1:begin
+      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^;
+      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      DataVal.D0054[$11]:=1;
+      DataVal.D133C:=0;
+     end;
+     2:begin
+      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      DataVal.D0054[$11]:=1;
+      DataVal.D133C:=0;
+     end;
+    end;
+    PLong2(@MAP.Pad64C2[$10])^:=6;
+    PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;
+    SEG15.Proc15_0466(PLong2(@MAP.Pad64C2[$14])^,1);
+    case ShortInt(DataVal.D0054[$1A])of
+     1:begin
+      DataVal.D1478[0]:=1;
+      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign1.dat');
+      Proc0_21A0;
+     end;
+     2:begin
+      DataVal.D1478[0]:=3;
+      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign2.dat');
+     end;
+     3:begin
+      DataVal.D1478[0]:=7;
+      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign3.dat');
+     end;
+     4:begin
+      DataVal.D1478[0]:=2;
+      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign4.dat');
+      Proc0_21A0;
+     end;
+     5:begin
+      DataVal.D1478[0]:=3;
+      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign5.dat');
+     end;
+     6:begin
+      DataVal.D1478[0]:=0;
+      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign6.dat');
+      Proc0_21A0;
+     end;
+    end;
+    DataVal.D1478[1]:=DataVal.D1478[0]+1;
+    for I:=1 to DataVal.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
+    for I:=DataVal.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
+    GELD.Proc14_2653(@GELD.TFar14L(MAP.G6F04^));
+    DataVal.D0054[$12]:=1;
+    DataVal.D0054[$7]:=1;
+    BAUEN.Proc21_0002;
+    DATEN.Proc2_2820;
+   end;
+   HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+   HIGHSCOR.Proc8_390F(@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+   TObject(MAP.G71F2[15]).Free;
+   DATWIN.Proc4_283B(@DATWIN.TState4(MAP.P6532^));
+  end;
+ end;
+end;
+
+{ ADDRESS: MAIN 0x00003938 }
+procedure THintergrund.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  Timer1.Interval := 1;
+  if Timer1.Tag = $459 then Timer1.Tag := $460;
+  if Timer1.Tag = $19A then
+  begin
+    Timer1.Interval := 1;
+    Timer1.Tag := $1A4;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x000039b7 }
+procedure THintergrund.FilmPanelClick(Sender: TObject);
+begin
+  if Timer1.Tag = $459 then
+  begin
+    Timer1.Interval := 1;
+    Timer1.Tag := $460;
+  end;
+  if Timer1.Tag = $19A then
+  begin
+    Timer1.Interval := 1;
+    Timer1.Tag := $1A4;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00003a36 }
+procedure THintergrund.backgroundimageClick(Sender: TObject);
+begin
+  FilmPanelClick(Sender);
+end;
+
+{ ADDRESS: MAIN 0x00003a4d }
+procedure THintergrund.FormCreate;
+begin
+  Application.OnActivate := AppOnActivate;
+end;
+
+{ ADDRESS: MAIN 0x00003a77 }
+procedure THintergrund.FormActivate;
+begin
+  AppOnActivate(Sender);
+end;
+
+{ ADDRESS: MAIN 0x00003a8e }
+procedure THintergrund.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+  ShutdownObjects[0].Free;
+  ShutdownObjects[1].Free;
+  ShutdownObjects[2].Free;
+  ShutdownObjects[3].Free;
+  ShutdownObjects[4].Free;
+  ShutdownObjects[5].Free;
+  ShutdownObjects[6].Free;
+  ShutdownObjects[7].Free;
+  ShutdownObjects[8].Free;
+  Action := caFree;
+end;
+{ Synthetic CallersInit0 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
+procedure Proc0_2241;
+begin
+end;
+
+procedure Proc0_2254;
+begin
+end;
+
+procedure Proc0_2466;
+begin
+end;
+
+procedure Proc0_3938;
+begin
+end;
+
+procedure Proc0_39B7;
+begin
+end;
+
+procedure Proc0_3A36;
+begin
+end;
+
+procedure Proc0_3A4D;
+begin
+end;
+
+procedure Proc0_3A77;
+begin
+end;
+
+procedure Proc0_3A8E;
+begin
+end;
+
+{ ADDRESS: MAIN 0x00003aff }
+procedure Proc0_3AFF;
+begin
+end;
+
+{ ADDRESS: MAIN 0x00003b06 }
+procedure Proc0_3B06;
+begin
+end;
+
+
+
+procedure Proc0_3D0C;
+begin
+end;
+
+
+
+
+
+function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
+begin
+end;
+
+procedure Far1B39(A0: Pointer);
+begin
+end;
+
+procedure Far16BE(A0: Pointer; A1: string);
+begin
+end;
+
+procedure Far15E7S(A0: string; A1: Pointer; A2: Word);
+begin
+end;
+
+function Far08E1(A0: string): Byte;
+begin
+end;
+
+function Far08E1B: Byte;
+begin
+end;
+
+function Far07BF(A0: string; A1, A2, A3, A4: Word): Integer;
+begin
+end;
+
+procedure Far093;
+begin
+end;
+
+procedure Far0625(A0: Pointer; A1: string);
+begin
+end;
+
+procedure Far06AC(A0: Pointer);
+begin
+end;
+
+procedure Far0A31(A0, A1: Pointer; A2: Word);
+begin
+end;
+
+procedure Far08EF;
+begin
+end;
+
+procedure Far070B(A0: Pointer);
+begin
+end;
+
+
+
+
+
+end.

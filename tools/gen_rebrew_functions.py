@@ -41,13 +41,22 @@ def body_state(body: str) -> str:
     return "empty stub" if re.search(r"\bbegin\s*end\s*;\s*$", text, re.I) else "candidate"
 
 
+def definition_file(segment: int, unit: str, symbol: str) -> str:
+    if segment == 0:
+        unit = "BACKGROU"
+        if symbol in gen_tree.STATE_IO_PROCEDURES:
+            unit = "STATEIO"
+        elif symbol in gen_tree.DUMMY_PROCEDURES:
+            unit = "DUMMY"
+    return f"src/main/{unit}.PAS"
+
+
 def rows() -> list[dict]:
     inventory = json.loads((ROOT / "src/main/function_structure.json").read_text())
     current = load_metadata(ROOT)
     bindings = {}
     names = {}
     for segment, unit, classes, _ in gen_tree.generated_units():
-        file = f"src/main/{unit}.PAS"
         definitions = {}
         for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES.get(segment, []):
             match = re.match(r"(?:procedure|function|constructor|destructor)\s+([\w.]+)", declaration, re.I)
@@ -59,8 +68,9 @@ def rows() -> list[dict]:
         # Reviewed metadata owns overrides whose Pascal names do not encode a VA.
         for (module, va), stored in current.items():
             symbol = stored.get("symbol", "")
-            if module == "MAIN" and stored.get("file") == file and symbol in definitions:
-                bindings[va] = (file, symbol, body_state(definitions[symbol]))
+            owner = definition_file(segment, unit, symbol)
+            if module == "MAIN" and stored.get("file") == owner and symbol in definitions:
+                bindings[va] = (owner, symbol, body_state(definitions[symbol]))
                 names[va] = stored.get("name", symbol)
         for symbol, body in definitions.items():
             match = re.fullmatch(r"(?:\w+\.)?(Proc(\d+)_([0-9A-F]+))", symbol, re.I)
@@ -71,7 +81,8 @@ def rows() -> list[dict]:
             # An old free wrapper cannot reactivate a retired or replaced claim.
             if stored.get("binding_history") or (stored.get("file") and stored.get("symbol") != symbol):
                 continue
-            bindings.setdefault(va, (file, symbol, body_state(body)))
+            owner = definition_file(segment, unit, symbol)
+            bindings.setdefault(va, (owner, symbol, body_state(body)))
             names.setdefault(va, match[1])
     if gen_tree.ORIGINAL.is_file():
         import decompile
@@ -99,6 +110,29 @@ def rows() -> list[dict]:
     bindings[0x43] = ("src/main/HOLIDAY.DPR", "HOLIDAY", "candidate")
     if "procedure StopTV;" in gen_tree._RECOVERED_METHOD_LOCALS.get(("TFernseher", "FormKeyDown"), ""):
         bindings[0x926B7] = ("src/main/HAUS.PAS", "StopTV", "candidate")
+    for va, parent, child in ((0x160002, "Proc22_0130", "Proc22_0002"),
+                              (0x161162, "Proc22_1290", "Proc22_1162"),
+                              (0x1612C7, "Proc22_1907", "Proc22_12C7"),
+                              (0x161C54, "Proc22_2053", "Proc22_1C54"),
+                              (0x1623C3, "Proc22_29C0", "Proc22_23C3"),
+                              (0x1622DD, "Proc22_29C0", "PushState"),
+                              (0x16233B, "Proc22_29C0", "PopState"),
+                              (0x16239A, "Proc22_29C0", "SetCell"),
+                              (0x164885, "Proc22_48D7", "Proc22_4885"),
+                              (0x164C06, "Proc22_4CB1", "Proc22_4C06"),
+                              (0x160ACE, "Proc22_0E0C", "Proc22_0ACE"),
+                              (0x160B04, "Proc22_0E0C", "Proc22_0B04"),
+                              (0x160BA3, "Proc22_0E0C", "Proc22_0BA3"),
+                              (0x1601F0, "Proc22_069F", "Proc22_01F0"),
+                              (0x16025B, "Proc22_069F", "Proc22_025B"),
+                              (0x160291, "Proc22_069F", "Proc22_0291"),
+                              (0x1603FA, "Proc22_069F", "Proc22_03FA"),
+                              (0x16375A, "Proc22_3904", "Proc22_375A"),
+                              (0x16517B, "Proc22_52A4", "Proc22_517B")):
+        if any(re.match(rf"(?:function|procedure)\s+{parent}\b", declaration)
+               and re.search(rf"\b(?:function|procedure)\s+{child}\b", body)
+               for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES.get(22, [])):
+            bindings[va] = ("src/main/MAP.PAS", child, "candidate")
     result = []
     for native in inventory:
         va = int(native["va"])

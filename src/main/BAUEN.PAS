@@ -117,8 +117,6 @@ end;
 function Proc21_0221(Player: Byte; Budget: LongInt): LongInt;
 type
   PLong21 = ^LongInt;
-  TPool21 = array[0..8] of LongInt;
-  PPool21 = ^TPool21;
   PWord21 = ^Word;
   TForm21 = packed record
     Pad: array[0..$203] of Byte;
@@ -134,8 +132,7 @@ function Proc21_0167: LongInt;
 var
   Available: LongInt;
 begin
-  { shortcut: inline the pure native 15:057A getter until its shared declaration returns LongInt. }
-  Available := Proc15_0191(Player) - PPool21(@MAP.Pad6F30[$1C])^[Player] +
+  Available := Proc15_0191(Player) - SEG15.Proc15_057A(Player) +
     PLong21(@MAP.Pad64C2[12])^;
   if Budget > Available then
     Proc21_0167 := 0
@@ -151,7 +148,7 @@ begin
       Value := 0
     else if PWord21(@MAP.Pad653E[$30])^ = $15 then
     begin
-      if Proc6_1FC2(Form^.W206, Form^.W204) then
+      if Proc6_1FC2(MAP.PLong22(@Form^.W204)^) then
       begin
         if G5514^[Form^.W204, Form^.W206] = Player then
           Value := 0
@@ -175,7 +172,7 @@ begin
   begin
     Value := Proc15_0191(1);
     if (PWord21(@MAP.Pad653E[$30])^ = $15) and
-      Proc6_1FC2(Form^.W206, Form^.W204) and
+      Proc6_1FC2(MAP.PLong22(@Form^.W204)^) and
       (G5514^[Form^.W204, Form^.W206] = Player) then
       Value := 0;
   end
@@ -297,7 +294,7 @@ var
   Code: Byte;
   TileSets: TTileSets21 absolute DataVal.PadData1200_00CA;
 begin
-  if not Proc6_1FC2(Y, X) then
+  if not Proc6_1FC2(MAP.PLong22(@X)^) then
     Code := 6
   else if not (MapTileMid^[X, Y] in DataVal.Set1358) then
     Code := 3
@@ -925,7 +922,7 @@ begin
           GFX.Proc6_0F53(10, Fixed.B0[Actor]) then
         begin
           Code := MAP.Proc22_2C83(I + Coord.Lo - 1, J + Coord.Hi - 1,
-            GFX.Proc6_0F53(10, Fixed.B0[Actor]), Actor, @Cost);
+            GFX.Proc6_0F53(10, Fixed.B0[Actor]), Actor, Cost);
           Done := True;
         end;
         Inc(RowCount);
@@ -1517,8 +1514,6 @@ end;
 { ADDRESS: MAIN 0x00152a60 }
 procedure Proc21_2A60(A0: Byte);
 type
-  TValues21 = array[0..8] of LongInt;
-  PValues21 = ^TValues21;
   TFlags21 = array[1..8] of Byte;
   TCharge21 = packed record
     Pad0: array[0..7] of Byte;
@@ -1532,9 +1527,8 @@ var
 begin
   while (Proc15_0191(A0) < 0) and (Flags[A0] = 0) do
     Proc15_05C6(Charge.Value, A0);
-  { shortcut: inline the pure native 15:057A getter until its shared declaration returns LongInt. }
   while (Proc15_0191(A0) > Charge.Value) and
-    (PValues21(@MAP.Pad6F30[$1C])^[A0] >= Charge.Value) do
+    (SEG15.Proc15_057A(A0) >= Charge.Value) do
     Proc15_061B(Charge.Value, A0);
 end;
 {$F+}
@@ -1675,7 +1669,7 @@ begin
           begin
             if Random(100) < 20 then
             begin
-              Proc6_154C(V.W.Hi, V.W.Lo, Spot);
+              Proc6_154C(MAP.PLong22(@V.W.Lo)^, Spot);
               Tile := MapTileMid^[Spot.X, Spot.Y];
               if Tile <> $FF then
               begin
@@ -2089,6 +2083,6 @@ begin
 end;
 { Synthetic CallersInit21 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

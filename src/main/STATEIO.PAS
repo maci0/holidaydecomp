@@ -1,75 +1,18 @@
-unit TDUMMYFO;
-{ Reconstructed scaffold, holiday.exe code segment 0 (16333 bytes).
-  This is form unit for TDummyForm; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form TDummyForm, 1 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Known close-handler bodies are recovered;
-  other method bodies remain stubs. }
+unit STATEIO;
+{ Reconstruction name; native code 0:0243..1FCD has no recovered unit name. }
 {$F+}
 interface
-
-uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
-
 procedure Proc0_0243(var A0: file);
 procedure Proc0_032E(var A0: file);
 procedure Proc0_0C6A(var A0:file);
 procedure Proc0_17BC;
 procedure Proc0_1E9B;
 procedure Proc0_1EA0;
-procedure Proc0_21A0;
-procedure Proc0_2241(A0, A1, A2, A3: Word);
-procedure Proc0_2254(A0, A1, A2, A3: Word);
-procedure Proc0_2466(A0, A1, A2, A3: Word);
-procedure Proc0_3938(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc0_39B7(A0, A1, A2, A3: Word);
-procedure Proc0_3A36(A0, A1, A2, A3: Word);
-procedure Proc0_3A4D(A0, A1, A2, A3: Word);
-procedure Proc0_3A77(A0, A1, A2, A3: Word);
-procedure Proc0_3A8E(A0, A1, A2, A3, A4, A5: Word);
-procedure Proc0_3AFF(A0, A1: Word);
-procedure Proc0_3B06(A0, A1: Word);
-procedure Proc0_3C01(var A0);
-procedure Proc0_3CEC(var A0);
-procedure Proc0_3D0C(A0, A1, A2, A3, A4, A5, A6: Word);
-function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
-function Proc0_3D9E(A0: LongInt): Boolean;
-function Proc0_3DC9(A0, A1: Integer): Integer;
-function Proc0_3E0D(A0, A1: Integer): Integer;
-function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
-procedure Far1B39(A0: Pointer);
-procedure Far16BE(A0: Pointer; A1: string);
-procedure Far15E7S(A0: string; A1: Pointer; A2: Word);
-function Far08E1(A0: string): Byte;
-function Far08E1B: Byte;
-function Far07BF(A0: string; A1, A2, A3, A4: Word): Integer;
-procedure Far093;
-procedure Far0625(A0: Pointer; A1: string);
-procedure Far06AC(A0: Pointer);
-procedure Far0A31(A0, A1: Pointer; A2: Word);
-procedure Far08EF;
-procedure Far070B(A0: Pointer);
-function Proc0_3E51(A0, A1: Integer): Word;
-function Proc0_3E8D(A0, A1: Integer): Integer;
-function Proc0_3ED1(A0, A1: Integer): Integer;
-function Proc0_3F15(A0, A1: Integer): Integer;
-
-
-type
-  TDummyForm = class(TForm)
-    Bild: TImage;
-  private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..3] of Byte;
-  published
-    procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-  end;
-
 implementation
-
-uses DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, START, SCHLUSS, GELD,
-  SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, THINTERG, DataVal;
-
+uses BACKGROU, MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs,
+  DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, START, SCHLUSS, GELD,
+    SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, DataVal;
+{ ADDRESS: MAIN 0x00000243 }
 procedure Proc0_0243;
 begin
  {$I-}
@@ -85,9 +28,10 @@ begin
  BlockWrite(A0,MAP.W552C,2);
  {$I+}
 end;
-
+{ ADDRESS: MAIN 0x0000032e }
 procedure Proc0_032E(var A0: file);
 begin
+ {$I-}
   BlockWrite(A0, Pair0066[1], 1);
   BlockWrite(A0, G009E, 2);
   BlockWrite(A0, P6330, 4);
@@ -199,8 +143,9 @@ begin
   BlockWrite(A0, Pair006E[1], 1);
   BlockWrite(A0, Pair0070[1], 1);
   BlockWrite(A0, Pair0070[2], 1);
+ {$I+}
 end;
-
+{ ADDRESS: MAIN 0x00000c6a }
 procedure Proc0_0C6A(var A0:file);
 begin
  {$I-}
@@ -317,7 +262,7 @@ begin
  BlockRead(A0,DataVal.D0054[$1E],1);
  {$I+}
 end;
-
+{ ADDRESS: MAIN 0x000017bc }
 procedure Proc0_17BC;
 type PWord2=^Word;
  TPath2=string[144];PPath2=^TPath2;
@@ -402,11 +347,11 @@ begin
  end;
  PWord2(@MAP.Pad6058)^:=0;
 end;
-
+{ ADDRESS: MAIN 0x00001e9b }
 procedure Proc0_1E9B;
 begin
 end;
-
+{ ADDRESS: MAIN 0x00001ea0 }
 procedure Proc0_1EA0;
 type
   PLong11 = ^LongInt;
@@ -465,232 +410,4 @@ begin
   PLong11(@Pair00A4[4])^ := 8;
   PLong11(@Pair12AA[18])^ := $01950270;
 end;
-
-procedure Proc0_21A0;
-begin
-  Proc3_26B9($6F, P6516^);
-  Proc3_26B9($71, P6516^);
-  Proc3_26B9($79, P6516^);
-  Proc3_26B9($7E, P6516^);
-  Proc3_26B9($25, P6516^);
-  Proc3_26B9($3C, P6516^);
-  Proc3_26B9($1E, P6516^);
-  Proc3_26B9($1D, P6516^);
-  Proc3_26B9($7D, P6516^);
-  Proc3_26B9($23, P6516^);
-  Proc3_26B9($6C, P6516^);
-  Proc3_26B9($6E, P6516^);
-end;
-
-procedure Proc0_2241;
-begin
-end;
-
-procedure Proc0_2254;
-begin
-end;
-
-procedure Proc0_2466;
-begin
-end;
-
-procedure Proc0_3938;
-begin
-end;
-
-procedure Proc0_39B7;
-begin
-end;
-
-procedure Proc0_3A36;
-begin
-end;
-
-procedure Proc0_3A4D;
-begin
-end;
-
-procedure Proc0_3A77;
-begin
-end;
-
-procedure Proc0_3A8E;
-begin
-end;
-
-procedure Proc0_3AFF;
-begin
-end;
-
-procedure Proc0_3B06;
-begin
-end;
-
-procedure Proc0_3C01(var A0);
-type
-  PC3 = ^TC3;
-  TC3 = packed record
-    Pad: array[0..$17B] of Byte;   { 0x00 .. 0x17b }
-    P17C: Pointer;                   { 0x17c .. 0x17f }
-    F180: TThing23;                  { 0x180 .. 0x183 }
-  end;
-var
-  Buf: string;
-begin
-  PC3(@A0)^.F180 := Far535A(1, Ptr($3C13, $083F));
-  Far15CD(@Buf, @G4F98);
-  Far164C(#9'close.bmp');
-  PC3(@A0)^.F180.Slot12;
-  UEBERMAP.Far17E1($10, PC3(@A0)^.P17C);
-  Far17BF($10, PC3(@A0)^.P17C);
-  Far179D(0, PC3(@A0)^.P17C);
-  Far177B(0, PC3(@A0)^.P17C);
-  Far1B39(Far0E60(0, 0, PC3(@A0)^.F180, PC3(@A0)^.P17C^));
-  UEBERMAP.Far17E1(0, @A0);
-  Far17BF($10, @A0);
-  Far179D(0, @A0);
-  Far177B(0, @A0);
-  Far56E1(@A0);
-end;
-
-procedure Proc0_3CEC(var A0);
-type
-  TFreeView0 = packed record
-    Pad: array[0..$17F] of Byte;
-    F180: TObject;
-  end;
-  PFreeView0 = ^TFreeView0;
-begin
-  PFreeView0(@A0)^.F180.Free;
-  TForm(@A0).Hide;
-end;
-
-procedure Proc0_3D0C;
-begin
-end;
-
-function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
-type
-  TGridPointers0 = array[0..0] of MAP.PGrid22;
-  PGridPointers0 = ^TGridPointers0;
-begin
-  if (A2 > 0) and (A2 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3D54 := PGridPointers0(@MAP.MapTile1)^[A0]^[A2, A1]
-  else Proc0_3D54 := 0;
-end;
-
-function Proc0_3D9E(A0: LongInt): Boolean;
-var
-  Reserved: array[0..7] of Byte;
-begin
-  Proc0_3D9E := LongInt(Random(65000) + 1) < A0;
-end;
-
-function Proc0_3DC9(A0, A1: Integer): Integer;
-begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3DC9 := MapTileMid^[A0, A1]
-  else Proc0_3DC9 := 255;
-end;
-
-function Proc0_3E0D(A0, A1: Integer): Integer;
-begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3E0D := MapTileA^[A0, A1]
-  else Proc0_3E0D := 2;
-end;
-
-function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
-begin
-end;
-
-procedure Far1B39(A0: Pointer);
-begin
-end;
-
-procedure Far16BE(A0: Pointer; A1: string);
-begin
-end;
-
-procedure Far15E7S(A0: string; A1: Pointer; A2: Word);
-begin
-end;
-
-function Far08E1(A0: string): Byte;
-begin
-end;
-
-function Far08E1B: Byte;
-begin
-end;
-
-function Far07BF(A0: string; A1, A2, A3, A4: Word): Integer;
-begin
-end;
-
-procedure Far093;
-begin
-end;
-
-procedure Far0625(A0: Pointer; A1: string);
-begin
-end;
-
-procedure Far06AC(A0: Pointer);
-begin
-end;
-
-procedure Far0A31(A0, A1: Pointer; A2: Word);
-begin
-end;
-
-procedure Far08EF;
-begin
-end;
-
-procedure Far070B(A0: Pointer);
-begin
-end;
-
-function Proc0_3E51(A0, A1: Integer): Word;
-begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3E51 := GFX.Proc6_1FDB(A0, A1)
-  else Proc0_3E51 := 0;
-end;
-
-function Proc0_3E8D(A0, A1: Integer): Integer;
-begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3E8D := MapTileC^[A0, A1]
-  else Proc0_3E8D := 16;
-end;
-
-function Proc0_3ED1(A0, A1: Integer): Integer;
-begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3ED1 := G5510^[A0, A1]
-  else Proc0_3ED1 := 0;
-end;
-
-function Proc0_3F15(A0, A1: Integer): Integer;
-begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3F15 := G5514^[A0, A1]
-  else Proc0_3F15 := 0;
-end;
-
-{ ADDRESS: MAIN 0x00003d0c }
-procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type PPointer0 = ^Pointer;
-begin
-  if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then
-    SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)
-  else
-    THINTERG.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);
-end;
-{ Synthetic CallersInit0 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
 end.

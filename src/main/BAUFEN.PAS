@@ -123,7 +123,7 @@ type
 
 implementation
 
-uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, THINTERG, MMSystem;
+uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, BACKGROU, MMSystem;
 
 { ADDRESS: MAIN 0x0003015f }
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
@@ -413,9 +413,7 @@ type
   end;
   TStats3 = array[0..126] of TStats20_3;
   PStats3 = ^TStats3;
-  TFormatValue3 = function(Value: LongInt): string;
 var
-  FormatValue: TFormatValue3;
   Selection: Word absolute MAP.Pad6058;
 begin
   Obj.F1EA := 0;
@@ -430,12 +428,11 @@ begin
       end;
   end;
   Proc3_1502(11, 1, 10, PNames127_3(MAP.G736A)^[Selection], Obj);
-  @FormatValue := @GFX.Proc6_11A0;
-  Proc3_1502(14, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value0), Obj);
+  Proc3_1502(14, 2, 9, GFX.Proc6_11A0(PValues16_3(MAP.G736E)^[Selection].Value0), Obj);
   Proc3_1502(17, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value2), Obj);
   Proc3_1502(18, 0, 9, PCategories3(MAP.G7362)^[PStats3(MAP.G7372)^[Selection].Category], Obj);
-  Proc3_1502(20, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value4), Obj);
-  Proc3_1502(26, 2, 9, FormatValue(PValues16_3(MAP.G736E)^[Selection].Value8), Obj);
+  Proc3_1502(20, 2, 9, GFX.Proc6_11A0(PValues16_3(MAP.G736E)^[Selection].Value4), Obj);
+  Proc3_1502(26, 2, 9, GFX.Proc6_11A0(PValues16_3(MAP.G736E)^[Selection].Value8), Obj);
   Proc3_1502(23, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value6), Obj);
   Proc3_10A9(Obj);
   Proc3_0E4D(Obj);
@@ -1160,12 +1157,10 @@ type
     Prefix: array[0..7] of Byte;
     Values: array[0..16] of Integer;
   end;
-  THeightQuery3 = function(A0, A1: Word): Byte;
 var
   Column, YOffset, Top, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
   WorldX, WorldY, Height, Terrain, HeightPixels: Integer;
   Found: Boolean;
-  HeightAt: THeightQuery3;
   ResultPoint: TPoint absolute A0;
   Heights: THeightOffsets3 absolute DataVal.Pair00A4;
 begin
@@ -1186,13 +1181,11 @@ begin
   WorldY := PColumnOffsets3(MAP.G669A)^[DataVal.Pred7c, Parity, Column] + MAP.I5532 +
     PRowOffsets3(MAP.G669E)^[DataVal.Pred7c, Parity, 0];
   NextParity := 1 - Parity;
-  { shortcut: foreign source still declares a procedure; remove this view when its Byte ABI is restored. }
-  @HeightAt := @DARSTELL.Proc10_075E;
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
     begin
-      Height := HeightAt(WorldX, WorldY);
-      Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileMid^[WorldX, WorldY]];
+      Height := DARSTELL.Proc10_075E(WorldX, WorldY);
+      Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
     end
     else
     begin
@@ -1210,8 +1203,8 @@ begin
       WorldY := WorldY - PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, NextParity];
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
       begin
-        Height := HeightAt(WorldX, WorldY);
-        Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileMid^[WorldX, WorldY]];
+        Height := DARSTELL.Proc10_075E(WorldX, WorldY);
+        Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
       end
       else
       begin

@@ -144,7 +144,7 @@ type
     Cursor, Capacity: Byte;
   end;
   PBitmap24Ref = ^TBitmap;
-  { Owning types: no construction until all native VMT providers are migrated. }
+  { Owning types: direct construction follows reviewed VMT providers per family. }
   POwnedBitmap24 = ^TBitmap;
   TControl24 = object
    Left,Top,Height,Width:Integer;
@@ -296,7 +296,7 @@ function Proc24_0431(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TRectState24)
 procedure Proc24_04ED(A0: Pointer; var A1);
 procedure Proc24_0552(A0, A1: Word);
 procedure Proc24_05D6(A0: Pointer; var A1);
-function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;
+function Proc24_0666(A0, A1: Word; A2: Pointer; var A3): Boolean;
 procedure Proc24_06C7(C: Pointer; var A1);
 procedure Proc24_06FE(A0: LongInt; A1: Pointer);
 procedure Proc24_0725(A0, A1: Word);
@@ -946,14 +946,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00180666 }
-function Proc24_0666(A0, A1: Word; A2, A3: Pointer): Boolean;
+function Proc24_0666(A0, A1: Word; A2: Pointer; var A3): Boolean;
+var R: TToggle24View absolute A3;
+    Rect: TRectState24 absolute A3;
 begin
-  if Proc24_006B(A0, A1, PRectState24View(A3)^) and (PToggle24View(A3)^.State = 0) then
+  if Proc24_006B(A0, A1, Rect) and (R.State = 0) then
   begin
-    PToggle24View(A3)^.State := 1;
-    PToggle24View(A3)^.Slot1C;
-    PToggle24View(A3)^.Slot08;
-    PToggle24View(A3)^.Slot14(A2);
+    R.State := 1;
+    R.Slot1C;
+    R.Slot08;
+    R.Slot14(A2);
     Proc24_0666 := True;
   end
   else Proc24_0666 := False;
@@ -1343,6 +1345,6 @@ begin
 end;
 { Synthetic CallersInit24 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

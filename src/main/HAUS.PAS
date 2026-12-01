@@ -127,9 +127,9 @@ type
 
 implementation
 
-uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR,
-  DARSTELL, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, BAUEN, MAP, UEBERMAP, DataVal, SEG24, OBJEKT,
-  WinProcs, WinTypes;
+uses STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, DARSTELL,
+  SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, BAUEN, MAP, UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs,
+  WinTypes;
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -293,9 +293,6 @@ end;
 { ADDRESS: MAIN 0x000903c5 }
 function Proc9_03C5(Index: Word): string;
 type
-{$F+}
-  TValueText9 = function(Value: LongInt): string;
-{$F-}
   TQueueEntry9 = packed record
     Stamp: LongInt;
     N0, N1: Word;
@@ -324,8 +321,6 @@ var
   S: string;
   I: Integer;
   Unused: TUnused9;
-  ValueText: TValueText9 absolute Unused;
-  ValueTextAddress: Pointer absolute ValueText;
   Queue: PQueue9 absolute MAP.G663A;
   Texts: array[0..2] of PText9 absolute MAP.G663E;
   Names: TNames9 absolute DataVal.Buf0902;
@@ -336,8 +331,6 @@ begin
   S := '';
   Unused.W8 := 0;
   Unused.W4 := 0;
-  { shortcut: GFX exposes the string function as two Words; remove this ABI view when its owner fixes the declaration. }
-  ValueTextAddress := @GFX.Proc6_11A0;
   repeat
     case Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] of
       '&':
@@ -353,8 +346,8 @@ begin
         begin
           Inc(I);
           case Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] of
-            '1': begin S := S + ValueText(Queue^[Index].V0); Inc(I); end;
-            '2': begin S := S + ValueText(Queue^[Index].V1); Inc(I); end;
+            '1': begin S := S + GFX.Proc6_11A0(Queue^[Index].V0); Inc(I); end;
+            '2': begin S := S + GFX.Proc6_11A0(Queue^[Index].V1); Inc(I); end;
           end;
           S := S + ' ';
         end;
@@ -484,11 +477,8 @@ type
     Pad1984: array[0..$19] of Byte;
     Kind: array[0..89] of Word;
   end;
-  TGetter9 = function(P: Pointer): string;
 var
   Unused, J, I: Integer;
-  Getter: TGetter9 absolute J;
-  GetterAddress: Pointer absolute Getter;
   Queue: PQueue9 absolute MAP.G663A;
   Names: PMediaNames9 absolute MAP.G6630;
   TV: TFernseher absolute MAP.G6628;
@@ -529,9 +519,7 @@ begin
   Queue^[MAP.W6638].V1 := A4;
   Queue^[MAP.W6638].Code := Integer(A0 * 3) + LongInt(Random(3));
   Queue^[MAP.W6638].Kind := A0;
-  { shortcut: verified string-result ABI view until the GFX owner retypes 6:0148. }
-  GetterAddress := @GFX.Proc6_0148;
-  Queue^[MAP.W6638].Text := Getter(@PChar(MAP.G65D6)^);
+  Queue^[MAP.W6638].Text := GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^);
   Queue^[MAP.W6638].CoordB := Coord;
   Queue^[MAP.W6638].CoordA := A5;
   case Categories.Kind[A0] of
@@ -641,6 +629,7 @@ begin
   end;
 end;
 
+
 { ADDRESS: MAIN 0x000912e9 }
 procedure Proc9_12E9(Index: Word);
 type
@@ -683,8 +672,8 @@ begin
     TV.Left := Integer(MAP.W664A);
     if Queue^[Index].Kind = $15 then
     begin
-      GFX.Proc6_154C(Integer(Queue^[Index].AY), Integer(Queue^[Index].AX), Base);
-      Kind := THINTERG.Proc0_3DC9(Integer(Base.X), Integer(Base.Y));
+      GFX.Proc6_154C(MAP.PLong22(@Queue^[Index].AX)^, Base);
+      Kind := DUMMY.Proc0_3DC9(Integer(Base.X), Integer(Base.Y));
       for I := 0 to GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1 do
         for J := 0 to PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1 do
         begin
@@ -1077,125 +1066,99 @@ end;
 
 { ADDRESS: MAIN 0x00091ffd }
 procedure Proc9_1FFD;
+{$I-}
+type
+  PString9 = ^string;
+  PLong9 = ^LongInt;
+  THeader9 = string[30];
+  PHeader9 = ^THeader9;
+  TPlane9 = array[0..89] of string;
+  PPlane9 = ^TPlane9;
+  TNameRow9 = packed record
+    FileName, FilmName, SoundName: string[12];
+  end;
+  TNameRows9 = array[0..89] of TNameRow9;
+  PNameRows9 = ^TNameRows9;
 var
   Unused128: array[0..127] of Byte;
   I, J: Word;
-  BufC: array[0..255] of Byte;
-  BufB: array[0..255] of Byte;
-  BufA: array[0..255] of Byte;
+  Line: string;
+  F: Text;
   FEv: Integer absolute MAP.W54FE;
   FCv: Integer absolute MAP.W54FC;
-  PT: array[0..2] of Pointer absolute MAP.G663E;
-  O6650: TThing23 absolute MAP.G6650;
-  O666C: TThing23 absolute MAP.G666C;
-  O6666: TThing23 absolute MAP.G6666;
-  O6658: TThing23 absolute MAP.G6658;
+  PT: array[0..2] of PPlane9 absolute MAP.G663E;
+  O6650: Graphics.TBitmap absolute MAP.G6650;
+  O666C: Graphics.TBitmap absolute MAP.G666C;
+  O6666: Graphics.TBitmap absolute MAP.G6666;
+  O6658: Graphics.TBitmap absolute MAP.G6658;
 begin
-  { phase 1: three plane allocations and the first line setup }
-  for I := 0 to 2 do
-    PT[I] := Far182($5a00);
-  MAP.G6634 := Far182($1f);
-  Stub15CD(MAP.AuktionTxt);
-  Far164C('line 1');
-  Stub625(BufB, BufA);
-  Stub6AC(BufB);
-  StubA31(BufB, BufC, $ff);
-  Stub8EF;
-  Far15E7(@BufC, MAP.G6634, $1e);
-
-  { phase 2: fill the three planes, 90 rows of 255 bytes each }
-  for I := 0 to $59 do
+  for I := 0 to 2 do GetMem(PT[I], $5A00);
+  GetMem(MAP.G6634, $1F);
+  Assign(F, PString9(@MAP.AuktionTxt)^ + 'nachrich.txt');
+  Reset(F);
+  ReadLn(F, Line);
+  PHeader9(MAP.G6634)^ := Line;
+  for I := 0 to 89 do
     for J := 0 to 2 do
     begin
-      StubA31(BufB, BufC, $ff);
-      Stub8EF;
-      Far15E7(@BufC, Ptr(Seg(PT[J]), Ofs(PT[J]) + I * 256), $ff);
+      ReadLn(F, Line);
+      PT[J]^[I] := Line;
     end;
-
-  { phase 3: name table, row stride $27, three $c-byte fields at 0, $d, $1a }
-  Stub70B(BufB);
-  MAP.G6630 := Far182($db6);
-  MAP.G663A := Far182($1cd8);
-  Stub15CD(MAP.G4DE2);
-  Far164C('line 2');
-  Stub625(BufB, BufA);
-  Stub6AC(BufB);
-  for I := 0 to $59 do
+  Close(F);
+  GetMem(MAP.G6630, $DB6);
+  GetMem(MAP.G663A, $1CD8);
+  Assign(F, PString9(@MAP.G4DE2)^ + 'filename.dat');
+  Reset(F);
+  for I := 0 to 89 do
   begin
-    StubA31(BufB, BufC, $ff);
-    Stub8EF;
-    Far15E7(@BufC, Ptr(Seg(MAP.G6630), Ofs(MAP.G6630) + I * $27), $c);
+    ReadLn(F, Line);
+    PNameRows9(MAP.G6630)^[I].FileName := Line;
   end;
-
-  Stub70B(BufB);
-  Stub15CD(MAP.G4DE2);
-  Far164C('line 3');
-  Stub625(BufB, BufA);
-  Stub6AC(BufB);
-  for I := 0 to $59 do
+  Close(F);
+  Assign(F, PString9(@MAP.G4DE2)^ + 'filmname.dat');
+  Reset(F);
+  for I := 0 to 89 do
   begin
-    StubA31(BufB, BufC, $ff);
-    Stub8EF;
-    Far15E7(@BufC, Ptr(Seg(MAP.G6630), Ofs(MAP.G6630) + I * $27 + $d), $c);
+    ReadLn(F, Line);
+    PNameRows9(MAP.G6630)^[I].FilmName := Line;
   end;
-
-  Stub70B(BufB);
-  Stub15CD(MAP.G4DE2);
-  Far164C('line 4');
-  Stub625(BufB, BufA);
-  Stub6AC(BufB);
-  for I := 0 to $59 do
+  Close(F);
+  Assign(F, PString9(@MAP.G4DE2)^ + 'sounname.dat');
+  Reset(F);
+  for I := 0 to 89 do
   begin
-    StubA31(BufB, BufC, $ff);
-    Stub8EF;
-    Far15E7(@BufC, Ptr(Seg(MAP.G6630), Ofs(MAP.G6630) + I * $27 + $1a), $c);
+    ReadLn(F, Line);
+    PNameRows9(MAP.G6630)^[I].SoundName := Line;
   end;
-
-  { phase 6: clear the 26 records of the shared array }
-  Stub70B(BufB);
-  for I := 0 to $19 do
+  Close(F);
+  for I := 0 to 25 do
   begin
-    PRecArr9(MAP.G663A)^[I].H00[0] := $FFFF;
-    PRecArr9(MAP.G663A)^[I].H00[1] := $FFFF;
+    PLong9(@PRecArr9(MAP.G663A)^[I].H00)^ := -1;
     PRecArr9(MAP.G663A)^[I].F04 := 0;
     PRecArr9(MAP.G663A)^[I].F06 := 0;
     PRecArr9(MAP.G663A)^[I].P08 := nil;
     PRecArr9(MAP.G663A)^[I].P0C := nil;
     PRecArr9(MAP.G663A)^[I].F10 := 0;
     PRecArr9(MAP.G663A)^[I].F12 := 0;
-    Far15E7(Ptr(CSeg, $1fc5), @PRecArr9(MAP.G663A)^[I].Buf, $ff);
+    PString9(@PRecArr9(MAP.G663A)^[I].Buf)^ := 'kein Datum';
   end;
-
-  { phase 7: derived scalars }
-  MAP.W664C := (FEv - $14e) div 2;
+  MAP.W664C := (FEv - $14E) div 2;
   MAP.W664A := (FCv - $160) div 2;
   MAP.B667C := 1;
   MAP.B6663 := 1;
   MAP.B6662 := 0;
   MAP.W6664 := 0;
   MAP.W6638 := 0;
-
-  { phase 8: four virtual method constructions }
-  O6650 := Far535A(1, Ptr($23b1, $83f));
-  Stub15CD(MAP.G4F98);
-  Far164C('line 5');
-  O6650.Slot12;
-
-  O666C := Far535A(1, Ptr($23ef, $83f));
-  Stub15CD(MAP.G4F98);
-  Far164C('line 6');
-  O666C.Slot12;
-
-  O6666 := Far535A(1, Ptr($242d, $83f));
-  Stub15CD(MAP.G4F98);
-  Far164C('line 7');
-  O6666.Slot12;
-
-  O6658 := Far535A(1, Ptr($246b, $83f));
-  Stub15CD(MAP.G4F98);
-  Far164C('line 8');
-  O6658.Slot12;
+  O6650 := Graphics.TBitmap.Create;
+  O6650.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvbild.BMP');
+  O666C := Graphics.TBitmap.Create;
+  O666C.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvanim.BMP');
+  O6666 := Graphics.TBitmap.Create;
+  O6666.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvknopf.BMP');
+  O6658 := Graphics.TBitmap.Create;
+  O6658.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvleis.BMP');
 end;
+{$I+}
 
 { ADDRESS: MAIN 0x0009249d }
 procedure Proc9_249D;
@@ -1280,7 +1243,7 @@ end;
 { ADDRESS: MAIN 0x00092a05 }
 procedure Proc9_2A05;
 begin
-  THINTERG.Proc0_1EA0;
+  STATEIO.Proc0_1EA0;
   DATEN.Proc2_0F96;
   ANIM.Proc17_0002;
 end;
@@ -1299,7 +1262,7 @@ begin
   Assign(F, FileName);
   Reset(F, 1);
   BlockRead(F, Header, 6);
-  THINTERG.Proc0_0C6A(F);
+  STATEIO.Proc0_0C6A(F);
   SCHLUSS.Proc13_32B5(@F);
   DATEN.Proc2_0D4C(F);
   ABRECHNE.Proc1_539F(F);
@@ -1317,7 +1280,7 @@ begin
   BAUFEN.Proc3_3E46(F);
   BAUFEN.Proc3_38FD(Seg(F), Ofs(F));
   HAUS.Proc9_25EA(F);
-  THINTERG.Proc0_3B06(Seg(F), Ofs(F));
+  BACKGROU.Proc0_3B06(Seg(F), Ofs(F));
   DATWIN.Proc4_2B1D(F, PStateFile9(MAP.P6532)^);
   SOUND.Proc20_314C(Seg(F), Ofs(F));
   SEG15.Proc15_34AD(@F);
@@ -1342,7 +1305,7 @@ begin
   Assign(F, FileName);
   Rewrite(F, 1);
   BlockWrite(F, DataVal.Data0000_004E[0], 6);
-  THINTERG.Proc0_032E(F);
+  STATEIO.Proc0_032E(F);
   SCHLUSS.Proc13_32DF(@F);
   DATEN.Proc2_0B02(F);
   ABRECHNE.Proc1_54C0(F);
@@ -1363,7 +1326,7 @@ begin
   BAUFEN.Proc3_3DD6(F);
   BAUFEN.Proc3_38F6(Seg(F), Ofs(F));
   HAUS.Proc9_2524(F);
-  THINTERG.Proc0_3AFF(Seg(F), Ofs(F));
+  BACKGROU.Proc0_3AFF(Seg(F), Ofs(F));
   DATWIN.Proc4_2909(F, PStateFile9(MAP.P6532)^);
   SOUND.Proc20_3145(Seg(F), Ofs(F));
   SEG15.Proc15_33E5(@F);
@@ -1392,7 +1355,7 @@ begin
   Assign(F, FileName);
   Rewrite(F, 1);
   BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));
-  THINTERG.Proc0_0243(F);
+  STATEIO.Proc0_0243(F);
   BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));
   Close(F);
 end;
@@ -2007,6 +1970,6 @@ begin
 end;
 { Synthetic CallersInit9 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

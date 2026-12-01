@@ -22,7 +22,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure FormClose(Sender: TObject; var Action: TCloseAction);", declarations)
 
     def test_background_close_releases_nine_owned_references(self) -> None:
-        source = gen_tree.unit_source("THINTERG", 0, 16333, ("THintergrund",), "verified methods", ["Forms", "Classes"], ["MAP"],
+        source = gen_tree.unit_source("BACKGROU", 0, 16333, ("THintergrund",), "verified methods", ["Forms", "Classes"], ["MAP"],
                                       fields={}, methods={"THintergrund": ("FormClose",)},
                                       handlers={"THintergrund": {"FormClose": "OnClose"}})
         owner = gen_tree.unit_source("MAP", 22, 0, (), "shutdown reference owner", ["Classes"], [],
@@ -145,7 +145,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;")
         self.assertIn("TBoundsRows347D = array[0..7] of TBounds347D;", body)
-        self.assertEqual(body.count("PBoundsRows347D(@Data1800_0000[$BA])^[A2]."), 4)
+        self.assertEqual(body.count("PBoundsRows347D(@Data1812[$A8])^[A2]."), 4)
         self.assertIn("Proc4_347D := GFX.Proc6_1517(A0, A1,", body)
 
     def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
@@ -266,7 +266,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "function Proc17_4BFA(A0, A1: Word): Byte;")
         self.assertIn("array[0..0, 0..18] of Byte", body)
-        self.assertIn("PKind4BFA(G667E)^[Pred7c, THINTERG.Proc0_3E8D(A0, A1)]", body)
+        self.assertIn("PKind4BFA(G667E)^[Pred7c, DUMMY.Proc0_3E8D(A0, A1)]", body)
 
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -420,7 +420,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("procedure TInfobox2.InfoimageMouseDown(Sender: TObject;", bodies)
 
     def test_grid_readers_emit_integer_guards(self) -> None:
-        source = gen_tree.unit_source("THINTERG", 0, 16333, ("THintergrund",), "verified methods", ["Forms", "Classes"], ["MAP"],
+        source = gen_tree.unit_source("BACKGROU", 0, 16333, ("THintergrund",), "verified methods", ["Forms", "Classes"], ["MAP"],
                                       fields={}, methods={"THintergrund": ("FormCreate",)},
                                       handlers={"THintergrund": {"FormCreate": "OnCreate"}})
         self.assertIn("function Proc0_3ED1(A0, A1: Integer): Integer;", source)

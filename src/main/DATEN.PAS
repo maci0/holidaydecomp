@@ -8,9 +8,40 @@ unit DATEN;
 {$F+}
 interface
 
-uses MPlayer, Controls, Forms, SysUtils;
+uses MPlayer, Controls, Forms, SysUtils, SEG24;
 
 type
+  { Unconstructed callbacks; existing manual VMTs supply these methods. }
+  TLabelCallbacks2 = object(SEG24.TLabel24)
+    procedure Proc2_152D(A0:Pointer);
+  end;
+  TToggleCallbacks2 = object(SEG24.TToggle24)
+    procedure Proc2_1572(A0:Pointer);
+    procedure Proc2_15D2;
+    procedure Proc2_16B5(A0:Pointer);
+    procedure Proc2_1715;
+  end;
+  TTextCallbacks2 = object(SEG24.TText24)
+    procedure Proc2_172F(A0:Pointer);
+  end;
+  TListCallbacks2 = object(SEG24.TList24)
+    procedure Proc2_1838(A0:Pointer);
+    procedure Proc2_1919;
+  end;
+  TExtendedToggleCallbacks2 = object(SEG24.TExtendedToggle24)
+    procedure Proc2_15EA(A0:Pointer);
+    procedure Proc2_169D;
+  end;
+  TSliderCallbacks2 = object(SEG24.TSlider24)
+    procedure Proc2_17F0;
+    procedure Proc2_1808;
+    procedure Proc2_1820;
+  end;
+  TButtonCallbacks2 = object(SEG24.TButton24)
+    procedure Proc2_1432(A0: Pointer);
+    function Proc2_14C1(A0,A1:Word;C:Pointer):Boolean;
+    function Proc2_14F7(A0,A1:Word;C:Pointer):Boolean;
+  end;
   TRow3 = packed record
     Pair: LongInt;
     Cells: array[0..9] of LongInt;
@@ -34,25 +65,9 @@ procedure Proc2_0D4C(var A0:file);
 procedure Proc2_0F96;
 function Proc2_0FAA(A0: Word): LongInt;
 procedure Proc2_1129(A0, A1: Word);
-procedure Proc2_11CD(A0, A1, A2: Word);
-procedure Proc2_122F(A0, A1: Word);
+procedure Proc2_11CD(A0, A1: Word; A2: Byte);
+procedure Proc2_122F(Position: LongInt);
 procedure Proc2_129E;
-procedure Proc2_1432(A0: Pointer; var A1);
-function Proc2_14C1(A0, A1, A2, A3: Word; var A4): Boolean;
-function Proc2_14F7(A0, A1, A2, A3: Word; var A4): Boolean;
-procedure Proc2_152D(A0: Pointer; var A1);
-procedure Proc2_1572(A0: Pointer; var A1);
-procedure Proc2_15D2(A0, A1: Word);
-procedure Proc2_15EA(A0: Pointer; var A1);
-procedure Proc2_169D(A0, A1: Word);
-procedure Proc2_16B5(A0: Pointer; var A1);
-procedure Proc2_1715(A0, A1: Word);
-procedure Proc2_172F(A0: Pointer; var A1);
-procedure Proc2_17F0(A0, A1: Word);
-procedure Proc2_1808(A0, A1: Word);
-procedure Proc2_1820(A0, A1: Word);
-procedure Proc2_1838(A0: Pointer; var A1);
-procedure Proc2_1919(A0, A1: Word);
 procedure Proc2_1931(A0: Pointer; A1: Byte);
 procedure Proc2_19F1(A0: Pointer; A1: Byte);
 function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
@@ -61,7 +76,7 @@ function Proc2_1F8F(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
 function Proc2_20E0(A0, A1, A2, A3, A4: SmallInt; P1, P2: PWord2): Word;
 function Proc2_2225(A0, A1: TBoard2): TBoard2;
 procedure Proc2_23D6(P: PBoard2);
-function Proc2_2493(A0: Word): Byte;
+function Proc2_2493(A0: Byte): Byte;
 procedure Proc2_254D(A0: Word);
 procedure Proc2_25DC;
 procedure Proc2_26EA;
@@ -98,8 +113,8 @@ procedure StubFFFF74;
 
 implementation
 
-uses THINTERG, TDUMMYFO, ABRECHNE, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL,
-  START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, MAP, UEBERMAP, SEG24, DataVal;
+uses BACKGROU, DUMMY, ABRECHNE, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL,
+  START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, MAP, UEBERMAP, DataVal;
 
 { ADDRESS: MAIN 0x00021d62 }
 function Proc2_1D62(N: LongInt): LongInt;
@@ -470,23 +485,18 @@ type
  PMoney2=^TMoney2;
  TState2=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
  PState2=^TState2;
- TTotal2=function(Player:Byte):LongInt;
- TTotalView2=packed record case Boolean of
-  False:(Address:Pointer);True:(Invoke:TTotal2);end;
-{ shortcut: retain the reviewed LongInt return until ABRECHNE.Proc1_0C6E is typed. }
-var R:LongInt;Total:TTotalView2;
+var R:LongInt;
 begin
- Total.Address:=@ABRECHNE.Proc1_0C6E;
  R:=GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,
    (GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,LongInt(PState2(MAP.G6F24)^.Value)))+
     GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,
       GELD.Proc14_1345(1,PMoney2(MAP.G6F04)^) div 1800))+
-    GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,Total.Invoke(1) div 90000)))div 3));
+    GFX.Proc6_0F53(100,GFX.Proc6_0F19(0,ABRECHNE.Proc1_0C6E(1) div 90000)))div 3));
  if DataVal.D133C<>0 then
-  R:=GFX.Proc6_0F53(R div 2,GFX.Proc6_0F19(0,R-10));
+  R:=GFX.Proc6_0F19(R div 2,GFX.Proc6_0F19(0,R-10));
  case DataVal.D008C of
-  0:R:=GFX.Proc6_0F53(R div 2,GFX.Proc6_0F19(0,R-20));
-  1:R:=GFX.Proc6_0F53(R div 2,GFX.Proc6_0F19(0,R-10));
+  0:R:=GFX.Proc6_0F19(R div 2,GFX.Proc6_0F19(0,R-20));
+  1:R:=GFX.Proc6_0F19(R div 2,GFX.Proc6_0F19(0,R-10));
  end;
  Proc2_0FAA:=R;
 end;
@@ -535,12 +545,14 @@ end;
 
 { ADDRESS: MAIN 0x0002122f }
 procedure Proc2_122F;
+type TInput2 = packed record Lo, Hi: Word; end;
+var XY: TInput2 absolute Position;
 begin
-  MAP.MapTileMid^[A1, A0] := $FF;
-  MAP.G5510^[A1, A0] := Random(1);
-  MAP.G5514^[A1, A0] := 0;
-  DARSTELL.Proc10_21F9(A1, A0, 1, 1);
-  UEBERMAP.Proc23_1564(A1, A0, 1, 1, @MAP.G723A^);
+  MAP.MapTileMid^[XY.Lo, XY.Hi] := $FF;
+  MAP.G5510^[XY.Lo, XY.Hi] := Random(1);
+  MAP.G5514^[XY.Lo, XY.Hi] := 0;
+  DARSTELL.Proc10_21F9(XY.Lo, XY.Hi, 1, 1);
+  UEBERMAP.Proc23_1564(XY.Lo, XY.Hi, 1, 1, @MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x0002129e }
@@ -581,7 +593,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021432 }
-procedure Proc2_1432;
+procedure TButtonCallbacks2.Proc2_1432;
 type
  TItem=packed record
   X,Y,W,H:Integer;
@@ -591,29 +603,23 @@ type
   Text:string;
   W114:Word;
  end;
- PItem=^TItem;
+var R:TItem absolute Self;
 begin
- SEG24.Proc24_08CB(A0,A1);
- if PItem(@A1)^.B0B<>0 then
-  GFX.Proc6_23D3(A0,PItem(@A1)^.W114,PItem(@A1)^.Y+1,
-       (PItem(@A1)^.H-$E) div 2+PItem(@A1)^.X+1,
-       PItem(@A1)^.W,0,1,PItem(@A1)^.Text)
+ inherited Slot14(A0);
+ if R.B0B<>0 then
+  GFX.Proc6_23D3(A0,R.W114,R.Y+1,
+       (R.H-$E) div 2+R.X+1,
+       R.W,0,1,R.Text)
  else
-  GFX.Proc6_23D3(A0,PItem(@A1)^.W114,PItem(@A1)^.Y,
-       (PItem(@A1)^.H-$E) div 2+PItem(@A1)^.X,
-       PItem(@A1)^.W,0,1,PItem(@A1)^.Text);
+  GFX.Proc6_23D3(A0,R.W114,R.Y,
+       (R.H-$E) div 2+R.X,
+       R.W,0,1,R.Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
-function Proc2_14C1;
-type TNativeBool2=function(A0,A1,A2,A3:Word;var A4):Boolean;
- TBoolView2=packed record case Boolean of
- False:(Address:Pointer);True:(Invoke:TNativeBool2);end;
-{ shortcut: use the reviewed return ABI until SEG24.Proc24_0958 is typed. }
-var NativeCall:TBoolView2;
+function TButtonCallbacks2.Proc2_14C1;
 begin
- NativeCall.Address:=@SEG24.Proc24_0958;
- if NativeCall.Invoke(A0,A1,A2,A3,A4)then
+ if inherited Slot1C(A0,A1,C)then
  begin
   SOUND.Proc20_30B6(8);
   Proc2_14C1:=True;
@@ -622,15 +628,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000214f7 }
-function Proc2_14F7;
-type TNativeBool2=function(A0,A1,A2,A3:Word;var A4):Boolean;
- TBoolView2=packed record case Boolean of
- False:(Address:Pointer);True:(Invoke:TNativeBool2);end;
-{ shortcut: use the reviewed return ABI until SEG24.Proc24_0998 is typed. }
-var NativeCall:TBoolView2;
+function TButtonCallbacks2.Proc2_14F7;
 begin
- NativeCall.Address:=@SEG24.Proc24_0998;
- if NativeCall.Invoke(A0,A1,A2,A3,A4)then
+ if inherited Slot20(A0,A1,C)then
  begin
   SOUND.Proc20_30B6(10);
   Proc2_14F7:=True;
@@ -639,7 +639,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002152d }
-procedure Proc2_152D;
+procedure TLabelCallbacks2.Proc2_152D;
 type
  TItem=packed record
   X,Y,W,H:Integer;
@@ -647,15 +647,15 @@ type
   Text:string;
   W10B,W10D:Word;
  end;
- PItem=^TItem;
+var R:TItem absolute Self;
 begin
- SEG24.Proc24_0116(A0,A1);
- GFX.Proc6_23D3(A0,PItem(@A1)^.W10D,PItem(@A1)^.Y,PItem(@A1)^.X+2,
-      PItem(@A1)^.W,0,PItem(@A1)^.W10B,PItem(@A1)^.Text);
+ inherited Slot14(A0);
+ GFX.Proc6_23D3(A0,R.W10D,R.Y,R.X+2,
+      R.W,0,R.W10B,R.Text);
 end;
 
 { ADDRESS: MAIN 0x00021572 }
-procedure Proc2_1572;
+procedure TToggleCallbacks2.Proc2_1572;
 type
  TItem=packed record
   X,Y,W,H:Integer;
@@ -666,23 +666,23 @@ type
   P110,P114:Pointer;
   W118:Word;
  end;
- PItem=^TItem;
+var R:TItem absolute Self;
 begin
- SEG24.Proc24_05D6(A0,A1);
- GFX.Proc6_23D3(A0,PItem(@A1)^.W10D,PItem(@A1)^.Y+PItem(@A1)^.H+$10,
-      (PItem(@A1)^.H-$C) div 2+PItem(@A1)^.X,
-      PItem(@A1)^.W-PItem(@A1)^.H-3,0,PItem(@A1)^.W10B,PItem(@A1)^.Text);
+ inherited Slot14(A0);
+ GFX.Proc6_23D3(A0,R.W10D,R.Y+R.H+$10,
+      (R.H-$C) div 2+R.X,
+      R.W-R.H-3,0,R.W10B,R.Text);
 end;
 
 { ADDRESS: MAIN 0x000215d2 }
-procedure Proc2_15D2;
+procedure TToggleCallbacks2.Proc2_15D2;
 begin
-  SEG24.Proc24_0725(A0, A1);
+  inherited Slot1C;
   SOUND.Proc20_30B6(9);
 end;
 
 { ADDRESS: MAIN 0x000215ea }
-procedure Proc2_15EA;
+procedure TExtendedToggleCallbacks2.Proc2_15EA;
 type
  TItem=packed record
   X,Y,W,H:Integer;
@@ -693,28 +693,28 @@ type
   P110,P114:Pointer;
   W118:Word;
  end;
- PItem=^TItem;
+var R:TItem absolute Self;
 begin
- SEG24.Proc24_05D6(A0,A1);
- if PItem(@A1)^.B10F<>0 then
- GFX.Proc6_23D3(A0,PItem(@A1)^.W118,PItem(@A1)^.Y+PItem(@A1)^.H+$10,
-      (PItem(@A1)^.H-$C) div 2+PItem(@A1)^.X,
-      PItem(@A1)^.W-PItem(@A1)^.H-3,0,PItem(@A1)^.W10B,PItem(@A1)^.Text)
+ inherited Slot14(A0);
+ if R.B10F<>0 then
+ GFX.Proc6_23D3(A0,R.W118,R.Y+R.H+$10,
+      (R.H-$C) div 2+R.X,
+      R.W-R.H-3,0,R.W10B,R.Text)
  else
- GFX.Proc6_23D3(A0,PItem(@A1)^.W10D,PItem(@A1)^.Y+PItem(@A1)^.H+$10,
-      (PItem(@A1)^.H-$C) div 2+PItem(@A1)^.X,
-      PItem(@A1)^.W-PItem(@A1)^.H-3,0,PItem(@A1)^.W10B,PItem(@A1)^.Text);
+ GFX.Proc6_23D3(A0,R.W10D,R.Y+R.H+$10,
+      (R.H-$C) div 2+R.X,
+      R.W-R.H-3,0,R.W10B,R.Text);
 end;
 
 { ADDRESS: MAIN 0x0002169d }
-procedure Proc2_169D;
+procedure TExtendedToggleCallbacks2.Proc2_169D;
 begin
-  SEG24.Proc24_0725(A0, A1);
+  inherited Slot1C;
   SOUND.Proc20_30B6(9);
 end;
 
 { ADDRESS: MAIN 0x000216b5 }
-procedure Proc2_16B5;
+procedure TToggleCallbacks2.Proc2_16B5;
 type
  TItem=packed record
   X,Y,W,H:Integer;
@@ -725,23 +725,23 @@ type
   P110,P114:Pointer;
   W118:Word;
  end;
- PItem=^TItem;
+var R:TItem absolute Self;
 begin
- SEG24.Proc24_05D6(A0,A1);
- GFX.Proc6_23D3(A0,PItem(@A1)^.W10D,PItem(@A1)^.Y+PItem(@A1)^.H+$10,
-      (PItem(@A1)^.H-$C) div 2+PItem(@A1)^.X,
-      PItem(@A1)^.W-PItem(@A1)^.H-3,0,PItem(@A1)^.W10B,PItem(@A1)^.Text);
+ inherited Slot14(A0);
+ GFX.Proc6_23D3(A0,R.W10D,R.Y+R.H+$10,
+      (R.H-$C) div 2+R.X,
+      R.W-R.H-3,0,R.W10B,R.Text);
 end;
 
 { ADDRESS: MAIN 0x00021715 }
-procedure Proc2_1715;
+procedure TToggleCallbacks2.Proc2_1715;
 begin
-  SEG24.Proc24_0725(A0, A1);
+  inherited Slot1C;
   SOUND.Proc20_30B6(9);
 end;
 
 { ADDRESS: MAIN 0x0002172f }
-procedure Proc2_172F;
+procedure TTextCallbacks2.Proc2_172F;
 type
  TItem=packed record
   X,Y,W,H:Integer;
@@ -751,45 +751,44 @@ type
   Text:string;
   B111:Byte;
  end;
- PItem=^TItem;
-var S:string;
+var R:TItem absolute Self;S:string;
 begin
- SEG24.Proc24_19C0(A0,A1);
- if PItem(@A1)^.B0F<>0 then
+ inherited Slot14(A0);
+ if R.B0F<>0 then
  begin
-  S:=PItem(@A1)^.Text;
-  Insert('|',S,PItem(@A1)^.B111+1);
-  GFX.Proc6_23D3(A0,PItem(@A1)^.W0D,PItem(@A1)^.Y,
-    (PItem(@A1)^.H-$C)div 2+PItem(@A1)^.X,PItem(@A1)^.W,0,1,S);
+  S:=R.Text;
+  Insert('|',S,R.B111+1);
+  GFX.Proc6_23D3(A0,R.W0D,R.Y,
+    (R.H-$C)div 2+R.X,R.W,0,1,S);
  end
  else
-  GFX.Proc6_23D3(A0,PItem(@A1)^.W0B,PItem(@A1)^.Y,
-    (PItem(@A1)^.H-$C)div 2+PItem(@A1)^.X,PItem(@A1)^.W,0,1,PItem(@A1)^.Text);
+  GFX.Proc6_23D3(A0,R.W0B,R.Y,
+    (R.H-$C)div 2+R.X,R.W,0,1,R.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
-procedure Proc2_17F0;
+procedure TSliderCallbacks2.Proc2_17F0;
 begin
-  SEG24.Proc24_191B(A0, A1);
+  inherited Slot1C;
   SOUND.Proc20_30B6(8);
 end;
 
 { ADDRESS: MAIN 0x00021808 }
-procedure Proc2_1808;
+procedure TSliderCallbacks2.Proc2_1808;
 begin
-  SEG24.Proc24_1922(A0, A1);
+  inherited Slot20;
   SOUND.Proc20_30B6(10);
 end;
 
 { ADDRESS: MAIN 0x00021820 }
-procedure Proc2_1820;
+procedure TSliderCallbacks2.Proc2_1820;
 begin
-  SEG24.Proc24_1929(A0, A1);
+  inherited Slot24;
   SOUND.Proc20_30B6(9);
 end;
 
 { ADDRESS: MAIN 0x00021838 }
-procedure Proc2_1838(A0: Pointer; var A1);
+procedure TListCallbacks2.Proc2_1838;
 type
   { One element is enough: the array only exists to make D1 scale by 256, which
     is the size of a string in a record. It starts at 1 so that indexing it
@@ -806,33 +805,33 @@ type
     F1B: Integer;
     F1D, F1F: Integer;
   end;
-  PRec1838 = ^TRec1838;
 var
+  R:TRec1838 absolute Self;
   Idx: Integer;
   G: Word;
 begin
-  Proc24_04ED(A0, A1);
+  inherited Slot14(A0);
   G := 0;
-  for Idx := PRec1838(@A1)^.F1F to
-            Integer(Proc6_0F53(LongInt(PRec1838(@A1)^.F1F + PRec1838(@A1)^.F15 - 1),
-                               LongInt(PRec1838(@A1)^.F1D))) do
+  for Idx := R.F1F to
+            Integer(Proc6_0F53(LongInt(R.F1F + R.F15 - 1),
+                               LongInt(R.F1D))) do
   begin
-    if Idx = PRec1838(@A1)^.F1B then
-      Proc6_23D3(A0, PRec1838(@A1)^.F11, PRec1838(@A1)^.F02,
-                 G * PRec1838(@A1)^.F13 + PRec1838(@A1)^.F00,
-                 PRec1838(@A1)^.F04, 0, 1, PStrVec(PRec1838(@A1)^.F17)^[Idx])
+    if Idx = R.F1B then
+      Proc6_23D3(A0, R.F11, R.F02,
+                 G * R.F13 + R.F00,
+                 R.F04, 0, 1, PStrVec(R.F17)^[Idx])
     else
-      Proc6_23D3(A0, PRec1838(@A1)^.F0F, PRec1838(@A1)^.F02,
-                 G * PRec1838(@A1)^.F13 + PRec1838(@A1)^.F00,
-                 PRec1838(@A1)^.F04, 0, 1, PStrVec(PRec1838(@A1)^.F17)^[Idx]);
+      Proc6_23D3(A0, R.F0F, R.F02,
+                 G * R.F13 + R.F00,
+                 R.F04, 0, 1, PStrVec(R.F17)^[Idx]);
     Inc(G);
   end;
 end;
 
 { ADDRESS: MAIN 0x00021919 }
-procedure Proc2_1919;
+procedure TListCallbacks2.Proc2_1919;
 begin
-  SEG24.Proc24_0552(A0, A1);
+  inherited Slot1C;
   SOUND.Proc20_30B6(9);
 end;
 
@@ -1147,7 +1146,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022493 }
-function Proc2_2493(A0: Word): Byte;
+function Proc2_2493(A0: Byte): Byte;
 type
  TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
  TItems2=array[0..255]of TItem2;
@@ -1185,8 +1184,8 @@ begin
   DataVal.D007C := ShortInt(A0);
   DATWIN.Proc4_074D(PMapState2(MAP.P6532)^);
   DataVal.D133E := 1;
-  DATWIN.Proc4_05A7(MAP.P6532);
-  DATWIN.Proc4_04B0(MAP.P6532);
+  DATWIN.Proc4_05A7(PMapState2(MAP.P6532)^);
+  DATWIN.Proc4_04B0(@PMapState2(MAP.P6532)^);
   ANIM.Proc17_7FB1;
   UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
   PImage2(MAP.G723A)^.Image.Refresh;
@@ -1204,24 +1203,18 @@ type
  PStartRec2=^TStartRec2;
  TControlTable2=array[0..16]of TForm;
  PControlTable2=^TControlTable2;
- TReadMapCall2=procedure(A0:string);
- TReadMapView2=packed record case Boolean of
- False:(Address:Pointer);True:(ReadMap:TReadMapCall2);end;
- { shortcut: use the native string ABI until HAUS.Proc9_2BAE is typed. }
 var I:ShortInt;
-Reader:TReadMapView2;
 begin
- Reader.Address:=@HAUS.Proc9_2BAE;
- Reader.ReadMap(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
+ HAUS.Proc9_2BAE(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
  for I:=0 to 16 do
   if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;
  GFX.Proc6_3974;
  TControl(MAP.P6456).Refresh;
  HAUS.Proc9_2A05;
  GFX.Proc6_38A3;
- THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
- THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
- THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Play;
+ BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
+ BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+ BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Play;
  TControl(MAP.P6456).Enabled:=True;
  PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
  START.Proc11_27E6(PStartRec2(PPointer2(@MAP.Pad66CA)^)^);
@@ -1242,10 +1235,7 @@ type
  PMainState2=^TMainState2;
  TMoneyState2=GELD.TFar14L;
  PMoneyState2=^TMoneyState2;
- TDraw2=procedure(DC:Pointer;var Obj);
- TVmt2=packed record Pad:array[0..$13]of Byte;Draw:TDraw2;end;
- PVmt2=^TVmt2;
- TDrawObj2=packed record Pad:array[0..8]of Byte;Vmt:Word;Tail:array[0..259]of Byte;end;
+ TDrawObj2=packed record Native:SEG24.TNative24View;Tail:array[0..259]of Byte;end;
  TMain2=packed record
   Pad:array[0..$183]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
@@ -1259,20 +1249,10 @@ type
  PMoney2=^TMoney2;
  TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PBuild2=^TBuild2;
- TText2=function(Cell:Pointer):string;
- TTextView2=packed record case Boolean of
-  False:(Address:Pointer);True:(Invoke:TText2);end;
- TMessage2=procedure(S:string);
- TMessageView2=packed record case Boolean of
-  False:(Address:Pointer);True:(Invoke:TMessage2);end;
-{ shortcut: retain reviewed native string ABIs until the foreign declarations are typed. }
-var TextCall:TTextView2;MessageCall:TMessageView2;
 begin
- TextCall.Address:=@GFX.Proc6_0148;
- MessageCall.Address:=@GFX.Proc6_228D;
  if DataVal.D005A[1]=0 then
-  THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Close
- else THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
+  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Close
+ else BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
  UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
  if PBuild2(MAP.P6516)^.Active<>0 then
   BAUFEN.Proc3_2A17(BAUFEN.TBuildHit3(MAP.P6516^));
@@ -1282,17 +1262,17 @@ begin
   SEG24.Proc24_07FA(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
- DATWIN.Proc4_05A7(MAP.P6532);
- DATWIN.Proc4_04B0(MAP.P6532);
+ DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
+ DATWIN.Proc4_04B0(@PMain2(MAP.P6532)^);
  SEG15.Proc15_01E7(0,1);
- MessageCall.Invoke(TextCall.Invoke(MAP.G65D6));
+ GFX.Proc6_228D(GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^));
  Proc2_2ADE(3);
  Proc2_2AF5;
  PMain2(MAP.P6532)^.Image.Refresh;
- PVmt2(Ptr(DSeg,PMain2(MAP.P6532)^.DrawObj.Vmt))^.Draw(
-  PMain2(MAP.P6532)^.DC,PMain2(MAP.P6532)^.DrawObj);
+ PMain2(MAP.P6532)^.DrawObj.Native.Slot14(PMain2(MAP.P6532)^.DC);
  TControl(MAP.P6532).BringToFront;
 end;
+
 
 { ADDRESS: MAIN 0x00022820 }
 procedure Proc2_2820;
@@ -1301,10 +1281,7 @@ type
  PMainState2=^TMainState2;
  TMoneyState2=GELD.TFar14L;
  PMoneyState2=^TMoneyState2;
- TDraw2=procedure(DC:Pointer;var Obj);
- TVmt2=packed record Pad:array[0..$13]of Byte;Draw:TDraw2;end;
- PVmt2=^TVmt2;
- TDrawObj2=packed record Pad:array[0..8]of Byte;Vmt:Word;Tail:array[0..259]of Byte;end;
+ TDrawObj2=packed record Native:SEG24.TNative24View;Tail:array[0..259]of Byte;end;
  TMain2=packed record
   Pad:array[0..$183]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
@@ -1318,23 +1295,13 @@ type
  PMoney2=^TMoney2;
  TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PBuild2=^TBuild2;
- TText2=function(Cell:Pointer):string;
- TTextView2=packed record case Boolean of
-  False:(Address:Pointer);True:(Invoke:TText2);end;
- TMessage2=procedure(S:string);
- TMessageView2=packed record case Boolean of
-  False:(Address:Pointer);True:(Invoke:TMessage2);end;
-{ shortcut: retain reviewed native string ABIs until the foreign declarations are typed. }
-var TextCall:TTextView2;MessageCall:TMessageView2;
 begin
- TextCall.Address:=@GFX.Proc6_0148;
- MessageCall.Address:=@GFX.Proc6_228D;
  BAUFEN.Proc3_35F0(LongInt(MAP.P6330));
  SOUND.Proc20_2453(MAP.P6334);
  if DataVal.D005A[1]=0 then
  begin
-  THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Rewind;
-  THINTERG.THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Rewind;
+  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Close;
  end;
  UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
  if PBuild2(MAP.P6516)^.Active<>0 then
@@ -1345,19 +1312,19 @@ begin
   SEG24.Proc24_07FA(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELD.Proc14_2630(PMoneyState2(MAP.G6F04)^);
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
- DATWIN.Proc4_05A7(MAP.P6532);
- DATWIN.Proc4_04B0(MAP.P6532);
+ DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
+ DATWIN.Proc4_04B0(@PMain2(MAP.P6532)^);
  SEG15.Proc15_01E7(0,1);
- MessageCall.Invoke(TextCall.Invoke(MAP.G65D6));
+ GFX.Proc6_228D(GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^));
  Proc2_2ADE(3);
  Proc2_2AF5;
  PMain2(MAP.P6532)^.Image.Refresh;
  TControl(MAP.P6532).Enabled:=True;
- PVmt2(Ptr(DSeg,PMain2(MAP.P6532)^.DrawObj.Vmt))^.Draw(
-  PMain2(MAP.P6532)^.DC,PMain2(MAP.P6532)^.DrawObj);
+ PMain2(MAP.P6532)^.DrawObj.Native.Slot14(PMain2(MAP.P6532)^.DC);
  TControl(MAP.P6532).BringToFront;
  Proc2_29CC;
 end;
+
 
 { ADDRESS: MAIN 0x00022970 }
 procedure Proc2_2970;
@@ -1714,7 +1681,7 @@ begin
   begin
    if (PEvents2(PPointer2(@MAP.Pad6536)^)^[I].StartTime <= PLong2(@MAP.G653A)^) and
       (PEvents2(PPointer2(@MAP.Pad6536)^)^[I].EndTime >= PLong2(@MAP.G653A)^)then
-    if THINTERG.Proc0_3D9E(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Token) = True then
+    if DUMMY.Proc0_3D9E(PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Token) = True then
     begin
      PEvents2(PPointer2(@MAP.Pad6536)^)^[I].Token := 0;
      PLong2(@P)^ := PLong2(@MAP.W5530)^;
@@ -1980,6 +1947,6 @@ begin
 end;
 { Synthetic CallersInit2 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

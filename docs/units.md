@@ -6,8 +6,9 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 
 | Segment | Tracked unit | Form classes | Working role |
 | ---: | --- | --- | --- |
-| 0 | [THINTERG.PAS](../src/main/THINTERG.PAS) | `THintergrund` | start-up, the CD check, the intro and the main form's bitmap |
-| 0 | [TDUMMYFO.PAS](../src/main/TDUMMYFO.PAS) | `TDummyForm` | shares segment 0's role with THINTERG.PAS |
+| 0 | [STATEIO.PAS](../src/main/STATEIO.PAS) | logic-only | native 0243..1FCD, before form class metadata; reconstruction name |
+| 0 | [BACKGROU.PAS](../src/main/BACKGROU.PAS) | `THintergrund` | start-up, the CD check, the intro and the main form's bitmap |
+| 0 | [DUMMY.PAS](../src/main/DUMMY.PAS) | `TDummyForm` | shares segment 0's role with BACKGROU.PAS |
 | 1 | [ABRECHNE.PAS](../src/main/ABRECHNE.PAS) | logic-only | the accounting pass over a game's ledger |
 | 2 | [DATEN.PAS](../src/main/DATEN.PAS) | logic-only | loads and saves the game data files and the map |
 | 3 | [BAUFEN.PAS](../src/main/BAUFEN.PAS) | `TBaumenue` | the building window |
@@ -36,8 +37,8 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 ## Build support
 
 - [HOLIDAY.DPR](../src/main/HOLIDAY.DPR) creates the forms and starts the VCL application.
-- [REACH.PAS](../src/main/REACH.PAS) is synthetic library reachability support; it is not a recovered game unit.
+- [REACH.PAS](../src/main/REACH.PAS) is isolated synthetic library reachability support, unlinked from the program.
 - [Form sources](../src/main/forms/README.md) own component layouts and callback wiring.
-- `DATAVAL.PAS`, `POOLS.PAS` and `TABLES.PAS` are local data outputs produced from your reference.
+- `DATAVAL.PAS`, `POOLS.PAS` and `TABLES.PAS` are local outputs produced from your reference. Only DATAVAL is linked into the program.
 
 See [source ownership](source-layout.md) before moving definitions or assigning original unit names.

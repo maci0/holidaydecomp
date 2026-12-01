@@ -106,21 +106,21 @@ type
     F1C8: Integer;
     F1CA: Integer;
     Pad1CC: array[0..5] of Byte;
-    F1D2: TThing23;
-    F1D6: TThing23;
-    F1DA: TThing23;
-    F1DE: TThing23;
-    F1E2: TThing23;
-    F1E6: TThing23;
-    F1EA: TThing23;
-    F1EE: TThing23;
-    F1F2: TThing23;
-    F1F6: TThing23;
-    F1FA: TThing23;
-    F1FE: TThing23;
-    F202: TThing23;
-    F206: TThing23;
-    F20A: TThing23;
+    F1D2: TBitmap;
+    F1D6: TBitmap;
+    F1DA: TBitmap;
+    F1DE: TBitmap;
+    F1E2: TBitmap;
+    F1E6: TBitmap;
+    F1EA: TBitmap;
+    F1EE: TBitmap;
+    F1F2: TBitmap;
+    F1F6: TBitmap;
+    F1FA: TBitmap;
+    F1FE: TBitmap;
+    F202: TBitmap;
+    F206: TBitmap;
+    F20A: TBitmap;
     F20E: PGrid8;
     Pad212: Byte;
     F213: ShortInt;
@@ -160,21 +160,21 @@ type
     F1C8: Integer;
     F1CA: Integer;
     Pad1CC: array[0..5] of Byte;
-    F1D2: TThing23;
-    F1D6: TThing23;
-    F1DA: TThing23;
-    F1DE: TThing23;
-    F1E2: TThing23;
-    F1E6: TThing23;
-    F1EA: TThing23;
-    F1EE: TThing23;
-    F1F2: TThing23;
-    F1F6: TThing23;
-    F1FA: TThing23;
-    F1FE: TThing23;
-    F202: TThing23;
-    F206: TThing23;
-    F20A: TThing23;
+    F1D2: TBitmap;
+    F1D6: TBitmap;
+    F1DA: TBitmap;
+    F1DE: TBitmap;
+    F1E2: TBitmap;
+    F1E6: TBitmap;
+    F1EA: TBitmap;
+    F1EE: TBitmap;
+    F1F2: TBitmap;
+    F1F6: TBitmap;
+    F1FA: TBitmap;
+    F1FE: TBitmap;
+    F202: TBitmap;
+    F206: TBitmap;
+    F20A: TBitmap;
     F20E: PGrid8;
     Pad212: Byte;
     F213: ShortInt;
@@ -281,7 +281,7 @@ procedure Proc23_3F7F(var Obj: TOver23);
 procedure Proc23_3FAB(var Obj: TOver23);
 procedure Proc23_4079(A0: POver23);
 procedure Proc23_41AD(var Obj: TOver23);
-procedure Proc23_4538(A0: POver23);
+procedure Proc23_4538(var A0: TOver23);
 function Far535A(A0: Byte; A1: Pointer): TThing23;
 procedure Far15CD(A0, A1: Pointer);
 procedure Far164C(A0: string);
@@ -676,7 +676,7 @@ begin
     while Col <= Integer(A2) + 1 do
     begin
       Proc23_038D(Col, Row, MapY, MapX, DX, DY, Obj);
-      if GFX.Proc6_1FC2(MapX, MapY) then
+      if GFX.Proc6_1FC2(MAP.PLong22(@MapY)^) then
         if MAP.MapTileA^[MapY, MapX] <> 2 then
           WinProcs.BitBlt(Dest, Col - DX, Row - DY - 2,
             2, 2, Src, C0(MapY, MapX), C1(MapY, MapX), $00CC0020);
@@ -1504,97 +1504,66 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00174538 }
-procedure Proc23_4538(A0: POver23);
-var
-  Buf: string;
+procedure Proc23_4538(var A0: TOver23);
+type PPath23 = ^string;
 begin
-  A0^.F1D2 := Far535A(1, Ptr($454A, $083F));
-  A0^.F1D6 := Far535A(1, Ptr($4567, $083F));
-  A0^.F1DA := Far535A(1, Ptr($4584, $083F));
-  A0^.F1DE := Far535A(1, Ptr($45A1, $083F));
-  A0^.F1E2 := Far535A(1, Ptr($45BE, $083F));
-  A0^.F1E6 := Far535A(1, Ptr($45DB, $083F));
-  A0^.F1EA := Far535A(1, Ptr($45F8, $083F));
-  A0^.F1EE := Far535A(1, Ptr($4615, $083F));
-  A0^.F1F2 := Far535A(1, Ptr($4632, $083F));
-  A0^.F1F6 := Far535A(1, Ptr($464F, $083F));
-  A0^.F1FA := Far535A(1, Ptr($466C, $083F));
-  A0^.F1FE := Far535A(1, Ptr($4689, $083F));
-  A0^.F202 := Far535A(1, Ptr($46A6, $083F));
-  A0^.F206 := Far535A(1, Ptr($46C3, $083F));
-  A0^.F20A := Far535A(1, Ptr($46E0, $083F));
-  Far15CD(@Buf, @G4F98);
-  Far164C('Ueberma2.BMP');
-  A0^.F1D2.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('UeRecht.BMP');
-  A0^.F1D6.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uebigueb.BMP');
-  A0^.F1DA.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uesmaueb.BMP');
-  A0^.F1DE.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uebigpre.BMP');
-  A0^.F1E2.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uesmapre.BMP');
-  A0^.F1E6.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uehoebut.BMP');
-  A0^.F1EA.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('ueschbut.BMP');
-  A0^.F1EE.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uehoepre.BMP');
-  A0^.F1F2.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('ueschpre.BMP');
-  A0^.F1F6.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uebigmen.BMP');
-  A0^.F1FA.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uesmamen.BMP');
-  A0^.F1FE.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uemenpre.BMP');
-  A0^.F202.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uebigns.BMP');
-  A0^.F206.Slot12;
-  Far15CD(@Buf, @G4F98);
-  Far164C('uesmans.BMP');
-  A0^.F20A.Slot12;
-  A0^.F1A8 := Far182($30);
-  A0^.F20E := Far182($160);
-  A0^.F1AC := Far182($100);
-  Proc23_41AD(A0^);
-  A0^.F19B := 0;
-  A0^.F19D := 0;
-  A0^.F1A0 := 0;
-  A0^.F1A2 := 0;
-  A0^.F213 := 0;
-  A0^.F1A4 := 0;
-  A0^.F1A5 := 0;
-  A0^.F1A6 := 0;
-  A0^.F1A7 := 0;
-  A0^.F19F := 1;
-  A0^.F198 := $0A;
-  A0^.F19A := 0;
-  A0^.F199 := 5;
-  Proc23_3553(A0^);
-  Far17E1(0, A0);
-  Far17BF(A0^.F20E^[A0^.F213, 0].W2 + 1, A0);
-  Far179D(0, A0);
-  Far177B(0, A0);
-  A0^.F1B0 := Proc6_0F19(Proc6_0F53((PRec6532(P6532)^.W408 + 10) * 2 - A0^.F19B div 2, $3EA - A0^.F19B), 0);
-  A0^.F1B2 := Proc6_0F19(Proc6_0F53(PRec6532(P6532)^.W40A + $D - A0^.F19D div 2, $1F6 - A0^.F19D), 0);
-  Proc23_1E4A(0, $1F6 - A0^.F19D, A0^.F1B2, A0^);
-  Proc23_257F(0, $3EA - A0^.F19B, A0^.F1B0, A0^);
-  Far56E1(A0);
+  A0.F1D2 := TBitmap.Create;
+  A0.F1D6 := TBitmap.Create;
+  A0.F1DA := TBitmap.Create;
+  A0.F1DE := TBitmap.Create;
+  A0.F1E2 := TBitmap.Create;
+  A0.F1E6 := TBitmap.Create;
+  A0.F1EA := TBitmap.Create;
+  A0.F1EE := TBitmap.Create;
+  A0.F1F2 := TBitmap.Create;
+  A0.F1F6 := TBitmap.Create;
+  A0.F1FA := TBitmap.Create;
+  A0.F1FE := TBitmap.Create;
+  A0.F202 := TBitmap.Create;
+  A0.F206 := TBitmap.Create;
+  A0.F20A := TBitmap.Create;
+  A0.F1D2.LoadFromFile(PPath23(@MAP.G4F98)^ + 'Ueberma2.BMP');
+  A0.F1D6.LoadFromFile(PPath23(@MAP.G4F98)^ + 'UeRecht.BMP');
+  A0.F1DA.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uebigueb.BMP');
+  A0.F1DE.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uesmaueb.BMP');
+  A0.F1E2.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uebigpre.BMP');
+  A0.F1E6.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uesmapre.BMP');
+  A0.F1EA.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uehoebut.BMP');
+  A0.F1EE.LoadFromFile(PPath23(@MAP.G4F98)^ + 'ueschbut.BMP');
+  A0.F1F2.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uehoepre.BMP');
+  A0.F1F6.LoadFromFile(PPath23(@MAP.G4F98)^ + 'ueschpre.BMP');
+  A0.F1FA.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uebigmen.BMP');
+  A0.F1FE.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uesmamen.BMP');
+  A0.F202.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uemenpre.BMP');
+  A0.F206.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uebigns.BMP');
+  A0.F20A.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uesmans.BMP');
+  GetMem(A0.F1A8, $30);
+  GetMem(A0.F20E, $160);
+  GetMem(A0.F1AC, $100);
+  Proc23_41AD(A0);
+  A0.F19B := 0;
+  A0.F19D := 0;
+  A0.F1A0 := 0;
+  A0.F1A2 := 0;
+  A0.F213 := 0;
+  A0.F1A4 := 0;
+  A0.F1A5 := 0;
+  A0.F1A6 := 0;
+  A0.F1A7 := 0;
+  A0.F19F := 1;
+  A0.F198 := $0A;
+  A0.F19A := 0;
+  A0.F199 := 5;
+  Proc23_3553(A0);
+  TForm(@A0).Height := 0;
+  TForm(@A0).Width := A0.F20E^[A0.F213, 0].W2 + 1;
+  TForm(@A0).Top := 0;
+  TForm(@A0).Left := 0;
+  A0.F1B0 := Proc6_0F19(Proc6_0F53((PRec6532(P6532)^.W408 + 10) * 2 - A0.F19B div 2, $3EA - A0.F19B), 0);
+  A0.F1B2 := Proc6_0F19(Proc6_0F53(PRec6532(P6532)^.W40A + $D - A0.F19D div 2, $1F6 - A0.F19D), 0);
+  Proc23_1E4A(0, $1F6 - A0.F19D, A0.F1B2, A0);
+  Proc23_257F(0, $3EA - A0.F19B, A0.F1B0, A0);
+  TForm(@A0).Show;
 end;
 
 function Far535A(A0: Byte; A1: Pointer): TThing23;
@@ -1855,7 +1824,7 @@ begin
     Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
     Proc23_1349(POver23(Self)^);
     TImage(POver23(Self)^.F18C).Refresh;
-    Proc4_05A7(@MAP.P6532^);
+    Proc4_05A7(DATWIN.TState4(MAP.P6532^));
     Proc4_04B0(@MAP.P6532^);
   end
   else if Shift = [ssRight] then
@@ -1891,7 +1860,7 @@ begin
   Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
   Proc23_1349(POver23(Self)^);
   TImage(POver23(Self)^.F18C).Refresh;
-  Proc4_05A7(@MAP.P6532^);
+  Proc4_05A7(DATWIN.TState4(MAP.P6532^));
   Proc4_04B0(@MAP.P6532^);
 end;
 
@@ -2345,6 +2314,6 @@ begin
 end;
 { Synthetic CallersInit23 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

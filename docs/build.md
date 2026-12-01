@@ -55,7 +55,11 @@ The wrapper treats a differing image as a comparison result; read its output. A 
 
 ## Runtime scope
 
-The tree is a research build, not a validated playable game. It contains empty callbacks. Synthetic retention fragments are not executed: `CallersInit` fragments are omitted at unit initialization (only a comment remains) and `ReachMore` is not called at program startup. Do not reintroduce them into game units or startup; measurement probes belong in private compile-only test artifacts, not the tracked program. [REACH.PAS](../src/main/REACH.PAS) bodies remain unexecuted candidates, not established original startup behavior. [Remaining work](TODO.md) owns validating the genuine `HOLIDAY.DPR` initialization before runtime validation.
+The tree is a research build, not a validated playable game. It contains empty callbacks. `CallersInit` fragments are omitted at unit initialization, and the program does not link REACH, POOLS or TABLES. `LoadData` is used only by a compiler calibration probe. Keep retention probes in private compile-only artifacts. The complete native main block now has instruction and operand checks; see the [startup finding](findings.md#native-program-startup-without-retention-loaders-2026-12-01). [Remaining work](TODO.md) owns live UI and gameplay validation.
+
+The [independent probe evidence](independent-probe.md) records additional native
+source constraints and an unresolved Wine heap-buffer file-I/O diagnostic. It is
+not evidence that this application build has run successfully.
 
 ## Cleanup
 

@@ -844,11 +844,11 @@ def main() -> int:
     )
     budget = {
         index: (length, reproduced)
-        for index, length, reproduced in ne_analysis.segment_budget(
+        for index, length, reproduced in ne_analysis.comparison_content(
             ne_analysis.NeImage(decompile.ORIGINAL),
             ne_analysis.NeImage(ROOT / "bin" / "main" / "HOLIDAY.EXE"),
             16,
-        )
+        )[2]
     }
     import profile_proc
 

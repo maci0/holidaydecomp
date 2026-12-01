@@ -24,52 +24,56 @@ note = "Single DATWIN storage owner; native DS pointer written by 4:3EA6 and rel
 updated_by = "data"
 updated_at = "2026-11-12T15:01:15+00:00"
 ["MAIN.0x0022323e"]
-storage_kind = "literal"
+storage_kind = "alias"
 type = "TModeByItem14"
 name = "ModeByItem14"
 size = 6
 section = ".data"
 file = "src/main/GELD.PAS"
 kind = "DATA"
-note = "Function-local literal in TGeldmenuform.MenuImageMouseDown. Expanded native DGROUP bytes 000102030405; lower bound 9 explains operand 3235. Only GELD reads it. Logical initialized bytes exceed the current encoded NE loader view; no placement or byte verdict is claimed."
+note = "Six-byte ModeTables14.ModeByItem14 view at DataVal.Data3200+0x3e; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-11-12T19:59:43+00:00"
+updated_at = "2026-11-30T10:27:01+00:00"
+backing = "Data3200"
 
 ["MAIN.0x00223232"]
-storage_kind = "literal"
+storage_kind = "alias"
 type = "TModeCycle14"
 name = "PreviousMode14"
 size = 6
 section = ".data"
 file = "src/main/GELD.PAS"
 kind = "DATA"
-note = "Function-local typed literal in TGeldmenuform.FormKeyDown. Expanded native DGROUP bytes 050001020304; direct indexed loads verified against disassembly and all-section xrefs find only GELD reads. Canonical owner is this literal; no placement or byte verdict claimed while the loader exposes encoded data."
+note = "Six-byte ModeTables14.PreviousMode14 view at DataVal.Data3200+0x32; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-11-12T20:05:20+00:00"
+updated_at = "2026-11-30T10:27:01+00:00"
+backing = "Data3200"
 
 ["MAIN.0x00223238"]
-storage_kind = "literal"
+storage_kind = "alias"
 type = "TModeCycle14"
 name = "NextMode14"
 size = 6
 section = ".data"
 file = "src/main/GELD.PAS"
 kind = "DATA"
-note = "Function-local typed literal in TGeldmenuform.FormKeyDown. Expanded native DGROUP bytes 010203040500; direct indexed loads verified against disassembly and all-section xrefs find only GELD reads. Canonical owner is this literal; no placement or byte verdict claimed while the loader exposes encoded data."
+note = "Six-byte ModeTables14.NextMode14 view at DataVal.Data3200+0x38; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-11-12T20:05:20+00:00"
+updated_at = "2026-11-30T10:27:01+00:00"
+backing = "Data3200"
 
 ["MAIN.0x00223244"]
-storage_kind = "literal"
+storage_kind = "alias"
 type = "TSelectedItems14"
 name = "SelectedItem14"
 size = 6
 section = ".data"
 file = "src/main/GELD.PAS"
 kind = "DATA"
-note = "Function-local typed literal in Proc14_1F79, complete expanded native bytes 090a0b0c0d0e. Mode 0..5 selects item 9..14; all-section xrefs find only GELD reads. This is the canonical literal owner, not a second allocation in generated DATAVAL. Placement and byte verdict remain unverified."
+note = "Six-byte ModeTables14.SelectedItem14 view at DataVal.Data3200+0x44; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-11-12T20:08:17+00:00"
+updated_at = "2026-11-30T10:27:01+00:00"
+backing = "Data3200"
 
 ["MAIN.0x00223d5c"]
 storage_kind = "literal"
@@ -195,16 +199,16 @@ updated_by = "data"
 updated_at = "2026-11-12T21:29:04+00:00"
 
 ["MAIN.0x00223200"]
-storage_kind = "span"
+storage_kind = "literal"
 type = "array[0..511] of Byte"
 name = "Data3200"
 size = 512
 section = ".data"
 file = "src/main/DATAVAL.PAS"
 kind = "DATA"
-note = "Existing generated logical initialized layout span DS3200..33FF. Typed GELD mode/name and tax-cycle views add no storage. This span is not a claim that raw copied VMT pointer words provide current linked methods."
+note = "Generated 512-byte constant in DATAVAL.PAS; native offsets are checked against the complete initialized pool. Original semantic allocation boundaries inside this fragment remain unresolved."
 updated_by = "data"
-updated_at = "2026-11-12T22:08:59+00:00"
+updated_at = "2026-11-30T10:27:01+00:00"
 
 ["MAIN.0x0022328e"]
 storage_kind = "alias"
@@ -432,3 +436,267 @@ kind = "DATA"
 note = "Signed height adjustments at Pair00A4+8; the bounded view retains the19-Word logical sequence read by2CE5. All38 bytes checked, with no storage or verdict added. ANIM4BFA returns AL using a19-byte orientation stride; its owning declaration remains a shared integration dependency."
 updated_by = "data"
 updated_at = "2026-11-12T23:39:28+00:00"
+
+["MAIN.0x0022150a"]
+storage_kind = "object"
+type = "TControlVMT6"
+name = "Data1400_L010A"
+size = 32
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+note = "Single generated Pascal typed-constant owner; CompassVMT4 is its zero-storage alias. Native 8-byte header and all 6 method providers checked separately from raw relocation encoding. Original source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-11-30T21:35:06+00:00"
+
+["MAIN.0x0022152a"]
+storage_kind = "object"
+type = "TControlVMT7"
+name = "Data1400_L012A"
+size = 36
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+note = "Single generated Pascal typed-constant owner; CloseVMT4 is its zero-storage alias. Native 8-byte header and all 7 method providers checked separately from raw relocation encoding. Original source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-11-30T21:35:06+00:00"
+
+["MAIN.0x0022154e"]
+storage_kind = "object"
+type = "TControlVMT7"
+name = "Data1400_L014E"
+size = 36
+section = ".data"
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+note = "Single generated Pascal typed-constant owner; MiniVMT4 is its zero-storage alias. Native 8-byte header and all 7 method providers checked separately from raw relocation encoding. Original source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-11-30T21:35:06+00:00"
+
+["MAIN.0x0022178a"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "PadData1600_0000_L018A"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreVScroll8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x002217ae"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "PadData1600_0000_L01AE"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreVUp8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x002217d2"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "PadData1600_0000_L01D2"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreVDown8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x002217f6"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "PadData1600_0000_L01F6"
+size = 28
+type = "TControlVMT5"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreVText8 is its zero-storage alias. Native complete header and all 5 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x002223d6"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L01D6"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreVClose8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x002223fa"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L01FA"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreVBack8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x0022241e"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L021E"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreVClear8 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x00222442"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L0242"
+size = 32
+type = "TControlVMT6"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreV08 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x00222462"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L0262"
+size = 32
+type = "TControlVMT6"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreV18 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x00222482"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L0282"
+size = 32
+type = "TControlVMT6"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreV28 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x002224a2"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L02A2"
+size = 32
+type = "TControlVMT6"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreV38 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x002224c2"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L02C2"
+size = 32
+type = "TControlVMT6"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreV48 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x002224e2"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L02E2"
+size = 32
+type = "TControlVMT6"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreV58 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x00222502"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L0302"
+size = 32
+type = "TControlVMT6"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; ScoreV68 is its zero-storage alias. Native complete header and all 6 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x00222522"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L0322"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; EndVMT13_2522 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x00222546"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L0346"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; EndHighscoreVMT13 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x0022256a"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L036A"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; EndVMT13_256A is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x0022258e"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L038E"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; EndVMT13_258E is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"
+
+["MAIN.0x002225b2"]
+file = "src/main/DATAVAL.PAS"
+kind = "VTABLE"
+name = "Data2200_L03B2"
+size = 36
+type = "TControlVMT7"
+section = ".data"
+storage_kind = "object"
+note = "Single generated Pascal typed-constant owner; EndVMT13_25B2 is its zero-storage alias. Native complete header and all 7 method providers independently checked. Source-unit ownership remains unresolved; no byte verdict."
+updated_by = "data"
+updated_at = "2026-12-01T00:18:52+00:00"

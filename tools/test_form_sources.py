@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import re
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -9,11 +10,36 @@ from rebrew.formats import dfm
 
 import gen_forms
 import gen_tree
+from dfm_pack import record
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class FormSourcesTest(unittest.TestCase):
+    def test_resource_headers_distinguish_rcdata_and_numeric_icon_ids(self):
+        self.assertEqual(record("FORM", b"data"),
+                         b"\xff\x0a\x00FORM\x00" + struct.pack("<HI", 0x1030, 4) + b"data")
+        self.assertEqual(record(1, b"icon", 3, 0x1010),
+                         b"\xff\x03\x00\xff\x01\x00" + struct.pack("<HI", 0x1010, 4) + b"icon")
+        self.assertTrue(record("MAINICON", b"group", 14, 0x1010).startswith(b"\xff\x0e\x00MAINICON\x00"))
+
+    @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "native resources required")
+    def test_local_resources_restore_assets_without_changing_tracked_layouts(self):
+        reference = (ROOT / "original/holiday.exe").read_bytes()
+        forms = gen_forms.load_forms()
+        before = [dfm.encode(form) for form in forms]
+        packed = gen_forms.resource(forms, reference)
+        native = {form.cls: dfm.encode(form) for _, form, _ in dfm.parse_forms(reference)}
+        rebuilt = {form.cls: dfm.encode(form) for _, form, _ in dfm.parse_forms(packed)}
+        self.assertEqual(rebuilt, native)
+        self.assertEqual([dfm.encode(form) for form in forms], before)
+        self.assertFalse(any(isinstance(value, dfm.Binary) for form in forms
+                             for node in form.walk() for _, value in node.props))
+        self.assertTrue(packed.startswith(b"\xff\x03\x00\xff\x01\x00"))
+        self.assertIn(b"\xff\x0e\x00MAINICON\x00", packed)
+        for form in forms:
+            self.assertIn(b"\xff\x0a\x00" + form.cls.upper().encode("ascii") + b"\x00", packed)
+
     def test_invalid_reference_import_preserves_existing_model(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -56,6 +82,30 @@ class FormSourcesTest(unittest.TestCase):
                 self.assertFalse(any(isinstance(value, dfm.Binary) for node in parsed.walk() for _, value in node.props))
         self.assertNotIn(b"MAINICON", gen_forms.resource(forms))
         self.assertEqual(gen_forms.resource(forms).count(b"TPF0"), 23)
+
+    def test_segment_zero_routines_have_one_source_owner(self):
+        dummy = gen_tree.unit_source(
+            "DUMMY", 0, 0, ("TDummyForm",), "test", ["Forms", "Controls"], ["BACKGROU"],
+            fields={}, methods={"TDummyForm": ("FormKeyDown",)},
+            handlers={"TDummyForm": {"FormKeyDown": "OnKeyDown"}})
+        methods = tuple(method for cls, method in gen_tree._RECOVERED_METHOD_BODIES if cls == "THintergrund")
+        owner = gen_tree.unit_source("BACKGROU", 0, 0, ("THintergrund",), "test",
+                                     ["Classes"], ["MAP"], fields={},
+                                     methods={"THintergrund": methods})
+        files = {"BACKGROU.PAS": owner, "DUMMY.PAS": dummy}
+        gen_tree.split_startup_units(files)
+        for unit, names in (("STATEIO", gen_tree.STATE_IO_PROCEDURES),
+                            ("DUMMY", gen_tree.DUMMY_PROCEDURES)):
+            for name in names:
+                definitions = [file for file, text in files.items()
+                               if re.search(r"(?mi)^(?:procedure|function) " + name + r"\b",
+                                            text.partition("\nimplementation\n")[2])]
+                self.assertEqual(definitions, [unit + ".PAS"])
+        self.assertIn("procedure TDummyForm.FormKeyDown(", files["DUMMY.PAS"])
+        self.assertIn("BACKGROU.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);", files["DUMMY.PAS"])
+        self.assertLess(files["DUMMY.PAS"].index("procedure Proc0_3C01", files["DUMMY.PAS"].index("implementation")),
+                        files["DUMMY.PAS"].index("procedure TDummyForm.FormKeyDown"))
+
 
     def test_every_form_callback_has_a_pascal_implementation(self):
         for root in gen_forms.load_forms():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ from rebrew.formats import dfm
 from rebrew.metadata.functions import load_metadata
 
 import gen_tree
-from dfm_pack import record
+from dfm_pack import record, recover_icon
 
 ROOT = Path(__file__).resolve().parent.parent
 DIRECTORY = ROOT / "src/main/forms"
@@ -80,7 +81,7 @@ def render_index(forms: list[dfm.Component]) -> str:
     lines = ["# Form sources", "",
              "`layouts.json` is the editable form model; the `.DFM` files are generated text snapshots.",
              "Run `make forms` after editing the model. `make generate` compiles these layouts into local `HOLIDAY.RES`.",
-             "The embedded main-window icon was omitted. No artwork or raw binary properties are stored here.",
+             "No artwork or raw binary properties are stored here; local resource builds restore reference assets.",
              "Layouts describe component geometry, properties and event wiring; they do not implement the callbacks.", "",
              "See [form reconstruction](../../../docs/forms.md) for the build and evidence boundaries.", "",
              "| Form | Pascal unit | Components | Events |", "| --- | --- | ---: | ---: |"]
@@ -105,8 +106,31 @@ def snapshots(forms: list[dfm.Component]) -> dict[Path, str]:
             DIRECTORY / "README.md": render_index(forms)}
 
 
-def resource(forms: list[dfm.Component]) -> bytes:
-    return b"".join(record(form.cls.upper(), b"TPF0" + dfm.encode(form)) for form in forms)
+def resource(forms: list[dfm.Component], reference: bytes | None = None) -> bytes:
+    prefix = b""
+    if reference is not None:
+        native = dfm.parse_forms(reference)
+        originals = {form.cls: form for _, form, _ in native}
+        if len(originals) != len(native) or set(originals) != {form.cls for form in forms}:
+            raise ValueError("Reference form classes differ from the source model")
+        forms = copy.deepcopy(forms)
+        for form in forms:
+            nodes = {(node.name, node.cls): node for node in originals[form.cls].walk()}
+            for node in form.walk():
+                original = nodes.get((node.name, node.cls))
+                if original is None:
+                    continue
+                for index, (name, value) in enumerate(original.props):
+                    if isinstance(value, dfm.Binary):
+                        if any(prop == name for prop, _ in node.props):
+                            raise ValueError(f"Binary reference property already defined: {node.name}.{name}")
+                        node.props.insert(index, (name, value))
+        icon = recover_icon(reference, native[0][0])
+        if icon is None:
+            raise ValueError("Reference application icon could not be recovered")
+        image, group = icon
+        prefix = record(1, image, 3, 0x1010) + record("MAINICON", group, 14, 0x1010)
+    return prefix + b"".join(record(form.cls.upper(), b"TPF0" + dfm.encode(form)) for form in forms)
 
 
 def main() -> int:
@@ -145,7 +169,7 @@ def main() -> int:
         if args.check:
             parser.error("--check excludes --resource")
         args.resource.parent.mkdir(parents=True, exist_ok=True)
-        args.resource.write_bytes(resource(forms))
+        args.resource.write_bytes(resource(forms, (ROOT / "original/holiday.exe").read_bytes()))
         print(f"Packed {len(forms)} form resources into {args.resource}")
     return 0
 

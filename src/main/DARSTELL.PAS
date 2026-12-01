@@ -88,7 +88,8 @@ begin
 end;
 
 {$F-}
-function Near0811(A, B, C: Byte): Byte;
+{ ADDRESS: MAIN 0x000a0811 }
+function Proc10_0811(A, B, C: Byte): Byte;
 var
   Tmp: Word;
 begin
@@ -98,7 +99,7 @@ begin
     2: Tmp := A * B - 1 - C;
     3: Tmp := (B - 1) - (C div A) + B * (C mod A);
   end;
-  Near0811 := Tmp;
+  Proc10_0811 := Tmp;
 end;
 {$F+}
 
@@ -111,7 +112,8 @@ begin
     0, $15, $0c, $1f, $24: Proc10_0997 := X;
   else
     begin
-    Proc10_0997 := Near0811(PSel16(Sel10Board)^[R^.K].F6, PSel16(Sel10Board)^[R^.K].F8, X mod PSel16(Sel10Board)^[R^.K].W0C);
+    Proc10_0997 := Proc10_0811(PSel16(Sel10Board)^[R^.K].F6,
+      PSel16(Sel10Board)^[R^.K].F8, X mod PSel16(Sel10Board)^[R^.K].W0C);
     case Pred7c of
       1, 3: R^.K := PSel16(Sel10Board)^[R^.K].F2;
     end;
@@ -1359,6 +1361,6 @@ begin
 end;
 { Synthetic CallersInit10 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

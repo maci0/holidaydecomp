@@ -30,7 +30,7 @@ An earlier review mistakenly assumed the multiply helper's result was discarded 
 
 ## Close-handler ownership
 
-**Observation:** THINTERG's close handler releases nine references through MAP's `ShutdownObjects` view, then writes `caFree` through Action. See [THINTERG.PAS](../src/main/THINTERG.PAS), [MAP.PAS](../src/main/MAP.PAS) and [recovered-form tests](../tools/test_recovered_forms.py).
+**Observation:** THINTERG's close handler releases nine references through MAP's `ShutdownObjects` view, then writes `caFree` through Action. See [BACKGROU.PAS](../src/main/BACKGROU.PAS), [MAP.PAS](../src/main/MAP.PAS) and [recovered-form tests](../tools/test_recovered_forms.py).
 
 The original reference sites and Action contract do not prove an original array name, concrete subclasses or allocation owner. Older notebooks that placed this array directly in THINTERG describe an earlier reconstruction; the current source is authoritative for present placement.
 
@@ -9872,7 +9872,7 @@ The complete native body is seven bytes: frame entry/leave and retf 8. The exist
 
 ### Map-loading action, 8:0x0F27 (2026-11-13)
 
-Recovered signed selection checks, busy cursor, 2:26EA, prefix plus selected map name plus code-embedded .map, the existing HAUS loader, cursor reset, 2:26FA and unconditional BringToFront. The complete 405-byte 9:2A19 body copies a by-value string and returns four bytes; its current public source declaration instead groups those bytes as two Words. A local far procedure-variable view preserves the verified string ABI without editing HAUS. Delphi 1 rejects the direct procedure-type cast. The initializer uses @@Load, the storage address; the single-@ experiment dereferenced an uninitialized code pointer and was rejected without execution. Generated stores to BP-4/BP-2 and the subsequent indirect call are checked.
+Recovered signed selection checks, busy cursor, 2:26EA, prefix plus selected map name plus code-embedded .map, the existing HAUS loader, cursor reset, 2:26FA and BringToFront after a valid selection (corrected by the 2026-12-01 complete-body check below). The complete 405-byte 9:2A19 body copies a by-value string and returns four bytes; its current public source declaration instead groups those bytes as two Words. A local far procedure-variable view preserves the verified string ABI without editing HAUS. Delphi 1 rejects the direct procedure-type cast. The initializer uses @@Load, the storage address; the single-@ experiment dereferenced an uninitialized code pointer and was rejected without execution. Generated stores to BP-4/BP-2 and the subsequent indirect call are checked.
 
 The retained candidate is 156 bytes/53 instructions with a 104-hex frame versus native 137 bytes/100-hex frame, native shape F1 0.91. The extra local code pointer and receiver reloads are recorded gaps. The explicit local-string/segment-offset alternative was 169 bytes with a 200-hex frame and was rejected. An actual-source root `.scratch/source-map-load-guard/PROBE.EXE` agrees with the reviewed control in 112 fixed bytes, and independently checks the complete .map literal and safe local initialization. This is control agreement, not 112 native matching bytes. Main-tree build and 49 focused tests pass. Shared loader/restoration implementations, data placement and actual map loading remain unverified.
 
@@ -15066,7 +15066,7 @@ found no retained copy of 2CC1 and was removed; it is not a linked match.
 **Reproduced (isolated masked body):** native 20:0x2577, complete 114 bytes,
 reference SHA-256 `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
 `SOUND.Proc20_2577` restores the saved LongInt volume at native 6340, flushes
-WAVEMIX ordinal 8 when the session is nonzero, releases nonzero handles 1..42
+WAVEMIX ordinal 9 when the session is nonzero, releases nonzero handles 1..42
 through ordinal 10, then closes the session through ordinal 11. The existing
 MAP.TileAnchorB allocation backs the wave-state view: handles start at +72,
 the session remains +244, active +246, volume +248. MAP.Pad633C[4] backs 6340;
@@ -15079,6 +15079,10 @@ zero exact occurrences. `.scratch/check2577.py` asserts complete equality
 outside global displacement and far-call operand bytes, preserves every
 wave/session-relative offset, and verifies the emitted WAVEMIX 8/10/11 fixups.
 This also checks the exact loop bound and both native session-guard branches.
+Correction (2026-11-30): the original NE fixup at segment 20 offset 25A3
+selects WAVEMIX#9. The earlier isolated assertion accepted #8 incorrectly.
+The canonical shutdown call now uses #9; the retained 114-byte body test
+checks native and rebuilt fixups for #9/#10/#11 and the volume callee.
 The initial plain-if control emitted 112 bytes and F1 0.96; the two-label
 control emitted 116 bytes. The zero-session goto emits the native 114 bytes.
 A fresh whole-program build/NE comparison succeeds with differing images;
@@ -17712,3 +17716,2147 @@ Remaining roots (frontier walk over code references and VMT slot to constructing
 The three initializers, START `11:0x27E6`, OPTION `12:0x14F1` and SCHLUSS `13:0x09A5`, construct old-style objects whose VMTs sit in DGROUP (`0x1492..0x3E4E`: 8-byte header Size/-Size/0/0, then far slot pointers, one descendant type per button overriding slot 08h; base slots are SEG24 `TControl24`/`TButton24` methods and DATEN `2:0x1432/14C1/14F7`, `2:0x17F0/1808/1820`). In the rebuild those initializers pass bare VMT offsets to empty local stubs (START `Far72C`/`Far83B`/..., the constructors `24:0x072C`, `24:0x083B`, `24:0x0559`, `24:0x02A2`, `24:0x09EB`, `24:0x1930`), and DATAVAL carries the original VMT bytes without relocations, so no slot method is referenced. The TCreditform methods are reached through the class created by `6:0x3C42`, itself an OPTION VMT slot. Expressing these as Delphi does (object types with virtual overrides and direct constructor calls) makes DCC emit the VMTs in DGROUP; the SEG24 source already defers construction "until all native VMT providers are migrated". Blocker: DGROUP VMT ownership (DATAVAL must stop copying `0x1492..0x3E4E` so compiler-emitted VMTs can take those offsets), owned by the DGROUP layout lane. `4:0x055F` is already linked as the empty `THauptschirm.GlobalInfo` (its caller `4:0x0566` links exact modulo fixups); its managed binding still names the unused free stub `Proc4_055F`, which `gen_rebrew_functions.py` cannot move to a non-published method without a free-body row.
 
 Next action: after DGROUP VMT ownership lands, declare the SCHLUSS family (five VMTs at `0x2522..0x25B2`, size 278, base `TButton24` with DATEN slots) as object types, call `TButton24.Proc24_083B` directly from `13:0x09A5`, and remeasure DGROUP placement before repeating for OPTION and START.
+
+## 2026-11-30: score result adapters and adjustment targets
+
+ABRECHNE 1:0C6E now calls SEG15 15:057A directly, and DATEN 2:0FAA
+calls ABRECHNE 1:0C6E directly. Removing their stack function-pointer
+adapters restores the native body lengths, 162 and 383 bytes. The capped-total
+probe checks its complete body and direct balance provider; retained-body
+checks compare instruction bytes outside address operands and resolve game
+calls against a fresh map. Those call checks exposed three incorrect outer
+calls in the score adjustments: native 2:108D, 2:10CB and 2:1108 select
+GFX 6:0F19, while the reconstruction selected 6:0F53. The source now uses
+6:0F19 in all three places. Library call operands remain excluded from this
+retained-body byte assertion; this is not a raw byte-match verdict.
+
+## 2026-11-30: copy handlers use native captured record views
+
+ABRECHNE 1:15DD and 1:16BE now capture the existing root record with Pascal
+`with`, keeping X/Y/level/receiver at BP-2/-4/-6/-10. A variant field views
+the existing adjacent coordinates as the LongInt accepted by ANIM 17:2C04;
+its Boolean result is used directly. Both bodies now emit the native 225
+bytes. This supersedes the 268-byte adapter/capture/reload gap recorded in
+the earlier findings. No storage or callee was invented.
+
+The isolated fixtures compare complete bodies, branches and global operands,
+and verify the direct copy provider. Retained-body checks cover all 225 bytes
+outside validated DS and far-call address fields and distinguish DATEN 2:1F8F
+from 2:20E0. The removal provider is ANIM 17:2C3B in both. These comparisons
+do not establish raw byte identity or native linked placement.
+
+## 2026-11-30: menu adjustment and repaint result calls
+
+MENU 16:0235 captures its selected record with `with` and calls DATEN
+2:1AE2 directly. MENU 16:0BFB calls GFX 6:0465 directly for its returned
+string. Their complete bodies now have the native lengths, 135 and 656
+bytes, replacing the earlier 165- and 666-byte candidates. Isolated tests
+check complete instructions and DS operands; retained tests additionally
+bind game callees from a fresh map and check the relocated underscore
+literal. The published mouse-down test checks the actual repaint target.
+
+A full-suite run also caught an error in the preceding copy-handler note
+update: replacing `, near` with `; near` changed generator linkage selection.
+Both copy-handler notes again carry `, near`; interface checks and retained
+body tests verify that they stay near. MENU note updates preserve their
+existing linkage classification. No address-masked result earns a raw
+byte-match verdict.
+
+## 2026-11-30: menu row colors and formatter providers
+
+MENU 16:02D9 now emits the native 2,320-byte body instead of the 2,316-byte
+candidate with four indirect formatter calls. The three money-format calls
+bind to GFX 6:11A0 and the ratio-format call binds to GFX 6:13DA. Its color
+pair (words 9 and 7 at native DS:337C) is a local record view into the existing
+DataVal.Data3200 constant, replacing a duplicate four-byte allocation.
+Together these changes remove 12 initialized bytes.
+
+The isolated fixture compares complete instructions, branches, global and
+color-table operands, all 74 direct far-call sites, GDI imports and stock
+providers. The retained check verifies the current game providers and native
+color displacement while leaving virtual-call slot operands unmasked. The
+keyboard fixture now requires the verified 656-byte repaint provider; its
+old 666-byte expectation was the only failure in the preceding 378-test run.
+Raw byte equality and native linked placement remain unproven.
+
+## 2026-11-30: direct terrain Byte results
+
+ANIM 17:4C27 and BAUFEN 3:39C2 now call DARSTELL 10:075E directly instead
+of assigning stack function-pointer views. The exported result is already
+Byte; its two coordinates remain 16-bit values. Their body lengths now equal
+the native 46 and 971 bytes. No initialized storage was added or removed.
+
+The picker fixture compares all 971 bytes outside separately checked DS and
+far-call operands, verifies the actual height provider used by both calls,
+checks the math providers and native GDI#83 import, and retains the native
+28-byte frame and near return. It no longer deletes adapter setup or rewrites
+indirect calls before comparison. Retained-body tests cover both complete
+routines, validate their game callees from a fresh map and check each known
+data operand. The retained picker check also exposed two terrain reads bound
+to MapTileMid (DS:5508) instead of the native MapTileC (DS:550C). Both reads
+and the isolated fixture now use the canonical MapTileC slot. These are
+address-masked comparisons, not raw byte verdicts.
+
+## 2026-11-30: animation renderer direct formatter and case tables
+
+ANIM 17:3A19 now calls GFX 6:11A0 directly instead of assigning a stack
+function pointer. Its complete instruction body has the native 4,285 bytes.
+The retained-body test checks every instruction outside address fields,
+validates DS operands against fresh map owners, and binds every direct game
+callee. Stock-library call-address bytes remain excluded from this test.
+
+The two CS-relative jump-table operands must select the tables at native
+399F and 3A0D relative to the rebuilt function. All 60 table words must
+select the corresponding in-body branches, and the two-byte space literal
+must remain immediately before the entry. Both Draw.Kind address arguments
+must point to offset 26h in MAP.Pad7004. These checks distinguish relocation
+from changed branch, field, literal or game-provider identity; they do not
+establish raw byte equality or native linked placement.
+
+## 2026-11-30: direct choice-detail formatters
+
+BAUFEN 3:16C8 now calls GFX 6:11A0 directly at all three numeric-label sites.
+The body emits the native 591 bytes and 256-byte stack frame, replacing the
+597-byte adapter version. The isolated fixture uses the actual string-result
+signature and compares the complete body without rewriting instructions.
+
+The retained test checks the native global slots, all game callees, and all
+12 case-table words. Mode 16 selects the native offset F7h; the other entries
+select offset 26h. Stock-library call-address bytes remain excluded. Neither
+comparison establishes raw byte equality or native linked placement.
+
+## 2026-11-30: house numeric token expansion
+
+HAUS 9:03C5 uses direct GFX 6:11A0 calls for both numeric token forms.
+Its original unused record and initialization stores remain, preserving the
+native stack slots. Removing only the overlaid function-pointer view and
+its initialization restores the 949-byte native body. The retained check
+validates the queue and text global slots, both game providers and all
+three references to the space literal immediately before the function.
+Stock-library call-address bytes remain excluded.
+
+## 2026-11-30: date formatter 6:0148 isolated prototype
+
+An isolated Delphi probe in `.scratch/date-formatter/BMATCHU.PAS` reproduces
+the 283-byte body and all 121 instructions of GFX 6:0148 outside call,
+literal and language-slot addresses. It uses a string-returning function
+with a `var` eight-byte cursor record, one string[3] suffix local, and a
+single concatenation of day, suffix, space, a one-based string[15] month
+entry, space and unsigned Word year. The existing GFX TCell6 and
+PStrings15_6 types have the required layouts. There is no new default branch
+for unknown language values. Native callers in segments 2, 4 and 9 all
+push the cursor address through ES:DI.
+
+At this probe stage, the prototype was not installed in the main source.
+The isolated assignment probe allocated a separate 256-byte result temporary,
+so simply assigning into the timer's scratch string would duplicate storage.
+The coordinated migration is recorded in the later
+[native date formatter entry](#2026-11-30-native-date-formatter-and-caller-migration).
+The isolated probe itself earns no raw match or production-body claim.
+
+## 2026-11-30: native date formatter and caller migration
+
+GFX 6:0148 now returns a string from a `var TCell6`, using the existing
+one-based PStrings15_6 month table and compiler string operations. The four
+date-only placeholder helpers were removed. The suffix has no fallback for
+language codes outside the native 0..3 cases. Its 283-byte body, 16-byte
+literal prefix and language-slot binding are checked; the compiled string
+assignment and concatenation providers match the complete 36- and 44-byte
+native leaf routines. Both numeric conversions resolve to the linked
+IntToStr symbol.
+
+All four callers use the typed result directly. DATEN's two callers also
+use the shared SEG24 near-VMT view and the native ES:DI receiver arguments.
+The timer captures its hover records with scoped `with` views, allowing the
+compiler to reuse temporary storage for the date result. This replaces the
+explicit scratch-buffer and callback-pointer adaptations.
+
+| Routine | Native body bytes | Native frame |
+| --- | ---: | ---: |
+| GFX 6:0148 | 283 | 204h |
+| DATEN 2:26FA | 294 | 100h |
+| DATEN 2:2820 | 336 | 100h |
+| HAUS 9:0A54 | 2,197 | 106h |
+| DATWIN 4:1E9B | 1,541 | 10Ch |
+
+Retained-body tests check complete instructions, data addresses, game
+providers, case tables and literal contents. The timer's native phase table
+routes 3 and 5 to DATEN 2:129E and phase 4 to ABRECHNE 1:1B4B; the former
+empty phase 4 and money call at phase 5 were wrong. Status expiry passes a
+single space, matching the native literal.
+
+The timer now calls the recovered HIGHSCOR 8:3EAD height guard. Its const
+receiver preserves the native ES:DI sequence, and the called 34-byte height
+setter matches the native stock routine. This function has 25 initialized
+bytes; NE min_allocation adds one zero byte, completing the RETF 4 operand
+for a 26-byte runtime body. The managed initialized extent remains 25.
+No file-byte match or native linked placement is claimed by these checks.
+
+## Options bitmap loading
+
+OPTION 12:14F1 now uses fifteen `TBitmap` fields, `TBitmap.Create` and
+`LoadFromFile` with native Pascal string concatenation. The first 1,084 body
+bytes preserve the allocation and loading instructions, including the 100h
+frame, field offsets and virtual slot 30h. Retained tests check constructor
+and class-segment fixups, all fifteen filenames and the MAP.G4F98 path owner.
+The called stock string helpers at 33:15CD and 33:164C agree across their
+complete 26-byte and 44-byte bodies.
+
+Later widget construction still uses unresolved helpers. The whole rebuilt
+body has 3,586 bytes against 3,627 native bytes; the prefix comparison excludes
+validated address operands and does not establish raw byte equality.
+
+## START bitmap loading and numeric caption
+
+START 11:27E6 now constructs and loads all twenty-seven bitmaps through
+`TBitmap`. Retained tests check the complete 1,948-byte allocation/loading
+prefix, the 100h frame, field offsets, constructor and class-segment fixups,
+all filenames and the MAP.G4F98 path owner. Its numeric caption uses
+`IntToStr(DataVal.Data1400[120])`; the native 20-byte preparation/call sequence
+uses the same implicit string temporary as the filenames.
+
+The two bitmap reloads in 11:02CF also use the real bitmap and string APIs.
+That callback has no recovered live caller, so a separate retention probe
+checks its 108h frame and both 72-byte construction/loading sequences without
+adding a canonical program root. Other callback receiver and helper bindings
+remain unresolved. The retained body has 2,713 bytes against 2,478 native
+bytes. The main loader has 4,930 bytes against 4,987 native bytes, with later
+widget setup unresolved. These address-aware checks do not establish raw
+linked equality.
+
+## Close-button form setup
+
+THINTERG 0:3C01 now uses `TBitmap`, a scoped `TImage` receiver and `TForm`
+property setters and `Show`. The complete 235-byte body preserves the native
+instructions outside checked address operands, including the 100h frame and
+four-byte far return. Tests check the stock-unit call providers and offsets,
+bitmap class fixups, path storage and filename. All four called control
+setters agree across their complete 34-byte stock bodies.
+
+The native literal is the nine-character filename `close.bmp`. The former
+source included the Pascal length byte as a leading tab; the emitted literal
+now agrees with native. This establishes the checked body layout, not native
+linked placement or whole-file equality.
+
+## Overview bitmap loader
+
+UEBERMAP 23:4538 now preserves all 550 native instructions over its complete
+1,521-byte body, with a 100h frame. Fifteen bitmap fields use `TBitmap`, and
+three `GetMem` calls retain the native allocation sizes 30h, 160h and 100h.
+Form geometry and `Show` use the stock VCL methods. A `var TOver23` parameter
+preserves ES:DI across field writes and helper calls; the former pointer
+parameter forced extra reloads. Its sole GFX 6:36E5 caller still passes the
+same far address through `LES DI` and `PUSH ES`/`PUSH DI`.
+
+Retained tests check the complete body, all fifteen filenames, class fixups,
+data operands, allocation sizes, game and stock-unit providers, and the
+caller's argument preparation. Address operands are checked separately and
+excluded from instruction-byte comparison. This is not raw linked equality.
+
+## HAUS text and bitmap loader
+
+HAUS 9:1FFD now uses standard Pascal text I/O and typed heap views rather
+than placeholder calls and raw segment arithmetic. Its complete 1,184-byte,
+421-instruction body and 384h frame agree outside checked address operands.
+The 128 unused local bytes remain explicit. The text supplies three planes
+of ninety 255-character rows, a 30-character header and three 12-character
+name columns. Event records begin with a 32-bit value of -1 and the label
+`kein Datum`.
+
+The eight native filenames replace `line 1` through `line 8`: `nachrich.txt`,
+`filename.dat`, `filmname.dat`, `sounname.dat`, `tvbild.BMP`, `tvanim.BMP`,
+`tvknopf.BMP` and `tvleis.BMP`. Together with `kein Datum`, they reproduce the
+complete 108-byte native literal pool. Retained tests check that pool, all
+instructions and branches, allocation sizes, storage operands, stock-unit
+providers and bitmap class fixups. No raw linked equality is claimed.
+The paired 135-byte cleanup at 9:249D is also checked in the rebuilt image,
+including its data operands and stock `FreeMem`/object-release targets.
+
+## Region walker and recursive helper
+
+MAP 22:1907 and its nested 22:12C7 now preserve their complete native
+instruction streams: 845 bytes/296 instructions and 1,600 bytes/537
+instructions. The parent retains its 14h frame and ten argument bytes. The
+helper uses near linkage and pops six bytes including its static link.
+
+The reconstruction restores signed coordinate guards and error 3 for invalid
+coordinates, initializes byte-sized region bounds at the native point, and
+checks all four `MapTileA` corners for rejection codes 16 or 2 before
+continuing traversal. Empty allocation, budget, boundary and min/max helpers
+are replaced with the native stock or game providers. The error coordinates
+retain the native packed 32-bit write, and the overview receiver is passed
+through ES:DI.
+
+The recursive helper is now bound through the managed metadata writer.
+Retained tests check all data operands, far providers, the parent call and
+four recursive near edges, allocation/free sizes and every remaining byte.
+Checked address operands are excluded from comparison; no raw linked
+equality is claimed.
+
+## Range walker and recursive helper
+
+MAP 22:2053 and nested 22:1C54 now preserve their complete 650-byte and
+1,023-byte native instruction streams. The parent retains its 10h frame and
+near return popping four bytes; the helper pops six bytes including its
+static link. Signed coordinates and real heap, boundary and min/max calls
+replace the former placeholder contracts. Four corner checks preserve the
+inclusive 37h–5Eh rejection range.
+
+The private parent is located by its unique size and entry prefix in the
+rebuilt MAP segment, then verified across every instruction. Tests validate
+both bodies' data operands, far providers, initial and recursive near calls,
+and allocation/free sizes. The nested helper is bound through the managed
+metadata writer. Address-aware agreement does not establish raw linked
+equality.
+
+## Component-label map
+
+MAP 22:29C0 and its four nested helpers now preserve five complete native
+bodies totaling 2,226 bytes. The initializer has a 10h frame and allocates
+three 88B9h-byte work stacks. The middle frame at 22:23C3 retains its 8-byte
+frame, byte coordinate arguments and six-entry case table. `PushState`,
+`PopState` and `SetCell` retain the native static-link protocol and declaration
+order.
+
+The initializer clears a label only when the corresponding map cell is zero
+and its label is FFFFh. Column/row arguments now follow native order. Left
+and right compressed-column indices halve the column before subtracting or
+adding one; the former expressions adjusted before division and differed
+for odd/even columns. Positive byte-cell tests preserve the native unsigned
+branches.
+
+Retained tests check all five bodies, every near-call edge, data operands,
+heap sizes/providers and all six rebased switch targets. The four nested
+identities are recorded through the managed writer. Address operands are
+validated separately; raw linked equality remains unverified.
+
+## Increment/decrement map walkers
+
+MAP 22:0130 and 22:1290 now assign their function results directly, preserving
+the native two-byte frames instead of reserving an extra result local. Their
+complete bodies have 192 and 55 bytes. The nested increment/decrement walkers
+at 22:0002 and 22:1162 each preserve 302 native bytes and four recursive
+neighbor checks.
+
+Retained tests check all four bodies, map storage operands, parent and
+recursive near-call targets, static-link setup and return sizes. Both nested
+identities are bound through the managed writer. Address operands are
+validated separately; no raw linked equality is claimed.
+
+## Random point selector
+
+MAP 22:4506 now calls the real System random-range helper at 33:1D8C for
+both coordinates. Each call keeps the native Word argument 249, and the
+outputs occupy two Words at offsets 0 and 2. A `var TCell22` parameter
+preserves ES:DI across the writes and the GFX 6:208D classification call;
+its sole caller still passes the same four-byte stack address.
+
+The complete 90-byte body retains the native 4-byte frame, stop condition
+`Counter >= 1500`, and the original `Counter > 1500` Boolean return branches.
+Retained tests check every instruction outside validated call operands, both
+random providers, the classifier and the caller's address preparation.
+No raw linked equality is claimed.
+
+### MAP direction reduction and four-cell cost
+
+MAP 22:48D7 now uses the native Word local order and three right-associated
+GFX 6:0F53 minimum calls, replacing empty scaffold reductions. Its four final
+branches write the implicit Byte result directly. The nested 22:4885 lookup
+keeps its native local and is registered through the managed binding writer.
+The 22:470C four-cell sum now preserves native expression evaluation order.
+
+The retained check covers all 747 bytes across 22:48D7 (422), 22:4885 (82),
+22:4786 (121), and 22:470C (122). The mode case uses a comparison chain. It checks
+complete instruction bytes outside independently verified data, near-call,
+and far-call operands. These comparisons establish reconstructed
+bodies under relocation; they do not establish raw file equality or earn
+per-function byte verdicts for this Pascal target.
+
+### MAP path step and cleanup
+
+The 22:4A7D step now dispatches the direction through a native comparison case
+and calls GFX 6:0F19 (maximum), replacing the empty scaffold helper. Its cell
+and direction arguments are `var` parameters: this preserves the far-pointer
+ABI while reproducing native record access without repeated `LES` loads.
+The sole 22:4D19 caller passes the same storage through that declaration.
+The four-neighbor count at 22:47FF returns signed Integer, as required by the
+step's native signed comparison.
+
+The 22:4BEA reverse-direction helper and nested 22:4C06 neighbor walk use their
+implicit result slots. Cleanup 22:4CB1 calls the real MAP 22:3199 cell update
+at both sites; the nested walk takes its cell by reference and is registered
+through the managed binding writer. The retained check covers complete bodies
+of 365, 134, 28, 104 and 171 bytes respectively (802 total), checking data and
+call operands against fresh linked owners and private provider line-map
+entries before excluding those address bytes. This is relocation-aware body
+evidence, not raw file equality or a stored Pascal byte verdict.
+
+The same check also covers 22:459A (126 bytes), 22:4618 (244), and their complete
+22:4D19 caller (96): 1,268 bytes across eight bodies in total. Entry checks now
+call GFX 6:0F53 (minimum), preserve the native `T >= 3` branch order and write
+the implicit Word result. Entry placement calls System's real `Random(4)`
+instead of an empty stub and passes the cell and direction by reference with
+the native six-byte frame. The caller keeps its original eight-byte frame,
+argument addresses, loop and termination branches. Private provider identities
+come from each declaration's fresh compiler line-map entry; System random is
+checked against the linked stock runtime's 1D8C entry.
+
+### MAP height adjustment argument recovery
+
+Native 22:2D70 passes X then Y to both height walkers. Its reconstructed calls
+had those coordinates reversed. Native 22:2E03 adjusts the four cells at
+`(X,Y)`, `(X-1,Y)`, `(X,Y-1)` and `(X-1,Y-1)` at one requested height;
+the reconstruction incorrectly decremented height in the second and fourth
+calls. Native 22:2E6F uses the original height, rather than height minus one,
+for direction 0's third and fourth calls and direction 1's fourth call.
+All other coordinate/height tuples and error short-circuit branches remain
+those observed in the native bodies.
+
+The cost outputs of 22:2B9B and 22:2C83 are now `var LongInt`, matching native
+loads and stores without an extra pointer reload. Their six MAP call sites
+and one BAUEN call site pass the same accumulator storage. The retained check
+covers 232, 237, 147, 108 and 449 bytes for these five corrected routines plus
+the unchanged 695-byte 22:424F tile writer: 1,868 bytes total. It verifies all
+22 near calls, four far calls and mapped data operands before comparing every
+remaining byte. Fresh private-provider addresses use each routine's outer
+`begin` line, avoiding nested helper entries. This is relocation-aware body
+evidence; the complete NE file still differs and no Pascal byte verdict is
+recorded.
+
+### MAP raise walker, nested checks and counted queue
+
+MAP 22:0E0C now uses signed coordinates and real System allocation/free calls
+for its 162-byte queue and two 1,681-byte work masks. Native boundary and GFX
+minimum/maximum calls replace empty scaffold helpers. Coordinate bounds in the
+mask-copy loop retain the native inline comparisons; invalid coordinates still
+produce flag 13, and the height/boundary failures retain flags 4 through 8.
+The native $14-byte frame and result copy before queue disposal are preserved.
+
+The nested 22:0ACE writer views the queue as a Word count followed by 80 packed
+two-byte entries. A local record `with` reproduces its four-byte cached pointer
+and both byte writes without redundant loads. Nested 22:0B04 preserves the
+inclusive $37..$5E tile check, and 22:0BA3 keeps its four checks, recursive
+neighbor order, mask differences, extrema updates and queue insertion gate.
+Its queue arguments preserve the native operand order `P1 + A0, P2 + A1`.
+All three nested identities are registered through the managed writer.
+
+The retained check covers all 854 + 54 + 159 + 617 = 1,684 bytes. It checks ten
+near calls, sixteen far calls, all mapped data operands, and all six heap
+operations with their complete size arguments before excluding address fields.
+Every remaining body byte is compared directly. This establishes relocated
+body agreement, not raw NE file equality or a Pascal function byte verdict.
+
+### MAP costed raise operation and four nested helpers
+
+MAP 22:069F now preserves the native signed coordinates, $18-byte frame and
+implicit Word result. Its four redraw-bound bytes initialize from X/Y after
+the mask copy and before recursion; the previous reconstruction left them
+uninitialized. The native valid-coordinate branch, budget comparison, error
+flags and result copy before queue disposal remain intact. The packed error
+coordinate copy and typed overview receiver reproduce their native loads.
+
+Nested 22:01F0, 22:025B, 22:0291 and 22:03FA now use the observed near calling
+convention inside the far parent. The queue writer uses the same evidenced
+162-byte counted-record layout as 22:0ACE. Recursive extrema use real GFX
+minimum/maximum calls. The existing queue membership loop, its result writes,
+all four tile gates, cost additions and recursive neighbor order are retained.
+All four nested identities are registered through the managed writer.
+
+The retained check covers complete bodies of 1,071, 107, 54, 361 and 677 bytes
+(2,270 total), with eleven near calls, twenty-one far calls, six heap operations
+and mapped cost/data operands checked before address fields are excluded. The
+isolated change leaves all non-MAP segment-body bytes unchanged, including the
+AUKTION caller unit. This is relocation-aware body agreement, not raw linked
+file equality or a Pascal function byte verdict.
+
+### MAP tile refresh and terrain-pattern comparisons
+
+MAP 22:3199 now calls the real GFX coordinate check and dispatches the minimum
+neighbor height directly through a case statement. This removes its spurious
+local frame. Native branch order is retained for heights 1 and 2, and the
+animation-counter limit uses the native signed comparison against the table's
+first Word viewed as Integer.
+
+Both the rectangular updater 22:33BC and full-map updater 22:354C now compare
+center height plus each G1226 pattern value with the corresponding neighbor.
+The previous reconstruction added a pattern value to the same neighbor used
+on the other side of the comparison. The rectangular loop counters and limits
+are signed Integers in native stack order. The full-map zero-height branch
+retains its native fall-through reset. Pattern comparisons still precede the
+N <= $12 termination test, as in the native code; the duplicate assignment
+branches after the search are preserved.
+
+The retained check covers 361 bytes of unchanged 22:3030 reset code and all
+547 + 400 + 466 bytes of the corrected routines (1,774 total), including seven
+far-call targets and canonical grid, pattern-table and animation-table operand
+bindings. Existing checks independently verify complete G1202/G1226 contents
+at native DGROUP offsets. This is relocation-aware body agreement, not raw NE
+file equality or a Pascal byte verdict.
+
+### MAP random shape generation and rounded rasterization
+
+MAP 22:3904 now uses signed Integer coordinates/radius, the native minimum
+with 50, and eight real System random-range calls. It keeps the native border
+checks and repeat-loop termination conditions. The redundant guard around an
+already guarded `for` loop is removed to reproduce the native branch layout.
+The final height comparison preserves native sum operand order and signedness.
+
+Nested 22:375A uses a local signed four-byte point view; the shared TCell22
+layout and other consumers retain their existing declarations. A stored Double
+numerator reproduces the native $1E-byte frame and floating-point spills before
+division. Its two conversion calls now use `Round`, not `Trunc`: native System
+33:0EA0 is the rounding entry, whereas the pinned compiler emits 0E7F for
+`Trunc`. Masking both calls as generic relocation operands would have hidden
+this behavior difference. Swaps still use the same four-byte records through
+22:371E, and 22:375A is registered through the managed writer.
+
+The retained check covers all 856 + 426 + 60 = 1,342 bytes, seven near calls,
+and thirteen far calls. It checks the exact System random, FSafeDivideR and
+rounding entries, the GFX minimum provider, both mask pointers and every
+remaining body byte. This is relocation-aware body agreement, not raw linked
+file equality or a Pascal byte verdict.
+
+### MAP terrain placement drivers
+
+MAP 22:3C5C now reuses its signed I local for the final random-placement pass,
+matching native stack slot BP-$3E rather than the separate K slot at BP-$40.
+Its twelve sampled ranges, interpolation arithmetic, random distributions and
+configuration-grid selections retain the native instruction sequence.
+
+The circular placer 22:404C preserves the native order of its two squared
+coordinate differences and uses the native single-range case for T=1..49.
+The repeated placement driver 22:41B5 uses real random calls and a signed loop
+counter. Its two configuration values are viewed as Integer before addition
+to unsigned random results, reproducing the observed widened arithmetic.
+The fixed placement wrapper 22:412C requires no source changes.
+
+The retained check covers complete bodies of 1,008, 224, 137 and 154 bytes
+(1,523 total), seven near-call targets, and thirty far calls. Random calls and
+both long-integer arithmetic helpers are checked against their exact linked
+System entries; GFX square/minimum calls and all configuration/table operands
+are checked against their linked providers. Every remaining body byte is
+compared directly. This is relocation-aware agreement, not raw linked file
+equality or a Pascal byte verdict.
+
+### MAP generation pipeline, weighted scatter and signed smoothing
+
+MAP 22:52D4 now allocates and frees both 20,402-byte shape-work buffers through
+System. The progress receiver uses its existing HIGHSCOR record view to keep
+the native pointer loads. Generator selection uses the native case dispatch;
+all stage calls, progress values, heap sizes and flag gates retain their order.
+The two work buffers hold 101 by 101 Words, matching the shape-generator views.
+
+MAP 22:4FD1 now stores its height difference as Integer. This preserves the
+native signed comparisons for both positive and negative differences in both
+smoothing passes. The old Word declaration changed the negative branch.
+
+MAP 22:4DAE now uses the observed near return/call convention. Its six-entry
+random table selects animation values [0,0,0,1,2,3], rather than the old four
+cases with two empty outcomes. The eligibility gate also encloses the overlay
+scatter. Its random threshold comes from the existing Word view D0094 at
+DS:$0094, not the unrelated W552C half-map counter. The overlay random bound is
+a Word read at the existing record's F0 offset; its product uses the native
+signed view before addition to the random result. No shared record is resized.
+
+The retained check covers 1,657 bytes across these three corrected bodies and
+the unchanged 41-byte path loop, 48-byte render loop and 297-byte nested renderer.
+It separately checks all twelve bytes of the scatter jump table, seventeen
+near calls, twenty-three far calls, four heap operations and eleven progress
+calls with their arguments. Nested 22:517B is registered through the managed
+writer. These are relocated body comparisons; downstream callees may remain
+incomplete, and this does not establish raw file equality or runtime behavior.
+
+### HIGHSCOR progress updates and redraw
+
+HIGHSCOR 8:376E now redraws the label, saves background Timer1.Tag, clears that
+LongInt while Application.ProcessMessages runs, and restores it afterward.
+The existing THINTERG form declaration supplies the Timer1 field; prior timer
+controls establish its inherited Tag at +C. The native straight-line behavior
+and four-byte local frame are retained.
+
+The shared 8:37D8 redraw receiver is now a var TRec8 with the same far-pointer
+ABI. Its three callers pass their existing record storage. Label assignment
+uses the native System 33:15E7 short-string routine; a Move probe had the same
+caller shape but selected 33:2019 and was rejected. Canvas.Draw, the canvas
+getter and Refresh use their real VCL methods. The widened counter read keeps
+the native signed view, and the existing unconstructed scroll-object view
+reproduces the DS-based virtual call at slot $14 without changing storage.
+
+The retained check covers all 38 + 106 + 200 = 344 bytes, eight direct far
+providers and the complete indirect virtual-call instruction. It verifies the
+Application/global operands and exact string-copy, canvas, refresh and message
+processing entries before excluding address fields. The isolated change leaves
+all segment-body bytes outside HIGHSCOR unchanged. This is relocated body
+agreement; runtime behavior and raw NE file equality remain unverified.
+
+### HIGHSCOR progress-window show and cleanup
+
+HIGHSCOR 8:372C now calls System FreeMem for the existing 1,024-byte label
+buffer. The 8:390F wrapper uses the real TForm.Hide method before that cleanup
+and preserves native record-address loads.
+
+The 8:38A1 show wrapper now takes its existing far record by reference. Its
+background timer caller passes the same record storage, and the canvas getter,
+virtual scroll Show, initial redraw and TForm.Show retain the native sequence.
+The isolated change leaves every segment body outside HIGHSCOR unchanged.
+
+The retained check covers 28 + 27 + 110 bytes of corrected wrappers plus the
+unchanged 140-byte label reader (305 total). It checks all sixteen direct far
+providers, the complete indirect slot-$0C call, the canonical path operand,
+the complete `WasNun.txt` literal and the empty initial label literal before
+excluding address fields. Constructor internals remain separate work. These
+are relocated body comparisons; runtime behavior and raw file equality remain
+unverified.
+
+### Direct percent-control constructor experiment
+
+An isolated 8:355F build replaces its local 28-byte VMT and four-byte procedure
+binding with the existing SEG24.TPercent24 constructor, using a record-reference
+receiver. It emits 461 bytes/171 instructions, matching the native body extent
+and instruction count, and changes the indirect constructor call into a direct
+call. Complete address/provider validation remains outstanding.
+
+The generated percent VMT is at DS:$4166, compared with native DS:$3E4E. Its
+native header is Size=$17, negative size=$FFE9 and four zero bytes, followed by
+five far slots for 24:$00B3, $00BA, $00E4, $01DC and $011D. The original table
+also remains in the copied game pool. The isolated direct-constructor build
+moves RandSeed and Application four bytes earlier while D0040 and G3CF4 keep
+their native offsets; it replaces 32 local constant bytes with a 28-byte
+compiler VMT. This is scratch evidence for the next ownership/layout step,
+not an applied pool migration or a verified constructor match.
+
+Probe command: `uv run --frozen python .scratch/probe-direct-percent.py`.
+Retain native DS:$3E4E..$3E6A and all five resolved slot identities as the
+acceptance criteria; compare complete header and slot fixups before changing
+pool ownership.
+
+Follow-up scratch checks resolve every native slot through its complete NE
+segment-word chain and compare the compiler table's complete eight-byte header
+and all five resolved far targets against the corresponding SEG24 method
+source-line entries. Both checks pass (`.scratch/resolve-percent-native.py` and
+`.scratch/check-percent-vmt.py`). The constructor's remaining class/literal/call
+operands still need full validation before adopting the direct call.
+
+### Adopted direct percent-control construction
+
+HIGHSCOR 8:355F now calls the existing SEG24.TPercent24 constructor directly on
+the embedded control. Its record-reference argument and show-wrapper caller
+preserve the native pointer loads. The local VMT/procedure-pointer constants
+are removed; SEG24's compiler-generated table owns the live dispatch data.
+The owning-type comment now describes constructor adoption per reviewed VMT
+family.
+
+The retained check validates all 461 bytes of window construction and all 91
+bytes of the percent constructor after independently checking operands. This
+includes the three complete bitmap allocation/load sequences, class-segment
+fixups, filename literals, global references, constructor calls and control
+setters. It also checks the complete eight-byte VMT header and five far slots
+through native and rebuilt NE fixup chains against fresh method source-line
+entries. No virtual-call instruction is masked.
+
+The direct constructor replaces 32 local constant bytes with a 28-byte compiler
+VMT. RandSeed/Application and the following runtime data move four bytes toward
+native placement, reducing the displacement from $31C to $318. The active VMT
+is at DS:$4166, still $318 past native DS:$3E4E. The reference VMT bytes remain
+in the copied game pool pending the larger layout migration; the pool's native
+anchors are unchanged. This earns relocated body/data-identity evidence, not
+raw file equality or a Pascal byte verdict.
+
+## Initialized-data displacement census (2026-12-01)
+
+The direct-percent build's complete extra initialized range is DS:$3E6A..$4182,
+792 bytes. The copied native game pool still ends at $3E6A. Source constant
+extents and parsed NE relocation chains account for the following allocations:
+
+| Rebuilt range | Bytes | Definition owner |
+| --- | ---: | --- |
+| $3E6A..$3ED8 | 110 | GELD setup: aligned empty caption, three method tables, three constructor bindings |
+| $3ED8..$3EE0 | 8 | GFX calendar object's compiler VMT |
+| $3EE0..$3F48 | 104 | DATWIN compass, close and mini method tables |
+| $3F48..$3FEE | 166 | KOMPASS four mode tables, mouse table and aligned empty caption |
+| $3FEE..$4082 | 148 | HIGHSCOR file menu: four tables and three constructor bindings |
+| $4082..$4166 | 228 | MENU: two constructor bindings, slider table and five button tables |
+| $4166..$4182 | 28 | SEG24 percent object's compiler VMT |
+
+An isolated check resolves all 143 far slots across the 22 virtual tables to
+native provider identities and compares their complete eight-byte headers.
+Each has one native header/first-provider candidate in the copied game pool;
+all remaining slots then agree. This establishes duplicated table content and
+provider identities, not correct placement or raw linked equality. The scratch
+command is `uv run --frozen python .scratch/map-extra-native-vmts.py` with the
+current direct-percent build and original image as inputs.
+
+The calendar header equals native DS:$1744, already evidenced by the calendar
+constructor work above. Fresh source-line mapping of GFX's calendar allocation
+shows the rebuilt caller loading $3ED8 before invoking its constructor. The
+support-object hypothesis was rejected: removing DATWIN's unused ancestor
+method, and separately changing that ancestor's extent, leaves these eight
+bytes unchanged in isolated builds. Neither experiment changes canonical source.
+
+The 22 table starts map as follows (rebuilt -> native):
+$3E6C->$1492, $3E88->$326E, $3EA8->$324A, $3EE0->$150A,
+$3F00->$152A, $3F24->$154E, $3F48->$18FA, $3F68->$191A,
+$3F88->$193A, $3FA8->$195A, $3FC8->$197A, $3FEE->$178A,
+$4012->$17D2, $4036->$17AE, $405A->$17F6, $408A->$32A0,
+$40B2->$32C8, $40D6->$32EC, $40FA->$3310, $411E->$3334,
+$4142->$3358, $4166->$3E4E. Future placement work must replace copied
+backings and live declarations together; deleting duplicate-looking bytes
+alone would leave constructor operands or virtual dispatch pointing elsewhere.
+
+## Orientation receiver-load recovery, 2:254D (2026-12-01)
+
+The earlier orientation-refresh finding's two pointer-forwarding differences
+are now closed. DATEN passes `@PMapState2(MAP.P6532)^` to 4:05A7 and 4:04B0,
+using the existing state view. Both calls now emit native LES/push ES/push DI
+instead of two absolute pointer-word pushes. No caller or parameter ABI changes:
+the four KOMPASS orientation callbacks and DATWIN's mode setter retain their
+Word argument, whose low byte is stored at DS:$007C.
+
+The linked routine is 122 bytes / 41 instructions with all nine direct targets
+resolved to their native providers. The regression checks every byte outside
+independently checked call/data operands, including both receiver loads, the
+conditional building-menu branch, DS:$133E flag store and `retf 2`. The Refresh
+provider's complete 19-byte body also agrees. The inventory's 143-byte interval
+includes 21 following string-literal bytes; it is not treated as 143 code bytes
+or silently resized.
+
+The isolated command `uv run --frozen python .scratch/check-daten254d-probe.py`
+passes against the candidate whole build. The window-16 overlap remains
+413,886 / 672,992 bytes. This is complete relocated-body evidence; it does not
+earn raw linked equality or a Pascal function verdict.
+
+The canonical rebuild is byte-identical to that verified candidate. After
+integration, all 115 native recovery tests and 12 project/binding checks pass;
+metadata, status, forms, lint and documentation checks are current. The preceding
+full `make check` passed 405 tests with one skipped compiled-integration fixture;
+it predates this two-line source change and the new regression.
+
+## ANIM private near protocols and finance receiver load (2026-12-01)
+
+A fresh linked-body scan found two-byte gaps in ANIM 7FB1 and 868C. Native
+17:7FB4 calls 7A14 near, 17:7BAB calls 70AB near, and 17:88B6 calls 80A7
+near. Scanning complete discovered bodies finds one such caller for each;
+resolved far-call records contain none. Source callers are confined to ANIM.
+All three recovery notes began `near;`, which does not satisfy the generator's
+explicit `, near` marker. They therefore retained public declarations, and
+Delphi 1 keeps interface routines far even under `$F-`.
+
+The three reviewed notes now carry the recognized marker. The generator omits
+their interface declarations and compiles implementation-private near bodies.
+70AB's Word formal now uses the native near stack position and `ret 2`;
+7A14 and 80A7 return near without arguments. Other near-looking notes were not
+changed without a corresponding native caller review. The first isolated
+probe, which wrapped interface declarations in `$F-` without removing them,
+was rejected because 7FB1 still emitted a far call.
+
+Complete linked-body checks cover:
+
+| Native body | Bytes | Instructions | Checked dependency operands |
+| --- | ---: | ---: | --- |
+| GELD 14:269D | 112 | 40 | Both direct finance providers |
+| ANIM 17:70AB | 1331 | 463 | Slot and coordinate-bank backing pointers |
+| ANIM 17:7FB1 | 181 | 53 | Near projection helper, all game calls and Refresh |
+| ANIM 17:80A7 | 1509 | 571 | Text/number runtime providers, five filenames and data owners |
+| ANIM 17:868C | 559 | 166 | Heap allocations, backing pointer stores and near table reader |
+
+GELD's one-byte excess was an absolute pointer-word forwarding sequence.
+`Proc14_1452(@P^)` preserves the native LES/push ES/push DI receiver setup;
+its signed counters, LongInt copy/clear loop and final 2617 call are unchanged.
+The only source caller remains the accounting expiry routine.
+
+The animation regression resolves calls through fresh source-line/private
+entries or unique library/game symbols, validates each rebased data operand,
+and compares all remaining bytes. It checks all five complete thirteen-byte
+filename literals, the G4DE2 directory operand, near branch destinations and
+7A14's near return plus near call to 70AB. 7A14 still has its previously
+measured coordinate-call adapter difference, so its full body is not included
+in the 3,692-byte complete-body total. No virtual instruction or branch is
+masked. The isolated command is
+`uv run --frozen python .scratch/run-geld-anim-tests.py`.
+
+These are relocated body/provider checks. They do not establish raw linked
+placement, a Pascal function verdict, successful file loading or live gameplay.
+
+The canonical build is byte-identical to the checked isolated candidate.
+All 117 native regressions and 12 project/binding checks pass. Managed bindings,
+status, forms, lint and documentation checks are current. The window-16 union
+increased by 220 bytes to 414,106 / 672,992; raw file equality remains false.
+
+## DATWIN layout linkage and highscore pointer-cell correction (2026-12-01)
+
+DATWIN 4:1C79 had the same unrecognized leading `near;` note as the reviewed
+ANIM helpers. Native 1CE9 makes six near calls at 1D4C/1D5F/1D72/1D85/1DB2/1DDF;
+there are no resolved far callers. The recognized marker removes the public
+interface declaration and restores near parameter positions and `ret 6`.
+The complete 112-byte helper and 253-byte caller now agree outside independently
+checked operands. All eleven ten-byte layout rows at DS:$1572 are compared
+against the existing DataVal backing. Four complete 34-byte setters and the
+19-byte Show provider agree raw; Hide's 19 bytes agree after verifying its
+sole far target as the existing SetVisible provider. The three keyboard
+helpers named 2D31/2D4C/2DAA are already emitted inside FormKeyDown as nested
+near procedures and need no marker change.
+
+GFX 6:3974's last four excess bytes came from pointer forwarding to KOMPASS
+2302 and HIGHSCOR 315C. Explicit receiver views recover native LES/push ES/push
+DI at both sites. 315C's incoming four bytes remain opaque and unused; its
+header now groups them as one pointer with the same `retf 4`. Its single source
+caller preserves the original pointer value. Shutdown's complete 398 bytes /
+134 instructions and all 42 far-call providers are checked, including the
+order of twenty calls to the raw-equal 27-byte TObject.Free implementation.
+This closes the old shutdown finding's five measured forwarding differences;
+the other three declarations had already been repaired.
+
+Checking the release operands exposed an independent storage-view error.
+MAP's G6EE8 is one byte, followed by word alignment, so Pad1751 starts at native
+DS:$6EEA, two bytes later. It occupies 26 bytes ending at G6F04. The four-byte
+highscore text-buffer pointer is at Pad1751+0; the adjacent four-byte window
+pointer is at +4. HIGHSCOR still used +1 for the buffer and +5 for the window.
+The old buffer pointer store covered native $6EEB..$6EEE, including the first
+byte of the adjacent window cell. The definition owner and storage extents
+remain unchanged.
+
+All 34 buffer references in the text reader, display, constructor, allocation
+and release now use +0. The close callback's window load uses +4. Native bodies
+independently supply seven display references, sixteen reader references,
+nine constructor references, one release pointer and one allocation pointer.
+The two allocation stores and release pointer halves are checked separately
+against the actual freshly linked Pad1751 and Pad174C symbols. Complete linked
+checks also cover the 856-byte text reader, 57-byte allocator and 39-byte
+release, with every direct target and the thirteen-byte `highscor.txt` literal
+verified. Together with layout and shutdown this is 1,715 complete native code
+bytes; it is not a full-body claim for the dialog constructor or display.
+
+A separate probe retains the dialog under an impossible ParamCount branch,
+without adding any canonical startup root. It checks all 34 accesses against
+the compiler's actual Pad1751 address and rejects either former misaligned
+cell. The pre-change source fails this native-derived check (`0 != 7` for the
+first display case). The isolated whole-program check is
+`uv run --frozen python .scratch/run-datwin-shutdown-tests.py`; the rejecting
+control is `.scratch/reject-old-score-slot.py`. No original asset or extracted
+data is added to tracked source. These checks establish operand and body
+agreement after address resolution, not raw placement or live UI behavior.
+
+The canonical executable is byte-identical to the checked isolated candidate.
+All 120 native regressions and 12 project/binding checks pass, including the
+positive dialog probe after the pre-change rejection. Metadata, status, forms,
+lint and documentation are current. The window-16 union increased another
+148 bytes to 414,254 / 672,992; raw equality remains false. The preceding full
+suite passed 408 tests with one skipped integration fixture before this batch.
+
+## Animation visibility provider and packed-coordinate contract (2026-12-01)
+
+Native ANIM 17:000C is a 25-byte wrapper with a six-byte frame and `retf 4`.
+The address-keyed inventory interval extends across the separate 302-byte
+0025 field writer; that interval is not silently resized or described as 327
+wrapper code bytes. The parsed fixup at 17:0016 resolves to DARSTELL 10:245B,
+whose signed-coordinate Boolean contract and complete 498-byte body were
+already recovered. The old Far412B name came from a selector-chain word;
+its local zero-return placeholder was not the native provider.
+
+The wrapper now calls DARSTELL directly and returns its low result byte.
+Its four incoming bytes are viewed as a packed coordinate value: low X word
+then high Y word in memory, passed high then low on the stack. A zero-storage
+local record view supplies the signed words to DARSTELL. The native spare
+LongInt remains so the complete 25-byte body, including frame6 and retf4,
+agrees after its independently verified call operand. The unused addressless
+placeholder is removed rather than retained as another provider.
+
+All nineteen current direct call expressions in ANIM, EREIGN and OBJEKT pass the same
+four coordinate bytes through the existing PLong22 view. No record layout,
+allocation or global storage changes. This also closes ANIM 385D's repeated
+slot-address calculation: the complete filter is 103 bytes / 32 instructions
+with native frame2. A same-record spelling of two separate arguments retained
+the ten-byte recomputation; a scoped `with` removed it but reserved four extra
+stack bytes. Both probes were rejected. The packed-value spelling reproduces
+the instructions and frame without that temporary.
+
+The regression checks the complete wrapper, filter and existing 310-byte /
+123-instruction near sorter: 438 native code bytes. It resolves the visibility
+and slot-processing targets, checks SortCount17/Slots/SortSlots17 operands,
+and preserves every other byte, including comparisons, branches, loop bounds,
+stack slots and return opcodes. All native visibility call sites use the same
+two contiguous memory-word pushes. The reference has 34 sites (ANIM16,
+EREIGN8, OBJEKT10); the current build has nineteen (ANIM1, EREIGN8, OBJEKT10).
+All nineteen direct argument packets agree. This direct-call inventory does
+not count the fifteen existing calls through Proc0324's typed Audible adapter;
+those paths are present but still use indirect calls at this stage.
+
+Isolated whole-program command:
+`uv run --frozen python .scratch/run-animation-visibility-test.py`.
+The source changes cover all current callers of the grouped four-byte formal.
+The check establishes body and operand agreement after address resolution;
+it does not establish raw linked placement or successful gameplay.
+
+The canonical executable is byte-identical to the checked isolated candidate.
+All 121 native regressions and 12 project/binding checks pass. Metadata, status,
+forms, lint and documentation checks are current. Parsed NE import records,
+resolved through the public loader's module table, yield the same 241 ordinal
+identities in the reference, preceding build and current build; none are added
+or missing, and no import-by-name records are present. This is an identity-set
+comparison, not equality of relocation-record counts or fixup chains.
+The window-16 union increased by 285 bytes to 414,539 / 672,992; raw equality
+remains false. The preceding full suite passed 411 tests with one skipped
+integration fixture before this shared-contract change.
+
+## Direct spawn visibility and signed-height providers (2026-12-01)
+
+The earlier direct-call inventory was narrower than the source call graph.
+Proc17_0324 already contained fifteen visibility calls through its local typed
+Audible adapter, so calling those paths absent was incorrect. The preceding
+finding now distinguishes those existing indirect calls from direct-call
+records. Its grouped-coordinate contract is exactly compatible with this
+adapter and allows all fifteen calls to name Proc17_000C directly.
+
+Removed the Audible type, local pointer and address binding. Also replaced
+four calls through TSpawnHeight with direct THINTERG.Proc0_3E51 calls. The
+public provider returns Word; explicit Integer conversion preserves the old
+adapter's signed sixteen-bit arithmetic before subtracting one, multiplying
+by nine and dividing by 24. Integer coordinate casts preserve the same two
+incoming words. All four argument packets and each complete twenty-byte
+post-call arithmetic sequence agree raw with native code. No arithmetic byte
+is masked. The first long-line probe was rejected by DCC's 126-character
+limit; line wrapping changes only whitespace.
+
+All 34 native visibility sites are now emitted as direct calls with the same
+four-byte coordinate packets: ANIM16, EREIGN8 and OBJEKT10. This closes a call
+representation difference, not fifteen missing gameplay routines. The updated
+regression validates every native and rebuilt packet against actual targets.
+The dispatcher frame drops from30 to22 bytes, versus native14. Thirty calls
+through OriginAt and two through Project remain indirect; their two pointer
+locals explain the remaining eight stack bytes. The body is10424 versus
+native10464: the remaining32 indirect-call savings are64 bytes, offset by24
+bytes of address-binding code. No full-dispatcher raw match is claimed.
+
+The previous full suite finished with one error in the isolated object-dispatch
+fixture: its miniature MAP lacked PLong22, and KeepBindings retained the old
+two-argument visibility call. Both fixture declarations now follow the current
+source contract. The corrected test passes its complete10557-byte comparison,
+590 data-operand checks, dispatch tables and99 callee identities, while retaining
+its separately documented two-byte frame-reservation difference. This is not
+raw equality for the object dispatcher.
+
+Isolated command:
+`uv run --frozen python .scratch/run-animation-direct-providers-test.py`.
+The unchanged complete-body visibility/filter/sort checks also pass with the
+34-site direct-call inventory. Provider identities, stack savings and arithmetic
+are checked independently; remaining coordinate adapters and live spawning
+are still separate work.
+
+The canonical build is byte-identical to the checked isolated candidate. All
+122 native regressions and12 project/binding checks pass; the corrected object
+fixture passes separately. The import audit still matches all241 native ordinal
+identities with none added or missing. Metadata, status, forms, lint and docs
+are current. The window-16 union rises another124 bytes to414,663 /672,992;
+raw equality remains false. A fresh full suite is required after the corrected
+fixture and dispatcher cleanup; the prior failed run is not reported as passed.
+
+## Packed coordinate getters and native dispatcher bodies (2026-12-01)
+
+The remaining coordinate adapters are removed through reviewed four-byte value
+contracts. GFX 6:154C now receives one packed input plus the unchanged four-byte
+var output; OBJEKT 19:00EF receives one packed input and still returns AX:DX.
+Zero-storage local record views name the same low/high words at the same stack
+positions. Signedness, arithmetic, result slots, spare locals and cleanup stay
+native. The origin getter remains134 bytes/frame8/retf8; the coordinate selector
+remains209 bytes/frame18/retf4. Its four-point table's complete sixteen bytes at
+logical DS:$3CE4 are checked against the existing DataVal backing. No heap or
+record layout changes and no additional storage are introduced.
+
+All sixteen existing direct origin callers and six direct selector callers are
+updated. Native argument inspection independently establishes contiguous
+high-word/low-word inputs at all51 origin sites and all8 selector sites. Every
+rebuilt input packet agrees, with the two absolute W605A/W605C operands checked
+against their fresh mapped symbols. Source aliases read the existing adjacent
+words; they do not synthesize coordinates or change output references.
+
+Proc17_0324 now names the origin getter at all30 sites and the selector at both
+sites. Removing their remaining two local pointers and address bindings restores
+native frame14 and the complete10464-byte /3545-instruction body. Proc17_7A14's
+five origin calls also become direct, restoring frame10 and its complete1231
+bytes /405 instructions. The now-unused coordinate procedure type is removed.
+The first projection-input spelling exceeded DCC's line limit; the shorter
+zero-storage alias fixes source formatting without changing instructions.
+
+Two early ANIM routines had the correct lengths in reversed source order.
+Moving the unchanged near0025 initializer before0153 restores their native
+within-unit offsets0025 and0153. The moved0153 body remains byte-identical to
+the preceding build. Fresh source-line calibration identifies private0025;
+all39 near initializer calls resolve to that definition, whose complete302
+bytes /91 instructions are compared separately. No native inventory interval
+or historical source claim is silently resized by this ordering change.
+
+The new regression covers five complete bodies,12340 code bytes in total.
+Every non-address byte agrees. Each excluded far/near operand resolves to its
+actual mapped provider; each excluded data operand resolves to the canonical
+symbol/view. The three spawn tables contain79/45/5 entries, and the projection
+table74: all203 entries target the corresponding instruction offsets within
+the rebuilt bodies. Every other branch, frame, field width, stack displacement,
+indirect instruction and return remains unmasked. The generic switches command
+reported unqualified table addresses and incomplete NE case counts in the
+scratch receipt; acceptance uses the existing segment-scoped jump_tables helper
+against the expanded NE images instead.
+
+The selector fixture's retention call now uses the equivalent packed constant,
+and the television source-contract check follows its unchanged queue-coordinate
+storage through the new value view. The isolated acceptance command is
+`uv run --frozen python .scratch/run-packed-getter-tests.py`. The canonical
+executable is byte-identical to that checked probe. All124 native regressions,
+12 project/binding checks and the selector fixture pass. Metadata, status,
+forms and lint are current; all241 native ordinal import identities agree with
+none added or missing. The window-16 union increases1639 bytes to416302 /
+672992. These are complete body/operand checks, not raw linked EXACT verdicts;
+DGROUP and whole-file placement still differ, and live gameplay is untested.
+
+## Coordinate refresh frame and state reference (2026-12-01)
+
+DATWIN 4:05A7 now uses `var A0:TState4` and direct field accesses. The former
+Pointer cast inside `with` forced a four-byte cached reference and seven extra
+code bytes. Changing only the parameter retained the cache; moving `with` into
+each case still reserved stack space. Direct access through the existing state
+view removes it without changing storage, signed Integer fields or case order.
+The complete routine is now213 bytes /67 instructions, with native frame0 and
+retf4. Both logical data operands remain exact: orientation DS:007C and refresh
+flag DS:133E. Fresh mapped symbols establish those owners, and all six far calls
+resolve to the actual DATWIN definitions at native06F1/0697/0C8B/1413/0BF4/137C.
+Every branch and other code byte is compared without masking.
+
+All eight source callers use the same far reference. Existing typed views are
+reused in DATEN and DATWIN; the overview callbacks name the existing DATWIN
+record view explicitly. Against the preceding build, the entire DATEN and
+UEBERMAP code segments remain byte-identical, as do DATWIN0787, the354-byte
+HauptbildMouseDown callback and the94-byte private2D4C keyboard helper. The
+isolated overview fixture extracts the real state record and its three pointer
+dependencies instead of introducing a second record layout. Its compiled
+map-drag/geometry check passes. The canonical executable equals the reviewed
+isolated candidate byte-for-byte. Window-16 overlap rises32 bytes to416334 /
+672992; whole-file equality remains false.
+
+The preceding packed-getter build passed `make check`:415 tests with one compiled
+integration fixture skipped, plus current metadata/status/forms/docs checks.
+That result predates this coordinate-refresh edit and does not certify it.
+
+For the refresh build, all125 native regressions, the overview fixture and12
+project/binding checks pass. Metadata/status/forms and documentation checks are
+current. All241 native ordinal import identities remain present with none added
+or missing and no named imports. These complete-body checks do not establish
+raw linked equality; DGROUP still has792 extra initialized bytes, and gameplay
+has not been exercised.
+
+## Pair inputs, direct debt getters and packed bounds (2026-12-01)
+
+The coordinate-refresh build passed `make check`:416 tests with the same one
+compiled integration fixture skipped. The following edits are checked against
+a separate combined candidate and require a new full-suite run.
+
+DATEN11CD's third formal is now Byte. Its only native caller supplies the low
+byte of the board selector; the callee never reads that argument and still
+cleans six stack bytes. The complete98-byte callee and its entire DATEN code
+segment remain unchanged by that declaration edit. It removes the non-native
+high-byte clear from ABRECHNE19EA, restoring the complete104-byte insertion
+body, its frame8, successful search output, byte count and four-byte pair store.
+
+DATEN122F now accepts the existing packed four-byte coordinate. A zero-storage
+Word view preserves the original high/low input slots and its complete111-byte
+body, empty frame and retf4. ABRECHNE1A52 passes its stored pair directly instead
+of creating an inner `with` view: native frame4 and47 bytes return. SEG15267E
+likewise passes each existing four-byte slot, restoring its188 bytes and frame12.
+No list node, pair extent, loop bounds or allocation changes. The resulting
+ABRECHNE1AEA count reconciler also has its full native97 bytes, including all
+five near edges. Four fixture checks now compare native bodies directly; the
+synthetic high-byte-clear, nested-cache and near-displacement adjustments are
+removed. Fresh definition-line maps identify the private helpers independently.
+All six complete bodies total645 bytes with16 resolved direct providers.
+
+BAUEN's nested0167 budget helper and2A60 repayment routine now call the actual
+SEG15057A LongInt getter instead of inlining its data read. The existing shared
+signature already returns the native AX:DX result. The unused local array types
+and both superseded shortcut comments are removed. Complete bodies are186 and
+126 bytes, with65 and45 instructions. All twelve direct providers resolve,
+including the runtime arithmetic calls; charge words use MAP.Pad64C2+8/+10,
+the additional balance uses+12/+14, and the one-based flag array's native base
+is G6F28-1. Branches, signs, captured parent slots and returns stay unmasked.
+
+GFX1FC2 keeps its complete25-byte forwarding body with one packed input and a
+zero-storage Word view. All fourteen callers now forward existing adjacent
+words as the same value. Native input-packet checks cover all fourteen sites,
+including the two absolute SortPad17 words and the W605A/W605C pair, with each
+address calibrated from the fresh map. Together with the earlier origin and
+selector calls, all73 input packets agree. The two budget-selection bounds
+calls consequently stop reloading their receiver, restoring BAUEN0221's entire
+338-byte body. Its four near calls resolve to the actual nested0167 definition;
+the other three far providers and the wrapper's far provider are checked too.
+The parent and wrapper contribute363 bytes and eight direct edges. This batch
+checks ten complete bodies,1320 code bytes and36 direct calls in total.
+
+The canonical executable is byte-identical to the combined isolated candidate.
+Window-16 overlap rises316 bytes to416650 /672992. All241 native ordinal import
+identities agree, with none added or missing and no named imports. DGROUP still
+has792 extra initialized bytes. These are complete body and operand comparisons,
+not raw linked EXACT verdicts; whole-file placement differs and gameplay remains
+untested.
+
+For the combined build, all128 native regressions pass, along with the four pair
+fixtures, the bounds-selection fixture and12 project/binding checks. Metadata,
+status, forms, lint and documentation checks are current. A fresh full-suite run
+is still required after this batch; the earlier416-test pass is recorded above
+with its actual scope.
+
+## Published score mouse handlers and direct compass pointer result (2026-12-01)
+
+The packed-bounds build passed `make check`:419 tests, with the same one compiled
+integration fixture skipped. The following callback and receiver edits are a
+separate build and need a fresh full run.
+
+Thighscoreform.BildMouseDown and BildMouseUp now contain their actual native
+logic rather than empty methods. Press checks the ssLeft bit, then short-circuits
+three virtual button probes at receiver offsets190/2A6/3BC and seven direct
+toggle probes at4D2/5EC/706/820/93A/A54/B6E. Release checks the three virtual
+release slots. Either refreshes the existing image only when a probe succeeds.
+The first three virtual receivers retain near VMT loads and slots1C/20; no far
+procedure-pointer substitution is used. Complete bodies are395/130 bytes and
+131/45 instructions, with unchanged frame0 and retf16. Published-method lookup
+binds the checks to the actual form entries. The obsolete unbound31BC/3347
+procedure copies, their unused dispatch/observation types and their omitted
+retention-fragment references are removed; no native identity is moved.
+
+The shared SEG240666 toggle press now takes an untyped var receiver and overlays
+the existing object and rectangle views on it. All source callers pass the same
+far reference; no object or field layout changes. This removes six bytes of
+repeated receiver loads and restores the complete97-byte native body, including
+its result frame, retf12, bounds call and three virtual slots. Its complete
+72-byte bounds provider and Controls'19-byte refresh wrapper are checked too.
+The existing compass press sites preserve their compiled argument packets.
+
+TDateimenue.DateimenuebildMouseMove is restored as a130-byte /56-instruction
+handler. While the existing Pad6600+9 state equals2 and ssLeft is set, it reads
+the cursor into P6042 and clamps Left/Top against the screen size minus the form
+size, using the existing P6046 drag offset. Both signed arithmetic paths and
+setters match. Every data operand and the cursor-address immediate resolve to
+fresh symbols; the import fixup chain identifies GetCursorPos as USER ordinal17
+at the actual native and rebuilt call sites. The unused09CA free stub is removed.
+
+KOMPASS1899 now stores the existing SCHLUSS2591 pointer result directly instead
+of capturing AX:DX in assembly. The476-byte /133-instruction descriptor update
+matches outside nine resolved far operands and three verified data operands.
+Its complete108-byte pointer lookup also matches, with the existing adjacent
+W6F0C/W6F0E storage checked from the fresh map. The lookup's loop, comparison,
+result slots and far return remain unmasked.
+
+The isolated acceptance command is
+`uv run --frozen python .scratch/check-score-compass-toggle-all.py`.
+Eight complete bodies total1427 bytes with26 direct call/import targets checked;
+virtual dispatch operands and every other branch, frame and field access stay
+unmasked. The canonical image equals that combined candidate byte-for-byte.
+All131 native regressions and12 project/binding checks pass. Metadata, status,
+forms, lint and documentation checks are current. All241 native ordinal import
+identities agree with none added or missing. Window-16 overlap rises183 bytes
+to416833 /672992; raw equality remains false, DGROUP still has792 extra initialized
+bytes and gameplay has not been exercised.
+
+## Native program startup without retention loaders (2026-12-01)
+
+The score/compass build passed `make check`:422 tests with the same compiled
+integration fixture skipped. The following startup change is a separate build.
+
+The original main block at0:0043 is512 bytes /227 instructions. The reconstructed
+program added three five-byte calls to LoadPools, LoadTables and LoadData before
+setting the title. None occurs in the native block. Removing them restores every
+native instruction and branch outside independently checked operands. The program
+also stops linking the synthetic POOLS, TABLES and REACH support units. Their
+local files remain available for isolated compiler experiments. Recovered literals
+and compiler-generated switch tables stay in their actual source bodies.
+
+All24 native far call sites resolve: KERNEL47/48, the application title setter,
+eighteen CreateForm calls, THINTERG17BC after background creation, Application.Run
+and System0093. The eighteen class references are decoded through their actual
+internal selector fixup chains; each native and rebuilt VMT header identifies the
+same class in the same order. All nineteen data-address immediates resolve to the
+existing module-name literal and form-pointer slots. ModuleState's MapShift22
+view and Application are checked from the fresh canonical map. The title's full
+fifteen-byte short-string literal remains exact. No branch, frame, cleanup or
+other instruction byte is masked.
+
+The complete15914-byte DataVal backing remains byte-identical at native0040..3E6A
+without executing LoadData. Removing DataVal's only linked code makes DCC omit
+that unit's data publics from its map. Native operand checks obtain those views
+from a separate same-source compiler probe that calls LoadData. Both data images
+must contain exactly one identical complete backing; only symbols inside that
+span transfer to the canonical data owner. Code/BSS symbols still come from a
+fresh compilation byte-identical to the canonical executable. No constant address
+is accepted merely because it resembles a native displacement. The calibration
+entry remains unlinked from the program.
+
+The isolated complete-body receipt is
+`uv run --frozen python .scratch/check-startup-all.py`.
+The canonical executable equals that candidate byte-for-byte. Image size falls
+22528 bytes, from832256 to809728, and the segment count falls37 to35, matching the
+reference count. All241 ordinal import identities remain, with none added or
+missing and no named imports. Window-16 overlap falls35 bytes to416798 /672992
+as duplicate retention material disappears; this metric does not certify native
+startup or linked placement. Whole-file equality remains false, initialized data
+still has792 extra bytes, and live initialization/gameplay is untested.
+
+For the startup build, all132 native regressions, five synthetic-startup checks
+and12 project/binding checks pass. Metadata/status/forms, lint and documentation
+checks are current. A fresh full run is required after this startup edit; the
+422-test result above belongs to the preceding callback build.
+
+The startup build subsequently passed `make check`:423 tests in563.046 seconds,
+with the same one compiled integration fixture skipped. Metadata/status/forms
+and documentation checks passed in that invocation.
+
+## NE relocation representation experiment (2026-12-01)
+
+The current raw rebuild has18510 relocation records versus the reference's1162.
+The reference uses453 internal selector-chain records and no internal far-pointer
+records. The build uses505 selector records plus16638 internal far-pointer
+records. Both have334 operating-system fixups. Imported ordinal identity is
+already checked separately; the remaining difference includes how repeated
+references are represented, not just which procedures are present.
+
+The ignored `.scratch/normalize-ne-fixups.py` experiment starts only from the
+current rebuilt image. It writes each internal far pointer's known target offset,
+converts its selector field to a selector fixup, and chains fields by target
+segment. It also coalesces full-pointer ordinal imports by their actual module
+and ordinal. All other record kinds are preserved. Bounds, cycles and overlapping
+patches are checked. No native instructions or data are copied into this output.
+
+Before writing and after reparsing, the experiment materializes code and data
+with symbolic segment/import values. Every initialized byte agrees under that
+model, including complete non-fixup bytes. All13101 entries of the existing
+internal-call resolver remain identical. The result has1152 records:444 internal
+selector chains,360 full-pointer ordinal imports, five selector imports, nine
+offset imports and334 OS fixups. Record storage decreases138864 bytes, but this
+first experiment writes in place and keeps the file's809728-byte length and
+resource offsets. It is not a compacted file or a runtime test.
+
+The postlinked scratch artifact's window-16 union is467825 /672992, versus the
+canonical raw build's416798. It is not the canonical output, a reversing gain or
+a raw linked EXACT result, and no managed verdict or status measurement uses it.
+The next representation work needs deterministic file/segment/resource packing
+and independent preservation checks before it can become a supported build step.
+
+Two current-tree source-order probes also remain unaccepted. Promoting each
+native successor in implementation uses and placing DataVal first makes GELD the
+first game code unit. Moving DataVal after that chain restores the early THINTERG,
+ABRECHNE, DATEN order but inserts104 initialized bytes before the copied pool,
+which moves from0040 to00A8. Both still let SEG15 backfill program segment zero.
+Their scope is `.scratch/probe-native-order.py` and
+`.scratch/probe-native-order-root.py`; neither changes canonical sources. Native
+code order, first-fit packing and native data placement still need to be solved
+together, as the earlier link-order receipt requires.
+
+## Form resource types and local icon assets (2026-12-01)
+
+Comparing resource directories exposed a packaging error: the old RES writer
+assigned type2 to every form, while all23 native forms are RCDATA/type10. It also
+encoded the standalone icon as ordinary named data, and the tracked-form build
+omitted both application-icon resources and the main-window binary icon property.
+The native directory has92 entries; the former build had90 and the wrong form
+resource identities. Scanning TPF0 streams alone did not detect that mismatch.
+
+The RES writer now defaults to type10 and supports numeric resource IDs and
+explicit types/flags. The icon image is type3/ordinal1; MAINICON is type14. Both
+use their observed source flags1010, which DCC links as1C10. The group directory
+contains its actual twenty-byte single-image entry rather than two padding bytes.
+
+Local resource compilation takes the editable scalar layout and restores only
+binary properties from the matching reference component/class. It works on a
+copy, refuses conflicting properties or missing reference form classes/icons,
+and includes the two standalone icon records. It does not import over source
+edits. The JSON model and DFM snapshots remain asset-free. `make forms` still
+needs no reference; the resource build already depends on the local reference.
+The asset-free resource helper remains usable without reference data.
+
+The isolated candidate is produced by
+`uv run --frozen python .scratch/probe-form-assets.py`.
+Its23 form streams re-encode exactly to their native streams. The compiled NE
+has all92 native resource identities and flags; every complete payload, including
+padding, is byte-identical to the corresponding native resource. The canonical
+image equals that candidate. Nine form/address checks and all132 native recovery
+checks pass. All241 ordinal import identities remain unchanged. Metadata and
+status are current. The canonical window-16 union rises1406 bytes to418204 /
+672992; image size is811776 and raw file equality remains false. Live UI and
+gameplay have not been exercised.
+
+## Physical NE packing experiment (2026-12-01)
+
+The ignored `.scratch/pack-normalized-ne.py` compacts the previously checked
+relocation representation, preserving logical segment numbering and offsets.
+It moves complete initialized segments and their fixup tables, updates file
+positions in the existing segment table, then relocates the complete resource
+tail and its directory offsets. Imported names, exports, nonresident names,
+segment lengths/attributes/minimum allocations, and every resource byte remain
+unchanged. This is bounded to the current non-iterated, zero-checksum rebuild;
+it is not a general NE serializer or a supported build step.
+
+On the asset-restored canonical input, it reduces811776 bytes to674048. The
+`.scratch/pack16-normalized-ne.py` variant also uses the reference's sixteen-byte
+segment/resource alignment while retaining every resource's full payload length.
+That image is669152 bytes. Both reparsed images preserve the same symbolic
+loaded code/data, all13101 resolved internal call entries, imports, exports,
+and all92 resource spans. Original reference size is672992. Similar file length
+is not byte identity or proof of Windows runtime behavior.
+
+Input SHA-256: `c7aba6d4871b41d94d6428aecadde8fcfaafee2e864dcbf7abe5b34be9aa5f31`.
+The sixteen-byte packed experiment hashes to
+`84315c1ad92119bf848757e8d398010978cfeeb9277feeb186783b3d63cb34b6`.
+These postlinked artifacts stay in ignored scratch. No managed byte verdict,
+canonical image, or stored status is replaced by a packed experimental result.
+
+## Main state writer I/O checking (2026-12-01)
+
+`THINTERG.Proc0_032E` inherited I/O checking from the preceding routine. The
+native serializer has111 calls to SYSTEM33:0CBE and no following I/O-check
+calls. A scoped `{$I-}`/`{$I+}` pair removes exactly555 code bytes, restoring
+its2364-byte,1225-instruction body and `RETF4`. The corresponding reader at
+0:0C6A has the same complete instruction layout outside its111 SYSTEM33:0CB7
+call operands.
+
+The new native regression checks both complete bodies, all111 buffer addresses
+against unchanged initialized storage or fresh compiler-map owners, and every
+runtime target. It preserves all other instruction bytes. This is a source and
+operand check, not raw byte equality: BSS placement still differs. The isolated
+candidate and canonical rebuild are identical. THINTERG now fits in segment0
+at0243 with code extent3BFB, while the initialized game backing remains at0040.
+
+Canonical size falls from811776 to810752 bytes; there are still35 segments.
+Window16 content union is418213 /672992, and same-offset agreement is18250.
+SHA-256: `9d6c6dfc6db558cce8a0c40b486980dde6961b2da905a72d854875c1d77279d4`.
+Raw file equality remains false. The near-return scenario helper is a separate
+isolated experiment and is not included in this change.
+
+## Early state unit and form metadata placement (2026-12-01)
+
+The native THintergrund metadata occupies0:1FCD..21A0, after six routines at
+0243,032E,0C6A,17BC,1E9B and1EA0. Grouping those routines with the form class
+emitted a metadata block of the same467-byte extent before them, shifting every routine
+by01D3. The reconstruction now emits those six bodies in STATEIO, then THINTERG.
+STATEIO is a reconstruction filename; no original name or semantic ownership
+is inferred from placement alone. No global storage moved or was added.
+
+The ignored `.scratch/probe-state-unit.py` established the split. Its code map
+has STATEIO at0:0243 with extent1D8A, then THINTERG at0:1FCD. All six function
+entries and the class name at0:2069 land at their native offsets. The generated
+canonical image is identical to that candidate. Other units retain their code
+placements, and the complete initialized game backing remains atDS:0040.
+Callers, startup and the six managed source paths now reference STATEIO. The
+metadata owner API refreshed the bindings; no byte verdict was assigned.
+
+The source-organization review command refuses Pascal inputs, so its C/C++
+provider/order checks were not used as evidence. The raw baseline is retained
+in ignored `.scratch/state-unit-baseline`; validation uses fresh Delphi maps,
+complete serializer checks and the native regression suite. Native placement
+of the metadata does not establish equality of its relocated method pointers.
+
+The canonical file remains810752 bytes and35 segments. Window16 union is418264
+/672992; same-offset agreement is18253. SHA-256:
+`44759adb717b1725beb8fe918621b4e25c4328f2d463fc44e6069c51c1a6f602`.
+Whole-file equality remains false.
+
+The canonical split passes all134 native recovery tests. The full `make check`
+passes427 tests with one skip, including metadata, status, forms and docs checks.
+
+## Native form unit names (2026-12-01)
+
+The Win16 class type-info record contains a unit-name short string after its
+class name, class/parent far pointers and property count. The ignored
+`.scratch/class-unit-names.py` scans only the known form-class records, requires
+one bounded record per class, and calibrates every linked reconstruction name
+against the actual source unit that emitted it. All22 linked names agree;
+TCreditform is intentionally unlinked in the reconstruction. The native image
+has23 distinct unit-name fields for its23 known form classes.
+
+These are observed unit identifiers, not recovered filesystem paths. Several
+current units fold form classes whose native unit names differ. Raw RTTI
+reconstruction therefore needs their original names and grouping reviewed;
+matching a whole code segment to one source unit is insufficient evidence.
+No source renames or additional splits follow from this inventory alone.
+
+| Form class | Native unit-name field | Current source unit |
+| --- | --- | --- |
+| THintergrund | `Backgrou` | THINTERG |
+| TBaumenue | `Baumenu` | BAUFEN |
+| THauptschirm | `Schirm` | DATWIN |
+| TAuktionsform | `Auktion` | AUKTION |
+| TSabowin | `Sabotage` | AUKTION |
+| TInfobox2 | `Infoboxu` | KOMPASS |
+| TDateimenue | `Datmenu` | HIGHSCOR |
+| TEndeform | `Ende` | DATWIN |
+| TKompassform | `Kompass` | KOMPASS |
+| TDummyForm | `Dummy` | TDUMMYFO |
+| TFernseher | `Monitor` | HAUS |
+| TStartform | `Start` | START |
+| TLadenForm | `Laden` | KOMPASS |
+| TOptionenform | `Optionen` | OPTION |
+| Thighscoreform | `highscor` | HIGHSCOR |
+| TSchlussform | `Schluss` | SCHLUSS |
+| TGeldmenuform | `Geldmenu` | GELD |
+| Tumenuform | `ubermenu` | MENU |
+| TWasNunForm | `Wasnun` | HIGHSCOR |
+| TCreditform | `Credit` | unlinked |
+| TPauseform | `Pause` | HIGHSCOR |
+| TUebersichtsmap2 | `Uemap2` | UEBERMAP |
+| THelpform | `Help` | HIGHSCOR |
+
+The native THintergrund type-info name is at0:217F and its unit field at0:2195;
+TDummyForm uses the corresponding type-info unit field at0:3BEF. Both fields
+were previously emitted under curated form-derived names. This evidence is
+separate from the six earlier routines' still-unknown source unit name.
+
+## Main timer follow-up candidate (2026-12-01)
+
+The canonical early-unit split is the checked baseline. Further changes remain
+in ignored scratch: `.scratch/probe-main-order.py` makes0:21A0 private near and
+places the later free routines after the published callbacks. The timer's
+obsolete callable string view is removed in `.scratch/probe-timer-direct.py`.
+Nine pointer arguments use existing typed record-address views, and two case
+selectors use the evidenced signed byte extension in
+`.scratch/probe-timer-operands.py`. These are calling/operand forms, not new
+storage or replacement callee bodies.
+
+The call-target audit then exposed two Rewind calls where native calls Stop,
+and two overlap-safe Move calls where native uses the forward record-copy
+intrinsic. `.scratch/probe-timer-providers.py` selects Stop and assigns through
+eight-byte record views. Delphi rejects the first attempted unequal-size
+record casts; the accepted form uses typed pointer views of existing storage.
+
+The final candidate is
+`.scratch/timer-providers/build/build-ya4iklcx/HOLIDAY.EXE`. Its Timer1Timer is
+5330 bytes/1785 instructions with frame0102. Every instruction starts at its
+native address, all192 direct stock-provider targets equal native, and all nine
+THintergrund published method offsets agree. Segment0 is16337 bytes versus
+native16333. The48 game-provider calls and linked data operands still require
+complete checking before adoption. No whole-body byte verdict is established,
+and this candidate does not replace the canonical image or status measurement.
+
+## Complete main timer adoption (2026-12-01)
+
+The timer follow-up candidate is now canonical and identical to the final
+isolated provider probe. The generator makes0:21A0 private near, emits the
+published THintergrund callbacks before the later free routines, removes the
+obsolete callable view of the now-typed HAUS string loader, and retains the
+native pointer-load and signed case-selector forms. Stop and forward-copy
+providers replace the two wrong provider pairs. No callee body or global
+storage was added for these forms.
+
+The new full-body regression checks5330 bytes/1785 instructions and frame0102.
+It binds all178 linked-data operands to fresh compiler-map owners, resolves all
+48 game calls through managed identities and map symbols, checks all192 direct
+stock call targets, and validates11 constructor class references through
+bounded selector chains and VMT class names. All1360 operand bytes are checked
+through those bindings; the remaining3970 bytes compare directly. The three
+near call instructions are included in that direct comparison. A separate
+regression checks the entire161-byte/64-instruction near refresh helper,
+including twelve BAUFEN providers and twelve P6516 loads. No unresolved operand
+is accepted by either comparison.
+
+All nine THintergrund published method offsets now equal native. Segment0 is
+16337 bytes versus native16333; later class metadata ordering and unit-name
+fields remain separate layout work. Neither scoped body comparison earns a
+Pascal byte verdict or establishes raw NE file equality. Native runtime use has
+not been exercised.
+
+Canonical size stays810752 bytes with35 segments. Window16 union rises467 to
+418731 /672992, while same-offset agreement is18172. SHA-256:
+`e0cc799810ee1bf9ce4d1bed63914ee8b5bf3fca07447954b150d8b5470cfcf5`.
+
+The adopted timer build passes all136 native recovery tests and the complete
+`make check`:429 tests, one skip, followed by current metadata/status/forms/docs
+checks. The image remains the measured hash above.
+
+## Dummy and grid-unit layout experiment (2026-12-01)
+
+The ignored `.scratch/probe-dummy-grid-units.py` moves0:3C01 and0:3CEC alongside
+TDummyForm, restores its observed `Dummy` unit name, and separates the eight
+later grid-query functions into GRIDOPS (a reconstruction name). No function
+body or global storage is introduced. The initial candidate placed GRIDOPS
+before Dummy and reordered other game units. Adding an implementation edge
+inside Dummy did not change that order; that variant was rejected.
+
+`.scratch/probe-dummy-grid-uses.py` instead preserves callers' existing uses
+order, adding GRIDOPS immediately after their existing Dummy dependency. Its
+candidate `.scratch/dummy-grid-uses/build/build-672bapj3/HOLIDAY.EXE` has:
+
+| Source contribution | CS:offset | Extent |
+| --- | --- | --- |
+| STATEIO | 0:0243 | 1D8A |
+| THINTERG | 0:1FCD | 1B40 |
+| Dummy | 0:3B0D | 0247 |
+| GRIDOPS | 0:3D54 | 0205 |
+| WinProcs | 0:3F59 | 0075 |
+
+The dummy show/hide entries are at3C01/3CEC, its keyboard callback is at3D0C,
+and all eight grid queries have their native offsets. The complete initialized
+DS image equals the canonical baseline; its native game backing remains0040.
+The normalized loader model also compares the entire234-byte Dummy class
+metadata block3B0D..3BF7 equal to native, including its unit-name field and
+resolved internal pointer targets. This does not compare raw relocation-chain
+encoding or execute Windows code. Complete callers and changed bindings still
+need review before adopting the split.
+
+Candidate segment0 has16334 initialized bytes, exactly native's declared
+allocation. Native stores16333 bytes and supplies the final zero byte through
+its declared zero-filled tail. The three-byte difference in the canonical
+mapped size comes from `TDUMMYFO` versus native `Dummy`; the additional physical
+file-byte difference is that tail representation. The last getter's reviewed
+68-byte extent already includes its full RETF operand; no inventory repair is
+needed. The preceding empty3B06 routine likewise already has a reviewed
+seven-byte extent, despite the raw exploratory disassembler including the next
+ten metadata bytes in its candidate span.
+
+The further `.scratch/probe-background-name.py` variant emits the observed
+`Backgrou` identifier in BACKGROU.PAS and updates its qualified references.
+`.scratch/background-name/build/build-k8ouhm47/HOLIDAY.EXE` preserves the
+canonical initialized DS bytes and the preceding candidate's code placements.
+The same normalized pointer model compares both complete metadata blocks equal
+to native:467 bytes at1FCD..21A0 and234 bytes at3B0D..3BF7. These701 bytes include
+the unit names, component/type information and resolved internal pointers;
+they are not a raw NE encoding comparison. The variant remains isolated until
+the source-binding migration, complete changed caller checks and fresh native
+regressions are finished.
+
+## Backgrou and Dummy source adoption (2026-12-01)
+
+A combined Dummy unit emits exactly the same complete executable as the
+separate GRIDOPS experiment. The canonical generator therefore keeps the ten
+show/hide and grid-query routines in DUMMY.PAS, with show/hide before its
+keyboard callback and grid queries after it. No extra logic unit or ordering
+edge is required. This grouping is a reconstruction choice, not proof of the
+free routines' original source ownership.
+
+The generator now emits the observed Backgrou and Dummy identifiers, updates
+qualified callers in its source models, and assigns the thirteen moved/renamed
+global definitions and ten published callbacks through the managed metadata
+owner. Historical extent and identity information remains intact; no function
+byte verdict is assigned. Generated form links, current documentation and
+compiler fixtures use BACKGROU.PAS and DUMMY.PAS. The temporary pre-split names
+are removed from the generated source manifest.
+
+The canonical image equals
+`.scratch/dummy-combined/build/build-c2nev_9a/HOLIDAY.EXE`, which in turn equals
+the earlier background-name candidate. The ignored
+`.scratch/check-combined-references.py` checks every12307 resolved call site
+outside segment0 against the reviewed code-zero target remap. Every other
+complete initialized segment payload is byte-identical to the baseline, and
+all its relocation records agree after that same target remap. The entire
+initialized DS image remains unchanged. No extra imported API is introduced
+by this source regrouping.
+
+All nineteen segment-zero global routines, ten published callbacks and three
+WinProcs helpers now have their native entry offsets; the existing complete
+startup check covers the program body at0043. A new regression compares the
+complete701 bytes of both class metadata blocks with internal pointer values
+resolved, retaining selector identities and rejecting unsupported or partial
+fixups. Source ownership and compiler-map checks cover the moved definitions.
+All137 focused native recovery tests pass. Raw segment0 still stores one final
+zero byte that the reference supplies through its declared zero-filled tail.
+
+The image remains810752 bytes with35 segments. Window16 union is418850 /672992,
+and same-offset agreement is18260. SHA-256:
+`806bf8d1c7288689c83b61427707aa34d71abe666e316511cedf0ca7c7432652`.
+Raw NE equality is false. Windows runtime behavior remains unchecked.
+
+The adopted Backgrou/Dummy source tree passes the full `make check`:430 tests,
+one skip, followed by current metadata, status, form-source and documentation
+checks. Its canonical hash remains806bf8d1c7288689c83b61427707aa34d71abe666e316511cedf0ca7c7432652.
+
+## Delphi object VMT emission and declaration order (2026-12-01)
+
+The ignored `.scratch/probe-vmt-liveness.py` compiles a small unrelated object
+type with one virtual method. These are compiler-emission tests, not executed
+programs or game-data changes. With its constructor used, the initialized data
+contains a12-byte VMT and one internal method-pointer fixup. Leaving that
+constructor unused removes that table/fixup and reduces initialized data from
+180 to168 bytes. Declared allocation changes240 to226, so not every allocation
+change is explained by the VMT alone. An assembler constructor still retains
+the table: that spelling is not a suppression workaround.
+
+`.scratch/probe-vmt-data-order.py` adds a four-byte typed constant before or
+after the object declaration and independently changes program reference order.
+The first attempt lacked the local PWord alias required by this compiler; the
+corrected probe defines it without importing another unit. All four corrected
+builds have184 initialized data bytes:
+
+| Constant declaration | First reference | Constant DS offset | VMT DS offset |
+| --- | --- | ---: | ---: |
+| before object | before constructor | 0040 | 0044 |
+| before object | after constructor | 0040 | 0044 |
+| after object | before constructor | 004C | 0040 |
+| after object | after constructor | 004C | 0040 |
+
+Within this unit, declaration order places initialized constants relative to
+compiler VMTs; first use does not reorder them. This is a lead for reconstructing
+the remaining initialized-data layout, not proof about all multi-unit ordering.
+No constructor semantics, native VMT ownership or game storage were changed by
+these experiments. Their JSON receipts are in ignored scratch.
+
+
+## Main-window VMT storage consolidation (2026-12-01)
+
+DATWIN `4:2501` formerly allocated three local typed VMT constants as well as
+retaining the native tables in the copied DataVal pool. DataVal now owns typed
+records at native DS:150A (32 bytes),152A (36 bytes) and154E (36 bytes), with
+actual procedure-pointer initializers. Its interface dependencies on DATWIN,
+DATEN and SEG24 compile without a circular interface. The initializer uses
+zero-storage CompassVMT4, CloseVMT4 and MiniVMT4 aliases; the three local
+constants and their unused local record types are removed. Original source-unit
+ownership remains unresolved. The three managed data rows describe the generated
+storage owners without claiming native linker symbols or byte verdicts.
+
+The canonical build equals the isolated candidate byte-for-byte. All24 header
+bytes agree directly; all20 far-pointer slots resolve to the independently
+identified native providers through fresh compiler-map symbols. Every other
+byte of game backing0040..3E6A agrees directly. The map-only DataVal calibration
+locates the unique unchanged prefix and checks all remaining non-slot bytes;
+the separate VMT regression checks all relocated slots. LoadData stays unlinked
+from the game. This establishes pointer bindings, not raw relocation equality.
+
+Initialized DS shrinks by104 bytes, from19866 to19762, leaving688 extra bytes
+above the reference's19074. MAP.Map0 moves from5818 to57B0, still688 bytes after
+native5500. All241 ordinal import identities remain, without named imports.
+Unit dependencies reorder DATWIN, GELD and GFX in the linked code; operand checks
+use the fresh map rather than assuming unchanged selectors. Segment zero keeps
+its native function entries and checked class metadata.
+
+The image remains810752 bytes with35 segments. Window16 union is418756 /672992;
+same-offset agreement is18175. SHA-256:
+`45f255a1cef6864522b86c6b6a7ff62ab7a3d1ef6774c4f9fb68ee1a016293c5`.
+The overlap decrease accompanies removal of copied pointer encodings; it is not
+a measure of these recovered slot bindings. Raw whole-file equality is false,
+and Windows runtime behavior remains unchecked.
+
+
+The focused suite passes138 native regressions in93.483 seconds. Ruff and
+metadata/status/forms/docs checks pass. Rebrew lint reports no errors; its165
+warnings include compiler-oriented Pascal false positives and existing source
+order findings. The unlinked POOLS/TABLES calibration units now have explicit
+managed support purposes, fixing their missing-binding errors without linking
+them or assigning native function identities. A full project check follows.
+
+
+The first full run reached431 tests and exposed two further standalone-fixture
+dependency errors: object-selector and overview-geometry copied all of DataVal
+without the new provider units. Both fixtures now emit only their used native
+byte views (Data3C00 and, for overview, signed Pred7c); their complete-body and
+owner checks pass individually. The earlier build-menu hit fixture similarly
+uses raw byte views rather than importing unrelated VMTs. The canonical image
+is unchanged. An independent caller check also confirms all three native and
+rebuilt VMT/embedded-receiver pairs; the whole initializer still differs.
+
+A following isolated compass probe is rejected. Moving four six-slot KOMPASS
+tables removes128 initialized bytes, reducing the total excess to560, but moves
+the game backing from0040 to0066: the remaining36-byte mouse VMT and two-byte
+aligned empty caption precede DataVal. A fifth-table attempt fails the generator's
+complete-extent assertion because the table197A..199E crosses the legacy1984
+piece boundary. These are layout blockers, not accepted improvements. Receipts:
+`.scratch/probe-kompass-pool.py`, `.scratch/kompass-pool-probe.json` and
+`.scratch/check-kompass-pool.py`. Canonical excess remains688 and its game pool
+starts at0040. No constructor, constant ownership or source file is changed by
+this rejected experiment.
+
+
+After the fixture repairs, the canonical build passes `make check`:431 tests
+in512.134 seconds, one compiled-integration fixture skipped. Ruff, managed
+function metadata (1304 procedures), measured status,23 asset-free form sources
+and the knowledge-base checks all pass. The accepted image retains SHA-256
+45f255a1cef6864522b86c6b6a7ff62ab7a3d1ef6774c4f9fb68ee1a016293c5;
+no additional byte-match or data-verification verdict is assigned.
+
+
+## Direct map actions and receiver slots (2026-12-01)
+
+HAUS already exposes the native by-value string declarations for `9:2BAE`
+(save) and `9:2A19` (load). Five callers still used obsolete procedure-variable
+adapters. DATEN `2:25DC` now saves its Last.map snapshot directly; the two
+TEndeform handlers call the same save owner directly. HIGHSCOR's save/load
+actions call the HAUS owners directly and take typed `var` receivers, preserving
+the native four-byte receiver ABI while removing repeated receiver loads.
+All eight callers use the corresponding existing receiver views. The unused
+TMapAction8 type and local call-view types/storage are removed.
+
+| Native body | Previous bytes | Current/native bytes | Instructions |
+| --- | ---: | ---: | ---: |
+| 2:25DC restart snapshot | 280 | 270 | 96 |
+| 8:0E03 file save | 309 | 287 | 102 |
+| 8:0F27 file load | 156 | 137 | 46 |
+| 4:395F end-dialog mouse release | 344 | 334 | 118 |
+| 4:3D30 end-dialog key handler | 145 | 135 | 47 |
+
+The total reduction is71 executable bytes. The strict complete-body check also
+found a real branch mismatch hidden by address-insensitive instruction shapes:
+native `8:0F27` rejects invalid selections by jumping to its final LEAVE,
+skipping BringToFront. The reconstruction had called BringToFront after the
+conditional. It now stays inside the valid-selection branch. The older entry
+above is corrected; no additional dialog behavior is inferred.
+
+The new regression checks all1163 bytes /409 instructions:811 bytes agree
+directly, including every branch, frame, field width and cleanup. The remaining
+352 bytes are independently bound through64 direct far calls, four near calls,
+35 global operands, seven complete Pascal strings and the TStartform class
+pointer. Imported/runtime identities and game providers are checked separately;
+no unknown operand is masked. Both save and load have exactly four callers,
+each with three Self receiver groups and one existing global receiver group.
+Their complete four-byte argument sequences agree with native.
+
+The focused test passes in22.044 seconds. The initialized DS payload remains
+byte-identical to the preceding build, at19762 bytes (688 excess); all241
+ordinal imports remain with no named imports. File size stays810752 bytes and
+segment count35. Window16 union is418897 /672992; same-offset agreement18093.
+SHA-256: `9de5a6f24043c30eeed70b9913e10ea7acdc09ddc348943be8690d07fcbc915a`.
+These are complete body/operand comparisons, not raw linked byte equality or
+new function/data verdicts. Actual file I/O and Windows interaction remain
+untested. A full project check follows.
+
+Two isolated constructor alternatives were rejected before these edits. Delphi1
+rejects calling a temporary procedural-type cast of a constructor address
+(Error122, invalid variable reference); it also rejects `offset` on an untyped
+caption string constant in inline assembler (Error160, invalid symbol reference).
+Receipts remain in `.scratch/direct-constructor-casts.log` and
+`.scratch/caption-asm.log`. Neither experiment changes canonical constructor
+semantics or introduces an alternative target/literal owner.
+
+
+The direct-map-action build passes the full `make check`:432 tests in566.815
+seconds, one skip for the absent compiled published-method relocation fixture.
+The139 native regressions, Ruff, managed metadata (1304 procedures), measured
+status,23 form sources and knowledge-base checks pass. The accepted executable
+retains SHA-2569de5a6f24043c30eeed70b9913e10ea7acdc09ddc348943be8690d07fcbc915a.
+Raw whole-file equality remains false; no skipped fixture is counted as verified.
+
+
+## File-list and tooltip receiver fidelity (2026-12-01)
+
+The previous direct-map-action build still had12 redundant bytes in file-list
+selection `8:0192` and9 in tooltip display `8:3DC7`. Typed receiver views remove
+those loads without changing the physical arguments or field widths. Selection
+now has native178 bytes /60 instructions; tooltip display has native230 bytes
+/90 instructions. The tooltip's three callers still pass the same existing
+receiver; the complete1541-byte AnimationsTimerTimer check verifies their layout.
+
+The strict callee check exposed an additional source mismatch in selection:
+its legacy Proc24_0431 call went through two compatibility helpers, whereas the
+native callback calls base TList24.Slot20 directly. An unconstructed
+TFileListCallback8 object-method view now emits that inherited call. Its method
+Proc8_0192 retains the native14-byte cleanup and Boolean result slot; the
+existing manual VScroll VMT points to the method's code address. No new object
+is constructed and no derived VMT/storage is emitted. This is a reconstruction
+view, not an assertion about the original type or unit name. Removing the last
+linked bridge reference leaves80 extra helper bytes unlinked; legacy definitions
+remain for other, currently unlinked callers. Total initialized code reduction
+is101 bytes across HIGHSCOR (21) and SEG24 (80).
+
+The new constructor argument check locates the actual list VMT passed to the
+initializer at receiver+293, compares its full8-byte native header and resolves
+all seven slots. The last slot must be the reviewed callback. The expanded
+complete-body regression covers1571 bytes /559 instructions across seven UI
+bodies:1153 bytes agree directly, with every branch/frame/field/cleanup retained;
+the other418 bytes resolve through76 far calls, four near calls,44 global
+operands, seven complete strings and one class pointer. The earlier five-body
+receipt remains a subset of this check. The eight file-action receiver argument
+groups are still checked. All three focused tests pass in21.859 seconds.
+
+The source claim for MAIN.0x80192 moves from the free callback to
+TFileListCallback8.Proc8_0192 in the same owning source file. The CLI rebind
+preview could not find the Pascal method definition, so the existing public
+rebrew.metadata.binding_history.change_source_binding API performed the
+reviewed transition, guarded by the preview digest and source/prototype/image
+input hashes. Its historical claim and native178-byte extent survive. The
+replacement earns no function/data verdict from these Pascal comparisons.
+Receipts: `.scratch/list-method-binding-preview.json` and
+`.scratch/list-method-binding-result.json`. No metadata store was hand-edited.
+
+The apparent one-byte gap in tooltip hide is not a gap: the existing regression
+already checks its26-byte logical body, whose last RETF operand byte is supplied
+by the native allocation's zero tail (25 stored bytes). That body is unchanged.
+
+Initialized DS stays19762 bytes (688 excess), with its complete payload unchanged
+from the preceding build and the game pool at0040. All241 ordinal imports remain;
+no named imports are introduced. File size stays810752 bytes with35 segments.
+Window16 union is418963 /672992; same-offset agreement18137. SHA-256:
+`9f6f9c99724f5c3ca0545c600bd2050fc8988e2c863526c21bdba5bdc9516fc7`.
+Raw whole-file equality remains false. Windows interaction remains untested.
+A full project check follows.
+
+
+The receiver/method-view build passes the full `make check`:432 tests in558.508
+seconds, one skipped compiled published-method relocation fixture. All139 native
+regressions pass, including the seven-body/actual-VMT checks, complete hint-timer
+caller check and zero-tail hide check. Ruff, metadata (1304 procedures), measured
+status,23 form sources and knowledge-base checks pass. The accepted executable
+retains SHA-2569f6f9c99724f5c3ca0545c600bd2050fc8988e2c863526c21bdba5bdc9516fc7.
+No skipped fixture or runtime behavior is counted as verified.
+
+
+## Shared button callback base calls (2026-12-01)
+
+DATEN `2:1432`, `2:14C1` and `2:14F7` now use an unconstructed
+TButtonCallbacks2 view of the existing SEG24.TButton24 layout. Paint statically
+calls inherited Slot14; press/release statically call inherited Slot1C/Slot20
+and retain their native Boolean/sound paths. Their physical callbacks remain
+8-byte paint and12-byte Boolean ABIs, including Self. No instance or automatic
+VMT of the view is emitted; the existing manual VMT entries name the methods.
+The type/view name is a reconstruction choice, not recovered original naming.
+
+| Native callback | Previous bytes | Current/native bytes | Instructions |
+| --- | ---: | ---: | ---: |
+| 2:1432 paint | 143 | 143 | 54 |
+| 2:14C1 press | 64 | 54 | 19 |
+| 2:14F7 release | 64 | 54 | 19 |
+
+All251 callback bytes are checked:223 agree directly, including branches,
+stack slots, field widths and cleanups; seven independently resolved far calls
+account for the remaining28 bytes. The press/release adapters no longer occupy
+four-byte locals or indirect-call their parents. Their last linked references
+to six compatibility functions disappear: the three global helpers are23/36/36
+bytes and their static-method bridges are23/36/36 bytes. They remain in source
+for other, currently unlinked callers, but not in the linked map. Total code
+reduction is210 bytes:20 in DATEN and190 in SEG24.
+
+Adding SEG24 to DATEN's interface before the method migration was tested
+separately and produced a byte-identical executable. After migration, all
+callback references across the existing VMT definitions use the qualified
+members, with line breaks required by Delphi1's source-line limit. DataVal's
+two typed button tables use those same owners. The focused canonical tests
+check their complete headers/slots against native and pass in21.729 seconds.
+The expanded UI regression covers1822 bytes /651 instructions in ten bodies:
+1376 bytes agree directly;446 are bound through83 far calls, four near calls,
+44 global operands, seven strings and one class pointer. The actual list VMT,
+eight map-action receiver groups and previously checked source bodies remain
+part of the checks.
+
+The three source claims transition atomically through the existing public
+change_source_bindings_batch owner API, using a reviewed preview digest and
+hashes of the generator, data generator, original/current source and compiled
+prototype. The same Pascal-definition limitation of the C-oriented CLI rebind
+frontend applies as in the preceding method-view migration. Each binding
+history retains its previous free-function identity and native extent; no
+function/data byte verdict is assigned. Receipts remain in
+`.scratch/button-binding-review.json`, `.scratch/button-binding-result.json`
+and `.scratch/button-prototype-check.json`.
+
+The executable shrinks256 bytes to810496, with35 segments. Initialized data
+stays19762 bytes (688 excess) and its complete payload agrees with the preceding
+build; the game pool stays at0040. All241 ordinal imports remain, with no named
+imports. Window16 union stays418963 /672992; same-offset agreement is18306.
+SHA-256: `c41a13895fa1afc41085fb74856e995ffc14e9abcdb320d82cb2c07fce84f036`.
+Raw NE equality remains false. GUI/input/audio behavior remains untested.
+A full project check follows.
+
+
+The first full run exposed a menu-initialization fixture that copied the new
+method declaration into a global stub. The standalone reproduction failed at
+that declaration (DCC Error85). The fixture now maps the three qualified
+references to marker procedures with their complete native cleanup widths,
+including Self, just as it already does for SEG24 object methods. Its VMT,
+bitmap, argument and marker/cleanup checks remain intact. The isolated test
+passes in6.296 seconds; the canonical image is unchanged. The interrupted full
+run is retained in `.scratch/button-callback-full-check-fixture-failure.log`.
+
+The complete rerun passes: `make check` runs432 tests in875.846 seconds,
+with one existing published-method integration skip. Ruff, managed metadata,
+status, form-source and documentation checks also pass. The final executable
+retains SHA-256
+`c41a13895fa1afc41085fb74856e995ffc14e9abcdb320d82cb2c07fce84f036`.
+The receipt is `.scratch/button-callback-full-check.log`.
+
+## Slider sound callback base calls (2026-12-01)
+
+Native callbacks2:17F0,2:1808 and2:1820 are now nonvirtual methods of an
+unconstructed `TSliderCallbacks2` view of `SEG24.TSlider24`. Existing manual
+VMTs keep their slots and reference the qualified methods. Each callback takes
+only its implicit four-byte Self, directly calls inherited Slot1C, Slot20 or
+Slot24, and plays the original sound8,10 or9. The view name is a reconstruction
+choice, not an established original class name; no automatic VMT or allocation
+is emitted.
+
+All three bodies now have the native24 bytes and10 instructions, replacing
+25-byte free procedures. All48 non-call-operand bytes agree exactly, including
+receiver loads and four-byte cleanup. Each of the six far-call operands is
+independently bound to its expected base method or sound routine. This removes
+123 linked bytes of obsolete public aliases and private static bridges from
+SEG24, plus3 bytes from DATEN. The unused support definitions remain in source
+for other reconstructed callers. The reviewed atomic source-binding transition
+uses `change_source_bindings_batch`, a preview digest and input hashes; native
+extents and old source identities remain in binding history. No byte verdict
+is assigned.
+
+The canonical build agrees with the reviewed prototype byte for byte. It is
+810240 bytes with35 segments,256 bytes smaller than the preceding build. The
+complete initialized data payload stays unchanged at19762 bytes (688 excess),
+with the game pool at0040. All241 ordinal import identities agree; there are no
+named imports. Window16 union remains418963 /672992; same-offset agreement is
+18129. SHA-256:
+`6317b1d5d65e825a32f181d3e71fbd55ccc67015ff27963e4fd522be94fd8276`.
+Raw NE equality remains false; GUI/input/audio behavior remains untested.
+
+The complete UI-body regression now checks13 bodies,1894 bytes and681
+instructions, with1424 raw bytes and470 independently bound operand bytes.
+The menu fixture also handles the new qualified references with cleanup widths
+read from native returns. The body, shared-pool VMT and menu-initialization
+tests pass together in26.399 seconds. Ruff, metadata, status, forms and docs
+checks pass. Scratch receipts are `.scratch/slider-prototype-check.json`,
+`.scratch/slider-binding-review.json`, `.scratch/slider-binding-result.json`,
+and `.scratch/slider-callback-focused.log`.
+
+The complete `make check` passes432 tests in494.326 seconds, with the existing
+published-method integration skip. Ruff, metadata, status, forms and docs checks
+also pass. The final executable retains the SHA-256 above. Full receipt:
+`.scratch/slider-callback-full-check.log`.
+
+## Linked label, toggle, text and list callbacks (2026-12-01)
+
+Eight linked DATEN callbacks now use unconstructed object-method views with
+direct inherited calls:2:152D,1572,15D2,16B5,1715,172F,1838 and1919. Label,
+toggle, text and list views inherit their existing SEG24 family types; their
+names are reconstruction choices. Paint callbacks keep an explicit image
+pointer and implicit four-byte Self (eight-byte cleanup); sound callbacks take
+only Self (four-byte cleanup). Existing packed field views are absolute Self,
+preserving field widths and signedness. The list painter keeps its one-based
+256-byte string stride; the text painter retains its cursor insertion and
+complete `|` literal. Existing manual VMT slots reference the qualified methods;
+no automatic VMT or allocation is emitted.
+
+The scratch comparison checks751 complete native bytes and279 instructions:
+665 raw bytes agree exactly, all21 direct far calls resolve independently, and
+the remaining two-byte operand resolves the exact cursor literal. The canonical
+build agrees with that prototype byte for byte. DATEN loses3 bytes and SEG24
+loses266 bytes of now-unlinked compatibility aliases and static bridges. Those
+support definitions remain in source for other reconstructed callers. Two
+other callbacks,2:15EA and169D, are currently unlinked and retain their existing
+source identities; a nearest-following map entry is not evidence of their
+compiled bodies.
+
+The eight source claims transition atomically through the locked
+`change_source_bindings_batch` owner API with a reviewed preview digest and
+input hashes. Native extents and prior free-function identities remain in
+binding history; no byte verdict is assigned. Scratch receipts:
+`.scratch/widget-prototype-check.json`, `.scratch/widget-binding-review.json`
+and `.scratch/widget-binding-result.json`.
+
+The executable is809984 bytes with35 segments,256 bytes smaller. Its complete
+initialized data payload stays unchanged at19762 bytes (688 excess), with the
+game pool at0040. All241 native ordinal import identities agree and there are
+no named imports. Window16 union is418965 /672992; same-offset agreement is18106.
+SHA-256: `fa6d89c486d3786e77e1eed47eb14ab89aef9eaa893c30cafb9b1c9f8da2e39c`.
+Raw NE equality remains false. GUI/input/audio behavior remains untested.
+
+The expanded UI regression checks21 complete bodies,2645 bytes and960
+instructions:2089 raw bytes plus556 independently bound operand bytes. The
+body, shared-pool VMT and menu-initialization tests pass together in25.071
+seconds. The complete `make check` passes432 tests in670.666 seconds, with the
+existing published-method integration skip; metadata, status, form-source and
+documentation checks also pass. Receipts:
+`.scratch/widget-callback-focused.log` and `.scratch/widget-callback-full-check.log`.
+
+The unlinked high-score initializer8:2BF0 has a native direct caller8:2579;
+that display routine is called by native button callbacks12:0175 and13:01B3.
+Both source callbacks currently have no reconstructed references. Native data
+VMTs1F4E and2546 independently resolve seven complete slots, with size/negative
+size `$116`/`-$116`, nil parent, and those callbacks in slot08. The other six
+slots are the standard control paint/input methods and DATEN button callbacks.
+Thus the native tables supply concrete evidence for reviewing missing
+constructor/callback bindings; arbitrary retention calls are unnecessary.
+The initial pointer-search receipt is `.scratch/highscore-callback-roots.json`.
+
+## High-score callback retention and shared-pool prototype (2026-12-01)
+
+The missing end-screen high-score root is not an absent constructor call:
+SCHLUSS13:09A5 already supplies the native VMT address2546, but DataVal emits
+copied bytes there. Replacing that allocation with a typed seven-slot table
+retains callback13:01B3 and its native direct chain8:2579 →8:2BF0. This also
+retains DATEN2:15EA and169D through the high-score initializer's local tables.
+The first isolated prototype keeps the game pool at0040 but grows initialized
+data to20102 bytes because ten local high-score VMTs become linked. It is not
+adopted. Receipt: `.scratch/highscore-vmt.json`.
+
+All14 local HIGHSCOR VMTs independently have unique complete native matches:
+file-menu tables178A,17AE,17D2,17F6 and high-score tables23D6,23FA,241E,2442,
+2462,2482,24A2,24C2,24E2,2502. Their sizes, nil parents and every slot resolve
+from native fixups. The five end-screen button tables are2522,2546,256A,258E,
+25B2. Their first providers are respectively13:0180,01B3,01DF,0201,0218;
+the remaining slots use the established control/button methods. Receipts:
+`.scratch/highscore-pool-tables.json` and `.scratch/highscore-pool-tables.log`.
+
+A combined scratch prototype replaces those19 copied/local tables with typed
+pool entries and retains the existing three DATWIN pool tables. Two complete
+tables cross historical512-byte presentation boundaries (17F6..1812 and
+23FA..241E). The scratch emitter combines the affected chunks, preserves later
+named storage pieces, and rebases HIGHSCOR/DATWIN native1812/18BA/18BE/18C0
+views to the actual1812 backing. Delphi1 rejects an `absolute Array[index]`
+alias with Error85, so the prototype does not use interior alias syntax.
+
+Moving HIGHSCOR into the pool's interface dependencies initially places five
+constructor-adapter pointer constants before the game data, shifting its start
+to0054. The five fields at0040..0053 each independently resolve to a SEG24
+constructor. Sharing the two identical button bindings and placing the four
+existing adapter bindings after the native pool restores0040 without changing
+their calling convention. These16 bytes remain reconstruction support data,
+not newly established native globals or direct-call proof.
+
+The final scratch image has19630 initialized bytes (556 excess),132 fewer than
+the canonical build. All22 complete table headers and144 slots resolve to the
+expected freshly compiled providers, and all15338 other game-pool bytes agree
+raw with the native image. The restored direct high-score call chain is also
+checked. Its816896-byte executable is larger because it now retains previously
+missing code. This is not a raw byte match or runtime verification. Receipts:
+`.scratch/highscore-pool.json` and `.scratch/highscore-pool-check.json`; the
+reproduction and assertions are `.scratch/probe-highscore-pool.py` and
+`.scratch/check-highscore-pool.py`.
+
+This prototype is not adopted. Permanent generator integration, the complete
+restored callback/constructor body comparisons, source/data binding updates,
+and regression checks remain. The canonical image and measured status stay at
+SHA-256 `fa6d89c486d3786e77e1eed47eb14ab89aef9eaa893c30cafb9b1c9f8da2e39c`
+with688 excess initialized data bytes.
+
+## Shared high-score pool adopted (2026-12-01)
+
+The preceding prototype is now integrated in `tools/gen_data.py` and the
+anchored Pascal generator. Complete VMTs cross the historical1800/2400 chunk
+cuts, so the generator emits combined1600/2200 chunks. Native1812 backing and
+the other named1800 storage pieces retain their full extents. HIGHSCOR and
+DATWIN references are rebased without changing native addresses. All14 local
+HIGHSCOR table copies are removed; five end-screen tables now use relocated
+providers in their original pool storage. Four shared constructor-adapter
+bindings follow the native pool, replacing five local copies. Their16 bytes
+remain reconstruction support data, with the existing calling conventions.
+
+All22 table headers and144 providers are checked against native fixups and
+fresh compiler identities. Every other game-pool byte is compared directly;
+the pool stays at0040. The regression also requires the actual linked direct
+chain13:01B3 →8:2579 →8:2BF0, retained by the native end-screen table. Nineteen
+new table owners are registered through the locked data owner API; aliases do
+not allocate storage, and no data byte verdict is assigned. The registration
+receipt is `.scratch/highscore-data-registration.json`.
+
+Retaining that chain also retains DATEN2:15EA and169D. Their old compatibility
+calls brought two obsolete SEG24 aliases back into the link, correctly
+failing the existing absence assertion. They now use an unconstructed
+`TExtendedToggleCallbacks2` view of the evidenced extended-toggle family.
+The179-byte painter and24-byte sound callback preserve all203 native body
+bytes:183 raw bytes and five independently resolved far calls. Their native
+cleanup widths stay eight/four bytes. This removes another88 initialized code
+bytes relative to the pool-only prototype. The two source claims transition
+through reviewed, hash-guarded binding-history updates; native extents and old
+identities survive, without byte verdicts. Receipts:
+`.scratch/extended-toggle-check.json`, `.scratch/extended-toggle-binding-review.json`
+and `.scratch/extended-toggle-binding-result.json`.
+
+The canonical executable is816640 bytes with35 segments. Initialized data is
+19630 bytes,132 fewer than the previous canonical image and556 above native.
+Its larger file retains previously missing high-score code. All241 ordinal
+import identities agree and there are no named imports. Window16 union is
+419228 /672992; same-offset agreement is18664. SHA-256:
+`e695bb7f900b907a3c63d7d189b05a0f4f0d694573a50ab05e7dfbe43a254a83`.
+Raw NE equality remains false. The complete restored constructor/display
+bodies have not earned a byte match; the callback-body and linked-chain checks
+are separate evidence. GUI/input/audio behavior remains untested.
+
+The expanded UI regression checks23 bodies,2848 bytes and1033 instructions,
+with2272 raw bytes plus576 independently bound operand bytes. The focused56
+tests pass in21.898 seconds, and the subsequent pool/chain test passes in22.033
+seconds. Ruff and Rebrew lint pass (zero errors,161 existing warnings).
+Metadata, measured status, forms and docs checks pass. Receipts:
+`.scratch/highscore-pool-focused-final.log` and `.scratch/highscore-pool-chain-test.log`.
+A full project check follows.
+
+The first complete run passes the functional regressions but fails the status
+freshness assertion: generator formatting changed its source fingerprint after
+the measurement refresh. The canonical executable is unchanged. Refreshing
+`make status-measure` fixes the isolated assertion (0.056 seconds). The complete
+rerun then passes432 tests in688.980 seconds with the existing published-method
+integration skip; metadata, status, form-source and docs checks also pass.
+Receipts: `.scratch/highscore-pool-full-check-stale-status.log`,
+`.scratch/highscore-pool-status-test.log` and `.scratch/highscore-pool-full-check.log`.
+
+## High-score receiver experiment (2026-12-01)
+
+An isolated prototype changes8:2579 and8:2BF0 from pointer parameters to
+`var TBlk8` receivers and updates their three source callers with the same
+four-byte native receiver addresses. The canonical source is unchanged.
+For display routine8:2579 this removes13 unnecessary receiver loads:749 bytes
+and252 instructions become the native710 bytes and239 instructions. The
+complete comparison checks626 raw bytes, all16 direct far-call providers and
+all10 global operands independently. Indirect VMT dispatch, field widths,
+branches and return cleanup remain in the raw-byte comparison. Its complete
+initialized data payload agrees with the canonical image. Receipts:
+`.scratch/highscore-receivers.json` and `.scratch/highscore-receiver-check.json`.
+
+Initializer8:2BF0 reaches the native510 instructions but is1296 bytes versus
+native1306. All ten indirect constructor-adapter calls independently resolve
+to the native button/extended-toggle constructors; the original calls are
+direct. A strict comparison also exposes VMT-argument register selection
+(instruction157: native `mov ax,23D6`, compiled `mov di,23D6`). Matching counts
+and constructor providers do not establish byte equality or prove every
+remaining operand. No complete initializer match is claimed. Receipt:
+`.scratch/highscore-initializer-delta.json`. Reproduction scripts remain in
+ignored scratch. Integrating the display receiver and resolving direct native
+constructor code generation remain separate work.
+
+## High-score display receiver and end-screen window views (2026-12-01)
+
+Display8:2579 now takes its existing four-byte native receiver as `var TBlk8`.
+Only the display change is integrated; initializer8:2BF0 retains its previous
+signature and body. The two options/end-screen callers pass the same native
+window address through the typed record view. The display is now the native
+710 bytes and239 instructions,39 bytes shorter. Its complete comparison binds
+all16 direct far calls and10 global operands, with626 raw bytes agreeing.
+The return cleanup and indirect dispatch remain part of that raw comparison.
+
+Checking its caller13:01B3 exposes a previous source error: the local packed
+view places the end-screen form pointer at Pad1751+5, while the native load is
+6EEE (Pad1751+4). The same five-byte prefix occurs in six other local views.
+Native operands independently establish the same+4 address for13:0180,01DF,
+0201,0218,1593 and17AD. All seven views now use a four-byte prefix. A regression
+checks all11 native loads against the fresh linked global address and rejects
+the former+5 address. No storage is added. The complete44-byte/18-instruction
+13:01B3 caller also agrees:26 raw bytes, three resolved calls and three global
+operands. The other six routines have field-binding evidence, not complete
+body byte claims.
+
+The score-dialog buffer/window test now checks the canonical image and its
+fresh map directly. Its old conditional dummy retention call is unnecessary:
+the native end-screen VMT already retains the dialog. Its existing buffer and
+window disjointness assertions are preserved. The expanded UI-body regression
+checks25 bodies,3602 bytes and1290 instructions:2924 raw bytes plus678
+independently bound operand bytes. Five focused tests pass in20.245 seconds;
+receipt: `.scratch/highscore-display-focused-final.log`.
+
+The executable stays816640 bytes with35 segments because of file alignment.
+The complete19630-byte initialized data payload is unchanged, with556 excess
+bytes and the game pool at0040. All144 shared VMT providers and241 ordinal
+import identities still agree; there are no named imports. Window16 union is
+419236 /672992; same-offset agreement is18667. SHA-256:
+`1d4d3c41db76353fa2fd65edeba27077d7dc502081240ce2a80df15c704ab73b`.
+Raw NE equality remains false. GUI/input/audio behavior remains untested.
+Ruff, metadata, measured status, form-source and docs checks pass. A full
+project check follows.
+
+The complete `make check` passes433 tests in571.416 seconds, with the existing
+published-method integration skip. Metadata, status, form-source and docs
+freshness checks also pass. The canonical executable retains SHA-256
+`1d4d3c41db76353fa2fd65edeba27077d7dc502081240ce2a80df15c704ab73b`.
+Receipt: `.scratch/highscore-display-full-check.log`.
+
+## Direct constructor compiler probes (2026-12-01)
+
+A compilation-only toy using a separate object unit accepts an assembler
+`call TThing.Init`. Its emitted five-byte far call independently resolves from
+NE fixups to the private constructor's own map/source entry. The probe does
+not set up constructor arguments and is not executed; it establishes symbol
+resolution and call encoding, not a complete constructor ABI replacement.
+Receipt: `.scratch/constructor-asm.json`.
+
+Delphi1 also accepts an inline-procedure declaration containing an instruction
+byte (`inline($40)`), but the tested symbolic far-call forms do not compile.
+`inline($9A/Ofs(TThing.Init)/Seg(TThing.Init))` fails with Error133 at the segment
+expression. A bare constructor identifier fails with Error88, its address
+form fails with Error133, and the same Ofs/Seg far-call expression for an
+ordinary procedure also fails with Error133. These are bounded results for
+the tested syntax, not a proof that every possible compiler form is excluded.
+Receipts: `.scratch/constructor-inline.json`, `.scratch/constructor-inline-call.log`,
+`.scratch/constructor-inline-symbols.json` and `.scratch/inline-free-segment.json`.
+No canonical source, metadata or image changes come from these probes. The
+existing constructor adapters remain until their complete argument/return
+behavior and replacement bytes are verified.

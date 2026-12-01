@@ -1,13 +1,13 @@
 [project]
 name = "holidaydecomp"
-version = "0.2.0"
+version = "0.3.0"
 requires-python = ">=3.15"
 dependencies = [
-    "rebrew==6.38.0",
+    "rebrew==6.94.0",
 ]
 
 [tool.uv]
-required-version = "==0.13.6"
+required-version = "==0.13.10"
 package = false
 # Qualified wheels are CPython 3.15 on four platform tuples. Other interpreters,
 # including PyPy 3.15, and other Python versions or platforms keep Rebrew's
@@ -27,7 +27,7 @@ override-dependencies = [
 ]
 
 [tool.uv.sources]
-rebrew = { url = "https://github.com/maci0/rebrew/releases/download/v6.38.0/rebrew-6.38.0-py3-none-any.whl" }
+rebrew = { url = "https://github.com/maci0/rebrew/releases/download/v6.94.0/rebrew-6.94.0-py3-none-any.whl" }
 
 [dependency-groups]
 dev = ["ruff==0.16.9"]

@@ -5,11 +5,12 @@ The tracked tree contains reconstructed program units, form classes and support 
 ## Ownership evidence
 
 - Form class names and published callbacks are observed in RTTI/form streams.
+- Native class RTTI also retains unit-name fields; [findings](findings.md#native-form-unit-names-2026-12-01) records their differences from the current working filenames.
 - Segment membership and relocation edges constrain source grouping.
 - Unit filenames and many private record/field names are curated reconstruction choices.
 - A declaration, a readable name or a matching byte sequence does not prove original ownership.
 
-Program segment zero is split into THINTERG and TDUMMYFO in this reconstruction. Other units generally follow program segments. REACH is synthetic compiler support. Data-only units generated from the reference are local build inputs, not reconstructed game logic.
+Program segment zero is split into STATEIO, BACKGROU and DUMMY in this reconstruction. STATEIO owns the six early routines at 0243..1FCD; its filename is a reconstruction choice. The Backgrou and Dummy identifiers survive in native class RTTI. BACKGROU contains the background form and its preceding routines. DUMMY contains the dummy form, its show/hide helpers and the later grid queries. Grouping the free routines there reproduces native placement; it does not prove their original source ownership. Other units generally follow program segments. REACH, POOLS and TABLES remain isolated support and are unlinked from the program. DATAVAL supplies the initialized game-data backing; its loader is used only for compiler calibration. Generated data units are local build inputs, not reconstructed game logic.
 
 ## Generator and snapshots
 

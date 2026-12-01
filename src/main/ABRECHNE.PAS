@@ -243,21 +243,6 @@ type
   PLong1=^LongInt;
   PPointer1=^Pointer;
   TTitle1=string[7];PTitle1=^TTitle1;
-{$F+}
-  TScore1=function(Owner:Byte):LongInt;
-  TFormat1=function(N:LongInt):string;
-  TReport1=procedure(Title,Day,Amount:string;Value:LongInt;Target:Pointer);
-  TShow1=procedure(Target:Pointer);
-{$F-}
-  TScoreView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TScore1);end;
-  TFormatView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TFormat1);end;
-  TReportView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TReport1);end;
-  TShowView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TShow1);end;
-const
-  Score:TScoreView1=(Address:@DATEN.Proc2_0FAA);
-  Format:TFormatView1=(Address:@GFX.Proc6_11A0);
-  Report:TReportView1=(Address:@HIGHSCOR.Proc8_1BDF);
-  Show:TShowView1=(Address:@SCHLUSS.Proc13_1016);
 begin
   if DataVal.Pair0070[1]=0 then
     if Proc1_0297 then
@@ -265,8 +250,8 @@ begin
       DataVal.Pair0070[1]:=1;
       if (DataVal.Pair006E[1]=0) and (DataVal.Pair0070[0]=0) then
       begin
-        PLong1(@DataVal.Pair0068[0])^:=Score.Invoke(1);
-        Report.Invoke(PTitle1(@DataVal.Data0A00[2])^,DateToStr(Date),Format.Invoke(Proc1_0C6E(1)),
+        PLong1(@DataVal.Pair0068[0])^:=DATEN.Proc2_0FAA(1);
+        HIGHSCOR.Proc8_1BDF(PTitle1(@DataVal.Data0A00[2])^,DateToStr(Date),GFX.Proc6_11A0(Proc1_0C6E(1)),
           PLong1(@DataVal.Pair0068[0])^,@MAP.G6EE0^);
         DataVal.Pair0068[4]:=1;
       end
@@ -275,14 +260,14 @@ begin
         DataVal.Pair0068[4]:=0;
         PLong1(@DataVal.Pair0068[0])^:=0;
       end;
-      Show.Invoke(@PPointer1(@MAP.Pad1751[4])^^);
+      SCHLUSS.Proc13_1016(SCHLUSS.PMovieState13(PPointer1(@MAP.Pad1751[4])^)^);
     end
     else if Proc1_042B then
     begin
       DataVal.Pair0070[1]:=0;
       PLong1(@DataVal.Pair0068[0])^:=0;
       DataVal.Pair0068[4]:=0;
-      Show.Invoke(@PPointer1(@MAP.Pad1751[4])^^);
+      SCHLUSS.Proc13_1016(SCHLUSS.PMovieState13(PPointer1(@MAP.Pad1751[4])^)^);
     end;
 end;
 
@@ -541,20 +526,11 @@ end;
 
 { ADDRESS: MAIN 0x00010c6e }
 function Proc1_0C6E(A0: Byte): LongInt;
-{ shortcut: callback view bridges the verified SEG15 return ABI until its declaration is typed. }
-type
-  TBalance1 = packed record
-    case Boolean of
-      False: (Address: Pointer);
-      True: (Read: function(A0: Byte): LongInt);
-  end;
 var
   Base, Delta: LongInt;
-  Balance: TBalance1;
 begin
-  Balance.Address := @Proc15_057A;
   Base := Proc6_0EE7(Proc1_0B0B(A0));
-  Delta := Proc15_0191(A0) - Balance.Read(A0);
+  Delta := Proc15_0191(A0) - SEG15.Proc15_057A(A0);
   if Delta > 0 then
   begin
     if (MaxLongInt - Delta - Base) < 0 then
@@ -763,80 +739,64 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000115dd }
 procedure Proc1_15DD(A0: Word);
-{ shortcut: preserve native locals while bridging ANIM return typing, revisit the owning function API. }
 type
   TState1 = packed record
     Pad0: array[0..2]of Byte;
-    X3, Y5: Integer;
-    Pad7: array[$7..$14]of Byte;
-    B15: Byte;
+    case Byte of
+      0: (X3, Y5: Integer; Pad7: array[$7..$14]of Byte; B15: Byte);
+      1: (Coord: LongInt);
   end;
   PState1 = ^TState1;
-  TCopy1 = function(A0,A1,A2,A3,A4:Word):Boolean;
-  TBridge1 = packed record
-    case Boolean of
-      False: (Address: Pointer);
-      True: (Read: TCopy1);
-  end;
 var
   X, Y, Level: Integer;
-  Saved: PState1;
-  Bridge: TBridge1;
   Root: PState1 absolute G4C8E;
 begin
-  Bridge.Address := @Proc17_2C04;
-  Saved := Root;
-  Level := MapTile1^[Saved^.X3, Saved^.Y5];
+  with Root^ do
+  begin
+  Level := MapTile1^[X3, Y5];
   if Level = $FF then
     Level := 0;
-  if (Integer(Saved^.B15) - 1) div 20 >= Level then
+  if (Integer(B15) - 1) div 20 >= Level then
   begin
-    if Proc2_1F8F(10, Saved^.X3, Saved^.Y5, Saved^.X3 + 1, Saved^.Y5 + 1, @Y, @X) <> $FFFF then
-      if Bridge.Read(Saved^.Y5, Saved^.X3, X, Y, A0) then
-        MapTile1^[Saved^.X3, Saved^.Y5] := Level + 1;
+    if Proc2_1F8F(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
+      if ANIM.Proc17_2C04(Coord, X, Y, A0) then
+        MapTile1^[X3, Y5] := Level + 1;
   end
-  else if ((Integer(Saved^.B15) - 1) div 20 < Level - 1) and (Level <> 0) then
-    Proc17_2C3B(Saved^.Y5, Saved^.X3);
+  else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
+    Proc17_2C3B(Y5, X3);
+  end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000116be }
 procedure Proc1_16BE(A0: Word);
-{ shortcut: preserve native locals while bridging ANIM return typing, revisit the owning function API. }
 type
   TState1 = packed record
     Pad0: array[0..2]of Byte;
-    X3, Y5: Integer;
-    Pad7: array[$7..$14]of Byte;
-    B15: Byte;
+    case Byte of
+      0: (X3, Y5: Integer; Pad7: array[$7..$14]of Byte; B15: Byte);
+      1: (Coord: LongInt);
   end;
   PState1 = ^TState1;
-  TCopy1 = function(A0,A1,A2,A3,A4:Word):Boolean;
-  TBridge1 = packed record
-    case Boolean of
-      False: (Address: Pointer);
-      True: (Read: TCopy1);
-  end;
 var
   X, Y, Level: Integer;
-  Saved: PState1;
-  Bridge: TBridge1;
   Root: PState1 absolute G4C8E;
 begin
-  Bridge.Address := @Proc17_2C04;
-  Saved := Root;
-  Level := MapTile1^[Saved^.X3, Saved^.Y5];
+  with Root^ do
+  begin
+  Level := MapTile1^[X3, Y5];
   if Level = $FF then
     Level := 0;
-  if (Integer(Saved^.B15) - 1) div 20 >= Level then
+  if (Integer(B15) - 1) div 20 >= Level then
   begin
-    if Proc2_20E0(10, Saved^.X3, Saved^.Y5, Saved^.X3 + 1, Saved^.Y5 + 1, @Y, @X) <> $FFFF then
-      if Bridge.Read(Saved^.Y5, Saved^.X3, X, Y, A0) then
-        MapTile1^[Saved^.X3, Saved^.Y5] := Level + 1;
+    if Proc2_20E0(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
+      if ANIM.Proc17_2C04(Coord, X, Y, A0) then
+        MapTile1^[X3, Y5] := Level + 1;
   end
-  else if ((Integer(Saved^.B15) - 1) div 20 < Level - 1) and (Level <> 0) then
-    Proc17_2C3B(Saved^.Y5, Saved^.X3);
+  else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
+    Proc17_2C3B(Y5, X3);
+  end;
 end;
 {$F+}
 
@@ -951,7 +911,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000119ea }
 procedure Proc1_19EA;
-{ shortcut: legacy third Word argument adds high-byte zeroing; revisit the callee API. }
 type
   TPair1 = packed record LowWord, HighWord: Integer; end;
   TState1 = packed record
@@ -979,14 +938,10 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00011a52 }
 procedure Proc1_1A52;
-{ shortcut: nested with adds an unused four-byte slot, revisit when the shared pair parameter is recovered. }
 type
-  TPair1 = packed record
-    LowWord, HighWord: Word;
-  end;
   TState1 = packed record
     Pad: array[0..$12] of Byte;
-    Pairs: array[0..5] of TPair1;
+    Pairs: array[0..5] of LongInt;
     Count: Byte;
   end;
   PState1 = ^TState1;
@@ -995,12 +950,10 @@ var
 begin
   with State^ do
   begin
-    with Pairs[Count] do
-      Proc2_122F(HighWord, LowWord);
+    Proc2_122F(Pairs[Count]);
     Dec(Count);
   end;
 end;
-
 {$F+}
 
 {$F-}
@@ -1174,23 +1127,6 @@ type
   TNotice1=packed record Status:LongInt;Pad4:array[0..47]of Byte;end;
   TNotices1=array[0..18]of TNotice1;PNotices1=^TNotices1;
   TPolicyRoot1=packed record Pad0:array[0..1]of Byte;Value:Pointer;end;
-{$F+}
-  TRead1=function(Owner:Byte):LongInt;
-  TWrite1=procedure(Amount:LongInt;Owner:Byte);
-  TClass1=function(Kind:Byte):ShortInt;
-  TAdjust1=function(Amount:LongInt;Kind:Byte):LongInt;
-{$F-}
-  TReadView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TRead1);end;
-  TWriteView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TWrite1);end;
-  TClassView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TClass1);end;
-  TAdjustView1=record case Boolean of False:(Address:Pointer);True:(Invoke:TAdjust1);end;
-const
-  Balance:TReadView1=(Address:@SEG15.Proc15_05A0);
-  Reserve:TReadView1=(Address:@SEG15.Proc15_014C);
-  WriteReserve:TWriteView1=(Address:@SEG15.Proc15_0172);
-  Apply:TWriteView1=(Address:@SEG15.Proc15_01E7);
-  ClassCode:TClassView1=(Address:@DATEN.Proc2_2493);
-  Adjust:TAdjustView1=(Address:@DATEN.Proc2_1AE2);
 var
   G:TGlobals1 absolute MapShift22;
   Init:TInit1 absolute DataVal.Data1400;
@@ -1222,14 +1158,14 @@ begin
     4:begin
       G.Rows[8,1]:=Proc1_05D9(1);
       G.Rows[9,1]:=-Proc1_062C;
-      G.Rows[10,1]:=Balance.Invoke(1);
-      for G.I:=2 to Init.Owners do G.Rows[10,G.I]:=Balance.Invoke(Byte(G.I)) div 6;
+      G.Rows[10,1]:=SEG15.Proc15_05A0(1);
+      for G.I:=2 to Init.Owners do G.Rows[10,G.I]:=SEG15.Proc15_05A0(Byte(G.I)) div 6;
       G.Rows[9,1]:=G.Rows[9,1]-Financial.Fixed;
       for G.I:=1 to Init.Owners do
       begin
         G.Temp:=-G.Rows[10,G.I]+G.Rows[9,G.I]-G.Rows[8,G.I];
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
-        Apply.Invoke(G.Temp,Byte(G.I));
+        SEG15.Proc15_01E7(G.Temp,Byte(G.I));
       end;
       GELD.Proc14_1419($68,-G.Rows[8,1],@GELD.PFar14L(G6F04)^);
       GELD.Proc14_1419($69,-G.Rows[10,1],@GELD.PFar14L(G6F04)^);
@@ -1439,7 +1375,7 @@ begin
       begin
         G.Temp:=G.Rows[0,G.I]-G.Rows[4,G.I]+G.Rows[1,G.I]-G.Rows[5,G.I];
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
-        Apply.Invoke(G.Temp,Byte(G.I));
+        SEG15.Proc15_01E7(G.Temp,Byte(G.I));
       end;
       GELD.Proc14_1419($5F,G.Rows[0,1],@GELD.PFar14L(G6F04)^);
       GELD.Proc14_1419($63,-G.Rows[4,1],@GELD.PFar14L(G6F04)^);
@@ -1501,12 +1437,12 @@ begin
       end;
     end;
     40:begin
-      for G.I:=1 to 8 do WriteReserve.Invoke(0,Byte(G.I));
+      for G.I:=1 to 8 do SEG15.Proc15_0172(0,Byte(G.I));
       G.CurrentA:=RootA;
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          WriteReserve.Invoke(N10+Reserve.Invoke(G5514^[NX,NY]),G5514^[NX,NY]);
+          SEG15.Proc15_0172(N10+SEG15.Proc15_014C(G5514^[NX,NY]),G5514^[NX,NY]);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1543,8 +1479,8 @@ begin
       begin
         with G.CurrentB^ do
         begin
-          N1A:=Proc1_0776((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),N01,ClassCode.Invoke(N00));
-          N14:=Proc1_0907((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),ClassCode.Invoke(N00));
+          N1A:=Proc1_0776((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),N01,ShortInt(DATEN.Proc2_2493(N00)));
+          N14:=Proc1_0907((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),ShortInt(DATEN.Proc2_2493(N00)));
         end;
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -1561,11 +1497,11 @@ begin
           begin
             with G.RefB^.Data^ do
               if Categories.Values[PKinds1(G7372)^[N00].Category]=1 then
-                Boards[0].Full.Rows[ClassCode.Invoke(N00)].Cells[N14]:=
-                  Boards[0].Full.Rows[ClassCode.Invoke(N00)].Cells[N14]+PKinds1(G7372)^[N00].V6
+                Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Cells[N14]:=
+                  Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Cells[N14]+PKinds1(G7372)^[N00].V6
               else if Categories.Values[PKinds1(G7372)^[N00].Category]=2 then
-                Boards[0].Full.Tail[ClassCode.Invoke(N00)]:=
-                  Boards[0].Full.Tail[ClassCode.Invoke(N00)]+PKinds1(G7372)^[N00].V6;
+                Boards[0].Full.Tail[ShortInt(DATEN.Proc2_2493(N00))]:=
+                  Boards[0].Full.Tail[ShortInt(DATEN.Proc2_2493(N00))]+PKinds1(G7372)^[N00].V6;
             G.RefB:=G.RefB^.Next;
           end;
           for G.Choice:=0 to 2 do
@@ -1592,9 +1528,9 @@ begin
       Proc1_0DE9(
       Proc1_0DE9(
       Proc1_0DE9(50,Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Head,
-        Boards[0].Full.Rows[ClassCode.Invoke(N00)].Pair)),13),13),
+        Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Pair)),13),13),
        Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Mid[N14],
-        Boards[0].Full.Rows[ClassCode.Invoke(N00)].Cells[N14])),14),14),
+        Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Cells[N14])),14),14),
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),15),15),
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),16),16),
        Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),17),17)
@@ -1602,7 +1538,7 @@ begin
       Proc1_0DE9(
       Proc1_0DE9(
       Proc1_0DE9(50,Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Head,
-        Boards[0].Full.Tail[ClassCode.Invoke(N00)])),18),18),
+        Boards[0].Full.Tail[ShortInt(DATEN.Proc2_2493(N00))])),18),18),
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),19),19),
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),20),20),
        Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
@@ -1639,7 +1575,7 @@ begin
           begin
             with G.RefB^.Data^ do
             begin
-              G.Choice:=ClassCode.Invoke(N00);
+              G.Choice:=ShortInt(DATEN.Proc2_2493(N00));
               case Categories.Values[PKinds1(G7372)^[N00].Category] of
                 1:begin
                   Boards[2].Full.Rows[G.Choice].Pair:=Boards[2].Full.Rows[G.Choice].Pair+N10;
@@ -1703,7 +1639,7 @@ begin
             with G.RefB^.Data^ do
               if not (N00 in Init.Blocked2) and not (N00 in Init.Blocked1) then
               begin
-                G.Choice:=ClassCode.Invoke(N00);
+                G.Choice:=ShortInt(DATEN.Proc2_2493(N00));
                 case Categories.Values[PKinds1(G7372)^[N00].Category] of
                   1:begin
                     if Boards[2].Full.Rows[G.Choice].Cells[N14]=Boards[3].Full.Rows[G.Choice].Cells[N14] then
@@ -1808,7 +1744,7 @@ begin
       begin
         G.Temp:=G.Rows[2,G.I]-G.Rows[6,G.I]+G.Rows[3,G.I]-G.Rows[7,G.I];
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
-        Apply.Invoke(G.Temp,Byte(G.I));
+        SEG15.Proc15_01E7(G.Temp,Byte(G.I));
       end;
       GELD.Proc14_1419($61,G.Rows[2,1],@GELD.PFar14L(G6F04)^);
       GELD.Proc14_1419($65,-G.Rows[6,1],@GELD.PFar14L(G6F04)^);
@@ -1929,7 +1865,7 @@ begin
       begin
         with G.CurrentB^ do
           if G5514^[NX,NY]<>1 then
-            if N15=100 then N16:=Adjust.Invoke(N16,N00)
+            if N15=100 then N16:=DATEN.Proc2_1AE2(N16,N00)
             else if N1A<100 then N16:=DATEN.Proc2_1C86(N16);
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -1969,16 +1905,6 @@ type
     Pad0:array[0..$B]of Byte;
     Value:LongInt;
   end;
-{$F+}
-  TApply1=procedure(Amount:LongInt;Owner:Byte);
-{$F-}
-  TApplyView1=record
-    case Boolean of
-      False:(Address:Pointer);
-      True:(Invoke:TApply1);
-  end;
-const
-  Apply:TApplyView1=(Address:@SEG15.Proc15_01E7);
 var
   Reserved:Word;
   Periods:TPeriods1 absolute DataVal.PadData1200_00CA;
@@ -2003,7 +1929,7 @@ begin
       begin
         if G5514^[X,Y]=1 then
         begin
-          Apply.Invoke(-Proc1_0660(Kind,State),G5514^[X,Y]);
+          SEG15.Proc15_01E7(-Proc1_0660(Kind,State),G5514^[X,Y]);
           GELD.Proc14_1419($6A,-Proc1_0660(Kind,State),@GELD.PFar14L(G6F04)^);
         end;
         State:=$7F;
@@ -2019,7 +1945,7 @@ begin
       begin
         if G5514^[X,Y]=1 then
         begin
-          Apply.Invoke(-Proc1_0660(Kind,State),G5514^[X,Y]);
+          SEG15.Proc15_01E7(-Proc1_0660(Kind,State),G5514^[X,Y]);
           GELD.Proc14_1419($6A,-Proc1_0660(Kind,State),@GELD.PFar14L(G6F04)^);
         end;
         State:=$7F;
@@ -2286,6 +2212,6 @@ begin
 end;
 { Synthetic CallersInit1 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

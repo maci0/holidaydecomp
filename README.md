@@ -28,7 +28,7 @@ Original game executables, media, extracted strings/data, form resources and com
 
 ## Setup and checks
 
-Use Python **3.15.2**, uv **0.13.6** and the pinned Rebrew **6.38.0**.
+Use Python **3.15.2**, uv **0.13.10** and the pinned Rebrew **6.94.0**.
 This project is independent of the Python/web clones in [openholiday](https://github.com/maci0/openholiday).
 
 ```sh
@@ -63,5 +63,5 @@ The current build does not execute synthetic reach/initialization fragments and 
 
 ## Release
 
-Current release: **v0.2.0**. See [CHANGELOG.md](CHANGELOG.md).
+Current release: **v0.3.0**. See [CHANGELOG.md](CHANGELOG.md).
 Full gameplay parity remains unverified. There is no production service to deploy.

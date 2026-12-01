@@ -37,7 +37,7 @@ LIBRARY = range(25, 34)
 
 def library_bytes(executable: Path) -> int:
     """16-byte windows of the original's library segments present in a build."""
-    rows = ne_analysis.segment_budget(ne_analysis.NeImage(ORIGINAL), ne_analysis.NeImage(executable), 16)
+    rows = ne_analysis.comparison_content(ne_analysis.NeImage(ORIGINAL), ne_analysis.NeImage(executable), 16)[2]
     return sum(length and reproduced for index, length, reproduced in rows if index in LIBRARY)
 
 

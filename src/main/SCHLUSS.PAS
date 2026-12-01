@@ -158,7 +158,7 @@ uses ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HIGHSCOR, HAUS, GELD, SOUND, MAP, SEG
 procedure Proc13_0180;
 type
   TState = packed record
-    Opaque: array[0..4] of Byte;
+    Opaque: array[0..3] of Byte;
     Form: TSchlussform;
   end;
 var
@@ -175,7 +175,7 @@ end;
 procedure Proc13_01B3;
 type
   TState = packed record
-    Opaque: array[0..4] of Byte;
+    Opaque: array[0..3] of Byte;
     Form: TSchlussform;
   end;
 var
@@ -183,14 +183,14 @@ var
 begin
   TControl(MAP.G6EE0).Enabled := True;
   State.Form.Enabled := False;
-  HIGHSCOR.Proc8_2579(@Byte(MAP.G6EE0^));
+  HIGHSCOR.Proc8_2579(HIGHSCOR.PBlk8(MAP.G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x000d01df }
 procedure Proc13_01DF;
 type
   TState = packed record
-    Opaque: array[0..4] of Byte;
+    Opaque: array[0..3] of Byte;
     Form: TSchlussform;
   end;
 var
@@ -204,7 +204,7 @@ end;
 procedure Proc13_0201;
 type
   TState = packed record
-    Opaque: array[0..4] of Byte;
+    Opaque: array[0..3] of Byte;
     Form: TSchlussform;
   end;
 var
@@ -218,7 +218,7 @@ end;
 procedure Proc13_0218;
 type
   TState = packed record
-    Opaque: array[0..4] of Byte;
+    Opaque: array[0..3] of Byte;
     Form: TSchlussform;
   end;
 var
@@ -335,7 +335,6 @@ type
  TSmallSlot=packed record case Byte of 0:(Call:TInitSmall);1:(Code:Pointer);end;
 var LargeSlot:TLargeSlot;SmallSlot:TSmallSlot;
 begin
- { shortcut: VMT contents depend on the shared logical DGROUP generator; remeasure after its loader fix. }
  LargeSlot.Code:=@SEG24.TButton24.Proc24_083B;
  SmallSlot.Code:=@SEG24.TLabel24.Proc24_02A2;
  R.MusicActive:=0;
@@ -344,12 +343,12 @@ begin
  R.Bitmaps[1].LoadFromFile(PPath144(@MAP.G4F98)^+'schlrahm.bmp');
  R.Bitmaps[2].LoadFromFile(PPath144(@MAP.G4F98)^+'schlkn.bmp');
  R.Bitmaps[3].LoadFromFile(PPath144(@MAP.G4F98)^+'schlknpr.bmp');
- LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,15,294,90,22,Ofs(DataVal.Data2400[$122]),@R.DispatchItems[1]);
- LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,119,294,90,22,Ofs(DataVal.Data2400[$146]),@R.DispatchItems[2]);
- LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,223,294,90,22,Ofs(DataVal.Data2400[$16A]),@R.DispatchItems[3]);
- LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,327,294,90,22,Ofs(DataVal.Data2400[$18E]),@R.DispatchItems[4]);
+ LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,15,294,90,22,Ofs(DataVal.EndVMT13_2522),@R.DispatchItems[1]);
+ LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,119,294,90,22,Ofs(DataVal.EndHighscoreVMT13),@R.DispatchItems[2]);
+ LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,223,294,90,22,Ofs(DataVal.EndVMT13_256A),@R.DispatchItems[3]);
+ LargeSlot.Call(@R.Bitmaps[2],@R.Bitmaps[3],'',9,327,294,90,22,Ofs(DataVal.EndVMT13_258E),@R.DispatchItems[4]);
  LargeSlot.Call(@MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16,
-  Ofs(DataVal.Data2400[$1B2]),@R.DispatchItems[5]);
+  Ofs(DataVal.EndVMT13_25B2),@R.DispatchItems[5]);
  SmallSlot.Call('',1,1,16,0,416,16,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[1]);
  SmallSlot.Call('',1,9,16,32,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[2]);
  SmallSlot.Call('',1,9,16,74,400,32,Ofs(DataVal.Data1400[$92]),@R.OtherDispatchItems[3]);
@@ -502,7 +501,7 @@ end;
 procedure Proc13_1593(P: Pointer);
 type
   TState = packed record
-    Opaque: array[0..4] of Byte;
+    Opaque: array[0..3] of Byte;
     Form: TSchlussform;
   end;
 var
@@ -526,7 +525,7 @@ end;
 procedure Proc13_17AD;
 type
   TCurrent = packed record
-    Opaque: array[0..4] of Byte;
+    Opaque: array[0..3] of Byte;
     Form: TSchlussform;
   end;
 var
@@ -1630,6 +1629,6 @@ begin
 end;
 { Synthetic CallersInit13 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

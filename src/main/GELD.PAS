@@ -9,7 +9,7 @@ unit GELD;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DataVal;
 
 type
   PFar14 = ^TFar14;
@@ -172,6 +172,19 @@ type
   end;
   TFinanceHistories14 = array[2..5] of TFinanceHistory14;
   PFinanceHistories14 = ^TFinanceHistories14;
+  TModeCycle14 = array[0..5] of Byte;
+  TModeByItem14 = array[9..14] of Byte;
+  TSelectedItems14 = array[0..5] of ShortInt;
+  TModeTables14 = packed record
+    Prefix: array[0..$31] of Byte;
+    PreviousMode14, NextMode14: TModeCycle14;
+    ModeByItem14: TModeByItem14;
+    SelectedItem14: TSelectedItems14;
+  end;
+const
+  ModeTablesSize14 = 1 div Ord(SizeOf(TModeTables14) = $4A);
+var
+  ModeTables14: TModeTables14 absolute DataVal.Data3200;
 
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 procedure Proc14_01E8(A0, A1: Word);
@@ -316,7 +329,7 @@ type
 implementation
 
 uses ABRECHNE, DATEN, DATWIN, GFX, KOMPASS, SEG15, MENU, SOUND, SEG24, OPTION, WinProcs, WinTypes,
-  MAP, DataVal;
+  MAP;
 
 function ItemAt14(P: PFar14; N: Byte): TFour14;
 begin
@@ -332,13 +345,8 @@ end;
 { ADDRESS: MAIN 0x000e01fc }
 procedure Proc14_01FC(P: Pointer);
 type
-  TGetPrice14 = function: LongInt;
-  TGetPriceBits14 = packed record
-    case Byte of 0: (Address: Pointer); 1: (Invoke: TGetPrice14);
-  end;
-  TDrawPrice14 = procedure(Image, BitmapRef, Receiver: Pointer);
-  TVMTPrice14 = packed record Pad: array[0..$17] of Byte; Draw: TDrawPrice14; end;
-  PVMTPrice14 = ^TVMTPrice14;
+  TPriceNative14 = SEG24.TNative24View;
+  PPriceNative14 = ^TPriceNative14;
   TPriceInput14 = packed record Pad: array[0..$10E] of Byte; Mode: Byte; end;
   PPriceInput14 = ^TPriceInput14;
   TPriceCaption14 = packed record
@@ -355,18 +363,14 @@ type
 const
   CaptionSize14 = 1 div Ord(SizeOf(TPriceCaption14) = $10F);
   FormSize14 = 1 div Ord(SizeOf(TPriceForm14) = $692);
-  { shortcut: typed return view until the owner exports the native function. }
-  GetPrice14: TGetPriceBits14 = (Address: @ABRECHNE.Proc1_062C);
 begin
   DataVal.Pair0070[2] := PPriceInput14(P)^.Mode;
   PPriceForm14(MAP.G6F04)^.Caption.Text :=
-    GFX.Proc6_11A0(GetPrice14.Invoke) + '_' +
+    GFX.Proc6_11A0(ABRECHNE.Proc1_062C) + '_' +
     PPriceLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5];
-  PVMTPrice14(Ptr(DSeg, PPriceForm14(MAP.G6F04)^.Caption.VMT))^.Draw(
-    PPriceForm14(MAP.G6F04)^.Image,
-    @PPriceForm14(MAP.G6F04)^.Bitmap213,
-    @PPriceForm14(MAP.G6F04)^.Caption);
-  OPTION.PDispatch(@PPriceForm14(MAP.G6F04)^.Caption)^.Slot4(
+  PPriceNative14(@PPriceForm14(MAP.G6F04)^.Caption)^.Slot18(
+    PPriceForm14(MAP.G6F04)^.Image, PPriceForm14(MAP.G6F04)^.Bitmap213);
+  PPriceNative14(@PPriceForm14(MAP.G6F04)^.Caption)^.Slot14(
     PPriceForm14(MAP.G6F04)^.Image);
 end;
 
@@ -883,10 +887,6 @@ end;
 { ADDRESS: MAIN 0x000e1d1f }
 procedure Proc14_1D1F(var A0: TRec300);
 type
-  TGetCaption14 = function: LongInt;
-  TGetCaptionBits14 = packed record
-    case Byte of 0: (Address: Pointer); 1: (Invoke: TGetCaption14);
-  end;
   TPaintHeader14 = packed record Bounds: array[0..7] of Byte; Flag: Byte; VMT: Word; end;
   TPaintCaption14 = packed record Header: TPaintHeader14; Text: String; Tail: array[0..3] of Byte; end;
   TPaintForm14 = packed record
@@ -906,8 +906,6 @@ const
   CaptionSize14 = 1 div Ord(SizeOf(TPaintCaption14) = $10F);
   HeaderSize14 = 1 div Ord(SizeOf(TPaintHeader14) = $B);
   FormViewSize14 = 1 div Ord(SizeOf(TPaintForm14) = $6A2);
-  { shortcut: typed return view until the owner exports the native function. }
-  GetCaption14: TGetCaptionBits14 = (Address: @ABRECHNE.Proc1_062C);
 begin
   case A0.F188 of
     0:
@@ -927,7 +925,7 @@ begin
       PPaintVMT14(Ptr(DSeg, PPaintForm14(@A0)^.Caption474.VMT))^.Draw(
         PPaintForm14(@A0)^.Image, @PPaintForm14(@A0)^.Bitmap213, @PPaintForm14(@A0)^.Caption474);
       OPTION.PDispatch(@PPaintForm14(@A0)^.Caption474)^.Slot4(PPaintForm14(@A0)^.Image);
-      PPaintForm14(@A0)^.Caption583.Text := GFX.Proc6_11A0(GetCaption14.Invoke) + '_' +
+      PPaintForm14(@A0)^.Caption583.Text := GFX.Proc6_11A0(ABRECHNE.Proc1_062C) + '_' +
         PPaintLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5];
       if PPaintForm14(@A0)^.Caption583.Header.Flag = 0 then
         OPTION.PDispatch(@PPaintForm14(@A0)^.Caption583)^.Slot2(PPaintForm14(@A0)^.Image);
@@ -980,16 +978,14 @@ type
     Pad25A: array[0..$437] of Byte;
     Items: PTItems0DEA;
   end;
-  TSelectedItems14 = array[0..5] of ShortInt;
 const
   PaintViewSize14 = 1 div Ord(SizeOf(TSelectionPaint14) = $696);
-  SelectedItem14: TSelectedItems14 = (9, 10, 11, 12, 13, 14);
 var Src, Dst: Word; N: ShortInt;
 begin
   Proc14_0CEF(8, PRec0DEA(@PSelectionPaint14(@P)^));
   Src := PSelectionPaint14(@P)^.Bitmap227.Canvas.Handle;
   Dst := PSelectionPaint14(@P)^.MenuImage.Canvas.Handle;
-  N := SelectedItem14[PSelectionPaint14(@P)^.Mode];
+  N := ModeTables14.SelectedItem14[PSelectionPaint14(@P)^.Mode];
   WinProcs.BitBlt(Dst,
     PSelectionPaint14(@P)^.Items^[N].W0, PSelectionPaint14(@P)^.Items^[N].W2,
     PSelectionPaint14(@P)^.Items^[N].W4 - PSelectionPaint14(@P)^.Items^[N].W0 + 1,
@@ -1013,24 +1009,18 @@ end;
 procedure Proc14_210A(A0: Pointer);
 type
   PRec1345 = ^TRec1345;
-  TGetHistory14 = function(N: Byte): LongInt;
-  TGetHistoryBits14 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TGetHistory14); end;
   TPlayerCounters14 = packed record Pad: array[0..$2F] of Byte; Counters: array[1..8] of Byte; end;
   PPlayerCounters14 = ^TPlayerCounters14;
 const
   HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory14) = $F0A);
   HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistories14) = $3C28);
-  { shortcut: physical Word slots retain native Byte reads until owner declarations integrate. }
-  GetLoan14: TGetHistoryBits14 = (Address: @SEG15.Proc15_057A);
-  GetIncome14: TGetHistoryBits14 = (Address: @ABRECHNE.Proc1_0C6E);
-  GetPopulation14: TGetHistoryBits14 = (Address: @SEG15.Proc15_014C);
 var I: Byte;
 begin
   with PFinanceHistories14(PRec1345(A0)^.Ptr24B)^[2] do
   begin
     for I := 1 to DataVal.Data1400[$79] do
     begin
-      Rows[(First + Count) mod 120, I] := SEG15.Proc15_0191(I) - GetLoan14.Invoke(I);
+      Rows[(First + Count) mod 120, I] := SEG15.Proc15_0191(I) - SEG15.Proc15_057A(I);
       MaxValue := GFX.Proc6_0F19(Rows[(First + Count) mod 120, I], MaxValue);
       MinValue := GFX.Proc6_0F53(Rows[(First + Count) mod 120, I], MinValue);
       MaxValue := GFX.Proc6_0F19(-MinValue, MaxValue);
@@ -1043,7 +1033,7 @@ begin
   begin
     for I := 1 to DataVal.Data1400[$79] do
     begin
-      Rows[(First + Count) mod 120, I] := GetIncome14.Invoke(I);
+      Rows[(First + Count) mod 120, I] := ABRECHNE.Proc1_0C6E(I);
       MaxValue := GFX.Proc6_0F19(Rows[(First + Count) mod 120, I], MaxValue);
       MinValue := GFX.Proc6_0F53(Rows[(First + Count) mod 120, I], MinValue);
       MaxValue := GFX.Proc6_0F19(-MinValue, MaxValue);
@@ -1056,7 +1046,7 @@ begin
   begin
     for I := 1 to DataVal.Data1400[$79] do
     begin
-      Rows[(First + Count) mod 120, I] := GetPopulation14.Invoke(I);
+      Rows[(First + Count) mod 120, I] := SEG15.Proc15_014C(I);
       MaxValue := ((GFX.Proc6_0F19(Rows[(First + Count) mod 120, I], MaxValue) + 1) div 2) * 2;
     end;
     if Count < 120 then Inc(Count)
@@ -1114,7 +1104,7 @@ var
   I: ShortInt;
   J: ShortInt;
 begin
-  Proc14_1452(P);
+  Proc14_1452(@P^);
   I := $52;
   J := $5F;
   while I <= $5E do
@@ -1130,10 +1120,6 @@ end;
 { ADDRESS: MAIN 0x000e270f }
 procedure Proc14_270F(var A0: TRec300);
 type
-  TGetLongWord14 = function(N: Word): LongInt;
-  TGetLongWordBits14 = packed record
-    case Byte of 0: (Address: Pointer); 1: (Invoke: TGetLongWord14);
-  end;
   TSummaryLabels14 = array[0..5] of String;
   PSummaryLabels14 = ^TSummaryLabels14;
 const
@@ -1141,8 +1127,6 @@ const
   ModeViewSize14 = 1 div Ord(SizeOf(TTaxModeData14) = 128);
   CompanySize14 = 1 div Ord(SizeOf(TCompanyNames14) = $A8);
   TaxSize14 = 1 div Ord(SizeOf(TTaxNames14) = $7E);
-  { shortcut: typed return view until the owner exports the native function. }
-  GetTax14: TGetLongWordBits14 = (Address: @ABRECHNE.Proc1_05D9);
 var
   I: ShortInt;
   Names: TNameBanks14 absolute MAP.Pad645A;
@@ -1152,7 +1136,7 @@ begin
     0:
     begin
       Proc14_0DEA($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(@A0)^);
-      Proc14_0DEA($1A, 4, GFX.Proc6_11A0(GetTax14.Invoke(1)) + ' ' +
+      Proc14_0DEA($1A, 4, GFX.Proc6_11A0(ABRECHNE.Proc1_05D9(1)) + ' ' +
         PSummaryLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
       Proc14_0DEA($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(@A0)^);
       for I := $6C to $6E do
@@ -1347,8 +1331,6 @@ type
   end;
   TVMT6Setup14 = packed record Base: TVMT5Setup14; Slot6: Pointer; end;
   TVMT7Setup14 = packed record Base: TVMT6Setup14; Slot7: Pointer; end;
-  TGetSetup14 = function(N: Word): LongInt;
-  TGetBitsSetup14 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TGetSetup14); end;
 const
   SetupSize14 = 1 div Ord(SizeOf(TSetup14) = $7AF);
   VMT5Size14 = 1 div Ord(SizeOf(TVMT5Setup14) = 28);
@@ -1359,19 +1341,23 @@ const
   CaptionVMT14: TVMT5Setup14 = (
     Size: $10F; NegSize: -$10F; Reserved: 0;
     Slot1: @SEG24.TControl24.Slot08; Slot2: @SEG24.TControl24.Slot0C;
-    Slot3: @SEG24.TControl24.Slot10; Slot4: @DATEN.Proc2_152D; Slot5: @SEG24.TControl24.Slot18);
+    Slot3: @SEG24.TControl24.Slot10; Slot4: 
+    @DATEN.TLabelCallbacks2.Proc2_152D; Slot5: @SEG24.TControl24.Slot18);
   SliderVMT14: TVMT6Setup14 = (Base: (
     Size: $118; NegSize: -$118; Reserved: 0;
     Slot1: @Proc14_01FC; Slot2: @SEG24.TControl24.Slot0C;
-    Slot3: @SEG24.TControl24.Slot10; Slot4: @DATEN.Proc2_16B5; Slot5: @SEG24.TControl24.Slot18);
-    Slot6: @DATEN.Proc2_1715);
+    Slot3: @SEG24.TControl24.Slot10; Slot4: 
+    @DATEN.TToggleCallbacks2.Proc2_16B5; Slot5: @SEG24.TControl24.Slot18);
+    Slot6: 
+    @DATEN.TToggleCallbacks2.Proc2_1715);
   ButtonVMT14: TVMT7Setup14 = (Base: (Base: (
     Size: $116; NegSize: -$116; Reserved: 0;
     Slot1: @Proc14_01E8; Slot2: @SEG24.TControl24.Slot0C;
-    Slot3: @SEG24.TControl24.Slot10; Slot4: @DATEN.Proc2_1432; Slot5: @SEG24.TControl24.Slot18);
-    Slot6: @DATEN.Proc2_14C1); Slot7: @DATEN.Proc2_14F7);
-  { shortcut: typed return view until the owner exports the native function. }
-  GetLoan14: TGetBitsSetup14 = (Address: @SEG15.Proc15_057A);
+    Slot3: @SEG24.TControl24.Slot10; Slot4: 
+    @DATEN.TButtonCallbacks2.Proc2_1432; Slot5: @SEG24.TControl24.Slot18);
+    Slot6: 
+    @DATEN.TButtonCallbacks2.Proc2_14C1); Slot7: 
+    @DATEN.TButtonCallbacks2.Proc2_14F7);
   { shortcut: word-ABI views of SEG24 object constructors until GELD/GFX declare their derived object types. }
   Button14: record case Byte of
     0: (Address: Pointer);
@@ -1431,8 +1417,8 @@ begin
   Proc14_2BFA(PRec0DEA(P)^);
   for N := 82 to 107 do PSetup14(P)^.Accounts[N] := 0;
   PSetup14(P)^.Accounts[108] := SEG15.Proc15_0191(1);
-  PSetup14(P)^.Accounts[109] := -GetLoan14.Invoke(1);
-  PSetup14(P)^.Accounts[110] := SEG15.Proc15_0191(1) - GetLoan14.Invoke(1);
+  PSetup14(P)^.Accounts[109] := -SEG15.Proc15_057A(1);
+  PSetup14(P)^.Accounts[110] := SEG15.Proc15_0191(1) - SEG15.Proc15_057A(1);
   PSetup14(P)^.Bitmaps[0] := Graphics.TBitmap.Create;
   PSetup14(P)^.Bitmaps[1] := Graphics.TBitmap.Create;
   PSetup14(P)^.Bitmaps[2] := Graphics.TBitmap.Create;
@@ -1737,8 +1723,6 @@ end;
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
   PRec2AB8 = ^TRec2AB8;
-  TGetLong14 = function(N: Word): LongInt;
-  TGetBits14 = packed record case Byte of 0: (Address: Pointer); 1: (Invoke: TGetLong14); end;
   TGlobalLabels14 = array[0..5] of String; PGlobalLabels14 = ^TGlobalLabels14;
   TTaxCycles14 = packed record
     Pad: array[0..$93] of Byte; Previous, Next: array[0..5] of Byte;
@@ -1748,8 +1732,6 @@ type
 const
   CyclesSize14 = 1 div Ord(SizeOf(TTaxCycles14) = 512);
   AmountSize14 = 1 div Ord(SizeOf(TTransferAmount14) = 24);
-  { shortcut: typed return view until the owner exports the native function. }
-  GetTax14: TGetBits14 = (Address: @ABRECHNE.Proc1_05D9);
 var
   Names: TNameBanks14 absolute MAP.Pad645A;
   TaxMode: TTaxModeData14 absolute DataVal.PadData1200_00CA;
@@ -1813,7 +1795,7 @@ begin
           begin
             GFX.PByte6(MAP.G6F24)^ := Byte(GFX.Proc6_0F19(0, Integer(GFX.PByte6(MAP.G6F24)^) - 1));
             Proc14_0DEA($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
-            Proc14_0DEA($1A, 4, GFX.Proc6_11A0(GetTax14.Invoke(1)) + ' ' +
+            Proc14_0DEA($1A, 4, GFX.Proc6_11A0(ABRECHNE.Proc1_05D9(1)) + ' ' +
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
@@ -1826,7 +1808,7 @@ begin
           begin
             GFX.PByte6(MAP.G6F24)^ := Byte(GFX.Proc6_0F53(7, Integer(GFX.PByte6(MAP.G6F24)^) + 1));
             Proc14_0DEA($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
-            Proc14_0DEA($1A, 4, GFX.Proc6_11A0(GetTax14.Invoke(1)) + ' ' +
+            Proc14_0DEA($1A, 4, GFX.Proc6_11A0(ABRECHNE.Proc1_05D9(1)) + ' ' +
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
@@ -1907,8 +1889,6 @@ end;
 
 { ADDRESS: MAIN 0x000e09f7 }
 procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type TModeByItem14 = array[9..14] of Byte;
-const ModeByItem14: TModeByItem14 = (0, 1, 2, 3, 4, 5);
 var I: ShortInt;
 begin
   if Button = mbLeft then
@@ -1924,9 +1904,9 @@ begin
     else
       for I := 9 to $E do
         if Proc14_0294(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then
-          if ModeByItem14[I] <> PRec300(Self)^.F188 then
+          if ModeTables14.ModeByItem14[I] <> PRec300(Self)^.F188 then
           begin
-            Proc14_20E7(ModeByItem14[I], PRec300(Self)^);
+            Proc14_20E7(ModeTables14.ModeByItem14[I], PRec300(Self)^);
             SOUND.Proc20_30B6(9);
           end;
 end;
@@ -1952,17 +1932,13 @@ end;
 
 { ADDRESS: MAIN 0x000e39bf }
 procedure TGeldmenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type TModeCycle14 = array[0..5] of Byte;
-const
-  PreviousMode14: TModeCycle14 = (5, 0, 1, 2, 3, 4);
-  NextMode14: TModeCycle14 = (1, 2, 3, 4, 5, 0);
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       $D, $1B: Proc14_2BB4(@PRec300(Self)^);
       $20: TControl(MAP.P6532).BringToFront;
-      $25: Proc14_20E7(PreviousMode14[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);
-      $27: Proc14_20E7(NextMode14[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);
+      $25: Proc14_20E7(ModeTables14.PreviousMode14[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);
+      $27: Proc14_20E7(ModeTables14.NextMode14[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);
       $31: if PRec300(Self)^.F188 <> 0 then
         Proc14_20E7(0, PRec300(Self)^);
       $32: if PRec300(Self)^.F188 <> 1 then
@@ -1994,6 +1970,6 @@ begin
 end;
 { Synthetic CallersInit14 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

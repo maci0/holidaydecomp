@@ -5,7 +5,7 @@ The original's DGROUP stores 11,641 bytes of iterated records, expanding to
 19,074 initialized bytes. The shared logical image reader expands those records
 before this tool applies DS offsets, and this unit writes the game's part,
 [GAME_DATA_START, GAME_DATA_END), back as constants so the compiler emits the
-same byte sequences again. The bytes outside that range belong to DCC's DGROUP
+same byte sequences and relocated method pointers again. The bytes outside that range belong to DCC's DGROUP
 header and to the stock RTL/VCL units, which emit their own. Nothing is invented: every byte
 is what the original image contains, and the file describes the method as the
 same one `tools/gen_pools.py` and `tools/gen_tables.py` use for the code
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import struct
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,6 +51,9 @@ LOGICAL_VIEWS = {
     0x00A4: ('D00A4', 'array[0..3] of Byte', 4),
     0x12BC: ('D12BC', 'Word', 2),
     0x12BE: ('D12BE', 'Word', 2),
+    0x1202: ('G1202', 'array[0..35] of Byte', 36),
+    0x1226: ('G1226', 'array[0..18] of array[0..3] of Word', 152),
+    0x199E: ('G199E', 'array[0..89] of Word', 180),
     0x0054: ("D0054", "array[0..31] of Byte", 32),
     0x0086: ("D0086", "array[0..2] of Byte", 3),
     0x0062: ("D0062", "Byte", 1),
@@ -70,6 +74,9 @@ LOGICAL_VIEWS = {
     0x133E: ("D133E", "Byte", 1),
     0x1340: ("D1340", "array[-1..11] of Byte", 13),
     0x13B8: ("D13B8", "TByteSet", 32),
+    0x1358: ("Set1358", "TByteSet", 32),
+    0x1378: ("Set1378", "TByteSet", 32),
+    0x1438: ("Set1438", "TByteSet", 32),
     0x1418: ("D1418", "TByteSet", 32),
     0x148E: ("D148E", "set of 0..16", 3),
     0x14E6: ("D14E6", "array[6..22] of ShortInt", 17),
@@ -89,12 +96,121 @@ UNIT_VIEWS = {
 }
 
 
+# Native old-object tables share the pool; relocated slots replace copied fixup bytes.
+CONTROL_VMTS = {
+    0x150A: ('CompassVMT4', 280, (
+        'DATWIN.Proc4_0456', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TToggleCallbacks2.Proc2_16B5',
+        'SEG24.TControl24.Slot18', 'DATEN.TToggleCallbacks2.Proc2_1715')),
+    0x152A: ('CloseVMT4', 278, (
+        'DATWIN.Proc4_0480', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x154E: ('MiniVMT4', 278, (
+        'DATWIN.Proc4_049E', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x178A: ('ScoreVScroll8', 33, (
+        'HIGHSCOR.Proc8_0180', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TListCallbacks2.Proc2_1838',
+        'SEG24.TControl24.Slot18', 'DATEN.TListCallbacks2.Proc2_1919',
+        'HIGHSCOR.TFileListCallback8.Proc8_0192')),
+    0x17AE: ('ScoreVUp8', 278, (
+        'HIGHSCOR.Proc8_0244', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x17D2: ('ScoreVDown8', 278, (
+        'HIGHSCOR.Proc8_0286', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x17F6: ('ScoreVText8', 275, (
+        'HIGHSCOR.Proc8_02C8', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TTextCallbacks2.Proc2_172F',
+        'SEG24.TControl24.Slot18')),
+    0x23D6: ('ScoreVClose8', 278, (
+        'HIGHSCOR.Proc8_1BC2', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x23FA: ('ScoreVBack8', 278, (
+        'HIGHSCOR.Proc8_1BA5', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x241E: ('ScoreVClear8', 278, (
+        'HIGHSCOR.Proc8_1CA7', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x2442: ('ScoreV08', 282, (
+        'HIGHSCOR.Proc8_1F38', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA',
+        'SEG24.TControl24.Slot18', 'DATEN.TExtendedToggleCallbacks2.Proc2_169D')),
+    0x2462: ('ScoreV18', 282, (
+        'HIGHSCOR.Proc8_1FFD', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA',
+        'SEG24.TControl24.Slot18', 'DATEN.TExtendedToggleCallbacks2.Proc2_169D')),
+    0x2482: ('ScoreV28', 282, (
+        'HIGHSCOR.Proc8_20C2', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA',
+        'SEG24.TControl24.Slot18', 'DATEN.TExtendedToggleCallbacks2.Proc2_169D')),
+    0x24A2: ('ScoreV38', 282, (
+        'HIGHSCOR.Proc8_2187', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA',
+        'SEG24.TControl24.Slot18', 'DATEN.TExtendedToggleCallbacks2.Proc2_169D')),
+    0x24C2: ('ScoreV48', 282, (
+        'HIGHSCOR.Proc8_224C', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA',
+        'SEG24.TControl24.Slot18', 'DATEN.TExtendedToggleCallbacks2.Proc2_169D')),
+    0x24E2: ('ScoreV58', 282, (
+        'HIGHSCOR.Proc8_2311', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA',
+        'SEG24.TControl24.Slot18', 'DATEN.TExtendedToggleCallbacks2.Proc2_169D')),
+    0x2502: ('ScoreV68', 282, (
+        'HIGHSCOR.Proc8_23D6', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA',
+        'SEG24.TControl24.Slot18', 'DATEN.TExtendedToggleCallbacks2.Proc2_169D')),
+    0x2522: ('EndVMT13_2522', 278, (
+        'SCHLUSS.Proc13_0180', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x2546: ('EndHighscoreVMT13', 278, (
+        'SCHLUSS.Proc13_01B3', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x256A: ('EndVMT13_256A', 278, (
+        'SCHLUSS.Proc13_01DF', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x258E: ('EndVMT13_258E', 278, (
+        'SCHLUSS.Proc13_0201', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+    0x25B2: ('EndVMT13_25B2', 278, (
+        'SCHLUSS.Proc13_0218', 'SEG24.TControl24.Slot0C',
+        'SEG24.TControl24.Slot10', 'DATEN.TButtonCallbacks2.Proc2_1432',
+        'SEG24.TControl24.Slot18', 'DATEN.TButtonCallbacks2.Proc2_14C1',
+        'DATEN.TButtonCallbacks2.Proc2_14F7')),
+}
+
 def chunks(image) -> list[tuple[int, bytes]]:
     data = image.data_segment().data[:GAME_DATA_END]
-    return [
-        (offset, data[offset : offset + CHUNK])
-        for offset in range(0, len(data), CHUNK)
-    ]
+    # Complete VMTs cross the old 1800/2400 presentation boundaries.
+    found = []
+    offset = 0
+    while offset < len(data):
+        size = 2 * CHUNK if offset in (0x1600, 0x2200) else CHUNK
+        found.append((offset, data[offset:offset + size]))
+        offset += size
+    return found
 
 
 def _rows(blob) -> str:
@@ -154,11 +270,8 @@ def _decl(name, blob) -> str:
 #: the element spellings, chunk-array views (Data0000_004E[n], Data0000_008C,
 #: Data0A00[2], Data1400[120]) and pair aliases over the same bytes, Pred7c
 #: included. 0x54fa stays out of the class: MAP BSS, exact at the reference.
-#: The exceptions inside the copy are the source-shifted pieces Set1418,
-#: Set1438 and Tbl199E, whose source is built - 0xCE so they land on the
-#: reference address and pay nothing. All of it rides the prefix-round (B)
-#: acceptance: the operand is +0xCE against the reference, the rebuild is
-#: compared and never run.
+#: Historical piece names remain, but set views use the logical DS offsets
+#: above; linker displacement must not change which bytes back a view.
 SPLITS = {
     0x0000: [(0x0040, 12, None, None),
              (0x004C, 2, "Pair004C", "G004C"),
@@ -208,24 +321,18 @@ SPLITS = {
     # (0x102..0x902), 0x902 spans six (0x902..0x1202), the head is the
     # spelling target, element pass pending seg0-24's probe.
     0x0800: [(0x0902, 254, "Buf0902", None)],
-    0x1000: [(0x1134, 36, "Arr1134", "G1202", "array[0..35] of Byte"),
-             (0x1158, 152, "Arr1158", "G1226",
-              "array[0..18] of array[0..3] of Word"),
-             (0x11F0, 2, "Pair11F0", "G12BE", "Word")],
-     0x1200: [(0x128A, 32, "Pair128A", "Set1358", "TByteSet"),
-              (0x12AA, 32, "Pair12AA", "Set1378", "TByteSet"),
-              # Built 0x1418/0x1438: the reference tests
-              # `test byte ptr [di + 0x1418]` beside lcall 0x1899 in seg1 and
-              # seg2 and loads `mov di, 0x1438` (seg16), so the pieces sit at
-              # source = built - 0xCE, inside this chunk, not at source
-              # 0x1418 (which would land 0x14E6, one unrelated imm each).
-              (0x134A, 32, "Pair134A", "Set1418", "TByteSet"),
-              (0x136A, 32, "Pair136A", "Set1438", "TByteSet")],
-    0x1800: [(0x1800, 208, None, None),
-             (0x18D0, 180, "Tbl199E", "G199E", "array[0..89] of Word"),
-             (0x1984, 56, None, None),
+    0x1000: [(0x1134, 36, "Arr1134", None),
+             (0x1158, 152, "Arr1158", None),
+             (0x11F0, 2, "Pair11F0", None)],
+     0x1200: [(0x128A, 32, "Pair128A", None),
+              (0x12AA, 32, "Pair12AA", None),
+              (0x134A, 32, "Pair134A", None),
+              (0x136A, 32, "Pair136A", None)],
+    0x1600: [(0x1812, 190, "Data1812", None),
+             (0x18D0, 180, "Tbl199E", None),
+             (0x1984, 56, "Data1800_0184", None),
              (0x19BC, 4, "Pair1A8A", "G1A8A", "array[0..1] of Word"),
-             (0x19C0, 64, None, None)],
+             (0x19C0, 64, "Data1800_01C0", None)],
     0x1A00: [(0x1A00, 142, None, None),
              (0x1A8E, 16, "TblA", None),
              (0x1A9E, 354, "TblB", None)],
@@ -239,10 +346,12 @@ def unit_source(image) -> tuple[str, int]:
     refs: list[str] = []
     total = 0
     owners: list[tuple[int, int, str]] = []
+    vmt_cuts = {edge for address, (_, _, slots) in CONTROL_VMTS.items()
+                for edge in (address, address + 8 + 4 * len(slots))}
 
     def emit(name: str, address: int, blob: bytes) -> None:
         cuts = sorted({0, len(blob)} | {
-            view - address for view in (*LOGICAL_VIEWS, *UNIT_VIEWS)
+            view - address for view in (*LOGICAL_VIEWS, *UNIT_VIEWS, *vmt_cuts)
             if address < view < address + len(blob)
         })
         assert all(cut % 2 == 0 for cut in cuts), (name, cuts)
@@ -252,9 +361,23 @@ def unit_source(image) -> tuple[str, int]:
                 # A piece start keeps its own name: its aliases point at it.
                 assert first > 0, (name, hex(address))
                 part = f"Cell{address + first:04X}"
-            decls.append(_decl(part, blob[first:last]))
+            if address + first in CONTROL_VMTS:
+                view, instance_size, slots = CONTROL_VMTS[address + first]
+                assert last - first == 8 + 4 * len(slots), (view, first, last)
+                assert blob[first:first + 8] == struct.pack(
+                    '<HHI', instance_size, -instance_size & 0xFFFF, 0), view
+                vmt_type = f'TControlVMT{len(slots)}'
+                decls.append(f'{part}: {vmt_type} = (Size:{instance_size}; '
+                             f'NegativeSize:{-instance_size & 0xFFFF}; Parent:0;\n'
+                             f'    Slots:(' + ',\n      '.join('@' + slot for slot in slots) + '));')
+                aliases.append(f'  {view}: {vmt_type} absolute {part};')
+                aliases.append(f'  Bytes{view}: array[0..{last - first - 1}] of Byte absolute {part};')
+                touch = f'Bytes{view}'
+            else:
+                decls.append(_decl(part, blob[first:last]))
+                touch = part
             owners.append((address + first, last - first, part))
-            refs.append(f"  b := {part}[0];\n  b := {part}[{last - first - 1}];")
+            refs.append(f"  b := {touch}[0];\n  b := {touch}[{last - first - 1}];")
         if len(cuts) > 2:
             aliases.append(f"  {name}: array[0..{len(blob) - 1}] of Byte absolute {name}_L0000;")
 
@@ -320,24 +443,40 @@ def unit_source(image) -> tuple[str, int]:
         assert covered >= address + size, (name, address, size)
         aliases.append(f"  {{ Logical DS ${address:04X}, {size} byte(s), shared storage. }}")
         aliases.append(f"  {name}: {view_type} absolute {owner};")
+    owner1600 = next(owner for start, _, owner in owners if start == 0x1600)
+    aliases.append(f"  Data1600: array[0..511] of Byte absolute {owner1600};")
+    aliases.append("  Set1418: TByteSet absolute D1418;")
+    aliases.append("  G12BE: Word absolute D12BE;")
     cells = {owner for _, _, owner in owners}
     for address, (view, size) in UNIT_VIEWS.items():
         assert f"Cell{address:04X}" in cells and address + size <= GAME_DATA_END, (view, address)
+    # shortcut: native constructor ABI still needs adapters; keep these after the pool.
+    decls.extend(['ScoreInitButton8:TScoreButtonBinding=(Code:@SEG24.TButton24.Proc24_083B);', 'ScoreInitToggle8:TScoreToggleBinding=(Code:@SEG24.TExtendedToggle24.Proc24_072C);', 'ScoreInitList8:TScoreListBinding=(Code:@SEG24.TList24.Proc24_0316);', 'ScoreInitText8:TScoreTextBinding=(Code:@SEG24.TText24.Proc24_1930);'])
     var_block = ("\n".join(aliases) + "\n") if aliases else ""
     text = (
         "unit DataVal;\n"
         "{ The data segment's initialised bytes, generated by tools/gen_data.py.\n"
         f"  {len(found)} chunks, {total} bytes, read out of the original image and\n"
-        "  written back as `array of Byte` constants so they compile to the same\n"
-        "  bytes. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
+        "  written back as constants; the reviewed control VMTs use relocated\n"
+        "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        "interface\n\n"
+        "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR;\n\n"
         "procedure LoadData;\n\n"
-        "type\n  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n\n"
+        'type\n TScoreButtonCtor=procedure(N,P:Pointer;S:string;A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreButtonBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreButtonCtor);end;\n TScoreToggleCtor=procedure(N,P:Pointer;S:string;M,C,A:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreToggleBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreToggleCtor);end;\n TScoreListCtor=procedure(B:Pointer;A,B1,C,T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreListBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreListCtor);end;\n TScoreTextCtor=procedure(Cap:Byte;S:string;A,B:Word;T,L,H,W:Integer;Vmt:Word;R:Pointer);\n TScoreTextBinding=packed record case Byte of 0:(Code:Pointer);1:(Invoke:TScoreTextCtor);end;\n'
+        "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"
+        "  TControlVMT5 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
+        "    Slots: array[0..4] of Pointer;\n  end;\n"
+        "  TControlVMT6 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
+        "    Slots: array[0..5] of Pointer;\n  end;\n"
+        "  TControlVMT7 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
+        "    Slots: array[0..6] of Pointer;\n  end;\n\n"
         "const\n  " + "\n  ".join(decls) + "\n\n"
         + ("var\n" + var_block + "\n" if aliases else "")
         + "implementation\n\n"
+        "{ Keep this reconstruction pool at the original DS offsets. }\n"
+        "uses GELD;\n\n"
+        "{ Compiler calibration entry; not called by the program. }\n"
         "procedure LoadData;\nvar\n  b: Byte;\nbegin\n" + "\n".join(refs) + "\nend;\n\nend.\n"
     )
     return text, total

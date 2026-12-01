@@ -24,9 +24,9 @@ back as code-segment data.
 
 The generated file is `src/main/POOLS.PAS`, one `procedure Pool<seg>_<offset>`
 per recovered chain so the provenance (which segment, which offset) survives,
-and a single `procedure LoadPools` that `HOLIDAY.DPR` calls.  The literals are
-*recovered data*, and their placement inside the unit is a guess: when a unit's
-body is reversed, its own constants belong there instead.
+and a single `procedure LoadPools` for isolated retention probes. This unit is
+not linked into HOLIDAY.DPR. Source literals belong in their recovered bodies;
+the pooled placement remains a historical experiment.
 
 Usage:
     python3 tools/gen_pools.py [--check] [--min 2]

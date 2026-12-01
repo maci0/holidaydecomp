@@ -538,17 +538,11 @@ type
   Values:array[0..11]of Byte;
  end;
 
-{$F+}
-type TIndexFn=function(Kind:Byte):ShortInt;
- TIndexSlot=packed record case Byte of 0:(Call:TIndexFn);1:(Code:Pointer);end;
-{$F-}
 var
  Storage:TStorage absolute MAP.Pad1786;
  Dispatch:TDispatch absolute DataVal.PadData1200_00CA;
- Parent:PParent;Owner:Byte;ID:Word;Classifier:TIndexSlot;
+ Parent:PParent;Owner:Byte;ID:Word;
 begin
- { shortcut: call the Byte/ShortInt API directly when DATEN declarations are unified. }
- Classifier.Code:=@DATEN.Proc2_2493;
  Owner:=MAP.G5514^[R,C];
  ID:=GFX.Proc6_1E62(R,C);
  if ID<>0 then
@@ -566,17 +560,17 @@ begin
    end;
    1:begin
     SCHLUSS.Proc13_1B3E(R,C,Kind);
-    with Parent^ do Stats.Groups[Classifier.Call(Kind)].Value:=
-      Stats.Groups[Classifier.Call(Kind)].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
-    with Storage.State^ do First.Groups[Classifier.Call(Kind)].Value:=
-      First.Groups[Classifier.Call(Kind)].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Parent^ do Stats.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value:=
+      Stats.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value:=
+      First.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
    end;
    2:begin
     SCHLUSS.Proc13_1B3E(R,C,Kind);
-    with Parent^ do Stats.Details[Classifier.Call(Kind)]:=
-      Stats.Details[Classifier.Call(Kind)]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
-    with Storage.State^ do First.Details[Classifier.Call(Kind)]:=
-      First.Details[Classifier.Call(Kind)]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Parent^ do Stats.Details[ShortInt(DATEN.Proc2_2493(Kind))]:=
+      Stats.Details[ShortInt(DATEN.Proc2_2493(Kind))]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Details[ShortInt(DATEN.Proc2_2493(Kind))]:=
+      First.Details[ShortInt(DATEN.Proc2_2493(Kind))]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
    end;
   end;
   case PMetas(MAP.G7372)^[Kind].ClassA of
@@ -617,17 +611,11 @@ type
   Values:array[0..11]of Byte;
  end;
 
-{$F+}
-type TIndexFn=function(Kind:Byte):ShortInt;
- TIndexSlot=packed record case Byte of 0:(Call:TIndexFn);1:(Code:Pointer);end;
-{$F-}
 var
  Storage:TStorage absolute MAP.Pad1786;
  Dispatch:TDispatch absolute DataVal.PadData1200_00CA;
- Parent:PParent;Owner:Byte;ID:Word;Classifier:TIndexSlot;
+ Parent:PParent;Owner:Byte;ID:Word;
 begin
- { shortcut: call the Byte/ShortInt API directly when DATEN declarations are unified. }
- Classifier.Code:=@DATEN.Proc2_2493;
  Owner:=MAP.G5514^[R,C];
  ID:=GFX.Proc6_1E62(R,C);
  if ID<>0 then
@@ -645,17 +633,17 @@ begin
    end;
    1:begin
     SCHLUSS.Proc13_1FE0(R,C);
-    with Parent^ do Stats.Groups[Classifier.Call(Kind)].Value:=
-      Stats.Groups[Classifier.Call(Kind)].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
-    with Storage.State^ do First.Groups[Classifier.Call(Kind)].Value:=
-      First.Groups[Classifier.Call(Kind)].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Parent^ do Stats.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value:=
+      Stats.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value:=
+      First.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
    end;
    2:begin
     SCHLUSS.Proc13_1FE0(R,C);
-    with Parent^ do Stats.Details[Classifier.Call(Kind)]:=
-      Stats.Details[Classifier.Call(Kind)]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
-    with Storage.State^ do First.Details[Classifier.Call(Kind)]:=
-      First.Details[Classifier.Call(Kind)]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Parent^ do Stats.Details[ShortInt(DATEN.Proc2_2493(Kind))]:=
+      Stats.Details[ShortInt(DATEN.Proc2_2493(Kind))]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Details[ShortInt(DATEN.Proc2_2493(Kind))]:=
+      First.Details[ShortInt(DATEN.Proc2_2493(Kind))]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
    end;
   end;
   case PMetas(MAP.G7372)^[Kind].ClassA of
@@ -743,7 +731,7 @@ var
   Point: GFX.TCoord6;
 begin
   Found := False;
-  GFX.Proc6_154C(A0, A1, Point);
+  GFX.Proc6_154C(MAP.PLong22(@A1)^, Point);
   case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
     0:
       begin
@@ -815,7 +803,7 @@ var A:PA;B:PB;Found:Boolean;Point:TPoint;
  Dispatch:TDispatch absolute DataVal.PadData1200_00CA;
 begin
  Found:=False;
- GFX.Proc6_154C(X,Y,Point);
+ GFX.Proc6_154C(MAP.PLong22(@Y)^,Point);
  Count:=0;
  case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X,Point.Y]].ClassID] of
   0:begin
@@ -923,7 +911,7 @@ var
   Point: GFX.TCoord6;
 begin
   Found := False;
-  GFX.Proc6_154C(A0, A1, Point);
+  GFX.Proc6_154C(MAP.PLong22(@A1)^, Point);
   case Dispatch.Values[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
     0:
       begin
@@ -1066,7 +1054,11 @@ end;
 { ADDRESS: MAIN 0x000f203d }
 procedure Proc15_203D;
 type
- TNode=packed record B0:Byte;X,Y:SmallInt;F5:Word;Kind:Byte;Code:ShortInt;Next:Pointer;end;PNode=^TNode;
+ TNode=packed record B0:Byte;
+  case Byte of
+   0:(Location:LongInt;F5:Word;Kind:Byte;Code:ShortInt;Next:Pointer);
+   1:(X,Y:SmallInt);
+ end;PNode=^TNode;
  TPlayer=packed record Values:array[0..12]of LongInt;end;
  TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
  TMeta=packed record Pad:array[0..5]of Byte;S6:SmallInt;Rest:array[0..11]of Byte;end;
@@ -1074,12 +1066,10 @@ type
  TState=packed record Pad:array[0..$2F]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
  TPlayerStorage=packed record Opaque:array[0..$1B]of Byte;Data:PPlayers;end;
  TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:DataVal.TByteSet;end;
-type TNotify=procedure(Y,X:SmallInt;Kind:Byte);
- TSoundSlot=packed record case Byte of 0:(Call:TNotify);1:(Code:Pointer);end;
 var
  PlayerStorage:TPlayerStorage absolute MAP.Pad64F6;
  KindFlags:TKindFlags absolute DataVal.Data1400;
- Owner:Byte;Audio:TSoundSlot;
+ Owner:Byte;
 begin
  Proc15_1DE9(P);
  with PNode(P)^ do
@@ -1090,11 +1080,7 @@ begin
       PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
   ANIM.Proc17_6BAC(Y,X,Kind);
   if Kind in[$6F..$7C] then
-  begin
-   { shortcut: use direct coordinate words when SOUND declarations are unified. }
-   Audio.Code:=@SOUND.Proc20_02AD;
-   Audio.Call(Y,X,Kind);
-  end
+   SOUND.Proc20_02AD(Location,Kind)
   else if Kind in KindFlags.Values then
    PState(MAP.G6F24)^.C[Owner]:=Byte(GFX.Proc6_0F53(100,LongInt(PState(MAP.G6F24)^.C[Owner]+30)));
  end;
@@ -1145,7 +1131,7 @@ var R,C:Byte;Cost,Count:LongInt;Slot:TSlot;
 begin
  Proc15_2396:=False;
  Slot.Code:=@MENU.Proc16_3216;
- if GFX.Proc6_1FC2(C1,R1) and GFX.Proc6_1FC2(C2,R2) then
+ if GFX.Proc6_1FC2(MAP.PLong22(@R1)^) and GFX.Proc6_1FC2(MAP.PLong22(@R2)^) then
  begin
   if (Actor=1) and
    (Quota.Rate*GFX.Proc6_0F19(GFX.Proc6_0F19(C1,
@@ -1226,10 +1212,8 @@ begin
           with Current^ do
             if (X = A1) and (Y = A0) then
             begin
-              { shortcut: use the record ABI when DATEN's declaration is unified. }
               for I := 1 to Count do
-                with Slots[I] do
-                  DATEN.Proc2_122F(Y, X);
+                DATEN.Proc2_122F(MAP.PLong22(@Slots[I].X)^);
               Current := nil;
             end
             else
@@ -1287,7 +1271,7 @@ begin
 end;
 {$F+}
 begin
- if not GFX.Proc6_1FC2(Pos.Y,Pos.X) then
+ if not GFX.Proc6_1FC2(MAP.PLong22(@Pos.X)^) then
  begin if Actor=1 then GFX.Proc6_232D($18);end
  else
  begin
@@ -1314,7 +1298,7 @@ begin
        GELD.Proc14_2617(GELD.PFar14L(MAP.G6F04)^);
        end;
        
-       GFX.Proc6_154C(Pos.Y,Pos.X,PNativeCoord(@At)^);
+       GFX.Proc6_154C(MAP.PLong22(@Pos.X)^,PNativeCoord(@At)^);
        if Actor=1 then ANIM.Proc17_0153(LongInt(At),Cost);
        Proc15_267E(At.Y,At.X);Proc15_273A(At.Y,At.X);ANIM.Proc17_6975(At.Y,At.X);
        Proc15_1684(Byte(At.X),Byte(At.Y),Kind);
@@ -1561,6 +1545,6 @@ end;
 {$I+}
 { Synthetic CallersInit15 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

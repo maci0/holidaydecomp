@@ -1,6 +1,6 @@
 # Data ownership and record views
 
-The [data registry](../rebrew-data.toml) has no rows. [Current work](TODO.md) owns that migration. Names in Pascal and old notebooks are working identities, not automatically reviewed storage contracts.
+The [data registry](../rebrew-data.toml) records selected globals, literals and views. [Current work](TODO.md) owns the remaining migration and verification. Names in Pascal and old notebooks are working identities, not automatically reviewed storage contracts.
 
 ## Storage versus views
 
@@ -8,14 +8,19 @@ A backing allocation owns bytes. A pointer cast, absolute alias, overlapping rec
 
 DGROUP's stored bytes and loader-zeroed allocation are different domains; see [native format](native-format.md#dgroup-and-mapped-bytes). A DS-relative offset is not a packed instruction address.
 
+DataVal's `Set1358`, `Set1378`, `Set1418` and `Set1438` each view 32 bytes at the named offset in expanded DGROUP. They share the existing constant storage. The former `$CE` displacement compensation selected different bytes; a linker displacement must not change a view's backing. [Native recovery tests](../tools/test_native_recovery.py) check both the logical positions and every byte of these sets.
+
+The `G1202`, `G1226`, `G12BE` and `G199E` views follow the same logical-offset rule. Their complete extents are 36, 152, 2 and 180 bytes; historical piece names such as `Arr1134` remain storage fragments rather than addresses for these views.
+
 ## Concrete boundaries
 
 - `MAP.P6532` is a global far-pointer slot; the record reached through it is another object. Do not confuse the address of the slot with the stored pointer.
 - `MAP.P6334` is numeric LongInt state in the reviewed volume path despite its P-prefixed name. [The volume finding](findings.md#numeric-volume) explains the arithmetic evidence.
-- `ShutdownObjects` is declared in MAP and used by THINTERG's close handler. The array grouping and concrete source owner are reconstruction choices; the native reference addresses and release operations are the underlying evidence.
+- `ShutdownObjects` is declared in MAP and used by BACKGROU's close handler. The array grouping and concrete source owner are reconstruction choices; the native reference addresses and release operations are the underlying evidence.
 - An opaque packed record can expose one observed field without establishing the pointee's total allocation size or original class.
+- GELD's previous-mode, next-mode, item-to-mode and selected-item tables are six-byte fields at DS 0x3232, 0x3238, 0x323E and 0x3244. `ModeTables14` views DataVal's existing `Data3200` constant; the managed rows record aliases to that literal fragment. Its 512-byte source extent does not establish an original semantic allocation boundary.
 
-[MAP.PAS](../src/main/MAP.PAS) declares all three examples; [THINTERG.PAS](../src/main/THINTERG.PAS) releases `ShutdownObjects` and [SOUND.PAS](../src/main/SOUND.PAS) uses `MAP.P6334`.
+[MAP.PAS](../src/main/MAP.PAS) declares all three examples; [BACKGROU.PAS](../src/main/BACKGROU.PAS) releases `ShutdownObjects` and [SOUND.PAS](../src/main/SOUND.PAS) uses `MAP.P6334`.
 
 ## Layout edits
 
@@ -25,8 +30,20 @@ Do not replace pointer semantics with two unrelated words solely because cleanup
 
 ## DGROUP order
 
-DCC writes a 64-byte DGROUP header, then the typed constants in reverse unit-initialization order (program first, System last), checked with a four-unit toy program. The original's game constants therefore fill [0x0040, 0x3E6A) and the stock units' [0x3E6A, 0x4A82): the rebuilt 3,096-byte library block equals that range outside pointer slots. DATAVAL copies only the game range (`GAME_DATA_START`, `GAME_DATA_END`); the header and library bytes come from DCC and the linked units. A unit that uses DataVal initializes after it, so any typed constant a game unit declares lands ahead of DATAVAL and shifts every DataVal cell by its size.
+DCC writes a 64-byte DGROUP header, then the typed constants in reverse unit-initialization order (program first, System last), checked with a four-unit toy program. The original's game constants therefore fill [0x0040, 0x3E6A) and the stock units' [0x3E6A, 0x4A82): the rebuilt 3,096-byte library block equals that range outside pointer slots. DATAVAL emits only the game range (`GAME_DATA_START`, `GAME_DATA_END`); the header and library bytes come from DCC and the linked units. Without the implementation dependency below, the game units' initialized constants precede DataVal and displace its pool.
+
+DataVal's implementation dependency on GELD makes its pool precede the other initialized game objects. This is a reconstruction layout constraint; original unit ownership remains unresolved. DataVal has no executable initialization section. MENU’s row colors at DS:337C are a local four-byte view into Data3200, replacing a duplicate pair; two direct formatter calls also remove eight initialized pointer bytes. Direct calls in ABRECHNE’s score-submission and expiry routines remove another five initialized adapters (20 bytes). ABRECHNE’s phase routine now calls its six exported accounting/category providers directly, removing 24 initialized bytes; SEG15’s category update routines no longer assign stack function-pointer adapters. KOMPASS also uses direct money, ratio and byte-category exports, eliminating three more initialized pointers (12 bytes). EREIGN now calls seven exported native providers directly instead of storing eight initialized function-pointer adapters, removing 32 bytes; its height reader keeps the signed result interpretation and its sound reader passes the existing packed coordinate field. The game range occupies its native offsets. Main-window VMTs at DS:150A, 152A and 154E use typed constants with relocated procedure pointers; DATWIN constructors use zero-storage aliases instead of allocating local copies. This removes 104 duplicate bytes, leaving 688 initialized bytes that displace the stock block and MAP's BSS. The pool check compares every other byte directly and checks all three complete headers and all 20 slot providers independently of function-window overlap. Raw relocation encoding still differs.
 
 A cell that DataVal already holds is therefore declared by its reader as a view, `absolute DataVal.Cell<offset>` ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`), never as a second typed constant: GFX `NameMap6` at 0x134C (also read by DATEN `2:2493` through `[di+0x134C]`), EREIGN `SpawnOffsets18` at 0x34B0 and `EventSites18` at 0x36A0. Each offset is the unique match of the table's bytes in the original's expanded DGROUP. OBJEKT `G3CF4` (0x3CF4, read by MAP), SOUND `W3DCE` (0x3DCE) and `Pad3E24` (0x3E24, the `Loaded` flags) are views too; they were BSS variables named after these initialized cells.
 
+Initialized procedure-pointer adapters also shift DataVal. GELD's obsolete query adapters now use the exported functions directly, following the native calls and argument bytes. Its price-caption callback uses SEG24's existing whole-receiver view for the native near-VMT calls; constructing a far pointer to that VMT emits different instructions.
+
 Uninitialized variables follow in the same unit order from 0x4A82, the end of the initialized image. MAP's block is the first: `MapShift22` holds the 108 native bytes [0x4A82, 0x4AEE) before `G4AEE`, and the records overlaid on it (ABRECHNE's accounting and stream views, the DPR's `ModuleState`) count their pads from 0x4A82. The stock units' BSS begins at 0x737E, right after DATWIN's `P737A` (library segment 26 reads 0x737E natively). Game code reads the library's `Application` (DS 0x74CA) directly; no game unit declares a slot over it.
+
+The program no longer calls `LoadData`. The full copied backing remains linked
+and byte-identical at [0x0040, 0x3E6A). DCC omits DataVal's data publics from its
+map when the unit has no linked code. Operand checks therefore compile a separate
+`DATAREG` probe against the same source, obtain its named views from that fresh
+map, and transfer only views inside the unique complete backing shared by both
+images. Canonical code and BSS bindings still come from the canonical image's
+own fresh map. The calibration helper adds no runtime root or storage.

@@ -19,8 +19,8 @@ WINDOW = 16
 
 def score(original: Path, rebuilt: Path) -> tuple[int, int]:
     """Return the segment-budget (matched, budget) pair the documents quote."""
-    budget = ne_analysis.segment_budget(
-        ne_analysis.NeImage(original), ne_analysis.NeImage(rebuilt), WINDOW)
+    budget = ne_analysis.comparison_content(
+        ne_analysis.NeImage(original), ne_analysis.NeImage(rebuilt), WINDOW)[2]
     return sum(row[2] for row in budget), sum(row[1] for row in budget)
 
 
@@ -49,9 +49,9 @@ def main() -> int:
         # The library segments are relinked from the same RTL, so they are present in both
         # images by construction. The game's own share is the honest reconstruction figure
         # (round 436): 12.46 per cent against the 29.05 headline.
-        budget = ne_analysis.segment_budget(
+        budget = ne_analysis.comparison_content(
             ne_analysis.NeImage(ROOT / "original" / "holiday.exe"),
-            ne_analysis.NeImage(binary), WINDOW)
+            ne_analysis.NeImage(binary), WINDOW)[2]
         matched = sum(row[2] for row in budget if 0 <= row[0] <= 24)
         total = sum(row[1] for row in budget if 0 <= row[0] <= 24)
         print(f"game segments 0-24: {matched:,} / {total:,} = {100 * matched / total:.2f} %")
@@ -60,9 +60,9 @@ def main() -> int:
         # Which original segment the matched windows sit in. A reconstruction adds to the
         # score only where its 16-byte window already exists in the original, so this is
         # the table to read before choosing the next body (round 308).
-        budget = ne_analysis.segment_budget(
+        budget = ne_analysis.comparison_content(
             ne_analysis.NeImage(ROOT / "original" / "holiday.exe"),
-            ne_analysis.NeImage(binary), WINDOW)
+            ne_analysis.NeImage(binary), WINDOW)[2]
         for index, total, matched in budget:
             share = 100 * matched / total if total else 0.0
             print(f"  segment {index:2d}: {matched:7,} / {total:7,} = {share:5.1f} %")

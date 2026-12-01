@@ -34,290 +34,290 @@ size = 235
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_0243"
-file = "src/main/THINTERG.PAS"
+file = "src/main/STATEIO.PAS"
 symbol = "Proc0_0243"
 updated_by = "intake"
-updated_at = "2026-11-12T15:11:55+00:00"
+updated_at = "2026-11-30T19:47:42+00:00"
 
 ["MAIN.0x0000032e"]
 size = 2364
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_032E"
-file = "src/main/THINTERG.PAS"
+file = "src/main/STATEIO.PAS"
 symbol = "Proc0_032E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T19:47:42+00:00"
 
 ["MAIN.0x00000c6a"]
 size = 2364
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_0C6A"
-file = "src/main/THINTERG.PAS"
+file = "src/main/STATEIO.PAS"
 symbol = "Proc0_0C6A"
 updated_by = "intake"
-updated_at = "2026-11-12T19:00:51+00:00"
+updated_at = "2026-11-30T19:47:42+00:00"
 
 ["MAIN.0x000017bc"]
 size = 1759
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_17BC"
-file = "src/main/THINTERG.PAS"
+file = "src/main/STATEIO.PAS"
 symbol = "Proc0_17BC"
 updated_by = "intake"
-updated_at = "2026-11-12T18:52:39+00:00"
+updated_at = "2026-11-30T19:47:42+00:00"
 
 ["MAIN.0x00001e9b"]
 size = 5
 note = "Source body: empty stub; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_1E9B"
-file = "src/main/THINTERG.PAS"
+file = "src/main/STATEIO.PAS"
 symbol = "Proc0_1E9B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T19:47:42+00:00"
 
 ["MAIN.0x00001ea0"]
 size = 301
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_1EA0"
-file = "src/main/THINTERG.PAS"
+file = "src/main/STATEIO.PAS"
 symbol = "Proc0_1EA0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T19:47:42+00:00"
 
 ["MAIN.0x000021a0"]
 size = 161
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_21A0"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "Proc0_21A0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00002241"]
 size = 19
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.AppOnActivate"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "THintergrund.AppOnActivate"
 updated_by = "intake"
-updated_at = "2026-11-12T16:55:39+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00002254"]
 size = 103
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.FormShow"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "THintergrund.FormShow"
 updated_by = "intake"
-updated_at = "2026-11-12T17:18:06+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00002466"]
 size = 5330
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.Timer1Timer"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "THintergrund.Timer1Timer"
 updated_by = "intake"
-updated_at = "2026-11-12T19:15:29+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003938"]
 size = 127
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.FormKeyDown"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "THintergrund.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-12T14:09:53+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x000039b7"]
 size = 127
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.FilmPanelClick"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "THintergrund.FilmPanelClick"
 updated_by = "intake"
-updated_at = "2026-11-12T14:10:05+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003a36"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.backgroundimageClick"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "THintergrund.backgroundimageClick"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003a4d"]
 size = 42
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.FormCreate"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "THintergrund.FormCreate"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003a77"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.FormActivate"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "THintergrund.FormActivate"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003a8e"]
 size = 113
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "THintergrund.FormClose"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "THintergrund.FormClose"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003aff"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3AFF"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "Proc0_3AFF"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003b06"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3B06"
-file = "src/main/THINTERG.PAS"
+file = "src/main/BACKGROU.PAS"
 symbol = "Proc0_3B06"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003c01"]
 size = 235
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3C01"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3C01"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003cec"]
 size = 32
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3CEC"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3CEC"
 updated_by = "intake"
-updated_at = "2026-11-12T12:55:21+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003d0c"]
 size = 72
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDummyForm.FormKeyDown"
-file = "src/main/TDUMMYFO.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "TDummyForm.FormKeyDown"
 updated_by = "intake"
-updated_at = "2026-11-12T12:19:49+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003d54"]
 size = 74
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3D54"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3D54"
 updated_by = "intake"
-updated_at = "2026-11-12T12:20:42+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003d9e"]
 size = 43
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3D9E"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3D9E"
 updated_by = "intake"
-updated_at = "2026-11-12T12:36:20+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003dc9"]
 size = 68
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3DC9"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3DC9"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003e0d"]
 size = 68
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3E0D"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3E0D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003e51"]
 size = 60
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3E51"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3E51"
 updated_by = "intake"
-updated_at = "2026-11-12T12:53:14+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003e8d"]
 size = 68
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3E8D"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3E8D"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003ed1"]
 size = 68
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3ED1"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3ED1"
 updated_by = "intake"
-updated_at = "2026-11-10T03:09:59+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003f15"]
 size = 68
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc0_3F15"
-file = "src/main/THINTERG.PAS"
+file = "src/main/DUMMY.PAS"
 symbol = "Proc0_3F15"
 updated_by = "intake"
-updated_at = "2026-11-10T03:09:59+00:00"
+updated_at = "2026-11-30T20:44:35+00:00"
 
 ["MAIN.0x00003f59"]
 size = 34
@@ -1022,163 +1022,451 @@ updated_at = "2026-11-12T17:42:20+00:00"
 ["MAIN.0x00021432"]
 size = 143
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:09:31+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TButtonCallbacks2.Proc2_1432"
+name = "Proc2_1432"
+kind = "FUNCTION"
+
+[["MAIN.0x00021432".binding_history]]
+action = "rebind"
+reason = "Native shared button callback has the same paint/Boolean object-method ABI and directly calls its base Slot14. Replace the obsolete procedure-variable/bridge route with the compiled unconstructed method view; keep its existing VMT slot, native extent and evidence. No byte verdict."
+changed_at = "2026-11-30T23:09:31.852565+00:00"
+counterpart_va = 0
+
+["MAIN.0x00021432".binding_history.previous]
+size = 143
 kind = "FUNCTION"
 name = "Proc2_1432"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_1432"
-updated_by = "intake"
-updated_at = "2026-11-12T14:47:40+00:00"
 
+["MAIN.0x00021432".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TButtonCallbacks2.Proc2_1432"
+name = "Proc2_1432"
+kind = "FUNCTION"
 ["MAIN.0x000214c1"]
 size = 54
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:09:31+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TButtonCallbacks2.Proc2_14C1"
+name = "Proc2_14C1"
+kind = "FUNCTION"
+
+[["MAIN.0x000214c1".binding_history]]
+action = "rebind"
+reason = "Native shared button callback has the same paint/Boolean object-method ABI and directly calls its base Slot1C. Replace the obsolete procedure-variable/bridge route with the compiled unconstructed method view; keep its existing VMT slot, native extent and evidence. No byte verdict."
+changed_at = "2026-11-30T23:09:31.871538+00:00"
+counterpart_va = 0
+
+["MAIN.0x000214c1".binding_history.previous]
+size = 54
 kind = "FUNCTION"
 name = "Proc2_14C1"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_14C1"
-updated_by = "intake"
-updated_at = "2026-11-12T15:53:36+00:00"
 
+["MAIN.0x000214c1".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TButtonCallbacks2.Proc2_14C1"
+name = "Proc2_14C1"
+kind = "FUNCTION"
 ["MAIN.0x000214f7"]
 size = 54
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:09:31+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TButtonCallbacks2.Proc2_14F7"
+name = "Proc2_14F7"
+kind = "FUNCTION"
+
+[["MAIN.0x000214f7".binding_history]]
+action = "rebind"
+reason = "Native shared button callback has the same paint/Boolean object-method ABI and directly calls its base Slot20. Replace the obsolete procedure-variable/bridge route with the compiled unconstructed method view; keep its existing VMT slot, native extent and evidence. No byte verdict."
+changed_at = "2026-11-30T23:09:31.887069+00:00"
+counterpart_va = 0
+
+["MAIN.0x000214f7".binding_history.previous]
+size = 54
 kind = "FUNCTION"
 name = "Proc2_14F7"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_14F7"
-updated_by = "intake"
-updated_at = "2026-11-12T15:54:03+00:00"
 
+["MAIN.0x000214f7".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TButtonCallbacks2.Proc2_14F7"
+name = "Proc2_14F7"
+kind = "FUNCTION"
 ["MAIN.0x0002152d"]
 size = 69
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:55:46+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TLabelCallbacks2.Proc2_152D"
+name = "Proc2_152D"
+kind = "FUNCTION"
+
+[["MAIN.0x0002152d".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-11-30T23:55:46.061135+00:00"
+counterpart_va = 0
+
+["MAIN.0x0002152d".binding_history.previous]
+size = 69
 kind = "FUNCTION"
 name = "Proc2_152D"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_152D"
-updated_by = "intake"
-updated_at = "2026-11-12T14:46:41+00:00"
 
+["MAIN.0x0002152d".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TLabelCallbacks2.Proc2_152D"
+name = "Proc2_152D"
+kind = "FUNCTION"
 ["MAIN.0x00021572"]
 size = 96
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:55:46+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TToggleCallbacks2.Proc2_1572"
+name = "Proc2_1572"
+kind = "FUNCTION"
+
+[["MAIN.0x00021572".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-11-30T23:55:46.063198+00:00"
+counterpart_va = 0
+
+["MAIN.0x00021572".binding_history.previous]
+size = 96
 kind = "FUNCTION"
 name = "Proc2_1572"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_1572"
-updated_by = "intake"
-updated_at = "2026-11-12T14:46:55+00:00"
 
+["MAIN.0x00021572".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TToggleCallbacks2.Proc2_1572"
+name = "Proc2_1572"
+kind = "FUNCTION"
 ["MAIN.0x000215d2"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:55:46+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TToggleCallbacks2.Proc2_15D2"
+name = "Proc2_15D2"
+kind = "FUNCTION"
+
+[["MAIN.0x000215d2".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-11-30T23:55:46.064714+00:00"
+counterpart_va = 0
+
+["MAIN.0x000215d2".binding_history.previous]
+size = 24
 kind = "FUNCTION"
 name = "Proc2_15D2"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_15D2"
-updated_by = "intake"
-updated_at = "2026-11-12T12:08:21+00:00"
 
+["MAIN.0x000215d2".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TToggleCallbacks2.Proc2_15D2"
+name = "Proc2_15D2"
+kind = "FUNCTION"
 ["MAIN.0x000215ea"]
 size = 179
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-01T00:20:01+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TExtendedToggleCallbacks2.Proc2_15EA"
+name = "Proc2_15EA"
+kind = "FUNCTION"
+
+[["MAIN.0x000215ea".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-12-01T00:20:01.596918+00:00"
+counterpart_va = 0
+
+["MAIN.0x000215ea".binding_history.previous]
+size = 179
 kind = "FUNCTION"
 name = "Proc2_15EA"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_15EA"
-updated_by = "intake"
-updated_at = "2026-11-12T14:47:24+00:00"
 
+["MAIN.0x000215ea".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TExtendedToggleCallbacks2.Proc2_15EA"
+name = "Proc2_15EA"
+kind = "FUNCTION"
 ["MAIN.0x0002169d"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-01T00:20:01+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TExtendedToggleCallbacks2.Proc2_169D"
+name = "Proc2_169D"
+kind = "FUNCTION"
+
+[["MAIN.0x0002169d".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-12-01T00:20:01.598638+00:00"
+counterpart_va = 0
+
+["MAIN.0x0002169d".binding_history.previous]
+size = 24
 kind = "FUNCTION"
 name = "Proc2_169D"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_169D"
-updated_by = "intake"
-updated_at = "2026-11-12T12:11:16+00:00"
 
+["MAIN.0x0002169d".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TExtendedToggleCallbacks2.Proc2_169D"
+name = "Proc2_169D"
+kind = "FUNCTION"
 ["MAIN.0x000216b5"]
 size = 96
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:55:46+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TToggleCallbacks2.Proc2_16B5"
+name = "Proc2_16B5"
+kind = "FUNCTION"
+
+[["MAIN.0x000216b5".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-11-30T23:55:46.066283+00:00"
+counterpart_va = 0
+
+["MAIN.0x000216b5".binding_history.previous]
+size = 96
 kind = "FUNCTION"
 name = "Proc2_16B5"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_16B5"
-updated_by = "intake"
-updated_at = "2026-11-12T14:47:09+00:00"
 
+["MAIN.0x000216b5".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TToggleCallbacks2.Proc2_16B5"
+name = "Proc2_16B5"
+kind = "FUNCTION"
 ["MAIN.0x00021715"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:55:46+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TToggleCallbacks2.Proc2_1715"
+name = "Proc2_1715"
+kind = "FUNCTION"
+
+[["MAIN.0x00021715".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-11-30T23:55:46.067785+00:00"
+counterpart_va = 0
+
+["MAIN.0x00021715".binding_history.previous]
+size = 24
 kind = "FUNCTION"
 name = "Proc2_1715"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_1715"
-updated_by = "intake"
-updated_at = "2026-11-12T12:13:13+00:00"
 
+["MAIN.0x00021715".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TToggleCallbacks2.Proc2_1715"
+name = "Proc2_1715"
+kind = "FUNCTION"
 ["MAIN.0x0002172f"]
 size = 193
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:55:46+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TTextCallbacks2.Proc2_172F"
+name = "Proc2_172F"
+kind = "FUNCTION"
+
+[["MAIN.0x0002172f".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-11-30T23:55:46.069684+00:00"
+counterpart_va = 0
+
+["MAIN.0x0002172f".binding_history.previous]
+size = 193
 kind = "FUNCTION"
 name = "Proc2_172F"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_172F"
-updated_by = "intake"
-updated_at = "2026-11-12T14:50:55+00:00"
 
+["MAIN.0x0002172f".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TTextCallbacks2.Proc2_172F"
+name = "Proc2_172F"
+kind = "FUNCTION"
 ["MAIN.0x000217f0"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:43:11+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TSliderCallbacks2.Proc2_17F0"
+name = "Proc2_17F0"
+kind = "FUNCTION"
+
+[["MAIN.0x000217f0".binding_history]]
+action = "rebind"
+reason = "Native slider sound callback uses a four-byte object receiver and a direct base call. The compiled unconstructed method view preserves its complete body, native extent and existing VMT slot; no byte verdict assigned."
+changed_at = "2026-11-30T23:43:11.620467+00:00"
+counterpart_va = 0
+
+["MAIN.0x000217f0".binding_history.previous]
+size = 24
 kind = "FUNCTION"
 name = "Proc2_17F0"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_17F0"
-updated_by = "intake"
-updated_at = "2026-11-12T12:15:07+00:00"
 
+["MAIN.0x000217f0".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TSliderCallbacks2.Proc2_17F0"
+name = "Proc2_17F0"
+kind = "FUNCTION"
 ["MAIN.0x00021808"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:43:11+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TSliderCallbacks2.Proc2_1808"
+name = "Proc2_1808"
+kind = "FUNCTION"
+
+[["MAIN.0x00021808".binding_history]]
+action = "rebind"
+reason = "Native slider sound callback uses a four-byte object receiver and a direct base call. The compiled unconstructed method view preserves its complete body, native extent and existing VMT slot; no byte verdict assigned."
+changed_at = "2026-11-30T23:43:11.622599+00:00"
+counterpart_va = 0
+
+["MAIN.0x00021808".binding_history.previous]
+size = 24
 kind = "FUNCTION"
 name = "Proc2_1808"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_1808"
-updated_by = "intake"
-updated_at = "2026-11-12T12:16:19+00:00"
 
+["MAIN.0x00021808".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TSliderCallbacks2.Proc2_1808"
+name = "Proc2_1808"
+kind = "FUNCTION"
 ["MAIN.0x00021820"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:43:11+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TSliderCallbacks2.Proc2_1820"
+name = "Proc2_1820"
+kind = "FUNCTION"
+
+[["MAIN.0x00021820".binding_history]]
+action = "rebind"
+reason = "Native slider sound callback uses a four-byte object receiver and a direct base call. The compiled unconstructed method view preserves its complete body, native extent and existing VMT slot; no byte verdict assigned."
+changed_at = "2026-11-30T23:43:11.624134+00:00"
+counterpart_va = 0
+
+["MAIN.0x00021820".binding_history.previous]
+size = 24
 kind = "FUNCTION"
 name = "Proc2_1820"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_1820"
-updated_by = "intake"
-updated_at = "2026-11-12T12:17:25+00:00"
 
+["MAIN.0x00021820".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TSliderCallbacks2.Proc2_1820"
+name = "Proc2_1820"
+kind = "FUNCTION"
 ["MAIN.0x00021838"]
 size = 225
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:55:46+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TListCallbacks2.Proc2_1838"
+name = "Proc2_1838"
+kind = "FUNCTION"
+
+[["MAIN.0x00021838".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-11-30T23:55:46.071213+00:00"
+counterpart_va = 0
+
+["MAIN.0x00021838".binding_history.previous]
+size = 225
 kind = "FUNCTION"
 name = "Proc2_1838"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_1838"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00021838".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TListCallbacks2.Proc2_1838"
+name = "Proc2_1838"
+kind = "FUNCTION"
 ["MAIN.0x00021919"]
 size = 24
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T23:55:46+00:00"
+file = "src/main/DATEN.PAS"
+symbol = "TListCallbacks2.Proc2_1919"
+name = "Proc2_1919"
+kind = "FUNCTION"
+
+[["MAIN.0x00021919".binding_history]]
+action = "rebind"
+reason = "Native linked widget callback has the reviewed object receiver ABI and direct inherited base call. The compiled unconstructed method view preserves its complete native body and VMT slot; retain native extent and old identity without assigning a byte verdict."
+changed_at = "2026-11-30T23:55:46.072735+00:00"
+counterpart_va = 0
+
+["MAIN.0x00021919".binding_history.previous]
+size = 24
 kind = "FUNCTION"
 name = "Proc2_1919"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_1919"
-updated_by = "intake"
-updated_at = "2026-11-12T12:18:24+00:00"
 
+["MAIN.0x00021919".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+symbol = "TListCallbacks2.Proc2_1919"
+name = "Proc2_1919"
+kind = "FUNCTION"
 ["MAIN.0x00021931"]
 size = 192
 note = "Source body: candidate; not a byte-match verdict."
@@ -5128,13 +5416,31 @@ updated_at = "2026-11-12T13:10:50+00:00"
 ["MAIN.0x00080192"]
 size = 178
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-11-30T22:39:29+00:00"
+file = "src/main/HIGHSCOR.PAS"
+symbol = "TFileListCallback8.Proc8_0192"
+name = "Proc8_0192"
+kind = "FUNCTION"
+
+[["MAIN.0x00080192".binding_history]]
+action = "rebind"
+reason = "Native callback 8:0192 has a 14-byte object-method ABI and directly calls base TList24.Slot20. Replace the free callback/compatibility bridge with the compiled unconstructed method view; preserve the native VMT slot, extent and evidence. No byte verdict."
+changed_at = "2026-11-30T22:39:29.674855+00:00"
+counterpart_va = 0
+
+["MAIN.0x00080192".binding_history.previous]
+size = 178
 kind = "FUNCTION"
 name = "Proc8_0192"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "Proc8_0192"
-updated_by = "intake"
-updated_at = "2026-11-12T17:48:36+00:00"
 
+["MAIN.0x00080192".binding_history.replacement]
+file = "src/main/HIGHSCOR.PAS"
+symbol = "TFileListCallback8.Proc8_0192"
+name = "Proc8_0192"
+kind = "FUNCTION"
 ["MAIN.0x00080244"]
 size = 66
 note = "Source body: candidate; not a byte-match verdict."
@@ -5237,13 +5543,13 @@ updated_at = "2026-11-13T07:05:09+00:00"
 
 ["MAIN.0x000809ca"]
 size = 130
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.DateimenuebildMouseMove"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "TDateimenue.DateimenuebildMouseMove"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T18:29:45+00:00"
 
 ["MAIN.0x00080a4c"]
 size = 647
@@ -5647,23 +5953,23 @@ updated_at = "2026-11-12T15:22:09+00:00"
 
 ["MAIN.0x000831bc"]
 size = 395
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Thighscoreform.BildMouseDown"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "Thighscoreform.BildMouseDown"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T18:29:45+00:00"
 
 ["MAIN.0x00083347"]
 size = 130
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Thighscoreform.BildMouseUp"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "Thighscoreform.BildMouseUp"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T18:29:45+00:00"
 
 ["MAIN.0x000834af"]
 size = 140
@@ -5707,13 +6013,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0008376e"]
 size = 106
-note = "Source body: empty stub; not a byte-match verdict."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_376E"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "Proc8_376E"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T15:35:06+00:00"
 
 ["MAIN.0x000837d8"]
 size = 200
@@ -5827,11 +6133,13 @@ updated_at = "2026-11-12T18:31:37+00:00"
 
 ["MAIN.0x00083ead"]
 size = 25
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00083ead"
+name = "Proc8_3EAD"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T12:01:26+00:00"
+file = "src/main/HIGHSCOR.PAS"
+symbol = "Proc8_3EAD"
 
 ["MAIN.0x000901bd"]
 size = 402
@@ -6563,11 +6871,13 @@ updated_at = "2026-11-12T17:19:58+00:00"
 
 ["MAIN.0x000a0811"]
 size = 192
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_000a0811"
+name = "Proc10_0811"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T08:47:43+00:00"
+file = "src/main/DARSTELL.PAS"
+symbol = "Proc10_0811"
 
 ["MAIN.0x000a0997"]
 size = 1233
@@ -11165,11 +11475,13 @@ updated_at = "2026-11-12T21:59:25+00:00"
 
 ["MAIN.0x00160002"]
 size = 302
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00160002"
+name = "Proc22_0002"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:04:38+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_0002"
 
 ["MAIN.0x00160130"]
 size = 192
@@ -11183,35 +11495,43 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001601f0"]
 size = 107
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_001601f0"
+name = "Proc22_01F0"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:57:09+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_01F0"
 
 ["MAIN.0x0016025b"]
 size = 54
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_0016025b"
+name = "Proc22_025B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:57:09+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_025B"
 
 ["MAIN.0x00160291"]
 size = 361
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00160291"
+name = "Proc22_0291"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:57:09+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_0291"
 
 ["MAIN.0x001603fa"]
 size = 677
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_001603fa"
+name = "Proc22_03FA"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:57:09+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_03FA"
 
 ["MAIN.0x0016069f"]
 size = 1071
@@ -11225,27 +11545,33 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00160ace"]
 size = 54
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00160ace"
+name = "Proc22_0ACE"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:50:58+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_0ACE"
 
 ["MAIN.0x00160b04"]
 size = 159
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00160b04"
+name = "Proc22_0B04"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:50:58+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_0B04"
 
 ["MAIN.0x00160ba3"]
 size = 617
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00160ba3"
+name = "Proc22_0BA3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:50:58+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_0BA3"
 
 ["MAIN.0x00160e0c"]
 size = 854
@@ -11259,11 +11585,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00161162"]
 size = 302
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00161162"
+name = "Proc22_1162"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:04:38+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_1162"
 
 ["MAIN.0x00161290"]
 size = 55
@@ -11277,11 +11605,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001612c7"]
 size = 1600
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_001612c7"
+name = "Proc22_12C7"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T13:26:42+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_12C7"
 
 ["MAIN.0x00161907"]
 size = 845
@@ -11295,11 +11625,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00161c54"]
 size = 1023
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00161c54"
+name = "Proc22_1C54"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T13:38:05+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_1C54"
 
 ["MAIN.0x00162053"]
 size = 650
@@ -11313,35 +11645,43 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x001622dd"]
 size = 94
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_001622dd"
+name = "PushState"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T13:53:32+00:00"
+file = "src/main/MAP.PAS"
+symbol = "PushState"
 
 ["MAIN.0x0016233b"]
 size = 95
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_0016233b"
+name = "PopState"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T13:53:32+00:00"
+file = "src/main/MAP.PAS"
+symbol = "PopState"
 
 ["MAIN.0x0016239a"]
 size = 29
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_0016239a"
+name = "SetCell"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T13:53:32+00:00"
+file = "src/main/MAP.PAS"
+symbol = "SetCell"
 
 ["MAIN.0x001623c3"]
 size = 1533
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_001623c3"
+name = "Proc22_23C3"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T13:53:32+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_23C3"
 
 ["MAIN.0x001629c0"]
 size = 475
@@ -11455,11 +11795,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0016375a"]
 size = 426
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_0016375a"
+name = "Proc22_375A"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T15:10:06+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_375A"
 
 ["MAIN.0x00163904"]
 size = 856
@@ -11593,11 +11935,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00164885"]
 size = 82
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00164885"
+name = "Proc22_4885"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:29:02+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_4885"
 
 ["MAIN.0x001648d7"]
 size = 422
@@ -11631,11 +11975,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00164c06"]
 size = 171
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_00164c06"
+name = "Proc22_4C06"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T14:36:13+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_4C06"
 
 ["MAIN.0x00164cb1"]
 size = 104
@@ -11689,11 +12035,13 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x0016517b"]
 size = 297
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "func_0016517b"
+name = "Proc22_517B"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-11-30T15:24:25+00:00"
+file = "src/main/MAP.PAS"
+symbol = "Proc22_517B"
 
 ["MAIN.0x001652a4"]
 size = 48
@@ -13820,3 +14168,9 @@ purpose = "Whole-program Delphi entry point and form creation order; no per-func
 
 [source.files."src/main/REACH.PAS".MAIN]
 purpose = "Synthetic library API reachability support, not reconstructed native game logic."
+
+[source.files."src/main/POOLS.PAS".MAIN]
+purpose = "Local generated constant-pool calibration unit; not linked by the game."
+
+[source.files."src/main/TABLES.PAS".MAIN]
+purpose = "Local generated table calibration unit; not linked by the game."

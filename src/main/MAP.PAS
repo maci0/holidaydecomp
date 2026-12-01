@@ -132,7 +132,7 @@ function Stub4786(Y, X: Word): Boolean;
 function StubRand(N: Word): Word;
 procedure Fill22;
 procedure Loop22(N: Word);
-function Proc22_069F(X, Y: Word; B: Byte; var L: LongInt): Word;
+function Proc22_069F(X, Y: Integer; B: Byte; var L: LongInt): Word;
 function Far4CC(A0, A1: LongInt): Byte;
 function Far4EC(A0, A1: LongInt): Byte;
 function Far50C(A0, A1: LongInt): Byte;
@@ -152,7 +152,7 @@ function FarC75(A0, A1: LongInt): Byte;
 function FarC95(A0, A1: LongInt): Byte;
 function FarCB5(A0, A1: LongInt): Byte;
 function FarE34(A0, A1: LongInt): Byte;
-function Proc22_1907(X, Y: Word; B: Byte; var L: LongInt): Word;
+function Proc22_1907(X, Y: Integer; B: Byte; var L: LongInt): Word;
 function Far1AB3(A0, A1: Word): Boolean;
 function Far1AC8(A0, A1: Word; A2: LongInt): Word;
 function Far1AEB(A0, A1: Word; A2: LongInt): Word;
@@ -186,8 +186,8 @@ function Far2B7B(Arg: Word): Pointer;
 procedure Far2B89(Arg: Word; P: Pointer);
 procedure Far2B97(Arg: Word; P: Pointer);
 procedure Far37C1(Arg: Word; P: Pointer);
-function Proc22_2B9B(X, Y, W: Integer; B: Byte; P: PLong22): Word;
-function Proc22_2C83(X, Y, W: Integer; B: Byte; P: PLong22): Word;
+function Proc22_2B9B(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+function Proc22_2C83(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
 procedure Proc22_3199(X, Y: Byte);
 function Far31E4(A0, A1: Byte): Byte;
 procedure Proc22_33BC(A0, A1, A2, A3: Byte);
@@ -214,7 +214,6 @@ function Far4AE0(A0: LongInt): LongInt;
 function Far4D58(A0, A1: Word; A2: LongInt): Byte;
 procedure Far4D05(A0, A1: Byte);
 procedure Far54E7(A0, A1: Byte);
-procedure Proc22_4DAE;
 function Far4EF8(Arg: Word): Word;
 function Far4F3D(Arg: Word): Word;
 function Far4F6D(Arg: Word): Word;
@@ -698,8 +697,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00160130 }
 function Proc22_0130(A0, A1: Integer): Word;
-var
-  R: Word;
+{ ADDRESS: MAIN 0x00160002 }
 procedure Proc22_0002(X, Y: Word);
 begin
   Inc(Map0^[X, Y]);
@@ -719,18 +717,16 @@ begin
      (Map0^[A0, A1] <= $FA - A1 - 2) then
   begin
     Proc22_0002(A0, A1);
-    R := 0;
+    Proc22_0130 := 0;
   end
   else
-    R := 1;
-  Proc22_0130 := R;
+    Proc22_0130 := 1;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x0016069f }
-function Proc22_069F(X, Y: Word; B: Byte; var L: LongInt): Word;
+function Proc22_069F(X, Y: Integer; B: Byte; var L: LongInt): Word;
 var
-  Res: Word;
   Flag: Word;
   PosY: Word;
   PosX: Word;
@@ -741,6 +737,8 @@ var
   VC: Byte;
   o1: Integer;
   o2: Integer;
+{$F-}
+{ ADDRESS: MAIN 0x001601f0 }
   function Proc22_01F0(A0, A1: Byte): Byte;
   var
     i: Word;
@@ -760,17 +758,26 @@ var
     end;
     Proc22_01F0 := Stopped;
   end;
+{ ADDRESS: MAIN 0x0016025b }
   procedure Proc22_025B(A0, A1: Word);
-  var
-    P: PW22;
+  type
+    TQueue = packed record
+      Count: Word;
+      Entries: array[1..80] of TEnt2;
+    end;
+    PQueue = ^TQueue;
   begin
-    P := Q;
-    Inc(Q^);
-    PTEntArr(Q)^[Q^].F0 := A0;
-    PTEntArr(P)^[P^].F1 := A1;
+    with PQueue(Q)^ do
+    begin
+      Inc(Count);
+      Entries[Count].F0 := A0;
+      Entries[Count].F1 := A1;
+    end;
   end;
-  procedure Proc22_03FA(A0, A1: Word);
-  function Proc22_0291(A0, A1: Word): Word;
+{ ADDRESS: MAIN 0x001603fa }
+  procedure Proc22_03FA(A0, A1: Integer);
+{ ADDRESS: MAIN 0x00160291 }
+  function Proc22_0291(A0, A1: Integer): Word;
   var
     Flag2: Word;
   begin
@@ -786,19 +793,19 @@ var
         Flag2 := 1;
     end;
     if Flag2 = 0 then
-      if MapTileA^[X + A0, Y + A1] >= $0a then
-        if MapTileA^[X + A0, Y + A1] < $37 then
+      if MapTileA^[A0 + X, A1 + Y] >= $0a then
+        if MapTileA^[A0 + X, A1 + Y] < $37 then
           Flag2 := 2;
     if Flag2 = 0 then
-      if MapTileA^[X + A0, Y + A1] >= $37 then
+      if MapTileA^[A0 + X, A1 + Y] >= $37 then
         Flag2 := $10;
     if Flag2 = 0 then
-      if MapTile1^[X + A0, Y + A1] <> $FF then
+      if MapTile1^[A0 + X, A1 + Y] <> $FF then
         Flag2 := $1c;
     if Flag2 <> 0 then
     begin
-      PosX := X + A0;
-      PosY := Y + A1;
+      PosX := A0 + X;
+      PosY := A1 + Y;
     end;
     Proc22_0291 := Flag2;
   end;
@@ -814,14 +821,14 @@ var
     if Flag = 0 then
     begin
       Inc(PMask20(G71F2[11])^.Cells[A0, A1]);
-      V9 := Far4CC(V9, X + A0);
-      VB := Far4EC(VB, Y + A1);
-      VA := Far50C(VA, X + A0);
-      VC := Far6DF(VC, Y + A1);
+      V9 := GFX.Proc6_0F53(V9, X + A0);
+      VB := GFX.Proc6_0F53(VB, Y + A1);
+      VA := GFX.Proc6_0F19(VA, X + A0);
+      VC := GFX.Proc6_0F19(VC, Y + A1);
       if PMask20(G71F2[11])^.Cells[A0, A1] = 1 then
       begin
         L := L + L64DA;
-        Proc22_025B(X + A0, Y + A1);
+        Proc22_025B(A0 + X, A1 + Y);
       end
       else
         L := L + L64DE;
@@ -839,6 +846,7 @@ var
         Proc22_03FA(A0, A1 - 1);
     end;
   end;
+{$F+}
 begin
   GetMem(Q, $A2);
   Q^ := 0;
@@ -846,9 +854,7 @@ begin
   PosY := Y;
   Flag := 0;
   L := 0;
-  if not Proc6_1F93(X, Y) then
-    Flag := 13
-  else
+  if Proc6_1F93(X, Y) then
   begin
     if Map0^[X, Y] >= $14 then Flag := 4
     else if Map0^[X, Y] > Pred(Pred(250 - X)) then Flag := 5
@@ -873,14 +879,18 @@ begin
             PMask20(G71F2[11])^.Cells[o1, o2] := 0;
             PMask20(G71F2[12])^.Cells[o1, o2] := $FF;
           end;
+      V9 := X;
+      VA := X;
+      VB := Y;
+      VC := Y;
       Proc22_03FA(0, 0);
       if B = 1 then
         if SEG15.Proc15_0191(B) < L then
           Flag := 14;
       if Flag = 0 then
       begin
-        for o1 := Proc6_0F19(0, X - 20) to Proc6_0F53($FA, X + 20) do
-          for o2 := Proc6_0F19(0, Y - 20) to Proc6_0F53($FA, Y + 20) do
+        for o1 := Integer(Proc6_0F19(0, X - 20)) to Integer(Proc6_0F53($FA, X + 20)) do
+          for o2 := Integer(Proc6_0F19(0, Y - 20)) to Integer(Proc6_0F53($FA, Y + 20)) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - X, o2 - Y];
@@ -892,21 +902,21 @@ begin
           end;
         Proc22_33BC(V9, VB, VA, VC);
         Proc10_264D(V9, VB, VA + 1, VC + 1);
-        Proc23_1504(V9, VB, VA + 1, VC + 1, G723A);
+        Proc23_1504(V9, VB, VA + 1, VC + 1, @UEBERMAP.POver23(G723A)^);
       end;
       FreeMem(G71F2[11], $691);
       FreeMem(G71F2[12], $691);
     end;
-  end;
+  end
+  else
+    Flag := 13;
   if Flag <> 0 then
   begin
     Proc17_0324(PosY, PosX, $2a);
-    W64BA := PosX;
-    W64BC := PosY;
+    PLong22(@W64BA)^ := PLong22(@PosX)^;
   end;
-  Res := Flag;
+  Proc22_069F := Flag;
   FreeMem(Q, $A2);
-  Proc22_069F := Res;
 end;
 
 function Far4CC(A0, A1: LongInt): Byte;
@@ -931,7 +941,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00160e0c }
-function Proc22_0E0C(A0, A1: Word): Word;
+function Proc22_0E0C(A0, A1: Integer): Word;
 var
   Flag: Word;
   Q: PW22;
@@ -941,17 +951,26 @@ var
   M4: Byte;
   o1: Integer;
   o2: Integer;
+{ ADDRESS: MAIN 0x00160ace }
   procedure Proc22_0ACE(A0, A1: Word);
-  var
-    P: PW22;
+  type
+    TQueue = packed record
+      Count: Word;
+      Entries: array[1..80] of TEnt2;
+    end;
+    PQueue = ^TQueue;
   begin
-    P := Q;
-    Inc(Q^);
-    PTEntArr(Q)^[Q^].F0 := A0;
-    PTEntArr(P)^[P^].F1 := A1;
+    with PQueue(Q)^ do
+    begin
+      Inc(Count);
+      Entries[Count].F0 := A0;
+      Entries[Count].F1 := A1;
+    end;
   end;
-  procedure Proc22_0BA3(P1, P2: Word);
-  function Proc22_0B04(P1, P2: Word): Word;
+{ ADDRESS: MAIN 0x00160ba3 }
+  procedure Proc22_0BA3(P1, P2: Integer);
+{ ADDRESS: MAIN 0x00160b04 }
+  function Proc22_0B04(P1, P2: Integer): Word;
   var
     Flag2: Word;
   begin
@@ -959,8 +978,8 @@ var
     if PMask20(G71F2[12])^.Cells[P1, P2] = $C then
       PMask20(G71F2[12])^.Cells[P1, P2] := $FF;
     if Flag2 = 0 then
-      if (MapTileA^[A0 + P1, A1 + P2] >= $37) and
-         (MapTileA^[A0 + P1, A1 + P2] <= $5e) then
+      if (MapTileA^[P1 + A0, P2 + A1] >= $37) and
+         (MapTileA^[P1 + A0, P2 + A1] <= $5e) then
         Flag2 := $10;
     Proc22_0B04 := Flag2;
   end;
@@ -976,12 +995,12 @@ var
     if Flag = 0 then
     begin
       Inc(PMask20(G71F2[11])^.Cells[P1, P2]);
-      M1 := FarC75(M1, A0 + P1);
-      M3 := FarC95(M3, A1 + P2);
-      M2 := FarCB5(M2, A0 + P1);
-      M4 := FarE34(M4, A1 + P2);
+      M1 := GFX.Proc6_0F53(M1, A0 + P1);
+      M3 := GFX.Proc6_0F53(M3, A1 + P2);
+      M2 := GFX.Proc6_0F19(M2, A0 + P1);
+      M4 := GFX.Proc6_0F19(M4, A1 + P2);
       if PMask20(G71F2[11])^.Cells[P1, P2] = 1 then
-        Proc22_0ACE(A0 + P1, A1 + P2);
+        Proc22_0ACE(P1 + A0, P2 + A1);
       if PMask20(G71F2[11])^.Cells[P1, P2] -
          PMask20(G71F2[11])^.Cells[P1 + 1, P2] = 2 then
         Proc22_0BA3(P1 + 1, P2);
@@ -997,12 +1016,10 @@ var
     end;
   end;
 begin
-  Q := Far0F07($A2);
+  GetMem(Q, $A2);
   Q^ := 0;
   Flag := 0;
-  if Far103A(A0, A1) = 0 then
-    Flag := 13
-  else
+  if GFX.Proc6_1F93(A0, A1) then
   begin
     if Map0^[A0, A1] >= $14 then Flag := 4
     else if Map0^[A0, A1] > Pred(Pred(250 - A0)) then Flag := 5
@@ -1011,8 +1028,8 @@ begin
     else if Map0^[A0, A1] > Pred(Pred(250 - A1)) then Flag := 8
     else
     begin
-      G71F2[11] := Far0F16($691);
-      G71F2[12] := Far112E($691);
+      GetMem(G71F2[11], $691);
+      GetMem(G71F2[12], $691);
       for o1 := -20 to 20 do
         for o2 := -20 to 20 do
           if (A0 + o1 >= 0) and (A0 + o1 <= 250) and (A1 + o2 >= 0)
@@ -1034,8 +1051,8 @@ begin
       Proc22_0BA3(0, 0);
       if Flag = 0 then
       begin
-        for o1 := Far1072(0, 0, A0 - 20) to Far104F(0, $fa, A0 + 20) do
-          for o2 := Far172B(0, 0, A1 - 20) to Far1087(0, $fa, A1 + 20) do
+        for o1 := Integer(GFX.Proc6_0F19(0, A0 - 20)) to Integer(GFX.Proc6_0F53($FA, A0 + 20)) do
+          for o2 := Integer(GFX.Proc6_0F19(0, A1 - 20)) to Integer(GFX.Proc6_0F53($FA, A1 + 20)) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - A0, o2 - A1];
@@ -1044,12 +1061,14 @@ begin
           end;
         Proc22_33BC(M1, M3, M2, M4);
       end;
-      Far113E(G71F2[11], $691);
-      Far1159(G71F2[12], $691);
+      FreeMem(G71F2[11], $691);
+      FreeMem(G71F2[12], $691);
     end;
-  end;
+  end
+  else
+    Flag := 13;
   Proc22_0E0C := Flag;
-  Far1972(Q, $A2);
+  FreeMem(Q, $A2);
 end;
 {$F+}
 
@@ -1128,8 +1147,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00161290 }
 function Proc22_1290(A0, A1: Word): Word;
-var
-  R: Word;
+{ ADDRESS: MAIN 0x00161162 }
 procedure Proc22_1162(X, Y: Word);
 begin
   Dec(Map0^[X, Y]);
@@ -1147,18 +1165,17 @@ begin
   if Map0^[A0, A1] > 0 then
   begin
     Proc22_1162(A0, A1);
-    R := 0;
+    Proc22_1290 := 0;
   end
   else
-    R := 1;
-  Proc22_1290 := R;
+    Proc22_1290 := 1;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00161907 }
-function Proc22_1907(X, Y: Word; B: Byte; var L: LongInt): Word;
+function Proc22_1907(X, Y: Integer; B: Byte; var L: LongInt): Word;
+type PLong22 = ^LongInt;
 var
-  Res: Word;
   Flag: Word;
   PosY: Word;
   PosX: Word;
@@ -1168,7 +1185,9 @@ var
   LC: Byte;
   o1: Integer;
   o2: Integer;
-  procedure Proc22_12C7(dx, dy: Word);
+{$F-}
+{ ADDRESS: MAIN 0x001612c7 }
+  procedure Proc22_12C7(dx, dy: Integer);
   begin
     if PMask20(G71F2[12])^.Cells[dx, dy] <> $FF then
     begin
@@ -1180,8 +1199,8 @@ var
       else
       begin
         Flag := 1;
-        PosX := X + dx;
-        PosY := Y + dy;
+        PosX := dx + X;
+        PosY := dy + Y;
       end;
     end;
     if PMask20(G71F2[12])^.Cells[dx + 1, dy] <> $FF then
@@ -1194,8 +1213,8 @@ var
       else
       begin
         Flag := 1;
-        PosX := X + dx + 1;
-        PosY := Y + dy;
+        PosX := dx + X + 1;
+        PosY := dy + Y;
       end;
     end;
     if PMask20(G71F2[12])^.Cells[dx, dy + 1] <> $FF then
@@ -1208,8 +1227,8 @@ var
       else
       begin
         Flag := 1;
-        PosX := X + dx;
-        PosY := Y + dy + 1;
+        PosX := dx + X;
+        PosY := dy + Y + 1;
       end;
     end;
     if PMask20(G71F2[12])^.Cells[dx + 1, dy + 1] <> $FF then
@@ -1222,17 +1241,48 @@ var
       else
       begin
         Flag := 1;
-        PosX := X + dx + 1;
-        PosY := Y + dy + 1;
+        PosX := dx + X + 1;
+        PosY := dy + Y + 1;
+      end;
+    end;
+    if Flag = 0 then
+    begin
+      if MapTileA^[dx + X, dy + Y] >= 10 then
+      begin
+        if MapTileA^[dx + X, dy + Y] >= 55 then Flag := 16
+        else Flag := 2;
+        PosX := dx + X;
+        PosY := dy + Y;
+      end
+      else if MapTileA^[dx + X + 1, dy + Y] >= 10 then
+      begin
+        if MapTileA^[dx + X + 1, dy + Y] >= 55 then Flag := 16
+        else Flag := 2;
+        PosX := dx + X + 1;
+        PosY := dy + Y;
+      end
+      else if MapTileA^[dx + X, dy + Y + 1] >= 10 then
+      begin
+        if MapTileA^[dx + X, dy + Y + 1] >= 55 then Flag := 16
+        else Flag := 2;
+        PosX := dx + X;
+        PosY := dy + Y + 1;
+      end
+      else if MapTileA^[dx + X + 1, dy + Y + 1] >= 10 then
+      begin
+        if MapTileA^[dx + X + 1, dy + Y + 1] >= 55 then Flag := 16
+        else Flag := 2;
+        PosX := dx + X + 1;
+        PosY := dy + Y + 1;
       end;
     end;
     if Flag = 0 then
     begin
       Dec(PMask20(G71F2[11])^.Cells[dx, dy]);
-      L9 := Far174B(L9, X + dx);
-      LB := Far176B(LB, Y + dy);
-      LA := Far178B(LA, X + dx);
-      LC := Far19AF(LC, Y + dy);
+      L9 := GFX.Proc6_0F53(L9, X + dx);
+      LB := GFX.Proc6_0F53(LB, Y + dy);
+      LA := GFX.Proc6_0F19(LA, X + dx);
+      LC := GFX.Proc6_0F19(LC, Y + dy);
       if PMask20(G71F2[11])^.Cells[dx, dy] = 0 then
         L := L + L64E2
       else
@@ -1251,8 +1301,10 @@ var
         Proc22_12C7(dx, dy - 1);
     end;
   end;
+{$F+}
 begin
-  Res := 0;
+  PosX := X;
+  PosY := Y;
   Flag := 0;
   L := 0;
   if (X >= 0) and (X <= 250) and (Y >= 0) and (Y <= 250) then
@@ -1261,11 +1313,11 @@ begin
       Flag := 3
     else
     begin
-      G71F2[11] := Far1981($691);
-      G71F2[12] := Far1C0E($691);
+      GetMem(G71F2[11], $691);
+      GetMem(G71F2[12], $691);
       for o1 := -20 to 20 do
         for o2 := -20 to 20 do
-          if Far1AB3(X + o1, Y + o2) then
+          if GFX.Proc6_1F93(X + o1, Y + o2) then
           begin
             PMask20(G71F2[11])^.Cells[o1, o2] := Map0^[X + o1, Y + o2];
             PMask20(G71F2[12])^.Cells[o1, o2] :=
@@ -1276,18 +1328,20 @@ begin
             PMask20(G71F2[11])^.Cells[o1, o2] := 0;
             PMask20(G71F2[12])^.Cells[o1, o2] := $FF;
           end;
-      PosX := X;
-      PosY := Y;
+      L9 := X;
+      LA := X;
+      LB := Y;
+      LC := Y;
       Proc22_12C7(0, 0);
       if B = 1 then
-        if Far1BFE(B) < L then
+        if SEG15.Proc15_0191(B) < L then
           Flag := 14;
       if Flag = 0 then
       begin
-        for o1 := Far1AEB(0, 0, X - 20) to
-                  Far1AC8(0, $fa, X + 20) do
-          for o2 := Far1ECA(0, 0, Y - 20) to
-                    Far1B00(0, $fa, Y + 20) do
+        for o1 := Integer(GFX.Proc6_0F19(0, X - 20)) to
+                  Integer(GFX.Proc6_0F53($FA, X + 20)) do
+          for o2 := Integer(GFX.Proc6_0F19(0, Y - 20)) to
+                    Integer(GFX.Proc6_0F53($FA, Y + 20)) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - X, o2 - Y];
@@ -1296,22 +1350,22 @@ begin
           end;
         Proc22_33BC(L9, LB, LA, LC);
         Proc10_264D(L9, LB, LA + 1, LC + 1);
-        Proc23_1504(L9, LB, LA + 1, LC + 1, G723A);
+        Proc23_1504(L9, LB, LA + 1, LC + 1, @UEBERMAP.POver23(G723A)^);
         if Map0^[X, Y] = 0 then
           Proc15_0D00(Byte(X), Byte(Y));
       end;
-      Far1C1E(G71F2[11], $691);
-      Far20A6(G71F2[12], $691);
+      FreeMem(G71F2[11], $691);
+      FreeMem(G71F2[12], $691);
     end;
-  end;
+  end
+  else
+    Flag := 3;
   if Flag <> 0 then
   begin
     Proc17_0324(PosY, PosX, $2a);
-    W64BA := PosX;
-    W64BC := PosY;
+    PLong22(@W64BA)^ := PLong22(@PosX)^;
   end;
-  Res := Flag;
-  Proc22_1907 := Res;
+  Proc22_1907 := Flag;
 end;
 
 function Far1AB3(A0, A1: Word): Boolean;
@@ -1384,7 +1438,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00162053 }
-function Proc22_2053(A0, A1: Word): Word;
+function Proc22_2053(A0, A1: Integer): Word;
 var
   Flag: Word;
   N1: Byte;
@@ -1393,7 +1447,8 @@ var
   N4: Byte;
   o1: Integer;
   o2: Integer;
-  procedure Proc22_1C54(P1, P2: Word);
+{ ADDRESS: MAIN 0x00161c54 }
+  procedure Proc22_1C54(P1, P2: Integer);
   begin
     if PMask20(G71F2[12])^.Cells[P1, P2] = $C then
       PMask20(G71F2[12])^.Cells[P1, P2] := $FF;
@@ -1404,28 +1459,28 @@ var
     if PMask20(G71F2[12])^.Cells[P1 + 1, P2 + 1] = $C then
       PMask20(G71F2[12])^.Cells[P1 + 1, P2 + 1] := $FF;
     if Flag = 0 then
-      if (MapTileA^[A0 + P1, A1 + P2] >= $37) and
-         (MapTileA^[A0 + P1, A1 + P2] <= $5e) then
+      if (MapTileA^[P1 + A0, P2 + A1] >= $37) and
+         (MapTileA^[P1 + A0, P2 + A1] <= $5e) then
         Flag := $10;
     if Flag = 0 then
-      if (MapTileA^[A0 + P1 + 1, A1 + P2] >= $37) and
-         (MapTileA^[A0 + P1 + 1, A1 + P2] <= $5e) then
+      if (MapTileA^[P1 + A0 + 1, P2 + A1] >= $37) and
+         (MapTileA^[P1 + A0 + 1, P2 + A1] <= $5e) then
         Flag := $10;
     if Flag = 0 then
-      if (MapTileA^[A0 + P1, A1 + P2 + 1] >= $37) and
-         (MapTileA^[A0 + P1, A1 + P2 + 1] <= $5e) then
+      if (MapTileA^[P1 + A0, P2 + A1 + 1] >= $37) and
+         (MapTileA^[P1 + A0, P2 + A1 + 1] <= $5e) then
         Flag := $10;
     if Flag = 0 then
-      if (MapTileA^[A0 + P1 + 1, A1 + P2 + 1] >= $37) and
-         (MapTileA^[A0 + P1 + 1, A1 + P2 + 1] <= $5e) then
+      if (MapTileA^[P1 + A0 + 1, P2 + A1 + 1] >= $37) and
+         (MapTileA^[P1 + A0 + 1, P2 + A1 + 1] <= $5e) then
         Flag := $10;
     if Flag = 0 then
     begin
       Dec(PMask20(G71F2[11])^.Cells[P1, P2]);
-      N1 := Far1EEA(N1, A0 + P1);
-      N3 := Far1F0A(N3, A1 + P2);
-      N2 := Far1F2A(N2, A0 + P1);
-      N4 := Far20E3(N4, A1 + P2);
+      N1 := GFX.Proc6_0F53(N1, A0 + P1);
+      N3 := GFX.Proc6_0F53(N3, A1 + P2);
+      N2 := GFX.Proc6_0F19(N2, A0 + P1);
+      N4 := GFX.Proc6_0F19(N4, A1 + P2);
       if PMask20(G71F2[11])^.Cells[P1 + 1, P2] -
          PMask20(G71F2[11])^.Cells[P1, P2] = 2 then
         Proc22_1C54(P1 + 1, P2);
@@ -1448,12 +1503,11 @@ begin
       Flag := 3
     else
     begin
-      G71F2[11] := Far20B5($691);
-      G71F2[12] := Far22B7($691);
+      GetMem(G71F2[11], $691);
+      GetMem(G71F2[12], $691);
       for o1 := -20 to 20 do
         for o2 := -20 to 20 do
-          if (A0 + o1 >= 0) and (A0 + o1 <= 250) and (A1 + o2 >= 0)
-             and (A1 + o2 <= 250) then
+          if GFX.Proc6_1F93(A0 + o1, A1 + o2) then
           begin
             PMask20(G71F2[11])^.Cells[o1, o2] := Map0^[A0 + o1, A1 + o2];
             PMask20(G71F2[12])^.Cells[o1, o2] :=
@@ -1471,8 +1525,8 @@ begin
       Proc22_1C54(0, 0);
       if Flag = 0 then
       begin
-        for o1 := Far21FB(0, 0, A0 - 20) to Far21D8(0, $fa, A0 + 20) do
-          for o2 := Far31AB(0, 0, A1 - 20) to Far2210(0, $fa, A1 + 20) do
+        for o1 := Integer(GFX.Proc6_0F19(0, A0 - 20)) to Integer(GFX.Proc6_0F53($FA, A0 + 20)) do
+          for o2 := Integer(GFX.Proc6_0F19(0, A1 - 20)) to Integer(GFX.Proc6_0F53($FA, A1 + 20)) do
           begin
             Map0^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - A0, o2 - A1];
@@ -1481,8 +1535,8 @@ begin
           end;
         Proc22_33BC(N1, N3, N2, N4);
       end;
-      Far22C7(G71F2[11], $691);
-      Far29CA(G71F2[12], $691);
+      FreeMem(G71F2[11], $691);
+      FreeMem(G71F2[12], $691);
     end;
   end
   else
@@ -1564,7 +1618,8 @@ var
   S3: Pointer;
   J: Byte;
   I: Byte;
-procedure Proc22_23C3(A1, A2: Word);
+{ ADDRESS: MAIN 0x001623c3 }
+procedure Proc22_23C3(A1, A2: Byte);
 label LoopTop;
 var
   Flag: Byte;
@@ -1577,12 +1632,7 @@ var
     pushed-BP static-link protocol (round 675). This whole procedure is the
     middle frame of Proc22_29C0 (round 680): Count and S1..S3 resolve through
     the static link instead of a parameter. }
-  procedure SetCell(First, Second: Byte);
-  begin
-    Col := Second;
-    Row := First;
-    Code := 0;
-  end;
+{ ADDRESS: MAIN 0x001622dd }
   procedure PushState(N: Byte);
   begin
     PBytes22(S1)^[Counter] := Col;
@@ -1590,6 +1640,7 @@ var
     PBytes22(S3)^[Counter] := N;
     Inc(Counter);
   end;
+{ ADDRESS: MAIN 0x0016233b }
   procedure PopState;
   begin
     Dec(Counter);
@@ -1597,6 +1648,14 @@ var
     Row := PBytes22(S2)^[Counter];
     Code := PBytes22(S3)^[Counter];
   end;
+{ ADDRESS: MAIN 0x0016239a }
+  procedure SetCell(First, Second: Byte);
+  begin
+    Col := First;
+    Row := Second;
+    Code := 0;
+  end;
+
 begin
   Counter := 0;
   Flag := 0;
@@ -1614,32 +1673,32 @@ LoopTop:
     1:
       if Col mod 2 = 0 then
       begin
-        if (Map0^[Col, Row - 1] <> 0) and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
+        if (Map0^[Col, Row - 1] > 0) and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
         begin
           PushState(2);
-          SetCell(Row - 1, Col);
+          SetCell(Col, Row - 1);
         end
-        else if (Map0^[Col + 1, Row] <> 0) and (Map0^[Col + 1, Row - 1] <> 0)
+        else if (Map0^[Col + 1, Row] > 0) and (Map0^[Col + 1, Row - 1] > 0)
           and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
         begin
           PushState(2);
-          SetCell(Row - 1, Col + 1);
+          SetCell(Col + 1, Row - 1);
         end
         else
           Code := 2;
       end
       else
       begin
-        if (Map0^[Col, Row - 1] <> 0) and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
+        if (Map0^[Col, Row - 1] > 0) and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
         begin
           PushState(2);
-          SetCell(Row - 1, Col);
+          SetCell(Col, Row - 1);
         end
-        else if (Map0^[Col - 1, Row] <> 0) and (Map0^[Col - 1, Row - 1] <> 0)
+        else if (Map0^[Col - 1, Row] > 0) and (Map0^[Col - 1, Row - 1] > 0)
           and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
         begin
           PushState(2);
-          SetCell(Row - 1, Col - 1);
+          SetCell(Col - 1, Row - 1);
         end
         else
           Code := 2;
@@ -1647,32 +1706,32 @@ LoopTop:
     2:
       if Col mod 2 = 0 then
       begin
-        if (Map0^[Col, Row + 1] <> 0) and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
+        if (Map0^[Col, Row + 1] > 0) and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
         begin
           PushState(3);
-          SetCell(Row + 1, Col);
+          SetCell(Col, Row + 1);
         end
-        else if (Map0^[Col + 1, Row] <> 0) and (Map0^[Col + 1, Row + 1] <> 0)
+        else if (Map0^[Col + 1, Row] > 0) and (Map0^[Col + 1, Row + 1] > 0)
           and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
         begin
           PushState(3);
-          SetCell(Row + 1, Col + 1);
+          SetCell(Col + 1, Row + 1);
         end
         else
           Code := 3;
       end
       else
       begin
-        if (Map0^[Col, Row + 1] <> 0) and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
+        if (Map0^[Col, Row + 1] > 0) and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
         begin
           PushState(3);
-          SetCell(Row + 1, Col);
+          SetCell(Col, Row + 1);
         end
-        else if (Map0^[Col - 1, Row] <> 0) and (Map0^[Col - 1, Row + 1] <> 0)
+        else if (Map0^[Col - 1, Row] > 0) and (Map0^[Col - 1, Row + 1] > 0)
           and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
         begin
           PushState(3);
-          SetCell(Row + 1, Col - 1);
+          SetCell(Col - 1, Row + 1);
         end
         else
           Code := 3;
@@ -1680,21 +1739,21 @@ LoopTop:
     3:
       if Col mod 2 = 0 then
       begin
-        if (Map0^[Col - 1, Row] <> 0) and (HalfMap^[(Col - 1) div 2, Row] = $FFFF) then
+        if (Map0^[Col - 1, Row] > 0) and (HalfMap^[Col div 2 - 1, Row] = $FFFF) then
         begin
           PushState(4);
-          SetCell(Row, Col - 1);
+          SetCell(Col - 1, Row);
         end
         else
           Code := 4;
       end
       else
       begin
-        if (Map0^[Col - 1, Row] <> 0) and (Map0^[Col - 2, Row] <> 0)
-          and (HalfMap^[(Col - 1) div 2, Row] = $FFFF) then
+        if (Map0^[Col - 1, Row] > 0) and (Map0^[Col - 2, Row] > 0)
+          and (HalfMap^[Col div 2 - 1, Row] = $FFFF) then
         begin
           PushState(4);
-          SetCell(Row, Col - 2);
+          SetCell(Col - 2, Row);
         end
         else
           Code := 4;
@@ -1702,21 +1761,21 @@ LoopTop:
     4:
       if Col mod 2 = 0 then
       begin
-        if (Map0^[Col + 1, Row] <> 0) and (Map0^[Col + 2, Row] <> 0)
-          and (HalfMap^[(Col + 1) div 2, Row] = $FFFF) then
+        if (Map0^[Col + 1, Row] > 0) and (Map0^[Col + 2, Row] > 0)
+          and (HalfMap^[Col div 2 + 1, Row] = $FFFF) then
         begin
           PushState(5);
-          SetCell(Row, Col + 2);
+          SetCell(Col + 2, Row);
         end
         else
           Code := 5;
       end
       else
       begin
-        if (Map0^[Col + 1, Row] <> 0) and (HalfMap^[(Col + 1) div 2, Row] = $FFFF) then
+        if (Map0^[Col + 1, Row] > 0) and (HalfMap^[Col div 2 + 1, Row] = $FFFF) then
         begin
           PushState(5);
-          SetCell(Row, Col + 1);
+          SetCell(Col + 1, Row);
         end
         else
           Code := 5;
@@ -1730,9 +1789,9 @@ LoopTop:
   goto LoopTop;
 end;
 begin
-  S1 := Far29D8($88B9);
-  S2 := Far29E6($88B9);
-  S3 := Far2B7B($88B9);
+  GetMem(S1, $88B9);
+  GetMem(S2, $88B9);
+  GetMem(S3, $88B9);
   Count := 1;
   for I := 0 to 250 do
     for J := 0 to 125 do
@@ -1741,23 +1800,23 @@ begin
     for J := 0 to 250 do
       if J mod 2 = 0 then
       begin
-        if HalfMap^[J div 2, I] = $FFFF then
+        if (Map0^[J, I] = 0) and (HalfMap^[J div 2, I] = $FFFF) then
           HalfMap^[J div 2, I] := 0;
-        if (Map0^[J, I] <> 0) and (HalfMap^[J div 2, I] = $FFFF) then
+        if (Map0^[J, I] > 0) and (HalfMap^[J div 2, I] = $FFFF) then
         begin
-          Proc22_23C3(I, J);
+          Proc22_23C3(J, I);
           Inc(Count);
         end;
       end
-      else if (Map0^[J, I] <> 0) and (HalfMap^[J div 2, I] = 0) then
+      else if (Map0^[J, I] > 0) and (HalfMap^[J div 2, I] = 0) then
       begin
-        Proc22_23C3(I, J);
+        Proc22_23C3(J, I);
         Inc(Count);
       end;
   W552C := Count - 1;
-  Far2B89($88B9, S1);
-  Far2B97($88B9, S2);
-  Far37C1($88B9, S3);
+  FreeMem(S1, $88B9);
+  FreeMem(S2, $88B9);
+  FreeMem(S3, $88B9);
 end;
 {$F+}
 
@@ -1789,48 +1848,48 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00162b9b }
-function Proc22_2B9B(X, Y, W: Integer; B: Byte; P: PLong22): Word;
+function Proc22_2B9B(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
 var
   Flag: Word;
   L: LongInt;
 begin
-  P^ := 0;
+  P := 0;
   if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
   begin
     Flag := 0;
     while (Map0^[X, Y] < W) and (Flag = 0) do
     begin
       Flag := Proc22_069F(X, Y, B, L);
-      P^ := P^ + L;
+      P := P + L;
     end;
     while (Map0^[X, Y] > W) and (Flag = 0) do
     begin
       Flag := Proc22_1907(X, Y, B, L);
-      P^ := P^ + L;
+      P := P + L;
     end;
   end;
   Proc22_2B9B := Flag;
 end;
 
 { ADDRESS: MAIN 0x00162c83 }
-function Proc22_2C83(X, Y, W: Integer; B: Byte; P: PLong22): Word;
+function Proc22_2C83(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
 var
   Flag: Word;
   L: LongInt;
 begin
-  P^ := 0;
+  P := 0;
   if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
   begin
     Flag := 0;
     if (Map0^[X, Y] < W) and (Flag = 0) then
     begin
       Flag := Proc22_069F(X, Y, B, L);
-      P^ := P^ + L;
+      P := P + L;
     end
     else if (Map0^[X, Y] > W) and (Flag = 0) then
     begin
       Flag := Proc22_1907(X, Y, B, L);
-      P^ := P^ + L;
+      P := P + L;
     end;
   end
   else
@@ -1848,9 +1907,9 @@ begin
   if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
   begin
     while (Map0^[X, Y] < W) and (Flag = 0) do
-      Flag := Proc22_0E0C(Y, X);
+      Flag := Proc22_0E0C(X, Y);
     while (Map0^[X, Y] > W) and (Flag = 0) do
-      Flag := Proc22_2053(Y, X);
+      Flag := Proc22_2053(X, Y);
   end
   else
     Flag := 22;
@@ -1867,11 +1926,11 @@ begin
   Flag := 0;
   Flag := Proc22_2D70(X, Y, W);
   if Flag = 0 then
-    Flag := Proc22_2D70(X, Y, W - 1);
+    Flag := Proc22_2D70(X - 1, Y, W);
   if Flag = 0 then
     Flag := Proc22_2D70(X, Y - 1, W);
   if Flag = 0 then
-    Flag := Proc22_2D70(X, Y - 1, W - 1);
+    Flag := Proc22_2D70(X - 1, Y - 1, W);
   Proc22_2E03 := Flag;
 end;
 {$F+}
@@ -1890,9 +1949,9 @@ begin
         if R = 0 then
           R := Proc22_2D70(X - 1, Y, Cell - 1);
         if R = 0 then
-          R := Proc22_2D70(X, Y - 1, Cell - 1);
+          R := Proc22_2D70(X, Y - 1, Cell);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y - 1, Cell - 1);
+          R := Proc22_2D70(X - 1, Y - 1, Cell);
       end;
     1:
       begin
@@ -1902,7 +1961,7 @@ begin
         if R = 0 then
           R := Proc22_2D70(X, Y - 1, Cell - 1);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y - 1, Cell - 1);
+          R := Proc22_2D70(X - 1, Y - 1, Cell);
       end;
     2:
       begin
@@ -1960,42 +2019,36 @@ end;
 
 { ADDRESS: MAIN 0x00163199 }
 procedure Proc22_3199(X, Y: Byte);
-var
-  R: Byte;
 begin
-  if Far31E4(X, Y) <> 0 then
+  if GFX.Proc6_1F93(X, Y) then
   begin
     if MapTileMid^[X, Y] = $FF then
     begin
-      R := Proc6_208D(X, Y);
-      if R = 0 then
-        MapTileA^[X, Y] := 2
-      else if R = 1 then
-      begin
-        if Proc6_1FDB(X, Y) < 3 then
-          MapTileA^[X, Y] := 0
-        else
-        begin
-          MapTileA^[X, Y] := 4;
-          G5510^[X, Y] := 1;
-        end;
-      end
-      else if R = 2 then
-      begin
-        if Proc6_1FDB(X, Y) < 3 then
-          MapTileA^[X, Y] := 0
-        else
-        begin
-          MapTileA^[X, Y] := 4;
-          G5510^[X, Y] := 0;
-        end;
-      end
+      case Proc6_208D(X, Y) of
+        0: MapTileA^[X, Y] := 2;
+        1:
+          if Proc6_1FDB(X, Y) >= 3 then
+          begin
+            MapTileA^[X, Y] := 4;
+            G5510^[X, Y] := 1;
+          end
+          else
+            MapTileA^[X, Y] := 0;
+        2:
+          if Proc6_1FDB(X, Y) >= 3 then
+          begin
+            MapTileA^[X, Y] := 4;
+            G5510^[X, Y] := 0;
+          end
+          else
+            MapTileA^[X, Y] := 0;
       else
         MapTileA^[X, Y] := 1;
+      end;
       if MapTileA^[X, Y] <> 4 then
       begin
         if G5510^[X, Y] >=
-          PFar4Arr22(Tbl54E6)^[G1202[MapTileA^[X, Y]] + MapTileC^[X, Y]].Lo then
+          Integer(PFar4Arr22(Tbl54E6)^[G1202[MapTileA^[X, Y]] + MapTileC^[X, Y]].Lo) then
           G5510^[X, Y] := 0;
       end;
     end;
@@ -2009,32 +2062,20 @@ end;
 
 { ADDRESS: MAIN 0x001633bc }
 procedure Proc22_33BC(A0, A1, A2, A3: Byte);
-label LoopTop, Done;
 var
   N: Byte;
-  v1: Word;
-  v2: Word;
+  v2: Integer;
+  v1: Integer;
 begin
-  if A1 <= A3 + 1 then
-  begin
     for v1 := A1 to A3 + 1 do
     begin
-      if A0 <= A2 + 1 then
-      begin
         for v2 := A0 to A2 + 1 do
         begin
           N := 0;
-        LoopTop:
-          if Map0^[v2, v1 - 1] + G1226[N][0] = Map0^[v2, v1 - 1] then
-            if Map0^[v2 - 1, v1 - 1] + G1226[N][1] =
-               Map0^[v2 - 1, v1 - 1] then
-              if Map0^[v2 - 1, v1] + G1226[N][2] = Map0^[v2 - 1, v1] then
-                goto Done;
-          if N > $12 then
-            goto Done;
-          Inc(N);
-          goto LoopTop;
-        Done:
+          while not ((Map0^[v2, v1] + G1226[N][0] = Map0^[v2, v1 - 1]) and
+            (Map0^[v2, v1] + G1226[N][1] = Map0^[v2 - 1, v1 - 1]) and
+            (Map0^[v2, v1] + G1226[N][2] = Map0^[v2 - 1, v1])) and (N <= $12) do
+            Inc(N);
           if N > $12 then
             MapTileC^[v2, v1] := N
           else
@@ -2042,15 +2083,12 @@ begin
           if MapTileA^[v2, v1] < $0a then
             Proc22_3199(Byte(v2), Byte(v1));
         end;
-      end;
     end;
-  end;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016354c }
 procedure Proc22_354C;
-label LoopTop, Done;
 var
   N: Byte;
   v2: Byte;
@@ -2058,30 +2096,23 @@ var
 begin
   for v1 := 1 to $f9 do
     for v2 := 1 to $f9 do
-      if Proc6_1FDB(v2, v1) <> 0 then
+      if Proc6_1FDB(v2, v1) = 0 then
+      begin
+        MapTileC^[v2, v1] := $10;
+        MapTileA^[v2, v1] := 2;
+      end
+      else
       begin
         N := 0;
-      LoopTop:
-        if Map0^[v2, v1 - 1] + G1226[N][0] = Map0^[v2, v1 - 1] then
-          if Map0^[v2 - 1, v1 - 1] + G1226[N][1] =
-             Map0^[v2 - 1, v1 - 1] then
-            if Map0^[v2 - 1, v1] + G1226[N][2] = Map0^[v2 - 1, v1] then
-              goto Done;
-        if N > $12 then
-          goto Done;
-        Inc(N);
-        goto LoopTop;
-      Done:
+          while not ((Map0^[v2, v1] + G1226[N][0] = Map0^[v2, v1 - 1]) and
+            (Map0^[v2, v1] + G1226[N][1] = Map0^[v2 - 1, v1 - 1]) and
+            (Map0^[v2, v1] + G1226[N][2] = Map0^[v2 - 1, v1])) and (N <= $12) do
+            Inc(N);
         if N > $12 then
           MapTileC^[v2, v1] := N
         else
           MapTileC^[v2, v1] := N;
         Proc22_3199(v2, v1);
-      end
-      else
-      begin
-        MapTileC^[v2, v1] := $10;
-        MapTileA^[v2, v1] := 2;
       end;
 end;
 {$F+}
@@ -2100,51 +2131,57 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00163904 }
-procedure Proc22_3904(A0, A1, A2: Word);
+procedure Proc22_3904(A0, A1, A2: Integer);
+type
+  TPointI = packed record X, Y: Integer; end;
 var
-  C1: TCell22;
-  C2: TCell22;
-  C3: TCell22;
-  C4: TCell22;
+  C1: TPointI;
+  C2: TPointI;
+  C3: TPointI;
+  C4: TPointI;
   Min: Integer;
   Bottom: Integer;
   v: Integer;
   x: Integer;
-  procedure Proc22_375A(P1, P2: TCell22);
+{ ADDRESS: MAIN 0x0016375a }
+  procedure Proc22_375A(P1, P2: TPointI);
   var
     i: Integer;
     Slope: Double;
     Acc: Double;
+    Numerator: Double;
   begin
     if Abs(P2.Y - P1.Y) > Abs(P2.X - P1.X) then
     begin
       if P1.Y > P2.Y then
-        Proc22_371E(P1, P2);
-      Slope := (P2.X - P1.X) / (P2.Y - P1.Y);
+        Proc22_371E(TCell22(P1), TCell22(P2));
+      Numerator := P2.X - P1.X;
+      Slope := Numerator / (P2.Y - P1.Y);
       Acc := P1.X;
       PTGridM50W22(G71F2[13])^[P1.X, P1.Y] := 1;
       for i := P1.Y + 1 to P2.Y do
       begin
         Acc := Acc + Slope;
-        PTGridM50W22(G71F2[13])^[Trunc(Acc), i] := 1;
+        PTGridM50W22(G71F2[13])^[Round(Acc), i] := 1;
       end;
     end
     else
     begin
       if P1.X > P2.X then
-        Proc22_371E(P1, P2);
-      Slope := (P2.Y - P1.Y) / (P2.X - P1.X);
+        Proc22_371E(TCell22(P1), TCell22(P2));
+      Numerator := P2.Y - P1.Y;
+      Slope := Numerator / (P2.X - P1.X);
       Acc := P1.Y;
       PTGridM50W22(G71F2[13])^[P1.X, P1.Y] := 1;
       for i := P1.X + 1 to P2.X do
       begin
         Acc := Acc + Slope;
-        PTGridM50W22(G71F2[13])^[i, Trunc(Acc)] := 1;
+        PTGridM50W22(G71F2[13])^[i, Round(Acc)] := 1;
       end;
     end;
   end;
 begin
-  A2 := Far4059(A2, 0, 50);
+  A2 := GFX.Proc6_0F53(A2, 50);
   if (A0 > A2) and (A1 > A2) and (250 - A2 > A0) and (250 - A2 > A1) then
   begin
     for v := -A2 to A2 do
@@ -2153,14 +2190,14 @@ begin
         PTGridM50W22(G71F2[13])^[v, x] := 0;
         PTGridM50W22(G71F2[14])^[v, x] := Map0^[v + A0, x + A1];
       end;
-    C1.X := -(LongInt(Far39FF(A2) + 1));
-    C1.Y := -(LongInt(Far3A14(A2) + 1));
-    C2.X := Far3A20(A2) + 1;
-    C2.Y := -(LongInt(Far3A35(A2) + 1));
-    C3.X := -(LongInt(Far3A4A(A2) + 1));
-    C3.Y := Far3A56(A2) + 1;
-    C4.X := Far3A62(A2) + 1;
-    C4.Y := Far3C82(A2) + 1;
+    C1.X := -(LongInt(Random(A2) + 1));
+    C1.Y := -(LongInt(Random(A2) + 1));
+    C2.X := Random(A2) + 1;
+    C2.Y := -(LongInt(Random(A2) + 1));
+    C3.X := -(LongInt(Random(A2) + 1));
+    C3.Y := Random(A2) + 1;
+    C4.X := Random(A2) + 1;
+    C4.Y := Random(A2) + 1;
     Proc22_375A(C1, C3);
     Proc22_375A(C2, C4);
     Proc22_375A(C1, C2);
@@ -2177,17 +2214,15 @@ begin
         while (PTGridM50W22(G71F2[13])^[v, x] = 0) and (v > Min) do
           Dec(v);
         Bottom := v;
-        if Min <= Bottom then
-          for v := Min to Bottom do
+        for v := Min to Bottom do
             PTGridM50W22(G71F2[13])^[v, x] := 1;
       end;
     end;
     for v := -A2 to A2 do
       for x := -A2 to A2 do
         repeat
-        until (Map0^[v + A0, x + A1] >=
-                 PTGridM50W22(G71F2[14])^[v, x] +
-                 PTGridM50W22(G71F2[13])^[v, x]) or
+        until (Integer(PTGridM50W22(G71F2[13])^[v, x] +
+                 PTGridM50W22(G71F2[14])^[v, x]) <= Map0^[v + A0, x + A1]) or
               (Map0^[v + A0, x + A1] >= $14) or
               (Proc22_0130(v + A0, x + A1) <> 0);
   end;
@@ -2251,7 +2286,8 @@ type
 var
   A: array[0..12] of TRange4;
   R: Integer;
-  S, P, Q, I: Word;
+  S, P, Q: Word;
+  I: Integer;
   K: Integer;
 begin
   for I := 0 to 11 do
@@ -2286,7 +2322,7 @@ begin
     end;
   end;
   S := Random(30) + 20;
-  for K := 1 to S do
+  for I := 1 to S do
     Proc22_3904(LongInt(G3CF4[12, 2] - G3CF4[12, 0]) * Random(101) div 100 + G3CF4[12, 0],
                 LongInt(G3CF4[12, 3] - G3CF4[12, 1]) * Random(101) div 100 + G3CF4[12, 1],
                 Random(3) + 2);
@@ -2306,11 +2342,12 @@ begin
   A4 := Proc6_0F53($27, A4);
   for v1 := A0 - A2 to A0 + A2 do
     for v2 := A1 - A2 to A1 + A2 do
-      if (Proc6_0F8D(v2 - A1) + Proc6_0F8D(v1 - A0) <= Ext) and (Random(A3) = 0) then
+      if (Proc6_0F8D(v1 - A0) + Proc6_0F8D(v2 - A1) <= Ext) and (Random(A3) = 0) then
       begin
         T := Random(A4 - 4) + 4;
-        if (T >= 1) and (T <= 49) then
-          Proc22_3904(v1, v2, T);
+        case T of
+          1..49: Proc22_3904(v1, v2, T);
+        end;
       end;
 end;
 {$F+}
@@ -2332,13 +2369,13 @@ end;
 { ADDRESS: MAIN 0x001641b5 }
 procedure Proc22_41B5(N: Integer);
 var
-  i: Word;
+  i: Integer;
 begin
   for i := 1 to N do
   begin
-    Proc22_404C(Far41E4(200) + $19, Far41EF(200) + $19,
-      Far4219(10) + PGrid5W22(G71F2[1])^[G008E, G0090],
-      Far4518(15) + PGrid5W22(G71F2[0])^[G008E, G0090], 15);
+    Proc22_404C(Random(200) + $19, Random(200) + $19,
+      Random(10) + Integer(PGrid5W22(G71F2[1])^[G008E, G0090]),
+      Random(15) + Integer(PGrid5W22(G71F2[0])^[G008E, G0090]), 15);
   end;
 end;
 {$F+}
@@ -2665,17 +2702,18 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164506 }
-function Proc22_4506(P: PCell22): Boolean;
+function Proc22_4506(var P: TCell22): Boolean;
 var
   Counter: Word;
 begin
   Counter := 0;
   repeat
     Inc(Counter);
-    P^.X := Far4527($F9) + 1;
-    P^.Y := Far4621($F9) + 1;
-  until (Counter >= 1500) or (Proc6_208D(P^.X, P^.Y) >= 4);
-  Proc22_4506 := Counter <= 1500;
+    P.X := Random($F9) + 1;
+    P.Y := Random($F9) + 1;
+  until (Counter >= 1500) or (Proc6_208D(P.X, P.Y) >= 4);
+  if Counter > 1500 then Proc22_4506 := False
+  else Proc22_4506 := True;
 end;
 {$F+}
 
@@ -2710,24 +2748,22 @@ end;
 { ADDRESS: MAIN 0x0016459a }
 function Proc22_459A(A0, A1: TCell22; A2: Byte): Word;
 var
-  Res: Word;
   T: Byte;
   R: Word;
 begin
-  T := Far49DC(Proc6_208D(A0.X, A0.Y), Proc6_208D(A1.X, A1.Y));
-  if T < 3 then
-    Res := 1
-  else
+  T := GFX.Proc6_0F53(Proc6_208D(A0.X, A0.Y), Proc6_208D(A1.X, A1.Y));
+  if T >= 3 then
   begin
     R := Proc22_2E03(A0.Y, A0.X, T);
     if R = 0 then
       R := Proc22_2E03(A1.Y, A1.X, T);
     if R = 0 then
-      Res := 0
+      Proc22_459A := 0
     else
-      Res := 1;
-  end;
-  Proc22_459A := Res;
+      Proc22_459A := 1;
+  end
+  else
+    Proc22_459A := 1;
 end;
 {$F+}
 
@@ -2738,21 +2774,21 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164618 }
-function Proc22_4618(B: PCell22; A: PByte22): Word;
+function Proc22_4618(var B: TCell22; var A: Byte): Word;
 var
   Temp: TCell22;
 begin
-  A^ := Far4E68(4);
-  Temp := B^;
-  Proc22_4560(@Temp, A^);
-  if Proc22_459A(B^, Temp, A^) = 0 then
+  A := Random(4);
+  Temp := B;
+  Proc22_4560(@Temp, A);
+  if Proc22_459A(B, Temp, A) = 0 then
   begin
-    MapTileMid^[B^.X, B^.Y] := $FF;
+    MapTileMid^[B.X, B.Y] := $FF;
     MapTileMid^[Temp.X, Temp.Y] := $FF;
-    MapTileA^[B^.X, B^.Y] := A^ * 2 + $57;
-    MapTileA^[Temp.X, Temp.Y] := A^ * 2 + $58;
-    B^ := Temp;
-    Proc22_4560(B, A^);
+    MapTileA^[B.X, B.Y] := A * 2 + $57;
+    MapTileA^[Temp.X, Temp.Y] := A * 2 + $58;
+    B := Temp;
+    Proc22_4560(@B, A);
     Proc22_4618 := 0;
   end
   else
@@ -2769,14 +2805,14 @@ end;
 { ADDRESS: MAIN 0x0016470c }
 function Proc22_470C(X, Y: Integer): Word;
 begin
-  Proc22_470C := Map0^[X - 1, Y] + Map0^[X, Y - 1] + Map0^[X, Y] +
+  Proc22_470C := Map0^[X, Y] + Map0^[X, Y - 1] + Map0^[X - 1, Y] +
     Map0^[X - 1, Y - 1];
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001647ff }
-function Proc22_47FF(Row, Col: Integer): Word;
+function Proc22_47FF(Row, Col: Integer): Integer;
 var
   Count: Word;
 begin
@@ -2793,17 +2829,11 @@ end;
 { ADDRESS: MAIN 0x001648d7 }
 function Proc22_48D7(Y, X: Integer; Mode: Byte): Byte;
 var
-  M0: Word;
-  M1: Word;
-  M2: Word;
-  M3: Word;
-  R0: Word;
-  R1: Word;
-  R2: Word;
-  R3: Word;
-  K: Word;
+  R0, R1, R2, R3: Word;
+  M0, M1, M2, M3: Word;
   Best: Word;
-  Res: Byte;
+  K: Word;
+{ ADDRESS: MAIN 0x00164885 }
   function Proc22_4885(A, B: Integer): Word;
   var
     Tmp: Word;
@@ -2856,7 +2886,7 @@ begin
       R2 := Proc22_4885(X, Y + K);
     if M3 = 1 then
       R3 := Proc22_4885(X + K, Y);
-    Best := Far4AE0(Far49EA(Far49E3(R0, R1, R2, R3)));
+    Best := GFX.Proc6_0F53(R0, GFX.Proc6_0F53(R1, GFX.Proc6_0F53(R2, R3)));
     if R0 > Best then
     begin
       M0 := 0;
@@ -2880,14 +2910,13 @@ begin
     Inc(K);
   until (M1 + M0 + M2 + M3) <= 1;
   if M1 = 1 then
-    Res := 3;
+    Proc22_48D7 := 3;
   if M0 = 1 then
-    Res := 2;
+    Proc22_48D7 := 2;
   if M2 = 1 then
-    Res := 0;
+    Proc22_48D7 := 0;
   if M3 = 1 then
-    Res := 1;
-  Proc22_48D7 := Res;
+    Proc22_48D7 := 1;
 end;
 {$F+}
 
@@ -2908,47 +2937,47 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164a7d }
-function Proc22_4A7D(C: PCell22; B: PByte22): Word;
+function Proc22_4A7D(var C: TCell22; var B: Byte): Word;
 var
   Cell: Byte;
   Alt: Byte;
   Dir: Byte;
   R: Word;
 begin
-  if (B^ = 0) or (B^ = 1) then
-    Cell := Map0^[C^.X - 1, C^.Y - 1]
-  else if (B^ = 2) or (B^ = 3) then
-    Cell := Map0^[C^.X, C^.Y];
-  if Proc6_1FDB(C^.X, C^.Y) > Cell then
+  case B of
+    0, 1: Cell := Map0^[C.X - 1, C.Y - 1];
+    2, 3: Cell := Map0^[C.X, C.Y];
+  end;
+  if Proc6_1FDB(C.X, C.Y) > Cell then
     Alt := Cell
   else
-    Alt := Far4D58(0, 0, Cell - 1);
+    Alt := GFX.Proc6_0F19(0, Cell - 1);
   R := 0;
   if Alt = Cell then
   begin
-    R := Proc22_2E03(C^.Y, C^.X, Cell);
+    R := Proc22_2E03(C.Y, C.X, Cell);
     if R = 0 then
-      Dir := Proc22_48D7(C^.Y, C^.X, B^);
+      Dir := Proc22_48D7(C.Y, C.X, B);
   end
   else
   begin
-    R := Proc22_2E6F(C^.Y, C^.X, Cell, B^);
-    Dir := B^;
+    R := Proc22_2E6F(C.Y, C.X, Cell, B);
+    Dir := B;
   end;
   if R = 0 then
   begin
-    if Proc22_47FF(C^.Y, C^.X) > 1 then
+    if Proc22_47FF(C.Y, C.X) > 1 then
       R := 1
     else
     begin
-      Proc22_424F(C^.Y, C^.X, B^, Dir);
+      Proc22_424F(C.Y, C.X, B, Dir);
       case Dir of
-        0: Inc(C^.Y);
-        1: Inc(C^.X);
-        2: Dec(C^.Y);
-        3: Dec(C^.X);
+        0: Inc(C.Y);
+        1: Inc(C.X);
+        2: Dec(C.Y);
+        3: Dec(C.X);
       end;
-      B^ := Dir;
+      B := Dir;
     end;
   end;
   Proc22_4A7D := R;
@@ -2963,11 +2992,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00164bea }
 function Proc22_4BEA(A: Byte): ShortInt;
-var
-  Tmp: ShortInt;
 begin
-  Tmp := (A + 2) mod 4;
-  Proc22_4BEA := Tmp;
+  Proc22_4BEA := (A + 2) mod 4;
 end;
 {$F+}
 
@@ -2976,32 +3002,30 @@ end;
 procedure Proc22_4CB1(C: TCell22; B: Byte);
 var
   R: Word;
-  function Proc22_4C06(P: PCell22): Word;
-  var
-    Flag: Word;
+{ ADDRESS: MAIN 0x00164c06 }
+  function Proc22_4C06(var P: TCell22): Word;
   begin
-    Flag := 0;
-    if MapTileA^[P^.X, P^.Y - 1] >= $37 then
-      Dec(P^.Y)
-    else if MapTileA^[P^.X - 1, P^.Y] >= $37 then
-      Dec(P^.X)
-    else if MapTileA^[P^.X, P^.Y + 1] >= $37 then
-      Inc(P^.Y)
-    else if MapTileA^[P^.X + 1, P^.Y] >= $37 then
-      Inc(P^.X)
+    Proc22_4C06 := 0;
+    if MapTileA^[P.X, P.Y - 1] >= $37 then
+      Dec(P.Y)
+    else if MapTileA^[P.X - 1, P.Y] >= $37 then
+      Dec(P.X)
+    else if MapTileA^[P.X, P.Y + 1] >= $37 then
+      Inc(P.Y)
+    else if MapTileA^[P.X + 1, P.Y] >= $37 then
+      Inc(P.X)
     else
-      Flag := 1;
-    Proc22_4C06 := Flag;
+      Proc22_4C06 := 1;
   end;
 begin
   Proc22_4560(@C, Proc22_4BEA(B));
   if MapTileA^[C.X, C.Y] >= $37 then
-    Far4D05(Byte(C.X), Byte(C.Y));
-  R := Proc22_4C06(@C);
+    Proc22_3199(Byte(C.X), Byte(C.Y));
+  R := Proc22_4C06(C);
   while R = 0 do
   begin
-    Far54E7(Byte(C.X), Byte(C.Y));
-    R := Proc22_4C06(@C);
+    Proc22_3199(Byte(C.X), Byte(C.Y));
+    R := Proc22_4C06(C);
   end;
 end;
 {$F+}
@@ -3014,13 +3038,13 @@ var
   B: Byte;
   R: Word;
 begin
-  if Proc22_4506(@C) then
+  if Proc22_4506(C) then
   begin
-    R := Proc22_4618(@C, @B);
+    R := Proc22_4618(C, B);
     if R = 0 then
     begin
       repeat
-        R := Proc22_4A7D(@C, @B);
+        R := Proc22_4A7D(C, B);
       until (Proc6_1FDB(C.X, C.Y) = 0) or (R <> 0);
       if R <> 0 then
         Proc22_4CB1(C, B);
@@ -3048,58 +3072,41 @@ begin
 end;
 {$F+}
 
+{$F-}
 { ADDRESS: MAIN 0x00164dae }
 procedure Proc22_4DAE;
-label Body, Mid;
 var
   Col, Row: Byte;
-  Sel: Word;
 begin
-  Row := 1;
-  Col := 1;
-Body:
-  if (MapTileA^[Col, Row] = 1) or (MapTileA^[Col, Row] = 0)
-    or (MapTileA^[Col, Row] = 4) then
-  begin
-    if MapTileA^[Col, Row] = 4 then goto Mid;
-    if MapTileC^[Col, Row] = $10 then
+  for Row := 1 to $F9 do
+    for Col := 1 to $F9 do
     begin
-      Sel := Far4EF8(6);
-      if Sel <= 5 then
-        case Sel of
-          0: G5510^[Col, Row] := 0;
-          1: G5510^[Col, Row] := 1;
-          2: G5510^[Col, Row] := 2;
-          3: G5510^[Col, Row] := 3;
+      if (MapTileA^[Col, Row] = 1) or (MapTileA^[Col, Row] = 0) or
+         (MapTileA^[Col, Row] = 4) then
+      begin
+        if MapTileA^[Col, Row] <> 4 then
+        begin
+          if MapTileC^[Col, Row] = $10 then
+            case Random(6) of
+              0..2: G5510^[Col, Row] := 0;
+              3: G5510^[Col, Row] := 1;
+              4: G5510^[Col, Row] := 2;
+              5: G5510^[Col, Row] := 3;
+            end
+          else
+            G5510^[Col, Row] := Random(2);
         end;
-    end
-    else
-      G5510^[Col, Row] := Far4F3D(2);
-  end;
-Mid:
-  if MapTileMid^[Col, Row] = $ff then
-  begin
-    Sel := Far4F6D($64);
-    if Sel < W552C then
-    begin
-      MapTileMid^[Col, Row] := $0c;
-      Sel := Far5332(PSel16(Sel10Board)^[12].F0);
-      G5510^[Col, Row] := Byte(G5510^[Col, Row]
-        * PSel16(Sel10Board)^[12].W0C + Sel);
+      if MapTileMid^[Col, Row] = $FF then
+        if Random(100) < DataVal.D0094 then
+        begin
+          MapTileMid^[Col, Row] := $0C;
+          G5510^[Col, Row] := Byte(Integer(G5510^[Col, Row] *
+            PSel16(Sel10Board)^[12].W0C) + Random(PW22(@PSel16(Sel10Board)^[12].F0)^));
+        end;
+      end;
     end;
-  end;
-  if Col <> $f9 then
-  begin
-    Inc(Col);
-    goto Body;
-  end;
-  if Row <> $f9 then
-  begin
-    Inc(Row);
-    Col := 1;
-    goto Body;
-  end;
 end;
+{$F+}
 
 function Far4EF8(Arg: Word): Word;
 begin
@@ -3125,7 +3132,7 @@ end;
 { ADDRESS: MAIN 0x00164fd1 }
 procedure Proc22_4FD1;
 var
-  Val: Word;
+  Val: Integer;
   v1: Word;
   v2: Word;
 begin
@@ -3158,6 +3165,7 @@ procedure Proc22_52A4;
 var
   i1: Byte;
   i2: Byte;
+{ ADDRESS: MAIN 0x0016517b }
   procedure Proc22_517B(A0, A1: Byte);
   begin
     if MapTileA^[A0, A1] >= $37 then
@@ -3183,38 +3191,37 @@ procedure Proc22_52D4;
 begin
   if (PTRec6456(P6456)^.B190 <> 0) or (PTRec6456(P6456)^.B191 <> 0) then
   begin
-    Proc8_3748(3, G71F2[15]);
+    Proc8_3748(3, @HIGHSCOR.PRec8(G71F2[15])^);
     Proc22_3030;
-    Proc8_376E($64, G71F2[15]);
+    Proc8_376E($64, @HIGHSCOR.PRec8(G71F2[15])^);
   end
   else
   begin
-    Proc8_3748(1, G71F2[15]);
+    Proc8_3748(1, @HIGHSCOR.PRec8(G71F2[15])^);
     Proc22_3030;
-    Proc8_376E(5, G71F2[15]);
-    G71F2[13] := Far5341($4FB2);
-    G71F2[14] := Far5379($4FB2);
-    if G008A = 0 then
-      Proc22_3C5C
-    else if G008A = 1 then
-      Proc22_41B5($14)
-    else if G008A = 2 then
-      Proc22_412C;
-    Far5389(G71F2[13], $4FB2);
-    Far5677(G71F2[14], $4FB2);
-    Proc8_376E($1a, G71F2[15]);
+    Proc8_376E(5, @HIGHSCOR.PRec8(G71F2[15])^);
+    GetMem(G71F2[13], $4FB2);
+    GetMem(G71F2[14], $4FB2);
+    case G008A of
+      0: Proc22_3C5C;
+      1: Proc22_41B5($14);
+      2: Proc22_412C;
+    end;
+    FreeMem(G71F2[13], $4FB2);
+    FreeMem(G71F2[14], $4FB2);
+    Proc8_376E($1a, @HIGHSCOR.PRec8(G71F2[15])^);
     Proc22_4FD1;
-    Proc8_376E($20, G71F2[15]);
+    Proc8_376E($20, @HIGHSCOR.PRec8(G71F2[15])^);
     Proc22_354C;
-    Proc8_376E($30, G71F2[15]);
+    Proc8_376E($30, @HIGHSCOR.PRec8(G71F2[15])^);
     Proc22_4DAE;
-    Proc8_376E($33, G71F2[15]);
+    Proc8_376E($33, @HIGHSCOR.PRec8(G71F2[15])^);
     Proc22_4D79(G0092);
-    Proc8_376E($46, G71F2[15]);
+    Proc8_376E($46, @HIGHSCOR.PRec8(G71F2[15])^);
     Proc22_29C0;
-    Proc8_376E($4a, G71F2[15]);
+    Proc8_376E($4a, @HIGHSCOR.PRec8(G71F2[15])^);
     Proc22_52A4;
-    Proc8_376E($64, G71F2[15]);
+    Proc8_376E($64, @HIGHSCOR.PRec8(G71F2[15])^);
   end;
 end;
 
@@ -3279,14 +3286,14 @@ begin
           Dec(Y2);
         end;
     end;
-    Proc22_2B9B(X1, Y1, Cell, A, @Acc);
-    Proc22_2B9B(X2, Y2, Cell, A, @Acc);
+    Proc22_2B9B(X1, Y1, Cell, A, Acc);
+    Proc22_2B9B(X2, Y2, Cell, A, Acc);
     if Proc6_208D(X, Y) = Proc6_1FDB(X, Y) then
       Res := 1
     else if Proc6_208D(X, Y) < Cell then
     begin
-      Proc22_2B9B(X1, Y1, Cell - 1, A, @Acc);
-      Proc22_2B9B(X2, Y2, Cell - 1, A, @Acc);
+      Proc22_2B9B(X1, Y1, Cell - 1, A, Acc);
+      Proc22_2B9B(X2, Y2, Cell - 1, A, Acc);
       if Map0^[X1, Y1] = Cell - 1 then
       begin
         if Map0^[X2, Y2] = Cell - 1 then
@@ -3299,8 +3306,8 @@ begin
     end
     else
     begin
-      Proc22_2B9B(X1, Y1, Cell + 1, A, @Acc);
-      Proc22_2B9B(X2, Y2, Cell + 1, A, @Acc);
+      Proc22_2B9B(X1, Y1, Cell + 1, A, Acc);
+      Proc22_2B9B(X2, Y2, Cell + 1, A, Acc);
       if Map0^[X1, Y1] = Cell + 1 then
       begin
         if Map0^[X2, Y2] = Cell + 1 then
@@ -3438,6 +3445,6 @@ begin
 end;
 { Synthetic CallersInit22 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

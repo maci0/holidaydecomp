@@ -68,6 +68,7 @@ type
     B4, B5: Byte;
     W6: Word;
   end;
+  PCell6=^TCell6;
   { What keeps a computed far pointer in es:di so it pushes es then di: an
     index on a pointer-to-grid yields the address (les di, es:[di], add di,
     ax), where PChar arithmetic over a Pointer field moved the value through
@@ -179,7 +180,7 @@ function Proc6_0FB2(A, B: LongInt): LongInt;
 function Proc6_1517(A, B, AMin, BMin, AMax, BMax: Integer): Boolean;
 function Proc6_1E62(Row, Col: SmallInt): Word;
 function Proc6_1F93(A, B: Integer): Boolean;
-function Proc6_1FC2(A0, A1: Word): Boolean;
+function Proc6_1FC2(Position: LongInt): Boolean;
 procedure Clear6(P: PPByte6);
 procedure Far0468;
 procedure Far15CDB(A0, A1, A2: string);
@@ -192,13 +193,9 @@ procedure Far15E7E(A0: string; A1: Pointer; A2: Word);
 procedure Far70B(A0: string);
 procedure Far0093;
 procedure Proc6_00EB(var P: TCur6);
-procedure Proc6_0148(var A0: Pointer; var A1: TCell6);
+function Proc6_0148(var Cell:TCell6):string;
 procedure Proc6_3F80(A0: Pointer; A1: PByte6; A2: Pointer);
-procedure Far15E7D(A0, A1: string; A2: Word);
-procedure Far15E7C(var A0; A1: Word);
 procedure Far164C(A0: string);
-procedure Far164CP(A0: Pointer);
-procedure Far164C0;
 procedure Far764(A0: Pointer; A1: LongInt);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
 function Proc6_0263(Limit: LongInt; var Obj: TCell6): String;
@@ -237,7 +234,7 @@ function Proc6_0F8D(A: LongInt): LongInt;
 function Proc6_11A0(Value: LongInt): string;
 function Proc6_13DA(Value: LongInt): String;
 procedure Proc6_1418;
-procedure Proc6_154C(A0, A1: Integer; var P: TCoord6);
+procedure Proc6_154C(Position: LongInt; var P: TCoord6);
 function Proc6_16A2(A0, A1, A2: Integer): Byte;
 function Proc6_1706(A0, A1, A2, A3: Integer): Word;
 function Proc6_180D(Row, Col: Integer): Byte;
@@ -288,8 +285,8 @@ type
 
 implementation
 
-uses THINTERG, TDUMMYFO, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, KOMPASS, HIGHSCOR, HAUS,
-  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, OPTION, WinProcs, WinTypes;
+uses STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, KOMPASS, HIGHSCOR, HAUS, DARSTELL,
+  GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, OPTION, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00060af2 }
 function Proc6_0AF2(var Buf: PChar; Ch: Char): Byte;
@@ -309,7 +306,7 @@ function Proc6_0CAF(S: PThree6; C1, C2, C3: Word): Byte;
 var
   R: Byte;
 begin
-  if Proc6_1FC2(C1, C2) then
+  if Proc6_1FC2(MAP.PLong22(@C2)^) then
   begin
     R := Proc6_0AF2(S^.B0, Chr(C3));
     if (R <> $FF) and (Proc6_0AF2(S^.B1, Chr(C2)) = R)
@@ -394,9 +391,11 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00061fc2 }
-function Proc6_1FC2(A0, A1: Word): Boolean;
+function Proc6_1FC2(Position: LongInt): Boolean;
+type TInput6 = packed record Lo, Hi: Word; end;
+var XY: TInput6 absolute Position;
 begin
-  Proc6_1FC2 := Proc6_1F93(Integer(A1), Integer(A0));
+  Proc6_1FC2 := Proc6_1F93(Integer(XY.Lo), Integer(XY.Hi));
 end;
 
 procedure Clear6(P: PPByte6);
@@ -484,70 +483,33 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060148 }
-procedure Proc6_0148(var A0: Pointer; var A1: TCell6);
+function Proc6_0148(var Cell:TCell6):string;
 const
-  C138 = 'st';
-  C13B = 'nd';
-  C13E = 'rd';
-  C141 = 'th';
-  C144 = '.';
-  C146 = ' ';
-var
-  L4: string[3];
-  S104: string;
-  S204: string;
+  C138='st';C13B='nd';C13E='rd';C141='th';C144='.';C146=' ';
+var Suffix:string[3];
 begin
   case MAP.Pad64BE[0] of
-    1, 2:
-      begin
-        case A1.B4 of
-          1, $15, $1F:
-            Far15E7D(C138, L4, 3);
-          2, $16:
-            Far15E7D(C13B, L4, 3);
-          3, $17:
-            Far15E7D(C13E, L4, 3);
-        else
-          Far15E7D(C141, L4, 3);
-        end;
+    1,2:
+      case Cell.B4 of
+        1,21,31:Suffix:=C138;
+        2,22:Suffix:=C13B;
+        3,23:Suffix:=C13E;
+      else Suffix:=C141;
       end;
-    0:
-      Far15E7D(C144, L4, 3);
-    3:
-      L4 := '';
+    0:Suffix:=C144;
+    3:Suffix:='';
   end;
-  Far764(@S104, A1.B4);
-  Far164C(L4);
-  Far164C(C146);
-  Far164CP(PChar(@PCell16Grid(A1.Ptr)^[A1.B5]) - 16);
-  Far164C(C146);
-  Far764(@S204, A1.W6);
-  Far164C0;
-  Far15E7C(A0, $FF);
+  Proc6_0148:=IntToStr(Cell.B4)+Suffix+C146+
+    PStrings15_6(Cell.Ptr)^[Cell.B5]+C146+IntToStr(Cell.W6);
 end;
+
 
 procedure Proc6_3F80(A0: Pointer; A1: PByte6; A2: Pointer);
 begin
   A1^ := 2;
 end;
 
-procedure Far15E7D(A0, A1: string; A2: Word);
-begin
-end;
-
-procedure Far15E7C(var A0; A1: Word);
-begin
-end;
-
 procedure Far164C(A0: string);
-begin
-end;
-
-procedure Far164CP(A0: Pointer);
-begin
-end;
-
-procedure Far164C0;
 begin
 end;
 
@@ -1026,18 +988,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0006154c }
-procedure Proc6_154C(A0, A1: Integer; var P: TCoord6);
+procedure Proc6_154C(Position: LongInt; var P: TCoord6);
+type TInput6 = packed record Lo, Hi: Integer; end;
 var
+  XY: TInput6 absolute Position;
   N: Integer;
   Kind: Word;
   W: Integer;
   Spare: Word;
 begin
-  Kind := MapTileMid^[A1, A0];
-  N := G5510^[A1, A0] mod PSel6(Sel10Board)^[Kind].W0A;
+  Kind := MapTileMid^[XY.Lo, XY.Hi];
+  N := G5510^[XY.Lo, XY.Hi] mod PSel6(Sel10Board)^[Kind].W0A;
   W := PSel6(Sel10Board)^[Kind].W6;
-  P.X := A1 - (N mod W);
-  P.Y := A0 - (N div W);
+  P.X := XY.Lo - (N mod W);
+  P.Y := XY.Hi - (N div W);
 end;
 
 {$F-}
@@ -1747,7 +1711,7 @@ begin
   HIGHSCOR.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);
   BAUFEN.Proc3_2FA2(BAUFEN.TBuildHit3(MAP.P6516^));
   HIGHSCOR.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);
-  UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^));
+  UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^)^);
   HIGHSCOR.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);
   KOMPASS.Proc7_1F69(TForm(MAP.P65FC));
   HIGHSCOR.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
@@ -1774,7 +1738,7 @@ end;
 procedure Proc6_38A3;
 begin
   Randomize;
-  THINTERG.Proc0_3C01(G6624^);
+  DUMMY.Proc0_3C01(G6624^);
   DATEN.Proc2_064A;
   Proc22_5788;
   Proc6_2C5F;
@@ -1792,11 +1756,11 @@ begin
   Proc22_582A;
   Proc6_2CEB;
   DATEN.Proc2_0765;
-  THINTERG.Proc0_1E9B;
+  STATEIO.Proc0_1E9B;
   Proc6_2B7E;
   SOUND.Proc20_2577;
   DATWIN.Proc4_3F02;
-  THINTERG.Proc0_3CEC(G6624^);
+  DUMMY.Proc0_3CEC(G6624^);
 end;
 
 { ADDRESS: MAIN 0x0006390e }
@@ -1822,8 +1786,6 @@ end;
 { ADDRESS: MAIN 0x00063974 }
 procedure Proc6_3974;
 type
-  TPair6 = packed record Lo, Hi: Word; end;
-  PPair6 = ^TPair6;
   PFinance6 = ^TRec38D2;
 begin
   DataVal.G0056 := 0;
@@ -1837,7 +1799,7 @@ begin
   HAUS.Proc9_249D;
   AUKTION.Proc5_24F1;
   UEBERMAP.Proc23_4B29(UEBERMAP.TOver23(MAP.G723A^));
-  KOMPASS.Proc7_2302(TForm(MAP.P65FC));
+  KOMPASS.Proc7_2302(TForm(@PByte6(MAP.P65FC)^));
   BAUFEN.Proc3_3814;
   GELD.Proc14_38D2(PFinance6(MAP.G6F04)^);
   ABRECHNE.Proc1_582F;
@@ -1845,7 +1807,7 @@ begin
   SOUND.Proc20_0FEC;
   DARSTELL.Proc10_2DF8;
   HIGHSCOR.Proc8_3DB1(@HIGHSCOR.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
-  HIGHSCOR.Proc8_315C(PPair6(@MAP.G6EE0)^.Hi, PPair6(@MAP.G6EE0)^.Lo);
+  HIGHSCOR.Proc8_315C(@PByte6(MAP.G6EE0)^);
   KOMPASS.Proc7_30B7(KOMPASS.PBlk7(@PByte6(MAP.G6620)^));
   FreeMem(MAP.G65D6, SizeOf(TCell6G));
   TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;
@@ -1906,10 +1868,13 @@ const
     Slot1: @Proc6_3C0F;
     Slot2: @SEG24.TControl24.Slot0C;
     Slot3: @SEG24.TControl24.Slot10;
-    Slot4: @DATEN.Proc2_1432;
+    Slot4: 
+    @DATEN.TButtonCallbacks2.Proc2_1432;
     Slot5: @SEG24.TControl24.Slot18;
-    Slot6: @DATEN.Proc2_14C1;
-    Slot7: @DATEN.Proc2_14F7);
+    Slot6: 
+    @DATEN.TButtonCallbacks2.Proc2_14C1;
+    Slot7: 
+    @DATEN.TButtonCallbacks2.Proc2_14F7);
   { shortcut: word-ABI views of SEG24 object constructors until GELD/GFX declare their derived object types. }
   Button6: record case Byte of
     0: (Address: Pointer);
@@ -1994,6 +1959,6 @@ begin
 end;
 { Synthetic CallersInit6 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

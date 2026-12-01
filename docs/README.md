@@ -22,6 +22,7 @@ Each topic has one owner. Link to it instead of copying its rules, measurements 
 | Open the repository as a linked notebook | [Obsidian vault](obsidian.md) |
 | Claims, confidence and receipts | [Evidence rules](evidence.md) |
 | Compilation, matching and metrics | [Measurement](measurement.md) |
+| Independent Pascal checks and runtime limits | [Probe evidence](independent-probe.md) |
 | Tools and managed metadata | [Rebrew workflow](workflow.md) |
 | Decisions and corrections | [Provenance ledger](provenance.md) |
 | Repeated process mistakes | [Workflow traps](workflow-traps.md) |

@@ -2,14 +2,14 @@
 
 `layouts.json` is the editable form model; the `.DFM` files are generated text snapshots.
 Run `make forms` after editing the model. `make generate` compiles these layouts into local `HOLIDAY.RES`.
-The embedded main-window icon was omitted. No artwork or raw binary properties are stored here.
+No artwork or raw binary properties are stored here; local resource builds restore reference assets.
 Layouts describe component geometry, properties and event wiring; they do not implement the callbacks.
 
 See [form reconstruction](../../../docs/forms.md) for the build and evidence boundaries.
 
 | Form | Pascal unit | Components | Events |
 | --- | --- | ---: | ---: |
-| [THintergrund](THintergrund.DFM) | [THINTERG.PAS](../THINTERG.PAS) | 5 | 8 |
+| [THintergrund](THintergrund.DFM) | [BACKGROU.PAS](../BACKGROU.PAS) | 5 | 8 |
 | [TBaumenue](TBaumenue.DFM) | [BAUFEN.PAS](../BAUFEN.PAS) | 1 | 6 |
 | [THauptschirm](THauptschirm.DFM) | [DATWIN.PAS](../DATWIN.PAS) | 11 | 23 |
 | [TAuktionsform](TAuktionsform.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 6 | 9 |
@@ -18,7 +18,7 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | [TDateimenue](TDateimenue.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 6 |
 | [TEndeform](TEndeform.DFM) | [DATWIN.PAS](../DATWIN.PAS) | 1 | 6 |
 | [TKompassform](TKompassform.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 4 |
-| [TDummyForm](TDummyForm.DFM) | [TDUMMYFO.PAS](../TDUMMYFO.PAS) | 1 | 1 |
+| [TDummyForm](TDummyForm.DFM) | [DUMMY.PAS](../DUMMY.PAS) | 1 | 1 |
 | [TFernseher](TFernseher.DFM) | [HAUS.PAS](../HAUS.PAS) | 5 | 8 |
 | [TStartform](TStartform.DFM) | [START.PAS](../START.PAS) | 1 | 4 |
 | [TLadenForm](TLadenForm.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 3 |
@@ -37,14 +37,14 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Hintergrund` | `OnActivate` | [FormActivate](../THINTERG.PAS) | `0:0x3A77` / `MAIN.0x00003a77` |
-| `Hintergrund` | `OnClose` | [FormClose](../THINTERG.PAS) | `0:0x3A8E` / `MAIN.0x00003a8e` |
-| `Hintergrund` | `OnCreate` | [FormCreate](../THINTERG.PAS) | `0:0x3A4D` / `MAIN.0x00003a4d` |
-| `Hintergrund` | `OnKeyDown` | [FormKeyDown](../THINTERG.PAS) | `0:0x3938` / `MAIN.0x00003938` |
-| `Hintergrund` | `OnShow` | [FormShow](../THINTERG.PAS) | `0:0x2254` / `MAIN.0x00002254` |
-| `backgroundimage` | `OnClick` | [backgroundimageClick](../THINTERG.PAS) | `0:0x3A36` / `MAIN.0x00003a36` |
-| `FilmPanel` | `OnClick` | [FilmPanelClick](../THINTERG.PAS) | `0:0x39B7` / `MAIN.0x000039b7` |
-| `Timer1` | `OnTimer` | [Timer1Timer](../THINTERG.PAS) | `0:0x2466` / `MAIN.0x00002466` |
+| `Hintergrund` | `OnActivate` | [FormActivate](../BACKGROU.PAS) | `0:0x3A77` / `MAIN.0x00003a77` |
+| `Hintergrund` | `OnClose` | [FormClose](../BACKGROU.PAS) | `0:0x3A8E` / `MAIN.0x00003a8e` |
+| `Hintergrund` | `OnCreate` | [FormCreate](../BACKGROU.PAS) | `0:0x3A4D` / `MAIN.0x00003a4d` |
+| `Hintergrund` | `OnKeyDown` | [FormKeyDown](../BACKGROU.PAS) | `0:0x3938` / `MAIN.0x00003938` |
+| `Hintergrund` | `OnShow` | [FormShow](../BACKGROU.PAS) | `0:0x2254` / `MAIN.0x00002254` |
+| `backgroundimage` | `OnClick` | [backgroundimageClick](../BACKGROU.PAS) | `0:0x3A36` / `MAIN.0x00003a36` |
+| `FilmPanel` | `OnClick` | [FilmPanelClick](../BACKGROU.PAS) | `0:0x39B7` / `MAIN.0x000039b7` |
+| `Timer1` | `OnTimer` | [Timer1Timer](../BACKGROU.PAS) | `0:0x2466` / `MAIN.0x00002466` |
 
 ## TBaumenue
 
@@ -153,7 +153,7 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `DummyForm` | `OnKeyDown` | [FormKeyDown](../TDUMMYFO.PAS) | `0:0x3D0C` / `MAIN.0x00003d0c` |
+| `DummyForm` | `OnKeyDown` | [FormKeyDown](../DUMMY.PAS) | `0:0x3D0C` / `MAIN.0x00003d0c` |
 
 ## TFernseher
 

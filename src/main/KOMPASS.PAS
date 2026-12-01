@@ -379,17 +379,8 @@ type
   PText26Names7 = ^TText26Names7;
   TInfoPoint7 = packed record Lo, Hi: Integer; end;
   PInfoPoint7 = ^TInfoPoint7;
-  TMoneyText7 = function(Value: LongInt): string;
-  TCategory7 = function(Kind: Byte): ShortInt;
-const
-  MoneyAddress: Pointer = @GFX.Proc6_11A0;
-  RatioAddress: Pointer = @GFX.Proc6_13DA;
-  CategoryAddress: Pointer = @DATEN.Proc2_2493;
 var
   Text: string;
-  MoneyText: TMoneyText7 absolute MoneyAddress;
-  RatioText: TMoneyText7 absolute RatioAddress;
-  Category: TCategory7 absolute CategoryAddress;
 begin
   Text := '';
   case A0 of
@@ -415,17 +406,17 @@ begin
         end;
     2: ;
     3: Text := POwnerNames7(@DataVal.Buf0902)^ [G5514^[PInfoPoint7(@A1.L1E2)^.Lo, PInfoPoint7(@A1.L1E2)^.Hi]];
-    4: Text := MoneyText(A1.Money);
-    5: Text := MoneyText(PCosts7(G736E)^[A1.Kind].Price);
+    4: Text := GFX.Proc6_11A0(A1.Money);
+    5: Text := GFX.Proc6_11A0(PCosts7(G736E)^[A1.Kind].Price);
     6: Text := IntToStr(A1.Capacity) + '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);
     7: Text := IntToStr(LongInt(A1.Capacity) * PRules7(G7372)^[A1.Kind].Capacity div 100) +
          '/' + IntToStr(PRules7(G7372)^[A1.Kind].Capacity);
-    8: Text := MoneyText(A1.Building^.L12 div 4);
+    8: Text := GFX.Proc6_11A0(A1.Building^.L12 div 4);
     9:
       with A1.Building^ do
       begin
-        Text := RatioText((L16 * 100 div 30) div PRules7(G7372)^[Kind].Capacity);
-        A1.TextPairs^[9, 0] := PText26Names7(PPointer7(@MAP.Pad65E8[16])^)^[Category(Kind)];
+        Text := GFX.Proc6_13DA((L16 * 100 div 30) div PRules7(G7372)^[Kind].Capacity);
+        A1.TextPairs^[9, 0] := PText26Names7(PPointer7(@MAP.Pad65E8[16])^)^[ShortInt(DATEN.Proc2_2493(Kind))];
       end;
     10: Text := IntToStr(A1.Rate * 100 div 127);
     11: Text := PNames7(PPointer7(@MAP.Pad734E[0])^)^[19] + ' ' +
@@ -507,11 +498,7 @@ begin
     with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do
       with View.Data^ do
       begin
-        { shortcut: capture the shared lookup's byte result until its declaration returns a value. }
-        Proc2_2493(Kind);
-        asm
-          mov A0, al
-        end;
+        A0 := ShortInt(DATEN.Proc2_2493(Kind));
         Proc6_23D3(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0,
           PNames7(PPointer7(@MAP.Pad65E8[16])^)^[A0]);
       end;
@@ -875,17 +862,11 @@ type
 var
   View: TDescriptor7 absolute A0;
 begin
-  if Proc6_1FC2(View.Y, View.X) then
+  if Proc6_1FC2(MAP.PLong22(@View.X)^) then
   begin
     if (View.B180 <> 0) and (Proc6_1E62(View.X, View.Y) <> 0) then
     begin
-      { shortcut: capture native AX:DX results until shared getter declarations return pointers. }
-      Proc13_2591(Proc6_1E62(View.X, View.Y));
-      asm
-        les di, A0
-        mov word ptr es:[di+$1BA], ax
-        mov word ptr es:[di+$1BC], dx
-      end;
+      View.Ref1BA := Proc13_2591(Proc6_1E62(View.X, View.Y));
       View.Mode := 14;
     end
     else
@@ -963,7 +944,7 @@ begin
       Proc7_014B(I, A0);
   if MAP.Pad645A[$5E] <> 0 then
   begin
-    if Proc6_1FC2(View.Y, View.X) then
+    if Proc6_1FC2(MAP.PLong22(@View.X)^) then
     begin
       if (G5514^[View.X, View.Y] <= 1) and (MapTileA^[View.X, View.Y] <> 2) then
       begin
@@ -1372,20 +1353,31 @@ type
 const
   SouthVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
     Action: @Proc7_29E3; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: @DATEN.Proc2_15D2);
+    Paint: 
+    @DATEN.TToggleCallbacks2.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: 
+    @DATEN.TToggleCallbacks2.Proc2_15D2);
   EastVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
     Action: @Proc7_2A41; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: @DATEN.Proc2_15D2);
+    Paint: 
+    @DATEN.TToggleCallbacks2.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: 
+    @DATEN.TToggleCallbacks2.Proc2_15D2);
   NorthVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
     Action: @Proc7_2A9F; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: @DATEN.Proc2_15D2);
+    Paint: 
+    @DATEN.TToggleCallbacks2.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: 
+    @DATEN.TToggleCallbacks2.Proc2_15D2);
   WestVmt: TModeVmt7 = (Size: $118; NegSize: $FEE8; Reserved: 0;
     Action: @Proc7_2AFD; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: @DATEN.Proc2_15D2);
+    Paint: 
+    @DATEN.TToggleCallbacks2.Proc2_1572; Destroy: @SEG24.TControl24.Slot18; Press: 
+    @DATEN.TToggleCallbacks2.Proc2_15D2);
   MouseVmt: TMouseVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
     Action: @Proc7_2B5B; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.TControl24.Slot18;
-    Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+    Paint: 
+    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18;
+    Press: 
+    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
+    @DATEN.TButtonCallbacks2.Proc2_14F7);
   EmptyCaption: Byte = 0; { Empty short-string length byte. }
 begin
   Bitmaps[0] := Graphics.TBitmap.Create;
@@ -1723,10 +1715,10 @@ end;
 procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);
 begin
   A6.B71A := 0;
-  if Proc24_0666(A4, A5, A6.F17C, @A6.Items[0])
-     or Proc24_0666(A4, A5, A6.F17C, @A6.Items[1])
-     or Proc24_0666(A4, A5, A6.F17C, @A6.Items[2])
-     or Proc24_0666(A4, A5, A6.F17C, @A6.Items[3])
+  if Proc24_0666(A4, A5, A6.F17C, A6.Items[0])
+     or Proc24_0666(A4, A5, A6.F17C, A6.Items[1])
+     or Proc24_0666(A4, A5, A6.F17C, A6.Items[2])
+     or Proc24_0666(A4, A5, A6.F17C, A6.Items[3])
      or A6.Sub604.Disp^.H1C(A4, A5, A6.F17C, @A6.Sub604) then
     Far22C6(A6.F17C^)
   else if (SmallInt(A4) >= $10) and (SmallInt(A4) <= A6.W22) and (SmallInt(A5) >= 0)
@@ -1982,19 +1974,33 @@ type
 const
   SelectorVmt: TVmt7 = (Size: $21; NegSize: $FFDF; Reserved: 0;
     Action: @Proc7_3682; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1838; Destroy: @SEG24.TControl24.Slot18; Press: @DATEN.Proc2_1919; Release: @Proc7_36A2);
+    Paint: 
+    @DATEN.TListCallbacks2.Proc2_1838; Destroy: @SEG24.TControl24.Slot18; Press: 
+    @DATEN.TListCallbacks2.Proc2_1919; Release: @Proc7_36A2);
   UpVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
     Action: @Proc7_36D5; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+    Paint: 
+    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: 
+    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
+    @DATEN.TButtonCallbacks2.Proc2_14F7);
   DownVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
     Action: @Proc7_3776; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+    Paint: 
+    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: 
+    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
+    @DATEN.TButtonCallbacks2.Proc2_14F7);
   CancelVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
     Action: @Proc7_3817; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+    Paint: 
+    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: 
+    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
+    @DATEN.TButtonCallbacks2.Proc2_14F7);
   LoadVmt: TVmt7 = (Size: $116; NegSize: $FEEA; Reserved: 0;
     Action: @Proc7_3836; Draw: @SEG24.TControl24.Slot0C; Command: @SEG24.TControl24.Slot10;
-    Paint: @DATEN.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: @DATEN.Proc2_14C1; Release: @DATEN.Proc2_14F7);
+    Paint: 
+    @DATEN.TButtonCallbacks2.Proc2_1432; Destroy: @SEG24.TControl24.Slot18; Press: 
+    @DATEN.TButtonCallbacks2.Proc2_14C1; Release: 
+    @DATEN.TButtonCallbacks2.Proc2_14F7);
   EmptyCaption: Byte = 0; { Empty short-string length byte. }
 var
   Store: TTextStore7 absolute MAP.Pad6ED4;
@@ -2229,24 +2235,24 @@ type
   PDragPoint7 = ^TPoint;
 begin
   Drag.Active := 0;
-  SEG24.Proc24_0666(X, Y, Pointer(Bild), @ModeButtons[0]);
+  SEG24.Proc24_0666(X, Y, Pointer(Bild), ModeButtons[0]);
   asm
     or al, al
     jz @Next
     jmp RefreshImage
 @Next:
   end;
-  SEG24.Proc24_0666(X, Y, Pointer(Bild), @ModeButtons[1]);
+  SEG24.Proc24_0666(X, Y, Pointer(Bild), ModeButtons[1]);
   asm
     or al, al
     jnz RefreshImage
   end;
-  SEG24.Proc24_0666(X, Y, Pointer(Bild), @ModeButtons[2]);
+  SEG24.Proc24_0666(X, Y, Pointer(Bild), ModeButtons[2]);
   asm
     or al, al
     jnz RefreshImage
   end;
-  SEG24.Proc24_0666(X, Y, Pointer(Bild), @ModeButtons[3]);
+  SEG24.Proc24_0666(X, Y, Pointer(Bild), ModeButtons[3]);
   asm
     or al, al
     jnz RefreshImage
@@ -2572,6 +2578,6 @@ begin
 end;
 { Synthetic CallersInit7 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
-  genuine startup is HOLIDAY.DPR LoadPools/LoadTables/LoadData/
-  CreateForm/Run. Dummy nil arguments must never run. }
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
 end.

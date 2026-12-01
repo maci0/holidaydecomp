@@ -32,6 +32,405 @@ def _credit_image():
                          ' Application.CreateForm(TCreditform,Credit);\nend.\n')
         return decompile.Image(compile_ne(probe, workdir=work / 'build', extra_args=['-$S-']).exe_path)
 
+def _game_pool_base(data):
+    """Locate the backing and check every byte outside the relocated VMT slots."""
+    native = _image().data_segment().data
+    anchor = native[0x40:0x150A]
+    assert data.count(anchor) == 1, 'game data backing is absent or ambiguous'
+    base = data.index(anchor)
+    from gen_data import CONTROL_VMTS
+    cursor = 0x40
+    spans = []
+    for address, (_, _, slots) in sorted(CONTROL_VMTS.items()):
+        spans.append((cursor, address + 8))
+        cursor = address + 8 + 4 * len(slots)
+    spans.append((cursor, 0x3E6A))
+    for first, last in spans:
+        actual = base + first - 0x40
+        assert data[actual:actual + last - first] == native[first:last], hex(first)
+    return base
+
+
+@functools.cache
+def _linked_symbols():
+    """Calibrate operand owners from a fresh map of the exact tested image."""
+    import tempfile
+    from rebrew.compiler.delphi16 import compile_ne
+    from rebrew.formats.ne_loader import read_ne_header
+    with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as temporary:
+        result = compile_ne(ROOT / 'src/main/HOLIDAY.DPR', workdir=Path(temporary),
+                            extra_args=['-$S-', '-GS', '-GD'], map_file=True)
+        assert result.exe_path.read_bytes() == REBUILT.read_bytes(), 'rebuilt image is stale'
+        mapping = result.map_path.read_text()
+    _, header = read_ne_header(REBUILT.read_bytes())
+    scopes = [(int(segment, 16) - 1, int(offset, 16), int(length, 16), unit.upper())
+              for segment, offset, length, unit in re.findall(
+                  r'^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H\s+(\S+)\s+CODE\s*$',
+                  mapping, re.M)]
+    symbols = {}
+    for segment, offset, name in re.findall(r'^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+(\S+)\s*$', mapping, re.M):
+        address = (int(segment, 16) - 1, int(offset, 16))
+        symbols.setdefault(name, set()).add(address)
+        for owner, start, length, unit in scopes:
+            if address[0] == owner and start <= address[1] < start + length:
+                symbols.setdefault(f'{unit}.{name}', set()).add(address)
+    if 'Pred7c' not in symbols:
+        # A unit with no linked code loses its data publics in DCC's map. Bind
+        # its views through a fresh compiler map of the checked backing.
+        import decompile
+        import shutil
+        from gen_data import GAME_DATA_START, GAME_DATA_END
+        data = decompile.Image(REBUILT).segments[header.autodata_segment - 1].data
+        actual_base = _game_pool_base(data)
+        with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as calibration_dir:
+            work = Path(calibration_dir)
+            for unit in (ROOT / 'src/main').iterdir():
+                if unit.suffix.upper() in {'.PAS', '.RES'}:
+                    shutil.copyfile(unit, work / unit.name)
+            program = work / 'DATAREG.DPR'
+            program.write_text('program DATAREG;uses DATAVAL;begin LoadData;end.\n')
+            probe = compile_ne(program, workdir=work / 'build', extra_args=['-$S-', '-GS', '-GD'],
+                               map_file=True)
+            probe_image = decompile.Image(probe.exe_path)
+            _, probe_header = read_ne_header(probe_image.data)
+            probe_data = probe_image.segments[probe_header.autodata_segment - 1].data
+            probe_base = _game_pool_base(probe_data)
+            for segment, offset, name in re.findall(
+                    r'^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+(\S+)\s*$',
+                    probe.map_path.read_text(), re.M):
+                owner, address = int(segment, 16) - 1, int(offset, 16)
+                if (owner == probe_header.autodata_segment - 1
+                        and probe_base <= address < probe_base + GAME_DATA_END - GAME_DATA_START and name not in symbols):
+                    symbols[name] = {(header.autodata_segment - 1, actual_base + address - probe_base)}
+        assert 'Pred7c' in symbols, 'compiler calibration did not expose DataVal views'
+    # Pair-chain helpers and the slot clearer are private near definitions.
+    for unit, names in (
+            ('ABRECHNE', ('Proc1_1848', 'Proc1_19EA', 'Proc1_1A52', 'Proc1_1A81', 'Proc1_1AEA')),
+            ('SEG15', ('Proc15_267E',)),
+            ('BACKGROU', ('Proc0_21A0',)),
+            ('DATWIN', ('Proc4_347D',)),
+            ('DATEN', ('TButtonCallbacks2.Proc2_1432', 'TButtonCallbacks2.Proc2_14C1',
+                       'TButtonCallbacks2.Proc2_14F7', 'TSliderCallbacks2.Proc2_17F0',
+                       'TSliderCallbacks2.Proc2_1808', 'TSliderCallbacks2.Proc2_1820',
+                       'TLabelCallbacks2.Proc2_152D', 'TToggleCallbacks2.Proc2_1572',
+                       'TToggleCallbacks2.Proc2_15D2', 'TToggleCallbacks2.Proc2_16B5',
+                       'TToggleCallbacks2.Proc2_1715', 'TTextCallbacks2.Proc2_172F',
+                       'TListCallbacks2.Proc2_1838', 'TListCallbacks2.Proc2_1919',
+                       'TExtendedToggleCallbacks2.Proc2_15EA', 'TExtendedToggleCallbacks2.Proc2_169D')),
+            ('HIGHSCOR', ('Proc8_0D0F', 'TFileListCallback8.Proc8_0192')),
+            ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_2A60'))):
+        source = (ROOT / 'src/main' / (unit + '.PAS')).read_text()
+        implementation = source.index('\nimplementation')
+        section = re.split(r'Line numbers for ' + re.escape(unit) + r'\(', mapping,
+                           flags=re.I)[1].split('Line numbers for')[0]
+        points = [(int(line), int(segment, 16) - 1, int(offset, 16))
+                  for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
+        for name in names:
+            declaration = re.search(rf'^(?:procedure|function) {re.escape(name)}\b', source[implementation:], re.M)
+            assert declaration is not None
+            prefix = '\nbegin\n  if (Player >=' if name == 'Proc21_0221' else '\nbegin\n'
+            begin = source.index(prefix, implementation + declaration.start()) + 1
+            line = source[:begin].count('\n') + 1
+            _, segment, offset = min(point for point in points if point[0] >= line)
+            symbols[f'{unit}.{name}'] = {(segment, offset)}
+    # These private MAP providers have no public symbols; use their own fresh
+    # source-line entries rather than inferring identity from similar opcodes.
+    source = (ROOT / 'src/main/MAP.PAS').read_text()
+    implementation = source.index('\nimplementation')
+    line_section = mapping.split('Line numbers for MAP(')[1].split('Line numbers for')[0]
+    points = [(int(line), int(segment, 16) - 1, int(offset, 16))
+              for line, segment, offset in re.findall(
+                  r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', line_section)]
+    for name in ('Proc22_2E03', 'Proc22_2E6F', 'Proc22_424F', 'Proc22_4560',
+                 'Proc22_4506', 'Proc22_459A', 'Proc22_4618', 'Proc22_4D19',
+                 'Proc22_0E0C', 'Proc22_2053', 'Proc22_2D70', 'Proc22_2B9B', 'Proc22_2C83',
+                 'Proc22_3030', 'Proc22_354C', 'Proc22_371E', 'Proc22_3904',
+                 'Proc22_3C5C', 'Proc22_404C', 'Proc22_412C', 'Proc22_41B5',
+                 'Proc22_4D79', 'Proc22_4DAE', 'Proc22_4FD1', 'Proc22_52A4'):
+        declaration = re.search(rf'^(?:function|procedure) {name}\b',
+                                source[implementation:], re.M)
+        assert declaration is not None
+        begin = source.index('\nbegin\n', implementation + declaration.start()) + 1
+        line = source[:begin].count('\n') + 1
+        _, segment, offset = min(point for point in points if point[0] >= line)
+        symbols[f'MAP.{name}'] = {(segment, offset)}
+    # These ANIM helpers are private near routines; use their own definition lines.
+    source = (ROOT / 'src/main/ANIM.PAS').read_text()
+    implementation = source.index('\nimplementation')
+    section = mapping.split('Line numbers for ANIM(')[1].split('Line numbers for')[0]
+    points = [(int(line), int(segment, 16) - 1, int(offset, 16))
+              for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
+    for name in ('Proc17_70AB', 'Proc17_7A14', 'Proc17_80A7', 'Proc17_3727', 'Proc17_0025'):
+        declaration = source.index('procedure ' + name, implementation)
+        begin = source.index('\nbegin\n', declaration) + 1
+        line = source[:begin].count('\n') + 1
+        _, segment, offset = min(point for point in points if point[0] >= line)
+        symbols[f'ANIM.{name}'] = {(segment, offset)}
+    # The layout helper has a native near ABI and no public map symbol.
+    source = (ROOT / 'src/main/DATWIN.PAS').read_text()
+    declaration = source.index('procedure Proc4_1C79(', source.index('\nimplementation'))
+    begin = source.index('\nbegin\n', declaration) + 1
+    line = source[:begin].count('\n') + 1
+    section = mapping.split('Line numbers for DATWIN(')[1].split('Line numbers for')[0]
+    points = [(int(row), int(segment, 16) - 1, int(offset, 16))
+              for row, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
+    _, segment, offset = min(point for point in points if point[0] >= line)
+    symbols['DATWIN.Proc4_1C79'] = {(segment, offset)}
+    # Object methods are private map entries; identify the reviewed VMT providers
+    # and constructors from their own definition lines in the compiled source.
+    source = (ROOT / 'src/main/SEG24.PAS').read_text()
+    implementation = source.index('\nimplementation')
+    section = mapping.split('Line numbers for SEG24(')[1].split('Line numbers for')[0]
+    points = [(int(line), int(segment, 16) - 1, int(offset, 16))
+              for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
+    methods = [('constructor', 'TControl24.Proc24_0002'), ('constructor', 'TPercent24.Proc24_0181'),
+               ('function', 'TList24.Slot20'), ('procedure', 'TButton24.Slot14'),
+               ('function', 'TButton24.Slot1C'), ('function', 'TButton24.Slot20'),
+               ('procedure', 'TSlider24.Slot1C'), ('procedure', 'TSlider24.Slot20'),
+               ('procedure', 'TSlider24.Slot24'), ('procedure', 'TControl24.Slot14'),
+               ('procedure', 'TToggle24.Slot14'), ('procedure', 'TToggle24.Slot1C'),
+               ('procedure', 'TText24.Slot14'), ('procedure', 'TList24.Slot14'),
+               ('procedure', 'TList24.Slot1C')]
+    methods += [('procedure', name) for name in ('TControl24.Slot08', 'TControl24.Slot0C',
+                                               'TControl24.Slot10', 'TPercent24.Slot14', 'TControl24.Slot18')]
+    for kind, name in methods:
+        declaration = source.index(f'{kind} {name}', implementation)
+        line = source[:declaration].count('\n') + 1
+        _, segment, offset = min(point for point in points if point[0] >= line)
+        symbols[f'SEG24.{name}'] = {(segment, offset)}
+    # Repeated unqualified names in different units are not unique providers.
+    unique = {name: next(iter(addresses)) for name, addresses in symbols.items() if len(addresses) == 1}
+    return unique, header.autodata_segment - 1
+
+
+# Native DS cells and their canonical storage owners; record interiors are views.
+_LINKED_DATA = {
+    0x5528: ('HalfMap', 0), 0x552C: ('W552C', 0),
+    0x008E: ('G008E', 0), 0x0090: ('G0090', 0),
+    **{0x71F2 + 4 * index: ('G71F2', 4 * index) for index in range(11)},
+    **{0x3CF4 + offset: ('G3CF4', offset) for offset in (0, 2, 4, 6, 96, 98, 100, 102)},
+    0x5518: ('G5518', 0), 0x5524: ('G5524', 0),
+    0x1202: ('G1202', 0), 0x1226: ('G1226', 0),
+    0x1228: ('G1226', 2), 0x122A: ('G1226', 4),
+    0x5500: ('Map0', 0), 0x64BA: ('W64BA', 0), 0x64BC: ('W64BC', 0),
+    0x64E2: ('L64E2', 0), 0x64E4: ('L64E2', 2),
+    0x64E6: ('L64E6', 0), 0x64E8: ('L64E6', 2),
+    0x64F2: ('L64F2', 0), 0x64F4: ('L64F2', 2),
+    0x64DA: ('L64DA', 0), 0x64DC: ('L64DA', 2),
+    0x64DE: ('L64DE', 0), 0x64E0: ('L64DE', 2),
+    0x721E: ('G71F2', 44), 0x7220: ('G71F2', 46),
+    0x7222: ('G71F2', 48), 0x7224: ('G71F2', 50),
+    0x7226: ('G71F2', 52), 0x722A: ('G71F2', 56),
+    0x7228: ('G71F2', 54), 0x722C: ('G71F2', 58), 0x722E: ('G71F2', 60),
+    0x008A: ('G008A', 0), 0x0092: ('G0092', 0), 0x0094: ('D0094', 0),
+    0x74CA: ('Application', 0),
+    0x4DE2: ('G4DE2', 0), 0x4E74: ('AuktionTxt', 0), 0x4F98: ('G4F98', 0),
+    0x54FC: ('W54FC', 0), 0x54FE: ('W54FE', 0),
+    0x6632: ('G6630', 2), 0x6634: ('G6634', 0), 0x6636: ('G6634', 2),
+    0x663C: ('G663A', 2), 0x6640: ('G663E', 2),
+    0x664A: ('W664A', 0), 0x664C: ('W664C', 0),
+    0x6650: ('G6650', 0), 0x6652: ('G6650', 2),
+    0x6658: ('G6658', 0), 0x665A: ('G6658', 2),
+    0x6662: ('B6662', 0), 0x6663: ('B6663', 0),
+    0x6666: ('G6666', 0), 0x6668: ('G6666', 2),
+    0x666C: ('G666C', 0), 0x666E: ('G666C', 2),
+    0x007C: ('Pred7c', 0),
+    0x64BE: ('Pad64BE', 0), 0x6330: ('P6330', 0), 0x6332: ('P6330', 2),
+    0x6456: ('P6456', 0), 0x6516: ('P6516', 0), 0x65D6: ('G65D6', 0),
+    0x6620: ('G6620', 0), 0x653A: ('G653A', 0), 0x653C: ('G653A', 2),
+    0x6628: ('G6628', 0), 0x662D: ('B662D', 0), 0x662E: ('B662E', 0),
+    0x6630: ('G6630', 0), 0x6638: ('W6638', 0), 0x6664: ('W6664', 0),
+    0x6676: ('W6676', 0), 0x6678: ('W6678', 0),
+    0x667C: ('B667C', 0), 0x667D: ('B667D', 0),
+    0x6056: ('W6056', 0), 0x7342: ('TileAnchorB', 252),
+    0x663A: ('G663A', 0), 0x663E: ('G663E', 0),
+    0x6058: ('Pad6058', 0), 0x736A: ('G736A', 0), 0x7362: ('G7362', 0),
+    0x54E2: ('Pad54DC', 6), 0x54E6: ('Tbl54E6', 0),
+    0x54EA: ('Pad54EA', 0), 0x54EE: ('Pad54EA', 4), 0x54F6: ('Pad54F6', 0),
+    0x5FC0: ('W5FC0', 0), 0x5FC2: ('W5FC2', 0), 0x5FE2: ('W5FE2', 0),
+    0x6076: ('W6076', 0), 0x6080: ('B6080', 0), 0x6081: ('B6081', 0),
+    0x6084: ('W6084', 0), 0x6FEA: ('G6FEA', 0),
+    0x6FFA: ('W6FFA', 0), 0x6FFC: ('W6FFC', 0),
+    **{address: ('Pad7004', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
+    0x00AC: ('Pair00A4', 8), 0x54DE: ('Pad54DC', 2),
+    0x5530: ('W5530', 0), 0x5532: ('W5532', 0), 0x5534: ('W5534', 0),
+    0x5FCE: ('W5FCE', 0), 0x667E: ('G667E', 0), 0x668A: ('G668A', 0),
+    0x668E: ('G668E', 0), 0x6692: ('G6692', 0), 0x6696: ('G6696', 0),
+    0x669A: ('G669A', 0), 0x669E: ('G669E', 0),
+    0x0072: ('Pair0070', 2),
+    0x5514: ('G5514', 0), 0x723A: ('G723A', 0),
+    0x6F04: ('G6F04', 0),
+    0x7050: ('G7050', 0), 0x7052: ('G7052', 0), 0x7054: ('G7054', 0),
+    0x705A: ('G705A', 0), 0x705C: ('G705C', 0),
+    0x7056: ('G7056', 0), 0x7058: ('G7058', 0),
+    0x705E: ('G705E', 0), 0x6512: ('Pad64F6', 0x1C),
+    0x7372: ('G7372', 0), 0x6F24: ('G6F24', 0),
+    0x6042: ('P6042', 0), 0x6044: ('P6042', 2),
+    0x6046: ('P6046', 0), 0x6048: ('P6046', 2),
+    0x6609: ('Pad6600', 9),
+    0x6F0C: ('W6F0C', 0), 0x6F0E: ('W6F0E', 0),
+    0x4A82: ('MapShift22', 0),
+    0x4C8A: ('G4C8A', 0),
+    0x656E: ('Pad653E', 0x30), 0x70D6: ('G70D6', 0),
+    0x64CA: ('Pad64C2', 8), 0x64CC: ('Pad64C2', 10),
+    0x64CE: ('Pad64C2', 12), 0x64D0: ('Pad64C2', 14),
+    0x6F27: ('G6F28', -1),
+    0x4C8E: ('G4C8E', 0),
+    0x6FB4: ('G6FB4', 0), 0x6FB8: ('G6FB8', 0),
+    0x6FBE: ('G6FBE', 0), 0x6FC0: ('G6FC0', 0), 0x6FC4: ('G6FC4', 0),
+    0x6006: ('Pad5FE4', 0x22), 0x600A: ('Pad5FE4', 0x26),
+    0x6F10: ('W6F10', 0), 0x6F12: ('W6F12', 0),
+    0x6F14: ('W6F14', 0), 0x6F16: ('W6F16', 0),
+    0x7366: ('G7366', 0), 0x736E: ('G736E', 0),
+    0x337C: ('Data3200', 0x17C),
+    0x6FBA: ('Pad1826', 0), 0x7352: ('Pad734E', 4),
+    0x54F2: ('Sel10Board', 0),
+    0x5504: ('MapTileA', 0), 0x5508: ('MapTileMid', 0), 0x5510: ('G5510', 0),
+    0x6536: ('Pad6536', 0), 0x6548: ('Pad653E', 0xA),
+    0x65BC: ('G65BC', 0), 0x550C: ('MapTileC', 0),
+    0x734E: ('Pad734E', 0),
+    0x1358: ('Set1358', 0), 0x1378: ('Set1378', 0),
+    0x1418: ('Set1418', 0), 0x1438: ('Set1438', 0),
+    0x1479: ('Data1400', 0x79), 0x1458: ('Data1400', 0x58),
+    0x6FF4: ('HighMark17', 0), 0x6FD6: ('Slots', 0), 0x551C: ('MapTile1', 0),
+    0x0061: ('Pair0060', 1), 0x0062: ('Pair0060', 2),
+    0x6340: ('Pad633C', 4), 0x6342: ('Pad633C', 6),
+    0x3DCE: ('W3DCE', 0),
+    0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
+    0x5FBE: ('B5FBE', 0), 0x6334: ('P6334', 0), 0x6336: ('P6334', 2),
+    0x651A: ('Pad651A', 0), 0x6532: ('P6532', 0), 0x662C: ('B662C', 0),
+    0x723C: ('SwapP22A', -2),
+    0x551E: ('MapTile1', 2), 0x5520: ('MapTile2', 0), 0x5522: ('MapTile2', 2),
+    0x6FC6: ('G6FC6', 0), 0x6FC8: ('G6FC6', 2), 0x6FD8: ('Slots', 2),
+    0x6FDA: ('Table', 0), 0x6FDC: ('Table', 2),
+    0x6FDE: ('Pad717E', 0), 0x6FE0: ('Pad717E', 2),
+    0x6FE2: ('G6FE2', 0), 0x6FE4: ('G6FE2', 2), 0x6FEC: ('G6FEA', 2),
+    0x6FEE: ('G6FEE', 0), 0x6FF0: ('G6FF0', 0),
+    0x7000: ('SortSlots17', 0), 0x7002: ('SortSlots17', 2),
+    0x6600: ('Pad6600', 0), 0x65FC: ('P65FC', 0), 0x6EE0: ('G6EE0', 0),
+    0x65D8: ('G65D6', 2), 0x6EE4: ('Pad174C', 0), 0x6EE6: ('Pad174C', 2),
+    0x6EEA: ('Pad1751', 0), 0x6EEC: ('Pad1751', 2), 0x6EEE: ('Pad1751', 4),
+    0x602A: ('G602A', 0), 0x602E: ('G602E', 0),
+    0x6036: ('Pad6032', 4), 0x603E: ('Pad6032', 12),
+    **{address: ('Pad5FE4', address - 0x5FE4) for address in
+       (0x5FE6, 0x5FEA, 0x5FEE, 0x5FF2, 0x5FF6, 0x5FFA, 0x5FFE,
+        0x6002, 0x600E, 0x6016, 0x601A, 0x601E, 0x6022, 0x6026)},
+    0x6FFE: ('SortCount17', 0),
+    0x6FCC: ('W6FCC', 0), 0x7040: ('W7040', 0), 0x7042: ('W7042', 0),
+    0x605A: ('W605A', 0), 0x605C: ('W605C', 0),
+    0x728E: ('TileAnchorB', 72), 0x7290: ('TileAnchorB', 74),
+    0x733A: ('TileAnchorB', 244), 0x733C: ('TileAnchorB', 246),
+    0x733E: ('TileAnchorB', 248), 0x7340: ('TileAnchorB', 250),
+}
+
+
+def _far_ordinal_import_sites(image):
+    import decompile
+    from rebrew.formats import ne_loader
+    offset, header = ne_loader.read_ne_header(image.data)
+    modules = ne_loader.parse_imports(image.data, offset, header)
+    out = {}
+    for owner, kind, flags, site, module, ordinal in decompile.relocation_records(image):
+        if (kind, flags) != (3, 1):
+            continue
+        data, seen = image.segments[owner].data, set()
+        while site != 0xFFFF and site not in seen:
+            assert 0 <= site <= len(data) - 2
+            seen.add(site)
+            identity = (modules[module - 1].module.upper(), ordinal)
+            assert out.setdefault((owner, site), identity) == identity
+            site = int.from_bytes(data[site:site + 2], 'little')
+    return out
+
+
+def _internal_selector_sites(image, source_owner=0):
+    import decompile
+    data, sites = image.segments[source_owner].data, {}
+    for owner, kind, flags, site, target, _ in decompile.relocation_records(image):
+        if owner != source_owner or (kind, flags) != (2, 0):
+            continue
+        seen = set()
+        while site != 0xFFFF:
+            assert 0 <= site <= len(data) - 2 and site not in seen
+            seen.add(site)
+            assert sites.setdefault(site, target - 1) == target - 1
+            site = int.from_bytes(data[site:site + 2], 'little')
+    return sites
+
+
+def _resolved_internal_span(image, start, size):
+    """Compare metadata bytes and internal pointer values, retaining selector identities."""
+    import decompile
+    data, end = image.segments[0].data, start + size
+    assert 0 <= start < end <= len(data)
+    output, written = list(data[start:end]), {}
+    for owner, kind, flags, site, target, addend in decompile.relocation_records(image):
+        if owner != 0:
+            continue
+        assert kind in (2, 3, 5) and flags in (0, 1, 7)
+        seen = set()
+        while site != 0xFFFF:
+            width = 4 if kind == 3 else 2
+            assert 0 <= site <= len(data) - width and site not in seen
+            seen.add(site)
+            if site < end and site + width > start:
+                assert start <= site and site + width <= end and flags == 0 and kind in (2, 3)
+                assert 1 <= target <= len(image.segments)
+                selector = [('segment', target, index) for index in range(2)]
+                values = list(struct.pack('<H', addend)) + selector if kind == 3 else selector
+                for position, value in enumerate(values, site):
+                    assert position not in written or written[position] == value
+                    written[position] = value
+                    output[position - start] = value
+            if flags == 7:
+                break
+            site = int.from_bytes(data[site:site + 2], 'little')
+    return output
+
+
+def _table_targets(image, base, count):
+    """Resolve every complete far-pointer slot in an old-object VMT."""
+    import decompile
+    data = image.data_segment()
+    wanted = {base + 8 + 4 * index for index in range(count)}
+    resolved = {}
+    for source, kind, flags, site, target, addend in decompile.relocation_records(image):
+        if source != data.index or kind not in (2, 3) or flags != 0:
+            continue
+        seen = set()
+        while site != 0xFFFF:
+            width = 4 if kind == 3 else 2
+            assert 0 <= site <= len(data.data) - width and site not in seen
+            seen.add(site)
+            field = site if kind == 3 else site - 2
+            if field in wanted:
+                value = (target - 1, addend if kind == 3 else struct.unpack_from('<H', data.data, field)[0])
+                assert 0 <= value[0] < len(image.segments)
+                assert resolved.setdefault(field, value) == value
+            site = struct.unpack_from('<H', data.data, site)[0]
+    assert set(resolved) == wanted, (hex(base), resolved)
+    return [resolved[base + 8 + 4 * index] for index in range(count)]
+
+
+def _data_operand_bytes(instructions):
+    return {byte for ins in instructions if ins.disp in _LINKED_DATA
+            for byte in range(ins.address + ins.disp_offset,
+                              ins.address + ins.disp_offset + ins.disp_size)}
+
+
+def _assert_data_operands(instructions, actual):
+    symbols, data_segment = _linked_symbols()
+    for ins in instructions:
+        if ins.disp not in _LINKED_DATA:
+            continue
+        assert ins.disp_size == 2
+        symbol, addend = _LINKED_DATA[ins.disp]
+        segment, address = symbols[symbol]
+        assert segment == data_segment, symbol
+        position = ins.address + ins.disp_offset
+        assert int.from_bytes(actual[position:position + 2], 'little') == address + addend, symbol
+
+
 def _rebuilt_data():
     import decompile
     from rebrew.formats import ne_loader
@@ -41,6 +440,3437 @@ def _rebuilt_data():
 
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
+
+    def test_independent_probe_raw_bodies_in_canonical_build(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        spans = [(4, 0x0550, 0x0558)]
+        spans += [(6, first, last) for first, last in (
+            (0x0382, 0x0397), (0x0397, 0x03AC), (0x03AC, 0x03C1),
+            (0x0AF2, 0x0B3D), (0x0C01, 0x0C18), (0x0C18, 0x0C29),
+            (0x0EE7, 0x0F19), (0x0F19, 0x0F53), (0x0F53, 0x0F8D),
+            (0x0FB2, 0x0FDD), (0x1517, 0x154C), (0x1DAA, 0x1DC6),
+            (0x1F93, 0x1FC2))]
+        spans += [(23, first, last) for first, last in (
+            (0x038D, 0x0422), (0x0422, 0x0443), (0x0443, 0x045F),
+            (0x0D18, 0x0D28), (0x0D53, 0x0D63), (0x0DC2, 0x0DD2))]
+        for segment, first, last in spans:
+            with self.subTest(segment=segment, offset=hex(first)):
+                symbol = metadata['MAIN', segment * 0x10000 + first]['symbol']
+                owner, offset = symbols[symbol]
+                self.assertEqual(rebuilt.segments[owner].at(offset, last - first),
+                                 native.segments[segment].at(first, last - first))
+        methods = {name: (segment, offset) for segment in rebuilt.segments
+                   for name, offset in decompile.published_methods(segment, 'THauptschirm')}
+        for name, first in (('InselboxOkbuttonClick', 0x0549),
+                            ('GlobalboxOkbuttonClick', 0x0558)):
+            segment, offset = methods[name]
+            self.assertEqual(segment.at(offset, 7), native.segments[4].at(first, 7))
+        # GlobalInfo is reached by the published callback, not its unused free wrapper.
+        segment, offset = methods['InfoboxGlobalbuttonClick']
+        calls = decompile.internal_call_address_targets(rebuilt)
+        targets = [(at, target) for (index, at), target in calls.items()
+                   if index == segment.index and offset <= at < offset + 17]
+        self.assertEqual(len(targets), 1)
+        at, (owner, target) = targets[0]
+        self.assertEqual(at - offset, 8)
+        expected = native.segments[4].at(0x0566, 17)
+        actual = segment.at(offset, 17)
+        self.assertEqual(actual[:9] + actual[13:], expected[:9] + expected[13:])
+        self.assertEqual(rebuilt.segments[owner].at(target, 7), native.segments[4].at(0x055F, 7))
+
+    def test_rotated_index_private_body_and_binding(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        row = load_metadata(ROOT)['MAIN', 0xA0811]
+        self.assertEqual((row['file'], row['symbol']), ('src/main/DARSTELL.PAS', 'Proc10_0811'))
+        number, start = _linked_symbols()[0]['Proc10_0997']
+        segment = rebuilt.segments[number]
+        caller = next(function for function in decompile.discover(segment) if function.offset == start)
+        calls = [ins for ins in decompile.procedure_body(segment, caller) if ins.bytes[0] == 0xE8]
+        self.assertEqual(len(calls), 1)
+        target = calls[0].operands[0].imm
+        expected = native.segments[10].at(0x0811, 0x08D1 - 0x0811)
+        actual = segment.at(target, len(expected))
+        instructions = list(decompile.engine().disasm(expected, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(expected))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        self.assertEqual(bytes(value for at, value in enumerate(actual) if at not in fields),
+                         bytes(value for at, value in enumerate(expected) if at not in fields))
+
+    def test_actor_grid_replacement_complete_body_and_callees(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, start = symbols['Proc20_0346']
+        reference = native.segments[20].at(0x0346, 132)
+        actual = rebuilt.segments[owner].at(start, len(reference))
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        _assert_data_operands(instructions, actual)
+        operands = _data_operand_bytes(instructions)
+        calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+        self.assertEqual(len(calls), 2)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for ins, symbol in zip(calls, ('Proc4_04B0', 'Proc23_1624')):
+            self.assertEqual(targets[owner, start + ins.address], symbols[symbol])
+            operands.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in operands),
+                         bytes(v for i, v in enumerate(reference) if i not in operands))
+
+    def test_sound_accounting_calls_use_native_providers(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        targets = decompile.internal_call_address_targets(rebuilt)
+        native_targets = decompile.internal_call_address_targets(native)
+        for start in (0x0CCE, 0x0DDC):
+            with self.subTest(start=hex(start)):
+                owner, entry = symbols[f'Proc20_{start:04X}']
+                reference = native.segments[20].at(start, 59)
+                actual = rebuilt.segments[owner].at(entry, len(reference))
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+                _assert_data_operands(instructions, actual)
+                operands = _data_operand_bytes(instructions)
+                calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+                self.assertEqual(len(calls), 3)
+                for ins, symbol, expected in zip(calls,
+                        ('Proc15_01E7', 'Proc14_1419', 'Proc14_2617'),
+                        ((15, 0x01E7), (14, 0x1419), (14, 0x2617))):
+                    self.assertEqual(native_targets[20, start + ins.address], expected)
+                    self.assertEqual(targets[owner, entry + ins.address], symbols[symbol])
+                    operands.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in operands),
+                                 bytes(v for i, v in enumerate(reference) if i not in operands))
+
+    def test_sound_wander_keeps_result_live_through_division(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc20_074D']
+        reference = native.segments[20].at(0x074D, 456)
+        actual = rebuilt.segments[owner].at(entry, len(reference))
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        original_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        metadata = load_metadata(ROOT)
+        runtime = {}
+        for call in (ins for ins in instructions if ins.mnemonic == 'lcall'):
+            expected = original_targets[20, 0x074D + call.address]
+            target = targets[owner, entry + call.address]
+            if expected[0] < 25:
+                row = metadata['MAIN', expected[0] * 0x10000 + expected[1]]
+                symbol = f"{Path(row['file']).stem.upper()}.{row['symbol']}"
+                self.assertEqual(target, symbols[symbol])
+            else:
+                self.assertIn(expected, ((33, 0x1D8C), (33, 0x14E1)))
+                runtime.setdefault(expected, set()).add(target)
+            fields.update(range(call.address + 1, call.address + 5))
+        self.assertEqual(set(runtime), {(33, 0x1D8C), (33, 0x14E1)})
+        self.assertTrue(all(len(providers) == 1 for providers in runtime.values()))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_ownership_update_direct_getter_and_auction_arguments(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['SOUND.Proc20_03CA']
+        reference = native.segments[20].at(0x03CA, 695)
+        actual = rebuilt.segments[owner].at(entry, len(reference))
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        original_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        metadata = load_metadata(ROOT)
+        calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+        self.assertEqual(len(calls), 5)
+        for call in calls:
+            expected = original_targets[20, 0x03CA + call.address]
+            row = metadata['MAIN', expected[0] * 0x10000 + expected[1]]
+            symbol = f"{Path(row['file']).stem.upper()}.{row['symbol']}"
+            self.assertEqual(targets[owner, entry + call.address], symbols[symbol])
+            fields.update(range(call.address + 1, call.address + 5))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+        sites = [site for site, target in targets.items() if target == (owner, entry)]
+        self.assertEqual(len(sites), 1)
+        caller_owner, site = sites[0]
+        self.assertIn(caller_owner, {segment for name, (segment, _) in symbols.items()
+                                    if name.startswith('AUKTION.')})
+        self.assertEqual(original_targets[5, 0x0B1F], (20, 0x03CA))
+        reference = native.segments[5].at(0x0B1F - 18, 23)
+        actual = rebuilt.segments[caller_owner].at(site - 18, 23)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions) | set(range(19, 23))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_initialized_game_pool_is_at_native_offsets(self) -> None:
+        native, actual = _image().data_segment(), _rebuilt_data()
+        self.assertEqual(_game_pool_base(actual), 0x40)
+        symbols, data_segment = _linked_symbols()
+        for address, size, name in ((0x1202, 36, 'G1202'), (0x1226, 152, 'G1226'),
+                                    (0x12BE, 2, 'G12BE'), (0x199E, 180, 'G199E')):
+            with self.subTest(view=name):
+                self.assertEqual(symbols[name], (data_segment, address))
+                self.assertEqual(actual[address:address + size], native.at(address, size))
+                self.assertNotEqual(native.at(address, size), native.at(address - 0xCE, size))
+
+    def test_main_window_vmts_share_native_pool_storage(self) -> None:
+        import decompile
+        from gen_data import CONTROL_VMTS
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_segment = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        self.assertEqual(len(CONTROL_VMTS), 22)
+        self.assertEqual(sum(len(slots) for _, _, slots in CONTROL_VMTS.values()), 144)
+        for base, (name, _, slots) in CONTROL_VMTS.items():
+            count = len(slots)
+            with self.subTest(table=name):
+                self.assertEqual(symbols[name], (data_segment, base))
+                self.assertEqual(rebuilt.data_segment().at(base, 8), native.data_segment().at(base, 8))
+                providers = []
+                for owner, entry in _table_targets(native, base, count):
+                    row = metadata['MAIN', owner * 0x10000 + entry]
+                    providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
+                self.assertEqual(_table_targets(rebuilt, base, count), providers)
+        self.assertEqual(symbols['Map0'], (data_segment, 0x5500 + 556))
+        # Native end-screen slot08 retains the display and its initializer.
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for caller, callee in (('SCHLUSS.Proc13_01B3', 'HIGHSCOR.Proc8_2579'),
+                               ('HIGHSCOR.Proc8_2579', 'HIGHSCOR.Proc8_2BF0')):
+            owner, entry = symbols[caller]
+            size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+            self.assertIn(symbols[callee], [target for (segment, site), target in calls.items()
+                                           if segment == owner and entry <= site < entry + size])
+
+    def test_finance_mode_tables_share_native_pool_storage(self) -> None:
+        import decompile
+        from rebrew.metadata.data import load_data_metadata
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_segment = _linked_symbols()
+        self.assertEqual(symbols['Data3200'], (data_segment, 0x3200))
+        data = load_data_metadata(ROOT)
+        parent = data['MAIN', 0x223200]
+        self.assertEqual((parent['storage_kind'], parent['size'], parent['file']),
+                         ('literal', 512, 'src/main/DATAVAL.PAS'))
+        for address in (0x3232, 0x3238, 0x323E, 0x3244):
+            row = data['MAIN', 0x220000 + address]
+            self.assertEqual((row['storage_kind'], row['backing'], row['size']), ('alias', 'Data3200', 6))
+            self.assertEqual(rebuilt.data_segment().at(address, 6), native.data_segment().at(address, 6))
+        metadata = load_metadata(ROOT)
+        discoveries = {}
+        for start, addresses, count in ((0x1F79, {0x3244}, 1),
+                                        (0x09F7, {0x3235}, 2),
+                                        (0x39BF, {0x3232, 0x3238}, 2)):
+            with self.subTest(start=hex(start)):
+                row = metadata['MAIN', 0xE0000 + start]
+                if '.' in row['symbol']:
+                    cls, method = row['symbol'].split('.', 1)
+                    matches = [(segment.index, offset) for segment in rebuilt.segments
+                               for name, offset in decompile.published_methods(segment, cls) if name == method]
+                    self.assertEqual(len(matches), 1)
+                    owner, entry = matches[0]
+                else:
+                    owner, entry = symbols[f"GELD.{row['symbol']}"]
+                if owner not in discoveries:
+                    discoveries[owner] = {f.offset: f.size for f in decompile.discover(rebuilt.segments[owner])}
+                reference = native.segments[14].at(start, row['size'])
+                actual = rebuilt.segments[owner].at(entry, discoveries[owner][entry])
+                expected = [bytes(ins.bytes) for ins in decompile.engine().disasm(reference, 0)
+                            if ins.disp in addresses]
+                emitted = [bytes(ins.bytes) for ins in decompile.engine().disasm(actual, 0)
+                           if ins.disp in addresses]
+                self.assertEqual(len(expected), count)
+                self.assertEqual(emitted, expected)
+
+    def test_set_views_use_logical_dgroup_bytes(self) -> None:
+        native, actual = _image().data_segment(), _rebuilt_data()
+        symbols, data_segment = _linked_symbols()
+        base = symbols['Pred7c'][1] - 0x7C
+        for address in (0x1358, 0x1378, 0x1418, 0x1438):
+            with self.subTest(address=hex(address)):
+                segment, start = symbols[f'Set{address:04X}']
+                self.assertEqual(segment, data_segment)
+                self.assertEqual(start, base + address)
+                self.assertEqual(actual[start:start + 32], native.at(address, 32))
+                self.assertNotEqual(native.at(address, 32), native.at(address - 0xCE, 32))
+
+    def test_event_request_and_typed_payment_helper(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['SOUND.Proc20_1F65']
+        reference = native.segments[20].at(0x1F65, 970)
+        original_calls = [ins for ins in decompile.engine().disasm(reference, 0x1F65)
+                          if ins.bytes[0] == 0xE8]
+        self.assertEqual(len(original_calls), 9)
+        self.assertTrue(all(ins.operands[0].imm == 0x1D5E for ins in original_calls))
+        reached = set()
+        for call in original_calls:
+            position = entry + call.address - 0x1F65
+            actual = next(decompile.engine().disasm(rebuilt.segments[owner].at(position, 3), position))
+            self.assertEqual(actual.mnemonic, 'call')
+            reached.add(actual.operands[0].imm)
+        self.assertEqual(len(reached), 1)
+        helper = reached.pop()
+        metadata = load_metadata(ROOT)
+        original_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for start, size, built_start in ((0x1D5E, 501, helper), (0x1F65, 970, entry)):
+            with self.subTest(start=hex(start)):
+                reference = native.segments[20].at(start, size)
+                actual = rebuilt.segments[owner].at(built_start, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                for call in (ins for ins in instructions if ins.mnemonic == 'lcall'):
+                    expected = original_targets[20, start + call.address]
+                    target = targets[owner, built_start + call.address]
+                    if expected[0] < 25:
+                        row = metadata['MAIN', expected[0] * 0x10000 + expected[1]]
+                        symbol = f"{Path(row['file']).stem.upper()}.{row['symbol']}"
+                        self.assertEqual(target, symbols[symbol])
+                    elif expected == (33, 0x1899):
+                        self.assertEqual(rebuilt.segments[target[0]].at(target[1], 32),
+                                         native.segments[33].at(0x1899, 32))
+                    else:
+                        self.assertEqual(expected, (33, 0x1D8C))
+                        # Complete Random(Word) wrapper; its RNG-helper operand is unresolved.
+                        emitted = rebuilt.segments[target[0]].at(target[1], 29)
+                        wrapper = native.segments[33].at(0x1D8C, 29)
+                        self.assertEqual(emitted[:1] + emitted[3:], wrapper[:1] + wrapper[3:])
+                    fields.update(range(call.address + 1, call.address + 5))
+                if start == 0x1F65:
+                    jump = next(ins for ins in instructions if ins.mnemonic == 'jmp' and ins.disp_size == 2)
+                    position = jump.address + jump.disp_offset
+                    table = int.from_bytes(actual[position:position + 2], 'little')
+                    expected = struct.unpack('<9H', native.segments[20].at(jump.disp, 18))
+                    emitted = struct.unpack('<9H', rebuilt.segments[owner].at(table, 18))
+                    self.assertEqual(emitted, tuple(entry + value - start for value in expected))
+                    fields.update(range(position, position + 2))
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_price_caption_preserves_native_vmt_dispatch(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['GELD.Proc14_01FC']
+        reference = native.segments[14].at(0x01FC, 152)
+        actual = rebuilt.segments[owner].at(entry, len(reference))
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        calls = [ins for ins in instructions if ins.bytes[0] == 0x9A]
+        self.assertEqual(len(calls), 5)
+        for call, provider in zip(calls[:2], ('ABRECHNE.Proc1_062C', 'GFX.Proc6_11A0')):
+            self.assertEqual(targets[owner, entry + call.address], symbols[provider])
+        for call in calls:
+            fields.update(range(call.address + 1, call.address + 5))
+        literal = next(ins for ins in instructions if ins.mnemonic == 'mov' and ins.op_str == 'di, 0x1fa')
+        position = literal.address + literal.imm_offset
+        pool = int.from_bytes(actual[position:position + 2], 'little')
+        self.assertEqual(rebuilt.segments[owner].at(pool, 2), native.segments[14].at(0x01FA, 2))
+        self.assertEqual(pool - entry, -2)
+        fields.update(range(position, position + 2))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_category_updates_preserve_complete_bodies_and_providers(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_segment = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        original_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        data = {0x54F2: ('Sel10Board', 0), 0x5514: ('G5514', 0),
+                0x6F20: ('Pad1786', 2), 0x7372: ('G7372', 0)}
+        for start, size in ((0x0EDA, 884), (0x124E, 907)):
+            with self.subTest(start=hex(start)):
+                reference = native.segments[15].at(start, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+                fields = {byte for ins in instructions if ins.disp in data
+                          for byte in range(ins.address + ins.disp_offset,
+                                            ins.address + ins.disp_offset + ins.disp_size)}
+                fields.update(byte for call in calls for byte in range(call.address + 1, call.address + 5))
+                pattern = b''.join(b'.' if i in fields else re.escape(bytes([v])) for i, v in enumerate(reference))
+                matches = [(segment, match.start()) for segment in rebuilt.segments
+                           for match in re.finditer(pattern, segment.data, re.DOTALL)]
+                self.assertEqual(len(matches), 1)
+                segment, entry = matches[0]
+                actual = segment.at(entry, size)
+                for ins in instructions:
+                    if ins.disp in data:
+                        symbol, addend = data[ins.disp]
+                        owner, address = symbols[symbol]
+                        self.assertEqual(owner, data_segment)
+                        self.assertEqual(struct.unpack_from('<H', actual, ins.address + ins.disp_offset)[0], address + addend)
+                for call in calls:
+                    identity = original_targets[15, start + call.address]
+                    self.assertEqual(targets[segment.index, entry + call.address],
+                                     symbols[metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']])
+
+    def test_compass_formatters_and_byte_category_use_native_calls(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        queries = {(6, 0x11A0): 'Proc6_11A0', (6, 0x13DA): 'Proc6_13DA',
+                   (2, 0x2493): 'Proc2_2493'}
+        linked = {symbols[name]: identity for identity, name in queries.items()}
+        original_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        owner, entry = symbols['Proc7_014B']
+        size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        native_size = metadata['MAIN', 0x7014B]['size']
+        expected = sorted((offset, target) for (segment, offset), target in original_targets.items()
+                          if segment == 7 and 0x014B <= offset < 0x014B + native_size and target in queries)
+        actual = sorted((offset, linked[target]) for (segment, offset), target in targets.items()
+                        if segment == owner and entry <= offset < entry + size and target in linked)
+        self.assertEqual([target for _, target in actual], [target for _, target in expected])
+        self.assertEqual(len(actual), 5)
+        for (left, target), (right, _) in zip(expected, actual):
+            if target == (2, 0x2493):
+                self.assertEqual(native.segments[7].at(left - 8, 8),
+                                 rebuilt.segments[owner].at(right - 8, 8))
+                self.assertEqual(native.segments[7].at(left + 5, 3),
+                                 rebuilt.segments[owner].at(right + 5, 3))
+        owner, entry = symbols['Proc2_2493']
+        reference = native.segments[2].at(0x2493, metadata['MAIN', 0x22493]['size'])
+        actual = rebuilt.segments[owner].at(entry, len(reference))
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_event_queries_use_exported_native_callees(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        queries = {(16, 0x2831): 'Proc16_2831', (17, 0x4BFA): 'Proc17_4BFA',
+                   (10, 0x245B): 'Proc10_245B', (0, 0x3E51): 'Proc0_3E51',
+                   (19, 0x00EF): 'Proc19_00EF', (20, 0x0EC8): 'Proc20_0EC8',
+                   (17, 0x5386): 'Proc17_5386'}
+        linked = {symbols[name]: identity for identity, name in queries.items()}
+        original_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        count = 0
+        for start in (0x0014, 0x2373, 0x2CE5, 0x5293):
+            with self.subTest(start=hex(start)):
+                row = metadata['MAIN', 0x120000 + start]
+                owner, entry = symbols[row['symbol']]
+                size = next(f.size for f in decompile.discover(rebuilt.segments[owner])
+                            if f.offset == entry)
+                expected = sorted((offset, target) for (segment, offset), target in original_targets.items()
+                                  if segment == 18 and start <= offset < start + row['size'] and target in queries)
+                actual = sorted((offset, linked[target]) for (segment, offset), target in targets.items()
+                                if segment == owner and entry <= offset < entry + size and target in linked)
+                self.assertEqual([target for _, target in actual], [target for _, target in expected])
+                for (left, target), (right, _) in zip(expected, actual):
+                    if target == (20, 0x0EC8):
+                        # Packed coordinates retain the native high/low-word push order.
+                        self.assertEqual(native.segments[18].at(left - 8, 8),
+                                         rebuilt.segments[owner].at(right - 8, 8))
+                count += len(actual)
+        self.assertEqual(count, 44)
+        source = (ROOT / 'src/main/EREIGN.PAS').read_text()
+        self.assertEqual(source.count('Integer(DUMMY.Proc0_3E51('), 6)
+
+    def test_finance_queries_use_direct_native_calls_and_arguments(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        original_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        queries = {(1, 0x062C): 'ABRECHNE.Proc1_062C',
+                   (15, 0x057A): 'SEG15.Proc15_057A',
+                   (1, 0x0C6E): 'ABRECHNE.Proc1_0C6E',
+                   (15, 0x014C): 'SEG15.Proc15_014C',
+                   (1, 0x05D9): 'ABRECHNE.Proc1_05D9'}
+        linked = {symbols[name]: identity for identity, name in queries.items()}
+        discoveries = {}
+        count = 0
+        for start in (0x01FC, 0x1D1F, 0x210A, 0x270F, 0x2E6C, 0x04D3):
+            with self.subTest(start=hex(start)):
+                row = metadata['MAIN', 0xE0000 + start]
+                if '.' in row['symbol']:
+                    cls, method = row['symbol'].split('.', 1)
+                    matches = [(segment.index, offset) for segment in rebuilt.segments
+                               for name, offset in decompile.published_methods(segment, cls) if name == method]
+                    self.assertEqual(len(matches), 1)
+                    owner, entry = matches[0]
+                else:
+                    owner, entry = symbols[f"GELD.{row['symbol']}"]
+                if owner not in discoveries:
+                    discoveries[owner] = {f.offset: f.size for f in decompile.discover(rebuilt.segments[owner])}
+                size = discoveries[owner][entry]
+                expected = sorted((address, target) for (segment, address), target in original_targets.items()
+                                  if segment == 14 and start <= address < start + row['size'] and target in queries)
+                actual = sorted((address, linked[target]) for (segment, address), target in targets.items()
+                                if segment == owner and entry <= address < entry + size and target in linked)
+                self.assertTrue(expected)
+                self.assertEqual([target for _, target in actual], [target for _, target in expected])
+                for (left, target), (right, _) in zip(expected, actual):
+                    if target == (1, 0x062C):
+                        continue
+                    argument_size = 4 if start == 0x210A else 2
+                    self.assertEqual(native.segments[14].at(left - argument_size, argument_size),
+                                     rebuilt.segments[owner].at(right - argument_size, argument_size))
+                count += len(actual)
+        self.assertEqual(count, 10)
+
+    def test_date_formatter_and_callers_preserve_complete_native_layouts(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        roots = ((6, 0x0148, 283, 'Proc6_0148'), (2, 0x26FA, 294, 'Proc2_26FA'),
+                 (2, 0x2820, 336, 'Proc2_2820'), (9, 0x0A54, 2197, 'Proc9_0A54'),
+                 (4, 0x1E9B, 1541, 'THauptschirm.AnimationsTimerTimer'))
+        for segment, start, size, name in roots:
+            with self.subTest(name=name):
+                if name.startswith('THauptschirm.'):
+                    locations = [(seg.index, offset) for seg in rebuilt.segments
+                                 for method, offset in decompile.published_methods(seg, 'THauptschirm')
+                                 if method == 'AnimationsTimerTimer']
+                    self.assertEqual(len(locations), 1)
+                    owner, entry = locations[0]
+                else:
+                    owner, entry = symbols[name]
+                reference = native.segments[segment].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                for ins in instructions:
+                    if ins.mnemonic == 'lcall' and len(ins.operands) == 2:
+                        identity = native_targets.get((segment, start + ins.address))
+                        if identity and identity[0] <= 24:
+                            provider = metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']
+                            self.assertEqual(targets[owner, entry + ins.address], symbols[provider])
+                        if segment == 6:
+                            target = targets[owner, entry + ins.address]
+                            if identity in ((33, 0x15E7), (33, 0x164C)):
+                                length = 36 if identity[1] == 0x15E7 else 44
+                                self.assertEqual(rebuilt.segments[target[0]].at(target[1], length),
+                                                 native.segments[33].at(identity[1], length))
+                            else:
+                                self.assertEqual(identity, (32, 0x0764))
+                                self.assertEqual(target, symbols['IntToStr'])
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                    elif ins.mnemonic == 'jmp' and 'cs:' in ins.op_str:
+                        prefix = 10 if segment == 9 else 28
+                        self.assertIn(ins.disp, (0x0A4A, 0x1E7F, 0x1E89))
+                        site = ins.address + ins.disp_offset
+                        self.assertEqual(struct.unpack_from('<H', actual, site)[0],
+                                         (ins.disp + entry - start) & 0xFFFF)
+                        fields.update(range(site, site + ins.disp_size))
+                        table = native.segments[segment].at(start - prefix, prefix)
+                        built_table = rebuilt.segments[owner].at(entry - prefix, prefix)
+                        for offset in range(0, prefix, 2):
+                            word = struct.unpack_from('<H', table, offset)[0]
+                            self.assertTrue(start <= word < start + size)
+                            self.assertEqual(struct.unpack_from('<H', built_table, offset)[0], word + entry - start)
+                    elif segment == 6 and ins.mnemonic == 'mov' and ins.op_str.startswith('di, 0x'):
+                        word = ins.operands[1].imm
+                        self.assertTrue(start - 16 <= word < start)
+                        site = ins.address + ins.imm_offset
+                        self.assertEqual(struct.unpack_from('<H', actual, site)[0], word + entry - start)
+                        fields.update(range(site, site + ins.imm_size))
+                    elif ins.mnemonic == 'mov' and ((segment == 9 and ins.op_str == 'di, 0xa45')
+                                                     or (segment == 4 and ins.op_str == 'di, 0x1e7d')):
+                        prefix, literal = (15, b'\x04kein') if segment == 9 else (30, b'\x01 ')
+                        site = ins.address + ins.imm_offset
+                        self.assertEqual(struct.unpack_from('<H', actual, site)[0], entry - prefix)
+                        self.assertEqual(rebuilt.segments[owner].at(entry - prefix, len(literal)), literal)
+                        fields.update(range(site, site + ins.imm_size))
+                    elif segment == 9 and ins.mnemonic == 'add' and ins.op_str == 'di, 0x5304':
+                        site = ins.address + ins.imm_offset
+                        self.assertEqual(struct.unpack_from('<H', actual, site)[0], symbols['TileAnchorA'][1] + 0x274)
+                        fields.update(range(site, site + ins.imm_size))
+                if segment == 6:
+                    self.assertEqual(rebuilt.segments[owner].at(entry - 16, 16), native.segments[6].at(0x138, 16))
+                if segment == 4:
+                    phases = struct.unpack('<5H', rebuilt.segments[owner].at(entry - 28, 10))
+                    expected = ('Proc2_3084', 'Proc20_117E', 'Proc2_129E', 'Proc1_1B4B', 'Proc2_129E')
+                    self.assertEqual([targets[owner, word] for word in phases], [symbols[value] for value in expected])
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_bitmap_allocation_and_loading_preserve_native_prefixes(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        for segment, start, size, count, name in (
+                (12, 0x14F1, 0x43C, 15, 'Proc12_14F1'),
+                (11, 0x27E6, 0x79C, 27, 'Proc11_27E6')):
+            with self.subTest(name=name):
+                self._assert_bitmap_sequence(native, rebuilt, (segment, start), symbols[name],
+                                             size, count, symbols)
+        # The numeric caption uses the same implicit temporary as the filenames.
+        owner, entry = symbols['Proc11_27E6']
+        target_calls = decompile.internal_call_address_targets(rebuilt)
+        candidates = [site for (segment, site), target in target_calls.items()
+                      if segment == owner and entry <= site < entry + 4930
+                      and target == symbols['IntToStr']]
+        self.assertEqual(len(candidates), 1)
+        actual = rebuilt.segments[owner].at(candidates[0] - 15, 20)
+        reference = native.segments[11].at(0x27E6 + 0xB03, 20)
+        self.assertEqual(actual[:7], reference[:7])
+        self.assertEqual(struct.unpack_from('<H', actual, 7)[0], symbols['Data1400'][1] + 120)
+        self.assertEqual(actual[9:16], reference[9:16])
+
+    def test_close_bitmap_form_preserves_complete_native_body(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc0_3C01']
+        self._assert_bitmap_sequence(native, rebuilt, (0, 0x3C01),
+                                     (owner, entry), 76, 1, symbols)
+        reference = native.segments[0].at(0x3C01, 235)
+        actual = rebuilt.segments[owner].at(entry, 235)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        providers = {27: 'EXTCTRLS.Frame3D', 28: 'GRAPHICS.InitGraphics',
+                     29: 'CONTROLS.FindControl', 30: 'FORMS.GetParentForm',
+                     33: 'SYSTEM.FSafeDivide'}
+        fields = {0xB, 0xC, 0x28, 0x29, 0x32, 0x33}
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), 235)
+        for ins in instructions:
+            if ins.mnemonic != 'lcall' or len(ins.operands) != 2:
+                continue
+            segment, offset = native_calls[0, 0x3C01 + ins.address]
+            target = calls[owner, entry + ins.address]
+            self.assertEqual(target, (symbols[providers[segment]][0], offset))
+            if segment == 29:
+                self.assertEqual(rebuilt.segments[target[0]].at(target[1], 34),
+                                 native.segments[segment].at(offset, 34))
+            fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+        self.assertEqual(rebuilt.segments[owner].at(entry - 10, 10), b'\x09close.bmp')
+
+    def test_overview_bitmap_loader_preserves_complete_native_body_and_caller(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc23_4538']
+        self._assert_bitmap_sequence(native, rebuilt, (23, 0x4538),
+                                     (owner, entry), 0x43C, 15, symbols)
+        reference = native.segments[23].at(0x4538, 1521)
+        actual = rebuilt.segments[owner].at(entry, 1521)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), 1521)
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == entry).size, 1521)
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        metadata = load_metadata(ROOT)
+        providers = {28: 'GRAPHICS.InitGraphics', 29: 'CONTROLS.FindControl',
+                     30: 'FORMS.GetParentForm', 33: 'SYSTEM.FSafeDivide'}
+        allocations = []
+        for index, ins in enumerate(instructions):
+            if ins.mnemonic == 'lcall' and len(ins.operands) == 2:
+                segment, offset = native_calls[23, 0x4538 + ins.address]
+                target = calls[owner, entry + ins.address]
+                if segment <= 24:
+                    provider = metadata['MAIN', segment * 0x10000 + offset]['symbol']
+                    self.assertEqual(target, symbols[provider])
+                else:
+                    self.assertEqual(target, (symbols[providers[segment]][0], offset))
+                    if segment == 29:
+                        self.assertEqual(rebuilt.segments[target[0]].at(target[1], 34),
+                                         native.segments[segment].at(offset, 34))
+                    if (segment, offset) == (33, 0x0182):
+                        argument = instructions[index - 1]
+                        self.assertEqual(argument.mnemonic, 'push')
+                        allocations.append(argument.operands[0].imm)
+                fields.update(range(ins.address + 1, ins.address + 5))
+            elif ins.mnemonic == 'mov' and ins.op_str.startswith(('di, 0x', 'dx, 0x')):
+                # The bitmap-prefix check validates these class and literal operands.
+                self.assertLess(ins.address, 0x43C)
+                fields.update(range(ins.address + ins.imm_offset,
+                                    ins.address + ins.imm_offset + ins.imm_size))
+        self.assertEqual(allocations, [0x30, 0x160, 0x100])
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+        sites = [site for site, target in calls.items() if target == (owner, entry)]
+        original_sites = [site for site, target in native_calls.items() if target == (23, 0x4538)]
+        self.assertEqual(len(sites), 1)
+        self.assertEqual(len(original_sites), 1)
+        caller, site = sites[0]
+        root_owner, root_entry = symbols['Proc6_3932']
+        self.assertEqual(caller, root_owner)
+        private = next(f for f in decompile.discover(rebuilt.segments[caller])
+                       if f.offset <= site < f.offset + f.size)
+        root = next(f for f in decompile.discover(rebuilt.segments[root_owner])
+                    if f.offset == root_entry)
+        near_calls = [ins.operands[0].imm for ins in decompile.engine().disasm(
+                      rebuilt.segments[root_owner].at(root_entry, root.size), root_entry)
+                      if ins.mnemonic == 'call']
+        self.assertEqual(near_calls[-1], private.offset)
+        argument = rebuilt.segments[caller].at(site - 6, 7)
+        original_caller, original_site = original_sites[0]
+        self.assertEqual(original_caller, 6)
+        self.assertTrue(0x36E5 <= original_site < 0x38A3)
+        original_argument = native.segments[original_caller].at(original_site - 6, 7)
+        self.assertEqual(argument[:2] + argument[4:], original_argument[:2] + original_argument[4:])
+        self.assertEqual(struct.unpack_from('<H', argument, 2)[0], symbols['G723A'][1])
+
+    def test_house_text_and_bitmap_loader_preserves_complete_native_body(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc9_1FFD']
+        reference = native.segments[9].at(0x1FFD, 1184)
+        actual = rebuilt.segments[owner].at(entry, 1184)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), 1184)
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == entry).size, 1184)
+        self.assertEqual(rebuilt.segments[owner].at(entry - 108, 108),
+                         native.segments[9].at(0x1F91, 108))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        providers = {28: 'GRAPHICS.InitGraphics', 33: 'SYSTEM.FSafeDivide'}
+        literals, allocations, bitmap_roots = [], [], []
+        for index, ins in enumerate(instructions):
+            if ins.mnemonic == 'lcall' and len(ins.operands) == 2:
+                segment, offset = native_calls[9, 0x1FFD + ins.address]
+                target = calls[owner, entry + ins.address]
+                self.assertEqual(target, (symbols[providers[segment]][0], offset))
+                if (segment, offset) == (33, 0x0182):
+                    argument = instructions[index - 1]
+                    self.assertEqual(argument.mnemonic, 'push')
+                    allocations.append(argument.operands[0].imm)
+                elif (segment, offset) == (28, 0x535A):
+                    bitmap_roots.append(ins.address - 11)
+                fields.update(range(ins.address + 1, ins.address + 5))
+            elif ins.mnemonic == 'mov' and ins.op_str.startswith('di, 0x'):
+                value = ins.operands[1].imm
+                position = ins.address + ins.imm_offset
+                if value in _LINKED_DATA:
+                    symbol, addend = _LINKED_DATA[value]
+                    expected = symbols[symbol][1] + addend
+                else:
+                    self.assertTrue(0x1F91 <= value < 0x1FFD)
+                    expected = value + entry - 0x1FFD
+                    literals.append(native.segments[9].at(value + 1, native.segments[9].data[value]))
+                self.assertEqual(struct.unpack_from('<H', actual, position)[0], expected)
+                fields.update(range(position, position + ins.imm_size))
+            elif ins.mnemonic == 'mov' and ins.op_str.startswith('dx, 0x'):
+                fields.update(range(ins.address + ins.imm_offset,
+                                    ins.address + ins.imm_offset + ins.imm_size))
+        self.assertEqual(allocations, [0x5A00, 0x1F, 0xDB6, 0x1CD8])
+        self.assertEqual(literals, [b'nachrich.txt', b'filename.dat', b'filmname.dat',
+                                   b'sounname.dat', b'kein Datum', b'tvbild.BMP',
+                                   b'tvanim.BMP', b'tvknopf.BMP', b'tvleis.BMP'])
+        self.assertEqual(len(bitmap_roots), 4)
+        for start in bitmap_roots:
+            self._assert_bitmap_sequence(native, rebuilt, (9, 0x1FFD + start),
+                                         (owner, entry + start), 62, 1, symbols)
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_region_walkers_and_recursive_helpers_preserve_complete_native_bodies(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, parent = symbols['Proc22_1907']
+        # The second walker is private; its complete size and entry prefix are unique.
+        prefix = native.segments[22].at(0x2053, 16)
+        ranges = [f for f in decompile.discover(rebuilt.segments[owner])
+                  if f.size == 650 and rebuilt.segments[owner].at(f.offset, 16) == prefix]
+        self.assertEqual(len(ranges), 1)
+        pairs = [
+                (0x1907, parent, 845, 0x12C7, 1600),
+                (0x2053, ranges[0].offset, 650, 0x1C54, 1023)]
+        for start, size, child_start in ((0x0130, 192, 0x0002), (0x1290, 55, 0x1162)):
+            prefix = native.segments[22].at(start, 12)
+            matches = [f for f in decompile.discover(rebuilt.segments[owner])
+                       if f.size == size and rebuilt.segments[owner].at(f.offset, 12) == prefix]
+            self.assertEqual(len(matches), 1)
+            pairs.append((start, matches[0].offset, size, child_start, 302))
+        for parent_start, parent, parent_size, child_start, child_size in pairs:
+            parent_instructions = list(decompile.engine().disasm(
+                                       rebuilt.segments[owner].at(parent, parent_size), parent))
+            child_calls = [ins for ins in parent_instructions if ins.mnemonic == 'call']
+            self.assertEqual(len(child_calls), 1)
+            child = child_calls[0].operands[0].imm & 0xFFFF
+            metadata = load_metadata(ROOT)
+            self.assertEqual((metadata['MAIN', 0x160000 + child_start]['file'],
+                              metadata['MAIN', 0x160000 + child_start]['symbol'],
+                              metadata['MAIN', 0x160000 + child_start]['size']),
+                             ('src/main/MAP.PAS', f'Proc22_{child_start:04X}', child_size))
+            native_calls = decompile.internal_call_address_targets(native)
+            calls = decompile.internal_call_address_targets(rebuilt)
+            for start, entry, size, expected_near in ((parent_start, parent, parent_size, 1),
+                                                     (child_start, child, child_size, 4)):
+                with self.subTest(start=hex(start)):
+                    reference = native.segments[22].at(start, size)
+                    actual = rebuilt.segments[owner].at(entry, size)
+                    instructions = list(decompile.engine().disasm(reference, 0))
+                    actual_instructions = list(decompile.engine().disasm(actual, 0))
+                    self.assertEqual(sum(ins.size for ins in instructions), size)
+                    self.assertEqual(len(actual_instructions), len(instructions))
+                    self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                          if f.offset == entry).size, size)
+                    _assert_data_operands(instructions, actual)
+                    fields = _data_operand_bytes(instructions)
+                    near_count, memory_operations = 0, []
+                    for index, (ins, compiled) in enumerate(zip(instructions, actual_instructions)):
+                        if ins.mnemonic == 'lcall':
+                            self.assertEqual(len(ins.operands), 2)
+                            segment, offset = native_calls[22, start + ins.address]
+                            target = calls[owner, entry + ins.address]
+                            if segment <= 24:
+                                provider = metadata['MAIN', segment * 0x10000 + offset]['symbol']
+                                self.assertEqual(target, symbols[provider])
+                            else:
+                                self.assertEqual(segment, 33)
+                                self.assertIn(offset, (0x0182, 0x019C))
+                                self.assertEqual(target, (symbols['SYSTEM.FSafeDivide'][0], offset))
+                                argument = instructions[index - 1]
+                                self.assertEqual(argument.mnemonic, 'push')
+                                memory_operations.append((offset, argument.operands[0].imm))
+                            fields.update(range(ins.address + 1, ins.address + 5))
+                        elif ins.mnemonic == 'call':
+                            near_count += 1
+                            self.assertEqual((start + ins.operands[0].imm) & 0xFFFF, child_start)
+                            self.assertEqual(compiled.mnemonic, 'call')
+                            self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF, child)
+                            fields.update(range(ins.address + 1, ins.address + 3))
+                    self.assertEqual(near_count, expected_near)
+                    self.assertEqual(memory_operations, [(0x182, 0x691), (0x182, 0x691),
+                                                         (0x19C, 0x691), (0x19C, 0x691)]
+                                     if start == parent_start and parent_start in (0x1907, 0x2053) else [])
+                    self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                     bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_component_label_pass_preserves_five_native_bodies_and_switch_table(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner = symbols['Proc22_1907'][0]
+        functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+        prefix = native.segments[22].at(0x29C0, 7)
+        parents = [f for f in functions.values()
+                   if f.size == 475 and rebuilt.segments[owner].at(f.offset, 7) == prefix]
+        self.assertEqual(len(parents), 1)
+        parent = parents[0].offset
+
+        def near_targets(entry, size):
+            return [ins.operands[0].imm & 0xFFFF for ins in decompile.engine().disasm(
+                    rebuilt.segments[owner].at(entry, size), entry) if ins.mnemonic == 'call']
+
+        parent_targets = near_targets(parent, 475)
+        self.assertEqual(len(parent_targets), 2)
+        self.assertEqual(len(set(parent_targets)), 1)
+        middle = parent_targets[0]
+        helpers = sorted(set(near_targets(middle, 1533)))
+        self.assertEqual(len(helpers), 3)
+        locations = {0x29C0: parent, 0x23C3: middle,
+                     **dict(zip((0x22DD, 0x233B, 0x239A), helpers))}
+        specs = ((0x29C0, 475, 'Proc22_29C0', 2),
+                 (0x23C3, 1533, 'Proc22_23C3', 26),
+                 (0x22DD, 94, 'PushState', 0), (0x233B, 95, 'PopState', 0),
+                 (0x239A, 29, 'SetCell', 0))
+        metadata = load_metadata(ROOT)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        table = struct.unpack('<6H', native.segments[22].at(0x23B7, 12))
+        actual_table = struct.unpack('<6H', rebuilt.segments[owner].at(middle - 12, 12))
+        for original, compiled in zip(table, actual_table):
+            self.assertTrue(0x23C3 <= original < 0x23C3 + 1533)
+            self.assertEqual(compiled, original + middle - 0x23C3)
+        for start, size, name, expected_near in specs:
+            with self.subTest(name=name):
+                entry = locations[start]
+                row = metadata['MAIN', 0x160000 + start]
+                self.assertEqual((row['file'], row['symbol'], row['size']),
+                                 ('src/main/MAP.PAS', name, size))
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                actual_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(actual_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                near_count, memory_operations = 0, []
+                for index, (ins, compiled) in enumerate(zip(instructions, actual_instructions)):
+                    if ins.mnemonic == 'call':
+                        near_count += 1
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertIn(target, locations)
+                        self.assertEqual(compiled.mnemonic, 'call')
+                        self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF,
+                                         locations[target])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.mnemonic == 'lcall':
+                        segment, offset = native_calls[22, start + ins.address]
+                        self.assertEqual(segment, 33)
+                        self.assertIn(offset, (0x0182, 0x019C))
+                        self.assertEqual(calls[owner, entry + ins.address],
+                                         (symbols['SYSTEM.FSafeDivide'][0], offset))
+                        argument = instructions[index - 1]
+                        self.assertEqual(argument.mnemonic, 'push')
+                        memory_operations.append((offset, argument.operands[0].imm))
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                    elif ins.mnemonic == 'jmp' and 'cs:' in ins.op_str:
+                        self.assertEqual((start, ins.disp), (0x23C3, 0x23B7))
+                        self.assertEqual(compiled.disp, middle - 12)
+                        fields.update(range(ins.address + ins.disp_offset,
+                                            ins.address + ins.disp_offset + ins.disp_size))
+                self.assertEqual(near_count, expected_near)
+                expected_memory = [(0x182, 0x88B9)] * 3 + [(0x19C, 0x88B9)] * 3
+                self.assertEqual(memory_operations, expected_memory if start == 0x29C0 else [])
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_direction_picker_preserves_four_complete_bodies(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner = symbols['Proc22_1907'][0]
+        functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+        prefix = native.segments[22].at(0x48D7, 9)
+        parents = [f for f in functions.values()
+                   if f.size == 422 and rebuilt.segments[owner].at(f.offset, 9) == prefix]
+        self.assertEqual(len(parents), 1)
+        parent = parents[0].offset
+
+        def near_targets(entry, size):
+            return [ins.operands[0].imm & 0xFFFF for ins in decompile.engine().disasm(
+                    rebuilt.segments[owner].at(entry, size), entry) if ins.mnemonic == 'call']
+
+        lookups = near_targets(parent, 422)
+        self.assertEqual(len(lookups), 4)
+        self.assertEqual(len(set(lookups)), 1)
+        lookup = lookups[0]
+        leaves = near_targets(lookup, 82)
+        self.assertEqual(len(leaves), 2)
+        locations = {0x48D7: parent, 0x4885: lookup, 0x4786: leaves[0], 0x470C: leaves[1]}
+        metadata = load_metadata(ROOT)
+        row = metadata['MAIN', 0x164885]
+        self.assertEqual((row['file'], row['symbol'], row['size']),
+                         ('src/main/MAP.PAS', 'Proc22_4885', 82))
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for start, size, expected_near in ((0x48D7, 422, 4), (0x4885, 82, 2),
+                                          (0x4786, 121, 0), (0x470C, 122, 0)):
+            with self.subTest(start=hex(start)):
+                entry = locations[start]
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                near_count, far_count = 0, 0
+                for ins, compiled in zip(instructions, compiled_instructions):
+                    if ins.mnemonic == 'call':
+                        near_count += 1
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertEqual(compiled.mnemonic, 'call')
+                        self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF,
+                                         locations[target])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.mnemonic == 'lcall':
+                        far_count += 1
+                        self.assertEqual(native_calls[22, start + ins.address], (6, 0x0F53))
+                        self.assertEqual(calls[owner, entry + ins.address], symbols['Proc6_0F53'])
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(near_count, expected_near)
+                self.assertEqual(far_count, 3 if start == 0x48D7 else 0)
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_path_entry_step_and_cleanup_preserve_eight_native_bodies(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner = symbols['Proc22_1907'][0]
+        functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+
+        def locate(start, size):
+            prefix = native.segments[22].at(start, 12)
+            matches = [f for f in functions.values()
+                       if f.size == size and rebuilt.segments[owner].at(f.offset, 12) == prefix]
+            self.assertEqual(len(matches), 1)
+            return matches[0].offset
+
+        def near_targets(entry, size):
+            return [ins.operands[0].imm & 0xFFFF for ins in decompile.engine().disasm(
+                    rebuilt.segments[owner].at(entry, size), entry) if ins.mnemonic == 'call']
+
+        step, cleanup = locate(0x4A7D, 365), locate(0x4CB1, 104)
+        step_calls, cleanup_calls = near_targets(step, 365), near_targets(cleanup, 104)
+        self.assertEqual(len(step_calls), 5)
+        self.assertEqual(len(cleanup_calls), 4)
+        locations = {0x4A7D: step, 0x4CB1: cleanup, 0x47FF: step_calls[3],
+                     0x4BEA: cleanup_calls[0], 0x4C06: cleanup_calls[2], 0x48D7: step_calls[1]}
+        self.assertEqual(cleanup_calls[2], cleanup_calls[3])
+        self.assertEqual(locations[0x48D7], locate(0x48D7, 422))
+        for start in (0x2E03, 0x2E6F, 0x424F, 0x4560, 0x4506, 0x459A, 0x4618, 0x4D19):
+            segment, entry = symbols[f'MAP.Proc22_{start:04X}']
+            self.assertEqual(segment, owner)
+            locations[start] = entry
+        row = load_metadata(ROOT)['MAIN', 0x164C06]
+        self.assertEqual((row['file'], row['symbol'], row['size']),
+                         ('src/main/MAP.PAS', 'Proc22_4C06', 171))
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for start, size, expected_near, expected_far in (
+                (0x4A7D, 365, 5, 2), (0x47FF, 134, 0, 0), (0x4BEA, 28, 0, 0),
+                (0x4CB1, 104, 4, 2), (0x4C06, 171, 0, 0),
+                (0x459A, 126, 2, 3), (0x4618, 244, 3, 1), (0x4D19, 96, 4, 1)):
+            with self.subTest(start=hex(start)):
+                entry = locations[start]
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                near_count, far_count = 0, 0
+                for ins, compiled in zip(instructions, compiled_instructions):
+                    if ins.mnemonic == 'call':
+                        near_count += 1
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertEqual(compiled.mnemonic, 'call')
+                        self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF,
+                                         locations[target])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.mnemonic == 'lcall':
+                        far_count += 1
+                        segment, offset = native_calls[22, start + ins.address]
+                        self.assertIn((segment, offset), ((6, 0x1FDB), (6, 0x0F19), (22, 0x3199),
+                                                               (6, 0x208D), (6, 0x0F53), (33, 0x1D8C)))
+                        target = ((symbols['SYSTEM.FSafeDivide'][0], offset) if segment == 33
+                                  else symbols[f'Proc{segment}_{offset:04X}'])
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual((near_count, far_count), (expected_near, expected_far))
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_height_adjustments_preserve_native_coordinates_heights_and_bodies(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner = symbols['Proc22_1907'][0]
+        functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+        locations = {}
+        for start in (0x0E0C, 0x2053, 0x2D70, 0x2E03, 0x2E6F, 0x424F, 0x2B9B, 0x2C83):
+            segment, entry = symbols[f'MAP.Proc22_{start:04X}']
+            self.assertEqual(segment, owner)
+            locations[start] = entry
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for start, size, expected_calls, expected_far in (
+                (0x2D70, 147, 2, 0), (0x2E03, 108, 4, 0),
+                (0x2E6F, 449, 16, 0), (0x424F, 695, 0, 0),
+                (0x2B9B, 232, 0, 2), (0x2C83, 237, 0, 2)):
+            with self.subTest(start=hex(start)):
+                entry = locations[start]
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                count, far_count = 0, 0
+                for ins, compiled in zip(instructions, compiled_instructions):
+                    if ins.mnemonic == 'call':
+                        count += 1
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertEqual(compiled.mnemonic, 'call')
+                        self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF,
+                                         locations[target])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.mnemonic == 'lcall':
+                        far_count += 1
+                        segment, offset = native_calls[22, start + ins.address]
+                        self.assertEqual(segment, 22)
+                        self.assertIn(offset, (0x069F, 0x1907))
+                        self.assertEqual(calls[owner, entry + ins.address], symbols[f'Proc22_{offset:04X}'])
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual((count, far_count), (expected_calls, expected_far))
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_raise_walker_preserves_four_bodies_queue_and_nested_calls(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, parent = symbols['MAP.Proc22_0E0C']
+        functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+
+        def near_targets(entry, size):
+            return [ins.operands[0].imm & 0xFFFF for ins in decompile.engine().disasm(
+                    rebuilt.segments[owner].at(entry, size), entry) if ins.mnemonic == 'call']
+
+        parent_calls = near_targets(parent, 854)
+        self.assertEqual(len(parent_calls), 1)
+        middle = parent_calls[0]
+        middle_calls = near_targets(middle, 617)
+        self.assertEqual(len(middle_calls), 9)
+        locations = {0x0E0C: parent, 0x0BA3: middle,
+                     0x0B04: middle_calls[0], 0x0ACE: middle_calls[4]}
+        metadata = load_metadata(ROOT)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for start, size, expected_near, expected_far in (
+                (0x0E0C, 854, 1, 12), (0x0BA3, 617, 9, 4),
+                (0x0B04, 159, 0, 0), (0x0ACE, 54, 0, 0)):
+            with self.subTest(start=hex(start)):
+                entry = locations[start]
+                row = metadata['MAIN', 0x160000 + start]
+                self.assertEqual((row['file'], row['symbol'], row['size']),
+                                 ('src/main/MAP.PAS', f'Proc22_{start:04X}', size))
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                near_count, far_count, memory = 0, 0, []
+                for index, (ins, compiled) in enumerate(zip(instructions, compiled_instructions)):
+                    if ins.mnemonic == 'call':
+                        near_count += 1
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertEqual(compiled.mnemonic, 'call')
+                        self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF,
+                                         locations[target])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.mnemonic == 'lcall':
+                        far_count += 1
+                        segment, offset = native_calls[22, start + ins.address]
+                        if segment == 33:
+                            self.assertIn(offset, (0x0182, 0x019C))
+                            target = (symbols['SYSTEM.FSafeDivide'][0], offset)
+                            argument = instructions[index - 1]
+                            self.assertEqual(argument.mnemonic, 'push')
+                            memory.append((offset, argument.operands[0].imm))
+                        else:
+                            self.assertIn((segment, offset), ((6, 0x1F93), (6, 0x0F19),
+                                                              (6, 0x0F53), (22, 0x33BC)))
+                            target = symbols[f'Proc{segment}_{offset:04X}']
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual((near_count, far_count), (expected_near, expected_far))
+                self.assertEqual(memory, [(0x182, 0xA2), (0x182, 0x691), (0x182, 0x691),
+                                          (0x19C, 0x691), (0x19C, 0x691), (0x19C, 0xA2)]
+                                 if start == 0x0E0C else [])
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_costed_raise_preserves_five_bodies_budget_costs_and_queue(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, parent = symbols['Proc22_069F']
+        functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+
+        def near_targets(entry, size):
+            return [ins.operands[0].imm & 0xFFFF for ins in decompile.engine().disasm(
+                    rebuilt.segments[owner].at(entry, size), entry) if ins.mnemonic == 'call']
+
+        parent_calls = near_targets(parent, 1071)
+        self.assertEqual(len(parent_calls), 2)
+        middle = parent_calls[0]
+        middle_calls = near_targets(middle, 677)
+        self.assertEqual(len(middle_calls), 9)
+        locations = {0x069F: parent, 0x03FA: middle, 0x01F0: parent_calls[1],
+                     0x0291: middle_calls[0], 0x025B: middle_calls[4]}
+        metadata = load_metadata(ROOT)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for start, size, expected_near, expected_far in (
+                (0x069F, 1071, 2, 17), (0x03FA, 677, 9, 4),
+                (0x0291, 361, 0, 0), (0x025B, 54, 0, 0), (0x01F0, 107, 0, 0)):
+            with self.subTest(start=hex(start)):
+                entry = locations[start]
+                row = metadata['MAIN', 0x160000 + start]
+                self.assertEqual((row['file'], row['symbol'], row['size']),
+                                 ('src/main/MAP.PAS', f'Proc22_{start:04X}', size))
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                near_count, far_count, memory = 0, 0, []
+                for index, (ins, compiled) in enumerate(zip(instructions, compiled_instructions)):
+                    if ins.mnemonic == 'call':
+                        near_count += 1
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertEqual(compiled.mnemonic, 'call')
+                        self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF,
+                                         locations[target])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.mnemonic == 'lcall':
+                        far_count += 1
+                        segment, offset = native_calls[22, start + ins.address]
+                        if segment == 33:
+                            self.assertIn(offset, (0x0182, 0x019C))
+                            target = (symbols['SYSTEM.FSafeDivide'][0], offset)
+                            argument = instructions[index - 1]
+                            self.assertEqual(argument.mnemonic, 'push')
+                            memory.append((offset, argument.operands[0].imm))
+                        else:
+                            self.assertIn((segment, offset), ((6, 0x1F93), (6, 0x0F19),
+                                                              (6, 0x0F53), (22, 0x33BC),
+                                                              (15, 0x0191), (15, 0x09F6),
+                                                              (10, 0x264D), (23, 0x1504), (17, 0x0324)))
+                            target = symbols[f'Proc{segment}_{offset:04X}']
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual((near_count, far_count), (expected_near, expected_far))
+                self.assertEqual(memory, [(0x182, 0xA2), (0x182, 0x691), (0x182, 0x691),
+                                          (0x19C, 0x691), (0x19C, 0x691), (0x19C, 0xA2)]
+                                 if start == 0x069F else [])
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_tile_reset_refresh_and_patterns_preserve_four_native_bodies(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for start, size, expected_far in ((0x3030, 361, 0), (0x3199, 547, 4),
+                                          (0x33BC, 400, 1), (0x354C, 466, 2)):
+            with self.subTest(start=hex(start)):
+                name = f'Proc22_{start:04X}'
+                owner, entry = symbols[name if start in (0x3199, 0x33BC) else f'MAP.{name}']
+                functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                far_count = 0
+                for ins in instructions:
+                    self.assertNotEqual(ins.mnemonic, 'call')
+                    if ins.mnemonic == 'lcall':
+                        far_count += 1
+                        segment, offset = native_calls[22, start + ins.address]
+                        self.assertIn((segment, offset), ((6, 0x1F93), (6, 0x208D),
+                                                          (6, 0x1FDB), (22, 0x3199)))
+                        self.assertEqual(calls[owner, entry + ins.address], symbols[f'Proc{segment}_{offset:04X}'])
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(far_count, expected_far)
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_random_shape_and_rasterizer_preserve_bodies_and_round_entry(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, parent = symbols['MAP.Proc22_3904']
+        functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+
+        def near_targets(entry, size):
+            return [ins.operands[0].imm & 0xFFFF for ins in decompile.engine().disasm(
+                    rebuilt.segments[owner].at(entry, size), entry) if ins.mnemonic == 'call']
+
+        parent_calls = near_targets(parent, 856)
+        self.assertEqual(len(parent_calls), 5)
+        self.assertEqual(len(set(parent_calls[:4])), 1)
+        child = parent_calls[0]
+        prefix = native.segments[22].at(0x0130, 12)
+        adjusters = [f for f in functions.values()
+                     if f.size == 192 and rebuilt.segments[owner].at(f.offset, 12) == prefix]
+        self.assertEqual(len(adjusters), 1)
+        self.assertEqual(parent_calls[-1], adjusters[0].offset)
+        swap_owner, swap = symbols['MAP.Proc22_371E']
+        self.assertEqual(swap_owner, owner)
+        locations = {0x3904: parent, 0x375A: child, 0x371E: swap, 0x0130: adjusters[0].offset}
+        row = load_metadata(ROOT)['MAIN', 0x16375A]
+        self.assertEqual((row['file'], row['symbol'], row['size']),
+                         ('src/main/MAP.PAS', 'Proc22_375A', 426))
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        system_owner = symbols['SYSTEM.FSafeDivide'][0]
+        self.assertEqual(rebuilt.segments[system_owner].at(0xEA0, 4),
+                         native.segments[33].at(0xEA0, 4))
+        for start, size, expected_near, expected_far in (
+                (0x3904, 856, 5, [(6, 0x0F53)] + [(33, 0x1D8C)] * 8),
+                (0x375A, 426, 2, [(33, 0x055F), (33, 0x0EA0)] * 2),
+                (0x371E, 60, 0, [])):
+            with self.subTest(start=hex(start)):
+                entry = locations[start]
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                near_count, providers = 0, []
+                for ins, compiled in zip(instructions, compiled_instructions):
+                    if ins.mnemonic == 'call':
+                        near_count += 1
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertEqual(compiled.mnemonic, 'call')
+                        self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF,
+                                         locations[target])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.mnemonic == 'lcall':
+                        segment, offset = native_calls[22, start + ins.address]
+                        providers.append((segment, offset))
+                        target = ((system_owner, offset) if segment == 33
+                                  else symbols[f'Proc{segment}_{offset:04X}'])
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        if offset == 0x055F:
+                            self.assertEqual(target, symbols['SYSTEM.FSafeDivideR'])
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(near_count, expected_near)
+                self.assertEqual(providers, expected_far)
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_terrain_drivers_preserve_four_bodies_and_math_providers(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner = symbols['MAP.Proc22_3904'][0]
+        starts = (0x3C5C, 0x404C, 0x412C, 0x41B5, 0x3904)
+        locations = {}
+        for start in starts:
+            segment, entry = symbols[f'MAP.Proc22_{start:04X}']
+            self.assertEqual(segment, owner)
+            locations[start] = entry
+        functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        system_owner = symbols['SYSTEM.FSafeDivide'][0]
+        random = (33, 0x1D8C)
+        profiles = (
+            (0x3C5C, 1008, 3, [random] * 12 + [(33, 0x14A4), (33, 0x14E1), random,
+                                             (33, 0x14A4), (33, 0x14E1), random]),
+            (0x404C, 224, 1, [(6, 0x0F8D), (6, 0x0F53), (6, 0x0F8D), (6, 0x0F8D)] + [random] * 2),
+            (0x412C, 137, 2, [random] * 2), (0x41B5, 154, 1, [random] * 4))
+        for start, size, expected_near, expected_far in profiles:
+            with self.subTest(start=hex(start)):
+                entry = locations[start]
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                near_count, providers = 0, []
+                for ins, compiled in zip(instructions, compiled_instructions):
+                    if ins.mnemonic == 'call':
+                        near_count += 1
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertEqual(compiled.mnemonic, 'call')
+                        self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF,
+                                         locations[target])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.mnemonic == 'lcall':
+                        segment, offset = native_calls[22, start + ins.address]
+                        providers.append((segment, offset))
+                        target = ((system_owner, offset) if segment == 33
+                                  else symbols[f'Proc{segment}_{offset:04X}'])
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(near_count, expected_near)
+                self.assertEqual(providers, expected_far)
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_map_pipeline_scatter_smoothing_and_renderer_preserve_native_bodies(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, pipeline = symbols['Proc22_52D4']
+        functions = {f.offset: f for f in decompile.discover(rebuilt.segments[owner])}
+        locations = {0x52D4: pipeline}
+        for start in (0x3030, 0x354C, 0x3C5C, 0x41B5, 0x412C, 0x4DAE,
+                      0x4D79, 0x4D19, 0x4FD1, 0x52A4):
+            segment, entry = symbols[f'MAP.Proc22_{start:04X}']
+            self.assertEqual(segment, owner)
+            locations[start] = entry
+        for start, size, width in ((0x0130, 192, 12), (0x1290, 55, 12), (0x29C0, 475, 7)):
+            prefix = native.segments[22].at(start, width)
+            matches = [f for f in functions.values()
+                       if f.size == size and rebuilt.segments[owner].at(f.offset, width) == prefix]
+            self.assertEqual(len(matches), 1)
+            locations[start] = matches[0].offset
+        render = locations[0x52A4]
+        targets = [ins.operands[0].imm & 0xFFFF for ins in decompile.engine().disasm(
+                   rebuilt.segments[owner].at(render, 48), render) if ins.mnemonic == 'call']
+        self.assertEqual(len(targets), 1)
+        locations[0x517B] = targets[0]
+        row = load_metadata(ROOT)['MAIN', 0x16517B]
+        self.assertEqual((row['file'], row['symbol'], row['size']),
+                         ('src/main/MAP.PAS', 'Proc22_517B', 297))
+        scatter = locations[0x4DAE]
+        table = struct.unpack('<6H', native.segments[22].at(0x4DA2, 12))
+        actual_table = struct.unpack('<6H', rebuilt.segments[owner].at(scatter - 12, 12))
+        self.assertEqual(table[:3], (table[0],) * 3)
+        self.assertEqual(len(set(table)), 4)
+        for original, compiled in zip(table, actual_table):
+            self.assertTrue(0x4DAE <= original < 0x4DAE + 547)
+            self.assertEqual(compiled, original + scatter - 0x4DAE)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        system_owner = symbols['SYSTEM.FSafeDivide'][0]
+        for start, size, expected_near, expected_far in (
+                (0x52D4, 298, 11, 15), (0x4DAE, 547, 0, 4), (0x4FD1, 426, 4, 0),
+                (0x4D79, 41, 1, 0), (0x52A4, 48, 1, 0), (0x517B, 297, 0, 4)):
+            with self.subTest(start=hex(start)):
+                entry = locations[start]
+                self.assertEqual(functions[entry].size, size)
+                reference = native.segments[22].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                near_count, far_count, memory, progress = 0, 0, [], []
+                for index, (ins, compiled) in enumerate(zip(instructions, compiled_instructions)):
+                    if ins.mnemonic == 'call':
+                        near_count += 1
+                        target = (start + ins.operands[0].imm) & 0xFFFF
+                        self.assertEqual(compiled.mnemonic, 'call')
+                        self.assertEqual((entry + compiled.operands[0].imm) & 0xFFFF,
+                                         locations[target])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.mnemonic == 'lcall':
+                        far_count += 1
+                        segment, offset = native_calls[22, start + ins.address]
+                        if segment == 33:
+                            self.assertIn(offset, (0x0182, 0x019C, 0x1D8C))
+                            target = (system_owner, offset)
+                            if offset != 0x1D8C:
+                                argument = instructions[index - 1]
+                                self.assertEqual(argument.mnemonic, 'push')
+                                memory.append((offset, argument.operands[0].imm))
+                        else:
+                            self.assertIn((segment, offset), ((8, 0x3748), (8, 0x376E),
+                                                              (6, 0x1DAA), (6, 0x1D10)))
+                            target = symbols[f'Proc{segment}_{offset:04X}']
+                            if segment == 8:
+                                argument = instructions[index - 4]
+                                self.assertEqual(argument.mnemonic, 'push')
+                                progress.append((offset, argument.operands[0].imm))
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                    elif ins.mnemonic == 'jmp' and 'cs:' in ins.op_str:
+                        self.assertEqual((start, ins.disp), (0x4DAE, 0x4DA2))
+                        self.assertEqual(compiled.disp, scatter - 12)
+                        fields.update(range(ins.address + ins.disp_offset,
+                                            ins.address + ins.disp_offset + ins.disp_size))
+                self.assertEqual((near_count, far_count), (expected_near, expected_far))
+                self.assertEqual(memory, [(0x182, 0x4FB2)] * 2 + [(0x19C, 0x4FB2)] * 2
+                                 if start == 0x52D4 else [])
+                self.assertEqual(progress, [(0x3748, 3), (0x376E, 100), (0x3748, 1)] +
+                                 [(0x376E, value) for value in (5, 26, 32, 48, 51, 70, 74, 100)]
+                                 if start == 0x52D4 else [])
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_progress_updates_preserve_timer_label_and_native_redraw_calls(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        library = {
+            (33, 0x15E7): (symbols['SYSTEM.FSafeDivide'][0], 0x15E7),
+            (27, 0x0E60): (symbols['EXTCTRLS.Frame3D'][0], 0x0E60),
+            (28, 0x1B39): (symbols['GRAPHICS.InitGraphics'][0], 0x1B39),
+            (29, 0x22C6): (symbols['CONTROLS.FindControl'][0], 0x22C6),
+            (30, 0x6D18): (symbols['FORMS.GetParentForm'][0], 0x6D18),
+        }
+        profiles = (
+            (0x3748, 38, [(8, 0x37D8)], 0),
+            (0x376E, 106, [(8, 0x37D8), (30, 0x6D18)], 0),
+            (0x37D8, 200, [(33, 0x15E7), (27, 0x0E60), (28, 0x1B39),
+                           (6, 0x23D3), (29, 0x22C6)], 1))
+        for start, size, expected_providers, expected_virtual in profiles:
+            with self.subTest(start=hex(start)):
+                owner, entry = symbols[f'Proc8_{start:04X}']
+                function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+                self.assertEqual(function.size, size)
+                reference = native.segments[8].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                providers, virtual = [], 0
+                for ins, compiled in zip(instructions, compiled_instructions):
+                    self.assertNotEqual(ins.mnemonic, 'call')
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    if len(ins.operands) == 1:
+                        virtual += 1
+                        self.assertEqual((start, ins.address, ins.op_str), (0x37D8, 0x8C, '[di + 0x14]'))
+                        self.assertEqual(bytes(compiled.bytes), bytes(ins.bytes))
+                        continue
+                    identity = native_calls[8, start + ins.address]
+                    providers.append(identity)
+                    if identity in library:
+                        target = library[identity]
+                    else:
+                        segment, offset = identity
+                        self.assertIn(identity, ((8, 0x37D8), (6, 0x23D3)))
+                        target = symbols[f'Proc{segment}_{offset:04X}']
+                    self.assertEqual(calls[owner, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(providers, expected_providers)
+                self.assertEqual(virtual, expected_virtual)
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_progress_window_lifecycle_and_label_reader_preserve_native_bodies(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_segment = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        system_owner = symbols['SYSTEM.FSafeDivide'][0]
+        profiles = (
+            (0x34AF, 140, [(33, offset) for offset in
+                           (0x15CD, 0x164C, 0x0625, 0x06AC, 0x0A31, 0x08EF, 0x15E7, 0x070B)], 0),
+            (0x372C, 28, [(33, 0x019C)], 0),
+            (0x38A1, 110, [(8, 0x355F), (27, 0x0E60), (28, 0x1B39),
+                           (8, 0x37D8), (30, 0x56E1)], 1),
+            (0x390F, 27, [(30, 0x56CE), (8, 0x372C)], 0))
+        for start, size, expected_providers, expected_virtual in profiles:
+            with self.subTest(start=hex(start)):
+                owner, entry = symbols[f'Proc8_{start:04X}']
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[8].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                compiled_instructions = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(len(instructions), len(compiled_instructions))
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                providers, virtual, literals, paths = [], 0, [], []
+                for ins, compiled in zip(instructions, compiled_instructions):
+                    if (start == 0x34AF and ins.address == 0x10):
+                        self.assertEqual((ins.mnemonic, ins.operands[1].imm), ('mov', 0x4E74))
+                        self.assertEqual(symbols['AuktionTxt'], (data_segment, compiled.operands[1].imm))
+                        fields.update(range(ins.address + ins.imm_offset,
+                                            ins.address + ins.imm_offset + ins.imm_size))
+                        paths.append(ins.address)
+                    elif (start, ins.address) in ((0x34AF, 0x1A), (0x38A1, 0x4F)):
+                        self.assertEqual(ins.mnemonic, 'mov')
+                        literal, expected = (0x34A4, b'\x0aWasNun.txt') if start == 0x34AF else (0x38A0, b'\x00')
+                        self.assertEqual(ins.operands[1].imm, literal)
+                        self.assertEqual(native.segments[8].at(literal, len(expected)), expected)
+                        self.assertEqual(rebuilt.segments[owner].at(compiled.operands[1].imm, len(expected)), expected)
+                        fields.update(range(ins.address + ins.imm_offset,
+                                            ins.address + ins.imm_offset + ins.imm_size))
+                        literals.append(ins.address)
+                    self.assertNotEqual(ins.mnemonic, 'call')
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    if len(ins.operands) == 1:
+                        virtual += 1
+                        self.assertEqual((start, ins.address, ins.op_str), (0x38A1, 0x4C, '[di + 0xc]'))
+                        self.assertEqual(bytes(compiled.bytes), bytes(ins.bytes))
+                        continue
+                    identity = native_calls[8, start + ins.address]
+                    providers.append(identity)
+                    segment, offset = identity
+                    if segment == 33:
+                        target = (system_owner, offset)
+                    elif segment in (27, 28, 30):
+                        marker = {27: 'EXTCTRLS.Frame3D', 28: 'GRAPHICS.InitGraphics',
+                                  30: 'FORMS.GetParentForm'}[segment]
+                        target = (symbols[marker][0], offset)
+                    else:
+                        self.assertEqual(segment, 8)
+                        target = symbols[f'Proc8_{offset:04X}']
+                    self.assertEqual(calls[owner, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(providers, expected_providers)
+                self.assertEqual(virtual, expected_virtual)
+                self.assertEqual(paths, [0x10] if start == 0x34AF else [])
+                self.assertEqual(literals, [0x1A] if start == 0x34AF else [0x4F] if start == 0x38A1 else [])
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_progress_constructor_and_percent_vmt_preserve_native_protocol(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc8_355F']
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == entry).size, 461)
+        self._assert_bitmap_sequence(native, rebuilt, (8, 0x355F + 0x20),
+                                     (owner, entry + 0x20), 0xD8, 3, symbols)
+        reference = native.segments[8].at(0x355F, 461)
+        actual = rebuilt.segments[owner].at(entry, 461)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        compiled_instructions = list(decompile.engine().disasm(actual, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), 461)
+        self.assertEqual(len(instructions), len(compiled_instructions))
+        vmt_ins = next(ins for ins in compiled_instructions if ins.address == 0x112)
+        self.assertEqual(vmt_ins.mnemonic, 'mov')
+        vmt = vmt_ins.operands[1].imm
+        self.assertEqual(rebuilt.data_segment().at(vmt, 8), native.data_segment().at(0x3E4E, 8))
+        self.assertEqual(native.data_segment().at(0x3E4E, 8), b'\x17\x00\xe9\xff\x00\x00\x00\x00')
+
+        self.assertEqual(_table_targets(native, 0x3E4E, 5),
+                         [(24, offset) for offset in (0x00B3, 0x00BA, 0x00E4, 0x01DC, 0x011D)])
+        names = ('TControl24.Slot08', 'TControl24.Slot0C', 'TControl24.Slot10',
+                 'TPercent24.Slot14', 'TControl24.Slot18')
+        self.assertEqual(_table_targets(rebuilt, vmt, 5), [symbols[f'SEG24.{name}'] for name in names])
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        providers, virtual = [], 0
+        for ins in instructions:
+            if ins.mnemonic == 'lcall' and len(ins.operands) == 2:
+                segment, offset = native_calls[8, 0x355F + ins.address]
+                providers.append((segment, offset))
+                if segment == 8:
+                    self.assertEqual(offset, 0x34AF)
+                    target = symbols['Proc8_34AF']
+                elif segment == 24:
+                    self.assertEqual(offset, 0x0181)
+                    target = symbols['SEG24.TPercent24.Proc24_0181']
+                else:
+                    marker = {33: 'SYSTEM.FSafeDivide', 28: 'GRAPHICS.InitGraphics',
+                              29: 'CONTROLS.FindControl'}[segment]
+                    target = (symbols[marker][0], offset)
+                self.assertEqual(calls[owner, entry + ins.address], target)
+                fields.update(range(ins.address + 1, ins.address + 5))
+            elif ins.mnemonic == 'lcall':
+                virtual += 1
+                self.assertEqual(ins.op_str, 'es:[di + 0x30]')
+            elif 0x20 <= ins.address < 0xF8 and ins.mnemonic == 'mov' and ins.op_str.startswith(('di, 0x', 'dx, 0x')):
+                # The bitmap sequence checks every class segment and complete literal.
+                fields.update(range(ins.address + ins.imm_offset,
+                                    ins.address + ins.imm_offset + ins.imm_size))
+            elif ins.address == 0x112:
+                self.assertEqual((ins.mnemonic, ins.operands[1].imm), ('mov', 0x3E4E))
+                fields.update(range(ins.address + ins.imm_offset,
+                                    ins.address + ins.imm_offset + ins.imm_size))
+        self.assertEqual(providers, [(33, 0x0182), (8, 0x34AF)] + [(28, 0x535A)] * 3 +
+                         [(33, offset) for offset in (0x15CD, 0x164C)] * 3 + [(24, 0x0181)] +
+                         [(29, offset) for offset in (0x17E1, 0x17BF, 0x179D, 0x177B)] * 2)
+        self.assertEqual(virtual, 3)
+        self.assertEqual(bytes(v for index, v in enumerate(actual) if index not in fields),
+                         bytes(v for index, v in enumerate(reference) if index not in fields))
+        percent_owner, percent = symbols['SEG24.TPercent24.Proc24_0181']
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[percent_owner])
+                              if f.offset == percent).size, 91)
+        reference = native.segments[24].at(0x0181, 91)
+        actual = rebuilt.segments[percent_owner].at(percent, 91)
+        fields = set()
+        providers = []
+        for ins in decompile.engine().disasm(reference, 0):
+            if ins.mnemonic == 'lcall':
+                identity = native_calls[24, 0x0181 + ins.address]
+                providers.append(identity)
+                target = ((symbols['SYSTEM.FSafeDivide'][0], 0x0468) if identity == (33, 0x0468)
+                          else symbols['SEG24.TControl24.Proc24_0002'])
+                self.assertEqual(calls[percent_owner, percent + ins.address], target)
+                fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(providers, [(33, 0x0468), (24, 0x0002)])
+        self.assertEqual(bytes(v for index, v in enumerate(actual) if index not in fields),
+                         bytes(v for index, v in enumerate(reference) if index not in fields))
+
+    def test_segment_zero_units_preserve_native_entries_and_source_owners(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        symbols, _ = _linked_symbols()
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        metadata = load_metadata(ROOT)
+        for unit, offsets in (
+                ('STATEIO', (0x0243, 0x032E, 0x0C6A, 0x17BC, 0x1E9B, 0x1EA0)),
+                ('BACKGROU', (0x21A0, 0x3AFF, 0x3B06)),
+                ('DUMMY', (0x3C01, 0x3CEC, 0x3D54, 0x3D9E, 0x3DC9, 0x3E0D,
+                           0x3E51, 0x3E8D, 0x3ED1, 0x3F15))):
+            for offset in offsets:
+                self.assertEqual(symbols[f'{unit}.Proc0_{offset:04X}'], (0, offset))
+                self.assertEqual(metadata['MAIN', offset]['file'], f'src/main/{unit}.PAS')
+        for cls, unit in (('THintergrund', 'BACKGROU'), ('TDummyForm', 'DUMMY')):
+            expected = decompile.published_methods(native.segments[0], cls)
+            self.assertEqual(decompile.published_methods(rebuilt.segments[0], cls), expected)
+            for method, offset in expected:
+                self.assertEqual(metadata['MAIN', offset]['file'], f'src/main/{unit}.PAS')
+                self.assertEqual(metadata['MAIN', offset]['symbol'], cls + '.' + method)
+        for name, offset in (('GlobalAllocPtr', 0x3F59), ('GlobalReAllocPtr', 0x3F7B),
+                             ('GlobalFreePtr', 0x3FAC)):
+            self.assertEqual(symbols['WINPROCS.' + name], (0, offset))
+            self.assertEqual(metadata['MAIN', offset]['kind'], 'LIBRARY')
+        self.assertEqual(rebuilt.native.segment_records[0].min_allocation,
+                         native.native.segment_records[0].min_allocation)
+        self.assertEqual(len(rebuilt.segments[0].data), len(native.segments[0].data) + 1)
+        self.assertEqual(rebuilt.segments[0].data[-1], 0)
+
+    def test_segment_zero_form_metadata_preserves_complete_internal_pointer_values(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        for start, size in ((0x1FCD, 467), (0x3B0D, 234)):
+            self.assertEqual(_resolved_internal_span(native, start, size),
+                             _resolved_internal_span(rebuilt, start, size))
+
+    def test_scenario_button_refresh_preserves_complete_near_body_and_provider(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        reference, actual = native.segments[0].at(0x21A0, 161), rebuilt.segments[0].at(0x21A0, 161)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(len(instructions), 64)
+        self.assertEqual(instructions[-1].mnemonic, 'ret')
+        self.assertNotIn('procedure Proc0_21A0;', (ROOT / 'src/main/BACKGROU.PAS').read_text().split('\nimplementation\n')[0])
+        fields = _data_operand_bytes(instructions)
+        _assert_data_operands(instructions, actual)
+        native_calls = decompile.internal_call_address_targets(native)
+        actual_calls = decompile.internal_call_address_targets(rebuilt)
+        calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+        self.assertEqual(len(calls), 12)
+        for ins in calls:
+            self.assertEqual(native_calls[0, 0x21A0 + ins.address], (3, 0x26B9))
+            self.assertEqual(actual_calls[0, 0x21A0 + ins.address], symbols['BAUFEN.Proc3_26B9'])
+            fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(len(fields), 72)
+        self.assertTrue(all(a == b for index, (a, b) in enumerate(zip(reference, actual, strict=True))
+                            if index not in fields))
+
+    def test_main_timer_preserves_complete_body_operands_and_providers(self) -> None:
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        methods = dict(decompile.published_methods(rebuilt.segments[0], 'THintergrund'))
+        self.assertEqual(methods, dict(decompile.published_methods(native.segments[0], 'THintergrund')))
+        reference = native.segments[0].at(0x2466, 5330)
+        actual = rebuilt.segments[0].at(methods['Timer1Timer'], 5330)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(len(instructions), 1785)
+        self.assertEqual(sum(ins.size for ins in instructions), 5330)
+        self.assertEqual(instructions[0].op_str, '0x102, 0')
+        bindings = dict(_LINKED_DATA)
+        bindings.update({0x4F06: ('Pad4E8C', 0x7A), 0x502A: ('Pad4F9C', 0x8E),
+                         0x50BC: ('TileAnchorA', 0x2C), 0x514E: ('TileAnchorA', 0xBE),
+                         0x5272: ('TileAnchorA', 0x1E2), 0x634E: ('Pad634E', 0),
+                         0x6356: ('Pad634E', 8), 0x6624: ('G6624', 0),
+                         0x66CA: ('Pad66CA', 0), 0x66CC: ('Pad66CA', 2),
+                         0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
+                         0x7230: ('G71F2', 62), 0x74CC: ('Application', 2)})
+        bindings.update({0x54B8 + offset: ('ShutdownObjects', offset) for offset in range(0, 36, 2)})
+        bindings.update({0x64C2 + offset: ('Pad64C2', offset) for offset in range(16, 24, 2)})
+        native_calls = decompile.internal_call_address_targets(native)
+        actual_calls = decompile.internal_call_address_targets(rebuilt)
+        selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
+        fields, counts, classes = set(), {'stock': 0, 'game': 0, 'data': 0, 'near': 0}, []
+        for index, ins in enumerate(instructions):
+            site = 0x2466 + ins.address
+            if ins.mnemonic == 'lcall' and ins.operands[0].type == X86_OP_IMM:
+                target = native_calls[0, site]
+                if target[0] >= 25:
+                    expected = target
+                    counts['stock'] += 1
+                else:
+                    row = metadata['MAIN', target[0] * 0x10000 + target[1]]
+                    key = Path(row['file']).stem.upper() + '.' + row['symbol']
+                    expected = symbols[key]
+                    counts['game'] += 1
+                self.assertEqual(actual_calls[0, site], expected)
+                fields.update(range(ins.address + 1, ins.address + 5))
+            if ins.mnemonic == 'call':
+                self.assertEqual((0x2466 + ins.operands[0].imm) & 0xFFFF, 0x21A0)
+                self.assertEqual(symbols['BACKGROU.Proc0_21A0'], (0, 0x21A0))
+                counts['near'] += 1
+            if (ins.mnemonic == 'mov' and ins.reg_name(ins.operands[0].reg) == 'dx'
+                    and site + ins.imm_offset in selectors[0]):
+                previous = instructions[index - 1]
+                self.assertEqual(previous.mnemonic, 'mov')
+                self.assertEqual(previous.reg_name(previous.operands[0].reg), 'ax')
+                offset_at = previous.address + previous.imm_offset
+                selector_at = ins.address + ins.imm_offset
+                names = []
+                for image, body, selector_sites in ((native, reference, selectors[0]),
+                                                   (rebuilt, actual, selectors[1])):
+                    owner = selector_sites[0x2466 + selector_at]
+                    offset = int.from_bytes(body[offset_at:offset_at + 2], 'little')
+                    data = image.segments[owner].data
+                    self.assertTrue(24 <= offset < len(data))
+                    name_at = int.from_bytes(data[offset - 24:offset - 22], 'little')
+                    self.assertTrue(0 <= name_at < len(data))
+                    length = data[name_at]
+                    self.assertTrue(0 < length <= 64 and name_at + length < len(data))
+                    names.append(data[name_at + 1:name_at + 1 + length].decode('ascii'))
+                self.assertEqual(names[0], names[1])
+                classes.append(names[0])
+                fields.update((offset_at, offset_at + 1, selector_at, selector_at + 1))
+            address, position = None, None
+            if ins.disp_size == 2 and ins.disp >= 0x3E6A:
+                address, position = ins.disp, ins.address + ins.disp_offset
+            elif (ins.mnemonic == 'mov' and ins.reg_name(ins.operands[0].reg) == 'di'
+                  and ins.operands[1].type == X86_OP_IMM and ins.operands[1].imm >= 0x3E6A):
+                self.assertEqual(ins.imm_size, 2)
+                address, position = ins.operands[1].imm, ins.address + ins.imm_offset
+            if address is not None:
+                symbol, addend = bindings[address]
+                owner, expected = symbols[symbol]
+                self.assertEqual(owner, data_owner)
+                self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'), expected + addend)
+                fields.update((position, position + 1))
+                counts['data'] += 1
+        self.assertEqual(counts, {'stock': 192, 'game': 48, 'data': 178, 'near': 3})
+        self.assertEqual(classes, ['TBitmap'] * 9 + ['TStartform', 'TWasNunForm'])
+        self.assertEqual(len(fields), 1360)
+        self.assertTrue(all(a == b for index, (a, b) in enumerate(zip(reference, actual, strict=True))
+                            if index not in fields))
+
+    def test_state_serializers_preserve_native_bodies_buffers_and_runtime(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        bindings = dict(_LINKED_DATA)
+        bindings.update({address: (name, 0) for address, name in (
+            (0x6338, 'P6338view'), (0x54FA, 'B54FA'), (0x552E, 'Pad552E'),
+            (0x5536, 'Pad5536'), (0x5FB2, 'W5FB2'), (0x5FB4, 'W5FB4'),
+            (0x5FB6, 'W5FB6'), (0x5FB8, 'W5FB8'), (0x5FBA, 'W5FBA'), (0x5FBC, 'W5FBC'),
+            (0x604C, 'P604C'), (0x6050, 'P6050'), (0x6054, 'B6054'),
+            (0x605E, 'W605E'), (0x6062, 'W6062'), (0x6064, 'W6064'),
+            (0x6066, 'W6066'), (0x6068, 'W6068'), (0x606A, 'W606A'),
+            (0x606C, 'W606C'), (0x606E, 'W606E'), (0x6070, 'W6070'),
+            (0x6072, 'W6072'), (0x6074, 'W6074'), (0x6078, 'Pad6078'),
+            (0x607A, 'W607A'), (0x607C, 'W607C'), (0x607E, 'W607E'),
+            (0x6082, 'Pad6082'), (0x6086, 'W6086'), (0x6088, 'W6088'),
+            (0x608A, 'W608A'), (0x608C, 'Pad608C'), (0x608E, 'W608E'),
+            (0x6090, 'G6090'), (0x6344, 'G6344'), (0x6348, 'P6348'), (0x634C, 'G634C'))})
+        native_targets = decompile.internal_call_address_targets(native)
+        actual_targets = decompile.internal_call_address_targets(rebuilt)
+        for name, offset, runtime in (('Proc0_032E', 0x032E, 0x0CBE),
+                                      ('Proc0_0C6A', 0x0C6A, 0x0CB7)):
+            with self.subTest(name=name):
+                owner, start = symbols['STATEIO.' + name]
+                reference = native.segments[0].at(offset, 2364)
+                actual = rebuilt.segments[owner].at(start, 2364)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(len(instructions), 1225)
+                self.assertEqual(sum(ins.size for ins in instructions), 2364)
+                self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '4'))
+                excluded, buffers, calls = set(), 0, 0
+                for ins in instructions:
+                    if ins.mnemonic == 'lcall':
+                        self.assertEqual(native_targets[0, offset + ins.address], (33, runtime))
+                        self.assertEqual(actual_targets[owner, start + ins.address], (33, runtime))
+                        excluded.update(range(ins.address + 1, ins.address + 5))
+                        calls += 1
+                    elif ins.mnemonic == 'mov' and ins.op_str.startswith('di, '):
+                        address, field = ins.operands[1].imm, ins.address + ins.imm_offset
+                        self.assertEqual(ins.imm_size, 2)
+                        buffers += 1
+                    elif ins.mnemonic == 'les' and ins.operands[1].mem.base == 0:
+                        address, field = ins.disp, ins.address + ins.disp_offset
+                        self.assertEqual(ins.disp_size, 2)
+                        buffers += 1
+                    else:
+                        continue
+                    if ins.mnemonic == 'lcall':
+                        continue
+                    expected = address
+                    if address >= 0x3E6A:
+                        symbol, addend = bindings[address]
+                        segment, expected = symbols[symbol]
+                        self.assertEqual(segment, data_owner)
+                        expected += addend
+                    self.assertEqual(int.from_bytes(actual[field:field + 2], 'little'), expected)
+                    excluded.update((field, field + 1))
+                self.assertEqual((buffers, calls), (111, 111))
+                self.assertTrue(all(a == b for index, (a, b) in enumerate(zip(reference, actual, strict=True))
+                                    if index not in excluded))
+
+    def test_program_startup_preserves_complete_native_main_and_form_targets(self) -> None:
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        reference, actual = native.segments[0].at(0x0043, 512), rebuilt.segments[0].at(0x0043, 512)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(len(instructions), 227)
+        self.assertEqual(sum(ins.size for ins in instructions), 512)
+        self.assertEqual(rebuilt.segments[0].at(2, 15), native.segments[0].at(2, 15))
+        bindings = {0x0040: ('Data0000_0040', 0), 0x6456: ('P6456', 0),
+                    0x6544: ('Pad653E', 6), 0x6516: ('P6516', 0), 0x6600: ('Pad6600', 0),
+                    0x6624: ('G6624', 0), 0x6612: ('P6612', 0), 0x6F04: ('G6F04', 0),
+                    0x7342: ('TileAnchorB', 0xFC), 0x6EE0: ('G6EE0', 0), 0x65FC: ('P65FC', 0),
+                    0x6620: ('G6620', 0), 0x6ED0: ('G6ED0', 0), 0x6628: ('G6628', 0),
+                    0x65C0: ('Pad65C0', 0), 0x6532: ('P6532', 0), 0x6EEE: ('Pad1751', 4),
+                    0x6FB4: ('G6FB4', 0), 0x723A: ('G723A', 0)}
+        selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        imports = [_far_ordinal_import_sites(image) for image in (native, rebuilt)]
+        fields = _data_operand_bytes(instructions)
+        _assert_data_operands(instructions, actual)
+        classes, data_addresses, direct, internal = [], 0, 0, []
+        for index, ins in enumerate(instructions):
+            if ins.mnemonic == 'lcall':
+                site = 0x0043 + ins.address
+                identity = native_calls.get((0, site))
+                if identity is None:
+                    self.assertEqual(imports[0][0, site + 1], imports[1][0, site + 1])
+                    self.assertIn(imports[0][0, site + 1], (('KERNEL', 47), ('KERNEL', 48)))
+                else:
+                    internal.append(identity)
+                    if identity == (0, 0x17BC):
+                        target = symbols['Proc0_17BC']
+                    elif identity == (33, 0x0093):
+                        target = (symbols['SYSTEM.FSafeDivide'][0], 0x0093)
+                    else:
+                        self.assertEqual(identity[0], 30)
+                        target = (symbols['FORMS.GetParentForm'][0], identity[1])
+                    self.assertEqual(calls[0, site], target)
+                fields.update(range(ins.address + 1, ins.address + 5))
+                direct += 1
+            elif (ins.mnemonic == 'mov' and len(ins.operands) == 2
+                  and ins.reg_name(ins.operands[0].reg) == 'di' and ins.operands[1].type == X86_OP_IMM):
+                following = instructions[index + 1]
+                value, at = ins.operands[1].imm, ins.address + ins.imm_offset
+                if value == 2 and following.mnemonic == 'push' and following.op_str == 'cs':
+                    continue
+                if following.mnemonic == 'mov' and following.reg_name(following.operands[0].reg) == 'ax':
+                    selector_at = following.address + following.imm_offset
+                    names = []
+                    for image, body, sites in ((native, reference, selectors[0]),
+                                               (rebuilt, actual, selectors[1])):
+                        owner = sites[0x0043 + selector_at]
+                        offset = int.from_bytes(body[at:at + 2], 'little')
+                        data = image.segments[owner].data
+                        # The class reference precedes its short name by 124 bytes;
+                        # the checked VMT header points to that exact name.
+                        name_at = offset + 124
+                        self.assertTrue(148 <= name_at < len(data))
+                        length = data[name_at]
+                        self.assertTrue(0 < length <= 64 and name_at + length < len(data))
+                        self.assertEqual(int.from_bytes(data[name_at - 148:name_at - 146], 'little'), name_at)
+                        names.append(data[name_at + 1:name_at + length + 1].decode('latin1'))
+                    self.assertEqual(names[0], names[1])
+                    classes.append(names[0])
+                    fields.update(range(selector_at, selector_at + 2))
+                else:
+                    symbol, addend = bindings[value]
+                    self.assertEqual(symbols[symbol][0], data_owner)
+                    self.assertEqual(int.from_bytes(actual[at:at + 2], 'little'), symbols[symbol][1] + addend)
+                    data_addresses += 1
+                fields.update(range(at, at + 2))
+        self.assertEqual((len(classes), data_addresses, direct), (18, 19, 24))
+        self.assertEqual(len(set(classes)), 18)
+        self.assertEqual(internal, [(30, 0x6AA7), (30, 0x6E7B), (0, 0x17BC)]
+                         + [(30, 0x6E7B)] * 17 + [(30, 0x6F16), (33, 0x0093)])
+        self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                         bytes(v for at, v in enumerate(reference) if at not in fields))
+
+    def test_highscore_mouse_callbacks_preserve_native_virtual_dispatch(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        controls = symbols['CONTROLS.FindControl'][0]
+        for method, offset, size, expected in (
+                ('BildMouseDown', 0x31BC, 395, [(24, 0x0666)] * 7 + [(29, 0x22C6)]),
+                ('BildMouseUp', 0x3347, 130, [(29, 0x22C6)])):
+            with self.subTest(method=method):
+                matches = [(segment, entry) for segment in rebuilt.segments
+                           for name, entry in decompile.published_methods(segment, 'Thighscoreform')
+                           if name == method]
+                self.assertEqual(len(matches), 1)
+                segment, entry = matches[0]
+                self.assertEqual(next(f for f in decompile.discover(segment)
+                                      if f.offset == entry).size, size)
+                reference = native.segments[8].at(offset, size)
+                actual = segment.at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual(sum(ins.mnemonic == 'lcall' and len(ins.operands) == 1
+                                     for ins in instructions), 3)
+                fields, seen = set(), []
+                for ins in instructions:
+                    if ins.mnemonic != 'lcall' or len(ins.operands) != 2:
+                        continue
+                    identity = native_calls[8, offset + ins.address]
+                    seen.append(identity)
+                    target = symbols['Proc24_0666'] if identity[0] == 24 else (controls, 0x22C6)
+                    self.assertEqual(calls[segment.index, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(seen, expected)
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+        owner, entry = symbols['Proc24_0666']
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == entry).size, 97)
+        reference, actual = native.segments[24].at(0x0666, 97), rebuilt.segments[owner].at(entry, 97)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.mnemonic == 'lcall' and len(ins.operands) == 1
+                             for ins in instructions), 3)
+        direct = [ins for ins in instructions if ins.mnemonic == 'lcall' and len(ins.operands) == 2]
+        self.assertEqual(len(direct), 1)
+        self.assertEqual(native_calls[24, 0x0666 + direct[0].address], (24, 0x006B))
+        self.assertEqual(calls[owner, entry + direct[0].address], symbols['Proc24_006B'])
+        fields = set(range(direct[0].address + 1, direct[0].address + 5))
+        self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                         bytes(v for at, v in enumerate(reference) if at not in fields))
+        owner, entry = symbols['Proc24_006B']
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == entry).size, 72)
+        self.assertEqual(rebuilt.segments[owner].at(entry, 72), native.segments[24].at(0x006B, 72))
+        self.assertEqual(rebuilt.segments[controls].at(0x22C6, 19), native.segments[29].at(0x22C6, 19))
+
+    def test_file_menu_drag_preserves_native_bounds_and_cursor_import(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        matches = [(segment, entry) for segment in rebuilt.segments
+                   for name, entry in decompile.published_methods(segment, 'TDateimenue')
+                   if name == 'DateimenuebildMouseMove']
+        self.assertEqual(len(matches), 1)
+        segment, entry = matches[0]
+        self.assertEqual(next(f for f in decompile.discover(segment) if f.offset == entry).size, 130)
+        reference, actual = native.segments[8].at(0x09CA, 130), segment.at(entry, 130)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(len(instructions), 56)
+        fields = _data_operand_bytes(instructions)
+        _assert_data_operands(instructions, actual)
+        self.assertEqual(symbols['P6042'][0], data_owner)
+        address = instructions[6]
+        self.assertEqual((address.mnemonic, address.op_str), ('mov', 'di, 0x6042'))
+        at = address.address + address.imm_offset
+        self.assertEqual(int.from_bytes(actual[at:at + 2], 'little'), symbols['P6042'][1])
+        fields.update(range(at, at + 2))
+        direct = [ins for ins in instructions if ins.mnemonic == 'lcall']
+        self.assertEqual(len(direct), 7)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for ins, identity in zip(direct[1:], ((6, 0x0F19), (6, 0x0F53), (29, 0x177B),
+                                            (6, 0x0F19), (6, 0x0F53), (29, 0x179D)), strict=True):
+            self.assertEqual(native_calls[8, 0x09CA + ins.address], identity)
+            target = ((symbols['CONTROLS.FindControl'][0], identity[1]) if identity[0] == 29
+                      else symbols[f'Proc6_{identity[1]:04X}'])
+            self.assertEqual(calls[segment.index, entry + ins.address], target)
+        for image, owner, base in ((native, 8, 0x09CA), (rebuilt, segment.index, entry)):
+            sites = _far_ordinal_import_sites(image)
+            self.assertEqual(sites[owner, base + direct[0].address + 1], ('USER', 17))
+        fields.update(at for ins in direct for at in range(ins.address + 1, ins.address + 5))
+        self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                         bytes(v for at, v in enumerate(reference) if at not in fields))
+
+    def test_compass_descriptor_preserves_typed_pointer_lookup_result(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        self.assertEqual(symbols['W6F0E'], (data_owner, symbols['W6F0C'][1] + 2))
+        providers = {(6, offset): f'Proc6_{offset:04X}' for offset in (0x1FC2, 0x1E62, 0x1FDB)}
+        providers.update({(15, offset): f'Proc15_{offset:04X}' for offset in (0x17A0, 0x169A, 0x1995)})
+        providers[13, 0x2591] = 'Proc13_2591'
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        checked = 0
+        for segment, offset, size, name in ((7, 0x1899, 476, 'Proc7_1899'),
+                                            (13, 0x2591, 108, 'Proc13_2591')):
+            with self.subTest(procedure=name):
+                owner, entry = symbols[name]
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference, actual = native.segments[segment].at(offset, size), rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    identity = native_calls[segment, offset + ins.address]
+                    target = ((symbols['SYSTEM.FSafeDivide'][0], identity[1]) if identity[0] == 33
+                              else symbols[providers[identity]])
+                    self.assertEqual(calls[owner, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                    checked += 1
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertEqual(checked, 9)
+
+    def test_packed_bounds_restore_wrapper_and_budget_selection(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        providers = {(6, 0x1F93): 'Proc6_1F93', (6, 0x1FC2): 'Proc6_1FC2',
+                     (15, 0x0191): 'Proc15_0191'}
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        checked = 0
+        for segment, offset, size, name in ((6, 0x1FC2, 25, 'Proc6_1FC2'),
+                                            (21, 0x0221, 338, 'BAUEN.Proc21_0221')):
+            with self.subTest(procedure=name):
+                owner, entry = symbols[name]
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[segment].at(offset, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic == 'lcall':
+                        identity = native_calls[segment, offset + ins.address]
+                        self.assertEqual(calls[owner, entry + ins.address], symbols[providers[identity]])
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                        checked += 1
+                    elif ins.mnemonic == 'call':
+                        self.assertEqual((offset + ins.operands[0].imm) & 0xFFFF, 0x0167)
+                        displacement = int.from_bytes(actual[ins.address + 1:ins.address + 3],
+                                                      'little', signed=True)
+                        self.assertEqual((owner, (entry + ins.address + 3 + displacement) & 0xFFFF),
+                                         symbols['BAUEN.Proc21_0167'])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                        checked += 1
+                self.assertEqual(bytes(v for index, v in enumerate(actual) if index not in fields),
+                                 bytes(v for index, v in enumerate(reference) if index not in fields))
+        self.assertEqual(checked, 8)
+
+    def test_pair_updates_preserve_native_bodies_and_direct_providers(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        self.assertEqual(symbols['G4C8C'], (data_owner, symbols['G4C8A'][1] + 2))
+        providers = {(1, offset): f'ABRECHNE.Proc1_{offset:04X}'
+                     for offset in (0x1848, 0x19EA, 0x1A52, 0x1A81)}
+        providers.update({(2, 0x11CD): 'Proc2_11CD', (2, 0x122F): 'Proc2_122F',
+                          (10, 0x21F9): 'Proc10_21F9', (23, 0x1624): 'Proc23_1624',
+                          (23, 0x1564): 'Proc23_1564'})
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        checked = 0
+        for segment, offset, size, name in (
+                (1, 0x19EA, 104, 'ABRECHNE.Proc1_19EA'),
+                (1, 0x1A52, 47, 'ABRECHNE.Proc1_1A52'),
+                (1, 0x1AEA, 97, 'ABRECHNE.Proc1_1AEA'),
+                (2, 0x11CD, 98, 'Proc2_11CD'), (2, 0x122F, 111, 'Proc2_122F'),
+                (15, 0x267E, 188, 'SEG15.Proc15_267E')):
+            with self.subTest(procedure=name):
+                owner, entry = symbols[name]
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[segment].at(offset, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic == 'lcall':
+                        identity = native_calls[segment, offset + ins.address]
+                        target = ((symbols['SYSTEM.FSafeDivide'][0], identity[1])
+                                  if identity[0] == 33 else symbols[providers[identity]])
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                        checked += 1
+                    elif ins.mnemonic == 'call':
+                        identity = (segment, (offset + ins.operands[0].imm) & 0xFFFF)
+                        displacement = int.from_bytes(actual[ins.address + 1:ins.address + 3],
+                                                      'little', signed=True)
+                        self.assertEqual((owner, (entry + ins.address + 3 + displacement) & 0xFFFF),
+                                         symbols[providers[identity]])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                        checked += 1
+                self.assertEqual(bytes(v for index, v in enumerate(actual) if index not in fields),
+                                 bytes(v for index, v in enumerate(reference) if index not in fields))
+        self.assertEqual(checked, 16)
+
+    def test_construction_budget_and_repayment_restore_direct_debt_getter(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        providers = {(15, offset): f'Proc15_{offset:04X}'
+                     for offset in (0x0191, 0x057A, 0x05C6, 0x061B)}
+        providers[6, 0x0F53] = 'Proc6_0F53'
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        checked = 0
+        for offset, size, count in ((0x0167, 186, 65), (0x2A60, 126, 45)):
+            with self.subTest(offset=hex(offset)):
+                owner, entry = symbols[f'BAUEN.Proc21_{offset:04X}']
+                self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry).size, size)
+                reference = native.segments[21].at(offset, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(len(instructions), count)
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    identity = native_calls[21, offset + ins.address]
+                    target = ((symbols['SYSTEM.FSafeDivide'][0], identity[1])
+                              if identity[0] == 33 else symbols[providers[identity]])
+                    self.assertEqual(calls[owner, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                    checked += 1
+                self.assertEqual(bytes(v for index, v in enumerate(actual) if index not in fields),
+                                 bytes(v for index, v in enumerate(reference) if index not in fields))
+        self.assertEqual(checked, 12)
+
+    def test_coordinate_refresh_preserves_native_frame_and_fields(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        owner, entry = symbols['Proc4_05A7']
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == entry).size, 213)
+        reference = native.segments[4].at(0x05A7, 213)
+        actual = rebuilt.segments[owner].at(entry, 213)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(len(instructions), 67)
+        self.assertEqual(actual[:3], bytes.fromhex('5589e5'))
+        self.assertEqual(actual[-4:], bytes.fromhex('c9ca0400'))
+        self.assertEqual(symbols['Pred7c'], (data_owner, 0x007C))
+        self.assertEqual(symbols['PadData1200_00CA_L0074'], (data_owner, 0x133E))
+        providers = {(4, offset): f'Proc4_{offset:04X}'
+                     for offset in (0x06F1, 0x0697, 0x0C8B, 0x1413, 0x0BF4, 0x137C)}
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        fields, seen = set(), []
+        for ins in instructions:
+            if ins.mnemonic != 'lcall':
+                continue
+            identity = native_calls[4, 0x05A7 + ins.address]
+            seen.append(identity)
+            self.assertEqual(calls[owner, entry + ins.address], symbols[providers[identity]])
+            fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(len(seen), 6)
+        self.assertEqual(set(seen), set(providers))
+        self.assertEqual(bytes(v for index, v in enumerate(actual) if index not in fields),
+                         bytes(v for index, v in enumerate(reference) if index not in fields))
+
+    def test_map_mode_switch_preserves_native_receiver_loads_and_calls(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc2_254D']
+        reference = native.segments[2].at(0x254D, 122)
+        actual = rebuilt.segments[owner].at(entry, 122)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(len(instructions), 41)
+        self.assertEqual(sum(ins.size for ins in instructions), 122)
+        self.assertEqual(actual[-4:], b'\xc9\xca\x02\x00')
+        providers = {
+            (17, 0x6C8B): 'Proc17_6C8B', (23, 0x1485): 'Proc23_1485',
+            (4, 0x074D): 'Proc4_074D', (4, 0x05A7): 'Proc4_05A7',
+            (4, 0x04B0): 'Proc4_04B0', (17, 0x7FB1): 'Proc17_7FB1',
+            (23, 0x1349): 'Proc23_1349', (3, 0x29F7): 'Proc3_29F7',
+        }
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        fields = _data_operand_bytes(instructions)
+        _assert_data_operands(instructions, actual)
+        seen = []
+        for ins in instructions:
+            if ins.mnemonic != 'lcall':
+                continue
+            identity = native_calls[2, 0x254D + ins.address]
+            seen.append(identity)
+            if identity == (29, 0x22C6):
+                target = (symbols['CONTROLS.FindControl'][0], 0x22C6)
+                self.assertEqual(rebuilt.segments[target[0]].at(target[1], 19),
+                                 native.segments[29].at(0x22C6, 19))
+            else:
+                target = symbols[providers[identity]]
+            self.assertEqual(calls[owner, entry + ins.address], target)
+            fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(set(seen), set(providers) | {(29, 0x22C6)})
+        self.assertEqual(len(seen), 9)
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_finance_period_copy_preserves_native_receiver_and_cells(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc14_269D']
+        reference = native.segments[14].at(0x269D, 112)
+        actual = rebuilt.segments[owner].at(entry, 112)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(len(instructions), 40)
+        self.assertEqual(sum(ins.size for ins in instructions), 112)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        fields, seen = set(), []
+        for ins in instructions:
+            if ins.mnemonic != 'lcall':
+                continue
+            identity = native_calls[14, 0x269D + ins.address]
+            seen.append(identity)
+            self.assertIn(identity, ((14, 0x1452), (14, 0x2617)))
+            self.assertEqual(calls[owner, entry + ins.address],
+                             symbols[f'Proc14_{identity[1]:04X}'])
+            fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(seen, [(14, 0x1452), (14, 0x2617)])
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_animation_private_helpers_preserve_native_bodies_and_near_calls(self) -> None:
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        providers = {(18, offset): f'Proc18_{offset:04X}'
+                     for offset in (0x2373, 0x124F, 0x155B, 0x1836, 0x1919)}
+        providers.update({(17, offset): f'Proc17_{offset:04X}'
+                          for offset in (0x385D, 0x38C4)})
+        roots = ((0x70AB, 1331, 'ANIM.Proc17_70AB', 463),
+                 (0x7FB1, 181, 'Proc17_7FB1', 53),
+                 (0x80A7, 1509, 'ANIM.Proc17_80A7', 571),
+                 (0x868C, 559, 'Proc17_868C', 166))
+        near_providers, filenames = [], []
+        for offset, size, name, count in roots:
+            with self.subTest(name=name):
+                owner, entry = symbols[name]
+                reference = native.segments[17].at(offset, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(len(instructions), count)
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic == 'lcall':
+                        identity = native_calls[17, offset + ins.address]
+                        if identity[0] == 33:
+                            target = (symbols['SYSTEM.FSafeDivide'][0], identity[1])
+                        elif identity == (32, 0x0795):
+                            target = symbols['SYSUTILS.StrToInt']
+                        elif identity == (29, 0x22C6):
+                            target = (symbols['CONTROLS.FindControl'][0], 0x22C6)
+                            self.assertEqual(rebuilt.segments[target[0]].at(target[1], 19),
+                                             native.segments[29].at(0x22C6, 19))
+                        else:
+                            target = symbols[providers[identity]]
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                    elif ins.mnemonic == 'call':
+                        target = (offset + ins.operands[0].imm) & 0xFFFF
+                        self.assertIn(target, (0x7A14, 0x80A7))
+                        near_providers.append(target)
+                        displacement = int.from_bytes(actual[ins.address + 1:ins.address + 3],
+                                                      'little', signed=True)
+                        self.assertEqual((owner, (entry + ins.address + 3 + displacement) & 0xFFFF),
+                                         symbols[f'ANIM.Proc17_{target:04X}'])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif (ins.mnemonic == 'mov' and ins.op_str.startswith('di, ')
+                          and ins.operands[1].type == X86_OP_IMM):
+                        address = ins.operands[1].imm
+                        actual_address = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little')
+                        if address == 0x4DE2:
+                            self.assertEqual((data_owner, actual_address), symbols['G4DE2'])
+                        else:
+                            self.assertEqual(offset, 0x80A7)
+                            self.assertIn(address, range(0x8066, 0x80A7, 13))
+                            literal = native.segments[17].at(address, 13)
+                            self.assertEqual(rebuilt.segments[owner].at(actual_address, 13), literal)
+                            filenames.append(literal)
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+        self.assertEqual(near_providers, [0x7A14, 0x80A7])
+        self.assertEqual(filenames, [b'\x0canimdat1.dat', b'\x0canimdat2.dat',
+                                    b'\x0cneintrag.dat', b'\x0canimdat3.dat', b'\x0canimdat4.dat'])
+        owner, entry = symbols['ANIM.Proc17_7A14']
+        function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        self.assertEqual(rebuilt.segments[owner].at(entry + function.size - 2, 2), b'\xc9\xc3')
+        helper_calls = [ins for ins in decompile.engine().disasm(
+            rebuilt.segments[owner].at(entry, function.size), entry)
+            if ins.mnemonic == 'call' and ins.operands[0].type == X86_OP_IMM
+            and (ins.operands[0].imm & 0xFFFF) == symbols['ANIM.Proc17_70AB'][1]]
+        self.assertEqual(len(helper_calls), 1)
+
+    def test_main_layout_preserves_native_near_calls_and_control_setters(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        control_owner = symbols['CONTROLS.FindControl'][0]
+        self.assertEqual(symbols['Data1400'], (data_owner, 0x1400))
+        self.assertEqual(rebuilt.data_segment().at(0x1572, 110),
+                         native.data_segment().at(0x1572, 110))
+        near_calls = []
+        for offset, size, count, name in ((0x1C79, 112, 40, 'DATWIN.Proc4_1C79'),
+                                          (0x1CE9, 253, 85, 'Proc4_1CE9')):
+            owner, entry = symbols[name]
+            reference = native.segments[4].at(offset, size)
+            actual = rebuilt.segments[owner].at(entry, size)
+            instructions = list(decompile.engine().disasm(reference, 0))
+            self.assertEqual(len(instructions), count)
+            self.assertEqual(sum(ins.size for ins in instructions), size)
+            fields = _data_operand_bytes(instructions)
+            _assert_data_operands(instructions, actual)
+            for ins in instructions:
+                if ins.mnemonic == 'lcall':
+                    identity = native_calls[4, offset + ins.address]
+                    if identity[0] == 29:
+                        self.assertIn(identity[1], (0x177B, 0x179D, 0x17BF, 0x17E1, 0x2258, 0x226B))
+                        target = (control_owner, identity[1])
+                        if identity[1] != 0x2258:
+                            length = 19 if identity[1] == 0x226B else 34
+                            self.assertEqual(rebuilt.segments[control_owner].at(identity[1], length),
+                                             native.segments[29].at(identity[1], length))
+                    else:
+                        self.assertIn(identity, ((4, 0x0A55), (4, 0x11DD)))
+                        target = symbols[f'Proc4_{identity[1]:04X}']
+                    self.assertEqual(calls[owner, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                elif ins.mnemonic == 'call':
+                    self.assertEqual((offset + ins.operands[0].imm) & 0xFFFF, 0x1C79)
+                    near_calls.append(offset + ins.address)
+                    displacement = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little', signed=True)
+                    self.assertEqual((owner, (entry + ins.address + 3 + displacement) & 0xFFFF),
+                                     symbols['DATWIN.Proc4_1C79'])
+                    fields.update(range(ins.address + 1, ins.address + 3))
+            self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                             bytes(v for i, v in enumerate(reference) if i not in fields))
+        self.assertEqual(near_calls, [0x1D4C, 0x1D5F, 0x1D72, 0x1D85, 0x1DB2, 0x1DDF])
+        reference = native.segments[29].at(0x2258, 19)
+        actual = rebuilt.segments[control_owner].at(0x2258, 19)
+        self.assertEqual(native_calls[29, 0x2262], (29, 0x1C77))
+        self.assertEqual(calls[control_owner, 0x2262], (control_owner, 0x1C77))
+        self.assertEqual(reference[:11] + reference[15:], actual[:11] + actual[15:])
+
+    def test_shutdown_and_score_buffer_lifecycle_preserve_native_operands(self) -> None:
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        system_owner = symbols['SYSTEM.FSafeDivide'][0]
+        self.assertEqual(rebuilt.segments[system_owner].at(0x20C4, 27),
+                         native.segments[33].at(0x20C4, 27))
+        roots = ((6, 0x3974, 398, 134, 42), (8, 0x315C, 39, 12, 2),
+                 (8, 0x3183, 57, 20, 4), (8, 0x284C, 856, 315, 54))
+        free_calls = 0
+        for segment, offset, size, count, call_count in roots:
+            owner, entry = symbols[f'Proc{segment}_{offset:04X}']
+            reference = native.segments[segment].at(offset, size)
+            actual = rebuilt.segments[owner].at(entry, size)
+            instructions = list(decompile.engine().disasm(reference, 0))
+            self.assertEqual(len(instructions), count)
+            self.assertEqual(sum(ins.size for ins in instructions), size)
+            fields = _data_operand_bytes(instructions)
+            _assert_data_operands(instructions, actual)
+            seen = []
+            for ins in instructions:
+                if ins.mnemonic == 'lcall':
+                    identity = native_calls[segment, offset + ins.address]
+                    seen.append(identity)
+                    if identity[0] == 33:
+                        target = (system_owner, identity[1])
+                        free_calls += identity == (33, 0x20C4)
+                    elif identity == (30, 0x56CE):
+                        target = (symbols['FORMS.GetParentForm'][0], 0x56CE)
+                    else:
+                        self.assertLessEqual(identity[0], 24)
+                        target = symbols[f'Proc{identity[0]}_{identity[1]:04X}']
+                    self.assertEqual(calls[owner, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                elif (ins.mnemonic == 'mov' and ins.op_str.startswith('di, ')
+                      and ins.operands[1].type == X86_OP_IMM):
+                    address = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little')
+                    if ins.operands[1].imm == 0x4E74:
+                        self.assertEqual((data_owner, address), symbols['AuktionTxt'])
+                    else:
+                        self.assertEqual((segment, offset, ins.operands[1].imm), (8, 0x284C, 0x283F))
+                        self.assertEqual(native.segments[8].at(0x283F, 13), b'\x0chighscor.txt')
+                        self.assertEqual(rebuilt.segments[owner].at(address, 13), b'\x0chighscor.txt')
+                    fields.update(range(ins.address + 1, ins.address + 3))
+            self.assertEqual(len(seen), call_count)
+            self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                             bytes(v for i, v in enumerate(reference) if i not in fields))
+        self.assertEqual(free_calls, 20)
+
+    def test_end_screen_window_views_use_the_native_pointer_offset(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        owner, slot = symbols['Pad1751']
+        self.assertEqual(owner, data_owner)
+        for offset, count in ((0x0180, 2), (0x01B3, 1), (0x01DF, 2), (0x0201, 1),
+                              (0x0218, 2), (0x1593, 2), (0x17AD, 1)):
+            with self.subTest(offset=hex(offset)):
+                function = next(f for f in decompile.discover(native.segments[13]) if f.offset == offset)
+                reference = decompile.procedure_body(native.segments[13], function)
+                owner, entry = symbols[f'SCHLUSS.Proc13_{offset:04X}']
+                function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+                actual = decompile.procedure_body(rebuilt.segments[owner], function)
+                self.assertEqual(sum(ins.disp_size == 2 and ins.disp == 0x6EEE for ins in reference), count)
+                self.assertEqual(sum(ins.disp_size == 2 and ins.disp == slot + 4 for ins in actual), count)
+                self.assertFalse(any(ins.disp_size == 2 and ins.disp == slot + 5 for ins in actual))
+
+    def test_score_dialog_uses_disjoint_native_buffer_and_window_pointer_cells(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        data_owner, slot = symbols['Pad1751']
+        self.assertEqual(data_owner, rebuilt.data_segment().index)
+        self.assertEqual(slot, symbols['G6EE8'][1] + 2)
+        self.assertEqual(symbols['G6F04'][1], slot + 26)
+        cases = ((0x2579, 7), (0x284C, 16), (0x2BF0, 9), (0x315C, 1), (0x3183, 1))
+        total = 0
+        for offset, count in cases:
+            native_function = next(f for f in decompile.discover(native.segments[8]) if f.offset == offset)
+            native_ins = list(decompile.engine().disasm(native.segments[8].at(offset, native_function.size), 0))
+            owner, entry = symbols[f'Proc8_{offset:04X}']
+            function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+            actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, function.size), 0))
+            self.assertEqual(sum(ins.disp == 0x6EEA for ins in native_ins), count)
+            self.assertEqual(sum(ins.disp == slot for ins in actual), count)
+            self.assertFalse(any(ins.disp == slot + 1 for ins in actual))
+            total += count
+        self.assertEqual(total, 34)
+        owner, entry = symbols['Proc8_1B5C']
+        function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, function.size), 0))
+        self.assertEqual(sum(ins.disp == slot + 4 for ins in actual), 1)
+        self.assertFalse(any(ins.disp == slot + 5 for ins in actual))
+
+    def test_animation_visibility_pair_and_sort_preserve_native_protocol(self) -> None:
+        import decompile
+        from collections import Counter
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        providers = {(10, 0x245B): 'Proc10_245B', (17, 0x000C): 'Proc17_000C',
+                     (17, 0x3496): 'Proc17_3496'}
+        roots = ((0x000C, 25, 8, 'Proc17_000C'), (0x385D, 103, 32, 'Proc17_385D'),
+                 (0x3727, 310, 123, 'ANIM.Proc17_3727'))
+        far_providers, near_providers = [], []
+        for offset, size, count, name in roots:
+            with self.subTest(name=name):
+                owner, entry = symbols[name]
+                reference = native.segments[17].at(offset, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(len(instructions), count)
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic == 'lcall':
+                        identity = native_calls[17, offset + ins.address]
+                        far_providers.append(identity)
+                        self.assertEqual(calls[owner, entry + ins.address], symbols[providers[identity]])
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                    elif ins.mnemonic == 'call':
+                        self.assertEqual((offset + ins.operands[0].imm) & 0xFFFF, 0x3727)
+                        near_providers.append(offset + ins.address)
+                        displacement = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little', signed=True)
+                        self.assertEqual((owner, (entry + ins.address + 3 + displacement) & 0xFFFF),
+                                         symbols['ANIM.Proc17_3727'])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+        self.assertEqual(far_providers, [(10, 0x245B), (17, 0x000C), (17, 0x3496)])
+        self.assertEqual(near_providers, [0x38BF])
+        expected_packet = (('push', 'word ptr es:[di + 2]'), ('push', 'word ptr es:[di]'))
+        # The fifteen spawn-dispatcher sites now call the same provider directly.
+        for image, targets, target, expected in (
+                (native, native_calls, (17, 0x000C), {17: 16, 18: 8, 19: 10}),
+                (rebuilt, calls, symbols['Proc17_000C'],
+                 {symbols['Proc17_385D'][0]: 16, symbols['Proc18_2CE5'][0]: 8,
+                  symbols['Proc19_00EF'][0]: 10})):
+            sites = {site for site, provider in targets.items() if provider == target}
+            self.assertEqual(Counter(owner for owner, _ in sites), expected)
+            seen = set()
+            for segment in image.segments:
+                if not any(owner == segment.index for owner, _ in sites):
+                    continue
+                for function in decompile.discover(segment):
+                    instructions = list(decompile.engine().disasm(
+                        segment.at(function.offset, function.size), function.offset))
+                    for index, ins in enumerate(instructions):
+                        site = (segment.index, ins.address)
+                        if site in sites:
+                            self.assertGreaterEqual(index, 2)
+                            self.assertEqual(tuple((part.mnemonic, part.op_str)
+                                                   for part in instructions[index - 2:index]), expected_packet)
+                            seen.add(site)
+            self.assertEqual(seen, sites)
+
+    def test_spawn_height_calls_preserve_native_arguments_and_signed_arithmetic(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        owner, entry = symbols['Proc17_0324']
+        function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+        actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, function.size), entry))
+        self.assertEqual(actual[0].mnemonic, 'enter')
+        self.assertEqual(actual[0].operands[0].imm, 0x0E)
+        expected_packet = (('push', 'word ptr [bp + 8]'), ('push', 'word ptr [bp + 0xa]'))
+        arithmetic = []
+        for image, segment, start, size, targets, provider in (
+                (native, 17, 0x0324, 10464, native_calls, (0, 0x3E51)),
+                (rebuilt, owner, entry, function.size, calls, symbols['Proc0_3E51'])):
+            instructions = list(decompile.engine().disasm(image.segments[segment].at(start, size), start))
+            found = []
+            for index, ins in enumerate(instructions):
+                if targets.get((segment, ins.address)) != provider:
+                    continue
+                self.assertEqual(ins.mnemonic, 'lcall')
+                self.assertEqual(ins.size, 5)
+                self.assertGreaterEqual(index, 2)
+                self.assertEqual(tuple((part.mnemonic, part.op_str)
+                                       for part in instructions[index - 2:index]), expected_packet)
+                found.append(image.segments[segment].at(ins.address + 5, 20))
+            self.assertEqual(len(found), 4)
+            arithmetic.append(found)
+        self.assertEqual(arithmetic[0], arithmetic[1])
+
+    def test_packed_coordinate_getters_and_dispatchers_preserve_complete_native_bodies(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        native_tables, built_tables = decompile.jump_tables(native), decompile.jump_tables(rebuilt)
+        roots = ((6, 0x154C, 134, 49, 'Proc6_154C'),
+                 (19, 0x00EF, 209, 81, 'Proc19_00EF'),
+                 (17, 0x0025, 302, 91, 'ANIM.Proc17_0025'),
+                 (17, 0x0324, 10464, 3545, 'Proc17_0324'),
+                 (17, 0x7A14, 1231, 405, 'ANIM.Proc17_7A14'))
+        table_counts, initializer_calls = [], 0
+        for segment, offset, size, count, name in roots:
+            with self.subTest(name=name):
+                owner, entry = symbols[name]
+                function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+                self.assertEqual(function.size, size)
+                reference = native.segments[segment].at(offset, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                actual_ins = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(len(instructions), count)
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                self.assertEqual([ins.size for ins in instructions], [ins.size for ins in actual_ins])
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                source_tables = {row['site'] - offset: row for row in native_tables
+                                 if row['segment'] == segment and row['procedure'] == offset}
+                target_tables = {row['site'] - entry: row for row in built_tables
+                                 if row['segment'] == owner and row['procedure'] == entry}
+                self.assertEqual(set(source_tables), set(target_tables))
+                for index, ins in enumerate(instructions):
+                    if ins.mnemonic == 'lcall':
+                        self.assertEqual(len(ins.operands), 2)
+                        identity = native_calls[segment, offset + ins.address]
+                        target = ((symbols['SYSTEM.FSafeDivide'][0], identity[1]) if identity[0] == 33
+                                  else symbols[f'Proc{identity[0]}_{identity[1]:04X}'])
+                        self.assertEqual(calls[owner, entry + ins.address], target)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                    elif ins.mnemonic == 'call':
+                        self.assertEqual(ins.size, 3)
+                        identity = (offset + ins.operands[0].imm) & 0xFFFF
+                        self.assertIn((segment, identity), ((17, 0x0025), (17, 0x70AB)))
+                        initializer_calls += identity == 0x0025
+                        displacement = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little', signed=True)
+                        self.assertEqual((owner, (entry + ins.address + 3 + displacement) & 0xFFFF),
+                                         symbols[f'ANIM.Proc17_{identity:04X}'])
+                        fields.update(range(ins.address + 1, ins.address + 3))
+                    elif ins.address in source_tables:
+                        self.assertEqual(ins.mnemonic, 'jmp')
+                        source, target = source_tables[ins.address], target_tables[ins.address]
+                        self.assertEqual(source['table'], ins.disp)
+                        self.assertEqual(target['table'], actual_ins[index].disp)
+                        self.assertEqual((source['base'], source['bound'], source['count']),
+                                         (target['base'], target['bound'], target['count']))
+                        self.assertEqual(len(source['entries']), source['count'])
+                        self.assertTrue(all(offset <= point < offset + size for point in source['entries']))
+                        self.assertTrue(all(entry <= point < entry + size for point in target['entries']))
+                        self.assertEqual([point - offset for point in source['entries']],
+                                         [point - entry for point in target['entries']])
+                        self.assertEqual(ins.disp_size, 2)
+                        table_counts.append(source['count'])
+                        fields.update(range(ins.address + ins.disp_offset, ins.address + ins.disp_offset + 2))
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+        self.assertEqual(table_counts, [79, 45, 5, 74])
+        self.assertEqual(initializer_calls, 39)
+        owner = symbols['Proc17_0324'][0]
+        self.assertEqual(symbols['ANIM.Proc17_0025'], (owner, 0x0025))
+        self.assertEqual(symbols['Proc17_0153'], (owner, 0x0153))
+        self.assertEqual(symbols['Data3C00'], (data_owner, 0x3C00))
+        self.assertEqual(rebuilt.data_segment().at(0x3CE4, 16), native.data_segment().at(0x3CE4, 16))
+
+    def test_coordinate_getter_calls_preserve_all_native_input_packets(self) -> None:
+        import decompile
+        from collections import Counter
+        from capstone.x86 import X86_OP_MEM
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for symbol in ('W605A', 'W605C', 'SortPad17'):
+            self.assertEqual(symbols[symbol][0], data_owner)
+        absolute_words = {symbols['W605A'][1]: 0x605A, symbols['W605C'][1]: 0x605C,
+                          symbols['SortPad17'][1]: 0x6FF6, symbols['SortPad17'][1] + 2: 0x6FF8}
+        for identity, name, count, push_count in (((6, 0x154C), 'Proc6_154C', 51, 4),
+                                                 ((19, 0x00EF), 'Proc19_00EF', 8, 2),
+                                                 ((6, 0x1FC2), 'Proc6_1FC2', 14, 2)):
+            packets = []
+            for image, targets, target in ((native, native_calls, identity),
+                                           (rebuilt, calls, symbols[name])):
+                sites = {site for site, provider in targets.items() if provider == target}
+                self.assertEqual(len(sites), count)
+                found, seen = [], set()
+                for segment in image.segments:
+                    if not any(owner == segment.index for owner, _ in sites):
+                        continue
+                    for function in decompile.discover(segment):
+                        instructions = list(decompile.engine().disasm(
+                            segment.at(function.offset, function.size), function.offset))
+                        for index, ins in enumerate(instructions):
+                            site = (segment.index, ins.address)
+                            if site not in sites:
+                                continue
+                            pushes = [part for part in instructions[max(0, index - 20):index]
+                                      if part.mnemonic == 'push']
+                            self.assertGreaterEqual(len(pushes), push_count)
+                            first, second = pushes[-push_count:][:2]
+                            self.assertEqual(first.operands[0].type, X86_OP_MEM)
+                            self.assertEqual(second.operands[0].type, X86_OP_MEM)
+                            self.assertEqual(first.operands[0].mem.base, second.operands[0].mem.base)
+                            self.assertEqual(first.operands[0].mem.segment, second.operands[0].mem.segment)
+                            self.assertEqual(first.disp - second.disp, 2)
+                            packet = []
+                            for part in (first, second):
+                                text = part.op_str
+                                if image is rebuilt and not part.operands[0].mem.base:
+                                    self.assertIn(part.disp, absolute_words)
+                                    text = f'word ptr [{absolute_words[part.disp]:#x}]'
+                                packet.append(text)
+                            found.append(tuple(packet))
+                            seen.add(site)
+                self.assertEqual(seen, sites)
+                packets.append(Counter(found))
+            self.assertEqual(packets[0], packets[1])
+
+    def test_random_point_selector_preserves_native_body_and_record_caller(self) -> None:
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner = symbols['Proc22_1907'][0]
+        functions = decompile.discover(rebuilt.segments[owner])
+        reference = native.segments[22].at(0x4506, 90)
+        matches = [f for f in functions
+                   if f.size == 90 and rebuilt.segments[owner].at(f.offset, 12) == reference[:12]]
+        self.assertEqual(len(matches), 1)
+        entry = matches[0].offset
+        actual = rebuilt.segments[owner].at(entry, 90)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), 90)
+        fields, providers = set(), []
+        for index, ins in enumerate(instructions):
+            if ins.mnemonic != 'lcall':
+                continue
+            identity = native_calls[22, 0x4506 + ins.address]
+            providers.append(identity)
+            target = calls[owner, entry + ins.address]
+            if identity == (33, 0x1D8C):
+                self.assertEqual(target, (symbols['SYSTEM.FSafeDivide'][0], 0x1D8C))
+                self.assertEqual(instructions[index - 1].op_str, '0xf9')
+            else:
+                self.assertEqual(identity, (6, 0x208D))
+                self.assertEqual(target, symbols['Proc6_208D'])
+            fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(providers, [(33, 0x1D8C), (33, 0x1D8C), (6, 0x208D)])
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+        callers = [(f, ins) for f in functions for ins in decompile.engine().disasm(
+                   rebuilt.segments[owner].at(f.offset, f.size), f.offset)
+                   if ins.mnemonic == 'call' and ins.operands[0].type == X86_OP_IMM
+                   and (ins.operands[0].imm & 0xFFFF) == entry]
+        self.assertEqual(len(callers), 1)
+        caller, call = callers[0]
+        self.assertEqual(call.address, caller.offset + 9)
+        self.assertEqual(rebuilt.segments[owner].at(caller.offset, 9),
+                         native.segments[22].at(0x4D19, 9))
+
+    def test_start_bitmap_reload_paths_preserve_native_frame_and_sequences(self) -> None:
+        import decompile
+        import shutil
+        import tempfile
+        from rebrew.compiler.delphi16 import compile_ne
+        native = _image()
+        # This callback has no recovered live caller; retain it only in the probe.
+        with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as temporary:
+            work = Path(temporary)
+            for source in (ROOT / 'src/main').iterdir():
+                if source.suffix.upper() in {'.PAS', '.RES', '.DPR'}:
+                    shutil.copyfile(source, work / source.name)
+            program = work / 'HOLIDAY.DPR'
+            text = program.read_text()
+            anchor = '  ModuleState.Module:='
+            self.assertEqual(text.count(anchor), 1)
+            program.write_text(text.replace(anchor,
+                               '  if ParamCount<0 then START.Proc11_02CF(0,0);\n' + anchor))
+            result = compile_ne(program, workdir=work / 'build',
+                                extra_args=['-$S-', '-GS', '-GD'], map_file=True)
+            rebuilt = decompile.Image(result.exe_path)
+            mapping = result.map_path.read_text()
+        symbols = {}
+        for name, alias in (('Proc11_02CF', 'Proc11_02CF'), ('G4F98', 'G4F98'),
+                            ('InitGraphics', 'GRAPHICS.InitGraphics')):
+            matches = re.findall(r'^\s*([\dA-F]{4}):([\dA-F]{4})\s+' + name + r'\s*$', mapping, re.M)
+            self.assertEqual(len(matches), 1)
+            symbols[alias] = (int(matches[0][0], 16) - 1, int(matches[0][1], 16))
+        owner, entry = symbols['Proc11_02CF']
+        self.assertEqual(rebuilt.segments[owner].at(entry, 4), native.segments[11].at(0x2CF, 4))
+        calls = decompile.internal_call_address_targets(rebuilt)
+        roots = [site for (segment, site), target in calls.items()
+                 if segment == owner and entry <= site < entry + 2713
+                 and target == (symbols['GRAPHICS.InitGraphics'][0], 0x535A)]
+        self.assertEqual(len(roots), 2)
+        for original, actual in zip((0x2CF + 0x2E8, 0x2CF + 0x51F), sorted(roots)):
+            self._assert_bitmap_sequence(native, rebuilt, (11, original - 11),
+                                         (owner, actual - 11), 72, 1, symbols)
+
+    def _assert_bitmap_sequence(self, native, rebuilt, reference_address, built_address,
+                                size, count, symbols) -> None:
+        import decompile
+        native_owner, start = reference_address
+        owner, entry = built_address
+        reference = native.segments[native_owner].at(start, size)
+        actual = rebuilt.segments[owner].at(entry, size)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), size)
+        native_calls = decompile.internal_call_address_targets(native)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        constructors, strings, virtual_loads = 0, 0, 0
+        # Class-segment fixups share native chains with other segment operands.
+        segment_fixups = []
+        for image, segment in ((native, native_owner), (rebuilt, owner)):
+            resolved = {}
+            code = image.segments[segment].data
+            for source, kind, flags, head, target, _ in decompile.relocation_records(image):
+                if source != segment or kind != 2 or flags:
+                    continue
+                seen = set()
+                while head != 0xFFFF:
+                    self.assertNotIn(head, seen)
+                    seen.add(head)
+                    self.assertLess(head + 1, len(code))
+                    resolved[head] = target - 1
+                    head = struct.unpack_from('<H', code, head)[0]
+            segment_fixups.append(resolved)
+        for ins in instructions:
+            site = ins.address
+            if ins.mnemonic == 'lcall' and len(ins.operands) == 2:
+                identity = native_calls[native_owner, start + site]
+                target = calls[owner, entry + site]
+                if identity == (28, 0x535A):
+                    constructors += 1
+                    self.assertEqual(target, (symbols['GRAPHICS.InitGraphics'][0], 0x535A))
+                    constructor = rebuilt.segments[target[0]].at(target[1], 91)
+                    original = native.segments[28].at(0x535A, 91)
+                    self.assertEqual(constructor[:12], original[:12])
+                    self.assertEqual(constructor[0x4E:], original[0x4E:])
+                    self.assertEqual(segment_fixups[0][start + site - 4], identity[0])
+                    self.assertEqual(segment_fixups[1][entry + site - 4], target[0])
+                else:
+                    self.assertIn(identity, ((33, 0x15CD), (33, 0x164C)))
+                    length = 26 if identity[1] == 0x15CD else 44
+                    self.assertEqual(rebuilt.segments[target[0]].at(target[1], length),
+                                     native.segments[identity[0]].at(identity[1], length))
+                fields.update(range(site + 1, site + 5))
+            elif ins.mnemonic == 'mov' and ins.op_str.startswith('dx, 0x'):
+                fields.update(range(site + ins.imm_offset, site + ins.imm_offset + ins.imm_size))
+            elif ins.mnemonic == 'mov' and ins.op_str.startswith('di, 0x'):
+                value = ins.operands[1].imm
+                operand = site + ins.imm_offset
+                expected = struct.unpack_from('<H', actual, operand)[0]
+                if value == 0x4F98:
+                    self.assertEqual(expected, symbols['G4F98'][1])
+                if value != 0x4F98:
+                    strings += 1
+                    literal = native.segments[native_owner].at(value, native.segments[native_owner].data[value] + 1)
+                    self.assertLess(expected, entry)
+                    self.assertEqual(rebuilt.segments[owner].at(expected, len(literal)), literal)
+                fields.update(range(operand, operand + ins.imm_size))
+            elif ins.mnemonic == 'lcall':
+                self.assertEqual(ins.op_str, 'es:[di + 0x30]')
+                virtual_loads += 1
+        self.assertEqual((constructors, strings, virtual_loads), (count, count, count))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_tooltip_hide_uses_native_zero_tail_and_stock_setter(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc8_3EAD']
+        record = native.native.segment_records[8]
+        self.assertEqual(0x3EAD + 25, len(native.segments[8].data))
+        self.assertEqual(record.min_allocation, record.length + 1)
+        # The NE loader supplies the last zero byte of RETF 4 from the allocation tail.
+        reference = native.segments[8].at(0x3EAD, 25) + b'\0'
+        actual = rebuilt.segments[owner].at(entry, 26)
+        fields = set(range(18, 22))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+        target = decompile.internal_call_address_targets(rebuilt)[owner, entry + 17]
+        self.assertEqual(rebuilt.segments[target[0]].at(target[1], 34), native.segments[29].at(0x17E1, 34))
+
+    def test_house_message_expansion_preserves_body_literals_and_providers(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        reference = native.segments[9].at(0x03C5, 949)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        fields = _data_operand_bytes(instructions)
+        calls = [ins for ins in instructions if ins.mnemonic == 'lcall' and len(ins.operands) == 2]
+        literals = [ins for ins in instructions if ins.mnemonic == 'mov' and ins.op_str == 'di, 0x3c3']
+        self.assertEqual(len(literals), 3)
+        fields.update(byte for call in calls for byte in range(call.address + 1, call.address + 5))
+        fields.update(byte for ins in literals
+                      for byte in range(ins.address + ins.imm_offset, ins.address + ins.imm_offset + ins.imm_size))
+        pattern = b''.join(b'.' if i in fields else re.escape(bytes([v])) for i, v in enumerate(reference))
+        matches = [(segment, match.start()) for segment in rebuilt.segments
+                   for match in re.finditer(pattern, segment.data, re.DOTALL)]
+        self.assertEqual(len(matches), 1)
+        segment, entry = matches[0]
+        actual = segment.at(entry, len(reference))
+        _assert_data_operands(instructions, actual)
+        self.assertEqual(segment.at(entry - 2, 2), b'\x01 ')
+        for literal in literals:
+            self.assertEqual(struct.unpack_from('<H', actual, literal.address + literal.imm_offset)[0], entry - 2)
+        native_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        metadata = load_metadata(ROOT)
+        providers = []
+        for call in calls:
+            identity = native_targets.get((9, 0x03C5 + call.address))
+            if identity and identity[0] <= 24:
+                provider = metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']
+                self.assertEqual(targets[segment.index, entry + call.address], symbols[provider])
+                providers.append(identity)
+        self.assertEqual(providers, [(6, 0x11A0)] * 2)
+
+    def test_build_details_body_case_table_and_direct_formatters(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc3_16C8']
+        start, size = 0x16C8, 591
+        reference = native.segments[3].at(start, size)
+        actual = rebuilt.segments[owner].at(entry, size)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), size)
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        metadata = load_metadata(ROOT)
+        native_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        formatters, tables = 0, 0
+        for ins in instructions:
+            if ins.mnemonic == 'lcall' and len(ins.operands) == 2:
+                identity = native_targets[3, start + ins.address]
+                if identity[0] <= 24:
+                    provider = metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']
+                    self.assertEqual(targets[owner, entry + ins.address], symbols[provider])
+                formatters += identity == (6, 0x11A0)
+                fields.update(range(ins.address + 1, ins.address + 5))
+            elif ins.mnemonic == 'jmp' and 'cs:' in ins.op_str:
+                self.assertEqual(ins.disp, 0x16B0)
+                site = ins.address + ins.disp_offset
+                self.assertEqual(struct.unpack_from('<H', actual, site)[0], entry - 24)
+                fields.update(range(site, site + ins.disp_size))
+                tables += 1
+        self.assertEqual((formatters, tables), (3, 1))
+        table = native.segments[3].at(start - 24, 24)
+        actual_table = rebuilt.segments[owner].at(entry - 24, 24)
+        for mode in range(12):
+            target = struct.unpack_from('<H', table, mode * 2)[0]
+            self.assertEqual(target - start, 0xF7 if mode == 7 else 0x26)
+            self.assertEqual(struct.unpack_from('<H', actual_table, mode * 2)[0] - entry, target - start)
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_animation_renderer_body_tables_literals_and_game_providers(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc17_3A19']
+        start, size = 0x3A19, 4285
+        delta = entry - start
+        reference = native.segments[17].at(start, size)
+        actual = rebuilt.segments[owner].at(entry, size)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), size)
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        metadata = load_metadata(ROOT)
+        native_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        table_sites, literal_sites, address_sites = [], [], []
+        for ins in instructions:
+            if ins.mnemonic == 'lcall' and len(ins.operands) == 2:
+                identity = native_targets.get((17, start + ins.address))
+                if identity and identity[0] <= 24:
+                    provider = metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']
+                    self.assertEqual(targets[owner, entry + ins.address], symbols[provider])
+                fields.update(range(ins.address + 1, ins.address + 5))
+            elif ins.mnemonic == 'jmp' and 'cs:' in ins.op_str:
+                self.assertIn(ins.disp, (0x399F, 0x3A0D))
+                site = ins.address + ins.disp_offset
+                self.assertEqual(struct.unpack_from('<H', actual, site)[0], (ins.disp + delta) & 0xFFFF)
+                fields.update(range(site, site + ins.disp_size))
+                table_sites.append(ins.disp)
+            elif ins.mnemonic == 'mov' and ins.op_str in ('di, 0x3a17', 'di, 0x702a'):
+                site = ins.address + ins.imm_offset
+                expected = entry - 2 if ins.op_str == 'di, 0x3a17' else symbols['Pad7004'][1] + 0x26
+                self.assertEqual(struct.unpack_from('<H', actual, site)[0], expected)
+                fields.update(range(site, site + ins.imm_size))
+                (literal_sites if ins.op_str == 'di, 0x3a17' else address_sites).append(site)
+        self.assertEqual(table_sites, [0x399F, 0x3A0D])
+        self.assertEqual((len(literal_sites), len(address_sites)), (1, 2))
+        self.assertEqual(rebuilt.segments[owner].at(entry - 2, 2), b'\x01 ')
+        prefix = native.segments[17].at(0x399F, 120)
+        built_prefix = rebuilt.segments[owner].at(entry - 122, 120)
+        for offset in range(0, len(prefix), 2):
+            target = struct.unpack_from('<H', prefix, offset)[0]
+            self.assertTrue(start <= target < start + size)
+            self.assertEqual(struct.unpack_from('<H', built_prefix, offset)[0], (target + delta) & 0xFFFF)
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_terrain_query_callers_preserve_complete_bodies_and_providers(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for owner, start, size in ((17, 0x4C27, 46), (3, 0x39C2, 971)):
+            with self.subTest(owner=owner, start=hex(start)):
+                reference = native.segments[owner].at(start, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                calls = [ins for ins in instructions if ins.mnemonic == 'lcall' and len(ins.operands) == 2]
+                fields = _data_operand_bytes(instructions)
+                fields.update(byte for ins in calls for byte in range(ins.address + 1, ins.address + 5))
+                pattern = b''.join(b'.' if i in fields else re.escape(bytes([v])) for i, v in enumerate(reference))
+                matches = [(segment, match.start()) for segment in rebuilt.segments
+                           for match in re.finditer(pattern, segment.data, re.DOTALL)]
+                self.assertEqual(len(matches), 1)
+                segment, entry = matches[0]
+                _assert_data_operands(instructions, segment.at(entry, size))
+                for call in calls:
+                    identity = native_targets.get((owner, start + call.address))
+                    if identity and identity[0] <= 24:
+                        provider = metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']
+                        self.assertEqual(targets[segment.index, entry + call.address], symbols[provider])
+
+    def test_menu_rows_preserve_body_color_view_and_formatter_providers(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc16_02D9']
+        reference = native.segments[16].at(0x02D9, 2320)
+        actual = rebuilt.segments[owner].at(entry, len(reference))
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        calls = [ins for ins in instructions if ins.mnemonic == 'lcall' and len(ins.operands) == 2]
+        self.assertEqual(len(calls), 74)
+        metadata = load_metadata(ROOT)
+        native_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        formatters = []
+        for call in calls:
+            identity = native_targets.get((16, 0x02D9 + call.address))
+            if identity and identity[0] <= 24:
+                provider = metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']
+                self.assertEqual(targets[owner, entry + call.address], symbols[provider])
+                if identity in ((6, 0x11A0), (6, 0x13DA)):
+                    formatters.append(identity)
+            fields.update(range(call.address + 1, call.address + 5))
+        self.assertEqual(formatters, [(6, 0x11A0)] * 3 + [(6, 0x13DA)])
+        self.assertEqual(sum(ins.disp == 0x337C for ins in instructions), 8)
+        self.assertEqual(_rebuilt_data()[0x337C:0x3380], bytes.fromhex('09000700'))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_menu_adjustment_and_repaint_preserve_complete_bodies(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for start, size in ((0x0235, 135), (0x0BFB, 656)):
+            with self.subTest(start=hex(start)):
+                reference = native.segments[16].at(start, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                fields = _data_operand_bytes(instructions)
+                far_calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+                self.assertFalse(any(ins.mnemonic == 'call' for ins in instructions))
+                literals = [ins for ins in instructions if ins.mnemonic == 'mov' and ins.op_str == 'di, 0xbf9']
+                fields.update(byte for ins in far_calls for byte in range(ins.address + 1, ins.address + 5))
+                fields.update(byte for ins in literals
+                              for byte in range(ins.address + ins.imm_offset, ins.address + ins.imm_offset + ins.imm_size))
+                pattern = b''.join(b'.' if i in fields else re.escape(bytes([v])) for i, v in enumerate(reference))
+                matches = [(segment, match.start()) for segment in rebuilt.segments
+                           for match in re.finditer(pattern, segment.data, re.DOTALL)]
+                self.assertEqual(len(matches), 1)
+                segment, entry = matches[0]
+                actual = segment.at(entry, size)
+                _assert_data_operands(instructions, actual)
+                for call in far_calls:
+                    identity = native_targets.get((16, start + call.address))
+                    if identity and identity[0] <= 24:
+                        provider = metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']
+                        self.assertEqual(targets[segment.index, entry + call.address], symbols[provider])
+                for literal in literals:
+                    self.assertEqual(struct.unpack_from('<H', actual, literal.address + literal.imm_offset)[0], entry - 2)
+                    self.assertEqual(segment.at(entry - 2, 2), b'\x01_')
+
+    def test_copy_handlers_preserve_complete_bodies_and_distinct_searches(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for start, search in ((0x15DD, 'Proc2_1F8F'), (0x16BE, 'Proc2_20E0')):
+            with self.subTest(start=hex(start)):
+                reference = native.segments[1].at(start, 225)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+                calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+                self.assertEqual([call.address for call in calls], [0x69, 0x87, 0xD8])
+                fields = _data_operand_bytes(instructions)
+                fields.update(byte for call in calls for byte in range(call.address + 1, call.address + 5))
+                pattern = b''.join(b'.' if i in fields else re.escape(bytes([v])) for i, v in enumerate(reference))
+                matches = [(segment, match.start()) for segment in rebuilt.segments
+                           for match in re.finditer(pattern, segment.data, re.DOTALL)
+                           if targets.get((segment.index, match.start() + 0x69)) == symbols[search]]
+                self.assertEqual(len(matches), 1)
+                segment, entry = matches[0]
+                _assert_data_operands(instructions, segment.at(entry, len(reference)))
+                for call, provider in zip(calls, (search, 'Proc17_2C04', 'Proc17_2C3B')):
+                    self.assertEqual(targets[segment.index, entry + call.address], symbols[provider])
+
+    def test_score_calculation_bodies_use_direct_result_providers(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_targets = decompile.internal_call_address_targets(native)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for segment, start, size, name in ((1, 0x0C6E, 162, 'Proc1_0C6E'),
+                                           (2, 0x0FAA, 383, 'Proc2_0FAA')):
+            with self.subTest(name=name):
+                owner, entry = symbols[name]
+                reference = native.segments[segment].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                for call in (ins for ins in instructions if ins.mnemonic == 'lcall'):
+                    identity = native_targets[segment, start + call.address]
+                    if identity[0] <= 24:
+                        provider = metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']
+                        self.assertEqual(targets[owner, entry + call.address], symbols[provider])
+                    fields.update(range(call.address + 1, call.address + 5))
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_sound_shutdown_preserves_body_and_native_import_ordinals(self) -> None:
+        import decompile
+        from rebrew.formats import ne_loader
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc20_2577']
+        reference = native.segments[20].at(0x2577, 114)
+        actual = rebuilt.segments[owner].at(entry, len(reference))
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+        self.assertEqual(len(calls), 4)
+        targets = decompile.internal_call_address_targets(rebuilt)
+        self.assertEqual(targets[owner, entry + calls[0].address], symbols['Proc20_2453'])
+        records = {row[3]: row for row in decompile.relocation_records(rebuilt) if row[0] == owner}
+        offset, header = ne_loader.read_ne_header(rebuilt.data)
+        modules = ne_loader.parse_imports(rebuilt.data, offset, header)
+        native_records = {row[3]: row for row in decompile.relocation_records(native) if row[0] == 20}
+        native_offset, native_header = ne_loader.read_ne_header(native.data)
+        native_modules = ne_loader.parse_imports(native.data, native_offset, native_header)
+        for call, ordinal in zip(calls[1:], (9, 10, 11)):
+            for record, names in ((records[entry + call.address + 1], modules),
+                                  (native_records[0x2577 + call.address + 1], native_modules)):
+                self.assertEqual(record[1:3], (3, 1))
+                self.assertEqual((names[record[4] - 1].module, record[5]), ('WAVEMIX', ordinal))
+        fields.update(byte for call in calls for byte in range(call.address + 1, call.address + 5))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_sound_cleanup_preserves_signed_loop_and_callees(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc20_0915']
+        reference = native.segments[20].at(0x0915, 213)
+        actual = rebuilt.segments[owner].at(entry, len(reference))
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+        providers = ('Proc6_185D', 'Proc15_01E7', 'Proc14_1419',
+                     'Proc14_2617', 'Proc17_2DF2')
+        self.assertEqual(len(calls), len(providers))
+        targets = decompile.internal_call_address_targets(rebuilt)
+        original_targets = decompile.internal_call_address_targets(native)
+        for call, symbol, expected in zip(calls, providers,
+                ((6, 0x185D), (15, 0x01E7), (14, 0x1419), (14, 0x2617), (17, 0x2DF2))):
+            self.assertEqual(original_targets[20, 0x0915 + call.address], expected)
+            self.assertEqual(targets[owner, entry + call.address], symbols[symbol])
+            fields.update(range(call.address + 1, call.address + 5))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_sound_slot_enqueue_body_table_and_placement_caller(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        targets = decompile.internal_call_address_targets(rebuilt)
+        for segment, start, size, symbol in (
+                (20, 0x02AD, 153, 'Proc20_02AD'),
+                (15, 0x203D, 315, 'Proc15_203D'),
+                (17, 0x6BAC, 174, 'Proc17_6BAC')):
+            with self.subTest(symbol=symbol):
+                owner, entry = symbols[symbol]
+                reference = native.segments[segment].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), size)
+                _assert_data_operands(instructions, actual)
+                fields = _data_operand_bytes(instructions)
+                if segment == 20:
+                    jump = next(ins for ins in instructions if ins.mnemonic == 'jmp'
+                                and ins.disp_size == 2)
+                    position = jump.address + jump.disp_offset
+                    table = int.from_bytes(actual[position:position + 2], 'little')
+                    expected = struct.unpack('<12H', native.segments[segment].at(jump.disp, 24))
+                    emitted = struct.unpack('<12H', rebuilt.segments[owner].at(table, 24))
+                    self.assertEqual(emitted, tuple(entry + target - start for target in expected))
+                    fields.update(range(position, position + 2))
+                elif segment == 17:
+                    calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+                    self.assertEqual(len(calls), 1)
+                    call = calls[0]
+                    self.assertEqual(targets[owner, entry + call.address], symbols['Proc17_2DF2'])
+                    fields.update(range(call.address + 1, call.address + 5))
+                else:
+                    direct = [ins for ins in instructions if ins.mnemonic == 'lcall']
+                    providers = ('Proc17_6BAC', 'Proc20_02AD', None,
+                                 'Proc6_0F53', 'Proc13_2153')
+                    self.assertEqual(len(direct), len(providers))
+                    for call, provider in zip(direct, providers):
+                        target = targets[owner, entry + call.address]
+                        if provider is None:
+                            # Both branches of the stock set-membership helper; no operands relocate.
+                            self.assertEqual(rebuilt.segments[target[0]].at(target[1], 32),
+                                             native.segments[33].at(0x1899, 32))
+                        else:
+                            self.assertEqual(target, symbols[provider])
+                        fields.update(range(call.address + 1, call.address + 5))
+                    near = next(ins for ins in instructions if ins.bytes[0] == 0xE8)
+                    emitted = next(decompile.engine().disasm(
+                        actual[near.address:near.address + near.size], entry + near.address))
+                    # Private routines have no public map symbol; compare the complete body.
+                    private = native.segments[15].at(0x1DE9, 596)
+                    compiled = rebuilt.segments[owner].at(emitted.operands[0].imm, len(private))
+                    private_instructions = list(decompile.engine().disasm(private, 0))
+                    self.assertEqual(sum(ins.size for ins in private_instructions), len(private))
+                    _assert_data_operands(private_instructions, compiled)
+                    private_fields = _data_operand_bytes(private_instructions)
+                    for ins in private_instructions:
+                        if ins.mnemonic in ('call', 'lcall'):
+                            private_fields.update(range(ins.address + 1, ins.address + ins.size))
+                    self.assertEqual(bytes(v for i, v in enumerate(compiled) if i not in private_fields),
+                                     bytes(v for i, v in enumerate(private) if i not in private_fields))
+                    fields.update(range(near.address + 1, near.address + near.size))
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+
+    def test_sound_release_uses_native_allocator(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        owner, entry = _linked_symbols()[0]['Proc20_0FEC']
+        reference = native.segments[20].at(0x0FEC, 20)
+        actual = rebuilt.segments[owner].at(entry, len(reference))
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(reference))
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+        self.assertEqual(len(calls), 1)
+        call = calls[0]
+        self.assertEqual(decompile.internal_call_address_targets(native)[20, 0x0FEC + call.address],
+                         (33, 0x019C))
+        target_segment, target_offset = decompile.internal_call_address_targets(rebuilt)[
+            owner, entry + call.address]
+        fields.update(range(call.address + 1, call.address + 5))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
+        # Complete RTL entry wrapper, including its out-of-line failure branch.
+        expected = native.segments[33].at(0x019C, 32)
+        emitted = rebuilt.segments[target_segment].at(target_offset, 32)
+        branches = {byte for ins in decompile.engine().disasm(expected, 0)
+                    if ins.mnemonic in ('call', 'jmp')
+                    for byte in range(ins.address + 1, ins.address + ins.size)}
+        self.assertEqual(bytes(v for i, v in enumerate(emitted) if i not in branches),
+                         bytes(v for i, v in enumerate(expected) if i not in branches))
+
+    def test_play_sound_complete_body_and_record_flags(self) -> None:
+        import decompile
+        from rebrew.formats import ne_loader
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        number, start = _linked_symbols()[0]['Proc20_30B6']
+        expected = native.segments[20].at(0x30B6, 0x3145 - 0x30B6)
+        actual = rebuilt.segments[number].at(start, len(expected))
+        instructions = list(decompile.engine().disasm(expected, 0))
+        self.assertEqual(sum(ins.size for ins in instructions), len(expected))
+        fields = _data_operand_bytes(instructions)
+        _assert_data_operands(instructions, actual)
+        calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
+        self.assertEqual(len(calls), 1)
+        call = calls[0]
+        records = {row[3]: row for row in decompile.relocation_records(rebuilt) if row[0] == number}
+        imported = records[start + call.address + 1]
+        self.assertEqual(imported[1:3], (3, 1))
+        ne_offset, header = ne_loader.read_ne_header(rebuilt.data)
+        modules = ne_loader.parse_imports(rebuilt.data, ne_offset, header)
+        self.assertEqual((modules[imported[4] - 1].module, imported[5]), ('WAVEMIX', 7))
+        fields.update(range(call.address + 1, call.address + 5))
+        self.assertEqual(bytes(value for at, value in enumerate(actual) if at not in fields),
+                         bytes(value for at, value in enumerate(expected) if at not in fields))
 
     def test_compass_drag_preserves_signed_bounds_and_setters(self) -> None:
         import decompile
@@ -514,7 +4344,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(0x2FD6 + 256, 0x30D6)
         operations = ['Assign(F, FileName);', 'Rewrite(F, 1);',
                       'BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));',
-                      'THINTERG.Proc0_0243(F);',
+                      'STATEIO.Proc0_0243(F);',
                       'BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));', 'Close(F);']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
         self.assertIn('{$I-}', body)
@@ -555,8 +4385,8 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertIn(f'Queue^[J].{field} := Queue^[J + 1].{field};', body)
         self.assertIn('Integer(A0 * 3) + LongInt(Random(3))', body)
         self.assertTrue(all(len(line) <= 126 for line in body.splitlines()))
-        self.assertIn('Getter: TGetter9 absolute J;', body)
-        self.assertIn('GetterAddress := @GFX.Proc6_0148;', body)
+        self.assertNotIn('TGetter9', body)
+        self.assertIn('GFX.Proc6_0148(GFX.PCell6(MAP.G65D6)^)', body)
         self.assertEqual(body.count('if Flag then'), 4)
         self.assertEqual(body.count(".Sound <> 'kein'"), 5)
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
@@ -601,7 +4431,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_12E9('))
         self.assertIn('if MAP.B667C = 0 then', body)
-        self.assertIn('GFX.Proc6_154C(Integer(Queue^[Index].AY), Integer(Queue^[Index].AX), Base);', body)
+        self.assertIn('GFX.Proc6_154C(MAP.PLong22(@Queue^[Index].AX)^, Base);', body)
         self.assertIn('GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1', body)
         self.assertIn('PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1', body)
         self.assertIn('ANIM.Proc17_0324(Pos.Y, Pos.X, $46);', body)
@@ -675,8 +4505,8 @@ class NativeRecoveryTest(unittest.TestCase):
                     targets[site] = (target - 1, int.from_bytes(code[site + 1:site + 3], 'little'))
         self.assertEqual(targets, {0x5ae: (6, 0x11a0), 0x5fa: (6, 0x11a0)})
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('function Proc9_03C5('))
-        self.assertIn('ValueTextAddress := @GFX.Proc6_11A0;', body)
-        self.assertIn('ValueText: TValueText9 absolute Unused;', body)
+        self.assertNotIn('TValueText9', body)
+        self.assertEqual(body.count('GFX.Proc6_11A0('), 2)
         self.assertNotIn('IntToStr(', body)
         self.assertEqual(body.count('Inc(I);'), 8)
         self.assertEqual(body.count("S := S + ' ';"), 3)
@@ -705,11 +4535,182 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY', body)
         self.assertIn('Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY', body)
 
+    def test_ui_actions_preserve_complete_bodies_and_receiver_abi(self) -> None:
+        import collections
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_owner = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_calls = decompile.internal_call_address_targets(native)
+        actual_calls = decompile.internal_call_address_targets(rebuilt)
+        bindings = dict(_LINKED_DATA)
+        bindings.update({0x50BC: ('TileAnchorA', 0x2C), 0x4F06: ('Pad4E8C', 0x7A),
+                         0x646C: ('Pad645A', 0x12), 0x74CC: ('Application', 2),
+                         0x74CE: ('Screen', 0), 0x66CA: ('Pad66CA', 0),
+                         0x66CC: ('Pad66CA', 2), 0x6610: ('Pad6600', 16),
+                         0x6604: ('Pad6600', 4), 0x661E: ('Pad6616', 8),
+                         0x6EEE: ('Pad1751', 4), 0x6600: ('Pad6600', 0),
+                         0x6EE2: ('G6EE0', 2),
+                         0x737A: ('P737A', 0)})
+        form_owner = symbols['DATWIN.Proc4_367C'][0]
+        methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
+        cases = ((2, 0x25DC, 270, 96, 'DATEN.Proc2_25DC', ['Last.map', 'holiday.mid']),
+                 (8, 0x0E03, 287, 102, 'HIGHSCOR.Proc8_0E03', ['.map', 'Dateiname ungültig']),
+                 (8, 0x0F27, 137, 46, 'HIGHSCOR.Proc8_0F27', ['.map']),
+                 (4, 0x395F, 334, 118, 'EndeImageMouseUp', ['Last.map']),
+                 (4, 0x3D30, 135, 47, 'FormKeyDown', ['Last.map']),
+                 (8, 0x0192, 178, 60, 'HIGHSCOR.TFileListCallback8.Proc8_0192', []),
+                 (8, 0x3DC7, 230, 90, 'HIGHSCOR.Proc8_3DC7', []),
+                 (2, 0x1432, 143, 54, 'DATEN.TButtonCallbacks2.Proc2_1432', []),
+                 (2, 0x14C1, 54, 19, 'DATEN.TButtonCallbacks2.Proc2_14C1', []),
+                 (2, 0x14F7, 54, 19, 'DATEN.TButtonCallbacks2.Proc2_14F7', []),
+                 (2, 0x17F0, 24, 10, 'DATEN.TSliderCallbacks2.Proc2_17F0', []),
+                 (2, 0x1808, 24, 10, 'DATEN.TSliderCallbacks2.Proc2_1808', []),
+                 (2, 0x1820, 24, 10, 'DATEN.TSliderCallbacks2.Proc2_1820', []),
+                 (2, 0x152D, 69, 26, 'DATEN.TLabelCallbacks2.Proc2_152D', []),
+                 (2, 0x1572, 96, 35, 'DATEN.TToggleCallbacks2.Proc2_1572', []),
+                 (2, 0x15D2, 24, 10, 'DATEN.TToggleCallbacks2.Proc2_15D2', []),
+                 (2, 0x16B5, 96, 35, 'DATEN.TToggleCallbacks2.Proc2_16B5', []),
+                 (2, 0x1715, 24, 10, 'DATEN.TToggleCallbacks2.Proc2_1715', []),
+                 (2, 0x172F, 193, 72, 'DATEN.TTextCallbacks2.Proc2_172F', ['|']),
+                 (2, 0x1838, 225, 81, 'DATEN.TListCallbacks2.Proc2_1838', []),
+                 (2, 0x1919, 24, 10, 'DATEN.TListCallbacks2.Proc2_1919', []),
+                 (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks2.Proc2_15EA', []),
+                 (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks2.Proc2_169D', []),
+                 (8, 0x2579, 710, 239, 'HIGHSCOR.Proc8_2579', []),
+                 (13, 0x01B3, 44, 18, 'SCHLUSS.Proc13_01B3', []))
+        totals = collections.Counter()
+        for segment, offset, size, count, name, expected_literals in cases:
+            with self.subTest(name=name):
+                owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
+                self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry), size)
+                reference = native.segments[segment].at(offset, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual((sum(ins.size for ins in instructions), len(instructions)), (size, count))
+                fields, literals = set(), []
+                selectors = [_internal_selector_sites(native, segment), _internal_selector_sites(rebuilt, owner)]
+                for index, ins in enumerate(instructions):
+                    if ins.mnemonic == 'lcall' and ins.operands[0].type == X86_OP_IMM:
+                        target = native_calls[segment, offset + ins.address]
+                        if target[0] >= 25:
+                            expected = target
+                        else:
+                            row = metadata['MAIN', target[0] * 0x10000 + target[1]]
+                            expected = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
+                        self.assertEqual(actual_calls[owner, entry + ins.address], expected)
+                        fields.update(range(ins.address + 1, ins.address + 5))
+                        totals['far'] += 1
+                    elif ins.mnemonic == 'call':
+                        target = (segment, (offset + ins.operands[0].imm) & 0xFFFF)
+                        row = metadata['MAIN', target[0] * 0x10000 + target[1]]
+                        wanted = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
+                        position = ins.address + ins.imm_offset
+                        relative = int.from_bytes(actual[position:position + 2], 'little', signed=True)
+                        self.assertEqual((owner, (entry + ins.address + ins.size + relative) & 0xFFFF), wanted)
+                        fields.update((position, position + 1))
+                        totals['near'] += 1
+                    if ins.mnemonic == 'mov' and offset + ins.address + ins.imm_offset in selectors[0]:
+                        previous = instructions[index - 1]
+                        self.assertEqual((previous.mnemonic, previous.reg_name(previous.operands[0].reg)), ('mov', 'ax'))
+                        offset_at, selector_at = previous.address + previous.imm_offset, ins.address + ins.imm_offset
+                        for image, body, start, sites in ((native, reference, offset, selectors[0]),
+                                                          (rebuilt, actual, entry, selectors[1])):
+                            vmt_owner = sites[start + selector_at]
+                            vmt = int.from_bytes(body[offset_at:offset_at + 2], 'little')
+                            data = image.segments[vmt_owner].data
+                            self.assertTrue(24 <= vmt < len(data))
+                            class_at = int.from_bytes(data[vmt - 24:vmt - 22], 'little')
+                            self.assertEqual(data[class_at:class_at + 11], b'\x0aTStartform')
+                        self.assertEqual(selectors[1][entry + selector_at], symbols['START.Proc11_27E6'][0])
+                        fields.update((offset_at, offset_at + 1, selector_at, selector_at + 1))
+                        totals['class'] += 1
+                    address, position = None, None
+                    if ins.disp_size == 2 and ins.disp >= 0x3E6A:
+                        address, position = ins.disp, ins.address + ins.disp_offset
+                    elif (ins.mnemonic == 'mov' and ins.reg_name(ins.operands[0].reg) == 'di'
+                          and ins.operands[1].type == X86_OP_IMM):
+                        position = ins.address + ins.imm_offset
+                        if instructions[index + 1].mnemonic == 'push' and instructions[index + 1].op_str == 'cs':
+                            texts = []
+                            for image, body, code_owner in ((native, reference, segment), (rebuilt, actual, owner)):
+                                at = int.from_bytes(body[position:position + 2], 'little')
+                                data = image.segments[code_owner].data
+                                self.assertLess(at, len(data))
+                                length = data[at]
+                                self.assertLess(at + length, len(data))
+                                texts.append(data[at + 1:at + 1 + length].decode('cp1252'))
+                            self.assertEqual(texts[0], texts[1])
+                            literals.append(texts[0])
+                            fields.update((position, position + 1))
+                        elif ins.operands[1].imm >= 0x3E6A:
+                            address = ins.operands[1].imm
+                    if address is not None:
+                        symbol, addend = bindings[address]
+                        target_owner, target = symbols[symbol]
+                        self.assertEqual(target_owner, data_owner)
+                        self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'), target + addend)
+                        fields.update((position, position + 1))
+                        totals['data'] += 1
+                self.assertEqual(literals, expected_literals)
+                totals['literal'] += len(literals)
+                self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                                 bytes(v for i, v in enumerate(reference) if i not in fields))
+                totals['fixed'] += size - len(fields)
+        self.assertEqual(totals, {'far': 134, 'near': 4, 'data': 57, 'literal': 8, 'class': 1, 'fixed': 2924})
+        for obsolete in ('Proc24_08CB', 'Proc24_0958', 'Proc24_0998',
+                         'Proc24_191B', 'Proc24_1922', 'Proc24_1929', 'Proc24_0116',
+                         'Proc24_05D6', 'Proc24_0725', 'Proc24_19C0', 'Proc24_04ED', 'Proc24_0552'):
+            self.assertNotIn(obsolete, symbols)
+        highscor_owner = symbols['HIGHSCOR.Proc8_3DC7'][0]
+        date_methods = dict(decompile.published_methods(rebuilt.segments[highscor_owner], 'TDateimenue'))
+        initializer = next(f for f in decompile.discover(rebuilt.segments[highscor_owner])
+                           if f.offset == date_methods['FormShow'])
+        instructions = list(decompile.engine().disasm(
+            rebuilt.segments[highscor_owner].at(initializer.offset, initializer.size), 0))
+        receivers = [index for index, ins in enumerate(instructions)
+                     if ins.mnemonic == 'add' and ins.op_str == 'di, 0x293' and index >= 3
+                     and instructions[index - 3].mnemonic == 'mov'
+                     and instructions[index - 3].operands[1].type == X86_OP_IMM
+                     and instructions[index + 3].mnemonic == 'lcall']
+        self.assertEqual(len(receivers), 1)
+        argument = instructions[receivers[0] - 3]
+        self.assertEqual(argument.mnemonic, 'mov')
+        self.assertEqual(argument.operands[1].type, X86_OP_IMM)
+        vmt = argument.operands[1].imm
+        self.assertEqual(rebuilt.data_segment().at(vmt, 8), native.data_segment().at(0x178A, 8))
+        providers = []
+        for segment, offset in _table_targets(native, 0x178A, 7):
+            row = metadata['MAIN', segment * 0x10000 + offset]
+            providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
+        self.assertEqual(_table_targets(rebuilt, vmt, 7), providers)
+        self.assertEqual(providers[-1], symbols['HIGHSCOR.TFileListCallback8.Proc8_0192'])
+
+        for image, calls, targets, global_slot in (
+                (native, native_calls, {(8, 0x0E03): 'save', (8, 0x0F27): 'load'}, 0x6600),
+                (rebuilt, actual_calls, {symbols['HIGHSCOR.Proc8_0E03']: 'save',
+                                         symbols['HIGHSCOR.Proc8_0F27']: 'load'}, symbols['Pad6600'][1])):
+            receivers = collections.Counter()
+            for (owner, site), target in calls.items():
+                if target not in targets:
+                    continue
+                data = image.segments[owner].data
+                if data[site - 5:site] == bytes.fromhex('c47e060657'):
+                    receivers[targets[target], 'self'] += 1
+                else:
+                    self.assertEqual(data[site - 6:site], b'\xc4\x3e' + struct.pack('<H', global_slot) + b'\x06\x57')
+                    receivers[targets[target], 'global'] += 1
+            self.assertEqual(receivers, {('save', 'self'): 3, ('save', 'global'): 1,
+                                         ('load', 'self'): 3, ('load', 'global'): 1})
+
     def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2BAE('))
         self.assertIn('Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);', body)
-        self.assertIn('THINTERG.Proc0_032E(F);', body)
+        self.assertIn('STATEIO.Proc0_032E(F);', body)
         self.assertIn('SCHLUSS.Proc13_32DF(@F);', body)
         self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
         self.assertIn('HAUS.Proc9_2524(F);', body)
@@ -723,7 +4724,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2A19('))
         self.assertIn('FileName: string', body)
         self.assertIn('Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);', body)
-        self.assertIn('THINTERG.Proc0_0C6A(F);', body)
+        self.assertIn('STATEIO.Proc0_0C6A(F);', body)
         self.assertIn('SCHLUSS.Proc13_32B5(@F);', body)
         self.assertIn('HAUS.Proc9_25EA(F);', body)
         self.assertIn('DATWIN.Proc4_2B1D(F, PStateFile9(MAP.P6532)^);', body)
@@ -896,7 +4897,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets, {0x2a08: (0, 0x1ea0), 0x2a0d: (2, 0xf96), 0x2a12: (17, 2)})
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
                     if decl == 'procedure Proc9_2A05;')
-        self.assertIn('THINTERG.Proc0_1EA0;\n  DATEN.Proc2_0F96;\n  ANIM.Proc17_0002;', body)
+        self.assertIn('STATEIO.Proc0_1EA0;\n  DATEN.Proc2_0F96;\n  ANIM.Proc17_0002;', body)
 
 
     def test_house_event_signature_preserves_native_twenty_byte_frame(self) -> None:
@@ -999,7 +5000,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure Proc12_0175('))
-        self.assertIn('Proc8_2579(@Byte(MAP.G6EE0^));', body)
+        self.assertIn('Proc8_2579(HIGHSCOR.PBlk8(MAP.G6EE0)^);', body)
         self.assertIn('PChar(SourceControl)[$C8C] := #1;', body)
         self.assertIn('SourceControl.Enabled := True;', body)
         self.assertIn('Options.Root.Enabled := False;', body)
@@ -1172,6 +5173,28 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual([int(n, 16) for n in re.findall(r'FreeMem\([^;]+, \$([0-9A-F]+)\)', body)], sizes)
         self.assertEqual(re.findall(r'TObject\(MAP\.(G[0-9A-F]+)\)\.Free', body),
                          ['G6650', 'G6658', 'G6666', 'G666C'])
+        rebuilt = decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner, entry = symbols['Proc9_249D']
+        reference = image.segments[9].at(0x249D, 135)
+        actual = rebuilt.segments[owner].at(entry, 135)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == entry).size, 135)
+        _assert_data_operands(instructions, actual)
+        fields = _data_operand_bytes(instructions)
+        native_calls = decompile.internal_call_address_targets(image)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        for ins in instructions:
+            if ins.mnemonic == 'lcall' and len(ins.operands) == 2:
+                segment, offset = native_calls[9, 0x249D + ins.address]
+                self.assertEqual(segment, 33)
+                self.assertIn(offset, (0x019C, 0x20C4))
+                self.assertEqual(calls[owner, entry + ins.address],
+                                 (symbols['SYSTEM.FSafeDivide'][0], offset))
+                fields.update(range(ins.address + 1, ins.address + 5))
+        self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
+                         bytes(v for i, v in enumerate(reference) if i not in fields))
 
 
     def test_option_track_wrappers_preserve_native_ordinal_and_flag(self) -> None:
@@ -1248,6 +5271,8 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertIsNotNone(helper)
                 section, start = (rebuilt.segments[helper[0]], helper[1])
             actual = section.at(start, size)
+            _assert_data_operands(instructions, actual)
+            addresses.update(_data_operand_bytes(instructions))
             self.assertEqual([(byte, value) for byte, value in enumerate(reference) if byte not in addresses], [(byte, value) for byte, value in enumerate(actual) if byte not in addresses])
             records = {row[3]: row for row in decompile.relocation_records(rebuilt) if row[0] == section.index}
             for ins in instructions:
@@ -1261,7 +5286,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 if ins.disp in (5317, 5329):
                     operand = ins.address + ins.disp_offset
                     address = int.from_bytes(actual[operand:operand + 2], 'little')
-                    self.assertEqual(address - ins.disp, 206)
+                    self.assertEqual(address, _linked_symbols()[0]['Data1400'][1] + ins.disp - 0x1400)
                     self.assertEqual(original_data.at(ins.disp, 12), rebuilt_data.at(address, 12))
 
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
@@ -1279,7 +5304,20 @@ class NativeRecoveryTest(unittest.TestCase):
                 instructions = list(decompile.engine().disasm(reference, 0))
                 self.assertEqual(sum((ins.size for ins in instructions)), size)
                 addresses = {byte for ins in instructions if ins.mnemonic in ('call', 'lcall') for byte in range(ins.address + 1, ins.address + ins.size)}
+                _assert_data_operands(instructions, actual)
+                addresses.update(_data_operand_bytes(instructions))
                 self.assertEqual([(byte, value) for byte, value in enumerate(reference) if byte not in addresses], [(byte, value) for byte, value in enumerate(actual) if byte not in addresses])
+
+                # A wrong global must fail even when its initial bytes are also zero.
+                fields = [ins for ins in instructions if ins.disp in _LINKED_DATA]
+                self.assertTrue(fields)
+                wrong = bytearray(actual)
+                field = fields[0]
+                position = field.address + field.disp_offset
+                value = int.from_bytes(wrong[position:position + 2], 'little')
+                wrong[position:position + 2] = (value + 1).to_bytes(2, 'little')
+                with self.assertRaises(AssertionError):
+                    _assert_data_operands(instructions, wrong)
 
     @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'native and rebuilt binaries required')
     def test_native_instance_sizes_and_published_field_offsets(self) -> None:
@@ -1328,13 +5366,17 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(sum((ins.size for ins in instructions)), size)
                 calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
                 addresses = {gate, gate + 1} | {byte for ins in calls for byte in range(ins.address + 1, ins.address + 5)}
+                addresses.update(_data_operand_bytes(instructions))
                 pattern = b''.join((b'.' if byte in addresses else re.escape(bytes([value])) for byte, value in enumerate(reference)))
                 matches = [(section, match.start()) for section in rebuilt.segments for match in re.finditer(pattern, section.data, re.DOTALL)]
                 self.assertEqual(len(matches), 1)
                 section, start = matches[0]
                 actual = section.at(start, size)
+                _assert_data_operands(instructions, actual)
                 flag = int.from_bytes(actual[gate:gate + 2], 'little')
-                self.assertEqual(data.at(flag - 2, 6), bytes.fromhex('010000010028'))
+                _, native_header = ne_loader.read_ne_header(native.data)
+                initial = native.segments[native_header.autodata_segment - 1].at(0x60, 6)
+                self.assertEqual(data.at(flag - 2, 6), initial)
                 records = {row[3]: row for row in decompile.relocation_records(rebuilt) if row[0] == section.index}
                 imported = records[start + calls[-1].address + 1]
                 self.assertEqual(imported[1:3], (3, 1))
@@ -1346,10 +5388,13 @@ class NativeRecoveryTest(unittest.TestCase):
                     target = multiplies[0]
                     original_mul = native.segments[33].at(5284, 61)
                     built_mul = rebuilt.segments[target[4] - 1].at(target[5], 61)
+                    cpu_segment, cpu_address = _linked_symbols()[0]['Test8086']
+                    self.assertEqual(cpu_segment, header.autodata_segment - 1)
+                    self.assertEqual(int.from_bytes(built_mul[2:4], 'little'), cpu_address)
                     self.assertEqual(original_mul[:2] + original_mul[4:], built_mul[:2] + built_mul[4:])
 
     @unittest.skipUnless(REBUILT.is_file(), 'rebuilt binary missing')
-    def test_rebuilt_flag_refresh_preserves_non_call_bytes(self) -> None:
+    def test_rebuilt_flag_refresh_preserves_instructions_and_bindings(self) -> None:
         import decompile
         rebuilt = decompile.Image(REBUILT)
         for offset, size in ((10974, 23), (10997, 70)):
@@ -1358,9 +5403,12 @@ class NativeRecoveryTest(unittest.TestCase):
                 instructions = list(decompile.engine().disasm(native, 0))
                 self.assertEqual(sum((ins.size for ins in instructions)), size)
                 call_operands = {byte for ins in instructions if ins.mnemonic == 'lcall' for byte in range(ins.address + 1, ins.address + 5)}
+                call_operands.update(_data_operand_bytes(instructions))
                 pattern = b''.join((b'.' if byte in call_operands else re.escape(bytes([value])) for byte, value in enumerate(native)))
                 matches = [(segment.index, match.start()) for segment in rebuilt.segments for match in re.finditer(pattern, segment.data, re.DOTALL)]
                 self.assertEqual(len(matches), 1, matches)
+                segment, start = matches[0]
+                _assert_data_operands(instructions, rebuilt.segments[segment].at(start, size))
 
     def test_background_input_timer_transitions(self) -> None:
         import decompile

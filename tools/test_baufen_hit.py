@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
+import gen_data
 from rebrew.compiler.delphi16 import compile_ne
 from rebrew.formats import ne_loader
 
@@ -105,7 +106,7 @@ class BaufenHitTest(unittest.TestCase):
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure Proc3_16C8(var A0);\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\nprocedure InspectForms(var A,B,C,D);\nprocedure InspectListOwners(var A,B,C,D,E,F,G,H,I,J);\n"
             + "var ProbeObj:TBuildHit3;ProbeForm:TBaumenue;\n"
-            + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,THINTERG,MMSystem,SOUND,DATEN;\n"
+            + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,DATEN;\n"
             + "procedure Proc3_16C8(var A0);begin end;\n"
             + "procedure InspectLayout(var A,B,C);begin end;\n"
             + "procedure InspectBitmapStorage(var A,B,C,D,E,F);begin end;\n"
@@ -127,16 +128,19 @@ class BaufenHitTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype PFar22L=Pointer;\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
-        data_names = ("Pair005A", "Data1400")
+        data_names = ("Pair005A",)
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
+        # This isolated probe reads byte views only; it never uses the VMT slots.
+        constants.append(gen_data._decl("Data1400", decompile.Image(ORIGINAL).data_segment().at(0x1400, 512)))
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
-                                          + "\nvar\n" + "\n".join(aliases) + "\nimplementation\nend.\n")
-        background = (ROOT / "src/main/THINTERG.PAS").read_text()
+                                          + ("\nvar\n" + "\n".join(aliases) if aliases else "")
+                                          + "\nimplementation\nend.\n")
+        background = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = background.index("  THintergrund = class(TForm)")
         form = background[start:background.index("\n  private", start)] + "\n  end;\n"
-        (work / "THINTERG.PAS").write_text("unit THINTERG;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
+        (work / "BACKGROU.PAS").write_text("unit BACKGROU;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                           + form + "implementation\nend.\n")
         (work / "GFX.PAS").write_text(
             "unit GFX;\n{$F+}\ninterface\n" + predicate.splitlines()[0] + "\n" + draw_decl

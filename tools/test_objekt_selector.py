@@ -1,12 +1,12 @@
 """Check complete object helper bodies, keeping all non-binding operands exact."""
 
-import re
 import shutil
 import tomllib
 import unittest
 from pathlib import Path
 
 import decompile
+import gen_data
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,14 +23,16 @@ class ObjektSelectorTest(unittest.TestCase):
         for prefix, _, _ in cases:
             start = source.index(prefix, source.index("\nimplementation\n"))
             bodies.append(source[start:source.index("\nend;", start) + 5])
-        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
-        logical = re.search(r"^  Data3C00:.*?\);", data, re.M | re.S)[0]
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TSlotF17 = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
         work = ROOT / ".scratch/objekt-selector-test"
         work.mkdir(parents=True, exist_ok=True)
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + logical + "\nimplementation\nend.\n")
+        # This isolated probe reads only these byte views, not the VMTs.
+        native_data = decompile.Image(ORIGINAL).data_segment()
+        constants = gen_data._decl("Data3C00", native_data.at(0x3C00, 512))
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
+                                          + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\ntype\n" + record
             + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\n"
@@ -40,7 +42,7 @@ class ObjektSelectorTest(unittest.TestCase):
             + "function Proc19_01C0;begin Proc19_01C0:=True;end;\nprocedure Proc17_2DF2;begin end;\n"
             + "\n".join(bodies) + "\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE; uses BMATCHU,DataVal; begin\nInspect(DataVal.Data3C00,Slots);\nProc19_00EF(1,2);\nProc19_03B3(5,0,3);\nend.\n")
+        program.write_text("program PROBE; uses BMATCHU,DataVal; begin\nInspect(DataVal.Data3C00,Slots);\nProc19_00EF($00010002);\nProc19_03B3(5,0,3);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]
