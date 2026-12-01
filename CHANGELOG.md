@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.8.0 (2026-12-01)
+
 - Restore native compass direction bodies and toggle deselection through typed receiver scopes.
 
 - Replace the remaining loader assembly with Pascal and restore native list-scroll dispatch and receiver contracts.
