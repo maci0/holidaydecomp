@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Replace compass constructor assembly with inherited Pascal construction and compiler-owned native tables.
+
 - Use direct Pascal construction and compiler-owned native finance tables, removing 72 excess initialized bytes.
 
 - Replace three finance label bindings with direct Pascal constructors and a compiler-owned table at its native data position.

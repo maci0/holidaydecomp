@@ -20966,3 +20966,58 @@ The final full `make check` passes 432 tests in 311.782 seconds: 431 pass and on
 integration check is skipped. Ruff and metadata/status/forms/documentation
 freshness checks pass. Lint reports zero errors and 163 warnings. Receipts:
 `.scratch/finance-tables-full-check-2.log` and `.scratch/finance-tables-lint.json`.
+
+## Pascal compass construction and native table ownership (2026-12-01)
+
+The compass initializer's five controls now use inherited Pascal constructors.
+Its four direction actions are virtual Activate methods on named south, east,
+north and west toggle types; the collapse action belongs to the collapse-button
+type. DATEN's regular toggle Draw and OnStateChange methods now override their
+own operations under their proper names. Published form/event names are unchanged.
+
+DataVal emits empty native-layout descendants at the five existing pool table
+positions: SouthVmt7 at 18FA, EastVmt7 at 191A, NorthVmt7 at 193A, WestVmt7 at 195A
+and MouseVmt7 at 197A. The direction tables are 32 bytes each; the collapse table
+is 36 bytes. Zero-size records anchor the existing views without duplicate storage.
+The eight current compiler-owned tables share one explicit address/type selection
+map, replacing repeated emission branches. Managed rows distinguish compiler
+literals from the retired manual typed-constant owners. See
+[data ownership](data-ownership.md#compiler-owned-compass-tables).
+
+The isolated prototype preserves every initialized segment byte from the
+pre-change canonical image. Both have 19393 relocation records, with identical
+record multisets and complete internal-call maps. The 98 differing file bytes
+are relocation-record ordering differences. The canonical rebuild exactly equals
+that isolated prototype: 834048 bytes, SHA-256
+`617dea28ab39d1906e43d0103759baeca9e2b99711f44608602bbba536456696`.
+The pool remains at 0040 and initialized data remains 19166 bytes, still 92 bytes
+over native. No file-patching step or new assembly is introduced.
+Receipts: `.scratch/probe-compass-constructors.py`,
+`.scratch/compass-constructors-result.json`, `.scratch/compass-preservation.json`,
+`.scratch/compass-canonical-build.log` and `.scratch/compass-final-build.log`.
+
+The existing complete native initializer check still covers 1203 bytes and 464
+instructions, including all constructor targets, argument packets, code literals,
+virtual operations and bound data operands. The shared pool check covers 107
+headers and 692 providers. Calibration retains the five generated tables and
+asserts zero-size anchors; a source check rejects assembly, byte-inline bodies
+and PushCaption use in the compass initializer. Two focused checks pass in 21.531
+seconds. Receipt: `.scratch/compass-constructors-focused.log`.
+
+Ten assembly blocks are removed, leaving eight in the map-loader constructor.
+PushCaption0 is unused after this change and is removed; the loader still uses
+PushCaption9. The converted actions retain their pre-change bytes and receiver
+cleanup, but this does not resolve their separate native-body gaps. In the
+south action at MAIN.0x000729E3, the existing built body is 109 bytes versus 94 native bytes: pointer
+capture uses AX/DX rather than DI/ES, and pointer-valued reset arguments reload
+DI before each receiver. Native table ownership and Pascal constructor lowering
+do not establish a byte match for those actions. Whole-file equality remains
+false, and live GUI/input/audio remain unchecked. No stored verdict is promoted.
+
+Expanded loader-fixup maps also agree for every segment. All 98 differing file
+bytes lie inside the data relocation-record block [0xBE4DE, 0xBFF38); segment
+bytes and all fixup meanings are preserved. Full `make check` runs 432 tests
+in 324.244 seconds: 431 pass and one integration check is skipped. Ruff and
+metadata/status/forms/documentation freshness checks pass. Lint reports zero
+errors and 163 warnings. Receipts: `.scratch/compass-preservation.json`,
+`.scratch/compass-full-check.log` and `.scratch/compass-lint.json`.

@@ -97,17 +97,27 @@ def _linked_symbols():
                 if unit.suffix.upper() in {'.PAS', '.RES'}:
                     shutil.copyfile(unit, work / unit.name)
             program = work / 'DATAREG.DPR'
-            # Retain all compiler-owned tables as the real finance caller does.
+            # Retain the compiler-owned tables used by finance and compass construction.
             program.write_text('program DATAREG;uses DATAVAL;\n'
                                'const AnchorSizeCheck=1 div Ord(SizeOf(LabelVMT2Anchor)=0);\n'
                                ' MenuAnchorCheck=1 div Ord(SizeOf(FinanceMenuButtonVMTAnchor)=0);\n'
                                ' ValueAnchorCheck=1 div Ord(SizeOf(FinanceValueToggleVMTAnchor)=0);\n'
+                               ' CompassAnchorCheck=1 div Ord((SizeOf(SouthVmt7Anchor)+SizeOf(EastVmt7Anchor)+\n'
+                               '  SizeOf(NorthVmt7Anchor)+SizeOf(WestVmt7Anchor)+SizeOf(MouseVmt7Anchor))=0);\n'
                                'var LabelProbe:TNativeTextLabel;\n'
                                ' MenuProbe:TNativeFinanceMenuButton;\n'
                                ' ValueProbe:TNativeFinanceValueToggle;\n'
+                               ' SouthProbe:TNativeCompassSouthToggle;EastProbe:TNativeCompassEastToggle;\n'
+                               ' NorthProbe:TNativeCompassNorthToggle;WestProbe:TNativeCompassWestToggle;\n'
+                               ' CollapseProbe:TNativeCompassCollapseButton;\n'
                                "begin LoadData;LabelProbe.Initialize('',0,0,0,0,0,0);\n"
                                " MenuProbe.Initialize(nil,nil,'',0,0,0,0,0);\n"
-                               " ValueProbe.Initialize(nil,nil,'',0,0,0,0,0,0);end.\n")
+                               " ValueProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " SouthProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " EastProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " NorthProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " WestProbe.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
+                               " CollapseProbe.Initialize(nil,nil,'',0,0,0,0,0);end.\n")
             probe = compile_ne(program, workdir=work / 'build', extra_args=['-$S-', '-GS', '-GD'],
                                map_file=True)
             probe_image = decompile.Image(probe.exe_path)
@@ -133,13 +143,16 @@ def _linked_symbols():
             ('DATWIN', ('Proc4_347D',)),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
             ('KOMPASS', ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader',
-                         'TLoaderListCallback.HandleLoaderPointerEvent', 'TInfoBoxState.SetFlag')),
+                         'TLoaderListCallback.HandleLoaderPointerEvent', 'TInfoBoxState.SetFlag',
+                         'TCompassSouthToggle.Activate', 'TCompassEastToggle.Activate',
+                         'TCompassNorthToggle.Activate', 'TCompassWestToggle.Activate',
+                         'TCompassCollapseButton.Activate')),
             ('GELD', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate')),
             ('DATEN', ('TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.ArrowPressedWithSound',
                        'TSliderCallbacks.ReleasedWithSound', 'TSliderCallbacks.PageSteppedWithSound',
-                       'TLabelCallbacks.Draw', 'TToggleCallbacks.DrawCaption',
-                       'TToggleCallbacks.StateChangedWithSound', 'TAlternateToggleCallbacks.Draw',
+                       'TLabelCallbacks.Draw', 'TToggleCallbacks.Draw',
+                       'TToggleCallbacks.OnStateChange', 'TAlternateToggleCallbacks.Draw',
                        'TAlternateToggleCallbacks.OnStateChange', 'TTextInputCallbacks.DrawTextWithCaret',
                        'TListCallbacks.DrawItems', 'TListCallbacks.SelectionChangedWithSound',
                        'TExtendedToggleCallbacks.DrawCaptionForState', 'TExtendedToggleCallbacks.StateChangedWithSound')),
@@ -1074,6 +1087,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(symbols['LabelVMT2Anchor'], (data_segment, 0x1492))
         self.assertEqual(symbols['FinanceMenuButtonVMTAnchor'], (data_segment, 0x324A))
         self.assertEqual(symbols['FinanceValueToggleVMTAnchor'], (data_segment, 0x326E))
+        for address, name in ((0x18FA, 'SouthVmt7'), (0x191A, 'EastVmt7'),
+                              (0x193A, 'NorthVmt7'), (0x195A, 'WestVmt7'), (0x197A, 'MouseVmt7')):
+            self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
             with self.subTest(table=name):
@@ -5353,6 +5369,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY', body)
 
     def test_ui_actions_preserve_complete_bodies_and_receiver_abi(self) -> None:
+        import gen_tree
+        compass = next(body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[7]
+                       if declaration == 'procedure TKompassform.InitializeCompass;')
+        self.assertNotRegex(compass, r'\basm\b|\binline\s*\(|PushCaption')
         import collections
         import decompile
         from capstone.x86 import X86_OP_IMM
@@ -5392,8 +5412,8 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x1808, 24, 10, 'DATEN.TSliderCallbacks.ReleasedWithSound', []),
                  (2, 0x1820, 24, 10, 'DATEN.TSliderCallbacks.PageSteppedWithSound', []),
                  (2, 0x152D, 69, 26, 'DATEN.TLabelCallbacks.Draw', []),
-                 (2, 0x1572, 96, 35, 'DATEN.TToggleCallbacks.DrawCaption', []),
-                 (2, 0x15D2, 24, 10, 'DATEN.TToggleCallbacks.StateChangedWithSound', []),
+                 (2, 0x1572, 96, 35, 'DATEN.TToggleCallbacks.Draw', []),
+                 (2, 0x15D2, 24, 10, 'DATEN.TToggleCallbacks.OnStateChange', []),
                  (2, 0x16B5, 96, 35, 'DATEN.TAlternateToggleCallbacks.Draw', []),
                  (2, 0x1715, 24, 10, 'DATEN.TAlternateToggleCallbacks.OnStateChange', []),
                  (2, 0x172F, 193, 72, 'DATEN.TTextInputCallbacks.DrawTextWithCaret', ['|']),

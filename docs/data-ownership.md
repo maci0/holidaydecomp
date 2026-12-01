@@ -83,4 +83,21 @@ the pool. This is a reconstruction placement constraint, not evidence of the
 original unit dependency graph. Initialized data is 19166 bytes, 92 more than
 the native image; the game pool still starts at 0040. The complete pool check
 covers 107 table headers and 692 relocated virtual targets. The calibration
-program retains all three compiler-owned tables and asserts zero-size anchors.
+program retains the compiler-owned tables and asserts zero-size anchors.
+
+## Compiler-owned compass tables
+
+DataVal's SouthVmt7, EastVmt7, NorthVmt7 and WestVmt7 views occupy native
+DS:18FA, 191A, 193A and 195A. Each has a 32-byte compiler VMT for an empty
+native-layout descendant of the corresponding KOMPASS direction toggle type.
+MouseVmt7 is the 36-byte collapse-button table at DS:197A. All five replace
+manual typed-constant owners without adding storage. Their anchor records have
+zero size; the managed rows classify the emitted tables as compiler literals.
+
+`COMPILER_CONTROL_TYPES` selects the eight current compiler-owned table types;
+all other reviewed control tables still use typed constants. The compass
+initializer constructs its five controls through inherited Pascal constructors.
+The calibration program explicitly retains these types, checks their zero-size
+anchors and transfers only views in the fully checked shared pool. The pool
+still starts at 0040 and initialized data remains 19166 bytes. Native original
+unit ownership remains unresolved.

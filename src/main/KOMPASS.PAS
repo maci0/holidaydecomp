@@ -10,9 +10,24 @@ unit KOMPASS;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, SEG24;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
 
 type
+  TCompassSouthToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TCompassEastToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TCompassNorthToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TCompassWestToggle = object(DATEN.TToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TCompassCollapseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
   { Unconstructed callback view; the native shared VMT supplies this method. }
   TLoaderListCallback = object(SEG24.TBitmapList)
     function HandleLoaderPointerEvent(A0,A1:Word;A2:Byte;A3,A4:Word):Boolean;
@@ -265,11 +280,6 @@ procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 procedure Proc7_2742(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_27B4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_284B(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc7_29E3(A0, A1: Word);
-procedure Proc7_2A41(A0, A1: Word);
-procedure Proc7_2A9F(A0, A1: Word);
-procedure Proc7_2AFD(A0, A1: Word);
-procedure Proc7_2B5B(A0: Pointer);
 procedure Proc7_30B7(P: PBlk7);
 procedure ExpandCompass(var Window);
 procedure CollapseCompass(var Window);
@@ -336,7 +346,7 @@ type
 
 implementation
 
-uses DATEN, DATWIN, GFX, HAUS, SCHLUSS, SEG15, MENU, SOUND, MAP, DataVal, WinProcs, WinTypes;
+uses DATWIN, GFX, HAUS, SCHLUSS, SEG15, MENU, SOUND, MAP, DataVal, WinProcs, WinTypes;
 
 procedure Far22C6(var A0);
 begin
@@ -1236,7 +1246,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000729e3 }
-procedure Proc7_29E3(A0, A1: Word);
+procedure TCompassSouthToggle.Activate;
 var
   P: Pointer;
 begin
@@ -1248,7 +1258,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00072a41 }
-procedure Proc7_2A41(A0, A1: Word);
+procedure TCompassEastToggle.Activate;
 var
   P: Pointer;
 begin
@@ -1260,7 +1270,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00072a9f }
-procedure Proc7_2A9F(A0, A1: Word);
+procedure TCompassNorthToggle.Activate;
 var
   P: Pointer;
 begin
@@ -1272,7 +1282,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00072afd }
-procedure Proc7_2AFD(A0, A1: Word);
+procedure TCompassWestToggle.Activate;
 var
   P: Pointer;
 begin
@@ -1284,7 +1294,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00072b5b }
-procedure Proc7_2B5B(A0: Pointer);
+procedure TCompassCollapseButton.Activate;
 begin
   CollapseCompass(G6620^);
   ResetBitmapToggle(LongInt(PSeg7(P6532)^.F19C), @PSeg7(P6532)^.Sub40C);
@@ -1294,20 +1304,8 @@ end;
 { ADDRESS: MAIN 0x00072c04 }
 procedure TKompassform.InitializeCompass;
 type
-  TModeVmt7 = packed record
-    Size, NegSize: Word;
-    Reserved: LongInt;
-    Action, Draw, Command, Paint, Destroy, Press: Pointer;
-  end;
-  TMouseVmt7 = packed record
-    Size, NegSize: Word;
-    Reserved: LongInt;
-    Action, Draw, Command, Paint, Destroy, Press, Release: Pointer;
-  end;
   TDirectory7 = string[247];
   PDirectory7 = ^TDirectory7;
-const
-  EmptyCaption = '';
 begin
   Bitmaps[0] := Graphics.TBitmap.Create;
   Bitmaps[1] := Graphics.TBitmap.Create;
@@ -1327,128 +1325,16 @@ begin
   Bitmaps[6].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompnopr.bmp');
   Bitmaps[7].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwe.bmp');
   Bitmaps[8].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwepr.bmp');
-  asm
-    mov di, offset MAP.ShutdownObjects
-    push ds
-    push di
-    mov di, offset MAP.ShutdownObjects+4
-    push ds
-    push di
-  end;
-  DataVal.PushCaption9(EmptyCaption);
-  asm
-    push 0
-    push 0
-    push 16
-    push 16
-    mov ax, offset DataVal.MouseVmt7
-    push ax
-    les di, Self
-    add di, $604
-    push es
-    push di
-    call SEG24.TBitmapButton.Initialize
-  end;
-  asm
-    les di, Self
-    add di, $184
-    push es
-    push di
-    les di, Self
-    add di, $188
-    push es
-    push di
-  end;
-  DataVal.PushCaption0(EmptyCaption);
-  asm
-    push 9
-    push 20
-    push 53
-    push 20
-    push 20
-    mov ax, offset DataVal.SouthVmt7
-    push ax
-    les di, Self
-    add di, $1A4
-    push es
-    push di
-    call SEG24.TBitmapToggle.Initialize
-  end;
-  asm
-    les di, Self
-    add di, $18C
-    push es
-    push di
-    les di, Self
-    add di, $190
-    push es
-    push di
-  end;
-  DataVal.PushCaption0(EmptyCaption);
-  asm
-    push 9
-    push 37
-    push 36
-    push 20
-    push 20
-    mov ax, offset DataVal.EastVmt7
-    push ax
-    les di, Self
-    add di, $2BC
-    push es
-    push di
-    call SEG24.TBitmapToggle.Initialize
-  end;
-  asm
-    les di, Self
-    add di, $194
-    push es
-    push di
-    les di, Self
-    add di, $198
-    push es
-    push di
-  end;
-  DataVal.PushCaption0(EmptyCaption);
-  asm
-    push 9
-    push 20
-    push 19
-    push 20
-    push 20
-    mov ax, offset DataVal.NorthVmt7
-    push ax
-    les di, Self
-    add di, $3D4
-    push es
-    push di
-    call SEG24.TBitmapToggle.Initialize
-  end;
-  asm
-    les di, Self
-    add di, $19C
-    push es
-    push di
-    les di, Self
-    add di, $1A0
-    push es
-    push di
-  end;
-  DataVal.PushCaption0(EmptyCaption);
-  asm
-    push 9
-    push 3
-    push 36
-    push 20
-    push 20
-    mov ax, offset DataVal.WestVmt7
-    push ax
-    les di, Self
-    add di, $4EC
-    push es
-    push di
-    call SEG24.TBitmapToggle.Initialize
-  end;
+  DataVal.PNativeCompassCollapseButton(@MouseControl)^.Initialize(
+    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+  DataVal.PNativeCompassSouthToggle(@ModeButtons[0])^.Initialize(
+    @Bitmaps[1], @Bitmaps[2], '', 0, 9, 20, 53, 20, 20);
+  DataVal.PNativeCompassEastToggle(@ModeButtons[1])^.Initialize(
+    @Bitmaps[3], @Bitmaps[4], '', 0, 9, 37, 36, 20, 20);
+  DataVal.PNativeCompassNorthToggle(@ModeButtons[2])^.Initialize(
+    @Bitmaps[5], @Bitmaps[6], '', 0, 9, 20, 19, 20, 20);
+  DataVal.PNativeCompassWestToggle(@ModeButtons[3])^.Initialize(
+    @Bitmaps[7], @Bitmaps[8], '', 0, 9, 3, 36, 20, 20);
   Bild.Canvas.Draw(0, 0, Bitmaps[0]);
   SEG24.PBitmapControlCallView(@ModeButtons[0])^.Enable(Pointer(Bild));
   SEG24.PBitmapControlCallView(@ModeButtons[1])^.Enable(Pointer(Bild));

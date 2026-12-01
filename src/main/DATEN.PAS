@@ -16,8 +16,8 @@ type
     procedure Draw(C:Pointer);virtual;
   end;
   TToggleCallbacks = object(SEG24.TBitmapToggle)
-    procedure DrawCaption(A0:Pointer);
-    procedure StateChangedWithSound;
+    procedure Draw(C:Pointer);virtual;
+    procedure OnStateChange;virtual;
   end;
   TAlternateToggleCallbacks = object(SEG24.TBitmapToggle)
     procedure Draw(C:Pointer);virtual;
@@ -649,7 +649,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021572 }
-procedure TToggleCallbacks.DrawCaption;
+procedure TToggleCallbacks.Draw;
 type
  TCaptionControlView=packed record
   Top,Left,Width,Height:Integer;
@@ -662,14 +662,14 @@ type
  end;
 var R:TCaptionControlView absolute Self;
 begin
- inherited Draw(A0);
- GFX.DrawBitmapText(A0,R.FontIndex,R.Left+R.Height+$10,
+ inherited Draw(C);
+ GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+$10,
       (R.Height-$C) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
 { ADDRESS: MAIN 0x000215d2 }
-procedure TToggleCallbacks.StateChangedWithSound;
+procedure TToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
   SOUND.Proc20_30B6(9);
