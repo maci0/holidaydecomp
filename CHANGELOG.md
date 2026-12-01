@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.9.0 (2026-12-01)
+
+- Restore 14 typed settings toggles and named callbacks, completing direct construction of all 45 options controls.
+
 - Restore 15 typed music toggles, correct track-state offsets, and bind the native media eject sequence.
 
 - Restore four options sliders with typed value fields, virtual sound callbacks and named MIDI/wave setters.

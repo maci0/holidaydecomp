@@ -201,7 +201,7 @@ Each instance remains 280 bytes. The master and enable controls inherit the
 alternate toggle callbacks; selectors inherit the standard toggle callbacks.
 Zero-size DataVal anchors and alias views preserve placement. Managed rows
 record the complete compiler literals, with native headers and all six
-providers checked independently. The selection map covers 46 compiler-owned
+providers checked independently. The music conversion brought the selection map to 46 compiler-owned
 tables; all 107 headers and 692 virtual providers remain checked.
 
 MAP.Pad1751 is word-aligned after G6EE8. Native enabled bytes at DS:6EF2..6EF8
@@ -211,3 +211,12 @@ fields one byte late. Their prefix is now eight bytes. The enabled-state and
 selection helpers have complete native-body checks, and the linked state-loader
 check compares every track-flag cell reference with native code. No storage,
 new global or allocation is introduced. Initialized data remains 19162 bytes.
+
+## Remaining options settings tables
+
+Fourteen additional typed settings toggles bring the compiler-owned selection
+map to 60 tables. Their named Activate callbacks retain the native alternate
+or standard toggle parent. All 45 options controls now use direct constructors;
+checks cover 1009 argument-preparation instructions and every table/receiver
+pair. Native news category numbers and the unresolved difficulty-linked role
+remain explicit. No storage extent or pool boundary changes.

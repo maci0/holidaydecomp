@@ -21384,3 +21384,23 @@ The initial selection-helper mismatch is preserved in
 `.scratch/music-helpers-full-body.log`; its passing complete-body check is in
 `.scratch/music-toggles-proof-final.log`. Lint receipt:
 `.scratch/music-toggles-lint.json`.
+
+## Remaining options settings toggles
+
+Restored the remaining 14 settings toggles as typed Pascal objects and named
+their callbacks and compiler-owned tables from native consumers. All 45 options
+controls now call native Pascal constructors directly. The complete argument
+check covers 1009 preparation instructions, all table/receiver pairs and all
+41 captions. Fourteen complete callback checks preserve receiver and return
+contracts. Difficulty-linked behavior remains explicitly unresolved; native news
+category numbers are retained. No inline assembly is introduced.
+
+The rebuilt image is 833792 bytes, SHA-256
+`12cf9bc77773b97e4eb91cda3105d997870753d8651080431a4e4c2c46bff4d0`.
+Matching-window overlap is 425752/672992 with 18737 bytes at the same offsets.
+These measurements do not establish whole-file equality.
+
+Release validation: `make check` ran 438 tests in 308.645 seconds, with
+437 passing and one skipped. Metadata, status, form and documentation checks
+passed. Rebrew lint reports zero errors and 164 warnings. Whole-file equality
+and live gameplay remain unverified.
