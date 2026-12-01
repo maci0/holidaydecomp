@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.12.0 (2026-12-02)
+
 - Restore native window-state I/O checking and name the four main and overview serialization routines, removing 345 excess code bytes.
 
 - Restore native start-mode bitmap operations and start-window receiver handling, remove 364 excess code bytes, and name the scenario toggle and display routines.
